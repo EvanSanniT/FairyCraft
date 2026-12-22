@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:ricochet",
     "seal": "guns_magic"
   },
   "element": "physical",

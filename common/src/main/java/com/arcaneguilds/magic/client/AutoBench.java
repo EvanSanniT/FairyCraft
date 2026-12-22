@@ -374,14 +374,15 @@ final class AutoBench {
             // No early return: the rest of the bench (budgets, menus, catalogs) still has to run and pass.
         }
 
-        // Phase 4 Part 7 review mode: the branch magic/p4-looks-<school> captures that school's spells; the slayers
-        // and souls branches (several schools) capture one spell of each motion, because all would not fit the job.
+        // Phase 4 Part 7 review mode: the branch magic/p4-looks-<school> captures that school's spells; the slayers,
+        // souls and holders branches (several schools) capture one spell of each motion, because all would not fit the job.
         String looks = System.getenv("FC_BENCH_LOOKS");
         if (looks != null && looks.startsWith("magic/p4-looks-")) {
             String school = "arcaneguilds:" + looks.substring("magic/p4-looks-".length());
             Predicate<MoveDef> shown;
             var table = school.endsWith(":slayers") ? com.arcaneguilds.magic.kit.SlayerLookTable.LOOKS
-                    : school.endsWith(":souls") ? com.arcaneguilds.magic.kit.SoulLookTable.LOOKS : null;
+                    : school.endsWith(":souls") ? com.arcaneguilds.magic.kit.SoulLookTable.LOOKS
+                    : school.endsWith(":holders") ? com.arcaneguilds.magic.kit.HolderLookTable.LOOKS : null;
             if (table != null) {
                 var kinds = new java.util.HashSet<String>();
                 var ids = new java.util.HashSet<String>();

@@ -422,6 +422,23 @@ final class SoundStacks {
         aliases("arcaneguilds:snow_dragon", "animal_soul_rabbit_kick darkness_stream");
         aliases("arcaneguilds:storm_bringer", "fox_impact");
         aliases("arcaneguilds:water_cane", "animal_soul_penguin_slide");
+
+        // Celestial Spirit, Card and Guns spells, the same way.
+        aliases("arcaneguilds:blue_fire", "sniper_shot");
+        aliases("arcaneguilds:dark_ecriture_fear", "sleep_card");
+        aliases("arcaneguilds:dark_ecriture_wings", "celestial_guard");
+        aliases("arcaneguilds:giant_grip", "ricochet");
+        aliases("arcaneguilds:gravity_meteor", "earth_wave");
+        aliases("arcaneguilds:heavens_wheel_circle_sword", "star_shot");
+        aliases("arcaneguilds:human_possession", "fleuve_detoiles card_magic_bind");
+        aliases("arcaneguilds:lightning_body", "suns_strength smoke_round");
+        aliases("arcaneguilds:mist_veil", "wool_shield card_magic_shield_card");
+        aliases("arcaneguilds:moon_flash", "lucy_kick freeze_round");
+        aliases("arcaneguilds:purple_rain", "wind_shot");
+        aliases("arcaneguilds:snow_dragon", "card_magic_mirror_card");
+        aliases("arcaneguilds:talus", "double_lucy_kick icicle");
+        aliases("arcaneguilds:the_prayers_fountain", "random_throwing");
+        aliases("arcaneguilds:wind_edge", "lucy_punch summoned_lightning rapid_fire");
     }
 
     private static void dualModeStack(String id) {
