@@ -1416,6 +1416,23 @@ final class FxPresets {
                             tint(d, t, u, spec.defaultTint()), lowFx));
         }
 
+        // Phase 4 Part 7: Unique cel-shaded 3D beast looks for every Beast Soul (beast) spell.
+        for (var spec : com.arcaneguilds.magic.client.fx.BeastShapes.SPECS.values()) {
+            Pose pose = switch (spec.pose()) {
+                case SLASH -> Pose.SWORD_SLASH;
+                case OVERHEAD -> Pose.OVERHEAD;
+                case GUARD, CHARGE -> Pose.TWO_HAND_CHARGE;
+                case THRUST, EVADE -> Pose.PALM_THRUST;
+            };
+            Preset p = reg(spec.id(), spec.material(), Mark.CLAW, pose)
+                    .groundSeal().projectileTrail().duration(18).benchRange(8);
+            p.world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                    com.arcaneguilds.magic.client.fx.BeastShapes.draw(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
+                            Math.max(2.4, len), Math.max(1.5, t.size()), u * t.duration(), t.duration(),
+                            tint(d, t, u, spec.primary()), lowFx));
+        }
+
         // Step 4.1 Fire overrides: heavy orange Fire Blast + Blue Fire keeping PR #143 flame puffs plus frost impact.
         reg("arcaneguilds:fire_blast", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
                 .groundSeal().projectileTrail().duration(20).impactOffset(12).showLinger().benchRange(10)

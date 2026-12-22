@@ -22,7 +22,7 @@
     "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:dodge_dash",
+    "preset": "arcaneguilds:beast_pounce",
     "seal": "beast",
     "tint": "#C88A4A"
   },

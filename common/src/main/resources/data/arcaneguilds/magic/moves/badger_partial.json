@@ -24,7 +24,7 @@
     "look": "soul_badger_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:badger_partial",
     "seal": "beast",
     "tint": "#6A625A"
   },

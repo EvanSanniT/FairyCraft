@@ -24,7 +24,7 @@
     "look": "soul_vulcan_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:vulcan_partial",
     "seal": "beast",
     "tint": "#E8E0D0"
   },
