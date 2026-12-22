@@ -402,7 +402,8 @@ public final class RoyalCity {
         return 1;
     }
 
-    private static int build(CommandContext<CommandSourceStack> c, boolean here, boolean confirm) {
+    private static int build(CommandContext<CommandSourceStack> c, boolean here, boolean confirm)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var src = c.getSource();
         var server = src.getServer();
         var data = RoyalCityData.get(server);

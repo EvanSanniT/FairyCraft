@@ -31,7 +31,8 @@
 ## Next
 - Brad or Evan: `/edolas city build` in a test world, then `/edolas city tp`, and send screenshots.
 - Brad: play the Spire Climb in game and say which jumps are too hard or too easy.
-- Compile both loaders, build in a test world, read `/edolas city status` timings, take screenshots. Left over: patrol waypoints,
+- Build in a test world, read `/edolas city status` timings, take screenshots. (`./gradlew build` passes on both
+  loaders, Dec 22.) Left over: patrol waypoints,
   more faction NPCs, other quest steps, citizens, prison and hangar interiors.
 
 ## Tests

@@ -235,9 +235,11 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
   staff box. Checked in the code.
 - **Preview set for Evan** (three.js from the layout, not in game): `media/e2.1-evan/1-gate.png` .. `5-rooftops.png`.
 - 25 tests.
-- **Still to do:** compile and run both loaders (NeoForge and Fabric) and take in-game screenshots (gate, plaza,
-  palace, Works, undercity, rooftops). The build needs the NeoForge, Fabric, Architectury and Mojang servers, which
-  this sandbox can't reach.
+- **Compiled:** `./gradlew build` passes on both loaders (Dec 22): the Fabric and NeoForge jars build and all 113
+  unit test classes pass, `RoyalCityRulesTest`'s 25 among them. One compile error was fixed (an undeclared
+  `CommandSyntaxException` in `/edolas city build here`).
+- **Still to do:** run it in game on both loaders and take in-game screenshots (gate, plaza, palace, Works,
+  undercity, rooftops).
 
 ## 4. Decisions for Brad and Evan
 
