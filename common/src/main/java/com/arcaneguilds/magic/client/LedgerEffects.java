@@ -454,6 +454,17 @@ public final class LedgerEffects {
             ImpactFx.magicShatter(m, at, b.subtract(at), n.getDouble("size"));
             return;
         }
+        if (phase.startsWith("linger_")) {
+            // The decoy, the dagger and the stars are one of a kind; the star lines come several at a time.
+            if (!phase.equals("linger_line"))
+                tracks.removeIf(t -> t.owner == owner && t.move.id().equals(m.id()) && t.phase.startsWith("linger_"));
+            if (phase.equals("linger_end")) return;
+            if (tracks.size() >= 256) tracks.remove(0);
+            tracks.add(new Track(m, phase, owner, stamp, at,
+                    new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w")),
+                    Math.clamp(n.getInt("ticks"), 1, 150), n.getDouble("size"), level.getGameTime() - aged));
+            return;
+        }
         if (phase.equals("memory_end")) {
             tracks.removeIf(t -> t.owner == owner && t.phase.equals("memory"));
             return;
@@ -765,6 +776,11 @@ public final class LedgerEffects {
                 Vec3 look = owner.getLookAngle();
                 dir = new Vec3(look.x, 0, look.z).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : new Vec3(look.x, 0, look.z);
             }
+            if (t.phase.equals("linger_orbit") || t.phase.equals("linger_dagger")) {
+                Entity foe = level.getEntity((int) t.size);
+                if (foe != null) a = foe.getPosition(partial).add(0, foe.getBbHeight() / 2, 0);
+                else if (t.phase.equals("linger_dagger")) continue;
+            }
             boolean attachedForm = t.phase.equals("form") || t.phase.equals("powerup_form");
             if (attachedForm || seal) {
                 if (owner == null) continue;
@@ -829,6 +845,11 @@ public final class LedgerEffects {
                 double grow = Math.min(1, age / 6), w = (.05 + .015 * Math.sin(age * .6)) * grow;
                 Trails.layeredBeam(from.x, from.y, from.z, to.x, to.y, to.z, w, Materials.lighten(glow, .55f), glow,
                         true, (long) (age / 4), 8, canvas.glow());
+                continue;
+            }
+            if (t.phase.startsWith("linger_")) {
+                LingerFx.draw(canvas, t.phase, t.move, a.subtract(camera), dir, age, t.duration - age,
+                        level.getGameTime() + partial, t.size);
                 continue;
             }
             if (t.phase.equals("struggle")) {

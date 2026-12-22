@@ -1080,6 +1080,7 @@ public final class Casting {
                     : "This magic is turned off on this server.");
             return;
         }
+        if (SpellLingers.again(p, m)) return;  // a second press splits the diamond or recalls the dagger
         // Part 5 (combat feel): a cast pressed in the last few ticks of its cooldown or the shared cast gap goes off
         // the moment it is ready, instead of fizzling and making the player press again.
         long time = now(p);
@@ -1140,7 +1141,7 @@ public final class Casting {
     public static void castPoolForTest(ServerPlayer p, MoveDef m) {
         if (m == null || !p.isAlive() || p.isSpectator() || pending.get(p) != null) return;
         var d = state(p);
-        if (!d.hasChosen()) return;
+        if (!d.hasChosen() || SpellLingers.again(p, m)) return;
         startCast(p, d, m);
     }
 
@@ -2655,6 +2656,33 @@ public final class Casting {
                     shot.origin, shot.direction, shot.width, shot.damage * .7f, shot.spellMult, now(shot.owner) + 11, null));
         }
         return hit;
+    }
+
+    /** A shot taken out of the air: where it was, where it was going and how much of its range was left. */
+    record TakenShot(Vec3 at, Vec3 direction, double left) {}
+
+    /** Removes {@code m}'s shot from the air so the spell can turn it into something else; null if none is flying. */
+    static TakenShot takeShot(ServerPlayer p, MoveDef m) {
+        var flying = shots.get(p);
+        if (flying == null) return null;
+        for (var s : flying) {
+            if (s.struggling || s.damage <= 0 || !s.move.id().equals(m.id())) continue;
+            removeShot(s);
+            return new TakenShot(s.pos, s.direction, s.maxDistance - s.traveled);
+        }
+        return null;
+    }
+
+    /** True if a foe's magic shot is passing through {@code box} this tick. */
+    static boolean enemyShotThrough(ServerPlayer p, AABB box) {
+        for (var list : shots.values())
+            for (var s : list) {
+                if (s.struggling || s.owner == p || s.owner.level() != p.level() || !enemy(p, s.owner)) continue;
+                var near = box.inflate(s.width);
+                if (near.contains(s.pos) || near.clip(s.pos.subtract(s.direction.scale(s.speed)), s.pos).isPresent())
+                    return true;
+            }
+        return false;
     }
 
     private static void removeShot(SpellShot s) {

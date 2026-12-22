@@ -8,7 +8,8 @@
     "lift": 0.07,
     "scroll_chest": "temple_chest",
     "self_effects": "invisibility:16:0",
-    "type": "arcaneguilds:dash"
+    "type": "arcaneguilds:dash",
+    "technique": "switch"
   },
   "fx": {
     "seal": "card_magic",
