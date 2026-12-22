@@ -690,6 +690,7 @@ public final class ModNetwork {
         t.put("stats", statsTag);
         t.putBoolean("manual_stats", persistent.isManualStats());
         t.putInt("unspent_points", persistent.unspentPoints());
+        t.putDouble("health_scale", com.arcaneguilds.magic.progress.Stats.healthScale(persistent));
         t.putLong("jewel", com.arcaneguilds.land.Jewels.balance(p));
         t.putInt("clashes_won", persistent.clashesWon());
         var rec = persistent.records();

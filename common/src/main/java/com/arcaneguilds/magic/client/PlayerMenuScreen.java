@@ -335,7 +335,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean hover = mx >= sx && mx < sx + colW && my >= sy - 1 && my < sy + 10;
             if (hover) {
                 g.fill(sx - 1, sy - 1, sx + colW, sy + 10, 0x40ffffff);
-                tip = Component.literal(Stats.describe(all[i], val));
+                tip = Component.literal(Stats.describe(all[i], val, prestige));
             }
             statDot(g, sx, sy + 1, all[i].color);
             String num = Integer.toString(val);
@@ -359,8 +359,8 @@ public final class PlayerMenuScreen extends Screen {
         }
         int y2 = sy0 + 4 * 12 + 6;
         String hp = minecraft != null && minecraft.player != null
-                ? "Health " + com.arcaneguilds.magic.Power.shown(Math.ceil(minecraft.player.getHealth()))
-                        + " / " + com.arcaneguilds.magic.Power.shown(minecraft.player.getMaxHealth())
+                ? "Health " + com.arcaneguilds.magic.Power.shown(Math.ceil(ClientPayloads.shownHealth(minecraft.player.getHealth())))
+                        + " / " + com.arcaneguilds.magic.Power.shown(ClientPayloads.shownHealth(minecraft.player.getMaxHealth()))
                 : "";
         String mana = "Mana " + com.arcaneguilds.magic.Power.shown((int) s.getFloat("mana"))
                 + " / " + com.arcaneguilds.magic.Power.shown((int) s.getFloat("max"));

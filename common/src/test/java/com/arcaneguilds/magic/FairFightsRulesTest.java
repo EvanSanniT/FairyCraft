@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
 
@@ -205,5 +206,32 @@ class FairFightsRulesTest {
         double wins = com.arcaneguilds.magic.balance.SparringSim.winRate(catalog, catalog.schools().get(guns), at,
                 catalog.schools().get("arcaneguilds:titan"), at, 600);
         assertTrue(wins > 0.28 && wins < 0.5, "Guns wins " + wins + " against Titan");
+    }
+
+    /** Evan (Dec 22): from Prestige III nobody wins just by putting every point into Health, Defense and Magic Power. */
+    @Test
+    void stackingThreeStatsIsNoAutomaticWinFromPrestigeThree() {
+        var catalog = MagicKits.bundled();
+        var setup = com.arcaneguilds.magic.balance.Fighter.Setup.at(100).withPrestige(3);
+        double[] stack = {0, .3, .2, 0, .5, 0, 0};  // Strength, Health, Defense, Mana, Magic Power, Focus, Speed
+        double wins = 0;
+        int pairs = 0;
+        var names = List.of("wind", "fire", "titan", "fire_dragon_slayer", "guns_magic", "water", "teleport", "seith_magic");
+        for (var a : names)
+            for (var b : names) {
+                var stacked = withWeights(catalog.schools().get("arcaneguilds:" + a), stack);
+                var plain = catalog.schools().get("arcaneguilds:" + b);
+                wins += SparringSim.winRate(catalog, stacked, setup, plain, setup, 30);
+                wins += 1 - SparringSim.winRate(catalog, plain, setup, stacked, setup, 30);
+                pairs += 2;
+            }
+        double rate = wins / pairs;
+        assertTrue(rate > .4 && rate < .75, "Stacking should be a good build, not an automatic win: " + rate);
+    }
+
+    private static com.arcaneguilds.magic.kit.SchoolDef withWeights(com.arcaneguilds.magic.kit.SchoolDef s, double[] w) {
+        return new com.arcaneguilds.magic.kit.SchoolDef(s.id(), s.path(), s.lostMagic(), s.starterMoves(), s.legacyKit(),
+                s.poolMoves(), new com.arcaneguilds.magic.progress.StatWeights(w), s.grows(), s.arsenal(), s.role(),
+                s.fullForms(), s.wip(), s.lost(), s.arsenalTarget(), s.chainName());
     }
 }
