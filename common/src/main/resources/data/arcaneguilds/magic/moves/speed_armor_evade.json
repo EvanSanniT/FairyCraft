@@ -24,7 +24,7 @@
     "lift": 0.2
   },
   "fx": {
-    "preset": "arcaneguilds:dodge_dash",
+    "preset": "arcaneguilds:speed_armor_evade",
     "seal": "sword_magic",
     "tint": "#E07A68"
   },

@@ -22,7 +22,7 @@
     "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:dodge_dash",
+    "preset": "arcaneguilds:parry_step",
     "seal": "sword_magic",
     "tint": "#E07A68"
   },

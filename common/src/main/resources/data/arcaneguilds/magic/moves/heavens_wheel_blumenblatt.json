@@ -1,5 +1,5 @@
 {
-  "title": "Heaven\u2019s Wheel: Blumenblatt",
+  "title": "Heaven’s Wheel: Blumenblatt",
   "school": "arcaneguilds:sword_magic",
   "slot": 2,
   "role": "aoe",
@@ -22,7 +22,7 @@
     "sweep_ticks": 6
   },
   "fx": {
-    "preset": "arcaneguilds:blumenblatt",
+    "preset": "arcaneguilds:heavens_wheel_blumenblatt",
     "seal": "sword_magic"
   },
   "element": "physical",

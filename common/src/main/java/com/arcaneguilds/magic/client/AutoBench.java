@@ -401,6 +401,18 @@ final class AutoBench {
             // No early return: budgets, menus and catalogs still have to run and pass.
         }
 
+        // Phase 4 Part 7 review mode: Beast Soul (beast) contact sheets (release + impact).
+        if ("1".equals(System.getenv("FC_BENCH_LOOKS_BEAST"))) {
+            Predicate<MoveDef> beast = move -> com.arcaneguilds.magic.client.fx.BeastShapes.SPECS.containsKey(move.id());
+            jobs.add(new Job("p7-beast", "hero", () -> LookBench.catalog(root.resolve("p7-beast"), beast)));
+        }
+
+        // Phase 4 Part 7 review mode: Requip (sword_magic) contact sheets (release + impact).
+        if ("1".equals(System.getenv("FC_BENCH_LOOKS_SWORD_MAGIC"))) {
+            Predicate<MoveDef> req = move -> com.arcaneguilds.magic.client.fx.RequipShapes.SPECS.containsKey(move.id());
+            jobs.add(new Job("p7-sword-magic", "hero", () -> LookBench.catalog(root.resolve("p7-sword-magic"), req)));
+        }
+
         // Step 4.1 items 2-5 review mode (before / after captures).
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {

@@ -360,6 +360,11 @@ final class SoundStacks {
         alias("arcaneguilds:paralyze_bullet", "arcaneguilds:homing_shot");
         alias("arcaneguilds:human_possession", "arcaneguilds:water_lock");
         alias("arcaneguilds:victory_formation", "arcaneguilds:line_formation");
+        // Part 7: these Requip spells got their own look id; they keep the sound they had.
+        alias("arcaneguilds:black_wing_moon_flash", "arcaneguilds:moon_flash");
+        alias("arcaneguilds:heavens_wheel_blumenblatt", "arcaneguilds:blumenblatt");
+        alias("arcaneguilds:parry_step", "arcaneguilds:dodge_dash");
+        alias("arcaneguilds:speed_armor_evade", "arcaneguilds:dodge_dash");
         alias("arcaneguilds:heavens_wheel_pentagram_sword", "arcaneguilds:blumenblatt");
         alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
 
@@ -496,6 +501,20 @@ final class SoundStacks {
         aliases("arcaneguilds:water_nebula", "ice_make_ice_impact water_cyclone");
         aliases("arcaneguilds:white_dragon_roar", "arc_of_time_slow_field");
         aliases("arcaneguilds:wind_edge", "heavenly_body_shooting_star crumble");
+        // Part 7: Beast Soul spells that got their own look id keep the sound they had.
+        for (String soul : List.of("badger", "bison", "boar", "croc", "forest_vulcan", "goat", "gorilla", "hyena",
+                "jackal", "lynx", "rhino", "sand_beast", "vulcan", "weretiger", "wolf", "wyvern")) {
+            alias("arcaneguilds:" + soul + "_full", "arcaneguilds:beast_takeover");
+            alias("arcaneguilds:" + soul + "_partial", "arcaneguilds:beast_takeover");
+        }
+        alias("arcaneguilds:beast_soul_full", "arcaneguilds:beast_takeover");
+        alias("arcaneguilds:beast_arm_iron_bull", "arcaneguilds:beast_takeover");
+        alias("arcaneguilds:beast_soul_lizardman", "arcaneguilds:lizardman");
+        alias("arcaneguilds:beast_arm_black_bull", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_arm_stone_bull", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_arm_claw", "arcaneguilds:wind_edge");
+        alias("arcaneguilds:beast_pounce", "arcaneguilds:dodge_dash");
+        alias("arcaneguilds:feral_vault", "arcaneguilds:dodge_back");
     }
 
     private static void dualModeStack(String id) {

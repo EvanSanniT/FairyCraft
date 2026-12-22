@@ -24,7 +24,7 @@
     "look": "soul_wyvern_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:wyvern_partial",
     "seal": "beast",
     "tint": "#4A8A6A"
   },

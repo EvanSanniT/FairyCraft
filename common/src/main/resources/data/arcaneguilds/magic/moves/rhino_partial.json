@@ -24,7 +24,7 @@
     "look": "soul_rhino_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:rhino_partial",
     "seal": "beast",
     "tint": "#8A8A90"
   },

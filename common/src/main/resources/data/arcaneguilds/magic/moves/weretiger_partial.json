@@ -24,7 +24,7 @@
     "look": "soul_weretiger_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:weretiger_partial",
     "seal": "beast",
     "tint": "#E8A040"
   },
