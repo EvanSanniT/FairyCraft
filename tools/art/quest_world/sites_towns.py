@@ -150,13 +150,13 @@ def daybreak():
                 k = (x - x0) % 6
                 if k == 0 or x == x1: s.box(x, 5, z + d, x, 4 + h, z + d, "quartz_pillar")
                 elif k in (2, 3, 4):
-                    for f in range(floors): s.box(x, 7 + 8 * f, z, x, (10 if k != 3 else 11) + 8 * f, z, G), s.set(x, 6 + 8 * f, z + d, T)
+                    for f in range(floors): s.box(x, 7 + 8 * f, z, x, (10 if k != 3 else 11) + 8 * f, z, G), s.set(x, 6 + 8 * f, z + d, T), s.set(x, 11 + 8 * f, z - d, "ochre_froglight") if k == 3 else None
         for z in range(z0, z1 + 1):
             for x, d in ((x0, -1), (x1, 1)):
                 k = (z - z0) % 6
                 if k == 0 or z == z1: s.box(x + d, 5, z, x + d, 4 + h, z, "quartz_pillar")
                 elif k in (2, 3, 4):
-                    for f in range(floors): s.box(x, 7 + 8 * f, z, x, (10 if k != 3 else 11) + 8 * f, z, G), s.set(x + d, 6 + 8 * f, z, T)
+                    for f in range(floors): s.box(x, 7 + 8 * f, z, x, (10 if k != 3 else 11) + 8 * f, z, G), s.set(x + d, 6 + 8 * f, z, T), s.set(x - d, 11 + 8 * f, z, "ochre_froglight") if k == 3 else None
         y = 5 + h
         for i in range(8):                                              # mansard: steep, then flat with a rail
             k = i // 2
@@ -190,6 +190,10 @@ def daybreak():
     for y in (12, 20, 28): s.box(lx - 1, y + 1, lz - 11, lx + 1, y + 3, lz - 10, "air"), s.set(lx, y, lz - 11, "ladder[facing=south]")
     s.box(lx, 34, lz, lx, 59, lz, "chain"), s.disc(lx, 33, lz, 4, "gold_block", 3), s.box(lx - 3, 33, lz, lx + 3, 33, lz, "gold_block"), s.box(lx, 33, lz - 3, lx, 33, lz + 3, "gold_block")
     for i in range(8): s.set(lx + 4 * COS(i * .785), 34, lz + 4 * SIN(i * .785), "lantern")
+    for i in range(12):                                                 # lamps under each gallery, light behind the tall windows
+        a = i * TAU / 12
+        for y in (12, 20, 28): s.set(lx + 11 * COS(a), y - 1, lz + 11 * SIN(a), "lantern[hanging=true]") if s.solid(lx + 11 * COS(a), y, lz + 11 * SIN(a)) and abs(COS(a)) > .3 else None
+        for y in (14, 27, 40): s.set(lx + 13.4 * COS(a + .26), y, lz + 13.4 * SIN(a + .26), "ochre_froglight")
     for i in range(6): s.box(lx - 5 + (i % 3) * 5, 5, lz - 4 + i // 3 * 8, lx - 4 + (i % 3) * 5, 6, lz - 4 + i // 3 * 8, "dark_oak_planks" if i % 2 else "bookshelf")
     s.set(lx, 5, lz + 1, "lectern[facing=south]")
     # the hall: a double stair, columns, chandeliers and his own golden statue
@@ -508,6 +512,7 @@ def akane_resort():
             x, z = r * abs(COS(a)) ** (2 / 2.6) * (1 if COS(a) > 0 else -1), d * abs(SIN(a)) ** (2 / 2.6) * (1 if SIN(a) > 0 else -1)
             if k % 5 in (0, 1, 2):
                 for q in (.95, .975, 1): s.box(x * q, y + 2, cz + z * q, x * q, y + 6, cz + z * q, "light_blue_stained_glass")
+                if k % 5 == 1: s.set(x * .9, y + 6, cz + z * .86, "ochre_froglight")
                 if SIN(a) > .1 and i: s.set(x * 1.05, y + 1, cz + z * 1.07 + .6, "flowering_azalea_leaves[persistent=true]")
             elif k % 5 == 4: s.box(x * 1.02, y + 1, cz + z * 1.03, x * 1.02, y + h - 1, cz + z * 1.03, "quartz_pillar")
         for x in range(-r + 6, r - 4, 9): s.set(x, y + h - 1, cz, "lantern[hanging=true]")

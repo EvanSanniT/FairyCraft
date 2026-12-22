@@ -8,7 +8,7 @@
 - **On any other world** it follows `anywhere.json`: townsfolk and town places stand round the world spawn, and each landmark looks for open sea, a beach or flat ground further out. If the spawn is out at sea, the townsfolk go to the nearest shore.
 - Spirit World spots go to the Gate Plaza and the Hall of the King. The Edolas spots go to the Royal City and near the guild hall's site. Run it again after the Royal City is built and those two spots move there.
 
-It never moves a spot staff already set and never builds over anything but plain terrain. If something is in the way, the landmark moves a little. It works about 12 ms per tick, so people can keep playing, and it goes on after a restart. The ground it covers is saved in the world folder (`arcaneguilds_quest_sites`), and `/fc quest setup undo <name>` or `undo all` puts it back.
+It never moves a spot staff already set and never builds over anything but plain terrain. If something is in the way, the landmark moves a little. Wrecks, ruins and mines deep under it stay as they are. All 32 landmarks take about 3.5 minutes on the hub and about 8 on a new world, where the land has to be made first. It works about 12 ms per tick, so people can keep playing, and it goes on after a restart. The ground it covers is saved in the world folder (`arcaneguilds_quest_sites`), and `/fc quest setup undo <name>` or `undo all` puts it back.
 
 Landmarks can't be dug up or claimed by guilds. Fighting and mobs work there as anywhere else.
 

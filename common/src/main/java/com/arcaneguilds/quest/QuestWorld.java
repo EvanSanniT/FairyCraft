@@ -15,6 +15,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
+import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -57,6 +58,8 @@ import org.slf4j.Logger;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -84,8 +87,8 @@ public final class QuestWorld {
     private static final long BUDGET_NANOS = 12_000_000L;
     private static final int PLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     /** Blocks of a player's build it takes to call a spot taken, and the gap kept between landmarks. */
-    private static final int BUILT = 8, GAP = 24;
-    private static final int TRIES = 60, SEARCH_FROM = 260, SEARCH_STEP = 90, SEARCH_RINGS = 16;
+    private static final int BUILT = 8, GAP = 24, RELIEF = 12;
+    private static final int TRIES = 60, SEARCH_FROM = 260, SEARCH_STEP = 90, SEARCH_RINGS = 22;
 
     // ---- saved state ----
 
@@ -591,17 +594,17 @@ public final class QuestWorld {
         for (int r = 1; r <= 32; r++)
             for (int x = -r; x <= r; x++)
                 for (int z = -r; z <= r; z += Math.abs(x) == r ? 1 : 2 * r) {
-                    int bx = (from.getX() >> 5) + x, bz = (from.getZ() >> 5) + z;
-                    int[] y = GROUND.computeIfAbsent(ChunkPos.asLong(bx, bz), k -> look(level, bx << 5, bz << 5));
-                    if (y[0] == y[1] && y[0] > level.getSeaLevel()) return new BlockPos(bx << 5, y[0], bz << 5);
+                    int bx = (from.getX() >> 5) + x << 1, bz = (from.getZ() >> 5) + z << 1;
+                    int[] y = GROUND.computeIfAbsent(ChunkPos.asLong(bx, bz), k -> look(level, bx << 4, bz << 4));
+                    if (y[0] == y[1] && y[0] > level.getSeaLevel()) return new BlockPos(bx << 4, y[0], bz << 4);
                 }
         return null;
     }
 
     // ---- building a landmark ----
 
-    /** The generated surface and sea bed every 32 blocks, kept while a setup runs: asking needs no chunks but takes time. */
-    private static final Map<Long, int[]> GROUND = new HashMap<>();
+    /** The generated surface and sea bed by chunk corner, kept while a setup runs: asking needs no chunks but takes time. */
+    private static final Map<Long, int[]> GROUND = new ConcurrentHashMap<>();
 
     private static int[] look(ServerLevel level, int x, int z) {
         if (!level.getWorldBorder().isWithinBounds(new BlockPos(x, 0, z))) return new int[]{level.getMinBuildHeight(), Integer.MAX_VALUE};
@@ -625,6 +628,9 @@ public final class QuestWorld {
         final Map<BlockState, Integer> beforeIds = new HashMap<>();
         int built;
         boolean searched;
+        @Nullable CompletableFuture<Boolean> saving;
+        @Nullable CompletableFuture<List<BlockPos>> looking;
+        final List<BlockPos> batch = new ArrayList<>(), likely = new ArrayList<>();
         @Nullable Layout hub;
         Map<String, Site> every = Map.of();
 
@@ -671,6 +677,7 @@ public final class QuestWorld {
                         for (int stop = Math.min(i + 4096, before.length); i < stop; i++) {
                             if (blocks.state(i) == null) continue;
                             var s = level.getBlockState(blocks.pos(p, at, i));
+                            if (sunken(level, p, s)) continue;                       // stays, untouched
                             if (!natural(s) && ++built > BUILT) {
                                 if (first != null && tries == 1) tell("Something is built where " + site.title() + " should go, so it moves a little.");
                                 LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
@@ -685,7 +692,16 @@ public final class QuestWorld {
                         if (phase == 2 && i >= before.length) phase = 3;
                     }
                     case 3 -> {
-                        if (!saveCopy(level.getServer(), site.name(), at, blocks, before, beforePalette))
+                        if (saving == null) {                                       // writing it takes a moment, so not on the server's own thread
+                            var server = level.getServer();
+                            var spot = at;
+                            var cells = before;
+                            var palette = List.copyOf(beforePalette);
+                            var shape = blocks;
+                            saving = CompletableFuture.supplyAsync(() -> saveCopy(server, site.name(), spot, shape, cells, palette), Util.ioPool());
+                        }
+                        if (!saving.isDone()) return false;
+                        if (!saving.join())
                             throw new Stuck("The ground under " + site.title() + " couldn't be saved for undo, so it isn't built.");
                         var data = Data.get(level.getServer());
                         data.building = site.name();
@@ -698,7 +714,9 @@ public final class QuestWorld {
                         var p = new BlockPos.MutableBlockPos();
                         for (int stop = Math.min(i + 512, blocks.cells.length); i < stop; i++) {
                             var s = blocks.state(i);
-                            if (s != null && level.getBlockState(blocks.pos(p, at, i)) != s) level.setBlock(p, s, PLACE_FLAGS);
+                            if (s == null) continue;
+                            var was = level.getBlockState(blocks.pos(p, at, i));
+                            if (was != s && !sunken(level, p, was)) level.setBlock(p, s, PLACE_FLAGS);
                         }
                         if (i >= blocks.cells.length) {
                             i = 0;
@@ -710,7 +728,8 @@ public final class QuestWorld {
                         for (int stop = Math.min(i + 4096, blocks.cells.length); i < stop; i++) {
                             var s = blocks.state(i);
                             if (s == null || !(s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock)) continue;
-                            var joined = Block.updateFromNeighbourShapes(s, level, blocks.pos(p, at, i));
+                            if (level.getBlockState(blocks.pos(p, at, i)).getBlock() != s.getBlock()) continue;
+                            var joined = Block.updateFromNeighbourShapes(s, level, p);
                             if (joined != s && !joined.isAir()) level.setBlock(p, joined, PLACE_FLAGS);
                         }
                         if (i >= blocks.cells.length) phase = 6;
@@ -766,34 +785,76 @@ public final class QuestWorld {
             var spawn = level.getSharedSpawnPos();
             var middle = first != null ? first : spawn;
             int from = first != null ? 40 : SEARCH_FROM, step = first != null ? 40 : SEARCH_STEP;
-            // open sea first, out to the last ring, then flat ground
-            for (; ring < SEARCH_RINGS * (fiore ? 1 : 2); ring++, turn = 0) {
+            if (fiore) {
+                var p = ring(middle, from, step, SEARCH_RINGS, deadline);
+                if (p != null) tries++;
+                return p;
+            }
+            // open sea first, out to the last ring, then flat ground; the world generator is asked in the background
+            while (true) {
+                if (!likely.isEmpty()) {
+                    var p = likely.removeFirst();
+                    if (taken(p)) continue;
+                    tries++;
+                    return p;
+                }
+                if (looking != null) {
+                    if (!looking.isDone()) return null;
+                    likely.addAll(looking.join());
+                    looking = null;
+                    continue;
+                }
+                boolean sea = ring < SEARCH_RINGS;
+                while (batch.size() < 48 && (ring < SEARCH_RINGS) == sea) {
+                    var p = ring(middle, from, step, SEARCH_RINGS * 2, deadline);
+                    if (p == null) break;
+                    batch.add(p);
+                }
+                if (!searched && batch.size() < 48 && (ring < SEARCH_RINGS) == sea) return null;        // goes on next tick
+                if (batch.isEmpty()) {
+                    if (searched) return null;
+                    continue;
+                }
+                var all = List.copyOf(batch);
+                batch.clear();
+                searched = false;
+                looking = CompletableFuture.supplyAsync(() -> all.parallelStream().filter(p -> likely(p, sea)).toList(), Util.backgroundExecutor());
+            }
+        }
+
+        /** The next middle on the rings that nothing else has taken. Null: out of time, or (searched) none left. */
+        private @Nullable BlockPos ring(BlockPos middle, int from, int step, int rings, long deadline) {
+            for (; ring < rings; ring++, turn = 0) {
                 int r = from + ring % SEARCH_RINGS * step, n = Math.max(8, (int) (r * 2 * Math.PI / step));
                 while (turn < n) {
                     if (System.nanoTime() > deadline) return null;
                     double a = turn++ * 2 * Math.PI / n;
                     var p = new BlockPos(middle.getX() + (int) Math.round(r * Math.cos(a)), 0, middle.getZ() + (int) Math.round(r * Math.sin(a)));
-                    if (!fiore && !likely(p, ring < SEARCH_RINGS) || taken(p)) continue;
-                    tries++;
-                    return p;
+                    if (!taken(p)) return p;
                 }
             }
             searched = true;
             return null;
         }
 
-        /** Whether this should be open water ({@code sea}) or fairly flat dry ground, by what the world generator says. */
+        /** Whether this should be open water ({@code sea}) or fairly flat ground, by what the world generator says. */
         private boolean likely(BlockPos p, boolean sea) {
             int[] b = site.box();
-            int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
-            for (int x = (p.getX() + b[0]) >> 5; x <= (p.getX() + b[3] + 31) >> 5; x++)
-                for (int z = (p.getZ() + b[2]) >> 5; z <= (p.getZ() + b[5] + 31) >> 5; z++) {
-                    int[] y = GROUND.computeIfAbsent(ChunkPos.asLong(x, z), k -> look(level, ChunkPos.getX(k) << 5, ChunkPos.getZ(k) << 5));
-                    if (sea ? y[1] > level.getSeaLevel() - 4 || y[0] > level.getSeaLevel() : y[0] <= level.getMinBuildHeight() + 1) return false;
-                    low = Math.min(low, y[0]);
-                    high = Math.max(high, y[0]);
-                }
-            return sea || high - low <= 7;
+            int wet = 0, n = 0, surface = level.getSeaLevel();
+            var heights = new ArrayList<Integer>();
+            for (int step : new int[]{4, 1})                                        // a coarse look first rules most spots out
+                for (int x = p.getX() + b[0] >> 4; x <= p.getX() + b[3] >> 4; x += step)
+                    for (int z = p.getZ() + b[2] >> 4; z <= p.getZ() + b[5] >> 4; z += step) {
+                        int[] y = GROUND.computeIfAbsent(ChunkPos.asLong(x, z), k -> look(level, ChunkPos.getX(k) << 4, ChunkPos.getZ(k) << 4));
+                        if (sea ? y[1] > surface - 4 || y[0] > surface : y[0] <= level.getMinBuildHeight() + 1) return false;
+                        if (step > 1) continue;
+                        n++;
+                        if (y[0] != y[1]) wet++;
+                        heights.add(y[0]);
+                    }
+            if (sea) return wet > n * .97;
+            heights.sort(null);
+            return heights.get(n * 19 / 20) - heights.get(n / 20) <= RELIEF - 2;
         }
 
         /** Another landmark, a guild's land, a zone or the world spawn is there. */
@@ -843,7 +904,7 @@ public final class QuestWorld {
             heights.sort(null);
             // a pond, a beach, a gully or a lone boulder doesn't matter: the landmark brings its own ground
             int low = heights.get(n / 20), high = heights.get(n * 19 / 20);
-            if (!picked && high - low > 12) {
+            if (!picked && high - low > RELIEF) {
                 LOG.debug("{}, try {} at {}, {}: ground from {} to {}, {} of {} under water", site.name(), tries, p.getX(), p.getZ(), low, high, wet, n);
                 return null;
             }
@@ -857,6 +918,11 @@ public final class QuestWorld {
         for (var s = level.getBlockState(p); p.getY() > level.getMinBuildHeight() && s.getFluidState().isEmpty()
                 && (s.isAir() || s.canBeReplaced() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)); s = level.getBlockState(p)) p.move(0, -1, 0);
         return p.getY();
+    }
+
+    /** Part of a wreck, a ruin or a mine under the sea or the ground. Landmarks leave those as they are and build round them. */
+    private static boolean sunken(ServerLevel level, BlockPos p, BlockState s) {
+        return p.getY() < level.getSeaLevel() - 5 && !natural(s) && level.structureManager().hasAnyStructureAt(p);
     }
 
     /** Terrain and what grows on it. Anything else was put there by a player or a structure. */
