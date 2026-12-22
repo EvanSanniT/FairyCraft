@@ -12,8 +12,8 @@ New here? This page takes you from download to your first guild. In the game, `/
 ## Your first 10 minutes
 
 1. **Choose your magic.** The Ledger opens when you first join. Pick a school and press **Try** to test it on a dummy. **Sign the Ledger → Confirm Binding** makes it yours. You can't switch schools afterwards, so try a few.
-2. **Follow the quest on your screen.** Your first quest, First Spells, starts by itself: land 5 spells. Any mob counts, but animals can't be hurt in towns and other safe zones, so walk out first.
-3. **Finish the tutorial.** If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. Be ready: one of them sends three training foes at you.
+2. **Follow the quest on your screen.** Your first quest, First Spells, starts by itself and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target.
+3. **Finish the tutorial.** If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. Be ready: one of them sends three training foes at you. Finishing the last lesson pays **50,000 Jewels**.
 4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, and **Armour** has a free Guild Uniform.
 5. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
@@ -42,14 +42,20 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 
 ## Earning Jewels
 
-You have two kinds of money:
+Everything you earn goes into your Jewel Economy bank, and everything is paid from it.
 
-| | Mage wallet | Bank and purse (Jewel Economy) |
-| --- | --- | --- |
-| **Earn it from** | Quests, guild jobs, Bellwake contracts, the weekly `/bounty` | Winning duels for a wager, claiming a bounty on a player |
-| **Spend it on** | Armour: mage menu → Armour, while in Bellwake or the Edolas Royal City | Guild land (`/guild claim`), wagers, bounties on players |
+| What | Pays (each) |
+| --- | --- |
+| Finishing the tutorial | 50,000 J, once |
+| Quests, daily contracts, job board | 50,000 to 100,000 J; harder quests pay more |
+| Weekly `/bounty` hunt | 60,000 to 100,000 J, plus XP and a Rare armour cache |
+| Bellwake contracts (`/port`) | 50,000 to 80,000 J |
+| Guild board: defense fight | 50,000 J, once a day |
+| Guild board: deliveries and magic jobs | 10,000 to 30,000 J, plus emeralds for deliveries |
 
-Good early pay: the tutorial, then the weekly bounty (60 to 120 Jewels, plus XP and a Rare armour cache). People with a **!** over their head have quests.
+**Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 6,000 to 45,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
+
+People with a **!** over their head have quests.
 
 ## What to do at each rank
 

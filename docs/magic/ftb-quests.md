@@ -25,12 +25,12 @@ Tick "Elevate permissions" on the reward, and use `{p}` for the player:
 | Command | Gives |
 |---|---|
 | `/fc reward {p} xp 5000` | FairyCraft XP |
-| `/fc reward {p} jewel 200` | Jewel |
+| `/fc reward {p} jewel 50000` | Jewel |
 | `/fc reward {p} scroll pool` | a random older scroll of the player's school (or a move id, e.g. `scroll fire_dragons_claw`) |
 | `/fc reward {p} cache rare` | an Armour Cache of that rarity (common, uncommon, rare, epic, legendary) |
 | `/fc reward {p} satchel epic` | a Magic Item Satchel of that rarity |
 
-Keep FTB rewards in line with ours: a daily contract pays about 40 + 0.6 x rating Jewel.
+Keep FTB rewards in line with ours: a quest pays 50,000 to 100,000 Jewel, where 100 J is worth 1 US dollar. A daily contract pays 60,000 (new mage) to 90,000 (Prestige V), plus 10,000 with a stolen lacrima.
 
 ## World events (staff)
 

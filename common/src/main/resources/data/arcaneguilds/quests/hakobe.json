@@ -22,7 +22,7 @@
       "done": "Good. Now go: the trail starts north of town.",
       "x": 1, "y": 0, "size": 1,
       "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 6}],
-      "rewards": {"items": [{"id": "minecraft:leather_boots", "count": 1}]}
+      "rewards": {"jewel": 50000, "items": [{"id": "minecraft:leather_boots", "count": 1}]}
     },
     {
       "id": "the_mountain_hut", "title": "The Mountain Hut", "giver": "guild_master", "turn_in": "hakobe_hut_keeper",

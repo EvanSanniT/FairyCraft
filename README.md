@@ -38,7 +38,7 @@ motion sickness. The guild Airship is reserved for the later guild build.
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, or click **Try** (while unbound) to enter an isolated practice arena with a target dummy and temporary trial gear before choosing (**End Try** or `/ledger leave` returns you home). Then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. Hold **Shift** and **scroll** to pick a move (move 1 is single target, move 2 is area or defensive; every school has one of each), then press **R** to cast it. Hold and release R for Gray’s wider shield. **V** ends a transformation or lets the ice wall go. Rebind R, V and K in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
-Eligible Slayers equip a power-up in **K → Forms**. Press **V** to activate or release it. Hold **G** to charge Mana. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other power-up. Releasing it early with V is clean; running out of Mana leaves you Drained for 5 seconds. The first spell that lands in a power-up bursts onto the foes around its target. Once a day, a Slayer at low health who eats their element bursts into their power-up for free.
+Eligible Slayers equip a power-up in **K → Forms**. Press **V** to activate or release it. Hold **C** to charge Mana. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other power-up. Releasing it early with V is clean; running out of Mana leaves you Drained for 5 seconds. The first spell that lands in a power-up bursts onto the foes around its target. Once a day, a Slayer at low health who eats their element bursts into their power-up for free.
 
 Press **X** to cycle through collected Requip gear, guns or cards. **Left-click** swings, fires or throws the drawn weapon, and **R** casts the selected item spell. **Shift + X** cycles the rounds a gun's rarity allows. Weapons with a Weapon Art use **right-click** to cast it. Hover over a weapon in **K → Arsenal** to see its level, damage, attack speed, reach and perk.
 
@@ -74,9 +74,9 @@ Holders receive their school’s bound equipment. With a full inventory, make sp
 
 Create a guild with `/guild create <name>`, invite with `/guild invite <player>` and join with `/guild join <name>`. Use `/port` for the town and `/port home` to return. At the port lectern, one player accepts a job and up to three others join before fieldwork starts.
 
-- Escort Mira from the south wharf to the market and ring its bell for **12 Jewel** each.
-- Read the Greywake House lectern and search the upstairs barrel for **16 Jewel** each.
-- Defeat the Undertow Warden on Easy, Normal or Hard for **24 Jewel** each. Six spaced hits break its ward solo. A different crewmate can finish an opening within three seconds. Weapon hits work for every school, including Ice-Make. The crew votes for a beacon or reading room after delivering its report.
+- Escort Mira from the south wharf to the market and ring its bell for **50,000 Jewel** each.
+- Read the Greywake House lectern and search the upstairs barrel for **65,000 Jewel** each.
+- Defeat the Undertow Warden on Easy, Normal or Hard for **80,000 Jewel** each. Six spaced hits break its ward solo. A different crewmate can finish an opening within three seconds. Weapon hits work for every school, including Ice-Make. The crew votes for a beacon or reading room after delivering its report.
 
 Return to the hall to collect. Crewmates who missed the delivery collect on their next visit. Guild Request Boards also offer daily deliveries and a co-op defense.
 
