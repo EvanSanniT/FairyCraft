@@ -297,14 +297,15 @@ public final class BeastShapes {
         f.dir(0, 1, 0, D);
         POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(radius * (.45 + .65 * p));
         glow(RING, alpha * .65f, lit, c);
-        POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).roll(p * 1.1).scale(radius * (.35 + .45 * p));
+        POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).roll(p * 1.1).scale(radius * (.35 + .45 * p));
         glow(STAR4, alpha * .7f, core, c);
         int chunks = low ? 2 : 4;
         for (int i = 0; i < chunks; i++) {
             double ang = i * TAU / chunks + s.variant * .55;
             double d = radius * (.25 + .75 * p);
             f.at(Math.cos(ang) * d, .1 + Math.sin(p * Math.PI) * .65, z + Math.sin(ang) * d * .6, B);
-            POSE.origin(B[0], B[1], B[2]).aim(Math.cos(ang), .4, Math.sin(ang)).roll(p * 2.5 + i).scale(.36 * s.scale);
+            f.dir(Math.cos(ang), .4, Math.sin(ang), D);
+            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).roll(p * 2.5 + i).scale(.36 * s.scale);
             cel(c, SHARD, s.material, i % 2 == 0 ? lit : accent, alpha, true);
         }
         Step33Shapes.risingPuff(c, s.puff, lit, true, A[0], A[1] + .18, A[2], (.4 + .45 * p) * s.scale, p * 4, alpha * .85f);
@@ -344,7 +345,7 @@ public final class BeastShapes {
                 cel(c, FANG, Materials.BONE, jaw > 0 ? core : accent, fade, true);
             }
             f.at(0, jaw * (gap + .22 * sc), front - .1, B);
-            POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).scale(1.25 * sc, .2 * sc, .45 * sc);
+            POSE.origin(B[0], B[1], B[2]).aim(f.f[0], f.f[1], f.f[2]).scale(1.25 * sc, .2 * sc, .45 * sc);
             cel(c, SLAB, s.material, lit, fade, true);
         }
         impact(c, f, s, front, u, lit, accent, core, 1.7 * sc, low);
@@ -362,11 +363,11 @@ public final class BeastShapes {
         }
         // Central brow plate & shock cone
         f.at(0, .1, front - .35, B);
-        POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).scale(.78 * sc, .48 * sc, .55 * sc);
+        POSE.origin(B[0], B[1], B[2]).aim(f.f[0], f.f[1], f.f[2]).scale(.78 * sc, .48 * sc, .55 * sc);
         cel(c, SLAB, s.material, accent, fade, true);
         if (!low) {
             f.at(0, .1, front - .85, C);
-            POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(age * .35).scale((.85 + u * .65) * sc);
+            POSE.origin(C[0], C[1], C[2]).aim(f.f[0], f.f[1], f.f[2]).roll(age * .35).scale((.85 + u * .65) * sc);
             glow(RING, fade * .52f, core, c);
         }
         impact(c, f, s, front, u, lit, accent, core, 1.9 * sc, low);
@@ -390,7 +391,8 @@ public final class BeastShapes {
             double ang = (i - (shards - 1) * .5) * .42;
             double z = 1.0 + u * 2.8;
             f.at(Math.sin(ang) * z * .65, .4 + Math.cos(ang * 2) * .25, z, B);
-            POSE.origin(B[0], B[1], B[2]).aim(Math.sin(ang), 0, 1).scale(.45 * sc);
+            f.dir(Math.sin(ang), 0, 1, D);
+            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.45 * sc);
             cel(c, SHARD, s.material, accent, fade * .9f, true);
         }
         Step33Shapes.risingPuff(c, s.puff, lit, true, A[0], A[1], A[2], .48 * sc, age * .25, fade * .78f);
@@ -410,7 +412,7 @@ public final class BeastShapes {
             Step33Shapes.risingPuff(c, s.puff, i % 2 == 0 ? lit : accent, i % 2 == 0,
                     A[0], A[1], A[2], (.32 + t * .52) * sc, age * .25 + i, fade * .9f);
             if (!low && i % 2 == 0) {
-                POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).roll(age * .3 + i).scale(.34 * sc);
+                POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).roll(age * .3 + i).scale(.34 * sc);
                 cel(c, SHARD, s.material, accent, fade * .85f, true);
             }
         }
@@ -456,12 +458,12 @@ public final class BeastShapes {
         double front = Math.min(reach, .9 + reach * .78 * t);
         double arcY = Math.sin(t * Math.PI) * 1.55 * sc;
         f.at(0, arcY, front, A);
-        POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).roll(age * .4).scale((1.05 + .2 * s.variant * .2) * sc);
+        POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).roll(age * .4).scale((1.05 + .2 * s.variant * .2) * sc);
         cel(c, BOULDER, s.material, lit, fade, true);
         if (!low) {
             for (int i = 0; i < 2; i++) {
                 f.at((i == 0 ? -.45 : .45) * sc, arcY - .25, Math.max(.4, front - .75 - i * .4), B);
-                POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).roll(age * .6 + i).scale(.36 * sc);
+                POSE.origin(B[0], B[1], B[2]).aim(f.f[0], f.f[1], f.f[2]).roll(age * .6 + i).scale(.36 * sc);
                 cel(c, SHARD, s.material, accent, fade * .85f, true);
             }
         }

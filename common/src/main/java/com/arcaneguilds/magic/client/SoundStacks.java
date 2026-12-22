@@ -356,6 +356,20 @@ final class SoundStacks {
         alias("arcaneguilds:victory_formation", "arcaneguilds:line_formation");
         alias("arcaneguilds:heavens_wheel_pentagram_sword", "arcaneguilds:blumenblatt");
         alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
+        // Part 7: Beast Soul spells that got their own look id keep the sound they had.
+        for (String soul : List.of("badger", "bison", "boar", "croc", "forest_vulcan", "goat", "gorilla", "hyena",
+                "jackal", "lynx", "rhino", "sand_beast", "vulcan", "weretiger", "wolf", "wyvern")) {
+            alias("arcaneguilds:" + soul + "_full", "arcaneguilds:beast_takeover");
+            alias("arcaneguilds:" + soul + "_partial", "arcaneguilds:beast_takeover");
+        }
+        alias("arcaneguilds:beast_soul_full", "arcaneguilds:beast_takeover");
+        alias("arcaneguilds:beast_arm_iron_bull", "arcaneguilds:beast_takeover");
+        alias("arcaneguilds:beast_soul_lizardman", "arcaneguilds:lizardman");
+        alias("arcaneguilds:beast_arm_black_bull", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_arm_stone_bull", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_arm_claw", "arcaneguilds:wind_edge");
+        alias("arcaneguilds:beast_pounce", "arcaneguilds:dodge_dash");
+        alias("arcaneguilds:feral_vault", "arcaneguilds:dodge_back");
     }
 
     private static void dualModeStack(String id) {
