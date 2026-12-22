@@ -10,6 +10,7 @@ import com.arcaneguilds.magic.progress.Progression;
 import com.arcaneguilds.quest.Arena;
 import com.arcaneguilds.quest.FaceCountdown;
 import com.arcaneguilds.quest.PlayerRequests;
+import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.Quests;
 import com.arcaneguilds.quest.Saints;
@@ -23,6 +24,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -35,7 +39,7 @@ import java.util.UUID;
 /** Steps 4.14 and 4.15: seasons, themes, player requests, the arena, the Wizard Saints and the Face countdown. */
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
-public class Step414Tests {
+public class Step415Tests {
     /** A Monday week whose theme is {@code t}. */
     private static long weekOf(SeasonRules.Theme t) {
         long w = SeasonRules.FIRST_WEEK + 400;
@@ -224,6 +228,29 @@ public class Step414Tests {
         Quests.start(p, island);
         Quests.forceComplete(p, island);
         h.assertTrue(LostSources.hasFlag(p, "tartaros_reached"), "Finding the Cube wakes it");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step415_foes")
+    public static void questFoesAreGrownStayThemselvesAndComeForTheirMage(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var level = h.getLevel();
+        var quest = Step43Tests.quest("tartaros/guard_the_old_councillors");
+        var at = h.absolutePos(new BlockPos(2, 2, 2));
+        for (String type : new String[]{"zombified_piglin", "zoglin", "husk", "piglin_brute", "hoglin"}) {
+            var task = new QuestCatalog.Task(QuestCatalog.TaskType.DEFEAT, "minecraft:" + type, 1, "", "Test Foe",
+                    QuestCatalog.Role.MINIBOSS, "", 1.3, 0x9E3D22, "");
+            for (int i = 0; i < 40; i++) {
+                var foe = Quests.spawnFoe(level, task, quest, p.getUUID(), at);
+                h.assertTrue(foe != null, type + " spawns");
+                h.assertFalse(foe.isBaby() || foe.isPassenger(), type + " is never a baby or a rider");
+                if (foe instanceof AbstractPiglin piglin) h.assertFalse(piglin.isConverting(), type + " stays itself");
+                if (foe instanceof Hoglin hoglin) h.assertFalse(hoglin.isConverting(), type + " stays itself");
+                if (foe instanceof NeutralMob neutral)
+                    h.assertTrue(p.getUUID().equals(neutral.getPersistentAngerTarget()) && neutral.isAngry(), type + " is after its mage");
+                foe.discard();
+            }
+        }
         h.succeed();
     }
 }

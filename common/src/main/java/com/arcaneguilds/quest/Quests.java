@@ -34,11 +34,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.phys.AABB;
 
 import java.time.LocalDate;
@@ -696,7 +700,13 @@ public final class Quests {
         BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
         if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
         mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, level.getRandom().nextFloat() * 360, 0);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT, null);
+        // Never a baby or a chicken rider: a boss must have its full size.
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT,
+                mob instanceof Zombie ? new Zombie.ZombieGroupData(false, false) : null);
+        if (mob.isBaby()) mob.setBaby(false);
+        // Piglins and hoglins would turn into zombies outside the Nether, and lose the quest with them.
+        if (mob instanceof AbstractPiglin piglin) piglin.setImmuneToZombification(true);
+        if (mob instanceof Hoglin hoglin) hoglin.setImmuneToZombification(true);
         int partySize = 1;
         if (t.role() == QuestCatalog.Role.BOSS) {
             var sp = level.getServer().getPlayerList().getPlayer(owner);
@@ -724,6 +734,15 @@ public final class Quests {
             trackFx(mob);
         }
         level.addFreshEntity(mob);
+        // A neutral mob (zombified piglin, spider by day) comes for the quest's owner instead of standing about.
+        var foeOf = level.getServer().getPlayerList().getPlayer(owner);
+        if (foeOf != null && foeOf.level() == level && !foeOf.isCreative() && !foeOf.isSpectator()) {
+            if (mob instanceof NeutralMob neutral) {
+                neutral.setPersistentAngerTarget(owner);
+                neutral.startPersistentAngerTimer();
+            }
+            mob.setTarget(foeOf);
+        }
         QuestFoeAi.track(mob, t.role());  // Part 5: side-steps, keeps distance, specials with a body tell
         return mob;
     }
