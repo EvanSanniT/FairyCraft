@@ -29,7 +29,7 @@ public enum School {
             "Macao Conbolt",
             "Purple Flare",
             "E43 · Macao faces Wakaba.",
-            "Move 1: violet flame bullets at one foe. Move 2: a net of fire traps foes around you."),
+            "Move 1: a big blast of fire at one foe. Move 2: a net of fire traps foes around you."),
     WIND(
             Path.CASTER,
             "Wind",
