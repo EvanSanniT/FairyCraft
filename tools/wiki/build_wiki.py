@@ -7,7 +7,7 @@
 Nothing on the wiki is typed in twice: the guide comes from guidebook/en_us.json (the in-game Guidebook), and spells,
 quests, armour and recipes come from the data files the game loads. Commands come from docs/COMMANDS.md and the
 install steps from docs/PLAYER-GUIDE.md. Left out on purpose, so players can find them: where Lost Magic is, and the
-hidden quest people.
+hidden quest people. It also never links to the repository (Evan, Dec 22).
 """
 import collections
 import html
@@ -22,7 +22,6 @@ HERE = Path(__file__).resolve().parent
 ASSETS = ROOT / "common/src/main/resources/assets/arcaneguilds"
 DATA = ROOT / "common/src/main/resources/data/arcaneguilds"
 JAVA = ROOT / "common/src/main/java/com/arcaneguilds"
-REPO = "https://github.com/EvanSanniT/FairyCraft"
 
 RARITIES = ["common", "uncommon", "rare", "epic", "legendary"]
 PATHS = {"caster": "Caster", "holder": "Holder", "transformation": "Transformation", "misc": "One of a kind"}
@@ -511,9 +510,10 @@ def install_steps():
     part = text.split("## Install\n", 1)[1].split("\n## ", 1)[0]
     steps = []
     for s in re.findall(r"^\d+\. (.+)$", part, re.M):
-        s = rich(s)
-        s = re.sub(r"\[(.+?)\]\((.+?)\)", lambda m: '<a href="%s">%s</a>' % (
-            m.group(2).replace("../releases/README.md", f"{REPO}/tree/main/releases"), m.group(1)), s)
+        if "releases/" in s:  # The wiki never points at the repository (Evan, Dec 22).
+            s = ("Get the newest FairyCraft ZIP from whoever invited you to the server. Its name ends in "
+                 "`NeoForge-CurseForge.zip`. Don't unzip it.")
+        s = re.sub(r"\[(.+?)\]\((.+?)\)", r'<a href="\2">\1</a>', rich(s))
         steps.append(f"<li>{re.sub(r'[*][*](.+?)[*][*]', r'<b>\1</b>', s)}</li>")
     return f"<ol class=steps>{''.join(steps)}</ol>"
 
@@ -546,6 +546,8 @@ def build(out):
                   "</details>" for g, a in groups.items())
     page = (HERE / "page.html").read_text(encoding="utf-8").replace("{{nav}}", nav).replace(
         "{{pages}}", "\n".join(site.pages))
+    if re.search(r"github|evansannit|bmichel", page + (HERE / "wiki.js").read_text() + (HERE / "wiki.css").read_text(), re.I):
+        raise SystemExit("The wiki must not point at the repository or its owners")
     if re.search(r"\{(key|fact):", page):
         raise SystemExit("A key or fact was left unfilled")
     ids = re.findall(r'\bid="?([\w-]+)', page)
