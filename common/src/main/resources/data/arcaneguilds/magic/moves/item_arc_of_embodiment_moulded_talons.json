@@ -21,7 +21,8 @@
     "duration_ticks": 14,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "hunt"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_moulded_talons",

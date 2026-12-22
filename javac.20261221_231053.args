@@ -1,8 +1,8 @@
 -Xmaxerrs
-5000
+9000
 -d
 /tmp/jc
 -proc:none
 -sourcepath
 common/src/main/java:/tmp/stub
-common/src/main/java/com/arcaneguilds/magic/client/LookScenes.java
+common/src/main/java/com/arcaneguilds/core/command/ModCommands.java

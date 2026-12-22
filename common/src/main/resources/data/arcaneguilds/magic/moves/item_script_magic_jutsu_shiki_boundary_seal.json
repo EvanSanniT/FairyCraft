@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
+  "cost": 9,
+  "cooldown_ticks": 25,
   "damage": 3,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "effects": "weakness:100:0,slowness:100:1",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "shove"
   },
   "fx": {
     "preset": "arcaneguilds:item_script_magic_jutsu_shiki_boundary_seal",

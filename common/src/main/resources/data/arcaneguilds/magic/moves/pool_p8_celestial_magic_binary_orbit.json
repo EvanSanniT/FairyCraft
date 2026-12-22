@@ -1,0 +1,35 @@
+{
+  "title": "Celestial Magic: Binary Orbit",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "aimed_ground": true,
+    "effects": "weakness:38:0",
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:burst"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_celestial_magic_binary_orbit"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 2,
+  "cost": 5,
+  "damage": 14,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5
+}

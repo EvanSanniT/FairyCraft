@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 17,
+  "cost": 9,
+  "cooldown_ticks": 15,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -22,7 +22,8 @@
     "burn_ticks": 60,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "foresight"
   },
   "fx": {
     "preset": "arcaneguilds:item_solid_script_solid_script_read_ahead",

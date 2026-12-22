@@ -1,0 +1,35 @@
+{
+  "title": "Ice-Make: Knuckle",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "kind": "lane_cut",
+    "knockback": 1.25,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:strike",
+    "vertical_push": 0.18,
+    "technique": "counter"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_knuckle"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 1,
+  "cost": 4,
+  "damage": 10,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1
+}

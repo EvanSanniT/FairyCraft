@@ -1,0 +1,38 @@
+{
+  "title": "Tracer Round",
+  "school": "arcaneguilds:guns_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "glowing:100:0",
+    "per_tick_fx": true,
+    "scroll_chest": "temple_chest",
+    "speed": 2.75,
+    "type": "arcaneguilds:projectile"
+  },
+  "fx": {
+    "seal": "guns_magic",
+    "tint": "#F3C982",
+    "preset": "arcaneguilds:pool_p8_tracer_round"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "slot": 1,
+  "cost": 4,
+  "damage": 8,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 28,
+  "radius": 0,
+  "max_targets": 1
+}

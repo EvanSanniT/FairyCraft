@@ -1,28 +1,29 @@
 {
   "title": "Crash: Split Horizon",
   "school": "arcaneguilds:crash",
-  "slot": 3,
+  "slot": 1,
   "role": "single_target",
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 6,
-  "cooldown_ticks": 25,
+  "cost": 5,
+  "cooldown_ticks": 30,
   "damage": 13,
   "range": 8,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
+    "break_guard": true,
+    "knockback": 0.3,
+    "ladder_rank": "S",
+    "scroll_chest": "temple_chest",
+    "step412": true,
+    "stop_offset": 1.4,
     "type": "arcaneguilds:dash",
     "width": 0.7,
-    "stop_offset": 1.4,
-    "knockback": 0.3,
-    "break_guard": true,
-    "step412": true,
-    "ladder_rank": "S",
-    "scroll_chest": "temple_chest"
+    "technique": "split"
   },
   "fx": {
     "seal": "script_magic",

@@ -1,24 +1,25 @@
 {
   "title": "Shatter Line",
   "school": "arcaneguilds:crash",
-  "slot": 4,
+  "slot": 2,
   "role": "aoe",
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 7,
-  "cooldown_ticks": 28,
-  "damage": 10,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 3,
+  "cost": 5,
+  "cooldown_ticks": 70,
+  "damage": 16,
+  "range": 21,
+  "radius": 1,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.7,
+    "break_guard": true,
     "pierce": true,
-    "break_guard": true
+    "type": "arcaneguilds:lane",
+    "width": 1,
+    "technique": "pierce"
   },
   "fx": {
     "preset": "arcaneguilds:shatter_line",

@@ -6,23 +6,27 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
-  "damage": 11,
-  "range": 24,
+  "cost": 5,
+  "cooldown_ticks": 30,
+  "damage": 6,
+  "range": 19,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 40,
-    "slow_amp": 0,
-    "step412": true,
+    "count": 2,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "max_hits_per_target": 2,
+    "per_tick_fx": true,
+    "pierce": true,
+    "reset_immunity": true,
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "speed": 1.65,
+    "spread_rad": 0.24,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
+    "technique": "flank"
   },
   "fx": {
     "seal": "ice_make",

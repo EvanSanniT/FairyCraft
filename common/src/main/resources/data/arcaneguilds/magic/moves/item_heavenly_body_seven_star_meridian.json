@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 16,
+  "cost": 13,
+  "cooldown_ticks": 10,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -21,7 +21,8 @@
     "damped_motion": 0.2,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_heavenly_body_seven_star_meridian",

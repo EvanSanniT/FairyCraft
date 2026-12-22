@@ -57,7 +57,10 @@ public final class QuestBridge {
         String name = victim.hasCustomName() ? victim.getCustomName().getString() : "";
         boolean boss = q.tasks().stream().anyMatch(t -> t.role() == QuestCatalog.Role.BOSS && t.target().equals(type)
                 && (t.name().isBlank() || t.name().equals(name)));
-        if (boss) for (var m : Party.nearby(owner)) award(m, "quest_boss");
+        if (boss) for (var m : Party.nearby(owner)) {
+            award(m, "quest_boss");
+            com.arcaneguilds.guild.MagicRequests.onQuestBossDefeated(m, PlayerStore.INSTANCE.magic(m).schoolId());
+        }
     }
 
     /** Every few seconds: ranks and prestiges reached. A prestige means every rank was passed. */

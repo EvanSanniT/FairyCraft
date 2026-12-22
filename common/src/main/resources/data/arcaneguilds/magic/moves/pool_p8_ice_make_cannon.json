@@ -1,0 +1,35 @@
+{
+  "title": "Ice-Make: Cannon",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "per_tick_fx": true,
+    "projectile_blast_radius": 3,
+    "scroll_chest": "temple_chest",
+    "speed": 1.5,
+    "type": "arcaneguilds:projectile",
+    "technique": "steady"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_cannon"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 1,
+  "cost": 6,
+  "damage": 16,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 15
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1
+}

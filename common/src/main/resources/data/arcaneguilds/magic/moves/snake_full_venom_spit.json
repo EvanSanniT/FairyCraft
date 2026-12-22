@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 18,
   "damage": 10,
   "range": 22,
   "radius": 0,
@@ -20,7 +20,8 @@
     "speed": 2.4,
     "width": 0.35,
     "effects": "poison:40:0",
-    "form_only": true
+    "form_only": true,
+    "technique": "poison"
   },
   "fx": {
     "preset": "arcaneguilds:snake_full_venom_spit",

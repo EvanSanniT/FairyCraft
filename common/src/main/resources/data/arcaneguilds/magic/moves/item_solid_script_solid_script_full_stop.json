@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 17,
+  "cost": 13,
+  "cooldown_ticks": 10,
   "damage": 14,
   "range": 16,
   "radius": 0,
@@ -21,7 +21,8 @@
     "knockback": 0.4,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "crush"
   },
   "fx": {
     "preset": "arcaneguilds:item_solid_script_solid_script_full_stop",

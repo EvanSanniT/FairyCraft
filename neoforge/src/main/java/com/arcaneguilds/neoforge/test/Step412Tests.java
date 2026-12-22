@@ -74,11 +74,20 @@ public class Step412Tests {
                 ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));
         var chest = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .create(LootContextParamSets.CHEST);
-        var drops = dungeon.getRandomItems(chest, 412);
-        var waveB = drops.stream().map(SpellScrollItem::moveId).map(MagicKits::def).filter(move -> move != null)
-                .filter(move -> move.behavior().flag("step412", false)).toList();
-        h.assertTrue(waveB.size() == 1 && waveB.getFirst().behavior().text("scroll_chest", "").equals("common_chest"),
-                "The vanilla dungeon table gives a Wave B scroll with the correct fixed source");
+        boolean waveB = false, part8 = false;
+        for (int seed = 412; seed < 476 && !(waveB && part8); seed++) {
+            var scrolls = dungeon.getRandomItems(chest, seed).stream()
+                    .map(SpellScrollItem::moveId).map(MagicKits::def).filter(move -> move != null)
+                    .filter(move -> move.behavior().flag("step412", false)
+                            || move.id().startsWith("arcaneguilds:pool_p8_")).toList();
+            h.assertTrue(scrolls.size() == 1, "Exactly one pool scroll per dungeon roll");
+            var scroll = scrolls.getFirst();
+            h.assertTrue(scroll.behavior().text("scroll_chest", "").equals("common_chest"),
+                    "Dungeon drops match the assigned chest group");
+            if (scroll.behavior().flag("step412", false)) waveB = true;
+            else part8 = true;
+        }
+        h.assertTrue(waveB && part8, "Dungeon loot includes both Wave B and Part 8 scrolls");
         h.succeed();
     }
 

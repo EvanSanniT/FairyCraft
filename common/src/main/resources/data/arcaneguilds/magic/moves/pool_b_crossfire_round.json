@@ -1,28 +1,28 @@
 {
-  "title": "Crossfire Round",
+  "title": "Powder Keg Round",
   "school": "arcaneguilds:guns_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 10,
+  "cost": 4,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 25,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "knockback": 0.6,
-    "duration_ticks": 10,
-    "step412": true,
+    "effects": "glowing:50:0",
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "per_tick_fx": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "speed": 2.4,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
+    "technique": "keg"
   },
   "fx": {
     "seal": "guns_magic",

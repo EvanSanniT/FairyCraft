@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 35,
+  "cost": 9,
+  "cooldown_ticks": 31,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "self_effects": "speed:60:1",
     "form_only": true,
-    "damage_reduction": 0.32
+    "damage_reduction": 0.32,
+    "technique": "shed"
   },
   "fx": {
     "preset": "arcaneguilds:snake_full_shed_skin",

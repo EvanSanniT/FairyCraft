@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "self_effects": "speed:80:1,night_vision:200:0",
     "form_only": true,
-    "damage_reduction": 0.32
+    "damage_reduction": 0.32,
+    "technique": "float"
   },
   "fx": {
     "preset": "arcaneguilds:bat_full_night_wings",

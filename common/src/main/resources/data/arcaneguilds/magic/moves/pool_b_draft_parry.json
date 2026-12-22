@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
+  "cost": 11,
+  "cooldown_ticks": 20,
   "damage": 0,
   "range": 0,
   "radius": 3.5,
@@ -23,7 +23,8 @@
     "self_effects": "invisibility:80:0",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "phantom_lord/phantom_lord_master"
+    "scroll_quest": "phantom_lord/phantom_lord_master",
+    "technique": "guard"
   },
   "fx": {
     "seal": "wind",

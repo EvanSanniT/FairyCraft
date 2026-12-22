@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 28,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -20,7 +20,8 @@
     "speed": 2.4,
     "width": 0.35,
     "knockback": 0.5,
-    "form_only": true
+    "form_only": true,
+    "technique": "pierce"
   },
   "fx": {
     "preset": "arcaneguilds:gorilla_full_rock_hurl",

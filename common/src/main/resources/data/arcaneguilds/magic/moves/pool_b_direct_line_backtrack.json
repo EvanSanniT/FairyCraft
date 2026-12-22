@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "trail"
   },
   "fx": {
     "seal": "teleport",

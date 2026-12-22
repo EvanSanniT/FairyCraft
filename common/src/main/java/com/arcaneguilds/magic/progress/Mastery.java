@@ -175,6 +175,14 @@ public final class Mastery {
      * kept on the mage's saved data, so practice casts count too.
      */
     public static void onHit(ServerPlayer p, MoveDef m, long now) {
+        onHit(p, m, now, "");
+    }
+
+    /**
+     * Step 4.18: target-aware mastery hit. Non-empty {@code targetTypeId} applies {@link AntiFarm}
+     * repeat falloff (halve each repeat, floor 10%, accumulated fractionally so 10 hits grant 1 use).
+     */
+    public static void onHit(ServerPlayer p, MoveDef m, long now, String targetTypeId) {
         if (p == null || m == null) return;
         MagicData d = PlayerStore.INSTANCE.magic(p);
         if (!d.hasChosen() || !m.school().equals(d.schoolId())) return;
@@ -183,7 +191,14 @@ public final class Mastery {
         Long last = seen.get(m.id());
         if (!counts(last, now, m.cooldownTicks())) return;
         seen.put(m.id(), now);
-        addUses(p, d, m, 1);
+        if (targetTypeId == null || targetTypeId.isBlank()) {
+            addUses(p, d, m, 1);
+            return;
+        }
+        long day = p.server != null ? p.server.overworld().getGameTime() / 24000L : 0L;
+        double mult = AntiFarm.lastHitMult(p.getUUID(), day, targetTypeId);
+        int earned = AntiFarm.addMasteryCredit(p.getUUID(), m.id(), mult);
+        if (earned > 0) addUses(p, d, m, earned);
     }
 
     /** Pure rule: a hit at {@code now} is a new use when the last counted one is a cooldown (at least 10 t) ago. */
@@ -198,6 +213,7 @@ public final class Mastery {
         d.setCollection(d.collection().withUse(m.id(), after));
         int was = level(before), now = level(after);
         if (now <= was || p == null) return;
+        com.arcaneguilds.guild.MagicRequests.onMasteryLevel(p, now);
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
         banner(p, name + " reached " + label(now) + (now >= MAX_LEVEL ? " (mastered)" : ""));
         for (var l : LISTENERS) l.onLevel(p, d, m, now);

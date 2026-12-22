@@ -5,4 +5,4 @@
 -proc:none
 -sourcepath
 common/src/main/java:/tmp/stub
-common/src/main/java/com/arcaneguilds/magic/Casting.java
+common/src/main/java/com/arcaneguilds/guild/MagicRequests.java

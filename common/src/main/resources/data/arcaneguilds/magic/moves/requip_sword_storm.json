@@ -3,24 +3,22 @@
   "school": "arcaneguilds:sword_magic",
   "slot": 2,
   "role": "aoe",
-  "shape": "bolt",
+  "shape": "rain",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 24,
-  "damage": 12,
-  "range": 18,
-  "radius": 0,
+  "cost": 6,
+  "cooldown_ticks": 60,
+  "damage": 19,
+  "range": 14,
+  "radius": 4,
   "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "count": 5,
-    "spread_rad": 0.22,
-    "speed": 2.0,
-    "width": 0.35,
-    "duration_ticks": 12
+    "type": "arcaneguilds:rain",
+    "wave_interval_ticks": 4,
+    "waves": 5,
+    "technique": "split"
   },
   "fx": {
     "preset": "arcaneguilds:requip_sword_storm",

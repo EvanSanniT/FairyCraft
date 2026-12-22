@@ -20,7 +20,8 @@
     "width": 0.65,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "turn"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_reflected_thought",

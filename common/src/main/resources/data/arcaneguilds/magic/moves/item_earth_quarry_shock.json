@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 10,
-  "cooldown_ticks": 28,
+  "cost": 11,
+  "cooldown_ticks": 26,
   "damage": 12,
   "range": 18,
   "radius": 0,
@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "ground"
   },
   "fx": {
     "preset": "arcaneguilds:item_earth_quarry_shock",

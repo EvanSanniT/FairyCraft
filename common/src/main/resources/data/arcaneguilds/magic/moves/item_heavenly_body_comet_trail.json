@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 9,
+  "cooldown_ticks": 17,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "trail"
   },
   "fx": {
     "preset": "arcaneguilds:item_heavenly_body_comet_trail",

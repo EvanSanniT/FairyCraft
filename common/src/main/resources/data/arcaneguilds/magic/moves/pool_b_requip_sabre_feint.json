@@ -6,22 +6,21 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
-  "damage": 16,
-  "range": 14,
+  "cost": 4,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 6,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.7,
-    "duration_ticks": 12,
-    "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "loke/spirits_trial"
+    "scroll_quest": "loke/spirits_trial",
+    "step412": true,
+    "stop_offset": 0.7,
+    "type": "arcaneguilds:dash",
+    "technique": "feint"
   },
   "fx": {
     "seal": "sword_magic",

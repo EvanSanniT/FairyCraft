@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 23,
+  "cost": 7,
+  "cooldown_ticks": 29,
   "damage": 6,
   "range": 24,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "technique": "turn"
   },
   "fx": {
     "seal": "seith_magic",

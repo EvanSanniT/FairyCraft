@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 25,
+  "cost": 9,
+  "cooldown_ticks": 22,
   "damage": 9,
   "range": 0,
   "radius": 3.5,
@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "effects": "blindness:40:0",
-    "form_only": true
+    "form_only": true,
+    "technique": "blind"
   },
   "fx": {
     "preset": "arcaneguilds:mephit_full_smoke_burst",

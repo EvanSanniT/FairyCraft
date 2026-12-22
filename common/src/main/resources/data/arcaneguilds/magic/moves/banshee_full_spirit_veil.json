@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 35,
+  "cost": 9,
+  "cooldown_ticks": 31,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "projectile_cut": 0.5,
     "form_only": true,
-    "damage_reduction": 0.26
+    "damage_reduction": 0.26,
+    "technique": "veil"
   },
   "fx": {
     "preset": "arcaneguilds:banshee_full_spirit_veil",

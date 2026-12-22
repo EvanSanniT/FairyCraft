@@ -1,0 +1,37 @@
+{
+  "title": "Card Magic: Double Down",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "follow_up_damage": 5,
+    "per_tick_fx": true,
+    "scroll_chest": "deep_chest",
+    "speed": 2.3,
+    "type": "arcaneguilds:projectile",
+    "width": 0.42,
+    "technique": "double_down"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_double_down"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 1,
+  "cost": 5,
+  "damage": 7,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 15,
+  "radius": 0,
+  "max_targets": 1
+}

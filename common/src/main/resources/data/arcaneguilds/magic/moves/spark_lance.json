@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 28,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -20,10 +20,11 @@
     "width": 0.9,
     "stop_offset": 1.0,
     "duration_ticks": 10,
-    "self_effects": "speed:60:1"
+    "self_effects": "speed:60:1",
+    "technique": "pierce"
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_body",
+    "preset": "arcaneguilds:spark_lance",
     "seal": "lightning"
   },
   "element": "lightning",

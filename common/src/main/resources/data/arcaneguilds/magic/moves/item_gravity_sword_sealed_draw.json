@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 17,
+  "cost": 13,
+  "cooldown_ticks": 10,
   "damage": 12,
   "range": 18,
   "radius": 0,
@@ -25,7 +25,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_sealed_draw",

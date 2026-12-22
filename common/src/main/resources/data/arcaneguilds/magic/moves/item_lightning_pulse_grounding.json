@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
+  "cost": 7,
+  "cooldown_ticks": 25,
   "damage": 10,
   "range": 0,
   "radius": 3.2,
@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "brace"
   },
   "fx": {
     "preset": "arcaneguilds:item_lightning_pulse_grounding",

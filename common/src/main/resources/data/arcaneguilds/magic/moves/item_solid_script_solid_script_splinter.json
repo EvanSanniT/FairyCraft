@@ -21,7 +21,8 @@
     "knockback": 0.4,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "flank"
   },
   "fx": {
     "preset": "arcaneguilds:item_solid_script_solid_script_splinter",

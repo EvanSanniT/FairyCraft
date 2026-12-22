@@ -1,0 +1,36 @@
+{
+  "title": "Requip: Twin Scabbards",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "duration_ticks": 38,
+    "plates": 2,
+    "scroll_chest": "deep_chest",
+    "self_effects": "speed:25:0",
+    "type": "arcaneguilds:aura",
+    "technique": "catch_shot"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_twin_scabbards"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 2,
+  "cost": 8,
+  "damage": 0,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

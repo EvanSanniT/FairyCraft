@@ -1,0 +1,32 @@
+{
+  "title": "Ice-Make: Wall",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "hits": 3,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:wall"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_wall"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 14,
+  "damage": 0,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 20
+  },
+  "shape": "wall",
+  "role": "defensive",
+  "range": 2,
+  "radius": 1.6,
+  "max_targets": 1
+}

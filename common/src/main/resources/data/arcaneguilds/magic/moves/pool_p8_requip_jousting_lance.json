@@ -1,0 +1,35 @@
+{
+  "title": "Requip: Jousting Lance",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "knockback": 1.25,
+    "rush_speed": 1.4,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:dash",
+    "technique": "stride"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_jousting_lance"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 1,
+  "cost": 8,
+  "damage": 15,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1
+}

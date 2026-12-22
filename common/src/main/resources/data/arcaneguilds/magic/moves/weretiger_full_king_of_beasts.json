@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 25,
+  "cost": 11,
+  "cooldown_ticks": 23,
   "damage": 13.5,
   "range": 0,
   "radius": 3.5,
@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "stun_ticks": 10,
-    "form_only": true
+    "form_only": true,
+    "technique": "guard"
   },
   "fx": {
     "preset": "arcaneguilds:weretiger_full_king_of_beasts",

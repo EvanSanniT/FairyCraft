@@ -1,0 +1,38 @@
+{
+  "title": "Covering Fire",
+  "school": "arcaneguilds:guns_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "weakness:55:0",
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:lane",
+    "width": 1.3,
+    "technique": "cover"
+  },
+  "fx": {
+    "seal": "guns_magic",
+    "tint": "#F3C982",
+    "preset": "arcaneguilds:pool_p8_covering_fire"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "slot": 2,
+  "cost": 4,
+  "damage": 11,
+  "cooldown_ticks": 70,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "lane",
+  "role": "aoe",
+  "range": 23,
+  "radius": 1.3,
+  "max_targets": 5
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Gottfried",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:lane",
+    "width": 1.6,
+    "technique": "unison"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_gottfried"
+  },
+  "source": {
+    "canon": true
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 2,
+  "cost": 5,
+  "damage": 21,
+  "cooldown_ticks": 70,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 18
+  },
+  "shape": "lane",
+  "role": "aoe",
+  "range": 24,
+  "radius": 1.6,
+  "max_targets": 6
+}
