@@ -14,7 +14,7 @@
   "fx": {
     "seal": "ice_make",
     "tint": "#A9B7BF",
-    "preset": "arcaneguilds:rhino_full_quake_stomp"
+    "preset": "arcaneguilds:pool_c_permafrost_stomp"
   },
   "source": {
     "canon": false

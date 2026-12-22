@@ -2263,11 +2263,18 @@ public final class SpellMotions {
                 part(GEM, 0, .8, 0, 0, 1, 0, age * .4, .35 * left, .35 * left, .5 * left, st.hard);
             }
             case "drop" -> {
+                // Something heavy falling on the spot: 0 an anvil, 1 a stacked totem pole, 2 a heap of dolls.
                 double w = Math.min(1, u * 3.2), y = 4.5 * (1 - w * w) + .1, k = s * left;
-                part(BOX, 0, y + 1.15 * k, 0, 0, 0, 1, 0, 1.0 * k, .5 * k, 2.0 * k, st.hard);
-                part(FANG, 0, y + 1.15 * k, .9 * k, 0, 0, 1, 0, 1.8 * k, 1.1 * k, 1.2 * k, st.hard);
-                part(BOX, 0, y + .7 * k, 0, 0, 0, 1, 0, .6 * k, .5 * k, 1.0 * k, st.accent);
-                part(BOX, 0, y + .25 * k, 0, 0, 0, 1, 0, 1.2 * k, .4 * k, 1.6 * k, st.hard);
+                if (v == 1) for (int i = 0; i < n; i++) doll(0, y + (.45 + .8 * i) * k, 0, i % 2 == 0 ? .3 : -.3, 1, 1.9 * k, i);
+                else if (v == 2) for (int i = 0; i < n; i++) {
+                    double q = Math.clamp(u * 3.2 - .12 * i, 0, 1), a = i * 2.399, d = i == n - 1 ? 0 : r * .16 * Math.sqrt(i + 1);
+                    if (q > 0) doll(Math.cos(a) * d, 4.5 * (1 - q * q) + (.35 + (i * 2 / n) * .7) * k, Math.sin(a) * d, Math.cos(a + 1), Math.sin(a + 1), 1.4 * k, i);
+                } else {
+                    part(BOX, 0, y + 1.15 * k, 0, 0, 0, 1, 0, 1.0 * k, .5 * k, 2.0 * k, st.hard);
+                    part(FANG, 0, y + 1.15 * k, .9 * k, 0, 0, 1, 0, 1.8 * k, 1.1 * k, 1.2 * k, st.hard);
+                    part(BOX, 0, y + .7 * k, 0, 0, 0, 1, 0, .6 * k, .5 * k, 1.0 * k, st.accent);
+                    part(BOX, 0, y + .25 * k, 0, 0, 0, 1, 0, 1.2 * k, .4 * k, 1.6 * k, st.hard);
+                }
                 double g = (u - .3) / .7;
                 splash(0, 0, 0, g, r, 12);
                 if (g > 0) for (int i = 0; i < (low ? 4 : 9); i++) {

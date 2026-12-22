@@ -14,7 +14,7 @@
   "fx": {
     "seal": "wind",
     "tint": "#D8F2E8",
-    "preset": "arcaneguilds:pool_b_giant_basin_slam"
+    "preset": "arcaneguilds:pool_c_pressure_drop"
   },
   "source": {
     "canon": false

@@ -14,7 +14,7 @@
   "fx": {
     "seal": "lightning",
     "tint": "#FFE9A0",
-    "preset": "arcaneguilds:vulcan_full_thunder_clap"
+    "preset": "arcaneguilds:pool_c_thunder_drum"
   },
   "source": {
     "canon": false

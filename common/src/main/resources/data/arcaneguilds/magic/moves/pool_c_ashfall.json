@@ -15,7 +15,7 @@
   "fx": {
     "seal": "fire",
     "tint": "#A39C96",
-    "preset": "arcaneguilds:gargoyle_full_rubble_storm"
+    "preset": "arcaneguilds:pool_c_ashfall"
   },
   "source": {
     "canon": false

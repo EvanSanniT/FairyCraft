@@ -14,7 +14,7 @@
   "fx": {
     "seal": "lightning",
     "tint": "#FFE14A",
-    "preset": "arcaneguilds:item_titan_titan_knuckle"
+    "preset": "arcaneguilds:pool_c_static_palm"
   },
   "source": {
     "canon": false
