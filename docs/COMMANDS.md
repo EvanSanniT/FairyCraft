@@ -88,6 +88,24 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/titles` | Every title you have earned. |
+| `/season` | This week's theme, the season, and your Season Marks. |
+| `/season top` | The ten mages with the most Season Marks. |
+| `/cup` | The Magnolia Magic Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
+| `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC). |
+| `/cup leave` | Leaves before it starts. |
+| `/request` | The Player Request Board. |
+| `/request post <item> <count> <jewel>` | Asks other players for items. The Jewel is taken now and held until someone fills it, or returned after 7 days. |
+| `/request fill <id>` | Hands the items in from your inventory and takes the Jewel. Only plain items count. |
+| `/request cancel <id>` | Takes your request down and returns the Jewel (staff: anyone's). |
+| `/saints` | The Saints' Register: the Ten Wizard Saints. |
+| `/saints claim` | Takes the best empty seat (Prestige V, after beating the Underworld King). |
+| `/saints challenge <seat>` | Calls out the holder of a seat. They have 7 days to answer. |
+| `/saints accept` | Answers a challenge for your seat: both of you are brought to the arena. |
+| `/saints resign` | Gives up your seat. |
+| `/trial` | Lists the five mastery trials, your best rank on each, and clears toward Breeze Jade. |
+| `/trial start <trial>` | Starts a solo mastery trial (`moving_targets`, `hold_the_line`, `long_dash`, `combo_chain`, `against_the_clock`). |
+| `/trial leave` | Leaves your running mastery trial and clears its entities. |
 | `/ah` | The auction house: buy what other players are selling. Tabs filter by item type; the hopper sorts by newest, price, price per item, item type or ending soon. A click asks before it buys. |
 | `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time. |
 | `/ah sell <price> <count>` | Sells only that many of the held stack; the price is for the lot. |
@@ -138,6 +156,12 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 
 | Command | What it does |
 |---|---|
+| `/cup open` | Opens a Cup now, starting in 5 minutes. Set the arena first: `/fc quest place cup_arena 24`. |
+| `/cup start` | Starts the open Cup at once. |
+| `/cup stop` | Calls the Cup off. |
+| `/saints remove <seat>` | Empties a Saint's seat. |
+| `/fc faces start` | Starts a Face countdown round you (Overworld). |
+| `/fc faces stop` | Stops it, with no pay and no pulse. |
 | `/zone` | Says what land you're standing in. |
 | `/zone create <name> <type> <from> <to>` | Makes a `safe` or `pvp` zone between two corners in your world (replaces a zone of that name). Guild land inside it goes back with a full refund. |
 | `/zone create <name> <type> radius <blocks>` | The same, a square around you, bedrock to sky. |

@@ -1,0 +1,9 @@
+{
+  "title": "Forest Saint",
+  "look": "village_elder",
+  "colour": "68B078",
+  "idle": [
+    "When a Wizard Saint asks a guild for help, the whole mountain listens.",
+    "An old flame never truly dies while someone still remembers it."
+  ]
+}

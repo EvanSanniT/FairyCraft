@@ -115,7 +115,7 @@ public final class LostSources {
     }
 
     public static boolean hasFlag(ServerPlayer p, String flag) {
-        return flag == null || p.getTags().contains(FLAG + flag);
+        return flag == null || p.getTags().contains(FLAG + flag) || com.arcaneguilds.quest.Quests.flag(p, flag);
     }
 
     public static void setFlag(ServerPlayer p, String flag) {

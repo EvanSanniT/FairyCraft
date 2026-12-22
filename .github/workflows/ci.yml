@@ -677,3 +677,40 @@ jobs:
             ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/
             ${{ matrix.loader }}/run-bench/logs/latest.log
           if-no-files-found: warn
+
+  # Pictures of the Face countdown and the mastery trials, on the branch that builds them.
+  events-pictures:
+    needs: build
+    if: (github.head_ref || github.ref_name) == 'claude/project-thread-esmzyt'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Headless OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick
+      - name: Take the pictures
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          FC_BENCH_EVENTS: '1'
+        run: |
+          mkdir -p neoforge/run-bench
+          printf '%s\n' version:3955 onboardAccessibility:false pauseOnLostFocus:false tutorialStep:none \
+            joinedFirstServer:true skipMultiplayerWarning:true renderDistance:8 simulationDistance:8 maxFps:30 \
+            guiScale:2 narrator:0 soundCategory_master:0.0 > neoforge/run-bench/options.txt
+          timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :neoforge:runBenchClient --no-daemon
+      - name: Print the pictures
+        run: |
+          for f in neoforge/run-bench/screenshots/fairycraft-bench/auto/events/*.png; do
+            name=$(basename "$f" .png)
+            convert "$f" -quality 82 "$RUNNER_TEMP/$name.jpg"
+            echo "=====FCIMG $name====="
+            base64 -w0 "$RUNNER_TEMP/$name.jpg"
+            echo
+            echo "=====END $name====="
+          done

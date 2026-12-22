@@ -179,7 +179,7 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 
 | Step | What | Built by |
 |---|---|---|
-| 4.0 | Combat merge: Brad's fighting system + magic (**Brad**) | Brad (+ Codex, Sol High) |
+| 4.0 | Combat merge: scrapped (Evan, Dec 20 2026); counts as done | - |
 | 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Gemini |
 | 4.2 | Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Claude |
 | 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Claude |
@@ -193,9 +193,9 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 | 4.11 | Other quests II: world events, dungeons, side stories, hidden quests, landmarks and the YUNG / Dungeons and Taverns mods (5b); story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
 | 4.12 | Pools wave B: all to 20 | Codex (Sol High) |
 | 4.13 | Wardrobe and cosmetics; Requip armour drawn on the body | Gemini |
-| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini |
-| 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Gemini + Brad |
-| 4.16 | Pools wave C: all to 30 with Legendary moves | Codex (Sol High) |
+| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini + Claude (done) |
+| 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints | Claude (done), Brad for the world |
+| 4.16 | Pools wave C: all to 30 with Legendary moves. Done with the magic overhaul (every school has 30 or more) | Codex (Sol High) |
 | 4.17 | Spell look revamp II: every remaining school | Gemini |
 | 4.18 | Guild hooks, stats and top commands; Phase 4 balance | Claude |
 

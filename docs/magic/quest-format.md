@@ -48,9 +48,12 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `kill` | `target`: mob id, or `any` for any monster; `count` | The player kills that many. |
 | `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place; optional `scale` (float, sets `Attributes.SCALE`, clamped 0.25–4.0); optional `tint` (hex RGB like `"7CE8FF"`, glowing outline team colour + nameplate colour); optional `fx` (`"lightning"` for visual-only lightning strikes that never damage or change terrain) | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
+| `craft` | `target`: item id; `count` | The player crafts them in a crafting grid (including shift-click) or assembles them at the Engineering Bench / Refinery while the quest is active. |
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count`; tutorial quests can add `target` (mob id) and `name` | The player lands that many spells. With a `target`, a glowing practice target stands in front of them until the step is done. |
 | `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book` or `guide`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, or opens a `/guide` topic. |
+| `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
+| `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
@@ -71,6 +74,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
 | `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
+| `cosmetics` | Wardrobe cosmetic ids unlocked via `Wardrobe.grant` (e.g. `["outfit_festival_haori"]`). |
 | `flags` | Story flags other systems read (`Quests.flag`). |
 | `title` | A title the player earns. Original titles need Evan's approval. |
 
@@ -120,6 +124,13 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **Oración Seis (`oracion_seis`):** *(spawn-only: `worth_woodsea`, `nirvana_ruins`, `nirvana_core`)*
 - **Edolas (`edolas_story`):** *(spawn-only, in Edolas: `edolas_forest_hideout`, `edolas_royal_city`)*. While a quest of this chapter is active, magic works in Edolas without an X-Ball; Mana only regenerates there after eating lacrima food.
 - **Tenrou Island (`tenrou`):** *(spawn-only: `tenrou_beach`, `tenrou_great_tree`, `tenrou_airship`)*
+- **X791 (`x791`):** `magnolia_windmill_hall`, `spirit_world_training_ground` *(spawn-only: `twilight_ogre_hall`)*
+- **Grand Magic Games (`grand_magic_games`):** `crocus_capital`, `sky_labyrinth`, `domus_flau_arena`, `eclipse_gate_plaza`
+- **Sun Village (`sun_village`):** `sun_village_hall`, `eternal_flame_altar` *(spawn-only: `sun_village_square`)*
+- **Mastery Trials (`Trials`):** `trial_ground` *(optional: if unset or more than 64 blocks away, trials run around the player with no teleport; staff place the Trial Master with `/fc quest npc trial_master`)*
+- **Side chapters (step 4.14):** `town_growth` (`magnolia_town_planner`), `guild_growth` (`guild_quartermaster`), and `lacrima_craft` (`lacrima_smith`) reuse `magnolia_guild_hall` and `kardia_cathedral`.
+- **Tartaros (`tartaros`):** `cube_shadow` *(spawn-only: `councillor_house`, `first_face_canyon`)*
+- **The arena (Magnolia Magic Cup and Wizard Saint duels):** `cup_arena`, the middle of the arena floor, set with radius 24. Until it is set, no Cup opens and Saint duels can't start.
 
 ## Side arcs, hidden givers and landmarks (step 4.11)
 
@@ -132,3 +143,10 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
 - A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
 - Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.
+
+## Weekly themes, seasons, the Cup and player requests (step 4.14)
+
+- **Weekly theme** (`SeasonRules.Theme`): one each UTC week. Daily, weekly and `repeatable` quests that fit it pay 50% more Jewel and 25% more XP. Story and side quests never change. In World in Peril Week, world events come twice as often.
+- **Season:** four weeks. Season Marks come from quests, world events, Face countdowns and the Cup. Five tiers pay once each.
+- **Magnolia Magic Cup** (`MagicCup`): Saturdays at 20:00 UTC, 4 to 16 mages. A restart during a Cup calls it off, and everyone is sent back to where they were when they log in.
+- **Player Request Board** (`PlayerRequests`): the Jewel is held from the moment a request is posted.

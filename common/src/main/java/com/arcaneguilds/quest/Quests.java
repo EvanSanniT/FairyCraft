@@ -34,11 +34,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.phys.AABB;
 
 import java.time.LocalDate;
@@ -90,8 +94,21 @@ public final class Quests {
             }
             return EventResult.pass();
         });
+        dev.architectury.event.events.common.PlayerEvent.CRAFT_ITEM.register((player, constructed, inventory) -> {
+            if (!(player instanceof ServerPlayer sp)) return;
+            ItemStack crafted = resolveCrafted(sp, constructed, inventory);
+            if (!crafted.isEmpty()) onCraft(sp, crafted);
+        });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
+        Seasons.init();                                                // step 4.14
+        Arena.init();
+        MagicCup.init();
+        PlayerRequests.init();
+        FaceCountdown.init();                                          // step 4.15
+        Saints.init();
+        for (TickEvent.Server t : List.<TickEvent.Server>of(Arena::tick, MagicCup::tick, PlayerRequests::tick,
+                FaceCountdown::tick, Saints::tick)) TickEvent.SERVER_POST.register(t);
         Lessons.init();
         TickEvent.SERVER_POST.register(QuestBridge::tick);
     }
@@ -117,6 +134,32 @@ public final class Quests {
 
     public static boolean flag(ServerPlayer p, String flag) {
         return log(p).getCompound("flags").contains(flag);
+    }
+
+    /** A title earned outside a quest (step 4.14), kept with the ones quests give. */
+    public static void grantTitle(ServerPlayer p, String title) {
+        if (flag(p, "title:" + title)) return;
+        var log = log(p);
+        var flags = log.getCompound("flags");
+        flags.putBoolean("title:" + title, true);
+        log.put("flags", flags);
+        store(p, log);
+        p.sendSystemMessage(Component.literal("New title: " + title).withStyle(ChatFormatting.GOLD));
+    }
+
+    public static void revokeTitle(ServerPlayer p, String title) {
+        if (!flag(p, "title:" + title)) return;
+        var log = log(p);
+        var flags = log.getCompound("flags");
+        flags.remove("title:" + title);
+        log.put("flags", flags);
+        store(p, log);
+    }
+
+    /** Every title a player has earned, in ABC order. */
+    public static List<String> titles(ServerPlayer p) {
+        return log(p).getCompound("flags").getAllKeys().stream().filter(k -> k.startsWith("title:"))
+                .map(k -> k.substring("title:".length())).sorted().toList();
     }
 
     /** The task counters of an active quest (empty when it isn't active). */
@@ -465,12 +508,16 @@ public final class Quests {
         // Evan (PR 159): repeatable chapters (job board, dailies, weeklies) pay full XP and Jewel on every new reset
         // stamp (falloff + catch-up still apply); story and side quests keep the halving repeat rule.
         double repeatMult = repeats ? 1.0 : QuestRating.repeatShare(runs);
-        long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult
-                * (repeats ? QuestRating.falloff(rating(p), q.rating()) : 1) * catchUp);
+        double falloff = repeats ? QuestRating.falloff(rating(p), q.rating()) : 1;
+        boolean themed = repeats && Seasons.theme().covers(q);        // step 4.14: this week's theme pays more
+        long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult * falloff * catchUp
+                * (themed ? SeasonRules.THEME_XP : 1));
+        int jewel = q.reward().jewel();
+        if (themed) jewel = Math.max(jewel, (int) Math.min(QuestRating.PAY_MAX, Math.round(jewel * SeasonRules.THEME_JEWEL)));
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
         if ((first || repeats) && r.jewel() > 0) {
-            com.arcaneguilds.land.Jewels.pay(p, r.jewel(), "FairyCraft: quest " + q.title());
+            com.arcaneguilds.land.Jewels.pay(p, jewel, "FairyCraft: quest " + q.title());
         }
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
@@ -494,7 +541,8 @@ public final class Quests {
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
         var paid = new StringBuilder();
         if (gained > 0) paid.append(" +").append(gained).append(" XP");
-        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(com.arcaneguilds.land.Jewels.amount(r.jewel()));
+        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(com.arcaneguilds.land.Jewels.amount(jewel));
+        if (themed) paid.append(" (").append(Seasons.theme().title).append(")");
         if (!first && !repeats) paid.append(" (repeat ").append(runs + 1).append(": ")
                 .append(Math.round(QuestRating.repeatShare(runs) * 100)).append("% XP, rewards only come once)");
         else if (catchUp > 1.01) paid.append(" (catch-up ").append(Math.round(catchUp * 100)).append("% XP)");
@@ -502,6 +550,7 @@ public final class Quests {
         if (first && !r.title().isBlank()) paid.append(" · title: ").append(r.title());
         if (!paid.isEmpty()) line.append(Component.literal(paid.toString()).withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(line);
+        if (kind != Kind.TUTORIAL) Seasons.add(p, SeasonRules.marksFor(repeats, first, q.size(), falloff, themed));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
         ModNetwork.sync(p);
         changed(p);
@@ -599,10 +648,54 @@ public final class Quests {
         });
     }
 
+    /** Step 4.15: {@code player} was there when a keeper of the Cube fell ({@code king}: the Underworld King). */
+    public static void onGateBroken(ServerPlayer player, boolean king) {
+        if (!hasActive(player)) return;
+        forCurrent(player, TaskType.GATE, (q, at, t) -> {
+            if ("king".equals(t.target()) == king) advance(player, q, at, 1);
+        });
+    }
+
+    /** Step 4.15: {@code player} helped silence a Face. */
+    static void onFaceSilenced(ServerPlayer player) {
+        if (hasActive(player)) forCurrent(player, TaskType.FACE, (q, at, t) -> advance(player, q, at, 1));
+    }
+
     /** {@code player} completed this UTC week's server-wide hunt (from {@link com.arcaneguilds.core.launch.WeeklyBounty}). */
     public static void onWeeklyBountyDone(ServerPlayer player) {
         if (player == null || !hasActive(player)) return;
         forCurrent(player, TaskType.BOUNTY, (q, at, t) -> advance(player, q, at, t.need()));
+    }
+
+    /**
+     * Resolves the real crafted output stack on {@code PlayerEvent.CRAFT_ITEM}. Shift-clicks can arrive after
+     * {@code moveItemStackTo} drains {@code constructed}; because {@code checkTakeAchievements} runs before the grid
+     * consumes ingredients, looking up the matching crafting recipe recovers the exact output count without doubling.
+     */
+    static ItemStack resolveCrafted(ServerPlayer sp, ItemStack constructed, net.minecraft.world.Container inventory) {
+        if (inventory instanceof net.minecraft.world.inventory.CraftingContainer cc) {
+            var input = cc.asCraftInput();
+            var match = sp.serverLevel().getRecipeManager()
+                    .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, sp.serverLevel());
+            if (match.isPresent()) {
+                ItemStack out = match.get().value().assemble(input, sp.registryAccess());
+                if (!out.isEmpty() && (constructed.isEmpty() || constructed.getCount() < out.getCount())) {
+                    return out;
+                }
+            }
+        }
+        return constructed;
+    }
+
+    /** {@code player} crafted {@code stack} in a crafting grid or assembled it at an Engineering Bench / Refinery. */
+    public static void onCraft(ServerPlayer player, ItemStack stack) {
+        if (player == null || stack == null || stack.isEmpty() || !hasActive(player)) return;
+        String craftedId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        int amount = Math.max(1, stack.getCount());
+        forCurrent(player, TaskType.CRAFT, (q, at, t) -> {
+            var targetRl = ResourceLocation.tryParse(t.target());
+            if (targetRl != null && targetRl.toString().equals(craftedId)) advance(player, q, at, amount);
+        });
     }
 
     interface Each {
@@ -715,7 +808,13 @@ public final class Quests {
         BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
         if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
         mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, level.getRandom().nextFloat() * 360, 0);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT, null);
+        // Never a baby or a chicken rider: a boss must have its full size.
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT,
+                mob instanceof Zombie ? new Zombie.ZombieGroupData(false, false) : null);
+        if (mob.isBaby()) mob.setBaby(false);
+        // Piglins and hoglins would turn into zombies outside the Nether, and lose the quest with them.
+        if (mob instanceof AbstractPiglin piglin) piglin.setImmuneToZombification(true);
+        if (mob instanceof Hoglin hoglin) hoglin.setImmuneToZombification(true);
         int partySize = 1;
         if (t.role() == QuestCatalog.Role.BOSS) {
             var sp = level.getServer().getPlayerList().getPlayer(owner);
@@ -743,6 +842,15 @@ public final class Quests {
             trackFx(mob);
         }
         level.addFreshEntity(mob);
+        // A neutral mob (zombified piglin, spider by day) comes for the quest's owner instead of standing about.
+        var foeOf = level.getServer().getPlayerList().getPlayer(owner);
+        if (foeOf != null && foeOf.level() == level && !foeOf.isCreative() && !foeOf.isSpectator()) {
+            if (mob instanceof NeutralMob neutral) {
+                neutral.setPersistentAngerTarget(owner);
+                neutral.startPersistentAngerTimer();
+            }
+            mob.setTarget(foeOf);
+        }
         QuestFoeAi.track(mob, t.role());  // Part 5: side-steps, keeps distance, specials with a body tell
         return mob;
     }
@@ -897,6 +1005,8 @@ public final class Quests {
             case DEFEAT -> "Defeat " + (t.name().isBlank() ? (t.need() > 1 ? t.need() + " " : "") + entityName(t.target()) : t.name());
             case COLLECT -> "Bring " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
                     .getDescription().getString();
+            case CRAFT -> "Craft " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
+                    .getDescription().getString();
             case REACH -> "Go to " + t.target().replace('_', ' ');
             case HIT -> "Land " + t.need() + " spells";
             case ACTION -> switch (t.target()) {
@@ -909,6 +1019,9 @@ public final class Quests {
                 default -> t.target().replace('_', ' ');
             };
             case RATING -> "Reach power rating " + t.count();
+            case GATE -> "king".equals(t.target()) ? "Defeat the Underworld King in the Cube"
+                    : t.need() == 1 ? "Break a gate of the Cube" : "Break " + t.need() + " gates of the Cube";
+            case FACE -> t.need() == 1 ? "Silence a Face" : "Silence " + t.need() + " Faces";
             case BOUNTY -> {
                 var hunt = com.arcaneguilds.core.launch.WeeklyBounty.current();
                 yield "Finish this week's bounty (" + hunt.count() + " " + hunt.name() + ")";
@@ -933,6 +1046,7 @@ public final class Quests {
         var catalog = QuestCatalog.active();
         t.put("quest_marks", marks(catalog, log));
         WorldEvents.writeHud(t);                                       // step 4.11: world event panel
+        FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return;
         int[] prog = log.getCompound("active").getIntArray(id);

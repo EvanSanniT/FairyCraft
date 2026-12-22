@@ -95,6 +95,8 @@ public final class LacrimaMachineBlock extends Block {
         take(player, core, tier.cores);
         take(player, ironBlock, tier.ironBlocks);
         give(player, engine, 1);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp)
+            com.arcaneguilds.quest.Quests.onCraft(sp, new ItemStack(engine));
         player.displayClientMessage(Component.translatable("engineering.arcaneguilds.assembled", engine.getDescription()), true);
         return true;
     }

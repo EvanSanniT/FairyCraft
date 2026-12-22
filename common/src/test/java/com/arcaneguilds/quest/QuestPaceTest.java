@@ -185,6 +185,11 @@ class QuestPaceTest {
     void arcBossesUseDistinctVanillaBasesWithScaleAndTint() {
         var bossBases = new java.util.HashSet<String>();
         for (var c : CATALOG.story()) {
+            if ("tartaros".equals(c.id())) {      // step 4.15: its boss is the King already in the Cube
+                assertTrue(CATALOG.quest("tartaros/the_underworld_king").tasks().stream()
+                        .anyMatch(t -> t.type() == QuestCatalog.TaskType.GATE && "king".equals(t.target())));
+                continue;
+            }
             var bossTask = CATALOG.quests(c).stream()
                     .flatMap(q -> q.tasks().stream())
                     .filter(t -> t.role() == QuestCatalog.Role.BOSS)
@@ -200,6 +205,6 @@ class QuestPaceTest {
             if ("battle_of_fairy_tail".equals(c.id()))
                 assertEquals("lightning", bossTask.fx(), "Lightning Heir should have visual-only lightning fx");
         }
-        assertEquals(11, bossBases.size(), "All 11 story arcs must have distinct boss bases");
+        assertEquals(14, bossBases.size(), "All 14 story arcs must have distinct boss bases");
     }
 }

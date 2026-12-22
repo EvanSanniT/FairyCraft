@@ -170,14 +170,12 @@ public final class Wardrobe {
         reg("cape_royal_herald", Category.CAPE, "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", 0xFFEDE4D2, 0xFF3666B5, false, 0);
         reg("cape_thunderbolt_drape", Category.CAPE, "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", 0xFF22222C, 0xFFF2C84B, false, 0);
         reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", 0xFF383542, 0xFF9E64E8, false, 0);
-        // TODO(step-4.14): wire Grand Champion Banner to weekly tournament / Grand Magic Games victory
-        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Tournament victory (step 4.14; /fc cosmetic give)", 0xFFF5F3EC, 0xFFD9A638, false, 0);
+        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Win the Magnolia Magic Cup", 0xFFF5F3EC, 0xFFD9A638, false, 0);
 
         // 3. 12 Original Chunky 3D Outfits
         reg("outfit_guild_tunic", Category.OUTFIT, "Magnolia Apprentice Tunic", "Join any guild", 0xFFEADCC2, 0xFF8C362D, false, 0);
         reg("outfit_alpine_parka", Category.OUTFIT, "Alpine Scout Parka", "Mt. Hakobe quest chapter", 0xFF536B82, 0xFFEDEFF2, false, 0);
-        // TODO(step-4.14): wire Harvest Festival Haori to town festival / seasonal event
-        reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Town festival event (step 4.14; /fc cosmetic give)", 0xFFF2B233, 0xFF2B3D75, false, 0);
+        reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Season Legend in the Season of the Harvest Festival", 0xFFF2B233, 0xFF2B3D75, false, 0);
         reg("outfit_astronomer_coat", Category.OUTFIT, "Starwatcher Coat", "Loke quest chapter clear", 0xFF24345C, 0xFFD9A84E, false, 0);
         // TODO(step-4.14): also unlock from River Skiff race
         reg("outfit_port_buccaneer", Category.OUTFIT, "Hargeon Sailor Coat", "Complete 3 guild job-board tasks", 0xFF264978, 0xFFF2EBDC, false, 0);
@@ -195,8 +193,7 @@ public final class Wardrobe {
         reg("aura_astral_cyan", Category.AURA_COLOUR, "Astral Mist", "Galuna / Loke star mark milestone", 0xFFD8FFFF, 0xFF58C8F0, false, 0);
         reg("aura_crimson_ember", Category.AURA_COLOUR, "Crimson Flame", "Defeat 3 quest bosses", 0xFFFFCEB8, 0xFFD83A3A, false, 0);
         reg("aura_royal_violet", Category.AURA_COLOUR, "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", 0xFFF4D4FF, 0xFF9A4CE0, false, 0);
-        // TODO(step-4.14): wire Breeze Jade to clearing 10 movement/mastery trials
-        reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Movement & mastery trials (step 4.14; /fc cosmetic give)", 0xFFE8FFE8, 0xFF52D088, false, 0);
+        reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Clear 10 mastery trials", 0xFFE8FFE8, 0xFF52D088, false, 0);
         reg("aura_starlight_ivory", Category.AURA_COLOUR, "Ivory Halo", "Reach Prestige II", 0xFFFFFFFF, 0xFFE6DCC0, false, 0);
         reg("aura_abyss_plum", Category.AURA_COLOUR, "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
 
