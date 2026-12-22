@@ -367,6 +367,12 @@ public final class LoadoutRules {
         return false;
     }
 
+    /** Staff test setups: loadout changes anywhere, on or off. */
+    public static void setBypass(ServerPlayer p, boolean on) {
+        if (on) BYPASS.add(p.getUUID());
+        else BYPASS.remove(p.getUUID());
+    }
+
     /** {@code /fc loadout bypass}: toggles swapping anywhere for an op; returns the new state. */
     public static boolean toggleBypass(ServerPlayer p) {
         if (BYPASS.remove(p.getUUID())) return false;
