@@ -18,6 +18,7 @@ final class Part8Combat {
 
     /** Runs each tick for every living player. */
     static void tick(ServerPlayer p, long time) {
+        SpellLingers.tick(p, time);
         var wish = WISHES.get(p.getUUID());
         if (wish == null) return;
         if (time >= wish.until()) WISHES.remove(p.getUUID());
@@ -30,6 +31,7 @@ final class Part8Combat {
 
     static void clear(ServerPlayer p) {
         WISHES.remove(p.getUUID());
+        SpellLingers.clear(p);
     }
 
     /** Straight Flush: each card that lands on the same foe hits harder than the one before. */
@@ -59,6 +61,9 @@ final class Part8Combat {
             });
             return true;
         }
+        if (key.equals("switch")) return SpellLingers.joker(ctx);
+        if (key.equals("orbit")) return SpellLingers.orbit(ctx);
+        if (key.equals("chart")) return SpellLingers.chart(ctx);
         if (key.equals("outer_edge")) {
             ctx.fx("strike", p.position(), p.position().add(ctx.flatDir()), 15, move.radius());
             for (var e : ctx.areaTargets(p.position(), move.radius(), java.util.List.of()))
@@ -163,7 +168,9 @@ final class Part8Combat {
                 for (var e : ctx.areaTargets(p.position(), 3, java.util.List.of()))
                     push(p, e, .5, 0, .12);
             }
-            case "frost_trail" -> ctx.addDelayed(ctx.eye().add(0, -.7, 0), 2.5, 4, ctx.now() + 10);
+            case "decoy" -> SpellLingers.decoy(ctx);
+            case "split_shot" -> SpellLingers.diamond(ctx);
+            case "recall" -> SpellLingers.dagger(ctx);
             case "jump" -> ctx.liftCaster(.45);
             case "vault" -> ctx.liftCaster(.32);
             case "spring" -> Casting.applyEffects(p, "jump_boost:55:1");
@@ -213,6 +220,7 @@ final class Part8Combat {
     static void contact(ServerPlayer p, LivingEntity e, MoveDef m) {
         if (!e.isAlive()) return;
         switch (m.behavior().text("technique", "")) {
+            case "recall" -> SpellLingers.stick(p, e, m);
             case "grapnel" -> {
                 Vec3 pull = e.position().subtract(p.position());
                 if (pull.length() > 3 && p.hasLineOfSight(e)) {
