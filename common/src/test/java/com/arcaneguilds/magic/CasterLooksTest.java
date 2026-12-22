@@ -27,6 +27,6 @@ class CasterLooksTest {
             assertTrue(seen.add(List.of(l.school(), l.kind(), l.count(), l.scale(), l.angle(), l.variant(), l.style())),
                     l.id() + " repeats another look");
         }
-        assertEquals(565, CasterLookTable.LOOKS.size());
+        assertEquals(567, CasterLookTable.LOOKS.size());
     }
 }

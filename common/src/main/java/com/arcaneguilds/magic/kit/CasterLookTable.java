@@ -290,6 +290,7 @@ public final class CasterLookTable {
             pool_b_ice_make_floor                            spokes     9  1.2    0 0
             pool_b_ice_make_gungnir                          spear      1  1.7    0 0
             pool_b_ice_make_heavy_knights                    ghosts     3  1.5    0 0
+            pool_p8_ice_make_clone                           ghosts     2  1.0    0 3
             pool_p8_ice_make_cannon                          ball       4  1.4    0 0
             pool_p8_ice_make_diamond_cage                    cage       6  1.1    0 1
             pool_p8_ice_make_fishnet                         cage      12  1.0    0 2
@@ -478,6 +479,8 @@ public final class CasterLookTable {
             solid_script_storm                               word       0  1.1    0 0 god_wind
             solid_script_thunder                             word       0  1.0    0 0 lightning
             solid_script_water                               word       0  1.1    0 0 water
+            @sword_magic iron
+            pool_p8_requip_dagger_recall                     needles    1  1.3    0 3
             @teleport spirit
             direct_line_ambush                               ghosts     2  1.1    0 1
             direct_line_blink_strike                         ghosts     3  1.1    0 1

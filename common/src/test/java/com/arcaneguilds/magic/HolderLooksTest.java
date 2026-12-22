@@ -27,6 +27,6 @@ class HolderLooksTest {
             assertTrue(seen.add(List.of(l.school(), l.kind(), l.count(), l.scale(), l.angle(), l.variant(), l.style())),
                     l.id() + " repeats another look");
         }
-        assertEquals(223, HolderLookTable.LOOKS.size());
+        assertEquals(227, HolderLookTable.LOOKS.size());
     }
 }

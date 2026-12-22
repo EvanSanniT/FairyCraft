@@ -68,6 +68,7 @@ public final class SpellMotions {
             GALE = mat("slayer_gale", Materials.Tile.WIND, 0xCFFFEE, 0x6FBFA6, 0xF2FFFA),
             BLACK_GALE = mat("slayer_black_gale", Materials.Tile.WIND, 0x3E6A60, 0x14231F, 0x80B9AA),
             HOLY = mat("slayer_holy", Materials.Tile.PORCELAIN, 0xFFFDF2, 0xCFC4EC, 0xFFFFFF),
+            GRIP = mat("spell_dagger_grip", Materials.Tile.HIDE, 0x7A4A2C, 0x4C2B1A, 0xB07A50),
             GOLD = mat("slayer_gold", Materials.Tile.PORCELAIN, 0xFFE08A, 0xC8912E, 0xFFFDF2),
             FANG_BONE = mat("slayer_fang", Materials.Tile.BONE, 0xFFF8E6, 0xCDBB98, 0xFFFFFF);
 
@@ -1100,6 +1101,11 @@ public final class SpellMotions {
                     double dx = x / z, dy = y / z;
                     if (v == 1) part(SPIKE, x, y, z - .6 * k, dx, dy, 1, age * .2, 1.5 * k, 1.5 * k, 1.2 * k, mat(i));
                     else if (v == 2) part(QUILL, x, y, z - .5 * k, dx, dy, 1, age * .5 + i, 1.4 * k, .4 * k, .9 * k, mat(i));
+                    else if (v == 3) { // a thrown dagger, point first: blade, guard and grip
+                        part(BLADE, 0, 0, z - .9 * k, 0, 0, 1, age * .6, 2.0 * k, 2.0 * k, 1.3 * k, st.hard);
+                        part(BOX, 0, 0, z - .9 * k, 0, 0, 1, age * .6, .62 * k, .16 * k, .14 * k, GOLD);
+                        part(ROD, 0, 0, z - 1.2 * k, 0, 0, 1, age * .6, .13 * k, .13 * k, .55 * k, GRIP);
+                    }
                     else part(SPIKE, x, y, z - .4 * k, dx, dy, 1, 0, .8 * k, .8 * k, .95 * k, mat(i));
                     puff(x - dx * .5, y - dy * .5, z - .8 * k, .34 * k, Math.PI / 2, i);
                     if (!low) puff(x - dx * .9, y - dy * .9, z - 1.2 * k, .24 * k, Math.PI / 2, i + 1);
