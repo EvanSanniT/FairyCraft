@@ -579,7 +579,7 @@ public final class CasterLookTable {
             item_wind_rising_harvest                         upper      1  1.2    0 2
             item_wind_scythe_draft                           wave       1  1.4   35 0
             item_wind_slipstream_step                        ghosts     3  1.0    0 0
-            item_wind_streamer_flick                         sash      12  1.0    0 0
+            item_wind_streamer_flick                         sash      12  1.4    0 0
             item_wind_whistling_dart                         needles    2  1.0    0 0
             item_wind_windbreak_sweep                        wave       3  1.2    5 0
             pool_b_crosswind_sweep                           breath    12  1.0   26 0
@@ -591,7 +591,7 @@ public final class CasterLookTable {
             pool_b_wind_funnel                               drill      3  1.2    0 2
             pool_b_wind_wall                                 wall       7  1.2    0 0
             razor_gust                                       rake       4  1.2   15 0
-            tailwind_veil                                    mantle     7  1.1    0 0
+            tailwind_veil                                    mantle     7  1.4    0 0
             vacuum_burst                                     ball       7  1.2    0 1
             wind_barrier                                     orbit      9  1.2    0 0
             """;

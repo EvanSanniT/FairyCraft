@@ -119,7 +119,7 @@ public final class HolderLookTable {
             card_gust_shuffle                                deal      10  1.0    0 2 wind
             card_healing_spring                              heal       8  1.0    0 0 water
             card_icicle                                      cards      3  0.9   10 0 ice
-            card_lucky_draw                                  deck       1  1.4    0 1 white
+            card_lucky_draw                                  deck       1  1.9    0 1 white
             card_magic_bind                                  deck       6  0.9    0 2 gloom
             card_magic_mirror_card                           cards      1  1.2    0 3 white
             card_magic_shield_card                           hand       5  1.1    0 0
@@ -181,7 +181,7 @@ public final class HolderLookTable {
             freeze_round                                     shot       1  1.0    0 0 ice
             frost_repeater_frost_spray                       shot       7  0.8   12 1 ice
             frost_repeater_ice_lock_round                    shot       1  1.1    0 2 ice
-            gale_rifle_tailwind_focus                        swift      6  1.1    0 0 wind
+            gale_rifle_tailwind_focus                        swift      6  1.5    0 0 wind
             gale_rifle_wind_piercer                          shot       5  1.0    0 4 wind
             glacier_lance_cold_sight                         shot       1  1.2    0 0 ice
             glacier_lance_frozen_rain                        rain      12  1.1    0 1 ice
