@@ -8,9 +8,9 @@
     "dodge": true,
     "lift": 0.18,
     "scroll_chest": "common_chest",
-    "self_effects": "invisibility:32:0",
+    "self_effects": "invisibility:20:0",
     "type": "arcaneguilds:dash",
-    "technique": "frost_trail"
+    "technique": "decoy"
   },
   "fx": {
     "seal": "ice_make",
