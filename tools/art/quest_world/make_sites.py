@@ -1207,12 +1207,12 @@ def wizards_crater():
 @site
 def east_bridge():
     """Magnolia's east bridge: a stone canal-town bridge from the shore outside the East Gate to a small landing."""
-    s = Site("east_bridge", "Magnolia's East Bridge", (32, 9), 14, 67)
-    for x in range(-32, 33):
-        y = 2 + round(4 * math.cos(x / 32 * 1.5708) ** 1.0) if abs(x) < 32 else 2
-        a = abs((x + 32) % 16 - 8)
+    s = Site("east_bridge", "Magnolia's East Bridge", (38, 9), 14, 67)
+    for x in range(-38, 39):
+        y = 2 + round(4 * math.cos(x / 38 * 1.5708) ** 1.0) if abs(x) < 38 else 2
+        a = abs((x + 38) % 19 - 8)
         for z in range(-4, 5):
-            for yy in range(s.y0 if a > 5 else y - 2 - (a > 3), y): s.set(x, yy, z, STONE)
+            for yy in range(s.y0 if a > 6 else y - 2 - (a > 3), y): s.set(x, yy, z, STONE)
             s.set(x, y, z, ("polished_andesite", "stone_bricks", "stone_bricks") if abs(z) < 4 else "stone_bricks")
             for yy in range(y + 1, y + 6): s.set(x, yy, z, "air")
         for z in (-4, 4): s.set(x, y + 1, z, "stone_brick_wall" if x % 8 else "chiseled_stone_bricks"), s.set(x, y + 2, z, "lantern") if x % 8 == 0 else None

@@ -126,7 +126,7 @@ public final class Land {
     }
 
     static boolean lockedBlocks(LevelAccessor level, BlockPos pos) {
-        return zoneType(level, pos) != null;
+        return zoneType(level, pos) != null || com.arcaneguilds.quest.QuestWorld.protects(level, pos);
     }
 
     // ---- protection hooks ----
@@ -236,8 +236,6 @@ public final class Land {
     /** ExplosionEvent.DETONATE: zones and guild land keep their blocks. */
     public static void explosion(Level level, Explosion explosion) {
         if (!(level instanceof ServerLevel sl)) return;
-        LandData d = LandData.get(sl.getServer());
-        if (d.zones().isEmpty() && d.claims.isEmpty()) return;
         explosion.getToBlow().removeIf(pos -> lockedBlocks(sl, pos) || claimOwner(sl, pos) != null);
     }
 

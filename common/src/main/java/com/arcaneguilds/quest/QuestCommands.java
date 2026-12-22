@@ -19,6 +19,7 @@ import net.minecraft.world.entity.MobSpawnType;
  * <ul><li>{@code npc <person>}: puts a quest giver where you stand, facing the way you face;</li>
  * <li>{@code place <id> [radius]} / {@code unplace <id>}: names the spot a quest points at;</li>
  * <li>{@code start|complete|reset <player> <quest>}, {@code reset <player>}: for testing and fixing saves;</li>
+ * <li>{@code setup}: puts every quest person and place into the world at once ({@link QuestWorld});</li>
  * <li>{@code info}: what the data holds and any broken links in it.</li></ul>
  * Players read their quests in the Quest Book (K menu); {@code /quests} prints the tracked one.
  */
@@ -63,6 +64,7 @@ public final class QuestCommands {
                             return 1;
                         })
                         .then(quest().executes(c -> act(c, "reset")))))
+                .then(QuestWorld.command())
                 .then(Commands.literal("info").executes(QuestCommands::info))));
         d.register(Commands.literal("fc").then(Commands.literal("event").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("status").executes(c -> {
