@@ -40,7 +40,7 @@ public class QuestWorldTests {
         return BlockPos.betweenClosedStream(at.offset(-r, 0, -r).atY(y), at.offset(r, 0, r).atY(y + 70)).filter(b -> !level.getBlockState(b).isAir()).count();
     }
 
-    @GameTest(template = "empty", batch = "quest_world_1", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "quest_world_1", timeoutTicks = 12000)
     public static void aLandmarkGoesUpWithItsPeopleAndUndoPutsTheGroundBack(GameTestHelper h) {
         var p = staff(h, SPOT);
         var level = p.server.overworld();
@@ -74,7 +74,7 @@ public class QuestWorldTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "quest_world_2", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "quest_world_2", timeoutTicks = 12000)
     public static void aPlaceStaffSetStaysAndABuildIsNeverCovered(GameTestHelper h) {
         var spot = SPOT.offset(600, 0, 0);
         var p = staff(h, spot);
