@@ -65,7 +65,9 @@ class FairFightsRulesTest {
             }
             int ht = FairFights.holdTicks(m);
             if (ht > 0) {
-                assertTrue(cd >= ht * 3, m.id() + " must satisfy 3x hold duration: " + cd + " < " + (ht * 3));
+                // Part 9: only holds that stop you keep the 3x rule; a slow keeps 1.5x.
+                double times = FairFights.isHardHold(m) ? 3 : FairFights.SLOW_COOLDOWN;
+                assertTrue(cd >= ht * times, m.id() + " must satisfy its hold rule: " + cd + " < " + ht * times);
             }
         }
     }
@@ -94,7 +96,8 @@ class FairFightsRulesTest {
                 else if (m.damage() <= 0 || (m.damage() <= 8.0 && m.cost() <= 7)) { poke++; reasons.add("poke floor 0.5 s"); }
                 else { st++; reasons.add("single-target floor 1.5 s"); }
                 int ht = FairFights.holdTicks(m);
-                if (ht > 0 && ht * 3 > oldCd) { threeX++; reasons.add(String.format(Locale.ROOT, "3x hold (%dt -> %dt)", ht, ht * 3)); }
+                int rule = FairFights.isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * FairFights.SLOW_COOLDOWN);
+                if (ht > 0 && rule > oldCd) { threeX++; reasons.add(String.format(Locale.ROOT, "hold rule (%dt -> %dt)", ht, rule)); }
                 if (FairFights.isHardToDodge(m) && m.damage() >= 12.0 && !FairFights.isFinisher(m)) {
                     int htdFloor = FairFights.isAreaMove(m) ? s.hardToDodgeAreaFloorTicks() : s.hardToDodgeSingleFloorTicks();
                     if (htdFloor > oldCd) { htd++; reasons.add("hard-to-dodge + high damage"); }
