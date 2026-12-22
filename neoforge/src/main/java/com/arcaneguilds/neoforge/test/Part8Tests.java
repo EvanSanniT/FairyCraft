@@ -237,7 +237,9 @@ public class Part8Tests {
         Casting.castPoolForTest(p, move);
         h.runAfterDelay(20, () -> {
             h.assertTrue(a.getHealth() < 1000 && b.getHealth() < 1000, "Both stars are lit");
+            // The first hit pushes both stars back, so step onto the line where it is now.
             var crosser = foe(h, 2.5, 24, 9);
+            crosser.setPos(a.position().add(b.position()).scale(.5));
             h.runAfterDelay(5, () -> {
                 float once = crosser.getHealth();
                 h.assertTrue(once < 1000, "Crossing the line hurts");
