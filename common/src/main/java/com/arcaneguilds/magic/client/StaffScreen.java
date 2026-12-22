@@ -137,19 +137,19 @@ public final class StaffScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         g.blit(ArcaneGuilds.id("textures/gui/magnolia.png"), x, y, w, h, 0, 0, 480, 256, 480, 256);
-        g.drawString(font, "Staff menu", x + 12, y + 9, 0xffffe3ac, true);
-        String who = MenuLayout.fit("For " + page.getString("target") + " · " + page.getString("about"), w - 40 - font.width("Staff menu"), font::width);
-        g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
+        g.drawString(font, "Staff menu", x + 16, y + 9, 0xffffe3ac, true);
+        String who = MenuLayout.fit("For " + page.getString("target") + " · " + page.getString("about"), w - 50 - font.width("Staff menu"), font::width);
+        g.drawString(font, who, x + w - 20 - font.width(who), y + 9, 0xffe6cf9f, true);
         g.fill(x + 8, bottom() + 1, x + w - 8, bottom() + 2, FRAME);
         clicks.clear();
         sections(g, mx, my);
         String tip = list(g, mx, my);
         String said = page.getString("said");
         if (!said.isEmpty()) {
-            var lines = MenuLayout.wrap(said, w - 92, font::width);
+            var lines = MenuLayout.wrap(said, w - 98, font::width);
             for (int i = 0; i < Math.min(2, lines.size()); i++)
-                g.drawString(font, i == 1 && lines.size() > 2 ? MenuLayout.fit(lines.get(1) + "…", w - 92, font::width) : lines.get(i),
-                        x + 12, bottom() + (lines.size() == 1 ? 10 : 5) + i * 10, ACCENT, false);
+                g.drawString(font, i == 1 && lines.size() > 2 ? MenuLayout.fit(lines.get(1) + "…", w - 98, font::width) : lines.get(i),
+                        x + 18, bottom() + (lines.size() == 1 ? 10 : 5) + i * 10, ACCENT, false);
         }
         for (var c : children()) if (c instanceof net.minecraft.client.gui.components.Renderable r) r.render(g, mx, my, partial);
         if (!tip.isEmpty()) {

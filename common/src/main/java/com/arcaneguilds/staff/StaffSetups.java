@@ -54,7 +54,7 @@ public final class StaffSetups {
         NEW("New mage", "No magic yet, empty bag, no quests done.", 1, 0),
         MID("Level 50", "Rank C, armour to match, story done up to there.", 50, 0),
         TARTAROS("Ready for Tartaros", "Prestige V Level 29, strong gear, story done up to Tartaros.", 29, 5),
-        MAX("Maxed", "Prestige V Level 100, every spell, item, look and story chapter.", 100, 5);
+        MAX("Maxed", "Prestige V Level 100, every spell and look, full Arsenal, story done.", 100, 5);
 
         public final String title, about;
         final int level, prestige;
