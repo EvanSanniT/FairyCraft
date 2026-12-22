@@ -335,7 +335,9 @@ final class AutoBench {
                 stage = Stage.RUN;
             }
             case RUN -> {
-                if (engineeringStep >= 0) runEngineering(mc);
+                if (EventsBench.ONLY) {
+                    if (EventsBench.tick(mc, root().resolve("events"))) finish(mc);
+                } else if (engineeringStep >= 0) runEngineering(mc);
                 else if (EDOLAS_ONLY) runSky(mc);
                 else if (REALMS_ONLY) runRealms(mc);
                 else run(mc);
@@ -2764,7 +2766,7 @@ final class AutoBench {
     }
 
     /** Runs a command on the integrated server with full permission (no cheats setting needed). */
-    private static void server(Minecraft mc, String command) {
+    static void server(Minecraft mc, String command) {
         var server = mc.getSingleplayerServer();
         if (server == null) return;
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));

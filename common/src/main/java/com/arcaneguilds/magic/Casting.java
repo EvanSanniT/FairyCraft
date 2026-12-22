@@ -340,7 +340,8 @@ public final class Casting {
         if (com.arcaneguilds.world.edolas.EdolasMagic.inEdolas(p)
                 && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
-        return st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1;
+        float pulse = com.arcaneguilds.quest.FaceCountdown.regenShare(p);      // step 4.15: a Face went off
+        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse;
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
@@ -2189,6 +2190,7 @@ public final class Casting {
                 tag.putDouble("y", at.y);
                 tag.putDouble("z", at.z);
                 ModNetwork.sendEffect(p, tag);
+                com.arcaneguilds.quest.Trials.onChainCompleted(p);
                 ModNetwork.sync(p);
             } else if (res.changed()) {
                 ModNetwork.sync(p);

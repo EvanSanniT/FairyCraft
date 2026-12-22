@@ -1,0 +1,9 @@
+{
+  "title": "Games Herald",
+  "look": "rune_knight",
+  "colour": "F0C850",
+  "idle": [
+    "Welcome to Crocus, the Flower Capital. Only the sharpest eight guilds reach Domus Flau.",
+    "Five days of trials, one banner at the summit."
+  ]
+}

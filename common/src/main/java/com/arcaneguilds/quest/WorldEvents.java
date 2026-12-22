@@ -146,7 +146,8 @@ public final class WorldEvents {
         if (!server.isDedicatedServer()) return;   // automatic only on a real server (not single player, tests or benches)
         if (nextAt < 0) nextAt = now + FIRST + server.overworld().getRandom().nextInt(FIRST + 1);
         if (now < nextAt) return;
-        nextAt = now + EVERY + server.overworld().getRandom().nextInt(JITTER + 1);
+        // Step 4.14: in World in Peril Week they come twice as often.
+        nextAt = now + EVERY / (Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL ? 2 : 1) + server.overworld().getRandom().nextInt(JITTER + 1);
         var kinds = Kind.values();
         start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
     }
@@ -289,6 +290,7 @@ public final class WorldEvents {
             long xp = Math.round(xp(e.rating) * share);
             Jewels.pay(p, jewel, "FairyCraft: " + e.kind.title);
             Progression.addXp(p, xp);
+            if (won) Seasons.add(p, SeasonRules.EVENT_MARKS);
             p.sendSystemMessage(Component.literal("[World Event] " + e.kind.title + (won ? " cleared" : " ended")
                     + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
         }

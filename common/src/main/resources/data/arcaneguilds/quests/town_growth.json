@@ -1,0 +1,244 @@
+{
+  "title": "Growing Magnolia",
+  "kind": "side",
+  "order": 30,
+  "rating": 10,
+  "summary": "Help Magnolia expand its market, light the canals, and prepare for a grander festival.",
+  "quests": [
+    {
+      "id": "raise_the_rafters",
+      "title": "Raise the Rafters",
+      "giver": "magnolia_town_planner",
+      "turn_in": "magnolia_town_planner",
+      "rating": 10,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Supply fresh timber and rails for the new stalls.",
+      "start": "The west stalls need new timbers before dusk. Bring oak planks and fence rails.",
+      "done": "Clean cuts and sturdy rails. Those booths will stand for years.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:oak_planks",
+          "count": 16,
+          "text": "Bring 16 oak planks"
+        },
+        {
+          "type": "craft",
+          "target": "minecraft:oak_fence",
+          "count": 4,
+          "text": "Craft 4 oak fences"
+        },
+        {
+          "type": "talk",
+          "target": "magnolia_town_planner",
+          "text": "Report back to the Town Planner"
+        }
+      ],
+      "rewards": {
+        "jewel": 21500
+      }
+    },
+    {
+      "id": "stock_the_market",
+      "title": "Stock the Market",
+      "giver": "magnolia_town_planner",
+      "turn_in": "magnolia_town_planner",
+      "rating": 22,
+      "size": 1,
+      "x": 1,
+      "y": 0,
+      "requires": [
+        "raise_the_rafters"
+      ],
+      "summary": "Bake fresh bread and check in at the guild hall.",
+      "start": "The bakers are behind schedule. Gather wheat, bake a couple loaves, and stop by the guild hall.",
+      "done": "Warm loaves on every counter—the morning crowd will be happy.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:wheat",
+          "count": 8,
+          "text": "Bring 8 wheat"
+        },
+        {
+          "type": "craft",
+          "target": "minecraft:bread",
+          "count": 2,
+          "text": "Craft 2 loaves of bread"
+        },
+        {
+          "type": "reach",
+          "target": "magnolia_guild_hall",
+          "text": "Deliver word to the Magnolia guild hall"
+        }
+      ],
+      "rewards": {
+        "jewel": 23000
+      }
+    },
+    {
+      "id": "lights_for_the_canal",
+      "title": "Lights for the Canal",
+      "giver": "magnolia_town_planner",
+      "turn_in": "magnolia_town_planner",
+      "rating": 36,
+      "size": 1,
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "stock_the_market"
+      ],
+      "summary": "Craft lanterns and test your spark along the bridge lamps.",
+      "start": "Evenings by the water get dark fast. Craft four lanterns, bring four blocks of glass, and warm up your casting.",
+      "done": "The whole canal glows like a ribbon of stars.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "minecraft:lantern",
+          "count": 4,
+          "text": "Craft 4 lanterns"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:glass",
+          "count": 4,
+          "text": "Bring 4 glass blocks"
+        },
+        {
+          "type": "hit",
+          "count": 6,
+          "text": "Land 6 spells to test the evening watch"
+        }
+      ],
+      "rewards": {
+        "jewel": 25000
+      }
+    },
+    {
+      "id": "watch_over_the_night_market",
+      "title": "Watch over the Night Market",
+      "giver": "magnolia_town_planner",
+      "turn_in": "magnolia_town_planner",
+      "rating": 52,
+      "size": 2,
+      "x": 3,
+      "y": 0,
+      "requires": [
+        "lights_for_the_canal"
+      ],
+      "summary": "Keep prowlers away from the late-night stalls.",
+      "start": "Pickpockets and hired thugs have been circling the canal stalls. Clear them out before closing time.",
+      "done": "Not a single stall lost a coin tonight. Thank you.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:pillager",
+          "name": "Canal Prowler",
+          "role": "minion",
+          "count": 4
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Market Bruiser",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.15,
+          "tint": "D97A2E"
+        },
+        {
+          "type": "hit",
+          "count": 8,
+          "text": "Land 8 spells"
+        }
+      ],
+      "rewards": {
+        "jewel": 26500,
+        "cache": "uncommon"
+      }
+    },
+    {
+      "id": "a_bell_for_kardia",
+      "title": "A Bell for Kardia",
+      "giver": "magnolia_town_planner",
+      "turn_in": "magnolia_town_planner",
+      "rating": 70,
+      "size": 2,
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "watch_over_the_night_market"
+      ],
+      "summary": "Deliver bronze-bright gold for the cathedral chime and drive off trespassers.",
+      "start": "Kardia's chime cracked last winter. Bring gold up to the cathedral and chase off the intruders hanging around the steps.",
+      "done": "Listen to that ring—you can hear it down by the station.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:gold_ingot",
+          "count": 8,
+          "text": "Bring 8 gold ingots"
+        },
+        {
+          "type": "reach",
+          "target": "kardia_cathedral",
+          "text": "Go to Kardia Cathedral"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:stray",
+          "name": "Cathedral Trespasser",
+          "role": "minion",
+          "count": 3
+        }
+      ],
+      "rewards": {
+        "jewel": 28000
+      }
+    },
+    {
+      "id": "bigger_than_before",
+      "title": "Bigger Than Before",
+      "giver": "magnolia_town_planner",
+      "turn_in": "magnolia_town_planner",
+      "rating": 90,
+      "size": 2,
+      "x": 5,
+      "y": 0,
+      "requires": [
+        "a_bell_for_kardia"
+      ],
+      "summary": "Finish the town's grand festival preparations.",
+      "start": "Magnolia is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
+      "done": "Take this festival haori—you helped build every street it marches down.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "minecraft:white_banner",
+          "count": 1,
+          "text": "Craft a parade banner"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:glowstone_dust",
+          "count": 8,
+          "text": "Bring 8 glowstone dust"
+        },
+        {
+          "type": "hit",
+          "count": 12,
+          "text": "Land 12 spells"
+        }
+      ],
+      "rewards": {
+        "jewel": 29500,
+        "cache": "rare",
+        "cosmetics": [
+          "outfit_festival_haori"
+        ]
+      }
+    }
+  ]
+}

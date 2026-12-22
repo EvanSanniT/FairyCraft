@@ -1,0 +1,165 @@
+{
+  "title": "Strengthening the Guild",
+  "kind": "side",
+  "order": 31,
+  "rating": 30,
+  "summary": "Outfitting the guild hall from fresh banners to the late-night watch.",
+  "quests": [
+    {
+      "id": "banners_on_the_wall",
+      "title": "Banners on the Wall",
+      "giver": "guild_quartermaster",
+      "turn_in": "guild_quartermaster",
+      "rating": 30,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Sew fresh banners to hang above the request board.",
+      "start": "The old banners are frayed from too many brawls. Craft two fresh ones and bring sturdy string.",
+      "done": "Sharp stitching. Up on the east rafters they go.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "minecraft:white_banner",
+          "count": 2,
+          "text": "Craft 2 white banners"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:string",
+          "count": 6,
+          "text": "Bring 6 string"
+        },
+        {
+          "type": "talk",
+          "target": "guild_quartermaster",
+          "text": "Hand the banners to the Quartermaster"
+        }
+      ],
+      "rewards": {
+        "jewel": 24000
+      }
+    },
+    {
+      "id": "a_table_for_everyone",
+      "title": "A Table for Everyone",
+      "giver": "guild_quartermaster",
+      "turn_in": "guild_quartermaster",
+      "rating": 60,
+      "size": 1,
+      "x": 1,
+      "y": 0,
+      "requires": [
+        "banners_on_the_wall"
+      ],
+      "summary": "Build extra benches and stop thieves grabbing our supplies.",
+      "start": "We have more newcomers than seats. Craft oak stairs for benches, build a supply barrel, and catch the thieves eyeing the yard.",
+      "done": "Pull up a seat—everyone has a spot at this table now.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "minecraft:oak_stairs",
+          "count": 4,
+          "text": "Craft 4 oak stairs"
+        },
+        {
+          "type": "craft",
+          "target": "minecraft:barrel",
+          "count": 1,
+          "text": "Craft 1 barrel"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Supply Thief",
+          "role": "minion",
+          "count": 3
+        }
+      ],
+      "rewards": {
+        "jewel": 26500
+      }
+    },
+    {
+      "id": "trophies_for_the_hall",
+      "title": "Trophies for the Hall",
+      "giver": "guild_quartermaster",
+      "turn_in": "guild_quartermaster",
+      "rating": 95,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "a_table_for_everyone"
+      ],
+      "summary": "Prove your mettle against a rival challenger and bring hall gems.",
+      "start": "Every hall needs a story on the mantle. Best the challenger waiting outside and bring back two emeralds for the trophy case.",
+      "done": "We will carve the date right beneath it.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Hall Challenger",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "tint": "D4A843"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:emerald",
+          "count": 2,
+          "text": "Bring 2 emeralds"
+        },
+        {
+          "type": "hit",
+          "count": 15,
+          "text": "Land 15 spells"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000,
+        "cache": "rare"
+      }
+    },
+    {
+      "id": "the_guild_that_never_sleeps",
+      "title": "The Guild That Never Sleeps",
+      "giver": "guild_quartermaster",
+      "turn_in": "guild_quartermaster",
+      "rating": 130,
+      "size": 2,
+      "x": 3,
+      "y": 0,
+      "requires": [
+        "trophies_for_the_hall"
+      ],
+      "summary": "Hold the night watch and complete this week's bounty hunt.",
+      "start": "Work never stops in a busy guild. Hang fresh lanterns, turn back the midnight raiders, and finish this week's bounty.",
+      "done": "Day or night, this roof stays strong because of mages like you.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "minecraft:lantern",
+          "count": 2,
+          "text": "Craft 2 lanterns"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:pillager",
+          "name": "Midnight Raider",
+          "role": "minion",
+          "count": 4
+        },
+        {
+          "type": "bounty",
+          "text": "Finish this week's bounty hunt"
+        }
+      ],
+      "rewards": {
+        "jewel": 31000,
+        "item_satchel": "rare"
+      }
+    }
+  ]
+}
