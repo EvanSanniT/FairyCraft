@@ -300,7 +300,8 @@
             "Your stats grow by themselves in the way that suits your magic. From Prestige {fact:stats_prestige} you place the points yourself in the Character tab.",
             "- Magic Power makes spells hit harder, Strength makes blows hit harder.",
             "- Health and Defense keep you alive.",
-            "- Mana is how much you can cast, Focus helps you keep casting, Speed is how fast you move."
+            "- Mana is how much you can cast, Focus helps you keep casting, Speed is how fast you move.",
+            "- From Prestige {fact:stats_prestige} every stat also helps in a fight: Strength and Focus make spells hit harder too, and Mana and Speed also give health."
           ]
         },
         {
