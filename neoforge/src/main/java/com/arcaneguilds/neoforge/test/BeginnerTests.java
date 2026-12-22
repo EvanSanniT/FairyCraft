@@ -5,6 +5,8 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.land.Jewels;
+import com.arcaneguilds.quest.Lessons;
 import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.Quests;
@@ -47,6 +49,20 @@ public class BeginnerTests {
         return t.getCompound("quest");
     }
 
+    /** Plays First Spells the way a player does: pick, cast, then hit the target that rises. */
+    private static void firstSpells(GameTestHelper h, ServerPlayer p) {
+        Quests.onSpellHit(p);
+        Quests.onAction(p, "cast_spell");
+        h.assertTrue(hud(p).getInt("step") == 1 && Lessons.targetOf(p) == null, "Picking a spell comes first: " + hud(p));
+        Quests.onAction(p, "pick_spell");
+        h.assertTrue(hud(p).getInt("step") == 2, "then casting it: " + hud(p));
+        Quests.onAction(p, "cast_spell");
+        var target = Lessons.targetOf(p);
+        h.assertTrue(target != null && target.isCurrentlyGlowing(), "Casting raises a practice target");
+        for (int i = 0; i < 5; i++) Quests.onSpellHit(p);
+        h.assertTrue(target.isRemoved() && Lessons.targetOf(p) == null, "which goes when the step is done");
+    }
+
     private static void run(ServerPlayer p, String command) {
         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(0), command);
     }
@@ -58,7 +74,7 @@ public class BeginnerTests {
         h.assertFalse(Quests.active(p, Quests.FIRST_SPELLS), "Nothing starts before the pick");
         h.assertTrue(ModNetwork.bindSchool(p, School.FIRE, 0), "A new player signs the Ledger");
         h.assertTrue(Quests.active(p, Quests.FIRST_SPELLS), "The first pick starts First Spells");
-        h.assertTrue("First Spells".equals(hud(p).getString("title")) && hud(p).getInt("need") == 5,
+        h.assertTrue("First Spells".equals(hud(p).getString("title")) && "pick_spell".equals(hud(p).getString("action")),
                 "and the HUD follows it: " + hud(p));
         h.assertTrue("quest".equals(Welcome.next(p).id()), "/guide names the tracked quest");
 
@@ -94,9 +110,8 @@ public class BeginnerTests {
         p.teleportTo(at.getX() + .5, at.getY(), at.getZ() + .5);
         p.setInvulnerable(true);
         ModNetwork.bindSchool(p, School.FIRE, 0);
-        for (int i = 0; i < 5; i++) Quests.onSpellHit(p);
+        firstSpells(h, p);
         h.assertTrue(Quests.done(p, Quests.FIRST_SPELLS), "Five hits finish it with no trainer to return to");
-        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() >= 50, "and pay its Jewel");
         var chapter = QuestCatalog.active().quests(QuestCatalog.active().chapter("how_it_works"));
         String second = chapter.get(1).id();
         h.assertTrue(Quests.active(p, second) && !hud(p).isEmpty(), "The next lesson follows by itself: " + second);
@@ -114,10 +129,13 @@ public class BeginnerTests {
             h.runAfterDelay(2, () -> {
                 h.assertTrue(Quests.done(p, "how_it_works/real_fight"), "Beating them finishes the fight");
                 h.assertTrue(Quests.active(p, BOOK), "and starts the last lesson");
-                h.assertTrue(hud(p).getString("task").contains("Quests tab"),
-                        "With no Guild Master it asks for the Quest Book: " + hud(p).getString("task"));
+                h.assertTrue("quest_book".equals(hud(p).getString("action")), "which asks for the Quest Book: " + hud(p));
+                int before = PlayerStore.INSTANCE.magic(p).jewel();
                 Quests.openBook(p);
-                h.assertTrue(Quests.done(p, BOOK), "Opening the book finishes the tutorial");
+                h.assertFalse(Quests.done(p, BOOK), "then for the guide");
+                run(p, "guide money");
+                h.assertTrue(Quests.done(p, BOOK), "With no Guild Master, opening a topic finishes the tutorial");
+                h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() - before == 50_000, "and pays 50,000 Jewel");
                 h.assertTrue("guild".equals(Welcome.next(p).id()), "/guide moves on to guilds");
                 h.succeed();
             });
@@ -135,7 +153,7 @@ public class BeginnerTests {
         QuestPlaces.of(p.server).noteNpc("guild_trainer", h.getLevel(), at);
         ModNetwork.bindSchool(p, School.FIRE, 0);
         var q = Step43Tests.quest(Quests.FIRST_SPELLS);
-        for (int i = 0; i < 5; i++) Quests.onSpellHit(p);
+        firstSpells(h, p);
         h.assertTrue(Quests.active(p, q.id()), "With a trainer about, the quest goes back to them");
         h.assertTrue(hud(p).getString("task").equals("Return to the Guild Trainer"), "and the HUD says so");
         npc.discard();
@@ -163,6 +181,52 @@ public class BeginnerTests {
                 "key.arcaneguilds.dodge_key", "key.arcaneguilds.charge_mana_hold"))
             h.assertTrue(keys.contains(need), "The guide names " + need + " as a live key: " + keys);
         h.assertTrue(clicks(Welcome.next(p).line()), "The first step can be clicked");
+        h.succeed();
+    }
+
+    /** With Jewel Economy on the server, quests and jobs pay its bank, and nothing is left behind in the old wallet. */
+    @GameTest(template = "empty", batch = "beginner-bank")
+    public static void questsPayTheJewelEconomyBank(GameTestHelper h) {
+        var p = newcomer(h);
+        ModNetwork.bindSchool(p, School.FIRE, 0);
+        PlayerStore.INSTANCE.magic(p).earnJewel(300);
+        var bank = new java.util.HashMap<java.util.UUID, Long>();
+        Jewels.useTestBank(bank);
+        try {
+            Jewels.moveWallet(p);
+            h.assertTrue(Jewels.balance(p) == 300 && PlayerStore.INSTANCE.magic(p).jewel() == 0, "The old wallet moves over");
+            Jewels.moveWallet(p);
+            h.assertTrue(Jewels.balance(p) == 300, "only once");
+            var q = Step43Tests.quest("hakobe/pack_for_snow");
+            Quests.start(p, q);
+            Quests.forceComplete(p, q);
+            h.assertTrue(q.reward().jewel() >= 50_000 && Jewels.balance(p) == 300 + q.reward().jewel(),
+                    "A quest pays the bank: " + Jewels.balance(p));
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() == 0, "and not the wallet");
+            h.assertFalse(Jewels.charge(p, 10_000_000, "test"), "Nobody spends more than they have");
+            h.assertTrue(Jewels.charge(p, 300, "test") && Jewels.balance(p) == q.reward().jewel(), "Spending takes from it");
+        } finally {
+            Jewels.useTestBank(null);
+        }
+        h.succeed();
+    }
+
+    /** Quest text names keys as tokens: each player reads their own, and no letter is written into the data. */
+    @GameTest(template = "empty", batch = "beginner-guide")
+    public static void tutorialTextUsesLiveKeys(GameTestHelper h) {
+        var keys = new HashSet<String>();
+        for (var q : QuestCatalog.active().quests(QuestCatalog.active().chapter("how_it_works"))) {
+            var texts = new java.util.ArrayList<>(List.of(q.summary(), q.startText(), q.doneText()));
+            q.tasks().forEach(t -> texts.add(t.text()));
+            for (String text : texts) {
+                var line = com.arcaneguilds.core.KeyText.of(text);
+                collectKeys(line, keys);
+                h.assertFalse(text.replaceAll("Rank [A-Z]", "").matches(".*\\b[B-HJ-Z]\\b.*"), "A fixed key letter: " + text);
+                h.assertFalse(line.getString().contains("{key"), "An unread key: " + text);
+            }
+        }
+        h.assertTrue(keys.containsAll(List.of("key.sneak", "key.chat", "key.arcaneguilds.cast", "key.arcaneguilds.ledger",
+                "key.arcaneguilds.dodge_key", "key.arcaneguilds.charge_mana_hold")), "The keys it teaches: " + keys);
         h.succeed();
     }
 

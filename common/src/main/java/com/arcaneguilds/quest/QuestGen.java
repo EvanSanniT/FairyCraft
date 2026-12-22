@@ -135,7 +135,7 @@ public final class QuestGen {
                 summary = "A rogue mage is terrorising the " + client + ". Settle it in a duel.";
             }
         }
-        int jewel = 40 + Math.round(rating * 0.6f);
+        int jewel = QuestRating.pay(rating);
         switch (twist) {
             case ELITE -> {
                 tasks.add(boss(job == Job.DUEL ? "minecraft:evoker" : monster, "Elite " + (job == Job.DUEL ? mage.name()
@@ -149,7 +149,7 @@ public final class QuestGen {
                 summary += " A rival mage wants the job too.";
             }
             case LACRIMA -> {
-                jewel = Math.round(jewel * 1.5f);
+                jewel += 10_000;
                 summary += " A stolen lacrima is in the mix: the client pays extra to get it back.";
             }
             default -> {}

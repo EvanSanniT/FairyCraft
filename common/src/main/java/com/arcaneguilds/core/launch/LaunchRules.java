@@ -22,23 +22,23 @@ public final class LaunchRules {
 
     /** Hunts the weekly bounty picks from. Counts, Jewel and XP are Claude's starting numbers. */
     public static final List<Hunt> HUNTS = List.of(
-            new Hunt("minecraft:zombie", "Zombies", 40, 60, 1500),
-            new Hunt("minecraft:skeleton", "Skeletons", 35, 60, 1500),
-            new Hunt("minecraft:creeper", "Creepers", 25, 70, 1600),
-            new Hunt("minecraft:spider", "Spiders", 30, 60, 1500),
-            new Hunt("minecraft:husk", "Husks", 30, 70, 1600),
-            new Hunt("minecraft:stray", "Strays", 25, 70, 1600),
-            new Hunt("minecraft:drowned", "Drowned", 25, 70, 1600),
-            new Hunt("minecraft:slime", "Slimes", 30, 70, 1600),
-            new Hunt("minecraft:enderman", "Endermen", 15, 90, 2000),
-            new Hunt("minecraft:witch", "Witches", 8, 90, 2000),
-            new Hunt("minecraft:pillager", "Pillagers", 20, 90, 2000),
-            new Hunt("minecraft:vindicator", "Vindicators", 8, 100, 2200),
-            new Hunt("minecraft:phantom", "Phantoms", 10, 90, 2000),
-            new Hunt("minecraft:blaze", "Blazes", 12, 110, 2400),
-            new Hunt("minecraft:magma_cube", "Magma Cubes", 20, 100, 2200),
-            new Hunt("minecraft:wither_skeleton", "Wither Skeletons", 10, 120, 2600),
-            new Hunt("minecraft:guardian", "Guardians", 12, 110, 2400));
+            new Hunt("minecraft:zombie", "Zombies", 40, 60_000, 1500),
+            new Hunt("minecraft:skeleton", "Skeletons", 35, 60_000, 1500),
+            new Hunt("minecraft:creeper", "Creepers", 25, 67_000, 1600),
+            new Hunt("minecraft:spider", "Spiders", 30, 60_000, 1500),
+            new Hunt("minecraft:husk", "Husks", 30, 67_000, 1600),
+            new Hunt("minecraft:stray", "Strays", 25, 67_000, 1600),
+            new Hunt("minecraft:drowned", "Drowned", 25, 67_000, 1600),
+            new Hunt("minecraft:slime", "Slimes", 30, 67_000, 1600),
+            new Hunt("minecraft:enderman", "Endermen", 15, 80_000, 2000),
+            new Hunt("minecraft:witch", "Witches", 8, 80_000, 2000),
+            new Hunt("minecraft:pillager", "Pillagers", 20, 80_000, 2000),
+            new Hunt("minecraft:vindicator", "Vindicators", 8, 87_000, 2200),
+            new Hunt("minecraft:phantom", "Phantoms", 10, 80_000, 2000),
+            new Hunt("minecraft:blaze", "Blazes", 12, 93_000, 2400),
+            new Hunt("minecraft:magma_cube", "Magma Cubes", 20, 87_000, 2200),
+            new Hunt("minecraft:wither_skeleton", "Wither Skeletons", 10, 100_000, 2600),
+            new Hunt("minecraft:guardian", "Guardians", 12, 93_000, 2400));
 
     /** The bounty week for a day counted from 1970-01-01 (a Thursday); weeks start on Monday. */
     public static long week(long epochDay) {
@@ -64,7 +64,7 @@ public final class LaunchRules {
     public static String progress(Hunt h, int kills, boolean done) {
         return done ? "Weekly bounty done: " + h.count() + " " + h.name() + ". A new one comes on Monday."
                 : "Weekly bounty: hunt " + h.count() + " " + h.name() + " (" + Math.min(kills, h.count()) + "/" + h.count()
-                        + ") for " + h.jewel() + " Jewel and " + h.xp() + " XP.";
+                        + ") for " + String.format(java.util.Locale.ROOT, "%,d Jewel", h.jewel()) + " and " + h.xp() + " XP.";
     }
 
     /** The server-wide line for a first. {@code who} is one or more player names. */

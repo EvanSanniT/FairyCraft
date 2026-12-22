@@ -809,7 +809,7 @@ public final class Casting {
     }
 
     private static void hint(ServerPlayer p, String msg) {
-        p.displayClientMessage(Component.literal(msg), true);
+        p.displayClientMessage(com.arcaneguilds.core.KeyText.of(msg), true);
     }
 
     /** Step 2.18: the action-bar hint, for {@link TravelModes}. */
@@ -1495,6 +1495,7 @@ public final class Casting {
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
         com.arcaneguilds.guild.MagicRequests.onSpellCast(p, m.element());
+        com.arcaneguilds.quest.Quests.onAction(p, "cast_spell");
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.

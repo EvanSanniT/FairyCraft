@@ -21,7 +21,7 @@ public final class FormBehavior implements SpellBehavior {
     public PreCast preCast(ServerPlayer p, MoveDef m, BehaviorDef b, LivingEntity lockedTarget, Vec3 aimedFloor,
                            String activeFormId, boolean finisherSpent) {
         if (b.flag("persist", true) && m.id().equals(activeFormId)) {
-            String msg = b.text("already_hint", "Already transformed. Let the form go with V.");
+            String msg = b.text("already_hint", "Already transformed. Let the form go with {key:exit_form}.");
             return PreCast.deny(msg);
         }
         return PreCast.ok(lockedTarget, aimedFloor);

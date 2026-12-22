@@ -1,12 +1,15 @@
 package com.arcaneguilds.core.launch;
 
+import com.arcaneguilds.core.KeyText;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.TravelModes;
 import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.quest.Lessons;
 import com.arcaneguilds.quest.QuestCatalog;
+import com.arcaneguilds.quest.QuestRating;
 import com.arcaneguilds.quest.Quests;
 import com.arcaneguilds.world.bank.SkyBank;
 import com.arcaneguilds.world.edolas.EdolasData;
@@ -82,7 +85,7 @@ public final class Welcome {
         var quest = state.getCompound("quest");
         if (!quest.isEmpty()) {
             String count = quest.contains("need") ? " (" + quest.getInt("have") + "/" + quest.getInt("need") + ")" : "";
-            return step("quest", quest.getString("title"), quest.getString("task") + count);
+            return step("quest", quest.getString("title"), KeyText.of(quest.getString("task") + count));
         }
         var lesson = d.prestige() == 0 && d.level() < TUTORIAL_LEVEL ? Quests.nextLesson(p) : null;
         if (lesson != null) {
@@ -134,9 +137,9 @@ public final class Welcome {
                 out.add(text("guilds.4", LaunchRules.FOUNDING_GUILDS));
             }
             case MONEY -> {
-                out.add(text("money.1"));
+                out.add(text("money.1", QuestRating.PAY_MIN / 1000 + ",000", QuestRating.PAY_MAX / 1000 + ",000"));
                 out.add(text("money.2", key("ledger")));
-                if (Jewels.usingJewelEconomy()) out.add(text("money.bank"));
+                out.add(text(Jewels.usingJewelEconomy() ? "money.bank" : "money.wallet"));
                 if (SkyBank.built(server)) out.add(text("money.warp"));
                 // The auction house has its own command; the line shows once this server has it.
                 if (server.getCommands().getDispatcher().getRoot().getChild("ah") != null) out.add(text("money.ah"));
@@ -172,12 +175,13 @@ public final class Welcome {
         for (var line : topic(src.getServer(), topic))
             src.sendSuccess(() -> Component.literal("• ").append(line).withStyle(ChatFormatting.WHITE), false);
         src.sendSuccess(Welcome::topicList, false);
+        Quests.onAction(src.getPlayer(), "guide");
         return 1;
     }
 
-    /** Starts the next tutorial quest for a mage who wants it (nobody is put on it unasked but brand-new mages). */
+    /** Repeats the live tutorial step, or starts the next tutorial quest for a mage who wants it (nobody is put on it unasked but brand-new mages). */
     private static int tutorial(ServerPlayer p) {
-        if (PlayerStore.INSTANCE.magic(p).hasChosen() && Quests.startLesson(p)) return 1;
+        if (PlayerStore.INSTANCE.magic(p).hasChosen() && (Lessons.remind(p) || Quests.startLesson(p))) return 1;
         p.sendSystemMessage(text("next", next(p).line()));
         return 0;
     }

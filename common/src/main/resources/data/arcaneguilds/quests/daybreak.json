@@ -13,7 +13,7 @@
       "done": "A collector who burns books deserves no peace. Slip inside his mansion and bring that book home.",
       "x": 0, "y": 1, "size": 1,
       "tasks": [{"type": "talk", "target": "guild_master", "text": "Report the Daybreak request to the Guild Master"}],
-      "rewards": {"jewel": 150}
+      "rewards": {"jewel": 64000}
     },
     {
       "id": "gates_of_the_mansion", "title": "Gates of the Mansion", "giver": "guild_master", "turn_in": "mansion_maid",
@@ -24,7 +24,7 @@
       "x": 1, "y": 0, "size": 1,
       "tasks": [{"type": "reach", "target": "daybreak_mansion_gate", "text": "Reach the gates of the duke's mansion"},
                 {"type": "talk", "target": "mansion_maid", "text": "Speak to the Mansion Maid"}],
-      "rewards": {"jewel": 160}
+      "rewards": {"jewel": 64000}
     },
     {
       "id": "slip_past_the_patrol", "title": "Slip Past the Patrol", "giver": "mansion_maid", "turn_in": "mansion_maid",
@@ -35,7 +35,7 @@
       "x": 2, "y": 1, "size": 1,
       "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 3, "name": "Mansion Guard", "at": "daybreak_hall",
                  "text": "Defeat the mansion patrol guards"}],
-      "rewards": {"jewel": 180}
+      "rewards": {"jewel": 66000}
     },
     {
       "id": "the_library_vault", "title": "The Library Vault", "giver": "mansion_maid", "turn_in": "mansion_maid",
@@ -46,7 +46,7 @@
       "x": 3, "y": 0, "size": 1,
       "tasks": [{"type": "reach", "target": "daybreak_library", "text": "Enter the library vault"},
                 {"type": "collect", "target": "minecraft:book", "count": 1, "text": "Recover the Daybreak manuscript"}],
-      "rewards": {"jewel": 200, "cache": "common"}
+      "rewards": {"jewel": 67000, "cache": "common"}
     },
     {
       "id": "captain_of_the_hired", "title": "Captain of the Guard", "giver": "mansion_maid", "turn_in": "mansion_maid",
@@ -57,7 +57,7 @@
       "x": 4, "y": 1, "size": 2,
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Mansion Captain", "role": "miniboss",
                  "at": "daybreak_hall", "text": "Defeat the Mansion Captain"}],
-      "rewards": {"jewel": 240, "cache": "uncommon"}
+      "rewards": {"jewel": 69000, "cache": "uncommon"}
     },
     {
       "id": "the_dukes_guard", "title": "The Duke's Hired Guard", "giver": "mansion_maid", "turn_in": "mansion_maid",
@@ -69,7 +69,7 @@
       "tasks": [{"type": "reach", "target": "daybreak_courtyard", "text": "Step into the mansion courtyard"},
                 {"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "The Duke's Hired Guard", "role": "boss",
                  "scale": 1.15, "tint": "C8B8FF", "at": "daybreak_courtyard", "text": "Defeat The Duke's Hired Guard"}],
-      "rewards": {"jewel": 320, "cache": "uncommon", "item_satchel": "uncommon", "scrolls": ["pool"]}
+      "rewards": {"jewel": 73000, "cache": "uncommon", "item_satchel": "uncommon", "scrolls": ["pool"]}
     },
     {
       "id": "secret_of_daybreak", "title": "Secret of Daybreak", "giver": "mansion_maid", "turn_in": "author_son",
@@ -79,7 +79,7 @@
       "done": "Wait... the letters are rearranging themselves! It was a letter to me all along. Thank you for saving it.",
       "x": 6, "y": 1, "size": 1,
       "tasks": [{"type": "talk", "target": "author_son", "text": "Return Daybreak to the Author's Son"}],
-      "rewards": {"jewel": 300, "title": "Truth Seeker", "flags": ["arc_daybreak_done"], "cosmetics": ["outfit_sandstorm_wrap", "mark_rose"]}
+      "rewards": {"jewel": 72000, "title": "Truth Seeker", "flags": ["arc_daybreak_done"], "cosmetics": ["outfit_sandstorm_wrap", "mark_rose"]}
     }
   ]
 }

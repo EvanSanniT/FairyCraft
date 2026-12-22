@@ -167,7 +167,7 @@ public final class MagicChoiceScreen extends Screen {
                         + ". "
                         + techniques
                         + ". "
-                        + school.help
+                        + com.arcaneguilds.core.KeyText.local(school.help)
                         + " "
                         + gear()
                         + ". "
@@ -458,7 +458,7 @@ public final class MagicChoiceScreen extends Screen {
                     page == Page.SIGN
                             ? "Your magic is yours for life. " + gear() + ". Your guild membership is kept."
                             : "Practice request: "
-                                    + school.help
+                                    + com.arcaneguilds.core.KeyText.local(school.help)
                                     + " Cast ["
                                     + ClientEvents.glyph(ClientEvents.CAST)
                                     + "]. "
@@ -529,7 +529,7 @@ public final class MagicChoiceScreen extends Screen {
                     int availH = bottomLimit - (ty + 2);
                     int chartRadius = availH >= 64 ? 23 : (availH >= 48 ? 17 : (availH >= 34 ? 12 : 0));
                     int textWide = chartRadius > 0 ? Math.max(80, wide - (chartRadius * 2 + 34)) : wide;
-                    int afterHelp = lines(g, school.help + roleEdge(school), left, ty + (compact ? 2 : 4), textWide, INK, false);
+                    int afterHelp = lines(g, com.arcaneguilds.core.KeyText.local(school.help) + roleEdge(school), left, ty + (compact ? 2 : 4), textWide, INK, false);
                     if (chartRadius > 0) {
                         int chartCx = px1 - 12 - chartRadius - 12;
                         int chartCy = (ty + 2 + bottomLimit) / 2;

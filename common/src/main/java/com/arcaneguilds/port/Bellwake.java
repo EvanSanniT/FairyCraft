@@ -1,5 +1,6 @@
 package com.arcaneguilds.port;
 
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.core.platform.PlayerStore;
 
 import com.arcaneguilds.core.ArcaneGuilds;
@@ -32,6 +33,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 public final class Bellwake {
     public static final ResourceKey<Level> SEA = ResourceKey.create(Registries.DIMENSION, ArcaneGuilds.id("bellwake"));
+    /** What each contract pays every mage in the crew, in Jewels (100 J is worth 1 US dollar). */
+    public static final int ESCORT_PAY = 50_000, RETRIEVAL_PAY = 65_000, WARDEN_PAY = 80_000;
     static final String BOSS = "arcaneguilds.bellwake_warden";
     private static final String PILOT = "arcaneguilds.bellwake_pilot";
     private static final List<BlockPos> PILOT_ROUTE = List.of(new BlockPos(1,1,14),
@@ -152,9 +155,9 @@ public final class Bellwake {
         claim(p, g);
         tell(p, objective(g));
         if (g.port.getString("job").isEmpty()) {
-            link(p, "Pilot's Passage · escort · 12 Jewel", "escort");
-            link(p, "The Salt Ledger · mansion retrieval · 16 Jewel", "retrieval");
-            link(p, "The Undertow Warden · island boss · 24 Jewel", "warden");
+            link(p, "Pilot's Passage · escort · " + Jewels.amount(ESCORT_PAY), "escort");
+            link(p, "The Salt Ledger · mansion retrieval · " + Jewels.amount(RETRIEVAL_PAY), "retrieval");
+            link(p, "The Undertow Warden · island boss · " + Jewels.amount(WARDEN_PAY), "warden");
         } else {
             tell(p, "Crew " + group(g,"crew").size() + "/4 • " + g.port.getString("job"));
             if (g.port.getString("phase").equals("return")) link(p, "Deliver the crew's report", "deliver");
@@ -201,7 +204,7 @@ public final class Bellwake {
     static int deliver(ServerPlayer p, Guild g) {
         if (!hall(p,g) || !enlisted(p,g) || !g.port.getString("phase").equals("return")) return tell(p,"Complete the shared objective and return to the hall.");
         String job = g.port.getString("job");
-        int jewel = job.equals("warden") ? 24 : job.equals("retrieval") ? 16 : 12;
+        int jewel = job.equals("warden") ? WARDEN_PAY : job.equals("retrieval") ? RETRIEVAL_PAY : ESCORT_PAY;
         var lessons = group(g,"ledgerLessons");
         var claims = group(g,"claims"); var crew = group(g,"crew");
         for (String id : crew.getAllKeys()) {
@@ -213,7 +216,7 @@ public final class Bellwake {
             g.port.put("electors",crew.copy());
         clearJob(p.serverLevel(),g);
         GuildData.get(p.server).addFame(g,1);
-        announce(p.serverLevel(),g,"Report delivered. The crew earned " + jewel + " Jewel each. Collect at the hall; another contract is ready.");
+        announce(p.serverLevel(),g,"Report delivered. The crew earned " + Jewels.amount(jewel) + " each. Collect at the hall; another contract is ready.");
         for (var player : p.serverLevel().players()) if (guild(player) == g && hall(player,g)) claim(player,g);
         return board(p,g);
     }
@@ -222,15 +225,15 @@ public final class Bellwake {
         int amount = claims.getInt(p.getStringUUID());
         if (amount <= 0) return;
         claims.remove(p.getStringUUID());
+        Jewels.pay(p, amount, "FairyCraft: Bellwake contract");
         var data = PlayerStore.INSTANCE.magic(p);
-        data.earnJewel(amount);
         var lessons = group(g,"ledgerLessons");
         if (!p.isCreative() && !p.isSpectator())
             for (int i=0;i<Math.min(72,lessons.getInt(p.getStringUUID()));i++) data.study();
         group(g,"lessons").remove(p.getStringUUID());
         lessons.remove(p.getStringUUID());
         PlayerStore.INSTANCE.setMagic(p, data); ModNetwork.sync(p); dirty(p);
-        tell(p,"Collected " + amount + " Jewel from the guild.");
+        tell(p,"Collected " + Jewels.amount(amount) + " from the guild.");
     }
     static int vote(ServerPlayer p, String choice) {
         var g = guild(p);

@@ -27,7 +27,7 @@
         }
       ],
       "rewards": {
-        "jewel": 77
+        "jewel": 56000
       }
     },
     {
@@ -54,7 +54,7 @@
         }
       ],
       "rewards": {
-        "jewel": 90
+        "jewel": 58000
       },
       "requires": [
         "loose_toys"
@@ -83,7 +83,7 @@
         }
       ],
       "rewards": {
-        "jewel": 205,
+        "jewel": 67000,
         "cache": "epic"
       },
       "requires": [

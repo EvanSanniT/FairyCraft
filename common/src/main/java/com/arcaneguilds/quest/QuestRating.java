@@ -52,6 +52,14 @@ public final class QuestRating {
         return sum + XpCurve.xpForLevel(level(rating), p, ProgressionConfig.DEFAULT);
     }
 
+    /** What a quest pays, in Jewels: 100 J is worth 1 US dollar, so 500 to 1,000 dollars (Brad, Dec 21 2026). */
+    public static final int PAY_MIN = 50_000, PAY_MAX = 100_000;
+
+    /** The pay of a generated quest or world event at {@code rating}: 60,000 J for a new mage, 90,000 J at the top. */
+    public static int pay(int rating) {
+        return 60_000 + 500 * Math.round(60f * Math.clamp(rating, 0, MAX) / MAX);
+    }
+
     /** XP between two ratings (0 if {@code to <= from}). */
     public static long between(int from, int to) {
         return to <= from ? 0 : totalXp(to) - totalXp(from);

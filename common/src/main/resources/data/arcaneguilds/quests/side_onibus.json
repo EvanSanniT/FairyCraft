@@ -25,7 +25,7 @@
         }
       ],
       "rewards": {
-        "jewel": 67
+        "jewel": 54000
       }
     },
     {
@@ -46,7 +46,7 @@
         }
       ],
       "rewards": {
-        "jewel": 78
+        "jewel": 56000
       },
       "requires": [
         "empty_stage"
@@ -76,7 +76,7 @@
         }
       ],
       "rewards": {
-        "jewel": 179,
+        "jewel": 66000,
         "cache": "rare",
         "item_satchel": "rare"
       },

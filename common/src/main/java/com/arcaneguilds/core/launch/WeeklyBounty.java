@@ -1,5 +1,6 @@
 package com.arcaneguilds.core.launch;
 
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.progress.Progression;
@@ -74,9 +75,7 @@ public final class WeeklyBounty {
             return;
         }
         tag.putBoolean(DONE, true);
-        var magic = PlayerStore.INSTANCE.magic(p);
-        magic.earnJewel(hunt.jewel());
-        PlayerStore.INSTANCE.setMagic(p, magic);
+        Jewels.pay(p, hunt.jewel(), "FairyCraft: weekly bounty");
         Progression.addXp(p, hunt.xp());
         // Step 4.7 (Evan, Dec 19): quests give armour too; the weekly bounty always gives a Rare cache.
         com.arcaneguilds.magic.Armour.grantReward(p, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE);
@@ -89,7 +88,7 @@ public final class WeeklyBounty {
         com.arcaneguilds.quest.Quests.onWeeklyBountyDone(p);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .9f, 1f);
         p.sendSystemMessage(Component.literal("Weekly bounty complete! " + hunt.count() + " " + hunt.name() + ": +"
-                + hunt.jewel() + " Jewel, +" + hunt.xp() + " XP.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                + Jewels.amount(hunt.jewel()) + ", +" + hunt.xp() + " XP.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
     }
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {

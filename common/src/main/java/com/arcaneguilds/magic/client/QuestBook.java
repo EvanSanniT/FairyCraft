@@ -133,7 +133,7 @@ public final class QuestBook {
         if (shown == null) return null;
         g.drawString(font, MenuLayout.fit(shown.getString("title") + " · power rating " + shown.getInt("rating"),
                 mx1 - mx0, font::width), mx0, my0, ink, false);
-        String summary = shown.getString("summary");
+        String summary = com.arcaneguilds.core.KeyText.local(shown.getString("summary"));
         int top = my0 + 12;
         if (!summary.isBlank()) {
             for (String l : MenuLayout.wrap(summary, mx1 - mx0, font::width).stream().limit(2).toList()) {
@@ -235,7 +235,7 @@ public final class QuestBook {
         String giver = n.getString("giver");
         out.add(Component.literal("Power rating " + n.getInt("rating") + (giver.isBlank() ? "" : " · from the " + giver))
                 .withStyle(s -> s.withColor(0xaaaaaa)));
-        if (!n.getString("summary").isBlank()) out.add(Component.literal(n.getString("summary")));
+        if (!n.getString("summary").isBlank()) out.add(com.arcaneguilds.core.KeyText.of(n.getString("summary")));
         int state = n.getInt("state");
         if (state != 0) {
             var tasks = n.getList("tasks", Tag.TAG_COMPOUND);
@@ -243,7 +243,7 @@ public final class QuestBook {
                 var t = tasks.getCompound(i);
                 boolean done = t.getInt("have") >= t.getInt("need");
                 String count = t.getInt("need") > 1 ? " " + t.getInt("have") + "/" + t.getInt("need") : "";
-                out.add(Component.literal((done ? "✔ " : "• ") + t.getString("text") + count)
+                out.add(com.arcaneguilds.core.KeyText.of((done ? "✔ " : "• ") + t.getString("text") + count)
                         .withStyle(s -> s.withColor(done ? 0x7fcf6a : 0xffffff)));
             }
         } else {
@@ -349,10 +349,10 @@ public final class QuestBook {
         var q = ClientPayloads.state.getCompound("quest");
         if (!q.isEmpty()) {
             String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
-            var lines = new ArrayList<>(font.split(Component.literal(task), 150));
+            var lines = new ArrayList<>(font.split(com.arcaneguilds.core.KeyText.of(task), 150));
             String way = direction(mc, q);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
-            y = panel(g, q.getString("title"), lines, y, 0xffc9922a, 0xfff0c060) + 4;
+            y = panel(g, q.getString("title") + (q.contains("steps") ? " · step " + q.getInt("step") + "/" + q.getInt("steps") : ""), lines, y, 0xffc9922a, 0xfff0c060) + 4;
         }
         var ev = ClientPayloads.state.getCompound("world_event");     // step 4.11
         if (!ev.isEmpty()) {

@@ -31,7 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 public final class DefenseRequests {
     private static final int REQUEST_ID = 3;
-    private static final int REWARD = 12;
+    private static final int REWARD = 50_000;
     private static final int RADIUS = 16;
     private static final int MUSTER_TICKS = 200;
     private static final int BATTLE_TICKS = 1800;
@@ -46,7 +46,7 @@ public final class DefenseRequests {
             player.sendSystemMessage(text("completed_today").withStyle(ChatFormatting.GRAY));
             return;
         }
-        player.sendSystemMessage(text("offer", REWARD, RADIUS)
+        player.sendSystemMessage(text("offer", com.arcaneguilds.land.Jewels.amount(REWARD), RADIUS)
             .append(button("join", "/guild defend")).withStyle(ChatFormatting.GOLD));
     }
 
@@ -272,7 +272,7 @@ public final class DefenseRequests {
                 PlayerStore.INSTANCE.magic(player).completeDefense();
                 Requests.rewardMage(player, REWARD, Requests.MANA_REWARD);
                 com.arcaneguilds.magic.Armour.grantReward(player, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.UNCOMMON);
-                player.sendSystemMessage(text("success", REWARD).withStyle(ChatFormatting.GREEN));
+                player.sendSystemMessage(text("success", com.arcaneguilds.land.Jewels.amount(REWARD)).withStyle(ChatFormatting.GREEN));
                 fameEarned = true;
             }
             if (fameEarned) {

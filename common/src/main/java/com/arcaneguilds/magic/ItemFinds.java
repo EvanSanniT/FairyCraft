@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
@@ -63,7 +64,7 @@ public final class ItemFinds {
     /** Chance of a satchel: boss, mini-boss, ordinary monster. */
     static final float BOSS_CHANCE = 1f, MINI_BOSS_CHANCE = .15f, MONSTER_CHANCE = .002f;
     /** Jewel paid by a satchel whose items the player has all earned, by rarity (same as armour caches). */
-    static final int[] DUPLICATE_JEWEL = {10, 20, 40, 80, 160};
+    static final int[] DUPLICATE_JEWEL = {1000, 2000, 4000, 8000, 16_000};
     /** How recently the killer must have hurt the mob. */
     static final int PLAYER_HIT_TICKS = 100;
     /** Repeat kills of one type in one area are forgotten after this long (10 minutes). */
@@ -240,16 +241,16 @@ public final class ItemFinds {
                 earn(player, pick.id());
                 com.arcaneguilds.magic.progress.Mastery.banner(player, "Found " + pick.title() + "!");
                 player.displayClientMessage(Component.translatable("satchel.arcaneguilds.found", pick.title(),
-                        Component.literal(rarity.label).withColor(rarity.color)), false);
+                        Component.literal(rarity.label).withColor(rarity.color),
+                        Component.keybind("key.arcaneguilds.swap_item")), false);
                 ModNetwork.sync(player);
                 return pick.id();
             }
             player.displayClientMessage(Component.literal(pick.title() + " slips away. " + why), false);
         }
         int jewel = DUPLICATE_JEWEL[rarity.ordinal()];
-        magic.earnJewel(jewel);
-        PlayerStore.INSTANCE.setMagic(player, magic);
-        player.displayClientMessage(Component.translatable("satchel.arcaneguilds.jewel", jewel), false);
+        Jewels.pay(player, jewel, "FairyCraft: item satchel");
+        player.displayClientMessage(Component.translatable("satchel.arcaneguilds.jewel", Jewels.amount(jewel)), false);
         ModNetwork.sync(player);
         return "jewel";
     }
