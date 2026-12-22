@@ -85,7 +85,13 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
-| `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
+| `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
+| `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
+| `/guide guilds` | Joining or founding a guild, and guild jobs. |
+| `/guide money` | Earning and spending Jewels. |
+| `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
+| `/guide tutorial` | Starts the next tutorial quest when no Guild Trainer has been placed. New mages start it by themselves. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |

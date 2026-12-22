@@ -283,6 +283,73 @@ public final class Quests {
         return true;
     }
 
+    // ------------------------------------------------------------------ the tutorial, with or without its people
+
+    /** The tutorial's first quest. A mage who signs their very first school starts on it by themselves. */
+    public static final String FIRST_SPELLS = "how_it_works/first_spells";
+    /** Saved in the log once the tutorial has started by itself, so that never happens twice. */
+    static final String WELCOMED = "welcomed";
+
+    /** Starts and tracks {@link #FIRST_SPELLS} for a mage who just signed their first school. Only ever once. */
+    public static boolean welcome(ServerPlayer p) {
+        var log = log(p);
+        var q = QuestCatalog.active().quest(FIRST_SPELLS);
+        if (q == null || log.getBoolean(WELCOMED) || !available(log, QuestCatalog.active(), q)) return false;
+        log.putBoolean(WELCOMED, true);
+        store(p, log);
+        start(p, q);
+        track(p, q.id());
+        return true;
+    }
+
+    /** True when no staff member has placed this quest giver in the world (or they were removed). */
+    public static boolean unplaced(ServerPlayer p, String person) {
+        return QuestPlaces.of(p.server).get(QuestPlaces.NPC + person) == null;
+    }
+
+    private static boolean tutorial(Quest q) {
+        var c = QuestCatalog.active().chapter(q.chapter());
+        return c != null && c.kind() == Kind.TUTORIAL;
+    }
+
+    /** A tutorial step that needs a person nobody has placed does without them, so a new mage never gets stuck. */
+    static boolean selfServed(ServerPlayer p, Quest q, String person) {
+        return tutorial(q) && unplaced(p, person);
+    }
+
+    /** The tutorial quest this mage can take now, or null (finished, already on one, or no tutorial loaded). */
+    public static Quest nextLesson(ServerPlayer p) {
+        var catalog = QuestCatalog.active();
+        var log = log(p);
+        for (var c : catalog.ordered()) {
+            if (c.kind() != Kind.TUTORIAL) continue;
+            for (var q : catalog.quests(c)) if (available(log, catalog, q)) return q;
+        }
+        return null;
+    }
+
+    /** Starts and tracks the next tutorial quest when its giver isn't in the world. */
+    public static boolean startLesson(ServerPlayer p) {
+        var q = nextLesson(p);
+        if (q == null || !unplaced(p, q.giver()) || !start(p, q)) return false;
+        track(p, q.id());
+        return true;
+    }
+
+    /** The player opened the Quest Book: that stands in for a tutorial talk with someone nobody has placed. */
+    public static void openBook(ServerPlayer p) {
+        if (hasActive(p)) forCurrent(p, TaskType.TALK, (q, at, t) -> {
+            if (selfServed(p, q, t.target())) advance(p, q, at, t.need());
+        });
+        sendBook(p);
+    }
+
+    /** {@link #taskText} for this player: a tutorial talk with someone nobody has placed asks for the Quest Book. */
+    static String liveTask(ServerPlayer p, Quest q, Task t) {
+        return t.type() == TaskType.TALK && selfServed(p, q, t.target())
+                ? "Open your mage menu and look at the Quests tab" : taskText(QuestCatalog.active(), t);
+    }
+
     /** Adds {@code amount} to task {@code index} of an active quest; finishes it when it needs no turn-in. */
     static void advance(ServerPlayer p, Quest q, int index, int amount) {
         var log = log(p);
@@ -302,7 +369,7 @@ public final class Quests {
             int next = current(q, prog);
             if (next < 0) {
                 var turnIn = catalog.npcs().get(q.turnIn());
-                if (q.turnIn().isBlank() || turnIn == null) complete(p, q);
+                if (q.turnIn().isBlank() || turnIn == null || selfServed(p, q, q.turnIn())) complete(p, q);
                 else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
             } else {
                 p.displayClientMessage(Component.literal(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
@@ -447,6 +514,7 @@ public final class Quests {
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
         ModNetwork.sync(p);
         changed(p);
+        if (kind == Kind.TUTORIAL) startLesson(p);
         return true;
     }
 
@@ -577,7 +645,10 @@ public final class Quests {
     public static void check(ServerPlayer p, Quest q) {
         int[] prog = progress(p, q.id());
         int at = current(q, prog);
-        if (at < 0) return;
+        if (at < 0) {
+            if (active(p, q.id()) && selfServed(p, q, q.turnIn())) complete(p, q);
+            return;
+        }
         Task t = q.tasks().get(at);
         switch (t.type()) {
             case COLLECT -> {
@@ -860,7 +931,7 @@ public final class Quests {
             hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
         } else {
             Task task = q.tasks().get(at);
-            hud.putString("task", taskText(catalog, task));
+            hud.putString("task", liveTask(p, q, task));
             if (task.need() > 1) {
                 hud.putInt("have", at < prog.length ? prog[at] : 0);
                 hud.putInt("need", task.need());

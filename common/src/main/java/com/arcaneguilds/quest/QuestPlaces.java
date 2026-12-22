@@ -56,6 +56,12 @@ public final class QuestPlaces extends SavedData {
         setDirty();
     }
 
+    /** The giver who stood at {@code pos} is gone for good. Another copy elsewhere notes itself again within seconds. */
+    public void forgetNpc(String person, ServerLevel level, BlockPos pos) {
+        var old = places.get(NPC + person);
+        if (old != null && old.dimension() == level.dimension() && old.pos().closerThan(pos, 4)) remove(NPC + person);
+    }
+
     public boolean remove(String id) {
         boolean had = places.remove(id) != null;
         if (had) setDirty();

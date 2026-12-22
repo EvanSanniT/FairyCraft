@@ -133,8 +133,9 @@ public class Step43Tests {
         var p = mage(h);
         var q = quest("how_it_works/first_spells");
         Quests.start(p, q);
-        for (int i = 0; i < 5; i++) Quests.onSpellHit(p);
-        h.assertTrue(Quests.progress(p, q.id())[0] == 5, "Five hits count");
+        for (int i = 0; i < 4; i++) Quests.onSpellHit(p);
+        h.assertTrue(Quests.progress(p, q.id())[0] == 4, "Four hits count");
+        Quests.onSpellHit(p);
         Quests.talk(p, "guild_trainer");
         h.assertTrue(Quests.done(p, q.id()), "The trainer takes it in");
         h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() >= 50, "and pays Jewel");
