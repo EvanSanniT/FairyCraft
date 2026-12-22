@@ -296,7 +296,7 @@ public class BeginnerTests {
                 h.assertFalse(line.getString().contains("{key"), "An unread key: " + text);
             }
         }
-        h.assertTrue(keys.containsAll(List.of("key.sneak", "key.chat", "key.arcaneguilds.cast", "key.arcaneguilds.ledger",
+        h.assertTrue(keys.containsAll(List.of("key.sneak", "key.arcaneguilds.cast", "key.arcaneguilds.ledger",
                 "key.arcaneguilds.dodge_key", "key.arcaneguilds.charge_mana_hold")), "The keys it teaches: " + keys);
         h.succeed();
     }

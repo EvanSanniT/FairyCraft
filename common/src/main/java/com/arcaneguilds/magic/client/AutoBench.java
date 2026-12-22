@@ -354,6 +354,7 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
             // What the decoy, dagger, orbit and star chart spells leave in the world.
             addWardrobeJob(jobs, root, "lingers", "hero", "lingers");

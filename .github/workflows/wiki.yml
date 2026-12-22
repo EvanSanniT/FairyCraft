@@ -1,0 +1,29 @@
+# Publishes the player wiki (tools/wiki) to GitHub Pages. It only runs when someone starts it, and it needs
+# Settings > Pages > Source set to "GitHub Actions" first. Ask Evan or Brad before the first run: it makes the wiki public.
+name: Wiki
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wiki
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/wiki/build_wiki.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/wiki
+      - id: deploy
+        uses: actions/deploy-pages@v4

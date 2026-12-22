@@ -80,13 +80,13 @@
     {
       "id": "controls",
       "title": "Controls",
-      "icon": "minecraft:lever",
+      "icon": "minecraft:comparator",
       "summary": "Every magic key, and what it does.",
       "pages": [
         {
           "title": "Keys",
           "lines": [
-            "Change any of these in Options, Controls, under Arcane Guilds. This page always shows your own keys."
+            "Change any of these in Options, Controls, under Arcane Guilds. In the game, this page shows your own keys."
           ],
           "keys": [
             ["{key:sneak} + scroll", "Pick a move"],
@@ -383,7 +383,7 @@
     {
       "id": "guilds",
       "title": "Guilds",
-      "icon": "minecraft:white_banner",
+      "icon": "minecraft:bell",
       "summary": "Joining, founding, guild jobs, Bellwake and land.",
       "pages": [
         {

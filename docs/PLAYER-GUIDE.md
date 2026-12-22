@@ -1,6 +1,6 @@
 # FairyCraft player guide
 
-New here? This page takes you from download to your first guild. In the game, `/guide` tells you what to do next.
+New here? This page takes you from download to your first guild. In the game, `/guide` tells you what to do next, and your Guidebook (mage menu, **Guide** tab) explains everything.
 
 ## Install
 
@@ -13,8 +13,8 @@ New here? This page takes you from download to your first guild. In the game, `/
 
 1. **Choose your magic.** The Ledger opens when you first join. Pick a school and press **Try** to test it on a dummy. **Sign the Ledger → Confirm Binding** makes it yours. You can't switch schools afterwards, so try a few.
 2. **Follow the quest on your screen.** Your first quest, First Spells, starts by itself and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target.
-3. **Finish the tutorial.** If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. Be ready: one of them sends three training foes at you. Finishing the last lesson pays **50,000 Jewels**.
-4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, and **Armour** has a free Guild Uniform.
+3. **Finish the tutorial.** If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
+4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
 5. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
 ## Keys

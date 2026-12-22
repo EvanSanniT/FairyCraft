@@ -126,6 +126,12 @@ public final class GuideTab {
                     PlayerMenuScreen.INK, false);
             clicks.add(x, y, listRight - x, ROW, () -> go(id, 0));
         }
+        if (listMaxScroll > 0) {
+            int track = fits * ROW, bar = Math.max(10, track * fits / (fits + listMaxScroll));
+            int by = top + (track - bar) * listScroll / listMaxScroll;
+            g.fill(listRight - 2, top, listRight, top + track, PlayerMenuScreen.STRIP);
+            g.fill(listRight - 2, by, listRight, by + bar, PlayerMenuScreen.FRAME);
+        }
     }
 
     /** An item drawn at 11 pixels. */
