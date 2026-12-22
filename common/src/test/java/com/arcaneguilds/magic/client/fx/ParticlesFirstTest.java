@@ -1,11 +1,11 @@
 package com.arcaneguilds.magic.client.fx;
 
-import com.arcaneguilds.magic.kit.SpellLookTables;
+import com.arcaneguilds.magic.kit.SlayerLookTable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Evan (Dec 22): spell looks are made of particles; bare solid 3D shapes look tacky. This keeps it that way. */
+/** Evan (Dec 22): Slayer looks are made of particles; bare solid 3D shapes look tacky. This keeps it that way. */
 class ParticlesFirstTest {
     private static final class Counter implements FxTarget {
         int solid, flames;
@@ -18,10 +18,10 @@ class ParticlesFirstTest {
     }
 
     @Test
-    void everyListedLookIsMostlyParticles() {
+    void everySlayerLookIsMostlyParticles() {
         var frame = new MoveShapes.Frame().set(3, -1, 4, new double[] {-1, 0, 0}, new double[] {0, 1, 0},
                 new double[] {0, 0, 1});
-        for (var look : SpellLookTables.ALL.values()) {
+        for (var look : SlayerLookTable.LOOKS.values()) {
             var seen = new Counter();
             for (int tick = 2; tick < 16; tick += 2)
                 SpellMotions.draw(seen, frame, look, false, 7, 3, tick, 18, 0x80A0FF, false, false);

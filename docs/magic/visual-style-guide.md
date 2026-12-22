@@ -10,8 +10,8 @@ How magic in FairyCraft must look, sound and feel. Every move, HUD element and s
 1. **Readable.** Every move has a unique silhouette (lance, wave, ring, wall, pillar). Its telegraph shows where it will hit before it does.
 2. **Punchy feedback.** A short wind-up and pose, a fast release, then a heavy impact: hit flash, a 2–3 tick hit pause on big hits, debris, a ground mark, light shake and a sharp sound, with a short linger after.
 3. **One school, one color story.** Each school owns a palette, and its circle, particles, HUD icon and Ledger page all use it.
-4. **Particles first** (Evan, 2026-12-22, overrides the lines about solid shapes in this guide). Elemental magic is made of overlapping pixel flames that together draw the shape, as in the Dragon Roars. Solid cel-shaded parts are only for things that are objects (iron, ice, weapons, cards, spirits), and are always wrapped in particles.
-   **Cel-shaded shapes, pixel particles.** Solid magic is low-poly meshes with two-tone cel shading and an ink outline (no smooth gradients). Particles are our own pixel sprites at 16×16 with the same ink outline, drawn per school, so the magic sits naturally in Minecraft but never looks like a vanilla particle. No vanilla particle types in magic (Evan, 2026-12-06).
+4. **Cel-shaded shapes, pixel particles.** Solid magic is low-poly meshes with two-tone cel shading and an ink outline (no smooth gradients). Particles are our own pixel sprites at 16×16 with the same ink outline, drawn per school, so the magic sits naturally in Minecraft but never looks like a vanilla particle. No vanilla particle types in magic (Evan, 2026-12-06).
+   **Slayer schools are the exception** (Evan, 2026-12-22): their spells are made of overlapping pixel flames that together draw the shape, as in the Dragon Roars. Solid parts there are only for iron and ice, and are always wrapped in particles.
 5. **Respectful of performance and comfort.** It stays within budget with 20 players, and reduced motion is always honored.
 
 ## 2. The five beats of every move
