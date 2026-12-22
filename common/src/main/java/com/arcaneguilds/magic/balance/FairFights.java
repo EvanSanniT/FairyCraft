@@ -44,7 +44,8 @@ public final class FairFights {
             int finisherFloorTicks,
             double[] bossPartyHealth,
             Map<String, Double> pvpDials,
-            Map<String, Map<String, Double>> slayerEdges
+            Map<String, Map<String, Double>> slayerEdges,
+            Map<String, Double> tankPierce
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -60,6 +61,7 @@ public final class FairFights {
                 200, // 10 s finishers
                 new double[]{1.0, 1.7, 2.3, 2.8},
                 Map.of(), // everyone at 100%
+                Map.of(),
                 Map.of()
         );
 
@@ -89,6 +91,10 @@ public final class FairFights {
                         against.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 1, MAX_EDGE));
                     edges.put(slayer.getKey(), Map.copyOf(against));
                 }
+            var pierce = new TreeMap<String, Double>();
+            if (ff.has("tank_pierce") && ff.get("tank_pierce").isJsonObject())
+                for (var e : ff.getAsJsonObject("tank_pierce").entrySet())
+                    pierce.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 0, 1));
             return new Settings(
                     intOr(ff, "cast_gap_ticks", d.castGapTicks),
                     intOr(ff, "free_window_ticks", d.freeWindowTicks),
@@ -103,7 +109,8 @@ public final class FairFights {
                     intOr(ff, "finisher_floor_ticks", d.finisherFloorTicks),
                     party,
                     Map.copyOf(dials),
-                    Map.copyOf(edges)
+                    Map.copyOf(edges),
+                    Map.copyOf(pierce)
             );
         }
 
@@ -161,6 +168,16 @@ public final class FairFights {
     public static double slayerEdge(String attacker, String victim) {
         if (dialsOff || attacker == null || victim == null) return 1;
         return edge(attacker, victim) / edge(victim, attacker);
+    }
+
+    /**
+     * Bullets punch through a tank: balance.json {@code tank_pierce} is the share of the tank's 25% damage reduction
+     * that the attacker's school ignores, against other players only. 1 against anyone who isn't a tank.
+     */
+    public static double tankPierce(String attacker, MagicRole victim) {
+        if (dialsOff || attacker == null || victim != MagicRole.TANK) return 1;
+        double share = active.tankPierce().getOrDefault(attacker, 0.0);
+        return (MagicRole.TANK_TAKEN + (1 - MagicRole.TANK_TAKEN) * share) / MagicRole.TANK_TAKEN;
     }
 
     private static double edge(String slayer, String prey) {

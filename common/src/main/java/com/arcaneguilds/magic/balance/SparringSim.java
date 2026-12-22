@@ -399,7 +399,8 @@ public final class SparringSim {
             double taken = f.taken();
             if (from.powered && from.f.power().defensePierce() > 0)
                 taken += (1 - taken) * from.f.power().defensePierce();
-            hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school());
+            hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school())
+                    * FairFights.tankPierce(from.f.school(), MagicKits.role(f.school()));
         }
 
         double distTo(Bot other) {

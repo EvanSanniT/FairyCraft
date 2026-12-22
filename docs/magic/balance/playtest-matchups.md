@@ -12,7 +12,7 @@ first mage wins with random loadouts, 3,000 duels each. Write down who won and w
 | 5 | High Speed, Level 50 | Titan, Level 50 | 42% | Speed against size |
 | 6 | Lightning, Level 100 | Iron Dragon Slayer, Level 100 | 38% | Was close to hopeless before |
 | 7 | Celestial Spirit, Level 50 | Requip, Level 50 | 49% | Bots don't use spirits or rare swords |
-| 8 | Guns, Level 50 | Titan, Level 50 | 19% | The worst one left. Is it this bad for a person? |
+| 8 | Guns, Level 50 | Titan, Level 50 | 36% | Was 19% before bullets pierced half of a tank's protection. Does it feel fair to both? |
 | 9 | Teleport, Level 100 | Crash, Level 100 | 62% | Escaping against a Lost Magic |
 | 10 | Wind, Level 100, Prestige III | Fire Dragon Slayer, same | 16% | Dragon Force is on. A clearly better Wind player wins 51% |
 

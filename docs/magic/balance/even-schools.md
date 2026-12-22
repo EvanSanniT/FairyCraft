@@ -69,3 +69,10 @@ What is left is mostly a Slayer eating the only element its opponent has ([step 
 These numbers are for mages before Prestige III; see `playtest-matchups.md` for what changes there.
 
 These are bots, with estimated skill. `FairFightsRulesTest` fails if a later change breaks the targets.
+
+## Guns pierces tanks
+
+Evan's yes, Dec 22 2026. Guns Magic runs out of Mana before it gets through a tank's health, so its hits ignore half of the
+tank's 25% damage reduction (`fair_fights.tank_pierce` in `balance.json`). It only counts between players. Tanks are just as
+tough against every other school. In bot duels at Level 50, Guns goes from 17% to 36% against Titan, and the tank Slayers
+(Iron Dragon, Lightning God) still win more often than not.
