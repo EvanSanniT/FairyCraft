@@ -64,7 +64,7 @@ public final class RequipShapes {
             e("heavens_wheel_circle_sword", "halo_ring", Materials.STEEL, 0xD8DDE6, 0xC0392B, "iron", PoseHint.CHARGE, 8, 1.0, 0),
             e("heavens_wheel_sword_storm", "sword_cascade", Materials.STEEL, 0xC9CFD9, 0xE7F0FF, "iron", PoseHint.SLASH, 10, 1.0, 0),
             e("heavens_wheel_pentagram_sword", "pentagram_lock", Materials.STEEL, 0xE8E0FF, 0xF7DC6F, "white", PoseHint.OVERHEAD, 5, 1.05, 0),
-            e("heavens_wheel_blumenblatt", "petal_bloom", Materials.STEEL, 0xEEF4FF, 0xC0392B, "white", PoseHint.SLASH, 8, 1.05, 0),
+            e("heavens_wheel_blumenblatt", "petal_bloom", Materials.STEEL, 0xEEF4FF, 0xC0392B, "white", PoseHint.SLASH, 6, 1.05, 0),
             e("trinity_sword", "delta_thrust", Materials.STEEL, 0xE6E9F0, 0xFFE680, "white", PoseHint.THRUST, 3, 1.15, 0),
 
             // ---- Black Wing (3) ----
@@ -421,7 +421,8 @@ public final class RequipShapes {
 
     private static void petalBloom(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
                                    double reach, double u, double age, float fade, double sc, boolean low) {
-        int n = low ? 5 : s.count;
+        // Evan, Dec 11: Blumenblatt is six blades. They make the inner ring; the petals open around them.
+        int n = s.count;
         double front = reach * Math.min(1, u * 1.35);
         for (int ring = 0; ring < (low ? 1 : 2); ring++) {
             double r = (.7 + (ring == 0 ? 1.5 : 2.5) * u) * sc;
@@ -429,10 +430,10 @@ public final class RequipShapes {
                 double ang = i * TAU / n + age * (ring == 0 ? .18 : -.14);
                 f.at(Math.cos(ang) * r, Math.sin(ang) * r * .75 + .15, Math.min(reach, front * (.6 + .4 * ring)), A);
                 f.dir(-Math.sin(ang) * .4, Math.cos(ang) * .4, 1, D);
-                if (i % 2 == 0) drawSword(c, A, D, ang, .78 * sc, s.material, lit, accent, fade, false);
+                if (ring == 0) drawSword(c, A, D, ang, .78 * sc, s.material, lit, accent, fade, false);
                 else {
                     POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(ang).scale(.85 * sc);
-                    cel(c, PETAL, s.material, ring == 0 ? core : accent, fade, true);
+                    cel(c, PETAL, s.material, i % 2 == 0 ? core : accent, fade, true);
                 }
             }
         }
