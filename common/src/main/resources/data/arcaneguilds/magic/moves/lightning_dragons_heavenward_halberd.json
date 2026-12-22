@@ -19,7 +19,7 @@
     "damage_reduction": 0.25
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:lightning_dragons_heavenward_halberd",
     "seal": "lightning",
     "tint": "#F8D846"
   },

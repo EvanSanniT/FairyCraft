@@ -22,7 +22,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:fire_dragons_flame_elbow",
     "seal": "fire",
     "tint": "#FF7544",
     "ring_tint": "#EDD7FF"

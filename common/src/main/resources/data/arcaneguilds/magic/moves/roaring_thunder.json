@@ -21,7 +21,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:shatter_line",
+    "preset": "arcaneguilds:roaring_thunder",
     "seal": "lightning",
     "tint": "#F8D846",
     "ring_tint": "#EDD7FF"

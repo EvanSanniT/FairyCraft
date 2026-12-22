@@ -23,7 +23,7 @@
     "armor_piercing": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_roar",
+    "preset": "arcaneguilds:shadow_dragons_hollow_roar",
     "seal": "script_magic",
     "tint": "#8054B3"
   },

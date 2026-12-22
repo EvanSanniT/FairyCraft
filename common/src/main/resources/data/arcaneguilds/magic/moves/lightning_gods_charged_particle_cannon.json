@@ -20,7 +20,7 @@
     "width": 0.65
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_ball",
+    "preset": "arcaneguilds:lightning_gods_charged_particle_cannon",
     "seal": "lightning",
     "tint": "#1B1528",
     "ring_tint": "#9A6FD1"
