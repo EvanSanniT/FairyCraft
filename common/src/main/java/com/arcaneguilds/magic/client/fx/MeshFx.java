@@ -82,12 +82,15 @@ public final class MeshFx {
         }
     }
 
+    /** Off on Minimal magic effects: an outline costs as much to draw as the shape inside it. */
+    static boolean outlines = true;
+
     /**
      * Ink outline: the shell is pushed out by {@code width} blocks and wound backwards. Draw it
      * after opaque bodies, and after translucent bodies so they hide the shell behind them.
      */
     public static void outline(FxMesh m, FxPose p, float width, int ink, Sink out) {
-        if (width <= 0) return;
+        if (width <= 0 || !outlines) return;
         double[] w = transform(m, p);
         boolean flip = !p.mirrored();
         for (int f = 0; f < m.faces.length; f++)

@@ -163,6 +163,19 @@ public final class PlayerMenuScreen extends Screen {
             }
         }
         addRenderableWidget(new ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Close", false, this::onClose));
+        if (tab == Tab.CHARACTER) {
+            // The same setting as /fc effects, where players on slower computers can find it.
+            var level = MagicFx.level();
+            String label = Component.translatable("arcaneguilds.effects.set",
+                    Component.translatable("arcaneguilds.effects." + level.name().toLowerCase(java.util.Locale.ROOT))).getString();
+            int bw = Math.min(font.width(label) + 16, w - 178);
+            var b = new ParchmentButton(x + w - 74 - bw, y + h - 23, bw, 18, label, false, () -> {
+                MagicFx.set(level.next());
+                rebuildWidgets();
+            });
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("arcaneguilds.effects.tip")));
+            addRenderableWidget(b);
+        }
         if (tab == Tab.TECHNIQUES && school() != null) {
             // Step 2.6: save needs the guild hall (a Loadout Lacrima); practice works anywhere.
             int bx = x + 10;

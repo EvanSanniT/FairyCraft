@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehicleFrame;
 import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
@@ -352,6 +353,26 @@ final class AutoBench {
         }
     }
 
+    /** Frame times only: a crowd casting at each "Magic effects" setting, then one spell of every kind to look at. */
+    private static final boolean LAG_ONLY = "1".equals(System.getenv("FC_BENCH_LAG"));
+
+    private static void planLag(Path root) {
+        // The first pass only warms up the compiler and the driver; the ones after it count.
+        for (String name : java.util.List.of("warm-up", "no-magic", "minimal", "balanced", "full", "no-magic-2", "full-2")) {
+            var level = name.startsWith("no-magic") ? null : name.equals("minimal") ? FxBudget.Level.MINIMAL
+                    : name.equals("balanced") ? FxBudget.Level.BALANCED : FxBudget.Level.FULL;
+            jobs.add(new Job("lag-" + name, "crowd-20", () -> LookScenes.crowd20 =
+                    new CrowdLoadScene(Minecraft.getInstance(), LookBench.origin(), root.resolve("lag"), name, level)));
+        }
+        var kinds = new java.util.HashSet<String>();
+        var ids = new java.util.HashSet<String>();
+        for (var look : com.arcaneguilds.magic.kit.CasterLookTable.LOOKS.values()) if (kinds.add("c" + look.kind())) ids.add(look.id());
+        for (var look : com.arcaneguilds.magic.kit.SlayerLookTable.LOOKS.values()) if (kinds.add("s" + look.kind())) ids.add(look.id());
+        jobs.add(new Job("lag-looks", "hero", () -> LookBench.catalog(root.resolve("lag-looks"), move -> ids.contains(move.id()))));
+        jobs.add(new Job("lag-powerups", "powerups", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("lag-powerups"))));
+        jobs.add(new Job("lag-seals", "caster", () -> LookBench.show(LookScenes.Scene.SEALS, root.resolve("lag-seals"))));
+    }
+
     private static void plan() {
         Path root = root();
         if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
@@ -364,6 +385,10 @@ final class AutoBench {
                 addWardrobeJob(jobs, root, mode, back ? "wardrobe-close-back" : "wardrobe-close-front", mode);
                 addWardrobeJob(jobs, root, mode + "-3q", "wardrobe-close-3q", mode);
             }
+            return;
+        }
+        if (LAG_ONLY) {
+            planLag(root);
             return;
         }
         String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
@@ -963,7 +988,8 @@ final class AutoBench {
             LookScenes.crowd20 = null;
             String report = crowd.finish(mc);
             log("crowd-20\n" + report);
-            try {
+            if (LAG_ONLY) log("LAGROW " + crowd.row());
+            else try {
                 Files.writeString(root().resolve("crowd-20/budget.txt"), report);
             } catch (java.io.IOException e) {
                 log("could not write crowd-20 budget: " + e);
@@ -1037,6 +1063,7 @@ final class AutoBench {
             locked = false;
             if (job == null) {
                 if (System.getenv("FC_AUDIT_SCHOOLS") == null
+                        && !LAG_ONLY
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))

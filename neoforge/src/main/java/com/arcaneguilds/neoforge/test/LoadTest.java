@@ -56,7 +56,7 @@ public final class LoadTest {
             School.TITAN, School.FIRE_DRAGON_SLAYER, School.IRON_DRAGON_SLAYER,
             School.SKY_GOD_SLAYER, School.ICE_DEVIL_SLAYER);
 
-    private static final class Mage {
+    static final class Mage {
         final ServerPlayer player;
         final MagicData magic;
         final Vec3 home;
@@ -65,14 +65,14 @@ public final class LoadTest {
         long nextCast;
         long nextForm;
 
-        Mage(ServerPlayer player, MagicData magic, Vec3 home, int index, boolean powerUp) {
+        Mage(ServerPlayer player, MagicData magic, Vec3 home, int warmup, int index, boolean powerUp) {
             this.player = player;
             this.magic = magic;
             this.home = home;
             this.powerUp = powerUp;
             random = new Random(314_000L + index);
-            nextCast = WARMUP + 1 + random.nextInt(41);
-            nextForm = WARMUP + 160 + random.nextInt(220);
+            nextCast = warmup + 1 + random.nextInt(41);
+            nextForm = warmup + 160 + random.nextInt(220);
         }
     }
 
@@ -135,9 +135,6 @@ public final class LoadTest {
 
     private static Mage spawnMage(GameTestHelper helper, School school, int x, int z, int index) {
         var level = helper.getLevel();
-        var catalog = MagicKits.active();
-        var kit = catalog.enabled().get(school.id);
-        helper.assertTrue(kit != null && !kit.wip(), "Load-test school is enabled: " + school.id);
         String name = "LoadMage" + index;
         var profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
         var player = FakePlayerFactory.get(level, profile);
@@ -147,6 +144,16 @@ public final class LoadTest {
         Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(x, 2, z)));
         player.moveTo(home);
         player.setNoGravity(true);
+        arm(helper, player, school);
+        level.addNewPlayer(player);
+        return ready(player, home, WARMUP, index);
+    }
+
+    /** Makes {@code player} a level 100, Prestige V mage of {@code school} with a full deck. */
+    static void arm(GameTestHelper helper, ServerPlayer player, School school) {
+        var catalog = MagicKits.active();
+        var kit = catalog.enabled().get(school.id);
+        helper.assertTrue(kit != null && !kit.wip(), "Load-test school is enabled: " + school.id);
         var magic = Casting.state(player);
         magic.setProgress(100, Long.MAX_VALUE, 5);
         magic.rebind(school);
@@ -166,11 +173,16 @@ public final class LoadTest {
         }
         magic.setLoadout(loadout);
         drawItem(catalog, magic, player);
-        level.addNewPlayer(player);
+    }
+
+    /** Equips the school's power-up, if it has one that needs nothing eaten, and wraps the player for {@link #drive}. */
+    static Mage ready(ServerPlayer player, Vec3 home, int warmup, int index) {
+        var catalog = MagicKits.active();
+        var magic = Casting.state(player);
         boolean powerUp = catalog.powerUps().entrySet().stream()
-                .filter(entry -> entry.getValue().matches(school.id) && entry.getValue().unlock().eatMagic().isEmpty())
+                .filter(entry -> entry.getValue().matches(magic.schoolId()) && entry.getValue().unlock().eatMagic().isEmpty())
                 .map(Map.Entry::getKey).sorted().anyMatch(id -> PowerUps.equip(player, id));
-        return new Mage(player, magic, home, index, powerUp);
+        return new Mage(player, magic, home, warmup, index, powerUp);
     }
 
     private static void drawItem(KitCatalog catalog, MagicData magic, ServerPlayer player) {
@@ -181,7 +193,7 @@ public final class LoadTest {
         if (!magic.collection().arsenal().isEmpty()) Casting.input(player, "item");
     }
 
-    private static void drive(Mage mage, List<LivingEntity> targets, AABB arena, long tick) {
+    static void drive(Mage mage, List<? extends LivingEntity> targets, AABB arena, long tick) {
         var player = mage.player;
         // Infinite Mana is local to the opted-in bots. Costs and cooldowns still go through normal casting.
         mage.magic.regen(mage.magic.maxMana());

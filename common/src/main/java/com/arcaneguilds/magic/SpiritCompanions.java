@@ -211,7 +211,8 @@ public final class SpiritCompanions {
     }
 
     private static ArsenalEntry entry(MagicData d, String key) {
-        for (var e : keys(d)) if (e.id().equals(key)) return e;
+        for (var e : ArsenalRules.shelf(MagicKits.active(), d))   // one key's moves, not every key's: this runs often
+            if (e.id().equals(key)) return key.contains(":key_") && !moves(key).isEmpty() ? e : null;
         return null;
     }
 
