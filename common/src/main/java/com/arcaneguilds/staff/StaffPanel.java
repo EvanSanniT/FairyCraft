@@ -296,7 +296,9 @@ public final class StaffPanel {
             case "stats" -> {
                 for (var st : Stat.values()) {
                     int n = d.stat(st);
-                    g.row(st.title + ": " + n, Stats.describe(st, n), st.color);
+                    String does = Stats.describe(st, n, d.prestige());
+                    // The row's title already says "Focus: 120", and the hover text has room for all of it.
+                    g.row(st.title + ": " + n, does.substring(does.indexOf(": ") + 2), st.color).tip(does);
                     for (int by : new int[]{-100, -10, 10, 100})
                         g.button((by > 0 ? "+" : "") + by, "fc stats set" + me + " " + st.id + " " + Math.max(0, n + by));
                 }

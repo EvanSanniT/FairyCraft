@@ -51,7 +51,7 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `craft` | `target`: item id; `count` | The player crafts them in a crafting grid (including shift-click) or assembles them at the Engineering Bench / Refinery while the quest is active. |
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count`; tutorial quests can add `target` (mob id) and `name` | The player lands that many spells. With a `target`, a glowing practice target stands in front of them until the step is done. |
-| `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book` or `guide`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, or opens a `/guide` topic. |
+| `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book`, `guide` or `wear_armour`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, opens the Guide tab or a `/guide` topic, or wears a piece of FairyCraft armour. |
 | `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
 | `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
 | `rating` | `count`: the rating | The player reaches it. |

@@ -1,10 +1,14 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.core.guide.Goals;
+import com.arcaneguilds.core.guide.Guidebook;
 import com.arcaneguilds.core.launch.Welcome;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.magic.Armour;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.kit.ArmourCatalog;
 import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.quest.Lessons;
 import com.arcaneguilds.quest.QuestCatalog;
@@ -84,6 +88,67 @@ public class BeginnerTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "beginner-start")
+    public static void newMagesGetTheGuidebookAndItsGoals(GameTestHelper h) {
+        var p = newcomer(h);
+        h.assertTrue(ticks(p).isEmpty(), "Nothing is ticked for a newcomer: " + ticks(p));
+        ModNetwork.bindSchool(p, School.FIRE, 0);
+        h.assertTrue(p.getInventory().countItem(ModRegistry.GUIDEBOOK.get()) == 1, "The first magic comes with a Guidebook");
+        h.assertTrue(ticks(p).equals(Set.of("magic")), "and ticks the first goal: " + ticks(p));
+        h.assertTrue(Armour.equip(p, ArmourCatalog.Slot.CHEST, "arcaneguilds:guild_uniform"), "Putting on the uniform");
+        h.assertTrue(ticks(p).equals(Set.of("magic", "armour")), "ticks armour: " + ticks(p));
+        h.assertTrue(Goals.page(p).getString("next").contains("First Spells"), "The page leads with the next step");
+        for (var goal : Goals.ALL)
+            h.assertTrue(Guidebook.get().chapter(goal.chapter()) != null, goal.id() + " opens a chapter that exists");
+        h.succeed();
+    }
+
+    /** A lesson added to the tutorial later isn't homework for mages who already finished it. */
+    @GameTest(template = "empty", batch = "beginner-existing")
+    public static void aFinishedTutorialStaysFinished(GameTestHelper h) {
+        var p = newcomer(h);
+        ModNetwork.bindSchool(p, School.FIRE, 0);
+        for (var q : QuestCatalog.active().quests(QuestCatalog.active().chapter("how_it_works"))) {
+            if (q.id().equals(BOOK)) continue;
+            Quests.start(p, q);
+            Quests.forceComplete(p, q);
+        }
+        Quests.start(p, Step43Tests.quest(BOOK));
+        Quests.forceComplete(p, Step43Tests.quest(BOOK));
+        var log = PlayerStore.INSTANCE.extra(p).getCompound(Quests.SAVE);
+        log.getCompound("done").remove("how_it_works/dress_for_the_job");
+        PlayerStore.INSTANCE.extra(p).put(Quests.SAVE, log);
+        h.assertTrue(Quests.nextLesson(p) == null, "No lesson is offered");
+        h.assertFalse("tutorial".equals(Welcome.next(p).id()), "and /guide doesn't send them back");
+        h.succeed();
+    }
+
+    /** Every command the Guidebook offers as a button is one a player may run, with nothing left to fill in. */
+    @GameTest(template = "empty", batch = "beginner-guide")
+    public static void guidebookButtonsAreRealCommands(GameTestHelper h) {
+        var p = newcomer(h);
+        var dispatcher = p.server.getCommands().getDispatcher();
+        var source = p.createCommandSourceStack().withPermission(0);
+        for (var chapter : Guidebook.get().chapters()) {
+            var icon = net.minecraft.resources.ResourceLocation.parse(chapter.icon());
+            h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(icon), "No such icon: " + icon);
+            for (var page : chapter.pages()) for (var c : page.commands()) {
+                if (c.command().startsWith("/fc ")) continue;      // the client's own settings
+                var parsed = dispatcher.parse(c.command().substring(1), source);
+                h.assertTrue(!parsed.getReader().canRead() && parsed.getContext().getCommand() != null,
+                        chapter.id() + ": " + c.command() + " can't run");
+            }
+        }
+        h.succeed();
+    }
+
+    private static Set<String> ticks(ServerPlayer p) {
+        var out = new HashSet<String>();
+        var goals = Goals.page(p).getList("goals", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < goals.size(); i++) if (goals.getCompound(i).getBoolean("done")) out.add(goals.getCompound(i).getString("id"));
+        return out;
+    }
+
     @GameTest(template = "empty", batch = "beginner-existing")
     public static void anExistingMageIsLeftAlone(GameTestHelper h) {
         var p = newcomer(h);
@@ -128,15 +193,21 @@ public class BeginnerTests {
             foes.forEach(Entity::kill);
             h.runAfterDelay(2, () -> {
                 h.assertTrue(Quests.done(p, "how_it_works/real_fight"), "Beating them finishes the fight");
-                h.assertTrue(Quests.active(p, BOOK), "and starts the last lesson");
+                h.assertTrue(Quests.active(p, "how_it_works/dress_for_the_job"), "and asks for armour next");
+                h.assertTrue(Armour.equip(p, ArmourCatalog.Slot.CHEST, "arcaneguilds:guild_uniform"), "The Guild Uniform is free");
+                Quests.check(p, Step43Tests.quest("how_it_works/dress_for_the_job"));
+                h.assertTrue(Quests.active(p, BOOK), "Wearing it starts the last lesson");
                 h.assertTrue("quest_book".equals(hud(p).getString("action")), "which asks for the Quest Book: " + hud(p));
                 int before = PlayerStore.INSTANCE.magic(p).jewel();
                 Quests.openBook(p);
                 h.assertFalse(Quests.done(p, BOOK), "then for the guide");
-                run(p, "guide money");
-                h.assertTrue(Quests.done(p, BOOK), "With no Guild Master, opening a topic finishes the tutorial");
+                Goals.open(p);
+                h.assertTrue(Quests.done(p, BOOK), "With no Guild Master, opening the Guide tab finishes the tutorial");
                 h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() - before == 50_000, "and pays 50,000 Jewel");
-                h.assertTrue("guild".equals(Welcome.next(p).id()), "/guide moves on to guilds");
+                h.assertTrue("guild".equals(Welcome.next(p).id()), "/guide moves on to guilds: nobody here gives a story quest");
+                QuestPlaces.of(p.server).noteNpc("worried_boy", h.getLevel(), at);
+                h.assertTrue("story_at".equals(Welcome.next(p).id()), "and to the first story quest once its giver stands somewhere");
+                QuestPlaces.of(p.server).remove(QuestPlaces.NPC + "worried_boy");
                 h.succeed();
             });
         });
@@ -225,7 +296,7 @@ public class BeginnerTests {
                 h.assertFalse(line.getString().contains("{key"), "An unread key: " + text);
             }
         }
-        h.assertTrue(keys.containsAll(List.of("key.sneak", "key.chat", "key.arcaneguilds.cast", "key.arcaneguilds.ledger",
+        h.assertTrue(keys.containsAll(List.of("key.sneak", "key.arcaneguilds.cast", "key.arcaneguilds.ledger",
                 "key.arcaneguilds.dodge_key", "key.arcaneguilds.charge_mana_hold")), "The keys it teaches: " + keys);
         h.succeed();
     }

@@ -42,6 +42,7 @@ public final class FxCanvas implements FxTarget {
         if (instance == null) instance = new FxCanvas();
         instance.pose = pose;
         instance.light = MeshFx.FULL_BRIGHT;
+        MeshFx.outlines = com.arcaneguilds.magic.client.MagicFx.level() != FxBudget.Level.MINIMAL;
         return instance;
     }
 

@@ -769,7 +769,10 @@ public final class LedgerEffects {
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
                 && CompanionFx.idle()
-                && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) return;
+                && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
+            if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
+            return;
+        }
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -780,6 +783,7 @@ public final class LedgerEffects {
         drawCamera = camera;
         int shapes = 0, crowdShapesDrawn = 0;
         var crowd = LookScenes.crowd20;
+        long crowdStart = crowd == null ? 0 : System.nanoTime();
         for (var t : tracks) {
             Entity owner = level.getEntity(t.owner);
             Vec3 a = t.a, dir = t.b.subtract(a);
@@ -946,6 +950,7 @@ public final class LedgerEffects {
             }
             draw(mesh, t, progress, dir.length());
         }
+        long crowdShapesDone = crowd == null ? 0 : System.nanoTime();
         // Evan (Dec 13-14): every Slayer power-up's flames are the Roars' pixel puffs, drawn in the world round the mage.
         double puffAge = level.getGameTime() + partial;
         eachPowerUp((attachment, owner) -> {
@@ -996,10 +1001,12 @@ public final class LedgerEffects {
             else preview(canvas, camera);
             LookBench.rendered();
         }
+        long crowdBuilt = crowd == null ? 0 : System.nanoTime();
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
-        if (crowd != null) crowd.rendered(crowdShapesDrawn);
+        if (crowd != null) crowd.rendered(crowdShapesDrawn, crowdShapesDone - crowdStart, crowdBuilt - crowdShapesDone,
+                System.nanoTime() - crowdBuilt);
     }
 
     static final double HAND_SEAL = .6, GROUND_SEAL = 1.3;

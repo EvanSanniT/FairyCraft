@@ -181,6 +181,8 @@ public class Step415Tests {
             Seasons.useTestWeek(SeasonRules.FIRST_WEEK + 500);
             var q = Step43Tests.quest("tartaros/three_thousand_faces");
             Quests.start(p, q);
+            // A mage whose surroundings aren't loaded gets no Face: nobody could reach its Warden.
+            for (int i = 1; i <= 6; i++) Step43Tests.mage(h).setPos(i * 100_000, p.getY(), 0);
             var area = new AABB(p.blockPosition()).inflate(160);
             int blocks = level.getEntitiesOfClass(Display.BlockDisplay.class, area).size();
             // Players other tests left behind would get Faces of their own, out where nothing is loaded.

@@ -66,6 +66,14 @@
       "why": "Pre-generates the world so the server doesn't lag while players explore (Evan, Dec 18)."
     },
     {
+      "name": "Sodium",
+      "projectID": 394468,
+      "fileID": 10139633,
+      "fileName": "sodium-neoforge-0.8.15-mc1.21.1.jar",
+      "clientOnly": true,
+      "why": "Draws the world faster on every player's own game. Our spells look the same with it (Lag test workflow, Dec 22)."
+    },
+    {
       "name": "Controlling",
       "projectID": 250398,
       "fileID": 9874881,

@@ -155,6 +155,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/ah sell` | Says how to sell. |
 | `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
 | `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
 | `/guide guilds` | Joining or founding a guild, and guild jobs. |
@@ -183,7 +184,7 @@ Client settings (only on your own screen):
 
 | Command | What it does |
 |---|---|
-| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. |
+| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. |
 | `/fc shake on`, `/fc shake off` | Screen shake on hits. |
 | `/fc callouts on`, `/fc callouts off` | Spell name callouts. |
 | `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |

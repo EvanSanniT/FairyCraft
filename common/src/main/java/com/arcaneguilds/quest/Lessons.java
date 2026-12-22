@@ -172,8 +172,13 @@ public final class Lessons {
         return at >= 0 && q.tasks().get(at).type() == TaskType.HIT;
     }
 
+    /** An action the world can already show as done: armour that is on, or a magic with no second move to pick. */
+    static boolean alreadyDone(ServerPlayer p, Task t) {
+        return "wear_armour".equals(t.target()) ? com.arcaneguilds.core.guide.Goals.wearsArmour(p) : nothingToPick(p, t);
+    }
+
     /** A magic that carries a single move has nothing to pick: that step does itself. */
-    static boolean nothingToPick(ServerPlayer p, Task t) {
+    private static boolean nothingToPick(ServerPlayer p, Task t) {
         var d = PlayerStore.INSTANCE.magic(p);
         return "pick_spell".equals(t.target()) && d.hasChosen() && Casting.slotDef(p, d, 2) == null;
     }

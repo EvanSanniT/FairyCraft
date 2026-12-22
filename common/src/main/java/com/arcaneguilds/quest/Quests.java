@@ -333,6 +333,8 @@ public final class Quests {
 
     /** The tutorial's first quest. A mage who signs their very first school starts on it by themselves. */
     public static final String FIRST_SPELLS = "how_it_works/first_spells";
+    /** The lesson that ends the tutorial. */
+    public static final String LAST_LESSON = "how_it_works/the_quest_book";
     /** Saved in the log once the tutorial has started by itself, so that never happens twice. */
     static final String WELCOMED = "welcomed";
 
@@ -345,6 +347,7 @@ public final class Quests {
         store(p, log);
         start(p, q);
         track(p, q.id());
+        com.arcaneguilds.core.guide.GuidebookItem.welcome(p);
         return true;
     }
 
@@ -362,11 +365,41 @@ public final class Quests {
     public static Quest nextLesson(ServerPlayer p) {
         var catalog = QuestCatalog.active();
         var log = log(p);
+        if (everDone(log, LAST_LESSON)) return null;       // a lesson added later is not homework for a finished mage
         for (var c : catalog.ordered()) {
             if (c.kind() != Kind.TUTORIAL) continue;
             for (var q : catalog.quests(c)) if (available(log, catalog, q)) return q;
         }
         return null;
+    }
+
+    /** How far over a mage's own rating {@code /guide} still sends them to a story quest. */
+    static final int STORY_REACH = 10;
+
+    /** The story quest to send this mage to: open, near their rating, from someone who stands in the world. Or null. */
+    public static Quest nextStory(ServerPlayer p) {
+        var catalog = QuestCatalog.active();
+        var log = log(p);
+        for (var c : catalog.ordered()) {
+            if (c.kind() != Kind.STORY) continue;
+            for (var q : catalog.quests(c))
+                if (available(log, catalog, q) && q.rating() <= rating(p) + STORY_REACH && !unplaced(p, q.giver())) return q;
+        }
+        return null;
+    }
+
+    /** True once any story quest is behind them. */
+    public static boolean startedStory(ServerPlayer p) {
+        var catalog = QuestCatalog.active();
+        var log = log(p);
+        return catalog.ordered().stream().filter(c -> c.kind() == Kind.STORY)
+                .anyMatch(c -> c.questIds().stream().anyMatch(q -> everDone(log, q)));
+    }
+
+    public static boolean finishedChapter(ServerPlayer p, String chapter) {
+        var c = QuestCatalog.active().chapter(chapter);
+        var log = log(p);
+        return c != null && c.questIds().stream().allMatch(q -> everDone(log, q));
     }
 
     /** Starts and tracks the next tutorial quest when its giver isn't in the world. */
@@ -575,7 +608,7 @@ public final class Quests {
                 com.arcaneguilds.core.registry.ModRegistry.SPELL_SCROLL.get(), id, 1));
     }
 
-    static void give(ServerPlayer p, ItemStack stack) {
+    public static void give(ServerPlayer p, ItemStack stack) {
         if (!p.getInventory().add(stack)) p.drop(stack, false);
     }
 
@@ -767,7 +800,7 @@ public final class Quests {
             }
             case HIT -> Lessons.target(p, q, t);
             case ACTION -> {
-                if (Lessons.nothingToPick(p, t)) advance(p, q, at, t.need());
+                if (Lessons.alreadyDone(p, t)) advance(p, q, at, t.need());
             }
             case DEFEAT -> raise(p, q, t, t.need() - (at < prog.length ? prog[at] : 0));
             default -> {}
@@ -1016,7 +1049,8 @@ public final class Quests {
                 case "pick_spell" -> "Pick another spell (hold {key:sneak} and scroll)";
                 case "cast_spell" -> "Cast a spell ({key:cast})";
                 case "quest_book" -> "Open the Quest Book ({key:ledger}, Quests tab)";
-                case "guide" -> "Type /guide and click a topic";
+                case "guide" -> "Open the Guidebook ({key:ledger}, Guide tab)";
+                case "wear_armour" -> "Put on a piece of armour ({key:ledger}, Armour tab)";
                 default -> t.target().replace('_', ' ');
             };
             case RATING -> "Reach power rating " + t.count();

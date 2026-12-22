@@ -99,6 +99,7 @@ public final class LoadTestMeter {
     public int casts() { return casts; }
     public int hits() { return hits; }
     public int deliveries() { return deliveries; }
+    public double tickMax() { return percentile(sorted(total), 1) / 1e6; }
     public double tickP95() { return percentile(sorted(total), .95) / 1e6; }
 
     public String report() {

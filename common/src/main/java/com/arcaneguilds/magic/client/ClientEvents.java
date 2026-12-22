@@ -225,6 +225,7 @@ public final class ClientEvents {
                         : 0);
         LookBench.init();
         AutoBench.init();
+        com.arcaneguilds.core.guide.GuidebookItem.opener = GuideTab::open;
         com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
         WingsClient.init();

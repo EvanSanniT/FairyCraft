@@ -87,6 +87,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.GateRitual::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.SlowBuild::tick);
         // the Sky Bank: no hostile mobs spawn on its island
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, level, x, y, z, type, spawner) ->
                 com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)
@@ -106,6 +107,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.spirit.SilverGarden.reset();
             com.arcaneguilds.world.spirit.GateRitual.reset();
             com.arcaneguilds.world.bank.SkyBank.reset();
+            com.arcaneguilds.world.SlowBuild.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();

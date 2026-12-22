@@ -116,6 +116,10 @@ public final class MagicFx {
         });
     }
 
+    public static FxBudget.Level level() {
+        return PARTICLES.budget().level();
+    }
+
     static void set(FxBudget.Level level) {
         PARTICLES.budget().level(level);
         try {

@@ -40,7 +40,8 @@ public final class PlayerMenuScreen extends Screen {
         ARMOUR("Armour"),
         WARDROBE("Wardrobe"),
         QUESTS("Quests"),
-        RECORDS("Records");
+        RECORDS("Records"),
+        GUIDE("Guide");
 
         final String label;
 
@@ -88,6 +89,12 @@ public final class PlayerMenuScreen extends Screen {
         else super.onClose();
     }
 
+    static PlayerMenuScreen openGuide() {
+        var screen = new PlayerMenuScreen();
+        screen.tab = Tab.GUIDE;
+        return screen;
+    }
+
     /** Look-dev bench only: opens straight at one tab. */
     static PlayerMenuScreen benchPreview(Tab tab) {
         return benchPreview(tab, "");
@@ -99,6 +106,7 @@ public final class PlayerMenuScreen extends Screen {
         s.tab = tab;
         s.editForm = formId == null ? "" : formId;
         if (tab == Tab.QUESTS) QuestBook.benchSample();
+        if (tab == Tab.GUIDE) GuideTab.benchSample(formId);
         return s;
     }
 
@@ -121,9 +129,10 @@ public final class PlayerMenuScreen extends Screen {
         accent = accentFor(school());
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
-        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE} : Tab.values();
+        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE, Tab.GUIDE} : Tab.values();
         // Step 4.3: the Quest Book asks for fresh pages each time it opens.
         if (tab == Tab.QUESTS && !AutoBench.running()) ClientPayloads.intent("quest_book", "");
+        if (tab == Tab.GUIDE && !AutoBench.running()) ClientPayloads.intent("guide_goals", "");
         boolean twoRows = tabs.length > 5;
         int row1Count = twoRows ? (tabs.length + 1) / 2 : tabs.length;
         int rowH = twoRows ? 15 : 18;
@@ -154,6 +163,19 @@ public final class PlayerMenuScreen extends Screen {
             }
         }
         addRenderableWidget(new ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Close", false, this::onClose));
+        if (tab == Tab.CHARACTER) {
+            // The same setting as /fc effects, where players on slower computers can find it.
+            var level = MagicFx.level();
+            String label = Component.translatable("arcaneguilds.effects.set",
+                    Component.translatable("arcaneguilds.effects." + level.name().toLowerCase(java.util.Locale.ROOT))).getString();
+            int bw = Math.min(font.width(label) + 16, w - 178);
+            var b = new ParchmentButton(x + w - 74 - bw, y + h - 23, bw, 18, label, false, () -> {
+                MagicFx.set(level.next());
+                rebuildWidgets();
+            });
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("arcaneguilds.effects.tip")));
+            addRenderableWidget(b);
+        }
         if (tab == Tab.TECHNIQUES && school() != null) {
             // Step 2.6: save needs the guild hall (a Loadout Lacrima); practice works anywhere.
             int bx = x + 10;
@@ -196,7 +218,7 @@ public final class PlayerMenuScreen extends Screen {
             String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
-        int top = (school == null ? 2 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
+        int top = (school == null ? 3 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
         java.util.List<Component> questTip = null;
@@ -213,6 +235,9 @@ public final class PlayerMenuScreen extends Screen {
         } else if (tab == Tab.QUESTS) {
             questTip = QuestBook.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
                     (qx, qy, qw, qh, qa) -> clicks.add(new Click(qx, qy, qw, qh, qa)));
+        } else if (tab == Tab.GUIDE) {
+            GuideTab.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
+                    (gx, gy, gw, gh, ga) -> clicks.add(new Click(gx, gy, gw, gh, ga)));
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
             centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
@@ -222,7 +247,7 @@ public final class PlayerMenuScreen extends Screen {
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
-                case ARMOUR, WARDROBE, QUESTS -> null;
+                case ARMOUR, WARDROBE, QUESTS, GUIDE -> null;
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
@@ -927,6 +952,7 @@ public final class PlayerMenuScreen extends Screen {
             QuestBook.listScroll = Math.max(0, QuestBook.listScroll - (int) Math.signum(sy));
             return true;
         }
+        if (tab == Tab.GUIDE) return GuideTab.scrolled(mx, sy);
         if (tab == Tab.RECORDS && recordsMaxScroll > 0) {
             recordsScroll = Math.clamp(recordsScroll - (int) Math.signum(sy) * 20, 0, recordsMaxScroll);
             return true;

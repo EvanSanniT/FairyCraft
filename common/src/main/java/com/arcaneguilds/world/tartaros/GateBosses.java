@@ -127,6 +127,16 @@ public final class GateBosses {
         return PlayerStore.INSTANCE.extra(p).getInt(SEALS);
     }
 
+    /** Every demon now awake in a copy of the Cube. */
+    public static List<GateDemon> activeIn(int instance) {
+        List<GateDemon> out = new java.util.ArrayList<>();
+        for (int kind = 0; kind < GateBossRules.KINDS; kind++) {
+            GateDemon d = active(instance, kind);
+            if (d != null) out.add(d);
+        }
+        return out;
+    }
+
     /** The demon awake in an arena of the shared Cube, or null. */
     public static GateDemon active(int kind) {
         return active(0, kind);
