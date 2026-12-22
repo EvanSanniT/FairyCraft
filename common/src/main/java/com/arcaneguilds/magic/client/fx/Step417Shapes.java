@@ -314,23 +314,24 @@ public final class Step417Shapes {
                     cel(c, ORB, Materials.ANIMAL, rgb, light, fade * .85f);
                 }
             }
-            case "water_helix" -> {
-                int segs = low ? 9 : 15;
-                for (int i = 0; i < segs; i++) {
-                    double t = i / (double) segs;
-                    double a = t * TAU * 3 - age * .35;
-                    f.at(Math.cos(a) * .35, Math.sin(a) * .35, .5 + t * reach, A);
-                    POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).scale(.18, .18, .75);
-                    cel(c, LANCE, Materials.WATER, i % 2 == 0 ? rgb : core, light, fade * .9f);
+            case "water_helix" -> { // one whip of running water, coiling down the lane
+                int joints = low ? 10 : 18;
+                for (int i = 0; i < joints; i++) {
+                    double t = i / (double) (joints - 1), a = t * TAU * 2.5 - age * .35, r = .15 + .35 * Math.sin(Math.PI * t);
+                    f.at(Math.cos(a) * r, Math.sin(a) * r, .5 + t * reach * Math.min(1, u * 2.5), A);
+                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(1);
+                    ElementFeel.joint(POSE, .26 * fade);
                 }
+                ElementFeel.rope(c, ElementFeel.Feel.WATER, POSE, rgb, age, low);
             }
-            case "twin_vortex" -> {
+            case "twin_vortex" -> { // two whirlpools standing up out of the ground, wider towards the top
                 for (int s = -1; s <= 1; s += 2) {
-                    for (int i = 0; i < (low ? 3 : 5); i++) {
-                        f.at(s * .9, .15 + i * .42, 0, A);
-                        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(age * .25 * s + i)
-                                .scale(.45 + .22 * i);
-                        cel(c, RING, Materials.WATER, i % 2 == 0 ? rgb : core, light, fade * .85f);
+                    int turns = low ? 3 : 5;
+                    for (int i = 0; i < turns; i++) {
+                        f.at(s * .9 + Math.sin(age * .2 + i) * .1, .15 + i * .42, 0, A);
+                        double r = .4 + .2 * i;
+                        POSE.origin(A[0], A[1], A[2]).aim(Math.sin(age * .3 + i) * .18, 1, Math.cos(age * .3 + i) * .18).roll(age * .3 * s + i).scale(r, r, 1);
+                        ElementFeel.stream(c, ElementFeel.Feel.WATER, POSE, ElementFeel.Flow.LOOP, 0, 1, .2 * fade, .17 * fade, rgb, i % 2 == 0, age * s, i + s, low);
                     }
                 }
             }
@@ -340,14 +341,14 @@ public final class Step417Shapes {
                 cel(c, RING, Materials.WIND, rgb, light, fade * .88f);
                 glow(c, RING, core, .75f * fade);
             }
-            case "cyclone_lane" -> {
+            case "cyclone_lane" -> { // a tunnel of turning air that opens out down the lane
                 int rings = low ? 5 : 8;
                 for (int i = 0; i < rings; i++) {
-                    double t = i / (double) rings;
+                    double t = i / (double) rings, r = .35 + .95 * t;
                     f.at(Math.sin(age * .3 + i) * .25, 0, .5 + t * reach, A);
-                    POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).roll(age * .35 + i)
-                            .scale(.35 + .95 * t);
-                    cel(c, RING, Materials.WIND, i % 2 == 0 ? rgb : core, light, fade * .84f);
+                    f.dir(Math.sin(age * .4 + i * .8) * .25, Math.cos(age * .4 + i * .8) * .25, 1, D);
+                    POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .35 + i).scale(r, r, 1);
+                    ElementFeel.stream(c, ElementFeel.Feel.WIND, POSE, ElementFeel.Flow.LOOP, 0, 1, .24 * fade, .24 * fade, rgb, i % 2 == 0, age, i, low);
                 }
             }
             case "chain_bolt" -> {

@@ -23,7 +23,7 @@
     "already_hint": "Already transformed. Punch bare-handed, or let the form go with V."
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm_iron_bull",
+    "preset": "arcaneguilds:beast_takeover",
     "seal": "beast"
   },
   "element": "physical",

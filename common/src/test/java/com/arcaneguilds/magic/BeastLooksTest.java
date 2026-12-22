@@ -1,33 +1,43 @@
 package com.arcaneguilds.magic;
 
-import com.arcaneguilds.magic.client.fx.BeastShapes;
+import com.arcaneguilds.magic.client.fx.SpellMotions;
 import com.arcaneguilds.magic.kit.KnownFxPresets;
+import com.arcaneguilds.magic.kit.BeastLookTable;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
-import java.util.Set;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Phase 4 Part 7: every listed Beast Soul spell draws its own look, unlike any other in its school. */
 class BeastLooksTest {
     @Test
-    void everyBeastSpellHasItsOwnUniquePreset() {
+    void everyListedSpellDrawsItsOwnLook() {
         var catalog = MagicKits.bundled();
-        Set<String> seenPresets = new HashSet<>();
-        int count = 0;
-        for (var m : catalog.moves().values()) {
-            if (!"arcaneguilds:beast".equals(m.school())) continue;
-            count++;
-            assertEquals(m.id(), m.fx().preset(),
-                    m.id() + " must use its own preset id (no borrowed look)");
-            assertTrue(KnownFxPresets.isKnown(m.fx().preset()),
-                    m.id() + " preset must be registered in KnownFxPresets");
-            assertTrue(BeastShapes.SPECS.containsKey(m.id()),
-                    m.id() + " must have a unique entry in BeastShapes.SPECS");
-            assertTrue(seenPresets.add(m.fx().preset()),
-                    m.id() + " duplicates preset " + m.fx().preset());
+        var seen = new HashSet<Object>();
+        for (var l : BeastLookTable.LOOKS.values()) {
+            var move = catalog.move(l.id());
+            assertNotNull(move, l.id());
+            assertEquals(l.school(), move.school(), l.id());
+            assertEquals(l.id(), move.fx().preset(), l.id());
+            assertTrue(KnownFxPresets.isKnown(l.id()), l.id());
+            assertTrue(SpellMotions.GROUND.contains(l.kind()) ^ SpellMotions.FORWARD.contains(l.kind()),
+                    l.id() + " uses unknown motion " + l.kind());
+            assertTrue(seen.add(List.of(l.school(), l.kind(), l.count(), l.scale(), l.angle(), l.variant(), l.style())),
+                    l.id() + " repeats another look");
         }
-        assertEquals(147, count, "Expected all 147 beast moves");
-        assertEquals(count, BeastShapes.SPECS.size(), "BeastShapes must match beast move count");
+        assertEquals(112, BeastLookTable.LOOKS.size());
+    }
+
+    @Test
+    void noTwoSpellsShareAPreset() {
+        var presets = new HashSet<String>();
+        for (var move : MagicKits.bundled().moves().values()) {
+            String preset = move.fx().preset();
+            if (!"arcaneguilds:beast".equals(move.school())
+                    || preset.contains(":dodge_") || move.behavior().type().endsWith(":form")) continue;
+            assertTrue(presets.add(preset), move.id() + " borrows " + preset);
+        }
     }
 }

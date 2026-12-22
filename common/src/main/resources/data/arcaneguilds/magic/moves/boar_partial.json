@@ -24,7 +24,7 @@
     "look": "soul_boar_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:boar_partial",
+    "preset": "arcaneguilds:beast_takeover",
     "seal": "beast",
     "tint": "#8A5A3A"
   },

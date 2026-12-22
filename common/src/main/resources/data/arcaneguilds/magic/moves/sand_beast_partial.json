@@ -24,7 +24,7 @@
     "look": "soul_sand_beast_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:sand_beast_partial",
+    "preset": "arcaneguilds:beast_takeover",
     "seal": "beast",
     "tint": "#D8B878"
   },
