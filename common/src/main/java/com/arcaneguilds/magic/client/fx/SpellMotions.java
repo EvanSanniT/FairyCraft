@@ -189,7 +189,7 @@ public final class SpellMotions {
 
     private static void puff(double x, double y, double z, double size, double tilt, int i) {
         // Loose flames give way to the ones that draw the shape.
-        if (size < .05 || puffs > (low ? MAX_PUFFS / 3 : MAX_PUFFS * 2 / 3)) return;
+        if (!loose || size < .05 || puffs > (low ? MAX_PUFFS / 3 : MAX_PUFFS * 2 / 3)) return;
         puffs++;
         fr.at(x, y, z, A);
         Step33Shapes.risingPuff(out, i % 2 == 0 ? st.puff : st.puff2, tint, i % 3 != 1, A[0], A[1], A[2], size, tilt, 1f);
@@ -228,7 +228,7 @@ public final class SpellMotions {
 
     private static void body(FxMesh mesh, Material m) {
         if (!slayer) {
-            // Every other school keeps the cel-shaded shapes with an ink outline; particles fly round them.
+            // Every other school keeps the cel-shaded shapes with an ink outline.
             MeshFx.body(mesh, POSE, m, m == Materials.IRON ? out.light() : MeshFx.FULL_BRIGHT, m.translucent() ? out.translucent() : out.solid());
             if (!low) MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline() * .8f, POSE), Materials.INK, out.ink());
             return;
@@ -246,6 +246,22 @@ public final class SpellMotions {
         }
         flames(mesh, m);
     }
+
+    /** Elements that burn, crackle, blow or smoke. Only these fly loose particles in the schools drawn as solid shapes. */
+    private static final Set<String> SMOKY = Set.of("fire", "crimson", "god_fire", "ember", "lightning", "fire_lightning",
+            "god_lightning", "spark", "dark", "gloom", "iron_shadow", "poison", "wind", "god_wind");
+    /** Schools that borrow one of those elements for its colour, but whose spells are blades and footwork. */
+    private static final Set<String> CLEAN = Set.of("arcaneguilds:high_speed", "arcaneguilds:gravity_sword");
+    /** Motions that are nothing but smoke or breath: without particles there would be no spell to see. */
+    private static final Set<String> FOG = Set.of("breath", "cloud", "cloudshot");
+
+    /** Evan, Dec 22 2026: particles are for Slayer magic; any other school only gets them where the spell needs them. */
+    private static boolean loose(Look look) {
+        return slayer || FOG.contains(look.kind()) || look.kind().equals("gate") && look.variant() == 2
+                || SMOKY.contains(look.style()) && !CLEAN.contains(look.school());
+    }
+
+    private static boolean loose;
 
     /** True while drawing a Slayer spell: those are made of flames alone (Evan, Dec 22 2026). */
     private static boolean slayer;
@@ -411,6 +427,17 @@ public final class SpellMotions {
         }
     }
 
+    /** Speed lines behind something flying along a local direction: what shows its path in schools without particles. */
+    private static void streaks(double x, double y, double z, double dx, double dy, double dz, double k) {
+        if (loose || k < .05) return;
+        double l = Math.max(.01, Math.sqrt(dx * dx + dy * dy + dz * dz));
+        for (int i = 0; i < (low ? 2 : 3); i++) {
+            double a = i * TAU / 3 + age * .15, b = (.95 + .25 * i) * k;
+            part(QUILL, x + Math.cos(a) * .34 * k - dx / l * b, y + Math.sin(a) * .34 * k - dy / l * b, z - dz / l * b,
+                    -dx, -dy, -dz, 0, .7 * k, .7 * k, (1.5 - .3 * i) * k, i == 1 ? st.hard : st.accent);
+        }
+    }
+
     /** Where the spell lands: solid shards thrown out, flames between them and one quick ring. k runs 0 to 1. */
     private static void hit(double x, double y, double z, double k, double r) {
         if (k <= 0 || k >= 1) return;
@@ -455,6 +482,7 @@ public final class SpellMotions {
         low = lowFx;
         puffs = 0;
         slayer = look.school().endsWith("_slayer");
+        loose = loose(look);
         object = look.kind().equals("flask");
         tint = rgb;
         st = style(look.style());
@@ -599,6 +627,7 @@ public final class SpellMotions {
                     double z = .5 + (len - .5) * w, x = side + Math.sin(tilt) * 1.8 * (1 - w);
                     double keep = n == 1 ? left : Math.clamp((1.25 - (u * 1.35 - i * .7 / n) * 1.1) * 1.4, 0, 1);
                     knuckles(x, rise, z, s * keep, tilt * (1 - w), i);
+                    streaks(x, rise, z, 0, 0, 1, (n == 1 ? 1 : .6) * s * keep);
                     int trail = low ? 2 : n == 1 ? 6 : 2;
                     for (int j = 1; j <= trail; j++)
                         puff(x + Math.sin(age * .6 + j) * .12, rise, z - .3 * s - j * .34 * s, s * (.72 - .08 * j) * keep, Math.PI / 2, i + j);
@@ -746,6 +775,7 @@ public final class SpellMotions {
                     } else if (v == 2) part(BLADE, x, y - .3 * s, z, 0, Math.cos(a) + .3, .5, Math.PI / 2, 2.6 * s * left, 2.4 * s * left, 2.0 * s * left, st.hard);
                     else for (int c = -1; c <= 1; c++)
                         part(FANG, x + c * .22 * s, y, z, 0, Math.cos(a) + .2, -Math.sin(a) * .5 + .3, 0, .8 * s * left, .8 * s * left, .9 * s * left, st.hard);
+                    streaks(x, y, z, 0, Math.cos(a), -Math.sin(a) * .7, .9 * s * left);
                     for (int j = 1; j <= (low ? 3 : 8); j++) {
                         double aa = a - j * .24;
                         if (aa < -1.6) break;
@@ -851,8 +881,11 @@ public final class SpellMotions {
                     double a = age * .55 + i * TAU / n, e = v == 2 ? .5 * Math.sin(age * .4 + i) : .2;
                     double x = Math.cos(a) * r * 1.05, y = Math.sin(a) * r * 1.05;
                     if (v == 2 && i % 2 == 0) part(FANG, x, y, z, Math.cos(a), Math.sin(a), e, 0, 1.0 * r, 1.0 * r, 1.4 * r, st.hard);
-                    else puff(x, y, z + e * r, r * 1.35, a, i);
+                    else if (loose) puff(x, y, z + e * r, r * 1.35, a, i);
+                    else part(GEM, x * 1.35, y * 1.35, z, 0, 0, 1, a, .3 * r, .3 * r, .3 * r, st.accent); // moons round it
                 }
+                if (!loose && v == 0) part(RING, 0, 0, z, Math.sin(age * .2) * .5, 1, .4, 0, r * 1.35, r * 1.35, r * 1.2, st.accent);
+                streaks(0, 0, z, 0, 0, 1, 1.4 * r);
                 for (int j = 1; j <= (low ? 2 : 5); j++) puff(Math.sin(age * .7 + j) * .15, Math.cos(age * .7 + j) * .15, z - r - j * .38 * k, (.62 - .08 * j) * k, Math.PI / 2, j);
                 hit(0, 0, len, (u - .78) / .22, (v == 2 ? 2.2 : 1.4) * s);
             }
@@ -956,6 +989,7 @@ public final class SpellMotions {
                 part(SPIKE, 0, y, z, 0, dy, dz, age * .4, 3.2 * k, 3.2 * k, 1.5 * k, st.hard);
                 if (v == 1) for (int side = -1; side <= 1; side += 2) for (int i = 0; i < (low ? 1 : 3); i++)
                     part(QUILL, side * .2, y + .3, z - .2, side * (1 - .2 * i), .9 + .3 * i, -.5, 0, 1.6 * k, .7 * k, (1.5 - .25 * i) * k, st.accent);
+                streaks(0, y, z, 0, dy, dz, 1.1 * k);
                 for (int j = 1; j <= (low ? 3 : 7); j++) {
                     double b = j * .34;
                     puff(Math.sin(age + j * 2) * .2, y + b * .75, z - b * dz / 3.6, (.85 - .08 * j) * k, 0, j);
@@ -1623,9 +1657,10 @@ public final class SpellMotions {
                     double t = i / (double) n, a = i * 2.2 - age * .75, rr = (.25 + .95 * t) * r * .62;
                     puff(Math.cos(a) * rr, t * h, Math.sin(a) * rr, (.75 + .85 * t) * s * left, a, i);
                 }
-                for (int i = 0; i < (low ? 3 : 7); i++) {
-                    double t = (i + .5) / (low ? 3 : 7), rr = (.3 + .95 * t) * r * .66;
-                    part(v == 1 ? CRES : THIN_CRES, 0, t * h, 0, Math.sin(-age * .7 + i * 1.7), 0, Math.cos(-age * .7 + i * 1.7), .12, rr * left, 1.3 * s, rr * left, mat(i));
+                int bands = low ? 3 : loose ? 7 : 12; // without particles the bands have to close the funnel
+                for (int i = 0; i < bands; i++) {
+                    double t = (i + .5) / bands, rr = (.3 + .95 * t) * r * .66;
+                    part(v == 1 || !loose ? CRES : THIN_CRES, 0, t * h, 0, Math.sin(-age * .7 + i * 1.7), 0, Math.cos(-age * .7 + i * 1.7), .12, rr * left, 1.3 * s, rr * left, mat(i));
                 }
                 if (v == 1) for (int i = 0; i < (low ? 3 : 7); i++) { // ice caught in the wind
                     double a = i * 1.3 - age * .6, t = (i + .5) / 7;
