@@ -1,6 +1,6 @@
 package com.arcaneguilds.magic;
 
-import com.arcaneguilds.magic.client.fx.SlayerMotions;
+import com.arcaneguilds.magic.client.fx.SpellMotions;
 import com.arcaneguilds.magic.kit.KnownFxPresets;
 import com.arcaneguilds.magic.kit.SlayerLookTable;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class SlayerLooksTest {
             assertEquals(look.school(), move.school(), look.id());
             assertEquals(look.id(), move.fx().preset(), look.id());
             assertTrue(KnownFxPresets.isKnown(look.id()), look.id());
-            assertTrue(SlayerMotions.GROUND.contains(look.kind()) ^ SlayerMotions.FORWARD.contains(look.kind()),
+            assertTrue(SpellMotions.GROUND.contains(look.kind()) ^ SpellMotions.FORWARD.contains(look.kind()),
                     look.id() + " uses unknown motion " + look.kind());
         }
         assertEquals(319, SlayerLookTable.LOOKS.size());

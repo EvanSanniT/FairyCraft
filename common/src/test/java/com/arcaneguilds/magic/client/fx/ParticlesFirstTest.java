@@ -1,0 +1,34 @@
+package com.arcaneguilds.magic.client.fx;
+
+import com.arcaneguilds.magic.kit.SpellLookTables;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Evan (Dec 22): spell looks are made of particles; bare solid 3D shapes look tacky. This keeps it that way. */
+class ParticlesFirstTest {
+    private static final class Counter implements FxTarget {
+        int solid, flames;
+
+        @Override public MeshFx.Sink solid() { return (x, y, z, c, u, v, l) -> solid++; }
+        @Override public MeshFx.Sink translucent() { return (x, y, z, c, u, v, l) -> flames++; }
+        @Override public MeshFx.Sink ink() { return (x, y, z, c, u, v, l) -> { }; }
+        @Override public MeshFx.Sink glow() { return (x, y, z, c, u, v, l) -> { }; }
+        @Override public int light() { return MeshFx.FULL_BRIGHT; }
+    }
+
+    @Test
+    void everyListedLookIsMostlyParticles() {
+        var frame = new MoveShapes.Frame().set(3, -1, 4, new double[] {-1, 0, 0}, new double[] {0, 1, 0},
+                new double[] {0, 0, 1});
+        for (var look : SpellLookTables.ALL.values()) {
+            var seen = new Counter();
+            for (int tick = 2; tick < 16; tick += 2)
+                SpellMotions.draw(seen, frame, look, false, 7, 3, tick, 18, 0x80A0FF, false, false);
+            assertTrue(seen.flames > 0, look.id() + " draws no particles");
+            boolean hard = look.style().contains("ice") || look.style().startsWith("iron") || look.kind().equals("flask");
+            if (!hard) assertEquals(0, seen.solid, look.id() + " draws bare solid shapes");
+            assertTrue(seen.flames > seen.solid, look.id() + " is more model than particles");
+        }
+    }
+}

@@ -6,7 +6,7 @@ import java.util.Map;
 /**
  * Phase 4 Part 7: the own look of every Slayer spell that used to borrow one, and nothing else (no numbers, no
  * behaviour). One line per spell: move, motion, count, size, angle in degrees (a serpent's sway), variant and, for
- * dual modes and special colours, a style other than the school's. Drawn by {@code client/fx/SlayerMotions}.
+ * dual modes and special colours, a style other than the school's. Drawn by {@code client/fx/SpellMotions}.
  * Looks that were already a spell's own (the Roars, Iron Fist, Wing Attack, Holy Nova...) and the shared dodge
  * steps are not listed.
  */
@@ -351,12 +351,12 @@ public final class SlayerLookTable {
             """;
 
     /** Preset id (= move id) to look, in table order. */
-    public static final Map<String, Look> LOOKS = parse();
+    public static final Map<String, Look> LOOKS = parse(TABLE);
 
-    private static Map<String, Look> parse() {
+    static Map<String, Look> parse(String table) {
         var looks = new LinkedHashMap<String, Look>();
         String school = "", style = "";
-        for (String line : TABLE.strip().split("\n")) {
+        for (String line : table.strip().split("\n")) {
             String[] p = line.strip().split(" +");
             if (p[0].startsWith("@")) {
                 school = "arcaneguilds:" + p[0].substring(1);
