@@ -106,4 +106,35 @@ public class SlayerCanonTests {
             h.succeed();
         }));
     }
+
+    @GameTest(template = "empty", batch = "slayer_canon")
+    public static void everyRoarIsABreathCone(GameTestHelper h) {
+        for (String id : new String[] {"fire_dragons_roar", "sky_dragons_roar", "shadow_dragons_hollow_roar",
+                "item_lightning_dragon_slayer_thundercoil_roar", "item_shadow_dragon_slayer_lightless_roar",
+                "item_white_dragon_slayer_full_spectrum_roar"}) {
+            var m = move(h, id);
+            h.assertTrue(m.shape() == com.arcaneguilds.magic.kit.MoveShape.CONE && m.maxTargets() >= 3,
+                    id + " breathes a cone that can hit a crowd, was " + m.shape() + " x" + m.maxTargets());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "slayer_canon")
+    public static void skyRoarHitsAFoeBehindTheFirst(GameTestHelper h) {
+        var p = mage(h, School.SKY_DRAGON_SLAYER);
+        var m = move(h, "sky_dragons_roar");
+        var near = foe(h, 1, 4);
+        var far = foe(h, 2, 9);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, near.getBoundingBox().getCenter());
+        Vec3 start = p.position();
+        float nearHp = near.getHealth(), farHp = far.getHealth();
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(m.windupTicks() + 2, () -> waitFor(h, () -> far.getHealth() < farHp, 24, () -> {
+            h.assertTrue(near.getHealth() < nearHp, "Sky Dragon's Roar hits the near foe");
+            h.assertTrue(far.getHealth() < farHp, "Sky Dragon's Roar reaches a foe 8 blocks away");
+            h.assertTrue(p.position().subtract(start).horizontalDistance() < .5, "A Roar is breathed, not a dash");
+            Casting.clear(p);
+            h.succeed();
+        }));
+    }
 }

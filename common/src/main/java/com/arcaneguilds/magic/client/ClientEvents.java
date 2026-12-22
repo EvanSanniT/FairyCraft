@@ -23,18 +23,19 @@ public final class ClientEvents {
             LEDGER = key("ledger", 75),
             // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X since Evan (Dec 19) moved Mana charge to G.
             ITEM = key("swap_item", 88),
-            // Evan (Dec 20, 23:05 UTC): one key, one job. B casts the Rank C movement spell; H uses the movement form
-            // and calls or lands the Exceed (it was Shift+B, which clashed with the dash). New ids, so old saved
-            // bindings (B for both) don't carry the clash over.
-            DASH2 = key("movement_spell", 66),
+            // Evan (Dec 20, 23:05 UTC): H uses the movement form and calls or lands the Exceed. Evan (Dec 21): the B
+            // key (Rank C movement spell) is gone: C is the one dodge key, and at Rank C it casts the longer dodge.
             TRAVEL = key("movement_form", 72),
             // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
-            CHARGE = key("charge_mana", 71),
-            UNISON = key("unison", 85),
+            CHARGE = key("charge_mana_hold", 67),  // Evan (Dec 21): hold C to charge (was G); new id so saved G goes
+            // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
+            // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
+            UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
-            DODGE = key("dodge", 67),
+            DODGE = key("dodge_key", 90),  // Evan (Dec 21): Z dodges (was C); new id so saved C bindings go
             // Step 4.5: hold Z at a Loadout Lacrima for the spell wheel (Evan, Dec 19: only where loadouts change anyway).
-            WHEEL = key("spell_wheel", 90);
+            // Evan (Dec 21): "we don't need a spell wheel": unbound by default (new id, so old Z bindings go too).
+            WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -88,7 +89,12 @@ public final class ClientEvents {
     private static int heldSlot;
     private static boolean jumpWasDown;
 
+    /** Every FairyCraft key, for the one-time clash check (KeyClash). */
+    static final java.util.List<KeyMapping> ALL_KEYS =
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
+
     public static void tick(Minecraft mc) {
+        KeyClash.tick(mc, ALL_KEYS);
 
         if (mc.player == null) return;
         LedgerEffects.tick();
@@ -145,16 +151,16 @@ public final class ClientEvents {
         if (chargeDown != chargeWas) ClientPayloads.intent(chargeDown ? "charge_start" : "charge_stop", "");
         chargeWas = chargeDown;
         while (CHARGE.consumeClick()) { }
-        // Evan (Dec 20): B casts the Rank C movement spell; H uses the movement form, and calls or lands the Exceed.
-        while (DASH2.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("dodge2", dodgeDir(mc));
+        // H uses the movement form, and calls or lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("travel", "");
-        // C dashes. While an Exceed carries you, C fires its tap instead (Evan's Dec 16 pick).
+        // C dodges with the best dodge unlocked (the Rank C one from Rank C, Evan Dec 21). While an Exceed carries you,
+        // C fires its tap instead (Evan's Dec 16 pick).
         while (DODGE.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
                 if (driven != null && driven.fitted(VehiclePart.BOOST))
                     ClientPayloads.intent("vehicle_boost", "");
                 else if (ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_tap", "");
-                else ClientPayloads.intent("dodge1", dodgeDir(mc));
+                else ClientPayloads.intent("dodge", dodgeDir(mc));
             }
         }
     }
@@ -271,7 +277,6 @@ public final class ClientEvents {
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
-        KeyMappingRegistry.register(DASH2);
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
