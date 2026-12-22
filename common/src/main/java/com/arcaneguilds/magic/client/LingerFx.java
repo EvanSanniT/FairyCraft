@@ -65,7 +65,7 @@ final class LingerFx {
     private static void star(FxCanvas canvas, Vec3 at, double r, int rgb, double clock, MoveDef move) {
         var m = LedgerEffects.basis(canvas, at, new Vec3(Math.cos(clock * .1), 0, Math.sin(clock * .1)), move)
                 .with(Materials.CELESTIAL);
-        int solid = 0xff000000 | Materials.lighten(rgb, .35f), glow = 0xc0000000 | rgb;
+        int solid = 0xff000000 | rgb, glow = 0x60000000 | rgb;
         for (int i = 0; i < 4; i++) {
             double x = i == 0 ? 1 : i == 1 ? -1 : 0, y = i == 2 ? 1 : i == 3 ? -1 : 0;
             m.rod(0, 0, 0, x * r, y * r, 0, r * .3, .004, solid);
@@ -90,15 +90,16 @@ final class LingerFx {
         }
     }
 
-    /** Look bench: all four side by side. */
+    /** Look bench: all four in a row across the "hero" camera, which stands at x 4.2 and looks toward -x. */
     static void bench(FxCanvas canvas, Vec3 origin, int age) {
         double clock = age + 7;
+        Vec3 row = origin.add(-1, 0, 4.6);
         draw(canvas, "linger_decoy", com.arcaneguilds.magic.MagicKits.def("arcaneguilds:pool_p8_ice_make_clone"),
-                origin.add(3.2, 0, 0), new Vec3(0, 0, -1), age + 8, 40, clock, 1);
+                row.add(0, 0, 3.4), new Vec3(1, 0, 0), age + 8, 40, clock, 1);
         draw(canvas, "linger_dagger", com.arcaneguilds.magic.MagicKits.def("arcaneguilds:pool_p8_requip_dagger_recall"),
-                origin.add(1.75, 1.1, 0), new Vec3(-1, 0, 0), age + 8, 40, clock, 1);
+                row.add(2.6, 1.3, 1.1), new Vec3(0, 0, 1), age + 8, 40, clock, 1);
         var orbit = com.arcaneguilds.magic.MagicKits.def("arcaneguilds:pool_p8_celestial_magic_binary_orbit");
-        draw(canvas, "linger_orbit", orbit, origin.add(0, 1, 0), new Vec3(0, 0, 1), age + 8, 40, clock, 1);
-        draw(canvas, "linger_line", orbit, origin.add(-2, .8, 1), new Vec3(-2.5, 1, -1), age + 8, 40, clock, 1);
+        draw(canvas, "linger_orbit", orbit, row.add(-1.5, 1.3, -.4), new Vec3(1, 0, 0), age + 8, 40, clock, 1);
+        draw(canvas, "linger_line", orbit, row.add(0, .7, -2.4), new Vec3(0, 1.4, -2.2), age + 8, 40, clock, 1);
     }
 }
