@@ -57,6 +57,12 @@ public final class Bosses {
     public static @Nullable BlockPos anchor(MinecraftServer server, Boss b) {
         var slot = BossData.get(server).slot(b);
         if (slot.anchor != null) return slot.anchor;
+        // E2.1 Phase C: a built Royal City has real arenas: the plaza and the palace forecourt.
+        if (b.arena == BossRules.Arena.CITY_STREETS || b.arena == BossRules.Arena.PALACE) {
+            var spot = com.arcaneguilds.world.edolas.city.RoyalCity.spot(server,
+                    b.arena == BossRules.Arena.CITY_STREETS ? "plaza" : "palace_forecourt");
+            if (spot != null) return spot;
+        }
         var w = FactionWorld.get(server);
         boolean city = w.cityMin != null && w.cityMax != null;
         return switch (b.arena) {

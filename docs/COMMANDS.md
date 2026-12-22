@@ -56,7 +56,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
-   3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas parkour build` then `/edolas parkour board`, `/edolas raid anchor` (in the palace hangar), `/edolas faction city <from> <to>`, `/edolas faction extalia <radius>`, `/edolas reserves sign`.
+   3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas city build` first, so the sky isles go over it (the Royal City brings its own parkour course, raid hangar and dealer; `/edolas parkour build` and `/edolas raid anchor` are only for a world without it), `/edolas faction extalia <radius>`, `/edolas reserves sign`.
    4. In the Overworld: `/edolas finale village`.
    5. The launch event: `/edolas rift region <from> <to>` round the guild building, `/edolas rift rehearse`, then `/edolas rift schedule <minutes>`.
 
@@ -346,7 +346,12 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/edolas faction npc <faction>` | Places a faction contact where you stand. |
-| `/edolas faction city <from> <to>` | Marks the Royal City area (the box includes both corners). |
+| `/edolas city build` | Raises the Royal City (E2.1) on the nearest wide, flat Royal Plains to the arrival point, a step a tick (about 20 s), then sets the city box and hands its spots to the captains, the raid hangar, the parkour and the sky islands. `build confirm` re-places a built city (or replaces a hand-marked box). |
+| `/edolas city build here` | Raises the Royal City centred on you instead. |
+| `/edolas city where` / `status` / `tp` | Where the city's gate is; how far a build has got (and whether Extalia clears the spire); go to the gate. |
+| `/edolas city residents` | Tops up the city's posts now (guards, the Royal Quartermaster, the black market dealer); they also top up every 10 s while a player is near. |
+| `/royalcity` | Anyone: where the Royal City's gate is, and how far and which way from you in Edolas. |
+| `/edolas faction city <from> <to>` | Marks the Royal City area by hand (the box includes both corners). `/edolas city build` sets it for you. |
 | `/edolas faction city clear` | Removes the Royal City area. |
 | `/edolas faction extalia <radius>` | Marks the Extalia area round where you stand. |
 | `/edolas faction extalia clear` | Removes the Extalia area. |

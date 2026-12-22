@@ -75,10 +75,12 @@ public final class Raid {
         return Set.copyOf(raiders);
     }
 
-    /** The hangar staff set, or by default a spot south of the palace (the city's north quarter). */
+    /** The hangar staff set, else the built Royal City's hangar, else a spot south of the palace (the city's north quarter). */
     public static @Nullable BlockPos hangar(ServerLevel level) {
         var set = RaidData.get(level.getServer()).hangar;
         if (set != null) return set;
+        BlockPos built = com.arcaneguilds.world.edolas.city.RoyalCity.spot(level.getServer(), "hangar");  // E2.1 Phase C
+        if (built != null) return built;
         BlockPos palace = Bosses.anchor(level.getServer(), Boss.CHIEF_OF_STAFF);
         if (palace == null) return null;
         BlockPos at = palace.offset(0, 0, 24);
