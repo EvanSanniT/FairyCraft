@@ -92,6 +92,13 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, satchels, scrolls, blueprints and titles come only with the first clear.
 - Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
 
+## The tutorial (`"kind": "tutorial"`)
+
+- A player who picks their very first magic starts `how_it_works/first_spells` by themselves, once. Existing mages and staff resets don't; they can type `/guide tutorial`.
+- If a tutorial quest's giver hasn't been placed, it starts by itself after the quest before it. If its `turn_in` person hasn't been placed, it finishes on its last task.
+- A tutorial `talk` task with someone who hasn't been placed is done by opening the Quest Book.
+- Placing the person (`/fc quest npc guild_trainer`, `guild_master`) brings back the normal talk-to-them flow.
+
 ## Places staff must set
 
 Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).

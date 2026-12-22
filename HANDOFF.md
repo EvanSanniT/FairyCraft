@@ -13,7 +13,8 @@
 - GameTests: `BeginnerTests`; `Step43Tests.spellHitsCountForHitTasks` adjusted.
 
 ## Tests
-- See the last commit message.
+- 2026-12-21, in a clone outside OneDrive: `./gradlew build` passes (both loaders, JUnit). `:neoforge:runGameTestServer` 595/595.
+- Not tried in a real client on either loader.
 
 ## Merging with open PRs
 - **#188** (tutorial step "Mana and Footwork"): `how_it_works.json` is untouched here on purpose. `BeginnerTests` walks the chapter as loaded, so the extra quest is covered. Its new quest also runs without the trainer.

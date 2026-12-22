@@ -1,6 +1,6 @@
 # FairyCraft
 
-FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current release: **0.8.0, The Magnolia Guild Ledger**, a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
+FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current release: **[0.9.2.2](releases/0.9.2.2/)**, for Minecraft Java 1.21.1 on NeoForge 21.1.268. Choose one school of magic, learn its spells, and take on quests with a player-run guild. **New player? Start with the [player guide](docs/PLAYER-GUIDE.md).**
 
 <p align="center">
   <img src="magic-update/mage-hud.png" width="49%" alt="In-game mage HUD showing school, level, mana and Jewel">
