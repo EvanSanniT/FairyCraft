@@ -81,8 +81,16 @@ jobs:
           MESA_GL_VERSION_OVERRIDE: '4.5'
           FC_BENCH_LAG: '1'
         run: |
-          timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :neoforge:runBenchClient --no-daemon > bench.log 2>&1 || {
+          cat > "$RUNNER_TEMP/bench.sh" <<'SH'
+          (while sleep 20; do import -window root -resize 1000x "$RUNNER_TEMP/screen.jpg"; done) 2>/dev/null &
+          ./gradlew :neoforge:runBenchClient --no-daemon > bench.log 2>&1
+          SH
+          timeout 25m xvfb-run -a -s "-screen 0 1280x720x24" bash "$RUNNER_TEMP/bench.sh" || {
+            grep -E "/(ERROR|FATAL)\]" neoforge/run-bench/logs/latest.log | cut -c1-300 | sort | uniq -c | tail -60 || true
             tail -80 neoforge/run-bench/logs/latest.log || tail -80 bench.log
+            if [ -f "$RUNNER_TEMP/screen.jpg" ]; then
+              echo "=====FCIMG ${{ matrix.renderer }}-stuck====="; base64 -w0 "$RUNNER_TEMP/screen.jpg"; echo; echo "=====END====="
+            fi
             exit 1
           }
           test -f neoforge/run-bench/screenshots/fairycraft-bench/auto/DONE
