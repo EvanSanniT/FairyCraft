@@ -50,8 +50,6 @@ public final class FaceCountdown {
     static final int LENGTH = 20 * 60 * 12, PULSE = 20 * 60 * 10, EVERY = 20 * 60 * 60 * 5, REST = 20 * 60 * 5;
     static final float PULSE_REGEN = .5f;
     static final String TAG = "arcaneguilds_face";
-    /** Where a Warden stands from its Face. */
-    private static final BlockPos WARDEN = new BlockPos(0, 0, 3);
     private static final int GREY = 0x9A8FB0, FALLBACK_RATING = 529;
 
     static final class Face {
@@ -158,8 +156,9 @@ public final class FaceCountdown {
         if (running() || first == null || first.level() != level) return false;
         var mages = new ArrayList<ServerPlayer>();
         mages.add(first);
-        // Not round a mage whose surroundings are still loading: that Warden would stand where nobody can reach it.
-        for (var p : level.players()) if (p != first && fits(p) && level.isPositionEntityTicking(p.blockPosition())) mages.add(p);
+        // Only mages the world is running around: a Warden anywhere else can't be reached, so the Faces would never end.
+        for (var p : level.players())
+            if (p != first && fits(p) && level.isPositionEntityTicking(p.blockPosition())) mages.add(p);
         int sum = 0;
         for (var p : mages) sum += Quests.rating(p);
         rating = Math.max(1, sum / mages.size());
@@ -184,7 +183,7 @@ public final class FaceCountdown {
         for (int tries = 0; tries < 24; tries++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = tries < 16 ? 45 + rng.nextInt(45) : 14 + rng.nextInt(20);
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
-            if (!level.isPositionEntityTicking(at) || !level.isPositionEntityTicking(at.offset(WARDEN))) continue;
+            if (!level.isPositionEntityTicking(at)) continue;
             BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
             if (FACES.stream().anyMatch(f -> f.at.closerThan(ground, 24)) && tries < 23) continue;
             return ground;
@@ -205,7 +204,7 @@ public final class FaceCountdown {
             }
             var quest = new Quest("face:warden", "", "Face Countdown", "", "", "", rating, 1, List.of(), List.of(), Reward.NONE, "", "", 0, 0);
             var task = new Task(TaskType.DEFEAT, "minecraft:wither_skeleton", 1, "", "Face Warden", Role.MINIBOSS, "", 1.4, GREY, "");
-            Mob w = Quests.spawnFoe(level, task, quest, owner.getUUID(), f.at.offset(WARDEN));
+            Mob w = Quests.spawnFoe(level, task, quest, owner.getUUID(), f.at.offset(0, 0, 3));
             if (w != null) {
                 w.addTag(TAG);
                 f.warden = w.getUUID();
@@ -246,11 +245,6 @@ public final class FaceCountdown {
         Jewels.pay(p.server, p.getUUID(), jewel, "FairyCraft: Face silenced");
         Progression.addXp(p, xp);
         p.sendSystemMessage(Component.literal("+" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
-    }
-
-    /** Faces not silenced yet (tests). */
-    public static int standing() {
-        return left();
     }
 
     static int left() {
