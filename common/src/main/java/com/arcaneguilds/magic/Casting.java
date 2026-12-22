@@ -1208,6 +1208,7 @@ public final class Casting {
         } finally {
             dodgeDirs.remove(p.getUUID());
         }
+        com.arcaneguilds.quest.Quests.onAction(p, "dodge");  // Part 10: magic tutorial
     }
 
     public static MoveDef activeDodge(ServerPlayer p, MagicData d) {
@@ -1485,6 +1486,7 @@ public final class Casting {
         } else if (!behavior.execute(ctx)) return;
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
+        com.arcaneguilds.guild.MagicRequests.onSpellCast(p, m.element());
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
@@ -2116,7 +2118,10 @@ public final class Casting {
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
-            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
+            String farmType = e instanceof net.minecraft.world.entity.Mob && !PracticeArena.isDummy(e)
+                    && !e.getType().is(Power.BOSSES)
+                    ? net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString() : "";
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time, farmType);
         }
         if (accepted || (finalDamage <= 0 && statusLanded)) {
             afterChainAndReactionHit(p, casterData, m, e, reactionDamage, time, castStamp, chainEligible);

@@ -181,7 +181,10 @@ public final class ModNetwork {
                                         // Step 4.3: the Quest Book asks for its pages; a node click picks the HUD's quest.
                                         case "quest_book" -> com.arcaneguilds.quest.Quests.sendBook(p);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
-                                        case "charge_start" -> com.arcaneguilds.magic.ManaCharge.start(p);
+                                        case "charge_start" -> {
+                                            com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
+                                            com.arcaneguilds.magic.ManaCharge.start(p);
+                                        }
                                         case "charge_stop" -> com.arcaneguilds.magic.ManaCharge.stop(p);
                                         case "prestige_up" -> com.arcaneguilds.magic.progress.Progression.prestigeUp(p);
                                         case "lost_review", "lost_accept", "lost_decline" ->
