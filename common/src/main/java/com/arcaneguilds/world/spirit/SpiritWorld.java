@@ -94,7 +94,7 @@ public final class SpiritWorld {
         if (server.getTickCount() % 10 != 0) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
-        if (server.getTickCount() == PREPARE_AT) prepare(level);
+        if (SlowBuild.BEFOREHAND && server.getTickCount() == PREPARE_AT) prepare(level);
         for (ServerPlayer p : java.util.List.copyOf(level.players())) {
             if (p.isSpectator()) continue;
             if (p.getY() < SpiritRules.RESCUE_Y && !p.isCreative()) rescue(p);

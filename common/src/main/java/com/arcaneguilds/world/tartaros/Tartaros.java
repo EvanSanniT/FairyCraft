@@ -81,7 +81,7 @@ public final class Tartaros {
         if (server.getTickCount() % 10 != 5) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
-        if (server.getTickCount() == PREPARE_AT) prepare(level);
+        if (SlowBuild.BEFOREHAND && server.getTickCount() == PREPARE_AT) prepare(level);
         for (ServerPlayer p : java.util.List.copyOf(level.players())) {
             if (!p.isSpectator() && !p.isCreative() && p.getY() < TartarosRules.RESCUE_Y) rescue(p);
             int floor = floorOf(server, p);

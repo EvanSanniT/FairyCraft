@@ -44,6 +44,12 @@ import java.util.concurrent.CompletableFuture;
  * isn't up yet can have the rest of it placed at once with {@link #finishNow}.
  */
 public final class SlowBuild {
+    /**
+     * Whether the realms raise their builds by themselves after a start. The GameTests turn it off: they count ticks,
+     * and the chunks loaded for the builds hold up the chunks a test is waiting for.
+     */
+    public static final boolean BEFOREHAND = !"false".equals(System.getProperty("fairycraft.prepareRealms"));
+
     private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
 
     /** Blocks along a cube's side: small enough that placing one takes about a millisecond. */

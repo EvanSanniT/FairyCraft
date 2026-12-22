@@ -30,6 +30,7 @@ loom.runs {
         runDir 'build/gametest'
         vmArg '-Dneoforge.gameTestServer=true'
         vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds'
+        vmArg '-Dfairycraft.prepareRealms=false'
         programArgs '--world', 'world'
     }
 }
