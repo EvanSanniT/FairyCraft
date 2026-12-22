@@ -1,0 +1,674 @@
+{
+  "_readme": "The one source for the in-game Guidebook (mage menu, Guide tab) and the player wiki (tools/wiki/build_wiki.py). {key:x} shows the reader's own key, {fact:x} a number from 'facts' (GuidebookTest checks each one against the code), `/x` is a command. A line starting with '- ' is a bullet. 'commands' become buttons in game.",
+  "facts": {
+    "level_c": 50,
+    "level_b": 60,
+    "level_a": 70,
+    "level_s": 85,
+    "level_max": 100,
+    "prestige_max": "V",
+    "prestige_damage": 12,
+    "move_level_max": 5,
+    "form_prestige": "II",
+    "stats_prestige": "III",
+    "chain_seconds": 4,
+    "chain_bonus": 25,
+    "quest_min": "20,000",
+    "quest_max": "50,000",
+    "party_quest": 4,
+    "party_max": 6,
+    "party_range": 64,
+    "founding_guilds": 4,
+    "guild_max": 15,
+    "land_first": "1,000",
+    "land_step": 250,
+    "tartaros_level": 40,
+    "auction_listings": 10,
+    "auction_hours": 48,
+    "request_days": 7,
+    "saint_seats": 10,
+    "lacrima_range": 6,
+    "powerup_wait": 90,
+    "cup_min": 4,
+    "cup_max": 16
+  },
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "icon": "minecraft:compass",
+      "summary": "Your first hour, step by step.",
+      "pages": [
+        {
+          "title": "What this game is",
+          "lines": [
+            "You are a mage in Fiore. You pick one school of magic, learn its spells, join a guild and take on quests, from a missing dad on Mt. Hakobe to the demons of Tartaros.",
+            "There is no single right way to play. Follow the story, hunt for rare gear, build up a guild, get rich on the auction house, or fight other mages.",
+            "Your next steps are on the first page of this book, and `/guide` says them in chat at any time."
+          ]
+        },
+        {
+          "title": "Your first hour",
+          "lines": [
+            "- Pick your magic. Press {key:ledger}, choose a school and press Try to test it on a dummy. You keep the school you sign, so try a few first.",
+            "- Finish the tutorial. It starts by itself and says what to press. The last lesson pays 50,000 Jewels.",
+            "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
+            "- Start the story. The Worried Boy gives the first quest of Mt. Hakobe.",
+            "- Join a guild, or found one with a friend."
+          ],
+          "commands": [
+            {"label": "What do I do next?", "command": "/guide"},
+            {"label": "Tutorial", "command": "/guide tutorial"}
+          ]
+        },
+        {
+          "title": "When you are stuck",
+          "lines": [
+            "- Look for the marks. A ! over someone's head means a new quest, a ? means they are waiting for you.",
+            "- Follow the arrow. The quest line on your screen points to the next place when it has one. Quests tab, Pin on map, puts it on your map.",
+            "- Click a coloured quest in the Quests tab to follow that one instead.",
+            "- Too hard? Bring friends. A party of up to {fact:party_quest} shares a quest and everyone gets the full reward.",
+            "- Lost? `/spawn` takes you home."
+          ],
+          "commands": [
+            {"label": "My quest", "command": "/quests"},
+            {"label": "Go to spawn", "command": "/spawn"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Controls",
+      "icon": "minecraft:lever",
+      "summary": "Every magic key, and what it does.",
+      "pages": [
+        {
+          "title": "Keys",
+          "lines": [
+            "Change any of these in Options, Controls, under Arcane Guilds. This page always shows your own keys."
+          ],
+          "keys": [
+            ["{key:sneak} + scroll", "Pick a move"],
+            ["{key:cast}", "Cast the picked move. Some spells get bigger if you hold it"],
+            ["{key:charge_mana_hold} (hold)", "Stand still and charge Mana"],
+            ["{key:dodge_key}", "Dodge"],
+            ["{key:ledger}", "Mage menu"],
+            ["{key:exit_form}", "Transform, or stop"],
+            ["{key:swap_item}", "Draw your next Arsenal item, or put it away"],
+            ["{key:movement_form}", "Movement form, or your Exceed"],
+            ["{key:unison_raid}", "Unison Raid with a partner"],
+            ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
+          ]
+        },
+        {
+          "title": "The mage menu",
+          "lines": [
+            "{key:ledger} opens it once you have a magic.",
+            "- Character: level, rank, stats and the Prestige button.",
+            "- Techniques: the moves you know and the ones you carry.",
+            "- Forms: transformations and power-ups.",
+            "- Arsenal: weapons, cards, keys, souls and Requip armour your magic can draw.",
+            "- Armour and Wardrobe: what protects you, and what you look like.",
+            "- Quests: the Quest Book.",
+            "- Records: your best hits and streaks.",
+            "- Guide: this book."
+          ]
+        },
+        {
+          "title": "If the game runs slowly",
+          "lines": [
+            "These only change your own screen.",
+            "- `/fc effects minimal` shows far fewer magic particles. `balanced` is in between and `full` shows all of them.",
+            "- `/fc shake off` stops the screen shaking on hits.",
+            "- `/fc callouts off` hides spell names, and `/fc damagenumbers off` hides damage numbers."
+          ],
+          "commands": [
+            {"label": "Fewer effects", "command": "/fc effects minimal"},
+            {"label": "All effects", "command": "/fc effects full"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magic",
+      "title": "Fighting with magic",
+      "icon": "minecraft:blaze_powder",
+      "summary": "Mana, dodging, chains and team attacks.",
+      "pages": [
+        {
+          "title": "Casting and Mana",
+          "lines": [
+            "Every magic starts with two moves: one that hurts a single foe, and one that hits an area or protects you.",
+            "Each cast costs Mana. It comes back slowly by itself, and about four times faster while you stand still and hold {key:charge_mana_hold}. Moving, casting or getting hurt stops the charge.",
+            "Spells never break blocks, so cast wherever you like."
+          ]
+        },
+        {
+          "title": "Staying alive",
+          "lines": [
+            "- {key:dodge_key} dodges. Attacks pass through you for a moment. From Rank C you dodge further.",
+            "- Walls and shields stop arrows and enemy spells. Many get wider if you hold {key:cast}.",
+            "- If something pins you, press {key:jump} again and again to break free.",
+            "- Charge Mana behind a wall or after a dodge, not in the middle of a fight."
+          ]
+        },
+        {
+          "title": "Chains",
+          "lines": [
+            "Hit with three different moves of your own magic within {fact:chain_seconds} seconds and the third one does {fact:chain_bonus}% more damage.",
+            "Using the same spell over and over never makes a chain, so carry moves that follow each other well."
+          ]
+        },
+        {
+          "title": "Fighting together",
+          "lines": [
+            "- Unison Raid: stand with a partner, aim at the same spot and both press {key:unison_raid} within a second and a half. The key isn't set at first, so choose one in Controls.",
+            "- Guild mates and party mates can't hurt each other outside a duel."
+          ]
+        },
+        {
+          "title": "Reactions",
+          "lines": [
+            "When two mages hit the same foe within a second of each other, these elements react."
+          ],
+          "table": {
+            "head": ["Elements", "Reaction"],
+            "rows": [
+              ["Fire and wind", "Firestorm: burns everything close by"],
+              ["Water and lightning", "Shock: stuns for a moment"],
+              ["Ice and water", "Freeze: holds the foe in place"],
+              ["Fire and ice", "Steam: blinds the foe"],
+              ["Light and dark", "Eclipse: the foe takes 10% more damage"]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "schools",
+      "title": "Schools of magic",
+      "icon": "minecraft:enchanted_book",
+      "summary": "All the magics you can start with, and how each one plays.",
+      "generated": "schools",
+      "pages": [
+        {
+          "title": "Choosing a school",
+          "lines": [
+            "You keep the magic you sign, so press Try in the Ledger ({key:ledger}) before you choose.",
+            "- New to the game? Fire, Ice-Make and Earth are easy to understand from the first cast.",
+            "- Like to stand back? Try Guns Magic, Lightning or Heavenly Body.",
+            "- Like to get close? Try Requip, Gravity Sword, High Speed or Titan.",
+            "- Like to help others? Try Celestial Spirit, Solid Script or Sensory Link.",
+            "- Like to change shape? Try Beast, Animal Soul or Demon."
+          ]
+        },
+        {
+          "title": "The four kinds",
+          "lines": [
+            "- Casters shape an element: fire, water, ice, wind, lightning, earth.",
+            "- Holders use magic items. {key:swap_item} draws the next one from the Arsenal. If you lose your starting gear, `/ledger claim` gives it back.",
+            "- Transformation mages change their body. {key:exit_form} starts and stops it, and Mana drains while you are changed.",
+            "- The rest are their own thing: written words, runes, speed, teleporting, size and stars."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moves",
+      "title": "Learning new moves",
+      "icon": "minecraft:paper",
+      "summary": "Spell Scrolls, your loadout and move levels.",
+      "pages": [
+        {
+          "title": "Where moves come from",
+          "lines": [
+            "Every school has about 30 moves. You start with two and find the rest.",
+            "- Spell Scrolls teach one move of one magic. Quests give them, and chests in dungeons, temples and strongholds can hold them. Right-click to read one.",
+            "- Some moves grow out of others: use the first one enough and the next one is yours. The Techniques tab shows which.",
+            "- Souls, keys, weapons and Requip armour bring their own spells.",
+            "A scroll for another magic is no use to you, but someone will buy it. See Jewels and trading."
+          ]
+        },
+        {
+          "title": "When you can read a scroll",
+          "lines": [
+            "A stronger rank opens more scrolls. Rank D can learn the first one, and each of Rank C (level {fact:level_c}), B ({fact:level_b}), A ({fact:level_a}) and S ({fact:level_s}) opens five more. The last few open with each Prestige.",
+            "If a scroll says it is too early, keep it. It will work later."
+          ]
+        },
+        {
+          "title": "Your loadout",
+          "lines": [
+            "You carry 2 moves at Rank D, 3 at Rank C and 4 from Rank B. After your first Prestige you always keep 4.",
+            "Change them within {fact:lacrima_range} blocks of a Loadout Lacrima, the glowing blue block at the guild hall: mage menu, Techniques tab, then Save loadout.",
+            "Practice in the same tab lets you try a set on a dummy from anywhere."
+          ]
+        },
+        {
+          "title": "Move levels",
+          "lines": [
+            "A move gains a level when you land it often enough, up to Level {fact:move_level_max}. Each level costs 1 Mana less and does 5% more damage.",
+            "Mastery trials are five short solo tests, from moving targets to a dash course. Each has four ranks up to Platinum."
+          ],
+          "commands": [
+            {"label": "Mastery trials", "command": "/trial"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranks",
+      "title": "Ranks and Prestige",
+      "icon": "minecraft:experience_bottle",
+      "summary": "Levels, stats, Prestige and transformations.",
+      "pages": [
+        {
+          "title": "Ranks",
+          "lines": [
+            "Spell hits, kills and quests give XP. Quests give the most. Your level sets your rank."
+          ],
+          "table": {
+            "head": ["Rank", "Level", "What opens"],
+            "rows": [
+              ["D", "1", "2 move slots"],
+              ["C", "{fact:level_c}", "3rd move slot, a longer dodge, more scrolls"],
+              ["B", "{fact:level_b}", "4th move slot, more scrolls"],
+              ["A", "{fact:level_a}", "More scrolls"],
+              ["S", "{fact:level_s}", "More scrolls, and the road to Prestige"]
+            ]
+          }
+        },
+        {
+          "title": "Prestige",
+          "lines": [
+            "At level {fact:level_max} you can prestige: mage menu, Character tab. You go back to level 1 and keep your moves and all 4 slots, and your spells do {fact:prestige_damage}% more damage each time, up to Prestige {fact:prestige_max}."
+          ],
+          "table": {
+            "head": ["Prestige", "What opens"],
+            "rows": [
+              ["I", "Second Origin: 25% more Mana, faster Mana and an aura. Full transformations"],
+              ["{fact:form_prestige}", "Movement forms and Exceeds ({key:movement_form})"],
+              ["{fact:stats_prestige}", "You place your own stat points. Slayer power-ups"],
+              ["V", "The last moves of your school, and a chance at a Wizard Saint's seat"]
+            ]
+          }
+        },
+        {
+          "title": "Stats",
+          "lines": [
+            "Your stats grow by themselves in the way that suits your magic. From Prestige {fact:stats_prestige} you place the points yourself in the Character tab.",
+            "- Magic Power makes spells hit harder, Strength makes blows hit harder.",
+            "- Health and Defense keep you alive.",
+            "- Mana is how much you can cast, Focus helps you keep casting, Speed is how fast you move."
+          ]
+        },
+        {
+          "title": "Transformations and power-ups",
+          "lines": [
+            "- {key:exit_form} transforms you if your magic can. It drains Mana and ends when you press it again or run out.",
+            "- Slayers eat their own element to recover, and unlock power-ups such as Dragon Force from Prestige {fact:stats_prestige}. A power-up needs {fact:powerup_wait} seconds before the next one.",
+            "- Let go before your Mana is empty: running dry leaves a Slayer drained for a few seconds."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quests",
+      "title": "Quests",
+      "icon": "minecraft:writable_book",
+      "summary": "The story, side stories, daily jobs and playing with friends.",
+      "pages": [
+        {
+          "title": "How quests work",
+          "lines": [
+            "Talk to people with a ! over their head. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
+            "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first."
+          ],
+          "commands": [
+            {"label": "My quest", "command": "/quests"}
+          ]
+        },
+        {
+          "title": "The story",
+          "lines": [
+            "Fifteen chapters follow each other, from Mt. Hakobe to Tartaros. Finishing one opens the next.",
+            "The first ones suit a new mage. Later ones expect you to have prestiged, so level up with side stories and jobs in between."
+          ]
+        },
+        {
+          "title": "Side stories and jobs",
+          "lines": [
+            "- Side stories are short tales with their own people: a lighthouse that won't go out, a library that eats readers and more.",
+            "- Hidden people are out in the world with no mark over their head. They teach things nobody else does.",
+            "- The Guild Job Board has work for every rank, with fresh notices every day.",
+            "- Daily jobs start over at 00:00 UTC, weekly jobs on Monday at 00:00 UTC."
+          ]
+        },
+        {
+          "title": "Rewards and repeats",
+          "lines": [
+            "A quest pays {fact:quest_min} to {fact:quest_max} Jewels, plus XP and sometimes scrolls, armour or a title.",
+            "Doing the same quest again pays half the XP each time, down to a tenth, and its items come only once. Daily and weekly jobs always pay in full after they start over."
+          ],
+          "commands": [
+            {"label": "My titles", "command": "/titles"}
+          ]
+        },
+        {
+          "title": "Playing with friends",
+          "lines": [
+            "`/party invite <player>` asks someone in. Up to {fact:party_quest} party members within {fact:party_range} blocks share a quest, and each gets the full reward.",
+            "Parties hold up to {fact:party_max} for other things, such as a Cube run in Tartaros. Helping a friend with a quest you have done still gives you some XP."
+          ],
+          "commands": [
+            {"label": "My party", "command": "/party"}
+          ]
+        },
+        {
+          "title": "Things that come and go",
+          "lines": [
+            "- Weekly bounty: one hunt for the whole server, new every Monday. It pays 30,000 to 50,000 Jewels and a Rare armour cache, or vehicle blueprints the first time.",
+            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild. Hit its foes to share the reward.",
+            "- Seasons: each lasts four weeks. Quests and events give Season Marks, and five tiers pay out.",
+            "- Weekly themes make one kind of quest pay more."
+          ],
+          "commands": [
+            {"label": "Weekly bounty", "command": "/bounty"},
+            {"label": "Season", "command": "/season"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guilds",
+      "title": "Guilds",
+      "icon": "minecraft:white_banner",
+      "summary": "Joining, founding, guild jobs, Bellwake and land.",
+      "pages": [
+        {
+          "title": "Join or found one",
+          "lines": [
+            "- Join: `/guild list` shows them all. Ask a leader for an invite, then type `/guild join <name>`.",
+            "- Found: `/guild create <name>` is free. The name is 3 to 16 letters or numbers with no spaces. Add people with `/guild invite <player>`.",
+            "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
+          ],
+          "commands": [
+            {"label": "All guilds", "command": "/guild list"},
+            {"label": "My guild", "command": "/guild info"}
+          ]
+        },
+        {
+          "title": "Guild work",
+          "lines": [
+            "- The Guild Request Board has three delivery jobs every Minecraft day, plus magic jobs and a defense fight.",
+            "- No board nearby? Craft one from 4 planks, 4 paper and a feather.",
+            "- `/port` takes you to Bellwake, your guild's harbour town. Its contracts pay 25,000 to 40,000 Jewels and up to four can go together. `/port home` brings you back."
+          ],
+          "commands": [
+            {"label": "Go to Bellwake", "command": "/port"}
+          ]
+        },
+        {
+          "title": "Guild land",
+          "lines": [
+            "Only members can build or open chests on guild land. The leader stands in a chunk, types `/guild claim` to see the price, then `/guild claim confirm`.",
+            "The first four chunks cost {fact:land_first} Jewels each, and every one after that costs {fact:land_step} more. More members means more land. All of it has to touch."
+          ],
+          "commands": [
+            {"label": "Map of claims", "command": "/guild claims map"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jewels",
+      "title": "Jewels and trading",
+      "icon": "minecraft:emerald",
+      "summary": "Earning money, the auction house and requests.",
+      "pages": [
+        {
+          "title": "Earning Jewels",
+          "lines": [
+            "Jewels are the money of Fiore."
+          ],
+          "table": {
+            "head": ["What", "Pays"],
+            "rows": [
+              ["Finishing the tutorial", "50,000, once"],
+              ["Quests and job board", "{fact:quest_min} to {fact:quest_max}"],
+              ["Weekly bounty hunt", "30,000 to 50,000"],
+              ["Bellwake contracts", "25,000 to 40,000"],
+              ["Guild board defense", "25,000, once a day"],
+              ["Guild board deliveries and magic jobs", "5,000 to 15,000"]
+            ]
+          }
+        },
+        {
+          "title": "Spending them",
+          "lines": [
+            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City.",
+            "- Guild land, duel wagers and bounties on other players.",
+            "- Anything other players sell."
+          ]
+        },
+        {
+          "title": "Auction house",
+          "lines": [
+            "`/ah` shows what players are selling. Hold an item and type `/ah sell <price>` to sell the whole stack for that price. `10k` and `1.5m` work too.",
+            "You can have {fact:auction_listings} listings at a time and each lasts {fact:auction_hours} hours. Items that don't sell wait for you under `/ah listings`."
+          ],
+          "commands": [
+            {"label": "Open it", "command": "/ah"},
+            {"label": "My listings", "command": "/ah listings"}
+          ]
+        },
+        {
+          "title": "Asking for items",
+          "lines": [
+            "`/request post <item> <count> <jewel>` asks the server for something. The Jewels are held until someone brings it, and come back after {fact:request_days} days if nobody does.",
+            "`/request` shows what others need. Filling a request pays you on the spot."
+          ],
+          "commands": [
+            {"label": "Requests", "command": "/request"}
+          ]
+        },
+        {
+          "title": "The Sky Bank",
+          "lines": [
+            "`/warp bank` takes you to the bank in the sky from anywhere in the Overworld. Its tellers look after your account. Stand on the pad for 3 seconds to go home."
+          ],
+          "commands": [
+            {"label": "Go to the bank", "command": "/warp bank"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "title": "Armour and gear",
+      "icon": "minecraft:iron_chestplate",
+      "summary": "Armour sets, the Arsenal, looks and vehicles.",
+      "pages": [
+        {
+          "title": "Armour",
+          "lines": [
+            "FairyCraft armour has its own column of slots in your inventory, so you can wear it from there or from the mage menu.",
+            "- The Guild Uniform is free. Better sets are sold in Bellwake and the Edolas Royal City, once your power rating is high enough.",
+            "- Armour Caches hold the rest. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
+            "- The second column is only for looks."
+          ]
+        },
+        {
+          "title": "The Arsenal",
+          "lines": [
+            "Holders draw magic weapons, cards, keys and Requip armour. Take Over mages collect souls. {key:swap_item} draws the next one.",
+            "With a weapon in hand, {key:attack} attacks, {key:use} uses its Weapon Art and {key:cast} casts its spell.",
+            "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it."
+          ]
+        },
+        {
+          "title": "Rarities",
+          "lines": [
+            "Common, Uncommon, Rare, Epic and Legendary. The stronger you are, the better the finds. If you already own everything a satchel could give, it pays Jewels instead."
+          ]
+        },
+        {
+          "title": "Wardrobe",
+          "lines": [
+            "Capes, auras and other looks from quests, trials and seasons. They change nothing about how strong you are."
+          ]
+        },
+        {
+          "title": "Vehicles",
+          "lines": [
+            "Craft an Engineering Bench, then build a Magic Bike, a boat or a four-wheeler from a blueprint. Your first guild board job and first weekly bounty each give blueprints.",
+            "Outside Edolas a vehicle runs on the driver's Mana. Dragon Slayers get motion sick."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "realms",
+      "title": "Other worlds",
+      "icon": "minecraft:ender_eye",
+      "summary": "Edolas, the Celestial Spirit World and Tartaros.",
+      "pages": [
+        {
+          "title": "Edolas",
+          "lines": [
+            "A world that is losing its magic. From mage level 20, find the Masked Wanderer in the Overworld and follow the rifts to open the Anima Gate.",
+            "Your spells don't work there. An X-Ball lets them answer for a while, and Edolas weapons work for everyone. `/journey` shows what to do on your first visit.",
+            "Watch out for the Royal Army: `/wanted` shows how badly they want you."
+          ],
+          "commands": [
+            {"label": "Travel there", "command": "/warp edolas"},
+            {"label": "First visit", "command": "/journey"}
+          ]
+        },
+        {
+          "title": "Celestial Spirit World",
+          "lines": [
+            "A Celestial Spirit mage with a gold key opens it with `/spiritworld enter` and can bring up to four friends who stand in the circle.",
+            "Twelve Zodiac Isles each hold a trial, and time spent there is good training. No key? Make friends with someone who has one."
+          ],
+          "commands": [
+            {"label": "Its status", "command": "/spiritworld"}
+          ]
+        },
+        {
+          "title": "Tartaros",
+          "lines": [
+            "The Cube of the demons. You need mage level {fact:tartaros_level}, or any Prestige. Bring a party.",
+            "- `/tartaros enter` goes to the Cube everyone shares.",
+            "- `/tartaros run` gives your party its own copy and climbs it floor by floor.",
+            "Each gate boss gives you a seal. Collect them to face the Underworld King."
+          ],
+          "commands": [
+            {"label": "My seals", "command": "/tartaros seals"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvp",
+      "title": "Fighting players",
+      "icon": "minecraft:iron_sword",
+      "summary": "Duels, bounties, the Cup and the Wizard Saints.",
+      "pages": [
+        {
+          "title": "Where it is safe",
+          "lines": [
+            "Nobody can hurt you in a safe zone such as spawn or a town. Your screen says so when you walk in. Guild mates and party mates can't hurt each other anywhere."
+          ]
+        },
+        {
+          "title": "Duels",
+          "lines": [
+            "`/duel <player>` challenges someone near you. Add a number to play for Jewels: you both put it in and the winner takes it all.",
+            "`/duel fair <player>` evens out level, Prestige and armour, so only your magic and your skill count. Use this one against a stronger player."
+          ],
+          "commands": [
+            {"label": "My duels", "command": "/duel stats"}
+          ]
+        },
+        {
+          "title": "Bounties",
+          "lines": [
+            "`/bounty set <player> <amount>` puts Jewels on someone's head. Whoever beats them gets all of it, except their own guild. You can't take it back."
+          ],
+          "commands": [
+            {"label": "Most wanted", "command": "/bounty list"},
+            {"label": "Am I wanted?", "command": "/bounty check"}
+          ]
+        },
+        {
+          "title": "The Magnolia Magic Cup",
+          "lines": [
+            "A tournament every Saturday at 20:00 UTC. Sign up with `/cup join` in the half hour before. It takes {fact:cup_min} to {fact:cup_max} mages and all fights are fair duels, so anyone can win."
+          ],
+          "commands": [
+            {"label": "The Cup", "command": "/cup"}
+          ]
+        },
+        {
+          "title": "The Ten Wizard Saints",
+          "lines": [
+            "The {fact:saint_seats} best mages of the server. You need Prestige V and a win over the Underworld King. Take an empty seat, or challenge a Saint for theirs."
+          ],
+          "commands": [
+            {"label": "The Saints", "command": "/saints"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "title": "Lost Magic",
+      "icon": "minecraft:dragon_breath",
+      "summary": "Rumours about the magics nobody can simply choose.",
+      "pages": [
+        {
+          "title": "What people say",
+          "lines": [
+            "Dragon Slayers, God Slayers, a Devil Slayer and a few magics older than any guild. None of them are in the Ledger.",
+            "They have to be taught, inherited or found, and it takes work: a teacher sets trials before they give anything away.",
+            "- Listen to rumours. Miners and shepherds notice odd things.",
+            "- Look deep underground and on the highest peaks.",
+            "- A Lost Magic replaces the magic you have. You keep your level and Prestige but start over with its moves, and the game asks you twice first.",
+            "This book won't say more. Finding one first puts your name in the Hall of Firsts."
+          ],
+          "commands": [
+            {"label": "Hall of Firsts", "command": "/firsts"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "Long-term goals",
+      "icon": "minecraft:nether_star",
+      "summary": "What to aim for once you know the basics.",
+      "pages": [
+        {
+          "title": "Things worth chasing",
+          "lines": [
+            "- Finish all fifteen story chapters.",
+            "- Learn every move of your school and take your favourites to Level {fact:move_level_max}.",
+            "- Reach Prestige {fact:prestige_max}.",
+            "- Beat all nine gate bosses of Tartaros and the Underworld King.",
+            "- Earn Platinum in all five mastery trials.",
+            "- Win the Cup, or take a Saint's seat.",
+            "- Collect Legendary armour and a full Arsenal.",
+            "- Build a guild that people want to join."
+          ],
+          "commands": [
+            {"label": "Top levels", "command": "/top level"},
+            {"label": "My record", "command": "/stats"},
+            {"label": "Hall of Firsts", "command": "/firsts"}
+          ]
+        }
+      ]
+    }
+  ]
+}

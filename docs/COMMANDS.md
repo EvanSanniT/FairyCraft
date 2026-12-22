@@ -115,6 +115,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/ah sell` | Says how to sell. |
 | `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
 | `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
 | `/guide guilds` | Joining or founding a guild, and guild jobs. |

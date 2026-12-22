@@ -74,6 +74,14 @@ public final class ClientPayloads {
             receiveRankSync(t);
             return;
         }
+        if (phase.equals("guide_goals")) {
+            GuideTab.receive(t);
+            return;
+        }
+        if (phase.equals("guide_open")) {
+            GuideTab.open();
+            return;
+        }
         if (phase.equals("quest_book")) {
             QuestBook.receive(t);
             return;
