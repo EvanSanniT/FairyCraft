@@ -161,7 +161,11 @@ public class StoryBattleTests {
             // End battle -> slot freed & new battle can claim a free slot
             StoryBattles.end(h.getLevel().getServer(), slot1);
             h.assertTrue(StoryBattles.battleAtSlot(slot1) == null, "Ended slot " + slot1 + " was freed");
-            h.assertTrue(slotFoes(story, slot1).isEmpty(), "No foes left after end");
+            var leftovers = slotFoes(story, slot1);
+            h.assertTrue(leftovers.isEmpty(), "No foes left after end: " + leftovers.stream()
+                    .map(m -> m.getName().getString() + "@" + m.blockPosition().toShortString()
+                            + "[slot=" + PlayerStore.INSTANCE.extra(m).getInt("arcaneguilds.story_battle") + "]")
+                    .toList());
             int slot2 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
             h.assertTrue(slot2 >= 0, "Reopened battle claimed a free slot, got " + slot2);
             StoryBattles.leave(p);
@@ -329,6 +333,48 @@ public class StoryBattleTests {
         // Check does not crash on shorter progress array and raises Iron Dragon Mage
         Quests.check(p, partQ);
         h.assertTrue(Quests.active(p, partQ.id()), "Partway quest still active after check");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "story-battles")
+    public static void oldSaveVanillaMobStillCountsAndBossSpellsStayInBudget(GameTestHelper h) {
+        ServerPlayer p = Step43Tests.mage(h);
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+        var magic = PlayerStore.INSTANCE.magic(p);
+        magic.setProgress(30, 0, 0);
+        PlayerStore.INSTANCE.setMagic(p, magic);
+        Quests.start(p, q);
+        Quests.check(p, q); // advance past reach task so task 1 (defeat) is live
+
+        // Spawn an OLD vanilla ravager tagged with FOE_QUEST (simulating a quest in progress from before story_beast)
+        var oldMob = net.minecraft.world.entity.EntityType.RAVAGER.create(h.getLevel());
+        h.assertTrue(oldMob != null, "Old vanilla ravager created");
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        oldMob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        var ex = PlayerStore.INSTANCE.extra(oldMob);
+        ex.putString("arcaneguilds.quest", q.id());
+        ex.putUUID("arcaneguilds.quest_owner", p.getUUID());
+        h.getLevel().addFreshEntity(oldMob);
+        oldMob.hurt(h.getLevel().damageSources().playerAttack(p), 10000f);
+        int[] prog = Quests.progress(p, q.id());
+        h.assertTrue(prog.length > 1 && prog[1] >= 1, "Old vanilla mob kill still counts toward story quest");
+
+        // Verify BossSpells + QuestFoeAi stay compact inside look-update.md budget (1 windup packet per special)
+        var boss = Quests.spawnFoe(h.getLevel(), q.tasks().get(1), q, p.getUUID(), at);
+        h.assertTrue(boss instanceof com.arcaneguilds.quest.StoryBeast, "Story boss uses custom StoryBeast model");
+        long viewersWithin64 = h.getLevel().players().stream()
+                .filter(v -> v.distanceToSqr(boss.getEyePosition()) <= 64 * 64).count();
+        int[] sent = {0};
+        try {
+            com.arcaneguilds.core.network.ModNetwork.setEffectSinkForTest((viewer, tag) -> sent[0]++);
+            com.arcaneguilds.quest.QuestFoeAi.startSpecial(h.getLevel(), boss);
+        } finally {
+            com.arcaneguilds.core.network.ModNetwork.setEffectSinkForTest(null);
+        }
+        h.assertTrue(sent[0] == viewersWithin64 && sent[0] >= 1,
+                "Boss windup sends exactly 1 FX packet per viewer within 64 blocks (got "
+                        + sent[0] + ", viewers=" + viewersWithin64 + ")");
+        boss.discard();
         h.succeed();
     }
 }

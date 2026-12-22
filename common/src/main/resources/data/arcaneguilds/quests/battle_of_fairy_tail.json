@@ -54,7 +54,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "count": 2,
           "name": "Rune-Bound Guildmate",
           "role": "miniboss",
@@ -62,7 +62,9 @@
           "scale": 1.15,
           "tint": "4ADE80",
           "style": "runes",
-          "text": "Stop the 2 Rune-Bound Guildmates"
+          "text": "Stop the 2 Rune-Bound Guildmates",
+          "look": "rune_bound_mate",
+          "extra": "shoulder"
         },
         {
           "type": "talk",
@@ -96,12 +98,15 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Green Rune Trickster",
           "role": "miniboss",
           "at": "magnolia_east_bridge",
-          "text": "Defeat the Green Rune Trickster"
+          "text": "Defeat the Green Rune Trickster",
+          "look": "green_rune_trickster",
+          "extra": "cape,sword",
+          "style": "runes"
         }
       ],
       "rewards": {
@@ -126,12 +131,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Stone-Eye Tactician",
           "role": "miniboss",
           "at": "magnolia_central_avenue",
-          "text": "Defeat the Stone-Eye Tactician"
+          "text": "Defeat the Stone-Eye Tactician",
+          "look": "stone_eye_tactician",
+          "extra": "cape",
+          "style": "holy"
         }
       ],
       "rewards": {
@@ -155,12 +163,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Soul Puppeteer",
           "role": "miniboss",
           "at": "magnolia_square",
-          "text": "Defeat the Soul Puppeteer"
+          "text": "Defeat the Soul Puppeteer",
+          "look": "soul_puppeteer",
+          "extra": "cape,staff",
+          "style": "shades"
         },
         {
           "type": "talk",
@@ -221,7 +232,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:breeze",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Lightning Heir",
           "role": "boss",
@@ -229,7 +240,10 @@
           "tint": "FFE95C",
           "fx": "lightning",
           "at": "kardia_cathedral",
-          "text": "Defeat the Lightning Heir"
+          "text": "Defeat the Lightning Heir",
+          "look": "lightning_heir",
+          "extra": "cape,shoulder",
+          "style": "lightning"
         }
       ],
       "rewards": {

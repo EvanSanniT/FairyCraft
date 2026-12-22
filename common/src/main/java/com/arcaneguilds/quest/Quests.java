@@ -825,6 +825,8 @@ public final class Quests {
             var sp = level.getServer().getPlayerList().getPlayer(owner);
             if (sp != null) partySize = Math.max(1, Party.nearby(sp).size());
         }
+        if (mob instanceof StoryMage sm) sm.setLook(t.look(), t.extra());
+        if (mob instanceof StoryBeast sb) sb.setLook(t.look());
         scale(mob, q.rating(), t.role(), partySize);
         if (t.scale() > 0 && t.scale() != 1.0) {
             var size = mob.getAttribute(Attributes.SCALE);

@@ -77,11 +77,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "count": 3,
           "name": "Mansion Guard",
           "at": "daybreak_hall",
-          "text": "Defeat the mansion patrol guards"
+          "text": "Defeat the mansion patrol guards",
+          "look": "mansion_guard",
+          "extra": "shoulder"
         }
       ],
       "rewards": {
@@ -110,7 +112,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 2,
           "name": "Southern Wolf Mercenary",
           "role": "miniboss",
@@ -118,7 +120,9 @@
           "scale": 1.15,
           "tint": "A5B4FC",
           "style": "wolves",
-          "text": "Defeat the 2 Southern Wolf Mercenaries"
+          "text": "Defeat the 2 Southern Wolf Mercenaries",
+          "look": "southern_wolf",
+          "extra": "shoulder,sword"
         },
         {
           "type": "collect",
@@ -149,12 +153,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Mansion Captain",
           "role": "miniboss",
           "at": "daybreak_hall",
-          "text": "Defeat the Mansion Captain"
+          "text": "Defeat the Mansion Captain",
+          "look": "mansion_captain",
+          "extra": "cape,sword",
+          "style": "sword"
         }
       ],
       "rewards": {
@@ -184,14 +191,17 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "The Duke's Hired Guard",
           "role": "boss",
           "scale": 1.15,
           "tint": "C8B8FF",
           "at": "daybreak_courtyard",
-          "text": "Defeat The Duke's Hired Guard"
+          "text": "Defeat The Duke's Hired Guard",
+          "look": "dukes_hired_guard",
+          "extra": "cape,sword",
+          "style": "sword"
         }
       ],
       "rewards": {
@@ -220,7 +230,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:husk",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "The Burrowing Duke",
           "role": "miniboss",
@@ -228,7 +238,9 @@
           "scale": 1.2,
           "tint": "F59E0B",
           "style": "burrow",
-          "text": "Defeat The Burrowing Duke"
+          "text": "Defeat The Burrowing Duke",
+          "look": "burrowing_duke",
+          "extra": "crown,cape"
         },
         {
           "type": "talk",

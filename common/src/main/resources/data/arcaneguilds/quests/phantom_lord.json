@@ -22,7 +22,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 6,
           "name": "Shade Soldier",
           "role": "minion",
@@ -30,7 +30,9 @@
           "scale": 1.0,
           "tint": "475569",
           "style": "shades",
-          "text": "Repel the 6 Shade Soldiers"
+          "text": "Repel the 6 Shade Soldiers",
+          "look": "shade_soldier",
+          "extra": "hood"
         },
         {
           "type": "talk",
@@ -64,11 +66,13 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "count": 5,
           "name": "Phantom Raider",
           "at": "phantom_approach",
-          "text": "Defeat Phantom's vanguard raiders"
+          "text": "Defeat Phantom's vanguard raiders",
+          "look": "phantom_raider",
+          "extra": "shoulder"
         }
       ],
       "rewards": {
@@ -124,12 +128,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Water Element Mage",
           "role": "miniboss",
           "at": "phantom_hall_interior",
-          "text": "Defeat the Water Element Mage"
+          "text": "Defeat the Water Element Mage",
+          "look": "water_element_mage",
+          "extra": "cape,staff",
+          "style": "water"
         }
       ],
       "rewards": {
@@ -153,12 +160,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Fire Element Mage",
           "role": "miniboss",
           "at": "phantom_hall_interior",
-          "text": "Defeat the Fire Element Mage"
+          "text": "Defeat the Fire Element Mage",
+          "look": "fire_element_mage",
+          "extra": "cape",
+          "style": "fire"
         }
       ],
       "rewards": {
@@ -182,12 +192,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Wind Element Mage",
           "role": "miniboss",
           "at": "phantom_hall_interior",
-          "text": "Defeat the Wind Element Mage"
+          "text": "Defeat the Wind Element Mage",
+          "look": "wind_element_mage",
+          "extra": "cape",
+          "style": "wind"
         }
       ],
       "rewards": {
@@ -212,12 +225,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Earth Element Mage",
           "role": "miniboss",
           "at": "phantom_hall_interior",
-          "text": "Defeat the Earth Element Mage"
+          "text": "Defeat the Earth Element Mage",
+          "look": "earth_element_mage",
+          "extra": "shoulder,hammer",
+          "style": "earth"
         }
       ],
       "rewards": {
@@ -246,7 +262,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Iron Dragon Mage",
           "role": "miniboss",
@@ -254,18 +270,23 @@
           "scale": 1.25,
           "tint": "94A3B8",
           "style": "iron_dragon",
-          "text": "Defeat the Iron Dragon Mage"
+          "text": "Defeat the Iron Dragon Mage",
+          "look": "iron_dragon_mage",
+          "extra": "shoulder"
         },
         {
           "type": "defeat",
-          "target": "minecraft:illusioner",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Phantom Lord Master",
           "role": "boss",
           "scale": 1.35,
           "tint": "5DADE2",
           "at": "phantom_summit",
-          "text": "Defeat the Phantom Lord Master"
+          "text": "Defeat the Phantom Lord Master",
+          "look": "phantom_lord_master",
+          "extra": "hat,cape,staff",
+          "style": "water"
         }
       ],
       "rewards": {

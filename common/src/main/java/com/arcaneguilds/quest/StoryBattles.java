@@ -837,30 +837,33 @@ public final class StoryBattles {
     /** Ends a battle slot immediately: sends everyone inside home, discards all foes, frees the slot. */
     public static void end(MinecraftServer server, int slot) {
         Battle b = BATTLES.remove(slot);
-        if (b == null) return;
         ServerLevel storyLevel = server.getLevel(LEVEL);
-        if (storyLevel != null) {
+        if (storyLevel == null) return;
+        BlockPos origin = b != null ? b.origin : new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
+        if (b != null) {
             for (UUID fid : new ArrayList<>(b.foeIds)) {
                 Entity foe = storyLevel.getEntity(fid);
                 if (foe != null && !foe.isRemoved()) foe.discard();
             }
-            // Defensive sweep: discard any foe tagged for this slot even if its UUID drifted
-            var slotBox = new AABB(b.origin).inflate(72);
-            for (Mob stray : storyLevel.getEntitiesOfClass(Mob.class, slotBox,
-                    m -> PlayerStore.INSTANCE.extra(m).contains(FOE_SLOT)
-                            && PlayerStore.INSTANCE.extra(m).getInt(FOE_SLOT) == slot)) {
-                stray.discard();
-            }
-            for (ServerPlayer sp : new ArrayList<>(storyLevel.players())) {
-                if (StoryBattleRules.slotAt(sp.getX()) == slot || b.inside.contains(sp.getUUID())) {
-                    restoreHome(sp);
-                }
+        }
+        // Defensive sweep: discard any foe tagged for this slot even if battle already ended or UUID drifted
+        var slotBox = new AABB(origin).inflate(72);
+        for (Mob stray : storyLevel.getEntitiesOfClass(Mob.class, slotBox,
+                m -> PlayerStore.INSTANCE.extra(m).contains(FOE_SLOT)
+                        && PlayerStore.INSTANCE.extra(m).getInt(FOE_SLOT) == slot)) {
+            stray.discard();
+        }
+        for (ServerPlayer sp : new ArrayList<>(storyLevel.players())) {
+            if (StoryBattleRules.slotAt(sp.getX()) == slot || (b != null && b.inside.contains(sp.getUUID()))) {
+                restoreHome(sp);
             }
         }
-        b.foeIds.clear();
-        b.inside.clear();
-        b.queued.clear();
-        b.members.clear();
+        if (b != null) {
+            b.foeIds.clear();
+            b.inside.clear();
+            b.queued.clear();
+            b.members.clear();
+        }
     }
 
     static boolean interceptPlayerDeath(LivingEntity entity, DamageSource source) {

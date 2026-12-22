@@ -80,7 +80,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:zombie",
+          "target": "arcaneguilds:story_beast",
           "count": 3,
           "name": "Snow Vulcan",
           "role": "minion",
@@ -88,7 +88,8 @@
           "scale": 1.15,
           "tint": "E0F7FA",
           "style": "vulcan",
-          "text": "Defeat the 3 Snow Vulcans"
+          "text": "Defeat the 3 Snow Vulcans",
+          "look": "snow_vulcan"
         },
         {
           "type": "talk",
@@ -122,11 +123,13 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:zombie",
+          "target": "arcaneguilds:story_beast",
           "count": 4,
           "name": "Snow Vulcan",
           "at": "hakobe_ridge",
-          "text": "Fight off the Snow Vulcans"
+          "text": "Fight off the Snow Vulcans",
+          "look": "snow_vulcan",
+          "style": "vulcan"
         }
       ],
       "rewards": {
@@ -151,12 +154,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_beast",
           "count": 1,
           "name": "White-Fur Alpha",
           "role": "miniboss",
           "at": "hakobe_ridge",
-          "text": "Defeat the White-Fur Alpha"
+          "text": "Defeat the White-Fur Alpha",
+          "look": "white_fur_alpha",
+          "style": "vulcan"
         }
       ],
       "rewards": {
@@ -186,12 +191,14 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:ravager",
+          "target": "arcaneguilds:story_beast",
           "count": 1,
           "name": "Hakobe Ape King",
           "role": "boss",
           "at": "hakobe_cave",
-          "text": "Defeat the Hakobe Ape King"
+          "text": "Defeat the Hakobe Ape King",
+          "look": "hakobe_ape_king",
+          "style": "brawler"
         }
       ],
       "rewards": {

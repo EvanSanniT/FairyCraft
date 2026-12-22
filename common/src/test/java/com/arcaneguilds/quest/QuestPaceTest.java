@@ -194,10 +194,16 @@ class QuestPaceTest {
                     .flatMap(q -> q.tasks().stream())
                     .filter(t -> t.role() == QuestCatalog.Role.BOSS)
                     .findFirst().orElseThrow(() -> new AssertionError(c.id() + " has no boss task"));
-            assertTrue(bossBases.add(bossTask.target()),
-                    c.id() + " reuses boss mob base " + bossTask.target());
+            assertTrue("arcaneguilds:story_mage".equals(bossTask.target())
+                            || "arcaneguilds:story_beast".equals(bossTask.target()),
+                    c.id() + " boss must use custom story entity, got " + bossTask.target());
+            assertTrue(!bossTask.look().isBlank(), c.id() + " boss must specify a custom look/model");
+            String key = bossTask.target() + ":" + bossTask.look();
+            assertTrue(bossBases.add(key),
+                    c.id() + " reuses boss look " + key);
             if ("hakobe".equals(c.id())) {
-                assertEquals("minecraft:ravager", bossTask.target(), "Hakobe Ape King keeps ravager");
+                assertEquals("arcaneguilds:story_beast", bossTask.target(), "Hakobe Ape King uses custom StoryBeast model");
+                assertEquals("hakobe_ape_king", bossTask.look(), "Hakobe Ape King uses hakobe_ape_king model");
             } else {
                 assertTrue(bossTask.scale() > 1.0, c.id() + " boss should be scaled up: " + bossTask.scale());
                 assertTrue(bossTask.tint() >= 0, c.id() + " boss should define a tint colour");
@@ -205,6 +211,6 @@ class QuestPaceTest {
             if ("battle_of_fairy_tail".equals(c.id()))
                 assertEquals("lightning", bossTask.fx(), "Lightning Heir should have visual-only lightning fx");
         }
-        assertEquals(14, bossBases.size(), "All 14 story arcs must have distinct boss bases");
+        assertEquals(14, bossBases.size(), "All 14 story arcs must have distinct boss looks/models");
     }
 }

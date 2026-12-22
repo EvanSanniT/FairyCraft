@@ -27,11 +27,13 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "count": 4,
           "name": "Tower Kidnapper",
           "at": "akane_resort_pier",
-          "text": "Drive off the resort raiders"
+          "text": "Drive off the resort raiders",
+          "look": "tower_warden",
+          "extra": "hood,shoulder"
         }
       ],
       "rewards": {
@@ -60,11 +62,13 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 5,
           "name": "Tower Warden",
           "at": "heaven_tower_cells",
-          "text": "Defeat the cellblock wardens"
+          "text": "Defeat the cellblock wardens",
+          "look": "tower_warden",
+          "extra": "shoulder"
         }
       ],
       "rewards": {
@@ -89,12 +93,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Owl Automaton",
           "role": "miniboss",
           "at": "heaven_card_room",
-          "text": "Defeat the Owl Automaton"
+          "text": "Defeat the Owl Automaton",
+          "look": "owl_automaton",
+          "extra": "wings,shoulder",
+          "style": "wind"
         }
       ],
       "rewards": {
@@ -119,12 +126,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Blade Assassin",
           "role": "miniboss",
           "at": "heaven_stairwell",
-          "text": "Defeat the Blade Assassin"
+          "text": "Defeat the Blade Assassin",
+          "look": "blade_assassin",
+          "extra": "cape,sword",
+          "style": "sword"
         }
       ],
       "rewards": {
@@ -148,12 +158,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Rock Siren",
           "role": "miniboss",
           "at": "heaven_keep_landing",
-          "text": "Defeat the Rock Siren"
+          "text": "Defeat the Rock Siren",
+          "look": "rock_siren",
+          "extra": "cape,staff",
+          "style": "earth"
         },
         {
           "type": "talk",
@@ -188,7 +201,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:illusioner",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "The Tower's Holy Mage",
           "role": "miniboss",
@@ -196,7 +209,9 @@
           "scale": 1.25,
           "tint": "FDE68A",
           "style": "holy",
-          "text": "Defeat The Tower's Holy Mage"
+          "text": "Defeat The Tower's Holy Mage",
+          "look": "towers_holy_mage",
+          "extra": "cape,halo"
         },
         {
           "type": "hit",
@@ -225,14 +240,17 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "The Tower's Holy Mage",
           "role": "boss",
           "scale": 1.35,
           "tint": "E6B0FF",
           "at": "heaven_tower_summit",
-          "text": "Defeat The Tower's Holy Mage"
+          "text": "Defeat The Tower's Holy Mage",
+          "look": "towers_holy_mage",
+          "extra": "cape,halo",
+          "style": "holy"
         }
       ],
       "rewards": {

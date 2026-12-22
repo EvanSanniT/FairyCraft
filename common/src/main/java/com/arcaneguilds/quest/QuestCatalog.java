@@ -87,15 +87,20 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
      * such as {@code "lightning"}, and {@code style} picks a themed special attack in {@link QuestFoeAi}.
      */
     public record Task(TaskType type, String target, int count, String text, String name, Role role, String at,
-                       double scale, int tint, String fx, String style, boolean together) {
+                       double scale, int tint, String fx, String style, boolean together, String look, String extra) {
         public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
                     double scale, int tint, String fx) {
-            this(type, target, count, text, name, role, at, scale, tint, fx, "", false);
+            this(type, target, count, text, name, role, at, scale, tint, fx, "", false, "", "");
         }
 
         public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
                     double scale, int tint, String fx, String style) {
-            this(type, target, count, text, name, role, at, scale, tint, fx, style, false);
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, false, "", "");
+        }
+
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx, String style, boolean together) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, together, "", "");
         }
 
         public int need() {
@@ -281,7 +286,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             tasks.add(new Task(TaskType.of(str(t, "type", "talk")), str(t, "target", ""),
                     t.has("count") ? t.get("count").getAsInt() : 1, str(t, "text", ""), str(t, "name", ""),
                     Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", ""), str(t, "style", ""),
-                    t.has("together") && t.get("together").getAsBoolean()));
+                    t.has("together") && t.get("together").getAsBoolean(),
+                    str(t, "look", ""), str(t, "extra", "")));
         }
         Reward reward = Reward.NONE;
         if (j.has("rewards")) {

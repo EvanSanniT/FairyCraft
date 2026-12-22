@@ -228,6 +228,20 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(1.6f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("story_warp"));
 
+    /** Show-look: human story enemies on the player model with shaded skins and optional 3D extra layers. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryMage>>
+            STORY_MAGE = ENTITIES.register("story_mage", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.StoryMage>of(com.arcaneguilds.quest.StoryMage::new,
+                            net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).build("story_mage"));
+
+    /** Show-look: custom low-poly beasts, demons, and dragons for story fights. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryBeast>>
+            STORY_BEAST = ENTITIES.register("story_beast", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.StoryBeast>of(com.arcaneguilds.quest.StoryBeast::new,
+                            net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(1.4f, 2.8f).clientTrackingRange(12).build("story_beast"));
+
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
         return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder

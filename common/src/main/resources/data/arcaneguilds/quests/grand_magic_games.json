@@ -89,7 +89,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Crimson-Haired Duelist",
           "role": "miniboss",
@@ -97,7 +97,9 @@
           "scale": 1.2,
           "tint": "EF4444",
           "style": "hair",
-          "text": "Defeat the Crimson-Haired Duelist"
+          "text": "Defeat the Crimson-Haired Duelist",
+          "look": "crimson_duelist",
+          "extra": "cape"
         },
         {
           "type": "action",
@@ -137,13 +139,16 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:illusioner",
+          "target": "arcaneguilds:story_mage",
           "name": "Raven Guild Cheater",
           "role": "miniboss",
           "count": 1,
           "scale": 1.25,
           "tint": "3B1E4E",
-          "at": "domus_flau_arena"
+          "at": "domus_flau_arena",
+          "look": "raven_cheater",
+          "extra": "hat,cape",
+          "style": "shades"
         },
         {
           "type": "action",
@@ -174,24 +179,29 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Pandemonium Monster",
           "role": "minion",
           "count": 12,
           "scale": 1.0,
           "tint": "5A4A6A",
           "at": "domus_flau_arena",
-          "text": "Cut down the Pandemonium swarm (12 named monsters)"
+          "text": "Cut down the Pandemonium swarm (12 named monsters)",
+          "look": "pandemonium_monster",
+          "extra": "horns"
         },
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Pandemonium Gatekeeper",
           "role": "miniboss",
           "count": 1,
           "scale": 1.45,
           "tint": "2E2338",
-          "at": "domus_flau_arena"
+          "at": "domus_flau_arena",
+          "look": "pandemonium_keeper",
+          "extra": "horns,cape",
+          "style": "dark_demon"
         }
       ],
       "rewards": {
@@ -221,7 +231,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "White Twin Dragon",
           "role": "miniboss",
@@ -229,11 +239,13 @@
           "scale": 1.2,
           "tint": "F8FAFC",
           "style": "white_dragon",
-          "text": "Defeat the White Twin Dragon"
+          "text": "Defeat the White Twin Dragon",
+          "look": "white_twin_dragon",
+          "extra": "cape"
         },
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Shadow Twin Dragon",
           "role": "miniboss",
@@ -242,7 +254,9 @@
           "tint": "334155",
           "style": "shadow_dragon",
           "text": "Defeat the Shadow Twin Dragon",
-          "together": true
+          "together": true,
+          "look": "shadow_twin_dragon",
+          "extra": "cape"
         },
         {
           "type": "hit",
@@ -277,13 +291,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Tiger Guild Champion",
           "role": "miniboss",
           "count": 1,
           "scale": 1.35,
           "tint": "F2D45C",
-          "at": "crocus_capital"
+          "at": "crocus_capital",
+          "look": "tiger_champion",
+          "extra": "cape",
+          "style": "fire"
         },
         {
           "type": "hit",
@@ -318,13 +335,16 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Traveller from a Dark Future",
           "role": "miniboss",
           "count": 1,
           "scale": 1.3,
           "tint": "1E1E30",
-          "at": "eclipse_gate_plaza"
+          "at": "eclipse_gate_plaza",
+          "look": "dark_future_traveller",
+          "extra": "cape",
+          "style": "shadow_dragon"
         },
         {
           "type": "collect",
@@ -354,13 +374,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:hoglin",
+          "target": "arcaneguilds:story_beast",
           "name": "Dragon of the Eclipse",
           "role": "boss",
           "count": 1,
           "scale": 2.2,
           "tint": "4A2A7A",
-          "at": "eclipse_gate_plaza"
+          "at": "eclipse_gate_plaza",
+          "look": "eclipse_dragon",
+          "style": "dragon"
         },
         {
           "type": "talk",

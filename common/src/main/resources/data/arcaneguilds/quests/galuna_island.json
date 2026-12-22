@@ -58,7 +58,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:silverfish",
+          "target": "arcaneguilds:story_beast",
           "count": 1,
           "name": "Giant Temple Rat",
           "role": "miniboss",
@@ -66,7 +66,8 @@
           "scale": 2.8,
           "tint": "40E0D0",
           "style": "rat",
-          "text": "Defeat the Giant Temple Rat"
+          "text": "Defeat the Giant Temple Rat",
+          "look": "giant_temple_rat"
         },
         {
           "type": "talk",
@@ -100,20 +101,25 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 4,
           "name": "Moon-Drip Acolyte",
           "at": "galuna_temple",
-          "text": "Defeat the Moon-Drip acolytes"
+          "text": "Defeat the Moon-Drip acolytes",
+          "look": "cult_raider",
+          "extra": "hood"
         },
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Moon-Drip Cultist",
           "role": "miniboss",
           "at": "galuna_temple",
-          "text": "Defeat the Moon-Drip Cultist"
+          "text": "Defeat the Moon-Drip Cultist",
+          "look": "moon_drip_cultist",
+          "extra": "hood,staff",
+          "style": "dark_demon"
         }
       ],
       "rewards": {
@@ -138,20 +144,25 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "count": 4,
           "name": "Cult Raider",
           "at": "galuna_village",
-          "text": "Repel the cult raiders"
+          "text": "Repel the cult raiders",
+          "look": "cult_raider",
+          "extra": "hood"
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Scaled Island Warrior",
           "role": "miniboss",
           "at": "galuna_village",
-          "text": "Defeat the Scaled Island Warrior"
+          "text": "Defeat the Scaled Island Warrior",
+          "look": "island_warrior",
+          "extra": "horns,sword",
+          "style": "sword"
         }
       ],
       "rewards": {
@@ -181,7 +192,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:stray",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Rival Ice Mage",
           "role": "miniboss",
@@ -189,11 +200,13 @@
           "scale": 1.2,
           "tint": "7DD3FC",
           "style": "ice",
-          "text": "Defeat the Rival Ice Mage"
+          "text": "Defeat the Rival Ice Mage",
+          "look": "rival_ice_mage",
+          "extra": "cape"
         },
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Masked Time Mage",
           "role": "miniboss",
@@ -201,7 +214,9 @@
           "scale": 1.2,
           "tint": "A855F7",
           "style": "time",
-          "text": "Defeat the Masked Time Mage"
+          "text": "Defeat the Masked Time Mage",
+          "look": "masked_time_mage",
+          "extra": "hood,cape"
         },
         {
           "type": "hit",
@@ -230,14 +245,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:stray",
+          "target": "arcaneguilds:story_beast",
           "count": 1,
           "name": "The Ice Demon",
           "role": "boss",
           "scale": 1.6,
           "tint": "7CE8FF",
           "at": "galuna_temple",
-          "text": "Defeat The Ice Demon"
+          "text": "Defeat The Ice Demon",
+          "look": "ice_demon",
+          "style": "ice_demon"
         }
       ],
       "rewards": {

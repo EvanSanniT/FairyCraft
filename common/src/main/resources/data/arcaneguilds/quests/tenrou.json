@@ -73,7 +73,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "The Guild's Strongest",
           "role": "miniboss",
@@ -81,7 +81,9 @@
           "scale": 1.35,
           "tint": "F59E0B",
           "style": "crash",
-          "text": "Face The Guild's Strongest"
+          "text": "Face The Guild's Strongest",
+          "look": "guilds_strongest",
+          "extra": "cape"
         }
       ],
       "rewards": {
@@ -105,17 +107,20 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Purgatory Kin Captain",
           "role": "miniboss",
           "count": 1,
           "scale": 1.25,
           "tint": "4B0082",
-          "at": "tenrou_beach"
+          "at": "tenrou_beach",
+          "look": "purgatory_captain",
+          "extra": "shoulder,cape",
+          "style": "brawler"
         },
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Black-Flame God Mage",
           "role": "miniboss",
@@ -123,7 +128,9 @@
           "scale": 1.3,
           "tint": "1E1B4B",
           "style": "black_flame",
-          "text": "Defeat the Black-Flame God Mage"
+          "text": "Defeat the Black-Flame God Mage",
+          "look": "black_flame_god",
+          "extra": "cape,hood"
         }
       ],
       "rewards": {
@@ -148,13 +155,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Purgatory Kin Sorceress",
           "role": "miniboss",
           "count": 1,
           "scale": 1.25,
           "tint": "8B0000",
-          "at": "tenrou_great_tree"
+          "at": "tenrou_great_tree",
+          "look": "purgatory_sorceress",
+          "extra": "cape,staff",
+          "style": "time"
         }
       ],
       "rewards": {
@@ -178,13 +188,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Grimoire's Master",
           "role": "boss",
           "count": 1,
           "scale": 1.4,
           "tint": "4B0082",
-          "at": "tenrou_airship"
+          "at": "tenrou_airship",
+          "look": "grimoires_master",
+          "extra": "cape,crown,staff",
+          "style": "dark_demon"
         }
       ],
       "rewards": {

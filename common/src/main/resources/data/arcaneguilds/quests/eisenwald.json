@@ -53,20 +53,24 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:story_mage",
           "count": 3,
           "name": "Eisenwald Grunt",
           "at": "eisenwald_station",
-          "text": "Defeat Eisenwald's station grunts"
+          "text": "Defeat Eisenwald's station grunts",
+          "look": "eisenwald_grunt"
         },
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Eisenwald Shadow Mage",
           "role": "miniboss",
           "at": "eisenwald_station",
-          "text": "Defeat the Eisenwald Shadow Mage"
+          "text": "Defeat the Eisenwald Shadow Mage",
+          "look": "eisenwald_shadow_mage",
+          "extra": "cape,staff",
+          "style": "shades"
         }
       ],
       "rewards": {
@@ -96,7 +100,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Ribbon Mage of Eisenwald",
           "role": "miniboss",
@@ -104,7 +108,9 @@
           "scale": 1.15,
           "tint": "C084FC",
           "style": "ribbons",
-          "text": "Defeat the Ribbon Mage of Eisenwald"
+          "text": "Defeat the Ribbon Mage of Eisenwald",
+          "look": "ribbon_mage",
+          "extra": "cape"
         },
         {
           "type": "hit",
@@ -139,11 +145,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "count": 4,
           "name": "Eisenwald Wind Guard",
           "at": "oshibana_station",
-          "text": "Defeat the wind barrier guards"
+          "text": "Defeat the wind barrier guards",
+          "look": "eisenwald_grunt",
+          "extra": "hood"
         }
       ],
       "rewards": {
@@ -168,12 +176,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Reaper of Eisenwald",
           "role": "miniboss",
           "at": "oshibana_station",
-          "text": "Defeat the Reaper of Eisenwald"
+          "text": "Defeat the Reaper of Eisenwald",
+          "look": "storm_reaper",
+          "extra": "hood,cape",
+          "style": "wind_mail"
         }
       ],
       "rewards": {
@@ -203,7 +214,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:breeze",
+          "target": "arcaneguilds:story_mage",
           "count": 1,
           "name": "Reaper in Storm Mail",
           "role": "miniboss",
@@ -211,7 +222,9 @@
           "scale": 1.3,
           "tint": "64748B",
           "style": "wind_mail",
-          "text": "Defeat the Reaper in Storm Mail"
+          "text": "Defeat the Reaper in Storm Mail",
+          "look": "storm_reaper",
+          "extra": "hood,cape"
         },
         {
           "type": "talk",
@@ -245,14 +258,16 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_beast",
           "count": 1,
           "name": "Lullaby Demon",
           "role": "boss",
           "scale": 1.85,
           "tint": "9B59B6",
           "at": "clover_valley",
-          "text": "Defeat the Lullaby Demon"
+          "text": "Defeat the Lullaby Demon",
+          "look": "lullaby_demon",
+          "style": "dark_demon"
         }
       ],
       "rewards": {

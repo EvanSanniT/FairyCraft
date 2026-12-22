@@ -257,7 +257,9 @@ public class Step44Tests {
                     if (t.role() != QuestCatalog.Role.BOSS) continue;
                     var mob = Quests.spawnFoe(h.getLevel(), t, q, p.getUUID(), pos);
                     h.assertTrue(mob != null, "Boss spawns for " + q.id() + " (" + t.target() + ")");
-                    seenTypes.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
+                    String key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType())
+                            + ":" + t.look();
+                    seenTypes.add(key);
                     if (t.scale() > 0 && t.scale() != 1.0) {
                         var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
                         h.assertTrue(attr != null && Math.abs(attr.getBaseValue() - t.scale()) < 1e-6,
@@ -276,7 +278,7 @@ public class Step44Tests {
                 }
             }
         }
-        h.assertTrue(seenTypes.size() == 15, "Expected 15 distinct boss bases (arcs 1-14, Edolas has two), got " + seenTypes.size());
+        h.assertTrue(seenTypes.size() == 15, "Expected 15 distinct boss looks (arcs 1-14, Edolas has two), got " + seenTypes.size());
         h.succeed();
     }
 }

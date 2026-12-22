@@ -44,6 +44,8 @@ public final class QuestFoeAi {
     private static final List<WeakReference<Mob>> FOES = new ArrayList<>();
     private static final Map<UUID, Long> dodgeReady = new HashMap<>(), specialReady = new HashMap<>(),
             specialFire = new HashMap<>();
+    private static final Map<UUID, Integer> castCount = new HashMap<>();
+    private static final Map<UUID, String> activeSpell = new HashMap<>();
 
     private QuestFoeAi() {}
 
@@ -86,6 +88,8 @@ public final class QuestFoeAi {
         dodgeReady.remove(id);
         specialReady.remove(id);
         specialFire.remove(id);
+        castCount.remove(id);
+        activeSpell.remove(id);
     }
 
     private static void tickFoe(ServerLevel level, Mob mob) {
@@ -95,7 +99,17 @@ public final class QuestFoeAi {
         if (fire != null) {
             windup(level, mob, fire - now);
             if (now >= fire) {
-                executeSpecial(level, mob, styleOf(mob));
+                String style = styleOf(mob);
+                String moveId = activeSpell.remove(id);
+                if (moveId != null && mob.getTarget() != null) {
+                    BossSpells.broadcast(level, mob, moveId, "release",
+                            mob.getEyePosition(), mob.getTarget().getEyePosition(), 16, big(mob) ? 1.25 : 0.9);
+                }
+                executeSpecial(level, mob, style);
+                if (moveId != null && mob.getTarget() != null) {
+                    BossSpells.broadcast(level, mob, moveId, "impact",
+                            mob.getTarget().position(), mob.getTarget().position(), 12, big(mob) ? 1.15 : 0.85);
+                }
                 specialFire.remove(id);
                 specialReady.put(id, now + specialInterval(mob));
             }
@@ -146,9 +160,15 @@ public final class QuestFoeAi {
             level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + .1, mob.getZ(), 6, .3, .05, .3, .02);
     }
 
-    /** Starts the special now (tests and the timer). */
+    /** Starts the special now (tests and the timer), emitting a real {@link BossSpells} wind-up packet. */
     public static void startSpecial(ServerLevel level, Mob mob) {
-        specialFire.put(mob.getUUID(), level.getGameTime() + SPECIAL_WINDUP);
+        UUID id = mob.getUUID();
+        specialFire.put(id, level.getGameTime() + SPECIAL_WINDUP);
+        int idx = castCount.merge(id, 1, Integer::sum) - 1;
+        String moveId = BossSpells.pickSpell(mob, styleOf(mob), idx);
+        activeSpell.put(id, moveId);
+        Vec3 to = mob.getTarget() != null ? mob.getTarget().getEyePosition() : mob.getEyePosition().add(mob.getLookAngle().scale(4));
+        BossSpells.broadcast(level, mob, moveId, "windup", mob.getEyePosition(), to, SPECIAL_WINDUP, big(mob) ? 1.1 : 0.8);
         SoundEvent cue = switch (styleOf(mob)) {
             case "wind_mail" -> SoundEvents.BREEZE_CHARGE;
             case "ice", "vulcan" -> SoundEvents.POWDER_SNOW_BREAK;
