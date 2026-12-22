@@ -15,7 +15,7 @@
 
 ## Tests
 - 2026-12-21, in a clone outside OneDrive: `./gradlew build` passes (both loaders, JUnit). `:neoforge:runGameTestServer` 605/605.
-- `SkyBankTests.warpBankThenTheWardsThenThePadHome` failed once and passed on a rerun of the same code; it looks timing-dependent.
+- `SkyBankTests.warpBankThenTheWardsThenThePadHome` failed in 2 of 10 full runs of this branch; cause not found. Nothing here touches the warp or the bank. The last 5 runs passed 605/605. `main` had a different one-off failure in 5 runs (`pantherSlicesCutAfterTheWarning`).
 - Network protocol is now 22: an older client would show raw key tokens and stick on the "pick a spell" step.
 - Not tried in a real client on either loader, or with the real Jewel Economy mod (a GameTest uses a stand-in bank).
 
