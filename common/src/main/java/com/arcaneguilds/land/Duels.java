@@ -272,6 +272,7 @@ public final class Duels {
             Jewels.pay(s, winner, DuelRules.pot(f.wager), "FairyCraft: duel won");
             d.addResult(winner, 0);
             d.addResult(loser, 1);
+            com.arcaneguilds.magic.progress.Leaderboards.get(s).invalidateCache();
             line = DuelRules.result(Parties.name(s, winner), Parties.name(s, loser), how, f.wager);
         }
         Component msg = Component.literal(line).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
