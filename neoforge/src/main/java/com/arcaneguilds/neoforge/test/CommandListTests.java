@@ -22,7 +22,7 @@ public class CommandListTests {
     /** Every root the mod registers on the server (the client-only settings under /fc are listed by hand). */
     static final List<String> MOD_ROOTS = List.of("guild", "ledger", "fc", "port", "spiritworld", "tartaros",
             "edolas", "warp", "spawn", "journey", "parkour", "rep", "wanted", "counterpart", "firsts", "bounty", "guide",
-            "zone", "party", "duel", "dual", "skybank", "quests", "top", "stats", "titles", "season", "cup",
+            "zone", "party", "duel", "dual", "skybank", "quests", "trial", "top", "stats", "titles", "season", "cup",
             "request", "saints");
 
     /** The whole mod's list, docs/COMMANDS.md, names every server command path too. */

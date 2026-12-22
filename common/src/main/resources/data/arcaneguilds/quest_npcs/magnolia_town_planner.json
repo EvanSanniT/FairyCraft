@@ -1,0 +1,9 @@
+{
+  "title": "Magnolia Town Planner",
+  "look": "townsfolk",
+  "colour": "F2B233",
+  "idle": [
+    "Straight rafters and lit canals make a proud town.",
+    "Every festival starts with a week of honest work."
+  ]
+}

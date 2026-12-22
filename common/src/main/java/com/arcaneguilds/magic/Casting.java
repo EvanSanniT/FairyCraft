@@ -2172,6 +2172,7 @@ public final class Casting {
                 tag.putDouble("y", at.y);
                 tag.putDouble("z", at.z);
                 ModNetwork.sendEffect(p, tag);
+                com.arcaneguilds.quest.Trials.onChainCompleted(p);
                 ModNetwork.sync(p);
             } else if (res.changed()) {
                 ModNetwork.sync(p);

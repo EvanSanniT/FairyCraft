@@ -337,7 +337,10 @@ final class SpellLingers {
                 crossed.add(e);
                 ctx.fx("linger_line", at.subtract(arm), at.add(arm), 6, 2);
                 ctx.hit(e, ctx.move().damage());
-                if (foe != null && foe.isAlive()) ctx.hit(foe, ctx.move().damage() * .4);
+                if (foe != null && foe.isAlive()) {
+                    foe.invulnerableTime = 0;       // its own earlier hit mustn't swallow this one
+                    ctx.hit(foe, ctx.move().damage() * .4);
+                }
                 if (crossed.size() >= ctx.move().maxTargets()) return false;
             }
             return true;

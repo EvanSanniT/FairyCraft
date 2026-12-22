@@ -31,6 +31,7 @@ public final class ArcaneGuilds {
 
     public static void init() {
         com.arcaneguilds.land.LandHooks.init();   // first, so a duellist's death is called off before other handlers
+        com.arcaneguilds.quest.Trials.init();     // step 4.14: solo mastery trials (also intercepts lethal blows)
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.magic.SlayerPassives::useItem);
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
@@ -70,6 +71,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                     com.arcaneguilds.quest.QuestCommands.register(dispatcher);
+                    com.arcaneguilds.quest.Trials.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);

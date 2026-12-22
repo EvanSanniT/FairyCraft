@@ -192,6 +192,6 @@ class QuestPaceTest {
             if ("battle_of_fairy_tail".equals(c.id()))
                 assertEquals("lightning", bossTask.fx(), "Lightning Heir should have visual-only lightning fx");
         }
-        assertEquals(11, bossBases.size(), "All 11 story arcs must have distinct boss bases");
+        assertEquals(14, bossBases.size(), "All 14 story arcs must have distinct boss bases");
     }
 }

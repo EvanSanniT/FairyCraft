@@ -75,7 +75,10 @@ public class QuestNpc extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp) Quests.talk(sp, person());
+        if (player instanceof ServerPlayer sp) {
+            if (Trials.NPC_ID.equals(person())) Trials.showList(sp);
+            else Quests.talk(sp, person());
+        }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 

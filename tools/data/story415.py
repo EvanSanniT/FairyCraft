@@ -95,8 +95,7 @@ with open(f'{ROOT}/quest_npcs/{G}.json', 'w') as f:
                "idle": ["I was outside when it happened. That's the only reason.", "Nine gates. Count them twice."]}, f, indent=2)
     f.write('\n')
 with open(f'{ROOT}/quests/tartaros.json', 'w') as f:
-    # TODO(4.14 merge): requires becomes "sun_village" once arcs 12 to 14 are on main.
-    json.dump({"title": "Tartaros", "kind": "story", "order": 15, "rating": 529, "requires": ["tenrou"],
+    json.dump({"title": "Tartaros", "kind": "story", "order": 15, "rating": 529, "requires": ["sun_village"],
                "summary": "Nine demons wipe out the Magic Council and set three thousand Faces counting down to the end of magic.",
                "quests": quests}, f, indent=2, ensure_ascii=False)
     f.write('\n')

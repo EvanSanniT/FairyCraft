@@ -94,6 +94,11 @@ public final class Quests {
             }
             return EventResult.pass();
         });
+        dev.architectury.event.events.common.PlayerEvent.CRAFT_ITEM.register((player, constructed, inventory) -> {
+            if (!(player instanceof ServerPlayer sp)) return;
+            ItemStack crafted = resolveCrafted(sp, constructed, inventory);
+            if (!crafted.isEmpty()) onCraft(sp, crafted);
+        });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
         Seasons.init();                                                // step 4.14
@@ -602,6 +607,37 @@ public final class Quests {
         forCurrent(player, TaskType.BOUNTY, (q, at, t) -> advance(player, q, at, t.need()));
     }
 
+    /**
+     * Resolves the real crafted output stack on {@code PlayerEvent.CRAFT_ITEM}. Shift-clicks can arrive after
+     * {@code moveItemStackTo} drains {@code constructed}; because {@code checkTakeAchievements} runs before the grid
+     * consumes ingredients, looking up the matching crafting recipe recovers the exact output count without doubling.
+     */
+    static ItemStack resolveCrafted(ServerPlayer sp, ItemStack constructed, net.minecraft.world.Container inventory) {
+        if (inventory instanceof net.minecraft.world.inventory.CraftingContainer cc) {
+            var input = cc.asCraftInput();
+            var match = sp.serverLevel().getRecipeManager()
+                    .getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, sp.serverLevel());
+            if (match.isPresent()) {
+                ItemStack out = match.get().value().assemble(input, sp.registryAccess());
+                if (!out.isEmpty() && (constructed.isEmpty() || constructed.getCount() < out.getCount())) {
+                    return out;
+                }
+            }
+        }
+        return constructed;
+    }
+
+    /** {@code player} crafted {@code stack} in a crafting grid or assembled it at an Engineering Bench / Refinery. */
+    public static void onCraft(ServerPlayer player, ItemStack stack) {
+        if (player == null || stack == null || stack.isEmpty() || !hasActive(player)) return;
+        String craftedId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        int amount = Math.max(1, stack.getCount());
+        forCurrent(player, TaskType.CRAFT, (q, at, t) -> {
+            var targetRl = ResourceLocation.tryParse(t.target());
+            if (targetRl != null && targetRl.toString().equals(craftedId)) advance(player, q, at, amount);
+        });
+    }
+
     interface Each {
         void accept(Quest q, int at, Task t);
     }
@@ -896,6 +932,8 @@ public final class Quests {
                     : "Defeat " + t.need() + " " + entityName(t.target());
             case DEFEAT -> "Defeat " + (t.name().isBlank() ? (t.need() > 1 ? t.need() + " " : "") + entityName(t.target()) : t.name());
             case COLLECT -> "Bring " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
+                    .getDescription().getString();
+            case CRAFT -> "Craft " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
                     .getDescription().getString();
             case REACH -> "Go to " + t.target().replace('_', ' ');
             case HIT -> "Land " + t.need() + " spells";

@@ -58,13 +58,14 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     /**
      * What a task asks. talk: speak to an NPC. kill: kill {@code count} of a mob type (or any monster with
      * {@code "any"}). defeat: beat foes the quest raises for you, scaled to its rating. collect: carry items (taken
-     * on turn-in). reach: go to a named place. hit: land spells. rating: reach a power rating. bounty: finish this
-     * week's server-wide hunt. action: use a control once per count (target: {@code dodge} or {@code charge_mana},
-     * see {@link Quests#onAction}), for the magic tutorial. gate: beat a keeper of the Cube (target: {@code any} for any of
-     * the nine, or {@code king}). face: silence a Face during a {@link FaceCountdown}.
+     * on turn-in). craft: craft items in a crafting grid or assemble at the Engineering Bench. reach: go to a named
+     * place. hit: land spells. rating: reach a power rating. bounty: finish this week's server-wide hunt. action: use a
+     * control once per count (target: {@code dodge} or {@code charge_mana}, see {@link Quests#onAction}), for the magic
+     * tutorial. gate: beat a keeper of the Cube (target: {@code any} for any of the nine, or {@code king}). face:
+     * silence a Face during a {@link FaceCountdown}.
      */
     public enum TaskType {
-        TALK, KILL, DEFEAT, COLLECT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE;
+        TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE;
 
         static TaskType of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
@@ -187,11 +188,16 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         lastNpcs = new TreeMap<>(npcs);
         builtDay = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay();
         chapters.put(QuestGen.CHAPTER, QuestGen.chapter(builtDay));
-        active = build(chapters, npcs, errors);
+        active = build(chapters, npcs, errors, QuestCatalog::registryHasItem);
         var log = LogUtils.getLogger();
         log.info("FairyCraft quests: {} chapters, {} quests, {} people", active.chapters().size(),
                 active.quests().size(), active.npcs().size());
         active.errors().forEach(e -> log.warn("FairyCraft quests: {}", e));
+    }
+
+    private static boolean registryHasItem(String rawId) {
+        var rl = net.minecraft.resources.ResourceLocation.tryParse(rawId);
+        return rl != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl);
     }
 
     private static volatile Map<String, JsonObject> lastChapters, lastNpcs;
@@ -203,11 +209,16 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         var chapters = new TreeMap<>(lastChapters);
         chapters.put(QuestGen.CHAPTER, QuestGen.chapter(day));
         builtDay = day;
-        active = build(chapters, new TreeMap<>(lastNpcs), new ArrayList<>());
+        active = build(chapters, new TreeMap<>(lastNpcs), new ArrayList<>(), QuestCatalog::registryHasItem);
         return true;
     }
 
     static QuestCatalog build(Map<String, JsonObject> chapterJson, Map<String, JsonObject> npcJson, List<String> errors) {
+        return build(chapterJson, npcJson, errors, null);
+    }
+
+    static QuestCatalog build(Map<String, JsonObject> chapterJson, Map<String, JsonObject> npcJson, List<String> errors,
+                              java.util.function.Predicate<String> knownItem) {
         var chapters = new LinkedHashMap<String, Chapter>();
         var quests = new LinkedHashMap<String, Quest>();
         var npcs = new LinkedHashMap<String, Npc>();
@@ -241,7 +252,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             }
         });
         var catalog = new QuestCatalog(Map.copyOf(chapters), Map.copyOf(quests), Map.copyOf(npcs), errors);
-        errors.addAll(catalog.check());
+        errors.addAll(catalog.check(knownItem));
         return new QuestCatalog(catalog.chapters(), catalog.quests(), catalog.npcs(), List.copyOf(errors));
     }
 
@@ -282,8 +293,12 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                 j.has("x") ? j.get("x").getAsInt() : 0, j.has("y") ? j.get("y").getAsInt() : 0);
     }
 
-    /** Broken links a writer should hear about: unknown people, requirements and places in a reach task. */
+    /** Broken links a writer should hear about: unknown people, requirements, actions and crafted items. */
     List<String> check() {
+        return check(null);
+    }
+
+    List<String> check(java.util.function.Predicate<String> knownItem) {
         var out = new ArrayList<String>();
         for (var q : quests.values()) {
             if (!q.giver().isBlank() && !npcs.containsKey(q.giver())) out.add(q.id() + ": unknown giver " + q.giver());
@@ -295,6 +310,12 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                     out.add(q.id() + ": unknown action " + t.target());
                 if (t.type() == TaskType.GATE && !java.util.Set.of("any", "king").contains(t.target()))
                     out.add(q.id() + ": unknown gate " + t.target());
+                if (t.type() == TaskType.CRAFT) {
+                    var rl = t.target().isBlank() ? null : net.minecraft.resources.ResourceLocation.tryParse(t.target());
+                    if (rl == null) out.add(q.id() + ": invalid craft item " + t.target());
+                    else if (knownItem != null && !knownItem.test(t.target()))
+                        out.add(q.id() + ": unknown craft item " + t.target());
+                }
             }
             if (q.tasks().isEmpty()) out.add(q.id() + ": no tasks");
         }
