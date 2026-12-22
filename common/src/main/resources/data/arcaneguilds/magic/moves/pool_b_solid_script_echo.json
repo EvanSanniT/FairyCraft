@@ -1,28 +1,27 @@
 {
-  "title": "Solid Script: Echo",
+  "title": "Solid Script: Bounce",
   "school": "arcaneguilds:solid_script",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "bolt",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 11,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 4,
+  "cooldown_ticks": 60,
+  "damage": 13,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 60,
-    "slow_amp": 1,
-    "step412": true,
+    "centered_on_caster": true,
+    "knockback": 1.5,
     "ladder_rank": "S",
-    "scroll_quest": "loke/spirits_trial"
+    "scroll_quest": "loke/spirits_trial",
+    "step412": true,
+    "type": "arcaneguilds:burst",
+    "vertical_push": 0.35
   },
   "fx": {
     "seal": "solid_script",

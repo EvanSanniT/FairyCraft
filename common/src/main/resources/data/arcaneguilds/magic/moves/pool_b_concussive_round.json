@@ -8,21 +8,22 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
-  "damage": 10,
-  "range": 28,
+  "cost": 5,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.4,
-    "width": 0.35,
-    "slow_ticks": 50,
-    "slow_amp": 3,
-    "step412": true,
+    "knockback": 1.1,
     "ladder_rank": "A",
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "per_tick_fx": true,
+    "push_on_impact": true,
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "speed": 2.2,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
+    "technique": "recoil"
   },
   "fx": {
     "seal": "guns_magic",

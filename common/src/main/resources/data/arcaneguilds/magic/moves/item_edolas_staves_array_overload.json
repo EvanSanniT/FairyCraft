@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 17,
+  "cost": 13,
+  "cooldown_ticks": 12,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -21,7 +21,8 @@
     "slow_ticks": 30,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_array_overload",

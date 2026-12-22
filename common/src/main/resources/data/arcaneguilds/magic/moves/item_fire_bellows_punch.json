@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 16,
+  "cost": 9,
+  "cooldown_ticks": 14,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "shove"
   },
   "fx": {
     "preset": "arcaneguilds:item_fire_bellows_punch",

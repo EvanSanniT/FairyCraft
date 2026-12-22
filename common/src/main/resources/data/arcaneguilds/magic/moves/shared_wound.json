@@ -8,18 +8,19 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 18,
   "damage": 13,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 0.6
+    "width": 0.6,
+    "technique": "bleed"
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_lash",
+    "preset": "arcaneguilds:shared_wound",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

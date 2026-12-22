@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 7,
-  "cooldown_ticks": 20,
+  "cost": 11,
+  "cooldown_ticks": 13,
   "damage": 10,
   "range": 24,
   "radius": 0,
@@ -21,7 +21,8 @@
     "slow_ticks": 10,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "lift"
   },
   "fx": {
     "preset": "arcaneguilds:item_lightning_forked_strike",

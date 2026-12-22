@@ -19,7 +19,8 @@
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.3,
-    "form_only": true
+    "form_only": true,
+    "technique": "pounce"
   },
   "fx": {
     "preset": "arcaneguilds:fox_full_spirit_pounce",

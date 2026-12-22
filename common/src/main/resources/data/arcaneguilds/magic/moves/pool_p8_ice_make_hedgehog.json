@@ -1,0 +1,34 @@
+{
+  "title": "Ice-Make: Hedgehog",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "damage_reduction": 0.24,
+    "duration_ticks": 52,
+    "scroll_chest": "deep_chest",
+    "shock_melee": 4,
+    "type": "arcaneguilds:aura"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_hedgehog"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 5,
+  "damage": 0,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

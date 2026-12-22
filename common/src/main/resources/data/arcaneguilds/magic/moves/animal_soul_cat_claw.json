@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 27,
   "damage": 12,
   "range": 14,
   "radius": 0,
@@ -20,10 +20,11 @@
     "stop_offset": 1.2,
     "launch_y": 0.2,
     "duration_ticks": 12,
-    "self_effects": "slow_falling:60:0"
+    "self_effects": "slow_falling:60:0",
+    "technique": "hunt"
   },
   "fx": {
-    "preset": "arcaneguilds:falcon_heavenward",
+    "preset": "arcaneguilds:animal_soul_cat_claw",
     "seal": "animal_soul"
   },
   "element": "physical",

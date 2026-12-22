@@ -19,7 +19,8 @@
     "width": 0.5,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "bash"
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_totem_tap",

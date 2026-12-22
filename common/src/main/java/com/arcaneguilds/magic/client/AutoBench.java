@@ -342,6 +342,11 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
+            addWardrobeJob(jobs, root, "school-gear-front", "wardrobe-close-front", "school-gear");
+            addWardrobeJob(jobs, root, "school-gear-side", "wardrobe-close-3q", "school-gear");
+            return;
+        }
         String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
         if (auditSchools != null && !auditSchools.isBlank()) {
             boolean live = "1".equals(System.getenv("FC_LIVE"));
@@ -892,8 +897,9 @@ final class AutoBench {
             LookScenes.originBench = false;
             LookScenes.armourPage = -1;
             LookScenes.spiritPage = -1;
-            LookScenes.wardrobeBench = mode;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(jobName));
+            // show resets the formers on a scene change, including the wardrobe selection.
+            LookScenes.wardrobeBench = mode;
         }));
     }
 
@@ -979,6 +985,7 @@ final class AutoBench {
             locked = false;
             if (job == null) {
                 if (System.getenv("FC_AUDIT_SCHOOLS") == null
+                        && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {

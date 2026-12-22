@@ -21,7 +21,8 @@
     "fx_height": 4,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_time_timekeepers_mark",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 7,
+  "cooldown_ticks": 23,
   "damage": 4,
   "range": 18,
   "radius": 0,
@@ -21,10 +21,11 @@
     "width": 0.6,
     "pin": true,
     "reset_immunity": true,
-    "slow_ticks": 20
+    "slow_ticks": 20,
+    "technique": "reel"
   },
   "fx": {
-    "preset": "arcaneguilds:human_possession",
+    "preset": "arcaneguilds:puppet_chain",
     "seal": "seith_magic"
   },
   "element": "dark",

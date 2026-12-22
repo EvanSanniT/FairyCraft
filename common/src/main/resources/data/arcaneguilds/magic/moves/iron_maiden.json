@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 7,
-  "cooldown_ticks": 32,
+  "cost": 13,
+  "cooldown_ticks": 17,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -21,7 +21,8 @@
     "interval_ticks": 20,
     "anchor_target": true,
     "reset_immunity": true,
-    "pin": true
+    "pin": true,
+    "technique": "crush"
   },
   "fx": {
     "preset": "arcaneguilds:iron_maiden",

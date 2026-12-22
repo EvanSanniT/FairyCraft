@@ -22,7 +22,8 @@
     "slow_amp": 1,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "shove"
   },
   "fx": {
     "preset": "arcaneguilds:item_lightning_relay_discharge",

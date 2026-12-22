@@ -20,7 +20,8 @@
     "width": 0.7,
     "stop_offset": 1.3,
     "burn_ticks": 40,
-    "form_only": true
+    "form_only": true,
+    "technique": "burn"
   },
   "fx": {
     "preset": "arcaneguilds:hellhound_full_cinder_maw",

@@ -3,26 +3,27 @@
   "school": "arcaneguilds:celestial_spirit",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 10,
+  "cost": 4,
+  "cooldown_ticks": 40,
+  "damage": 10,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "knockback": 0.6,
-    "duration_ticks": 10,
-    "step412": true,
+    "homing": true,
     "ladder_rank": "A",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "speed": 1.8,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
+    "technique": "relay"
   },
   "fx": {
     "seal": "celestial_spirit",

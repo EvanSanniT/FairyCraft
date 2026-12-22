@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 9,
-  "cooldown_ticks": 30,
+  "cost": 11,
+  "cooldown_ticks": 24,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -21,7 +21,8 @@
     "effects": "slowness:40:0",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "split"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_palimpsest_wave",

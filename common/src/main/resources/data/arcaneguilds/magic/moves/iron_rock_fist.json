@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 16,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -21,10 +21,11 @@
     "width": 0.3,
     "duration_ticks": 10,
     "max_hits_per_target": 3,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "technique": "shove"
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:iron_rock_fist",
     "seal": "earth"
   },
   "element": "earth",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 21,
+  "cost": 9,
+  "cooldown_ticks": 18,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -23,7 +23,8 @@
     "self_effects": "speed:60:1",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "technique": "dazzle"
   },
   "fx": {
     "seal": "lightning",

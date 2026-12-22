@@ -1,0 +1,35 @@
+{
+  "title": "Celestial Magic: Comet Tail",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "slowness:18:1",
+    "pierce": true,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:dash"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_celestial_magic_comet_tail"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 2,
+  "cost": 4,
+  "damage": 11,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "aoe",
+  "range": 10,
+  "radius": 1,
+  "max_targets": 4
+}

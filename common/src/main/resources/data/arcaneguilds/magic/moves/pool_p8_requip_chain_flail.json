@@ -1,0 +1,36 @@
+{
+  "title": "Requip: Chain Flail",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "centered_on_caster": true,
+    "knockback": 0.6,
+    "scroll_chest": "temple_chest",
+    "stun_ticks": 6,
+    "type": "arcaneguilds:burst",
+    "technique": "outer_edge"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_chain_flail"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 2,
+  "cost": 4,
+  "damage": 22,
+  "cooldown_ticks": 120,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 0,
+  "radius": 5,
+  "max_targets": 6
+}

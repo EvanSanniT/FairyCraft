@@ -19,7 +19,8 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 24,
-    "form_only": true
+    "form_only": true,
+    "technique": "float"
   },
   "fx": {
     "preset": "arcaneguilds:vulcan_full_ape_leap",

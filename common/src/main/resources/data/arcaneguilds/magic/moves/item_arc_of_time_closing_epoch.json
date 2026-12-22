@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 6,
-  "cooldown_ticks": 18,
+  "cost": 12,
+  "cooldown_ticks": 10,
   "damage": 12,
   "range": 20,
   "radius": 2,
@@ -21,7 +21,8 @@
     "fx_height": 4,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_time_closing_epoch",

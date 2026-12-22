@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
+  "cost": 7,
+  "cooldown_ticks": 24,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -25,7 +25,8 @@
     "slow_ticks": 20,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "reel"
   },
   "fx": {
     "preset": "arcaneguilds:item_script_magic_jutsu_shiki_closed_clause",

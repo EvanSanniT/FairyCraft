@@ -20,7 +20,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "prime"
   },
   "fx": {
     "seal": "script_magic",

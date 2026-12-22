@@ -7,8 +7,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 4,
-  "cooldown_ticks": 33,
+  "cost": 7,
+  "cooldown_ticks": 19,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -19,7 +19,8 @@
     "damage_reduction": 0.25,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "brace"
   },
   "fx": {
     "preset": "arcaneguilds:item_crash_wardbreaker_crash",

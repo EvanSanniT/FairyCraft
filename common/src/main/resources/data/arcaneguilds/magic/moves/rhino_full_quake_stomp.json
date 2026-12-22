@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 9,
-  "cooldown_ticks": 30,
+  "cost": 11,
+  "cooldown_ticks": 24,
   "damage": 13,
   "range": 0,
   "radius": 3.5,
@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "stun_ticks": 8,
-    "form_only": true
+    "form_only": true,
+    "technique": "vortex"
   },
   "fx": {
     "preset": "arcaneguilds:rhino_full_quake_stomp",

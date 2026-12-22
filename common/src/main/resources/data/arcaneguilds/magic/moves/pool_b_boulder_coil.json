@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 7,
+  "cooldown_ticks": 21,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "technique": "reel"
   },
   "fx": {
     "seal": "earth",

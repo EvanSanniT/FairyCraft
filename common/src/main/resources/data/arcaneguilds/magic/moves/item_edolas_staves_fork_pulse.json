@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 34,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -22,7 +22,8 @@
     "slow_amp": 0,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pierce"
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_fork_pulse",
