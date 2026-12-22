@@ -135,8 +135,23 @@ public final class Trials {
             return EventResult.pass();
         });
         EntityEvent.ADD.register((entity, level) -> {
-            if (!level.isClientSide && entity.getTags().contains(TAG) && !LIVE_ENTITIES.contains(entity.getUUID())) {
-                return EventResult.interruptFalse();
+            if (!level.isClientSide) {
+                if (entity.getTags().contains(TAG) && !LIVE_ENTITIES.contains(entity.getUUID())) {
+                    return EventResult.interruptFalse();
+                }
+                if (entity instanceof net.minecraft.world.entity.projectile.Projectile proj
+                        && proj.getOwner() != null && isTrialEntity(proj.getOwner())) {
+                    var extra = PlayerStore.INSTANCE.extra(proj.getOwner());
+                    if (extra.hasUUID(OWNER_KEY)) {
+                        proj.addTag(TAG);
+                        PlayerStore.INSTANCE.extra(proj).putUUID(OWNER_KEY, extra.getUUID(OWNER_KEY));
+                        Session s = SESSIONS.get(extra.getUUID(OWNER_KEY));
+                        if (s != null) {
+                            s.entities.add(proj.getUUID());
+                            LIVE_ENTITIES.add(proj.getUUID());
+                        }
+                    }
+                }
             }
             return EventResult.pass();
         });
@@ -625,19 +640,22 @@ public final class Trials {
                 s.level.playSound(null, p.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 1.3f);
                 if (s.progress < s.ringIds.size()) {
                     UUID nextId = s.ringIds.get(s.progress);
+                    int idx = -1;
                     if (nextId != null) {
                         Entity old = s.level.getEntity(nextId);
                         if (old != null) old.discard();
                         LIVE_ENTITIES.remove(nextId);
-                        s.entities.remove(nextId);
+                        idx = s.entities.indexOf(nextId);
                     }
                     Entity fresh = spawnRingDisplay(s.level, s.ringPos.get(s.progress), ringText(s.progress, s.progress), s.owner);
                     if (fresh != null) {
                         s.ringIds.set(s.progress, fresh.getUUID());
-                        s.entities.add(fresh.getUUID());
+                        if (idx >= 0) s.entities.set(idx, fresh.getUUID());
+                        else s.entities.add(fresh.getUUID());
                         LIVE_ENTITIES.add(fresh.getUUID());
                         s.level.addFreshEntity(fresh);
                     } else {
+                        if (idx >= 0) s.entities.remove(idx);
                         s.ringIds.set(s.progress, null);
                     }
                 }
@@ -741,10 +759,14 @@ public final class Trials {
             }
             return false;
         }
-        // 2. If victim is a player and attacker is someone else's trial foe: cancel it.
-        if (victim instanceof ServerPlayer sp && source != null && source.getEntity() != null && isTrialEntity(source.getEntity())) {
-            var extra = PlayerStore.INSTANCE.extra(source.getEntity());
-            return !extra.hasUUID(OWNER_KEY) || !sp.getUUID().equals(extra.getUUID(OWNER_KEY));
+        // 2. If victim is a player and attacker (or direct projectile) is someone else's trial foe: cancel it.
+        if (victim instanceof ServerPlayer sp && source != null) {
+            Entity src = isTrialEntity(source.getEntity()) ? source.getEntity()
+                    : isTrialEntity(source.getDirectEntity()) ? source.getDirectEntity() : null;
+            if (src != null) {
+                var extra = PlayerStore.INSTANCE.extra(src);
+                return !extra.hasUUID(OWNER_KEY) || !sp.getUUID().equals(extra.getUUID(OWNER_KEY));
+            }
         }
         return false;
     }

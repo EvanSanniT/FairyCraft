@@ -193,7 +193,7 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 | 4.11 | Other quests II: world events, dungeons, side stories, hidden quests, landmarks and the YUNG / Dungeons and Taverns mods (5b); story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
 | 4.12 | Pools wave B: all to 20 | Codex (Sol High) |
 | 4.13 | Wardrobe and cosmetics; Requip armour drawn on the body | Gemini |
-| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini |
+| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini *(arcs 12–14, town/guild/crafting quests + `craft`, mastery trials done on `magic/step-4.14-story-3`; tournaments, seasons, player requests in PR 208)* |
 | 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Gemini + Brad |
 | 4.16 | Pools wave C: all to 30 with Legendary moves | Codex (Sol High) |
 | 4.17 | Spell look revamp II: every remaining school | Gemini |

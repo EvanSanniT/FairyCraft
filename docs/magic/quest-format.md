@@ -113,6 +113,8 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **X791 (`x791`):** `magnolia_windmill_hall`, `spirit_world_training_ground` *(spawn-only: `twilight_ogre_hall`)*
 - **Grand Magic Games (`grand_magic_games`):** `crocus_capital`, `sky_labyrinth`, `domus_flau_arena`, `eclipse_gate_plaza`
 - **Sun Village (`sun_village`):** `sun_village_hall`, `eternal_flame_altar` *(spawn-only: `sun_village_square`)*
+- **Mastery Trials (`Trials`):** `trial_ground` *(optional: if unset or more than 64 blocks away, trials run around the player with no teleport; staff place the Trial Master with `/fc quest npc trial_master`)*
+- **Side chapters (step 4.14):** `town_growth` (`magnolia_town_planner`), `guild_growth` (`guild_quartermaster`), and `lacrima_craft` (`lacrima_smith`) reuse `magnolia_guild_hall` and `kardia_cathedral`.
 
 ## Side arcs, hidden givers and landmarks (step 4.11)
 
