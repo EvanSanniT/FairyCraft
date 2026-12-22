@@ -21,6 +21,11 @@ public final class FxBudget {
         Level(double particles) {
             this.particles = particles;
         }
+
+        /** The next lighter setting, then back to the fullest. */
+        public Level next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
     }
 
     private Level level = Level.FULL;
