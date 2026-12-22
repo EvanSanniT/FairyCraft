@@ -5,7 +5,7 @@
 ## How it decides where things go
 
 - **On the Fiore hub map** (recognised by six of its warp lodestones) it follows `fiore_v15.json`: townsfolk and town places stand at spots picked by hand in Magnolia, Tenrou and Galuna, and the places the map doesn't have are built as landmarks in the open sea round the city.
-- **On any other world** it follows `anywhere.json`: townsfolk and town places stand round the world spawn, and each landmark looks for open sea or flat ground further out.
+- **On any other world** it follows `anywhere.json`: townsfolk and town places stand round the world spawn, and each landmark looks for open sea, a beach or flat ground further out. If the spawn is out at sea, the townsfolk go to the nearest shore.
 - Spirit World spots go to the Gate Plaza and the Hall of the King. The Edolas spots go to the Royal City and near the guild hall's site. Run it again after the Royal City is built and those two spots move there.
 
 It never moves a spot staff already set and never builds over anything but plain terrain. If something is in the way, the landmark moves a little. It works about 12 ms per tick, so people can keep playing, and it goes on after a restart. The ground it covers is saved in the world folder (`arcaneguilds_quest_sites`), and `/fc quest setup undo <name>` or `undo all` puts it back.
