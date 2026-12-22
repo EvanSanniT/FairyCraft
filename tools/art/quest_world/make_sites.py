@@ -95,6 +95,10 @@ def hakobe():
         X, Z = round(8.5 * math.cos(a)), round(8.5 * math.sin(a))
         if math.hypot(X - x * .5, Z - z * .5) > 6: s.cone(X, y + 1, Z, 1.2, 3 + i % 3, "blue_ice"), s.set(X, y, Z, "sea_lantern")
         s.box(round(5 * math.cos(a)), y + 12 - i % 3, round(5 * math.sin(a)), round(5 * math.cos(a)), y + 14, round(5 * math.sin(a)), "packed_ice")
+    for i in range(8):                                                  # light in the ice: floor and walls
+        a = i * .785
+        s.set(5 * math.cos(a), y, 5 * math.sin(a), "sea_lantern")
+        for r in (11, 12): s.set(r * math.cos(a) * .97, y + 6, r * math.sin(a) * .97, "sea_lantern") if s.get(r * math.cos(a) * .97, y + 6, r * math.sin(a) * .97) not in ("", "air") else None
     s.place("hakobe_cave", 0, y + 1, 0, 10)
     # a hermit's cave on the far side, off the trail
     a = math.radians(-60)
@@ -428,6 +432,10 @@ def phantom_lord():
     s.box(-15, F, -15, 15, F, 15, ("polished_deepslate", "deepslate_tiles")), s.box(-2, F + 1, -8, 2, F + 1, 14, "red_carpet")
     for x in (-9, 9):
         for z in range(-10, 13, 7): s.box(x, F + 1, z, x, F + 17, z, "polished_basalt"), s.set(x, F + 1, z + 1, "soul_lantern")
+    for x in (-9, 9):
+        for z in range(-10, 13, 7): s.set(x - x // 9, F + 6, z, "polished_basalt[axis=x]"), s.set(x - x // 9 * 1, F + 5, z, "soul_lantern[hanging=true]")
+    for x in (-4, 4):
+        for z in (-4, 4, 11): s.box(x, F + 13, z, x, F + 17, z, "chain"), s.set(x, F + 12, z, "lantern[hanging=true]")
     s.ball(0, F + 7, -11, 3, "light_blue_stained_glass", 1.8), s.ball(0, F + 7, -11, 1.8, "sea_lantern"), s.cyl(0, F + 1, F + 3, -11, 2, "iron_block")
     for q in (-1, 1): s.line((q * 5, F + 1, -11), (q * 2, F + 6, -11), "copper_block")
     # the cannon on the lake side (south), reaching out over the bow

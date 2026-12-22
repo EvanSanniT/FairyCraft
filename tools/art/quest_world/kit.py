@@ -62,6 +62,7 @@ class Site:
             self.a[y - self.y0, z + self.hz, x + self.hx] = self.id(b)
 
     def get(self, x, y, z):
+        x, y, z = round(x), round(y), round(z)
         if abs(x) <= self.hx and abs(z) <= self.hz and self.y0 <= y <= self.top:
             return self.pal[self.a[y - self.y0, z + self.hz, x + self.hx]].replace("minecraft:", "")
         return ""
