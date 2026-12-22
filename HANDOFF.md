@@ -14,7 +14,8 @@
 - `/guide` with topics, `docs/PLAYER-GUIDE.md`, README, `docs/COMMANDS.md`, `docs/magic/quest-format.md`, `docs/magic/ftb-quests.md`.
 
 ## Tests
-TESTLINE
+- 2026-12-21, in a clone outside OneDrive: `./gradlew build` passes (both loaders, JUnit). `:neoforge:runGameTestServer` 605/605.
+- Not tried in a real client on either loader, or with the real Jewel Economy mod (a GameTest uses a stand-in bank).
 
 ## Merging with open PRs
 - `origin/main` (with #187, #188, #189, #190 and #193) is merged in.
