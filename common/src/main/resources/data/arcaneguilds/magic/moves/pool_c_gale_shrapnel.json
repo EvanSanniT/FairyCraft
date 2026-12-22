@@ -1,0 +1,39 @@
+{
+  "title": "Gale Shrapnel",
+  "school": "arcaneguilds:wind",
+  "element": "earth",
+  "damage_type": "magic",
+  "behavior": {
+    "count": 3,
+    "max_hits_per_target": 3,
+    "per_tick_fx": true,
+    "reset_immunity": true,
+    "scroll_chest": "common_chest",
+    "speed": 2.1,
+    "spread_rad": 0.2,
+    "type": "arcaneguilds:projectile",
+    "ladder_rank": "C",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#B9C7B4",
+    "preset": "arcaneguilds:pool_b_gravel_bolt"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 5,
+  "damage": 4,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1
+}

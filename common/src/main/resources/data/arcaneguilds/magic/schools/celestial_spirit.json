@@ -44,13 +44,13 @@
     "arcaneguilds:open_gate_taurus": "arcaneguilds:open_gate_aquarius"
   },
   "stat_weights": {
-    "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.35,
-    "magic_power": 0.1,
-    "focus": 0.25,
-    "speed": 0.05
+    "strength": 0.04,
+    "health": 0.15,
+    "defense": 0.15,
+    "ethernano": 0.27,
+    "magic_power": 0.15,
+    "focus": 0.2,
+    "speed": 0.04
   },
   "arsenal": [
     {

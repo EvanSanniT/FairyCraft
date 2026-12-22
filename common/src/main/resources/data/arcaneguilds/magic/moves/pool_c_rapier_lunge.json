@@ -1,0 +1,35 @@
+{
+  "title": "Rapier Lunge",
+  "school": "arcaneguilds:script_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "kind": "lane_cut",
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:strike",
+    "width": 0.4,
+    "ladder_rank": "C",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#D9D3E8",
+    "preset": "arcaneguilds:pool_p8_requip_estoc"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 4,
+  "damage": 12,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1
+}

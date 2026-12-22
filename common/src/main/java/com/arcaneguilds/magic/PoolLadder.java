@@ -21,6 +21,9 @@ import java.util.Map;
  * <p>Step 4.6: a move may pin itself to a prestige rung with {@code "ladder_prestige": 1..5} in its behavior (Iced
  * Shell sits on Prestige V wherever it is listed). Step 4.12 can likewise reserve a D–S slot with
  * {@code "ladder_rank"}. Unpinned moves fill the remaining slots in pool order.
+ *
+ * <p>Power balance step B4: a pinned move with {@code "ladder_extra": true} comes on top of the rung's usual moves (the
+ * spells that Slayers can't eat).
  */
 public final class PoolLadder {
     private PoolLadder() {}
@@ -84,6 +87,11 @@ public final class PoolLadder {
         return m == null ? 0 : Math.clamp(m.behavior().integer("ladder_prestige", 0), 0, 5);
     }
 
+    /** Step B4: an extra move opens at its pinned rung on top of the usual ones, so no other move has to wait longer. */
+    private static boolean extra(String moveId) {
+        return MagicKits.def(moveId).behavior().flag("ladder_extra", false);
+    }
+
     private static Step pinnedStep(String id) {
         int prestige = pinnedPrestige(id);
         if (prestige > 0) return new Step(MageRank.S, prestige);
@@ -100,7 +108,7 @@ public final class PoolLadder {
         var assigned = new LinkedHashMap<String, Step>();
         for (String id : list) {
             Step pin = pinnedStep(id);
-            if (pin != null) reserved.merge(pin, 1, Integer::sum);
+            if (pin != null && !extra(id)) reserved.merge(pin, 1, Integer::sum);
             assigned.put(id, pin);
         }
         // Prestige V repeats from slot 26 onward. Two slots are reserved for it on the planned ladder.

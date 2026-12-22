@@ -1,6 +1,8 @@
 package com.arcaneguilds.land;
 
+import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.land.DuelRules.End;
+import com.arcaneguilds.magic.FairDuel;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.LongArgumentType;
@@ -40,8 +42,10 @@ public final class Duels {
         final UUID from, to;
         final long wager;
         final long until;
+        final boolean fair;
 
-        Challenge(UUID from, UUID to, long wager, long until) {
+        Challenge(UUID from, UUID to, long wager, long until, boolean fair) {
+            this.fair = fair;
             this.from = from;
             this.to = to;
             this.wager = wager;
@@ -56,8 +60,16 @@ public final class Duels {
         final String dim;
         final long start;     // tick the countdown began
         boolean live;
+        /** The even level of a fair duel, or null when real levels count. */
+        final FairDuel.Terms fair;
+        /** Whether a win by this duellist goes on the record (not against someone far weaker). */
+        final boolean aCounts, bCounts;
 
-        Fight(UUID a, UUID b, long wager, Vec3 centre, String dim, long start) {
+        Fight(UUID a, UUID b, long wager, Vec3 centre, String dim, long start, FairDuel.Terms fair,
+              boolean aCounts, boolean bCounts) {
+            this.fair = fair;
+            this.aCounts = aCounts;
+            this.bCounts = bCounts;
             this.a = a;
             this.b = b;
             this.wager = wager;
@@ -91,6 +103,12 @@ public final class Duels {
         return -1;
     }
 
+    /** The even level two duellists fight at, or null when they aren't in a fair duel with each other. */
+    public static FairDuel.Terms fairTerms(ServerPlayer x, ServerPlayer y) {
+        Fight f = FIGHTS.get(x.getUUID());
+        return f != null && f == FIGHTS.get(y.getUUID()) ? f.fair : null;
+    }
+
     static int cooldown(MinecraftServer server, UUID id) {
         long t = COOLDOWN.getOrDefault(id, 0L) - server.getTickCount();
         return t <= 0 ? 0 : (int) ((t + 19) / 20);
@@ -110,22 +128,32 @@ public final class Duels {
 
     // ---- commands ----
 
-    static int challenge(ServerPlayer from, ServerPlayer to, long wager) {
+    /** " Level 40 Wind mage, power 310: stronger than you." from {@code viewer}'s side; empty without magic. */
+    private static String strength(ServerPlayer viewer, ServerPlayer other) {
+        var mine = FairDuel.power(viewer);
+        var theirs = FairDuel.power(other);
+        if (mine == null || theirs == null) return "";
+        return DuelRules.strength(other.getGameProfile().getName(), PlayerStore.INSTANCE.magic(other).level(),
+                PlayerStore.INSTANCE.magic(other).prestige(), theirs.score(), mine.compare(theirs));
+    }
+
+    static int challenge(ServerPlayer from, ServerPlayer to, long wager, boolean fair) {
         String no = DuelRules.refusal(facts(from, to, wager, false));
         if (no != null) {
             from.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.RED));
             return 0;
         }
         OUT.put(from.getUUID(), new Challenge(from.getUUID(), to.getUUID(), wager,
-                from.server.getTickCount() + DuelRules.CHALLENGE_SECONDS * 20L));
+                from.server.getTickCount() + DuelRules.CHALLENGE_SECONDS * 20L, fair));
         String name = from.getGameProfile().getName();
         String stake = wager > 0 ? " for " + LandRules.jewels(wager) + " each (winner takes " + LandRules.jewels(DuelRules.pot(wager)) + ")" : " for fun";
-        to.sendSystemMessage(Component.literal(name + " challenges you to a duel" + stake + ". ").withStyle(ChatFormatting.GOLD)
+        to.sendSystemMessage(Component.literal(name + " challenges you to a " + (fair ? "fair duel" : "duel") + stake + ". "
+                        + (fair ? DuelRules.FAIR_NOTE : strength(to, from))).withStyle(ChatFormatting.GOLD)
                 .append(GuildClaims.button("[Accept]", "/duel accept " + name, ChatFormatting.GREEN))
                 .append(Component.literal(" "))
                 .append(GuildClaims.button("[Decline]", "/duel decline " + name, ChatFormatting.RED)));
         from.sendSystemMessage(Component.literal("You challenged " + to.getGameProfile().getName() + stake + ". They have "
-                + DuelRules.CHALLENGE_SECONDS + "s to answer.").withStyle(ChatFormatting.GOLD));
+                + DuelRules.CHALLENGE_SECONDS + "s to answer. " + (fair ? DuelRules.FAIR_NOTE : strength(from, to))).withStyle(ChatFormatting.GOLD));
         return 1;
     }
 
@@ -176,7 +204,9 @@ public final class Duels {
             d.hold(to.getUUID(), c.wager);
         }
         Vec3 centre = from.position().add(to.position()).scale(0.5);
-        Fight f = new Fight(from.getUUID(), to.getUUID(), c.wager, centre, Land.dim(from.level()), s.getTickCount());
+        Fight f = new Fight(from.getUUID(), to.getUUID(), c.wager, centre, Land.dim(from.level()), s.getTickCount(),
+                c.fair ? FairDuel.terms(from, to) : null,
+                c.fair || !FairDuel.farAbove(from, to), c.fair || !FairDuel.farAbove(to, from));
         FIGHTS.put(f.a, f);
         FIGHTS.put(f.b, f);
         for (ServerPlayer p : List.of(from, to)) {
@@ -291,8 +321,12 @@ public final class Duels {
         } else {
             UUID loser = f.other(winner);
             Jewels.pay(s, winner, DuelRules.pot(f.wager), "FairyCraft: duel won");
-            d.addResult(winner, 0);
-            d.addResult(loser, 1);
+            // Beating someone far weaker leaves both records alone; losing to them still counts.
+            boolean counts = winner.equals(f.a) ? f.aCounts : f.bCounts;
+            if (counts) {
+                d.addResult(winner, 0);
+                d.addResult(loser, 1);
+            }
             com.arcaneguilds.magic.progress.Leaderboards.get(s).invalidateCache();
             line = DuelRules.result(Parties.name(s, winner), Parties.name(s, loser), how, f.wager);
         }
@@ -339,6 +373,11 @@ public final class Duels {
                 end(s, f, null, End.DRAW);
                 continue;
             }
+            if (f.fair != null)
+                for (UUID id : List.of(f.a, f.b)) {
+                    ServerPlayer p = s.getPlayerList().getPlayer(id);
+                    if (p != null) FairDuel.capMana(p, f.fair);
+                }
             if (t % 10 != 0) continue;
             for (UUID id : List.of(f.a, f.b)) {
                 ServerPlayer p = s.getPlayerList().getPlayer(id);
@@ -397,10 +436,15 @@ public final class Duels {
                         .executes(c -> stats(c.getSource(), c.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> stats(c.getSource(), EntityArgument.getPlayer(c, "player")))))
-                .then(Commands.argument("player", EntityArgument.player())
-                        .executes(c -> challenge(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player"), 0))
+                .then(Commands.literal("fair").then(target(true)))
+                .then(target(false));
+    }
+
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, ?> target(boolean fair) {
+        return Commands.argument("player", EntityArgument.player())
+                        .executes(c -> challenge(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player"), 0, fair))
                         .then(Commands.argument("wager", LongArgumentType.longArg(1, DuelRules.MAX_WAGER))
                                 .executes(c -> challenge(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player"),
-                                        LongArgumentType.getLong(c, "wager")))));
+                                        LongArgumentType.getLong(c, "wager"), fair)));
     }
 }
