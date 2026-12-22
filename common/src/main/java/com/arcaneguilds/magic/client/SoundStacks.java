@@ -408,6 +408,21 @@ final class SoundStacks {
         aliases("arcaneguilds:troia", "armor");
         aliases("arcaneguilds:waxwing_flash", "fire_dragons_grip_strike lightning_gods_storm_cage");
         aliases("arcaneguilds:white_dragon_roar", "ice_devils_rime_rain white_dragons_light_rain");
+
+        // Animal Soul and Demon spells, the same way.
+        aliases("arcaneguilds:dark_ecriture_fear", "demonic_chains");
+        aliases("arcaneguilds:falcon_heavenward", "animal_soul_bird hell_lance");
+        aliases("arcaneguilds:giant_fist", "animal_soul_burrow");
+        aliases("arcaneguilds:human_possession", "satan_grip");
+        aliases("arcaneguilds:lightning_body", "animal_soul_bird_dive");
+        aliases("arcaneguilds:meteor", "animal_soul_fur_guard");
+        aliases("arcaneguilds:mist_veil", "demon_wall");
+        aliases("arcaneguilds:moon_flash", "animal_soul_feather_shot");
+        aliases("arcaneguilds:rock_avalanche", "eclipse_dive");
+        aliases("arcaneguilds:sacred_song", "dark_pulse");
+        aliases("arcaneguilds:snow_dragon", "animal_soul_rabbit_kick darkness_stream");
+        aliases("arcaneguilds:storm_bringer", "fox_impact");
+        aliases("arcaneguilds:water_cane", "animal_soul_penguin_slide");
     }
 
     private static void dualModeStack(String id) {

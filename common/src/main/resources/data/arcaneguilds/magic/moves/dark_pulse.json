@@ -23,7 +23,7 @@
     "effects": "blindness:60:0,nausea:100:0"
   },
   "fx": {
-    "preset": "arcaneguilds:sacred_song",
+    "preset": "arcaneguilds:dark_pulse",
     "seal": "demon"
   },
   "element": "dark",

@@ -21,7 +21,7 @@
     "self_effects": "speed:120:3"
   },
   "fx": {
-    "preset": "arcaneguilds:meteor",
+    "preset": "arcaneguilds:animal_soul_fur_guard",
     "seal": "animal_soul"
   },
   "element": "physical",
