@@ -115,8 +115,8 @@
       "turn_in": "games_herald",
       "size": 2,
       "summary": "Hold your footing across the speeding Chariot course and expose a cheating guild.",
-      "start": "The carriages race across the sky—and someone from a shadowy guild is tampering with the track from the rails. Stop their cheater before the Council throws them out.",
-      "done": "Exposed in front of all of Crocus! Their guild is disqualified on the spot.",
+      "start": "The carriages race across the sky—and someone from a shadowy guild is tampering with the track from the rails. Stop their cheater before the judges catch the rigging.",
+      "done": "Caught red-handed! One more stunt gets their guild thrown out of the Games.",
       "tasks": [
         {
           "type": "reach",
@@ -158,7 +158,7 @@
       "size": 2,
       "summary": "Enter the monster-filled castle of Pandemonium and clear a hundred beasts at once.",
       "start": "One hundred monsters pack the castle walls of Domus Flau. Tear through the swarm until only its gatekeeper still stands.",
-      "done": "Silence in the stands—then a roar that shakes all of Crocus!",
+      "done": "Silence in the stands—then a roar that shakes all of Crocus! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
       "tasks": [
         {
           "type": "defeat",

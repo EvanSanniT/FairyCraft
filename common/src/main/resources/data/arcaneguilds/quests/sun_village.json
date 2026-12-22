@@ -15,7 +15,7 @@
       "turn_in": "forest_saint",
       "size": 1,
       "summary": "Accept a quiet request from one of the Ten Wizard Saints.",
-      "start": "A village of giants far to the south was encased in solid ice overnight. Prove you can carry a Saint's commission and set out.",
+      "start": "A village of giants was encased in solid ice overnight. Prove you can carry a Saint's commission and set out.",
       "done": "Follow the frost line straight into the mountains—and keep warm.",
       "tasks": [
         {
@@ -41,8 +41,8 @@
       "giver": "forest_saint",
       "turn_in": "forest_saint",
       "size": 1,
-      "summary": "Survey the frozen halls of Sun Village and gather samples of the unnatural ice.",
-      "start": "Nothing natural freezes giants mid-stride. Chip free samples of the ice locking Sun Village and test how it reacts to your magic.",
+      "summary": "Survey the frozen halls of Sun Village and gather loose samples of the strange frost.",
+      "start": "Nothing natural freezes giants mid-stride. Scoop up loose frost from the ground around Sun Village and test how it reacts to your magic.",
       "done": "This frost smells like demon-touched ice—and treasure hunters already broke inside.",
       "tasks": [
         {
@@ -52,9 +52,9 @@
         },
         {
           "type": "collect",
-          "target": "minecraft:packed_ice",
+          "target": "minecraft:snowball",
           "count": 16,
-          "text": "Chip 16 packed ice blocks from the frozen hall"
+          "text": "Scoop up 16 handfuls of the strange frost"
         },
         {
           "type": "hit",
@@ -266,7 +266,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:blaze",
+          "target": "minecraft:piglin_brute",
           "name": "Demon of Regression",
           "role": "boss",
           "count": 1,
