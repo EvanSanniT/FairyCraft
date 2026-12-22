@@ -354,6 +354,11 @@ final class SoundStacks {
         alias("arcaneguilds:paralyze_bullet", "arcaneguilds:homing_shot");
         alias("arcaneguilds:human_possession", "arcaneguilds:water_lock");
         alias("arcaneguilds:victory_formation", "arcaneguilds:line_formation");
+        // Part 7: these Requip spells got their own look id; they keep the sound they had.
+        alias("arcaneguilds:black_wing_moon_flash", "arcaneguilds:moon_flash");
+        alias("arcaneguilds:heavens_wheel_blumenblatt", "arcaneguilds:blumenblatt");
+        alias("arcaneguilds:parry_step", "arcaneguilds:dodge_dash");
+        alias("arcaneguilds:speed_armor_evade", "arcaneguilds:dodge_dash");
         alias("arcaneguilds:heavens_wheel_pentagram_sword", "arcaneguilds:blumenblatt");
         alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
         // Part 7: Beast Soul spells that got their own look id keep the sound they had.

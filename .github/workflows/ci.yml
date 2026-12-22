@@ -134,6 +134,7 @@ jobs:
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
           FC_BENCH_P6_SLAYERS: ${{ (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') && '1' || '0' }}
           FC_BENCH_LOOKS_BEAST: ${{ (github.ref_name == 'magic/p4-looks-beast' || github.head_ref == 'magic/p4-looks-beast') && '1' || '0' }}
+          FC_BENCH_LOOKS_SWORD_MAGIC: ${{ (github.ref_name == 'magic/p4-looks-sword_magic' || github.head_ref == 'magic/p4-looks-sword_magic') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 75m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
@@ -424,6 +425,31 @@ jobs:
           school_sheet step41-fire purple_rain fire_blast blue_fire rainbow_fire_stink_flame lightning_flame_dragons_brilliant_flame
           school_sheet step41-gravity gravity_change undrawn_slice_kata flight_kata
           school_sheet step41-titan-takeover giant_stomp beast_arm_iron_bull bat_full_swarm alegria_full_carnival
+      - name: Phase 4 Part 7 Requip contact sheets
+        if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-looks-sword_magic' || github.head_ref == 'magic/p4-looks-sword_magic') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          # Phase 4 Part 7: Requip (sword_magic), release + impact pairs, 8 spells (16 tiles) per sheet.
+          files=()
+          for f in $(ls p7-sword-magic/*-day-release.png 2>/dev/null | sort); do
+            m=$(basename "$f" -day-release.png)
+            files+=("$f")
+            imp="p7-sword-magic/$m-day-impact.png"
+            [ -f "$imp" ] && files+=("$imp") || files+=("$f")
+          done
+          [ "${#files[@]}" -gt 0 ] || exit 0
+          page=0
+          i=0
+          while [ "$i" -lt "${#files[@]}" ]; do
+            chunk=("${files[@]:$i:16}")
+            montage "${chunk[@]}" -tile 4x4 -geometry 320x180+2+2 -quality 80 "$RUNNER_TEMP/p7-requip-$page.jpg"
+            echo "=====FCIMG p7-requip-$page====="
+            base64 -w0 "$RUNNER_TEMP/p7-requip-$page.jpg"
+            echo
+            echo "=====END p7-requip-$page====="
+            i=$((i + 16))
+            page=$((page + 1))
+          done
       - name: Phase 4 Part 6 Slayer screenshots
         if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') }}
         run: |

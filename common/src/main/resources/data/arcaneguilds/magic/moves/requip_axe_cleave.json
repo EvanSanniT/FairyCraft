@@ -23,7 +23,7 @@
     "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:requip_axe_cleave",
     "seal": "sword_magic"
   },
   "element": "physical",
