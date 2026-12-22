@@ -190,4 +190,20 @@ class FairFightsRulesTest {
         }
         assertEquals(1, FairFights.pvpDealt("arcaneguilds:unknown"));
     }
+
+    /** Evan, Dec 22 2026: bullets pierce half of a tank's 25% protection, and only Guns Magic gets that. */
+    @Test
+    void gunsPierceHalfOfATanksProtection() {
+        var tank = com.arcaneguilds.magic.kit.MagicRole.TANK;
+        String guns = "arcaneguilds:guns_magic";
+        assertEquals(0.875, com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN * FairFights.tankPierce(guns, tank), 1e-9);
+        assertEquals(1, FairFights.tankPierce(guns, com.arcaneguilds.magic.kit.MagicRole.ATTACKER));
+        assertEquals(1, FairFights.tankPierce("arcaneguilds:fire", tank));
+        assertEquals(1, FairFights.tankPierce(null, tank));
+        var catalog = MagicKits.bundled();
+        var at = com.arcaneguilds.magic.balance.Fighter.Setup.at(50);
+        double wins = com.arcaneguilds.magic.balance.SparringSim.winRate(catalog, catalog.schools().get(guns), at,
+                catalog.schools().get("arcaneguilds:titan"), at, 600);
+        assertTrue(wins > 0.28 && wins < 0.5, "Guns wins " + wins + " against Titan");
+    }
 }

@@ -8,9 +8,9 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 31,
+  "cooldown_ticks": 32,
   "damage": 12,
-  "range": 8,
+  "range": 10,
   "radius": 3,
   "max_targets": 6,
   "behavior": {

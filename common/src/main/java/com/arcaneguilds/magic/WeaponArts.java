@@ -128,7 +128,7 @@ public final class WeaponArts {
                 target.knockback(tuning.finisherKnockback(), -aim.x, -aim.z);
             }
             if (last && attack.slowTicks() > 0 && target.isAlive())
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, attack.slowTicks(), 0), p);
+                SlowBreak.slow(target, attack.slowTicks(), 0, p);
             applyPerk(p, target, stats.perk(), "none");
             landed(p, entry, target, dealt, element(stats.perk()));
         }
@@ -203,7 +203,7 @@ public final class WeaponArts {
         var tuning = MagicKits.weapons();
         if (element.equals("fire") && target.isAlive()) target.igniteForTicks(tuning.fireTicks());
         if (element.equals("ice") && target.isAlive())
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, tuning.iceTicks(), 0), p);
+            SlowBreak.slow(target, tuning.iceTicks(), 0, p);
         applyPerk(p, target, round.perk(), element);
         if ((element.equals("lightning") || round.perk() == Perk.SHOCK) && dealt > 0) {
             var next = Casting.weaponArcTarget(p, target, tuning.arcRange());
@@ -248,10 +248,10 @@ public final class WeaponArts {
                 if (!ammo.equals("fire")) target.igniteForTicks(40);
             }
             case CHILL -> {
-                if (!ammo.equals("ice")) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30), p);
+                if (!ammo.equals("ice")) SlowBreak.slow(target, 30, 0, p);
             }
             case SHOCK -> {
-                if (!ammo.equals("lightning")) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 16), p);
+                if (!ammo.equals("lightning")) SlowBreak.slow(target, 16, 0, p);
             }
             case VENOM -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 50), p);
             case REPEL -> target.knockback(.28, p.getX() - target.getX(), p.getZ() - target.getZ());
