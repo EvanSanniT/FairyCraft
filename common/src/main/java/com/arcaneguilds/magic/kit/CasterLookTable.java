@@ -274,7 +274,7 @@ public final class CasterLookTable {
             pool_b_high_speed_switchback                     bolt       2  1.0   10 0
             pool_b_high_speed_vanishing_lap                  ghosts     4  1.1    0 1
             @ice_make ice
-            ice_make_battle_axe                              sword      1  1.2   60 1
+            ice_make_battle_axe                              sword      1  1.2   60 3
             ice_make_cold_excalibur                          sword      1  1.5   80 0
             ice_make_hammer                                  slam       1  1.4    0 3
             ice_make_ice_geyser                              spikes     9  1.3    0 0

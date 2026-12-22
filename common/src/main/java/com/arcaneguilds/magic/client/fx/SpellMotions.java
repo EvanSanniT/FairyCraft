@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.client.fx;
 
 import com.arcaneguilds.magic.client.fx.Materials.Material;
+import com.arcaneguilds.magic.client.fx.ElementFeel.Feel;
 import com.arcaneguilds.magic.client.fx.MoveShapes.Frame;
 import com.arcaneguilds.magic.kit.SlayerLookTable.Look;
 
@@ -192,6 +193,11 @@ public final class SpellMotions {
         if (!loose || size < .05 || puffs > (low ? MAX_PUFFS / 3 : MAX_PUFFS * 2 / 3)) return;
         puffs++;
         fr.at(x, y, z, A);
+        if (ElementFeel.trails(feel)) {
+            if (fog) ElementFeel.billow(out, feel, tint, A[0], A[1], A[2], size, age, i);
+            else ElementFeel.puff(out, feel, tint, A[0], A[1], A[2], size, age, i);
+            return;
+        }
         Step33Shapes.risingPuff(out, i % 2 == 0 ? st.puff : st.puff2, tint, i % 3 != 1, A[0], A[1], A[2], size, tilt, 1f);
     }
 
@@ -226,8 +232,153 @@ public final class SpellMotions {
         return m == Materials.IRON || m == DEVIL_ICE || m == BLACK_ICE;
     }
 
+    /** What this school's parts are made of ({@link ElementFeel}); NONE draws them as plain cel-shaded shapes. */
+    private static Feel feel = Feel.NONE;
+    private static boolean fog;
+    private static int parts;
+
+    /** True when the shapes are the element itself, running and swaying, not a creature, a word or a thing made of it. */
+    private static boolean flows, rope;
+    private static final Set<String> THINGS = Set.of("flock", "paw", "horns", "turtle", "jaws", "ghosts", "mirage", "statue",
+            "word", "runes", "cards", "hand", "deck", "deal", "shot", "dolls", "totems", "flask", "gate", "star", "stars",
+            "sign", "fist", "knuckles", "circles", "array", "seal", "mound", "drop", "comet", "slam");
+
+    /** A part as the element itself: the same place and size as the mesh, but it runs, sways and foams or flickers. */
+    private static void running(FxMesh mesh, Material m) {
+        if (rope && mesh == FANG) return; // a stream has no spines or teeth
+        boolean second = m != st.hard;
+        double sx = Math.abs(POSE.sx), sy = Math.abs(POSE.sy), sz = Math.abs(POSE.sz);
+        int seed = parts++;
+        if (mesh == ORB || mesh == GEM) {
+            double r = Math.cbrt(sx * sy * sz);
+            ElementFeel.spot(POSE, 0, r);
+            if (rope) {
+                ElementFeel.joint(POSE, r * 1.05);
+                return;
+            }
+            double k = 1 / Math.max(.01, sz);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.BALL, -r * k, r * k, r, r, tint, second, age, seed, low);
+        } else if (mesh == RING || mesh == LINK || mesh == STAR4 || mesh == STAR6) {
+            double r = Math.max(sx, sy), w = mesh == LINK ? .34 * r : Math.clamp(.13 * r, .07, .2);
+            ElementFeel.spot(POSE, 0, r);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.LOOP, 0, 0, w, w, tint, second, age, seed, low);
+        } else if (mesh == CRES || mesh == THIN_CRES || mesh == HOOK) {
+            double r = Math.max(sx, sz), w = Math.clamp(r * (mesh == THIN_CRES ? .13 : .2), .07, .4);
+            ElementFeel.spot(POSE, 0, r * .6);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.ARC, 0, mesh == HOOK ? 1.0 : mesh == CRES ? 1.2 : 1.35, w, w * .7, tint, second, age, seed, low);
+        } else if (mesh == PLATE) {
+            ElementFeel.spot(POSE, 0, sy * .5);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.SHEET, 0, 1, Math.max(.1, sx * .42), Math.max(.06, sz * .1), tint, second, age, seed, low);
+        } else {
+            boolean box = mesh == BOX, rod = mesh == ROD;
+            double from = box || rod ? -.5 : mesh == BLADE ? 0 : -.15, wx = box || rod ? sx * .55 : Math.max(.05, sx * .17), wy = box || rod ? sy * .55 : Math.max(.05, sy * .17);
+            ElementFeel.spot(POSE, .5 + from, Math.max(sz * .4, wx));
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.JET, from, from + 1, wx, wy, tint, second, age, seed, low);
+        }
+    }
+
+    /** A breath of water is a gush: streams that twist round each other and spread, not a row of balls. */
+    private static void gush(double len, double s, double u) {
+        double head = Math.min(1, u * 2.4), tail = Math.max(0, u * 2.4 - 1.5);
+        if (head - tail < .08) return;
+        for (int k = 0; k < (low ? 2 : 4); k++) {
+            for (int i = 0; i <= 10; i++) {
+                double t = tail + (head - tail) * i / 10, a = k * TAU / 4 + t * 5 - age * .3, wide = (.08 + .5 * t) * s;
+                fr.at(Math.cos(a) * wide, Math.sin(a) * wide * .8 - .1, .4 + (len - .4) * t, A);
+                POSE.origin(A[0], A[1], A[2]).scale(1);
+                ElementFeel.joint(POSE, (.12 + .24 * t) * s);
+                if (i == 10) ElementFeel.spot(POSE, 0, .6 * s);
+            }
+            ElementFeel.rope(out, feel, POSE, tint, age + k * 5, low);
+        }
+    }
+
+    /** Fire has no hard surface: tongues of flame lick up all over the burning shape. */
+    private static void flames() {
+        int n = ElementFeel.spots(), most = Math.min(low ? 4 : 22, (low ? 10 : 46) - puffs); // fewer when the shape already flames
+        for (int i = 0; i < most && n > 0; i++) {
+            int k = i % n;
+            double reach = ElementFeel.spot(k, 3), a = hash(i, 231) * TAU, t = (age * .09 + hash(i, 232)) % 1;
+            double size = Math.clamp(reach * 1.1, .25, .9) * (1.15 - .7 * t);
+            Step33Shapes.risingPuff(out, i % 2 == 0 ? st.puff : st.puff2, tint, i % 3 != 1, ElementFeel.spot(k, 0) + Math.cos(a) * reach * .6,
+                    ElementFeel.spot(k, 1) + reach * (.1 + .9 * t), ElementFeel.spot(k, 2) + Math.sin(a) * reach * .6, size, 0, 1f);
+        }
+    }
+
+    private static final int KINKS = 13;
+    private static final double[] HOOP = new double[(KINKS + 1) * 3];
+    private static final FxPose SEGMENT = new FxPose();
+
+    /** A ring of lightning: current jumping round in a circle, with new kinks every other tick, never a smooth hoop. */
+    private static void crackle(Material m) {
+        int step = parts++ * 17 + (int) (age / 2), n = low ? 7 : KINKS;
+        double big = Math.max(Math.abs(POSE.sx), Math.abs(POSE.sy)), w = Math.clamp(big * .11, .04, .14);
+        ElementFeel.spot(POSE, 0, big);
+        for (int i = 0; i <= n; i++) {
+            int k = i % n;
+            double a = k * TAU / n, r = 1 + (hash(step + k, 241) - .5) * .42, z = (hash(step + k, 242) - .5) * .35 * big;
+            for (int q = 0; q < 3; q++)
+                HOOP[i * 3 + q] = (q == 0 ? POSE.ox : q == 1 ? POSE.oy : POSE.oz) + POSE.x[q] * Math.cos(a) * r * POSE.sx + POSE.y[q] * Math.sin(a) * r * POSE.sy + POSE.z[q] * z;
+        }
+        for (int i = 0; i < n; i++) {
+            double dx = HOOP[i * 3 + 3] - HOOP[i * 3], dy = HOOP[i * 3 + 4] - HOOP[i * 3 + 1], dz = HOOP[i * 3 + 5] - HOOP[i * 3 + 2];
+            SEGMENT.origin(HOOP[i * 3] + dx / 2, HOOP[i * 3 + 1] + dy / 2, HOOP[i * 3 + 2] + dz / 2).aim(dx, dy, dz)
+                    .scale(w, w, Math.sqrt(dx * dx + dy * dy + dz * dz) * 1.08);
+            MeshFx.body(BOX, SEGMENT, m, MeshFx.FULL_BRIGHT, out.solid());
+            if (!low) MeshFx.outline(BOX, SEGMENT, MeshFx.outlineWidth(m.outline() * .7f, SEGMENT), Materials.INK, out.ink());
+        }
+    }
+
+    /** Clear ice: pale and bright inside, with small crystals growing out of the bigger parts. */
+    private static void ice(FxMesh mesh, Material m) {
+        if (m == BLACK_ICE) m = CLEAR_ICE;
+        else if (m == DEVIL_ICE) m = FROST;
+        MeshFx.body(mesh, POSE, m, MeshFx.FULL_BRIGHT, out.solid());
+        if (!low) {
+            MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline() * .8f, POSE), Materials.INK, out.ink());
+            MeshFx.glow(mesh, POSE, Materials.argb(.1f, 0xCFF0FF), out.glow());
+        }
+        double big = Math.max(Math.abs(POSE.sx), Math.max(Math.abs(POSE.sy), Math.abs(POSE.sz)));
+        boolean box = mesh == BOX, ball = mesh == ORB || mesh == GEM;
+        ElementFeel.spot(POSE, ball || box ? 0 : .4, ball ? big : big * .4);
+        int seed = parts++;
+        if (low || big < .45 || parts > 14 || !(box || ball)) return;
+        for (int i = 0; i < 4; i++) {
+            double a = hash(seed * 5 + i, 211) * TAU, e = (hash(seed * 5 + i, 212) - .5) * .8, c = Math.cos(a), d = Math.sin(a), k = box ? .5 / Math.max(Math.abs(c), Math.abs(d)) : .9 * Math.sqrt(1 - e * e);
+            double[] at = ICE_AT, to = ICE_TO;
+            for (int q = 0; q < 3; q++) {
+                at[q] = (q == 0 ? POSE.ox : q == 1 ? POSE.oy : POSE.oz) + POSE.x[q] * c * k * POSE.sx + POSE.y[q] * d * k * POSE.sy + POSE.z[q] * e * POSE.sz;
+                to[q] = POSE.x[q] * c + POSE.y[q] * d + POSE.z[q] * (e - .35);
+            }
+            double l = Math.clamp(big * (.3 + .25 * hash(seed + i, 213)), .15, .7);
+            SPUR.origin(at[0], at[1], at[2]).aim(to[0], to[1], to[2]).scale(l * 1.3, l * 1.3, l);
+            MeshFx.body(SPIKE, SPUR, i % 2 == 0 ? FROST : CLEAR_ICE, MeshFx.FULL_BRIGHT, out.solid());
+            MeshFx.outline(SPIKE, SPUR, MeshFx.outlineWidth(.018f, SPUR), Materials.INK, out.ink());
+        }
+    }
+
+    private static final Material FROST = mat("spell_frost", Materials.Tile.ICE, 0xE4F8FF, 0x86C8EC, 0xFFFFFF),
+            CLEAR_ICE = mat("spell_clear_ice", Materials.Tile.ICE, 0xA6E0FA, 0x4F9FD6, 0xE9F8FF);
+    private static final FxPose SPUR = new FxPose();
+    private static final double[] ICE_AT = new double[3], ICE_TO = new double[3];
+
     private static void body(FxMesh mesh, Material m) {
+        if (flows) {
+            running(mesh, m);
+            return;
+        }
+        if (feel == Feel.ICE) {
+            ice(mesh, m);
+            return;
+        }
+        if (feel == Feel.LIGHTNING && mesh == RING) {
+            crackle(m);
+            return;
+        }
         if (!slayer) {
+            double big = Math.max(Math.abs(POSE.sx), Math.max(Math.abs(POSE.sy), Math.abs(POSE.sz)));
+            boolean middle = mesh == ORB || mesh == GEM || mesh == BOX || mesh == RING || mesh == STAR4 || mesh == STAR6;
+            ElementFeel.spot(POSE, middle ? 0 : .4, middle ? big * .6 : big * .3);
             // Every other school keeps the cel-shaded shapes with an ink outline.
             MeshFx.body(mesh, POSE, m, m == Materials.IRON ? out.light() : MeshFx.FULL_BRIGHT, m.translucent() ? out.translucent() : out.solid());
             if (!low) MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline() * .8f, POSE), Materials.INK, out.ink());
@@ -395,15 +546,20 @@ public final class SpellMotions {
         part(mesh, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, dx, dy, dz, 0, w, w, l, m);
     }
 
-    private static final double[] JAG = new double[3 * 12];
+    private static final double[] JAG = new double[16 * 3];
 
     /** A lightning bolt with a solid body, so it also reads against a bright sky, and a hot core. */
     private static void bolt(double x0, double y0, double z0, double x1, double y1, double z1, double w, int seed,
                              Material m) {
         int step = seed * 31 + (int) (age / 2);
         double l = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
-        int n = Math.clamp((int) (l * 1.1), 3, low ? 5 : 9);
+        boolean arc = feel == Feel.LIGHTNING; // real lightning: thinner, with more and sharper kinks
+        int n = Math.clamp((int) (l * (arc ? 1.9 : 1.1)), 3, low ? 5 : arc ? 15 : 9);
         double amp = Math.min(.45, .12 + l * .05);
+        if (arc) {
+            w *= .6;
+            amp *= 1.25;
+        }
         for (int i = 0; i <= n; i++) {
             double t = i / (double) n, e = i == 0 || i == n ? 0 : amp;
             JAG[i * 3] = x0 + (x1 - x0) * t + (hash(step + i, 1) - .5) * 2 * e;
@@ -482,7 +638,15 @@ public final class SpellMotions {
         low = lowFx;
         puffs = 0;
         slayer = look.school().endsWith("_slayer");
-        loose = loose(look);
+        feel = ElementFeel.of(look.school(), look.style());
+        // Water things made by the Water school are still water (a comet, a claw); its words and beasts elsewhere are not.
+        flows = feel.flows() && (!THINGS.contains(look.kind()) || look.school().equals("arcaneguilds:water"))
+                && !look.school().equals("arcaneguilds:animal_soul");
+        rope = flows && (look.kind().equals("tail") || look.kind().equals("serpent") || look.kind().equals("coil"));
+        fog = FOG.contains(look.kind()) || look.kind().equals("tornado");
+        loose = ElementFeel.trails(feel) || loose(look);
+        parts = 0;
+        ElementFeel.begin();
         object = look.kind().equals("flask");
         tint = rgb;
         st = style(look.style());
@@ -507,6 +671,10 @@ public final class SpellMotions {
                     ? Math.min(1, ticks / 4) * Math.min(1, Math.max(0, duration - ticks) / 4 + .05) : 1;
             ground(look, u, atTarget ? 1.5 * look.scale() : Math.max(1.4, size) * look.scale(), k);
         } else forward(look, u, Math.max(1.6, len), look.scale() * grand(look.kind()));
+        if (flows && feel == Feel.WATER && look.kind().equals("breath")) gush(Math.max(1.6, len), look.scale(), u);
+        if (rope) ElementFeel.rope(out, feel, POSE, tint, age, low);
+        if (flows && feel == Feel.FIRE) flames();
+        ElementFeel.ambient(out, feel, tint, age, Math.min(1, (1 - u) * 4), low);
     }
 
     private static final double[] X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1};
@@ -737,7 +905,18 @@ public final class SpellMotions {
                     double w = Math.clamp((u - i * .28) * (n == 1 ? 2.2 : 3), 0, 1);
                     if (w <= 0) continue;
                     double dir = i % 2 == 0 ? 1 : -1, a = dir * tilt * (1 - 2 * w), l = Math.min(len, 5.5) * .95, k = s * left;
-                    double dx = v == 1 ? 0 : Math.sin(a), dy = v == 1 ? Math.sin(tilt * (1 - 1.35 * w)) : .25 * dir * (1 - 2 * w), dz = v == 1 ? Math.cos(tilt * (1 - 1.35 * w)) : Math.cos(a);
+                    boolean down = v == 1 || v == 3;
+                    double dx = down ? 0 : Math.sin(a), dy = down ? Math.sin(tilt * (1 - 1.35 * w)) : .25 * dir * (1 - 2 * w), dz = down ? Math.cos(tilt * (1 - 1.35 * w)) : Math.cos(a);
+                    if (v == 3) { // an axe: a long haft with a broad head at the end
+                        double hx = dx * l * .8, hy = dy * l * .8, hz = dz * l * .8, side = -Math.cos(tilt * (1 - 1.35 * w)), fall = Math.sin(tilt * (1 - 1.35 * w));
+                        bar(ROD, dx * .5, dy * .5 - .1, dz * .5, dx * l * .92, dy * l * .92, dz * l * .92, .16 * k, st.accent);
+                        for (int j = 0; j < 5; j++) // the head fans out toward its edge
+                            part(BLADE, hx, hy, hz, dx * (j - 2) * .28, side + dy * (j - 2) * .28, fall + dz * (j - 2) * .28, 0, 2.2 * k, 1.6 * k, 1.35 * k, j % 2 == 0 ? st.hard : st.accent);
+                        part(FANG, hx, hy, hz, 0, -side, -fall, 0, 1.4 * k, 1.4 * k, .8 * k, st.hard);
+                        for (int j = 1; j < (low ? 2 : 5); j++)
+                            puff(hx, Math.sin(tilt * (1 - 1.35 * w) + j * .16) * l * .85, Math.cos(tilt * (1 - 1.35 * w) + j * .16) * l * .85, .6 * k, 0, j);
+                        continue;
+                    }
                     part(BLADE, dx * .7, dy * .7 - .1, dz * .7, dx, dy, dz, v == 1 ? Math.PI / 2 : 0, 3.0 * k, 3.0 * k, l * left, st.hard);
                     part(BOX, dx * .7, dy * .7 - .1, dz * .7, dx, dy, dz, v == 1 ? Math.PI / 2 : 0, .75 * k, .16 * k, .14 * k, st.accent);
                     for (int j = 0; j < (low ? 3 : 7); j++) { // the arc it leaves behind
@@ -1558,7 +1737,7 @@ public final class SpellMotions {
     // ---- Ground motions: y = 0 is the floor ----
 
     private static void ground(Look look, double u, double r, double hold) {
-        int n = low ? Math.max(3, look.count() / 2) : look.count(), v = look.variant();
+        int n = low ? Math.min(look.count(), Math.max(3, look.count() / 2)) : look.count(), v = look.variant();
         double s = look.scale(), left = Math.min(1, (1 - u) * 4), in = Math.min(1, u * 4);
         switch (look.kind()) {
             case "swift" -> {
@@ -1657,10 +1836,10 @@ public final class SpellMotions {
                     double t = i / (double) n, a = i * 2.2 - age * .75, rr = (.25 + .95 * t) * r * .62;
                     puff(Math.cos(a) * rr, t * h, Math.sin(a) * rr, (.75 + .85 * t) * s * left, a, i);
                 }
-                int bands = low ? 3 : loose ? 7 : 12; // without particles the bands have to close the funnel
+                int bands = low ? 3 : slayer ? 7 : 12; // without particles the bands have to close the funnel
                 for (int i = 0; i < bands; i++) {
                     double t = (i + .5) / bands, rr = (.3 + .95 * t) * r * .66;
-                    part(v == 1 || !loose ? CRES : THIN_CRES, 0, t * h, 0, Math.sin(-age * .7 + i * 1.7), 0, Math.cos(-age * .7 + i * 1.7), .12, rr * left, 1.3 * s, rr * left, mat(i));
+                    part(v == 1 || !slayer ? CRES : THIN_CRES, 0, t * h, 0, Math.sin(-age * .7 + i * 1.7), 0, Math.cos(-age * .7 + i * 1.7), .12, rr * left, 1.3 * s, rr * left, mat(i));
                 }
                 if (v == 1) for (int i = 0; i < (low ? 3 : 7); i++) { // ice caught in the wind
                     double a = i * 1.3 - age * .6, t = (i + .5) / 7;
