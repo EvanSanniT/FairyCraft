@@ -797,7 +797,8 @@ public final class SpellMotions {
                     double side = n == 1 ? 0 : (hash(i, 5) - .5) * 1.5, rise = n == 1 ? -.1 : (hash(i, 6) - .5) * 1.1 - .1;
                     double z = .5 + (len - .5) * w, x = side + Math.sin(tilt) * 1.8 * (1 - w);
                     double keep = n == 1 ? left : Math.clamp((1.25 - (u * 1.35 - i * .7 / n) * 1.1) * 1.4, 0, 1);
-                    knuckles(x, rise, z, s * keep, tilt * (1 - w), i);
+                    if (v == 3) beastFist(x, rise, z, s * keep, i);
+                    else knuckles(x, rise, z, s * keep, tilt * (1 - w), i);
                     streaks(x, rise, z, 0, 0, 1, (n == 1 ? 1 : .6) * s * keep);
                     int trail = low ? 2 : n == 1 ? 6 : 2;
                     for (int j = 1; j <= trail; j++)
@@ -1715,6 +1716,20 @@ public final class SpellMotions {
             plate(PLATE, Math.sin(a) * 1.7 * s, -1.2, Math.cos(a) * 1.2 * s - 1.0 * s, a, -.08, .95 * s, h, 1.0 * s, i % 2 == 0 ? st.hard : st.accent);
             if (!low || i % 2 == 0) puff(Math.sin(a) * 1.75 * s, -1.0 + ((i * .37 + age * .04) % 1) * h, Math.cos(a) * 1.25 * s - .9 * s, .5 * s * k, 0, i);
         }
+    }
+
+    /** v 3 of the fist: a beast's round, clenched hand on a thick forearm, not a block. */
+    private static void beastFist(double x, double y, double z, double s, int i) {
+        if (s < .05) return;
+        part(ROD, x, y, z - .15 * s, 0, .05, -1, 0, .3 * s, .3 * s, .8 * s, st.accent);
+        part(ORB, x, y, z + .05 * s, 0, 0, 1, 0, .52 * s, .46 * s, .42 * s, st.hard);
+        for (int k = 0; k < 4; k++) {
+            double off = (k - 1.5) * .23 * s, back = Math.abs(k - 1.5) * .06 * s;
+            part(ORB, x + off, y + .14 * s, z + .34 * s - back, 0, 0, 1, 0, .15 * s, .17 * s, .17 * s, st.accent);
+            part(ORB, x + off, y - .12 * s, z + .32 * s - back, 0, 0, 1, 0, .13 * s, .14 * s, .14 * s, st.hard);
+        }
+        part(ORB, x + .3 * s, y - .28 * s, z + .2 * s, -.6, 0, 1, 0, .15 * s, .13 * s, .25 * s, st.accent);
+        puff(x, y + .3 * s, z - .3 * s, .7 * s, 0, i);
     }
 
     /** A blocky dragon fist: palm, four knuckles and a thumb. */

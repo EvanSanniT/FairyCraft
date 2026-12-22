@@ -397,7 +397,7 @@ final class AutoBench {
 
         // Phase 4 Part 7 review mode: Beast Soul (beast) contact sheets (release + impact).
         if ("1".equals(System.getenv("FC_BENCH_LOOKS_BEAST"))) {
-            Predicate<MoveDef> beast = move -> com.arcaneguilds.magic.client.fx.BeastShapes.SPECS.containsKey(move.id());
+            Predicate<MoveDef> beast = move -> com.arcaneguilds.magic.kit.BeastLookTable.LOOKS.containsKey(move.id());
             jobs.add(new Job("p7-beast", "hero", () -> LookBench.catalog(root.resolve("p7-beast"), beast)));
         }
 

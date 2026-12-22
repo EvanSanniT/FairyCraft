@@ -29,7 +29,7 @@
     "already_hint": "Already in Forest Vulcan Soul. Press V to let it go."
   },
   "fx": {
-    "preset": "arcaneguilds:forest_vulcan_full",
+    "preset": "arcaneguilds:beast_takeover",
     "seal": "beast",
     "tint": "#6A9A4A"
   },
