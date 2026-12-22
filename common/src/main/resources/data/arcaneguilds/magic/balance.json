@@ -165,6 +165,14 @@
       "arcaneguilds:shadow_dragon_slayer": { "arcaneguilds:script_magic": 1.05, "arcaneguilds:seith_magic": 1.02 },
       "arcaneguilds:sky_dragon_slayer": { "arcaneguilds:wind": 1.03 },
       "arcaneguilds:sky_god_slayer": { "arcaneguilds:wind": 1.08 }
+    },
+    "slayer_edges_prestige": {
+      "arcaneguilds:fire_god_slayer": { "arcaneguilds:fire": 1.06 },
+      "arcaneguilds:ice_devil_slayer": { "arcaneguilds:ice_make": 1.1 },
+      "arcaneguilds:lightning_dragon_slayer": { "arcaneguilds:lightning": 1.17 },
+      "arcaneguilds:lightning_god_slayer": { "arcaneguilds:lightning": 1.33 },
+      "arcaneguilds:sky_god_slayer": { "arcaneguilds:wind": 1.11 },
+      "arcaneguilds:white_dragon_slayer": { "arcaneguilds:celestial_spirit": 1.08 }
     }
   }
 }

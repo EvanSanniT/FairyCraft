@@ -182,7 +182,47 @@ public final class Stats {
     }
 
     public static double maxHealth(MagicData d, PowerConfig power, StatsConfig cfg) {
-        return d != null && d.hasChosen() ? maxHealth(true, d.stat(Stat.HEALTH), power, cfg) : 20.0;
+        return d != null && d.hasChosen() ? maxHealth(d::stat, d.prestige(), power, cfg) : 20.0;
+    }
+
+    /**
+     * True once every stat also helps a mage hit or last (Evan, Dec 22): from the prestige where players place their own
+     * points, Focus and Strength add a little spell damage, Mana and Speed add a little health, and health has no cap.
+     * Without it, Health, Defense and Magic Power won 99% of even bot duels. Below that prestige nothing changes,
+     * because the schools' PvP dials are tuned for the plain stats.
+     */
+    public static boolean everyStatFights(int prestige, StatsConfig cfg) {
+        return prestige >= (cfg == null ? StatsConfig.DEFAULT : cfg).manualPrestige();
+    }
+
+    /** A chosen mage's total health from all of their points. It can pass {@link #GAME_HEALTH_CAP}. */
+    public static double maxHealth(ToIntFunction<Stat> points, int prestige, PowerConfig power, StatsConfig cfg) {
+        if (!everyStatFights(prestige, cfg)) return maxHealth(true, points.applyAsInt(Stat.HEALTH), power, cfg);
+        PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return p.mageMaxHealth() + Math.max(0, points.applyAsInt(Stat.HEALTH)) * c.healthPerPoint()
+                + Math.max(0, points.applyAsInt(Stat.ETHERNANO)) * c.ethernanoHealthPerPoint()
+                + Math.max(0, points.applyAsInt(Stat.SPEED)) * c.speedHealthPerPoint();
+    }
+
+    /** The most health Minecraft lets anything have. */
+    public static final double GAME_HEALTH_CAP = 1024;
+
+    /**
+     * How many points of {@link #maxHealth} each point of the player's Minecraft health stands for: 1 up to the game's
+     * cap, more past it. Damage taken is divided by it, so health keeps growing for as long as the points do.
+     */
+    public static double healthScale(MagicData d) {
+        return d == null || !d.hasChosen() ? 1 : Math.max(1, maxHealth(d, Power.config(), config()) / GAME_HEALTH_CAP);
+    }
+
+    /** Spell damage multiplier from all of a mage's points; {@code gear} is extra Magic Power from armour. */
+    public static float spellMultiplier(ToIntFunction<Stat> points, int gear, int prestige, StatsConfig cfg) {
+        float power = magicPowerMultiplier(pointsWithGear(points.applyAsInt(Stat.MAGIC_POWER), gear), cfg);
+        if (!everyStatFights(prestige, cfg)) return power;
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return power + (float) (Math.max(0, points.applyAsInt(Stat.FOCUS)) * c.focusSpellPerPoint()
+                + Math.max(0, points.applyAsInt(Stat.STRENGTH)) * c.strengthSpellPerPoint());
     }
 
     /**
@@ -239,7 +279,7 @@ public final class Stats {
     public static float magicPowerMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? magicPowerMultiplier(pointsWithGear(d.stat(Stat.MAGIC_POWER), Armour.magicPower(player)), config()) : 1.0f;
+        return d != null && d.hasChosen() ? spellMultiplier(d::stat, Armour.magicPower(player), d.prestige(), config()) : 1.0f;
     }
 
     /** Ethernano recovery rate multiplier from Focus ({@code 1 + pts * 0.01}). */
@@ -355,6 +395,28 @@ public final class Stats {
     /** Human-readable effect description for HUD & Character tab hover tooltips. */
     public static String describe(Stat stat, int points) {
         return describe(stat, points, config(), Power.config());
+    }
+
+    /** The same, with what the stat also gives from Prestige III ({@link #everyStatFights}). */
+    public static String describe(Stat stat, int points, int prestige) {
+        return describe(stat, points, prestige, config(), Power.config());
+    }
+
+    public static String describe(Stat stat, int points, int prestige, StatsConfig cfg, PowerConfig power) {
+        String plain = describe(stat, points, cfg, power);
+        if (stat == null || !everyStatFights(prestige, cfg)) return plain;
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
+        int pts = Math.max(0, points);
+        return switch (stat) {
+            case FOCUS -> plain + ", spells +" + pct(pts * c.focusSpellPerPoint() * 100.0) + " %";
+            case STRENGTH -> plain + ", spells +" + pct(pts * c.strengthSpellPerPoint() * 100.0) + " %";
+            case ETHERNANO -> plain + ", +" + shown(p, pts * c.ethernanoHealthPerPoint()) + " max HP";
+            case SPEED -> plain + ", +" + shown(p, pts * c.speedHealthPerPoint()) + " max HP";
+            // Other stats add health too, so a total from Health alone would be wrong here.
+            case HEALTH -> "Health " + pts + ": +" + shown(p, pts * c.healthPerPoint()) + " max HP";
+            default -> plain;
+        };
     }
 
     public static String describe(Stat stat, int points, StatsConfig cfg) {

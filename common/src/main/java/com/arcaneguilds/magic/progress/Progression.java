@@ -240,7 +240,7 @@ public final class Progression {
         Power.syncAttributes(player);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal("Prestige "
                 + MageRank.prestigeRoman(next) + ": back to level 1, and your spells hit harder."
-                + (next == Stats.config().manualPrestige() ? " You now place your own stat points." : "")), false);
+                + (next == Stats.config().manualPrestige() ? " You now place your own stat points, and every stat helps you hit harder or last longer." : "")), false);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, true);
         com.arcaneguilds.magic.SecondOrigin.prestiged(player, next);  // step 4.8: release / title card
@@ -278,7 +278,7 @@ public final class Progression {
             for (Stat st : Stat.values()) {
                 int up = d.stat(st) - before.getOrDefault(st, 0);
                 if (up <= 0) continue;
-                String now = Stats.describe(st, d.stat(st));
+                String now = Stats.describe(st, d.stat(st), d.prestige());
                 int colon = now.indexOf(": ");
                 line.append(" · ").append(st.title).append(" +").append(up);
                 if (colon >= 0) line.append(" (").append(now.substring(colon + 2)).append(")");
