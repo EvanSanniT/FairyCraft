@@ -117,7 +117,7 @@ Use a Java 21 JDK and the checked-in wrapper. Run `./gradlew build` (Windows: `g
 - `fabric/build/libs/arcaneguilds-fabric-0.8.2.jar`
 - `neoforge/build/libs/arcaneguilds-neoforge-0.8.2.jar`
 
-Use the JAR matching your loader with Architectury API 13.0.8 for that loader. Fabric also requires Fabric API 0.116.19+1.21.1. Each player and server should use matching builds. Registry IDs, the schema-1 attachment, Ledger controls and the existing guild jobs carry forward from 0.8.0.
+Use the JAR matching your loader with Architectury API 13.0.11 for that loader. Fabric also requires Fabric API 0.116.19+1.21.1. Each player and server should use matching builds. Registry IDs, the schema-1 attachment, Ledger controls and the existing guild jobs carry forward from 0.8.0.
 
 Run `./gradlew :neoforge:runGameTestServer` for the in-world suite. It prepares a disposable flat world containing Bellwake under `neoforge/build/gametest` on every run. Use `:fabric:runServer` or `:neoforge:runServer` for a persistent development world, and the corresponding `runClient` task for the client. Launch directories are `run-server/` and `run-client/` inside each loader module. Keep a backup before opening a previous release's world.
 

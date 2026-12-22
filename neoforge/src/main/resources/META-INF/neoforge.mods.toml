@@ -95,6 +95,6 @@ config="arcaneguilds.neoforge.mixins.json"
 [[dependencies.arcaneguilds]]
 modId="architectury"
 type="required"
-versionRange="[13.0.8,14)"
+versionRange="[13.0.11,14)"
 ordering="AFTER"
 side="BOTH"
