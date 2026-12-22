@@ -19,6 +19,7 @@ public final class Welcome {
             "",
             "Grow: every spell hit and kill gives XP. Ranks go D (Lv 1), C (50), B (60), A (70), S (85); at Lv 100 you can prestige.",
             "Guilds: /guild create <name> founds one (the first 4 are Founding Guilds). Request boards give daily jobs.",
+            "Trade: /ah opens the auction house. Hold an item and type /ah sell <price> to sell it.",
             "Every week: /bounty shows the hunt everyone can finish for Jewel and XP.",
             "Lost Magic (Dragon, God and Devil Slayers and more) is found in the world, very rarely, and only once per place.",
             "Realms: the Anima Gate to Edolas (Lv 20), the Celestial Spirit World (Celestial mages with a gold key), "
