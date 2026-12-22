@@ -701,6 +701,11 @@ public final class SpellMotions {
         ElementFeel.ambient(out, feel, tint, age, fade, low);
     }
 
+    /** Turns the space the parts are placed in, for something that faces another way. */
+    static void frame(Frame f) {
+        fr = f;
+    }
+
     /** The two materials of the style being drawn. */
     static Material hard() {
         return st.hard;

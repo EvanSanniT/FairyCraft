@@ -67,6 +67,28 @@ class FormLooksTest {
         }
     }
 
+    /** The movement spells share five moves, so what they leave behind has to be the school's own. */
+    @Test
+    void everySchoolDodgesInItsOwnElement() {
+        String[] schools = {"fire", "water", "wind", "ice_make", "lightning", "earth", "gravity_sword", "heavenly_body", "card_magic",
+                "solid_script", "script_magic", "seith_magic", "sensory_link", "guns_magic", "crash", "arc_of_embodiment", "edolas_staves",
+                "memory_make", "arc_of_time", "teleport", "high_speed", "animal_soul", "demon", "titan", "celestial_spirit",
+                "fire_dragon_slayer", "sky_god_slayer", "iron_dragon_slayer", "ice_devil_slayer", "white_dragon_slayer"};
+        for (String school : schools)
+            for (String kind : new String[] {"dash", "blink", "slide", "glide", "back"})
+                for (double age = 1; age < 11; age += 2) {
+                    String what = school + " " + kind + " at " + age;
+                    Counter full = new Counter(), low = new Counter(), first = new Counter();
+                    DodgeShapes.draw(full, frame(), "arcaneguilds:" + school, kind, 0x7FB0E0, 5, age, 12, 7, false, false);
+                    DodgeShapes.draw(low, frame(), "arcaneguilds:" + school, kind, 0x7FB0E0, 5, age, 12, 7, true, false);
+                    DodgeShapes.draw(first, frame(), "arcaneguilds:" + school, kind, 0x7FB0E0, 5, age, 12, 7, false, true);
+                    assertTrue(full.count > 0, what + " draws nothing");
+                    assertTrue(full.count <= MAX_VERTICES, what + " draws " + full.count + " vertices");
+                    assertTrue(low.count <= full.count, what + " costs more on low effects");
+                    if (age < 7) assertTrue(first.count > 0, what + " can't be seen by the mage");
+                }
+    }
+
     @Test
     void everyCreatureBringsItsElementAndItsOwnBurst() {
         for (String slug : SoulShapes.SLUGS) assertNotNull(FormAura.of(SoulShapes.PREFIX + slug), slug + " has no feel");

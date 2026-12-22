@@ -139,16 +139,12 @@ public final class MoveShapes {
      * leading edge and a spray ribbon behind it.
      */
     public static void waterSlicer(FxTarget out, Frame fr, double z, double age, int light) {
-        Materials.Material mat = Materials.WATER;
-        FxMesh blade = Primitives.crescent(.62, 1.05, .3, .1, 10);
         for (int k = -1; k <= 1; k++) {
             double x = k * .9, y = -.95 + .05 * Math.sin(age * .8 + k), zz = z - Math.abs(k) * .25;
             if (zz < .2) continue;
             fr.at(x, y, zz, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(1);
-            cel(out, blade, mat, light, true);
-            POSE.scale(1, 1.6, 1);
-            MeshFx.glow(blade, POSE, Materials.argb(.35f, 0xAAFCF0), out.glow());
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.8, 1, .8);
+            ElementFeel.stream(out, ElementFeel.Feel.WATER, POSE, ElementFeel.Flow.ARC, 0, 1.25, .26, .2, 0x3A9CF0, k == 0, age, k + 2, false);
             ribbon(out, fr, x, y, zz, Math.min(zz, 1.4), .5, 0x3FAAFF, .6f);
         }
     }
@@ -224,16 +220,16 @@ public final class MoveShapes {
      * streaks off the tips. The server sends Storm Shred's two pulses as two strikes, so one each.
      */
     public static void stormShred(FxTarget out, Frame fr, double z, double age, int blades, int light) {
-        Materials.Material mat = Materials.WIND;
-        FxMesh blade = Primitives.crescent(.5, 1.15, .24, .07, 10);
         for (int k = 0; k < blades; k++) {
             double zz = z - k * 1.1;
             if (zz < .25) continue;
             double s = k == 0 ? 1 : .8, roll = 1.25 + k * .5;
             fr.at(0, -.1, zz, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(s);
-            cel(out, blade, mat, light, true);
-            MeshFx.glow(blade, POSE, Materials.argb(.3f, 0xE0FFAF), out.glow());
+            for (int layer = 0; layer < 2; layer++) { // an outer blade of air with a brighter one riding inside it
+                double r = (1.15 - layer * .3) * s;
+                POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(r, 1, r);
+                ElementFeel.stream(out, ElementFeel.Feel.WIND, POSE, ElementFeel.Flow.ARC, 0, 1.3, .34 * s, .26 * s, 0xBDE8D0, layer == 1, age, k * 2 + layer, false);
+            }
             for (int tip = -1; tip <= 1; tip += 2) {
                 double tx = Math.cos(roll) * tip * .45 * s, ty = -Math.sin(roll) * tip * .45 * s;
                 ribbon(out, fr, tx, -.1 + ty, zz - .25 * s, Math.min(zz, 1.1), .1, 0xC4EBCC, .7f);

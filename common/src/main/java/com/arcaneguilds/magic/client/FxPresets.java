@@ -1494,16 +1494,12 @@ final class FxPresets {
         reg(id, Materials.WIND, Mark.SPLASH, Pose.PALM_THRUST)
                 .duration(12).benchRange(5)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (!tell) {
-                        LedgerEffects.vec(m.origin(), p1);
-                        LedgerEffects.vec(m.at(0, 0, Math.max(1.5, len)), p2);
-                        int rgb = tint(d, t, u, 0x99D8FF);
-                        Step312bShapes.dodgeTrail(m.canvas(), p1, p2, u * t.duration(), t.duration(),
-                                style, rgb, m.canvas().light());
-                        var school = d == null ? null : com.arcaneguilds.magic.School.find(d.school());
-                        Step312bShapes.dodgeFlair(m.canvas(), p1, p2, u, d == null ? null : d.element(),
-                                school != null && school.lostMagic, rgb, lowFx);
-                    }
+                    if (tell) return;
+                    var mc = net.minecraft.client.Minecraft.getInstance();
+                    boolean first = mc.player != null && mc.player.getId() == t.owner() && mc.options.getCameraType().isFirstPerson();
+                    com.arcaneguilds.magic.client.fx.DodgeShapes.draw(m.canvas(), LedgerEffects.frame(m, 0, -1, 0),
+                            d == null ? "arcaneguilds:wind" : d.school(), style, tint(d, t, u, 0x99D8FF),
+                            Math.max(1.5, len), u * t.duration(), t.duration(), t.stamp(), lowFx, first);
                 });
     }
 
