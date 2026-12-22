@@ -98,6 +98,8 @@ public record Fighter(String school, double health, double mana, double regen, d
         boolean shot = false;
         if (s.strikes()) {
             double strength = Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial;
+            // Prestige and the attacker edge only count for spells, not for gun shots.
+            double shotPower = Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), stats) * dial;
             strike = (FIST + power.fistBonusVsPlayers()) * strength;
             // The strongest common weapon this magic can draw, if it uses weapons at all.
             for (var entry : school.arsenal()) {
@@ -105,7 +107,7 @@ public record Fighter(String school, double health, double mana, double regen, d
                 var w = weapons.kinds().get(entry.weapon().kind());
                 if (w == null) continue;
                 boolean shoots = entry.weapon().kind().ranged();
-                double hit = w.damage() * (shoots ? damage : strength * comboAverage(w));
+                double hit = w.damage() * (shoots ? shotPower : strength * comboAverage(w));
                 if (hit * 20 / w.cooldown() <= strike * 20 / ticks) continue;
                 strike = hit;
                 ticks = w.cooldown();

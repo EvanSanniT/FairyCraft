@@ -11,7 +11,7 @@ player must be able to beat a Slayer. No global nerfs. Tanks keep the 25% and pa
 - [ ] B3 `pvp_dials` in `balance.json` done. Left, after look PRs 196 and 201 to 204 merge: every damaging Solid Script
       spell is tagged fire (even Water and Oil), so Fire Slayers eat them all; retag to script
 - [ ] B4 three non-element spells each for Wind, Fire, Lightning, Ice-Make; Script and Seith have the same problem (names go to Evan first)
-- [ ] B5 fair `/duel` option, real power on challenges, no PvP rewards for beating someone far weaker
+- [x] B5 `/duel fair`, real power on challenges, no XP or recorded win against someone far weaker (`FairDuel`, `RealPower`)
 - [ ] B6 ten matchups for Evan and Brad, plus the Prestige III free-stat check
 
 Gradle can't run in the cloud container (Maven hosts blocked), so CI is the build. `FairFightsRulesTest` writes

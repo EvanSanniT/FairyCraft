@@ -220,8 +220,11 @@ public final class Power {
                 }
             }
         }
-        if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker)
+        if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker) {
             amount *= pvpDial(attacker, hurt);
+            var fair = com.arcaneguilds.land.Duels.fairTerms(attacker, hurt);
+            if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
+        }
         return new IncomingResult(amount, fistHit, fistMonster);
     }
 
