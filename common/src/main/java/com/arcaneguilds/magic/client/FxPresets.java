@@ -263,14 +263,15 @@ final class FxPresets {
                 .groundSeal().duration(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.form(m, d, true);
+                    if (LedgerEffects.takeOver(m.canvas(), d, LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), lowFx)) return;
                     com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(canvas,
-                            LedgerEffects.frame(LedgerEffects.basis(canvas,
-                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            elapsed, LedgerEffects.low());
+                    var at = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    if (LedgerEffects.takeOver(canvas, d, at, elapsed, 20, LedgerEffects.low())) return true;
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(canvas, at, elapsed, LedgerEffects.low());
                     return true;
                 });
 
@@ -278,14 +279,15 @@ final class FxPresets {
                 .groundSeal().duration(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.form(m, d, true);
+                    if (LedgerEffects.takeOver(m.canvas(), d, LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), lowFx)) return;
                     com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(canvas,
-                            LedgerEffects.frame(LedgerEffects.basis(canvas,
-                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            elapsed, LedgerEffects.low());
+                    var at = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    if (LedgerEffects.takeOver(canvas, d, at, elapsed, 20, LedgerEffects.low())) return true;
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(canvas, at, elapsed, LedgerEffects.low());
                     return true;
                 });
 
@@ -293,14 +295,15 @@ final class FxPresets {
                 .groundSeal().duration(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.form(m, d, true);
+                    if (LedgerEffects.takeOver(m.canvas(), d, LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), lowFx)) return;
                     com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(canvas,
-                            LedgerEffects.frame(LedgerEffects.basis(canvas,
-                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            elapsed, LedgerEffects.low());
+                    var at = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    if (LedgerEffects.takeOver(canvas, d, at, elapsed, 20, LedgerEffects.low())) return true;
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(canvas, at, elapsed, LedgerEffects.low());
                     return true;
                 });
 
