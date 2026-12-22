@@ -122,10 +122,11 @@ final class SpellHud {
         bar(g, x, y0 - 8, blockW, mana, max, selectedCost, fx, now);
         boolean dodgeBeside = dpos != null && dpos[0] >= x + blockW;
         boolean framed = formFrame(g, x, y0, blockW, rows, mana, now, dodgeBeside ? dpos[0] - 1 : g.guiWidth());
-        // Drawn last so the Mana bar and the form frame never cover them.
-        int tagY = y0 - (framed ? 28 : 19);
+        // Drawn last so the Mana bar and the form frame never cover them. The tag is wider than a slot, so
+        // neighbours that level up together sit at two heights.
+        int tagY = y0 - (framed ? 33 : 19);
         for (int i = 0; i < n; i++)
-            if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY, levelUntil[i] - now);
+            if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY - i % 2 * 7, levelUntil[i] - now);
         // Evan (Dec 13): Memory Copy's stored spell, named in its own colour over the bar.
         MoveDef held = mc.player == null ? null : LedgerEffects.memory(mc.player.getId());
         if (held != null) {
