@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:thunder_crack",
     "seal": "lightning"
   },
   "element": "lightning",

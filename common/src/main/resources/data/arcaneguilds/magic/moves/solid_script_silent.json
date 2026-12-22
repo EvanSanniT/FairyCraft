@@ -24,7 +24,7 @@
     "slow_ticks": 20
   },
   "fx": {
-    "preset": "arcaneguilds:human_possession",
+    "preset": "arcaneguilds:solid_script_silent",
     "seal": "solid_script"
   },
   "element": "fire",

@@ -22,7 +22,7 @@
     "knockback": 0.3
   },
   "fx": {
-    "preset": "arcaneguilds:ice_devils_zeroth_destruction_fist",
+    "preset": "arcaneguilds:arc_of_time_stop",
     "seal": "script_magic",
     "tint": "#E8B253",
     "ring_tint": "#C1E2FF"

@@ -22,7 +22,7 @@
     "effects": "slowness:25:0"
   },
   "fx": {
-    "preset": "arcaneguilds:gravity_meteor",
+    "preset": "arcaneguilds:maguilty_rain",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

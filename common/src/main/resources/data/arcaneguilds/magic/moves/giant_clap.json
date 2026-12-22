@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:giant_clap",
     "seal": "titan"
   },
   "element": "physical",

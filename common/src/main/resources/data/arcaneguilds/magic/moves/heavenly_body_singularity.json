@@ -22,7 +22,7 @@
     "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:moon_flash",
+    "preset": "arcaneguilds:heavenly_body_singularity",
     "seal": "heavenly_body"
   },
   "element": "celestial",

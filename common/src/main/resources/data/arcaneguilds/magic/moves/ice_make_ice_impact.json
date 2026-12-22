@@ -22,7 +22,7 @@
     "duration_ticks": 16
   },
   "fx": {
-    "preset": "arcaneguilds:water_nebula",
+    "preset": "arcaneguilds:ice_make_ice_impact",
     "seal": "ice_make"
   },
   "element": "ice",

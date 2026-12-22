@@ -22,7 +22,7 @@
     "pin": true
   },
   "fx": {
-    "preset": "arcaneguilds:luminous_minutes",
+    "preset": "arcaneguilds:memory_make_shadow_bind",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#FFF2AD"

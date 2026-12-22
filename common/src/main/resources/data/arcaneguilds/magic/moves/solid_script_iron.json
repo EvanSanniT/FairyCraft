@@ -21,7 +21,7 @@
     "knockback": 0.4
   },
   "fx": {
-    "preset": "arcaneguilds:solid_script_fire",
+    "preset": "arcaneguilds:solid_script_iron",
     "seal": "solid_script",
     "tint": "#9AA3AD"
   },

@@ -23,7 +23,7 @@
     "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:direct_line_pitfall",
     "seal": "teleport"
   },
   "element": "spatial",

@@ -25,7 +25,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_pain",
+    "preset": "arcaneguilds:sensory_link",
     "seal": "sensory_link",
     "tint": "#3FC7B0"
   },

@@ -15,7 +15,7 @@ public final class SpellLookTables {
 
     private static Map<String, Look> all() {
         var looks = new LinkedHashMap<String, Look>();
-        for (var table : List.of(SlayerLookTable.LOOKS, SoulLookTable.LOOKS, HolderLookTable.LOOKS)) looks.putAll(table);
+        for (var table : List.of(SlayerLookTable.LOOKS, SoulLookTable.LOOKS, BeastLookTable.LOOKS, HolderLookTable.LOOKS, CasterLookTable.LOOKS)) looks.putAll(table);
         return Collections.unmodifiableMap(looks);
     }
 }

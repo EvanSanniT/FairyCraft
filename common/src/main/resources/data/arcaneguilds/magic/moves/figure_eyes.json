@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:figure_eyes",
     "seal": "seith_magic"
   },
   "element": "dark",

@@ -32,20 +32,34 @@ class ParticlesFirstTest {
         }
     }
 
-    /** Evan (Dec 22): particles are for Slayer magic. Any other school only gets them when its element is smoke or fire. */
+    /**
+     * Evan (Dec 22): every spell has to feel like its own element. Water, wind and fire are the element itself, running;
+     * every other school keeps its solid shapes, with only its own kind of loose bits round them.
+     */
     @Test
-    void otherSchoolsOnlyUseParticlesWhereTheSpellNeedsThem() {
-        var solidStuff = java.util.Set.of("fur", "feather", "scale", "shell", "stone", "bone", "brass", "water", "spirit", "iron");
+    void otherSchoolsFeelLikeTheirElement() {
         var frame = new MoveShapes.Frame().set(3, -1, 4, new double[] {-1, 0, 0}, new double[] {0, 1, 0},
                 new double[] {0, 0, 1});
         for (var look : com.arcaneguilds.magic.kit.SpellLookTables.ALL.values()) {
             if (look.school().endsWith("_slayer")) continue;
-            var seen = new Counter();
-            for (int tick = 2; tick < 16; tick += 2)
+            var feel = ElementFeel.of(look.school(), look.style());
+            assertNotEquals(ElementFeel.Feel.NONE, feel, look.id() + " has no element feel");
+            Counter seen = new Counter(), cheap = new Counter();
+            int most = 0;
+            for (int tick = 2; tick < 16; tick += 2) {
+                int before = seen.solid + seen.flames;
                 SpellMotions.draw(seen, frame, look, false, 7, 3, tick, 18, 0x80A0FF, false, false);
-            boolean fog = java.util.Set.of("breath", "cloud", "cloudshot", "gate").contains(look.kind());
-            if (!fog) assertTrue(seen.solid > 0, look.id() + " has no solid shape");
-            if (!fog && solidStuff.contains(look.style())) assertEquals(0, seen.flames, look.id() + " draws particles it does not need");
+                most = Math.max(most, seen.solid + seen.flames - before);
+                SpellMotions.draw(cheap, frame, look, false, 7, 3, tick, 18, 0x80A0FF, true, false);
+            }
+            assertTrue(seen.flames > 0, look.id() + " has nothing of its element round it");
+            boolean fog = java.util.Set.of("breath", "cloud", "cloudshot").contains(look.kind());
+            if (!fog && !feel.flows()) assertTrue(seen.solid > 0, look.id() + " has no solid shape");
+            assertTrue(most <= MAX_VERTICES, look.id() + " draws " + most + " vertices in one frame");
+            assertTrue(cheap.solid + cheap.flames <= seen.solid + seen.flames, look.id() + " costs more on low effects: " + (cheap.solid + cheap.flames) + " against " + (seen.solid + seen.flames));
         }
     }
+
+    /** Well under the biggest Slayer looks (about 36,000), so the element touches stay inside the frame budget. */
+    private static final int MAX_VERTICES = 25000;
 }

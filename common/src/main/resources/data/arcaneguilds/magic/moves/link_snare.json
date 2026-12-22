@@ -24,7 +24,7 @@
     "effects": "weakness:100:0,slowness:100:1"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_fear",
+    "preset": "arcaneguilds:link_snare",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

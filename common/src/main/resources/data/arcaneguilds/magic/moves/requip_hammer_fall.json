@@ -22,7 +22,7 @@
     "slow_amp": 0
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:requip_hammer_fall",
     "seal": "sword_magic"
   },
   "element": "physical",
