@@ -35,6 +35,9 @@ How often each school beats its Slayer at even level, when it brings these spell
 The bots ignore ranks, so the Level 1 column shows the numbers only: a real mage opens these at ranks C to A.
 
 Over all 703 pairs, 17, 25 and 18 are still lopsided (one side wins over 75%) at Levels 1, 50 and 100. The worst are Slayers
-of the same element against each other and Demon against the Shadow Dragon Slayer (1%), which has this same problem.
+of the same element against each other and Demon against the Shadow Dragon Slayer (1%). That 1% is mostly a limit of the bots:
+they never transform, and Demon's forms have 27 pool spells a Shadow Dragon can't eat (fire, poison, earth, lightning).
+Celestial Spirit against the White Dragon Slayer (about 12%) is similar: bots don't summon spirits, and Lucy Kick, Taurus and
+Aquarius already can't be eaten. Neither gets new spells before the playtest.
 
 Data comes from `tools/data/answers_b4.py`; `AnswerSpellsTest` guards the rules.
