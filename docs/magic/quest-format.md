@@ -138,6 +138,26 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - Hidden givers (`"hidden": true` in `quest_npcs`) never get a "!" or "?" and are never pointed at; players find them by exploring. Brad places each one at its landmark: `mountain_cave_hermit`, `sunken_shrine_priestess`, `lost_exceed_scout`, `caravan_ghost`, `dragon_grave_watcher`, `swamp_hag_of_the_reeds` (chapter `hidden_paths`).
 - Landmark place ids (spawn-only, set with `/fc quest place <id> <radius>` once Brad builds them): `old_guild_hall_ruins`, `abandoned_lacrima_mine`, `dragon_grave`, `fallen_rune_tower`, `exceed_lookout`, `dark_guild_hideout`, `moonlit_shrine`, `wizards_crater`, plus `lighthouse_point`.
 
+## Private story battle arenas (`quest_arenas/`)
+
+Story-chapter `defeat` steps whose `at` place has a file at `common/src/main/resources/data/arcaneguilds/quest_arenas/<place_id>.json` run inside private copies in the `arcaneguilds:story` dimension (16 slots max, 1,024 blocks apart along X, built incrementally with a per-tick budget so the server never stalls past 50 ms). Places without an arena file, side quests, job board, dailies, weeklies, events, and trials stay in the shared world unchanged.
+
+```json
+{
+  "title": "Mt. Hakobe Ice Cave",
+  "structure": "arcaneguilds:story/hakobe_cave",
+  "player_spawn": [28, 5, 44],
+  "boss_spawn": [28, 5, 18],
+  "minion_spawns": [[20, 5, 22], [36, 5, 22]],
+  "time_of_day": 15000,
+  "version": 1
+}
+```
+
+- All spawns are offsets inside the structure (`<= 64 x 40 x 64`) and must sit on solid ground with 3 free air blocks above.
+- `StoryArenas.validateStructures` reports missing `.nbt` files, oversized structures, and out-of-bounds spawns.
+- Bumping `version` makes the next battle in a slot rebuild its arena.
+
 ## Not built yet (after step 4.3)
 
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.

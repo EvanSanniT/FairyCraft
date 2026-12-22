@@ -30,6 +30,11 @@ public final class ClientPayloads {
     public static int questMark(String person) {
         return person == null ? 0 : state.getCompound("quest_marks").getInt(person);
     }
+
+    /** Part 1/2B: 1 when a live story battle warp stands here, 2 when a boss/miniboss rematch is unlocked, else 0. */
+    public static int storyWarpMode(String placeId) {
+        return placeId == null ? 0 : state.getCompound("story_warps").getInt(placeId);
+    }
     static long syncedAt;
     static boolean open;
     private static long sequence;

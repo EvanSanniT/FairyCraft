@@ -263,6 +263,9 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC,
                 com.arcaneguilds.quest.client.QuestNpcRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.STORY_WARP,
+                com.arcaneguilds.quest.client.StoryWarpRenderer::new);
         // Step T1.4: the gate demons are box models (Evan, Dec 16: the blocky look); the fx pass adds their glows.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.GATE_DEMON,

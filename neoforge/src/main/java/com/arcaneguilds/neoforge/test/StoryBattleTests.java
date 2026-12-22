@@ -1,0 +1,272 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.quest.QuestCatalog;
+import com.arcaneguilds.quest.Quests;
+import com.arcaneguilds.quest.StoryArenas;
+import com.arcaneguilds.quest.StoryBattleRules;
+import com.arcaneguilds.quest.StoryBattles;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+
+/** Part 1 GameTests for private story battle copies, party invites, isolation, lifecycle, and arenas. */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class StoryBattleTests {
+    private static void setupHakobeBoss(GameTestHelper h, ServerPlayer p) {
+        var magic = PlayerStore.INSTANCE.magic(p);
+        magic.setProgress(30, 0, 0);
+        PlayerStore.INSTANCE.setMagic(p, magic);
+        // Complete earlier hakobe quests so hakobe/the_ape_king is available, then start & reach task 1 (defeat)
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+        h.assertTrue(q != null, "hakobe/the_ape_king exists");
+        for (var req : q.requires()) {
+            var rq = QuestCatalog.active().quest(req);
+            if (rq != null) {
+                Quests.start(p, rq);
+                Quests.forceComplete(p, rq);
+            }
+        }
+        Quests.start(p, q);
+        // Advance past reach task (task 0) so task 1 (defeat at hakobe_cave) is live
+        Quests.check(p, q);
+    }
+
+    private static List<Mob> slotFoes(ServerLevel story, int slot) {
+        BlockPos origin = new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
+        return story.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(72), m -> m.isAlive());
+    }
+
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 260)
+    public static void twoSoloPlayersGetSeparateSlotsAndNoCrossCredit(GameTestHelper h) {
+        ServerPlayer a = Step43Tests.mage(h);
+        ServerPlayer b = Step43Tests.mage(h);
+        setupHakobeBoss(h, a);
+        setupHakobeBoss(h, b);
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+
+        int slotA = StoryBattles.startOrRejoin(a, q, 1, "hakobe_cave", 0);
+        int slotB = StoryBattles.startOrRejoin(b, q, 1, "hakobe_cave", 0);
+        h.assertTrue(slotA >= 0 && slotB >= 0 && slotA != slotB,
+                "Two solo players must get different slots, got " + slotA + " and " + slotB);
+
+        h.runAfterDelay(120, () -> {
+            ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
+            var foesA = slotFoes(story, slotA);
+            var foesB = slotFoes(story, slotB);
+            h.assertTrue(foesA.size() == 1 && foesB.size() == 1,
+                    "Each solo battle must spawn 1 boss, got " + foesA.size() + " and " + foesB.size());
+            // Kill player A's boss — only player A should finish the defeat step
+            foesA.get(0).hurt(story.damageSources().playerAttack(a), 10000f);
+            int[] progA = Quests.progress(a, q.id());
+            int[] progB = Quests.progress(b, q.id());
+            h.assertTrue(progA.length > 1 && progA[1] >= 1, "Player A got kill credit");
+            h.assertTrue(progB.length <= 1 || progB[1] == 0, "Player B did NOT get credit for A's boss");
+            StoryBattles.end(h.getLevel().getServer(), slotA);
+            StoryBattles.end(h.getLevel().getServer(), slotB);
+            h.assertTrue(slotFoes(story, slotA).isEmpty() && slotFoes(story, slotB).isEmpty(),
+                    "Ended battles leave no foes behind");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 260)
+    public static void partyOfThreeSharesOneSlotAndUnclickedMateStaysPut(GameTestHelper h) {
+        ServerPlayer leader = Step43Tests.mage(h);
+        ServerPlayer m1 = Step43Tests.mage(h);
+        ServerPlayer m2 = Step43Tests.mage(h);
+        ServerPlayer unclicked = Step43Tests.mage(h);
+        var cmd = h.getLevel().getServer().getCommands();
+        for (ServerPlayer m : List.of(m1, m2, unclicked)) {
+            cmd.performPrefixedCommand(leader.createCommandSourceStack(), "party invite " + m.getGameProfile().getName());
+            cmd.performPrefixedCommand(m.createCommandSourceStack(), "party join " + leader.getGameProfile().getName());
+        }
+
+        setupHakobeBoss(h, leader);
+        setupHakobeBoss(h, m1);
+        setupHakobeBoss(h, m2);
+        setupHakobeBoss(h, unclicked);
+        var unclickedPos = unclicked.position();
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+
+        int slot = StoryBattles.startOrRejoin(leader, q, 1, "hakobe_cave", 0);
+        h.assertTrue(slot >= 0, "Leader claimed a slot");
+        h.assertTrue(StoryBattles.join(m1, leader), "Mate 1 joined");
+        h.assertTrue(StoryBattles.join(m2, leader), "Mate 2 joined");
+
+        h.runAfterDelay(120, () -> {
+            // Mate who never clicked must stay right where they were in the shared world
+            h.assertTrue(!StoryBattles.contains(unclicked), "Unclicked mate stayed outside story dimension");
+            h.assertTrue(unclicked.position().distanceTo(unclickedPos) < 1.0, "Unclicked mate did not move");
+
+            ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
+            var foes = slotFoes(story, slot);
+            h.assertTrue(foes.size() == 1, "Party shares one boss, got " + foes.size());
+            foes.get(0).hurt(story.damageSources().playerAttack(leader), 10000f);
+            for (ServerPlayer sp : List.of(leader, m1, m2)) {
+                int[] prog = Quests.progress(sp, q.id());
+                h.assertTrue(prog.length > 1 && prog[1] >= 1,
+                        sp.getScoreboardName() + " received shared kill credit");
+            }
+            h.assertTrue(Quests.progress(unclicked, q.id()).length <= 1
+                    || Quests.progress(unclicked, q.id())[1] == 0, "Unclicked mate outside got no credit");
+            StoryBattles.end(h.getLevel().getServer(), slot);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 280)
+    public static void deathLeaveAndSlotReuseKeepBagAndHome(GameTestHelper h) {
+        ServerPlayer p = Step43Tests.mage(h);
+        p.getInventory().add(new ItemStack(Items.DIAMOND, 3));
+        var startPos = p.position();
+        var startDim = p.level().dimension();
+        setupHakobeBoss(h, p);
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+
+        int slot1 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
+        h.assertTrue(slot1 >= 0, "First battle claimed slot " + slot1);
+        h.runAfterDelay(160, () -> {
+            ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
+            var foes = slotFoes(story, slot1);
+            h.assertTrue(!foes.isEmpty(), "Boss spawned inside slot");
+            // Lethal hit inside battle keeps bag & XP and returns player home
+            // Mock players never send ServerboundMovePlayerPacket to clear isChangingDimension after cross-dim teleport
+            p.hasChangedDimension();
+            // Mock players don't run ServerPlayer.tick() automatically (spawnInvulnerableTime starts at 60)
+            for (int i = 0; i < 65; i++) p.tick();
+            p.setInvulnerable(false);
+            p.invulnerableTime = 0;
+            p.setHealth(1.0f);
+            var src = story.damageSources().mobAttack(foes.get(0));
+            boolean hurt = p.hurt(src, 1000f);
+            h.assertTrue(hurt, "Lethal hit landed (invTo=" + p.isInvulnerableTo(src) + ")");
+            h.assertTrue(p.isAlive(), "Player survives lethal hit inside story battle");
+            h.assertTrue(p.level().dimension() == startDim && p.position().distanceTo(startPos) < 1.5,
+                    "Player returned to saved home after death, dim=" + p.level().dimension().location()
+                            + " pos=" + p.position() + " expected=" + startPos + " hp=" + p.getHealth());
+            h.assertTrue(p.getInventory().countItem(Items.DIAMOND) == 3, "Player kept their bag");
+
+            // End battle -> slot freed & new battle can claim a free slot
+            StoryBattles.end(h.getLevel().getServer(), slot1);
+            h.assertTrue(StoryBattles.battleAtSlot(slot1) == null, "Ended slot " + slot1 + " was freed");
+            h.assertTrue(slotFoes(story, slot1).isEmpty(), "No foes left after end");
+            int slot2 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
+            h.assertTrue(slot2 >= 0, "Reopened battle claimed a free slot, got " + slot2);
+            StoryBattles.leave(p);
+            h.assertTrue(p.position().distanceTo(startPos) < 1.5, "Leave returns player home");
+            StoryBattles.end(h.getLevel().getServer(), slot2);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 200)
+    public static void logoutAndSimulatedRestartReturnPlayerHomeWithBag(GameTestHelper h) {
+        ServerPlayer p = Step43Tests.mage(h);
+        p.getInventory().add(new ItemStack(Items.EMERALD, 5));
+        var homePos = p.position();
+        setupHakobeBoss(h, p);
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+
+        int slot = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
+        h.assertTrue(slot >= 0, "Slot claimed");
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(StoryBattles.contains(p), "Player is inside arcaneguilds:story");
+            // Simulate logout
+            dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.invoker().quit(p);
+            h.assertTrue(!StoryBattles.contains(p) && p.position().distanceTo(homePos) < 1.5,
+                    "Logout returned player to saved home");
+            h.assertTrue(p.getInventory().countItem(Items.EMERALD) == 5, "Logout kept bag");
+
+            // Simulate crash/restart stranding player in arcaneguilds:story with no active battle
+            int slot2 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
+            h.assertTrue(slot2 >= 0, "Second slot claimed");
+            h.runAfterDelay(80, () -> {
+                h.assertTrue(StoryBattles.contains(p), "Player inside before simulated restart");
+                StoryBattles.reset(); // wipes in-memory battles like a server restart
+                dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.invoker().join(p);
+                h.assertTrue(!StoryBattles.contains(p) && p.position().distanceTo(homePos) < 1.5,
+                        "Simulated restart login returned stranded player home");
+                h.assertTrue(p.getInventory().countItem(Items.EMERALD) == 5, "Restart kept bag");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "story-battles")
+    public static void nonArenaPlaceAndSideQuestStaySharedWorld(GameTestHelper h) {
+        var catalog = QuestCatalog.active();
+        var sideQ = catalog.quest("side_lacrima_road/ringleader");
+        h.assertTrue(sideQ != null, "side_lacrima_road/ringleader exists");
+        for (var t : sideQ.tasks()) {
+            h.assertFalse(StoryBattles.isInstanced(sideQ, t), "Side quest must never be instanced");
+        }
+        // Story defeat task whose place has no arena file must stay shared-world
+        var story = catalog.chapter("hakobe");
+        h.assertTrue(story != null && !StoryArenas.active().has("no_such_place"), "no_such_place has no arena");
+        var fakeTask = new QuestCatalog.Task(QuestCatalog.TaskType.DEFEAT, "minecraft:zombie", 1, "", "",
+                QuestCatalog.Role.MINION, "no_such_place", 1.0, -1, "");
+        h.assertFalse(StoryBattleRules.isInstanced(story, fakeTask, StoryArenas.active().has("no_such_place")),
+                "Story step without arena file stays shared-world");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 200)
+    public static void allArenasLoadAndSpawnsStandOnSolidGround(GameTestHelper h) {
+        ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
+        h.assertTrue(story != null, "arcaneguilds:story dimension exists");
+        var arenas = StoryArenas.active();
+        var errs = arenas.validateStructures(story);
+        h.assertTrue(errs.isEmpty(), "Arena validation errors: " + errs);
+
+        // Build each bundled arena in its own slot and verify solid ground + 3 free air blocks above spawns
+        var p = Step43Tests.mage(h);
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+        int s0 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
+        ServerPlayer p2 = Step43Tests.mage(h);
+        int s1 = StoryBattles.startOrRejoin(p2, q, 1, "eisenwald_station", 0);
+        ServerPlayer p3 = Step43Tests.mage(h);
+        int s2 = StoryBattles.startOrRejoin(p3, q, 1, "galuna_temple", 0);
+        h.runAfterDelay(110, () -> {
+            checkArenaSpawns(h, story, s0, "hakobe_cave");
+            checkArenaSpawns(h, story, s1, "eisenwald_station");
+            checkArenaSpawns(h, story, s2, "galuna_temple");
+            StoryBattles.end(h.getLevel().getServer(), s0);
+            StoryBattles.end(h.getLevel().getServer(), s1);
+            StoryBattles.end(h.getLevel().getServer(), s2);
+            h.succeed();
+        });
+    }
+
+    private static void checkArenaSpawns(GameTestHelper h, ServerLevel story, int slot, String id) {
+        var def = StoryArenas.active().get(id);
+        BlockPos origin = new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
+        for (BlockPos rel : List.of(def.playerSpawn(), def.bossSpawn())) {
+            BlockPos wp = origin.offset(rel);
+            h.assertTrue(!story.getBlockState(wp.below()).isAir(), id + " spawn " + rel.toShortString() + " lacks solid floor");
+            for (int dy = 0; dy < 3; dy++) {
+                h.assertTrue(story.getBlockState(wp.above(dy)).isAir(),
+                        id + " spawn " + rel.toShortString() + " blocked at +" + dy);
+            }
+        }
+        for (BlockPos rel : def.minionSpawns()) {
+            BlockPos wp = origin.offset(rel);
+            h.assertTrue(!story.getBlockState(wp.below()).isAir(), id + " minion spawn " + rel.toShortString() + " lacks solid floor");
+            for (int dy = 0; dy < 3; dy++) {
+                h.assertTrue(story.getBlockState(wp.above(dy)).isAir(),
+                        id + " minion spawn " + rel.toShortString() + " blocked at +" + dy);
+            }
+        }
+    }
+}

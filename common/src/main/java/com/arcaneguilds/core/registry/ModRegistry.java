@@ -221,6 +221,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.95f).fireImmune().clientTrackingRange(10).build("quest_npc"));
 
+    /** Part 1: private story-battle warp portals (invisible to players without that live step or rematch). */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryWarp>>
+            STORY_WARP = ENTITIES.register("story_warp", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.StoryWarp>of(com.arcaneguilds.quest.StoryWarp::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(1.6f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("story_warp"));
+
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
         return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder

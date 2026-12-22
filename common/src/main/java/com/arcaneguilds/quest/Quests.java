@@ -603,6 +603,10 @@ public final class Quests {
         clearTintTeam(victim);
         var catalog = QuestCatalog.active();
         var tag = PlayerStore.INSTANCE.extra(victim);
+        if (tag.contains(StoryBattles.FOE_SLOT)) {
+            StoryBattles.onFoeDeath(victim, source);
+            return;
+        }
         if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
             var owner = victim.getServer().getPlayerList().getPlayer(tag.getUUID(FOE_OWNER));
             var q = catalog.quest(tag.getString(FOE_QUEST));
@@ -776,6 +780,7 @@ public final class Quests {
     /** Raises {@code missing} foes for a defeat task unless enough of them are still about. */
     static void raise(ServerPlayer p, Quest q, Task t, int missing) {
         if (missing <= 0) return;
+        if (StoryBattles.isInstanced(p, q, t)) return; // Part 1: warp stands at t.at() instead of shared-world spawns
         ServerLevel level = p.serverLevel();
         var box = new AABB(p.blockPosition()).inflate(FOE_RANGE);
         var aliveMobs = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive()
@@ -1045,6 +1050,7 @@ public final class Quests {
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
         t.put("quest_marks", marks(catalog, log));
+        t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
         WorldEvents.writeHud(t);                                       // step 4.11: world event panel
         FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);

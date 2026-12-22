@@ -79,17 +79,30 @@ public final class QuestCommands {
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(WorldEvents.Kind.values()).map(k -> k.name().toLowerCase()), b))
                                 .executes(c -> startEvent(c, StringArgumentType.getString(c, "kind")))))));
-        d.register(Commands.literal("quests").executes(c -> {
-            var p = c.getSource().getPlayerOrException();
-            var t = new net.minecraft.nbt.CompoundTag();
-            Quests.writeHud(p, t);
-            var hud = t.getCompound("quest");
-            c.getSource().sendSuccess(() -> com.arcaneguilds.core.KeyText.of(hud.isEmpty()
-                    ? "No quest on the go. Quest givers have a title over their head: talk to one. {key:ledger} opens your Quest Book."
-                    : hud.getString("title") + ": " + hud.getString("task")
-                    + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
-            return 1;
-        }));
+        d.register(Commands.literal("quests")
+                .executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    Quests.writeHud(p, t);
+                    var hud = t.getCompound("quest");
+                    c.getSource().sendSuccess(() -> com.arcaneguilds.core.KeyText.of(hud.isEmpty()
+                            ? "No quest on the go. Quest givers have a title over their head: talk to one. {key:ledger} opens your Quest Book."
+                            : hud.getString("title") + ": " + hud.getString("task")
+                            + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
+                    return 1;
+                })
+                .then(Commands.literal("leave").executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    if (!StoryBattles.leave(p)) {
+                        c.getSource().sendFailure(Component.literal("You are not in a story battle."));
+                        return 0;
+                    }
+                    c.getSource().sendSuccess(() -> Component.literal("Returned from story battle."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("join").then(Commands.argument("owner", EntityArgument.player())
+                        .executes(c -> StoryBattles.join(c.getSource().getPlayerOrException(),
+                                EntityArgument.getPlayer(c, "owner")) ? 1 : 0))));
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> quest() {

@@ -88,6 +88,8 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
+| `/quests join <owner>` | Joins a party mate's invited story battle or rematch. |
 | `/titles` | Every title you have earned. |
 | `/season` | This week's theme, the season, and your Season Marks. |
 | `/season top` | The ten mages with the most Season Marks. |
