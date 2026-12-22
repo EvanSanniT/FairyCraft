@@ -77,8 +77,14 @@ tasks.register('prepareLoadTestSettings', Copy) {
     from rootProject.file('tools/test/server.properties')
     into layout.buildDirectory.dir('load-test')
 }
+// The private-battle load test needs Tartaros, which the test server's flat preset leaves out.
+tasks.register('prepareLoadTestWorld', Sync) {
+    from(rootProject.file('tools/test/fixture')) { into 'datapacks/bellwake_test' }
+    into layout.buildDirectory.dir('load-test/world')
+    outputs.upToDateWhen { false }
+}
 tasks.named('runLoadTestServer') {
-    dependsOn 'prepareLoadTestSettings'
+    dependsOn 'prepareLoadTestSettings', 'prepareLoadTestWorld'
 }
 
 // Dedicated release sweep with connected bot players and a disposable world.

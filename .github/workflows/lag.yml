@@ -1,0 +1,102 @@
+name: Lag test
+
+# Measures how long a frame takes on a player's game while 20 mages cast at once, with and without Sodium,
+# and pictures one spell of every kind so the two can be compared. Run it by hand, or push to a server/lag-* branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['server/lag-**', 'claude/project-thread-at6au8']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lag-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [vanilla, sodium]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Headless OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick
+      - name: Add Sodium
+        if: matrix.renderer == 'sodium'
+        run: |
+          mkdir -p neoforge/run-bench/mods
+          version=mc1.21.1-0.8.15-neoforge
+          curl -fsSL "https://api.modrinth.com/v2/project/sodium/version/$version" -o version.json
+          url=$(jq -r '.files[] | select(.primary) | .url' version.json)
+          sum=$(jq -r '.files[] | select(.primary) | .hashes.sha512' version.json)
+          curl -fsSL "$url" -o neoforge/run-bench/mods/sodium.jar
+          echo "$sum  neoforge/run-bench/mods/sodium.jar" | sha512sum -c
+      - name: Client options for an unattended run
+        run: |
+          mkdir -p neoforge/run-bench
+          cat > neoforge/run-bench/options.txt <<'OPT'
+          version:3955
+          onboardAccessibility:false
+          pauseOnLostFocus:false
+          tutorialStep:none
+          joinedFirstServer:true
+          skipMultiplayerWarning:true
+          renderDistance:8
+          simulationDistance:5
+          maxFps:260
+          enableVsync:false
+          guiScale:2
+          narrator:0
+          soundCategory_master:0.0
+          OPT
+      - name: Run the lag bench (Mesa software rendering)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          FC_BENCH_LAG: '1'
+        run: |
+          timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :neoforge:runBenchClient --no-daemon > bench.log 2>&1 || {
+            tail -80 neoforge/run-bench/logs/latest.log || tail -80 bench.log
+            exit 1
+          }
+          test -f neoforge/run-bench/screenshots/fairycraft-bench/auto/DONE
+      - name: Sodium really was drawing
+        if: matrix.renderer == 'sodium'
+        run: grep -im5 "sodium" neoforge/run-bench/logs/latest.log
+      - name: Frame times
+        run: |
+          {
+            echo "### ${{ matrix.renderer }}"
+            echo "| Scene | Frames | Frame p50 ms | Frame p95 ms | Our drawing p50 ms | Our drawing p95 ms |"
+            echo "| --- | ---: | ---: | ---: | ---: | ---: |"
+            grep -o 'LAGROW .*' neoforge/run-bench/logs/latest.log | cut -c8-
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -iE "GL_INVALID|OpenGL debug|shader.*(fail|error)" neoforge/run-bench/logs/latest.log | sort | uniq -c | head -20 || true
+      - name: Pictures
+        if: always()
+        run: |
+          cd neoforge/run-bench/screenshots/fairycraft-bench/auto || exit 0
+          show() {
+            echo "=====FCIMG ${{ matrix.renderer }}-$1====="; base64 -w0 "$RUNNER_TEMP/$1.jpg"; echo; echo "=====END $1====="
+          }
+          mapfile -t files < <(ls lag-looks/*-day-impact.png | sort | head -40)
+          for part in 0 1; do
+            slice=("${files[@]:$((part*20)):20}")
+            [ ${#slice[@]} -gt 0 ] || continue
+            montage "${slice[@]}" -tile 5x4 -geometry 360x203+2+2 -quality 80 "$RUNNER_TEMP/looks-$part.jpg"
+            show looks-$part
+          done
+          for f in lag/full.png lag/minimal.png lag-powerups/*-day-release.png lag-powerups/*-night-impact.png lag-seals/*-day-release.png; do
+            [ -f "$f" ] || continue; n=$(echo "${f%.png}" | tr / -)
+            convert "$f" -resize 1000x -quality 82 "$RUNNER_TEMP/$n.jpg"; show "$n"
+          done

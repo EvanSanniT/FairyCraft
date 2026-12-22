@@ -780,6 +780,7 @@ public final class LedgerEffects {
         drawCamera = camera;
         int shapes = 0, crowdShapesDrawn = 0;
         var crowd = LookScenes.crowd20;
+        long crowdStart = crowd == null ? 0 : System.nanoTime();
         for (var t : tracks) {
             Entity owner = level.getEntity(t.owner);
             Vec3 a = t.a, dir = t.b.subtract(a);
@@ -999,7 +1000,7 @@ public final class LedgerEffects {
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
-        if (crowd != null) crowd.rendered(crowdShapesDrawn);
+        if (crowd != null) crowd.rendered(crowdShapesDrawn, System.nanoTime() - crowdStart);
     }
 
     static final double HAND_SEAL = .6, GROUND_SEAL = 1.3;

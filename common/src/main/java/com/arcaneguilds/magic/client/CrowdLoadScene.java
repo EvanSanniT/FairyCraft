@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/** A ten-second batch of normal effect payloads delivered to the client bench. */
+/** A ten-second batch of normal effect payloads delivered to the client bench, at one "Magic effects" setting or with none. */
 final class CrowdLoadScene {
     static final int TICKS = 200;
     private static final int CASTERS = 20, PERIOD = 24, CAPTURE_TICK = 104;
@@ -31,17 +31,28 @@ final class CrowdLoadScene {
     private final List<Long> frames = new ArrayList<>();
     private final Vec3 origin;
     private final Path output;
+    private final List<Long> drawing = new ArrayList<>();
+    private final String name;
+    private final FxBudget.Level level;
     private long lastFrame;
     private int tick, peakLive, peakPlayer, peakRegular, peakHeavy, peakShapes, peakDecals, casts;
     private boolean screenshot;
 
     CrowdLoadScene(Minecraft mc, Vec3 origin, Path output) {
+        this(mc, origin, output, "crowd-20", FxBudget.Level.FULL);
+    }
+
+    /** With no {@code level} the same players stand there without casting: what the scene costs by itself. */
+    CrowdLoadScene(Minecraft mc, Vec3 origin, Path output, String name, FxBudget.Level level) {
         this.origin = origin;
         this.output = output;
+        this.name = name;
+        this.level = level;
         MagicFx.clear();
+        MagicFx.PARTICLES.budget().level(level == null ? FxBudget.Level.FULL : level);
         for (int i = 0; i < CASTERS; i++) {
-            String name = "CrowdMage" + i;
-            var profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
+            String mage = "CrowdMage" + i;
+            var profile = new GameProfile(UUID.nameUUIDFromBytes(mage.getBytes(StandardCharsets.UTF_8)), mage);
             var player = new RemotePlayer(mc.level, profile);
             Vec3 at = origin.add((i % 5 - 2) * 2.8, 0, i / 5 * 2.8);
             player.moveTo(at.x, at.y, at.z, 0, 0);
@@ -52,8 +63,9 @@ final class CrowdLoadScene {
     }
 
     /** Frame intervals from the same render phase. The screenshot frame is excluded. */
-    void rendered(int shapes) {
+    void rendered(int shapes, long drawNanos) {
         long now = System.nanoTime();
+        if (lastFrame != 0) drawing.add(drawNanos);
         if (lastFrame != 0) frames.add(now - lastFrame);
         lastFrame = now;
         peakShapes = Math.max(peakShapes, shapes);
@@ -65,7 +77,7 @@ final class CrowdLoadScene {
         long stamp = tick / PERIOD;
         for (int i = 0; i < CASTERS; i++) {
             var m = moves[i];
-            if (m == null) continue;
+            if (m == null || level == null) continue;
             var player = players[i];
             int owner = player.getId();
             Vec3 hand = player.position().add(0, 1.4, 0);
@@ -104,7 +116,7 @@ final class CrowdLoadScene {
     private void capture(Minecraft mc) {
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             Files.createDirectories(output);
-            image.writeToFile(output.resolve("crowd-20.png").toFile());
+            image.writeToFile(output.resolve(name + ".png").toFile());
             screenshot = true;
         } catch (IOException e) {
             com.mojang.logging.LogUtils.getLogger().warn("Could not save crowd-20 screenshot", e);
@@ -112,9 +124,22 @@ final class CrowdLoadScene {
         lastFrame = 0;
     }
 
+    /** One table row: frame times, and how much of a frame our own drawing takes. */
+    String row() {
+        return String.format(Locale.ROOT, "| %s | %d | %.2f | %.2f | %.2f | %.2f |", name, frames.size(),
+                percentile(frames, .5), percentile(frames, .95), percentile(drawing, .5), percentile(drawing, .95));
+    }
+
+    private static double percentile(List<Long> nanos, double share) {
+        if (nanos.isEmpty()) return 0;
+        var sorted = nanos.stream().sorted().toList();
+        return sorted.get((int) Math.ceil(sorted.size() * share) - 1) / 1e6;
+    }
+
     String finish(Minecraft mc) {
         for (var player : players) mc.level.removeEntity(player.getId(), Entity.RemovalReason.DISCARDED);
         MagicFx.clear();
+        MagicFx.PARTICLES.budget().level(FxBudget.Level.FULL);
         var sorted = frames.stream().mapToLong(Long::longValue).sorted().toArray();
         double avg = frames.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
         double p95 = sorted.length == 0 ? 0 : sorted[(int) Math.ceil(sorted.length * .95) - 1] / 1e6;

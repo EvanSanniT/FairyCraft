@@ -75,16 +75,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Isolated 20-mage GameTest
+      - name: 20 mages casting, and 10 mages in private battles
         run: |
           set -o pipefail
           ./gradlew :neoforge:runLoadTestServer --no-daemon 2>&1 | tee "$RUNNER_TEMP/load-test.log"
           grep -q '===== END LOAD TEST =====' "$RUNNER_TEMP/load-test.log"
+          grep -q '===== END PRIVATE BATTLES =====' "$RUNNER_TEMP/load-test.log"
       - name: Publish server measurements
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/load-test.log" ]; then
-            awk '/===== END LOAD TEST =====/{exit} show{print} /===== LOAD TEST =====/{show=1}' "$RUNNER_TEMP/load-test.log" >> "$GITHUB_STEP_SUMMARY"
+            awk '/===== END (LOAD TEST|PRIVATE BATTLES) =====/{show=0} show{print} /===== (LOAD TEST|PRIVATE BATTLES) =====/{show=1; print "### " $0}' "$RUNNER_TEMP/load-test.log" >> "$GITHUB_STEP_SUMMARY"
           fi
 
   bench:

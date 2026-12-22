@@ -5,6 +5,7 @@ import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.School;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.arcaneguilds.world.SlowBuild;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -85,11 +86,15 @@ public final class SpiritWorld {
         return inside(level) && !(who instanceof ServerPlayer p && p.isCreative());
     }
 
+    /** Once the server has settled after starting, the builds are raised before anyone visits. */
+    private static final int PREPARE_AT = 200;
+
     /** Players who fall below the islands are caught before the void can reach them. */
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
+        if (server.getTickCount() == PREPARE_AT) prepare(level);
         for (ServerPlayer p : java.util.List.copyOf(level.players())) {
             if (p.isSpectator()) continue;
             if (p.getY() < SpiritRules.RESCUE_Y && !p.isCreative()) rescue(p);
@@ -195,14 +200,28 @@ public final class SpiritWorld {
             placeGate(level, data);
             return 0;
         }
+        if (SlowBuild.finishNow(level, SpiritBuilds.BUILDS, BlockPos.ZERO)) return SpiritBuilds.layout(level.getServer()).pieces().size();
         int n = SpiritBuilds.placeAll(level);
         if (n == 0) buildPlaza(level); // templates missing: at least give arrivals somewhere to stand
+        standing(level);
+        return n;
+    }
+
+    /** The builds are up: remember their version and give the plaza its gate back. */
+    private static void standing(ServerLevel level) {
+        var data = Data.get(level.getServer());
         data.plazaBuilt = true;
-        data.buildsVersion = want;
-        data.gatePlaced = false;      // a rebuilt plaza gets its gate back
+        data.buildsVersion = SpiritBuilds.layout(level.getServer()).version();
+        data.gatePlaced = false;
         placeGate(level, data);
         data.setDirty();
-        return n;
+    }
+
+    /** Raises missing or out-of-date builds a little each tick, so the first visitor doesn't stop the server. */
+    static void prepare(ServerLevel level) {
+        var layout = SpiritBuilds.layout(level.getServer());
+        if (layout.pieces().isEmpty() || Data.get(level.getServer()).buildsVersion >= layout.version() || !level.players().isEmpty()) return;
+        SlowBuild.queue(level, SpiritBuilds.BUILDS, BlockPos.ZERO, () -> standing(level));
     }
 
     /**
