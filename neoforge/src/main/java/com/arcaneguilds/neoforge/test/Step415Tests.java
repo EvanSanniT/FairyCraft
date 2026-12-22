@@ -186,7 +186,8 @@ public class Step415Tests {
             h.assertTrue(FaceCountdown.start(server, p), "The countdown starts");
             h.assertFalse(FaceCountdown.start(server, p), "one at a time");
             var wardens = FaceCountdown.wardens();
-            h.assertTrue(wardens.size() >= 3, "Every Face has a Warden: " + wardens.size());
+            h.assertTrue(wardens.size() >= 3 && wardens.size() == FaceCountdown.standing(), "Every Face has a Warden: "
+                    + wardens.size() + " of " + FaceCountdown.standing());
             h.assertTrue(level.getEntitiesOfClass(Display.BlockDisplay.class, area).size() > blocks, "and is seen");
             long xp = PlayerStore.INSTANCE.magic(p).xp();
             for (var w : wardens) {

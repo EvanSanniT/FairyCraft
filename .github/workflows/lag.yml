@@ -77,8 +77,8 @@ jobs:
         run: |
           {
             echo "### ${{ matrix.renderer }}"
-            echo "| Scene | Frames | Frame p50 ms | Frame p95 ms | Our drawing p50 ms | Our drawing p95 ms |"
-            echo "| --- | ---: | ---: | ---: | ---: | ---: |"
+            echo "| Scene | Frames | Frame p50 ms | Frame p95 ms | Our drawing p50 ms | Our drawing p95 ms | of it shapes / particles / sending |"
+            echo "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"
             grep -o 'LAGROW .*' neoforge/run-bench/logs/latest.log | cut -c8-
           } | tee -a "$GITHUB_STEP_SUMMARY"
           grep -iE "GL_INVALID|OpenGL debug|shader.*(fail|error)" neoforge/run-bench/logs/latest.log | sort | uniq -c | head -20 || true

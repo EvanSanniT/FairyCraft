@@ -31,7 +31,8 @@ final class CrowdLoadScene {
     private final List<Long> frames = new ArrayList<>();
     private final Vec3 origin;
     private final Path output;
-    private final List<Long> drawing = new ArrayList<>();
+    private final List<Long> drawing = new ArrayList<>(), shaping = new ArrayList<>(), scattering = new ArrayList<>(),
+            sending = new ArrayList<>();
     private final String name;
     private final FxBudget.Level level;
     private long lastFrame;
@@ -63,10 +64,15 @@ final class CrowdLoadScene {
     }
 
     /** Frame intervals from the same render phase. The screenshot frame is excluded. */
-    void rendered(int shapes, long drawNanos) {
+    void rendered(int shapes, long shapeNanos, long particleNanos, long sendNanos) {
         long now = System.nanoTime();
-        if (lastFrame != 0) drawing.add(drawNanos);
-        if (lastFrame != 0) frames.add(now - lastFrame);
+        if (lastFrame != 0) {
+            frames.add(now - lastFrame);
+            drawing.add(shapeNanos + particleNanos + sendNanos);
+            shaping.add(shapeNanos);
+            scattering.add(particleNanos);
+            sending.add(sendNanos);
+        }
         lastFrame = now;
         peakShapes = Math.max(peakShapes, shapes);
     }
@@ -124,10 +130,11 @@ final class CrowdLoadScene {
         lastFrame = 0;
     }
 
-    /** One table row: frame times, and how much of a frame our own drawing takes. */
+    /** One table row: frame times, and how much of a frame our own drawing takes (spell shapes / particles and impacts / handing it over). */
     String row() {
-        return String.format(Locale.ROOT, "| %s | %d | %.2f | %.2f | %.2f | %.2f |", name, frames.size(),
-                percentile(frames, .5), percentile(frames, .95), percentile(drawing, .5), percentile(drawing, .95));
+        return String.format(Locale.ROOT, "| %s | %d | %.2f | %.2f | %.2f | %.2f | %.2f / %.2f / %.2f |", name, frames.size(),
+                percentile(frames, .5), percentile(frames, .95), percentile(drawing, .5), percentile(drawing, .95),
+                percentile(shaping, .95), percentile(scattering, .95), percentile(sending, .95));
     }
 
     private static double percentile(List<Long> nanos, double share) {
