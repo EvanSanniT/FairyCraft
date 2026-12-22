@@ -24,7 +24,7 @@
     "effects": "weakness:100:0,slowness:75:1"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_fear",
+    "preset": "arcaneguilds:demonic_chains",
     "seal": "demon"
   },
   "element": "dark",

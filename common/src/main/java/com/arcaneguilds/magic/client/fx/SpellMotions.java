@@ -11,9 +11,11 @@ import java.util.Set;
  * pillars...), drawn in the spell's element. Which spell gets which motion is in
  * {@link com.arcaneguilds.magic.kit.SpellLookTables}.
  *
- * <p><b>Made of particles, not models</b> (Evan, Dec 22 2026: the solid 3D version "looks tacky"; the same thing was
- * fixed once before on the Roars and Iron Fist). A motion places parts, and {@link #part} fills each part's outline
- * with overlapping pixel flames. Only iron, ice and a few recognisable objects keep a thin solid core inside them.
+ * <p><b>Slayer spells are made of particles, not models</b> (Evan, Dec 22 2026: the solid 3D version "looks tacky";
+ * the same thing was fixed once before on the Roars and Iron Fist). A motion places parts, and for a Slayer
+ * {@link #part} fills each part's outline with overlapping pixel flames; only iron, ice and a few recognisable
+ * objects keep a thin solid core inside them. Every other school draws the parts as cel-shaded shapes with an ink
+ * outline and pixel particles round them, the style Evan likes there.
  *
  * <p>Forward motions run along +Z from the hand to where the spell ends. Ground motions stand on the floor with +Y
  * up, round the caster (bursts, guards), an aimed spot (rains) or the target (binds and hits). No warning circles,
@@ -223,6 +225,12 @@ public final class SpellMotions {
     }
 
     private static void body(FxMesh mesh, Material m) {
+        if (!slayer) {
+            // Every other school keeps the cel-shaded shapes with an ink outline; particles fly round them.
+            MeshFx.body(mesh, POSE, m, m == Materials.IRON ? out.light() : MeshFx.FULL_BRIGHT, m.translucent() ? out.translucent() : out.solid());
+            if (!low) MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline() * .8f, POSE), Materials.INK, out.ink());
+            return;
+        }
         boolean round = mesh == ORB || mesh == GEM || mesh == LINK || mesh == RING || mesh == STAR4 || mesh == STAR6;
         if (object || solid(m) && (m == Materials.IRON || !round)) {
             // The core: smaller than the flames round it, so it never reads as a bare block.
@@ -237,6 +245,8 @@ public final class SpellMotions {
         flames(mesh, m);
     }
 
+    /** True while drawing a Slayer spell: those are made of flames alone (Evan, Dec 22 2026). */
+    private static boolean slayer;
     /** True while drawing something that only makes sense as a thing (an anvil, a gate, a bottle). */
     private static boolean object;
 
@@ -382,6 +392,11 @@ public final class SpellMotions {
             JAG[i * 3 + 1] = y0 + (y1 - y0) * t + (hash(step + i, 2) - .5) * 2 * e;
             JAG[i * 3 + 2] = z0 + (z1 - z0) * t + (hash(step + i, 3) - .5) * e;
         }
+        if (!slayer) {
+            for (int i = 0; i < n; i++)
+                bar(BOX, JAG[i * 3], JAG[i * 3 + 1], JAG[i * 3 + 2], JAG[i * 3 + 3], JAG[i * 3 + 4], JAG[i * 3 + 5], w * (1.15 - .55 * i / n), m);
+            return;
+        }
         for (int i = 0; i < n; i++) {
             // One long crackling flame a stroke, thick enough to read from across a field.
             double ax = JAG[i * 3], ay = JAG[i * 3 + 1], az = JAG[i * 3 + 2];
@@ -398,7 +413,8 @@ public final class SpellMotions {
     private static void hit(double x, double y, double z, double k, double r) {
         if (k <= 0 || k >= 1) return;
         double in = Math.min(1, k * 3), out1 = 1 - k;
-        glow(ORB, x, y, z, 0, 0, 1, r * (.2 + .45 * k), r * (.2 + .45 * k), r * .3, (float) (.22 * out1));
+        if (slayer) glow(ORB, x, y, z, 0, 0, 1, r * (.2 + .45 * k), r * (.2 + .45 * k), r * .3, (float) (.22 * out1));
+        else glow(RING, x, y, z, 0, 0, 1, r * (.3 + .8 * k), r * (.3 + .8 * k), .8, (float) (.75 * out1));
         int n = low ? 4 : 7;
         for (int i = 0; i < n; i++) {
             double a = i * TAU / n + .4, c = Math.cos(a), s = Math.sin(a), d = r * (.15 + .75 * k);
@@ -436,6 +452,7 @@ public final class SpellMotions {
         prism = look.style().equals("prism");
         low = lowFx;
         puffs = 0;
+        slayer = look.school().endsWith("_slayer");
         object = look.kind().equals("flask");
         tint = rgb;
         st = style(look.style());
@@ -832,9 +849,13 @@ public final class SpellMotions {
             }
             case "cannon" -> {
                 double z = .8 + (len - .8) * Math.min(1, u * 3), k = s * Math.min(1, u * 8) * Math.min(1, (1 - u) * 3), hum = 1 + .08 * Math.sin(age * 2.2);
-                // The beam: big overlapping flames rushing down the lane, like a Roar that never widens.
+                if (!slayer) {
+                    part(ROD, 0, 0, (z + .8) / 2, 0, 0, 1, age * .3, .75 * k * hum, .75 * k * hum, z - .8, st.hard);
+                    glow(ROD, 0, 0, (z + .8) / 2, 0, 0, 1, 1.15 * k, 1.15 * k, z - .8, .35f);
+                }
+                // A Slayer's beam: big overlapping flames rushing down the lane, like a Roar that never widens.
                 int beam = Math.clamp((int) ((z - .8) / .55), 3, low ? 7 : 14);
-                for (int i = 0; i < beam; i++) {
+                for (int i = 0; slayer && i < beam; i++) {
                     double t = (i + (age * .55) % 1) / beam;
                     fr.at(0, 0, .8 + (z - .8) * t, A);
                     POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(1, 1, 1);
@@ -1147,7 +1168,8 @@ public final class SpellMotions {
                     part(ORB, x, y + .16 * k, z + .62 * k, 0, 0, 1, 0, .22 * k, .22 * k, .24 * k, mat(i));
                     part(FANG, x, y + .12 * k, z + .82 * k, 0, -.15, 1, 0, .4 * k, .4 * k, .35 * k, v == 0 ? FANG_BONE : mat(i + 1));
                     for (int e = -1; e <= 1; e += 2) {
-                        part(FANG, x + e * .13 * k, y + .36 * k, z + .55 * k, e * .3, 1, -.2, 0, .45 * k, .45 * k, .34 * k, mat(i + 1));
+                        if (!look.style().equals("feather")) // ears; birds have none
+                            part(FANG, x + e * .13 * k, y + .36 * k, z + .55 * k, e * .3, 1, -.2, 0, .45 * k, .45 * k, .34 * k, mat(i + 1));
                         if (v == 1) for (int leg = -1; leg <= 1; leg += 2)
                             part(BOX, x + e * .18 * k, y - .3 * k, z + leg * .35 * k, 0, -1, leg * e * flap * .8, 0, .12 * k, .12 * k, .5 * k, mat(i));
                         else for (int q = 0; q < (low ? 1 : 3); q++)

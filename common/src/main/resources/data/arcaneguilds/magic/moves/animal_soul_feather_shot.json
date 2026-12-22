@@ -24,7 +24,7 @@
     "max_hits_per_target": 3
   },
   "fx": {
-    "preset": "arcaneguilds:moon_flash",
+    "preset": "arcaneguilds:animal_soul_feather_shot",
     "seal": "animal_soul"
   },
   "element": "physical",

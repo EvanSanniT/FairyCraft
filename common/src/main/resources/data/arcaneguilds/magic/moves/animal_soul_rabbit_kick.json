@@ -21,7 +21,7 @@
     "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:animal_soul_rabbit_kick",
     "seal": "animal_soul"
   },
   "element": "physical",

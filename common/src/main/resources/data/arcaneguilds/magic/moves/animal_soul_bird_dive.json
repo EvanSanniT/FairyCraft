@@ -23,7 +23,7 @@
     "self_effects": "speed:60:1"
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_body",
+    "preset": "arcaneguilds:animal_soul_bird_dive",
     "seal": "animal_soul"
   },
   "element": "physical",
