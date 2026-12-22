@@ -233,7 +233,7 @@ public final class BeastShapes {
             f.at(0, 0, .82, A);
             f.dir(0, 0, 1, D);
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .35).scale((.4 + .55 * (1 - flash)) * sc);
-            MeshFx.glow(STAR4, POSE, Materials.argb((float) (flash * .85), core), c.glow());
+            glow(STAR4, (float) (flash * .85), core, c);
             if (!low) {
                 POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .2).scale((.3 + .6 * (1 - flash)) * sc);
                 MeshFx.glow(RING, POSE, Materials.argb((float) (flash * .62), accent), c.glow());
@@ -589,7 +589,13 @@ public final class BeastShapes {
 
     // ---- Low-level cel/outline/glow helpers ----
 
+    /** The star meshes are as thick as they are wide: scaled evenly they show up as white boxes and panes, not sparkles. */
+    private static void thin(FxMesh mesh) {
+        if (mesh == STAR4) POSE.sz = Math.min(POSE.sz, .1 * POSE.sx);
+    }
+
     private static void cel(FxCanvas c, FxMesh mesh, Material mat, int rgb, float alpha, boolean ink) {
+        thin(mesh);
         float a = Math.min(alpha, mat.alpha());
         if (a <= .02f) return;
         boolean clear = a < .999f;
@@ -602,6 +608,7 @@ public final class BeastShapes {
     }
 
     private static void glow(FxMesh mesh, float alpha, int rgb, FxCanvas c) {
+        thin(mesh);
         if (alpha > .015f) MeshFx.glow(mesh, POSE, Materials.argb(Math.min(1f, alpha), rgb), c.glow());
     }
 }
