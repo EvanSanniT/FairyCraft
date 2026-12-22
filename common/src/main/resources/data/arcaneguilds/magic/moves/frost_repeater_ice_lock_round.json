@@ -11,7 +11,7 @@
   "cost": 9,
   "cooldown_ticks": 33,
   "damage": 18.5,
-  "range": 24,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:gun_frost_repeater",

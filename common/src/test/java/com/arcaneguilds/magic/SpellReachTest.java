@@ -31,4 +31,18 @@ class SpellReachTest {
         assertEquals(SpellReach.GUN_MAX, SpellReach.maxReach(moves.get("arcaneguilds:homing_shot")));
         assertEquals(SpellReach.SHOT_MAX, SpellReach.maxReach(moves.get("arcaneguilds:ice_make_eagle")));
     }
+
+    @Test
+    void holdsStopAtSixteenBlocksAndSlayerRoarsAndWingsReachFarther() {
+        var moves = MagicKits.bundled().moves();
+        for (var m : moves.values())
+            if (SpellReach.longHold(m)) assertTrue(m.range() <= SpellReach.HOLD_MAX, m.id() + " holds from " + m.range());
+        assertTrue(SpellReach.longHold(moves.get("arcaneguilds:water_lock")));
+        assertTrue(SpellReach.longHold(moves.get("arcaneguilds:iron_rock_spikes")));
+        assertFalse(SpellReach.longHold(moves.get("arcaneguilds:sleep_magic")), "a slow is not a hold");
+        for (var id : List.of("fire", "sky", "iron", "lightning", "poison", "shadow"))
+            assertEquals(16, moves.get("arcaneguilds:" + id + "_dragons_roar").range(), id);
+        for (var id : List.of("fire_dragons", "sky_dragons", "white_shadow_dragons"))
+            assertEquals(10, moves.get("arcaneguilds:" + id + (id.startsWith("white") ? "_twilight_wing" : "_wing_attack")).range(), id);
+    }
 }
