@@ -401,10 +401,11 @@ public final class QuestWorld {
     private static final class Loose implements Task {
         final ServerLevel level;
         final String spot;
-        final BlockPos want;
         final int radius, yaw;
         final boolean ground;
-        final Chunks chunks;
+        BlockPos want;
+        Chunks chunks;
+        boolean moved;
 
         Loose(ServerLevel level, String spot, BlockPos want, int radius, int yaw, boolean ground) {
             this.level = level;
@@ -413,8 +414,12 @@ public final class QuestWorld {
             this.radius = radius;
             this.yaw = yaw;
             this.ground = ground;
+            chunks = around();
+        }
+
+        private Chunks around() {
             int r = ground ? 24 : 2;
-            chunks = new Chunks(level, want.getX() - r, want.getZ() - r, want.getX() + r, want.getZ() + r);
+            return new Chunks(level, want.getX() - r, want.getZ() - r, want.getX() + r, want.getZ() + r);
         }
 
         @Override
@@ -427,6 +432,14 @@ public final class QuestWorld {
             if (level.dimension() == SpiritWorld.LEVEL) SpiritWorld.ensurePlaza(level);
             if (!chunks.ready()) return false;
             BlockPos at = stand(level, want, ground ? 24 : 2, ground && level.dimension() != SpiritWorld.LEVEL);
+            var shore = at == null && ground && !moved && level.dimension() == Level.OVERWORLD ? shore(level, want) : null;
+            if (shore != null) {                                                    // the world spawn can be out at sea
+                chunks.release();
+                want = shore;
+                chunks = around();
+                moved = true;
+                return false;
+            }
             if (at == null) note("No room to stand for " + spot + " near " + want.toShortString() + ", so it isn't set.");
             else put(level, spot, at, radius, yaw);
             close();
@@ -571,6 +584,18 @@ public final class QuestWorld {
                 level.getChunkSource().removeRegionTicket(TICKET, c, 1, c);
             }
         }
+    }
+
+    /** The nearest dry land by what the world generator says, up to 1,000 blocks away. */
+    private static @Nullable BlockPos shore(ServerLevel level, BlockPos from) {
+        for (int r = 1; r <= 32; r++)
+            for (int x = -r; x <= r; x++)
+                for (int z = -r; z <= r; z += Math.abs(x) == r ? 1 : 2 * r) {
+                    int bx = (from.getX() >> 5) + x, bz = (from.getZ() >> 5) + z;
+                    int[] y = GROUND.computeIfAbsent(ChunkPos.asLong(bx, bz), k -> look(level, bx << 5, bz << 5));
+                    if (y[0] == y[1] && y[0] > level.getSeaLevel()) return new BlockPos(bx << 5, y[0], bz << 5);
+                }
+        return null;
     }
 
     // ---- building a landmark ----
