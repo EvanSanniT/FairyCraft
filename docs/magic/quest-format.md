@@ -109,6 +109,8 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **Edolas (`edolas_story`):** *(spawn-only, in Edolas: `edolas_forest_hideout`, `edolas_royal_city`)*. While a quest of this chapter is active, magic works in Edolas without an X-Ball; Mana only regenerates there after eating lacrima food.
 - **Tenrou Island (`tenrou`):** *(spawn-only: `tenrou_beach`, `tenrou_great_tree`, `tenrou_airship`)*
 - **X791 (`x791`):** `magnolia_windmill_hall`, `spirit_world_training_ground` *(spawn-only: `twilight_ogre_hall`)*
+- **Grand Magic Games (`grand_magic_games`):** `crocus_capital`, `sky_labyrinth`, `domus_flau_arena`, `eclipse_gate_plaza`
+- **Sun Village (`sun_village`):** `sun_village_hall`, `eternal_flame_altar` *(spawn-only: `sun_village_square`)*
 
 ## Side arcs, hidden givers and landmarks (step 4.11)
 

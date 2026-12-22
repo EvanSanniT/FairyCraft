@@ -1,0 +1,355 @@
+{
+  "title": "Grand Magic Games",
+  "kind": "story",
+  "order": 13,
+  "rating": 394,
+  "requires": [
+    "x791"
+  ],
+  "summary": "In Crocus's Domus Flau arena, Fiore's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.",
+  "quests": [
+    {
+      "id": "the_flower_capital",
+      "title": "The Flower Capital",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 1,
+      "summary": "Register your guild in Crocus before the midnight preliminary begins.",
+      "start": "Every banner in Fiore flies above Crocus tonight. Sign the roll at the capital gate and be ready when the horn blows.",
+      "done": "You're on the roster. Stay sharp—midnight comes fast.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "games_herald",
+          "text": "Register with the Games Herald"
+        },
+        {
+          "type": "reach",
+          "target": "crocus_capital",
+          "text": "Walk into Crocus, the Flower Capital"
+        }
+      ],
+      "rewards": {
+        "jewel": 4600
+      },
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "the_sky_labyrinth",
+      "title": "The Sky Labyrinth",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 2,
+      "summary": "Survive the shifting corridors of the Sky Labyrinth preliminary to earn a top-eight seat.",
+      "start": "A spinning maze hangs high above the city. Race the other guilds through the Sky Labyrinth before the final eight slots close.",
+      "done": "Top eight! Domus Flau opens for you at sunrise.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "sky_labyrinth",
+          "text": "Enter the Sky Labyrinth above Crocus"
+        },
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 20,
+          "text": "Clear 20 labyrinth guardians blocking the exit"
+        },
+        {
+          "type": "action",
+          "target": "dodge",
+          "count": 8,
+          "text": "Slip through the shifting walls (dodge 8 times)"
+        }
+      ],
+      "rewards": {
+        "jewel": 4750
+      },
+      "x": 1,
+      "y": 1,
+      "requires": [
+        "the_flower_capital"
+      ]
+    },
+    {
+      "id": "day_one_hidden",
+      "title": "Day One: Hidden",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 1,
+      "summary": "Out-dodge and out-strike your rivals inside the crowded mirage streets of Hidden.",
+      "start": "The arena turns into a hall of mirrors where every shadow might be a rival. Stay light on your feet and land clean hits first.",
+      "done": "Clean footwork! The crowd finally remembers your guild's name.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "domus_flau_arena",
+          "text": "Step onto the Domus Flau arena floor"
+        },
+        {
+          "type": "action",
+          "target": "dodge",
+          "count": 12,
+          "text": "Slip past rival ambushes (dodge 12 times)"
+        },
+        {
+          "type": "hit",
+          "count": 30,
+          "text": "Score clean strikes in the mirage (land 30 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 4850
+      },
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "the_sky_labyrinth"
+      ]
+    },
+    {
+      "id": "day_two_chariot",
+      "title": "Day Two: Chariot",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 2,
+      "summary": "Hold your footing across the speeding Chariot course and expose a cheating guild.",
+      "start": "The carriages race across the sky—and someone from a shadowy guild is tampering with the track from the rails. Stop their cheater before the Council throws them out.",
+      "done": "Exposed in front of all of Crocus! Their guild is disqualified on the spot.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "domus_flau_arena",
+          "text": "Take your mark at the Domus Flau Chariot track"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:illusioner",
+          "name": "Raven Guild Cheater",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.25,
+          "tint": "3B1E4E",
+          "at": "domus_flau_arena"
+        },
+        {
+          "type": "action",
+          "target": "charge_mana",
+          "count": 4,
+          "text": "Steady your stance on the swaying carts (charge Mana 4 times)"
+        }
+      ],
+      "rewards": {
+        "jewel": 5000,
+        "cache": "epic"
+      },
+      "x": 3,
+      "y": 1,
+      "requires": [
+        "day_one_hidden"
+      ]
+    },
+    {
+      "id": "day_three_pandemonium",
+      "title": "Day Three: Pandemonium",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 2,
+      "summary": "Enter the monster-filled castle of Pandemonium and clear a hundred beasts at once.",
+      "start": "One hundred monsters pack the castle walls of Domus Flau. Tear through the swarm until only its gatekeeper still stands.",
+      "done": "Silence in the stands—then a roar that shakes all of Crocus!",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:skeleton",
+          "name": "Pandemonium Monster",
+          "role": "minion",
+          "count": 12,
+          "scale": 1.0,
+          "tint": "5A4A6A",
+          "at": "domus_flau_arena",
+          "text": "Cut down the Pandemonium swarm (12 named monsters)"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:wither_skeleton",
+          "name": "Pandemonium Gatekeeper",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.45,
+          "tint": "2E2338",
+          "at": "domus_flau_arena"
+        }
+      ],
+      "rewards": {
+        "jewel": 5300,
+        "cache": "epic"
+      },
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "day_two_chariot"
+      ]
+    },
+    {
+      "id": "day_four_naval_battle",
+      "title": "Day Four: Naval Battle",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 1,
+      "summary": "Knock rivals out of the floating water sphere hovering over Domus Flau.",
+      "start": "The arena swells into a suspended sphere of water. Keep your balance, dodge the ripples, and drive every challenger past the surface.",
+      "done": "Last fighter floating inside the sphere—maximum points for Day Four!",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "domus_flau_arena",
+          "text": "Dive into the Domus Flau water sphere"
+        },
+        {
+          "type": "hit",
+          "count": 40,
+          "text": "Force rivals past the boundary (land 40 spells)"
+        },
+        {
+          "type": "action",
+          "target": "dodge",
+          "count": 12,
+          "text": "Ride clear of incoming waves (dodge 12 times)"
+        }
+      ],
+      "rewards": {
+        "jewel": 5150
+      },
+      "x": 5,
+      "y": 1,
+      "requires": [
+        "day_three_pandemonium"
+      ]
+    },
+    {
+      "id": "day_five_last_team",
+      "title": "Day Five: The Last Team Standing",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 2,
+      "summary": "Defeat the reigning champions in the grand final across the streets of Crocus.",
+      "start": "Five days come down to one final battle. Bring down the Tiger Guild Champion and claim the banner over Domus Flau.",
+      "done": "Victory! Wait—why is the palace sky turning violet?",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Tiger Guild Champion",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "F2D45C",
+          "at": "crocus_capital"
+        },
+        {
+          "type": "hit",
+          "count": 45,
+          "text": "Outlast the reigning champions (land 45 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 5600,
+        "cache": "epic"
+      },
+      "x": 6,
+      "y": 0,
+      "requires": [
+        "day_four_naval_battle"
+      ]
+    },
+    {
+      "id": "the_eclipse_gate",
+      "title": "The Eclipse Gate",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 2,
+      "summary": "Confront the traveller whose warning hides a darker plan at the Eclipse Gate.",
+      "start": "A stranger from a ruined future pushed the palace to open the Eclipse Gate. Stop them at the plaza before the doors swing wide!",
+      "done": "Too late—the gate cracked wide open, and shadows with wings are spilling through!",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "eclipse_gate_plaza",
+          "text": "Race to the Eclipse Gate plaza"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Traveller from a Dark Future",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.3,
+          "tint": "1E1E30",
+          "at": "eclipse_gate_plaza"
+        },
+        {
+          "type": "collect",
+          "target": "arcaneguilds:lacrima_shard",
+          "count": 10,
+          "text": "Gather 10 lacrima shards to jam the gate locks"
+        }
+      ],
+      "rewards": {
+        "jewel": 5800
+      },
+      "x": 7,
+      "y": 1,
+      "requires": [
+        "day_five_last_team"
+      ]
+    },
+    {
+      "id": "night_of_seven_dragons",
+      "title": "Night of Seven Dragons",
+      "giver": "games_herald",
+      "turn_in": "games_herald",
+      "size": 3,
+      "summary": "Repel the Dragon of the Eclipse and slam the gate shut before Crocus burns.",
+      "start": "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Crocus and bring down the Dragon of the Eclipse!",
+      "done": "The gate shuts with a thunderclap. Dawn breaks over the Flower Capital, and the banner is yours.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:hoglin",
+          "name": "Dragon of the Eclipse",
+          "role": "boss",
+          "count": 1,
+          "scale": 2.2,
+          "tint": "4A2A7A",
+          "at": "eclipse_gate_plaza"
+        },
+        {
+          "type": "talk",
+          "target": "games_herald",
+          "text": "Report back to the Games Herald"
+        }
+      ],
+      "rewards": {
+        "jewel": 6400,
+        "cache": "legendary",
+        "item_satchel": "epic",
+        "scrolls": [
+          "pool"
+        ],
+        "cosmetics": [
+          "cape_grand_banner"
+        ],
+        "flags": [
+          "arc_grand_magic_games_done"
+        ]
+      },
+      "x": 8,
+      "y": 0,
+      "requires": [
+        "the_eclipse_gate"
+      ]
+    }
+  ]
+}

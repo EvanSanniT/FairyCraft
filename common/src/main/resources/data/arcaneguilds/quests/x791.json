@@ -79,7 +79,7 @@
       "giver": "seven_years_caretaker",
       "turn_in": "seven_years_caretaker",
       "size": 2,
-      "summary": "Stop Twilight Ogre's collectors from harassing the guild's neighbours.",
+      "summary": "Stop Twilight Ogre's collector from harassing the guild right outside the windmill.",
       "start": "They lent us coin when times turned sour and double the fee every month. Their collector is roughing up the street right outside.",
       "done": "That shut them up for a night—though their boss won't let it slide.",
       "tasks": [
@@ -91,13 +91,13 @@
           "count": 1,
           "scale": 1.25,
           "tint": "8A3B1E",
-          "at": "twilight_ogre_hall"
+          "at": "magnolia_windmill_hall"
         },
         {
           "type": "kill",
           "target": "any",
           "count": 18,
-          "text": "Drive off 18 prowlers hanging around the debt sheet"
+          "text": "Clear 18 monsters off the road to the windmill"
         }
       ],
       "rewards": {
@@ -116,9 +116,9 @@
       "giver": "seven_years_caretaker",
       "turn_in": "seven_years_caretaker",
       "size": 2,
-      "summary": "Push back Twilight Ogre's heavy bruisers when they come knocking for the hall.",
+      "summary": "Push back Twilight Ogre's heavy bruisers when they come knocking for the windmill hall.",
       "start": "They brought clubs to take the windmill deeds. Stand firm beside our banner and hold the doorstep.",
-      "done": "Bruisers sent packing. Still, their leader is waiting in person.",
+      "done": "Bruisers sent packing. Still, their leader is waiting in person at Twilight Ogre's hall.",
       "tasks": [
         {
           "type": "defeat",
@@ -151,8 +151,8 @@
       "giver": "seven_years_caretaker",
       "turn_in": "guild_master",
       "size": 3,
-      "summary": "Clear Twilight Ogre's hall and send their boss packing when the sleepers finally walk home.",
-      "start": "The islanders are back—every last one of them! Now finish settling our debt with Twilight Ogre's Boss once and for all.",
+      "summary": "Storm Twilight Ogre's hall and send their boss packing when the sleepers finally walk home.",
+      "start": "The islanders are back—every last one of them! Head to Twilight Ogre's hall and settle our debt with their boss once and for all.",
       "done": "The bullying ends today. Magnolia remembers who we are.",
       "tasks": [
         {
@@ -229,9 +229,9 @@
       "giver": "seven_years_caretaker",
       "turn_in": "seven_years_caretaker",
       "size": 2,
-      "summary": "Push past your limits to awaken the hidden well of Mana lost to seven years.",
-      "start": "There's a second vessel sleeping inside every mage. Hold your focus until it cracks open and proves we're ready for the capital.",
-      "done": "Your reserves feel deeper than ever. The Flower Capital is waiting.",
+      "summary": "Open your Second Origin all the way to recover the edge lost to seven missing years.",
+      "start": "Your Second Origin cracked open long ago; now open it all the way. Hold your focus until every drop answers cleanly.",
+      "done": "It's wide open now—no ceiling left. The Flower Capital is waiting.",
       "tasks": [
         {
           "type": "rating",
@@ -241,7 +241,7 @@
         {
           "type": "hit",
           "count": 50,
-          "text": "Pour everything into the awakening (land 50 spells)"
+          "text": "Pour everything into opening it all the way (land 50 spells)"
         },
         {
           "type": "collect",
@@ -256,7 +256,7 @@
           "pool"
         ],
         "flags": [
-          "x791_complete"
+          "arc_x791_done"
         ]
       },
       "x": 6,
