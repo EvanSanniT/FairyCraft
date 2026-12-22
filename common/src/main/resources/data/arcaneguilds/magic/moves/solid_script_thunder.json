@@ -22,7 +22,7 @@
     "slow_amp": 0
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:solid_script_thunder",
     "seal": "solid_script"
   },
   "element": "fire",

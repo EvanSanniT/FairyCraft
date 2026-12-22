@@ -24,7 +24,7 @@
     "slow_ticks": 20
   },
   "fx": {
-    "preset": "arcaneguilds:human_possession",
+    "preset": "arcaneguilds:direct_line_swap",
     "seal": "teleport"
   },
   "element": "spatial",

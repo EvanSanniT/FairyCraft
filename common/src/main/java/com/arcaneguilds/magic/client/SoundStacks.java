@@ -360,6 +360,11 @@ final class SoundStacks {
         alias("arcaneguilds:paralyze_bullet", "arcaneguilds:homing_shot");
         alias("arcaneguilds:human_possession", "arcaneguilds:water_lock");
         alias("arcaneguilds:victory_formation", "arcaneguilds:line_formation");
+        // Part 7: these Requip spells got their own look id; they keep the sound they had.
+        alias("arcaneguilds:black_wing_moon_flash", "arcaneguilds:moon_flash");
+        alias("arcaneguilds:heavens_wheel_blumenblatt", "arcaneguilds:blumenblatt");
+        alias("arcaneguilds:parry_step", "arcaneguilds:dodge_dash");
+        alias("arcaneguilds:speed_armor_evade", "arcaneguilds:dodge_dash");
         alias("arcaneguilds:heavens_wheel_pentagram_sword", "arcaneguilds:blumenblatt");
         alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
 
@@ -440,6 +445,76 @@ final class SoundStacks {
         aliases("arcaneguilds:talus", "double_lucy_kick icicle");
         aliases("arcaneguilds:the_prayers_fountain", "random_throwing");
         aliases("arcaneguilds:wind_edge", "lucy_punch summoned_lightning rapid_fire");
+
+        // The last twenty schools, the same way.
+        aliases("arcaneguilds:beast_arm_bear", "rock_mountain");
+        aliases("arcaneguilds:blue_fire", "boulder_throw bolt_spear solid_script_shine water_bubbles");
+        aliases("arcaneguilds:burning_earth_dance", "crash_breaker");
+        aliases("arcaneguilds:crash_fist", "arc_of_embodiment_golem_fist");
+        aliases("arcaneguilds:dark_ecriture_fear", "sleep_magic anchor_kata thunder_snare link_snare solid_script_hole direct_line_blink_strike");
+        aliases("arcaneguilds:dark_ecriture_pain", "sensory_link");
+        aliases("arcaneguilds:dark_ecriture_wings", "totem_guard tailwind_veil");
+        aliases("arcaneguilds:direct_line", "undrawn_long_sword_style_crawl_kata");
+        aliases("arcaneguilds:dragon_fist", "jet_black_sword arc_of_time_decay memory_make_sword_of_frozen_black_lightning");
+        aliases("arcaneguilds:falcon_heavenward", "ice_make_super_freeze_arrow dark_ecriture_slow direct_line_escape");
+        aliases("arcaneguilds:fire_god_scythe", "memory_make_shrine_of_turbulent_fang");
+        aliases("arcaneguilds:giant_fist", "ember_whip rise_kata high_speed_shock_step ice_make_cold_excalibur");
+        aliases("arcaneguilds:giant_grip", "fire_pillar ice_make_battle_axe jutsu_shiki spirit_lance solid_script_bullet");
+        aliases("arcaneguilds:giant_palm", "staff_volley high_speed_relay_rush doll_volley giant_knuckle_rain");
+        aliases("arcaneguilds:god_slayer_ball", "arc_of_embodiment_labyrinth memory_make_line_of_ancient_master_swordsmen");
+        aliases("arcaneguilds:god_slayer_burst", "last_ages crash_fracture_field");
+        aliases("arcaneguilds:gravity_meteor", "purple_fog strength_kata high_speed_whirlwind_kick maguilty_rain");
+        aliases("arcaneguilds:heavens_wheel_circle_sword", "iron_rock_powder_explosion giant_ground_pound");
+        aliases("arcaneguilds:heavens_wheel_pentagram_sword", "direct_line_doorway");
+        aliases("arcaneguilds:high_speed_kick_barrage", "high_speed_gale_strike");
+        aliases("arcaneguilds:high_speed_rush", "ghosts_of_brittia");
+        aliases("arcaneguilds:holy_nova", "crash_shatter_shot");
+        aliases("arcaneguilds:human_possession", "quicksand_grip illusion_magic flame_coil bind_kata ice_make_prison rune_trap maguilty_chain solid_script_silent direct_line_swap cyclone_snare");
+        aliases("arcaneguilds:ice_devils_zeroth_destruction_fist", "arc_of_time_stop");
+        aliases("arcaneguilds:ice_lance", "seven_layered_seal ice_make_hammer iced_shell solid_script_thunder");
+        aliases("arcaneguilds:iron_dragon_scales", "golden_shield memory_make_mirror_shield");
+        aliases("arcaneguilds:iron_maiden", "arc_of_embodiment_chain_beast infinite_sphere");
+        aliases("arcaneguilds:lightning_body", "solid_script_drill giant_pebble_flick sierra downdraft");
+        aliases("arcaneguilds:lightning_magic_chain_bolt", "searing_brand maguilty_bloom");
+        aliases("arcaneguilds:luminous_minutes", "memory_make_shadow_bind");
+        aliases("arcaneguilds:magic_wind_palm", "heavy_draw static_net direct_line_pitfall giant_hammer_fist emera_baram");
+        aliases("arcaneguilds:maguilty_lash", "gravity_well solid_script_water giant_shadow water_claw gale_lance");
+        aliases("arcaneguilds:mist_veil", "iron_rock_wall_continuous_formation firewall_sweep arc_shield maguilty_ward giant_body_wall water_dome wind_barrier");
+        aliases("arcaneguilds:moon_flash", "weightless_step heavenly_body_singularity high_speed_sonic_heel dark_ecriture_silence water_ray");
+        aliases("arcaneguilds:photon_slicer", "pegasus_wings arc_of_time_age");
+        aliases("arcaneguilds:pleiades", "high_speed_cross_dash maguilty_pulse direct_line_scatter tidal_sweep");
+        aliases("arcaneguilds:poison_scale_fangs", "crash_collapse");
+        aliases("arcaneguilds:purple_rain", "orange_fire thunder_crack giant_clap razor_gust");
+        aliases("arcaneguilds:rock_avalanche", "dark_ecriture_suffering");
+        aliases("arcaneguilds:sacred_song", "skyscraper");
+        aliases("arcaneguilds:shatter_line", "crash_splinter memory_make_showering_ancient_wisdom");
+        aliases("arcaneguilds:snow_dragon", "three_layered_magic_circle_mist_lance ice_make_ice_geyser soul_lantern");
+        aliases("arcaneguilds:solid_script_fire", "solid_script_iron direct_line_ambush");
+        aliases("arcaneguilds:spark_shot", "supreme_king_rock_crush");
+        aliases("arcaneguilds:stink_flame", "heat_haze");
+        aliases("arcaneguilds:storm_bringer", "sky_pillar high_speed_comet_drop");
+        aliases("arcaneguilds:talus", "heavenly_body_star_lance figure_eyes");
+        aliases("arcaneguilds:the_prayers_fountain", "heavenly_body_orbit");
+        aliases("arcaneguilds:tornado_shot", "heavenly_body_eclipse solid_script_storm");
+        aliases("arcaneguilds:victory_formation", "heavenly_body_corona baryon_formation");
+        aliases("arcaneguilds:water_cane", "overcharge dark_ecriture_ruin");
+        aliases("arcaneguilds:water_nebula", "ice_make_ice_impact water_cyclone");
+        aliases("arcaneguilds:white_dragon_roar", "arc_of_time_slow_field");
+        aliases("arcaneguilds:wind_edge", "heavenly_body_shooting_star crumble");
+        // Part 7: Beast Soul spells that got their own look id keep the sound they had.
+        for (String soul : List.of("badger", "bison", "boar", "croc", "forest_vulcan", "goat", "gorilla", "hyena",
+                "jackal", "lynx", "rhino", "sand_beast", "vulcan", "weretiger", "wolf", "wyvern")) {
+            alias("arcaneguilds:" + soul + "_full", "arcaneguilds:beast_takeover");
+            alias("arcaneguilds:" + soul + "_partial", "arcaneguilds:beast_takeover");
+        }
+        alias("arcaneguilds:beast_soul_full", "arcaneguilds:beast_takeover");
+        alias("arcaneguilds:beast_arm_iron_bull", "arcaneguilds:beast_takeover");
+        alias("arcaneguilds:beast_soul_lizardman", "arcaneguilds:lizardman");
+        alias("arcaneguilds:beast_arm_black_bull", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_arm_stone_bull", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_arm_claw", "arcaneguilds:wind_edge");
+        alias("arcaneguilds:beast_pounce", "arcaneguilds:dodge_dash");
+        alias("arcaneguilds:feral_vault", "arcaneguilds:dodge_back");
     }
 
     private static void dualModeStack(String id) {

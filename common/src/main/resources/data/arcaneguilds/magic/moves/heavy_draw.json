@@ -23,7 +23,7 @@
     "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:heavy_draw",
     "seal": "gravity_sword"
   },
   "element": "physical",

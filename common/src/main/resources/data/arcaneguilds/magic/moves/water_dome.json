@@ -23,7 +23,7 @@
     "self_effects": "invisibility:80:0"
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:water_dome",
     "seal": "water"
   },
   "element": "water",

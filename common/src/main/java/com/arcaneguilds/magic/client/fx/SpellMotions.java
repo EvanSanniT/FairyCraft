@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.client.fx;
 
 import com.arcaneguilds.magic.client.fx.Materials.Material;
+import com.arcaneguilds.magic.client.fx.ElementFeel.Feel;
 import com.arcaneguilds.magic.client.fx.MoveShapes.Frame;
 import com.arcaneguilds.magic.kit.SlayerLookTable.Look;
 
@@ -30,18 +31,18 @@ public final class SpellMotions {
     public static final Set<String> GROUND = Set.of("rain", "pillar", "tornado", "ring", "nova", "bloom", "orbit",
             "wall", "mantle", "shell", "eclipse", "cage", "coil", "whirl", "halo", "crown", "heal", "galaxy", "cloud",
             "wingburst", "tesla", "spokes", "drop", "volley", "maw", "sash", "palm", "kite", "grip", "swift", "mirage", "foam",
-            "statue", "deck", "deal", "sign", "stars");
+            "statue", "deck", "deal", "sign", "stars", "runes", "array", "totems");
 
     /** Motions that last while a guard or a hold does: they loop by age instead of playing once. */
     private static final Set<String> HELD = Set.of("orbit", "wall", "mantle", "shell", "cage", "coil", "crown", "heal",
-            "galaxy", "tesla", "sash", "kite", "grip", "shield", "swift", "mirage", "foam", "statue", "deck", "hand", "sign");
+            "galaxy", "tesla", "sash", "kite", "grip", "shield", "swift", "mirage", "foam", "statue", "deck", "hand", "sign", "runes", "totems");
 
     public static final Set<String> FORWARD = Set.of("fist", "rake", "cross", "jaws", "spear", "drill", "helix",
             "sword", "wave", "upper", "slam", "tail", "flail", "wings", "ball", "needles", "cannon", "breath", "dive",
             "chain", "serpent", "spikes", "fan", "bolt", "ghosts", "comet", "wheel", "shards", "seal", "gate",
             "phoenix", "sinking", "fork", "flask", "pulse", "cloudshot", "shield",
             "paw", "flock", "bubbles", "toss", "horns", "turtle", "gaze", "mound",
-            "cards", "hand", "shot", "star");
+            "cards", "hand", "shot", "star", "word", "circles", "dolls");
 
     /** How a school's element looks: its pixel flames (a second kind for dual modes), its solid material, its glow. */
     private record Style(String puff, String puff2, Material hard, Material accent, int glow) {
@@ -52,7 +53,7 @@ public final class SpellMotions {
         return new Material(id, tile, lit, shade, glow, 1f, .024f);
     }
 
-    private static final Material FLAME = mat("slayer_flame", Materials.Tile.FLAME, 0xFF9A3A, 0xC93A1A, 0xFFE9A0),
+    static final Material FLAME = mat("slayer_flame", Materials.Tile.FLAME, 0xFF9A3A, 0xC93A1A, 0xFFE9A0),
             CRIMSON = mat("slayer_crimson", Materials.Tile.FLAME, 0xF0502E, 0x8E1616, 0xFFB08A),
             BLACK_FLAME = mat("slayer_black_flame", Materials.Tile.FLAME, 0x4A1A2C, 0x1A0B14, 0xED4267),
             EMBER = mat("slayer_ember", Materials.Tile.FLAME, 0xE03A5E, 0x7A1230, 0xFF9DB0),
@@ -67,6 +68,7 @@ public final class SpellMotions {
             GALE = mat("slayer_gale", Materials.Tile.WIND, 0xCFFFEE, 0x6FBFA6, 0xF2FFFA),
             BLACK_GALE = mat("slayer_black_gale", Materials.Tile.WIND, 0x3E6A60, 0x14231F, 0x80B9AA),
             HOLY = mat("slayer_holy", Materials.Tile.PORCELAIN, 0xFFFDF2, 0xCFC4EC, 0xFFFFFF),
+            GRIP = mat("spell_dagger_grip", Materials.Tile.HIDE, 0x7A4A2C, 0x4C2B1A, 0xB07A50),
             GOLD = mat("slayer_gold", Materials.Tile.PORCELAIN, 0xFFE08A, 0xC8912E, 0xFFFDF2),
             FANG_BONE = mat("slayer_fang", Materials.Tile.BONE, 0xFFF8E6, 0xCDBB98, 0xFFFFFF);
 
@@ -160,7 +162,7 @@ public final class SpellMotions {
     }
 
     // Shared low-poly parts, all pointing along +Z.
-    private static final FxMesh SPIKE = Primitives.lance(1, .16, 6, .15), FANG = Primitives.lance(1, .2, 5, .05),
+    static final FxMesh SPIKE = Primitives.lance(1, .16, 6, .15), FANG = Primitives.lance(1, .2, 5, .05),
             BLADE = Primitives.blade(1, .2, .07), QUILL = Primitives.lance(1, .16, 4, .12),
             CRES = Primitives.crescent(1, 1.2, .36, .12, 8), THIN_CRES = Primitives.crescent(1, 1.35, .2, .07, 9),
             HOOK = Primitives.crescent(1, 1.0, .5, .3, 6), RING = Primitives.ring(1, .07, 20, 4),
@@ -187,11 +189,16 @@ public final class SpellMotions {
 
     // ---- Parts ----
 
-    private static void puff(double x, double y, double z, double size, double tilt, int i) {
+    static void puff(double x, double y, double z, double size, double tilt, int i) {
         // Loose flames give way to the ones that draw the shape.
         if (!loose || size < .05 || puffs > (low ? MAX_PUFFS / 3 : MAX_PUFFS * 2 / 3)) return;
         puffs++;
         fr.at(x, y, z, A);
+        if (ElementFeel.trails(feel)) {
+            if (fog) ElementFeel.billow(out, feel, tint, A[0], A[1], A[2], size, age, i);
+            else ElementFeel.puff(out, feel, tint, A[0], A[1], A[2], size, age, i);
+            return;
+        }
         Step33Shapes.risingPuff(out, i % 2 == 0 ? st.puff : st.puff2, tint, i % 3 != 1, A[0], A[1], A[2], size, tilt, 1f);
     }
 
@@ -200,7 +207,7 @@ public final class SpellMotions {
      * so a part is a run of overlapping pixel flames in the mesh's outline, like the Roars. Only iron and ice (and
      * things that must be recognised: an anvil, a gate, a bottle) keep a thin solid core inside those flames.
      */
-    private static void part(FxMesh mesh, double x, double y, double z, double dx, double dy, double dz, double roll,
+    static void part(FxMesh mesh, double x, double y, double z, double dx, double dy, double dz, double roll,
                              double sx, double sy, double sz, Material m) {
         if (Math.min(Math.abs(sx), Math.min(Math.abs(sy), Math.abs(sz))) < .012) return;
         fr.at(x, y, z, A);
@@ -210,7 +217,7 @@ public final class SpellMotions {
     }
 
     /** A part whose long side stands up along the frame's up, facing a local direction (plates, petals). */
-    private static void plate(FxMesh mesh, double x, double y, double z, double yaw, double lean, double sx, double sy,
+    static void plate(FxMesh mesh, double x, double y, double z, double yaw, double lean, double sx, double sy,
                               double sz, Material m) {
         if (Math.min(sx, Math.min(sy, sz)) < .012) return;
         fr.at(x, y, z, A);
@@ -226,8 +233,154 @@ public final class SpellMotions {
         return m == Materials.IRON || m == DEVIL_ICE || m == BLACK_ICE;
     }
 
+    /** What this school's parts are made of ({@link ElementFeel}); NONE draws them as plain cel-shaded shapes. */
+    private static Feel feel = Feel.NONE;
+    private static boolean fog;
+    private static int parts;
+
+    /** True when the shapes are the element itself, running and swaying, not a creature, a word or a thing made of it. */
+    private static boolean flows, rope;
+    private static double lash;
+    private static final Set<String> THINGS = Set.of("flock", "paw", "horns", "turtle", "jaws", "ghosts", "mirage", "statue",
+            "word", "runes", "cards", "hand", "deck", "deal", "shot", "dolls", "totems", "flask", "gate", "star", "stars",
+            "sign", "fist", "knuckles", "circles", "array", "seal", "mound", "drop", "comet", "slam");
+
+    /** A part as the element itself: the same place and size as the mesh, but it runs, sways and foams or flickers. */
+    private static void running(FxMesh mesh, Material m) {
+        if (rope && mesh == FANG) return; // a stream has no spines or teeth
+        boolean second = m != st.hard;
+        double sx = Math.abs(POSE.sx), sy = Math.abs(POSE.sy), sz = Math.abs(POSE.sz);
+        int seed = parts++;
+        if (mesh == ORB || mesh == GEM) {
+            double r = Math.cbrt(sx * sy * sz);
+            ElementFeel.spot(POSE, 0, r);
+            if (rope) {
+                ElementFeel.joint(POSE, r * lash);
+                return;
+            }
+            double k = 1 / Math.max(.01, sz);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.BALL, -r * k, r * k, r, r, tint, second, age, seed, low);
+        } else if (mesh == RING || mesh == LINK || mesh == STAR4 || mesh == STAR6) {
+            double r = Math.max(sx, sy), w = mesh == LINK ? .34 * r : Math.clamp(.13 * r, .07, .2);
+            ElementFeel.spot(POSE, 0, r);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.LOOP, 0, 0, w, w, tint, second, age, seed, low);
+        } else if (mesh == CRES || mesh == THIN_CRES || mesh == HOOK) {
+            double r = Math.max(sx, sz), w = Math.clamp(r * (mesh == THIN_CRES ? .13 : .2), .07, .4);
+            ElementFeel.spot(POSE, 0, r * .6);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.ARC, 0, mesh == HOOK ? 1.0 : mesh == CRES ? 1.2 : 1.35, w, w * .7, tint, second, age, seed, low);
+        } else if (mesh == PLATE) {
+            ElementFeel.spot(POSE, 0, sy * .5);
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.SHEET, 0, 1, Math.max(.1, sx * .42), Math.max(.06, sz * .1), tint, second, age, seed, low);
+        } else {
+            boolean box = mesh == BOX, rod = mesh == ROD;
+            double from = box || rod ? -.5 : mesh == BLADE ? 0 : -.15, wx = box || rod ? sx * .55 : Math.max(.05, sx * .17), wy = box || rod ? sy * .55 : Math.max(.05, sy * .17);
+            ElementFeel.spot(POSE, .5 + from, Math.max(sz * .4, wx));
+            ElementFeel.stream(out, feel, POSE, ElementFeel.Flow.JET, from, from + 1, wx, wy, tint, second, age, seed, low);
+        }
+    }
+
+    /** A breath of water is a gush: streams that twist round each other and spread, not a row of balls. */
+    private static void gush(double len, double s, double u) {
+        double head = Math.min(1, u * 2.4), tail = Math.max(0, u * 2.4 - 1.5);
+        if (head - tail < .08) return;
+        for (int k = 0; k < (low ? 2 : 4); k++) {
+            for (int i = 0; i <= 10; i++) {
+                double t = tail + (head - tail) * i / 10, a = k * TAU / 4 + t * 5 - age * .3, wide = (.08 + .5 * t) * s;
+                fr.at(Math.cos(a) * wide, Math.sin(a) * wide * .8 - .1, .4 + (len - .4) * t, A);
+                POSE.origin(A[0], A[1], A[2]).scale(1);
+                ElementFeel.joint(POSE, (.12 + .24 * t) * s);
+                if (i == 10) ElementFeel.spot(POSE, 0, .6 * s);
+            }
+            ElementFeel.rope(out, feel, POSE, tint, age + k * 5, low);
+        }
+    }
+
+    /** Fire has no hard surface: tongues of flame lick up all over the burning shape. */
+    private static void flames() {
+        int n = ElementFeel.spots(), most = Math.min(low ? 4 : 22, (low ? 10 : 46) - puffs); // fewer when the shape already flames
+        for (int i = 0; i < most && n > 0; i++) {
+            int k = i % n;
+            double reach = ElementFeel.spot(k, 3), a = hash(i, 231) * TAU, t = (age * .09 + hash(i, 232)) % 1;
+            double size = Math.clamp(reach * 1.1, .25, .9) * (1.15 - .7 * t);
+            Step33Shapes.risingPuff(out, i % 2 == 0 ? st.puff : st.puff2, tint, i % 3 != 1, ElementFeel.spot(k, 0) + Math.cos(a) * reach * .6,
+                    ElementFeel.spot(k, 1) + reach * (.1 + .9 * t), ElementFeel.spot(k, 2) + Math.sin(a) * reach * .6, size, 0, 1f);
+        }
+    }
+
+    private static final int KINKS = 13;
+    private static final double[] HOOP = new double[(KINKS + 1) * 3];
+    private static final FxPose SEGMENT = new FxPose();
+
+    /** A ring of lightning: current jumping round in a circle, with new kinks every other tick, never a smooth hoop. */
+    private static void crackle(Material m) {
+        int step = parts++ * 17 + (int) (age / 2), n = low ? 7 : KINKS;
+        double big = Math.max(Math.abs(POSE.sx), Math.abs(POSE.sy)), w = Math.clamp(big * .11, .04, .14);
+        ElementFeel.spot(POSE, 0, big);
+        for (int i = 0; i <= n; i++) {
+            int k = i % n;
+            double a = k * TAU / n, r = 1 + (hash(step + k, 241) - .5) * .42, z = (hash(step + k, 242) - .5) * .35 * big;
+            for (int q = 0; q < 3; q++)
+                HOOP[i * 3 + q] = (q == 0 ? POSE.ox : q == 1 ? POSE.oy : POSE.oz) + POSE.x[q] * Math.cos(a) * r * POSE.sx + POSE.y[q] * Math.sin(a) * r * POSE.sy + POSE.z[q] * z;
+        }
+        for (int i = 0; i < n; i++) {
+            double dx = HOOP[i * 3 + 3] - HOOP[i * 3], dy = HOOP[i * 3 + 4] - HOOP[i * 3 + 1], dz = HOOP[i * 3 + 5] - HOOP[i * 3 + 2];
+            SEGMENT.origin(HOOP[i * 3] + dx / 2, HOOP[i * 3 + 1] + dy / 2, HOOP[i * 3 + 2] + dz / 2).aim(dx, dy, dz)
+                    .scale(w, w, Math.sqrt(dx * dx + dy * dy + dz * dz) * 1.08);
+            MeshFx.body(BOX, SEGMENT, m, MeshFx.FULL_BRIGHT, out.solid());
+            if (!low) MeshFx.outline(BOX, SEGMENT, MeshFx.outlineWidth(m.outline() * .7f, SEGMENT), Materials.INK, out.ink());
+        }
+    }
+
+    /** Clear ice: pale and bright inside, with small crystals growing out of the bigger parts. */
+    private static void ice(FxMesh mesh, Material m) {
+        if (m == BLACK_ICE) m = CLEAR_ICE;
+        else if (m == DEVIL_ICE) m = FROST;
+        MeshFx.body(mesh, POSE, m, MeshFx.FULL_BRIGHT, out.solid());
+        if (!low) {
+            MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline() * .8f, POSE), Materials.INK, out.ink());
+            MeshFx.glow(mesh, POSE, Materials.argb(.1f, 0xCFF0FF), out.glow());
+        }
+        double big = Math.max(Math.abs(POSE.sx), Math.max(Math.abs(POSE.sy), Math.abs(POSE.sz)));
+        boolean box = mesh == BOX, ball = mesh == ORB || mesh == GEM;
+        ElementFeel.spot(POSE, ball || box ? 0 : .4, ball ? big : big * .4);
+        int seed = parts++;
+        if (low || big < .45 || parts > 14 || !(box || ball)) return;
+        for (int i = 0; i < 4; i++) {
+            double a = hash(seed * 5 + i, 211) * TAU, e = (hash(seed * 5 + i, 212) - .5) * .8, c = Math.cos(a), d = Math.sin(a), k = box ? .5 / Math.max(Math.abs(c), Math.abs(d)) : .9 * Math.sqrt(1 - e * e);
+            double[] at = ICE_AT, to = ICE_TO;
+            for (int q = 0; q < 3; q++) {
+                at[q] = (q == 0 ? POSE.ox : q == 1 ? POSE.oy : POSE.oz) + POSE.x[q] * c * k * POSE.sx + POSE.y[q] * d * k * POSE.sy + POSE.z[q] * e * POSE.sz;
+                to[q] = POSE.x[q] * c + POSE.y[q] * d + POSE.z[q] * (e - .35);
+            }
+            double l = Math.clamp(big * (.3 + .25 * hash(seed + i, 213)), .15, .7);
+            SPUR.origin(at[0], at[1], at[2]).aim(to[0], to[1], to[2]).scale(l * 1.3, l * 1.3, l);
+            MeshFx.body(SPIKE, SPUR, i % 2 == 0 ? FROST : CLEAR_ICE, MeshFx.FULL_BRIGHT, out.solid());
+            MeshFx.outline(SPIKE, SPUR, MeshFx.outlineWidth(.018f, SPUR), Materials.INK, out.ink());
+        }
+    }
+
+    private static final Material FROST = mat("spell_frost", Materials.Tile.ICE, 0xE4F8FF, 0x86C8EC, 0xFFFFFF),
+            CLEAR_ICE = mat("spell_clear_ice", Materials.Tile.ICE, 0xA6E0FA, 0x4F9FD6, 0xE9F8FF);
+    private static final FxPose SPUR = new FxPose();
+    private static final double[] ICE_AT = new double[3], ICE_TO = new double[3];
+
     private static void body(FxMesh mesh, Material m) {
+        if (flows) {
+            running(mesh, m);
+            return;
+        }
+        if (feel == Feel.ICE) {
+            ice(mesh, m);
+            return;
+        }
+        if (feel == Feel.LIGHTNING && mesh == RING) {
+            crackle(m);
+            return;
+        }
         if (!slayer) {
+            double big = Math.max(Math.abs(POSE.sx), Math.max(Math.abs(POSE.sy), Math.abs(POSE.sz)));
+            boolean middle = mesh == ORB || mesh == GEM || mesh == BOX || mesh == RING || mesh == STAR4 || mesh == STAR6;
+            ElementFeel.spot(POSE, middle ? 0 : .4, middle ? big * .6 : big * .3);
             // Every other school keeps the cel-shaded shapes with an ink outline.
             MeshFx.body(mesh, POSE, m, m == Materials.IRON ? out.light() : MeshFx.FULL_BRIGHT, m.translucent() ? out.translucent() : out.solid());
             if (!low) MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline() * .8f, POSE), Materials.INK, out.ink());
@@ -388,22 +541,27 @@ public final class SpellMotions {
     }
 
     /** A straight solid bar between two local points. */
-    private static void bar(FxMesh mesh, double x0, double y0, double z0, double x1, double y1, double z1, double w,
+    static void bar(FxMesh mesh, double x0, double y0, double z0, double x1, double y1, double z1, double w,
                             Material m) {
         double dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (l < .02) return;
         part(mesh, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, dx, dy, dz, 0, w, w, l, m);
     }
 
-    private static final double[] JAG = new double[3 * 12];
+    private static final double[] JAG = new double[16 * 3];
 
     /** A lightning bolt with a solid body, so it also reads against a bright sky, and a hot core. */
-    private static void bolt(double x0, double y0, double z0, double x1, double y1, double z1, double w, int seed,
+    static void bolt(double x0, double y0, double z0, double x1, double y1, double z1, double w, int seed,
                              Material m) {
         int step = seed * 31 + (int) (age / 2);
         double l = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
-        int n = Math.clamp((int) (l * 1.1), 3, low ? 5 : 9);
+        boolean arc = feel == Feel.LIGHTNING; // real lightning: thinner, with more and sharper kinks
+        int n = Math.clamp((int) (l * (arc ? 1.9 : 1.1)), 3, low ? 5 : arc ? 15 : 9);
         double amp = Math.min(.45, .12 + l * .05);
+        if (arc) {
+            w *= .6;
+            amp *= 1.25;
+        }
         for (int i = 0; i <= n; i++) {
             double t = i / (double) n, e = i == 0 || i == n ? 0 : amp;
             JAG[i * 3] = x0 + (x1 - x0) * t + (hash(step + i, 1) - .5) * 2 * e;
@@ -482,7 +640,16 @@ public final class SpellMotions {
         low = lowFx;
         puffs = 0;
         slayer = look.school().endsWith("_slayer");
-        loose = loose(look);
+        feel = ElementFeel.of(look.school(), look.style());
+        // Water things made by the Water school are still water (a comet, a claw); its words and beasts elsewhere are not.
+        flows = feel.flows() && (!THINGS.contains(look.kind()) || look.school().equals("arcaneguilds:water"))
+                && !look.school().equals("arcaneguilds:animal_soul");
+        rope = flows && (look.kind().equals("tail") || look.kind().equals("serpent") || look.kind().equals("coil"));
+        lash = look.kind().equals("tail") ? .5 : 1.05; // a whip of fire or water is thin, a serpent is not
+        fog = FOG.contains(look.kind()) || look.kind().equals("tornado");
+        loose = ElementFeel.trails(feel) || loose(look);
+        parts = 0;
+        ElementFeel.begin();
         object = look.kind().equals("flask");
         tint = rgb;
         st = style(look.style());
@@ -507,6 +674,45 @@ public final class SpellMotions {
                     ? Math.min(1, ticks / 4) * Math.min(1, Math.max(0, duration - ticks) / 4 + .05) : 1;
             ground(look, u, atTarget ? 1.5 * look.scale() : Math.max(1.4, size) * look.scale(), k);
         } else forward(look, u, Math.max(1.6, len), look.scale() * grand(look.kind()));
+        if (flows && feel == Feel.WATER && look.kind().equals("breath")) gush(Math.max(1.6, len), look.scale(), u);
+        if (rope) ElementFeel.rope(out, feel, POSE, tint, age, low);
+        if (flows && feel == Feel.FIRE) flames();
+        ElementFeel.ambient(out, feel, tint, age, Math.min(1, (1 - u) * 4), low);
+    }
+
+    /** Starts a shape that isn't a spell (a movement form) in a school's element, for {@link FormShapes}. */
+    static void begin(FxTarget target, Frame f, String school, String style, int rgb, double ticks, boolean lowFx, boolean runs) {
+        out = target;
+        fr = f;
+        low = lowFx;
+        prism = slayer = rope = fog = object = false;
+        loose = true;
+        puffs = parts = 0;
+        feel = ElementFeel.of(school, style);
+        flows = runs;
+        tint = rgb;
+        st = style(style);
+        age = ticks;
+        ElementFeel.begin();
+    }
+
+    /** Ends it with the element's loose bits round every part drawn. */
+    static void end(double fade) {
+        ElementFeel.ambient(out, feel, tint, age, fade, low);
+    }
+
+    /** Turns the space the parts are placed in, for something that faces another way. */
+    static void frame(Frame f) {
+        fr = f;
+    }
+
+    /** The two materials of the style being drawn. */
+    static Material hard() {
+        return st.hard;
+    }
+
+    static Material accent() {
+        return st.accent;
     }
 
     private static final double[] X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1};
@@ -514,9 +720,9 @@ public final class SpellMotions {
     /** Magic is big: single hits are drawn larger than the mage, wide motions already fill their area. */
     private static double grand(String kind) {
         return switch (kind) {
-            case "fist", "spear", "ball", "comet", "needles", "cloudshot", "flask", "fork", "pulse", "toss", "shot" -> 1.5;
+            case "fist", "spear", "ball", "comet", "needles", "cloudshot", "flask", "fork", "pulse", "toss", "shot", "dolls" -> 1.5;
             case "cards" -> 1.8;
-            case "helix", "jaws", "seal", "serpent", "rake", "cross", "upper", "wheel", "fan", "paw", "horns", "turtle", "flock" -> 1.3;
+            case "helix", "jaws", "seal", "serpent", "rake", "cross", "upper", "wheel", "fan", "paw", "horns", "turtle", "flock", "circles", "word" -> 1.3;
             case "drill", "wave", "chain", "sinking", "spikes", "shards", "dive", "slam" -> 1.15;
             default -> 1;
         };
@@ -559,9 +765,55 @@ public final class SpellMotions {
     }
 
     /** One playing card facing a local direction: cream paper with a panel in the spell's colour on both faces. */
-    private static void card(double x, double y, double z, double dx, double dy, double dz, double roll, double k, int i) {
+    static void card(double x, double y, double z, double dx, double dy, double dz, double roll, double k, int i) {
         part(BOX, x, y, z, dx, dy, dz, roll, .56 * k, .8 * k, .04 * k, Materials.CARD);
         if (!low) part(GEM, x, y, z, dx, dy, dz, roll, .17 * k, .25 * k, .06 * k, mat(i));
+    }
+
+    // A 3 by 5 pixel alphabet, three bits a row from the top, for Solid Script's words and Dark Ecriture's runes.
+    private static final int[] FONT = {
+            0b010101111101101, 0b110101110101110, 0b011100100100011, 0b110101101101110, 0b111100110100111, 0b111100110100100,
+            0b011100101101011, 0b101101111101101, 0b111010010010111, 0b001001001101010, 0b101101110101101, 0b100100100100111,
+            0b101111111101101, 0b110101101101101, 0b010101101101010, 0b110101110100100, 0b010101101110011, 0b110101110101101,
+            0b011100010001110, 0b111010010010010, 0b101101101101111, 0b101101101101010, 0b101101111111101, 0b101101010101101,
+            0b101101010010010, 0b111001010100111};
+
+    /** One solid letter standing at a local point and facing along the spell, built from as few bars as it can be. */
+    static void letter(char c, double x, double y, double z, double k, Material m) {
+        if (c < 'a' || c > 'z' || k < .03) return;
+        int bits = FONT[c - 'a'], done = 0;
+        double p = k / 5;
+        for (int col = 0; col < 3; col++) // tall strokes first
+            for (int row = 0; row < 5; row++) {
+                int end = row;
+                while (end < 5 && (bits >> (14 - end * 3 - col) & 1) == 1) end++;
+                if (end - row < 2) continue;
+                for (int q = row; q < end; q++) done |= 1 << (14 - q * 3 - col);
+                part(BOX, x + (col - 1) * p, y + (2 - (row + end - 1) / 2.0) * p, z, 0, 0, 1, 0, p, (end - row) * p, 1.3 * p, m);
+                row = end;
+            }
+        for (int row = 0; row < 5; row++)
+            for (int col = 0; col < 3; col++) {
+                int end = col;
+                while (end < 3 && (bits >> (14 - row * 3 - end) & 1) == 1 && (done >> (14 - row * 3 - end) & 1) == 0) end++;
+                if (end == col) continue;
+                part(BOX, x + ((col + end - 1) / 2.0 - 1) * p, y + (2 - row) * p, z, 0, 0, 1, 0, (end - col) * p, p, 1.25 * p, m);
+                col = end;
+            }
+    }
+
+    /** The word a Solid Script spell is named after: the last part of its id. */
+    private static String word(Look look) {
+        return look.id().substring(look.id().lastIndexOf('_') + 1);
+    }
+
+    /** A little wooden totem doll: a square face with two glowing eyes under a pointed cap. */
+    static void doll(double x, double y, double z, double dx, double dz, double k, int i) {
+        double l = Math.max(.01, Math.sqrt(dx * dx + dz * dz)), fx = dx / l, fz = dz / l;
+        part(BOX, x, y, z, fx, 0, fz, 0, .46 * k, .56 * k, .4 * k, mat(i));
+        part(FANG, x, y + .28 * k, z, 0, 1, 0, 0, 1.3 * k, 1.3 * k, .45 * k, st.accent);
+        for (int e = -1; e <= 1; e += 2)
+            part(GEM, x + fx * .21 * k + e * fz * .12 * k, y + .06 * k, z + fz * .21 * k - e * fx * .12 * k, fx, 0, fz, 0, .07 * k, .1 * k, .05 * k, HOLY);
     }
 
     // ---- Forward motions ----
@@ -580,7 +832,8 @@ public final class SpellMotions {
                     double side = n == 1 ? 0 : (hash(i, 5) - .5) * 1.5, rise = n == 1 ? -.1 : (hash(i, 6) - .5) * 1.1 - .1;
                     double z = .5 + (len - .5) * w, x = side + Math.sin(tilt) * 1.8 * (1 - w);
                     double keep = n == 1 ? left : Math.clamp((1.25 - (u * 1.35 - i * .7 / n) * 1.1) * 1.4, 0, 1);
-                    knuckles(x, rise, z, s * keep, tilt * (1 - w), i);
+                    if (v == 3) beastFist(x, rise, z, s * keep, i);
+                    else knuckles(x, rise, z, s * keep, tilt * (1 - w), i);
                     streaks(x, rise, z, 0, 0, 1, (n == 1 ? 1 : .6) * s * keep);
                     int trail = low ? 2 : n == 1 ? 6 : 2;
                     for (int j = 1; j <= trail; j++)
@@ -691,7 +944,18 @@ public final class SpellMotions {
                     double w = Math.clamp((u - i * .28) * (n == 1 ? 2.2 : 3), 0, 1);
                     if (w <= 0) continue;
                     double dir = i % 2 == 0 ? 1 : -1, a = dir * tilt * (1 - 2 * w), l = Math.min(len, 5.5) * .95, k = s * left;
-                    double dx = v == 1 ? 0 : Math.sin(a), dy = v == 1 ? Math.sin(tilt * (1 - 1.35 * w)) : .25 * dir * (1 - 2 * w), dz = v == 1 ? Math.cos(tilt * (1 - 1.35 * w)) : Math.cos(a);
+                    boolean down = v == 1 || v == 3;
+                    double dx = down ? 0 : Math.sin(a), dy = down ? Math.sin(tilt * (1 - 1.35 * w)) : .25 * dir * (1 - 2 * w), dz = down ? Math.cos(tilt * (1 - 1.35 * w)) : Math.cos(a);
+                    if (v == 3) { // an axe: a long haft with a broad head at the end
+                        double hx = dx * l * .8, hy = dy * l * .8, hz = dz * l * .8, side = -Math.cos(tilt * (1 - 1.35 * w)), fall = Math.sin(tilt * (1 - 1.35 * w));
+                        bar(ROD, dx * .5, dy * .5 - .1, dz * .5, dx * l * .92, dy * l * .92, dz * l * .92, .16 * k, st.accent);
+                        for (int j = 0; j < 5; j++) // the head fans out toward its edge
+                            part(BLADE, hx, hy, hz, dx * (j - 2) * .28, side + dy * (j - 2) * .28, fall + dz * (j - 2) * .28, 0, 2.2 * k, 1.6 * k, 1.35 * k, j % 2 == 0 ? st.hard : st.accent);
+                        part(FANG, hx, hy, hz, 0, -side, -fall, 0, 1.4 * k, 1.4 * k, .8 * k, st.hard);
+                        for (int j = 1; j < (low ? 2 : 5); j++)
+                            puff(hx, Math.sin(tilt * (1 - 1.35 * w) + j * .16) * l * .85, Math.cos(tilt * (1 - 1.35 * w) + j * .16) * l * .85, .6 * k, 0, j);
+                        continue;
+                    }
                     part(BLADE, dx * .7, dy * .7 - .1, dz * .7, dx, dy, dz, v == 1 ? Math.PI / 2 : 0, 3.0 * k, 3.0 * k, l * left, st.hard);
                     part(BOX, dx * .7, dy * .7 - .1, dz * .7, dx, dy, dz, v == 1 ? Math.PI / 2 : 0, .75 * k, .16 * k, .14 * k, st.accent);
                     for (int j = 0; j < (low ? 3 : 7); j++) { // the arc it leaves behind
@@ -873,6 +1137,11 @@ public final class SpellMotions {
                     double dx = x / z, dy = y / z;
                     if (v == 1) part(SPIKE, x, y, z - .6 * k, dx, dy, 1, age * .2, 1.5 * k, 1.5 * k, 1.2 * k, mat(i));
                     else if (v == 2) part(QUILL, x, y, z - .5 * k, dx, dy, 1, age * .5 + i, 1.4 * k, .4 * k, .9 * k, mat(i));
+                    else if (v == 3) { // a thrown dagger, point first: blade, guard and grip
+                        part(BLADE, 0, 0, z - .9 * k, 0, 0, 1, age * .6, 2.0 * k, 2.0 * k, 1.3 * k, st.hard);
+                        part(BOX, 0, 0, z - .9 * k, 0, 0, 1, age * .6, .62 * k, .16 * k, .14 * k, GOLD);
+                        part(ROD, 0, 0, z - 1.2 * k, 0, 0, 1, age * .6, .13 * k, .13 * k, .55 * k, GRIP);
+                    }
                     else part(SPIKE, x, y, z - .4 * k, dx, dy, 1, 0, .8 * k, .8 * k, .95 * k, mat(i));
                     puff(x - dx * .5, y - dy * .5, z - .8 * k, .34 * k, Math.PI / 2, i);
                     if (!low) puff(x - dx * .9, y - dy * .9, z - 1.2 * k, .24 * k, Math.PI / 2, i + 1);
@@ -1358,6 +1627,57 @@ public final class SpellMotions {
                 }
                 hit(0, 0, len, land, 1.3 * s);
             }
+            case "word" -> {
+                // The spell's own word in solid letters: 0 flies at the foe, 1 drops on it, 2 letters shot one by one.
+                String w = word(look);
+                double k = Math.min(s * 1.15, 6.0 / w.length()) * Math.min(1, u * 6) * left, wide = k * .8, z = v == 1 ? Math.max(1.6, len) : .8 + (len - .8) * go;
+                double y = v == 1 ? 3.2 * (1 - Math.min(1, u * u * 6)) : 0;
+                for (int i = 0; i < w.length(); i++) {
+                    double t = i - (w.length() - 1) / 2.0, zz = v == 2 ? .8 + (len - .8) * Math.clamp(u * 2.4 - .8 * i / w.length(), 0, 1) : z;
+                    if (v == 2 && zz <= .81) continue;
+                    letter(w.charAt(i), v == 2 ? .15 * Math.sin(i * 2) : t * wide, y + .06 * Math.sin(age * .5 + i), zz, k, mat(i));
+                    puff(v == 2 ? .15 * Math.sin(i * 2) : t * wide, y - .1, zz - .45 * k, .6 * k, Math.PI / 2, i);
+                    if (!low && v != 2) puff(t * wide, y, zz - .85 * k, .42 * k, Math.PI / 2, i + 1);
+                }
+                if (v == 1) splash(0, -1.4, len, (u - .4) * 1.7, 1.8 * s, 8);
+                hit(0, 0, len, land, 1.5 * s);
+            }
+            case "circles" -> {
+                // Layered magic circles down the line of fire: 0 a bolt through them, 1 they fly as one, 2 they fan out.
+                for (int i = 0; i < n; i++) {
+                    double on = Math.clamp(u * 8 - i * .5, 0, 1) * left, t = n == 1 ? .3 : (i + .4) / n, spin = age * (i % 2 == 0 ? .16 : -.16);
+                    double z = v == 1 ? Math.max(.6, .8 + (len - .8) * go - i * .38) : .8 + (len - 1.4) * t * (v == 2 ? go : .8), k = s * (v == 1 ? 1 - .1 * i : .55 + .6 * t) * on;
+                    double x = v == 2 ? (i - (n - 1) / 2.0) * Math.tan(tilt) * z : 0;
+                    part(RING, x, 0, z, 0, 0, 1, spin, .95 * k, .95 * k, 1.0 * s, mat(i));
+                    part(i % 2 == 0 ? STAR6 : STAR4, x, 0, z, 0, 0, 1, -spin, .72 * k, .72 * k, .07, mat(i + 1));
+                    for (int j = 0; j < (low ? 1 : 3); j++) puff(x + Math.cos(spin * 2 + j * 2.1) * k, Math.sin(spin * 2 + j * 2.1) * k, z, .36 * k, 0, i + j);
+                }
+                if (v == 0) {
+                    double z = .6 + (len - .6) * Math.clamp(u * 2.4 - .3, 0, 1);
+                    if (u > .13) {
+                        part(SPIKE, 0, 0, z - .9 * s, 0, 0, 1, age * .5, 1.9 * s * left, 1.9 * s * left, 1.1 * s, st.accent);
+                        for (int j = 1; j <= (low ? 2 : 6); j++) puff(0, 0, z - .8 * s - j * .36, (.7 - .07 * j) * s * left, Math.PI / 2, j);
+                    }
+                }
+                hit(0, 0, len, land, 1.4 * s);
+            }
+            case "dolls" -> {
+                // Totem dolls: 0 flying at the foe in formation, 1 in a row firing beams, 2 spinning together as a wheel.
+                for (int i = 0; i < n; i++) {
+                    double t = n == 1 ? 0 : i / (n - 1.0) * 2 - 1, a = i * TAU / n + age * (v == 2 ? .6 : .15), k = s * .8 * Math.min(1, u * 6) * left;
+                    double z = v == 1 ? 1.1 : .7 + (len - .7) * go, rr = n == 1 ? 0 : v == 2 ? .75 * s : v == 1 ? 0 : .8 * s * (1 - .5 * go);
+                    double x = v == 1 ? t * (.5 + .22 * n) : Math.cos(a) * rr, y = v == 1 ? .5 + .12 * Math.sin(age * .3 + i) : Math.sin(a) * rr;
+                    doll(x, y, z, 0, 1, k, i);
+                    if (v == 1) {
+                        double w = Math.clamp(u * 3 - .3 * i / n - .3, 0, 1);
+                        if (w > 0 && left > .1) {
+                            bar(ROD, x, y, z + .2, x * (1 - w), y * (1 - w), z + (len - z) * w, .11 * s * left, st.accent);
+                            for (int j = 1; j <= (low ? 1 : 3); j++) puff(x * (1 - w * j / 4), y * (1 - w * j / 4), z + (len - z) * w * j / 4, .4 * s * left, Math.PI / 2, i + j);
+                        }
+                    } else for (int j = 1; j <= (low ? 1 : 3); j++) puff(x, y, z - (.2 + .32 * j) * s, (.55 - .09 * j) * s * left, Math.PI / 2, i + j);
+                }
+                hit(0, 0, len, land, 1.3 * s);
+            }
             case "horns" -> {
                 // A lowered head behind its horns: 0 branching antlers, 1 two curved horns, 2 a boar's or pig's snout.
                 double z = .6 + (len - .6) * go, k = s * left;
@@ -1433,6 +1753,20 @@ public final class SpellMotions {
         }
     }
 
+    /** v 3 of the fist: a beast's round, clenched hand on a thick forearm, not a block. */
+    private static void beastFist(double x, double y, double z, double s, int i) {
+        if (s < .05) return;
+        part(ROD, x, y, z - .15 * s, 0, .05, -1, 0, .3 * s, .3 * s, .8 * s, st.accent);
+        part(ORB, x, y, z + .05 * s, 0, 0, 1, 0, .52 * s, .46 * s, .42 * s, st.hard);
+        for (int k = 0; k < 4; k++) {
+            double off = (k - 1.5) * .23 * s, back = Math.abs(k - 1.5) * .06 * s;
+            part(ORB, x + off, y + .14 * s, z + .34 * s - back, 0, 0, 1, 0, .15 * s, .17 * s, .17 * s, st.accent);
+            part(ORB, x + off, y - .12 * s, z + .32 * s - back, 0, 0, 1, 0, .13 * s, .14 * s, .14 * s, st.hard);
+        }
+        part(ORB, x + .3 * s, y - .28 * s, z + .2 * s, -.6, 0, 1, 0, .15 * s, .13 * s, .25 * s, st.accent);
+        puff(x, y + .3 * s, z - .3 * s, .7 * s, 0, i);
+    }
+
     /** A blocky dragon fist: palm, four knuckles and a thumb. */
     private static void knuckles(double x, double y, double z, double s, double yaw, int i) {
         if (s < .05) return;
@@ -1461,7 +1795,7 @@ public final class SpellMotions {
     // ---- Ground motions: y = 0 is the floor ----
 
     private static void ground(Look look, double u, double r, double hold) {
-        int n = low ? Math.max(3, look.count() / 2) : look.count(), v = look.variant();
+        int n = low ? Math.min(look.count(), Math.max(3, look.count() / 2)) : look.count(), v = look.variant();
         double s = look.scale(), left = Math.min(1, (1 - u) * 4), in = Math.min(1, u * 4);
         switch (look.kind()) {
             case "swift" -> {
@@ -1560,10 +1894,10 @@ public final class SpellMotions {
                     double t = i / (double) n, a = i * 2.2 - age * .75, rr = (.25 + .95 * t) * r * .62;
                     puff(Math.cos(a) * rr, t * h, Math.sin(a) * rr, (.75 + .85 * t) * s * left, a, i);
                 }
-                int bands = low ? 3 : loose ? 7 : 12; // without particles the bands have to close the funnel
+                int bands = low ? 3 : slayer ? 7 : 12; // without particles the bands have to close the funnel
                 for (int i = 0; i < bands; i++) {
                     double t = (i + .5) / bands, rr = (.3 + .95 * t) * r * .66;
-                    part(v == 1 || !loose ? CRES : THIN_CRES, 0, t * h, 0, Math.sin(-age * .7 + i * 1.7), 0, Math.cos(-age * .7 + i * 1.7), .12, rr * left, 1.3 * s, rr * left, mat(i));
+                    part(v == 1 || !slayer ? CRES : THIN_CRES, 0, t * h, 0, Math.sin(-age * .7 + i * 1.7), 0, Math.cos(-age * .7 + i * 1.7), .12, rr * left, 1.3 * s, rr * left, mat(i));
                 }
                 if (v == 1) for (int i = 0; i < (low ? 3 : 7); i++) { // ice caught in the wind
                     double a = i * 1.3 - age * .6, t = (i + .5) / 7;
@@ -1605,6 +1939,40 @@ public final class SpellMotions {
                 }
                 part(GEM, 0, .5, 0, 0, 1, 0, age * .2, .35 * s * left, .35 * s * left, .5 * s * left, st.accent);
             }
+            case "runes" -> {
+                // Letters of a spell standing in the air: 0 a ring of them, 1 winding upward, 2 a wall in front.
+                for (int i = 0; i < n; i++) {
+                    char c = (char) ('a' + (int) (hash(i, look.id().hashCode() & 63) * 25.9));
+                    double t = (age * .02 + i / (double) n) % 1, a = v == 2 ? (n == 1 ? 0 : (i / (n - 1.0) - .5) * 2.2) : age * .08 + i * TAU / n, rr = v == 2 ? 1.3 : 1.1;
+                    double x = Math.sin(a) * rr, z = Math.cos(a) * rr, y = v == 1 ? .2 + 2.1 * t : 1.1 + .25 * Math.sin(i * 1.9 + age * .1), k = .72 * s * hold * (v == 1 ? .4 + 2.4 * t * (1 - t) : 1);
+                    letter(c, x, y, z, k, mat(i));
+                    puff(x * 1.1, y - .1, z * 1.1 - .05, .55 * k, 0, i);
+                }
+                if (v != 1) part(RING, 0, .12, 0, 0, 1, 0, age * .05, 1.35 * s * hold, 1.35 * s * hold, .9 * s, st.hard);
+            }
+            case "array" -> {
+                // Magic circles over an area: 0 stacked in the air above it, 1 one great circle that bursts upward, 2 a dome of them.
+                for (int i = 0; i < n; i++) {
+                    double on = Math.clamp(u * 7 - i * .5, 0, 1) * left, spin = age * (i % 2 == 0 ? .1 : -.1), k = v == 1 ? r * (.35 + .65 * (i + 1.0) / n) * on : v == 2 ? .75 * s * on : r * (1 - .13 * i) * on;
+                    double a = i * TAU / n + age * .04, x = v == 2 ? Math.cos(a) * r * .75 : 0, z = v == 2 ? Math.sin(a) * r * .75 : 0, y = v == 0 ? .3 + i * .75 : v == 1 ? .15 + 1.5 * u * i / n : 1.1;
+                    part(RING, x, y, z, v == 2 ? x : 0, v == 2 ? .15 : 1, v == 2 ? z : 0, spin, k, k, 1.1 * s, mat(i));
+                    part(i % 2 == 0 ? STAR6 : STAR4, x, y, z, v == 2 ? x : 0, v == 2 ? .15 : 1, v == 2 ? z : 0, -spin, .7 * k, .7 * k, .06, mat(i + 1));
+                    for (int j = 0; j < (low ? 2 : 4); j++) {
+                        double b = spin * 2 + j * TAU / 4;
+                        puff(x + (v == 2 ? 0 : Math.cos(b) * k), y + (v == 2 ? (j - 1.5) * .35 : .15 + (v == 1 ? 1.2 * u : 0)), z + (v == 2 ? 0 : Math.sin(b) * k), .5 * s * on, 0, i + j);
+                    }
+                }
+                if (v == 1) splash(0, .2, 0, u, r * .9, 8);
+            }
+            case "totems" -> {
+                // Totem dolls keeping watch: 0 circling the body, 1 stacked into poles, 2 a tight ring facing in.
+                for (int i = 0; i < n; i++) {
+                    double a = age * (v == 1 ? .03 : .11) + (v == 1 ? i / 3 : i) * TAU / (v == 1 ? Math.max(1, (n + 2) / 3) : n), rr = v == 2 ? .85 : 1.15, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+                    double y = v == 1 ? .35 + (i % 3) * .62 * s : 1.05 + .2 * Math.sin(age * .2 + i * 1.7);
+                    doll(x, y, z, v == 2 ? -x : x, v == 2 ? -z : z, .85 * s * hold, i);
+                    puff(x * 1.05, y - .45 * s, z * 1.05, .4 * s * hold, 0, i);
+                }
+            }
             case "deck" -> {
                 // Cards round the mage: 0 standing guard, 1 climbing in a spiral, 2 folded into a little house.
                 for (int i = 0; i < n; i++) {
@@ -1629,7 +1997,18 @@ public final class SpellMotions {
                 if (v != 1) splash(0, 0, 0, u, r * .8, 6);
             }
             case "stars" -> {
-                // Stars over an area: 0 falling, 1 thrown out in a ring, 2 closing in from all round.
+                // Stars over an area: 0 falling, 1 thrown out in a ring, 2 closing in from all round, 3 one great meteor.
+                if (v == 3) {
+                    double t = Math.min(1, u * 2.6), y = 7 * (1 - t) + .5, x = 1.6 * (1 - t), k = s * (t < 1 ? 1 : left);
+                    part(GEM, x, y, 0, .2, 1, .1, age * .25, 1.1 * k, 1.1 * k, 1.1 * k, st.hard);
+                    part(STAR6, x, y, 0, 0, 0, 1, age * .2, 1.5 * k, 1.5 * k, .3 * k, st.accent);
+                    for (int i = 0; i < (low ? 6 : n); i++) {
+                        double q = i / (double) n, a = i * 2.399 + age * .3, w = (.9 - .5 * q) * k;
+                        puff(x + Math.cos(a) * w + 1.1 * q, y + .3 + 3.4 * q * (t < 1 ? 1 : .3), Math.sin(a) * w, (1.1 - .6 * q) * k, 0, i);
+                    }
+                    if (t >= 1) splash(0, .2, 0, (u - .38) * 1.6, r, 10);
+                    break;
+                }
                 for (int i = 0; i < n; i++) {
                     double t = v == 0 ? (u * 2 + hash(i, 73)) % 1 : Math.min(1, u * 1.6), a = v == 0 ? i * 2.399 : i * TAU / n + .3 * t, k = s * left;
                     double d = v == 0 ? r * Math.sqrt((i + .5) / n) : v == 1 ? r * (.15 + .85 * t) : r * (1 - .85 * t), y = v == 0 ? 5.8 * (1 - t) + .2 : .9 + .4 * Math.sin(Math.PI * t + i);

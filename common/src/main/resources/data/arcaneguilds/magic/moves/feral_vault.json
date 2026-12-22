@@ -25,7 +25,7 @@
     "lift": 0.34
   },
   "fx": {
-    "preset": "arcaneguilds:dodge_back",
+    "preset": "arcaneguilds:feral_vault",
     "seal": "beast",
     "tint": "#C88A4A"
   },

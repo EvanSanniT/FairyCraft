@@ -100,6 +100,9 @@ public final class Step38Shapes {
             Step33Shapes.risingPuff(out, i % 2 == 0 ? first : second, tint, t > .6 && i % 3 == 0, px, py, pz, size,
                     tilt, alpha);
         }
+        // Dec 22: and each element's own bits move the way it does: sparks jump, wind circles, frost floats.
+        FormAura.powerUp(out, first, tint, x, y, z, age, low);
+        if (!second.equals(first)) FormAura.powerUp(out, second, tint, x, y, z, age + 7, true);
         return true;
     }
 

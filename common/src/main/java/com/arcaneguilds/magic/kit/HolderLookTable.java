@@ -73,6 +73,7 @@ public final class HolderLookTable {
             pool_b_celestial_magic_gate_of_falling_starlight stars     16  1.2    0 0 white
             pool_b_celestial_magic_guiding_thread            star       6  0.9    0 1 white
             pool_b_celestial_magic_lantern_constellation     stars     10  1.0    0 1 ember
+            pool_p8_celestial_magic_binary_orbit             stars      2  1.4    0 1 white
             pool_b_celestial_magic_silver_parry              halo       8  0.9    0 0 brass
             pool_b_lion_maiden                               paw        3  1.2    0 0 white
             pool_b_spica_hole                                cage       8  1.0    0 0 white
@@ -84,6 +85,7 @@ public final class HolderLookTable {
             pool_p8_celestial_magic_hunters_belt             sign       3  1.1    0 0
             pool_p8_celestial_magic_last_light               star       1  1.1    0 0 gloom
             pool_p8_celestial_magic_moonrise                 sign       7  1.2    0 4 white
+            pool_p8_celestial_magic_star_chart               star       4  1.2    0 1 white
             pool_p8_celestial_magic_tidal_star               stars     12  1.1    0 1 water
             pool_p8_gottfried                                cannon     5  1.4    0 2 white
             pyxis_compass                                    sign       8  1.0    0 5 brass
@@ -119,7 +121,7 @@ public final class HolderLookTable {
             card_gust_shuffle                                deal      10  1.0    0 2 wind
             card_healing_spring                              heal       8  1.0    0 0 water
             card_icicle                                      cards      3  0.9   10 0 ice
-            card_lucky_draw                                  deck       1  1.4    0 1 white
+            card_lucky_draw                                  deck       1  1.9    0 1 white
             card_magic_bind                                  deck       6  0.9    0 2 gloom
             card_magic_mirror_card                           cards      1  1.2    0 3 white
             card_magic_shield_card                           hand       5  1.1    0 0
@@ -159,9 +161,11 @@ public final class HolderLookTable {
             pool_p8_card_magic_ace_of_spades                 cards      1  0.9    0 3 gloom
             pool_p8_card_magic_bottom_deal                   cards      3  0.9    0 1
             pool_p8_card_magic_cut_the_deck                  deck      10  0.9    0 1
+            pool_p8_card_magic_diamond_cut                   cards      2  1.2    8 0 white
             pool_p8_card_magic_double_down                   cards      2  1.2    0 1
             pool_p8_card_magic_fold                          deck       4  1.0    0 2
             pool_p8_card_magic_house_rules                   cards      6  1.1    0 2
+            pool_p8_card_magic_jokers_switch                 cards      1  1.3    0 3
             pool_p8_card_magic_pair_of_hearts                deck       2  1.3    0 0
             pool_p8_card_magic_straight_flush                cards      5  1.0    0 1
             pool_p8_card_magic_three_of_clubs                cards      3  1.1    0 2
@@ -181,7 +185,7 @@ public final class HolderLookTable {
             freeze_round                                     shot       1  1.0    0 0 ice
             frost_repeater_frost_spray                       shot       7  0.8   12 1 ice
             frost_repeater_ice_lock_round                    shot       1  1.1    0 2 ice
-            gale_rifle_tailwind_focus                        swift      6  1.1    0 0 wind
+            gale_rifle_tailwind_focus                        swift      6  1.5    0 0 wind
             gale_rifle_wind_piercer                          shot       5  1.0    0 4 wind
             glacier_lance_cold_sight                         shot       1  1.2    0 0 ice
             glacier_lance_frozen_rain                        rain      12  1.1    0 1 ice

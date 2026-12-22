@@ -23,7 +23,7 @@
     "effects": "blindness:60:0,nausea:100:0"
   },
   "fx": {
-    "preset": "arcaneguilds:sacred_song",
+    "preset": "arcaneguilds:skyscraper",
     "seal": "edolas_staves",
     "tint": "#8A6AD8"
   },

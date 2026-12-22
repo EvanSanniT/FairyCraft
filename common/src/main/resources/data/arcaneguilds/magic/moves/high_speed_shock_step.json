@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:high_speed_shock_step",
     "seal": "high_speed"
   },
   "element": "speed",

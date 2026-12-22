@@ -21,7 +21,7 @@
     "area_radius": 2.2
   },
   "fx": {
-    "preset": "arcaneguilds:spark_shot",
+    "preset": "arcaneguilds:requip_whip_lash",
     "seal": "sword_magic"
   },
   "element": "physical",

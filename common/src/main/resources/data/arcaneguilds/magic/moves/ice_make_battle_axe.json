@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:ice_make_battle_axe",
     "seal": "ice_make"
   },
   "element": "ice",

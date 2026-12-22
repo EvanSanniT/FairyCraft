@@ -21,7 +21,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:fire_god_scythe",
+    "preset": "arcaneguilds:memory_make_shrine_of_turbulent_fang",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#D92A51"

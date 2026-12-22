@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:victory_formation",
+    "preset": "arcaneguilds:heavenly_body_corona",
     "seal": "heavenly_body"
   },
   "element": "celestial",

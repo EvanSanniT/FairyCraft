@@ -21,7 +21,7 @@
     "width": 0.7
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line",
+    "preset": "arcaneguilds:undrawn_long_sword_style_crawl_kata",
     "seal": "gravity_sword"
   },
   "element": "physical",
