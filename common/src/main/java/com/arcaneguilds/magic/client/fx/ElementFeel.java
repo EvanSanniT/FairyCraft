@@ -289,6 +289,11 @@ final class ElementFeel {
                 color, u, v, MeshFx.FULL_BRIGHT);
     }
 
+    /** One loose bit of an element at a point, for shapes that place their own. */
+    static void bit(FxTarget out, Feel feel, int tint, double x, double y, double z, double size, double angle, float alpha, int i) {
+        billboard(out.translucent(), bit(feel, i), tones(feel, tint), x, y, z, size, angle, alpha);
+    }
+
     /** Whether a feel swaps {@link SpellMotions}' pixel flames for its own trail. Fire, lightning and smoke keep flames. */
     static boolean trails(Feel feel) {
         return feel == Feel.WATER || feel == Feel.ICE || feel == Feel.WIND || feel == Feel.EARTH;
