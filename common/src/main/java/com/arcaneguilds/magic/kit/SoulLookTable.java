@@ -129,12 +129,9 @@ public final class SoulLookTable {
             banshee_wail                                     ring       4  1.1    0 1 spirit
             dark_pulse                                       nova      12  1.1    0 1
             darkness_stream                                  cannon     3  1.0    0 0
-            darkness_wave                                    breath    14  1.0   26 4
-            demon_blast                                      nova      14  1.0    0 0
             demon_wall                                       wall       7  1.2    0 0
             demonic_chains                                   chain     10  1.1    0 0
             eclipse_dive                                     eclipse   12  1.1    0 1
-            evil_spark                                       bolt       3  1.1    0 0
             gargoyle_dive_crash                              spokes     9  1.2    0 0 stone
             gargoyle_full_granite_fist                       fist       1  1.3    0 0 stone
             gargoyle_full_rubble_storm                       rain      14  1.2    0 5 stone

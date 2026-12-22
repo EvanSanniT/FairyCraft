@@ -27,7 +27,7 @@ class SoulLooksTest {
             assertTrue(seen.add(List.of(l.school(), l.kind(), l.count(), l.scale(), l.angle(), l.variant(), l.style())),
                     l.id() + " repeats another look");
         }
-        assertEquals(211, SoulLookTable.LOOKS.size());
+        assertEquals(208, SoulLookTable.LOOKS.size());
     }
 
     @Test
