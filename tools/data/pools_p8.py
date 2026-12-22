@@ -82,7 +82,7 @@ ADDITIONS = {
         ('Card Magic: Ace of Spades', False, shot(24, 2.35, 8, width=.18)),
         ('Card Magic: Pair of Hearts', False, aura(34, ally_radius=10)),
         ('Card Magic: Three of Clubs', False, shot(16, 1.9, 6, count=3, spread_rad=.29, pierce=True)),
-        ('Card Magic: Diamond Cut', False, shot(20, 1.3, 12)),
+        ('Card Magic: Diamond Cut', False, shot(20, 1.3, 13)),
         ("Card Magic: Joker's Switch", False, dodge(9, .07, self_effects="invisibility:16:0")),
         ('Card Magic: House Rules', False, shot(17, 1.6, 10, effects="slowness:18:2")),
         ('Card Magic: Bottom Deal', False, attack("lane", 16, 12, 4, .65, width=.65, pierce=True)),

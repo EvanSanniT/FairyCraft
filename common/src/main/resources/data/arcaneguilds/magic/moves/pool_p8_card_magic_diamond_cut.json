@@ -21,7 +21,7 @@
   "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 1,
   "cost": 6,
-  "damage": 12,
+  "damage": 13,
   "cooldown_ticks": 30,
   "cast": {
     "type": "instant",
