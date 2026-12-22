@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Step 4.14: weekly themes and seasons as pure rules. A week runs Monday to Sunday UTC and has one theme, the same for
- * everyone; a season is four weeks, then the next one starts. Numbers are Claude's; names are in NAMES-4.14.md.
+ * everyone; a season is four weeks, then the next one starts..
  */
 public final class SeasonRules {
     private SeasonRules() {}

@@ -1,4 +1,4 @@
-"""Step 4.15: story arc 15, Tartaros. Names approved by Evan, Dec 22 2026 (NAMES-4.14.md, section 4).
+"""Step 4.15: story arc 15, Tartaros. Names approved by Evan, Dec 22 2026.
 Bosses and people use descriptive titles only. Run from the repo root: python3 tools/data/story415.py"""
 import json
 
