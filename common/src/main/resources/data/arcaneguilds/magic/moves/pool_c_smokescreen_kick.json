@@ -1,0 +1,34 @@
+{
+  "title": "Smokescreen Kick",
+  "school": "arcaneguilds:fire",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "blindness:30:0",
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:dash",
+    "ladder_rank": "B",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "fire",
+    "tint": "#8C8A88",
+    "preset": "arcaneguilds:deer_full_hoof_kick"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 5,
+  "damage": 10,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 9,
+  "radius": 0,
+  "max_targets": 1
+}

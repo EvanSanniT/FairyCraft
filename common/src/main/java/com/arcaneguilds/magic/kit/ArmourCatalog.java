@@ -111,7 +111,7 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
             var row = value.getAsJsonObject();
             String id = location(row);
             if (town.putIfAbsent(id, new TownSet(id, number(row, "rating", 600), number(row, "defense", 160),
-                    number(row, "toughness", 20), number(row, "price", 10000))) != null)
+                    number(row, "toughness", 20), number(row, "price", 1_000_000))) != null)
                 throw new IllegalArgumentException("Duplicate town armour " + id);
         }
         // Step 4.7 (Evan, Dec 19): gear found in the world and given by quests, by rarity, over every rating band.

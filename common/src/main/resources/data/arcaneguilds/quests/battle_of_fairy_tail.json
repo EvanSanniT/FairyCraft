@@ -14,7 +14,7 @@
       "done": "Much appreciated—Wait. Why did the lamps inside the guild hall just flash dark?",
       "x": 0, "y": 1, "size": 1,
       "tasks": [{"type": "collect", "target": "minecraft:glowstone_dust", "count": 8, "text": "Bring 8 glowstone dust for the parade"}],
-      "rewards": {"jewel": 780}
+      "rewards": {"jewel": 40000}
     },
     {
       "id": "stone_in_the_hall", "title": "Stone in the Guild Hall", "giver": "town_festival_steward", "turn_in": "guild_master",
@@ -25,7 +25,7 @@
       "x": 1, "y": 0, "size": 1,
       "tasks": [{"type": "reach", "target": "magnolia_guild_hall", "text": "Return to the guild hall"},
                 {"type": "talk", "target": "guild_master", "text": "Speak to the Guild Master"}],
-      "rewards": {"jewel": 820}
+      "rewards": {"jewel": 40000}
     },
     {
       "id": "runes_across_town", "title": "Runes Across Magnolia", "giver": "guild_master", "turn_in": "guild_master",
@@ -37,7 +37,7 @@
       "tasks": [{"type": "reach", "target": "magnolia_east_bridge", "text": "Reach Magnolia's east bridge"},
                 {"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Green Rune Trickster", "role": "miniboss",
                  "at": "magnolia_east_bridge", "text": "Defeat the Green Rune Trickster"}],
-      "rewards": {"jewel": 900, "cache": "rare"}
+      "rewards": {"jewel": 41000, "cache": "rare"}
     },
     {
       "id": "eyes_of_stone", "title": "Eyes of Stone", "giver": "guild_master", "turn_in": "guild_master",
@@ -48,7 +48,7 @@
       "x": 3, "y": 0, "size": 2,
       "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "Stone-Eye Tactician", "role": "miniboss",
                  "at": "magnolia_central_avenue", "text": "Defeat the Stone-Eye Tactician"}],
-      "rewards": {"jewel": 920}
+      "rewards": {"jewel": 41000}
     },
     {
       "id": "souls_in_the_square", "title": "Souls in the Square", "giver": "guild_master", "turn_in": "town_festival_steward",
@@ -60,7 +60,7 @@
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Soul Puppeteer", "role": "miniboss",
                  "at": "magnolia_square", "text": "Defeat the Soul Puppeteer"},
                 {"type": "talk", "target": "town_festival_steward", "text": "Warn the Magnolia Steward"}],
-      "rewards": {"jewel": 960, "cache": "rare"}
+      "rewards": {"jewel": 41000, "cache": "rare"}
     },
     {
       "id": "thunder_palace", "title": "Thunder Palace", "giver": "town_festival_steward", "turn_in": "town_festival_steward",
@@ -70,7 +70,7 @@
       "done": "The sky stopped crackling! Now head for Kardia Cathedral—their leader waits inside!",
       "x": 5, "y": 0, "size": 2,
       "tasks": [{"type": "hit", "count": 20, "text": "Shatter the Thunder Palace lacrima (20 spell hits)"}],
-      "rewards": {"jewel": 1000, "cache": "epic"}
+      "rewards": {"jewel": 41500, "cache": "epic"}
     },
     {
       "id": "lightning_heir", "title": "Lightning Heir", "giver": "town_festival_steward", "turn_in": "guild_master",
@@ -82,7 +82,7 @@
       "tasks": [{"type": "reach", "target": "kardia_cathedral", "text": "Enter Kardia Cathedral"},
                 {"type": "defeat", "target": "minecraft:breeze", "count": 1, "name": "Lightning Heir", "role": "boss",
                  "scale": 1.35, "tint": "FFE95C", "fx": "lightning", "at": "kardia_cathedral", "text": "Defeat the Lightning Heir"}],
-      "rewards": {"jewel": 1400, "cache": "legendary", "item_satchel": "legendary", "scrolls": ["pool"]}
+      "rewards": {"jewel": 44000, "cache": "legendary", "item_satchel": "legendary", "scrolls": ["pool"]}
     },
     {
       "id": "fantasia_lights", "title": "Parade of Lights", "giver": "guild_master", "turn_in": "town_festival_steward",
@@ -92,7 +92,7 @@
       "done": "Lights up! Magnolia will remember this Fantasia for a hundred years.",
       "x": 7, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "town_festival_steward", "text": "Open the Fantasia parade with the Magnolia Steward"}],
-      "rewards": {"jewel": 1100, "title": "Magnolia's Shield", "flags": ["arc_battle_of_fairy_tail_done"], "cosmetics": ["cape_thunderbolt_drape"]}
+      "rewards": {"jewel": 42000, "title": "Magnolia's Shield", "flags": ["arc_battle_of_fairy_tail_done"], "cosmetics": ["cape_thunderbolt_drape"]}
     }
   ]
 }

@@ -37,7 +37,10 @@
     "arcaneguilds:pool_b_wind_funnel",
     "arcaneguilds:pool_b_draft_parry",
     "arcaneguilds:pool_b_crosswind_sweep",
-    "arcaneguilds:pool_b_rising_jetstream"
+    "arcaneguilds:pool_b_rising_jetstream",
+    "arcaneguilds:pool_c_gale_shrapnel",
+    "arcaneguilds:pool_c_pressure_drop",
+    "arcaneguilds:pool_c_tailwind_kick"
   ],
   "grows": {
     "arcaneguilds:storm_bringer": "arcaneguilds:storm_shred",
@@ -45,12 +48,12 @@
   },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.15,
-    "magic_power": 0.2,
-    "focus": 0.15,
-    "speed": 0.25
+    "health": 0.12,
+    "defense": 0.11,
+    "ethernano": 0.14,
+    "magic_power": 0.21,
+    "focus": 0.14,
+    "speed": 0.23
   },
   "movement_moves": [
     "arcaneguilds:gale_step",

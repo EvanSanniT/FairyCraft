@@ -15,7 +15,7 @@
       "tasks": [{"type": "reach", "target": "akane_resort_pier", "text": "Reach the resort pier"},
                 {"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Tower Kidnapper", "at": "akane_resort_pier",
                  "text": "Drive off the resort raiders"}],
-      "rewards": {"jewel": 640}
+      "rewards": {"jewel": 38500}
     },
     {
       "id": "cells_of_the_tower", "title": "Cells of the Tower", "giver": "resort_captive", "turn_in": "resort_captive",
@@ -27,7 +27,7 @@
       "tasks": [{"type": "reach", "target": "heaven_tower_cells", "text": "Enter the tower cellblock"},
                 {"type": "defeat", "target": "minecraft:skeleton", "count": 5, "name": "Tower Warden", "at": "heaven_tower_cells",
                  "text": "Defeat the cellblock wardens"}],
-      "rewards": {"jewel": 680, "cache": "rare"}
+      "rewards": {"jewel": 38500, "cache": "rare"}
     },
     {
       "id": "the_card_room_trap", "title": "The Card Room Trap", "giver": "resort_captive", "turn_in": "resort_captive",
@@ -38,7 +38,7 @@
       "x": 2, "y": 1, "size": 2,
       "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Owl Automaton", "role": "miniboss",
                  "at": "heaven_card_room", "text": "Defeat the Owl Automaton"}],
-      "rewards": {"jewel": 740, "cache": "rare"}
+      "rewards": {"jewel": 39000, "cache": "rare"}
     },
     {
       "id": "blades_in_the_stairwell", "title": "Blades in the Stairwell", "giver": "resort_captive", "turn_in": "resort_captive",
@@ -49,7 +49,7 @@
       "x": 3, "y": 0, "size": 2,
       "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "Blade Assassin", "role": "miniboss",
                  "at": "heaven_stairwell", "text": "Defeat the Blade Assassin"}],
-      "rewards": {"jewel": 760}
+      "rewards": {"jewel": 40000}
     },
     {
       "id": "song_of_the_keep", "title": "Song of the Keep", "giver": "resort_captive", "turn_in": "council_watcher",
@@ -61,7 +61,7 @@
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Rock Siren", "role": "miniboss",
                  "at": "heaven_keep_landing", "text": "Defeat the Rock Siren"},
                 {"type": "talk", "target": "council_watcher", "text": "Speak to the Council Watcher"}],
-      "rewards": {"jewel": 800, "cache": "rare"}
+      "rewards": {"jewel": 40000, "cache": "rare"}
     },
     {
       "id": "etherion_countdown", "title": "Etherion Countdown", "giver": "council_watcher", "turn_in": "council_watcher",
@@ -72,7 +72,7 @@
       "x": 5, "y": 0, "size": 1,
       "tasks": [{"type": "reach", "target": "heaven_tower_summit", "text": "Reach the summit altar"},
                 {"type": "hit", "count": 15, "text": "Strike the lacrima seal (15 spell hits)"}],
-      "rewards": {"jewel": 780}
+      "rewards": {"jewel": 40000}
     },
     {
       "id": "the_towers_holy_mage", "title": "The Tower's Holy Mage", "giver": "council_watcher", "turn_in": "council_watcher",
@@ -83,7 +83,7 @@
       "x": 6, "y": 1, "size": 3,
       "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "The Tower's Holy Mage", "role": "boss",
                  "scale": 1.35, "tint": "E6B0FF", "at": "heaven_tower_summit", "text": "Defeat The Tower's Holy Mage"}],
-      "rewards": {"jewel": 1150, "cache": "epic", "item_satchel": "epic", "scrolls": ["pool"]}
+      "rewards": {"jewel": 42000, "cache": "epic", "item_satchel": "epic", "scrolls": ["pool"]}
     },
     {
       "id": "home_from_the_sea", "title": "Home from the Sea", "giver": "council_watcher", "turn_in": "resort_captive",
@@ -93,7 +93,7 @@
       "done": "Everyone made it off the tower alive. I never thought I'd see a calm sea again.",
       "x": 7, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "resort_captive", "text": "Reunite with the Tower Captive"}],
-      "rewards": {"jewel": 850, "title": "Tower Survivor", "flags": ["arc_tower_of_heaven_done"], "cosmetics": ["outfit_tower_monk"]}
+      "rewards": {"jewel": 40500, "title": "Tower Survivor", "flags": ["arc_tower_of_heaven_done"], "cosmetics": ["outfit_tower_monk"]}
     }
   ]
 }

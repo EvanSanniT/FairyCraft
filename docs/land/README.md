@@ -87,6 +87,9 @@ Not covered yet, to test before opening protection (the plan's checklist):
 `/duel <player> [wager]` (or `/dual`) challenges someone within 32 blocks in the same world. They have 60 seconds to accept.
 
 - **Start:** both are healed to full. A 5-second countdown follows, during which nobody can hurt the other.
+- **Fair duels:** `/duel fair <player> [wager]` brings both to the lower level and prestige of the two, with no armour. Damage, health and Mana are evened out; schools, spells, mastery and skill still count.
+- **Real power:** a normal challenge shows the other player's level, prestige and a power score, and says if they are stronger or weaker than you. Prestige restarts levels, so the badge alone can mislead.
+- **No farming:** when you are far stronger (1.6 times the power), your hits give no XP and a win stays off both records, except in a fair duel.
 - **Nobody dies:** the first blow that would kill wins the duel, and the loser is left on half a heart with everything they carried. Only the void or `/kill` really kill (as a forfeit).
 - **Duels override PvP rules:** duellists can hurt each other anywhere, even in safe zones, with PvP off, or as guild or party mates. Nobody else can hurt them, and they can't hurt anyone else, until it ends.
 - **Forfeits:** walking more than 48 blocks from where the duel started, changing world, logging out or `/duel cancel`.

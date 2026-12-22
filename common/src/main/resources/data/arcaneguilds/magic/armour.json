@@ -34,70 +34,70 @@
       "rating": 25,
       "defense": 24,
       "toughness": 2,
-      "price": 24
+      "price": 24000
     },
     {
       "id": "arcaneguilds:phantom_lord_gear",
       "rating": 50,
       "defense": 36,
       "toughness": 3,
-      "price": 44
+      "price": 44000
     },
     {
       "id": "arcaneguilds:council_robes",
       "rating": 75,
       "defense": 44,
       "toughness": 2,
-      "price": 64
+      "price": 64000
     },
     {
       "id": "arcaneguilds:allied_forces_gear",
       "rating": 125,
       "defense": 49,
       "toughness": 4,
-      "price": 80
+      "price": 80000
     },
     {
       "id": "arcaneguilds:royal_army_plate",
       "rating": 193,
       "defense": 56,
       "toughness": 6,
-      "price": 108
+      "price": 108000
     },
     {
       "id": "arcaneguilds:grimoire_heart_robes",
       "rating": 279,
       "defense": 60,
       "toughness": 7,
-      "price": 124
+      "price": 124000
     },
     {
       "id": "arcaneguilds:twilight_ogre_leathers",
       "rating": 354,
       "defense": 64,
       "toughness": 7,
-      "price": 140
+      "price": 140000
     },
     {
       "id": "arcaneguilds:sabertooth_uniform",
       "rating": 394,
       "defense": 66,
       "toughness": 7,
-      "price": 150
+      "price": 150000
     },
     {
       "id": "arcaneguilds:sun_village_giant_furs",
       "rating": 473,
       "defense": 69,
       "toughness": 8,
-      "price": 166
+      "price": 166000
     },
     {
       "id": "arcaneguilds:tartaros_gear",
       "rating": 529,
       "defense": 72,
       "toughness": 8,
-      "price": 180
+      "price": 180000
     }
   ],
   "requip_sets": [

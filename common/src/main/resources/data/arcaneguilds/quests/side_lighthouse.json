@@ -25,7 +25,7 @@
         }
       ],
       "rewards": {
-        "jewel": 46
+        "jewel": 20000
       }
     },
     {
@@ -52,7 +52,7 @@
         }
       ],
       "rewards": {
-        "jewel": 53
+        "jewel": 21000
       },
       "requires": [
         "strange_light"
@@ -82,7 +82,7 @@
         }
       ],
       "rewards": {
-        "jewel": 114,
+        "jewel": 26500,
         "cache": "uncommon",
         "item_satchel": "uncommon"
       },

@@ -99,13 +99,13 @@
     "arcaneguilds:beast_arm_bear": "arcaneguilds:beast_soul_lizardman"
   },
   "stat_weights": {
-    "strength": 0.2,
-    "health": 0.25,
-    "defense": 0.3,
-    "ethernano": 0.1,
-    "magic_power": 0.05,
-    "focus": 0.05,
-    "speed": 0.05
+    "strength": 0.24,
+    "health": 0.17,
+    "defense": 0.27,
+    "ethernano": 0.15,
+    "magic_power": 0.03,
+    "focus": 0.07,
+    "speed": 0.07
   },
   "arsenal": [
     {

@@ -57,6 +57,8 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/party chat <message>` | Talks to your party only. |
 | `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. |
 | `/duel <player> <wager>` | Challenges them for Jewels: both stake the wager, the winner takes both. |
+| `/duel fair <player>` | Challenges them to a fair duel: levels, prestige and armour are evened out. |
+| `/duel fair <player> <wager>` | The same, for Jewels. |
 | `/duel accept` | Accepts the newest challenge. |
 | `/duel accept <player>` | Accepts that player's challenge. |
 | `/duel decline` | Declines the newest challenge. |
@@ -64,7 +66,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
-| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
+| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual fair <player>`, `/dual fair <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
 | `/port join` | Joins your guild's contract crew. |
@@ -72,9 +74,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port deliver` | Delivers the crew's report at the lectern. |
 | `/port cancel` | Clears the contract (captain or leader). |
 | `/port status` | The current objective. |
-| `/port escort` | Takes the escort contract (12 Jewel). |
-| `/port retrieval` | Takes the mansion retrieval contract (16 Jewel). |
-| `/port warden` | Takes the island boss contract (24 Jewel). |
+| `/port escort` | Takes the escort contract (25,000 Jewel). |
+| `/port retrieval` | Takes the mansion retrieval contract (32,000 Jewel). |
+| `/port warden` | Takes the island boss contract (40,000 Jewel). |
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
@@ -85,8 +87,22 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty list` | The 10 most wanted players and their bounties. |
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
-| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
-| `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
+| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/ah` | The auction house: buy what other players are selling. Tabs filter by item type; the hopper sorts by newest, price, price per item, item type or ending soon. A click asks before it buys. |
+| `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time. |
+| `/ah sell <price> <count>` | Sells only that many of the held stack; the price is for the lot. |
+| `/ah search <text>` | Opens the auction house showing only items or sellers that match. |
+| `/ah listings` | Your own listings. Click one to take it back, ended ones included. |
+| `/ah help` | These commands in chat. |
+| `/ah sell` | Says how to sell. |
+| `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
+| `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
+| `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
+| `/guide guilds` | Joining or founding a guild, and guild jobs. |
+| `/guide money` | Earning and spending Jewels. |
+| `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
+| `/guide tutorial` | Repeats your current tutorial step, or starts the next lesson when no Guild Trainer has been placed. New mages start it by themselves; finishing it pays 50,000 Jewel. |
 | `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
 | `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
 | `/stats <player>` | The same for another player. |
@@ -386,7 +402,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc event status` | Staff: the running world event, its wave, foes left and helpers. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
 | `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. |
-| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel. |
+| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |
 | `/fc reward <players> scroll <id>` | Staff and FTB Quests: a spell scroll (a move id, or `pool` for a random older scroll of their school). |
 | `/fc reward <players> cache <id>` | Staff and FTB Quests: an Armour Cache of that rarity. |
 | `/fc reward <players> satchel <id>` | Staff and FTB Quests: a Magic Item Satchel of that rarity. |

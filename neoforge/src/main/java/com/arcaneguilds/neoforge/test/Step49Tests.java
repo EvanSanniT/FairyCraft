@@ -81,7 +81,7 @@ public class Step49Tests {
         h.assertTrue(PlayerStore.INSTANCE.magic(p).collection().arsenal().contains(RAIN_VIAL), "On the shelf");
         int before = PlayerStore.INSTANCE.magic(p).jewel();
         h.assertTrue(ItemFinds.open(p, Rarity.COMMON, p.getRandom()).equals("jewel"), "A duplicate turns into Jewel");
-        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() == before + 10, "10 Jewel for a Common duplicate");
+        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() == before + 1000, "1,000 Jewel for a Common duplicate");
         h.succeed();
     }
 

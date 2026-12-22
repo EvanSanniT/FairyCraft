@@ -41,6 +41,7 @@ public class MagicTrainingTests {
         // Step 2.17: gametests measure exact numbers from a bare mage, so no Level 1 base points here
         // (Step217Tests turns them on around its own binds).
         com.arcaneguilds.magic.progress.Stats.overrideBasePointsForTests(0);
+        com.arcaneguilds.magic.balance.FairFights.dialsOffForTests(true);
         var level = helper.getLevel();
         var server = level.getServer();
         UUID id = UUID.randomUUID();
@@ -84,7 +85,7 @@ public class MagicTrainingTests {
                 raiders.forEach(mob -> mob.hurt(leader.damageSources().playerAttack(leader), 100f));
                 helper.runAfterDelay(2, () -> {
                     helper.assertTrue(leaderData.hasCompletedDefense() && allyData.hasCompletedDefense()
-                        && leaderData.jewel() == 12 && allyData.jewel() == 12 && guild.fame == 2,
+                        && leaderData.jewel() == 25_000 && allyData.jewel() == 25_000 && guild.fame == 2,
                         "Both participating guildmates should earn credit and Jewel exactly once");
                     helper.assertTrue(DefenseRequests.join(leader) != null, "Defense could be claimed again the same day");
                     helper.succeed();

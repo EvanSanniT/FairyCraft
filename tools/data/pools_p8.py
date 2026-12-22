@@ -36,12 +36,12 @@ def fan(reach, angle, **params):
     return attack("cone", reach, 12, 5, 2, half_angle_deg=angle, **params)
 
 
-def burst(radius, **params):
-    return attack("burst", 0, 13, 6, radius, centered_on_caster=True, **params)
+def burst(radius, damage=13, **params):
+    return attack("burst", 0, damage, 6, radius, centered_on_caster=True, **params)
 
 
-def ground(radius, **params):
-    return attack("burst", 14, 14, 5, radius, aimed_ground=True, **params)
+def ground(radius, damage=14, **params):
+    return attack("burst", 14, damage, 5, radius, aimed_ground=True, **params)
 
 
 def dodge(reach, lift, **params):
