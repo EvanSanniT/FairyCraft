@@ -239,6 +239,7 @@ public final class SpellMotions {
 
     /** True when the shapes are the element itself, running and swaying, not a creature, a word or a thing made of it. */
     private static boolean flows, rope;
+    private static double lash;
     private static final Set<String> THINGS = Set.of("flock", "paw", "horns", "turtle", "jaws", "ghosts", "mirage", "statue",
             "word", "runes", "cards", "hand", "deck", "deal", "shot", "dolls", "totems", "flask", "gate", "star", "stars",
             "sign", "fist", "knuckles", "circles", "array", "seal", "mound", "drop", "comet", "slam");
@@ -253,7 +254,7 @@ public final class SpellMotions {
             double r = Math.cbrt(sx * sy * sz);
             ElementFeel.spot(POSE, 0, r);
             if (rope) {
-                ElementFeel.joint(POSE, r * 1.05);
+                ElementFeel.joint(POSE, r * lash);
                 return;
             }
             double k = 1 / Math.max(.01, sz);
@@ -643,6 +644,7 @@ public final class SpellMotions {
         flows = feel.flows() && (!THINGS.contains(look.kind()) || look.school().equals("arcaneguilds:water"))
                 && !look.school().equals("arcaneguilds:animal_soul");
         rope = flows && (look.kind().equals("tail") || look.kind().equals("serpent") || look.kind().equals("coil"));
+        lash = look.kind().equals("tail") ? .5 : 1.05; // a whip of fire or water is thin, a serpent is not
         fog = FOG.contains(look.kind()) || look.kind().equals("tornado");
         loose = ElementFeel.trails(feel) || loose(look);
         parts = 0;
