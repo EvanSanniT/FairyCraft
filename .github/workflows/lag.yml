@@ -49,7 +49,8 @@ jobs:
           sys.path.insert(0, 'tools/pack')
           import modlist
           for m in modlist.load():
-              if m['name'] == 'Sodium':
+              # Jade only runs on the real game: the development game names a field it needs differently.
+              if m['name'] in ('Sodium', 'Jade'):
                   continue
               request = urllib.request.Request(modlist.cdn_url(m), headers={'User-Agent': 'Mozilla/5.0'})
               with urllib.request.urlopen(request, timeout=60) as got:
@@ -87,6 +88,7 @@ jobs:
           SH
           timeout 25m xvfb-run -a -s "-screen 0 1280x720x24" bash "$RUNNER_TEMP/bench.sh" || {
             grep -E "/(ERROR|FATAL)\]" neoforge/run-bench/logs/latest.log | cut -c1-300 | sort | uniq -c | tail -60 || true
+            grep -E "^Caused by|^\s+at .*(arcaneguilds|sodium|ftb|jade)" neoforge/run-bench/logs/latest.log | cut -c1-300 | head -20 || true
             tail -80 neoforge/run-bench/logs/latest.log || tail -80 bench.log
             if [ -f "$RUNNER_TEMP/screen.jpg" ]; then
               echo "=====FCIMG ${{ matrix.renderer }}-stuck====="; base64 -w0 "$RUNNER_TEMP/screen.jpg"; echo; echo "=====END====="
