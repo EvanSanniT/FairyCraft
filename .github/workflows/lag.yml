@@ -49,8 +49,8 @@ jobs:
           sys.path.insert(0, 'tools/pack')
           import modlist
           for m in modlist.load():
-              # Jade only runs on the real game: the development game names a field it needs differently.
-              if m['name'] in ('Sodium', 'Jade'):
+              # These two only run on the real game: the development game names inner parts they need differently.
+              if m['name'] in ('Sodium', 'Jade', 'ModernFix'):
                   continue
               request = urllib.request.Request(modlist.cdn_url(m), headers={'User-Agent': 'Mozilla/5.0'})
               with urllib.request.urlopen(request, timeout=60) as got:
