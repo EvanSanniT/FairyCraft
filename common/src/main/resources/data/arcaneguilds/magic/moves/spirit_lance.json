@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:spirit_lance",
     "seal": "seith_magic"
   },
   "element": "dark",

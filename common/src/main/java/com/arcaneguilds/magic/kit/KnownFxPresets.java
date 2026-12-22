@@ -10,6 +10,19 @@ public final class KnownFxPresets {
     private KnownFxPresets() {}
 
     public static final Set<String> ALL = Set.of(
+            // Phase 4 Part 7: own presets for the 12 previously-shared Requip (sword_magic) spells
+            "arcaneguilds:black_wing_moon_flash",
+            "arcaneguilds:heavens_wheel_blumenblatt",
+            "arcaneguilds:parry_step",
+            "arcaneguilds:requip_axe_cleave",
+            "arcaneguilds:requip_blade_wheel",
+            "arcaneguilds:requip_guard_shield",
+            "arcaneguilds:requip_hammer_fall",
+            "arcaneguilds:requip_spear_rain",
+            "arcaneguilds:requip_sword_storm",
+            "arcaneguilds:requip_twin_blades",
+            "arcaneguilds:requip_whip_lash",
+            "arcaneguilds:speed_armor_evade",
             // Phase 4 Part 6: Slayer moves that work like the show (client/fx/SlayerShapes)
             "arcaneguilds:fire_dragons_iron_fist",
             "arcaneguilds:crimson_lotus_fire_dragons_fist",
@@ -206,10 +219,22 @@ public final class KnownFxPresets {
             "arcaneguilds:animal_soul_takeover",
             "arcaneguilds:demon_takeover",
             "arcaneguilds:bat_full_swarm",
-            "arcaneguilds:alegria_full_carnival");
+            "arcaneguilds:alegria_full_carnival",
+            // Phase 4 Part 7: Beast Soul preset IDs (kit/BeastLookTable)
+            "arcaneguilds:beast_arm_black_bull",
+            "arcaneguilds:beast_arm_claw",
+            "arcaneguilds:beast_arm_horn_charge",
+            "arcaneguilds:beast_arm_jet_black_sword",
+            "arcaneguilds:beast_arm_pounce",
+            "arcaneguilds:beast_arm_shell",
+            "arcaneguilds:beast_arm_stone_bull",
+            "arcaneguilds:beast_pounce",
+            "arcaneguilds:feral_vault",
+            "arcaneguilds:wyvern_partial");
 
     public static boolean isKnown(String id) {
         return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id) || ItemLooks49.BASE.containsKey(id)
-                || Part8Presets.IDS.contains(id) || PoolLooks412.BASE.containsKey(id));
+                || Part8Presets.IDS.contains(id) || PoolLooks412.BASE.containsKey(id)
+                || SpellLookTables.ALL.containsKey(id));
     }
 }

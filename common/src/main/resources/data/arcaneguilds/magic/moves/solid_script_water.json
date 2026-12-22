@@ -19,7 +19,8 @@
     "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_lash",
+    "tint": "#3FA9E8",
+    "preset": "arcaneguilds:solid_script_water",
     "seal": "solid_script"
   },
   "element": "fire",

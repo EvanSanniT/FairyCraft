@@ -21,7 +21,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:shatter_line",
+    "preset": "arcaneguilds:ice_devils_frozen_field",
     "seal": "ice",
     "tint": "#85C5FF",
     "ring_tint": "#EDD7FF"

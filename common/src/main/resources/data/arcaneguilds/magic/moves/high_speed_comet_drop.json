@@ -24,7 +24,7 @@
     "per_tick_fx": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_bringer",
+    "preset": "arcaneguilds:high_speed_comet_drop",
     "seal": "high_speed"
   },
   "element": "speed",

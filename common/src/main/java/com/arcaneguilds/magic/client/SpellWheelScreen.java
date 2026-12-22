@@ -15,7 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 4.5 spell wheel. Hold the wheel key (Z) at a Loadout Lacrima: every move you know sits on a ring. Point at one
+ * Step 4.5 spell wheel. Unbound by default; bind it under Controls and hold it at a Loadout Lacrima: every move you
+ * know sits on a ring. Point at one
  * and let go to put it in the picked slot (if it was already in another slot, the two trade places). Evan (Dec 19):
  * the wheel only works where the loadout can change anyway, at a Loadout Lacrima, so it's a faster picker, nothing
  * more. The server checks that again ({@code loadout_set}).

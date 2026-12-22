@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:arc_of_time_decay",
     "seal": "script_magic",
     "tint": "#E8B253"
   },

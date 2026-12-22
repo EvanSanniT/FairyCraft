@@ -20,7 +20,7 @@
     "pierce": true
   },
   "fx": {
-    "preset": "arcaneguilds:white_dragon_roar",
+    "preset": "arcaneguilds:arc_of_time_slow_field",
     "seal": "script_magic",
     "tint": "#E8B253",
     "ring_tint": "#E6EFFF"

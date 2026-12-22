@@ -20,7 +20,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:photon_slicer",
+    "preset": "arcaneguilds:arc_of_time_age",
     "seal": "script_magic",
     "tint": "#E8B253"
   },

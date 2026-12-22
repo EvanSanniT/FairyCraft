@@ -20,7 +20,7 @@
     "pierce": false
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_lane",
+    "preset": "arcaneguilds:black_lightning_cannon_120mm",
     "seal": "lightning",
     "tint": "#1B1528",
     "ring_tint": "#9A6FD1"

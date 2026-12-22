@@ -24,7 +24,7 @@
     "pin": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_maiden",
+    "preset": "arcaneguilds:infinite_sphere",
     "seal": "script_magic",
     "tint": "#E8B253",
     "ring_tint": "#FFE09C"

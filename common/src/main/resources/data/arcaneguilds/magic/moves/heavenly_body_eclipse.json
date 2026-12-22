@@ -23,7 +23,7 @@
     "vertical_push": 0.15
   },
   "fx": {
-    "preset": "arcaneguilds:tornado_shot",
+    "preset": "arcaneguilds:heavenly_body_eclipse",
     "seal": "heavenly_body"
   },
   "element": "celestial",

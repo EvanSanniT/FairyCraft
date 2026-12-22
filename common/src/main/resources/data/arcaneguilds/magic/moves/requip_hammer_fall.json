@@ -9,8 +9,8 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 11,
+  "cooldown_ticks": 27,
+  "damage": 15,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
@@ -22,7 +22,7 @@
     "slow_amp": 0
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:requip_hammer_fall",
     "seal": "sword_magic"
   },
   "element": "physical",

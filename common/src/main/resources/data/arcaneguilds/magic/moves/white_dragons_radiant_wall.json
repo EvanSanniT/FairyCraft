@@ -19,7 +19,7 @@
     "damage_reduction": 0.25
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:white_dragons_radiant_wall",
     "seal": "heavenly_body",
     "tint": "#FFF4C8"
   },

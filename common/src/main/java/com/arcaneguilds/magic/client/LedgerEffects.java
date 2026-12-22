@@ -139,6 +139,20 @@ public final class LedgerEffects {
     }
 
     /** Every power-up held in view: its attachment and its owner's entity id (PowerUpAura draws one round each). */
+    /** Partial forms change an arm and the head only, so they carry less of the creature with them. */
+    private static boolean partialForm(String look) {
+        return com.arcaneguilds.magic.client.fx.SoulShapes.is(look) && com.arcaneguilds.magic.client.fx.SoulShapes.partial(look)
+                || look.startsWith("arcaneguilds:beast_arm") || look.equals("arcaneguilds:beast_takeover");
+    }
+
+    /** Dec 22: a Take Over bursts as its own creature. Returns false for moves with no creature behind them. */
+    static boolean takeOver(FxCanvas canvas, MoveDef move, MoveShapes.Frame at, double age, double duration, boolean low) {
+        if (move == null) return false;
+        String look = move.behavior().text("look", "");
+        return com.arcaneguilds.magic.client.fx.FormAura.burst(canvas, at,
+                look.isEmpty() ? FxPresets.presetId(move) : "arcaneguilds:" + look, age, duration, low);
+    }
+
     static void eachPowerUp(java.util.function.ObjIntConsumer<PlayerFormLayer.Attachment> each) {
         for (var track : tracks) {
             if (track.phase.equals("powerup_form") && track.attachment != null) each.accept(track.attachment, track.owner);
@@ -454,6 +468,17 @@ public final class LedgerEffects {
             ImpactFx.magicShatter(m, at, b.subtract(at), n.getDouble("size"));
             return;
         }
+        if (phase.startsWith("linger_")) {
+            // The decoy, the dagger and the stars are one of a kind; the star lines come several at a time.
+            if (!phase.equals("linger_line"))
+                tracks.removeIf(t -> t.owner == owner && t.move.id().equals(m.id()) && t.phase.startsWith("linger_"));
+            if (phase.equals("linger_end")) return;
+            if (tracks.size() >= 256) tracks.remove(0);
+            tracks.add(new Track(m, phase, owner, stamp, at,
+                    new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w")),
+                    Math.clamp(n.getInt("ticks"), 1, 150), n.getDouble("size"), level.getGameTime() - aged));
+            return;
+        }
         if (phase.equals("memory_end")) {
             tracks.removeIf(t -> t.owner == owner && t.phase.equals("memory"));
             return;
@@ -765,6 +790,11 @@ public final class LedgerEffects {
                 Vec3 look = owner.getLookAngle();
                 dir = new Vec3(look.x, 0, look.z).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : new Vec3(look.x, 0, look.z);
             }
+            if (t.phase.equals("linger_orbit") || t.phase.equals("linger_dagger")) {
+                Entity foe = level.getEntity((int) t.size);
+                if (foe != null) a = foe.getPosition(partial).add(0, foe.getBbHeight() / 2, 0);
+                else if (t.phase.equals("linger_dagger")) continue;
+            }
             boolean attachedForm = t.phase.equals("form") || t.phase.equals("powerup_form");
             if (attachedForm || seal) {
                 if (owner == null) continue;
@@ -829,6 +859,11 @@ public final class LedgerEffects {
                 double grow = Math.min(1, age / 6), w = (.05 + .015 * Math.sin(age * .6)) * grow;
                 Trails.layeredBeam(from.x, from.y, from.z, to.x, to.y, to.z, w, Materials.lighten(glow, .55f), glow,
                         true, (long) (age / 4), 8, canvas.glow());
+                continue;
+            }
+            if (t.phase.startsWith("linger_")) {
+                LingerFx.draw(canvas, t.phase, t.move, a.subtract(camera), dir, age, t.duration - age,
+                        level.getGameTime() + partial, t.size);
                 continue;
             }
             if (t.phase.equals("struggle")) {
@@ -921,6 +956,22 @@ public final class LedgerEffects {
             com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, attachment.move.school(),
                     tint, feet.x, feet.y, feet.z, puffAge, low());
         });
+        // Evan (Dec 22): a transformation brings its creature's element with it, drawn in the world round the body.
+        for (var t : tracks) {
+            if (!t.phase.equals("form") || t.attachment == null || !t.attachment.visibleThisFrame()) continue;
+            Entity owner = level.getEntity(t.owner);
+            if (owner == null || owner.isInvisible() || ownFirstPerson(owner)) continue;
+            Vec3 feet = owner.getPosition(partial);
+            if (!FxBudget.inRange(feet.distanceTo(camera))) continue;
+            float yaw = owner instanceof net.minecraft.world.entity.LivingEntity living
+                    ? net.minecraft.util.Mth.lerp(partial, living.yBodyRotO, living.yBodyRot) : owner.getYRot();
+            double moving = Math.min(1, Math.hypot(owner.getX() - owner.xo, owner.getZ() - owner.zo) / .22);
+            String look = t.attachment.preset;
+            canvas.light(light(level, feet.add(0, .5, 0)));
+            com.arcaneguilds.magic.client.fx.FormAura.draw(canvas,
+                    frame(basis(canvas, feet.subtract(camera), Vec3.directionFromRotation(0, yaw), t.move), 0, 0, 0), look,
+                    level.getGameTime() - t.start + partial, moving, partialForm(look), low());
+        }
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
@@ -983,7 +1034,8 @@ public final class LedgerEffects {
             Vec3 c = hand.add(aim.scale(0.15)).subtract(camera);
             set(N, aim);
             set(UPV, new Vec3(0, 1, 0));
-            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
+                    canvas.seal(), canvas.sealGlow());
         }
         var preset = FxPresets.get(t.move);
         if (mode == Seals.Mode.FIZZLE || (!preset.groundSeal && !preset.targetGroundSeal)) return;
@@ -991,7 +1043,8 @@ public final class LedgerEffects {
         Vec3 g = ground.add(0, .04, 0).subtract(camera);
         set(N, new Vec3(0, 1, 0));
         set(UPV, new Vec3(aim.x, 0, aim.z).lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize());
-        Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+        Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
+                canvas.seal(), canvas.sealGlow());
     }
 
     private static void preview(FxCanvas canvas, Vec3 camera) {
@@ -1068,9 +1121,11 @@ public final class LedgerEffects {
         if (!tell && ("arcaneguilds:satan_soul".equals(preset.id)
                 || "arcaneguilds:beast_arm".equals(preset.id)
                 || "arcaneguilds:beast_takeover".equals(preset.id)
+                || "arcaneguilds:beast_arm_iron_bull".equals(preset.id)
                 || "arcaneguilds:animal_soul_takeover".equals(preset.id)
                 || "arcaneguilds:demon_takeover".equals(preset.id)
-                || "arcaneguilds:lizardman".equals(preset.id))) {
+                || "arcaneguilds:lizardman".equals(preset.id)
+                || "arcaneguilds:beast_soul_lizardman".equals(preset.id))) {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
             if (preset.bench == null) return;
         }
@@ -1115,6 +1170,7 @@ public final class LedgerEffects {
         if (mc.player == null || hand != InteractionHand.MAIN_HAND) return;
         FxCanvas canvas = null;
         long now = mc.level == null ? 0 : mc.level.getGameTime();
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
         for (var t : tracks)
             if (t.owner == mc.player.getId() && (t.phase.equals("tell") || t.phase.equals("fizzle"))) {
                 if (canvas == null)
@@ -1124,7 +1180,9 @@ public final class LedgerEffects {
                 FP_N[0] = 0;
                 FP_N[1] = 0;
                 FP_N[2] = 1;
-                Seals.draw(MagicFx.school(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, now - t.start,
+                double smoothAge = Math.max(0, now - t.start + partial);
+                int wu = t.phase.equals("tell") ? t.duration : 0;
+                Seals.draw(MagicFx.school(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, smoothAge, wu,
                         t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         if (canvas != null) canvas.end();
@@ -1257,7 +1315,7 @@ public final class LedgerEffects {
             if (!first) com.arcaneguilds.magic.client.fx.Step14Shapes.penguinBody(out, frame(m, 0, 0, 0), age, light);
             return;
         }
-        if ("arcaneguilds:lizardman".equals(preset)) {
+        if ("arcaneguilds:lizardman".equals(preset) || "arcaneguilds:beast_soul_lizardman".equals(preset)) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
                 fr.at(0, -.08, -.28, P1);
@@ -1275,6 +1333,7 @@ public final class LedgerEffects {
         }
         if ("arcaneguilds:beast_arm".equals(preset)
                 || "arcaneguilds:beast_takeover".equals(preset)
+                || "arcaneguilds:beast_arm_iron_bull".equals(preset)
                 || "arcaneguilds:animal_soul_takeover".equals(preset)
                 || "arcaneguilds:demon_takeover".equals(preset)) {
             var fr = frame(m, 0, 0, 0);

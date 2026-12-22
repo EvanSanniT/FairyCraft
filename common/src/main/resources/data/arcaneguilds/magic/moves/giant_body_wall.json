@@ -20,7 +20,7 @@
     "reflect": false
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:giant_body_wall",
     "seal": "titan"
   },
   "element": "physical",

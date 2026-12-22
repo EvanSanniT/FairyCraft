@@ -22,7 +22,7 @@
     "effects": "poison:70:0"
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:poison_dragons_venom_rain",
     "seal": "water",
     "tint": "#99C84E",
     "ring_tint": "#C1E2FF"

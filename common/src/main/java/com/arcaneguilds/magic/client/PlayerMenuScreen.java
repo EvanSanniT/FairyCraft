@@ -1251,7 +1251,7 @@ public final class PlayerMenuScreen extends Screen {
                     clicks.add(new Click(bx, by, bw, 16, () -> ClientPayloads.intent("exceed_toggle", "")));
                 }
                 String title = exceed.name() + (exceedOpen ? " · Ready" : " · Prestige II");
-                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.CAST) + "): " + exceed.tapName()
+                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.DODGE) + "): " + exceed.tapName()
                         + (hidden ? " · Companion hidden" : "");
                 g.drawString(font, MenuLayout.fit(title, bx - left - 10, font::width), left + 7, cy + 3,
                         exceedOpen ? INK : MUTED, false);

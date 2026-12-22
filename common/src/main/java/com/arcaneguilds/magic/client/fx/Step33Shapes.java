@@ -381,7 +381,41 @@ public final class Step33Shapes {
     public static void risingPuff(FxTarget out, String element, int tint, boolean billow, double x, double y,
                                   double z, double size, double tilt, float alpha) {
         boolean iron = element.equals("iron"), lightning = element.endsWith("lightning");
-        int[] palette = switch (element) {
+        int[] palette = palette(element);
+        PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)
+                : billow ? FIRE_BILLOW : FIRE_TONGUE;
+        PUFF_CENTER[0] = x;
+        PUFF_CENTER[1] = y;
+        PUFF_CENTER[2] = z;
+        drawPuff(out.translucent(), UP, sprite, palette, tint, size, billow ? 1 : .8, tilt, alpha, MeshFx.FULL_BRIGHT);
+    }
+
+    private static final Frame FLOW = new Frame().set(0, 0, 0, new double[] {1, 0, 0}, new double[] {0, 1, 0},
+            new double[] {0, 0, 1});
+
+    /**
+     * One puff streaming along a camera-space direction, stretched like the Roar's so a row of them overlaps into one
+     * flame. Evan (Dec 22): build a spell's shape out of these, not out of solid 3D parts.
+     */
+    public static void flowPuff(FxTarget out, String element, int tint, boolean billow, double x, double y, double z,
+                                double size, double stretch, double dx, double dy, double dz, float alpha) {
+        double l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (l < 1e-6 || size < .03) return;
+        FLOW.f[0] = dx / l;
+        FLOW.f[1] = dy / l;
+        FLOW.f[2] = dz / l;
+        PUFF_CENTER[0] = x;
+        PUFF_CENTER[1] = y;
+        PUFF_CENTER[2] = z;
+        boolean iron = element.equals("iron"), lightning = element.endsWith("lightning");
+        PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)
+                : billow ? FIRE_BILLOW : FIRE_TONGUE;
+        drawPuff(out.translucent(), FLOW, sprite, palette(element), tint, size * stretch,
+                (billow ? 1 : .8) / stretch, 0, alpha, MeshFx.FULL_BRIGHT);
+    }
+
+    private static int[] palette(String element) {
+        return switch (element) {
             case "lightning" -> LIGHTNING;
             case "iron" -> IRON;
             case "dark" -> SHADOW;
@@ -397,12 +431,6 @@ public final class Step33Shapes {
             case "wind", "water" -> null;
             default -> FIRE;
         };
-        PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)
-                : billow ? FIRE_BILLOW : FIRE_TONGUE;
-        PUFF_CENTER[0] = x;
-        PUFF_CENTER[1] = y;
-        PUFF_CENTER[2] = z;
-        drawPuff(out.translucent(), UP, sprite, palette, tint, size, billow ? 1 : .8, tilt, alpha, MeshFx.FULL_BRIGHT);
     }
 
     private static int tintedTone(int tint, int tone) {

@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:holy_nova",
+    "preset": "arcaneguilds:white_dragons_brilliance",
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
     "ring_tint": "#E6EFFF"

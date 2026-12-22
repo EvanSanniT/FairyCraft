@@ -652,6 +652,7 @@ final class LookScenes {
     }
 
     private static int wardrobeCount() {
+        if (wardrobeBench.equals("lingers")) return 1;
         if (wardrobeBench.startsWith("requip-swap")) return 3;
         if (wardrobeBench.startsWith("requip-")) {
             int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
@@ -672,6 +673,7 @@ final class LookScenes {
     }
 
     private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
+        if (wardrobeBench.equals("lingers")) return;
         if (wardrobeBench.startsWith("gear-")) {
             String[] entry = GEAR_SAMPLES[Integer.parseInt(wardrobeBench.substring("gear-".length())) * 3 + idx].split("/");
             var tag = new net.minecraft.nbt.CompoundTag();
@@ -922,6 +924,7 @@ final class LookScenes {
 
     /** {@code origin} is the bench caster's feet, relative to the camera. */
     static void draw(FxCanvas canvas, Scene scene, Vec3 origin, int age) {
+        if (wardrobeBench.equals("lingers")) LingerFx.bench(canvas, origin, age);
         switch (scene) {
             case LANCE -> lances(canvas, origin, age);
             case SHAPES -> shapes(canvas, origin, age);

@@ -134,7 +134,8 @@ public class EdolasMobTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "edolas-mobs", timeoutTicks = 200)
+    // On its own: the other tests here clear every mob within 16 blocks when they end, this one's rifleman included.
+    @GameTest(template = "empty", batch = "edolas-mobs-army", timeoutTicks = 200)
     public static void lancersAndRiflemenJoinTheArmy(GameTestHelper h) {
         h.assertTrue(WantedRegistry.patrolType(0) == WantedRegistry.ROYAL_SOLDIER.get()
                 && WantedRegistry.patrolType(1) == WantedRegistry.ROYAL_LANCER.get()

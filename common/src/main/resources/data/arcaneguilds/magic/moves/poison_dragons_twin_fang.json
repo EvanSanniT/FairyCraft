@@ -22,7 +22,7 @@
     "effects": "poison:80:0"
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_claw_strike",
+    "preset": "arcaneguilds:poison_dragons_twin_fang",
     "seal": "water",
     "tint": "#99C84E",
     "ring_tint": "#79B943"

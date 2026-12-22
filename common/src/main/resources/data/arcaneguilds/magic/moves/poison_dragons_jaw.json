@@ -22,7 +22,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:poison_dragons_jaw",
     "seal": "water",
     "tint": "#99C84E",
     "ring_tint": "#EDD7FF"

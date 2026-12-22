@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:holy_nova",
+    "preset": "arcaneguilds:poison_dragons_rot_burst",
     "seal": "water",
     "tint": "#99C84E",
     "ring_tint": "#E6EFFF"

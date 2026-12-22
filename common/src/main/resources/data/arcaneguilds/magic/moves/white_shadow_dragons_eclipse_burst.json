@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:lion_brilliance",
+    "preset": "arcaneguilds:white_shadow_dragons_eclipse_burst",
     "seal": "script_magic",
     "tint": "#D8D2E8",
     "ring_tint": "#E6EFFF"

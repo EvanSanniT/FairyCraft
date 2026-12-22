@@ -22,7 +22,7 @@
     "effects": "slowness:35:1"
   },
   "fx": {
-    "preset": "arcaneguilds:white_dragon_roar",
+    "preset": "arcaneguilds:ice_devils_rime_rain",
     "seal": "ice",
     "tint": "#85C5FF",
     "ring_tint": "#E6EFFF"

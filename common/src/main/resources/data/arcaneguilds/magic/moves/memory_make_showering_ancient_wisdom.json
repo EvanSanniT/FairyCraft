@@ -21,7 +21,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:shatter_line",
+    "preset": "arcaneguilds:memory_make_showering_ancient_wisdom",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#EDD7FF"

@@ -9,8 +9,8 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 22,
-  "damage": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
   "range": 16,
   "radius": 3,
   "max_targets": 5,
@@ -22,7 +22,7 @@
     "armor_piercing": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_palm",
+    "preset": "arcaneguilds:requip_spear_rain",
     "seal": "sword_magic"
   },
   "element": "physical",
