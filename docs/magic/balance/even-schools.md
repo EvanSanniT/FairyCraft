@@ -98,3 +98,8 @@ Evan's picks, Dec 22 2026.
 
 A new hold used to replace one that was still running, so holds cast in turn could skip the 1.5 s free window. Now a held
 target can't be held again until the first hold ends and its free window is over. Iced Shell's seal is the only exception.
+
+Slows on players follow the same rule (Evan's yes, Dec 22 2026; `SlowBreak`): a second slow never extends the first, and nobody
+can slow that player for 1.5 s after it ends. The half-second drag that Control magics add to every hit is too short to use up
+the break, but it can't land during it either. Monsters and bosses are slowed as before. With this in the bots, 22, 23 and 15 of
+703 matchups are lopsided at Levels 1, 50 and 100, and school averages barely move.

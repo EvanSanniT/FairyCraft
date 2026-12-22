@@ -1550,7 +1550,9 @@ public final class Casting {
                 int ticks = Integer.parseInt(f[1]);
                 if (holder.get().equals(MobEffects.MOVEMENT_SLOWDOWN)) ticks = Math.round(ticks * slowScale);
                 int amp = f.length > 2 ? Integer.parseInt(f[2]) : 0;
-                boolean applied = e.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder.get(), ticks, amp));
+                var given = new net.minecraft.world.effect.MobEffectInstance(holder.get(), ticks, amp);
+                boolean applied = holder.get().equals(MobEffects.MOVEMENT_SLOWDOWN) ? SlowBreak.slow(e, given, null)
+                        : e.addEffect(given);
                 if (applied && e instanceof ServerPlayer player && (holder.get().equals(MobEffects.HEAL)
                         || holder.get().equals(MobEffects.REGENERATION))) MotionSickness.healingSpell(player, moveId);
             } catch (RuntimeException ignored) {
@@ -1652,7 +1654,7 @@ public final class Casting {
 
         @Override public void slowFor(LivingEntity target, double fraction, int ticks) {
             var speed = target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-            if (speed == null || !target.isAlive()) return;
+            if (speed == null || !target.isAlive() || !SlowBreak.start(target, ticks)) return;
             speed.removeModifier(TIME_SLOW);
             speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(TIME_SLOW,
                     -Math.clamp(fraction, 0, 1), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -1738,7 +1740,7 @@ public final class Casting {
                         time + duration + Math.max(0, m.behavior().integer("cooldown_after_end_ticks", 0)));
             if (pin) Casting.pin(target, time + duration, false, m);
             if (slowPlayer && target instanceof ServerPlayer)
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, slowAmp), p);
+                SlowBreak.slow(target, duration, slowAmp, p);
         }
 
         @Override
@@ -1923,7 +1925,7 @@ public final class Casting {
     private static void landed(ServerPlayer p, MoveDef m, LivingEntity e) {
         BehaviorDef b = m.behavior();
         int slow = Math.round(b.integer("slow_ticks", 0) * PowerUps.iceSlow(p, m));
-        if (slow > 0) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow, b.integer("slow_amp", 0)), p);
+        if (slow > 0) SlowBreak.slow(e, slow, b.integer("slow_amp", 0), p);
         int ignite = b.integer("ignite_ticks", 0);
         if (ignite > 0) e.igniteForTicks(ignite);
         double damped = b.num("damped_motion", 1.0);
@@ -2152,9 +2154,7 @@ public final class Casting {
             PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
-                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
-                        com.arcaneguilds.magic.kit.MagicRole.CONTROL_SLOW_TICKS, 0), p);
+                SlowBreak.slow(e, com.arcaneguilds.magic.kit.MagicRole.CONTROL_SLOW_TICKS, 0, p);
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
@@ -2232,8 +2232,7 @@ public final class Casting {
             case FREEZE -> {
                 if (target.isAlive()) {
                     pin(target, time + ReactionTracker.FREEZE_BIND_TICKS, false, secondMove, false);
-                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
-                            ReactionTracker.FREEZE_BIND_TICKS, 3), secondCaster);
+                    SlowBreak.slow(target, ReactionTracker.FREEZE_BIND_TICKS, 3, secondCaster);
                 }
             }
             case STEAM -> {

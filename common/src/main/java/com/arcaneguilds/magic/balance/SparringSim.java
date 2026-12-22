@@ -318,7 +318,7 @@ public final class SparringSim {
         long pinDuration = 0;
         int pinHits = 0;
         long freeUntil = 0;
-        long slowUntil = 0;
+        long slowUntil = -1000;
         long blurUntil = 0;
         long iframeUntil = 0;
         long shieldUntil = 0;
@@ -840,8 +840,9 @@ public final class SparringSim {
             def.pinDuration = ht;
             def.pinHits = 0;
             holdTotals.merge(m.id(), (long) ht, Long::sum);
-        } else if (!shielded && ht >= 20) {
-            def.slowUntil = Math.max(def.slowUntil, t + ht);
+        } else if (!shielded && ht >= 20 && t >= def.slowUntil + cfg.freeWindowTicks()) {
+            // A slow never extends another one, and the foe gets the free window after it (SlowBreak).
+            def.slowUntil = t + ht;
         }
     }
 

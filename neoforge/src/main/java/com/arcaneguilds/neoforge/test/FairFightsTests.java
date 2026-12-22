@@ -4,6 +4,7 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.SlowBreak;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.balance.FairFights;
 import com.arcaneguilds.quest.QuestCatalog;
@@ -84,6 +85,30 @@ public final class FairFightsTests {
         h.runAfterDelay(13, () -> {
             h.assertFalse(Casting.isPinned(target), "The second hold did not replace or extend the first");
             h.assertTrue(Casting.holdFree(target), "The free window still comes after the first hold");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "fair-fights", timeoutTicks = 100)
+    public static void slowsLeavePlayersABreakButNotMonsters(GameTestHelper h) {
+        var victim = MagicTrainingTests.survivalPlayer(h);
+        var husk = h.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 1, 2));
+        var slowness = net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN;
+
+        h.assertTrue(SlowBreak.slow(victim, 10, 0, null), "A half-second drag lands");
+        h.assertTrue(SlowBreak.slow(victim, 20, 1, null), "and doesn't shield from a real slow");
+        h.assertTrue(SlowBreak.slow(husk, 20, 1, null) && SlowBreak.slow(husk, 40, 1, null), "Monsters get no break");
+        h.runAfterDelay(10, () -> {
+            h.assertFalse(SlowBreak.slow(victim, 60, 1, null), "A second slow can't extend the first");
+            h.assertTrue(victim.getEffect(slowness).getDuration() <= 20, "The first slow keeps its own length");
+        });
+        h.runAfterDelay(30, () -> {
+            Casting.applyEffects(victim, "slowness:60:1");
+            h.assertFalse(SlowBreak.slow(victim, 10, 0, null), "No slow of any length during the break");
+        });
+        h.runAfterDelay(20 + FairFights.FREE_WINDOW_TICKS + 2, () -> {
+            victim.removeEffect(slowness); // a test player doesn't tick, so its effects never run out by themselves
+            h.assertTrue(SlowBreak.slow(victim, 20, 1, null), "Slows work again after the 1.5 s break");
             h.succeed();
         });
     }
