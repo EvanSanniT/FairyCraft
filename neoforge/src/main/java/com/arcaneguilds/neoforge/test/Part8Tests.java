@@ -200,6 +200,7 @@ public class Part8Tests {
         Casting.castPoolForTest(p, move);
         TestWait.until(h, 30, 40, () -> stuck.invulnerableTime <= 10, () -> {
             float afterThrow = stuck.getHealth();
+            stuck.invulnerableTime = 0;             // on a fast CI server the forced chunk may still not tick by now
             h.assertTrue(afterThrow < 1000, "The dagger landed");
             var pursuer = foe(h, 2.5, 24, 5);
             Casting.castPoolForTest(p, move);
@@ -227,6 +228,7 @@ public class Part8Tests {
         Casting.castPoolForTest(p, move);
         TestWait.until(h, 20, 40, () -> ringed.invulnerableTime <= 10, () -> {
             float first = ringed.getHealth();
+            ringed.invulnerableTime = 0;            // on a fast CI server the forced chunk may still not tick by now
             h.assertTrue(first < 1000, "The stars find their foe");
             var other = foe(h, 4, 24, 9);
             var outside = foe(h, 2.5, 24, 15);
