@@ -45,6 +45,9 @@ public interface Permissions {
     List<String> FC = List.of("rank", "xp", "prestige", "move", "scroll", "arsenal", "mastery", "loadout", "lost",
             "teacher", "magic", "devmode", "balance", "stats", "cosmetic", "top");
 
+    /** /staff and its menu. */
+    String STAFF = PREFIX + "staff";
+
     static String fc(String sub) {
         return PREFIX + "fc." + sub;
     }
@@ -54,6 +57,7 @@ public interface Permissions {
         var out = new java.util.ArrayList<String>();
         out.add(LEDGER_RECOVER);
         out.add(LEDGER_RESET);
+        out.add(STAFF);
         for (String s : FC) out.add(fc(s));
         return List.copyOf(out);
     }

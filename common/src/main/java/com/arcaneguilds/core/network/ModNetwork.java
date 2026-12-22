@@ -181,6 +181,8 @@ public final class ModNetwork {
                                         // Step 4.3: the Quest Book asks for its pages; a node click picks the HUD's quest.
                                         case "quest_book" -> com.arcaneguilds.quest.Quests.openBook(p);
                                         case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
+                                        case "staff_view" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, false);
+                                        case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
                                         case "charge_start" -> {
                                             com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
