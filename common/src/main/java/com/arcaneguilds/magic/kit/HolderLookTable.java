@@ -49,7 +49,6 @@ public final class HolderLookTable {
             lepus_swift_hop                                  flock      1  1.1    0 1 fur
             libra_balance                                    sign       4  1.0    0 3 brass
             libra_gravity_change                             orbit      9  1.2    0 0 gloom
-            lion_brilliance                                  halo      12  1.3    0 0 white
             lucy_kick                                        upper      1  1.0    0 1 white
             lucy_punch                                       fist       1  1.1    0 0 white
             lyra_lullaby                                     stars      8  1.0    0 2
@@ -171,8 +170,6 @@ public final class HolderLookTable {
             sleep_card                                       deck       3  1.1    0 0 gloom
             summoned_lightning                               bolt       3  1.1   12 0 spark
             suns_strength                                    cards      1  1.3    0 3 ember
-            the_prayers_fountain                             deal      12  1.2    0 2 water
-            wind_edge                                        cards      6  1.2   25 0 wind
             @guns_magic brass
             brass_revolver_quick_six                         shot       6  0.8    0 6
             buckshot_pistol_spray                            shot       8  0.8   12 1
@@ -193,7 +190,6 @@ public final class HolderLookTable {
             hunter_rifle_trail_snare                         cage       7  1.0    0 0
             iron_pistol_snap_shot                            shot       1  0.8    0 0 iron
             oak_musket_heavy_slug                            shot       1  1.0    0 5
-            paralyze_bullet                                  shot       2  0.9    0 2 spark
             piercing_shot                                    shot       4  0.9    0 4
             pool_b_bank_shot                                 shot       1  1.0    0 3
             pool_b_concussive_round                          shot       1  1.2    0 5 spirit
@@ -217,17 +213,14 @@ public final class HolderLookTable {
             pool_p8_tripwire_volley                          shot       3  0.9    0 6
             rapid_fire                                       shot       7  0.9    0 6
             ricochet                                         shot       2  1.0    0 3
-            rifle_pierce_shot                                shot       6  1.0    0 4
             royal_fiore_crown_volley                         shot       5  1.0   12 1 white
             royal_fiore_last_bullet                          shot       1  1.3    0 0 white
             royal_fiore_regal_pierce                         shot       7  1.1    0 4 white
-            royal_judgement                                  cannon     4  0.8    0 0 white
             scout_carbine_long_sight                         shot       3  0.8    0 4 spirit
             smoke_round                                      shot       1  1.1    0 5 spirit
             sniper_shot                                      shot       1  1.4    0 0 ember
             spark_revolver_spark_shot                        shot       1  1.0    0 0 spark
             spark_revolver_static_burst                      tesla      6  1.0    0 0 spark
-            spark_shot                                       shot       1  1.1    0 2 spark
             starfall_rifle_meteor_volley                     stars     10  1.1    0 0
             starfall_rifle_scope_focus                       sign       8  0.9    0 5 spirit
             starfall_rifle_starfall_shot                     star       1  1.0    0 0 spirit
@@ -241,8 +234,6 @@ public final class HolderLookTable {
             twin_vipers_serpent_dance                        coil      14  1.0    0 0 scale
             twin_vipers_venom_spray                          breath    11  0.8   18 0 poison
             twin_vipers_viper_fang                           serpent    8  0.9  0.6 0 poison
-            weapon_charged_shot                              shot       1  1.4    0 5
-            weapon_fan_shot                                  shot       5  1.0   16 1
             wind_shot                                        shot       3  1.0    0 2 wind
             """;
 
