@@ -1,13 +1,19 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.magic.balance.FairFights;
 import com.arcaneguilds.magic.balance.Fighter;
 import com.arcaneguilds.magic.balance.SparringSim;
+import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.KnownFxPresets;
+import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.magic.kit.SchoolDef;
 import com.arcaneguilds.magic.progress.MageRank;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -53,5 +59,41 @@ class AnswerSpellsTest {
                 assertTrue(wins > 0.2, name + " wins only " + wins + " against " + slayer);
             }
         });
+    }
+
+    /** Evan, Dec 22 2026: a Slayer always has the higher win rate against mages of the element it eats, as in the show. */
+    @Test
+    void everySlayerBeatsMagesOfTheElementItEats() {
+        var catalog = MagicKits.bundled();
+        int pairs = 0;
+        for (var slayer : catalog.schools().values()) {
+            if (slayer.lost() == null || !slayer.lost().slayer()) continue;
+            for (var prey : catalog.schools().values()) {
+                if (prey.lostMagic() || !slayer.lost().elements().contains(mainElement(catalog, prey))) continue;
+                pairs++;
+                for (int level : new int[]{1, 50, 100}) {
+                    var at = Fighter.Setup.at(level);
+                    double wins = SparringSim.winRate(catalog, prey, at, slayer, at, 600);
+                    assertTrue(wins < 0.48, prey.id() + " wins " + wins + " against " + slayer.id() + " at Level " + level);
+                }
+            }
+        }
+        assertTrue(pairs >= 14, "only " + pairs + " pairs");
+    }
+
+    @Test
+    void theEdgeWorksBothWaysAndOnlyForThatPair() {
+        String god = "arcaneguilds:sky_god_slayer", wind = "arcaneguilds:wind";
+        assertTrue(FairFights.slayerEdge(god, wind) > 1);
+        assertEquals(1, FairFights.slayerEdge(god, wind) * FairFights.slayerEdge(wind, god), 1e-9);
+        assertEquals(1, FairFights.slayerEdge(god, "arcaneguilds:water"));
+        assertEquals(1, FairFights.slayerEdge(null, wind));
+    }
+
+    private static String mainElement(KitCatalog catalog, SchoolDef school) {
+        return Stream.concat(school.starterMoves().stream(), school.poolMoves().stream()).map(catalog::move)
+                .filter(m -> m != null && m.damage() > 0)
+                .collect(Collectors.groupingBy(MoveDef::element, Collectors.counting()))
+                .entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
     }
 }

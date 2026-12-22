@@ -235,6 +235,7 @@ public final class Power {
         double dial = 1;
         if (from.hasChosen()) dial *= FairFights.pvpDealt(from.schoolId());
         if (to.hasChosen()) dial *= FairFights.pvpTaken(to.schoolId(), MagicKits.role(to));
+        if (from.hasChosen() && to.hasChosen()) dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId());
         return (float) dial;
     }
 

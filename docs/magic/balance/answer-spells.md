@@ -22,19 +22,27 @@ How often each school beats its Slayer at even level, when it brings these spell
 
 | Matchup | Before, Level 50 | Level 1 | Level 50 | Level 100 |
 | --- | ---: | ---: | ---: | ---: |
-| Wind vs Sky Dragon | 3% | 32% | 46% | 49% |
-| Wind vs Sky God | 5% | 47% | 58% | 65% |
-| Fire vs Fire Dragon | 5% | 46% | 42% | 43% |
-| Fire vs Fire God | 5% | 38% | 41% | 42% |
-| Lightning vs Lightning Dragon | 2% | 41% | 41% | 48% |
-| Lightning vs Lightning God | 0% | 65% | 55% | 61% |
+| Wind vs Sky Dragon | 3% | 24% | 39% | 44% |
+| Wind vs Sky God | 5% | 29% | 41% | 42% |
+| Fire vs Fire Dragon | 5% | 43% | 34% | 35% |
+| Fire vs Fire God | 5% | 36% | 38% | 38% |
+| Lightning vs Lightning Dragon | 2% | 35% | 36% | 41% |
+| Lightning vs Lightning God | 0% | 42% | 27% | 35% |
 | Ice-Make vs Ice Devil | 4% | 40% | 36% | 33% |
-| Script vs Shadow Dragon | 1% | 40% | 32% | 58% |
-| Seith vs Shadow Dragon | 1% | 43% | 36% | 43% |
+| Script vs Shadow Dragon | 1% | 27% | 20% | 40% |
+| Seith vs Shadow Dragon | 1% | 40% | 31% | 39% |
+
+## A Slayer always has the edge over its own element
+
+Evan's rule (Dec 22 2026): as in the show, a Slayer has the higher win rate against mages of the element it eats. The new spells
+had pushed Wind (against Sky God) and Lightning (against Lightning God) past 50%. `fair_fights.slayer_edges` in `balance.json`
+gives a Slayer 1 to 12% more damage dealt, and that much less taken, against those schools only. The table includes it, and
+`AnswerSpellsTest` checks all such pairs at Levels 1, 50 and 100. A mage 15 levels higher still wins 65 to 88% of the time in the five pairs tried.
+Solid Script has its edge because nearly all of its spells are tagged fire; measure again after the retag.
 
 The bots ignore ranks, so the Level 1 column shows the numbers only: a real mage opens these at ranks C to A.
 
-Over all 703 pairs, 17, 25 and 18 are still lopsided (one side wins over 75%) at Levels 1, 50 and 100. The worst are Slayers
+Over all 703 pairs, 18, 26 and 16 are still lopsided (one side wins over 75%) at Levels 1, 50 and 100. The worst are Slayers
 of the same element against each other and Demon against the Shadow Dragon Slayer (1%). That 1% is mostly a limit of the bots:
 they never transform, and Demon's forms have 27 pool spells a Shadow Dragon can't eat (fire, poison, earth, lightning).
 Celestial Spirit against the White Dragon Slayer (about 12%) is similar: bots don't summon spirits, and Lucy Kick, Taurus and

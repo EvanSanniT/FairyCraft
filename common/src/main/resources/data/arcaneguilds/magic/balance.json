@@ -155,6 +155,15 @@
       "arcaneguilds:water": 1.14,
       "arcaneguilds:white_dragon_slayer": 0.96,
       "arcaneguilds:wind": 1.09
+    },
+    "slayer_edges": {
+      "arcaneguilds:fire_dragon_slayer": { "arcaneguilds:fire": 1.04, "arcaneguilds:solid_script": 1.12 },
+      "arcaneguilds:fire_god_slayer": { "arcaneguilds:fire": 1.01, "arcaneguilds:solid_script": 1.08 },
+      "arcaneguilds:lightning_dragon_slayer": { "arcaneguilds:lightning": 1.02 },
+      "arcaneguilds:lightning_god_slayer": { "arcaneguilds:lightning": 1.07 },
+      "arcaneguilds:shadow_dragon_slayer": { "arcaneguilds:script_magic": 1.05, "arcaneguilds:seith_magic": 1.02 },
+      "arcaneguilds:sky_dragon_slayer": { "arcaneguilds:wind": 1.03 },
+      "arcaneguilds:sky_god_slayer": { "arcaneguilds:wind": 1.08 }
     }
   }
 }

@@ -7,7 +7,7 @@ first mage wins with random loadouts, 3,000 duels each. Write down who won and w
 | --- | --- | --- | ---: | --- |
 | 1 | Wind, Level 50 | Fire Dragon Slayer, Level 50 | 46% | The main question: does Wind have a real chance? |
 | 2 | Wind, Level 65 | Fire Dragon Slayer, Level 50 | 77% | A higher level beats a Slayer |
-| 3 | Fire, Level 50 | Fire Dragon Slayer, Level 50 | 42% | Was 5% before Fire got its three uneatable spells (step B4). Bring them |
+| 3 | Fire, Level 50 | Fire Dragon Slayer, Level 50 | 34% | Was 5% before Fire got its three uneatable spells (step B4). Bring them |
 | 4 | Water, Level 50 | Earth, Level 50 | 47% | The tank hits softer but is still hard to bring down |
 | 5 | High Speed, Level 50 | Titan, Level 50 | 42% | Speed against size |
 | 6 | Lightning, Level 100 | Iron Dragon Slayer, Level 100 | 38% | Was close to hopeless before |
