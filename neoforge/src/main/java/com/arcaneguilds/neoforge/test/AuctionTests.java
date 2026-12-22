@@ -260,14 +260,18 @@ public class AuctionTests {
 
         var b = buyer(h, 250);
         UUID offline = s.getUUID();
+        long before = money(s);
         server.getPlayerList().remove(s);
         h.assertTrue(AuctionHouse.buy(b, was.id()), "bought while the seller is away");
         h.assertTrue(money(b) == 0 && b.getInventory().countItem(Items.DIAMOND_AXE) == 1, "paid and delivered");
-        if (!Jewels.usingJewelEconomy())
-            h.assertTrue(com.arcaneguilds.land.LandData.get(server).takeOwed(offline) == 250, "the money waits for the seller");
-        var sales = data.takeSales(offline);
-        h.assertTrue(sales != null && sales.count() == 1 && sales.jewels() == 250, "and so does the news");
-        h.assertTrue(data.takeSales(offline) == null, "told once");
+        // the seller logs back in: the join hooks pay what is owed and tell them about the sale
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(s.getGameProfile(), false);
+        var back = new ServerPlayer(server, h.getLevel(), s.getGameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, back, cookie);
+        h.assertTrue(money(back) == before + 250, "the money was waiting for the seller: " + money(back) + ", had " + before);
+        h.assertTrue(data.takeSales(offline) == null, "and they were told, once");
         h.succeed();
     }
 }
