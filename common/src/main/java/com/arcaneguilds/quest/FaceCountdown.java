@@ -156,7 +156,9 @@ public final class FaceCountdown {
         if (running() || first == null || first.level() != level) return false;
         var mages = new ArrayList<ServerPlayer>();
         mages.add(first);
-        for (var p : level.players()) if (p != first && fits(p)) mages.add(p);
+        // Only mages the world is running around: a Warden anywhere else can't be reached, so the Faces would never end.
+        for (var p : level.players())
+            if (p != first && fits(p) && level.isPositionEntityTicking(p.blockPosition())) mages.add(p);
         int sum = 0;
         for (var p : mages) sum += Quests.rating(p);
         rating = Math.max(1, sum / mages.size());
