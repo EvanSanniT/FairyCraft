@@ -1,6 +1,6 @@
 # The quest world
 
-`/fc quest setup` (staff) puts every quest person and place into the world, so nobody walks to each one. The code is `quest/QuestWorld.java`; the data is in `data/arcaneguilds/quest_world` and `quest_sites`.
+`/fc quest setup` (staff) puts every quest person and place into the world, so nobody walks to each one. In the staff menu (`/staff`) it is the Place all button under Quests, Not placed yet. The code is `quest/QuestWorld.java`; the data is in `data/arcaneguilds/quest_world` and `quest_sites`.
 
 ## How it decides where things go
 

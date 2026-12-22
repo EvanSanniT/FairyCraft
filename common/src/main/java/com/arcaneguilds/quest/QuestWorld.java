@@ -224,6 +224,9 @@ public final class QuestWorld {
 
         /** Lets go of anything held, when the server stops half way. */
         default void close() {}
+
+        /** The server is stopping: see {@link Chunks#finish}. */
+        default void finishLoading() {}
     }
 
     private static final ArrayDeque<Task> QUEUE = new ArrayDeque<>();
@@ -235,9 +238,18 @@ public final class QuestWorld {
         return !QUEUE.isEmpty();
     }
 
+    /** True while anything this class set or built is still in the world. */
+    public static boolean placedAny(MinecraftServer server) {
+        var d = Data.get(server);
+        return !d.stands.isEmpty() || !d.ours.isEmpty();
+    }
+
     static void init() {
         TickEvent.SERVER_POST.register(QuestWorld::tick);
-        LifecycleEvent.SERVER_STOPPING.register(s -> reset());
+        LifecycleEvent.SERVER_STOPPING.register(s -> {
+            QUEUE.forEach(Task::finishLoading);
+            reset();
+        });
         LifecycleEvent.SERVER_STOPPED.register(s -> reset());
         Land.PROTECTED_CHUNKS.add((level, c) -> level.dimension() == Level.OVERWORLD && Data.get(level.getServer()).stands.values().stream()
                 .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)));
@@ -425,6 +437,11 @@ public final class QuestWorld {
         public void close() {
             chunks.release();
         }
+
+        @Override
+        public void finishLoading() {
+            chunks.finish();
+        }
     }
 
     /** The nearest block to stand on round a spot: solid below, two free blocks, not water. Null when there is none. */
@@ -524,7 +541,9 @@ public final class QuestWorld {
 
         boolean ready() {
             // a few at a time, so new land is made at a pace the server keeps up with
-            for (int n = 0; asked < all.size() && n < 4; asked++, n++) {
+            int waiting = 0;
+            for (int n = 0; n < asked; n++) if (!loaded(all.get(n))) waiting++;
+            for (; asked < all.size() && waiting < 8; asked++, waiting++) {
                 var c = all.get(asked);
                 level.getChunkSource().addRegionTicket(TICKET, c, 1, c);
             }
@@ -532,6 +551,18 @@ public final class QuestWorld {
             for (var c : all)
                 if (level.getChunkSource().getChunkNow(c.x, c.z) == null || !level.areEntitiesLoaded(c.toLong())) return false;
             return true;
+        }
+
+        private boolean loaded(ChunkPos c) {
+            return level.getChunkSource().getChunkNow(c.x, c.z) != null;
+        }
+
+        /** Waits for the chunks being made right now. A server that stops with new land half made never finishes stopping. */
+        void finish() {
+            for (int n = 0; n < asked; n++) {
+                var c = all.get(n);
+                for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) level.getChunk(c.x + x, c.z + z);
+            }
         }
 
         void release() {
@@ -617,6 +648,7 @@ public final class QuestWorld {
                             var s = level.getBlockState(blocks.pos(p, at, i));
                             if (!natural(s) && ++built > BUILT) {
                                 if (first != null && tries == 1) tell("Something is built where " + site.title() + " should go, so it moves a little.");
+                                LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
                                 phase = 0;
                                 break;
                             }
@@ -691,6 +723,11 @@ public final class QuestWorld {
             if (chunks != null) chunks.release();
         }
 
+        @Override
+        public void finishLoading() {
+            if (chunks != null) chunks.finish();
+        }
+
         /** The next middle to try: the layout's own first, then rings round it (or round the world spawn). */
         private @Nullable BlockPos next(long deadline) {
             if (first != null && tries == 0) {
@@ -727,7 +764,7 @@ public final class QuestWorld {
             for (int x = (p.getX() + b[0]) >> 5; x <= (p.getX() + b[3] + 31) >> 5; x++)
                 for (int z = (p.getZ() + b[2]) >> 5; z <= (p.getZ() + b[5] + 31) >> 5; z++) {
                     int[] y = GROUND.computeIfAbsent(ChunkPos.asLong(x, z), k -> look(level, ChunkPos.getX(k) << 5, ChunkPos.getZ(k) << 5));
-                    if (sea ? y[1] > level.getSeaLevel() - 4 || y[0] > level.getSeaLevel() : y[1] < y[0] || y[0] <= level.getMinBuildHeight() + 1) return false;
+                    if (sea ? y[1] > level.getSeaLevel() - 4 || y[0] > level.getSeaLevel() : y[0] <= level.getMinBuildHeight() + 1) return false;
                     low = Math.min(low, y[0]);
                     high = Math.max(high, y[0]);
                 }
@@ -768,7 +805,7 @@ public final class QuestWorld {
         /** Sets the middle's y from the ground really there: the sea's surface, or level ground. Null when it is neither. */
         private @Nullable BlockPos level(BlockPos p, boolean picked) {
             int[] b = site.box();
-            int wet = 0, n = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+            int wet = 0, n = 0;
             var heights = new ArrayList<Integer>();
             for (int x = p.getX() + b[0]; x <= p.getX() + b[3]; x += 6)
                 for (int z = p.getZ() + b[2]; z <= p.getZ() + b[5]; z += 6) {
@@ -776,13 +813,16 @@ public final class QuestWorld {
                     n++;
                     if (y == level.getSeaLevel() - 1 && !level.getFluidState(new BlockPos(x, y, z)).isEmpty()) wet++;
                     heights.add(y);
-                    low = Math.min(low, y);
-                    high = Math.max(high, y);
                 }
             if (picked && fiore || wet >= n * (picked ? .5 : .97)) return p.atY(level.getSeaLevel() - 1);
-            if (!picked && (wet > 0 || high - low > 9)) return null;
             heights.sort(null);
-            return p.atY(heights.get(heights.size() / 2));
+            // a pond, a beach, a gully or a lone boulder doesn't matter: the landmark brings its own ground
+            int low = heights.get(n / 20), high = heights.get(n * 19 / 20);
+            if (!picked && high - low > 12) {
+                LOG.debug("{}, try {} at {}, {}: ground from {} to {}, {} of {} under water", site.name(), tries, p.getX(), p.getZ(), low, high, wet, n);
+                return null;
+            }
+            return p.atY(wet > n * .1 ? level.getSeaLevel() - 1 : heights.get(n / 2));
         }
     }
 
@@ -937,6 +977,11 @@ public final class QuestWorld {
         public void close() {
             if (chunks != null) chunks.release();
         }
+
+        @Override
+        public void finishLoading() {
+            if (chunks != null) chunks.finish();
+        }
     }
 
     /** Takes back a spot outside the landmarks. */
@@ -962,6 +1007,11 @@ public final class QuestWorld {
         @Override
         public void close() {
             chunks.release();
+        }
+
+        @Override
+        public void finishLoading() {
+            chunks.finish();
         }
     }
 
