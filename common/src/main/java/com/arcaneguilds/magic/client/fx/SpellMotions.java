@@ -30,17 +30,18 @@ public final class SpellMotions {
     public static final Set<String> GROUND = Set.of("rain", "pillar", "tornado", "ring", "nova", "bloom", "orbit",
             "wall", "mantle", "shell", "eclipse", "cage", "coil", "whirl", "halo", "crown", "heal", "galaxy", "cloud",
             "wingburst", "tesla", "spokes", "drop", "volley", "maw", "sash", "palm", "kite", "grip", "swift", "mirage", "foam",
-            "statue");
+            "statue", "deck", "deal", "sign", "stars");
 
     /** Motions that last while a guard or a hold does: they loop by age instead of playing once. */
     private static final Set<String> HELD = Set.of("orbit", "wall", "mantle", "shell", "cage", "coil", "crown", "heal",
-            "galaxy", "tesla", "sash", "kite", "grip", "shield", "swift", "mirage", "foam", "statue");
+            "galaxy", "tesla", "sash", "kite", "grip", "shield", "swift", "mirage", "foam", "statue", "deck", "hand", "sign");
 
     public static final Set<String> FORWARD = Set.of("fist", "rake", "cross", "jaws", "spear", "drill", "helix",
             "sword", "wave", "upper", "slam", "tail", "flail", "wings", "ball", "needles", "cannon", "breath", "dive",
             "chain", "serpent", "spikes", "fan", "bolt", "ghosts", "comet", "wheel", "shards", "seal", "gate",
             "phoenix", "sinking", "fork", "flask", "pulse", "cloudshot", "shield",
-            "paw", "flock", "bubbles", "toss", "horns", "turtle", "gaze", "mound");
+            "paw", "flock", "bubbles", "toss", "horns", "turtle", "gaze", "mound",
+            "cards", "hand", "shot", "star");
 
     /** How a school's element looks: its pixel flames (a second kind for dual modes), its solid material, its glow. */
     private record Style(String puff, String puff2, Material hard, Material accent, int glow) {
@@ -118,6 +119,7 @@ public final class SpellMotions {
                 case "gloom" -> Materials.Tile.DEMON;
                 case "bone" -> Materials.Tile.BONE;
                 case "spark" -> Materials.Tile.LIGHTNING;
+                case "brass" -> Materials.Tile.STEEL;
                 default -> Materials.Tile.PORCELAIN;
             };
             String puff = switch (id) {
@@ -509,10 +511,11 @@ public final class SpellMotions {
 
     private static final double[] X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1};
 
-    /** Slayer magic is big: single hits are drawn larger than the mage, wide motions already fill their area. */
+    /** Magic is big: single hits are drawn larger than the mage, wide motions already fill their area. */
     private static double grand(String kind) {
         return switch (kind) {
-            case "fist", "spear", "ball", "comet", "needles", "cloudshot", "flask", "fork", "pulse", "toss" -> 1.5;
+            case "fist", "spear", "ball", "comet", "needles", "cloudshot", "flask", "fork", "pulse", "toss", "shot" -> 1.5;
+            case "cards" -> 1.8;
             case "helix", "jaws", "seal", "serpent", "rake", "cross", "upper", "wheel", "fan", "paw", "horns", "turtle", "flock" -> 1.3;
             case "drill", "wave", "chain", "sinking", "spikes", "shards", "dive", "slam" -> 1.15;
             default -> 1;
@@ -553,6 +556,12 @@ public final class SpellMotions {
                 }
             }
         }
+    }
+
+    /** One playing card facing a local direction: cream paper with a panel in the spell's colour on both faces. */
+    private static void card(double x, double y, double z, double dx, double dy, double dz, double roll, double k, int i) {
+        part(BOX, x, y, z, dx, dy, dz, roll, .56 * k, .8 * k, .04 * k, Materials.CARD);
+        if (!low) part(GEM, x, y, z, dx, dy, dz, roll, .17 * k, .25 * k, .06 * k, mat(i));
     }
 
     // ---- Forward motions ----
@@ -1256,6 +1265,99 @@ public final class SpellMotions {
                 }
                 if (n == 1) hit(0, 0, len, land, 1.8 * s);
             }
+            case "cards" -> {
+                // Thrown cards: 0 a spinning spread, 1 dealt in a line, 2 a fan closing on the foe, 3 one big card.
+                for (int i = 0; i < n; i++) {
+                    double t = n == 1 ? 0 : i / (n - 1.0) * 2 - 1, w = Math.clamp((u - (v == 1 ? .4 * i / n : .15 * hash(i, 61))) * 2, 0, 1);
+                    if (w <= 0) continue;
+                    double z = .5 + (len - .5) * w, k = s * (v == 3 ? 1.9 : .85) * Math.clamp((1.2 - w) * 5, 0, 1) * Math.min(1, w * 5), side = v == 2 ? t * 2.2 * Math.sin(Math.PI * Math.min(1, w * .95)) : v == 1 || n == 1 ? 0 : t * Math.tan(tilt) * z;
+                    double y = v == 0 ? (hash(i, 62) - .5) * .8 : v == 1 ? .12 * Math.sin(i * 2) : .25 * Math.sin(Math.PI * w), spin = age * .8 + i * 1.3;
+                    if (v == 3) card(0, 0, z, Math.sin(age * .5), 0, Math.cos(age * .5), 0, k, i);
+                    else card(side, y, z, .25 * t + .3 * Math.sin(spin), .75, -.7, spin, k, i);
+                    for (int j = 1; j <= (low ? 1 : n > 5 ? 2 : 4); j++)
+                        puff(side - .1 * t * j, y, z - (.25 + .3 * j) * Math.max(.7, k), (.55 - .09 * j) * k, Math.PI / 2, i + j);
+                    if (v == 1) hit(0, 0, len, (u - .4 * i / n - .45) * 3, .8 * s);
+                }
+                if (v != 1) hit(0, 0, len, land, 1.4 * s);
+            }
+            case "hand" -> {
+                // Cards held up as a guard: 0 one open hand, 1 a brick wall of cards.
+                double hold = Math.min(1, age / 4) * Math.min(1, (1 - u) * 6 + .02);
+                for (int i = 0; i < n; i++) {
+                    double t = n == 1 ? 0 : i / (n - 1.0) * 2 - 1, a = t * .85;
+                    if (v == 1) {
+                        int row = i % 3;
+                        double x = ((i / 3) - (n / 3 - 1) / 2.0) * .62 * s + (row == 1 ? .2 : 0);
+                        card(x, (row - 1) * .82 * s, .04 * row + .05 * Math.sin(age * .2 + i), 0, 0, 1, 0, s * hold, i);
+                    } else card(Math.sin(a) * 1.25 * s, Math.cos(a) * 1.25 * s - 1.05, .06 * i, 0, 0, 1, -a, 1.35 * s * hold, i);
+                    puff(Math.sin(a) * 1.9 * s, v == 1 ? (i % 3 - 1) * .9 * s : Math.cos(a) * 1.9 * s - 1.05, -.05, .42 * s * hold, 0, i);
+                }
+            }
+            case "shot" -> {
+                // Gunfire. Muzzle flash, rounds and smoke: 0 one round, 1 a spread, 2 a corkscrew, 3 a skipping round,
+                // 4 a rail of light through everything, 5 a heavy ball, 6 rounds one after another.
+                double flash = Math.clamp(1 - u * 4, 0, 1);
+                if (flash > 0) {
+                    part(STAR6, 0, 0, .55, 0, 0, 1, .4, .75 * s * flash, .75 * s * flash, .18, st.accent);
+                    glow(ORB, 0, 0, .5, 0, 0, 1, .7 * s, .7 * s, .5 * s, (float) (.22 * flash));
+                }
+                for (int i = 0; i < (low ? 2 : 4); i++) // smoke curling off the barrel
+                    puff(Math.sin(i * 2.1) * .2 * (1 + u * 2), .1 + u * (.5 + .2 * i), .5 + .12 * i, .42 * s * (1 - u), 0, i);
+                if (v == 4) {
+                    double z = .6 + (len - .6) * Math.min(1, u * 4), w = .16 * s * left;
+                    part(ROD, 0, 0, (z + .6) / 2, 0, 0, 1, age * .2, w, w, z - .6, st.accent);
+                    glow(ROD, 0, 0, (z + .6) / 2, 0, 0, 1, 2.4 * w, 2.4 * w, z - .6, .4f);
+                    for (int i = 0; i < n; i++) {
+                        double zz = 1 + (z - 1) * (i + .5) / n, rr = (.28 + .5 * u) * s * left;
+                        part(RING, 0, 0, zz, 0, 0, 1, 0, rr, rr, 1.2 * s, mat(i));
+                        puff(Math.cos(i * 2.4) * rr, Math.sin(i * 2.4) * rr, zz, .3 * s * left, Math.PI / 2, i);
+                    }
+                    hit(0, 0, len, (u - .25) / .75, 1.2 * s);
+                } else for (int i = 0; i < n; i++) {
+                    double lag = v == 6 ? .5 * i / n : 0, w = Math.clamp((u - lag) * 2.6, 0, 1);
+                    if (w <= 0 || w >= 1 && u > lag + .5) { if (v == 6) hit(0, 0, len, (u - lag - .36) * 3, .7 * s); continue; }
+                    double z = .6 + (len - .6) * w, a = i * 2.399, off = v == 1 ? Math.tan(tilt) * z * Math.sqrt((i + .5) / n) : v == 2 ? .35 * s * w : v == 6 ? .12 : 0;
+                    double x = Math.cos(v == 2 ? age * 1.2 + a : a) * off, y = Math.sin(v == 2 ? age * 1.2 + a : a) * off * (v == 1 ? .6 : 1);
+                    if (v == 3) y = -1.1 + 1.1 * Math.abs(Math.cos(w * Math.PI * 2.5));
+                    double k = s * (v == 1 ? .7 : v == 5 ? 1.5 : 1);
+                    if (v == 5) part(ORB, x, y, z, 0, 0, 1, age, .32 * k, .32 * k, .32 * k, st.hard);
+                    else {
+                        part(ROD, x, y, z - .12 * k, x / z, 0, 1, 0, .17 * k, .17 * k, .3 * k, st.hard);
+                        part(SPIKE, x, y, z + .02 * k, x / z, 0, 1, 0, 1.1 * k, 1.1 * k, .36 * k, st.accent);
+                    }
+                    for (int j = 1; j <= (low ? 2 : n > 3 ? 3 : 6); j++) // the tracer
+                        puff(x * (1 - .06 * j), y, z - (.1 + .3 * j) * k, (.46 - .05 * j) * k, Math.PI / 2, i + j);
+                }
+                if (v != 4 && v != 6) hit(0, 0, len, (u - .4) / .6, (v == 5 ? 1.7 : 1.1) * s);
+            }
+            case "star" -> {
+                // Starlight: 0 shooting stars, 1 a constellation drawn star by star to the foe, 2 an arrow of stars.
+                double z = .5 + (len - .5) * go;
+                if (v == 1) {
+                    double px = 0, py = 0, pz = .4;
+                    for (int i = 0; i < n; i++) {
+                        double t = (i + 1.0) / n, on = Math.clamp((u * 2 - t) * 6 + 1, 0, 1) * left;
+                        double x = i == n - 1 ? 0 : (hash(i, 71) - .5) * 1.5 * s, y = i == n - 1 ? 0 : (hash(i, 72) - .4) * 1.3 * s, zz = .4 + (len - .4) * t;
+                        if (on <= 0) break;
+                        bar(BOX, px, py, pz, px + (x - px) * on, py + (y - py) * on, pz + (zz - pz) * on, .055 * s, st.accent);
+                        part(STAR4, x, y, zz, 0, 0, 1, age * .08 + i, .5 * s * on, .5 * s * on, .16 * s, mat(i));
+                        puff(x, y, zz - .12, .5 * s * on, 0, i);
+                        px = x; py = y; pz = zz;
+                    }
+                } else for (int i = 0; i < n; i++) {
+                    double t = n == 1 ? 0 : i / (n - 1.0) * 2 - 1, x = t * Math.tan(tilt) * z, y = n == 1 ? 0 : .35 * Math.cos(i * 2.4), zz = z - .25 * Math.abs(t), k = s * left;
+                    part(STAR4, x, y, zz, .3 * t, 0, 1, age * .5 + i, .75 * k, .75 * k, .26 * k, mat(i));
+                    if (v == 2) {
+                        part(ROD, x, y, zz - .85 * k, .3 * t, 0, 1, 0, .1 * k, .1 * k, 1.5 * k, st.hard);
+                        for (int e = -1; e <= 1; e += 2) part(QUILL, x + e * .1 * k, y, zz - 1.5 * k, e * .8, 0, -1, 0, .9 * k, .4 * k, .55 * k, st.accent);
+                    }
+                    for (int j = 1; j <= (low ? 2 : n > 3 ? 3 : 6); j++) {
+                        puff(x * (1 - .05 * j), y + .05 * Math.sin(age + j), zz - (.1 + .34 * j) * s, (.62 - .07 * j) * k, Math.PI / 2, i + j);
+                        if (!low && j % 2 == 0) part(STAR4, x + Math.sin(j * 2.1 + i) * .3 * s, y + Math.cos(j * 2.1 + i) * .3 * s, zz - .4 * j * s, 0, 0, 1, age * .4 + j, .17 * k, .17 * k, .08, st.accent);
+                    }
+                }
+                hit(0, 0, len, land, 1.3 * s);
+            }
             case "horns" -> {
                 // A lowered head behind its horns: 0 branching antlers, 1 two curved horns, 2 a boar's or pig's snout.
                 double z = .6 + (len - .6) * go, k = s * left;
@@ -1502,6 +1604,84 @@ public final class SpellMotions {
                     if (layer == 0) puff(Math.cos(a) * Math.sin(o) * l * .8, .2 + Math.cos(o) * l * .8, Math.sin(a) * Math.sin(o) * l * .8, .65 * s * left, 0, i);
                 }
                 part(GEM, 0, .5, 0, 0, 1, 0, age * .2, .35 * s * left, .35 * s * left, .5 * s * left, st.accent);
+            }
+            case "deck" -> {
+                // Cards round the mage: 0 standing guard, 1 climbing in a spiral, 2 folded into a little house.
+                for (int i = 0; i < n; i++) {
+                    double a = age * .1 + i * TAU / n, k = .85 * s * hold, t = (age * .02 + i / (double) n) % 1;
+                    double rr = v == 1 ? 1.15 - .35 * t : v == 2 ? .8 : 1.1, x = Math.cos(a) * rr, z = Math.sin(a) * rr, y = v == 1 ? .1 + 2.2 * t : v == 2 ? (i % 2 == 0 ? .6 : 1.5) : 1.0 + .18 * Math.sin(age * .15 + i * 2);
+                    card(x, y, z, x, v == 2 ? .45 : 0, z, 0, (v == 2 ? 1.35 : 1) * k * (v == 1 ? Math.min(1, 4 * t * (1 - t) + .3) : 1), i);
+                    puff(x * 1.08, y - .45 * k, z * 1.08, .4 * k, 0, i);
+                }
+            }
+            case "deal" -> {
+                // Cards over an area: 0 dealt outward from the middle, 1 raining down, 2 blown up in a whirl.
+                for (int i = 0; i < n; i++) {
+                    double a = i * 2.399, t = (u * (v == 1 ? 2.2 : 1.3) + (v == 1 ? hash(i, 63) : 0)) % 1, k = .8 * s * left;
+                    if (v == 0) t = Math.min(1, u * 1.8);
+                    double d = v == 0 ? r * (.2 + .8 * t) : v == 1 ? r * Math.sqrt((i + .5) / n) : r * (.35 + .5 * u) , turn = v == 2 ? age * .35 : 0;
+                    if (v == 0) a = i * TAU / n + .5 * t;
+                    double x = Math.cos(a + turn) * d, z = Math.sin(a + turn) * d, y = v == 1 ? 5.5 * (1 - t) + .15 : v == 0 ? .5 + .9 * Math.sin(Math.PI * t) : .3 + 3 * ((i / (double) n + u) % 1);
+                    card(x, y, z, .5 * Math.sin(age * .5 + i), v == 2 ? .2 : 1, .5 * Math.cos(age * .5 + i), age * .5 + i, k, i);
+                    puff(x * (v == 0 ? .85 : 1), y + (v == 1 ? .5 : -.1), z * (v == 0 ? .85 : 1), .55 * k, 0, i);
+                    if (v == 1 && y < 1.2) puff(x, .25, z, .7 * k, 0, i + 1);
+                }
+                if (v != 1) splash(0, 0, 0, u, r * .8, 6);
+            }
+            case "stars" -> {
+                // Stars over an area: 0 falling, 1 thrown out in a ring, 2 closing in from all round.
+                for (int i = 0; i < n; i++) {
+                    double t = v == 0 ? (u * 2 + hash(i, 73)) % 1 : Math.min(1, u * 1.6), a = v == 0 ? i * 2.399 : i * TAU / n + .3 * t, k = s * left;
+                    double d = v == 0 ? r * Math.sqrt((i + .5) / n) : v == 1 ? r * (.15 + .85 * t) : r * (1 - .85 * t), y = v == 0 ? 5.8 * (1 - t) + .2 : .9 + .4 * Math.sin(Math.PI * t + i);
+                    double x = Math.cos(a) * d + (v == 0 ? 1.2 * (1 - t) : 0), z = Math.sin(a) * d;
+                    part(STAR4, x, y, z, 0, v == 0 ? .3 : 1, v == 0 ? 1 : .2, age * .4 + i, .5 * k, .5 * k, .18 * k, mat(i));
+                    for (int j = 1; j <= (low ? 1 : 2); j++)
+                        puff(x + (v == 0 ? .1 * j : -Math.cos(a) * .3 * j * (v == 1 ? 1 : -1)), y + (v == 0 ? .42 * j : 0), z - (v == 0 ? 0 : Math.sin(a) * .3 * j * (v == 1 ? 1 : -1)), (.55 - .12 * j) * k, 0, i + j);
+                    if (v == 0 && y < 1.2) puff(x, .25, z, .6 * k, 0, i);
+                }
+                if (v != 0) part(STAR6, 0, 1, 0, 0, 0, 1, age * .2, .7 * s * left * in, .7 * s * left * in, .22 * s * left, st.accent);
+            }
+            case "sign" -> {
+                // Star signs held round the mage: 0 a constellation wheel overhead, 1 stars linked round the body,
+                // 2 a clock face behind, 3 a pair of scales, 4 a moon and its stars, 5 a compass.
+                if (v == 0 || v == 1) {
+                    for (int i = 0; i < n; i++) {
+                        double a = age * .05 + i * TAU / n, b = age * .05 + (i + 1) * TAU / n, ra = (v == 0 ? 1.0 + .4 * hash(i, 74) : 1.1) * s * hold, rb = (v == 0 ? 1.0 + .4 * hash((i + 1) % n, 74) : 1.1) * s * hold;
+                        double ya = v == 0 ? 2.5 : 1 + .55 * Math.sin(i * 2.2), yb = v == 0 ? 2.5 : 1 + .55 * Math.sin((i + 1) % n * 2.2), x = Math.cos(a) * ra, z = Math.sin(a) * ra;
+                        bar(BOX, x, ya, z, Math.cos(b) * rb, yb, Math.sin(b) * rb, .05 * s, st.accent);
+                        part(STAR4, x, ya, z, v == 0 ? 0 : x, v == 0 ? 1 : 0, v == 0 ? .01 : z, age * .1 + i, .38 * s * hold, .38 * s * hold, .14 * s, mat(i));
+                        puff(x, ya - .1, z, .42 * s * hold, 0, i);
+                    }
+                } else if (v == 2 || v == 5) {
+                    double k = 1.15 * s * hold, zz = -.75;
+                    part(RING, 0, 1.3, zz, 0, 0, 1, 0, k, k, 2.0 * s, st.hard);
+                    for (int i = 0; i < n; i++) {
+                        double a = i * TAU / n;
+                        part(v == 5 ? SPIKE : BOX, Math.sin(a) * .84 * k, 1.3 + Math.cos(a) * .84 * k, zz, Math.sin(a), Math.cos(a), 0, 0, v == 5 ? .7 * k : .09 * k, v == 5 ? .5 * k : .09 * k, (i % 3 == 0 ? .28 : .16) * k, i % 3 == 0 ? st.accent : st.hard);
+                        if (i % 2 == 0) puff(Math.sin(a) * 1.15 * k, 1.3 + Math.cos(a) * 1.15 * k, zz, .36 * k, 0, i);
+                    }
+                    double big = v == 5 ? .5 * Math.sin(age * .25) : age * .06, small = v == 5 ? big + Math.PI : age * .45;
+                    part(SPIKE, 0, 1.3, zz + .1, Math.sin(big), Math.cos(big), 0, 0, 1.0 * k, .7 * k, .52 * k, st.accent);
+                    part(SPIKE, 0, 1.3, zz + .1, Math.sin(small), Math.cos(small), 0, 0, .7 * k, .6 * k, (v == 5 ? .5 : .74) * k, st.hard);
+                } else if (v == 3) {
+                    double k = s * hold, tip = .22 * Math.sin(age * .18);
+                    bar(ROD, 0, 2.0, 0, 0, 2.8, 0, .1 * k, st.accent);
+                    bar(ROD, -1.1 * k, 2.7 - tip, 0, 1.1 * k, 2.7 + tip, 0, .1 * k, st.hard);
+                    for (int e = -1; e <= 1; e += 2) {
+                        double y = 2.7 + e * tip;
+                        for (int j = -1; j <= 1; j += 2) bar(BOX, e * 1.1 * k, y, 0, e * 1.1 * k + j * .35 * k, y - .75, 0, .035 * k, st.accent);
+                        part(ORB, e * 1.1 * k, y - .85, 0, 0, 1, 0, 0, .46 * k, .46 * k, .13 * k, st.hard);
+                        for (int j = 0; j < (low ? 1 : 3); j++) puff(e * 1.1 * k + (j - 1) * .22, y - .65, 0, .42 * k, 0, j);
+                    }
+                } else {
+                    double k = s * hold, y = 2.7 + .08 * Math.sin(age * .15);
+                    part(CRES, 0, y, 0, 1, .4, 0, 1.57, .62 * k, 1.0 * k, .62 * k, st.hard);
+                    for (int i = 0; i < n; i++) {
+                        double a = age * .07 + i * TAU / n, x = Math.cos(a) * 1.0 * k, z = Math.sin(a) * 1.0 * k;
+                        part(STAR4, x, y - .35 + .2 * Math.sin(i * 2), z, 0, 0, 1, age * .2 + i, .24 * k, .24 * k, .1 * k, st.accent);
+                        puff(x, y - .5 + .2 * Math.sin(i * 2), z, .38 * k, 0, i);
+                    }
+                }
             }
             case "orbit" -> {
                 for (int i = 0; i < n; i++) {

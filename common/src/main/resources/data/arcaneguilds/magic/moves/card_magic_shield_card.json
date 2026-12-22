@@ -20,7 +20,7 @@
     "reflect": true
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:card_magic_shield_card",
     "seal": "card_magic"
   },
   "element": "fire",

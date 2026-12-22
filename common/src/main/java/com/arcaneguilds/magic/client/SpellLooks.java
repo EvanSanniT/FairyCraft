@@ -68,8 +68,8 @@ final class SpellLooks {
         return switch (kind) {
             case "sword", "wave", "rake", "cross", "tail", "flail", "whirl", "wheel", "fan", "paw" -> Pose.SWORD_SLASH;
             case "slam", "drop", "rain", "dive", "pillar", "spikes", "ring", "bloom", "palm", "maw" -> Pose.OVERHEAD;
-            case "orbit", "wall", "mantle", "shell", "crown", "heal", "sash", "kite", "shield", "tesla", "statue", "foam", "mirage", "gaze" -> Pose.FIST_ON_PALM;
-            case "fist", "spear", "comet", "upper", "chain", "grip", "needles", "flask", "drill", "toss", "flock", "swift" -> Pose.PALM_THRUST;
+            case "orbit", "wall", "mantle", "shell", "crown", "heal", "sash", "kite", "shield", "tesla", "statue", "foam", "mirage", "gaze", "deck", "hand", "sign" -> Pose.FIST_ON_PALM;
+            case "fist", "spear", "comet", "upper", "chain", "grip", "needles", "flask", "drill", "toss", "flock", "swift", "shot", "cards", "star" -> Pose.PALM_THRUST;
             default -> Pose.TWO_HAND_CHARGE;
         };
     }
