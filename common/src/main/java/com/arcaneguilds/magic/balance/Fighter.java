@@ -29,10 +29,11 @@ import com.arcaneguilds.magic.progress.StatsConfig;
  * @param shot       true when the weapon shoots, so Magic Power counts instead of Strength
  * @param lost       Slayer rules (what it eats), or null
  * @param power      a power-up it turns on when hurt, or null
+ * @param everyStat  true from the prestige where every stat fights ({@link Stats#everyStatFights})
  */
 public record Fighter(String school, double health, double mana, double regen, double damage, double taken,
                       double speed, double windup, double strike, int strikeTicks, double strikeReach, int strikeCost,
-                      boolean shot, LostDef lost, PowerUp power, Skill skill) {
+                      boolean shot, LostDef lost, PowerUp power, Skill skill, boolean everyStat) {
 
     /** A power-up as the duel sees it; {@code drain} is Mana a tick, and recovery stops while it is on. */
     public record PowerUp(double damage, double speed, double defensePierce, double start, double drain) {}
@@ -85,7 +86,7 @@ public record Fighter(String school, double health, double mana, double regen, d
         Stats.roleBase(role).forEach((stat, n) -> points.merge(stat, n, Integer::sum));
         double dial = FairFights.pvpDealt(school.id());
         double origin = s.prestige() >= 1 ? SECOND_ORIGIN : 1;
-        double damage = Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), stats)
+        double damage = Stats.spellMultiplier(points::get, 0, s.prestige(), stats)
                 * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1) * MageRank.prestigeDamage(s.prestige()) * dial;
         double taken = (1 - Stats.defenseReduction(points.get(Stat.DEFENSE) + s.armour(), stats))
                 * (role == MagicRole.TANK ? MagicRole.TANK_TAKEN : 1)
@@ -101,7 +102,7 @@ public record Fighter(String school, double health, double mana, double regen, d
         if (s.strikes()) {
             double strength = Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial;
             // Prestige and the attacker edge only count for spells, not for gun shots.
-            double shotPower = Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), stats) * dial;
+            double shotPower = Stats.spellMultiplier(points::get, 0, s.prestige(), stats) * dial;
             strike = (FIST + power.fistBonusVsPlayers()) * strength;
             // The strongest common weapon this magic can draw, if it uses weapons at all.
             for (var entry : school.arsenal()) {
@@ -130,12 +131,12 @@ public record Fighter(String school, double health, double mana, double regen, d
             up = new PowerUp(m.damage(), m.speed(), m.defensePierce(), def.startCost(), def.drainPerSec() / 20.0);
         }
         return new Fighter(school.id(),
-                Stats.maxHealth(true, points.get(Stat.HEALTH), power, stats),
+                Stats.maxHealth(points::get, s.prestige(), power, stats),
                 Stats.maxMana(true, points.get(Stat.ETHERNANO), power, stats) * origin,
                 regen, damage, taken, speed, 1 - Stats.windupReduction(points.get(Stat.FOCUS), stats),
                 strike, ticks, reach, cost, shot,
                 s.eating() && school.lost() != null && school.lost().slayer() ? school.lost() : null,
-                up, s.skill());
+                up, s.skill(), Stats.everyStatFights(s.prestige(), stats));
     }
 
     /** The last hit of a combo is stronger; this spreads it over the whole combo. */

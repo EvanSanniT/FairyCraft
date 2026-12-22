@@ -116,7 +116,7 @@ public final class Power {
         boolean chosen = data.hasChosen();
         AttributeInstance healthAttr = player.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) {
-            double targetMax = Stats.maxHealth(chosen, data.stat(Stat.HEALTH), config(), Stats.config());
+            double targetMax = Math.min(Stats.GAME_HEALTH_CAP, Stats.maxHealth(data, config(), Stats.config()));
             double bonus = targetMax - 20.0;
             AttributeModifier existing = healthAttr.getModifier(MAGE_HEALTH_ID);
             if (chosen) {
@@ -218,6 +218,7 @@ public final class Power {
                     if (chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.TANK)
                         amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
                 }
+                amount /= (float) Stats.healthScale(data);
             }
         }
         if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker) {
@@ -236,7 +237,8 @@ public final class Power {
         if (from.hasChosen()) dial *= FairFights.pvpDealt(from.schoolId());
         if (to.hasChosen()) dial *= FairFights.pvpTaken(to.schoolId(), MagicKits.role(to));
         if (from.hasChosen() && to.hasChosen())
-            dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId())
+            dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId(),
+                            Stats.everyStatFights(Math.min(from.prestige(), to.prestige()), Stats.config()))
                     * FairFights.tankPierce(from.schoolId(), MagicKits.role(to));
         return (float) dial;
     }

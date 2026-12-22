@@ -492,8 +492,8 @@ public final class ClientEvents {
         String trialHint = !trial ? ""
                 : schoolTrial() ? "Bind or end: Ledger [" + glyph(LEDGER) + "]"
                 : "End practice: Menu [" + glyph(LEDGER) + "]";
-        String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(mc.player.getHealth()))
-                + "/" + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
+        String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(ClientPayloads.shownHealth(mc.player.getHealth())))
+                + "/" + com.arcaneguilds.magic.Power.shown(ClientPayloads.shownHealth(mc.player.getMaxHealth()));
         // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
         // box keeps rank, HP and Jewel only.
         // Step 2.15 (Evan: "the side panel goes past the HUD"): the box measures every line it draws, never

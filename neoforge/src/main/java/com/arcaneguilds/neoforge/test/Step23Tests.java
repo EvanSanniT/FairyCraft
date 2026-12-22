@@ -292,4 +292,22 @@ public class Step23Tests {
         clear(p);
         h.succeed();
     }
+
+    /** Evan (Dec 22): health keeps growing past Minecraft's 1,024 cap, as damage taken shared out over it. */
+    @GameTest(template = "empty", batch = "step23")
+    public static void healthPastTheGameCapKeepsCounting(GameTestHelper h) {
+        var p = mage(h, School.FIRE, 1, 1);
+        Progression.setPrestige(p, 3);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.HEALTH, 974);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.DEFENSE, 0);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.ETHERNANO, 0);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.SPEED, 0);
+        var d = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(Math.abs(p.getMaxHealth() - 1024) < .01, "Minecraft health stops at 1,024, got " + p.getMaxHealth());
+        h.assertTrue(Math.abs(com.arcaneguilds.magic.progress.Stats.healthScale(d) - 2) < 1e-6, "2,048 health in all");
+        float taken = com.arcaneguilds.magic.Power.scaleIncoming(p, p.damageSources().fall(), 40, false).amount();
+        h.assertTrue(Math.abs(taken - 20) < .01, "so each hit takes half, got " + taken);
+        clear(p);
+        h.succeed();
+    }
 }
