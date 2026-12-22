@@ -20,7 +20,7 @@
     "swap_ally": false
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_rescue",
+    "preset": "arcaneguilds:shadow_step",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#66429B"

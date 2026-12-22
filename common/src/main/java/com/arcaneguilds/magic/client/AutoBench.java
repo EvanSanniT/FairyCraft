@@ -374,6 +374,23 @@ final class AutoBench {
             // No early return: the rest of the bench (budgets, menus, catalogs) still has to run and pass.
         }
 
+        // Phase 4 Part 7 review mode: the branch magic/p4-looks-<school> captures that school's spells; the Slayers
+        // branch captures one spell of each motion, because 319 would not fit the job.
+        String looks = System.getenv("FC_BENCH_LOOKS");
+        if (looks != null && looks.startsWith("magic/p4-looks-")) {
+            String school = "arcaneguilds:" + looks.substring("magic/p4-looks-".length());
+            Predicate<MoveDef> shown;
+            if (school.endsWith(":slayers")) {
+                var kinds = new java.util.HashSet<String>();
+                var ids = new java.util.HashSet<String>();
+                for (var look : com.arcaneguilds.magic.kit.SlayerLookTable.LOOKS.values())
+                    if (kinds.add(look.kind())) ids.add(look.id());
+                shown = move -> ids.contains(move.id());
+            } else shown = move -> school.equals(move.school());
+            jobs.add(new Job("p7-looks", "hero", () -> LookBench.catalog(root.resolve("p7-looks"), shown)));
+            // No early return: budgets, menus and catalogs still have to run and pass.
+        }
+
         // Step 4.1 items 2-5 review mode (before / after captures).
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {

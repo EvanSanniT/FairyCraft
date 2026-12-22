@@ -23,7 +23,7 @@
     "tether": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:sky_gods_tempest_wall",
     "seal": "wind",
     "tint": "#181E24",
     "ring_tint": "#80B9AA"

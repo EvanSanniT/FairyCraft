@@ -21,7 +21,7 @@
     "thorns": 2
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:fire_gods_pyre_guard",
     "seal": "fire",
     "tint": "#211016",
     "ring_tint": "#EDD7FF"
