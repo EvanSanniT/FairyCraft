@@ -24,7 +24,8 @@
     "pin": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pull"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_time_pendulum_snare",

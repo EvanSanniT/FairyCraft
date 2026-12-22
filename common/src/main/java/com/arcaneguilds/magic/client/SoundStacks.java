@@ -419,7 +419,17 @@ final class SoundStacks {
         if (m == null) return List.of();
         var beats = STACKS.get(m.id());
         if (beats == null && m.fx().hasPreset()) beats = STACKS.get(m.fx().preset());
-        return beats == null ? List.of() : beats.getOrDefault(beat, List.of());
+        if (beats != null) return beats.getOrDefault(beat, List.of());
+        return elementLayers(m, beat);
+    }
+
+    private static final Map<String, List<Layer>> ELEMENT_CACHE = new HashMap<>();
+
+    /** Phase 4 Part 10: spells without a hand-made stack still sound like their element. */
+    static List<Layer> elementLayers(MoveDef m, Beat beat) {
+        String key = m.element() + "|" + m.shape() + "|" + beat;
+        return ELEMENT_CACHE.computeIfAbsent(key, k -> parse(com.arcaneguilds.magic.kit.ElementSounds.spec(
+                m.element(), m.shape(), com.arcaneguilds.magic.kit.ElementSounds.Beat.valueOf(beat.name()))));
     }
 
     private static final RandomSource RANDOM = RandomSource.create();

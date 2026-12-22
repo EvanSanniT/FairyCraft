@@ -97,6 +97,13 @@ public class GuildData extends SavedData {
       this.setDirty();
    }
 
+   /** Step 4.18: guild XP earned from completing magic guild jobs (saved alongside fame). */
+   public void addGuildXp(GuildData.Guild g, long amount) {
+      if (g == null || amount <= 0) return;
+      g.guildXp = Math.max(0L, g.guildXp + amount);
+      this.setDirty();
+   }
+
    public void changed() {
       this.setDirty();
    }
@@ -126,6 +133,7 @@ public class GuildData extends SavedData {
          gt.putUUID("leader", g.leader);
          gt.putString("color", g.color.getName());
          gt.putInt("fame", g.fame);
+         gt.putLong("guild_xp", g.guildXp);
          ListTag members = new ListTag();
 
          for (UUID m : g.members) {
@@ -164,6 +172,7 @@ public class GuildData extends SavedData {
          }
 
          g.fame = gt.getInt("fame");
+         g.guildXp = gt.getLong("guild_xp");
          g.portId = gt.getInt("port_id");
          g.port = gt.getCompound("port");
 
@@ -199,6 +208,7 @@ public class GuildData extends SavedData {
       public final Set<UUID> members = new LinkedHashSet<>();
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
       public int fame;
+      public long guildXp;
       public int portId;
       public CompoundTag port = new CompoundTag();
       public final Set<UUID> invites = new HashSet<>();

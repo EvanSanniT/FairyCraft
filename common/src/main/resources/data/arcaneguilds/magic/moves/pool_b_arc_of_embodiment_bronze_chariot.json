@@ -22,7 +22,8 @@
     "break_guard": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon",
+    "technique": "chase"
   },
   "fx": {
     "seal": "script_magic",

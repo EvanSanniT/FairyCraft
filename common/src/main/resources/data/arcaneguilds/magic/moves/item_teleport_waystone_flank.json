@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 35,
+  "cost": 6,
+  "cooldown_ticks": 46,
   "damage": 16,
   "range": 24,
   "radius": 0,
@@ -23,7 +23,8 @@
     "slow_ticks": 40,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "feint"
   },
   "fx": {
     "preset": "arcaneguilds:item_teleport_waystone_flank",

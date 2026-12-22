@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 5,
-  "cooldown_ticks": 24,
+  "cost": 6,
+  "cooldown_ticks": 20,
   "damage": 14,
   "range": 4,
   "radius": 0,
@@ -22,7 +22,8 @@
     "knockback": 0.3,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon",
+    "technique": "rush"
   },
   "fx": {
     "seal": "script_magic",

@@ -1,0 +1,33 @@
+{
+  "title": "Ice-Make: Fishnet",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "aimed_ground": true,
+    "scroll_chest": "common_chest",
+    "stun_ticks": 18,
+    "type": "arcaneguilds:burst"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_fishnet"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 19,
+  "cooldown_ticks": 120,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5
+}

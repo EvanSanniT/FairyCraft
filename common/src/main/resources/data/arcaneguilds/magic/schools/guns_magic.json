@@ -25,7 +25,19 @@
     "arcaneguilds:pool_b_flare_round",
     "arcaneguilds:pool_b_crossfire_round",
     "arcaneguilds:pool_b_counterburst_shot",
-    "arcaneguilds:pool_b_full_magazine_salvo"
+    "arcaneguilds:pool_b_full_magazine_salvo",
+    "arcaneguilds:pool_p8_needle_round",
+    "arcaneguilds:pool_p8_grapnel_round",
+    "arcaneguilds:pool_p8_tripwire_volley",
+    "arcaneguilds:pool_p8_recoil_vault",
+    "arcaneguilds:pool_p8_covering_fire",
+    "arcaneguilds:pool_p8_tracer_round",
+    "arcaneguilds:pool_p8_breach_load",
+    "arcaneguilds:pool_p8_splinter_round",
+    "arcaneguilds:pool_p8_deadeyes_patience",
+    "arcaneguilds:pool_p8_interceptor_round",
+    "arcaneguilds:pool_p8_skipping_bullet",
+    "arcaneguilds:pool_p8_six_at_sundown"
   ],
   "grows": {
     "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",

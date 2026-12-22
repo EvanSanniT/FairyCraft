@@ -1,0 +1,34 @@
+{
+  "title": "Ice-Make: Saucer",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "pierce": true,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:lane",
+    "width": 0.85,
+    "technique": "returning"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_saucer"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 70,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "lane",
+  "role": "aoe",
+  "range": 18,
+  "radius": 1,
+  "max_targets": 4
+}

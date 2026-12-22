@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 13,
+  "cooldown_ticks": 14,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -18,10 +18,11 @@
     "type": "arcaneguilds:lane",
     "width": 0.7,
     "pierce": true,
-    "slow_ticks": 30
+    "slow_ticks": 30,
+    "technique": "finish"
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:shadow_claw",
     "seal": "demon"
   },
   "element": "dark",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 12
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 11,
+  "cooldown_ticks": 17,
   "damage": 12,
   "range": 14,
   "radius": 4.0,
@@ -24,7 +24,8 @@
     "duration_ticks": 16,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "vortex"
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_spiral_array",

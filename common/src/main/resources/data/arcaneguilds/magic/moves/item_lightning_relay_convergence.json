@@ -21,7 +21,8 @@
     "slow_ticks": 10,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pull"
   },
   "fx": {
     "preset": "arcaneguilds:item_lightning_relay_convergence",

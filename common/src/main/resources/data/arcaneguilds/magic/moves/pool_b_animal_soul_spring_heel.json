@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 12,
-  "cooldown_ticks": 30,
+  "cost": 11,
+  "cooldown_ticks": 32,
   "damage": 14,
   "range": 22,
   "radius": 1.2,
@@ -24,7 +24,8 @@
     "per_tick_fx": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "launch"
   },
   "fx": {
     "seal": "animal_soul",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 7,
+  "cooldown_ticks": 22,
   "damage": 16,
   "range": 14,
   "radius": 0,
@@ -21,7 +21,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pull"
   },
   "fx": {
     "preset": "arcaneguilds:item_teleport_map_fold",

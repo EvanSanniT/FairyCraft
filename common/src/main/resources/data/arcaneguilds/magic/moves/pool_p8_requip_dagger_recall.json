@@ -1,0 +1,37 @@
+{
+  "title": "Requip: Dagger Recall",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "per_tick_fx": true,
+    "pierce": true,
+    "scroll_chest": "temple_chest",
+    "speed": 2.6,
+    "type": "arcaneguilds:projectile",
+    "width": 0.26,
+    "technique": "returning"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_dagger_recall"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 1,
+  "cost": 4,
+  "damage": 9,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1
+}

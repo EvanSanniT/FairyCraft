@@ -6,22 +6,24 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 30,
   "damage": 4,
-  "range": 20,
+  "range": 21,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
+    "burn_ticks": 25,
     "count": 5,
-    "spread_rad": 0.105,
-    "width": 0.23,
-    "duration_ticks": 11,
-    "max_hits_per_target": 3,
-    "reset_immunity": true
+    "max_hits_per_target": 5,
+    "per_tick_fx": true,
+    "reset_immunity": true,
+    "speed": 2,
+    "spread_rad": 0.15,
+    "type": "arcaneguilds:projectile",
+    "technique": "burn"
   },
   "fx": {
     "preset": "arcaneguilds:purple_rain",

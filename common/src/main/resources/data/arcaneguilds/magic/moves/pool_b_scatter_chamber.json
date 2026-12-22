@@ -1,25 +1,27 @@
 {
   "title": "Scatter Chamber",
   "school": "arcaneguilds:guns_magic",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "lane",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "cone",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 4,
+  "cooldown_ticks": 60,
   "damage": 12,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 1,
+  "range": 8,
+  "radius": 2,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.5,
-    "step412": true,
+    "half_angle_deg": 40,
+    "knockback": 0.45,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "step412": true,
+    "type": "arcaneguilds:cone",
+    "technique": "split"
   },
   "fx": {
     "seal": "guns_magic",

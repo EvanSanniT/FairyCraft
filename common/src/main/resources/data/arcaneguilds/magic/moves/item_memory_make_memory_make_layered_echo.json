@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 5,
-  "cooldown_ticks": 18,
+  "cost": 9,
+  "cooldown_ticks": 10,
   "damage": 12,
   "range": 5,
   "radius": 0,
@@ -21,7 +21,8 @@
     "memory_ticks": 200,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "repeat"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_layered_echo",

@@ -9,7 +9,7 @@
     "windup_ticks": 10
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 27,
   "damage": 12,
   "range": 0,
   "radius": 4,
@@ -18,10 +18,11 @@
     "type": "arcaneguilds:burst",
     "area_radius": 4,
     "centered_on_caster": true,
-    "burn_ticks": 30
+    "burn_ticks": 30,
+    "technique": "pierce"
   },
   "fx": {
-    "preset": "arcaneguilds:burning_earth_dance",
+    "preset": "arcaneguilds:memory_make_blade_of_flashing_lightning",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#FFB765"

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 11,
+  "cooldown_ticks": 14,
   "damage": 3,
   "range": 20,
   "radius": 0,
@@ -22,10 +22,11 @@
     "pin": false,
     "link_share": true,
     "slow_ticks": 40,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "technique": "split"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_pain",
+    "preset": "arcaneguilds:three_spread_sensory_link",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

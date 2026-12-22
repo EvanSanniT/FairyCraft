@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 9,
-  "cooldown_ticks": 30,
+  "cost": 11,
+  "cooldown_ticks": 25,
   "damage": 11,
   "range": 0,
   "radius": 3.5,
@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "effects": "slowness:60:2",
-    "form_only": true
+    "form_only": true,
+    "technique": "ground"
   },
   "fx": {
     "preset": "arcaneguilds:turtle_full_slow_wave",

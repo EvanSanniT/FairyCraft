@@ -64,6 +64,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
+        var item = GearLook.magicItem(player.getId());
+        if (item != null) item.draw(stack, buffers, light, model);
         if (!RequipWorn.render(stack, buffers, light, player, model)) {
             ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
             WardrobeWorn.render(stack, buffers, light, player, model);  // Step 4.13: Wardrobe outfits, capes & marks

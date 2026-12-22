@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 5,
-  "cooldown_ticks": 30,
+  "cost": 11,
+  "cooldown_ticks": 13,
   "damage": 11,
   "range": 14,
   "radius": 0,
@@ -22,7 +22,8 @@
     "anchor_target": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "technique": "ground"
   },
   "fx": {
     "seal": "script_magic",

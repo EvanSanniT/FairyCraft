@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -21,7 +21,8 @@
     "launch_y": 0.7,
     "duration_ticks": 10,
     "rush_speed": 2.5,
-    "momentum_ticks": 60
+    "momentum_ticks": 60,
+    "technique": "rush"
   },
   "fx": {
     "preset": "arcaneguilds:high_speed_kick_barrage",

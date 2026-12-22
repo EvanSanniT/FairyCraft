@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 13,
+  "cooldown_ticks": 12,
   "damage": 12,
   "range": 10,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 10,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "technique": "slam"
   },
   "fx": {
     "seal": "gravity_sword",

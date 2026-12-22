@@ -24,7 +24,8 @@
     "per_tick_fx": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "repel"
   },
   "fx": {
     "preset": "arcaneguilds:item_wind_windbreak_sweep",

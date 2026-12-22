@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 30,
+  "cost": 9,
+  "cooldown_ticks": 27,
   "damage": 16,
   "range": 12,
   "radius": 0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.3,
-    "form_only": true
+    "form_only": true,
+    "technique": "flank"
   },
   "fx": {
     "preset": "arcaneguilds:snake_full_slither_dash",

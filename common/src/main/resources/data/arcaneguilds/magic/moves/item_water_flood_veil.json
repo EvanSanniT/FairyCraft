@@ -23,7 +23,8 @@
     "self_effects": "invisibility:80:0",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "douse"
   },
   "fx": {
     "preset": "arcaneguilds:item_water_flood_veil",

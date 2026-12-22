@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 21,
+  "cost": 9,
+  "cooldown_ticks": 24,
   "damage": 11,
   "range": 16,
   "radius": 3.0,
@@ -22,7 +22,8 @@
     "fx_height": 7.0,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "shove"
   },
   "fx": {
     "preset": "arcaneguilds:item_water_breakwater_ring",

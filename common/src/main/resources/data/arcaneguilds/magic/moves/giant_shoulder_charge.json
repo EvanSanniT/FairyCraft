@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 19,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -19,10 +19,11 @@
     "kind": "giant_fist",
     "width": 1.0,
     "pin_ticks": 40,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "technique": "shove"
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:giant_shoulder_charge",
     "seal": "titan"
   },
   "element": "physical",

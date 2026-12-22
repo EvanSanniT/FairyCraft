@@ -8,7 +8,7 @@
     "windup_ticks": 6
   },
   "cost": 6,
-  "cooldown_ticks": 22,
+  "cooldown_ticks": 24,
   "damage": 15,
   "range": 5,
   "radius": 0,
@@ -19,10 +19,11 @@
     "width": 0.8,
     "knockback": 0.4,
     "armored_contact": true,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "technique": "pierce"
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:arc_of_embodiment_gate_of_spears",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

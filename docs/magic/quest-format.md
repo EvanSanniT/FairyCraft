@@ -50,6 +50,7 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count` | The player lands that many spells. |
+| `action` | `target`: `dodge` or `charge_mana`; `count` | The player dodges, or presses the charge key, that many times (magic tutorial). |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 

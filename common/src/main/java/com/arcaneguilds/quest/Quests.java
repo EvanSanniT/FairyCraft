@@ -597,6 +597,17 @@ public final class Quests {
         forCurrent(caster, TaskType.HIT, (q, at, t) -> advance(caster, q, at, 1));
     }
 
+    /**
+     * Part 10 magic tutorial: {@code player} used a control ({@code "dodge"}: dodged, {@code "charge_mana"}: pressed the
+     * charge key). Advances a live {@code action} task with that target.
+     */
+    public static void onAction(ServerPlayer player, String action) {
+        if (player == null || action == null || !hasActive(player)) return;
+        forCurrent(player, TaskType.ACTION, (q, at, t) -> {
+            if (action.equals(t.target())) advance(player, q, at, 1);
+        });
+    }
+
     /** {@code player} completed this UTC week's server-wide hunt (from {@link com.arcaneguilds.core.launch.WeeklyBounty}). */
     public static void onWeeklyBountyDone(ServerPlayer player) {
         if (player == null || !hasActive(player)) return;
@@ -888,6 +899,11 @@ public final class Quests {
                     .getDescription().getString();
             case REACH -> "Go to " + t.target().replace('_', ' ');
             case HIT -> "Land " + t.need() + " spells";
+            case ACTION -> switch (t.target()) {
+                case "dodge" -> "Dodge " + t.need() + (t.need() == 1 ? " time" : " times");
+                case "charge_mana" -> "Charge your Mana";
+                default -> t.target().replace('_', ' ');
+            };
             case RATING -> "Reach power rating " + t.count();
             case BOUNTY -> {
                 var hunt = com.arcaneguilds.core.launch.WeeklyBounty.current();

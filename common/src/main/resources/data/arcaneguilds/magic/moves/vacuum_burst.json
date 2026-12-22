@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 12,
-  "cooldown_ticks": 30,
+  "cost": 7,
+  "cooldown_ticks": 51,
   "damage": 14,
   "range": 22,
   "radius": 1.2,
@@ -21,10 +21,11 @@
     "pierce": true,
     "knockback": 0.45,
     "vertical_push": 0.2,
-    "per_tick_fx": true
+    "per_tick_fx": true,
+    "technique": "pull"
   },
   "fx": {
-    "preset": "arcaneguilds:storm_bringer",
+    "preset": "arcaneguilds:vacuum_burst",
     "seal": "wind"
   },
   "element": "wind",

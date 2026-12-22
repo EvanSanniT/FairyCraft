@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 30,
+  "cost": 6,
+  "cooldown_ticks": 40,
   "damage": 11,
   "range": 16,
   "radius": 0,
@@ -23,7 +23,8 @@
     "width": 0.35,
     "duration_ticks": 12,
     "burn_ticks": 30,
-    "form_only": true
+    "form_only": true,
+    "technique": "pierce"
   },
   "fx": {
     "preset": "arcaneguilds:mephit_full_soot_volley",

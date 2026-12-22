@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 9,
+  "cooldown_ticks": 19,
   "damage": 16,
   "range": 14,
   "radius": 0,
@@ -21,7 +21,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "technique": "veil"
   },
   "fx": {
     "seal": "teleport",

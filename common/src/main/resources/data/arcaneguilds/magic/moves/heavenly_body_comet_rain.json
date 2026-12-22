@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
+  "cost": 13,
+  "cooldown_ticks": 16,
   "damage": 11,
   "range": 16,
   "radius": 3.0,
@@ -19,10 +19,11 @@
     "waves": 3,
     "wave_interval_ticks": 4,
     "reset_immunity": true,
-    "fx_height": 7.0
+    "fx_height": 7.0,
+    "technique": "slam"
   },
   "fx": {
-    "preset": "arcaneguilds:pleiades",
+    "preset": "arcaneguilds:heavenly_body_comet_rain",
     "seal": "heavenly_body"
   },
   "element": "celestial",

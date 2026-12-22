@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "self_effects": "dolphins_grace:120:0,speed:60:0",
     "form_only": true,
-    "damage_reduction": 0.35
+    "damage_reduction": 0.35,
+    "technique": "cleanse"
   },
   "fx": {
     "preset": "arcaneguilds:otter_full_slick_fur",

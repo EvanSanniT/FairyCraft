@@ -455,6 +455,14 @@ final class LookScenes {
     static int armourPage = -1;
     /** Step 4.13 bench: showcase guild marks, capes, outfits, or aura colours along the power-up line. */
     static String wardrobeBench = "";
+    /** Part 8 gear bench: one item per accessory shape, three mages a page. */
+    static final String[] GEAR_SAMPLES = {
+            "water/rainwater_vial", "water/tideglass_bracelet", "water/cloudburst_pendant",
+            "titan/titan_belt", "seith_magic/soul_dolls", "sky_dragon_slayer/sky_dragon_wind_chimes",
+            "sky_dragon_slayer/reed_flute", "wind/gale_fan", "arc_of_time/reversing_pocket_watch",
+            "fire_dragon_slayer/kiln_tooth_pendant", "poison_dragon_slayer/poison_dragon_lacrima_focus", "sky_god_slayer/inkwind_sash",
+            "lightning/storm_lacrima_headset", "script_magic/black_letter_grimoire", "high_speed/sprint_spikes",
+            "edolas_staves/illusion_lacrima_staff", "gravity_sword/archenemy", "crash/crash_lacrima_maul"};
     /** Evan (Dec 20): the page of Celestial spirit bodies shown beside the power-up line (-1 = off). */
     static int spiritPage = -1;
     /** Phase 4 Part 2: canon spirit showcase pages (0=Horologium shelter, 1=Aquarius wave, 2=Virgo dig, 3=Gemini copy). */
@@ -664,6 +672,15 @@ final class LookScenes {
     }
 
     private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
+        if (wardrobeBench.startsWith("gear-")) {
+            String[] entry = GEAR_SAMPLES[Integer.parseInt(wardrobeBench.substring("gear-".length())) * 3 + idx].split("/");
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("owner", entityId);
+            tag.putString("school", "arcaneguilds:" + entry[0]);
+            tag.putString("magic_item", "arcaneguilds:gear_" + entry[0] + "_" + entry[1]);
+            GearLook.receive(tag);
+            return;
+        }
         var def = com.arcaneguilds.magic.cosmetic.Wardrobe.Look.DEFAULT;
         if (wardrobeBench.equals("requip-swap")) {
             String[] sample = {"arcaneguilds:armor_heavens_wheel", "arcaneguilds:armor_black_wing", "arcaneguilds:armor_nakagami"};

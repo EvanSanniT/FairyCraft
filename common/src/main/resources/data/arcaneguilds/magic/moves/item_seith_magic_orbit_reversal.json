@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 7,
+  "cooldown_ticks": 22,
   "damage": 11,
   "range": 8,
   "radius": 0,
@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "recoil"
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_orbit_reversal",

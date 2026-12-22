@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 28,
   "damage": 14,
   "range": 16,
   "radius": 0,
@@ -18,10 +18,11 @@
     "type": "arcaneguilds:projectile",
     "speed": 1.8,
     "width": 0.5,
-    "knockback": 0.4
+    "knockback": 0.4,
+    "technique": "prime"
   },
   "fx": {
-    "preset": "arcaneguilds:solid_script_fire",
+    "preset": "arcaneguilds:solid_script_oil",
     "seal": "solid_script"
   },
   "element": "fire",

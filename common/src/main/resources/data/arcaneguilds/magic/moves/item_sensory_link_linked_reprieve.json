@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
+  "cost": 13,
+  "cooldown_ticks": 17,
   "damage": 0,
   "range": 0,
   "radius": 3.5,
@@ -23,7 +23,8 @@
     "self_effects": "invisibility:80:0",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "sanctuary"
   },
   "fx": {
     "preset": "arcaneguilds:item_sensory_link_linked_reprieve",

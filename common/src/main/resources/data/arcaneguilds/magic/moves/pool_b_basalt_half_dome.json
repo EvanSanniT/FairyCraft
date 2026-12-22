@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
+  "cost": 7,
+  "cooldown_ticks": 28,
   "damage": 12,
   "range": 0,
   "radius": 3.0,
@@ -23,7 +23,8 @@
     "duration_ticks": 16,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "technique": "brace"
   },
   "fx": {
     "seal": "earth",

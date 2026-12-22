@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
+  "cost": 13,
+  "cooldown_ticks": 13,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -21,7 +21,8 @@
     "knockback": 0.5,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "slam"
   },
   "fx": {
     "preset": "arcaneguilds:item_fire_violet_emberfall",

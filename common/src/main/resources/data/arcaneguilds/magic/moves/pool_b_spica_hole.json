@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 21,
+  "cost": 7,
+  "cooldown_ticks": 23,
   "damage": 4,
   "range": 18,
   "radius": 0,
@@ -25,7 +25,8 @@
     "step412": true,
     "ladder_rank": "A",
     "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
-    "drawn_key": "arcaneguilds:key_virgo"
+    "drawn_key": "arcaneguilds:key_virgo",
+    "technique": "pull"
   },
   "fx": {
     "seal": "celestial_spirit",

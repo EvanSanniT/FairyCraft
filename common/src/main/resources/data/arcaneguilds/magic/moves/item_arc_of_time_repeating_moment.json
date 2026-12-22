@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 5,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 11,
   "damage": 14,
   "range": 4,
   "radius": 0,
@@ -22,7 +22,8 @@
     "knockback": 0.3,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "repeat"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_time_repeating_moment",

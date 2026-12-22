@@ -38,6 +38,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
+| `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
 | `/guild claim` | Shows the price of the chunk you stand in and outlines it (leader). |
 | `/guild claim confirm` | Buys that chunk with your Jewels (within 30 s, standing in it). |
@@ -92,6 +93,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/guide money` | Earning and spending Jewels. |
 | `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
 | `/guide tutorial` | Starts the next tutorial quest when no Guild Trainer has been placed. New mages start it by themselves. |
+| `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
+| `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
+| `/stats <player>` | The same for another player. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
@@ -364,9 +368,11 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc cosmetic give <player> <cosmetic>` | Unlocks a cosmetic (`all` for every cosmetic) for testing. |
 | `/fc cosmetic list` | Lists your unlocked Wardrobe cosmetics. |
 | `/fc cosmetic list <player>` | Lists a player's unlocked Wardrobe cosmetics. |
+| `/fc stats <player>` | Shows a player's school, level, prestige, Second Origin, mastery stars, top 4 spells, and duel record. |
 | `/fc stats get <player>` | A player's stat points. |
 | `/fc stats set <player> <stat> <points>` | Sets a stat. |
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
+| `/fc top <board>` | Shows the cached top-10 server leaderboard (`level`, `prestige`, `mastery`, `bosses`, or `duels`). |
 | `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |

@@ -1,0 +1,38 @@
+{
+  "title": "Breach Load",
+  "school": "arcaneguilds:guns_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "break_guard": true,
+    "half_angle_deg": 32,
+    "knockback": 0.95,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:cone"
+  },
+  "fx": {
+    "seal": "guns_magic",
+    "tint": "#F3C982",
+    "preset": "arcaneguilds:pool_p8_breach_load"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "slot": 2,
+  "cost": 4,
+  "damage": 12,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "cone",
+  "role": "aoe",
+  "range": 5,
+  "radius": 2,
+  "max_targets": 5
+}

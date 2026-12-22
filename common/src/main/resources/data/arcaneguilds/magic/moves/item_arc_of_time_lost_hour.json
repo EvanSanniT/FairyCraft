@@ -7,8 +7,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 6,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 13,
   "damage": 15,
   "range": 5,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "veil"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_time_lost_hour",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 23,
   "damage": 3,
   "range": 20,
   "radius": 0,
@@ -21,10 +21,11 @@
     "width": 0.55,
     "pin": false,
     "reset_immunity": true,
-    "effects": "weakness:100:0,slowness:100:1"
+    "effects": "weakness:100:0,slowness:100:1",
+    "technique": "blind"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_fear",
+    "preset": "arcaneguilds:dark_ecriture_sleep",
     "seal": "script_magic"
   },
   "element": "dark",
