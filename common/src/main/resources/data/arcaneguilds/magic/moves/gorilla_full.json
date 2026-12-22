@@ -29,7 +29,7 @@
     "already_hint": "Already in Gorilla Soul. Press V to let it go."
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:gorilla_full",
     "seal": "beast",
     "tint": "#3A3A3A"
   },

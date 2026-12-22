@@ -22,7 +22,7 @@
     "armor_piercing": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_palm",
+    "preset": "arcaneguilds:requip_spear_rain",
     "seal": "sword_magic"
   },
   "element": "physical",

@@ -25,7 +25,7 @@
     "already_hint": "Already in Lizardman. Let the form go with V."
   },
   "fx": {
-    "preset": "arcaneguilds:lizardman",
+    "preset": "arcaneguilds:beast_soul_lizardman",
     "seal": "beast"
   },
   "element": "physical",

@@ -24,7 +24,7 @@
     "look": "soul_jackal_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:jackal_partial",
     "seal": "beast",
     "tint": "#C89858"
   },

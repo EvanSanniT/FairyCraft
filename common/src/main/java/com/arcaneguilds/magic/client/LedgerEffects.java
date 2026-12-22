@@ -1068,9 +1068,11 @@ public final class LedgerEffects {
         if (!tell && ("arcaneguilds:satan_soul".equals(preset.id)
                 || "arcaneguilds:beast_arm".equals(preset.id)
                 || "arcaneguilds:beast_takeover".equals(preset.id)
+                || "arcaneguilds:beast_arm_iron_bull".equals(preset.id)
                 || "arcaneguilds:animal_soul_takeover".equals(preset.id)
                 || "arcaneguilds:demon_takeover".equals(preset.id)
-                || "arcaneguilds:lizardman".equals(preset.id))) {
+                || "arcaneguilds:lizardman".equals(preset.id)
+                || "arcaneguilds:beast_soul_lizardman".equals(preset.id))) {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
             if (preset.bench == null) return;
         }
@@ -1257,7 +1259,7 @@ public final class LedgerEffects {
             if (!first) com.arcaneguilds.magic.client.fx.Step14Shapes.penguinBody(out, frame(m, 0, 0, 0), age, light);
             return;
         }
-        if ("arcaneguilds:lizardman".equals(preset)) {
+        if ("arcaneguilds:lizardman".equals(preset) || "arcaneguilds:beast_soul_lizardman".equals(preset)) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
                 fr.at(0, -.08, -.28, P1);
@@ -1275,6 +1277,7 @@ public final class LedgerEffects {
         }
         if ("arcaneguilds:beast_arm".equals(preset)
                 || "arcaneguilds:beast_takeover".equals(preset)
+                || "arcaneguilds:beast_arm_iron_bull".equals(preset)
                 || "arcaneguilds:animal_soul_takeover".equals(preset)
                 || "arcaneguilds:demon_takeover".equals(preset)) {
             var fr = frame(m, 0, 0, 0);

@@ -24,7 +24,7 @@
     "look": "soul_bison_partial"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_takeover",
+    "preset": "arcaneguilds:bison_partial",
     "seal": "beast",
     "tint": "#5A4230"
   },
