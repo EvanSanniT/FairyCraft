@@ -5,9 +5,9 @@ higher level or better player can beat anyone. No global nerfs.
 
 ## B2: stat growth
 
-Twenty schools grew too fast or too slowly compared with the rest. Their automatic points moved between fighting stats
+Twenty-seven schools grew too fast or too slowly compared with the rest. Their automatic points moved between fighting stats
 (Health, Defense, Magic Power) and the others until each school wins about as often at Level 100 as at Level 1. Every
-school keeps its lead stat. The other 18 schools are unchanged. The story pace test reads XP, not stats, so it is
+school keeps its lead stat. The other 11 schools are unchanged. The story pace test reads XP, not stats, so it is
 unaffected; how fast tanks and supports clear quests should be felt in the B6 playtest.
 
 ## B3: one dial per school
@@ -19,52 +19,52 @@ inverse. A tank's dial only touches the damage it deals, so tanks keep their ful
 
 | Matchups one side wins more than 75% (of 703) | Before | After |
 | --- | ---: | ---: |
-| Level 1 | 350 | 34 |
-| Level 50 | 440 | 34 |
-| Level 100 | 503 | 33 |
+| Level 1 | about 350 | 29 |
+| Level 50 | about 440 | 33 |
+| Level 100 | about 500 | 23 |
 
 What is left is mostly a Slayer eating the only element its opponent has (step B4) and a few Slayers against each other.
 
 | School | Level 1 | Level 50 | Level 100 | Dial |
 | --- | ---: | ---: | ---: | ---: |
-| animal_soul | 44% | 46% | 48% | 1.07 |
-| arc_of_embodiment | 50% | 47% | 54% | 1.03 |
-| arc_of_time | 50% | 48% | 50% | 1.11 |
-| beast | 44% | 51% | 45% | 0.86 |
-| card_magic | 50% | 48% | 41% | 0.91 |
-| celestial_spirit | 47% | 44% | 52% | 1.00 |
-| crash | 45% | 50% | 52% | 0.95 |
-| demon | 51% | 49% | 40% | 1.08 |
-| earth | 45% | 47% | 45% | 0.76 |
-| edolas_staves | 44% | 43% | 48% | 1.21 |
-| fire | 44% | 47% | 49% | 1.01 |
-| fire_dragon_slayer | 50% | 58% | 63% | 0.91 |
-| fire_god_slayer | 55% | 58% | 61% | 0.94 |
-| gravity_sword | 47% | 41% | 50% | 1.08 |
-| guns_magic | 47% | 49% | 43% | 0.98 |
-| heavenly_body | 43% | 46% | 53% | 1.00 |
-| high_speed | 42% | 49% | 48% | 1.13 |
-| ice_devil_slayer | 53% | 57% | 60% | 1.00 |
-| ice_make | 44% | 45% | 50% | 0.98 |
-| iron_dragon_slayer | 54% | 59% | 56% | 0.60 |
-| lightning | 47% | 46% | 51% | 1.19 |
-| lightning_dragon_slayer | 55% | 60% | 58% | 0.98 |
-| lightning_god_slayer | 55% | 61% | 57% | 0.59 |
-| memory_make | 58% | 50% | 41% | 1.08 |
-| poison_dragon_slayer | 65% | 55% | 45% | 1.11 |
-| script_magic | 46% | 41% | 51% | 1.23 |
-| seith_magic | 46% | 45% | 51% | 1.09 |
-| sensory_link | 54% | 49% | 39% | 1.09 |
-| shadow_dragon_slayer | 55% | 61% | 55% | 1.01 |
-| sky_dragon_slayer | 60% | 53% | 59% | 1.07 |
-| sky_god_slayer | 57% | 55% | 61% | 1.06 |
-| solid_script | 54% | 46% | 41% | 1.22 |
-| sword_magic | 48% | 45% | 49% | 0.98 |
-| teleport | 54% | 53% | 34% | 1.23 |
-| titan | 45% | 46% | 48% | 0.74 |
-| water | 48% | 42% | 50% | 1.12 |
-| white_dragon_slayer | 51% | 59% | 62% | 0.95 |
-| wind | 49% | 51% | 40% | 1.13 |
+| animal_soul | 46% | 48% | 46% | 1.08 |
+| arc_of_embodiment | 50% | 48% | 51% | 1.03 |
+| arc_of_time | 52% | 48% | 48% | 1.12 |
+| beast | 46% | 52% | 43% | 0.87 |
+| card_magic | 45% | 46% | 50% | 0.89 |
+| celestial_spirit | 47% | 43% | 48% | 1.01 |
+| crash | 46% | 50% | 51% | 0.95 |
+| demon | 45% | 48% | 49% | 1.04 |
+| earth | 47% | 48% | 43% | 0.77 |
+| edolas_staves | 48% | 44% | 45% | 1.23 |
+| fire | 46% | 47% | 47% | 1.03 |
+| fire_dragon_slayer | 53% | 59% | 59% | 0.91 |
+| fire_god_slayer | 54% | 56% | 58% | 0.94 |
+| gravity_sword | 52% | 42% | 48% | 1.10 |
+| guns_magic | 49% | 49% | 41% | 0.99 |
+| heavenly_body | 45% | 48% | 50% | 1.01 |
+| high_speed | 44% | 49% | 47% | 1.14 |
+| ice_devil_slayer | 56% | 57% | 58% | 1.01 |
+| ice_make | 48% | 46% | 48% | 0.99 |
+| iron_dragon_slayer | 56% | 61% | 55% | 0.61 |
+| lightning | 47% | 47% | 46% | 1.20 |
+| lightning_dragon_slayer | 53% | 59% | 57% | 0.99 |
+| lightning_god_slayer | 57% | 61% | 54% | 0.60 |
+| memory_make | 55% | 49% | 46% | 1.05 |
+| poison_dragon_slayer | 56% | 55% | 57% | 1.04 |
+| script_magic | 47% | 44% | 50% | 1.24 |
+| seith_magic | 48% | 46% | 49% | 1.11 |
+| sensory_link | 47% | 47% | 47% | 1.03 |
+| shadow_dragon_slayer | 57% | 59% | 53% | 1.02 |
+| sky_dragon_slayer | 62% | 53% | 54% | 1.08 |
+| sky_god_slayer | 59% | 54% | 58% | 1.07 |
+| solid_script | 54% | 44% | 41% | 1.23 |
+| sword_magic | 48% | 43% | 46% | 0.99 |
+| teleport | 43% | 47% | 52% | 1.14 |
+| titan | 45% | 47% | 47% | 0.76 |
+| water | 48% | 44% | 49% | 1.13 |
+| white_dragon_slayer | 54% | 60% | 61% | 0.96 |
+| wind | 46% | 49% | 48% | 1.09 |
 
 These numbers are for mages before Prestige III; see `playtest-matchups.md` for what changes there.
 

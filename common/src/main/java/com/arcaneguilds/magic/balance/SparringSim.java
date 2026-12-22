@@ -426,8 +426,9 @@ public final class SparringSim {
     public static double winRate(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, SchoolDef b, Fighter.Setup sb,
                                  int duels) {
         var rng = new Random(42L);
-        var la = sampleLoadouts(catalog, a, rng);
-        var lb = sampleLoadouts(catalog, b, rng);
+        // The same seed for both, so two mages of one school draw from the same loadouts.
+        var la = sampleLoadouts(catalog, a, new Random(42L));
+        var lb = sampleLoadouts(catalog, b, new Random(42L));
         Fighter fa = fighter(catalog, a, sa), fb = fighter(catalog, b, sb);
         double wins = 0;
         for (int m = 0; m < duels; m++) {

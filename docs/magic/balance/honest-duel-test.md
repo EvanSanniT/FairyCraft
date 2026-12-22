@@ -23,9 +23,9 @@ Take Over and Beast form punches, rarer weapons and their perks, Weapon Arts, co
 
 | Same level on both sides | Matchups one side wins more than 75% (of 703) |
 | --- | ---: |
-| Level 1 | 350 |
-| Level 50 | 440 |
-| Level 100 | 503 |
+| Level 1 | about 350 |
+| Level 50 | about 440 |
+| Level 100 | about 500 |
 
 Win rate against all other schools at Level 50, average skill:
 

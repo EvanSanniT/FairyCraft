@@ -79,8 +79,10 @@ public record Fighter(String school, double health, double mana, double regen, d
 
     public static Fighter of(SchoolDef school, Setup s, StatsConfig stats, PowerConfig power, WeaponTuning weapons,
                              Iterable<PowerUpDef> powerUps) {
-        var points = Stats.allocateFor(s.level(), school.id(), stats);
         MagicRole role = school.role();
+        // From the given school, not the active catalog, so a test can duel changed schools.
+        var points = Stats.allocateAuto(s.level(), school.statWeights(), stats);
+        Stats.roleBase(role).forEach((stat, n) -> points.merge(stat, n, Integer::sum));
         double dial = FairFights.pvpDealt(school.id());
         double origin = s.prestige() >= 1 ? SECOND_ORIGIN : 1;
         double damage = Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), stats)
@@ -95,7 +97,7 @@ public record Fighter(String school, double health, double mana, double regen, d
 
         double strike = 0, reach = FIST_REACH;
         int ticks = FIST_TICKS, cost = 0;
-        boolean shot = false;
+        boolean shot = false, armed = false;
         if (s.strikes()) {
             double strength = Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial;
             // Prestige and the attacker edge only count for spells, not for gun shots.
@@ -108,7 +110,9 @@ public record Fighter(String school, double health, double mana, double regen, d
                 if (w == null) continue;
                 boolean shoots = entry.weapon().kind().ranged();
                 double hit = w.damage() * (shoots ? shotPower : strength * comboAverage(w));
-                if (hit * 20 / w.cooldown() <= strike * 20 / ticks) continue;
+                // Any weapon beats bare hands: a card thrown from 16 blocks is worth more than a slightly quicker punch.
+                if (armed && hit / w.cooldown() <= strike / ticks) continue;
+                armed = true;
                 strike = hit;
                 ticks = w.cooldown();
                 reach = w.reach();

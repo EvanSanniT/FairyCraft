@@ -51,6 +51,8 @@ class SparringFighterTest {
         assertEquals(0, fighter("wind", Setup.at(50).spellsOnly()).strike());
         assertTrue(fighter("sword_magic", Setup.at(50)).strike() > fighter("wind", Setup.at(50)).strike(),
                 "a sword mage swings a sword");
+        for (int level : new int[]{1, 50, 100})
+            assertTrue(fighter("card_magic", Setup.at(level)).shot(), "a card mage throws cards at Level " + level);
     }
 
     @Test
