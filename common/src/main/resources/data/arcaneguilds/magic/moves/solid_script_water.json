@@ -23,7 +23,7 @@
     "preset": "arcaneguilds:solid_script_water",
     "seal": "solid_script"
   },
-  "element": "fire",
+  "element": "water",
   "damage_type": "magic",
   "source": {
     "character": "Levy McGarden",

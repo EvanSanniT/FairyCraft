@@ -369,6 +369,25 @@ final class SoundStacks {
         alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
 
         // Phase 4 Part 7: Slayer spells that got their own look keep the sound they had.
+        // Power balance step B4: the 18 spells Slayers can't eat keep the sound of the spell they first looked like.
+        alias("arcaneguilds:pool_c_gale_shrapnel", "arcaneguilds:pool_b_gravel_bolt");
+        alias("arcaneguilds:pool_c_pressure_drop", "arcaneguilds:pool_b_giant_basin_slam");
+        alias("arcaneguilds:pool_c_tailwind_kick", "arcaneguilds:capricorn_goat_kick");
+        alias("arcaneguilds:pool_c_cinder_shrapnel", "arcaneguilds:vulcan_boulder_toss");
+        alias("arcaneguilds:pool_c_smokescreen_kick", "arcaneguilds:deer_full_hoof_kick");
+        alias("arcaneguilds:pool_c_ashfall", "arcaneguilds:gargoyle_full_rubble_storm");
+        alias("arcaneguilds:pool_c_thunder_drum", "arcaneguilds:vulcan_full_thunder_clap");
+        alias("arcaneguilds:pool_c_magnet_toss", "arcaneguilds:gorilla_full_rock_hurl");
+        alias("arcaneguilds:pool_c_static_palm", "arcaneguilds:item_titan_titan_knuckle");
+        alias("arcaneguilds:pool_c_bare_knuckle_rush", "arcaneguilds:gorilla_full_knuckle_rush");
+        alias("arcaneguilds:pool_c_cold_shoulder", "arcaneguilds:goat_full_ram_charge");
+        alias("arcaneguilds:pool_c_permafrost_stomp", "arcaneguilds:rhino_full_quake_stomp");
+        alias("arcaneguilds:pool_c_rapier_lunge", "arcaneguilds:pool_p8_requip_estoc");
+        alias("arcaneguilds:pool_c_jutsu_shiki_weight", "arcaneguilds:pool_b_jutsu_shiki_binding_clause");
+        alias("arcaneguilds:pool_c_winged_dive", "arcaneguilds:falcon_heavenward");
+        alias("arcaneguilds:pool_c_totem_crash", "arcaneguilds:forest_vulcan_full_timber_fall");
+        alias("arcaneguilds:pool_c_doll_pile_up", "arcaneguilds:forest_vulcan_tree_slam");
+        alias("arcaneguilds:pool_c_splinter_volley", "arcaneguilds:squirrel_full_acorn_storm");
         aliases("arcaneguilds:burning_earth_dance", "milky_way shadow_dragons_eclipse");
         aliases("arcaneguilds:crash_fist", "fire_dragons_flame_elbow fire_gods_pyre_guard iron_dragons_hard_fist megaton_red_lightning "
                 + "poison_dragons_jaw shadow_dragons_grasp sky_gods_healing_wind white_dragons_holy_lance");

@@ -27,7 +27,7 @@
     "tint": "#FFB957",
     "preset": "arcaneguilds:pool_b_solid_script_bastion"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": false

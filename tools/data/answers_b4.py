@@ -9,7 +9,7 @@ from collections import defaultdict
 from pools412 import MAGIC, update_translations, CHESTS, NAMESPACE as NS, read, write, save_chests, slug
 from pools_p8 import attack, burst, configure, ground, shot, thrust
 
-# title, canon, element, look it shares until it gets its own, tint, mechanic
+# title, canon, element, spell whose sound it shares, tint, mechanic
 ANSWERS = {
     "wind": [
         ("Gale Shrapnel", False, "earth", "pool_b_gravel_bolt", "#B9C7B4", shot(20, 2.1, 4, count=3, spread_rad=.2)),
@@ -65,7 +65,7 @@ def main():
                     move[field] = starter[field]
             configure(key, move, school, spec)
             move["behavior"].update(ladder_rank=RANKS[index], ladder_extra=True)
-            move["fx"]["preset"] = NS + look
+            move["fx"]["preset"] = NS + key   # own look in CasterLookTable; look names the sound it shares (SoundStacks)
             moves[key] = move
             school["pool_moves"].append(NS + key)
             lang["move.arcaneguilds." + key] = title

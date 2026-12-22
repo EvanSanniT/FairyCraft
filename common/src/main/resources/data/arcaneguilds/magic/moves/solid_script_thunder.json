@@ -25,7 +25,7 @@
     "preset": "arcaneguilds:solid_script_thunder",
     "seal": "solid_script"
   },
-  "element": "fire",
+  "element": "lightning",
   "damage_type": "magic",
   "source": {
     "character": "Levy McGarden",

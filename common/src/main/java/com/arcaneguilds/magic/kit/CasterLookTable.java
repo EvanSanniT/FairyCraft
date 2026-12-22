@@ -156,6 +156,9 @@ public final class CasterLookTable {
             staff_volley                                     needles    6  1.0   12 2
             three_layered_magic_circle_mist_lance            circles    3  1.1    0 0 water
             @fire fire
+            pool_c_cinder_shrapnel                           toss     4  1.4  0  0  ember
+            pool_c_smokescreen_kick                          upper    1  1.1  0  1  stone
+            pool_c_ashfall                                   rain     14  1.1  0  0  stone
             ember_whip                                       tail       9  1.0   80 0
             fire_pillar                                      pillar     1  1.2    0 0
             firewall_sweep                                   wall       8  1.2    0 0
@@ -274,6 +277,9 @@ public final class CasterLookTable {
             pool_b_high_speed_switchback                     bolt       2  1.0   10 0
             pool_b_high_speed_vanishing_lap                  ghosts     4  1.1    0 1
             @ice_make ice
+            pool_c_bare_knuckle_rush                         fist     4  0.8  0  0  bone
+            pool_c_cold_shoulder                             comet    1  1.2  0  0
+            pool_c_permafrost_stomp                          nova     12  1.1  0  0
             ice_make_battle_axe                              sword      1  1.2   60 3
             ice_make_cold_excalibur                          sword      1  1.5   80 0
             ice_make_hammer                                  slam       1  1.4    0 3
@@ -303,6 +309,9 @@ public final class CasterLookTable {
             pool_p8_ice_make_titan_feet                      palm       1  1.4    0 0
             pool_p8_ice_make_wall                            wall       7  1.1    0 2
             @lightning lightning
+            pool_c_thunder_drum                              ring     5  1.1  0  0
+            pool_c_magnet_toss                               toss     5  1.4  0  3  iron
+            pool_c_static_palm                               fist     1  1.1  0  0
             arc_shield                                       shield     7  1.1    0 0
             bolt_spear                                       spear      1  1.3    0 0
             item_lightning_coil_arc                          helix      2  1.0    0 1
@@ -361,6 +370,9 @@ public final class CasterLookTable {
             pool_b_memory_make_the_frozen_archive            spikes     8  1.1    0 0 ice
             pool_b_memory_make_vault_of_a_thousand_echoes    rain      16  1.0    0 1
             @script_magic gloom
+            pool_c_rapier_lunge                              sword    1  1.1  0  0  iron
+            pool_c_jutsu_shiki_weight                        array    5  1.2  0  0
+            pool_c_winged_dive                               dive     1  1.2  0  1
             dark_ecriture_ruin                               cannon     4  1.0    0 2
             dark_ecriture_shield                             runes      9  1.1    0 0
             dark_ecriture_silence                            seal       5  1.1    0 0
@@ -390,6 +402,9 @@ public final class CasterLookTable {
             pool_b_jutsu_shiki_closed_circle                 array      3  1.0    0 1 spirit
             rune_trap                                        array      1  1.2    0 1 spirit
             @seith_magic spirit
+            pool_c_totem_crash                               drop     4  1.1  0  1  brass
+            pool_c_doll_pile_up                              drop     8  1.0  0  2
+            pool_c_splinter_volley                           needles  5  1.2  0  0  bone
             baryon_formation                                 dolls      5  1.3    0 2
             crumble                                          dolls      4  1.1    0 1
             doll_volley                                      dolls      6  0.9    0 0
@@ -569,6 +584,9 @@ public final class CasterLookTable {
             water_jigsaw                                     wheel      9  1.1    0 0
             water_ray                                        cannon     3  0.9    0 0
             @wind wind
+            pool_c_gale_shrapnel                             shards   6  1.0  0  0  stone
+            pool_c_pressure_drop                             palm     6  1.1  0  0
+            pool_c_tailwind_kick                             upper    1  1.2  0  1
             cyclone_snare                                    tornado    6  0.9    0 0
             downdraft                                        dive       1  1.1    0 0
             emera_baram                                      nova      14  1.4    0 1
