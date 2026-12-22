@@ -1,0 +1,37 @@
+{
+  "title": "Magnet Toss",
+  "school": "arcaneguilds:lightning",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "knockback": 0.6,
+    "per_tick_fx": true,
+    "push_on_impact": true,
+    "scroll_chest": "temple_chest",
+    "speed": 1.8,
+    "type": "arcaneguilds:projectile",
+    "ladder_rank": "B",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#9AA6B2",
+    "preset": "arcaneguilds:gorilla_full_rock_hurl"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 5,
+  "damage": 11,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1
+}

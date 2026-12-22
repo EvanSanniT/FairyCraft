@@ -38,7 +38,10 @@
     "arcaneguilds:pool_b_violet_wake",
     "arcaneguilds:pool_b_furnace_punch",
     "arcaneguilds:pool_b_incandescent_halo",
-    "arcaneguilds:pool_b_crimson_firestorm"
+    "arcaneguilds:pool_b_crimson_firestorm",
+    "arcaneguilds:pool_c_cinder_shrapnel",
+    "arcaneguilds:pool_c_smokescreen_kick",
+    "arcaneguilds:pool_c_ashfall"
   ],
   "grows": {
     "arcaneguilds:purple_rain": "arcaneguilds:fire_blast",

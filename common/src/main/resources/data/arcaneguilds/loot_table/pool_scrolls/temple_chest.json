@@ -467,6 +467,78 @@
             {
               "function": "minecraft:set_custom_data",
               "tag": {
+                "move": "arcaneguilds:pool_c_cold_shoulder"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_doll_pile_up"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_jutsu_shiki_weight"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_magnet_toss"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_pressure_drop"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_smokescreen_kick"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
                 "move": "arcaneguilds:pool_p8_breach_load"
               }
             }

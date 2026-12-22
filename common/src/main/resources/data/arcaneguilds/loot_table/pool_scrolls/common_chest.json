@@ -467,6 +467,78 @@
             {
               "function": "minecraft:set_custom_data",
               "tag": {
+                "move": "arcaneguilds:pool_c_bare_knuckle_rush"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_cinder_shrapnel"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_gale_shrapnel"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_rapier_lunge"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_thunder_drum"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_c_totem_crash"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
                 "move": "arcaneguilds:pool_p8_card_magic_ace_of_spades"
               }
             }

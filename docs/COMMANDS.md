@@ -57,6 +57,8 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/party chat <message>` | Talks to your party only. |
 | `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. |
 | `/duel <player> <wager>` | Challenges them for Jewels: both stake the wager, the winner takes both. |
+| `/duel fair <player>` | Challenges them to a fair duel: levels, prestige and armour are evened out. |
+| `/duel fair <player> <wager>` | The same, for Jewels. |
 | `/duel accept` | Accepts the newest challenge. |
 | `/duel accept <player>` | Accepts that player's challenge. |
 | `/duel decline` | Declines the newest challenge. |
@@ -64,7 +66,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
-| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
+| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual fair <player>`, `/dual fair <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
 | `/port join` | Joins your guild's contract crew. |

@@ -19,11 +19,13 @@ import java.util.Random;
 import java.util.TreeMap;
 
 /**
- * Equal-level multi-loadout bot sparring report (Phase 4 Part 4: Fair fights, v3).
+ * Multi-loadout bot sparring report (Phase 4 Part 4: Fair fights, v3; real stats since power balance step B1).
  *
  * <p>Each school samples {@value #LOADOUTS_PER_SCHOOL} role-balanced 4-spell loadouts (damage,
  * area/control, defense, movement where available) from its full eligible pool (including {@code pool_b}),
  * and plays {@value #MATCHES_PER_PAIR} duels per school pair (84,360 duels total) with a fixed seed.
+ * Each bot is a {@link Fighter}: its school's real health, damage, Defense, Mana and speed at the {@link Fighter.Setup}
+ * level, plus punches or weapons, Slayer eating and power-ups. The two schools take turns acting first.
  * Bots strafe, keep preferred range, respect wind-ups, and react with shields/walls/dodges under
  * the live {@link FairFights} cooldown floors, shared cast gap, free window, and 3-hit break.
  *
@@ -36,15 +38,17 @@ public final class SparringSim {
 
     public static final int LOADOUTS_PER_SCHOOL = 40;
     public static final int MATCHES_PER_PAIR = 120;
-    private static final double BOT_HP = 120.0;
-    private static final double BOT_MANA = 120.0;
-    private static final double MANA_REGEN_PER_TICK = 0.35; // 7/s
     private static final int MAX_TICKS = 1800;              // 90 s max duel
     private static final double ARENA_RADIUS = 20.0;
     private static final double MOVE_SPEED = 0.21;          // ~4.2 blocks/s
     private static final double WINDUP_SPEED = 0.08;
     private static final double DODGE_DASH_BLOCKS = 3.5;
     private static final int DODGE_IFRAMES = 6;
+    /** A power-up goes on once a bot is below this share of its health. */
+    private static final double POWER_UP_AT = 0.7;
+    private static final int DRAINED_TICKS = 100;
+    /** Slayer eating, as in {@code SlayerPassives}: three meals in 200 ticks fill it for 200 ticks. */
+    private static final int MEAL_WINDOW = 200;
 
     public record SchoolSummary(String school, double avgWinRate, double bestWinRate, double worstWinRate,
                                 int wins, int games, List<String> bestLoadout, List<String> worstLoadout,
@@ -187,6 +191,35 @@ public final class SparringSim {
         return result;
     }
 
+    /**
+     * What a mage brings when they know a Slayer that eats their element is coming: every attack it would eat is swapped
+     * for one it can't, as far as the school has any (power balance step B4). Others keep their loadout.
+     */
+    private static List<MoveDef> prepared(KitCatalog catalog, SchoolDef school, List<MoveDef> loadout, Fighter foe) {
+        if (foe.lost() == null || foe.lost().notFrom().contains(school.id())) return loadout;
+        var eaten = foe.lost().elements();
+        if (loadout.stream().noneMatch(m -> isOffense(m) && eaten.contains(m.element()))) return loadout;
+        var spare = catalog.moves().values().stream()
+                .filter(m -> isEligible(m, school) && isOffense(m) && !isDefense(m) && !isMovement(m)
+                        && !eaten.contains(m.element()) && !loadout.contains(m))
+                .sorted(Comparator.comparingDouble(SparringSim::scoreOffense).reversed().thenComparing(MoveDef::id))
+                .iterator();
+        var out = new ArrayList<>(loadout);
+        for (int i = 0; i < out.size() && spare.hasNext(); i++) {
+            var m = out.get(i);
+            if (isOffense(m) && !isDefense(m) && !isMovement(m) && eaten.contains(m.element())) out.set(i, spare.next());
+        }
+        return out;
+    }
+
+    private static List<List<MoveDef>> prepareAll(KitCatalog catalog, SchoolDef school, List<List<MoveDef>> loadouts, Fighter foe) {
+        return loadouts.stream().map(l -> prepared(catalog, school, l, foe)).toList();
+    }
+
+    private static double[] ranges(List<List<MoveDef>> loadouts) {
+        return loadouts.stream().mapToDouble(SparringSim::preferredRange).toArray();
+    }
+
     private static void pickFrom(List<MoveDef> pool, HashSet<String> used, List<MoveDef> picked, int startIdx) {
         if (pool.isEmpty()) return;
         for (int step = 0; step < pool.size(); step++) {
@@ -261,14 +294,25 @@ public final class SparringSim {
     }
 
     private static final class Bot {
+        final Fighter f;
         final List<MoveDef> spells;
         final long[] ready;
         final double prefRange;
         double x, z;
         int strafeSign;
         int strafeFlipAt;
-        double hp = BOT_HP;
-        double mana = BOT_MANA;
+        double hp;
+        double mana;
+        long regenAfter = 0;
+        long nextStrike = 0;
+        boolean holdFire = false;
+        long safeUntil = 0;
+        double lastHurt = 0;
+        boolean powered = false, powerUsed = false;
+        long drainedUntil = 0;
+        long olderMeal = -1000, newerMeal = -1000, fullUntil = 0, mealReady = 0;
+        long dangerSeen = -1;
+        boolean dangerNoticed = false;
         long lastCast = -100;
         long pinUntil = 0;
         long pinDuration = 0;
@@ -283,7 +327,10 @@ public final class SparringSim {
         int pendingSlot = -1;
         long pendingFireAt = -1;
 
-        Bot(List<MoveDef> spells, double prefRange, double x, double z, int strafeSign, int strafeFlipAt) {
+        Bot(Fighter f, List<MoveDef> spells, double prefRange, double x, double z, int strafeSign, int strafeFlipAt) {
+            this.f = f;
+            this.hp = f.health();
+            this.mana = f.mana();
             this.spells = spells;
             this.ready = new long[spells.size()];
             this.prefRange = prefRange;
@@ -291,6 +338,68 @@ public final class SparringSim {
             this.z = z;
             this.strafeSign = strafeSign;
             this.strafeFlipAt = strafeFlipAt;
+        }
+
+        double speed() {
+            return f.speed() + (powered ? f.power().speed() : 0);
+        }
+
+        void spend(double cost, int t) {
+            mana -= cost;
+            regenAfter = Math.max(regenAfter, t + 20);
+        }
+
+        /** Mana recovery, and a power-up's drain, which also stops recovery. */
+        void tickMana(int t) {
+            if (powered) {
+                mana -= f.power().drain();
+                regenAfter = Math.max(regenAfter, t + 20);
+                if (mana <= 0) {
+                    mana = 0;
+                    powered = false;
+                    drainedUntil = t + DRAINED_TICKS;
+                    slowUntil = Math.max(slowUntil, drainedUntil);
+                }
+            } else if (!powerUsed && f.power() != null && hp < f.health() * POWER_UP_AT
+                    && mana >= f.power().start() + f.power().drain()) {
+                powered = powerUsed = true;
+                spend(f.power().start(), t);
+            }
+            if (t >= regenAfter) mana = Math.min(f.mana(), mana + f.regen());
+        }
+
+        /** True when this bot eats the hit instead of taking it. */
+        boolean eat(MoveDef m, Bot from, int t) {
+            if (t < fullUntil || !f.eats(m.element(), from.f, powered || from.powered)) return false;
+            if (t - olderMeal < MEAL_WINDOW) {
+                fullUntil = t + MEAL_WINDOW;
+                olderMeal = newerMeal = -1000;
+            } else {
+                olderMeal = newerMeal;
+                newerMeal = t;
+            }
+            if (t >= mealReady) {
+                mana = Math.min(f.mana(), mana + f.lost().mana());
+                mealReady = t + f.lost().mealCooldown();
+            }
+            return true;
+        }
+
+        /**
+         * Damage this bot takes from a hit of {@code raw} (already scaled by the attacker). As in Minecraft, a hit
+         * within 10 ticks of the last one only counts for the part that is stronger, unless it is {@code fresh}.
+         */
+        void hurt(double raw, Bot from, int t, boolean fresh) {
+            double counted = raw;
+            if (!fresh && t < safeUntil) {
+                counted = raw - lastHurt;
+                if (counted <= 0) return;
+            } else safeUntil = t + 10;
+            lastHurt = raw;
+            double taken = f.taken();
+            if (from.powered && from.f.power().defensePierce() > 0)
+                taken += (1 - taken) * from.f.power().defensePierce();
+            hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school());
         }
 
         double distTo(Bot other) {
@@ -315,7 +424,7 @@ public final class SparringSim {
             double mx = nx * radial + tx * strafeWeight;
             double mz = nz * radial + tz * strafeWeight;
             double ml = Math.hypot(mx, mz);
-            double spd = pendingMove != null ? WINDUP_SPEED : MOVE_SPEED;
+            double spd = (pendingMove != null ? WINDUP_SPEED : MOVE_SPEED) * speed();
             if (t < slowUntil) spd *= 0.65;
             if (ml > 0.001) {
                 x += (mx / ml) * spd;
@@ -329,7 +438,46 @@ public final class SparringSim {
         }
     }
 
+    /** Everyone at Level 50 with average skill. */
     public static Report run(KitCatalog catalog) {
+        return run(catalog, Fighter.Setup.at(50));
+    }
+
+    static Fighter fighter(KitCatalog catalog, SchoolDef school, Fighter.Setup setup) {
+        return Fighter.of(school, setup, MagicKits.bundledStats(), MagicKits.bundledPower(), MagicKits.weapons(),
+                catalog.powerUps().values());
+    }
+
+    /**
+     * How often {@code a} beats {@code b} when their setups differ, such as a Level 60 Wind mage against a Level 50
+     * Slayer. A draw counts as half a win.
+     */
+    public static double winRate(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, SchoolDef b, Fighter.Setup sb,
+                                 int duels) {
+        var rng = new Random(42L);
+        // The same seed for both, so two mages of one school draw from the same loadouts.
+        Fighter fa = fighter(catalog, a, sa), fb = fighter(catalog, b, sb);
+        var la = prepareAll(catalog, a, sampleLoadouts(catalog, a, new Random(42L)), fb);
+        var lb = prepareAll(catalog, b, sampleLoadouts(catalog, b, new Random(42L)), fa);
+        double wins = 0;
+        for (int m = 0; m < duels; m++) {
+            var x = la.get(rng.nextInt(la.size()));
+            var y = lb.get(rng.nextInt(lb.size()));
+            int won = duel(fa, x, preferredRange(x), fb, y, preferredRange(y), m % 2 == 1, rng,
+                    new HashMap<>(), new HashMap<>());
+            wins += won > 0 ? 1 : won == 0 ? 0.5 : 0;
+        }
+        return wins / duels;
+    }
+
+    /** One duel; {@code swap} lets the second fighter act first, since acting first is an edge. */
+    private static int duel(Fighter fa, List<MoveDef> la, double pa, Fighter fb, List<MoveDef> lb, double pb,
+                            boolean swap, Random rng, Map<String, Double> dmg, Map<String, Long> hold) {
+        return swap ? -fight(fb, lb, pb, fa, la, pa, rng, dmg, hold) : fight(fa, la, pa, fb, lb, pb, rng, dmg, hold);
+    }
+
+    /** Both sides use the same {@code setup}: only the school and the spells differ. */
+    public static Report run(KitCatalog catalog, Fighter.Setup setup) {
         var schools = catalog.schools().values().stream()
                 .filter(s -> catalog.isEnabled(s.id()))
                 .sorted(Comparator.comparing(SchoolDef::id))
@@ -337,6 +485,7 @@ public final class SparringSim {
         Random rng = new Random(42L);
         var schoolLoadouts = new HashMap<String, List<List<MoveDef>>>();
         var schoolRanges = new HashMap<String, double[]>();
+        var fighters = new HashMap<String, Fighter>();
         var loadoutWins = new HashMap<String, int[]>();
         var loadoutGames = new HashMap<String, int[]>();
         var schoolWins = new TreeMap<String, Integer>();
@@ -350,6 +499,7 @@ public final class SparringSim {
         for (var s : schools) {
             var lists = sampleLoadouts(catalog, s, rng);
             schoolLoadouts.put(s.id(), lists);
+            fighters.put(s.id(), fighter(catalog, s, setup));
             double[] ranges = new double[lists.size()];
             for (int k = 0; k < lists.size(); k++) ranges[k] = preferredRange(lists.get(k));
             schoolRanges.put(s.id(), ranges);
@@ -367,17 +517,18 @@ public final class SparringSim {
             for (int j = i + 1; j < schools.size(); j++) {
                 String sa = schools.get(i).id();
                 String sb = schools.get(j).id();
-                var laList = schoolLoadouts.get(sa);
-                var lbList = schoolLoadouts.get(sb);
-                double[] ra = schoolRanges.get(sa);
-                double[] rb = schoolRanges.get(sb);
+                var laList = prepareAll(catalog, schools.get(i), schoolLoadouts.get(sa), fighters.get(sb));
+                var lbList = prepareAll(catalog, schools.get(j), schoolLoadouts.get(sb), fighters.get(sa));
+                double[] ra = ranges(laList);
+                double[] rb = ranges(lbList);
                 int wa = 0, wb = 0, dr = 0;
                 for (int m = 0; m < MATCHES_PER_PAIR; m++) {
                     int ka = m % laList.size();
                     int kb = (m / laList.size() + m) % lbList.size();
                     var la = laList.get(ka);
                     var lb = lbList.get(kb);
-                    int winner = fight(la, ra[ka], lb, rb[kb], rng, damageBySpell, holdBySpell);
+                    int winner = duel(fighters.get(sa), la, ra[ka], fighters.get(sb), lb, rb[kb], m % 2 == 1, rng,
+                            damageBySpell, holdBySpell);
                     loadoutGames.get(sa)[ka]++;
                     loadoutGames.get(sb)[kb]++;
                     schoolGames.merge(sa, 1, Integer::sum);
@@ -463,14 +614,14 @@ public final class SparringSim {
         return new Report(matchups, over75, summaries, topCauses, topDmg, topHold);
     }
 
-    private static int fight(List<MoveDef> la, double pa, List<MoveDef> lb, double pb,
+    private static int fight(Fighter fa, List<MoveDef> la, double pa, Fighter fb, List<MoveDef> lb, double pb,
                              Random rng, Map<String, Double> dmgTotals, Map<String, Long> holdTotals) {
         double startHalf = Math.min(8.0, Math.max(4.0, (pa + pb) * 0.5));
-        Bot a = new Bot(la, pa, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
-        Bot b = new Bot(lb, pb, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
+        Bot a = new Bot(fa, la, pa, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
+        Bot b = new Bot(fb, lb, pb, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
         for (int t = 0; t < MAX_TICKS; t++) {
-            a.mana = Math.min(BOT_MANA, a.mana + MANA_REGEN_PER_TICK);
-            b.mana = Math.min(BOT_MANA, b.mana + MANA_REGEN_PER_TICK);
+            a.tickMana(t);
+            b.tickMana(t);
             expireStates(a, t);
             expireStates(b, t);
 
@@ -481,11 +632,37 @@ public final class SparringSim {
             if (b.hp <= 0) return 1;
             resolvePending(b, a, t, rng, dmgTotals, holdTotals);
             if (a.hp <= 0) return -1;
+            strike(a, b, t, rng);
+            if (b.hp <= 0) return 1;
+            strike(b, a, t, rng);
+            if (a.hp <= 0) return -1;
 
             tryReactOrCast(a, b, t, rng);
             tryReactOrCast(b, a, t, rng);
         }
-        return Double.compare(a.hp, b.hp);
+        return Double.compare(a.hp / a.f.health(), b.hp / b.f.health());
+    }
+
+    /** A punch, weapon swing or gun shot between spells, when the other bot is in reach. */
+    private static void strike(Bot atk, Bot def, int t, Random rng) {
+        Fighter f = atk.f;
+        if (f.strike() <= 0 || t < atk.nextStrike || t < atk.pinUntil || atk.pendingMove != null) return;
+        double dist = atk.distTo(def);
+        if (dist > f.strikeReach() + (f.shot() ? 0 : 0.6)) return;
+        if (f.strikeCost() > 0) {
+            // Every shot pauses Mana recovery, so a shooter holds fire when low and lets it come back.
+            if (atk.mana < f.mana() * 0.25) atk.holdFire = true;
+            else if (atk.mana > f.mana() * 0.6) atk.holdFire = false;
+            if (atk.holdFire || atk.mana < f.strikeCost()) return;
+            atk.spend(f.strikeCost(), t);
+        }
+        atk.nextStrike = t + f.strikeTicks();
+        double chance = 0.65 - (f.shot() ? Math.max(0, dist - 5) * 0.012 : 0);
+        if (t < def.iframeUntil || rng.nextDouble() > chance * f.skill().aim * def.f.skill().evade) return;
+        double dealt = f.strike() * (t < atk.drainedUntil ? 0.6 : 1)
+                * (f.shot() && atk.powered ? 1 + f.power().damage() : 1);
+        if (t < def.shieldUntil) dealt *= 1 - def.shieldBlock;
+        def.hurt(dealt, atk, t, false);
     }
 
     private static void expireStates(Bot bot, int t) {
@@ -506,6 +683,14 @@ public final class SparringSim {
         boolean dangerIncoming = def.pendingMove != null
                 && (def.pendingFireAt - t) <= 6
                 && (castDamage(def.pendingMove) >= 10.0 || FairFights.isHardHold(def.pendingMove));
+        if (dangerIncoming) {
+            // One roll per spell: a player either sees it coming or doesn't.
+            if (atk.dangerSeen != def.pendingFireAt) {
+                atk.dangerSeen = def.pendingFireAt;
+                atk.dangerNoticed = rng.nextDouble() < atk.f.skill().react;
+            }
+            dangerIncoming = atk.dangerNoticed;
+        }
         boolean pinned = t < atk.pinUntil;
 
         if (pinned || dangerIncoming) {
@@ -537,7 +722,7 @@ public final class SparringSim {
             MoveDef m = atk.spells.get(best);
             atk.pendingMove = m;
             atk.pendingSlot = best;
-            atk.pendingFireAt = t + windupOf(m);
+            atk.pendingFireAt = t + Math.max(1, (int) Math.round(windupOf(m) * atk.f.windup()));
             atk.lastCast = t;
             return;
         }
@@ -552,7 +737,7 @@ public final class SparringSim {
             MoveDef m = bot.spells.get(i);
             if (!isDefense(m) || isMovement(m)) continue;
             if (t < bot.ready[i] || bot.mana < m.cost()) continue;
-            bot.mana -= m.cost();
+            bot.spend(m.cost(), t);
             int cd = Math.max(20, m.cooldownTicks());
             bot.ready[i] = t + cd;
             bot.lastCast = t;
@@ -571,7 +756,7 @@ public final class SparringSim {
             MoveDef m = bot.spells.get(i);
             if (!isMovement(m)) continue;
             if (t < bot.ready[i] || bot.mana < m.cost()) continue;
-            bot.mana -= m.cost();
+            bot.spend(m.cost(), t);
             int cd = Math.max(20, FairFights.applyCooldownFloor(m, m.cooldownTicks()));
             bot.ready[i] = t + cd;
             bot.lastCast = t;
@@ -609,7 +794,7 @@ public final class SparringSim {
         if (atk.mana < m.cost()) return;
 
         var cfg = FairFights.settings();
-        atk.mana -= m.cost();
+        atk.spend(m.cost(), t);
         int cd = FairFights.applyCooldownFloor(m, m.cooldownTicks());
         atk.ready[slot] = t + cd;
 
@@ -626,14 +811,18 @@ public final class SparringSim {
         // A slowed foe is easier to hit; a blinded caster misses more.
         if (t < def.slowUntil) hitChance += 0.08;
         if (t < atk.blurUntil) hitChance *= 0.6;
-        if (rng.nextDouble() > Math.clamp(hitChance, 0.25, 0.95)) return;
+        // Better players land more and dodge more, and a faster foe is harder to catch.
+        double faster = Math.clamp(def.speed() - atk.speed(), 0.0, 0.5);
+        hitChance *= atk.f.skill().aim * def.f.skill().evade * (1 - 0.35 * faster);
+        if (rng.nextDouble() > Math.clamp(hitChance, 0.10, 0.95)) return;
+        if (def.eat(m, atk, t)) return;
 
-        double dealt = castDamage(m);
+        double dealt = castDamage(m) * atk.f.damage() * (atk.powered ? 1 + atk.f.power().damage() : 1);
         boolean shielded = t < def.shieldUntil;
         if (shielded) dealt *= (1.0 - def.shieldBlock);
 
         if (dealt > 0) {
-            def.hp -= dealt;
+            def.hurt(dealt, atk, t, m.behavior().flag("reset_immunity", false));
             dmgTotals.merge(m.id(), dealt, Double::sum);
             if (t < def.pinUntil && def.pinDuration > cfg.longHoldTicks()) {
                 def.pinHits++;
@@ -656,14 +845,14 @@ public final class SparringSim {
     }
 
     public static void main(String[] args) {
-        Report r = run(MagicKits.bundled());
-        long highOut = r.schools().stream().filter(SchoolSummary::isHighOutlier).count();
-        long lowOut = r.schools().stream().filter(SchoolSummary::isLowOutlier).count();
-        System.out.printf(Locale.ROOT, "MATCHUPS=%d OVER_75=%d HIGH_OUTLIERS=%d LOW_OUTLIERS=%d%n",
-                r.matchups().size(), r.overSeventyFive().size(), highOut, lowOut);
-        for (var s : r.schools()) {
-            System.out.printf(Locale.ROOT, "  %s avg=%.1f%% best=%.1f%% worst=%.1f%%%n",
-                    s.school(), s.avgWinRate() * 100.0, s.bestWinRate() * 100.0, s.worstWinRate() * 100.0);
+        for (int level : new int[]{1, 50, 100}) {
+            Report r = run(MagicKits.bundled(), Fighter.Setup.at(level));
+            System.out.printf(Locale.ROOT, "LEVEL=%d MATCHUPS=%d OVER_75=%d%n",
+                    level, r.matchups().size(), r.overSeventyFive().size());
+            for (var s : r.schools()) {
+                System.out.printf(Locale.ROOT, "  %s avg=%.1f%% best=%.1f%% worst=%.1f%%%n",
+                        s.school(), s.avgWinRate() * 100.0, s.bestWinRate() * 100.0, s.worstWinRate() * 100.0);
+            }
         }
     }
 }

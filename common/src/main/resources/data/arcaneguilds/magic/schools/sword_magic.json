@@ -44,13 +44,13 @@
     "arcaneguilds:heavens_wheel_pentagram_sword": "arcaneguilds:heavens_wheel_blumenblatt"
   },
   "stat_weights": {
-    "strength": 0.3,
-    "health": 0.15,
-    "defense": 0.25,
-    "ethernano": 0.05,
-    "magic_power": 0.1,
-    "focus": 0.05,
-    "speed": 0.1
+    "strength": 0.36,
+    "health": 0.12,
+    "defense": 0.2,
+    "ethernano": 0.06,
+    "magic_power": 0.08,
+    "focus": 0.06,
+    "speed": 0.12
   },
   "arsenal": [
     {

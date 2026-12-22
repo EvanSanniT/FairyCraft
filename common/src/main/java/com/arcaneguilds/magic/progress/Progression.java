@@ -121,7 +121,10 @@ public final class Progression {
             return;
         }
         if (target instanceof ServerPlayer victim) {
+            // Step B5: hitting someone far weaker teaches nothing, unless a fair duel has evened the two out.
             if (victim != attacker
+                    && (com.arcaneguilds.land.Duels.fairTerms(attacker, victim) != null
+                            || !com.arcaneguilds.magic.FairDuel.farAbove(attacker, victim))
                     && TRACKER.recordPvpHit(attacker.getUUID(), victim.getUUID(), now, cfg.pvpHitCooldownTicks())) {
                 addXp(attacker, cfg.pvpHitXp());
             }

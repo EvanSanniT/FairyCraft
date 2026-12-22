@@ -1,0 +1,36 @@
+{
+  "title": "Jutsu Shiki: Weight",
+  "school": "arcaneguilds:script_magic",
+  "element": "arcane",
+  "damage_type": "magic",
+  "behavior": {
+    "aimed_ground": true,
+    "scroll_chest": "temple_chest",
+    "slow_amp": 2,
+    "slow_ticks": 24,
+    "type": "arcaneguilds:burst",
+    "ladder_rank": "B",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#B667F0",
+    "preset": "arcaneguilds:pool_b_jutsu_shiki_binding_clause"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 72,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3.5,
+  "max_targets": 5
+}

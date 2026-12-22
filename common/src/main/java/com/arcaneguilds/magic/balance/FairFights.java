@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.balance;
 
 import com.arcaneguilds.magic.kit.BehaviorDef;
+import com.arcaneguilds.magic.kit.MagicRole;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.MoveRole;
 import com.google.gson.JsonArray;
@@ -9,6 +10,8 @@ import com.google.gson.JsonParser;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Phase 4 Part 4 ("Fair fights, v3"): anti-spam cooldown floors, shared cast gap,
@@ -22,6 +25,11 @@ import java.nio.charset.StandardCharsets;
 public final class FairFights {
     private FairFights() {}
 
+    /** A dial outside this range would be a sign that the school's spells or stats need fixing instead. */
+    public static final double MIN_DIAL = 0.5, MAX_DIAL = 1.4;
+    /** The most a Slayer can gain over a school of the element it eats. */
+    public static final double MAX_EDGE = 1.4;
+
     public record Settings(
             int castGapTicks,
             int freeWindowTicks,
@@ -34,7 +42,9 @@ public final class FairFights {
             int hardToDodgeSingleFloorTicks,
             int hardToDodgeAreaFloorTicks,
             int finisherFloorTicks,
-            double[] bossPartyHealth
+            double[] bossPartyHealth,
+            Map<String, Double> pvpDials,
+            Map<String, Map<String, Double>> slayerEdges
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -48,7 +58,9 @@ public final class FairFights {
                 40,  // 2 s hard-to-dodge + high-damage single-target
                 70,  // 3.5 s hard-to-dodge + high-damage area
                 200, // 10 s finishers
-                new double[]{1.0, 1.7, 2.3, 2.8}
+                new double[]{1.0, 1.7, 2.3, 2.8},
+                Map.of(), // everyone at 100%
+                Map.of()
         );
 
         public static Settings parse(JsonObject root) {
@@ -65,6 +77,18 @@ public final class FairFights {
                     for (int i = 0; i < arr.size(); i++) party[i] = arr.get(i).getAsDouble();
                 }
             }
+            var dials = new TreeMap<String, Double>(d.pvpDials);
+            if (ff.has("pvp_dials") && ff.get("pvp_dials").isJsonObject())
+                for (var e : ff.getAsJsonObject("pvp_dials").entrySet())
+                    dials.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
+            var edges = new TreeMap<String, Map<String, Double>>();
+            if (ff.has("slayer_edges") && ff.get("slayer_edges").isJsonObject())
+                for (var slayer : ff.getAsJsonObject("slayer_edges").entrySet()) {
+                    var against = new TreeMap<String, Double>();
+                    for (var e : slayer.getValue().getAsJsonObject().entrySet())
+                        against.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 1, MAX_EDGE));
+                    edges.put(slayer.getKey(), Map.copyOf(against));
+                }
             return new Settings(
                     intOr(ff, "cast_gap_ticks", d.castGapTicks),
                     intOr(ff, "free_window_ticks", d.freeWindowTicks),
@@ -77,7 +101,9 @@ public final class FairFights {
                     intOr(ff, "hard_to_dodge_single_floor_ticks", d.hardToDodgeSingleFloorTicks),
                     intOr(ff, "hard_to_dodge_area_floor_ticks", d.hardToDodgeAreaFloorTicks),
                     intOr(ff, "finisher_floor_ticks", d.finisherFloorTicks),
-                    party
+                    party,
+                    Map.copyOf(dials),
+                    Map.copyOf(edges)
             );
         }
 
@@ -105,6 +131,40 @@ public final class FairFights {
 
     public static Settings settings() {
         return active;
+    }
+
+    private static volatile boolean dialsOff = false;
+
+    /** GameTest hook: tests that measure exact player-against-player damage run with every dial at 100%. */
+    public static void dialsOffForTests(boolean off) {
+        dialsOff = off;
+    }
+
+    /**
+     * Power balance step B3: a school's dial against other players, from balance.json {@code pvp_dials}. Monsters,
+     * quests and bosses never see it. Most schools deal {@code dial} times their damage and take the inverse. A tank's
+     * dial only touches the damage it deals, so tanks keep all of their toughness and pay with softer hits.
+     */
+    public static double pvpDealt(String school) {
+        return dialsOff || school == null ? 1 : active.pvpDials().getOrDefault(school, 1.0);
+    }
+
+    /** How much of another player's damage this school takes; see {@link #pvpDealt}. */
+    public static double pvpTaken(String school, MagicRole role) {
+        return role == MagicRole.TANK ? 1 : 1 / pvpDealt(school);
+    }
+
+    /**
+     * A Slayer always has the upper hand over mages of the element it eats, as in the show: balance.json
+     * {@code slayer_edges} makes it deal that much more to them and take that much less. 1 for every other pair.
+     */
+    public static double slayerEdge(String attacker, String victim) {
+        if (dialsOff || attacker == null || victim == null) return 1;
+        return edge(attacker, victim) / edge(victim, attacker);
+    }
+
+    private static double edge(String slayer, String prey) {
+        return active.slayerEdges().getOrDefault(slayer, Map.of()).getOrDefault(prey, 1.0);
     }
 
     /** Shared minimum gap between any two spell casts (0.4 s = 8 ticks). Weapon Arts swings keep their own timing. */

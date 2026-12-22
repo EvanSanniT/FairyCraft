@@ -1,0 +1,35 @@
+{
+  "title": "Thunder Drum",
+  "school": "arcaneguilds:lightning",
+  "element": "sound",
+  "damage_type": "magic",
+  "behavior": {
+    "centered_on_caster": true,
+    "knockback": 0.9,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:burst",
+    "ladder_rank": "C",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#FFE9A0",
+    "preset": "arcaneguilds:vulcan_full_thunder_clap"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 11,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 0,
+  "radius": 5,
+  "max_targets": 6
+}

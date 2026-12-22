@@ -37,20 +37,23 @@
     "arcaneguilds:pool_b_pivot_formation",
     "arcaneguilds:pool_b_orbiting_ward",
     "arcaneguilds:pool_b_star_formation",
-    "arcaneguilds:pool_b_grand_convergence_formation"
+    "arcaneguilds:pool_b_grand_convergence_formation",
+    "arcaneguilds:pool_c_totem_crash",
+    "arcaneguilds:pool_c_doll_pile_up",
+    "arcaneguilds:pool_c_splinter_volley"
   ],
   "grows": {
     "arcaneguilds:victory_formation": "arcaneguilds:line_formation",
     "arcaneguilds:human_possession": "arcaneguilds:x_formation"
   },
   "stat_weights": {
-    "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.2,
-    "magic_power": 0.2,
-    "focus": 0.25,
-    "speed": 0.1
+    "strength": 0.04,
+    "health": 0.12,
+    "defense": 0.12,
+    "ethernano": 0.18,
+    "magic_power": 0.23,
+    "focus": 0.22,
+    "speed": 0.09
   },
   "movement_moves": [
     "arcaneguilds:puppet_sway",
