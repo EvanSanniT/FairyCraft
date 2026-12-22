@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+"""Builds the player wiki, a small static site, from the game's own files.
+
+    python3 tools/wiki/build_wiki.py            # writes build/wiki/
+    python3 tools/wiki/build_wiki.py --moves    # prints every spell's numbers as JSON (WikiTest compares them)
+
+Nothing on the wiki is typed in twice: the guide comes from guidebook/en_us.json (the in-game Guidebook), and spells,
+quests, armour and recipes come from the data files the game loads. Commands come from docs/COMMANDS.md and the
+install steps from docs/PLAYER-GUIDE.md. Left out on purpose, so players can find them: where Lost Magic is, and the
+hidden quest people. It also never links to the repository (Evan, Dec 22).
+"""
+import collections
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+ASSETS = ROOT / "common/src/main/resources/assets/arcaneguilds"
+DATA = ROOT / "common/src/main/resources/data/arcaneguilds"
+JAVA = ROOT / "common/src/main/java/com/arcaneguilds"
+
+RARITIES = ["common", "uncommon", "rare", "epic", "legendary"]
+PATHS = {"caster": "Caster", "holder": "Holder", "transformation": "Transformation", "misc": "One of a kind"}
+ROLES = {"attacker": "Attacker", "tank": "Tank", "speed": "Speed", "control": "Control", "support": "Support"}
+AIMS = {"single_target": "One foe", "aoe": "Area", "defensive": "Defense"}
+KINDS = {"projectile": "Shot", "dash": "Dash", "strike": "Strike", "burst": "Burst", "lane": "Line", "aura": "Boost",
+         "form": "Transformation", "bind": "Hold", "delayed_burst": "Delayed blast", "rain": "Rain", "cone": "Cone",
+         "shield": "Shield", "blink": "Teleport", "wall": "Wall", "summon": "Summon", "hitscan": "Shot",
+         "finisher": "Finisher"}
+# Schools whose spells carry no tint of their own, from docs/magic/visual-style-guide.md.
+COLOURS = {"sword_magic": "#C0392B", "card_magic": "#2E86DE", "guns_magic": "#F5B041", "beast": "#8D6E63",
+           "demon": "#6A1B9A", "animal_soul": "#F5B7B1", "celestial_spirit": "#F4D03F", "ice_make": "#65DAFF"}
+VANILLA_KEYS = {"sneak": "Shift", "jump": "Space", "use": "Right-click", "attack": "Left-click", "inventory": "E",
+                "chat": "T"}
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def folder(path):
+    return {f.stem: load(f) for f in sorted(path.glob("*.json"))}
+
+
+def bare(ident):
+    return ident.split(":")[-1]
+
+
+esc = html.escape
+LANG = load(ASSETS / "lang/en_us.json")
+GUIDE = load(ASSETS / "guidebook/en_us.json")
+SCHOOLS = folder(DATA / "magic/schools")
+MOVES = folder(DATA / "magic/moves")
+POWERUPS = folder(DATA / "magic/powerups")
+QUESTS = folder(DATA / "quests")
+NPCS = folder(DATA / "quest_npcs")
+SCALE = load(DATA / "magic/power.json")["display_scale"]
+
+
+# ---------------------------------------------------------------- facts read from the Java source
+
+def school_texts():
+    """School.java holds each school's name, mage and how its first two moves play."""
+    text = (JAVA / "magic/School.java").read_text(encoding="utf-8")
+    string = r'"((?:[^"\\]|\\.)*)"'
+    out = {}
+    for m in re.finditer(r"^    ([A-Z_]+)\(\s*Path\.[A-Z]+,\s*" + r",\s*".join([string] * 5), text, re.M):
+        out[m.group(1).lower()] = {"label": m.group(2), "mage": m.group(3), "help": m.group(6)}
+    for m in re.finditer(r"^    ([A-Z_]+)\(" + string + r"\)", text, re.M):
+        out[m.group(1).lower()] = {"label": m.group(2), "mage": "", "help": ""}
+    missing = set(SCHOOLS) - set(out)
+    if missing:
+        raise SystemExit(f"School.java no longer reads as expected, missing: {sorted(missing)}")
+    return out
+
+
+def default_keys():
+    """The keys a new player has, from ClientEvents.java."""
+    keys = dict(VANILLA_KEYS)
+    for f in (JAVA / "magic/client").glob("*.java"):
+        for name, code in re.findall(r'\bkey\("([a-z_]+)",\s*([^)]+?)\)', f.read_text(encoding="utf-8")):
+            keys[name] = chr(int(code)) if code.isdigit() else "not set"
+    return keys
+
+
+TEXTS = school_texts()
+KEYS = default_keys()
+
+
+def rich(text):
+    """Guide text as HTML: facts, default keys and `commands`."""
+    text = re.sub(r"\{fact:(\w+)}", lambda m: str(GUIDE["facts"][m.group(1)]), text)
+    text = esc(text, quote=False)
+    text = re.sub(r"\{key:(\w+)}", lambda m: f"<kbd>{KEYS[m.group(1)]}</kbd>", text)
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+
+
+def plain(text):
+    return re.sub(r"<[^>]+>", "", rich(text))
+
+
+def name(ident):
+    """An item or block as the game calls it."""
+    ident = ident.lstrip("#")
+    space, _, path = ident.partition(":")
+    for kind in ("item", "block"):
+        if f"{kind}.{space}.{path}" in LANG:
+            return LANG[f"{kind}.{space}.{path}"]
+    return path.replace("_", " ").capitalize()
+
+
+# ---------------------------------------------------------------- spells
+
+def java_round(x):
+    return int(x + 0.5)
+
+
+def damage(move):
+    """The same words as MagicChoiceScreen.moveDamageLabel."""
+    if move["damage"] <= 0:
+        return 0, "Defense"
+    b, hit = move["behavior"], java_round(move["damage"] * SCALE)
+    kind, hits = bare(b["type"]), 1
+    if kind == "bind":
+        hits = (max(1, b.get("duration_ticks", 20)) - 1) // max(1, b.get("interval_ticks", 20)) + 1
+    elif kind == "projectile":
+        hits = b.get("max_hits_per_target", 0)
+    elif kind == "form":
+        hits = b.get("combo_hits", 1)
+    elif kind == "lane":
+        follow = java_round(b.get("follow_up_damage", 0) * SCALE)
+        if follow > 0:
+            return hit + follow, f"{hit + follow} dmg ({hit}+{follow})"
+    return (hit * hits, f"{hit * hits} dmg ({hit}x{hits})") if hits > 1 else (hit, f"{hit} dmg")
+
+
+def ladder(school):
+    """The rank that opens each scroll: the rule in PoolLadder.java."""
+    ranks = ["Rank D", "Rank C", "Rank B", "Rank A", "Rank S"]
+    roman = ["", "I", "II", "III", "IV", "V"]
+    steps = ["Rank D"] + [r for r in ranks[1:] for _ in range(5)] + [f"Prestige {roman[p]}" for p in (1, 2, 3, 4)]
+    planned = len(steps) + 2
+
+    def step(i):
+        return steps[i] if i < len(steps) else "Prestige V"
+
+    taught = set()
+    for a in school.get("arsenal", []):
+        taught.update(a.get("moves", []), a.get("full_moves", []), [a.get("form"), a.get("full_form")])
+    behaviour = {i: MOVES[bare(i)]["behavior"] for i in school.get("pool_moves", []) if bare(i) in MOVES}
+    listed = [i for i, b in behaviour.items() if i not in taught and not b.get("item") and not b.get("form_only")]
+    prestige = {i: max(0, min(5, behaviour[i].get("ladder_prestige", 0))) for i in listed}
+    listed = [i for i in listed if not prestige[i]] + sorted((i for i in listed if prestige[i]), key=prestige.get)
+    out, reserved = {}, collections.Counter()
+    for i in listed:
+        rank = f"Rank {behaviour[i].get('ladder_rank', '')}"
+        out[i] = f"Prestige {roman[prestige[i]]}" if prestige[i] else rank if rank in ranks else None
+        if out[i] and not behaviour[i].get("ladder_extra"):
+            reserved[out[i]] += 1
+    at = 0
+    for i, pinned in out.items():
+        if pinned:
+            continue
+        nxt = step(at)
+        at += 1
+        while at <= planned and reserved[nxt] > 0:
+            reserved[nxt] -= 1
+            nxt = step(at)
+            at += 1
+        out[i] = nxt
+    return out
+
+
+def spells(school_id):
+    """Every spell of a school with where it comes from, in the order a mage meets them."""
+    school = SCHOOLS[school_id]
+    scroll = ladder(school)
+    source = {}
+    for i in school["starter_moves"]:
+        source[i] = (0, "You start with it")
+    for n, i in enumerate(school.get("movement_moves", [])):
+        source[i] = (1, "Dodge, from Rank C" if n else "Dodge, from the start")
+    rungs = ["Rank D", "Rank C", "Rank B", "Rank A", "Rank S", "Prestige I", "Prestige II", "Prestige III",
+             "Prestige IV", "Prestige V"]
+    for i, rung in scroll.items():
+        grows = school.get("grows", {}).get(i)
+        text = f"Scroll, {rung}" + (f", or by using {MOVES[bare(grows)]['title']}" if grows else "")
+        source[i] = (2 + rungs.index(rung), text)
+    items = {a["id"]: a["title"] for a in school.get("arsenal", [])}
+    for a in school.get("arsenal", []):
+        for i in a.get("moves", []) + a.get("full_moves", []) + [a.get("form"), a.get("full_form")]:
+            if i:
+                source.setdefault(i, (30, a["title"]))
+    for p in POWERUPS.values():
+        for i in p.get("spells", []):
+            source.setdefault(i, (20, f"While in {p['title']}"))
+    out = []
+    for key, m in MOVES.items():
+        ident = "arcaneguilds:" + key
+        if bare(m["school"]) != school_id:
+            continue
+        behaviour = m["behavior"]
+        if ident in source:
+            order, text = source[ident]
+        elif m.get("form") in items:
+            order, text = 30, items[m["form"]]
+        elif behaviour.get("item"):
+            order, text = 29, "Weapon Art"
+        elif behaviour.get("form_only"):
+            order, text = 21, "While transformed"
+        else:
+            order, text = 21, "Full transformation, Prestige I"
+        total, label = damage(m)
+        out.append({"id": key, "title": m["title"], "order": order, "from": text, "aim": AIMS[m["role"]],
+                    "kind": KINDS[bare(behaviour["type"])], "damage": total, "label": label,
+                    "mana": java_round(m["cost"] * SCALE), "scroll": scroll.get(ident),
+                    "ticks": behaviour.get("rookie_cooldown_ticks", 0) or m["cooldown_ticks"]})
+    out.sort(key=lambda s: (s["order"], s["from"] if s["order"] >= 20 else "", s["title"]))
+    return out
+
+
+def colour(school_id):
+    if school_id in COLOURS:
+        return COLOURS[school_id]
+    tints = collections.Counter(m["fx"].get("tint") for m in MOVES.values() if bare(m["school"]) == school_id)
+    del tints[None]
+    return tints.most_common(1)[0][0]
+
+
+def ink(hexcolour):
+    r, g, b = (int(hexcolour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#1a1210" if (r * 299 + g * 587 + b * 114) / 1000 > 125 else "#ffffff"
+
+
+# ---------------------------------------------------------------- pages
+
+class Site:
+    def __init__(self):
+        self.pages, self.nav = [], []
+
+    def add(self, group, ident, title, body, summary="", nav=True, cls=""):
+        intro = f"<p class=lead>{summary}</p>" if summary else ""
+        head = "" if cls == "home" else f"<h1>{esc(title)}</h1>{intro}"
+        self.pages.append(f'<section class="page {cls}" id="{ident}" data-title="{esc(title)}">{head}{body}</section>')
+        if nav:
+            self.nav.append((group, ident, title))
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def table(head, rows, cls="stack"):
+    """rows are lists of finished HTML cells."""
+    return (f'<table class="{cls}"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f'<td data-l="{esc(h)}">{c}</td>' for h, c in zip(head, r)) + "</tr>"
+                      for r in rows) + "</tbody></table>")
+
+
+def lines(texts):
+    out, bullets = [], []
+    for t in list(texts) + [None]:
+        if t is not None and t.startswith("- "):
+            bullets.append(f"<li>{rich(t[2:])}</li>")
+            continue
+        if bullets:
+            out.append(f"<ul>{''.join(bullets)}</ul>")
+            bullets = []
+        if t is not None:
+            out.append(f"<p>{rich(t)}</p>")
+    return "".join(out)
+
+
+def guide_pages(site):
+    for c in GUIDE["chapters"]:
+        body = []
+        for p in c["pages"]:
+            body.append(f'<h2 id="{c["id"]}-{slug(p["title"])}">{esc(p["title"])}</h2>' + lines(p.get("lines", [])))
+            if p.get("keys"):
+                body.append(table(["Key", "What it does"], [[rich(k), rich(v)] for k, v in p["keys"]], "pair"))
+            if p.get("table"):
+                t = p["table"]
+                body.append(table(t["head"], [[rich(x) for x in r] for r in t["rows"]],
+                                  "pair" if len(t["head"]) == 2 else "stack"))
+        extra = {"schools": school_tiles(False), "lost": lost_list(), "quests": '<p><a href="#all-quests">See every '
+                 'quest</a></p>', "gear": '<p><a href="#armour">Every armour set</a> and <a href="#recipes">every '
+                 'recipe</a></p>'}.get(c["id"], "")
+        site.add("Guide", c["id"], c["title"], extra + "".join(body) if c["id"] == "schools"
+                 else "".join(body) + extra, rich(c["summary"]))
+
+
+def school_tiles(lost):
+    out = []
+    for i in sorted((i for i, s in SCHOOLS.items() if s["lost_magic"] == lost), key=lambda i: TEXTS[i]["label"]):
+        c = colour(i)
+        art = "" if lost else f'<i style="background-image:url(img/{i}.png)"></i>'
+        out.append(f'<a href="#school-{slug(i)}" style="--c:{c};--t:{ink(c)}">{art}<b>{esc(TEXTS[i]["label"])}</b>'
+                   f'<span>{ROLES[SCHOOLS[i]["role"]]}</span></a>')
+    return f'<div class="tiles{" lost" if lost else ""}">{"".join(out)}</div>'
+
+
+def lost_list():
+    return ("<h2 id=lost-all>Every Lost Magic</h2><p>Their spells are listed here. Where to find them is not: that part "
+            "is yours.</p>" + school_tiles(True))
+
+
+def spell_table(school_id):
+    rows = []
+    for s in spells(school_id):
+        cd = f"{s['ticks'] / 20:.2f}".rstrip("0").rstrip(".") + " s" if s["ticks"] > 0 else "None"
+        note = s["label"].partition("(")[2].rstrip(")").replace("x", " x ").replace("+", " + ")
+        hurt = f"{s['damage']:,}" + (f" <small>{note}</small>" if note else "") if s["damage"] else "None"
+        rows.append(f'<tr id="spell-{slug(s["id"])}" data-aim="{s["aim"]}"><td>{esc(s["title"])}</td>'
+                    f'<td data-l="Type" data-v="{s["aim"]} {s["kind"]}">{s["aim"]} <small>{s["kind"]}</small></td>'
+                    f'<td data-l="Damage" data-v="{s["damage"]}">{hurt}</td>'
+                    f'<td data-l="Mana" data-v="{s["mana"]}">{s["mana"]:,}</td>'
+                    f'<td data-l="Wait" data-v="{s["ticks"]}">{cd}</td>'
+                    f'<td data-l="From" data-v="{s["order"]:02d}{esc(s["from"])}">{esc(s["from"])}</td></tr>')
+    head = "".join(f"<th><button type=button>{h}</button></th>"
+                   for h in ("Spell", "Type", "Damage", "Mana", "Wait", "Where it comes from"))
+    return (f'<table class="spells stack"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>',
+            len(rows))
+
+
+def school_pages(site):
+    for i in sorted(SCHOOLS, key=lambda i: (SCHOOLS[i]["lost_magic"], TEXTS[i]["label"])):
+        s, t, c = SCHOOLS[i], TEXTS[i], colour(i)
+        rows, count = spell_table(i)
+        mage = f"The magic of {esc(t['mage'])}. " if t["mage"] else ""
+        art = "" if s["lost_magic"] else f'<img src="img/{i}.png" width=144 height=34 alt="How {esc(t["label"])} looks">'
+        body = [f'<div class=band style="--c:{c};--t:{ink(c)}"><div><h1>{esc(t["label"])}</h1><p>{mage}'
+                f'{"Lost Magic" if s["lost_magic"] else PATHS[s["path"]]}, plays as {ROLES[s["role"]].lower()}.</p></div>'
+                f'{art}</div>']
+        if t["help"]:
+            body.append(f"<p class=lead>{rich(t['help'])}</p>")
+        elif s["lost_magic"]:
+            body.append("<p class=lead>Nobody can choose this one in the Ledger. <a href=\"#lost\">What people say "
+                        "about Lost Magic</a>.</p>")
+        body.append(f"<h2>All {count} spells</h2><p>Damage, Mana and waiting time are what the game shows for a new "
+                    "Level 1 move. Click a heading to sort.</p>" + rows)
+        if s.get("arsenal"):
+            order = sorted(s["arsenal"], key=lambda a: (RARITIES.index(a["rarity"]), a["title"]))
+            body.append("<h2>Arsenal</h2>" + table(["Item", "Rarity"], [
+                [esc(a["title"]), f'<span class="r {a["rarity"]}">{a["rarity"].capitalize()}</span>'] for a in order],
+                "pair"))
+        ident = "school-" + slug(i)
+        site.pages.append(f'<section class="page school" id="{ident}" data-title="{esc(t["label"])}">'
+                          f'{"".join(body)}</section>')
+        site.nav.append(("Lost Magic" if s["lost_magic"] else "Schools of magic", ident, t["label"]))
+
+
+def task(t):
+    if "text" in t:
+        return rich(t["text"])
+    count, target = t.get("count", 1), t.get("target", "")
+    if t["type"] == "defeat":
+        return esc(f"Defeat {t['name']}" if count == 1 else f"Defeat {count} x {t['name']}")
+    if t["type"] == "collect":
+        return esc(f"Bring {count} {name(target)}")
+    if t["type"] == "hit":
+        return f"Hit foes with {count} spells"
+    if t["type"] == "bounty":
+        return "Finish this week's <code>/bounty</code>"
+    raise SystemExit(f"No words for a '{t['type']}' task without text")
+
+
+def rewards(r):
+    out = []
+    if r.get("jewel"):
+        out.append(f"{r['jewel']:,} Jewels")
+    if r.get("xp"):
+        out.append(f"{r['xp']:,} XP")
+    if r.get("cache"):
+        out.append(name("arcaneguilds:armour_cache_" + r["cache"]))
+    if r.get("item_satchel"):
+        out.append(name("arcaneguilds:item_satchel_" + r["item_satchel"]))
+    if r.get("scrolls"):
+        out.append("a Spell Scroll")
+    out += [f"{x['count']} {name(x['id'])}" if x.get("count", 1) > 1 else name(x["id"]) for x in r.get("items", [])]
+    out += [f"{b.replace('_', ' ').title()} blueprint" for b in r.get("blueprints", [])]
+    if r.get("title"):
+        out.append(f"the title {r['title']}")
+    if r.get("cosmetics"):
+        out.append("a Wardrobe look" if len(r["cosmetics"]) == 1 else f"{len(r['cosmetics'])} Wardrobe looks")
+    return esc(", ".join(out)) or "None"
+
+
+def quest_pages(site):
+    groups = [("tutorial", "The tutorial"), ("story", "The story"), ("side", "Side stories and jobs"),
+              ("daily", "Every day"), ("weekly", "Every week")]
+    unknown = {c["kind"] for c in QUESTS.values()} - {g for g, _ in groups}
+    if unknown:
+        raise SystemExit(f"New quest kinds, give them a heading: {unknown}")
+    index = []
+    for kind, title in groups:
+        chapters = sorted(((i, c) for i, c in QUESTS.items() if c["kind"] == kind), key=lambda x: x[1]["order"])
+        rows = []
+        for i, c in chapters:
+            hidden = [q for q in c["quests"] if NPCS.get(q["giver"], {}).get("hidden")]
+            shown = [q for q in c["quests"] if q not in hidden]
+            ident = "quest-" + slug(i)
+            rows.append([f'<a href="#{ident}">{esc(c["title"])}</a>', str(c["rating"]), rich(c["summary"])])
+            body = [f'<p>Made for a power rating of about <b>{c["rating"]}</b>. '
+                    + (f'Opens after <a href="#quest-{slug(c["requires"][0])}">'
+                       f'{esc(QUESTS[c["requires"][0]]["title"])}</a>.' if c.get("requires") else "Open from the start.")
+                    + "</p>"]
+            for q in sorted(shown, key=lambda q: (q.get("x", 0), q.get("y", 0))):
+                giver = NPCS.get(q["giver"], {}).get("title", q["giver"].replace("_", " ").title())
+                body.append(f'<details id="{ident}-{slug(q["id"])}"><summary><b>{esc(q["title"])}</b> '
+                            f'<span>{rich(q["summary"])}</span></summary><dl><dt>Ask</dt><dd>{esc(giver)}</dd><dt>Do</dt>'
+                            f'<dd><ol>{"".join(f"<li>{task(t)}</li>" for t in q["tasks"])}</ol></dd><dt>Get</dt>'
+                            f'<dd>{rewards(q["rewards"])}</dd></dl></details>')
+            if hidden:
+                body.append(f"<p>{len(hidden)} quests here come from people who don't want to be found. No spoilers: "
+                            "they have no mark over their head, so look around.</p>")
+            site.add("Quests", ident, c["title"], "".join(body), rich(c["summary"]), nav=False)
+        index.append(f"<h2>{title}</h2>" + table(["Chapter", "Rating", "What it is about"], rows))
+    site.add("Look it up", "all-quests", "Every quest", "".join(index),
+             "Your power rating is your Prestige times 100 plus your level. Open a quest to see its steps and rewards.")
+
+
+def armour_page(site):
+    a = load(DATA / "magic/armour.json")
+
+    def title(ident):
+        return esc(LANG["armour.arcaneguilds." + bare(ident)])
+
+    bought = [[title(s["id"]), str(s["rating"]), str(s["defense"]), f"{s['price']:,} Jewels" if s["price"] else "Free"]
+              for s in sorted(a["town_sets"], key=lambda s: s["rating"])]
+    found = [[title(s["id"]), str(s["rating"]), str(s["defense"]),
+              f'<span class="r {s["rarity"]}">{s["rarity"].capitalize()}</span>']
+             for s in sorted(a["world_sets"], key=lambda s: s["rating"])]
+    requip = [[title(s["id"]), f'<span class="r {s["rarity"]}">{s["rarity"].capitalize()}</span>',
+               esc(LANG.get("armour.arcaneguilds.bonus." + s["bonus"], ""))]
+              for s in sorted(a["requip_sets"], key=lambda s: RARITIES.index(s["rarity"]))]
+    site.add("Look it up", "armour", "Every armour set",
+             "<h2>In the shops</h2><p>Sold in Bellwake and the Edolas Royal City, except the free uniform. Prices are for "
+             "all four pieces.</p>" + table(["Set", "Rating needed", "Defense", "Price"], bought)
+             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests. A cache gives something close "
+             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Rarity"], found)
+             + "<h2>Requip armour</h2><p>Only for Requip mages, on top of what they wear.</p>"
+             + table(["Armour", "Rarity", "What it does"], requip),
+             "Defense is for the whole set. Your power rating is your Prestige times 100 plus your level.")
+
+
+def recipe_page(site):
+    rows = []
+    for r in folder(DATA / "recipe").values():
+        need = collections.Counter()
+
+        def label(x):
+            x = x[0] if isinstance(x, list) else x
+            return "Any " + bare(x["tag"]).split("/")[-1].replace("_", " ").rstrip("s") if "tag" in x else name(x["item"])
+
+        def short(x):
+            words = label(x).replace("'", "").split()
+            return "".join(w[0] for w in words).upper() if len(words) > 1 else words[0][:2]
+
+        if "pattern" in r:
+            for ch in "".join(r["pattern"]).replace(" ", ""):
+                need[label(r["key"][ch])] += 1
+            size = max(len(p) for p in r["pattern"])
+            grid = "".join(f'<i title="{esc(label(r["key"][ch]))}">{esc(short(r["key"][ch]))}</i>' if ch != " "
+                           else "<i></i>" for p in r["pattern"] for ch in p.ljust(size))
+            marks = {label(x): short(x) for x in r["key"].values()}
+            if len(set(marks.values())) < len(marks):
+                raise SystemExit(f"Two ingredients of {r['result']['id']} have the same letters: {marks}")
+            grid = f'<div class=grid style="--n:{size}">{grid}</div>'
+        else:
+            marks = {}
+            for x in r["ingredients"]:
+                need[label(x)] += 1
+            grid = "Any order"
+        made, count = r["result"], r["result"].get("count", 1)
+        rows.append([esc(name(made["id"])) + (f" x {count}" if count > 1 else ""),
+                     esc(", ".join(f"{n} {i}" + (f" ({marks[i]})" if i in marks else "") for i, n in need.items())), grid])
+    site.add("Look it up", "recipes", "Every recipe",
+             table(["You make", "You need", "Where it goes"], sorted(rows)),
+             "Everything FairyCraft adds to the crafting table.")
+
+
+def markdown_table(text, heading):
+    part = text.split(f"\n{heading}\n", 1)[1]
+    part = re.split(r"\n#{2,3} ", part, maxsplit=1)[0]
+    return [[c.strip() for c in row.strip().strip("|").split(" | ")] for row in part.splitlines()
+            if row.startswith("| `")]
+
+
+def command_page(site):
+    text = (ROOT / "docs/COMMANDS.md").read_text(encoding="utf-8")
+    rows = markdown_table(text, "## Players") + markdown_table(text, "### Edolas: for players")
+    groups = collections.OrderedDict()
+    for command, what in rows:
+        if what.startswith("Staff:") or command.startswith("`/dual"):
+            continue
+        what = re.sub(r"\s*(Staff skip[^.]*\.|\(staff: [^)]*\))", "", what)
+        groups.setdefault(re.match(r"`/(\w+)", command).group(1), []).append([rich(command), rich(what)])
+    body = "".join(f'<h2 id="command-{g}">/{g}</h2>' + table(["Command", "What it does"], r, "pair commands")
+                   for g, r in groups.items())
+    site.add("Look it up", "commands", "Every command", body,
+             "Type these in chat. Words in &lt; &gt; are for you to fill in.")
+
+
+def install_steps():
+    text = (ROOT / "docs/PLAYER-GUIDE.md").read_text(encoding="utf-8")
+    part = text.split("## Install\n", 1)[1].split("\n## ", 1)[0]
+    steps = []
+    for s in re.findall(r"^\d+\. (.+)$", part, re.M):
+        if "releases/" in s:  # The wiki never points at the repository (Evan, Dec 22).
+            s = ("Get the newest FairyCraft ZIP from whoever invited you to the server. Its name ends in "
+                 "`NeoForge-CurseForge.zip`. Don't unzip it.")
+        s = re.sub(r"\[(.+?)\]\((.+?)\)", r'<a href="\2">\1</a>', rich(s))
+        steps.append(f"<li>{re.sub(r'[*][*](.+?)[*][*]', r'<b>\1</b>', s)}</li>")
+    return f"<ol class=steps>{''.join(steps)}</ol>"
+
+
+def home_page(site):
+    schools = [s for s in SCHOOLS.values()]
+    chapters = "".join(f'<a href="#{c["id"]}"><b>{esc(c["title"])}</b><span>{rich(c["summary"])}</span></a>'
+                       for c in GUIDE["chapters"] if c["id"] != "schools")
+    body = (f'<div class=hero><h1>Pick your magic</h1><p>{sum(not s["lost_magic"] for s in schools)} schools to choose '
+            f'from, {sum(s["lost_magic"] for s in schools)} more to find, {len(MOVES):,} spells between them. '
+            f'<a href="#start">New here? Start with your first hour</a>.</p>{school_tiles(False)}</div>'
+            f'<h2>How the game works</h2><div class=cards>{chapters}</div>'
+            f'<h2 id=install>Install it</h2>{install_steps()}')
+    site.add("Guide", "home", "Home", body, cls="home")
+
+
+def build(out):
+    site = Site()
+    home_page(site)
+    guide_pages(site)
+    quest_pages(site)
+    armour_page(site)
+    recipe_page(site)
+    command_page(site)
+    school_pages(site)
+    groups = collections.OrderedDict((g, []) for g in ("Guide", "Look it up", "Schools of magic", "Lost Magic"))
+    for g, ident, title in site.nav:
+        groups[g].append(f'<a href="#{ident}">{esc(title)}</a>')
+    nav = "".join(f"<details{' open' if g in ('Guide', 'Look it up') else ''}><summary>{g}</summary>{''.join(a)}"
+                  "</details>" for g, a in groups.items())
+    page = (HERE / "page.html").read_text(encoding="utf-8").replace("{{nav}}", nav).replace(
+        "{{pages}}", "\n".join(site.pages))
+    if re.search(r"github|evansannit|bmichel", page + (HERE / "wiki.js").read_text() + (HERE / "wiki.css").read_text(), re.I):
+        raise SystemExit("The wiki must not point at the repository or its owners")
+    if re.search(r"\{(key|fact):", page):
+        raise SystemExit("A key or fact was left unfilled")
+    ids = re.findall(r'\bid="?([\w-]+)', page)
+    twice = [i for i, n in collections.Counter(ids).items() if n > 1]
+    dead = {h for h in re.findall(r'href="#([\w-]+)"', page)} - set(ids)
+    if twice or dead:
+        raise SystemExit(f"Repeated ids {twice[:5]}, links to nothing {sorted(dead)[:5]}")
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "img").mkdir(parents=True)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    for f in ("wiki.css", "wiki.js"):
+        shutil.copy(HERE / f, out / f)
+    for i, s in SCHOOLS.items():
+        if not s["lost_magic"]:
+            shutil.copy(ASSETS / f"textures/gui/{i}.png", out / "img")
+    (out / ".nojekyll").touch()
+    print(f"{out}: {len(site.pages)} pages, {len(page) // 1024} KB")
+
+
+if __name__ == "__main__":
+    if "--moves" in sys.argv:
+        print(json.dumps({s["id"]: [s["label"], s["mana"], s["ticks"], s["scroll"] or ""]
+                          for i in SCHOOLS for s in spells(i)}))
+    else:
+        build(ROOT / "build/wiki")

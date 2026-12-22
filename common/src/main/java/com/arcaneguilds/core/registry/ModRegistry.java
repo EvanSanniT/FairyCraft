@@ -187,6 +187,10 @@ public final class ModRegistry {
                     "spell_scroll",
                     () -> new com.arcaneguilds.magic.item.SpellScrollItem(
                             new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** The Mage's Guidebook: opens the Guide tab. New mages get one; crafted from a book and a feather. */
+    public static final Supplier<Item> GUIDEBOOK =
+            ITEMS.register("guidebook", () -> new com.arcaneguilds.core.guide.GuidebookItem(
+                    new Item.Properties().stacksTo(1)));
     // ---- Step 3.2: Lost Magic teachers and their items ----
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>>
             DRAGON_TEACHER = teacher("dragon_teacher", 4.0f, 7.0f),
@@ -320,6 +324,7 @@ public final class ModRegistry {
                                                                         REQUEST_BOARD_ITEM.get());
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
+                                                                out.accept(GUIDEBOOK.get());
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));

@@ -3,7 +3,7 @@
   "kind": "tutorial",
   "order": 0,
   "rating": 1,
-  "summary": "Learn by doing: casting, dodging, a real fight and the Quest Book. Finishing it pays 50,000 Jewel.",
+  "summary": "Learn by doing: casting, dodging, a real fight, armour and your books. Finishing it pays 50,000 Jewel.",
   "quests": [
     {
       "id": "first_spells",
@@ -99,17 +99,42 @@
       }
     },
     {
-      "id": "the_quest_book",
-      "title": "The Quest Book",
+      "id": "dress_for_the_job",
+      "title": "Dress for the Job",
       "giver": "guild_trainer",
-      "turn_in": "guild_master",
+      "turn_in": "guild_trainer",
       "requires": [
         "real_fight"
       ],
-      "summary": "Open the Quest Book ({key:ledger}, Quests tab) and the guide, then report to the Guild Master.",
-      "start": "Everything you take on is written in your Quest Book, and /guide always says what to do next. Try both.",
-      "done": "So you're the new one. Good timing: there's someone here who needs help.",
+      "summary": "Press {key:ledger}, open the Armour tab and put on the Guild Uniform. It's free.",
+      "start": "You fought that in your ordinary clothes? The guild gives every mage a uniform. Put it on.",
+      "done": "Better. Armour Caches hold stronger sets, and the shops in Bellwake sell them.",
       "x": 3,
+      "y": 0,
+      "tasks": [
+        {
+          "type": "action",
+          "target": "wear_armour",
+          "count": 1,
+          "text": "Press {key:ledger}, click Armour, pick a piece of the Guild Uniform and equip it"
+        }
+      ],
+      "rewards": {
+        "xp": 100
+      }
+    },
+    {
+      "id": "the_quest_book",
+      "title": "Your Two Books",
+      "giver": "guild_trainer",
+      "turn_in": "guild_master",
+      "requires": [
+        "dress_for_the_job"
+      ],
+      "summary": "Open the Quest Book and the Guidebook ({key:ledger}), then report to the Guild Master.",
+      "start": "Your Quest Book holds everything you take on. Your Guidebook says what to do next and explains the rest. Look at both.",
+      "done": "So you're the new one. Good timing: there's someone here who needs help.",
+      "x": 4,
       "y": 0,
       "tasks": [
         {
@@ -122,7 +147,7 @@
           "type": "action",
           "target": "guide",
           "count": 1,
-          "text": "Press {key:chat}, type /guide and click any topic"
+          "text": "Now click the Guide tab: it lists your next steps"
         },
         {
           "type": "talk",

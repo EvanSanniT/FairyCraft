@@ -1,6 +1,7 @@
 package com.arcaneguilds.core.launch;
 
 import com.arcaneguilds.core.KeyText;
+import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.land.Jewels;
@@ -9,6 +10,7 @@ import com.arcaneguilds.magic.TravelModes;
 import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.quest.Lessons;
 import com.arcaneguilds.quest.QuestCatalog;
+import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestRating;
 import com.arcaneguilds.quest.Quests;
 import com.arcaneguilds.world.bank.SkyBank;
@@ -94,9 +96,12 @@ public final class Welcome {
                     ? step("tutorial", button(text("start_tutorial"), "/guide tutorial"))
                     : step("trainer", giver.title());
         }
+        var story = Quests.nextStory(p);
+        if (story != null && !Quests.startedStory(p)) return story(p, story);
         if (GuildData.get(p.server).of(p.getUUID()) == null)
             return step("guild", button(text("topic.guilds"), "/guide guilds"));
         if (!WeeklyBounty.isDoneThisWeek(p)) return new Step("bounty", WeeklyBounty.line(p));
+        if (story != null) return story(p, story);
         int max = MagicKits.progression().maxLevel();
         if (d.level() < max) {
             for (var rank : MageRank.values())
@@ -104,6 +109,15 @@ public final class Welcome {
             return step("level", max);
         }
         return d.prestige() < MagicKits.progression().prestigeMax() ? step("prestige", key("ledger")) : step("done");
+    }
+
+    /** Who gives the story quest, and where they stand when it is this world. */
+    private static Step story(ServerPlayer p, QuestCatalog.Quest q) {
+        String giver = QuestCatalog.active().npcs().get(q.giver()).title();
+        var at = QuestPlaces.of(p.server).get(QuestPlaces.NPC + q.giver());
+        return at != null && at.dimension() == p.level().dimension()
+                ? step("story_at", giver, q.title(), at.pos().getX(), at.pos().getY(), at.pos().getZ())
+                : step("story", giver, q.title());
     }
 
     private static Step step(String id, Object... args) {
@@ -167,6 +181,16 @@ public final class Welcome {
         var p = src.getPlayer();
         if (p != null) src.sendSuccess(() -> text("next", next(p).line()).withStyle(ChatFormatting.WHITE), false);
         src.sendSuccess(Welcome::topicList, false);
+        src.sendSuccess(() -> text("book").withStyle(ChatFormatting.GRAY).append(" ")
+                .append(button(text("open_book"), "/guide book")), false);
+        return 1;
+    }
+
+    /** Opens the Guidebook on the player's screen. */
+    private static int book(ServerPlayer p) {
+        var t = new CompoundTag();
+        t.putString("phase", "guide_open");
+        ModNetwork.sendEffect(p, t);
         return 1;
     }
 
@@ -188,6 +212,7 @@ public final class Welcome {
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         var guide = Commands.literal("guide").executes(c -> overview(c.getSource()))
+                .then(Commands.literal("book").executes(c -> book(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("tutorial").executes(c -> tutorial(c.getSource().getPlayerOrException())));
         for (var t : Topic.values())
             guide.then(Commands.literal(t.id()).executes(c -> show(c.getSource(), t)));

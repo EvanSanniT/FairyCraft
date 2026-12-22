@@ -232,6 +232,12 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.ICE_MAKE, "armour-personal"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.SWORD_MAGIC, "armour-requip"},
+        // The Guidebook: "chapter:page".
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "controls:0"},
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "ranks:0"},
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "schools:2"},
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "schools:5"},
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "quests:4"},
         // Evan (Dec 20): the inventory's FairyCraft armour and cosmetic columns.
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "armour-inventory"},
         // Phase 4 Part 10: HUD readability contact sheet at GUI scales 2, 3, and 4.
@@ -348,6 +354,7 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
             // What the decoy, dagger, orbit and star chart spells leave in the world.
             addWardrobeJob(jobs, root, "lingers", "hero", "lingers");
@@ -2155,6 +2162,7 @@ final class AutoBench {
         if (step >= base) {
             var row = MENU_SCHOOLS[step - base];
             if (row.length > 2 && (row[0] == PlayerMenuScreen.Tab.ARMOUR || "armour-inventory".equals(row[2]))) return row[2] + ".png";
+            if (row[0] == PlayerMenuScreen.Tab.GUIDE) return "guide-" + ((String) row[2]).replace(':', '-') + ".png";
             if (row.length > 2)
                 return (row[0] == null ? "loadout-hud-" : row[0] == PlayerMenuScreen.Tab.ARSENAL ? "arsenal-menu-" : "loadout-menu-") + row[2]
                         + (row[0] == null ? "" : "-scale" + (row[2].equals("b4") ? 4 : 2)) + ".png";
@@ -2515,7 +2523,8 @@ final class AutoBench {
                 mc.resizeDisplay();
                 mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0],
                         benchLoadout.equals("fs") ? "arcaneguilds:satan_soul_full"
-                                : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel" : ""));
+                                : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel"
+                                : row[0] == PlayerMenuScreen.Tab.GUIDE ? benchLoadout : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 var targetTab = MENU_TABS[menuStep % MENU_TABS.length];

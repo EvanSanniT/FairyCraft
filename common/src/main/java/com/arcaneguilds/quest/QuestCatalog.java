@@ -29,7 +29,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /** What an {@code action} task can ask for; {@link Quests#onAction} is called with one of these. */
     public static final java.util.Set<String> ACTIONS =
-            java.util.Set.of("dodge", "charge_mana", "pick_spell", "cast_spell", "quest_book", "guide");
+            java.util.Set.of("dodge", "charge_mana", "pick_spell", "cast_spell", "quest_book", "guide", "wear_armour");
 
     /** Story chapters follow each other; the others stand beside them. */
     public enum Kind {
