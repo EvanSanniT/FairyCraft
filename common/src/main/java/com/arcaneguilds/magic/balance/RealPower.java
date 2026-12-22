@@ -23,10 +23,10 @@ public record RealPower(double magic, double melee, double health, double taken)
     public static RealPower of(Map<Stat, Integer> points, int prestige, MagicRole role, int armour,
                                PowerConfig power, StatsConfig cfg) {
         return new RealPower(
-                Stats.magicPowerMultiplier(points.getOrDefault(Stat.MAGIC_POWER, 0), cfg) * MageRank.prestigeDamage(prestige)
+                Stats.spellMultiplier(s -> points.getOrDefault(s, 0), 0, prestige, cfg) * MageRank.prestigeDamage(prestige)
                         * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1),
                 Stats.strengthMultiplier(points.getOrDefault(Stat.STRENGTH, 0), cfg),
-                Stats.maxHealth(true, points.getOrDefault(Stat.HEALTH, 0), power, cfg),
+                Stats.maxHealth(s -> points.getOrDefault(s, 0), prestige, power, cfg),
                 (1 - Stats.defenseReduction(Stats.pointsWithGear(points.getOrDefault(Stat.DEFENSE, 0), armour), cfg))
                         * (role == MagicRole.TANK ? MagicRole.TANK_TAKEN : 1));
     }

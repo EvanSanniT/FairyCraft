@@ -157,4 +157,21 @@ class StatsTest {
         assertEquals(catalog.schools().get("arcaneguilds:titan").statWeights(),
                 readCatalog.schools().get("arcaneguilds:titan").statWeights());
     }
+
+    @Test
+    void fromPrestigeThreeEveryStatHelpsAFightAndHealthHasNoCap() {
+        var cfg = StatsConfig.DEFAULT;
+        var power = com.arcaneguilds.magic.kit.PowerConfig.DEFAULT;
+        java.util.function.ToIntFunction<Stat> hundredEach = s -> 100;
+        assertEquals(1.6f, Stats.spellMultiplier(hundredEach, 0, 2, cfg), 1e-4f, "below Prestige III only Magic Power counts");
+        assertEquals(2.2f, Stats.spellMultiplier(hundredEach, 0, 3, cfg), 1e-4f, "Focus and Strength add 0.3 % a point");
+        assertEquals(2.26f, Stats.spellMultiplier(hundredEach, 10, 3, cfg), 1e-4f, "armour adds Magic Power as before");
+        assertEquals(300, Stats.maxHealth(hundredEach, 2, power, cfg), 1e-6);
+        assertEquals(500, Stats.maxHealth(hundredEach, 3, power, cfg), 1e-6, "Mana and Speed add 1 health a point");
+        assertEquals(600, Stats.maxHealth(s -> 1000, 2, power, cfg), 1e-6);
+        assertEquals(4100, Stats.maxHealth(s -> 1000, 3, power, cfg), 1e-6, "no cap, so growth never stops");
+        assertEquals("Focus 20: regen +30 %, wind-up -8 %, spells +6 %", Stats.describe(Stat.FOCUS, 20, 3, cfg, power));
+        assertEquals("Speed 25: run speed +7.5 %, +250 max HP", Stats.describe(Stat.SPEED, 25, 3, cfg, power));
+        assertEquals("Speed 25: run speed +7.5 %", Stats.describe(Stat.SPEED, 25, 2, cfg, power));
+    }
 }

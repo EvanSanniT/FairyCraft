@@ -129,14 +129,14 @@ public final class QuestRating {
     /** What a mage of this rating deals, relative to Prestige 0 level 1 (Magic Power from auto stats, prestige bonus). */
     public static double offense(int rating) {
         var pts = Stats.allocateFor(level(rating), (com.arcaneguilds.magic.School) null, StatsConfig.DEFAULT);
-        return Stats.magicPowerMultiplier(pts.getOrDefault(Stat.MAGIC_POWER, 0), StatsConfig.DEFAULT)
+        return Stats.spellMultiplier(s -> pts.getOrDefault(s, 0), 0, prestige(rating), StatsConfig.DEFAULT)
                 * MageRank.prestigeDamage(prestige(rating));
     }
 
     /** What a mage of this rating can take: max health through Defense. */
     public static double toughness(int rating) {
         var pts = Stats.allocateFor(level(rating), (com.arcaneguilds.magic.School) null, StatsConfig.DEFAULT);
-        double hp = Stats.maxHealth(true, pts.getOrDefault(Stat.HEALTH, 0), PowerConfig.DEFAULT, StatsConfig.DEFAULT);
+        double hp = Stats.maxHealth(s -> pts.getOrDefault(s, 0), prestige(rating), PowerConfig.DEFAULT, StatsConfig.DEFAULT);
         double reduction = Stats.defenseReduction(pts.getOrDefault(Stat.DEFENSE, 0), StatsConfig.DEFAULT);
         return hp / Math.max(.05, 1 - reduction);
     }

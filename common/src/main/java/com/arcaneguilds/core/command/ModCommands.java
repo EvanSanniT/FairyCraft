@@ -543,7 +543,8 @@ public final class ModCommands {
                                 com.arcaneguilds.magic.progress.Stats.setStat(target, stat, pts);
                                 c.getSource().sendSuccess(() -> Component.literal(
                                         target.getGameProfile().getName() + " · "
-                                                + com.arcaneguilds.magic.progress.Stats.describe(stat, pts)), true);
+                                                + com.arcaneguilds.magic.progress.Stats.describe(stat, pts,
+                                                        PlayerStore.INSTANCE.magic(target).prestige())), true);
                                 return 1;
                             }))))))
       );

@@ -338,6 +338,11 @@ public final class ClientPayloads {
         return Math.max(0, state.getCompound("stats").getInt(stat.id));
     }
 
+    /** Health as players read it: past Minecraft's own cap each point stands for more ({@code Stats.healthScale}). */
+    public static double shownHealth(double raw) {
+        return raw * (state != null && state.contains("health_scale") ? Math.max(1, state.getDouble("health_scale")) : 1);
+    }
+
     public static void catalog(CompoundTag t) {
         UnisonRecords.sync(t);
         com.arcaneguilds.magic.MagicKits.setClientCatalog(com.arcaneguilds.magic.kit.KitCatalogNbt.read(t));
