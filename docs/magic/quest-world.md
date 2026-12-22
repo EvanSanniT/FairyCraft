@@ -16,7 +16,7 @@ The Trial Ground (`trial_ground`) is optional and isn't placed: without it, tria
 
 ## The landmarks
 
-`python3 tools/art/quest_world/make_sites.py` builds all 32 (about 5 seconds). Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. The landmarks are the outsides in the shared world; private story battle arenas are separate.
+`python3 tools/art/quest_world/make_sites.py` builds all 32 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py` and `sites_wild.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
 
 The canon ones follow what the Fairy Tail wiki says about each place, built from original designs:
 
@@ -31,7 +31,7 @@ The canon ones follow what the Fairy Tail wiki says about each place, built from
 
 ## Adding one
 
-1. Write a function in `make_sites.py` with `s.place(...)` and `s.person(...)`, and run it with `--draw`.
+1. Write a function in one of the `sites_*.py` files with `s.place(...)` and `s.person(...)`, add its name to `ORDER` in `make_sites.py`, and run `make_sites.py <name>` to see it.
 2. Add its middle to `sites` in `fiore_v15.json`.
 3. For a person or place that belongs in town, add it to both layout files instead.
 

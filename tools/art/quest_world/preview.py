@@ -47,7 +47,7 @@ def colour(block):
     return c
 
 
-def draw(s, path, sea=True, scale=5):
+def draw(s, path, sea=True, scale=4):
     """View from the south-east... looking north-west, sea drawn at y 0."""
     a = s.a.copy()
     pal = np.array([colour(p) if p else (0, 0, 0) for p in s.pal] + [(60, 110, 220)], float)
@@ -56,6 +56,11 @@ def draw(s, path, sea=True, scale=5):
     k = -s.y0
     if sea: a = np.where((np.arange(a.shape[0])[:, None, None] == k) & (a == 0), water, a); vis = a > 1
     vis[:k] = False
+    vis &= ~np.array([p.split('[')[0].replace('minecraft:', '') in ('short_grass', 'tall_grass', 'fern', 'seagrass') for p in s.pal] + [False])[a]
+    zz, xx = np.where((a[k + 1:] > 1).any(0))                              # crop to the build
+    lo, hi = (max(0, zz.min() - 8), max(0, xx.min() - 8)), (zz.max() + 9, xx.max() + 9)
+    top = np.where((a > 1).any((1, 2)))[0].max() + 3
+    a, vis = a[:top, lo[0]:hi[0], lo[1]:hi[1]], vis[:top, lo[0]:hi[0], lo[1]:hi[1]]
     ny, nz, nx = a.shape
     W, H = (nx + nz) * scale + 20, (nx + nz) * scale // 2 + (ny - k) * scale + 20
     img = np.zeros((H, W, 3), np.uint8); img[:] = (178, 208, 240)
