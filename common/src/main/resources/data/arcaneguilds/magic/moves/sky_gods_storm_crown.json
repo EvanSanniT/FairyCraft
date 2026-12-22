@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:holy_nova",
+    "preset": "arcaneguilds:sky_gods_storm_crown",
     "seal": "wind",
     "tint": "#181E24",
     "ring_tint": "#E6EFFF"

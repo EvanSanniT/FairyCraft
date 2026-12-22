@@ -22,7 +22,7 @@
     "effects": "slowness:60:0,poison:40:0"
   },
   "fx": {
-    "preset": "arcaneguilds:poison_mist",
+    "preset": "arcaneguilds:lightning_dragons_storm_field",
     "seal": "lightning",
     "tint": "#F8D846",
     "ring_tint": "#79B943"

@@ -9,8 +9,8 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 10,
+  "cooldown_ticks": 30,
+  "damage": 15,
   "range": 24,
   "radius": 0,
   "max_targets": 3,
@@ -21,7 +21,7 @@
     "pierce": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_magic_chain_bolt",
+    "preset": "arcaneguilds:searing_brand",
     "seal": "fire",
     "tint": "#FF7A1E"
   },

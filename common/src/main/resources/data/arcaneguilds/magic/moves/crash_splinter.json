@@ -21,7 +21,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:shatter_line",
+    "preset": "arcaneguilds:crash_splinter",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#EDD7FF"

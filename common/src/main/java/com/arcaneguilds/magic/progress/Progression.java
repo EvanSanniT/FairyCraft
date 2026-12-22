@@ -129,7 +129,12 @@ public final class Progression {
         }
         if (target instanceof Mob) {
             if (TRACKER.recordMobHit(attacker.getUUID(), castStamp, target.getUUID(), cfg.mobHitMaxTargets())) {
-                addXp(attacker, cfg.mobHitXp());
+                double mult = 1.0;
+                if (!target.getType().is(Power.BOSSES)) {
+                    String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
+                    mult = AntiFarm.recordHit(attacker.getUUID(), now / 24000L, typeId);
+                }
+                addXp(attacker, AntiFarm.scaleXp(cfg.mobHitXp(), mult));
             }
         }
     }
@@ -149,7 +154,10 @@ public final class Progression {
             if (TRACKER.recordBossKill(killer.getUUID(), day, typeId)) addXp(killer, cfg.bossKillXp());
             return;
         }
-        addXp(killer, XpCurve.mobKillXp(victim.getMaxHealth(), cfg));
+        long day = killer.server.overworld().getGameTime() / 24000L;
+        String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        double mult = AntiFarm.recordKill(killer.getUUID(), day, typeId);
+        addXp(killer, AntiFarm.scaleXp(XpCurve.mobKillXp(victim.getMaxHealth(), cfg), mult));
     }
 
     public static void awardClashWin(ServerPlayer winner) {
@@ -262,7 +270,7 @@ public final class Progression {
                              java.util.Map<Stat, Integer> before) {
         StringBuilder line = new StringBuilder("Level ").append(level).append(": +").append(gained).append(" stat points");
         if (d.isManualStats()) {
-            line.append(" to spend in the K menu");
+            line.append(" to spend in your mage menu ({key:ledger})");
         } else {
             for (Stat st : Stat.values()) {
                 int up = d.stat(st) - before.getOrDefault(st, 0);
@@ -276,7 +284,7 @@ public final class Progression {
         // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not
         // take up the screen); the details go to chat.
         Mastery.banner(player, "Level " + level + " · +" + gained + " stat points");
-        player.sendSystemMessage(Component.literal(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
+        player.sendSystemMessage(com.arcaneguilds.core.KeyText.of(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     private static void applyProgress(ServerPlayer player, MagicData d, int nextLevel, long nextXp, int prestige) {

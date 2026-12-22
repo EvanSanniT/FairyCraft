@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 10,
-  "cooldown_ticks": 30,
+  "cost": 7,
+  "cooldown_ticks": 44,
   "damage": 10,
   "range": 16,
   "radius": 0,
@@ -22,7 +22,8 @@
     "width": 0.7,
     "pin": true,
     "reset_immunity": true,
-    "form_only": true
+    "form_only": true,
+    "technique": "pull"
   },
   "fx": {
     "preset": "arcaneguilds:gorgon_full_coil_crush",

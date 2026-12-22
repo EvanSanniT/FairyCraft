@@ -20,7 +20,7 @@
     "heal_ally": true
   },
   "fx": {
-    "preset": "arcaneguilds:troia",
+    "preset": "arcaneguilds:armor",
     "seal": "wind",
     "tint": "#AEF9DF"
   },

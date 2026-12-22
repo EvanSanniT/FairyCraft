@@ -9,8 +9,8 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 12,
+  "cooldown_ticks": 15,
+  "damage": 9,
   "range": 22,
   "radius": 0,
   "max_targets": 1,
@@ -21,7 +21,7 @@
     "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:darkness_stream",
     "seal": "demon",
     "tint": "#3A1A4A"
   },

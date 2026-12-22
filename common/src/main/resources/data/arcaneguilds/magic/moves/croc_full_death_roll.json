@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 30,
+  "cost": 7,
+  "cooldown_ticks": 34,
   "damage": 16,
   "range": 12,
   "radius": 0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.3,
-    "form_only": true
+    "form_only": true,
+    "technique": "turn"
   },
   "fx": {
     "preset": "arcaneguilds:croc_full_death_roll",

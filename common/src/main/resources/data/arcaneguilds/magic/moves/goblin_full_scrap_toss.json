@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 29,
   "damage": 10,
   "range": 22,
   "radius": 0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:projectile",
     "speed": 2.4,
     "width": 0.35,
-    "form_only": true
+    "form_only": true,
+    "technique": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:goblin_full_scrap_toss",

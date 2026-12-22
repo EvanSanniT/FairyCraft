@@ -20,7 +20,7 @@
     "from_above": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_bolt",
+    "preset": "arcaneguilds:raging_bolt",
     "seal": "lightning",
     "tint": "#F8D846"
   },

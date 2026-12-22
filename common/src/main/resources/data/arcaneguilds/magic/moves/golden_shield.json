@@ -19,7 +19,7 @@
     "damage_reduction": 0.25
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:golden_shield",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

@@ -21,7 +21,7 @@
     "stun_ticks": 6
   },
   "fx": {
-    "preset": "arcaneguilds:solid_script_fire",
+    "preset": "arcaneguilds:direct_line_ambush",
     "seal": "teleport"
   },
   "element": "spatial",

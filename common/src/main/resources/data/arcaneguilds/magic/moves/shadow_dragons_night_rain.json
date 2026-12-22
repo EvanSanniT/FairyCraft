@@ -22,7 +22,7 @@
     "effects": "blindness:35:0"
   },
   "fx": {
-    "preset": "arcaneguilds:poison_scale_fangs",
+    "preset": "arcaneguilds:shadow_dragons_night_rain",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#79B943"

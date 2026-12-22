@@ -9,8 +9,8 @@
     "windup_ticks": 7
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 11,
+  "cooldown_ticks": 27,
+  "damage": 15,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
@@ -19,10 +19,11 @@
     "speed": 2.0,
     "width": 0.45,
     "slow_ticks": 60,
-    "slow_amp": 1
+    "slow_amp": 1,
+    "technique": "scorch"
   },
   "fx": {
-    "preset": "arcaneguilds:blue_fire",
+    "preset": "arcaneguilds:yellow_fire",
     "seal": "fire",
     "tint": "#FF7A1E"
   },

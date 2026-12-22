@@ -57,7 +57,10 @@ public final class QuestBridge {
         String name = victim.hasCustomName() ? victim.getCustomName().getString() : "";
         boolean boss = q.tasks().stream().anyMatch(t -> t.role() == QuestCatalog.Role.BOSS && t.target().equals(type)
                 && (t.name().isBlank() || t.name().equals(name)));
-        if (boss) for (var m : Party.nearby(owner)) award(m, "quest_boss");
+        if (boss) for (var m : Party.nearby(owner)) {
+            award(m, "quest_boss");
+            com.arcaneguilds.guild.MagicRequests.onQuestBossDefeated(m, PlayerStore.INSTANCE.magic(m).schoolId());
+        }
     }
 
     /** Every few seconds: ranks and prestiges reached. A prestige means every rank was passed. */
@@ -78,11 +81,7 @@ public final class QuestBridge {
         d.register(Commands.literal("fc").then(Commands.literal("reward").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("players", EntityArgument.players())
                         .then(amount("xp", (p, n) -> Progression.addXp(p, n)))
-                        .then(amount("jewel", (p, n) -> {
-                            var magic = PlayerStore.INSTANCE.magic(p);
-                            magic.earnJewel(n);
-                            PlayerStore.INSTANCE.setMagic(p, magic);
-                        }))
+                        .then(amount("jewel", (p, n) -> com.arcaneguilds.land.Jewels.pay(p, n, "FairyCraft: reward")))
                         .then(word("scroll", Quests::scroll))
                         .then(word("cache", (p, r) -> com.arcaneguilds.magic.Armour.grantReward(p, Rarity.parse(r))))
                         .then(word("satchel", (p, r) -> com.arcaneguilds.magic.ItemFinds.grantReward(p, Rarity.parse(r)))))));

@@ -6,25 +6,27 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 18,
-  "damage": 4,
+  "cost": 6,
+  "cooldown_ticks": 30,
+  "damage": 5,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "count": 5,
-    "spread_rad": 0.105,
-    "width": 0.23,
-    "duration_ticks": 11,
-    "max_hits_per_target": 3,
-    "reset_immunity": true,
-    "step412": true,
+    "burn_ticks": 20,
+    "count": 3,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "max_hits_per_target": 3,
+    "per_tick_fx": true,
+    "reset_immunity": true,
+    "scroll_chest": "temple_chest",
+    "speed": 1.85,
+    "spread_rad": 0.16,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
+    "technique": "trail"
   },
   "fx": {
     "seal": "fire",

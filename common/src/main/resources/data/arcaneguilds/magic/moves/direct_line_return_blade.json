@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 40,
+  "cost": 7,
+  "cooldown_ticks": 47,
   "damage": 16,
   "range": 24,
   "radius": 0,
@@ -20,10 +20,11 @@
     "lift": 4.0,
     "width": 0.75,
     "stun_ticks": 10,
-    "slow_ticks": 40
+    "slow_ticks": 40,
+    "technique": "recoil"
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_drop",
+    "preset": "arcaneguilds:direct_line_return_blade",
     "seal": "teleport"
   },
   "element": "spatial",

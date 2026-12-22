@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 18,
+  "cost": 11,
+  "cooldown_ticks": 13,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "split"
   },
   "fx": {
     "preset": "arcaneguilds:item_titan_titans_double_fist",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 7,
-  "cooldown_ticks": 34,
+  "cost": 11,
+  "cooldown_ticks": 22,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -24,7 +24,8 @@
     "pin": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "vortex"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_cast_iron_ring",

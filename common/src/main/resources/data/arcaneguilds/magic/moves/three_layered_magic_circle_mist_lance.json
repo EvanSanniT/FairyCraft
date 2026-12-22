@@ -21,7 +21,7 @@
     "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:three_layered_magic_circle_mist_lance",
     "seal": "edolas_staves"
   },
   "element": "arcane",

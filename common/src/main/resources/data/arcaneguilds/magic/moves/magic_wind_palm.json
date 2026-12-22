@@ -1,26 +1,24 @@
 {
   "title": "Magic Wind Palm",
   "school": "arcaneguilds:wind",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "burst",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "cone",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 0,
-  "radius": 3.2,
-  "max_targets": 6,
+  "cost": 4,
+  "cooldown_ticks": 60,
+  "damage": 12,
+  "range": 8,
+  "radius": 2,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.2,
-    "knockback": 1.0,
-    "vertical_push": 0.3,
-    "duration_ticks": 14
+    "half_angle_deg": 45,
+    "knockback": 0.55,
+    "type": "arcaneguilds:cone",
+    "technique": "shove"
   },
   "fx": {
     "preset": "arcaneguilds:magic_wind_palm",

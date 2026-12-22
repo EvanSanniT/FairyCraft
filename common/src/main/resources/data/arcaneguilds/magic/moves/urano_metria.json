@@ -1,28 +1,27 @@
 {
   "title": "Urano Metria",
   "school": "arcaneguilds:celestial_spirit",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "strike",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 19
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 10,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 6,
+  "cooldown_ticks": 60,
+  "damage": 23,
+  "range": 14,
+  "radius": 4,
+  "max_targets": 7,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "knockback": 0.6,
-    "duration_ticks": 10
+    "type": "arcaneguilds:rain",
+    "wave_interval_ticks": 4,
+    "waves": 6,
+    "technique": "finish"
   },
   "fx": {
-    "preset": "arcaneguilds:moon_flash",
+    "preset": "arcaneguilds:urano_metria",
     "seal": "celestial_spirit"
   },
   "element": "light",

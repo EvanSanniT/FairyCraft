@@ -459,6 +459,246 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_card_magic_ace_of_spades"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_card_magic_diamond_cut"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_card_magic_pair_of_hearts"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_card_magic_three_of_clubs"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_celestial_magic_binary_orbit"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_celestial_magic_comet_tail"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_celestial_magic_homeward_star"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_gottfried"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_grapnel_round"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_ice_make_clone"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_ice_make_fishnet"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_ice_make_rampart"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_ice_make_wall"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_needle_round"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_recoil_vault"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_requip_jousting_lance"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_requip_rapier_salute"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_requip_swordbreaker"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_requip_vaulting_staff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_p8_tripwire_volley"
+              }
+            }
+          ]
         }
       ]
     }

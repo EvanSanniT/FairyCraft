@@ -22,7 +22,7 @@
     "ladder_prestige": 5
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:iced_shell",
     "seal": "ice_make",
     "tint": "#DFF6FF"
   },

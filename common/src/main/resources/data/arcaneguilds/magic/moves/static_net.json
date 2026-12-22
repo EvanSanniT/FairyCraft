@@ -9,8 +9,8 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 10,
+  "cooldown_ticks": 32,
+  "damage": 16,
   "range": 0,
   "radius": 3.2,
   "max_targets": 6,
@@ -23,7 +23,7 @@
     "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:static_net",
     "seal": "lightning"
   },
   "element": "lightning",

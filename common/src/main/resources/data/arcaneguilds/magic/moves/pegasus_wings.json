@@ -20,7 +20,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:photon_slicer",
+    "preset": "arcaneguilds:pegasus_wings",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

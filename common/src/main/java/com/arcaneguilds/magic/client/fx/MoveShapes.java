@@ -139,16 +139,12 @@ public final class MoveShapes {
      * leading edge and a spray ribbon behind it.
      */
     public static void waterSlicer(FxTarget out, Frame fr, double z, double age, int light) {
-        Materials.Material mat = Materials.WATER;
-        FxMesh blade = Primitives.crescent(.62, 1.05, .3, .1, 10);
         for (int k = -1; k <= 1; k++) {
             double x = k * .9, y = -.95 + .05 * Math.sin(age * .8 + k), zz = z - Math.abs(k) * .25;
             if (zz < .2) continue;
             fr.at(x, y, zz, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(1);
-            cel(out, blade, mat, light, true);
-            POSE.scale(1, 1.6, 1);
-            MeshFx.glow(blade, POSE, Materials.argb(.35f, 0xAAFCF0), out.glow());
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.8, 1, .8);
+            ElementFeel.stream(out, ElementFeel.Feel.WATER, POSE, ElementFeel.Flow.ARC, 0, 1.25, .26, .2, 0x3A9CF0, k == 0, age, k + 2, false);
             ribbon(out, fr, x, y, zz, Math.min(zz, 1.4), .5, 0x3FAAFF, .6f);
         }
     }
@@ -224,16 +220,17 @@ public final class MoveShapes {
      * streaks off the tips. The server sends Storm Shred's two pulses as two strikes, so one each.
      */
     public static void stormShred(FxTarget out, Frame fr, double z, double age, int blades, int light) {
-        Materials.Material mat = Materials.WIND;
-        FxMesh blade = Primitives.crescent(.5, 1.15, .24, .07, 10);
+        FxMesh blade = Primitives.crescent(1.15, 1.2, .22, .09, 10);
         for (int k = 0; k < blades; k++) {
             double zz = z - k * 1.1;
             if (zz < .25) continue;
             double s = k == 0 ? 1 : .8, roll = 1.25 + k * .5;
             fr.at(0, -.1, zz, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(s);
-            cel(out, blade, mat, light, true);
-            MeshFx.glow(blade, POSE, Materials.argb(.3f, 0xE0FFAF), out.glow());
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(1.15 * s, 1, 1.15 * s); // the air it drags
+            ElementFeel.stream(out, ElementFeel.Feel.WIND, POSE, ElementFeel.Flow.ARC, 0, 1.3, .34 * s, .26 * s, 0xBDE8D0, false, age, k * 2, false);
+            fr.at(0, -.1, zz + .22 * s, A);
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(s); // and the hard edge in front of it
+            cel(out, blade, Materials.WIND, 0xEAFBEF, light, true);
             for (int tip = -1; tip <= 1; tip += 2) {
                 double tx = Math.cos(roll) * tip * .45 * s, ty = -Math.sin(roll) * tip * .45 * s;
                 ribbon(out, fr, tx, -.1 + ty, zz - .25 * s, Math.min(zz, 1.1), .1, 0xC4EBCC, .7f);
@@ -275,23 +272,47 @@ public final class MoveShapes {
 
     /** A gold slug pointing along the frame's forward, with a white-hot core. */
     private static void bullet(FxTarget out, Frame fr, double z, int light) {
-        fr.at(0, 0, z, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.08, .08, .3);
-        cel(out, Primitives.lance(1, .5, 6, .3), Materials.GUN, light, false);
-        fr.at(0, 0, z + .08, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.07);
-        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(1, 0xFFF7D6), out.glow());
-        POSE.scale(.16);
-        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(.25f, 0xFFCF7A), out.glow());
+        round(out, fr, 0, 0, z, 1, 0xFFCF7A, light);
     }
+
+    /** A round big enough to follow with the eye: the slug, a white-hot nose and a soft halo in {@code rgb}. */
+    private static void round(FxTarget out, Frame fr, double x, double y, double z, double size, int rgb, int light) {
+        fr.at(x, y, z, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.13 * size, .13 * size, .48 * size);
+        cel(out, Primitives.lance(1, .5, 6, .3), Materials.GUN, light, false);
+        fr.at(x, y, z + .13 * size, A);
+        POSE.origin(A[0], A[1], A[2]).scale(.13 * size);
+        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(1, 0xFFF7D6), out.glow());
+        POSE.scale(.24 * size);
+        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(.25f, rgb), out.glow());
+    }
+
+    /**
+     * A shot that reads from across a field: a round at local {@code z} pulling a long bright streak, with a muzzle
+     * burst while it is still near the gun. {@code x} and {@code y} shift it off the aim line.
+     */
+    public static void tracer(FxTarget out, Frame fr, double x, double y, double z, double size, int rgb, int light) {
+        double back = Math.min(z, 4.5 * size);
+        ribbon(out, fr, x, y, z, back, .3 * size, rgb, .85f);
+        ribbon(out, fr, x, y, z, back * .7, .12 * size, 0xFFF7D6, 1f);
+        round(out, fr, x, y, z, size, rgb, light);
+        float muzzle = (float) (1 - z / 5);
+        if (muzzle <= 0) return;
+        fr.at(x, y, .45, A);
+        for (int i = 0; i < 2; i++) {
+            double r = (i == 0 ? .75 : .4) * size * (.6 + z * .12);
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(i * .4).scale(r, r, .05);
+            MeshFx.glow(MUZZLE, POSE, Materials.argb(muzzle * (i == 0 ? .6f : .95f), i == 0 ? rgb : 0xFFF7D6), out.glow());
+        }
+    }
+
+    private static final FxMesh MUZZLE = Primitives.star(6, .4);
 
     // ---- Homing Shot ----
 
     /** The bullet at local z with a gold tracer. */
     public static void homingShot(FxTarget out, Frame fr, double z, int light) {
-        ribbon(out, fr, 0, 0, z, Math.min(z, 1.8), .14, 0xFFCF7A, .85f);
-        ribbon(out, fr, 0, 0, z, Math.min(z, 1.2), .05, 0xFFF7D6, .9f);
-        bullet(out, fr, z, light);
+        tracer(out, fr, 0, 0, z, 1, 0xFFCF7A, light);
     }
 
     /** The lock-on reticle: a spinning gold ring with four ticks, at local z. */

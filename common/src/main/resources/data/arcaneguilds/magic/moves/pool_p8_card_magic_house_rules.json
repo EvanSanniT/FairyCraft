@@ -1,0 +1,35 @@
+{
+  "title": "Card Magic: House Rules",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "slowness:18:2",
+    "per_tick_fx": true,
+    "scroll_chest": "temple_chest",
+    "speed": 1.6,
+    "type": "arcaneguilds:projectile"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_house_rules"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 1,
+  "cost": 4,
+  "damage": 15,
+  "cooldown_ticks": 54,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 17,
+  "radius": 0,
+  "max_targets": 1
+}

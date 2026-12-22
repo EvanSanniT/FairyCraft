@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 27,
+  "cost": 13,
+  "cooldown_ticks": 16,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -21,7 +21,8 @@
     "effects": "slowness:40:0",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "rally"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_constellation_recall",

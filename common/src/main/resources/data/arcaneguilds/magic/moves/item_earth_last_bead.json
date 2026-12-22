@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 11
   },
-  "cost": 8,
-  "cooldown_ticks": 16,
+  "cost": 13,
+  "cooldown_ticks": 10,
   "damage": 10,
   "range": 20,
   "radius": 0,
@@ -23,7 +23,8 @@
     "spike_height": 2.2,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_earth_last_bead",

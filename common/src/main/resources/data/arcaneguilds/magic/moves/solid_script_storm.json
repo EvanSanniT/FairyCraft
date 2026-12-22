@@ -23,7 +23,7 @@
     "vertical_push": 0.15
   },
   "fx": {
-    "preset": "arcaneguilds:tornado_shot",
+    "preset": "arcaneguilds:solid_script_storm",
     "seal": "solid_script",
     "tint": "#E8F4FF"
   },

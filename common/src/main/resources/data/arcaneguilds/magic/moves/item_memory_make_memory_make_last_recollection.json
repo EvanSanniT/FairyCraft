@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 4,
-  "cooldown_ticks": 24,
+  "cost": 11,
+  "cooldown_ticks": 10,
   "damage": 14,
   "range": 5,
   "radius": 0,
@@ -21,7 +21,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_last_recollection",

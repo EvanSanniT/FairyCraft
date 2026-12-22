@@ -21,7 +21,7 @@
     "heal_ally": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:sky_gods_healing_wind",
     "seal": "wind",
     "tint": "#181E24",
     "ring_tint": "#EDD7FF"

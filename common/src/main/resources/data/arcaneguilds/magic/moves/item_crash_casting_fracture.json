@@ -21,7 +21,8 @@
     "break_guard": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "prime"
   },
   "fx": {
     "preset": "arcaneguilds:item_crash_casting_fracture",

@@ -41,10 +41,10 @@ public class EdolasSpawnTests {
         h.assertTrue(EdolasSpawn.warmingUp(p), "with a warm-up");
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> h.assertTrue(in(p, Edolas.LEVEL), "still in Edolas halfway through"));
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
-            h.assertTrue(in(p, Level.OVERWORLD), "after 5s the player is in the Overworld");
+            h.assertTrue(in(p, Level.OVERWORLD), "after 3s the player is in the Overworld");
             var to = EdolasSpawn.destination(p.server);
             h.assertTrue(p.blockPosition().distManhattan(to) <= 1, "at the world spawn " + to + ", was " + p.blockPosition());
-            h.assertTrue(EdolasSpawn.refusal(p) != null, "/spawn is refused outside Edolas");
+            h.assertTrue(EdolasSpawn.refusal(p) == null, "and there is no cooldown: " + EdolasSpawn.refusal(p));
             h.succeed();
         });
     }
@@ -96,13 +96,48 @@ public class EdolasSpawnTests {
     }
 
     @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
-    public static void spawnHasACooldown(GameTestHelper h) {
+    public static void spammingWarpsStartsAWait(GameTestHelper h) {
         var p = inEdolas(h, 500.5);
-        EdolasSpawn.spawn(p);
+        for (int i = 0; i < 16; i++) EdolasSpawn.spawn(p);
+        h.assertTrue(EdolasSpawn.warmingUp(p), "the warp already under way carries on");
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
-            p.teleportTo(p.server.getLevel(Edolas.LEVEL), 500.5, 315, 0.5, 0, 0);
+            h.assertTrue(in(p, Level.OVERWORLD), "and arrives");
             String why = EdolasSpawn.refusal(p);
-            h.assertTrue(why != null && why.contains("recharging"), "60s cooldown, was: " + why);
+            h.assertTrue(why != null && why.contains("Too many warps"), "the next has to wait, was: " + why);
+            h.assertTrue(EdolasSpawn.spawn(p) == 0, "/spawn does nothing");
+            EdolasSpawn.clearTimers(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
+    public static void spawnWorksInEarthLand(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.setNoGravity(true);
+        var to = EdolasSpawn.destination(p.server);
+        p.teleportTo(p.server.overworld(), to.getX() + 300.5, 315, to.getZ() + 0.5, 0, 0);
+        EdolasSpawn.clearTimers(p);
+        h.assertTrue(EdolasSpawn.spawn(p) == 1, "/spawn starts in the Overworld: " + EdolasSpawn.refusal(p));
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
+            h.assertTrue(p.blockPosition().distManhattan(to) <= 1, "at the world spawn " + to + ", was " + p.blockPosition());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
+    public static void hittingAPlayerCancelsAndBlocksWarps(GameTestHelper h) {
+        var attacker = inEdolas(h, 700.5);
+        var victim = inEdolas(h, 702.5);
+        h.runAfterDelay(PROTECTED, () -> {
+            h.assertTrue(EdolasSpawn.spawn(attacker) == 1, "the attacker starts to leave");
+            h.assertTrue(victim.hurt(attacker.damageSources().playerAttack(attacker), 1), "the hit lands");
+            h.assertFalse(EdolasSpawn.warmingUp(attacker), "hitting a player cancels the attacker's warm-up");
+            for (var p : java.util.List.of(attacker, victim)) {
+                String why = EdolasSpawn.refusal(p);
+                h.assertTrue(why != null && why.contains("fight"), "both are in a fight, was: " + why);
+                h.assertTrue(EdolasSpawn.spawn(p) == 0, "/spawn does nothing");
+                EdolasSpawn.clearTimers(p);
+            }
             h.succeed();
         });
     }

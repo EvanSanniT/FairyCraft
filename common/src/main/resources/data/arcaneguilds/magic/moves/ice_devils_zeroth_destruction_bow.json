@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:ice_devils_zeroth_destruction_bow",
     "seal": "ice",
     "tint": "#85C5FF",
     "ring_tint": "#C1E2FF"

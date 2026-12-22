@@ -22,7 +22,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:megaton_red_lightning",
     "seal": "lightning",
     "tint": "#F8D846",
     "ring_tint": "#EDD7FF"

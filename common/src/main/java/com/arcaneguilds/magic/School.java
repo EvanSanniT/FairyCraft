@@ -29,7 +29,7 @@ public enum School {
             "Macao Conbolt",
             "Purple Flare",
             "E43 · Macao faces Wakaba.",
-            "Move 1: violet flame bullets at one foe. Move 2: a net of fire traps foes around you."),
+            "Move 1: a big blast of fire at one foe. Move 2: a net of fire traps foes around you."),
     WIND(
             Path.CASTER,
             "Wind",
@@ -71,21 +71,21 @@ public enum School {
             "Alzack & Bisca Connell",
             "Guns Magic",
             "E42–43 · Alzack’s whirlwind / E21 · Bisca’s lock.",
-            "Either focus: Z a curving shot at one foe, X a whirlwind down a lane."),
+            "Either focus. Move 1: a curving shot at one foe. Move 2: a whirlwind down a lane."),
     BEAST(
             Path.TRANSFORMATION,
             "Beast",
             "Elfman Strauss",
             "Caster · Beast Soul Take Over",
             "E24 · Iron Bull arm against Sol.",
-            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Mana, V to end."),
+            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Mana, {key:exit_form} to end."),
     DEMON(
             Path.TRANSFORMATION,
             "Demon",
             "Mirajane Strauss",
             "Caster · Satan Soul Take Over",
             "E45 · Mirajane faces Freed.",
-            "Move 2 enters Satan Soul (burns Mana, V to end). Move 1 then fires one Soul Extinctor."),
+            "Move 2 enters Satan Soul (burns Mana, {key:exit_form} to end). Move 1 then fires one Soul Extinctor."),
     CELESTIAL_SPIRIT(
             Path.HOLDER,
             "Celestial Spirit",
@@ -113,7 +113,7 @@ public enum School {
             "Lisanna Strauss",
             "Take Over · Animal Soul",
             "E96 · Lisanna springs back into fight.",
-            "Move 1: Cat lands a fast three-claw combo. Move 2: Penguin leaps and slams nearby foes. V exits early."),
+            "Move 1: Cat lands a fast three-claw combo. Move 2: Penguin leaps and slams nearby foes. {key:exit_form} exits early."),
     SEITH_MAGIC(
             Path.HOLDER,
             "Seith Magic",

@@ -19,7 +19,8 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "damage_reduction": 0.5,
-    "form_only": true
+    "form_only": true,
+    "technique": "repel"
   },
   "fx": {
     "preset": "arcaneguilds:frog_full_toxic_skin",

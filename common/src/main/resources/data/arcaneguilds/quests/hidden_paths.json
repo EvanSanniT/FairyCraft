@@ -29,7 +29,7 @@
         }
       ],
       "rewards": {
-        "jewel": 84,
+        "jewel": 24000,
         "scrolls": [
           "pool"
         ],
@@ -60,7 +60,7 @@
         }
       ],
       "rewards": {
-        "jewel": 108,
+        "jewel": 26000,
         "scrolls": [
           "pool"
         ],
@@ -91,7 +91,7 @@
         }
       ],
       "rewards": {
-        "jewel": 132,
+        "jewel": 27000,
         "scrolls": [
           "pool"
         ],
@@ -122,7 +122,7 @@
         }
       ],
       "rewards": {
-        "jewel": 172,
+        "jewel": 29000,
         "scrolls": [
           "pool"
         ],
@@ -153,7 +153,7 @@
         }
       ],
       "rewards": {
-        "jewel": 260,
+        "jewel": 32000,
         "scrolls": [
           "pool"
         ],
@@ -184,7 +184,7 @@
         }
       ],
       "rewards": {
-        "jewel": 364,
+        "jewel": 34500,
         "scrolls": [
           "pool"
         ],

@@ -9,8 +9,8 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 21,
-  "damage": 11,
+  "cooldown_ticks": 29,
+  "damage": 15,
   "range": 14,
   "radius": 3.5,
   "max_targets": 5,
@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:giant_palm",
+    "preset": "arcaneguilds:giant_knuckle_rain",
     "seal": "titan"
   },
   "element": "physical",

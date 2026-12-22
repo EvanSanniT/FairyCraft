@@ -7,8 +7,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 27,
+  "cost": 9,
+  "cooldown_ticks": 18,
   "damage": 14,
   "range": 6,
   "radius": 0,
@@ -21,7 +21,8 @@
     "launch_y": 0.15,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "technique": "flank"
   },
   "fx": {
     "seal": "script_magic",

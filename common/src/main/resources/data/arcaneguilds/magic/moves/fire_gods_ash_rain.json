@@ -22,7 +22,7 @@
     "burn_ticks": 35
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:fire_gods_ash_rain",
     "seal": "fire",
     "tint": "#211016",
     "ring_tint": "#D92A51"

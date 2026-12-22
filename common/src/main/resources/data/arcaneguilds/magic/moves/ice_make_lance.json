@@ -15,14 +15,15 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
+    "per_tick_fx": true,
     "slow_ticks": 40,
-    "slow_amp": 0
+    "speed": 2.65,
+    "type": "arcaneguilds:projectile",
+    "width": 0.27,
+    "technique": "pierce"
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:ice_make_lance",
     "seal": "ice_make"
   },
   "element": "ice",

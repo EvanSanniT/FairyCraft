@@ -19,7 +19,7 @@
     "damage_reduction": 0.25
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:poison_dragons_toxic_wall",
     "seal": "water",
     "tint": "#99C84E"
   },

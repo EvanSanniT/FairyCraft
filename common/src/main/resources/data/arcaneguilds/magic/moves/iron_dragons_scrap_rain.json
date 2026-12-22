@@ -21,7 +21,7 @@
     "armor_piercing": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_roar",
+    "preset": "arcaneguilds:iron_dragons_scrap_rain",
     "seal": "earth",
     "tint": "#A9B1C4"
   },

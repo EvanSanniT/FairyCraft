@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:double_lucy_kick",
     "seal": "celestial_spirit"
   },
   "element": "light",

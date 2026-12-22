@@ -18,7 +18,8 @@
   "behavior": {
     "type": "arcaneguilds:shield",
     "hits": 3,
-    "form_only": true
+    "form_only": true,
+    "technique": "fortify"
   },
   "fx": {
     "preset": "arcaneguilds:turtle_full_fortress",

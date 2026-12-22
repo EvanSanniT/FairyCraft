@@ -1,0 +1,35 @@
+{
+  "title": "Card Magic: Pair of Hearts",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "ally_radius": 10,
+    "duration_ticks": 34,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:aura",
+    "technique": "hearts"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_pair_of_hearts"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 2,
+  "cost": 4,
+  "damage": 0,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

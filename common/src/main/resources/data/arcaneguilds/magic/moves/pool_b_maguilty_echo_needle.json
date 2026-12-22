@@ -1,25 +1,28 @@
 {
-  "title": "Maguilty Echo Needle",
+  "title": "Maguilty Heartbeat",
   "school": "arcaneguilds:sensory_link",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "lane",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 13,
-  "range": 20,
+  "cost": 6,
+  "cooldown_ticks": 30,
+  "damage": 0,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.6,
-    "step412": true,
+    "duration_ticks": 60,
+    "heal_ally": true,
+    "heal_hp": 7,
     "ladder_rank": "B",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "self_effects": "regeneration:50:0",
+    "step412": true,
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "sensory_link",

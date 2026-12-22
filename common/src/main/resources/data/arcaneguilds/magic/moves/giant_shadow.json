@@ -9,8 +9,8 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 13,
+  "cooldown_ticks": 23,
+  "damage": 15,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
@@ -19,7 +19,7 @@
     "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_lash",
+    "preset": "arcaneguilds:giant_shadow",
     "seal": "titan"
   },
   "element": "physical",

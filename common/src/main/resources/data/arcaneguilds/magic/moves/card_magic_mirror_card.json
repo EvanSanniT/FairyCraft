@@ -21,7 +21,7 @@
     "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:card_magic_mirror_card",
     "seal": "card_magic"
   },
   "element": "fire",

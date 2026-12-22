@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
-  "damage": 11,
+  "cost": 6,
+  "cooldown_ticks": 36,
+  "damage": 14,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
@@ -22,7 +22,8 @@
     "slow_amp": 0,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "mark"
   },
   "fx": {
     "seal": "edolas_staves",

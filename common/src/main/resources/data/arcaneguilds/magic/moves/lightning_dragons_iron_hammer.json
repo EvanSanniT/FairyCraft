@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:lightning_dragons_iron_hammer",
     "seal": "lightning",
     "tint": "#F8D846"
   },

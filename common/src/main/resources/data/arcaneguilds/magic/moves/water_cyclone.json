@@ -22,7 +22,7 @@
     "duration_ticks": 16
   },
   "fx": {
-    "preset": "arcaneguilds:water_nebula",
+    "preset": "arcaneguilds:water_cyclone",
     "seal": "water"
   },
   "element": "water",

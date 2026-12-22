@@ -1,0 +1,36 @@
+{
+  "title": "Card Magic: Wild Suit",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "half_angle_deg": 46,
+    "knockback": 0.3,
+    "scroll_chest": "deep_chest",
+    "slow_ticks": 16,
+    "type": "arcaneguilds:cone",
+    "technique": "wild"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_wild_suit"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 2,
+  "cost": 4,
+  "damage": 12,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "cone",
+  "role": "aoe",
+  "range": 9,
+  "radius": 2,
+  "max_targets": 5
+}

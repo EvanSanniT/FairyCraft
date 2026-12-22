@@ -20,7 +20,7 @@
     "reflect": false
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_rescue",
+    "preset": "arcaneguilds:shadow_dragons_shade_wall",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#66429B"

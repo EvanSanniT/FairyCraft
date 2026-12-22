@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 7,
+  "cooldown_ticks": 24,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "technique": "pull"
   },
   "fx": {
     "seal": "titan",

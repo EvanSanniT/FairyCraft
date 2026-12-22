@@ -24,6 +24,19 @@ class QuestPaceTest {
         }
     }
 
+    /** Brad (Dec 21 2026): 100 J is 1 US dollar and a quest pays 200 to 500 dollars; the tutorial pays at its end. */
+    @Test
+    void everyQuestPaysTwoHundredToFiveHundredDollars() {
+        for (var q : CATALOG.quests().values()) {
+            if (CATALOG.chapter(q.chapter()).kind() == QuestCatalog.Kind.TUTORIAL) continue;
+            int pay = q.reward().jewel();
+            assertTrue(pay >= QuestRating.PAY_MIN && pay <= QuestRating.PAY_MAX, q.id() + " pays " + pay);
+        }
+        assertEquals(50_000, CATALOG.quests(CATALOG.chapter("how_it_works")).stream().mapToInt(q -> q.reward().jewel()).sum());
+        for (int rating = 0; rating <= QuestRating.MAX; rating++)
+            assertTrue(QuestRating.pay(rating) >= QuestRating.PAY_MIN && QuestRating.pay(rating) + 6_000 <= QuestRating.PAY_MAX);
+    }
+
     @Test
     void questGiversHaveDescriptiveTitles() {
         // Evan: bosses and NPCs get descriptive titles, never character names. A title is at least two words or a role.

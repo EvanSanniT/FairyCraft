@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 11,
-  "cooldown_ticks": 27,
+  "cost": 9,
+  "cooldown_ticks": 33,
   "damage": 14,
   "range": 22,
   "radius": 1.2,
@@ -24,7 +24,8 @@
     "per_tick_fx": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "relay"
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_linked_circles",

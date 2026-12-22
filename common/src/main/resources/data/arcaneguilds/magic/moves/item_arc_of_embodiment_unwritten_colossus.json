@@ -7,8 +7,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 19,
+  "cost": 13,
+  "cooldown_ticks": 10,
   "damage": 16,
   "range": 5,
   "radius": 0,
@@ -20,7 +20,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "slam"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_unwritten_colossus",

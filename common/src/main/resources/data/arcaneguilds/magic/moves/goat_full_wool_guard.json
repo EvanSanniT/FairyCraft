@@ -19,7 +19,8 @@
     "type": "arcaneguilds:wall",
     "kind": "rock_wall",
     "hits": 2,
-    "form_only": true
+    "form_only": true,
+    "technique": "soothe"
   },
   "fx": {
     "preset": "arcaneguilds:goat_full_wool_guard",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 9,
+  "cooldown_ticks": 17,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -23,7 +23,8 @@
     "width": 0.45,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "flank"
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_orbit_crossfire",

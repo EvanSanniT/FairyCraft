@@ -22,7 +22,7 @@
     "slow_amp": 0
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:ice_make_hammer",
     "seal": "ice_make"
   },
   "element": "ice",

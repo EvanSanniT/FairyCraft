@@ -133,6 +133,9 @@ jobs:
           FC_BENCH_POOLS412_REVIEW: ${{ (github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b') && '1' || '0' }}
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
           FC_BENCH_P6_SLAYERS: ${{ (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') && '1' || '0' }}
+          FC_BENCH_LOOKS: ${{ startsWith(github.head_ref || github.ref_name, 'magic/p4-looks-') && (github.head_ref || github.ref_name) || '' }}
+          FC_BENCH_LOOKS_BEAST: ${{ (github.ref_name == 'magic/p4-looks-beast' || github.head_ref == 'magic/p4-looks-beast') && '1' || '0' }}
+          FC_BENCH_LOOKS_SWORD_MAGIC: ${{ (github.ref_name == 'magic/p4-looks-sword_magic' || github.head_ref == 'magic/p4-looks-sword_magic') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 75m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
@@ -371,6 +374,20 @@ jobs:
             convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+      - name: HUD and school picker screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-hud' || github.head_ref == 'magic/p4-hud') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          ls menu/loadout-hud-hud-s*.png ledger/*.png 2>/dev/null || true
+          montage menu/loadout-hud-hud-s2.png menu/loadout-hud-hud-s3.png menu/loadout-hud-hud-s4.png -tile 1x3 -geometry 960x+4+4 "$RUNNER_TEMP/hud-scales.jpg" || true
+          if [ -f "$RUNNER_TEMP/hud-scales.jpg" ]; then
+            echo "=====FCIMG hud-scales====="; base64 -w0 "$RUNNER_TEMP/hud-scales.jpg"; echo; echo "=====END hud-scales====="
+          fi
+          for f in ledger/ledger-scale2-fire.png ledger/ledger-scale3-fire.png ledger/ledger-scale4-compact-details.png ledger/ledger-stat-sword.png ledger/ledger-stat-titan.png; do
+            [ -f "$f" ] || continue; n=$(basename $f .png)
+            convert "$f" -resize 960x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
       - name: Movement spells and new form screenshots
         if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.12b-playtest' || github.head_ref == 'magic/step-3.12b-playtest' || github.ref_name == 'magic/step-3.12b-polish' || github.head_ref == 'magic/step-3.12b-polish') }}
         run: |
@@ -423,6 +440,52 @@ jobs:
           school_sheet step41-fire purple_rain fire_blast blue_fire rainbow_fire_stink_flame lightning_flame_dragons_brilliant_flame
           school_sheet step41-gravity gravity_change undrawn_slice_kata flight_kata
           school_sheet step41-titan-takeover giant_stomp beast_arm_iron_bull bat_full_swarm alegria_full_carnival
+      - name: Phase 4 Part 7 look sheets
+        if: ${{ always() && matrix.loader == 'neoforge' && startsWith(github.head_ref || github.ref_name, 'magic/p4-looks-') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          # Release + impact of every captured spell, 8 spells a sheet.
+          files=()
+          for f in p7-looks/*-day-release.png; do
+            [ -f "$f" ] || continue
+            m=$(basename "$f" -day-release.png)
+            imp="p7-looks/$m-day-impact.png"
+            [ -f "$imp" ] || imp="$f"
+            files+=("$f" "$imp")
+          done
+          for ((i = 0; i < ${#files[@]}; i += 16)); do
+            page=$((i / 16))
+            montage "${files[@]:$i:16}" -tile 4x4 -geometry 320x180+2+2 -quality 80 "$RUNNER_TEMP/p7-looks-$page.jpg"
+            echo "=====FCIMG p7-looks-$page====="
+            base64 -w0 "$RUNNER_TEMP/p7-looks-$page.jpg"
+            echo
+            echo "=====END p7-looks-$page====="
+          done
+      - name: Phase 4 Part 7 Requip contact sheets
+        if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-looks-sword_magic' || github.head_ref == 'magic/p4-looks-sword_magic') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          # Phase 4 Part 7: Requip (sword_magic), release + impact pairs, 8 spells (16 tiles) per sheet.
+          files=()
+          for f in $(ls p7-sword-magic/*-day-release.png 2>/dev/null | sort); do
+            m=$(basename "$f" -day-release.png)
+            files+=("$f")
+            imp="p7-sword-magic/$m-day-impact.png"
+            [ -f "$imp" ] && files+=("$imp") || files+=("$f")
+          done
+          [ "${#files[@]}" -gt 0 ] || exit 0
+          page=0
+          i=0
+          while [ "$i" -lt "${#files[@]}" ]; do
+            chunk=("${files[@]:$i:16}")
+            montage "${chunk[@]}" -tile 4x4 -geometry 320x180+2+2 -quality 80 "$RUNNER_TEMP/p7-requip-$page.jpg"
+            echo "=====FCIMG p7-requip-$page====="
+            base64 -w0 "$RUNNER_TEMP/p7-requip-$page.jpg"
+            echo
+            echo "=====END p7-requip-$page====="
+            i=$((i + 16))
+            page=$((page + 1))
+          done
       - name: Phase 4 Part 6 Slayer screenshots
         if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') }}
         run: |
@@ -437,6 +500,28 @@ jobs:
             done
             montage "${files[@]}" -tile 2x -geometry 640x360+2+2 -quality 82 "$RUNNER_TEMP/p6-$m.jpg"
             echo "=====FCIMG p6-$m====="; base64 -w0 "$RUNNER_TEMP/p6-$m.jpg"; echo; echo "=====END p6-$m====="
+          done
+      - name: Phase 4 Part 7 Beast contact sheets
+        if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-looks-beast' || github.head_ref == 'magic/p4-looks-beast') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          files=()
+          for f in $(ls p7-beast/*-day-release.png 2>/dev/null | sort); do
+            m=$(basename "$f" -day-release.png)
+            files+=("$f")
+            imp="p7-beast/$m-day-impact.png"
+            [ -f "$imp" ] && files+=("$imp")
+          done
+          page=0; i=0
+          while [ "$i" -lt "${#files[@]}" ]; do
+            chunk=("${files[@]:$i:16}")
+            montage "${chunk[@]}" -tile 4x4 -geometry 320x180+2+2 -quality 80 "$RUNNER_TEMP/p7-beast-$page.jpg"
+            echo "=====FCIMG p7-beast-$page====="
+            base64 -w0 "$RUNNER_TEMP/p7-beast-$page.jpg"
+            echo
+            echo "=====END p7-beast-$page====="
+            page=$((page + 1))
+            i=$((i + 16))
           done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' || github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids') }}

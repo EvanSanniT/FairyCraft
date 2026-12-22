@@ -22,11 +22,20 @@ public final class Jewels {
 
     public static final String MOD_ID = "jeweleconomy";
 
+    /** GameTests run without Jewel Economy: they can stand in a plain map for its bank. Null in play. */
+    private static java.util.Map<UUID, Long> testBank;
+
+    /** Uses {@code ledger} as everyone's bank (GameTests), or the real money again with null. */
+    public static void useTestBank(java.util.Map<UUID, Long> ledger) {
+        testBank = ledger;
+    }
+
     private static boolean looked;
     private static Method getM, takeM, giveM;
     private static Object bankW, purseW;
 
     private static synchronized boolean economy() {
+        if (testBank != null) return true;
         if (!looked) {
             looked = true;
             try {
@@ -70,16 +79,41 @@ public final class Jewels {
         }
     }
 
+    /** "50,000 Jewel", for reward lines. */
+    public static String amount(long n) {
+        return String.format(java.util.Locale.ROOT, "%,d Jewel", n);
+    }
+
+    /** {@link #balance(MinecraftServer, UUID)} for a player who is here. */
+    public static long balance(ServerPlayer p) {
+        return economy() ? balance(p.server, p.getUUID()) : PlayerStore.INSTANCE.magic(p).jewel();
+    }
+
     /** What a player can spend: bank plus purse, or their FairyCraft wallet (0 if offline and no Jewel Economy). */
     public static long balance(MinecraftServer server, UUID id) {
+        if (testBank != null) return testBank.getOrDefault(id, 0L);
         if (economy()) return get(server, id, bankW) + get(server, id, purseW);
         ServerPlayer p = server.getPlayerList().getPlayer(id);
         return p == null ? 0 : PlayerStore.INSTANCE.magic(p).jewel();
     }
 
+    /** {@link #charge(MinecraftServer, UUID, long, String)} for a player who is here. */
+    public static boolean charge(ServerPlayer p, long amount, String reason) {
+        if (economy()) return charge(p.server, p.getUUID(), amount, reason);
+        var magic = PlayerStore.INSTANCE.magic(p);
+        if (!magic.spendJewel(amount)) return false;
+        PlayerStore.INSTANCE.setMagic(p, magic);
+        return true;
+    }
+
     /** Takes {@code amount} if the player has it all (bank first, then purse). False, and nothing taken, if not. */
     public static boolean charge(MinecraftServer server, UUID id, long amount, String reason) {
         if (amount <= 0) return amount == 0;
+        if (testBank != null) {
+            if (balance(server, id) < amount) return false;
+            testBank.merge(id, -amount, Long::sum);
+            return true;
+        }
         if (economy()) {
             long bank = get(server, id, bankW), purse = get(server, id, purseW);
             if (bank + purse < amount) return false;
@@ -101,9 +135,25 @@ public final class Jewels {
         return true;
     }
 
+    /** Pays a player who is here: into their Jewel Economy bank, or the FairyCraft wallet without that mod. */
+    public static void pay(ServerPlayer p, long amount, String reason) {
+        if (amount <= 0) return;
+        if (economy()) pay(p.server, p.getUUID(), amount, reason);
+        else {
+            var magic = PlayerStore.INSTANCE.magic(p);
+            magic.earnJewel((int) Math.min(Integer.MAX_VALUE, amount));
+            PlayerStore.INSTANCE.setMagic(p, magic);
+        }
+        ModNetwork.sync(p);
+    }
+
     /** Pays {@code amount} to a player's bank (or wallet). Money for someone offline without Jewel Economy waits. */
     public static void pay(MinecraftServer server, UUID id, long amount, String reason) {
         if (amount <= 0) return;
+        if (testBank != null) {
+            testBank.merge(id, amount, Long::sum);
+            return;
+        }
         if (economy()) {
             if (call(giveM, server, id, bankW, amount, reason)) return;
         } else {
@@ -126,8 +176,24 @@ public final class Jewels {
         LandData.get(server).owe(id, amount);
     }
 
+    /**
+     * Quests, jobs and armour used FairyCraft's own wallet before they moved to Jewel Economy. Whatever is left in it
+     * goes to the player's bank, one for one, so nobody loses Jewels they can no longer spend.
+     */
+    public static void moveWallet(ServerPlayer p) {
+        if (!economy()) return;
+        var magic = PlayerStore.INSTANCE.magic(p);
+        int left = magic.jewel();
+        if (left <= 0 || !magic.spendJewel(left)) return;
+        PlayerStore.INSTANCE.setMagic(p, magic);
+        pay(p.server, p.getUUID(), left, "FairyCraft: old mage wallet");
+        p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Your old mage wallet (" + amount(left)
+                + ") was moved to your bank.").withStyle(net.minecraft.ChatFormatting.GOLD));
+    }
+
     /** Pays out anything owed to a player who just logged in. */
     public static void login(ServerPlayer p) {
+        moveWallet(p);
         long owed = LandData.get(p.server).takeOwed(p.getUUID());
         if (owed > 0) {
             pay(p.server, p.getUUID(), owed, "FairyCraft: owed while offline");

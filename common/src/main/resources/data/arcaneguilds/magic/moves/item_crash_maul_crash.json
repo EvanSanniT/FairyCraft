@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 6,
-  "cooldown_ticks": 17,
+  "cost": 11,
+  "cooldown_ticks": 10,
   "damage": 12,
   "range": 5,
   "radius": 0,
@@ -21,7 +21,8 @@
     "break_guard": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "slam"
   },
   "fx": {
     "preset": "arcaneguilds:item_crash_maul_crash",

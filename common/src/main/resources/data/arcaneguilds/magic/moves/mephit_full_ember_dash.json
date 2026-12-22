@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 7,
-  "cooldown_ticks": 25,
+  "cost": 9,
+  "cooldown_ticks": 19,
   "damage": 11,
   "range": 12,
   "radius": 0,
@@ -20,7 +20,8 @@
     "width": 0.7,
     "stop_offset": 1.3,
     "burn_ticks": 30,
-    "form_only": true
+    "form_only": true,
+    "technique": "trail"
   },
   "fx": {
     "preset": "arcaneguilds:mephit_full_ember_dash",

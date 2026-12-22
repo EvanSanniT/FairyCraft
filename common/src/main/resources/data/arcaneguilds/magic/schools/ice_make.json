@@ -25,7 +25,19 @@
     "arcaneguilds:pool_b_ice_make_crescent_blades",
     "arcaneguilds:pool_b_ice_make_heavy_knights",
     "arcaneguilds:pool_b_ice_make_death_scythe",
-    "arcaneguilds:pool_b_ice_make_gungnir"
+    "arcaneguilds:pool_b_ice_make_gungnir",
+    "arcaneguilds:pool_p8_ice_make_wall",
+    "arcaneguilds:pool_p8_ice_make_rampart",
+    "arcaneguilds:pool_p8_ice_make_clone",
+    "arcaneguilds:pool_p8_ice_make_fishnet",
+    "arcaneguilds:pool_p8_ice_make_saucer",
+    "arcaneguilds:pool_p8_ice_make_knuckle",
+    "arcaneguilds:pool_p8_ice_make_cannon",
+    "arcaneguilds:pool_p8_ice_make_mouse",
+    "arcaneguilds:pool_p8_ice_make_snow_tiger",
+    "arcaneguilds:pool_p8_ice_make_hedgehog",
+    "arcaneguilds:pool_p8_ice_make_titan_feet",
+    "arcaneguilds:pool_p8_ice_make_diamond_cage"
   ],
   "grows": {
     "arcaneguilds:ice_make_lance": "arcaneguilds:ice_make_eagle",

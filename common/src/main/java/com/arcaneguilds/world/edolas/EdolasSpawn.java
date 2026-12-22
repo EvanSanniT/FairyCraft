@@ -1,5 +1,7 @@
 package com.arcaneguilds.world.edolas;
 
+import com.arcaneguilds.world.edolas.warp.WarpLimiter;
+import com.arcaneguilds.world.edolas.warp.WarpRules;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,12 +23,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * E1.5: getting home. {@code /spawn} in Edolas takes you to the Overworld spawn after a 5-second
- * warm-up (cancelled by moving or being hurt). It's blocked within 15 seconds of a fight and has a
- * 60-second cooldown. Dying in Edolas brings you back at the Edolas arrival point, not your bed.
+ * E1.5: getting home. {@code /spawn} takes you to the Overworld spawn from Earth Land, Edolas or the Sky
+ * Bank after a 3-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
+ * of a fight. There is no cooldown unless warps are spammed ({@link WarpLimiter}). Dying in Edolas brings you
+ * back at the Edolas arrival point, not your bed.
  */
 public final class EdolasSpawn {
-    public static final int WARMUP_TICKS = 5 * 20, COMBAT_TICKS = 15 * 20, COOLDOWN_TICKS = 60 * 20;
+    public static final int WARMUP_TICKS = 3 * 20, COMBAT_TICKS = 15 * 20;
     /** How far you may drift during the warm-up (looking around is fine, walking is not). */
     public static final double MOVE_TOLERANCE = 0.5;
 
@@ -39,7 +42,7 @@ public final class EdolasSpawn {
             return switch (to) {
                 case EDOLAS -> Edolas.contains(p);
                 case BANK -> com.arcaneguilds.world.bank.SkyBank.at(p);
-                case HOME -> !Edolas.contains(p) && !com.arcaneguilds.world.bank.SkyBank.at(p);
+                case HOME -> false;  // /spawn also works from elsewhere in the Overworld
             };
         }
 
@@ -57,7 +60,8 @@ public final class EdolasSpawn {
     }
 
     private static final Map<UUID, Warmup> warmups = new HashMap<>();
-    private static final Map<UUID, Long> lastCombat = new HashMap<>(), readyAt = new HashMap<>();
+    private static final Map<UUID, Long> lastCombat = new HashMap<>();
+    private static final Map<UUID, WarpLimiter> limiters = new HashMap<>();
     private static final Set<UUID> diedInEdolas = new HashSet<>(), respawning = new HashSet<>();
 
     private EdolasSpawn() {}
@@ -74,18 +78,12 @@ public final class EdolasSpawn {
         dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
         dispatcher.register(Commands.literal("warp")
                 .executes(c -> listWarps(c.getSource().getPlayerOrException()))
-                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EDOLAS)
+                .then(Commands.literal(WarpRules.EDOLAS)
                         .executes(c -> warpEdolas(c.getSource().getPlayerOrException())))
-                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.BANK)
+                .then(Commands.literal(WarpRules.BANK)
                         .executes(c -> warpBank(c.getSource().getPlayerOrException())))
-                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EARTHLAND).executes(c -> {
-                    var p = c.getSource().getPlayerOrException();
-                    if (!Edolas.contains(p)) {
-                        bar(p, com.arcaneguilds.world.edolas.warp.WarpRules.AWAY);
-                        return 0;
-                    }
-                    return spawn(p);
-                })));
+                .then(Commands.literal(WarpRules.EARTHLAND)
+                        .executes(c -> spawn(c.getSource().getPlayerOrException()))));
         dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
                 .then(AnimaGate.command())
                 .then(Commands.literal("warp")
@@ -161,18 +159,27 @@ public final class EdolasSpawn {
                         })));
     }
 
-    /** Why /spawn can't start right now, or null if it can. It works from Edolas and from the Sky Bank. */
+    /** Why /spawn can't start right now, or null if it can. It works from anywhere in the Overworld and from Edolas. */
     public static String refusal(ServerPlayer p) {
-        if (!Edolas.contains(p) && !com.arcaneguilds.world.bank.SkyBank.at(p))
-            return "Use /spawn from Edolas or the Sky Bank to return to spawn.";
-        long time = now(p.server);
-        if (warmups.containsKey(p.getUUID())) return "You're already on your way.";
+        return WarpRules.spawn(p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD || Edolas.contains(p),
+                com.arcaneguilds.magic.PracticeArena.active(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor(p));
+    }
+
+    /** Ticks until this player's last fight stops blocking travel (0 or less: none). */
+    private static long combatLeft(ServerPlayer p) {
         Long fought = lastCombat.get(p.getUUID());
-        if (fought != null && time - fought < COMBAT_TICKS)
-            return "You can't leave during a fight (" + secs(COMBAT_TICKS - (time - fought)) + "s).";
-        Long ready = readyAt.get(p.getUUID());
-        if (ready != null && time < ready) return "/spawn is recharging (" + secs(ready - time) + "s).";
-        return null;
+        return fought == null ? 0 : COMBAT_TICKS - (now(p.server) - fought);
+    }
+
+    /** Ticks until a player who spammed warps may warp again (0: now). */
+    private static long blockedFor(ServerPlayer p) {
+        var limiter = limiters.get(p.getUUID());
+        return limiter == null ? 0 : limiter.blockedFor(now(p.server));
+    }
+
+    /** Counts a typed warp command towards the spam limit, whether or not it then goes ahead. */
+    private static void attempt(ServerPlayer p) {
+        limiters.computeIfAbsent(p.getUUID(), id -> new WarpLimiter()).attempt(now(p.server));
     }
 
     private static long secs(long ticks) {
@@ -180,6 +187,7 @@ public final class EdolasSpawn {
     }
 
     public static int spawn(ServerPlayer p) {
+        attempt(p);
         String no = refusal(p);
         if (no != null) {
             bar(p, no);
@@ -198,10 +206,10 @@ public final class EdolasSpawn {
     }
 
     private static int listWarps(ServerPlayer p) {
-        String edolas = edolasRefusal(p);
+        String edolas = edolasRefusal(p), home = refusal(p);
         p.sendSystemMessage(Component.literal("Warps:"));
         p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
-        p.sendSystemMessage(Component.literal(" /warp earthland - " + (Edolas.contains(p) ? "same as /spawn" : "you're here")));
+        p.sendSystemMessage(Component.literal(" /warp earthland - " + (home == null ? "ready (same as /spawn)" : home)));
         String bank = bankRefusal(p);
         p.sendSystemMessage(Component.literal(" /warp bank - " + (bank == null ? "ready" : bank)));
         return 1;
@@ -209,18 +217,19 @@ public final class EdolasSpawn {
 
     /** E4.5: why /warp edolas can't start right now, or null if it can. */
     public static String edolasRefusal(ServerPlayer p) {
-        long time = now(p.server);
-        Long fought = lastCombat.get(p.getUUID());
-        Long ready = readyAt.get(p.getUUID());
-        return com.arcaneguilds.world.edolas.warp.WarpRules.edolas(
-                Edolas.contains(p), EdolasData.get(p.server).warpOpen(), p.hasPermissions(2),
-                AnimaGate.refusal(p, false), warmups.containsKey(p.getUUID()),
-                fought == null ? 0 : COMBAT_TICKS - (time - fought),
-                ready == null ? 0 : ready - time);
+        return edolasRefusal(p, blockedFor(p));
     }
 
-    /** /warp edolas: the Anima Gate from anywhere, after a 5-second warm-up. */
+    private static String edolasRefusal(ServerPlayer p, long blockedFor) {
+        return WarpRules.edolas(
+                Edolas.contains(p), EdolasData.get(p.server).warpOpen(), p.hasPermissions(2),
+                AnimaGate.refusal(p, false), warmups.containsKey(p.getUUID()),
+                combatLeft(p), blockedFor);
+    }
+
+    /** /warp edolas: the Anima Gate from anywhere, after a 3-second warm-up. */
     public static int warpEdolas(ServerPlayer p) {
+        attempt(p);
         String no = edolasRefusal(p);
         if (no != null) {
             bar(p, no);
@@ -234,18 +243,19 @@ public final class EdolasSpawn {
 
     /** Why /warp bank can't start right now, or null if it can. */
     public static String bankRefusal(ServerPlayer p) {
-        long time = now(p.server);
-        Long fought = lastCombat.get(p.getUUID());
-        Long ready = readyAt.get(p.getUUID());
-        return com.arcaneguilds.world.edolas.warp.WarpRules.bank(
-                com.arcaneguilds.world.bank.SkyBank.built(p.server), p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
-                com.arcaneguilds.world.bank.SkyBank.at(p), warmups.containsKey(p.getUUID()),
-                fought == null ? 0 : COMBAT_TICKS - (time - fought),
-                ready == null ? 0 : ready - time);
+        return bankRefusal(p, blockedFor(p));
     }
 
-    /** /warp bank: the Sky Bank's arrival plaza, after a 5-second warm-up. */
+    private static String bankRefusal(ServerPlayer p, long blockedFor) {
+        return WarpRules.bank(
+                com.arcaneguilds.world.bank.SkyBank.built(p.server), p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
+                com.arcaneguilds.world.bank.SkyBank.at(p), warmups.containsKey(p.getUUID()),
+                combatLeft(p), blockedFor);
+    }
+
+    /** /warp bank: the Sky Bank's arrival plaza, after a 3-second warm-up. */
     public static int warpBank(ServerPlayer p) {
+        attempt(p);
         String no = bankRefusal(p);
         if (no != null) {
             bar(p, no);
@@ -297,7 +307,9 @@ public final class EdolasSpawn {
     /** The Overworld world spawn, standing on the ground. */
     public static BlockPos destination(MinecraftServer server) {
         var overworld = server.overworld();
-        return overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos());
+        var spawn = overworld.getSharedSpawnPos();
+        overworld.getChunkAt(spawn);  // the ground height of an unloaded chunk reads as the bottom of the world
+        return overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
     }
 
     /** Sends a player home now (the guild hall's return ring): same place as /spawn, no warm-up. */
@@ -308,35 +320,36 @@ public final class EdolasSpawn {
 
     private static void warpNow(ServerPlayer p) {
         // Staff may have closed the warp, or the gate may have been locked, during the warm-up.
-        String no = edolasRefusal(p);
+        // The spam limit only stops new warps, not one already under way.
+        String no = edolasRefusal(p, 0);
         if (no != null) {
             bar(p, no);
             return;
         }
         bar(p, "");
-        if (AnimaGate.enter(p)) readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+        AnimaGate.enter(p);
     }
 
     private static void bankNow(ServerPlayer p) {
         // the warm-up only blocked the warp; check the rest again (built, still in the Overworld)
-        String no = bankRefusal(p);
+        String no = bankRefusal(p, 0);
         if (no != null) {
             bar(p, no);
             return;
         }
         bar(p, "");
         if (com.arcaneguilds.world.bank.SkyBank.arrive(p)) {
-            readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
             p.sendSystemMessage(Component.literal("Welcome to the Sky Bank. Tellers are inside; the lodestone on the plaza takes you back."));
         }
     }
 
     private static void home(ServerPlayer p) {
+        boolean fromEdolas = Edolas.contains(p);
         var to = destination(p.server);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
-        readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+        p.resetFallDistance();
         bar(p, ""); // clear the countdown
-        p.sendSystemMessage(Component.literal("You're back in Earth Land."));
+        p.sendSystemMessage(Component.literal(fromEdolas ? "You're back in Earth Land." : "You're back at spawn."));
     }
 
     /** Whether the player has exchanged a hit with a hostile mob or another player recently. */
@@ -345,7 +358,7 @@ public final class EdolasSpawn {
         return fought != null && now(player.server) - fought < ticks;
     }
 
-    /** Hooked to LIVING_HURT: being hurt cancels a warm-up, and fights with players or hostiles block /spawn. */
+    /** Hooked to LIVING_HURT: being hurt or fighting cancels a warm-up, and fights with players or hostiles block warps. */
     public static void hurt(LivingEntity victim, DamageSource source) {
         if (victim.level().isClientSide) return;
         var attacker = source.getEntity();
@@ -354,8 +367,11 @@ public final class EdolasSpawn {
             if (w != null) bar(p, w.what() + " cancelled: you were hurt.");
             if (attacker instanceof Player || attacker instanceof Enemy) lastCombat.put(p.getUUID(), now(p.server));
         }
-        if (attacker instanceof ServerPlayer p && (victim instanceof Player || victim instanceof Enemy))
+        if (attacker instanceof ServerPlayer p && (victim instanceof Player || victim instanceof Enemy)) {
+            var w = warmups.remove(p.getUUID());
+            if (w != null) bar(p, w.what() + " cancelled: you're in a fight.");
             lastCombat.put(p.getUUID(), now(p.server));
+        }
     }
 
     /** Hooked to LIVING_DEATH. */
@@ -388,7 +404,7 @@ public final class EdolasSpawn {
     public static void reset() {
         warmups.clear();
         lastCombat.clear();
-        readyAt.clear();
+        limiters.clear();
         diedInEdolas.clear();
         respawning.clear();
         AnimaGate.reset();
@@ -396,10 +412,10 @@ public final class EdolasSpawn {
         com.arcaneguilds.world.edolas.hall.GuildHall.reset();
     }
 
-    /** For GameTests: forget this player's fight and cooldown timers. */
+    /** For GameTests: forget this player's fight timer and warp attempts. */
     public static void clearTimers(ServerPlayer p) {
         lastCombat.remove(p.getUUID());
-        readyAt.remove(p.getUUID());
+        limiters.remove(p.getUUID());
         warmups.remove(p.getUUID());
     }
 }

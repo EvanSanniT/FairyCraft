@@ -21,7 +21,8 @@
     "self_effects": "slow_falling:80:0",
     "projectile_cut": 0.5,
     "form_only": true,
-    "damage_reduction": 0.23
+    "damage_reduction": 0.23,
+    "technique": "float"
   },
   "fx": {
     "preset": "arcaneguilds:wisp_full_drift_veil",

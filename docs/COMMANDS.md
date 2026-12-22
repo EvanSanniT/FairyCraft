@@ -38,6 +38,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
+| `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
 | `/guild claim` | Shows the price of the chunk you stand in and outlines it (leader). |
 | `/guild claim confirm` | Buys that chunk with your Jewels (within 30 s, standing in it). |
@@ -71,9 +72,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port deliver` | Delivers the crew's report at the lectern. |
 | `/port cancel` | Clears the contract (captain or leader). |
 | `/port status` | The current objective. |
-| `/port escort` | Takes the escort contract (12 Jewel). |
-| `/port retrieval` | Takes the mansion retrieval contract (16 Jewel). |
-| `/port warden` | Takes the island boss contract (24 Jewel). |
+| `/port escort` | Takes the escort contract (25,000 Jewel). |
+| `/port retrieval` | Takes the mansion retrieval contract (32,000 Jewel). |
+| `/port warden` | Takes the island boss contract (40,000 Jewel). |
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
@@ -84,7 +85,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty list` | The 10 most wanted players and their bounties. |
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
-| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
+| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
 | `/ah` | The auction house: buy what other players are selling. Tabs filter by item type; the hopper sorts by newest, price, price per item, item type or ending soon. A click asks before it buys. |
 | `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time. |
 | `/ah sell <price> <count>` | Sells only that many of the held stack; the price is for the lot. |
@@ -93,7 +94,16 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/ah help` | These commands in chat. |
 | `/ah sell` | Says how to sell. |
 | `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
-| `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
+| `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
+| `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
+| `/guide guilds` | Joining or founding a guild, and guild jobs. |
+| `/guide money` | Earning and spending Jewels. |
+| `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
+| `/guide tutorial` | Repeats your current tutorial step, or starts the next lesson when no Guild Trainer has been placed. New mages start it by themselves; finishing it pays 50,000 Jewel. |
+| `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
+| `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
+| `/stats <player>` | The same for another player. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
@@ -202,10 +212,10 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
-| `/warp edolas` | Goes to Edolas after a 5-second warm-up. Moving or being hurt cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight; shares the 60 s cooldown with `/spawn`. Staff skip the unlock. |
-| `/warp earthland` | The same as `/spawn`, from Edolas. |
-| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 5-second warm-up, from anywhere in the Overworld. Same fight block and cooldown as the other warps. |
-| `/spawn` | From Edolas or the Sky Bank, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
+| `/warp edolas` | Goes to Edolas after a 3-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. No cooldown, but after 15 warp commands (including `/spawn`) in a minute the next one starts a 60 s wait. Staff skip the unlock. |
+| `/warp earthland` | The same as `/spawn`. |
+| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 3-second warm-up, from anywhere in the Overworld. Same fight block and spam limit as the other warps. |
+| `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 3-second warm-up. Same fight block and spam limit as the other warps. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
@@ -366,9 +376,11 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc cosmetic give <player> <cosmetic>` | Unlocks a cosmetic (`all` for every cosmetic) for testing. |
 | `/fc cosmetic list` | Lists your unlocked Wardrobe cosmetics. |
 | `/fc cosmetic list <player>` | Lists a player's unlocked Wardrobe cosmetics. |
+| `/fc stats <player>` | Shows a player's school, level, prestige, Second Origin, mastery stars, top 4 spells, and duel record. |
 | `/fc stats get <player>` | A player's stat points. |
 | `/fc stats set <player> <stat> <points>` | Sets a stat. |
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
+| `/fc top <board>` | Shows the cached top-10 server leaderboard (`level`, `prestige`, `mastery`, `bosses`, or `duels`). |
 | `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
@@ -388,7 +400,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc event status` | Staff: the running world event, its wave, foes left and helpers. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
 | `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. |
-| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel. |
+| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |
 | `/fc reward <players> scroll <id>` | Staff and FTB Quests: a spell scroll (a move id, or `pool` for a random older scroll of their school). |
 | `/fc reward <players> cache <id>` | Staff and FTB Quests: an Armour Cache of that rarity. |
 | `/fc reward <players> satchel <id>` | Staff and FTB Quests: a Magic Item Satchel of that rarity. |

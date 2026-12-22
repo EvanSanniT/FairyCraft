@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "reel"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_architects_grasp",

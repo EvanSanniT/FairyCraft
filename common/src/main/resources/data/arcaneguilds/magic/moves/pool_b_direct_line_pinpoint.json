@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 21,
+  "cost": 6,
+  "cooldown_ticks": 35,
   "damage": 3,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "effects": "weakness:100:0,slowness:100:1",
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "technique": "mark"
   },
   "fx": {
     "seal": "teleport",

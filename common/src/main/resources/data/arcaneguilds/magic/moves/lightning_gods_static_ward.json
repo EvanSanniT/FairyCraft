@@ -21,7 +21,7 @@
     "shock_melee": 3
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_armour",
+    "preset": "arcaneguilds:lightning_gods_static_ward",
     "seal": "lightning",
     "tint": "#1B1528",
     "ring_tint": "#9A6FD1"

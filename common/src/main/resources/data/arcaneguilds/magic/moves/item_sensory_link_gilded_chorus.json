@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 7,
-  "cooldown_ticks": 19,
+  "cost": 13,
+  "cooldown_ticks": 10,
   "damage": 13,
   "range": 20,
   "radius": 0,
@@ -19,7 +19,8 @@
     "width": 0.6,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "rally"
   },
   "fx": {
     "preset": "arcaneguilds:item_sensory_link_gilded_chorus",

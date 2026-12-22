@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "dive"
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_archenemy_falling_crescent",

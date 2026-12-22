@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
+  "cost": 11,
+  "cooldown_ticks": 15,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -22,7 +22,8 @@
     "slow_amp": 1,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "repel"
   },
   "fx": {
     "preset": "arcaneguilds:item_lightning_static_feedback",

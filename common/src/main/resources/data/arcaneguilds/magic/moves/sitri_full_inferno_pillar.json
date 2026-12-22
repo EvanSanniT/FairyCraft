@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
+  "cost": 11,
+  "cooldown_ticks": 18,
   "damage": 11.5,
   "range": 14,
   "radius": 3.0,
@@ -20,7 +20,8 @@
     "delay_ticks": 12,
     "duration_ticks": 24,
     "burn_ticks": 60,
-    "form_only": true
+    "form_only": true,
+    "technique": "lift"
   },
   "fx": {
     "preset": "arcaneguilds:sitri_full_inferno_pillar",

@@ -23,7 +23,7 @@
     "duration_ticks": 18
   },
   "fx": {
-    "preset": "arcaneguilds:the_prayers_fountain",
+    "preset": "arcaneguilds:heavenly_body_orbit",
     "seal": "heavenly_body"
   },
   "element": "celestial",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 42,
+  "cost": 9,
+  "cooldown_ticks": 36,
   "damage": 16,
   "range": 24,
   "radius": 0,
@@ -23,7 +23,8 @@
     "slow_ticks": 40,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "technique": "flank"
   },
   "fx": {
     "seal": "teleport",

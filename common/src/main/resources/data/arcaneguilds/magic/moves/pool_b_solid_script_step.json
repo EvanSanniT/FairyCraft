@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 7,
+  "cooldown_ticks": 24,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "vault"
   },
   "fx": {
     "seal": "solid_script",

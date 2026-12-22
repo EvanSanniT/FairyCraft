@@ -21,7 +21,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:trinity_sword",
+    "preset": "arcaneguilds:iron_shadow_dragons_sinking_blade",
     "seal": "earth",
     "tint": "#4A4A5E",
     "ring_tint": "#66429B"

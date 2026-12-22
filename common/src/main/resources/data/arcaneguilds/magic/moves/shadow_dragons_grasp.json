@@ -22,7 +22,7 @@
     "break_guard": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:shadow_dragons_grasp",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#EDD7FF"

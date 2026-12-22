@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 21,
-  "damage": 4,
+  "cost": 11,
+  "cooldown_ticks": 22,
+  "damage": 6,
   "range": 18,
   "radius": 0,
   "max_targets": 1,
@@ -24,7 +24,8 @@
     "slow_ticks": 20,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "ground"
   },
   "fx": {
     "seal": "sensory_link",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 11,
+  "cooldown_ticks": 15,
   "damage": 0,
   "range": 16,
   "radius": 3.0,
@@ -20,10 +20,11 @@
     "area_radius": 3.0,
     "fx_height": 7.0,
     "duration_ticks": 20,
-    "effects": "blindness:60:0,nausea:100:0"
+    "effects": "blindness:60:0,nausea:100:0",
+    "technique": "repel"
   },
   "fx": {
-    "preset": "arcaneguilds:sacred_song",
+    "preset": "arcaneguilds:staff_sweep",
     "seal": "edolas_staves"
   },
   "element": "arcane",

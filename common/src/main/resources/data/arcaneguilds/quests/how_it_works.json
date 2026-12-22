@@ -3,37 +3,146 @@
   "kind": "tutorial",
   "order": 0,
   "rating": 1,
-  "summary": "The Guild Trainer walks you through casting, fighting and the Quest Book.",
+  "summary": "Learn by doing: casting, dodging, a real fight and the Quest Book. Finishing it pays 50,000 Jewel.",
   "quests": [
     {
-      "id": "first_spells", "title": "First Spells", "giver": "guild_trainer", "turn_in": "guild_trainer",
-      "summary": "Pick a move with Shift and the scroll wheel, then cast it with R.",
-      "start": "Show me what your magic can do. Pick a move with Shift and scroll, cast it with R, and land five hits on anything.",
+      "id": "first_spells",
+      "title": "First Spells",
+      "giver": "guild_trainer",
+      "turn_in": "guild_trainer",
+      "summary": "Pick a spell with {key:sneak} and the scroll wheel, then cast it with {key:cast}.",
+      "start": "Show me what your magic can do. I'll put up a target for you.",
       "done": "Good. Every school casts like that: the second move is your area or guard spell.",
-      "x": 0, "y": 0,
-      "tasks": [{"type": "hit", "count": 5, "text": "Land 5 spells (Shift + scroll picks, R casts)"}],
-      "rewards": {"xp": 120, "jewel": 50}
+      "x": 0,
+      "y": 0,
+      "tasks": [
+        {
+          "type": "action",
+          "target": "pick_spell",
+          "count": 1,
+          "text": "Hold {key:sneak} and scroll to pick another spell"
+        },
+        {
+          "type": "action",
+          "target": "cast_spell",
+          "count": 1,
+          "text": "Press {key:cast} to cast it"
+        },
+        {
+          "type": "hit",
+          "target": "minecraft:husk",
+          "name": "Practice Target",
+          "count": 5,
+          "text": "Look at the glowing target and hit it with 5 spells ({key:cast})"
+        }
+      ],
+      "rewards": {
+        "xp": 120
+      }
     },
     {
-      "id": "real_fight", "title": "A Real Fight", "giver": "guild_trainer", "turn_in": "guild_trainer",
-      "requires": ["first_spells"],
-      "summary": "Beat the training foes the Trainer sends at you. Dash with C if they get close.",
-      "start": "Targets don't hit back. These will. Use C to dash out of reach.",
+      "id": "mage_basics",
+      "title": "Mana and Footwork",
+      "giver": "guild_trainer",
+      "turn_in": "guild_trainer",
+      "requires": [
+        "first_spells"
+      ],
+      "summary": "Dodge with {key:dodge_key}, then hold {key:charge_mana_hold} on the ground to charge your Mana back.",
+      "start": "Spells cost Mana and foes swing back. Dodge and attacks pass through you for a moment. Stand still and charge to get your Mana back.",
+      "done": "Dodge, charge, cast. From Rank C your dodge goes further, and at Prestige II, {key:movement_form} gives you a movement form.",
+      "x": 1,
+      "y": 0,
+      "tasks": [
+        {
+          "type": "action",
+          "target": "dodge",
+          "count": 3,
+          "text": "Press {key:dodge_key} to dodge, 3 times"
+        },
+        {
+          "type": "action",
+          "target": "charge_mana",
+          "count": 1,
+          "text": "Stand still and hold {key:charge_mana_hold} to charge your Mana"
+        }
+      ],
+      "rewards": {
+        "xp": 150
+      }
+    },
+    {
+      "id": "real_fight",
+      "title": "A Real Fight",
+      "giver": "guild_trainer",
+      "turn_in": "guild_trainer",
+      "requires": [
+        "mage_basics"
+      ],
+      "summary": "Beat three training foes. Dodge with {key:dodge_key} if they get close.",
+      "start": "Targets don't hit back. These will. Press {key:dodge_key} to dodge out of reach.",
       "done": "You'll do. Foes on a quest grow with your power rating, so they never stop being a fight.",
-      "x": 1, "y": 0,
-      "tasks": [{"type": "defeat", "target": "minecraft:zombie", "count": 3, "name": "Training Foe",
-                 "text": "Defeat 3 training foes"}],
-      "rewards": {"xp": 250, "jewel": 80, "cache": "common"}
+      "x": 2,
+      "y": 0,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:zombie",
+          "count": 3,
+          "name": "Training Foe",
+          "text": "Defeat 3 training foes ({key:cast} casts, {key:dodge_key} dodges)"
+        }
+      ],
+      "rewards": {
+        "xp": 250,
+        "cache": "common"
+      }
     },
     {
-      "id": "the_quest_book", "title": "The Quest Book", "giver": "guild_trainer", "turn_in": "guild_master",
-      "requires": ["real_fight"],
-      "summary": "Open the Quest Book (K, Quests tab), then report to the Guild Master.",
-      "start": "Open your K menu and look under Quests: everything you take on is written there. Then go and see the Guild Master.",
+      "id": "the_quest_book",
+      "title": "The Quest Book",
+      "giver": "guild_trainer",
+      "turn_in": "guild_master",
+      "requires": [
+        "real_fight"
+      ],
+      "summary": "Open the Quest Book ({key:ledger}, Quests tab) and the guide, then report to the Guild Master.",
+      "start": "Everything you take on is written in your Quest Book, and /guide always says what to do next. Try both.",
       "done": "So you're the new one. Good timing: there's someone here who needs help.",
-      "x": 2, "y": 0,
-      "tasks": [{"type": "talk", "target": "guild_master", "text": "Report to the Guild Master"}],
-      "rewards": {"xp": 150, "jewel": 50, "items": [{"id": "minecraft:bread", "count": 4}], "cosmetics": ["cape_travellers_drape"]}
+      "x": 3,
+      "y": 0,
+      "tasks": [
+        {
+          "type": "action",
+          "target": "quest_book",
+          "count": 1,
+          "text": "Press {key:ledger} and click the Quests tab"
+        },
+        {
+          "type": "action",
+          "target": "guide",
+          "count": 1,
+          "text": "Press {key:chat}, type /guide and click any topic"
+        },
+        {
+          "type": "talk",
+          "target": "guild_master",
+          "text": "Report to the Guild Master"
+        }
+      ],
+      "rewards": {
+        "xp": 150,
+        "jewel": 50000,
+        "items": [
+          {
+            "id": "minecraft:bread",
+            "count": 4
+          }
+        ],
+        "cosmetics": [
+          "cape_travellers_drape"
+        ]
+      }
     }
   ]
 }

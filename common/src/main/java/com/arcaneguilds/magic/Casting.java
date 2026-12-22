@@ -267,6 +267,8 @@ public final class Casting {
         long sampledAt;
         long memoryUntil, enemyMoveUntil;
         String enemyMove;
+        UUID kegTarget, tollTarget;
+        long kegUntil, tollUntil;
         /** The copied move whose icon everyone currently sees over this Memory-Make mage's hand. */
         String memoryShown;
         long originUntil;
@@ -274,7 +276,7 @@ public final class Casting {
         int originDiscount;
 
         boolean empty() {
-            return pending == null && form == null && guard == null && aura == null
+            return kegTarget == null && tollTarget == null && pending == null && form == null && guard == null && aura == null
                     && fizzled == null && holds == null && delayed == null && rains == null
                     && sweeps == null && landings == null && shots == null && queued == null
                     && healthLoss == null && healthBeforeHit < 0 && memoryUntil == 0
@@ -485,6 +487,8 @@ public final class Casting {
         final MoveDef move;
         final long until;
         int plates;
+        String rememberedDamage;
+        boolean triggered;
 
         Aura(MoveDef move, long until) {
             this.move = move;
@@ -805,7 +809,7 @@ public final class Casting {
     }
 
     private static void hint(ServerPlayer p, String msg) {
-        p.displayClientMessage(Component.literal(msg), true);
+        p.displayClientMessage(com.arcaneguilds.core.KeyText.of(msg), true);
     }
 
     /** Step 2.18: the action-bar hint, for {@link TravelModes}. */
@@ -827,7 +831,7 @@ public final class Casting {
         fx(p, m, "nomana", eye, eye.add(p.getLookAngle()), 20, 1);
     }
 
-    private static boolean sameSide(ServerPlayer a, ServerPlayer b) {
+    static boolean sameSide(ServerPlayer a, ServerPlayer b) {
         return a == b || a.isAlliedTo(b) || GuildData.get(a.server).sameGuild(a.getUUID(), b.getUUID());
     }
 
@@ -1076,6 +1080,7 @@ public final class Casting {
                     : "This magic is turned off on this server.");
             return;
         }
+        if (SpellLingers.again(p, m)) return;  // a second press splits the diamond or recalls the dagger
         // Part 5 (combat feel): a cast pressed in the last few ticks of its cooldown or the shared cast gap goes off
         // the moment it is ready, instead of fizzling and making the player press again.
         long time = now(p);
@@ -1136,7 +1141,7 @@ public final class Casting {
     public static void castPoolForTest(ServerPlayer p, MoveDef m) {
         if (m == null || !p.isAlive() || p.isSpectator() || pending.get(p) != null) return;
         var d = state(p);
-        if (!d.hasChosen()) return;
+        if (!d.hasChosen() || SpellLingers.again(p, m)) return;
         startCast(p, d, m);
     }
 
@@ -1208,6 +1213,7 @@ public final class Casting {
         } finally {
             dodgeDirs.remove(p.getUUID());
         }
+        com.arcaneguilds.quest.Quests.onAction(p, "dodge");  // Part 10: magic tutorial
     }
 
     public static MoveDef activeDodge(ServerPlayer p, MagicData d) {
@@ -1408,8 +1414,11 @@ public final class Casting {
 
     /** Draws {@code entryId} ("" puts the item away); for the swap key and tests. */
     public static void setDrawnItem(ServerPlayer p, String entryId) {
+        String previous = drawnItem(p);
         if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
         else drawnItems.put(p.getUUID(), entryId);
+        if (!previous.equals(drawnItem(p)) && (previous.startsWith("arcaneguilds:gear_")
+                || drawnItem(p).startsWith("arcaneguilds:gear_"))) ModNetwork.broadcastRank(p, false);
         Armour.syncAttributes(p);
     }
 
@@ -1482,9 +1491,12 @@ public final class Casting {
                 if (!behavior.execute(ctx)) return;
                 memory.memoryUntil = time + memoryTicks;
             }
-        } else if (!behavior.execute(ctx)) return;
+        } else if (!Part8Combat.direct(ctx) && !behavior.execute(ctx)) return;
+        Part8Combat.cast(ctx);
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
+        com.arcaneguilds.guild.MagicRequests.onSpellCast(p, m.element());
+        com.arcaneguilds.quest.Quests.onAction(p, "cast_spell");
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
@@ -2052,6 +2064,7 @@ public final class Casting {
         // Step 4.6: Iced Shell replaces the hit; the caster's life seals the target (IcedShell).
         if (IcedShell.is(m)) return IcedShell.seal(p, m, e);
         if (SlayerPassives.spell(p, e, m)) return false;
+        damage = Part8Combat.damage(p, e, m, damage);
         damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage));
         long time = now(p);
         var casterData = state(p);
@@ -2088,6 +2101,18 @@ public final class Casting {
         }
         float reactionDamage = finalDamage;
         if (accepted) {
+            Part8Combat.contact(p, e, m);
+            String technique = m.behavior().text("technique", "");
+            if (technique.equals("keg") || technique.equals("toll")) {
+                var state = casters.computeIfAbsent(p.getUUID(), k -> new CasterState());
+                if (technique.equals("keg")) {
+                    state.kegTarget = e.getUUID();
+                    state.kegUntil = time + 60;
+                } else {
+                    state.tollTarget = e.getUUID();
+                    state.tollUntil = time + 60;
+                }
+            }
             if (e instanceof ServerPlayer victim && e != p) {
                 PowerUps.ateSpell(p, casterData.school, victim, m);
                 rememberEnemyMove(victim, m, time);
@@ -2116,7 +2141,10 @@ public final class Casting {
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
-            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
+            String farmType = e instanceof net.minecraft.world.entity.Mob && !PracticeArena.isDummy(e)
+                    && !e.getType().is(Power.BOSSES)
+                    ? net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString() : "";
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time, farmType);
         }
         if (accepted || (finalDamage <= 0 && statusLanded)) {
             afterChainAndReactionHit(p, casterData, m, e, reactionDamage, time, castStamp, chainEligible);
@@ -2612,7 +2640,50 @@ public final class Casting {
     private static boolean shotHit(SpellShot shot, LivingEntity target) {
         if (shot.weaponRound != null)
             return WeaponArts.roundHit(shot.owner, shot.weaponRound, target, shot.damage, shot.spellMult);
-        return hitRaw(shot.owner, shot.move, target, shot.damage, shot.stamp, shot.spellMult);
+        var caster = casters.get(shot.owner.getUUID());
+        boolean ignite = caster != null && caster.kegUntil > now(shot.owner)
+                && target.getUUID().equals(caster.kegTarget) && shot.move.school().equals(School.GUNS_MAGIC.id)
+                && !shot.move.behavior().text("technique", "").equals("keg");
+        // castHits already counts this card, so the first one lands at its listed damage.
+        float flush = shot.castHits == null ? 1 : Part8Combat.flush(shot.move, shot.castHits.getOrDefault(target, 1) - 1);
+        boolean hit = hitRaw(shot.owner, shot.move, target, shot.damage * (ignite ? 1.2f : 1f) * flush, shot.stamp, shot.spellMult);
+        if (hit && ignite) {
+            caster.kegTarget = null;
+            blastRaw(shot.owner, shot.move, body(target), 2.5, shot.damage * .45f, shot.spellMult, java.util.List.of(target));
+        }
+        if (hit && !shot.pierce && shot.move.behavior().text("technique", "").equals("double_down")) {
+            // Only the initial card can queue another. Queued shots pierce and share the original target cap.
+            queued.computeIfAbsent(shot.owner, k -> new ArrayList<>()).add(new QueuedShot(shot.move,
+                    shot.origin, shot.direction, shot.width, shot.damage * .7f, shot.spellMult, now(shot.owner) + 11, null));
+        }
+        return hit;
+    }
+
+    /** A shot taken out of the air: where it was, where it was going and how much of its range was left. */
+    record TakenShot(Vec3 at, Vec3 direction, double left) {}
+
+    /** Removes {@code m}'s shot from the air so the spell can turn it into something else; null if none is flying. */
+    static TakenShot takeShot(ServerPlayer p, MoveDef m) {
+        var flying = shots.get(p);
+        if (flying == null) return null;
+        for (var s : flying) {
+            if (s.struggling || s.damage <= 0 || !s.move.id().equals(m.id())) continue;
+            removeShot(s);
+            return new TakenShot(s.pos, s.direction, s.maxDistance - s.traveled);
+        }
+        return null;
+    }
+
+    /** True if a foe's magic shot is passing through {@code box} this tick. */
+    static boolean enemyShotThrough(ServerPlayer p, AABB box) {
+        for (var list : shots.values())
+            for (var s : list) {
+                if (s.struggling || s.owner == p || s.owner.level() != p.level() || !enemy(p, s.owner)) continue;
+                var near = box.inflate(s.width);
+                if (near.contains(s.pos) || near.clip(s.pos.subtract(s.direction.scale(s.speed)), s.pos).isPresent())
+                    return true;
+            }
+        return false;
     }
 
     private static void removeShot(SpellShot s) {
@@ -2673,8 +2744,11 @@ public final class Casting {
             clear(p);
             return;
         }
+        Part8Combat.tick(p, time);
         var caster = casters.get(p.getUUID());
         if (caster != null) {
+            if (caster.kegUntil <= time) caster.kegTarget = null;
+            if (caster.tollUntil <= time) caster.tollTarget = null;
             reconcileDamage(p, caster, time);
             if (time >= caster.memoryUntil) caster.memoryUntil = 0;
             if (time >= caster.enemyMoveUntil) caster.enemyMove = null;
@@ -2956,7 +3030,15 @@ public final class Casting {
                 if (bonus != 1.0) amount *= (float) bonus;
             }
         }
-        if (entity instanceof ServerPlayer wearer) amount = guarded(wearer, source, amount);
+        if (entity instanceof ServerPlayer wearer) {
+            amount = guarded(wearer, source, amount);
+            var caster = casters.get(wearer.getUUID());
+            if (amount > 0 && caster != null && caster.tollUntil > now(wearer)
+                    && source.getEntity() instanceof LivingEntity attacker && attacker.getUUID().equals(caster.tollTarget)) {
+                caster.tollTarget = null;
+                wearer.heal(Math.min(3, amount * .5f));
+            }
+        }
         if (!forwardingLink && amount > 0) forwardSensoryLink(entity, source, amount);
         if (amount > 0f
                 && PracticeArena.isDummy(entity)
@@ -3057,7 +3139,31 @@ public final class Casting {
         boolean fresh = p.invulnerableTime <= 10;
         var aura = auras.get(p);
         if (aura != null && time < aura.until) {
-            if (aura.plates > 0) {
+            String technique = aura.move.behavior().text("technique", "");
+            boolean ranged = source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || spell(source);
+            if (fresh && melee(source) && technique.equals("parry") && source.getDirectEntity() instanceof LivingEntity attacker
+                    && enemy(p, attacker)) applyEffects(attacker, "weakness:32:1");
+            if (technique.equals("lesson")) {
+                if (aura.rememberedDamage == null) {
+                    aura.rememberedDamage = source.getMsgId();
+                    return amount;
+                }
+                if (!aura.rememberedDamage.equals(source.getMsgId()) || aura.triggered) return amount;
+                if (fresh) aura.triggered = true;
+            }
+            if (fresh && ranged && technique.equals("eclipse_glass") && !aura.triggered) {
+                aura.triggered = true;
+                Part8Combat.allies(p, 5).stream().findFirst().ifPresent(ally -> applyEffects(ally, "absorption:50:0"));
+            }
+            if (technique.equals("occult") && ranged && !aura.triggered && fresh) {
+                aura.triggered = true;
+                return 0;
+            }
+            if (aura.plates > 0 && (ranged || !(technique.equals("catch_shot") || technique.equals("catch_spell")))) {
+                if (fresh && technique.equals("catch_shot")) applyEffects(p, "speed:25:1");
+                if (fresh && technique.equals("catch_spell") && source.getEntity() instanceof LivingEntity shooter
+                        && enemy(p, shooter) && p.distanceTo(shooter) <= 5)
+                    shooter.knockback(.5, p.getX() - shooter.getX(), p.getZ() - shooter.getZ());
                 if (fresh) {
                     aura.plates--;
                     fx(p, aura.move, "clash", body(p), body(p).add(p.getLookAngle()), 1, 1);
@@ -3185,6 +3291,7 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         WeaponArts.clear(p);
+        Part8Combat.clear(p);
         ChainTracker.clear(p.getUUID());
         pending.remove(p);
         buffered.remove(p.getUUID());

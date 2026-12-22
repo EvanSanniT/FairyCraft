@@ -20,7 +20,7 @@
     "reflect": true
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:arc_shield",
     "seal": "lightning"
   },
   "element": "lightning",

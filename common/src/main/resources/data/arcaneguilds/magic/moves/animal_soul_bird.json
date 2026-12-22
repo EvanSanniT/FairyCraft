@@ -23,7 +23,7 @@
     "self_effects": "slow_falling:60:0"
   },
   "fx": {
-    "preset": "arcaneguilds:falcon_heavenward",
+    "preset": "arcaneguilds:animal_soul_bird",
     "seal": "animal_soul",
     "tint": "#9FD3FF"
   },

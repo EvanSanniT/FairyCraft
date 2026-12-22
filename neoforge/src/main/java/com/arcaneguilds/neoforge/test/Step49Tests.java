@@ -1,5 +1,6 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.ItemFinds;
@@ -80,7 +81,7 @@ public class Step49Tests {
         h.assertTrue(PlayerStore.INSTANCE.magic(p).collection().arsenal().contains(RAIN_VIAL), "On the shelf");
         int before = PlayerStore.INSTANCE.magic(p).jewel();
         h.assertTrue(ItemFinds.open(p, Rarity.COMMON, p.getRandom()).equals("jewel"), "A duplicate turns into Jewel");
-        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() == before + 10, "10 Jewel for a Common duplicate");
+        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() == before + 1000, "1,000 Jewel for a Common duplicate");
         h.succeed();
     }
 
@@ -98,6 +99,29 @@ public class Step49Tests {
         var def = Casting.slotDef(p, Casting.state(p), 1);
         h.assertTrue(def != null && RAIN_DOLL.equals(def.form()), "Drawing the doll swaps in its spells");
         h.assertTrue(MagicKits.active().move(def.id()).behavior().flag("item", false), "Slot 1 is an item spell");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step49_items")
+    public static void drawnVialAppearsForViewersAndClearsOnSheathe(GameTestHelper h) {
+        var player = MagicTrainingTests.survivalPlayer(h);
+        var viewer = MagicTrainingTests.survivalPlayer(h);
+        var data = Casting.state(player);
+        h.assertTrue(data.bind(School.WATER, 0), "Bind Water Magic");
+        ItemFinds.open(player, Rarity.COMMON, player.getRandom());
+        var seen = new java.util.ArrayList<String>();
+        ModNetwork.setRankSinkForTest((target, tag) -> {
+            if (target == viewer && tag.getInt("owner") == player.getId()) seen.add(tag.getString("magic_item"));
+        });
+        try {
+            Casting.swapItem(player, data);
+            ModNetwork.sendRankTo(viewer, player);
+            Casting.setDrawnItem(player, "");
+            h.assertTrue(seen.equals(java.util.List.of(RAIN_VIAL, RAIN_VIAL, "")),
+                    "Draw, late viewer sync and sheathe show the correct accessory " + seen);
+        } finally {
+            ModNetwork.setRankSinkForTest(null);
+        }
         h.succeed();
     }
 

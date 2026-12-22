@@ -112,4 +112,15 @@ public final class CombatFeelTests {
             h.succeed();
         });
     }
+
+    /** Part 10: every sound event the element palettes use is a real sound in this game version. */
+    @GameTest(template = "empty", batch = "combat-feel", timeoutTicks = 20)
+    public static void elementSoundsAreRealSounds(GameTestHelper h) {
+        var missing = new java.util.ArrayList<String>();
+        for (String id : com.arcaneguilds.magic.kit.ElementSounds.eventIds())
+            if (!net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))) missing.add(id);
+        h.assertTrue(missing.isEmpty(), "Unknown sound events: " + missing);
+        h.succeed();
+    }
 }

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
-  "cooldown_ticks": 18,
+  "cost": 11,
+  "cooldown_ticks": 15,
   "damage": 12,
   "range": 0,
   "radius": 3.0,
@@ -23,7 +23,8 @@
     "duration_ticks": 16,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "split"
   },
   "fx": {
     "preset": "arcaneguilds:item_earth_iron_bead_barrage",

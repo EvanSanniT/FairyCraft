@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 6,
+  "cooldown_ticks": 30,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -19,7 +19,8 @@
     "width": 0.5,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pierce"
   },
   "fx": {
     "preset": "arcaneguilds:item_heavenly_body_meridian_ray",
