@@ -71,6 +71,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                     com.arcaneguilds.quest.QuestCommands.register(dispatcher);
+                    com.arcaneguilds.staff.StaffCommands.register(dispatcher);
                     com.arcaneguilds.quest.Trials.commands(dispatcher);
                     com.arcaneguilds.auction.AuctionHouse.commands(dispatcher);
                 });
