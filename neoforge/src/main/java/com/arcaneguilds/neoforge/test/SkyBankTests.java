@@ -62,6 +62,7 @@ public class SkyBankTests {
     public static void warpBankThenTheWardsThenThePadHome(GameTestHelper h) {
         ensureBuilt(h);
         var p = visitor(h);
+        p.setInvulnerable(true);  // a hit cancels the warm-up, and mobs left over from other tests may still be about
         var server = p.server;
         h.assertTrue(EdolasSpawn.warpBank(p) == 1, "/warp bank starts: " + EdolasSpawn.bankRefusal(p));
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {

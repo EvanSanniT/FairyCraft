@@ -29,7 +29,9 @@ final class SlayerHud {
         long now = mc.level.getGameTime();
         int tint = PowerUpVisuals.tint(power, school) & 0xFFFFFF;
         boolean full = ClientPayloads.fullUntil > now;
-        int size = 20, cx = g.guiWidth() / 2 - 91 - (full ? 54 : 30) + 9, cy = g.guiHeight() - 13;
+        boolean hasOffhand = mc.player != null && !mc.player.getOffhandItem().isEmpty();
+        var pos = HudMath.layoutSlayerLeft(g.guiWidth(), g.guiHeight(), full, true, hasOffhand);
+        int size = 20, cx = pos.ringCx(), cy = pos.ringCy();
         double fill = active || readyIn <= 0 ? 1 : 1 - readyIn / (double) com.arcaneguilds.magic.PowerUps.COOLDOWN;
         if (readyIn > 0 || active) readySince = Long.MIN_VALUE;
         else if (readySince == Long.MIN_VALUE) readySince = now;
@@ -76,13 +78,20 @@ final class SlayerHud {
         long left = ClientPayloads.fullUntil - now;
         if (left > 0) {
             int rgb = PlayerMenuScreen.elementColour(ClientPayloads.fullElement);
-            int x = cx - 91 - 30, y = bottom - 22;
-            g.fill(x - 1, y - 1, x + 19, y + 19, 0xff1a1410);
+            boolean hasOffhand = !mc.player.getOffhandItem().isEmpty();
+            boolean hasPower = !ClientPayloads.state.getString("powerup_equipped").isEmpty();
+            var pos = HudMath.layoutSlayerLeft(g.guiWidth(), bottom, true, hasPower, hasOffhand);
+            int x = pos.fullX(), y = pos.fullY();
+            boolean flash = HudMath.isTimerFlashing((int) left) && (LedgerEffects.low() || (now & 3) < 2);
+            g.fill(x - 1, y - 1, x + 19, y + 19, flash ? 0xFFFF5A5A : 0xff1a1410);
             g.fill(x, y, x + 18, y + 18, 0xff000000 | rgb);
-            // Countdown ring as a shrinking bar under the icon (200 ticks = 10 s).
+            // Countdown bar under the icon (200 ticks = 10 s), with clear remaining time.
             int w = (int) Math.round(18 * Math.min(1.0, left / 200.0));
-            g.fill(x, y + 19, x + w, y + 21, 0xffffffff);
-            g.drawCenteredString(mc.font, Component.translatable("lost.arcaneguilds.full"), x + 9, y - 10, 0xffffffff);
+            g.fill(x, y + 19, x + w, y + 21, flash ? 0xFFFF5A5A : 0xffffffff);
+            g.drawCenteredString(mc.font, Component.translatable("lost.arcaneguilds.full"), x + 9, y - 10,
+                    flash ? 0xFFFF5A5A : 0xffffffff);
+            String cd = HudMath.formatTimer((int) left);
+            g.drawCenteredString(mc.font, cd, x + 9, y + 5, 0xffffffff);
         }
         var vehicle = mc.player.getVehicle();
         boolean riding = vehicle instanceof Boat || vehicle instanceof AbstractMinecart || vehicle instanceof AbstractHorse;

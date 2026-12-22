@@ -349,7 +349,7 @@ public final class QuestBook {
         var q = ClientPayloads.state.getCompound("quest");
         if (!q.isEmpty()) {
             String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
-            var lines = new ArrayList<>(font.split(Component.literal(task), 150));
+            var lines = new ArrayList<>(font.split(Component.literal(task), HudMath.rightPanelWrapWidth(g.guiWidth(), 150)));
             String way = direction(mc, q);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
             y = panel(g, q.getString("title"), lines, y, 0xffc9922a, 0xfff0c060) + 4;
@@ -373,7 +373,7 @@ public final class QuestBook {
         for (var l : lines) width = Math.max(width, font.width(l));
         width += 10;
         int height = 6 + 11 + lines.size() * 10;
-        int x = g.guiWidth() - width - 6;
+        int x = Math.max(2, g.guiWidth() - width - 6);
         g.fill(x, y, x + width, y + height, 0x90101018);
         g.fill(x, y, x + 2, y + height, accent);
         g.drawString(font, title, x + 6, y + 4, titleColour, true);

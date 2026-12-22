@@ -21,21 +21,39 @@ public final class ClientEvents {
     public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75),
-            // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X since Evan (Dec 19) moved Mana charge to G.
+            // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X by default.
             ITEM = key("swap_item", 88),
-            // Evan (Dec 20, 23:05 UTC): H uses the movement form and calls or lands the Exceed. Evan (Dec 21): the B
-            // key (Rank C movement spell) is gone: C is the one dodge key, and at Rank C it casts the longer dodge.
+            // Evan (Dec 20, 23:05 UTC): H uses the movement form and calls or lands the Exceed.
             TRAVEL = key("movement_form", 72),
-            // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
-            CHARGE = key("charge_mana_hold", 67),  // Evan (Dec 21): hold C to charge (was G); new id so saved G goes
+            // Hold C to charge Mana (new id so old saved G bindings go).
+            CHARGE = key("charge_mana_hold", 67),
             // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
             // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
-            // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
-            DODGE = key("dodge_key", 90),  // Evan (Dec 21): Z dodges (was C); new id so saved C bindings go
-            // Step 4.5: hold Z at a Loadout Lacrima for the spell wheel (Evan, Dec 19: only where loadouts change anyway).
-            // Evan (Dec 21): "we don't need a spell wheel": unbound by default (new id, so old Z bindings go too).
+            // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
+            DODGE = key("dodge_key", 90),
+            // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
+
+    /** Whether the item this move needs is out, the same way the server's {@code ModNetwork.owns} looks for it. */
+    private static boolean holdsItem(net.minecraft.world.entity.player.Player player, MoveDef move, String drawn) {
+        if (move.behavior().flag("item", false)) return !drawn.isEmpty();
+        var items = move.requiresItems();
+        if (items.isEmpty() || isFocus(player.getMainHandItem(), items)) return true;
+        if (!move.inventoryFocus()) return false;
+        String keyPrefix = "arcaneguilds:celestial_key_";
+        if (items.stream().anyMatch(id -> id.startsWith(keyPrefix)))
+            return isFocus(player.getOffhandItem(), items) || items.stream().anyMatch(id -> id.startsWith(keyPrefix)
+                    && drawn.equals("arcaneguilds:key_" + id.substring(keyPrefix.length())));
+        var inv = player.getInventory();
+        for (int slot = 0; slot < inv.getContainerSize(); slot++) if (isFocus(inv.getItem(slot), items)) return true;
+        return false;
+    }
+
+    private static boolean isFocus(net.minecraft.world.item.ItemStack stack, java.util.List<String> items) {
+        return !stack.isEmpty() && items.contains(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+    }
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -146,15 +164,15 @@ public final class ClientEvents {
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
                 ? "weapon_ammo" : "item", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
-        // Step 4.2: G held charges Mana; letting go (or opening a screen) stops it.
+        // Hold C to charge Mana; letting go (or opening a screen) stops it.
         boolean chargeDown = CHARGE.isDown() && mc.screen == null;
         if (chargeDown != chargeWas) ClientPayloads.intent(chargeDown ? "charge_start" : "charge_stop", "");
         chargeWas = chargeDown;
         while (CHARGE.consumeClick()) { }
         // H uses the movement form, and calls or lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("travel", "");
-        // C dodges with the best dodge unlocked (the Rank C one from Rank C, Evan Dec 21). While an Exceed carries you,
-        // C fires its tap instead (Evan's Dec 16 pick).
+        // Z dodges with the best dodge unlocked (the Rank C one from Rank C). While an Exceed carries you,
+        // Z fires its tap instead.
         while (DODGE.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
                 if (driven != null && driven.fitted(VehiclePart.BOOST))
@@ -382,6 +400,7 @@ public final class ClientEvents {
         MoveDef[] slots = new MoveDef[n];
         int[] cds = new int[n], totals = new int[n], costs = new int[n];
         boolean[] usable = new boolean[n];
+        HudMath.BlockReason[] reasons = new HudMath.BlockReason[n];
         // Only the picked slot casts on the cast key; the others show the Shift + wheel hint.
         String[] keys = new String[n];
         for (int i = 0; i < n; i++) keys[i] = selected == i ? glyph(CAST) : "⇧";
@@ -402,9 +421,10 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                usable[i] = s.getFloat("mana") >= costs[i]
-                        && formOk
-                        && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
+                boolean needsItem = !holdsItem(mc.player, slots[i], s.getString("item"));
+                boolean canForm = formOk && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
+                reasons[i] = HudMath.blockReason(cds[i], s.getFloat("mana"), costs[i], canForm, !needsItem);
+                usable[i] = s.getFloat("mana") >= costs[i] && canForm && !needsItem;
                 if (i == selected)
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
@@ -509,15 +529,15 @@ public final class ClientEvents {
         int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
         boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
-        int x = 6, y = g.guiHeight() / 4;
+        int x = 6, y = g.guiHeight() <= 160 ? 6 : g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
         int hintY = splitHints ? actionY + 9 : -1;
         int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
         int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
         int boxH = lean ? syOff + 48 - y + (powerLine.isEmpty() ? 0 : 11) : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
-        // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
-        SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
+        // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud), or stacked on narrow screens.
+        SpellHud.draw(g, school, slots, cds, totals, costs, usable, reasons, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
         SlayerHud.draw(g);
         if (power != null && school != null)

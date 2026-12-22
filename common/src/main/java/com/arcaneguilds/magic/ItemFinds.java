@@ -240,7 +240,8 @@ public final class ItemFinds {
                 earn(player, pick.id());
                 com.arcaneguilds.magic.progress.Mastery.banner(player, "Found " + pick.title() + "!");
                 player.displayClientMessage(Component.translatable("satchel.arcaneguilds.found", pick.title(),
-                        Component.literal(rarity.label).withColor(rarity.color)), false);
+                        Component.literal(rarity.label).withColor(rarity.color),
+                        Component.keybind("key.arcaneguilds.swap_item")), false);
                 ModNetwork.sync(player);
                 return pick.id();
             }
