@@ -21,7 +21,7 @@
     "pierce": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_magic_chain_bolt",
+    "preset": "arcaneguilds:searing_brand",
     "seal": "fire",
     "tint": "#FF7A1E"
   },

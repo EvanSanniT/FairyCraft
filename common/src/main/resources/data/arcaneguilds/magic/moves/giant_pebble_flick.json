@@ -23,7 +23,7 @@
     "self_effects": "speed:60:1"
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_body",
+    "preset": "arcaneguilds:giant_pebble_flick",
     "seal": "titan"
   },
   "element": "physical",

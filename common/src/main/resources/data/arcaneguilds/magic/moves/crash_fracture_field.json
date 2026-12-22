@@ -22,7 +22,7 @@
     "knockback": 0.35
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:crash_fracture_field",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#C1E2FF"

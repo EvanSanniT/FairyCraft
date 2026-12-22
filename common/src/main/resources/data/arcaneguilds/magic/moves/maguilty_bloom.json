@@ -21,7 +21,7 @@
     "pierce": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_magic_chain_bolt",
+    "preset": "arcaneguilds:maguilty_bloom",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

@@ -21,7 +21,7 @@
     "projectile_blast_radius": 2.2
   },
   "fx": {
-    "preset": "arcaneguilds:holy_nova",
+    "preset": "arcaneguilds:crash_shatter_shot",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#E6EFFF"

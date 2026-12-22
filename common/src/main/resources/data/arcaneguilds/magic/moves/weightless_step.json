@@ -22,7 +22,7 @@
     "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:moon_flash",
+    "preset": "arcaneguilds:weightless_step",
     "seal": "gravity_sword"
   },
   "element": "physical",

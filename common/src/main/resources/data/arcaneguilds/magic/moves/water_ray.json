@@ -22,7 +22,7 @@
     "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:moon_flash",
+    "preset": "arcaneguilds:water_ray",
     "seal": "water"
   },
   "element": "water",

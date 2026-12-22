@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_palm",
+    "preset": "arcaneguilds:staff_volley",
     "seal": "edolas_staves"
   },
   "element": "arcane",

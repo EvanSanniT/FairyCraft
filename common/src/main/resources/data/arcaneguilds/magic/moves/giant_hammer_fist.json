@@ -23,7 +23,7 @@
     "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:giant_hammer_fist",
     "seal": "titan"
   },
   "element": "physical",

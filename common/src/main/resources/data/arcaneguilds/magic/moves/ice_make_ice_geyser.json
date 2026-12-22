@@ -22,7 +22,7 @@
     "slow_amp": 0
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:ice_make_ice_geyser",
     "seal": "ice_make"
   },
   "element": "ice",

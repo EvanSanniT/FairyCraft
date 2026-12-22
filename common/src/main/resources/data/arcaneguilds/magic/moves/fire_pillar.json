@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:fire_pillar",
     "seal": "fire",
     "tint": "#FF7A1E"
   },
