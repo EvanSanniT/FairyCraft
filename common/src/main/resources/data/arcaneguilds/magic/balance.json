@@ -156,6 +156,7 @@
       "arcaneguilds:white_dragon_slayer": 0.96,
       "arcaneguilds:wind": 1.09
     },
+    "tank_pierce": { "arcaneguilds:guns_magic": 0.5 },
     "slayer_edges": {
       "arcaneguilds:fire_dragon_slayer": { "arcaneguilds:fire": 1.04 },
       "arcaneguilds:fire_god_slayer": { "arcaneguilds:fire": 1.01 },

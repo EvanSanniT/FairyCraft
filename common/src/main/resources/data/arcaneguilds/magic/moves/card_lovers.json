@@ -11,7 +11,7 @@
   "cost": 9,
   "cooldown_ticks": 20,
   "damage": 4,
-  "range": 18,
+  "range": 16,
   "radius": 0,
   "max_targets": 2,
   "form": "arcaneguilds:card_the_lovers",
