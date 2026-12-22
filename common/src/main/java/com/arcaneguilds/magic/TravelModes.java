@@ -436,7 +436,9 @@ public final class TravelModes {
 
     static void effect(net.minecraft.world.entity.LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> type,
                        int ticks, int amp, ServerPlayer source) {
-        e.addEffect(new MobEffectInstance(type, ticks, amp, false, true, true), source);
+        var given = new MobEffectInstance(type, ticks, amp, false, true, true);
+        if (type.equals(MobEffects.MOVEMENT_SLOWDOWN)) SlowBreak.slow(e, given, source);
+        else e.addEffect(given, source);
     }
 
     /** Meteor rams each enemy at most once a second. */

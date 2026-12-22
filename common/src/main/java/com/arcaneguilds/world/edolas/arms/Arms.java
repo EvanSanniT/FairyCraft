@@ -157,7 +157,7 @@ public final class Arms {
                         }
                         case ICE -> {
                             hurt(p, e, 6);
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2), p);
+                            com.arcaneguilds.magic.SlowBreak.slow(e, 100, 2, p);
                         }
                         case ANTI_MAGIC -> {
                             // Strips a mob's beneficial effects (its "magic"), then strikes.

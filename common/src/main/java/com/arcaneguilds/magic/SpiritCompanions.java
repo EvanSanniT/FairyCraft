@@ -913,7 +913,7 @@ public final class SpiritCompanions {
         Casting.companionFx(owner, m, at, at.add(0, .5, 0), 12, 4.0);
         for (var e : Casting.raidArea(owner, m, s.position(), 4.0, x -> !friendly(s, x))) {
             Casting.raidHit(owner, m, e, (float) m.damage() * DAMAGE_SHARE * 0.6f);
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 1), owner);
+            SlowBreak.slow(e, 70, 1, owner);
         }
     }
 
@@ -1062,7 +1062,7 @@ public final class SpiritCompanions {
         if (target != null && !friendly(s, target)) {
             Casting.companionFx(owner, m, s.position().add(0, .6, 0), target.getEyePosition(), 12, 2.0);
             Casting.pin(target, now + 10, false, m, true);
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0), owner);
+            SlowBreak.slow(target, 20, 0, owner);
         }
     }
 
@@ -1078,7 +1078,7 @@ public final class SpiritCompanions {
         Vec3 at = target == null ? s.position() : target.position();
         Casting.companionFx(owner, m, s.position().add(0, 1, 0), at.add(0, 1, 0), 16, 3.2);
         for (var e : Casting.raidArea(owner, m, at, 3.5, x -> !friendly(s, x))) {
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1), owner);
+            SlowBreak.slow(e, 80, 1, owner);
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), owner);
         }
     }
@@ -1104,7 +1104,7 @@ public final class SpiritCompanions {
         Vec3 at = target == null ? s.position() : target.position();
         Casting.companionFx(owner, m, s.position().add(0, 1, 0), at.add(0, 1, 0), 18, 3.5);
         for (var e : Casting.raidArea(owner, m, at, 3.5, x -> !friendly(s, x))) {
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2), owner);
+            SlowBreak.slow(e, 80, 2, owner);
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), owner);
         }
     }
@@ -1139,7 +1139,7 @@ public final class SpiritCompanions {
                 e.hurtMarked = true;
             } else {
                 Casting.pin(e, now + 35, true, m, false);
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 3), owner);
+                SlowBreak.slow(e, 50, 3, owner);
             }
         }
     }

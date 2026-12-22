@@ -69,3 +69,37 @@ What is left is mostly a Slayer eating the only element its opponent has ([step 
 These numbers are for mages before Prestige III; see `playtest-matchups.md` for what changes there.
 
 These are bots, with estimated skill. `FairFightsRulesTest` fails if a later change breaks the targets.
+
+## Guns pierces tanks
+
+Evan's yes, Dec 22 2026. Guns Magic runs out of Mana before it gets through a tank's health, so its hits ignore half of the
+tank's 25% damage reduction (`fair_fights.tank_pierce` in `balance.json`). It only counts between players. Tanks are just as
+tough against every other school. In bot duels at Level 50, Guns goes from 17% to about 35% against Titan, and the tank Slayers
+(Iron Dragon, Lightning God) still win more often than not.
+
+## Ranges
+
+Evan's picks, Dec 22 2026.
+
+| Spells | Before | Now |
+| --- | ---: | ---: |
+| 19 Slayer roars, breaths and the other roar-style cones | 12 | 16 (24 with Dragon Force where it lengthens the roar) |
+| 3 Wing Attacks (Fire Dragon, Sky Dragon, White Shadow Dragon) | 8 | 10 |
+| 33 spells that hold a target for a second or more | 17 to 24 | 16 |
+
+- `SpellReach.HOLD_MAX` keeps every hold at 16 or less, guns included. Slows (Sleep Magic, Sensory Link), shots with a shorter
+  stun and Teleport's blinks aren't holds, so they keep their range.
+- Longer reach counts as power, so nine of the longer spells paid for it: six wait 1 or 2 ticks longer, and Lightning Dragon's
+  Roar, Poison Dragon's Roar and Sky Dragon's Wing Attack cost 1 more Mana. Iron Rock Spikes and Water Lock got 1 Mana cheaper
+  because they reach less.
+- Bots afterwards: 16, 25 and 11 of 703 matchups are lopsided at Levels 1, 50 and 100. Every Slayer still beats its own element.
+
+## No chained holds
+
+A new hold used to replace one that was still running, so holds cast in turn could skip the 1.5 s free window. Now a held
+target can't be held again until the first hold ends and its free window is over. Iced Shell's seal is the only exception.
+
+Slows on players follow the same rule (Evan's yes, Dec 22 2026; `SlowBreak`): a second slow never extends the first, and nobody
+can slow that player for 1.5 s after it ends. The half-second drag that Control magics add to every hit is too short to use up
+the break, but it can't land during it either. Monsters and bosses are slowed as before. With this in the bots, 22, 23 and 15 of
+703 matchups are lopsided at Levels 1, 50 and 100, and school averages barely move.
