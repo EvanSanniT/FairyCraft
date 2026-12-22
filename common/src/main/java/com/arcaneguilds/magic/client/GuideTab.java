@@ -222,7 +222,7 @@ public final class GuideTab {
         var starters = s.starterDefs();
         if (!starters.isEmpty()) lines.add(text("school.starters").getString());
         for (var m : starters)
-            lines.add("- " + m.title() + ": " + text("school.mana", Math.round(m.cost())).getString());
+            lines.add("- " + m.title() + ": " + text("school.mana", com.arcaneguilds.magic.Power.shown(m.cost())).getString());
         return new Guidebook.Page(s.title().getString(), lines, null, null, null);
     }
 
