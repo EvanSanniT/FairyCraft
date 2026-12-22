@@ -682,7 +682,24 @@ public final class Casting {
     static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source, boolean stun) {
         if (!target.isAlive() || target.getServer() == null) return;
         long time = target.getServer().overworld().getGameTime();
+        isPinned(target); // a hold that ran out this very tick starts its free window first
         if (isHoldImmune(target, time)) return;
+        // A new hold never replaces one that is still running, or two holds in turn would skip the free window.
+        // The one exception is a single hit that both stuns and binds: its longer part counts.
+        Pin held = pins.get(target);
+        if (held != null && time < held.until
+                && !(held.source == source && held.until - held.duration == time && until > held.until)) return;
+        setPin(target, until, heavyGravity, source, stun, time);
+    }
+
+    /** Iced Shell seals its target whatever else is holding it, free window or not. */
+    static void sealPin(LivingEntity target, long until, MoveDef source) {
+        if (!target.isAlive() || target.getServer() == null) return;
+        setPin(target, until, false, source, true, target.getServer().overworld().getGameTime());
+    }
+
+    private static void setPin(LivingEntity target, long until, boolean heavyGravity, MoveDef source, boolean stun,
+                               long time) {
         long duration = Math.max(1L, until - time);
         pins.put(target, new Pin(target.position(), until, heavyGravity, source, stun, duration, 0));
         if (target instanceof ServerPlayer sp && sp.connection != null) ModNetwork.sync(sp);

@@ -93,3 +93,8 @@ Evan's picks, Dec 22 2026.
   Roar, Poison Dragon's Roar and Sky Dragon's Wing Attack cost 1 more Mana. Iron Rock Spikes and Water Lock got 1 Mana cheaper
   because they reach less.
 - Bots afterwards: 16, 25 and 11 of 703 matchups are lopsided at Levels 1, 50 and 100. Every Slayer still beats its own element.
+
+## No chained holds
+
+A new hold used to replace one that was still running, so holds cast in turn could skip the 1.5 s free window. Now a held
+target can't be held again until the first hold ends and its free window is over. Iced Shell's seal is the only exception.

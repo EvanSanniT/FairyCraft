@@ -73,6 +73,21 @@ public final class FairFightsTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "fair-fights", timeoutTicks = 60)
+    public static void aSecondHoldNeverExtendsTheFirst(GameTestHelper h) {
+        var target = h.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 1, 2));
+        Casting.applyHoldForTest(target, 10, MagicKits.def("arcaneguilds:water_lock"));
+        h.runAfterDelay(5, () -> {
+            Casting.applyHoldForTest(target, 40, MagicKits.def("arcaneguilds:rune_trap"));
+            h.assertTrue(Casting.isPinned(target), "First hold is still running");
+        });
+        h.runAfterDelay(13, () -> {
+            h.assertFalse(Casting.isPinned(target), "The second hold did not replace or extend the first");
+            h.assertTrue(Casting.holdFree(target), "The free window still comes after the first hold");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "fair-fights")
     public static void longHoldInPvpBreaksAfterThreeHits(GameTestHelper h) {
         var victim = MagicTrainingTests.survivalPlayer(h);
