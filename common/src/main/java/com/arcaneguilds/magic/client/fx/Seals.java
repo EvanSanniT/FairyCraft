@@ -41,12 +41,33 @@ public final class Seals {
      */
     public static void draw(SchoolFx school, double cx, double cy, double cz, double[] normal, double[] up,
                             double radius, double age, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
+        draw(school, cx, cy, cz, normal, up, radius, age, 0, mode, seal, glow);
+    }
+
+    /**
+     * Wind-up-aware seal rendering: fast spells (&lt;= 4t) spin in before release; long spells (&gt;= 10t)
+     * keep building scale pulse and inner glow until {@code windupTicks} completes.
+     */
+    public static void draw(SchoolFx school, double cx, double cy, double cz, double[] normal, double[] up,
+                            double radius, double age, int windupTicks, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
         basis(normal, up);
-        double scale, alpha, spin;
+        double scale, alpha, spin, chargeGlow = 0;
         if (mode == Mode.CAST) {
-            scale = castScale(age);
-            alpha = Math.min(1, age / 2 + .3);
-            spin = age < SPIN_IN ? (1 - age / SPIN_IN) * Math.PI : 0;
+            double spinIn = windupTicks > 0 ? Math.min(SPIN_IN, Math.max(1.5, windupTicks * 0.75)) : SPIN_IN;
+            if (age < spinIn) {
+                double t = Math.max(0, age) / spinIn, c = 1.70158;
+                scale = Math.max(0, 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2));
+                spin = (1 - t) * Math.PI;
+            } else {
+                double prog = windupTicks > spinIn ? Math.clamp((age - spinIn) / (windupTicks - spinIn), 0, 1) : 0;
+                double pulseAmp = 0.04 + 0.06 * prog;
+                double pulseRate = 0.45 + 0.35 * prog;
+                scale = 1 + 0.08 * prog + pulseAmp * Math.sin((age - spinIn) * pulseRate);
+                spin = prog * prog * 0.9;
+                chargeGlow = 0.35 * prog;
+            }
+            double fadeIn = windupTicks > 0 ? Math.min(2.0, Math.max(1.0, windupTicks * 0.4)) : 2.0;
+            alpha = Math.min(1, Math.max(0, age) / fadeIn + .35);
         } else {
             scale = 1 - age / (FIZZLE * 2.0);
             alpha = fizzleAlpha(age);
@@ -55,11 +76,12 @@ public final class Seals {
         if (scale <= 0 || alpha <= 0) return;
         double r = radius * scale;
         double[] angles = {spin + age * 0.06, -spin - age * 0.09, 0};
+        float glowBoost = (float) Math.min(0.85, alpha * (.35 + chargeGlow));
         for (int layer = 0; layer < 3; layer++) {
             int tile = school.sealLayer(layer);
             int a = Materials.argb((float) alpha, 0xFFFFFF);
             quad(seal, cx, cy, cz, r, angles[layer], tile, a);
-            if (layer != 1) quad(glow, cx, cy, cz, r * 1.02, angles[layer], tile, Materials.argb((float) (alpha * .35), 0xFFFFFF));
+            if (layer != 1) quad(glow, cx, cy, cz, r * 1.02, angles[layer], tile, Materials.argb(glowBoost, 0xFFFFFF));
         }
     }
 

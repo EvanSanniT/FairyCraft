@@ -1,5 +1,7 @@
 # Fair fights, v3 — Phase 4 Part 4
 
+> Newer numbers: [final-balance.md](final-balance.md) (Part 9).
+
 Every runtime rule below is enforced in `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`, applied **after Mastery, prestige, and server multipliers**. All tunable numbers live in `common/src/main/resources/data/arcaneguilds/magic/balance.json` under `"fair_fights"` (reloaded on `/reload`).
 
 Move JSON starter limits (`<= 20t` for `KitRules`), reach (`SpellReach.java`), shield sizes (`1/2/3 s`), flat power-up drain (`9 Mana/s`), and teleport `2 s` cooldowns stay intact. **No damage caps and no level squeeze.**

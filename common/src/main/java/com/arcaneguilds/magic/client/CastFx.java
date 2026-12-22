@@ -242,7 +242,8 @@ public final class CastFx {
         var s = STATES.get(e.getId());
         if (s == null) return;
         float partial = ageInTicks - (float) Math.floor(ageInTicks);
-        double w = Poses.angles(s.pose, ImpactFx.now(partial), s.windup, s.release, OUT);
+        double w = Poses.angles(s.pose, ImpactFx.now(partial), s.windup, s.release,
+                s.move == null ? 0 : s.move.windupTicks(), OUT);
         if (w <= 0) return;
         boolean left = e.getMainArm() == HumanoidArm.LEFT;
         // Left-handed casters mirror the pose: arms swap and turn the other way.
@@ -257,11 +258,18 @@ public final class CastFx {
         off.zRot = Poses.blend(off.zRot, OUT[5] * m, w);
     }
 
-    /** Silhouette strength while casting: pulsing during the tell, fading just after it fires. */
+    /** Silhouette strength while casting: builds through the wind-up, fading just after it fires. */
     static float aura(double now, double windup, double release) {
+        return aura(now, windup, release, 0);
+    }
+
+    static float aura(double now, double windup, double release, int windupTicks) {
         if (Double.isNaN(windup) || now < windup) return 0;
-        double base = .2 + .06 * Math.sin((now - windup) * .8);
-        double rise = Math.min(1, (now - windup) / 3);
+        double age = now - windup;
+        double riseLen = windupTicks > 0 ? Math.min(3, Math.max(1, windupTicks * 0.65)) : 3;
+        double charge = windupTicks > 6 ? Math.clamp(age / windupTicks, 0, 1) * .12 : 0;
+        double base = .2 + charge + .06 * Math.sin(age * (.8 + (windupTicks > 6 ? .4 : 0)));
+        double rise = Math.min(1, age / riseLen);
         if (!Double.isNaN(release) && now >= release) {
             double t = now - release;
             return t >= AURA_AFTER ? 0 : (float) (base * (1 - t / AURA_AFTER));
@@ -282,7 +290,7 @@ public final class CastFx {
         // are drawn below even when STATES is empty.
         for (var entry : STATES.entrySet()) {
             var s = entry.getValue();
-            float a = aura(now, s.windup, s.release);
+            float a = aura(now, s.windup, s.release, s.move == null ? 0 : s.move.windupTicks());
             if (a <= 0) continue;
             Entity e = mc.level.getEntity(entry.getKey());
             if (e == null) continue;

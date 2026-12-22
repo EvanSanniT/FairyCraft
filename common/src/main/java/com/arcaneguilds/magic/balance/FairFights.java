@@ -218,6 +218,9 @@ public final class FairFights {
                 || type.endsWith(":delayed_burst");
     }
 
+    /** A slow's cooldown is at least this many times its length (hard holds keep 3x). */
+    public static final double SLOW_COOLDOWN = 1.5;
+
     /** Minimum runtime cooldown ticks for {@code m} based on its role, hold duration, and dodgeability. */
     public static int roleCooldownFloor(MoveDef m) {
         if (isCooldownExempt(m)) return 0;
@@ -237,7 +240,8 @@ public final class FairFights {
             floor = s.singleTargetFloorTicks();
         }
         int ht = holdTicks(m);
-        if (ht > 0) floor = Math.max(floor, ht * 3);
+        // A slowed foe can still move and cast, so a slow only has to run out well before it can come back.
+        if (ht > 0) floor = Math.max(floor, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN));
         if (isHardToDodge(m) && m.damage() >= 12.0 && !isFinisher(m)) {
             floor = Math.max(floor, isAreaMove(m) ? s.hardToDodgeAreaFloorTicks() : s.hardToDodgeSingleFloorTicks());
         }
