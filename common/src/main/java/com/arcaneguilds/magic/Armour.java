@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.ModNetwork;
@@ -171,7 +172,7 @@ public final class Armour {
         var set = MagicKits.armour().town().get(id);
         var saved = saved(player);
         if (set == null || !set.shop() || rating(player) < set.rating() || holds(player, slot, id)) return false;
-        if (!PlayerStore.INSTANCE.magic(player).spendJewel(set.price() / 4)) return false;
+        if (!Jewels.charge(player, set.price() / 4, "FairyCraft: town armour")) return false;
         handOut(player, saved, slot, id);
         store(player, saved);
         return true;
@@ -238,11 +239,9 @@ public final class Armour {
             return set.id();
         }
         int jewel = FIND_JEWEL[rarity.ordinal()];
-        var magic = PlayerStore.INSTANCE.magic(player);
-        magic.earnJewel(jewel);
-        PlayerStore.INSTANCE.setMagic(player, magic);
+        Jewels.pay(player, jewel, "FairyCraft: armour cache");
         if (player.connection != null)
-            player.displayClientMessage(Component.translatable("armour.arcaneguilds.found_all", jewel), false);
+            player.displayClientMessage(Component.translatable("armour.arcaneguilds.found_all", Jewels.amount(jewel)), false);
         ModNetwork.sync(player);
         return "jewel";
     }
@@ -250,7 +249,7 @@ public final class Armour {
     /** How far past the player's rating a find may reach. */
     static final int FIND_REACH = 40;
     /** Jewel paid by a cache whose gear the player already owns in full, by rarity. */
-    static final int[] FIND_JEWEL = {10, 20, 40, 80, 160};
+    static final int[] FIND_JEWEL = {1000, 2000, 4000, 8000, 16_000};
 
     /** Gives a quest recipient a tradable cache of the authored rarity. */
     public static boolean grantReward(ServerPlayer player, Rarity rarity) {

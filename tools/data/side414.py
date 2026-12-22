@@ -89,7 +89,7 @@ def town_growth() -> dict:
                     {"type": "craft", "target": "minecraft:oak_fence", "count": 4, "text": "Craft 4 oak fences"},
                     {"type": "talk", "target": "magnolia_town_planner", "text": "Report back to the Town Planner"},
                 ],
-                "rewards": {"jewel": 55},
+                "rewards": {"jewel": 21500},
             },
             {
                 "id": "stock_the_market",
@@ -109,7 +109,7 @@ def town_growth() -> dict:
                     {"type": "craft", "target": "minecraft:bread", "count": 2, "text": "Craft 2 loaves of bread"},
                     {"type": "reach", "target": "magnolia_guild_hall", "text": "Deliver word to the Magnolia guild hall"},
                 ],
-                "rewards": {"jewel": 70},
+                "rewards": {"jewel": 23000},
             },
             {
                 "id": "lights_for_the_canal",
@@ -129,7 +129,7 @@ def town_growth() -> dict:
                     {"type": "collect", "target": "minecraft:glass", "count": 4, "text": "Bring 4 glass blocks"},
                     {"type": "hit", "count": 6, "text": "Land 6 spells to test the evening watch"},
                 ],
-                "rewards": {"jewel": 90},
+                "rewards": {"jewel": 25000},
             },
             {
                 "id": "watch_over_the_night_market",
@@ -149,7 +149,7 @@ def town_growth() -> dict:
                     {"type": "defeat", "target": "minecraft:vindicator", "name": "Market Bruiser", "role": "miniboss", "count": 1, "scale": 1.15, "tint": "D97A2E"},
                     {"type": "hit", "count": 8, "text": "Land 8 spells"},
                 ],
-                "rewards": {"jewel": 115, "cache": "uncommon"},
+                "rewards": {"jewel": 26500, "cache": "uncommon"},
             },
             {
                 "id": "a_bell_for_kardia",
@@ -169,7 +169,7 @@ def town_growth() -> dict:
                     {"type": "reach", "target": "kardia_cathedral", "text": "Go to Kardia Cathedral"},
                     {"type": "defeat", "target": "minecraft:stray", "name": "Cathedral Trespasser", "role": "minion", "count": 3},
                 ],
-                "rewards": {"jewel": 140},
+                "rewards": {"jewel": 28000},
             },
             {
                 "id": "bigger_than_before",
@@ -189,7 +189,7 @@ def town_growth() -> dict:
                     {"type": "collect", "target": "minecraft:glowstone_dust", "count": 8, "text": "Bring 8 glowstone dust"},
                     {"type": "hit", "count": 12, "text": "Land 12 spells"},
                 ],
-                "rewards": {"jewel": 180, "cache": "rare", "cosmetics": ["outfit_festival_haori"]},
+                "rewards": {"jewel": 29500, "cache": "rare", "cosmetics": ["outfit_festival_haori"]},
             },
         ],
     }
@@ -220,7 +220,7 @@ def guild_growth() -> dict:
                     {"type": "collect", "target": "minecraft:string", "count": 6, "text": "Bring 6 string"},
                     {"type": "talk", "target": "guild_quartermaster", "text": "Hand the banners to the Quartermaster"},
                 ],
-                "rewards": {"jewel": 80},
+                "rewards": {"jewel": 24000},
             },
             {
                 "id": "a_table_for_everyone",
@@ -240,7 +240,7 @@ def guild_growth() -> dict:
                     {"type": "craft", "target": "minecraft:barrel", "count": 1, "text": "Craft 1 barrel"},
                     {"type": "defeat", "target": "minecraft:vindicator", "name": "Supply Thief", "role": "minion", "count": 3},
                 ],
-                "rewards": {"jewel": 115},
+                "rewards": {"jewel": 26500},
             },
             {
                 "id": "trophies_for_the_hall",
@@ -260,7 +260,7 @@ def guild_growth() -> dict:
                     {"type": "collect", "target": "minecraft:emerald", "count": 2, "text": "Bring 2 emeralds"},
                     {"type": "hit", "count": 15, "text": "Land 15 spells"},
                 ],
-                "rewards": {"jewel": 160, "cache": "rare"},
+                "rewards": {"jewel": 29000, "cache": "rare"},
             },
             {
                 "id": "the_guild_that_never_sleeps",
@@ -280,7 +280,7 @@ def guild_growth() -> dict:
                     {"type": "defeat", "target": "minecraft:pillager", "name": "Midnight Raider", "role": "minion", "count": 4},
                     {"type": "bounty", "text": "Finish this week's bounty hunt"},
                 ],
-                "rewards": {"jewel": 220, "item_satchel": "rare"},
+                "rewards": {"jewel": 31000, "item_satchel": "rare"},
             },
         ],
     }
@@ -322,7 +322,7 @@ def lacrima_craft() -> dict:
                     {"type": "craft", "target": "arcaneguilds:lacrima_bread", "count": 1, "text": "Craft 1 Lacrima Bread"},
                     {"type": "collect", "target": "minecraft:iron_ingot", "count": 4, "text": "Bring 4 iron ingots"},
                 ],
-                "rewards": {"jewel": 65, "items": [{"id": "arcaneguilds:lacrima_shard", "count": 4}]},
+                "rewards": {"jewel": 22500, "items": [{"id": "arcaneguilds:lacrima_shard", "count": 4}]},
             },
             {
                 "id": "bench_and_hammer",
@@ -341,7 +341,7 @@ def lacrima_craft() -> dict:
                     {"type": "craft", "target": "arcaneguilds:engineering_bench", "count": 1, "text": "Craft 1 Engineering Bench"},
                     {"type": "talk", "target": "lacrima_smith", "text": "Show the Lacrima Smith your bench"},
                 ],
-                "rewards": {"jewel": 100, "blueprints": ["magic_bike", "spark_engine"]},
+                "rewards": {"jewel": 25500, "blueprints": ["magic_bike", "spark_engine"]},
             },
             {
                 "id": "built_to_roll",
@@ -361,7 +361,7 @@ def lacrima_craft() -> dict:
                     {"type": "craft", "target": "arcaneguilds:lacrima_cart", "count": 1, "text": "Craft 1 Lacrima Cart"},
                     {"type": "hit", "count": 10, "text": "Land 10 spells"},
                 ],
-                "rewards": {"jewel": 150, "cache": "uncommon"},
+                "rewards": {"jewel": 28500, "cache": "uncommon"},
             },
             {
                 "id": "fuel_for_the_road",
@@ -381,7 +381,7 @@ def lacrima_craft() -> dict:
                     {"type": "craft", "target": "arcaneguilds:ether_stew", "count": 1, "text": "Craft 1 Ether Stew"},
                     {"type": "collect", "target": "arcaneguilds:lacrima_shard", "count": 6, "text": "Bring 6 Lacrima Shards"},
                 ],
-                "rewards": {"jewel": 220, "item_satchel": "rare"},
+                "rewards": {"jewel": 31000, "item_satchel": "rare"},
             },
             {
                 "id": "masterwork",
@@ -401,7 +401,7 @@ def lacrima_craft() -> dict:
                     {"type": "defeat", "target": "minecraft:vindicator", "name": "Workshop Saboteur", "role": "miniboss", "count": 1, "scale": 1.25, "tint": "44CCFF"},
                     {"type": "craft", "target": "arcaneguilds:mounted_lacrima_cannon", "count": 1, "text": "Craft 1 Mounted Lacrima Cannon"},
                 ],
-                "rewards": {"jewel": 320, "cache": "rare", "item_satchel": "epic"},
+                "rewards": {"jewel": 33500, "cache": "rare", "item_satchel": "epic"},
             },
         ],
     }

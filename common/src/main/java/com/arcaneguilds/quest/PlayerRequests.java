@@ -82,7 +82,7 @@ public final class PlayerRequests {
         if (d.requests.stream().filter(r -> r.owner.equals(p.getUUID())).count() >= PER_PLAYER)
             return "You already have " + PER_PLAYER + " requests up.";
         if (d.requests.size() >= BOARD) return "The board is full right now.";
-        if (!Jewels.charge(p.server, p.getUUID(), jewel, "FairyCraft: player request")) return "You don't have " + jewel + " Jewel.";
+        if (!Jewels.charge(p.server, p.getUUID(), jewel, "FairyCraft: player request")) return "You don't have " + Jewels.amount(jewel) + ".";
         var r = new Request();
         r.id = d.next++;
         r.owner = p.getUUID();
@@ -177,7 +177,7 @@ public final class PlayerRequests {
     }
 
     private static net.minecraft.network.chat.MutableComponent line(Request r) {
-        return Component.literal("#" + r.id + " " + r.name + " wants " + r.count + " " + itemName(r.item) + " for " + r.jewel + " Jewel ")
+        return Component.literal("#" + r.id + " " + r.name + " wants " + r.count + " " + itemName(r.item) + " for " + Jewels.amount(r.jewel) + " ")
                 .append(Component.literal("[Hand in]").withStyle(s -> s.withColor(ChatFormatting.GREEN)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/request fill " + r.id))));
     }

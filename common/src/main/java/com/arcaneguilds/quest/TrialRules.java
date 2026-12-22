@@ -16,6 +16,8 @@ public final class TrialRules {
     public static final int COUNTDOWN_TICKS = COUNTDOWN_SECONDS * 20;
     public static final int REPEAT_DAILY_LIMIT = 5;
     public static final double REPEAT_PAY_SHARE = 0.10;
+    /** The four ranks' pay multipliers added up. */
+    public static final double ALL_RANKS = 7.5;
     public static final int AURA_UNLOCK_CLEARS = 10;
     public static final String ALL_PLATINUM_TITLE = "Trial Virtuoso";
     public static final String AURA_COSMETIC_ID = "aura_breeze_jade";

@@ -30,7 +30,7 @@
         }
       ],
       "rewards": {
-        "jewel": 6500
+        "jewel": 50000
       },
       "x": 0,
       "y": 0
@@ -63,7 +63,7 @@
         }
       ],
       "rewards": {
-        "jewel": 6700
+        "jewel": 50000
       },
       "x": 1,
       "y": 1,
@@ -99,7 +99,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7000,
+        "jewel": 50000,
         "cache": "epic"
       },
       "x": 2,
@@ -136,7 +136,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7100
+        "jewel": 50000
       },
       "x": 3,
       "y": 1,
@@ -172,7 +172,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7350,
+        "jewel": 50000,
         "cache": "epic"
       },
       "x": 4,
@@ -210,7 +210,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7500
+        "jewel": 50000
       },
       "x": 5,
       "y": 1,
@@ -246,7 +246,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7750
+        "jewel": 50000
       },
       "x": 6,
       "y": 0,
@@ -281,7 +281,7 @@
         }
       ],
       "rewards": {
-        "jewel": 8400,
+        "jewel": 50000,
         "cache": "legendary",
         "item_satchel": "legendary",
         "scrolls": [

@@ -27,6 +27,10 @@ import java.util.TreeMap;
 public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> quests, Map<String, Npc> npcs,
                            List<String> errors) {
 
+    /** What an {@code action} task can ask for; {@link Quests#onAction} is called with one of these. */
+    public static final java.util.Set<String> ACTIONS =
+            java.util.Set.of("dodge", "charge_mana", "pick_spell", "cast_spell", "quest_book", "guide");
+
     /** Story chapters follow each other; the others stand beside them. */
     public enum Kind {
         STORY, SIDE, TUTORIAL, DAILY, WEEKLY;
@@ -59,10 +63,10 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
      * What a task asks. talk: speak to an NPC. kill: kill {@code count} of a mob type (or any monster with
      * {@code "any"}). defeat: beat foes the quest raises for you, scaled to its rating. collect: carry items (taken
      * on turn-in). craft: craft items in a crafting grid or assemble at the Engineering Bench. reach: go to a named
-     * place. hit: land spells. rating: reach a power rating. bounty: finish this week's server-wide hunt. action: use a
-     * control once per count (target: {@code dodge} or {@code charge_mana}, see {@link Quests#onAction}), for the magic
-     * tutorial. gate: beat a keeper of the Cube (target: {@code any} for any of the nine, or {@code king}). face:
-     * silence a Face during a {@link FaceCountdown}.
+     * place. hit: land spells (a {@code target} mob type raises a practice target in tutorial quests). rating: reach a
+     * power rating. bounty: finish this week's server-wide hunt. action: do something once per count (target: one of
+     * {@link #ACTIONS}, see {@link Quests#onAction}), for the magic tutorial. gate: beat a keeper of the Cube (target:
+     * {@code any} for any of the nine, or {@code king}). face: silence a Face during a {@link FaceCountdown}.
      */
     public enum TaskType {
         TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE;
@@ -306,7 +310,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             for (String r : q.requires()) if (!quests.containsKey(r)) out.add(q.id() + ": requires unknown " + r);
             for (var t : q.tasks()) {
                 if (t.type() == TaskType.TALK && !npcs.containsKey(t.target())) out.add(q.id() + ": talk to unknown " + t.target());
-                if (t.type() == TaskType.ACTION && !java.util.Set.of("dodge", "charge_mana").contains(t.target()))
+                if (t.type() == TaskType.ACTION && !ACTIONS.contains(t.target()))
                     out.add(q.id() + ": unknown action " + t.target());
                 if (t.type() == TaskType.GATE && !java.util.Set.of("any", "king").contains(t.target()))
                     out.add(q.id() + ": unknown gate " + t.target());

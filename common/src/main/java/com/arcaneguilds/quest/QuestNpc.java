@@ -97,6 +97,13 @@ public class QuestNpc extends PathfinderMob {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl)
+            QuestPlaces.of(sl.getServer()).forgetNpc(person(), sl, blockPosition());
+        super.remove(reason);
+    }
+
+    @Override
     public boolean isPushable() {
         return false;
     }

@@ -185,7 +185,7 @@ public final class MagicCup {
     }
 
     private static void crown(MinecraftServer server, UUID winner) {
-        long prize = (long) WorldEvents.jewel(rating) * CupRules.PAY_PER_ENTRANT * ENTRANTS.size();
+        long prize = Math.round(WorldEvents.jewel(rating) * CupRules.PAY_PER_ENTRANT * ENTRANTS.size());
         say(server, Component.literal(name(winner) + " wins the Magnolia Magic Cup!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         Jewels.pay(server, winner, prize, "FairyCraft: Magnolia Magic Cup winner");
         if (lastLoser != null) Jewels.pay(server, lastLoser, prize / 3, "FairyCraft: Magnolia Magic Cup runner-up");
@@ -195,7 +195,7 @@ public final class MagicCup {
             com.arcaneguilds.magic.cosmetic.Wardrobe.grant(p, "cape_grand_banner");
             Quests.grantTitle(p, "Magic Cup Champion");
             Seasons.add(p, SeasonRules.CUP_WIN_MARKS);
-            p.sendSystemMessage(Component.literal("Your prize: " + prize + " Jewel, an Epic Magic Item Satchel and the Grand Champion Banner cape.")
+            p.sendSystemMessage(Component.literal("Your prize: " + Jewels.amount(prize) + ", an Epic Magic Item Satchel and the Grand Champion Banner cape.")
                     .withStyle(ChatFormatting.GOLD));
         }
         reset();

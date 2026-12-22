@@ -81,11 +81,7 @@ public final class QuestBridge {
         d.register(Commands.literal("fc").then(Commands.literal("reward").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("players", EntityArgument.players())
                         .then(amount("xp", (p, n) -> Progression.addXp(p, n)))
-                        .then(amount("jewel", (p, n) -> {
-                            var magic = PlayerStore.INSTANCE.magic(p);
-                            magic.earnJewel(n);
-                            PlayerStore.INSTANCE.setMagic(p, magic);
-                        }))
+                        .then(amount("jewel", (p, n) -> com.arcaneguilds.land.Jewels.pay(p, n, "FairyCraft: reward")))
                         .then(word("scroll", Quests::scroll))
                         .then(word("cache", (p, r) -> com.arcaneguilds.magic.Armour.grantReward(p, Rarity.parse(r))))
                         .then(word("satchel", (p, r) -> com.arcaneguilds.magic.ItemFinds.grantReward(p, Rarity.parse(r)))))));

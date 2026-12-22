@@ -32,7 +32,7 @@
         }
       ],
       "rewards": {
-        "jewel": 65,
+        "jewel": 22500,
         "items": [
           {
             "id": "arcaneguilds:lacrima_shard",
@@ -70,7 +70,7 @@
         }
       ],
       "rewards": {
-        "jewel": 100,
+        "jewel": 25500,
         "blueprints": [
           "magic_bike",
           "spark_engine"
@@ -112,7 +112,7 @@
         }
       ],
       "rewards": {
-        "jewel": 150,
+        "jewel": 28500,
         "cache": "uncommon"
       }
     },
@@ -152,7 +152,7 @@
         }
       ],
       "rewards": {
-        "jewel": 220,
+        "jewel": 31000,
         "item_satchel": "rare"
       }
     },
@@ -195,7 +195,7 @@
         }
       ],
       "rewards": {
-        "jewel": 320,
+        "jewel": 33500,
         "cache": "rare",
         "item_satchel": "epic"
       }

@@ -1,5 +1,6 @@
 package com.arcaneguilds.quest;
 
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.magic.progress.Progression;
@@ -285,15 +286,13 @@ public final class WorldEvents {
         for (var h : helpers.entrySet()) {
             var p = h.getKey();
             double share = share(h.getValue(), total, helpers.size()) * (won ? 1 : 0.5);
-            int jewel = (int) Math.round(jewel(e.rating) * e.kind.pay * share);
+            int jewel = (int) Math.round(Math.min(QuestRating.PAY_MAX, jewel(e.rating) * e.kind.pay) * share);
             long xp = Math.round(xp(e.rating) * share);
-            var magic = PlayerStore.INSTANCE.magic(p);
-            magic.earnJewel(jewel);
-            PlayerStore.INSTANCE.setMagic(p, magic);
+            Jewels.pay(p, jewel, "FairyCraft: " + e.kind.title);
             Progression.addXp(p, xp);
             if (won) Seasons.add(p, SeasonRules.EVENT_MARKS);
             p.sendSystemMessage(Component.literal("[World Event] " + e.kind.title + (won ? " cleared" : " ended")
-                    + ": +" + jewel + " Jewel, +" + xp + " XP").withStyle(ChatFormatting.GOLD));
+                    + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
         }
         if (won && top != null) com.arcaneguilds.magic.ItemFinds.grantReward(top, satchel(e.rating));
         String result = won ? e.kind.title + " cleared" + (top != null ? "! Top helper: " + top.getGameProfile().getName() : "!")
@@ -311,7 +310,7 @@ public final class WorldEvents {
     }
 
     static int jewel(int rating) {
-        return 60 + Math.round(rating * 0.5f);
+        return QuestRating.pay(rating);
     }
 
     /** Half a level's XP at the event's rating. */

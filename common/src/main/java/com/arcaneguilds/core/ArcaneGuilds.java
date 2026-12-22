@@ -72,11 +72,13 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                     com.arcaneguilds.quest.QuestCommands.register(dispatcher);
                     com.arcaneguilds.quest.Trials.commands(dispatcher);
+                    com.arcaneguilds.auction.AuctionHouse.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.tartaros.CubeRuns::joined);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.launch.Welcome::login);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.auction.AuctionHouse::login);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.ZodiacIsles::forget);

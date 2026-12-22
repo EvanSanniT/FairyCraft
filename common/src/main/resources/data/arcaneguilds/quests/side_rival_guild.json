@@ -35,7 +35,7 @@
         }
       ],
       "rewards": {
-        "jewel": 238
+        "jewel": 31500
       }
     },
     {
@@ -56,7 +56,7 @@
         }
       ],
       "rewards": {
-        "jewel": 277
+        "jewel": 32500
       },
       "requires": [
         "challenge"
@@ -85,7 +85,7 @@
         }
       ],
       "rewards": {
-        "jewel": 634,
+        "jewel": 38000,
         "cache": "legendary",
         "item_satchel": "legendary"
       },

@@ -242,7 +242,7 @@ public final class FaceCountdown {
         long jewel = Math.round(WorldEvents.jewel(rating) * share), xp = Math.round(WorldEvents.xp(rating) * share);
         Jewels.pay(p.server, p.getUUID(), jewel, "FairyCraft: Face silenced");
         Progression.addXp(p, xp);
-        p.sendSystemMessage(Component.literal("+" + jewel + " Jewel, +" + xp + " XP").withStyle(ChatFormatting.GOLD));
+        p.sendSystemMessage(Component.literal("+" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
     }
 
     static int left() {

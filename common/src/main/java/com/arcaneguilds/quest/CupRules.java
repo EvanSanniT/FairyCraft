@@ -19,7 +19,7 @@ public final class CupRules {
     /** Every Saturday at 20:00 UTC (early afternoon in the United States); joining opens half an hour before. */
     public static final int HOUR = 20, SIGN_UP_MINUTES = 30;
     /** Prize in "event pays" ({@link WorldEvents#jewel}) per mage who entered; the runner-up gets a third of it. */
-    public static final int PAY_PER_ENTRANT = 2;
+    public static final double PAY_PER_ENTRANT = 0.5;
 
     /** One pairing; {@code b} is null when {@code a} goes through without a fight. */
     public record Pair(UUID a, UUID b) {}

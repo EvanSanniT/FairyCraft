@@ -30,7 +30,7 @@
         }
       ],
       "rewards": {
-        "jewel": 5200
+        "jewel": 50000
       },
       "x": 0,
       "y": 0
@@ -66,7 +66,7 @@
         }
       ],
       "rewards": {
-        "jewel": 5400,
+        "jewel": 50000,
         "cache": "epic"
       },
       "x": 1,
@@ -103,7 +103,7 @@
         }
       ],
       "rewards": {
-        "jewel": 5500
+        "jewel": 50000
       },
       "x": 2,
       "y": 0,
@@ -137,7 +137,7 @@
         }
       ],
       "rewards": {
-        "jewel": 5600,
+        "jewel": 50000,
         "flags": [
           "tartaros_reached"
         ]
@@ -166,7 +166,7 @@
         }
       ],
       "rewards": {
-        "jewel": 6000,
+        "jewel": 50000,
         "cache": "epic"
       },
       "x": 4,
@@ -197,7 +197,7 @@
         }
       ],
       "rewards": {
-        "jewel": 6200
+        "jewel": 50000
       },
       "x": 5,
       "y": 1,
@@ -223,7 +223,7 @@
         }
       ],
       "rewards": {
-        "jewel": 6800,
+        "jewel": 50000,
         "cache": "legendary",
         "item_satchel": "epic"
       },
@@ -259,7 +259,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7000
+        "jewel": 50000
       },
       "x": 7,
       "y": 1,
@@ -284,7 +284,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7400,
+        "jewel": 50000,
         "cache": "legendary"
       },
       "x": 8,
@@ -310,7 +310,7 @@
         }
       ],
       "rewards": {
-        "jewel": 9000,
+        "jewel": 50000,
         "cache": "legendary",
         "item_satchel": "legendary",
         "scrolls": [
@@ -351,7 +351,7 @@
         }
       ],
       "rewards": {
-        "jewel": 7600
+        "jewel": 50000
       },
       "rating": 600,
       "x": 10,
@@ -377,7 +377,7 @@
         }
       ],
       "rewards": {
-        "jewel": 8000,
+        "jewel": 50000,
         "cosmetics": [
           "cape_obsidian_tattered"
         ]

@@ -357,7 +357,7 @@ public final class Trials {
 
         CompoundTag claimedTag = data.getCompound("claimed").copy();
         int oldMask = claimedTag.getInt(s.trial.id);
-        int baseJewel = WorldEvents.jewel(s.rating);
+        int baseJewel = (int) Math.round(WorldEvents.jewel(s.rating) / TrialRules.ALL_RANKS);    // all four ranks pay one quest
         long baseXp = WorldEvents.xp(s.rating);
         Payout pay = TrialRules.payout(baseJewel, baseXp, rank, oldMask, repeatsUsed);
         claimedTag.putInt(s.trial.id, pay.newClaimedMask());
@@ -388,16 +388,14 @@ public final class Trials {
 
         // Pay Jewel & XP
         if (pay.jewel() > 0) {
-            var magic = PlayerStore.INSTANCE.magic(p);
-            magic.earnJewel(pay.jewel());
-            PlayerStore.INSTANCE.setMagic(p, magic);
+            com.arcaneguilds.land.Jewels.pay(p, pay.jewel(), "FairyCraft: trial " + s.trial.title);
         }
         int xpGained = pay.xp() > 0 ? Progression.addXp(p, pay.xp()) : 0;
 
         String summary = s.trial.title + ": " + rank.label + " (" + TrialRules.formatResult(s.trial, result) + ")";
         StringBuilder reward = new StringBuilder();
         if (xpGained > 0) reward.append(" +").append(xpGained).append(" XP");
-        if (pay.jewel() > 0) reward.append(" +").append(pay.jewel()).append(" Jewel");
+        if (pay.jewel() > 0) reward.append(" +").append(com.arcaneguilds.land.Jewels.amount(pay.jewel()));
         if (pay.repeatPaid()) reward.append(" (repeat)");
         p.sendSystemMessage(Component.literal(summary).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                 .append(Component.literal(reward.toString()).withStyle(ChatFormatting.GRAY)));

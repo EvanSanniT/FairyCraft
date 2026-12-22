@@ -68,10 +68,10 @@ public class BellwakeTests {
         at(ice,desk.east()); use(ice,desk); use(fire,barrel);
         h.assertTrue(g.port.getString("phase").equals("return"),"One player can find the clue for the other");
         port(ice,""); port(ice,"deliver"); port(ice,"deliver");
-        h.assertTrue(PlayerStore.INSTANCE.magic(ice).jewel()==16 && PlayerStore.INSTANCE.magic(fire).jewel()==0,
+        h.assertTrue(PlayerStore.INSTANCE.magic(ice).jewel()==Bellwake.RETRIEVAL_PAY && PlayerStore.INSTANCE.magic(fire).jewel()==0,
             "Only crew at the hall collect immediately and a duplicate report pays nothing");
         port(fire,""); port(fire,"board");
-        h.assertTrue(PlayerStore.INSTANCE.magic(fire).jewel()==16 && Bellwake.group(g,"charted").contains(fire.getStringUUID()),
+        h.assertTrue(PlayerStore.INSTANCE.magic(fire).jewel()==Bellwake.RETRIEVAL_PAY && Bellwake.group(g,"charted").contains(fire.getStringUUID()),
             "Visiting the hall must collect the pending reward exactly once");
         port(ice,"warden"); port(fire,"join");
         at(ice,base.offset(-43,1,8)); at(fire,base.offset(-46,1,7));
@@ -95,7 +95,7 @@ public class BellwakeTests {
             h.assertTrue(g.port.getString("upgrade").isEmpty(),"One of two votes is insufficient");
             port(fire,"vote library"); port(fire,"vote beacon");
             h.assertTrue(sea.getBlockState(base.offset(10,10,-6)).is(Blocks.LIGHTNING_ROD)
-                && PlayerStore.INSTANCE.magic(ice).jewel()==40 && PlayerStore.INSTANCE.magic(fire).jewel()==40,
+                && PlayerStore.INSTANCE.magic(ice).jewel()==Bellwake.RETRIEVAL_PAY+Bellwake.WARDEN_PAY && PlayerStore.INSTANCE.magic(fire).jewel()==Bellwake.RETRIEVAL_PAY+Bellwake.WARDEN_PAY,
                 "Both players should be paid and a majority should construct the beacon");
             var saved = GuildData.load(data.save(new CompoundTag(),sea.registryAccess()),sea.registryAccess()).of(ice.getUUID());
             h.assertTrue(saved.portId==g.portId && saved.port.getString("upgrade").equals("beacon"),"Guild ownership and upgrade must survive a save");
@@ -133,7 +133,7 @@ public class BellwakeTests {
             var mage = players.get(i);
             port(mage,"");
             var magic = PlayerStore.INSTANCE.magic(mage);
-            h.assertTrue(magic.jewel()==(i<4 ? 16 : 0),
+            h.assertTrue(magic.jewel()==(i<4 ? Bellwake.RETRIEVAL_PAY : 0),
                 "Only the four enrolled mages share the Jewel and training");
         }
         h.succeed();
@@ -168,7 +168,7 @@ public class BellwakeTests {
                 h.assertTrue(!g.port.getString("phase").equals("return"),"Bell alone cannot complete an escort");
                 pilot.moveTo(Vec3.atBottomCenterOf(bell.south(2))); use(p,bell);
                 port(p,""); port(p,"deliver");
-                h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel()==12,"Solo escort reward");
+                h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel()==Bellwake.ESCORT_PAY,"Solo escort reward");
                 port(p,"warden"); at(p,base.offset(-43,1,8));
                 sea.setChunkForced((base.getX()-43)>>4,(base.getZ()+5)>>4,true);
                 // The warden is only visible once the island's chunk has loaded.
@@ -188,7 +188,7 @@ public class BellwakeTests {
                     h.runAfterDelay(110, () -> {
                         boss.hurt(p.damageSources().playerAttack(p),100);
                         port(p,""); port(p,"deliver"); port(p,"vote library");
-                        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel()==36 && sea.getBlockState(base.offset(-10,1,-7)).is(Blocks.LECTERN),
+                        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel()==Bellwake.ESCORT_PAY+Bellwake.WARDEN_PAY && sea.getBlockState(base.offset(-10,1,-7)).is(Blocks.LECTERN),
                             "Solo player should be able to finish the job and build the reading room");
                         h.succeed();
                     });

@@ -904,7 +904,7 @@ public final class SpiritCompanions {
         s.setAiState(SpiritCompanion.STATE_SHELTER);
         s.moveTo(s.shelterAnchor.x, s.shelterAnchor.y, s.shelterAnchor.z);
         Casting.companionFx(owner, m, s.shelterAnchor.add(0, 1, 0), owner.getEyePosition(), 24, 1.8);
-        say(owner, "Horologium shelters you inside his clock! Press X or cast to step out.");
+        say(owner, "Horologium shelters you inside his clock! Press {key:swap_item} or cast to step out.");
     }
 
     private static void triggerHorologiumChime(ServerPlayer owner, SpiritCompanion s, MoveDef m) {
@@ -1385,7 +1385,7 @@ public final class SpiritCompanions {
     }
 
     private static void say(ServerPlayer p, String text) {
-        if (p != null && p.connection != null) p.displayClientMessage(Component.literal(text), true);
+        if (p != null && p.connection != null) p.displayClientMessage(com.arcaneguilds.core.KeyText.of(text), true);
     }
 
     /** Tests: forget every spirit (they are discarded with their test). */

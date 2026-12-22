@@ -50,8 +50,8 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
 | `craft` | `target`: item id; `count` | The player crafts them in a crafting grid (including shift-click) or assembles them at the Engineering Bench / Refinery while the quest is active. |
 | `reach` | `target`: place | The player stands inside the place. |
-| `hit` | `count` | The player lands that many spells. |
-| `action` | `target`: `dodge` or `charge_mana`; `count` | The player dodges, or presses the charge key, that many times (magic tutorial). |
+| `hit` | `count`; tutorial quests can add `target` (mob id) and `name` | The player lands that many spells. With a `target`, a glowing practice target stands in front of them until the step is done. |
+| `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book` or `guide`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, or opens a `/guide` topic. |
 | `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
 | `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
 | `rating` | `count`: the rating | The player reaches it. |
@@ -59,12 +59,16 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 
 Places are named spots that staff set in the world with `/fc quest place <id> [radius]`. A place that isn't set yet doesn't block a quest: reach tasks pass, and foes gather around the player.
 
+## Keys in text
+
+Never write a key as a letter: players rebind them. Write `{key:cast}` in any quest or person text and each player reads their own key. FairyCraft keys: `cast`, `ledger` (the mage menu), `dodge_key`, `charge_mana_hold`, `exit_form` (transform), `swap_item`, `movement_form`. Minecraft keys: `sneak`, `chat`, `inventory`, `jump`, `use`, `attack`.
+
 ## Rewards
 
 | Field | Meaning |
 |---|---|
 | `xp` | Optional. Leave it out for story quests: their XP comes from the chapter budget. Other quests default to a quarter of a level per size at their rating. |
-| `jewel` | Jewel. |
+| `jewel` | Jewel, paid into Jewel Economy's bank (the mage wallet without that mod). 100 J is worth 1 US dollar and every quest pays **20,000 to 50,000** (Brad, Dec 21 2026; checked by `QuestPaceTest`). Harder quests pay more. Tutorial lessons pay nothing until the last one, which pays 50,000. |
 | `cache` | An armour cache: `common` to `legendary`. |
 | `item_satchel` | A Magic Item Satchel (step 4.9): `common` to `legendary`. Opening it adds an item from the player's own magic. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
@@ -96,6 +100,14 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - A member who already finished the quest and came to help gets the repeat XP for it.
 - Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, satchels, scrolls, blueprints and titles come only with the first clear.
 - Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
+
+## The tutorial (`"kind": "tutorial"`)
+
+- A player who picks their very first magic starts `how_it_works/first_spells` by themselves, once. Existing mages and staff resets don't; they can type `/guide tutorial`.
+- If a tutorial quest's giver hasn't been placed, it starts by itself after the quest before it. If its `turn_in` person hasn't been placed, it finishes on its last task.
+- A tutorial `talk` task with someone who hasn't been placed is skipped.
+- Each step is announced in chat and on the action bar, with a chime and a banner when it is done. The quest panel shows "step 2/3".
+- Placing the person (`/fc quest npc guild_trainer`, `guild_master`) brings back the normal talk-to-them flow.
 
 ## Places staff must set
 

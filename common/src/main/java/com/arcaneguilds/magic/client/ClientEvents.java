@@ -93,6 +93,9 @@ public final class ClientEvents {
         if (slots <= 1) return false;
         selected = Math.floorMod(selected + (amount < 0 ? 1 : -1), slots);
         SpellHud.picked();
+        // The tutorial's pick step: the server can't see the wheel, so tell it while it is asking.
+        if (ClientPayloads.state.getCompound("quest").getString("action").equals("pick_spell"))
+            ClientPayloads.intent("spell_picked", "");
         return true;
     }
 
@@ -470,7 +473,7 @@ public final class ClientEvents {
                         : school.title())
                 .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
         String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
-        String jewelText = s.getInt("jewel") + " Jewel";
+        String jewelText = com.arcaneguilds.land.Jewels.amount(s.getLong("jewel"));
         // Step 2.13: in the practice arena the Jewel line shows the dummy's damage readout instead, and the
         // last line says how to finish (an unbound mage has no rank, Jewel or XP worth showing yet).
         boolean trial = school != null && s.getBoolean("practice");

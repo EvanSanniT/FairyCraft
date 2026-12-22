@@ -167,7 +167,7 @@ public final class MagicChoiceScreen extends Screen {
                         + ". "
                         + techniques
                         + ". "
-                        + school.help
+                        + com.arcaneguilds.core.KeyText.local(school.help)
                         + " "
                         + gear()
                         + ". "
@@ -458,7 +458,7 @@ public final class MagicChoiceScreen extends Screen {
                     page == Page.SIGN
                             ? "Your magic is yours for life. " + gear() + ". Your guild membership is kept."
                             : "Practice request: "
-                                    + school.help
+                                    + com.arcaneguilds.core.KeyText.local(school.help)
                                     + " Cast ["
                                     + ClientEvents.glyph(ClientEvents.CAST)
                                     + "]. "
@@ -538,18 +538,19 @@ public final class MagicChoiceScreen extends Screen {
                     }
                     int bottomLimit = pbot - 14;
                     int availH = bottomLimit - (ty + 2);
+                    String help = com.arcaneguilds.core.KeyText.local(school.help) + roleEdge(school);
                     int chartRadius = availH >= 64 ? 22 : (availH >= 48 ? 16 : (availH >= 34 ? 11 : 0));
                     int stageW = (!compact && availH >= 36 && wide >= 220) ? 72 : 0;
                     int rightReserve = (chartRadius > 0 ? chartRadius * 2 + 26 : 0) + (stageW > 0 ? stageW + 8 : 0);
                     // On small windows the help text needs the whole width; without it the last lines left the panel.
                     if (rightReserve > 0 && ty + (compact ? 2 : 4) + 10 * font.split(
-                            Component.literal(school.help + roleEdge(school)), Math.max(80, wide - rightReserve)).size() > pbot) {
+                            Component.literal(help), Math.max(80, wide - rightReserve)).size() > pbot) {
                         chartRadius = 0;
                         stageW = 0;
                         rightReserve = 0;
                     }
                     int textWide = rightReserve > 0 ? Math.max(80, wide - rightReserve) : wide;
-                    int afterHelp = lines(g, school.help + roleEdge(school), left, ty + (compact ? 2 : 4), textWide, INK, false);
+                    int afterHelp = lines(g, help, left, ty + (compact ? 2 : 4), textWide, INK, false);
                     if (chartRadius > 0) {
                         int chartCx = px1 - 12 - chartRadius - 10;
                         int chartCy = (ty + 2 + bottomLimit) / 2;
