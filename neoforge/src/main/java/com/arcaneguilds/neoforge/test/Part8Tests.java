@@ -192,15 +192,22 @@ public class Part8Tests {
         var move = MagicKits.def("arcaneguilds:pool_p8_requip_dagger_recall");
         var p = caster(h, School.SWORD_MAGIC, move);
         var stuck = foe(h, 2.5, 24, 10);
+        // A foe stays hurt-proof after the throw until it has ticked, so its chunk must tick (seen on a busy CI
+        // server: the recall did nothing to it) and the recall waits for that to wear off.
+        var level = h.getLevel();
+        var chunk = stuck.chunkPosition();
+        boolean forced = level.setChunkForced(chunk.x, chunk.z, true);
         Casting.castPoolForTest(p, move);
-        h.runAfterDelay(30, () -> {
+        TestWait.until(h, 30, 40, () -> stuck.invulnerableTime <= 10, () -> {
             float afterThrow = stuck.getHealth();
             h.assertTrue(afterThrow < 1000, "The dagger landed");
             var pursuer = foe(h, 2.5, 24, 5);
             Casting.castPoolForTest(p, move);
             h.runAfterDelay(3, () -> {
+                if (forced) level.setChunkForced(chunk.x, chunk.z, false);
                 h.assertTrue(pursuer.getHealth() < 1000, "The dagger cuts through the pursuer");
-                h.assertTrue(stuck.getHealth() < afterThrow, "Pulling it out hurts");
+                h.assertTrue(stuck.getHealth() < afterThrow, "Pulling it out hurts (hurt-proof for "
+                        + stuck.invulnerableTime + " more ticks)");
                 Casting.clear(p);
                 h.succeed();
             });

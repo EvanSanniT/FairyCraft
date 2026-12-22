@@ -132,7 +132,6 @@ jobs:
           FC_BENCH_ITEMS_REVIEW: ${{ (github.ref_name == 'magic/step-3.9a-items-rare' || github.head_ref == 'magic/step-3.9a-items-rare') && '1' || '0' }}
           FC_BENCH_POOLS412_REVIEW: ${{ (github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b') && '1' || '0' }}
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
-          FC_BENCH_P8_GEAR: ${{ github.ref_name == 'magic/p4-six-spells' && '1' || '0' }}
           FC_BENCH_P6_SLAYERS: ${{ (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
@@ -143,14 +142,6 @@ jobs:
             exit "$status"
           }
           test -f "$loader/run-bench/screenshots/fairycraft-bench/auto/DONE"
-      - name: Lingering spell pictures
-        if: ${{ always() && matrix.loader == 'neoforge' && github.ref_name == 'magic/p4-six-spells' }}
-        run: |
-          cd neoforge/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
-          for f in $(ls lingers/*.png | head -4); do
-            n=$(basename $f .png); convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
-            echo "=====FCIMG lingers-$n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END lingers-$n====="
-          done
       - name: Particle budget (four casters)
         run: |
           f=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/budget.txt
