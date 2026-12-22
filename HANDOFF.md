@@ -12,7 +12,7 @@ player must be able to beat a Slayer. No global nerfs. Tanks keep the 25% and pa
       spell is tagged fire (even Water and Oil), so Fire Slayers eat them all; retag to script
 - [ ] B4 three non-element spells each for Wind, Fire, Lightning, Ice-Make; Script and Seith have the same problem (names go to Evan first)
 - [x] B5 `/duel fair`, real power on challenges, no XP or recorded win against someone far weaker (`FairDuel`, `RealPower`)
-- [ ] B6 ten matchups for Evan and Brad, plus the Prestige III free-stat check
+- [ ] B6 list and free-stat check written: `docs/magic/balance/playtest-matchups.md`. Evan and Brad still have to play them
 
 Gradle can't run in the cloud container (Maven hosts blocked), so CI is the build. `FairFightsRulesTest` writes
 `common/build/sparring-summary.txt`.
