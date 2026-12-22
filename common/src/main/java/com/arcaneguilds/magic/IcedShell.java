@@ -78,7 +78,7 @@ public final class IcedShell {
         target.clearFire();
         target.setDeltaMovement(Vec3.ZERO);
         target.setTicksFrozen(target.getTicksRequiredToFreeze() + 40);
-        Casting.pin(target, until, false, m, true);
+        Casting.sealPin(target, until, m);
         if (caster.level() instanceof ServerLevel level) {
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GLASS_BREAK,
                     SoundSource.PLAYERS, 1.2f, 0.6f);

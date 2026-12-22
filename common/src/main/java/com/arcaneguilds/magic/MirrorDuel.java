@@ -431,8 +431,7 @@ final class MirrorDuel {
         Casting.applyEffects(student, b.text("effects", ""), move.id());
         int slow = b.integer("slow_ticks", 0);
         if (slow > 0) {
-            student.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow,
-                    b.integer("slow_amp", 0)), demon);
+            SlowBreak.slow(student, slow, b.integer("slow_amp", 0), demon);
         }
         int burn = b.integer("burn_ticks", 0);
         if (burn > 0) student.igniteForTicks(burn);

@@ -11,7 +11,7 @@
   "cost": 7,
   "cooldown_ticks": 23,
   "damage": 4,
-  "range": 18,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "behavior": {

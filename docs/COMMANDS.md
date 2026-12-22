@@ -6,6 +6,46 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 - **Staff:** everything else needs operator level 2 (`/op <name>`); the console and command blocks can run them too. The server no longer uses LuckPerms, so the `arcaneguilds.command.*` permission nodes are not needed.
 - `<player>` is a player name or selector, `[x]` is optional.
 
+## The staff menu (start here)
+
+Built for playtesting. `/staff` alone opens a menu that does all of this with buttons. Typed, a player name at the end is optional: without it, it is you. Needs operator level 2.
+
+| Command | What it does |
+|---|---|
+| `/staff` | Opens the staff menu: Quests, Player, Give, Test setups, World. Every button runs a command from this page. |
+| `/staff quest next`, `/staff quest next <player>` | Finishes the current step of the quest you follow. |
+| `/staff quest start <quest>`, `/staff quest start <quest> <player>` | Starts a quest, even a locked one, and follows it. |
+| `/staff quest step <quest>`, `/staff quest step <quest> <player>` | Finishes only the current step of that quest. |
+| `/staff quest finish <quest>`, `/staff quest finish <quest> <player>` | Finishes the whole quest and pays it. |
+| `/staff quest goto <quest>`, `/staff quest goto <quest> <player>` | Teleports to where the quest happens now (or to who gives it). |
+| `/staff quest forget <quest>`, `/staff quest forget <quest> <player>` | Forgets a quest so it can be taken again. |
+| `/staff quest forget_all`, `/staff quest forget_all <player>` | Forgets every quest. |
+| `/staff quest open <chapter>`, `/staff quest open <chapter> <player>` | Opens a chapter: everything before it counts as done and pays nothing. |
+| `/staff level <level>`, `/staff level <level> <player>` | Sets the level (1 to 100), keeping the prestige. |
+| `/staff prestige <prestige>`, `/staff prestige <prestige> <player>` | Sets the prestige (0 to 5). |
+| `/staff school <school>`, `/staff school <school> <player>` | Switches magic, Lost Magic too. |
+| `/staff heal`, `/staff heal <player>` | Full health, food and Mana, and no cooldowns. |
+| `/staff xp <amount>`, `/staff xp <amount> <player>` | Gives magic XP. |
+| `/staff jewel <amount>`, `/staff jewel <amount> <player>` | Gives Jewel; a minus number takes it. |
+| `/staff learn all`, `/staff learn all <player>` | Teaches every spell of their magic. |
+| `/staff learn spell <spell>`, `/staff learn spell <spell> <player>` | Teaches one spell of their magic. |
+| `/staff scroll <spell>`, `/staff scroll <spell> <player>` | Gives the scroll of any spell. |
+| `/staff item all`, `/staff item all <player>` | Fills their Arsenal, the rarest items first. |
+| `/staff item give <item>`, `/staff item give <item> <player>` | Gives one magic item of their magic. |
+| `/staff armour <set>`, `/staff armour <set> <player>` | Gives a full FairyCraft armour set. |
+| `/staff cosmetic <look>`, `/staff cosmetic <look> <player>` | Unlocks a wardrobe look, or `all`. |
+| `/staff loadout`, `/staff loadout <player>` | Turns changing spells anywhere on or off (no Loadout Lacrima needed). |
+| `/staff goto <spot>`, `/staff goto <spot> <player>` | Teleports to `spawn`, `edolas`, `spirit_world`, `tartaros`, `sky_bank` or any placed quest spot. |
+| `/staff test new`, `/staff test new <player>` | Test character: a new mage with nothing. The real character is saved first. |
+| `/staff test mid`, `/staff test mid <player>` | Test character: Level 50. |
+| `/staff test tartaros`, `/staff test tartaros <player>` | Test character: ready for Tartaros (Prestige V Level 29). |
+| `/staff test max`, `/staff test max <player>` | Test character: Prestige V Level 100 with every spell, item and look. |
+| `/staff restore`, `/staff restore <player>` | Brings the real character back. |
+| `/staff place <spot>` | Puts a quest person or place where you stand (radius 6). |
+| `/staff place <spot> <radius>` | The same with another radius. |
+| `/staff unplace <spot>` | Removes a placed person or place. |
+| `/staff clear_monsters` | Removes hostile monsters within 100 blocks of you. |
+
 ## Setting up a server (once)
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.

@@ -681,7 +681,7 @@ jobs:
   # Pictures of the Face countdown and the mastery trials, on the branch that builds them.
   events-pictures:
     needs: build
-    if: (github.head_ref || github.ref_name) == 'claude/project-thread-esmzyt'
+    if: (github.head_ref || github.ref_name) == 'claude/project-thread-esmzyt' || (github.head_ref || github.ref_name) == 'magic/staff-menu'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -698,6 +698,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MESA_GL_VERSION_OVERRIDE: '4.5'
           FC_BENCH_EVENTS: '1'
+          FC_BENCH_EVENTS_SET: ${{ (github.head_ref || github.ref_name) == 'magic/staff-menu' && 'menu' || '' }}
         run: |
           mkdir -p neoforge/run-bench
           printf '%s\n' version:3955 onboardAccessibility:false pauseOnLostFocus:false tutorialStep:none \
