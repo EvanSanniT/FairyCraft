@@ -21,7 +21,7 @@
     "launch_y": 0.15
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:lightning_flame_dragons_thunder_fist",
     "seal": "fire",
     "tint": "#FF9129"
   },

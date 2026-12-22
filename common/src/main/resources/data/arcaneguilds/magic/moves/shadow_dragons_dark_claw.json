@@ -21,7 +21,7 @@
     "launch_y": 0.15
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:shadow_dragons_dark_claw",
     "seal": "script_magic",
     "tint": "#8054B3"
   },

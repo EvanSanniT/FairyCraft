@@ -22,7 +22,7 @@
     "knockback": 0.65
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:heavenly_gods_dance",
     "seal": "wind",
     "tint": "#181E24",
     "ring_tint": "#80B9AA"

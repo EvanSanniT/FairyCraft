@@ -23,7 +23,7 @@
     "clash_roar": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_roar",
+    "preset": "arcaneguilds:white_shadow_dragons_rough_silk",
     "seal": "script_magic",
     "tint": "#D8D2E8",
     "ring_tint": "#66429B"

@@ -44,6 +44,11 @@ final class SoundStacks {
         if (beats != null) STACKS.putIfAbsent(key, beats);
     }
 
+    /** Several moves, named without the mod id and split by spaces, that sound like {@code source}. */
+    private static void aliases(String source, String moves) {
+        for (String move : moves.split(" ")) alias("arcaneguilds:" + move, source);
+    }
+
     private static void stack(String key, String windup, String release, String impact, String end, String far) {
         var beats = new EnumMap<Beat, List<Layer>>(Beat.class);
         beats.put(Beat.WINDUP, parse(windup));
@@ -357,6 +362,84 @@ final class SoundStacks {
         alias("arcaneguilds:victory_formation", "arcaneguilds:line_formation");
         alias("arcaneguilds:heavens_wheel_pentagram_sword", "arcaneguilds:blumenblatt");
         alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
+
+        // Phase 4 Part 7: Slayer spells that got their own look keep the sound they had.
+        aliases("arcaneguilds:burning_earth_dance", "milky_way shadow_dragons_eclipse");
+        aliases("arcaneguilds:crash_fist", "fire_dragons_flame_elbow fire_gods_pyre_guard iron_dragons_hard_fist megaton_red_lightning "
+                + "poison_dragons_jaw shadow_dragons_grasp sky_gods_healing_wind white_dragons_holy_lance");
+        aliases("arcaneguilds:direct_line_rescue", "shadow_dragons_shade_wall shadow_step");
+        aliases("arcaneguilds:dragon_claw_strike", "poison_dragons_twin_fang white_shadow_dragons_dusk_fang");
+        aliases("arcaneguilds:dragon_fist", "arms fire_gods_black_spiral ice_devils_black_ice_lance iron_dragons_drill "
+                + "lightning_dragons_iron_hammer lightning_dragons_jaw lightning_gods_dark_arc "
+                + "shadow_dragons_umbra_dive sky_gods_wind_lance white_dragons_dawn_dive");
+        aliases("arcaneguilds:dragon_roar", "fire_gods_funeral_pyre iron_dragons_scrap_rain lightning_gods_judgment "
+                + "shadow_dragons_hollow_roar white_shadow_dragons_rough_silk");
+        aliases("arcaneguilds:fire_dragons_wing_attack", "lightning_gods_thunder_rain");
+        aliases("arcaneguilds:fire_god_scythe", "fire_gods_black_claw iron_dragons_lance_demon_logs lightning_dragons_thunder_claw "
+                + "sky_gods_feather white_dragons_holy_breath");
+        aliases("arcaneguilds:frozen_earth_rendition", "ice_devils_zeroth_spear");
+        aliases("arcaneguilds:god_slayer_armour", "lightning_gods_static_ward");
+        aliases("arcaneguilds:god_slayer_ball", "black_lightning_ball crimson_lotus_exploding_flame_blade leading_sky_arrow "
+                + "lightning_gods_charged_particle_cannon poison_dragons_fang_thrust shadow_dragons_fang "
+                + "sky_gods_spiral");
+        aliases("arcaneguilds:god_slayer_burst", "fire_gods_ash_rain glittering_ice heavenly_gods_dance ice_devils_zeroth_destruction_bow "
+                + "poison_dragons_venom_rain sky_gods_dark_breeze");
+        aliases("arcaneguilds:god_slayer_lane", "black_lightning_cannon_120mm heavenly_gods_boreas");
+        aliases("arcaneguilds:high_speed_rush", "fire_dragons_claw fire_gods_burning_fang lightning_flame_dragons_thunder_fist "
+                + "lightning_gods_black_spear shadow_dragons_dark_claw white_dragons_halo");
+        aliases("arcaneguilds:holy_nova", "poison_dragons_rot_burst sky_dragons_wave_wind sky_gods_storm_crown white_dragons_brilliance");
+        aliases("arcaneguilds:ice_devils_zeroth_destruction_fist", "fire_gods_cinder_dive hidden_fire_form_crimson_lotus_phoenix_blade ice_devils_frost_fang "
+                + "karma_demon_iron_god_sword lightning_gods_black_dive sky_gods_black_gale");
+        aliases("arcaneguilds:iron_dragon_club", "iron_shadow_dragons_club");
+        aliases("arcaneguilds:iron_dragon_scales", "fire_gods_ember_wall ice_devils_zeroth_wall iron_dragons_spike_wall "
+                + "lightning_dragons_heavenward_halberd poison_dragons_toxic_wall white_dragons_radiant_wall");
+        aliases("arcaneguilds:iron_maiden", "iron_dragons_chain");
+        aliases("arcaneguilds:lightning_bolt", "raging_bolt");
+        aliases("arcaneguilds:lion_brilliance", "white_shadow_dragons_eclipse_burst");
+        aliases("arcaneguilds:luminous_minutes", "ice_devils_cold_grip");
+        aliases("arcaneguilds:photon_slicer", "fire_dragons_freestyle iron_dragons_lance iron_dragons_sword iron_shadow_dragons_shade_lance "
+                + "lightning_dragons_static_guard");
+        aliases("arcaneguilds:poison_mist", "lightning_dragons_storm_field poison_dragons_twin_wings");
+        aliases("arcaneguilds:poison_scale_fangs", "poison_dragons_spiral_jaw shadow_dragons_night_rain");
+        aliases("arcaneguilds:shatter_line", "ice_devils_frozen_field roaring_thunder shattering_light_sky_drill");
+        aliases("arcaneguilds:storm_mail", "god_slayer_heal sky_gods_tempest_wall");
+        aliases("arcaneguilds:thunder_palace", "lightning_flame_dragons_crimson_bolt_dive");
+        aliases("arcaneguilds:trinity_sword", "iron_shadow_dragons_sinking_blade");
+        aliases("arcaneguilds:troia", "armor");
+        aliases("arcaneguilds:waxwing_flash", "fire_dragons_grip_strike lightning_gods_storm_cage");
+        aliases("arcaneguilds:white_dragon_roar", "ice_devils_rime_rain white_dragons_light_rain");
+
+        // Animal Soul and Demon spells, the same way.
+        aliases("arcaneguilds:dark_ecriture_fear", "demonic_chains");
+        aliases("arcaneguilds:falcon_heavenward", "animal_soul_bird hell_lance");
+        aliases("arcaneguilds:giant_fist", "animal_soul_burrow");
+        aliases("arcaneguilds:human_possession", "satan_grip");
+        aliases("arcaneguilds:lightning_body", "animal_soul_bird_dive");
+        aliases("arcaneguilds:meteor", "animal_soul_fur_guard");
+        aliases("arcaneguilds:mist_veil", "demon_wall");
+        aliases("arcaneguilds:moon_flash", "animal_soul_feather_shot");
+        aliases("arcaneguilds:rock_avalanche", "eclipse_dive");
+        aliases("arcaneguilds:sacred_song", "dark_pulse");
+        aliases("arcaneguilds:snow_dragon", "animal_soul_rabbit_kick darkness_stream");
+        aliases("arcaneguilds:storm_bringer", "fox_impact");
+        aliases("arcaneguilds:water_cane", "animal_soul_penguin_slide");
+
+        // Celestial Spirit, Card and Guns spells, the same way.
+        aliases("arcaneguilds:blue_fire", "sniper_shot");
+        aliases("arcaneguilds:dark_ecriture_fear", "sleep_card");
+        aliases("arcaneguilds:dark_ecriture_wings", "celestial_guard");
+        aliases("arcaneguilds:giant_grip", "ricochet");
+        aliases("arcaneguilds:gravity_meteor", "earth_wave");
+        aliases("arcaneguilds:heavens_wheel_circle_sword", "star_shot");
+        aliases("arcaneguilds:human_possession", "fleuve_detoiles card_magic_bind");
+        aliases("arcaneguilds:lightning_body", "suns_strength smoke_round");
+        aliases("arcaneguilds:mist_veil", "wool_shield card_magic_shield_card");
+        aliases("arcaneguilds:moon_flash", "lucy_kick freeze_round");
+        aliases("arcaneguilds:purple_rain", "wind_shot");
+        aliases("arcaneguilds:snow_dragon", "card_magic_mirror_card");
+        aliases("arcaneguilds:talus", "double_lucy_kick icicle");
+        aliases("arcaneguilds:the_prayers_fountain", "random_throwing");
+        aliases("arcaneguilds:wind_edge", "lucy_punch summoned_lightning rapid_fire");
     }
 
     private static void dualModeStack(String id) {

@@ -5,12 +5,11 @@
   "damage_type": "magic",
   "behavior": {
     "per_tick_fx": true,
-    "pierce": true,
     "scroll_chest": "temple_chest",
     "speed": 2.6,
     "type": "arcaneguilds:projectile",
     "width": 0.26,
-    "technique": "returning"
+    "technique": "recall"
   },
   "fx": {
     "seal": "sword_magic",

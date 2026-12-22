@@ -20,7 +20,7 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_wings",
+    "preset": "arcaneguilds:celestial_guard",
     "seal": "celestial_spirit"
   },
   "element": "light",

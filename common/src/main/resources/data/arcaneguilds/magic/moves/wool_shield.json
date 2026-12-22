@@ -21,7 +21,7 @@
     "drawn_key": "arcaneguilds:key_aries"
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:wool_shield",
     "seal": "celestial_spirit"
   },
   "element": "light",

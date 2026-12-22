@@ -347,6 +347,8 @@ final class AutoBench {
     private static void plan() {
         Path root = root();
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
+            // What the decoy, dagger, orbit and star chart spells leave in the world.
+            addWardrobeJob(jobs, root, "lingers", "hero", "lingers");
             for (int page = 0; page < LookScenes.GEAR_SAMPLES.length / 3; page++) {
                 String mode = "gear-" + page;
                 boolean back = page == 5;  // staffs, blades and mauls hang on the back
@@ -376,6 +378,26 @@ final class AutoBench {
             jobs.add(new Job("p6-close", "hero", () -> LookBench.catalog(root.resolve("p6-close"), p6)));
             jobs.add(new Job("p6-side", "side", () -> LookBench.catalog(root.resolve("p6-side"), p6)));
             // No early return: the rest of the bench (budgets, menus, catalogs) still has to run and pass.
+        }
+
+        // Phase 4 Part 7 review mode: the branch magic/p4-looks-<school> captures that school's spells; the slayers,
+        // souls and holders branches (several schools) capture one spell of each motion, because all would not fit the job.
+        String looks = System.getenv("FC_BENCH_LOOKS");
+        if (looks != null && looks.startsWith("magic/p4-looks-")) {
+            String school = "arcaneguilds:" + looks.substring("magic/p4-looks-".length());
+            Predicate<MoveDef> shown;
+            var table = school.endsWith(":slayers") ? com.arcaneguilds.magic.kit.SlayerLookTable.LOOKS
+                    : school.endsWith(":souls") ? com.arcaneguilds.magic.kit.SoulLookTable.LOOKS
+                    : school.endsWith(":holders") ? com.arcaneguilds.magic.kit.HolderLookTable.LOOKS : null;
+            if (table != null) {
+                var kinds = new java.util.HashSet<String>();
+                var ids = new java.util.HashSet<String>();
+                for (var look : table.values())
+                    if (kinds.add(look.kind())) ids.add(look.id());
+                shown = move -> ids.contains(move.id());
+            } else shown = move -> school.equals(move.school());
+            jobs.add(new Job("p7-looks", "hero", () -> LookBench.catalog(root.resolve("p7-looks"), shown)));
+            // No early return: budgets, menus and catalogs still have to run and pass.
         }
 
         // Step 4.1 items 2-5 review mode (before / after captures).

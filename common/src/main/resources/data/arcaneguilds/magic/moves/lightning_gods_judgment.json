@@ -22,7 +22,7 @@
     "clash_roar": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_roar",
+    "preset": "arcaneguilds:lightning_gods_judgment",
     "seal": "lightning",
     "tint": "#1B1528"
   },

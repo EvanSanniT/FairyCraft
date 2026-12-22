@@ -24,7 +24,7 @@
     "anchor_target": true
   },
   "fx": {
-    "preset": "arcaneguilds:waxwing_flash",
+    "preset": "arcaneguilds:lightning_gods_storm_cage",
     "seal": "lightning",
     "tint": "#1B1528",
     "ring_tint": "#66429B"

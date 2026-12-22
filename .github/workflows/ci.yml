@@ -133,6 +133,7 @@ jobs:
           FC_BENCH_POOLS412_REVIEW: ${{ (github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b') && '1' || '0' }}
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
           FC_BENCH_P6_SLAYERS: ${{ (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') && '1' || '0' }}
+          FC_BENCH_LOOKS: ${{ startsWith(github.head_ref || github.ref_name, 'magic/p4-looks-') && (github.head_ref || github.ref_name) || '' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 75m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
@@ -437,6 +438,27 @@ jobs:
           school_sheet step41-fire purple_rain fire_blast blue_fire rainbow_fire_stink_flame lightning_flame_dragons_brilliant_flame
           school_sheet step41-gravity gravity_change undrawn_slice_kata flight_kata
           school_sheet step41-titan-takeover giant_stomp beast_arm_iron_bull bat_full_swarm alegria_full_carnival
+      - name: Phase 4 Part 7 look sheets
+        if: ${{ always() && matrix.loader == 'neoforge' && startsWith(github.head_ref || github.ref_name, 'magic/p4-looks-') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          # Release + impact of every captured spell, 8 spells a sheet.
+          files=()
+          for f in p7-looks/*-day-release.png; do
+            [ -f "$f" ] || continue
+            m=$(basename "$f" -day-release.png)
+            imp="p7-looks/$m-day-impact.png"
+            [ -f "$imp" ] || imp="$f"
+            files+=("$f" "$imp")
+          done
+          for ((i = 0; i < ${#files[@]}; i += 16)); do
+            page=$((i / 16))
+            montage "${files[@]:$i:16}" -tile 4x4 -geometry 320x180+2+2 -quality 80 "$RUNNER_TEMP/p7-looks-$page.jpg"
+            echo "=====FCIMG p7-looks-$page====="
+            base64 -w0 "$RUNNER_TEMP/p7-looks-$page.jpg"
+            echo
+            echo "=====END p7-looks-$page====="
+          done
       - name: Phase 4 Part 6 Slayer screenshots
         if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') }}
         run: |
