@@ -275,23 +275,47 @@ public final class MoveShapes {
 
     /** A gold slug pointing along the frame's forward, with a white-hot core. */
     private static void bullet(FxTarget out, Frame fr, double z, int light) {
-        fr.at(0, 0, z, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.08, .08, .3);
-        cel(out, Primitives.lance(1, .5, 6, .3), Materials.GUN, light, false);
-        fr.at(0, 0, z + .08, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.07);
-        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(1, 0xFFF7D6), out.glow());
-        POSE.scale(.16);
-        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(.25f, 0xFFCF7A), out.glow());
+        round(out, fr, 0, 0, z, 1, 0xFFCF7A, light);
     }
+
+    /** A round big enough to follow with the eye: the slug, a white-hot nose and a soft halo in {@code rgb}. */
+    private static void round(FxTarget out, Frame fr, double x, double y, double z, double size, int rgb, int light) {
+        fr.at(x, y, z, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.13 * size, .13 * size, .48 * size);
+        cel(out, Primitives.lance(1, .5, 6, .3), Materials.GUN, light, false);
+        fr.at(x, y, z + .13 * size, A);
+        POSE.origin(A[0], A[1], A[2]).scale(.13 * size);
+        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(1, 0xFFF7D6), out.glow());
+        POSE.scale(.24 * size);
+        MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(.25f, rgb), out.glow());
+    }
+
+    /**
+     * A shot that reads from across a field: a round at local {@code z} pulling a long bright streak, with a muzzle
+     * burst while it is still near the gun. {@code x} and {@code y} shift it off the aim line.
+     */
+    public static void tracer(FxTarget out, Frame fr, double x, double y, double z, double size, int rgb, int light) {
+        double back = Math.min(z, 4.5 * size);
+        ribbon(out, fr, x, y, z, back, .3 * size, rgb, .85f);
+        ribbon(out, fr, x, y, z, back * .7, .12 * size, 0xFFF7D6, 1f);
+        round(out, fr, x, y, z, size, rgb, light);
+        float muzzle = (float) (1 - z / 5);
+        if (muzzle <= 0) return;
+        fr.at(x, y, .45, A);
+        for (int i = 0; i < 2; i++) {
+            double r = (i == 0 ? .75 : .4) * size * (.6 + z * .12);
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(i * .4).scale(r, r, .05);
+            MeshFx.glow(MUZZLE, POSE, Materials.argb(muzzle * (i == 0 ? .6f : .95f), i == 0 ? rgb : 0xFFF7D6), out.glow());
+        }
+    }
+
+    private static final FxMesh MUZZLE = Primitives.star(6, .4);
 
     // ---- Homing Shot ----
 
     /** The bullet at local z with a gold tracer. */
     public static void homingShot(FxTarget out, Frame fr, double z, int light) {
-        ribbon(out, fr, 0, 0, z, Math.min(z, 1.8), .14, 0xFFCF7A, .85f);
-        ribbon(out, fr, 0, 0, z, Math.min(z, 1.2), .05, 0xFFF7D6, .9f);
-        bullet(out, fr, z, light);
+        tracer(out, fr, 0, 0, z, 1, 0xFFCF7A, light);
     }
 
     /** The lock-on reticle: a spinning gold ring with four ticks, at local z. */

@@ -1179,6 +1179,17 @@ final class FxPresets {
                     else Step215Shapes.quickDraw(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), rgb,
                             m.canvas().light());
                 });
+        // Weapon Arts of the guns: a fan of three tracers, and one heavy charged round wrapped in rings.
+        for (boolean fan : new boolean[] {true, false})
+            reg(fan ? "arcaneguilds:weapon_fan_shot" : "arcaneguilds:weapon_charged_shot", Materials.GUN, Mark.SCORCH, Pose.PALM_THRUST)
+                    .projectileTrail().benchRange(10)
+                    .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                        int rgb = tint(d, t, u, fan ? 0xF2C57A : 0xFFB04A);
+                        var fr = LedgerEffects.frame(m, 0, 0, 0);
+                        if (tell) MoveShapes.handCrescent(m.canvas(), fr, Materials.GUN, rgb, u * t.duration(), m.canvas().light());
+                        else if (fan) Step215Shapes.fanShot(m.canvas(), fr, z, rgb, m.canvas().light());
+                        else Step215Shapes.chargedShot(m.canvas(), fr, z, u * t.duration(), rgb, m.canvas().light());
+                    });
         reg("arcaneguilds:revolvers_ricochet", Materials.GUN, Mark.SCORCH, Pose.PALM_THRUST)
                 .projectileTrail().benchRange(10)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
