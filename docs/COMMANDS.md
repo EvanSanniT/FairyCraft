@@ -86,6 +86,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
+| `/trial` | Lists the five mastery trials, your best rank on each, and clears toward Breeze Jade. |
+| `/trial start <trial>` | Starts a solo mastery trial (`moving_targets`, `hold_the_line`, `long_dash`, `combo_chain`, `against_the_clock`). |
+| `/trial leave` | Leaves your running mastery trial and clears its entities. |
 | `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
 | `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |

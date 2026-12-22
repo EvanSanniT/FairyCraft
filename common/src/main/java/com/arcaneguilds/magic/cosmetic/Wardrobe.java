@@ -195,8 +195,7 @@ public final class Wardrobe {
         reg("aura_astral_cyan", Category.AURA_COLOUR, "Astral Mist", "Galuna / Loke star mark milestone", 0xFFD8FFFF, 0xFF58C8F0, false, 0);
         reg("aura_crimson_ember", Category.AURA_COLOUR, "Crimson Flame", "Defeat 3 quest bosses", 0xFFFFCEB8, 0xFFD83A3A, false, 0);
         reg("aura_royal_violet", Category.AURA_COLOUR, "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", 0xFFF4D4FF, 0xFF9A4CE0, false, 0);
-        // TODO(step-4.14): wire Breeze Jade to clearing 10 movement/mastery trials
-        reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Movement & mastery trials (step 4.14; /fc cosmetic give)", 0xFFE8FFE8, 0xFF52D088, false, 0);
+        reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Clear 10 mastery trials", 0xFFE8FFE8, 0xFF52D088, false, 0);
         reg("aura_starlight_ivory", Category.AURA_COLOUR, "Ivory Halo", "Reach Prestige II", 0xFFFFFFFF, 0xFFE6DCC0, false, 0);
         reg("aura_abyss_plum", Category.AURA_COLOUR, "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
 
