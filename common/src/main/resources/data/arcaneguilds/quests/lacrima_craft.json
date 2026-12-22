@@ -1,0 +1,204 @@
+{
+  "title": "Lacrima and Workshop",
+  "kind": "side",
+  "order": 32,
+  "rating": 15,
+  "summary": "Learn lacrima crafting from your first shard infusion to an armed four-wheel carriage.",
+  "quests": [
+    {
+      "id": "first_spark",
+      "title": "First Spark",
+      "giver": "lacrima_smith",
+      "turn_in": "lacrima_smith",
+      "rating": 15,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bake your first lacrima-infused ration and gather iron.",
+      "start": "Start small before touching heavy gear. Bake a loaf of lacrima bread and gather four iron ingots.",
+      "done": "Feel that faint hum in the crust? Now you know what live lacrima feels like.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "arcaneguilds:lacrima_bread",
+          "count": 1,
+          "text": "Craft 1 Lacrima Bread"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:iron_ingot",
+          "count": 4,
+          "text": "Bring 4 iron ingots"
+        }
+      ],
+      "rewards": {
+        "jewel": 65,
+        "items": [
+          {
+            "id": "arcaneguilds:lacrima_shard",
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "bench_and_hammer",
+      "title": "Bench and Hammer",
+      "giver": "lacrima_smith",
+      "turn_in": "lacrima_smith",
+      "rating": 45,
+      "size": 1,
+      "x": 1,
+      "y": 0,
+      "requires": [
+        "first_spark"
+      ],
+      "summary": "Build an Engineering Bench to assemble real vehicles.",
+      "start": "You cannot bolt an axle together on a kitchen table. Craft an Engineering Bench and bring word back.",
+      "done": "Fine work. Take these blueprints—you can assemble your own bike and engine on that bench anytime.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "arcaneguilds:engineering_bench",
+          "count": 1,
+          "text": "Craft 1 Engineering Bench"
+        },
+        {
+          "type": "talk",
+          "target": "lacrima_smith",
+          "text": "Show the Lacrima Smith your bench"
+        }
+      ],
+      "rewards": {
+        "jewel": 100,
+        "blueprints": [
+          "magic_bike",
+          "spark_engine"
+        ]
+      }
+    },
+    {
+      "id": "built_to_roll",
+      "title": "Built to Roll",
+      "giver": "lacrima_smith",
+      "turn_in": "lacrima_smith",
+      "rating": 90,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "bench_and_hammer"
+      ],
+      "summary": "Build a chassis and your first lacrima cart.",
+      "start": "Time to put wheels on the ground. Craft a Vehicle Chassis and a Lacrima Cart, then test your guard with a few spells.",
+      "done": "She rolls straight and true. Now you need a reliable way to keep her charged.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "arcaneguilds:vehicle_chassis",
+          "count": 1,
+          "text": "Craft 1 Vehicle Chassis"
+        },
+        {
+          "type": "craft",
+          "target": "arcaneguilds:lacrima_cart",
+          "count": 1,
+          "text": "Craft 1 Lacrima Cart"
+        },
+        {
+          "type": "hit",
+          "count": 10,
+          "text": "Land 10 spells"
+        }
+      ],
+      "rewards": {
+        "jewel": 150,
+        "cache": "uncommon"
+      }
+    },
+    {
+      "id": "fuel_for_the_road",
+      "title": "Fuel for the Road",
+      "giver": "lacrima_smith",
+      "turn_in": "lacrima_smith",
+      "rating": 150,
+      "size": 2,
+      "x": 3,
+      "y": 0,
+      "requires": [
+        "built_to_roll"
+      ],
+      "summary": "Build a Charging Station and pack ether stew for long trips.",
+      "start": "Empty tanks strand mages miles from home. Build a Charging Station, cook a bowl of Ether Stew, and keep six shards on hand.",
+      "done": "You are ready for the heavy workshop line now.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "arcaneguilds:charging_station",
+          "count": 1,
+          "text": "Craft 1 Charging Station"
+        },
+        {
+          "type": "craft",
+          "target": "arcaneguilds:ether_stew",
+          "count": 1,
+          "text": "Craft 1 Ether Stew"
+        },
+        {
+          "type": "collect",
+          "target": "arcaneguilds:lacrima_shard",
+          "count": 6,
+          "text": "Bring 6 Lacrima Shards"
+        }
+      ],
+      "rewards": {
+        "jewel": 220,
+        "item_satchel": "rare"
+      }
+    },
+    {
+      "id": "masterwork",
+      "title": "Masterwork",
+      "giver": "lacrima_smith",
+      "turn_in": "lacrima_smith",
+      "rating": 220,
+      "size": 3,
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "fuel_for_the_road"
+      ],
+      "summary": "Build a Magic Four-Wheel and a mounted cannon while stopping a saboteur.",
+      "start": "A rival smith sent a saboteur after our plans. Drive them off, then finish a Magic Four-Wheel and a Mounted Lacrima Cannon.",
+      "done": "That is masterwork steel and clean crystal. Every road in Fiore is yours.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "arcaneguilds:magic_four_wheel",
+          "count": 1,
+          "text": "Craft 1 Magic Four-Wheel"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Workshop Saboteur",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.25,
+          "tint": "44CCFF"
+        },
+        {
+          "type": "craft",
+          "target": "arcaneguilds:mounted_lacrima_cannon",
+          "count": 1,
+          "text": "Craft 1 Mounted Lacrima Cannon"
+        }
+      ],
+      "rewards": {
+        "jewel": 320,
+        "cache": "rare",
+        "item_satchel": "epic"
+      }
+    }
+  ]
+}

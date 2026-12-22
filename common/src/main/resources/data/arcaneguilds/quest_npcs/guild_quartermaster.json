@@ -1,0 +1,9 @@
+{
+  "title": "Guild Quartermaster",
+  "look": "guild_clerk",
+  "colour": "E8C27A",
+  "idle": [
+    "Banners mended, tables sturdy, lanterns trimmed.",
+    "A guild hall takes as much care as a quest."
+  ]
+}

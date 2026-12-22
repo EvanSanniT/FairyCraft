@@ -48,6 +48,7 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `kill` | `target`: mob id, or `any` for any monster; `count` | The player kills that many. |
 | `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place; optional `scale` (float, sets `Attributes.SCALE`, clamped 0.25–4.0); optional `tint` (hex RGB like `"7CE8FF"`, glowing outline team colour + nameplate colour); optional `fx` (`"lightning"` for visual-only lightning strikes that never damage or change terrain) | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
+| `craft` | `target`: item id; `count` | The player crafts them in a crafting grid (including shift-click) or assembles them at the Engineering Bench / Refinery while the quest is active. |
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count` | The player lands that many spells. |
 | `action` | `target`: `dodge` or `charge_mana`; `count` | The player dodges, or presses the charge key, that many times (magic tutorial). |
@@ -67,6 +68,7 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
 | `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
+| `cosmetics` | Wardrobe cosmetic ids unlocked via `Wardrobe.grant` (e.g. `["outfit_festival_haori"]`). |
 | `flags` | Story flags other systems read (`Quests.flag`). |
 | `title` | A title the player earns. Original titles need Evan's approval. |
 
