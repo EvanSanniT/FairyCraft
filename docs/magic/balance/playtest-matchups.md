@@ -5,16 +5,16 @@ first mage wins with random loadouts, 3,000 duels each. Write down who won and w
 
 | # | First mage | Second mage | Bots say | What to watch |
 | --- | --- | --- | ---: | --- |
-| 1 | Wind, Level 50 | Fire Dragon Slayer, Level 50 | 47% | The main question: does Wind have a real chance? |
+| 1 | Wind, Level 50 | Fire Dragon Slayer, Level 50 | 46% | The main question: does Wind have a real chance? |
 | 2 | Wind, Level 65 | Fire Dragon Slayer, Level 50 | 77% | A higher level beats a Slayer |
-| 3 | Fire, Level 50 | Fire Dragon Slayer, Level 50 | 5% | The Slayer eats everything. Should improve after step B4 |
-| 4 | Water, Level 50 | Earth, Level 50 | 44% | The tank hits softer but is still hard to bring down |
+| 3 | Fire, Level 50 | Fire Dragon Slayer, Level 50 | 42% | Was 5% before Fire got its three uneatable spells (step B4). Bring them |
+| 4 | Water, Level 50 | Earth, Level 50 | 47% | The tank hits softer but is still hard to bring down |
 | 5 | High Speed, Level 50 | Titan, Level 50 | 42% | Speed against size |
-| 6 | Lightning, Level 100 | Iron Dragon Slayer, Level 100 | 40% | Was close to hopeless before |
-| 7 | Celestial Spirit, Level 50 | Requip, Level 50 | 47% | Bots don't use spirits or rare swords |
+| 6 | Lightning, Level 100 | Iron Dragon Slayer, Level 100 | 38% | Was close to hopeless before |
+| 7 | Celestial Spirit, Level 50 | Requip, Level 50 | 49% | Bots don't use spirits or rare swords |
 | 8 | Guns, Level 50 | Titan, Level 50 | 19% | The worst one left. Is it this bad for a person? |
 | 9 | Teleport, Level 100 | Crash, Level 100 | 62% | Escaping against a Lost Magic |
-| 10 | Wind, Level 100, Prestige III | Fire Dragon Slayer, same | 22% | Dragon Force is on. A clearly better Wind player wins 53% |
+| 10 | Wind, Level 100, Prestige III | Fire Dragon Slayer, same | 16% | Dragon Force is on. A clearly better Wind player wins 51% |
 
 Use `/duel fair <player>` to repeat any of them when your levels differ.
 

@@ -23,7 +23,7 @@ inverse. A tank's dial only touches the damage it deals, so tanks keep their ful
 | Level 50 | about 440 | 33 |
 | Level 100 | about 500 | 23 |
 
-What is left is mostly a Slayer eating the only element its opponent has (step B4) and a few Slayers against each other.
+What is left is mostly a Slayer eating the only element its opponent has ([step B4](answer-spells.md) fixes six schools) and a few Slayers against each other.
 
 | School | Level 1 | Level 50 | Level 100 | Dial |
 | --- | ---: | ---: | ---: | ---: |

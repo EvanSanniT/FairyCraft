@@ -10,7 +10,9 @@ player must be able to beat a Slayer. No global nerfs. Tanks keep the 25% and pa
 - [x] B2 `stat_weights` evened out for 27 schools: `docs/magic/balance/even-schools.md`
 - [ ] B3 `pvp_dials` in `balance.json` done. Left, after look PRs 196 and 201 to 204 merge: every damaging Solid Script
       spell is tagged fire (even Water and Oil), so Fire Slayers eat them all; retag to script
-- [ ] B4 three non-element spells each for Wind, Fire, Lightning, Ice-Make; Script and Seith have the same problem (names go to Evan first)
+- [x] B4 18 spells Slayers can't eat (tools/data/answers_b4.py, docs/magic/balance/answer-spells.md). They borrow looks: give them their own after PR 204 merges
+- [ ] Retag Solid Script (nearly all tagged fire, even Water) after PR 204 merges
+- [ ] Demon has the same problem against Shadow Dragon Slayer (1%), Celestial Spirit against White Dragon Slayer (about 12%): new names need Evan's OK
 - [x] B5 `/duel fair`, real power on challenges, no XP or recorded win against someone far weaker (`FairDuel`, `RealPower`)
 - [ ] B6 list and free-stat check written: `docs/magic/balance/playtest-matchups.md`. Evan and Brad still have to play them
 
