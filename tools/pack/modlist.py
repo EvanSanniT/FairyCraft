@@ -13,6 +13,7 @@ Standard library only. Run with python3 -I.
 """
 import json
 import sys
+import urllib.parse
 import zipfile
 from pathlib import Path
 
@@ -68,8 +69,9 @@ def load(path=ROOT / "pack" / "mods.json"):
 
 
 def cdn_url(m):
+    # Quoted: a name with spaces or [brackets] (Dungeons and Taverns) is no valid address as it stands, and curl gives up.
     fid = str(m["fileID"])
-    return f"https://mediafilez.forgecdn.net/files/{int(fid[:-3])}/{int(fid[-3:])}/{m['fileName']}"
+    return f"https://mediafilez.forgecdn.net/files/{int(fid[:-3])}/{int(fid[-3:])}/{urllib.parse.quote(m['fileName'])}"
 
 
 def manifest_files(mods):

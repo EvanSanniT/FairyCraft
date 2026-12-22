@@ -44,15 +44,17 @@ jobs:
       - name: Add the rest of the pack
         if: matrix.renderer == 'pack'
         run: |
-          python3 - <<'PY' > urls.txt
-          import sys
+          python3 - <<'PY'
+          import sys, urllib.request
           sys.path.insert(0, 'tools/pack')
           import modlist
           for m in modlist.load():
-              if m['name'] != 'Sodium':
-                  print(modlist.cdn_url(m))
+              if m['name'] == 'Sodium':
+                  continue
+              request = urllib.request.Request(modlist.cdn_url(m), headers={'User-Agent': 'Mozilla/5.0'})
+              with urllib.request.urlopen(request, timeout=60) as got:
+                  open('neoforge/run-bench/mods/' + m['fileName'], 'wb').write(got.read())
           PY
-          (cd neoforge/run-bench/mods && xargs -n1 -P4 curl -fsSLO --retry 3 < "$GITHUB_WORKSPACE/urls.txt")
           cp pack/bundled/*.jar neoforge/run-bench/mods/
           ls -la neoforge/run-bench/mods
       - name: Client options for an unattended run
