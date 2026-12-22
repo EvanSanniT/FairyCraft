@@ -92,6 +92,14 @@ public final class Quests {
         });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
+        Seasons.init();                                                // step 4.14
+        Arena.init();
+        MagicCup.init();
+        PlayerRequests.init();
+        FaceCountdown.init();                                          // step 4.15
+        Saints.init();
+        for (TickEvent.Server t : List.<TickEvent.Server>of(Arena::tick, MagicCup::tick, PlayerRequests::tick,
+                FaceCountdown::tick, Saints::tick)) TickEvent.SERVER_POST.register(t);
         TickEvent.SERVER_POST.register(QuestBridge::tick);
     }
 
@@ -116,6 +124,32 @@ public final class Quests {
 
     public static boolean flag(ServerPlayer p, String flag) {
         return log(p).getCompound("flags").contains(flag);
+    }
+
+    /** A title earned outside a quest (step 4.14), kept with the ones quests give. */
+    public static void grantTitle(ServerPlayer p, String title) {
+        if (flag(p, "title:" + title)) return;
+        var log = log(p);
+        var flags = log.getCompound("flags");
+        flags.putBoolean("title:" + title, true);
+        log.put("flags", flags);
+        store(p, log);
+        p.sendSystemMessage(Component.literal("New title: " + title).withStyle(ChatFormatting.GOLD));
+    }
+
+    public static void revokeTitle(ServerPlayer p, String title) {
+        if (!flag(p, "title:" + title)) return;
+        var log = log(p);
+        var flags = log.getCompound("flags");
+        flags.remove("title:" + title);
+        log.put("flags", flags);
+        store(p, log);
+    }
+
+    /** Every title a player has earned, in ABC order. */
+    public static List<String> titles(ServerPlayer p) {
+        return log(p).getCompound("flags").getAllKeys().stream().filter(k -> k.startsWith("title:"))
+                .map(k -> k.substring("title:".length())).sorted().toList();
     }
 
     /** The task counters of an active quest (empty when it isn't active). */
@@ -405,13 +439,16 @@ public final class Quests {
         // Evan (PR 159): repeatable chapters (job board, dailies, weeklies) pay full XP and Jewel on every new reset
         // stamp (falloff + catch-up still apply); story and side quests keep the halving repeat rule.
         double repeatMult = repeats ? 1.0 : QuestRating.repeatShare(runs);
-        long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult
-                * (repeats ? QuestRating.falloff(rating(p), q.rating()) : 1) * catchUp);
+        double falloff = repeats ? QuestRating.falloff(rating(p), q.rating()) : 1;
+        boolean themed = repeats && Seasons.theme().covers(q);        // step 4.14: this week's theme pays more
+        long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult * falloff * catchUp
+                * (themed ? SeasonRules.THEME_XP : 1));
+        int jewel = (int) Math.round(q.reward().jewel() * (themed ? SeasonRules.THEME_JEWEL : 1));
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
         if ((first || repeats) && r.jewel() > 0) {
             var magic = PlayerStore.INSTANCE.magic(p);
-            magic.earnJewel(r.jewel());
+            magic.earnJewel(jewel);
             PlayerStore.INSTANCE.setMagic(p, magic);
         }
         if (first) {
@@ -436,7 +473,8 @@ public final class Quests {
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
         var paid = new StringBuilder();
         if (gained > 0) paid.append(" +").append(gained).append(" XP");
-        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
+        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(jewel).append(" Jewel");
+        if (themed) paid.append(" (").append(Seasons.theme().title).append(")");
         if (!first && !repeats) paid.append(" (repeat ").append(runs + 1).append(": ")
                 .append(Math.round(QuestRating.repeatShare(runs) * 100)).append("% XP, rewards only come once)");
         else if (catchUp > 1.01) paid.append(" (catch-up ").append(Math.round(catchUp * 100)).append("% XP)");
@@ -444,6 +482,7 @@ public final class Quests {
         if (first && !r.title().isBlank()) paid.append(" · title: ").append(r.title());
         if (!paid.isEmpty()) line.append(Component.literal(paid.toString()).withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(line);
+        if (kind != Kind.TUTORIAL) Seasons.add(p, SeasonRules.marksFor(repeats, first, q.size(), falloff, themed));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
         ModNetwork.sync(p);
         changed(p);
@@ -538,6 +577,19 @@ public final class Quests {
         forCurrent(player, TaskType.ACTION, (q, at, t) -> {
             if (action.equals(t.target())) advance(player, q, at, 1);
         });
+    }
+
+    /** Step 4.15: {@code player} was there when a keeper of the Cube fell ({@code king}: the Underworld King). */
+    public static void onGateBroken(ServerPlayer player, boolean king) {
+        if (!hasActive(player)) return;
+        forCurrent(player, TaskType.GATE, (q, at, t) -> {
+            if ("king".equals(t.target()) == king) advance(player, q, at, 1);
+        });
+    }
+
+    /** Step 4.15: {@code player} helped silence a Face. */
+    static void onFaceSilenced(ServerPlayer player) {
+        if (hasActive(player)) forCurrent(player, TaskType.FACE, (q, at, t) -> advance(player, q, at, 1));
     }
 
     /** {@code player} completed this UTC week's server-wide hunt (from {@link com.arcaneguilds.core.launch.WeeklyBounty}). */
@@ -834,6 +886,9 @@ public final class Quests {
                 default -> t.target().replace('_', ' ');
             };
             case RATING -> "Reach power rating " + t.count();
+            case GATE -> "king".equals(t.target()) ? "Defeat the Underworld King in the Cube"
+                    : t.need() == 1 ? "Break a gate of the Cube" : "Break " + t.need() + " gates of the Cube";
+            case FACE -> t.need() == 1 ? "Silence a Face" : "Silence " + t.need() + " Faces";
             case BOUNTY -> {
                 var hunt = com.arcaneguilds.core.launch.WeeklyBounty.current();
                 yield "Finish this week's bounty (" + hunt.count() + " " + hunt.name() + ")";
@@ -858,6 +913,7 @@ public final class Quests {
         var catalog = QuestCatalog.active();
         t.put("quest_marks", marks(catalog, log));
         WorldEvents.writeHud(t);                                       // step 4.11: world event panel
+        FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return;
         int[] prog = log.getCompound("active").getIntArray(id);

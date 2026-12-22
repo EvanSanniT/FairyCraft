@@ -170,14 +170,12 @@ public final class Wardrobe {
         reg("cape_royal_herald", Category.CAPE, "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", 0xFFEDE4D2, 0xFF3666B5, false, 0);
         reg("cape_thunderbolt_drape", Category.CAPE, "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", 0xFF22222C, 0xFFF2C84B, false, 0);
         reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", 0xFF383542, 0xFF9E64E8, false, 0);
-        // TODO(step-4.14): wire Grand Champion Banner to weekly tournament / Grand Magic Games victory
-        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Tournament victory (step 4.14; /fc cosmetic give)", 0xFFF5F3EC, 0xFFD9A638, false, 0);
+        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Win the Magnolia Magic Cup", 0xFFF5F3EC, 0xFFD9A638, false, 0);
 
         // 3. 12 Original Chunky 3D Outfits
         reg("outfit_guild_tunic", Category.OUTFIT, "Magnolia Apprentice Tunic", "Join any guild", 0xFFEADCC2, 0xFF8C362D, false, 0);
         reg("outfit_alpine_parka", Category.OUTFIT, "Alpine Scout Parka", "Mt. Hakobe quest chapter", 0xFF536B82, 0xFFEDEFF2, false, 0);
-        // TODO(step-4.14): wire Harvest Festival Haori to town festival / seasonal event
-        reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Town festival event (step 4.14; /fc cosmetic give)", 0xFFF2B233, 0xFF2B3D75, false, 0);
+        reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Season Legend in the Season of the Harvest Festival", 0xFFF2B233, 0xFF2B3D75, false, 0);
         reg("outfit_astronomer_coat", Category.OUTFIT, "Starwatcher Coat", "Loke quest chapter clear", 0xFF24345C, 0xFFD9A84E, false, 0);
         // TODO(step-4.14): also unlock from River Skiff race
         reg("outfit_port_buccaneer", Category.OUTFIT, "Hargeon Sailor Coat", "Complete 3 guild job-board tasks", 0xFF264978, 0xFFF2EBDC, false, 0);

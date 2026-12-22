@@ -27,6 +27,17 @@ public final class QuestCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         QuestBridge.register(d);                                       // step 4.11: FTB Quests rewards
+        Seasons.commands(d);                                           // step 4.14
+        MagicCup.commands(d);
+        PlayerRequests.commands(d);
+        Saints.commands(d);                                            // step 4.15
+        FaceCountdown.commands(d);
+        d.register(Commands.literal("titles").executes(c -> {
+            var titles = Quests.titles(c.getSource().getPlayerOrException());
+            c.getSource().sendSuccess(() -> Component.literal(titles.isEmpty() ? "No titles yet. Boss quests, seasons and the Magic Cup give them."
+                    : "Your titles: " + String.join(", ", titles)), false);
+            return titles.size();
+        }));
         d.register(Commands.literal("fc").then(Commands.literal("quest").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("npc").then(Commands.argument("person", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestCatalog.active().npcs().keySet(), b))

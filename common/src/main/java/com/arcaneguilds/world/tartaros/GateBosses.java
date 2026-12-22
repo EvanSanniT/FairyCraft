@@ -217,6 +217,7 @@ public final class GateBosses {
             if (kind == GateBossRules.KING)
                 com.arcaneguilds.magic.Armour.rewardBoss(p, "underworld_king");
             paid.add(p);
+            com.arcaneguilds.quest.Quests.onGateBroken(p, kind == GateBossRules.KING);   // step 4.15
         }
         level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);
         if (!paid.isEmpty()) com.arcaneguilds.core.launch.Firsts.claimGroup(paid,

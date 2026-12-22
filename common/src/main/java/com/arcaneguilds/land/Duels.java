@@ -74,6 +74,8 @@ public final class Duels {
     private static final Map<UUID, Challenge> OUT = new HashMap<>();      // by challenger
     private static final Map<UUID, Fight> FIGHTS = new HashMap<>();       // by each duellist
     private static final Map<UUID, Long> COOLDOWN = new HashMap<>();      // tick a player may duel again
+    /** Step 4.14: who to tell when an arranged fight ends (the Magic Cup, the Saint seats). */
+    private static final Map<Fight, java.util.function.Consumer<UUID>> AFTER = new java.util.IdentityHashMap<>();
 
     // ---- queries used by Land ----
 
@@ -187,6 +189,25 @@ public final class Duels {
         return 1;
     }
 
+    /**
+     * Step 4.14: an arranged fight round {@code centre}, with no wager and no challenge. {@code after} gets the winner
+     * once it is over, or null for a draw; it isn't told when the server stops. False if either is already duelling.
+     */
+    public static boolean match(ServerPlayer a, ServerPlayer b, Vec3 centre, java.util.function.Consumer<UUID> after) {
+        if (a == b || inDuel(a) || inDuel(b) || a.level() != b.level()) return false;
+        OUT.remove(a.getUUID());
+        OUT.remove(b.getUUID());
+        Fight f = new Fight(a.getUUID(), b.getUUID(), 0, centre, Land.dim(a.level()), a.server.getTickCount());
+        FIGHTS.put(f.a, f);
+        FIGHTS.put(f.b, f);
+        AFTER.put(f, after);
+        for (ServerPlayer p : List.of(a, b)) {
+            p.setHealth(p.getMaxHealth());
+            p.clearFire();
+        }
+        return true;
+    }
+
     static int decline(ServerPlayer to, ServerPlayer fromArg) {
         Challenge c = challengeTo(to, fromArg);
         if (c == null) {
@@ -291,6 +312,8 @@ public final class Duels {
             ServerPlayer w = s.getPlayerList().getPlayer(winner);
             if (w != null) w.serverLevel().playSound(null, w.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1f);
         }
+        var after = AFTER.remove(f);
+        if (after != null) after.accept(how == End.DRAW ? null : winner);
     }
 
     public static void tick(MinecraftServer s) {
@@ -342,6 +365,7 @@ public final class Duels {
 
     /** Server stop: every duel is a draw and stakes go back. */
     public static void stopping(MinecraftServer s) {
+        AFTER.clear();
         for (Fight f : new ArrayList<>(new java.util.LinkedHashSet<>(FIGHTS.values()))) end(s, f, null, End.DRAW);
         reset();
     }
@@ -349,6 +373,7 @@ public final class Duels {
     public static void reset() {
         OUT.clear();
         FIGHTS.clear();
+        AFTER.clear();
         COOLDOWN.clear();
     }
 

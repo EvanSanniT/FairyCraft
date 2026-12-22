@@ -51,6 +51,8 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count` | The player lands that many spells. |
 | `action` | `target`: `dodge` or `charge_mana`; `count` | The player dodges, or presses the charge key, that many times (magic tutorial). |
+| `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
+| `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
@@ -108,6 +110,8 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **Oración Seis (`oracion_seis`):** *(spawn-only: `worth_woodsea`, `nirvana_ruins`, `nirvana_core`)*
 - **Edolas (`edolas_story`):** *(spawn-only, in Edolas: `edolas_forest_hideout`, `edolas_royal_city`)*. While a quest of this chapter is active, magic works in Edolas without an X-Ball; Mana only regenerates there after eating lacrima food.
 - **Tenrou Island (`tenrou`):** *(spawn-only: `tenrou_beach`, `tenrou_great_tree`, `tenrou_airship`)*
+- **Tartaros (`tartaros`):** `cube_shadow` *(spawn-only: `councillor_house`, `first_face_canyon`)*
+- **The arena (Magnolia Magic Cup and Wizard Saint duels):** `cup_arena`, the middle of the arena floor, set with radius 24. Until it is set, no Cup opens and Saint duels can't start.
 
 ## Side arcs, hidden givers and landmarks (step 4.11)
 
@@ -120,3 +124,10 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
 - A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
 - Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.
+
+## Weekly themes, seasons, the Cup and player requests (step 4.14)
+
+- **Weekly theme** (`SeasonRules.Theme`): one each UTC week. Daily, weekly and `repeatable` quests that fit it pay 50% more Jewel and 25% more XP. Story and side quests never change. In World in Peril Week, world events come twice as often.
+- **Season:** four weeks. Season Marks come from quests, world events, Face countdowns and the Cup. Five tiers pay once each.
+- **Magnolia Magic Cup** (`MagicCup`): Saturdays at 20:00 UTC, 4 to 16 mages. A restart during a Cup calls it off, and everyone is sent back to where they were when they log in.
+- **Player Request Board** (`PlayerRequests`): the Jewel is held from the moment a request is posted.

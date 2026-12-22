@@ -60,10 +60,11 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
      * {@code "any"}). defeat: beat foes the quest raises for you, scaled to its rating. collect: carry items (taken
      * on turn-in). reach: go to a named place. hit: land spells. rating: reach a power rating. bounty: finish this
      * week's server-wide hunt. action: use a control once per count (target: {@code dodge} or {@code charge_mana},
-     * see {@link Quests#onAction}), for the magic tutorial.
+     * see {@link Quests#onAction}), for the magic tutorial. gate: beat a keeper of the Cube (target: {@code any} for any of
+     * the nine, or {@code king}). face: silence a Face during a {@link FaceCountdown}.
      */
     public enum TaskType {
-        TALK, KILL, DEFEAT, COLLECT, REACH, HIT, RATING, BOUNTY, ACTION;
+        TALK, KILL, DEFEAT, COLLECT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE;
 
         static TaskType of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
@@ -292,6 +293,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                 if (t.type() == TaskType.TALK && !npcs.containsKey(t.target())) out.add(q.id() + ": talk to unknown " + t.target());
                 if (t.type() == TaskType.ACTION && !java.util.Set.of("dodge", "charge_mana").contains(t.target()))
                     out.add(q.id() + ": unknown action " + t.target());
+                if (t.type() == TaskType.GATE && !java.util.Set.of("any", "king").contains(t.target()))
+                    out.add(q.id() + ": unknown gate " + t.target());
             }
             if (q.tasks().isEmpty()) out.add(q.id() + ": no tasks");
         }

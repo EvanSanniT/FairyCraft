@@ -1,4 +1,4 @@
-# Names for steps 4.14 and 4.15 (for Evan's approval)
+# Names for steps 4.14 and 4.15 (approved by Evan, Dec 22 2026)
 
 Everything new that players will read in the last two build steps of Phase 4. Bosses and people have descriptive titles, never character names. **(canon)** marks a real Fairy Tail place, guild, event or curse. Everything else is an original FairyCraft name.
 
