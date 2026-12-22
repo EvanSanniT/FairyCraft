@@ -23,7 +23,7 @@ import java.util.TreeMap;
  *
  * <p>Each school samples {@value #LOADOUTS_PER_SCHOOL} role-balanced 4-spell loadouts (damage,
  * area/control, defense, movement where available) from its full eligible pool (including {@code pool_b}),
- * and plays {@value #MATCHES_PER_PAIR} duels per school pair (21,090 duels total) with a fixed seed.
+ * and plays {@value #MATCHES_PER_PAIR} duels per school pair (84,360 duels total) with a fixed seed.
  * Bots strafe, keep preferred range, respect wind-ups, and react with shields/walls/dodges under
  * the live {@link FairFights} cooldown floors, shared cast gap, free window, and 3-hit break.
  *
@@ -34,8 +34,8 @@ import java.util.TreeMap;
 public final class SparringSim {
     private SparringSim() {}
 
-    public static final int LOADOUTS_PER_SCHOOL = 5;
-    public static final int MATCHES_PER_PAIR = 30;
+    public static final int LOADOUTS_PER_SCHOOL = 40;
+    public static final int MATCHES_PER_PAIR = 120;
     private static final double BOT_HP = 120.0;
     private static final double BOT_MANA = 120.0;
     private static final double MANA_REGEN_PER_TICK = 0.35; // 7/s
@@ -92,10 +92,15 @@ public final class SparringSim {
         return true;
     }
 
-    /** Multi-hit damage per cast matching PowerScore (volleys stack when reset_immunity is true). */
+    /**
+     * Damage of one full cast matching PowerScore: volleys stack when reset_immunity is true, binds tick
+     * every interval, and burns, poison and follow-up hits count too.
+     */
     public static double castDamage(MoveDef m) {
-        if (m.damage() <= 0) return 0;
         BehaviorDef b = m.behavior();
+        double extra = b.num("follow_up_damage", 0) + b.integer("burn_ticks", 0) / 20.0
+                + effectTicks(m, "poison") / 25.0 + effectTicks(m, "wither") / 40.0;
+        if (m.damage() <= 0) return extra;
         double hits = 1;
         int count = b.integer("count", 1);
         if (count > 1 && b.flag("reset_immunity", false)) {
@@ -103,7 +108,32 @@ public final class SparringSim {
             hits = cap > 0 ? Math.min(count, cap) : count;
         }
         hits *= Math.max(1, b.integer("combo_hits", 1));
-        return m.damage() * hits;
+        int interval = b.integer("interval_ticks", 0), duration = b.integer("duration_ticks", 0);
+        if (interval > 0 && duration > 0) hits *= Math.max(1, (double) duration / interval);
+        return m.damage() * hits + extra;
+    }
+
+    /** How long this move puts {@code effect} on its target. */
+    private static int effectTicks(MoveDef m, String effect) {
+        int best = 0;
+        for (String part : m.behavior().text("effects", "").split(",")) {
+            String[] bits = part.trim().split(":");
+            if (bits.length < 2 || !bits[0].equals(effect)) continue;
+            try {
+                best = Math.max(best, Integer.parseInt(bits[1]));
+            } catch (NumberFormatException ignored) {}
+        }
+        return best;
+    }
+
+    /** Ticks a target can't aim well: blindness, darkness or nausea. */
+    private static int blurTicks(MoveDef m) {
+        return Math.max(effectTicks(m, "blindness"), Math.max(effectTicks(m, "darkness"), effectTicks(m, "nausea") / 2));
+    }
+
+    /** True when the move does something to a foe, so bots will cast it. */
+    private static boolean isOffense(MoveDef m) {
+        return castDamage(m) > 0 || FairFights.isHardHold(m) || blurTicks(m) > 0;
     }
 
     /** Samples {@value #LOADOUTS_PER_SCHOOL} distinct role-balanced 4-spell loadouts from the school's pool. */
@@ -135,7 +165,7 @@ public final class SparringSim {
                 .sorted(Comparator.comparingDouble(SparringSim::scoreMovement).reversed().thenComparing(MoveDef::id))
                 .toList();
         var fillPool = all.stream()
-                .filter(m -> !isMovement(m) && (castDamage(m) > 0 || FairFights.isHardHold(m)))
+                .filter(m -> !isMovement(m) && isOffense(m))
                 .sorted(Comparator.comparingDouble(SparringSim::scoreOffense).reversed().thenComparing(MoveDef::id))
                 .toList();
 
@@ -206,7 +236,7 @@ public final class SparringSim {
         double sum = 0;
         int n = 0;
         for (var m : loadout) {
-            if (!isDefense(m) && !isMovement(m) && (castDamage(m) > 0 || FairFights.isHardHold(m))) {
+            if (!isDefense(m) && !isMovement(m) && isOffense(m)) {
                 double er = effectiveRange(m);
                 minOff = Math.min(minOff, er);
                 sum += er;
@@ -245,6 +275,7 @@ public final class SparringSim {
         int pinHits = 0;
         long freeUntil = 0;
         long slowUntil = 0;
+        long blurUntil = 0;
         long iframeUntil = 0;
         long shieldUntil = 0;
         double shieldBlock = 0.0;
@@ -495,6 +526,7 @@ public final class SparringSim {
             double v = castDamage(m)
                     + (FairFights.isHardHold(m) && t >= def.freeUntil ? 8.0 : 0.0)
                     + (FairFights.isHardToDodge(m) ? 3.0 : 0.0)
+                    + (blurTicks(m) > 0 && t >= def.blurUntil ? 6.0 : 0.0)
                     + rng.nextDouble() * 3.5;
             if (v > bestVal) {
                 bestVal = v;
@@ -591,7 +623,10 @@ public final class SparringSim {
         else if (FairFights.isHardToDodge(m)) hitChance = 0.82 - distPenalty * 0.4;
         else if (FairFights.isAreaMove(m)) hitChance = 0.72 - distPenalty * 0.5;
         else hitChance = 0.65 - distPenalty;
-        if (rng.nextDouble() > Math.clamp(hitChance, 0.30, 0.95)) return;
+        // A slowed foe is easier to hit; a blinded caster misses more.
+        if (t < def.slowUntil) hitChance += 0.08;
+        if (t < atk.blurUntil) hitChance *= 0.6;
+        if (rng.nextDouble() > Math.clamp(hitChance, 0.25, 0.95)) return;
 
         double dealt = castDamage(m);
         boolean shielded = t < def.shieldUntil;
@@ -608,6 +643,7 @@ public final class SparringSim {
                 }
             }
         }
+        if (!shielded) def.blurUntil = Math.max(def.blurUntil, t + blurTicks(m));
         int ht = FairFights.holdTicks(m);
         if (!shielded && FairFights.isHardHold(m) && t >= def.freeUntil && t >= def.pinUntil && ht > 0) {
             def.pinUntil = t + ht;
