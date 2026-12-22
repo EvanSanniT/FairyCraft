@@ -191,6 +191,35 @@ public final class SparringSim {
         return result;
     }
 
+    /**
+     * What a mage brings when they know a Slayer that eats their element is coming: every attack it would eat is swapped
+     * for one it can't, as far as the school has any (power balance step B4). Others keep their loadout.
+     */
+    private static List<MoveDef> prepared(KitCatalog catalog, SchoolDef school, List<MoveDef> loadout, Fighter foe) {
+        if (foe.lost() == null || foe.lost().notFrom().contains(school.id())) return loadout;
+        var eaten = foe.lost().elements();
+        if (loadout.stream().noneMatch(m -> isOffense(m) && eaten.contains(m.element()))) return loadout;
+        var spare = catalog.moves().values().stream()
+                .filter(m -> isEligible(m, school) && isOffense(m) && !isDefense(m) && !isMovement(m)
+                        && !eaten.contains(m.element()) && !loadout.contains(m))
+                .sorted(Comparator.comparingDouble(SparringSim::scoreOffense).reversed().thenComparing(MoveDef::id))
+                .iterator();
+        var out = new ArrayList<>(loadout);
+        for (int i = 0; i < out.size() && spare.hasNext(); i++) {
+            var m = out.get(i);
+            if (isOffense(m) && !isDefense(m) && !isMovement(m) && eaten.contains(m.element())) out.set(i, spare.next());
+        }
+        return out;
+    }
+
+    private static List<List<MoveDef>> prepareAll(KitCatalog catalog, SchoolDef school, List<List<MoveDef>> loadouts, Fighter foe) {
+        return loadouts.stream().map(l -> prepared(catalog, school, l, foe)).toList();
+    }
+
+    private static double[] ranges(List<List<MoveDef>> loadouts) {
+        return loadouts.stream().mapToDouble(SparringSim::preferredRange).toArray();
+    }
+
     private static void pickFrom(List<MoveDef> pool, HashSet<String> used, List<MoveDef> picked, int startIdx) {
         if (pool.isEmpty()) return;
         for (int step = 0; step < pool.size(); step++) {
@@ -427,9 +456,9 @@ public final class SparringSim {
                                  int duels) {
         var rng = new Random(42L);
         // The same seed for both, so two mages of one school draw from the same loadouts.
-        var la = sampleLoadouts(catalog, a, new Random(42L));
-        var lb = sampleLoadouts(catalog, b, new Random(42L));
         Fighter fa = fighter(catalog, a, sa), fb = fighter(catalog, b, sb);
+        var la = prepareAll(catalog, a, sampleLoadouts(catalog, a, new Random(42L)), fb);
+        var lb = prepareAll(catalog, b, sampleLoadouts(catalog, b, new Random(42L)), fa);
         double wins = 0;
         for (int m = 0; m < duels; m++) {
             var x = la.get(rng.nextInt(la.size()));
@@ -488,10 +517,10 @@ public final class SparringSim {
             for (int j = i + 1; j < schools.size(); j++) {
                 String sa = schools.get(i).id();
                 String sb = schools.get(j).id();
-                var laList = schoolLoadouts.get(sa);
-                var lbList = schoolLoadouts.get(sb);
-                double[] ra = schoolRanges.get(sa);
-                double[] rb = schoolRanges.get(sb);
+                var laList = prepareAll(catalog, schools.get(i), schoolLoadouts.get(sa), fighters.get(sb));
+                var lbList = prepareAll(catalog, schools.get(j), schoolLoadouts.get(sb), fighters.get(sa));
+                double[] ra = ranges(laList);
+                double[] rb = ranges(lbList);
                 int wa = 0, wb = 0, dr = 0;
                 for (int m = 0; m < MATCHES_PER_PAIR; m++) {
                     int ka = m % laList.size();

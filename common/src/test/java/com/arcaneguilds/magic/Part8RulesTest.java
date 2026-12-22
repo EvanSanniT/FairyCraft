@@ -42,7 +42,7 @@ class Part8RulesTest {
             }
             if (count > 0) {
                 assertEquals(12, count);
-                assertEquals(30, ladder.size());
+                assertEquals(30, ladder.stream().filter(id -> !catalog.move(id).behavior().flag("ladder_extra", false)).count());
             }
             added += count;
         }

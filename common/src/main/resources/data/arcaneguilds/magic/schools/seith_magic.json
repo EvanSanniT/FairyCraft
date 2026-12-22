@@ -37,7 +37,10 @@
     "arcaneguilds:pool_b_pivot_formation",
     "arcaneguilds:pool_b_orbiting_ward",
     "arcaneguilds:pool_b_star_formation",
-    "arcaneguilds:pool_b_grand_convergence_formation"
+    "arcaneguilds:pool_b_grand_convergence_formation",
+    "arcaneguilds:pool_c_totem_crash",
+    "arcaneguilds:pool_c_doll_pile_up",
+    "arcaneguilds:pool_c_splinter_volley"
   ],
   "grows": {
     "arcaneguilds:victory_formation": "arcaneguilds:line_formation",

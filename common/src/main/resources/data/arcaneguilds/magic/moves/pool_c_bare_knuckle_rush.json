@@ -1,0 +1,35 @@
+{
+  "title": "Bare-Knuckle Rush",
+  "school": "arcaneguilds:ice_make",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "follow_up_damage": 5,
+    "follow_up_delay": 8,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:dash",
+    "ladder_rank": "C",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#E8C9A8",
+    "preset": "arcaneguilds:gorilla_full_knuckle_rush"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 6,
+  "damage": 10,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1
+}

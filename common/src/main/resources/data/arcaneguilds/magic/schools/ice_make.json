@@ -37,7 +37,10 @@
     "arcaneguilds:pool_p8_ice_make_snow_tiger",
     "arcaneguilds:pool_p8_ice_make_hedgehog",
     "arcaneguilds:pool_p8_ice_make_titan_feet",
-    "arcaneguilds:pool_p8_ice_make_diamond_cage"
+    "arcaneguilds:pool_p8_ice_make_diamond_cage",
+    "arcaneguilds:pool_c_bare_knuckle_rush",
+    "arcaneguilds:pool_c_cold_shoulder",
+    "arcaneguilds:pool_c_permafrost_stomp"
   ],
   "grows": {
     "arcaneguilds:ice_make_lance": "arcaneguilds:ice_make_eagle",

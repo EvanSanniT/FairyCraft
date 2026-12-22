@@ -1,0 +1,36 @@
+{
+  "title": "Doll Pile-Up",
+  "school": "arcaneguilds:seith_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "aimed_ground": true,
+    "scroll_chest": "temple_chest",
+    "slow_ticks": 16,
+    "type": "arcaneguilds:burst",
+    "ladder_rank": "B",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "seith_magic",
+    "tint": "#C9A06A",
+    "preset": "arcaneguilds:forest_vulcan_tree_slam"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:seith_dolls",
+  "slot": 2,
+  "cost": 4,
+  "damage": 12,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5
+}

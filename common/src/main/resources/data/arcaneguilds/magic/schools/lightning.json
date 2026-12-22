@@ -37,7 +37,10 @@
     "arcaneguilds:pool_b_magnetic_arc",
     "arcaneguilds:pool_b_forked_flash",
     "arcaneguilds:pool_b_thunderhead_mantle",
-    "arcaneguilds:pool_b_lightning_magic_sky_circuit"
+    "arcaneguilds:pool_b_lightning_magic_sky_circuit",
+    "arcaneguilds:pool_c_thunder_drum",
+    "arcaneguilds:pool_c_magnet_toss",
+    "arcaneguilds:pool_c_static_palm"
   ],
   "grows": {
     "arcaneguilds:lightning_body": "arcaneguilds:yuri_lightning_magic",

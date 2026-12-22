@@ -37,7 +37,10 @@
     "arcaneguilds:pool_b_wind_funnel",
     "arcaneguilds:pool_b_draft_parry",
     "arcaneguilds:pool_b_crosswind_sweep",
-    "arcaneguilds:pool_b_rising_jetstream"
+    "arcaneguilds:pool_b_rising_jetstream",
+    "arcaneguilds:pool_c_gale_shrapnel",
+    "arcaneguilds:pool_c_pressure_drop",
+    "arcaneguilds:pool_c_tailwind_kick"
   ],
   "grows": {
     "arcaneguilds:storm_bringer": "arcaneguilds:storm_shred",

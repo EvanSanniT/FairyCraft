@@ -19,7 +19,7 @@ class Step412RulesTest {
         var chestGroups = ItemFinds.groups().keySet();
         var ids = new HashSet<String>();
         var titles = new HashSet<String>();
-        assertEquals(1859, catalog.moves().size());
+        assertEquals(1859 + 18, catalog.moves().size());
 
         for (var school : catalog.schools().values()) {
             var pool = PoolLadder.laddered(school);
@@ -35,7 +35,12 @@ class Step412RulesTest {
                      "arcaneguilds:guns_magic", "arcaneguilds:celestial_spirit" -> 12;
                 default -> 0;
             };
-            assertEquals(original + 8 + additions, pool.size(), school.id());
+            int answers = switch (school.id()) {   // power balance step B4
+                case "arcaneguilds:wind", "arcaneguilds:fire", "arcaneguilds:lightning", "arcaneguilds:ice_make",
+                     "arcaneguilds:script_magic", "arcaneguilds:seith_magic" -> 3;
+                default -> 0;
+            };
+            assertEquals(original + 8 + additions + answers, pool.size(), school.id());
             var foci = School.find(school.id()).foci();
             int prestigeMoves = 0;
             int sMoves = 0;
