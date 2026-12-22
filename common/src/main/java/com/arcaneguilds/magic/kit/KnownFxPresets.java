@@ -21,6 +21,7 @@ public final class KnownFxPresets {
             "arcaneguilds:fire_dragons_crushing_fang",
             "arcaneguilds:sky_dragons_crushing_fang",
             "arcaneguilds:fire_dragons_sword_horn",
+            "arcaneguilds:poison_dragons_sharp_horn",
             // Phase 1 Ice-Make, Water, Fire, Wind, Lightning, Earth
             "arcaneguilds:ice_devil_sword",
             "arcaneguilds:fire_god_jaws",

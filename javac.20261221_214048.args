@@ -1,0 +1,9 @@
+-Xmaxerrs
+9000
+-d
+/tmp/jc
+-proc:none
+-sourcepath
+common/src/main/java:/tmp/stub
+common/src/main/java/com/arcaneguilds/quest/QuestFoeAi.java
+neoforge/src/main/java/com/arcaneguilds/neoforge/test/CombatFeelTests.java
