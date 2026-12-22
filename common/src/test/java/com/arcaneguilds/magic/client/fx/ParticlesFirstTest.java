@@ -31,4 +31,21 @@ class ParticlesFirstTest {
             assertTrue(seen.flames > seen.solid, look.id() + " is more model than particles");
         }
     }
+
+    /** Evan (Dec 22): particles are for Slayer magic. Any other school only gets them when its element is smoke or fire. */
+    @Test
+    void otherSchoolsOnlyUseParticlesWhereTheSpellNeedsThem() {
+        var solidStuff = java.util.Set.of("fur", "feather", "scale", "shell", "stone", "bone", "brass", "water", "spirit", "iron");
+        var frame = new MoveShapes.Frame().set(3, -1, 4, new double[] {-1, 0, 0}, new double[] {0, 1, 0},
+                new double[] {0, 0, 1});
+        for (var look : com.arcaneguilds.magic.kit.SpellLookTables.ALL.values()) {
+            if (look.school().endsWith("_slayer")) continue;
+            var seen = new Counter();
+            for (int tick = 2; tick < 16; tick += 2)
+                SpellMotions.draw(seen, frame, look, false, 7, 3, tick, 18, 0x80A0FF, false, false);
+            boolean fog = java.util.Set.of("breath", "cloud", "cloudshot", "gate").contains(look.kind());
+            if (!fog) assertTrue(seen.solid > 0, look.id() + " has no solid shape");
+            if (!fog && solidStuff.contains(look.style())) assertEquals(0, seen.flames, look.id() + " draws particles it does not need");
+        }
+    }
 }
