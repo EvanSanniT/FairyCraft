@@ -39,6 +39,19 @@ final class EventsBench {
     }
 
     private static List<Step> plan(Minecraft mc) {
+        if ("menu".equals(System.getenv("FC_BENCH_EVENTS_SET"))) return List.of(
+                new Step(() -> AutoBench.server(mc, "staff school fire_dragon_slayer @p"), 20, null),
+                new Step(() -> AutoBench.server(mc, "staff level 100 @p"), 20, null),
+                new Step(() -> AutoBench.server(mc, "staff quest start hakobe/a_worried_son @p"), 20, null),
+                new Step(() -> AutoBench.server(mc, "execute as @p run staff"), 40, "staff-quests-now"),
+                new Step(() -> ClientPayloads.intent("staff_view", "quests|hakobe|"), 30, "staff-quests-chapter"),
+                new Step(() -> ClientPayloads.intent("staff_view", "quests|missing|"), 30, "staff-quests-missing"),
+                new Step(() -> ClientPayloads.intent("staff_view", "player||"), 30, "staff-player"),
+                new Step(() -> ClientPayloads.intent("staff_view", "player|stats|"), 30, "staff-stats"),
+                new Step(() -> ClientPayloads.intent("staff_view", "give||"), 30, "staff-give-spells"),
+                new Step(() -> ClientPayloads.intent("staff_view", "give|items|"), 30, "staff-give-items"),
+                new Step(() -> ClientPayloads.intent("staff_view", "tests||"), 30, "staff-tests"),
+                new Step(() -> ClientPayloads.intent("staff_view", "world|events|"), 30, "staff-world"));
         return List.of(
                 new Step(() -> {
                     mc.options.hideGui = true;

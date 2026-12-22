@@ -183,6 +183,8 @@ public class Step415Tests {
             Quests.start(p, q);
             var area = new AABB(p.blockPosition()).inflate(160);
             int blocks = level.getEntitiesOfClass(Display.BlockDisplay.class, area).size();
+            // Players other tests left behind would get Faces of their own, out where nothing is loaded.
+            for (var other : level.players()) if (other != p) other.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             h.assertTrue(FaceCountdown.start(server, p), "The countdown starts");
             h.assertFalse(FaceCountdown.start(server, p), "one at a time");
             var wardens = FaceCountdown.wardens();

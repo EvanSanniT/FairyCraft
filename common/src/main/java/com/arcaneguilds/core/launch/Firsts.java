@@ -1,5 +1,6 @@
 package com.arcaneguilds.core.launch;
 
+import com.arcaneguilds.staff.StaffSetups;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.time.LocalDate;
@@ -33,11 +34,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class Firsts {
     private Firsts() {}
 
+    /** True while a staff command changes a player: what staff hand out is no first. */
+    public static boolean paused;
+
     public record Entry(String title, String who, String date) {}
 
     /** Claims a first for one player. Returns true if it was new. */
     public static boolean claim(ServerPlayer p, String key, String title) {
-        if (p == null || p.isCreative() || p.isSpectator()) return false;
+        if (p == null || p.isCreative() || p.isSpectator() || paused || StaffSetups.testing(p)) return false;
         return claim(p.server, key, title, p.getGameProfile().getName());
     }
 
@@ -46,7 +50,7 @@ public final class Firsts {
         List<String> names = new ArrayList<>();
         MinecraftServer server = null;
         for (ServerPlayer p : players) {
-            if (p.isCreative() || p.isSpectator()) continue;
+            if (p.isCreative() || p.isSpectator() || StaffSetups.testing(p)) continue;
             names.add(p.getGameProfile().getName());
             server = p.server;
         }
