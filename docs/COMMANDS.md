@@ -88,6 +88,14 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/ah` | The auction house: buy what other players are selling. Tabs filter by item type; the hopper sorts by newest, price, price per item, item type or ending soon. A click asks before it buys. |
+| `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time. |
+| `/ah sell <price> <count>` | Sells only that many of the held stack; the price is for the lot. |
+| `/ah search <text>` | Opens the auction house showing only items or sellers that match. |
+| `/ah listings` | Your own listings. Click one to take it back, ended ones included. |
+| `/ah help` | These commands in chat. |
+| `/ah sell` | Says how to sell. |
+| `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
 | `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
