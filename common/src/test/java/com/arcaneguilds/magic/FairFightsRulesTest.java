@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic;
 
 import com.arcaneguilds.magic.balance.FairFights;
+import com.arcaneguilds.magic.balance.Fighter;
 import com.arcaneguilds.magic.balance.SparringSim;
 import com.arcaneguilds.magic.balance.SpellReach;
 import org.junit.jupiter.api.Test;
@@ -119,6 +120,11 @@ class FairFightsRulesTest {
         sb.append(String.format(Locale.ROOT,
                 "MATCHUPS=%d OVER_75=%d HIGH_OUTLIERS=%d LOW_OUTLIERS=%d%n",
                 r.matchups().size(), r.overSeventyFive().size(), highOut, lowOut));
+        // Schools drift apart as they level, so the same test runs at both ends too (power balance step B1).
+        var ends = java.util.stream.Stream.of(1, 100).parallel()
+                .map(level -> SparringSim.run(catalog, Fighter.Setup.at(level))).toList();
+        sb.append(String.format(Locale.ROOT, "OVER_75_LEVEL_1=%d OVER_75_LEVEL_100=%d%n",
+                ends.get(0).overSeventyFive().size(), ends.get(1).overSeventyFive().size()));
         sb.append("SCHOOL_RATES:\n");
         for (var sc : r.schools()) {
             sb.append(String.format(Locale.ROOT, "  %s\t%d\t%d\t%.1f%%\t%.1f%%\t%.1f%%\t%.1f\t%s\t%s%n",
