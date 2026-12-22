@@ -39,10 +39,19 @@ def main():
     parser.add_argument("csv", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("schools", help="Comma-separated school IDs from AutoBench")
+    parser.add_argument("--far", action="store_true", help="The list holds spell IDs from the watcher capture (audit-far)")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with args.csv.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
+    if args.far:
+        wanted = set(args.schools.split(","))
+        moves = [row for row in rows if row["id"].split(":", 1)[1] in wanted]
+        if len(moves) != len(wanted):
+            raise ValueError("Unknown spells: " + ", ".join(wanted - {row["id"].split(":", 1)[1] for row in moves}))
+        for page in range(0, len(moves), 36):
+            sheet(args.capture / "audit-far", moves[page:page + 36], args.output / f"far-{moves[page]['id'].split(':', 1)[1]}.jpg")
+        return
     for school in args.schools.split(","):
         moves = [row for row in rows if row["school"] == "arcaneguilds:" + school]
         if not moves:

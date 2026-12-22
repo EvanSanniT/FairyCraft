@@ -89,7 +89,8 @@ jobs:
 
   bench:
     needs: build
-    if: startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    # magic/p4-final-check gets its pictures from playtest.yml (every spell), so it skips the bench.
+    if: github.ref_name != 'magic/p4-final-check' && (startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:

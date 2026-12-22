@@ -357,6 +357,14 @@ final class AutoBench {
             }
             return;
         }
+        // Seen by another player 24 blocks away: only the spells in FC_AUDIT_FAR (comma-separated ids without the namespace).
+        String auditFar = System.getenv("FC_AUDIT_FAR");
+        if (auditFar != null && !auditFar.isBlank()) {
+            var ids = java.util.Set.of(auditFar.split(","));
+            jobs.add(new Job("audit-far", "watcher", () -> LookBench.catalog(root.resolve("audit-far"),
+                    move -> ids.contains(move.id().substring(move.id().indexOf(':') + 1)))));
+            return;
+        }
         String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
         if (auditSchools != null && !auditSchools.isBlank()) {
             boolean live = "1".equals(System.getenv("FC_LIVE"));
@@ -1027,7 +1035,7 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (System.getenv("FC_AUDIT_SCHOOLS") == null
+                if (System.getenv("FC_AUDIT_SCHOOLS") == null && System.getenv("FC_AUDIT_FAR") == null
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
@@ -2633,6 +2641,7 @@ final class AutoBench {
                     case "caster" -> tp(o.add(0, 0, -0.8), null);
                     // Square to the flight path, about 4 blocks away, like the concept render.
                     case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));
+                    case "watcher" -> tp(o.add(24, 1.6, 5), o.add(0, 1.2, 5));
                     case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
                     case "self-close" -> tp(o.add(3.4, 1.35, 3.6), o.add(0, 1.1, 0.15));
                     case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
