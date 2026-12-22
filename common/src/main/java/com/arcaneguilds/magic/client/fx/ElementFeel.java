@@ -19,7 +19,9 @@ final class ElementFeel {
         CRAFT(Drift.GATHER, 12, .2), SIGILS(Drift.TWINKLE, 9, .3), MEMORY(Drift.GATHER, 11, .24), RUNES(Drift.FLOAT, 10, .32),
         LETTERS(Drift.FLOAT, 9, .3), SOULS(Drift.RISE, 9, .4), LINKS(Drift.PULL, 9, .26), BLINK(Drift.SCATTER, 16, .15),
         CARDS(Drift.FLOAT, 9, .3), GUNS(Drift.RISE, 7, .4), FEATHERS(Drift.FLOAT, 9, .34), DARK(Drift.RISE, 12, .2),
-        POISON(Drift.RISE, 11, .24), METAL(Drift.JUMP, 8, .16), MOTES(Drift.FLOAT, 7, .16);
+        POISON(Drift.RISE, 11, .24), METAL(Drift.JUMP, 8, .16), MOTES(Drift.FLOAT, 7, .16),
+        // What clings to a creature: tufts of fur, leaves, blown sand (the Take Overs, FormAura).
+        FUR(Drift.FLOAT, 9, .24), LEAVES(Drift.SWIRL, 10, .2), SAND(Drift.SWIRL, 18, .3);
 
         final Drift drift;
         final int count;
@@ -171,6 +173,8 @@ final class ElementFeel {
     private static final Sprite SOUL = sprite("...4...", "..44...", ".4554..", "4555544", "45.5.54", "4555554", ".44544.");
     private static final Sprite PIXEL = sprite("45", "54");
     private static final Sprite FEATHER = sprite("......4", "...4454", "..4554.", ".4554..", "455.4..", ".4.....", "3......");
+    private static final Sprite GRAIN = sprite("3...4.", "..3...", ".....3", ".4..2.", "...3..", "2....4");
+    private static final Sprite TUFT = sprite("4...4..", ".4.34.4", ".33433.", "..3233.", "...22..");
     private static final Sprite BUBBLE = sprite(".444.", "4.5.4", "4...4", "4...4", ".444.");
 
     /** The picture of loose bit number {@code i}. */
@@ -194,6 +198,9 @@ final class ElementFeel {
             case LETTERS -> LETTER[i & 3];
             case SOULS -> SOUL;
             case BLINK -> PIXEL;
+            case SAND -> GRAIN;
+            case FUR -> TUFT;
+            case LEAVES -> LEAF;
             case CARDS -> SUIT[i & 3];
             case GUNS -> DUST;
             case FEATHERS -> FEATHER;
@@ -287,6 +294,11 @@ final class ElementFeel {
                                double bx, double by, double bz, double x, double y, int color, float u, float v) {
         sink.vertex((float) (px + ax * x + bx * y), (float) (py + ay * x + by * y), (float) (pz + az * x + bz * y),
                 color, u, v, MeshFx.FULL_BRIGHT);
+    }
+
+    /** One loose bit of an element at a point, for shapes that place their own. */
+    static void bit(FxTarget out, Feel feel, int tint, double x, double y, double z, double size, double angle, float alpha, int i) {
+        billboard(out.translucent(), bit(feel, i), tones(feel, tint), x, y, z, size, angle, alpha);
     }
 
     /** Whether a feel swaps {@link SpellMotions}' pixel flames for its own trail. Fire, lightning and smoke keep flames. */

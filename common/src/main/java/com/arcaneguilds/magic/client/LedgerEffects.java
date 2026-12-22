@@ -139,6 +139,20 @@ public final class LedgerEffects {
     }
 
     /** Every power-up held in view: its attachment and its owner's entity id (PowerUpAura draws one round each). */
+    /** Partial forms change an arm and the head only, so they carry less of the creature with them. */
+    private static boolean partialForm(String look) {
+        return com.arcaneguilds.magic.client.fx.SoulShapes.is(look) && com.arcaneguilds.magic.client.fx.SoulShapes.partial(look)
+                || look.startsWith("arcaneguilds:beast_arm") || look.equals("arcaneguilds:beast_takeover");
+    }
+
+    /** Dec 22: a Take Over bursts as its own creature. Returns false for moves with no creature behind them. */
+    static boolean takeOver(FxCanvas canvas, MoveDef move, MoveShapes.Frame at, double age, double duration, boolean low) {
+        if (move == null) return false;
+        String look = move.behavior().text("look", "");
+        return com.arcaneguilds.magic.client.fx.FormAura.burst(canvas, at,
+                look.isEmpty() ? FxPresets.presetId(move) : "arcaneguilds:" + look, age, duration, low);
+    }
+
     static void eachPowerUp(java.util.function.ObjIntConsumer<PlayerFormLayer.Attachment> each) {
         for (var track : tracks) {
             if (track.phase.equals("powerup_form") && track.attachment != null) each.accept(track.attachment, track.owner);
@@ -942,6 +956,22 @@ public final class LedgerEffects {
             com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, attachment.move.school(),
                     tint, feet.x, feet.y, feet.z, puffAge, low());
         });
+        // Evan (Dec 22): a transformation brings its creature's element with it, drawn in the world round the body.
+        for (var t : tracks) {
+            if (!t.phase.equals("form") || t.attachment == null || !t.attachment.visibleThisFrame()) continue;
+            Entity owner = level.getEntity(t.owner);
+            if (owner == null || owner.isInvisible() || ownFirstPerson(owner)) continue;
+            Vec3 feet = owner.getPosition(partial);
+            if (!FxBudget.inRange(feet.distanceTo(camera))) continue;
+            float yaw = owner instanceof net.minecraft.world.entity.LivingEntity living
+                    ? net.minecraft.util.Mth.lerp(partial, living.yBodyRotO, living.yBodyRot) : owner.getYRot();
+            double moving = Math.min(1, Math.hypot(owner.getX() - owner.xo, owner.getZ() - owner.zo) / .22);
+            String look = t.attachment.preset;
+            canvas.light(light(level, feet.add(0, .5, 0)));
+            com.arcaneguilds.magic.client.fx.FormAura.draw(canvas,
+                    frame(basis(canvas, feet.subtract(camera), Vec3.directionFromRotation(0, yaw), t.move), 0, 0, 0), look,
+                    level.getGameTime() - t.start + partial, moving, partialForm(look), low());
+        }
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);

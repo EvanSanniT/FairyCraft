@@ -53,7 +53,7 @@ public final class SpellMotions {
         return new Material(id, tile, lit, shade, glow, 1f, .024f);
     }
 
-    private static final Material FLAME = mat("slayer_flame", Materials.Tile.FLAME, 0xFF9A3A, 0xC93A1A, 0xFFE9A0),
+    static final Material FLAME = mat("slayer_flame", Materials.Tile.FLAME, 0xFF9A3A, 0xC93A1A, 0xFFE9A0),
             CRIMSON = mat("slayer_crimson", Materials.Tile.FLAME, 0xF0502E, 0x8E1616, 0xFFB08A),
             BLACK_FLAME = mat("slayer_black_flame", Materials.Tile.FLAME, 0x4A1A2C, 0x1A0B14, 0xED4267),
             EMBER = mat("slayer_ember", Materials.Tile.FLAME, 0xE03A5E, 0x7A1230, 0xFF9DB0),
@@ -162,7 +162,7 @@ public final class SpellMotions {
     }
 
     // Shared low-poly parts, all pointing along +Z.
-    private static final FxMesh SPIKE = Primitives.lance(1, .16, 6, .15), FANG = Primitives.lance(1, .2, 5, .05),
+    static final FxMesh SPIKE = Primitives.lance(1, .16, 6, .15), FANG = Primitives.lance(1, .2, 5, .05),
             BLADE = Primitives.blade(1, .2, .07), QUILL = Primitives.lance(1, .16, 4, .12),
             CRES = Primitives.crescent(1, 1.2, .36, .12, 8), THIN_CRES = Primitives.crescent(1, 1.35, .2, .07, 9),
             HOOK = Primitives.crescent(1, 1.0, .5, .3, 6), RING = Primitives.ring(1, .07, 20, 4),
@@ -189,7 +189,7 @@ public final class SpellMotions {
 
     // ---- Parts ----
 
-    private static void puff(double x, double y, double z, double size, double tilt, int i) {
+    static void puff(double x, double y, double z, double size, double tilt, int i) {
         // Loose flames give way to the ones that draw the shape.
         if (!loose || size < .05 || puffs > (low ? MAX_PUFFS / 3 : MAX_PUFFS * 2 / 3)) return;
         puffs++;
@@ -207,7 +207,7 @@ public final class SpellMotions {
      * so a part is a run of overlapping pixel flames in the mesh's outline, like the Roars. Only iron and ice (and
      * things that must be recognised: an anvil, a gate, a bottle) keep a thin solid core inside those flames.
      */
-    private static void part(FxMesh mesh, double x, double y, double z, double dx, double dy, double dz, double roll,
+    static void part(FxMesh mesh, double x, double y, double z, double dx, double dy, double dz, double roll,
                              double sx, double sy, double sz, Material m) {
         if (Math.min(Math.abs(sx), Math.min(Math.abs(sy), Math.abs(sz))) < .012) return;
         fr.at(x, y, z, A);
@@ -217,7 +217,7 @@ public final class SpellMotions {
     }
 
     /** A part whose long side stands up along the frame's up, facing a local direction (plates, petals). */
-    private static void plate(FxMesh mesh, double x, double y, double z, double yaw, double lean, double sx, double sy,
+    static void plate(FxMesh mesh, double x, double y, double z, double yaw, double lean, double sx, double sy,
                               double sz, Material m) {
         if (Math.min(sx, Math.min(sy, sz)) < .012) return;
         fr.at(x, y, z, A);
@@ -541,7 +541,7 @@ public final class SpellMotions {
     }
 
     /** A straight solid bar between two local points. */
-    private static void bar(FxMesh mesh, double x0, double y0, double z0, double x1, double y1, double z1, double w,
+    static void bar(FxMesh mesh, double x0, double y0, double z0, double x1, double y1, double z1, double w,
                             Material m) {
         double dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (l < .02) return;
@@ -551,7 +551,7 @@ public final class SpellMotions {
     private static final double[] JAG = new double[16 * 3];
 
     /** A lightning bolt with a solid body, so it also reads against a bright sky, and a hot core. */
-    private static void bolt(double x0, double y0, double z0, double x1, double y1, double z1, double w, int seed,
+    static void bolt(double x0, double y0, double z0, double x1, double y1, double z1, double w, int seed,
                              Material m) {
         int step = seed * 31 + (int) (age / 2);
         double l = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
@@ -680,6 +680,41 @@ public final class SpellMotions {
         ElementFeel.ambient(out, feel, tint, age, Math.min(1, (1 - u) * 4), low);
     }
 
+    /** Starts a shape that isn't a spell (a movement form) in a school's element, for {@link FormShapes}. */
+    static void begin(FxTarget target, Frame f, String school, String style, int rgb, double ticks, boolean lowFx, boolean runs) {
+        out = target;
+        fr = f;
+        low = lowFx;
+        prism = slayer = rope = fog = object = false;
+        loose = true;
+        puffs = parts = 0;
+        feel = ElementFeel.of(school, style);
+        flows = runs;
+        tint = rgb;
+        st = style(style);
+        age = ticks;
+        ElementFeel.begin();
+    }
+
+    /** Ends it with the element's loose bits round every part drawn. */
+    static void end(double fade) {
+        ElementFeel.ambient(out, feel, tint, age, fade, low);
+    }
+
+    /** Turns the space the parts are placed in, for something that faces another way. */
+    static void frame(Frame f) {
+        fr = f;
+    }
+
+    /** The two materials of the style being drawn. */
+    static Material hard() {
+        return st.hard;
+    }
+
+    static Material accent() {
+        return st.accent;
+    }
+
     private static final double[] X = {1, 0, 0}, Y = {0, 1, 0}, Z = {0, 0, 1};
 
     /** Magic is big: single hits are drawn larger than the mage, wide motions already fill their area. */
@@ -730,7 +765,7 @@ public final class SpellMotions {
     }
 
     /** One playing card facing a local direction: cream paper with a panel in the spell's colour on both faces. */
-    private static void card(double x, double y, double z, double dx, double dy, double dz, double roll, double k, int i) {
+    static void card(double x, double y, double z, double dx, double dy, double dz, double roll, double k, int i) {
         part(BOX, x, y, z, dx, dy, dz, roll, .56 * k, .8 * k, .04 * k, Materials.CARD);
         if (!low) part(GEM, x, y, z, dx, dy, dz, roll, .17 * k, .25 * k, .06 * k, mat(i));
     }
@@ -744,7 +779,7 @@ public final class SpellMotions {
             0b101101010010010, 0b111001010100111};
 
     /** One solid letter standing at a local point and facing along the spell, built from as few bars as it can be. */
-    private static void letter(char c, double x, double y, double z, double k, Material m) {
+    static void letter(char c, double x, double y, double z, double k, Material m) {
         if (c < 'a' || c > 'z' || k < .03) return;
         int bits = FONT[c - 'a'], done = 0;
         double p = k / 5;
@@ -773,7 +808,7 @@ public final class SpellMotions {
     }
 
     /** A little wooden totem doll: a square face with two glowing eyes under a pointed cap. */
-    private static void doll(double x, double y, double z, double dx, double dz, double k, int i) {
+    static void doll(double x, double y, double z, double dx, double dz, double k, int i) {
         double l = Math.max(.01, Math.sqrt(dx * dx + dz * dz)), fx = dx / l, fz = dz / l;
         part(BOX, x, y, z, fx, 0, fz, 0, .46 * k, .56 * k, .4 * k, mat(i));
         part(FANG, x, y + .28 * k, z, 0, 1, 0, 0, 1.3 * k, 1.3 * k, .45 * k, st.accent);
