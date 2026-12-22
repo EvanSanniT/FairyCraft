@@ -182,6 +182,7 @@ public final class ModNetwork {
                                         case "quest_book" -> com.arcaneguilds.quest.Quests.openBook(p);
                                         case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
+                                        case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "charge_start" -> {
                                             com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
                                             com.arcaneguilds.magic.ManaCharge.start(p);

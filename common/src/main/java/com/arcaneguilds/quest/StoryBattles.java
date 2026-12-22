@@ -241,6 +241,8 @@ public final class StoryBattles {
     public static void init() {
         dev.architectury.registry.ReloadListenerRegistry.register(net.minecraft.server.packs.PackType.SERVER_DATA,
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) StoryArenas::reload);
+        dev.architectury.registry.ReloadListenerRegistry.register(net.minecraft.server.packs.PackType.SERVER_DATA,
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) BossRematchRules::reload);
 
         // Death interception (keep bag & XP, wake at saved home, battle continues for party)
         EntityEvent.LIVING_DEATH.register((entity, source) -> {
@@ -366,13 +368,10 @@ public final class StoryBattles {
         if (live != null) {
             return startOrRejoin(p, live.quest, live.taskIndex, placeId, 0) >= 0;
         }
-        // 2. Check finished story boss/miniboss quest here (Part 2B rematch window!)
+        // 2. Check finished story boss/miniboss quest here (Part 2B rematch window)
         var rematch = findRematchQuest(p, placeId);
         if (rematch != null) {
-            // In Part 1 (before Part 2B rematch UI is wired), open hook / start Normal rematch message
-            p.sendSystemMessage(Component.literal("Boss rematch available at " + placeId + " (coming in Part 2B).")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE));
-            return true;
+            return BossRematches.openWindow(p, placeId);
         }
         return false;
     }
@@ -466,7 +465,7 @@ public final class StoryBattles {
             if (battleOf(mate.getUUID()) != null) continue;
             boolean eligible = rematchLevel == 0
                     ? (isOnStep(mate, q.id(), taskIndex) || Quests.done(mate, q.id()))
-                    : true; // Part 2B tightens rematch unlock check
+                    : BossRematches.canJoin(mate, q.id(), rematchLevel);
             if (!eligible) continue;
             b.invited.put(mate.getUUID(), now + StoryBattleRules.INVITE_TICKS);
             String ownerName = owner.getGameProfile().getName();
@@ -496,6 +495,7 @@ public final class StoryBattles {
         long now = p.server.overworld().getGameTime();
         String no = StoryBattleRules.joinRefusal(b.members.contains(p.getUUID()), b.invited.containsKey(p.getUUID()),
                 now, b.invited.getOrDefault(p.getUUID(), 0L), b.members.size());
+        if (no == null && b.rematchLevel > 0) no = BossRematches.refusal(p, b.questId, b.rematchLevel);
         if (no == null && Arena.refusal(p) != null) no = "You cannot join right now (" + Arena.refusal(p) + ").";
         if (no == null && battleOf(p.getUUID()) != null && battleOf(p.getUUID()) != b)
             no = "Leave your current story battle first (/quests leave).";
@@ -743,16 +743,15 @@ public final class StoryBattles {
     }
 
     private static void applyRematchStats(Mob foe, int level) {
-        double hpMult = level == 2 ? 1.5 : 2.0;
-        double dmgMult = level == 2 ? 1.25 : 1.5;
+        var def = BossRematchRules.active().level(level);
         var hp = foe.getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) {
-            hp.setBaseValue(hp.getBaseValue() * hpMult);
+            hp.setBaseValue(hp.getBaseValue() * def.hpMult());
             foe.setHealth(foe.getMaxHealth());
         }
         var dmg = foe.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) {
-            dmg.setBaseValue(dmg.getBaseValue() * dmgMult);
+            dmg.setBaseValue(dmg.getBaseValue() * def.damageMult());
         }
     }
 
@@ -805,6 +804,7 @@ public final class StoryBattles {
             for (UUID pid : new ArrayList<>(b.inside)) {
                 ServerPlayer sp = victim.getServer().getPlayerList().getPlayer(pid);
                 if (sp == null) continue;
+                if (q != null && b.rematchLevel > 0) BossRematches.onWin(sp, q, b.rematchLevel);
                 sp.sendSystemMessage(Component.literal("Victory! Returning home in 8 seconds (/quests leave to leave now).")
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
                 sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,

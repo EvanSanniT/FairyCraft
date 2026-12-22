@@ -1,0 +1,25 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "name": "Normal",
+      "hp_mult": 1.0,
+      "damage_mult": 1.0,
+      "extra_patterns": 0
+    },
+    {
+      "id": 2,
+      "name": "Hard",
+      "hp_mult": 1.5,
+      "damage_mult": 1.25,
+      "extra_patterns": 1
+    },
+    {
+      "id": 3,
+      "name": "Nightmare",
+      "hp_mult": 2.0,
+      "damage_mult": 1.5,
+      "extra_patterns": 2
+    }
+  ]
+}

@@ -1152,11 +1152,15 @@ public final class Quests {
      * their title, so the road ahead is visible without spoiling it.
      */
     public static CompoundTag book(ServerPlayer p) {
-        return book(QuestCatalog.active(), log(p), rating(p));
+        return book(QuestCatalog.active(), log(p), rating(p), BossRematches.bestMap(p));
     }
 
     /** The book for a saved log; the look bench builds one from a sample log. */
     public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating) {
+        return book(catalog, log, rating, new CompoundTag());
+    }
+
+    public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating, CompoundTag rematchBest) {
         var out = new CompoundTag();
         out.putString("phase", "quest_book");
         out.putInt("rating", rating);
@@ -1179,7 +1183,7 @@ public final class Quests {
             }
             ct.putString("summary", c.summary());
             var nodes = new ListTag();
-            for (var q : catalog.quests(c)) nodes.add(node(catalog, log, q));
+            for (var q : catalog.quests(c)) nodes.add(node(catalog, log, q, rematchBest));
             ct.put("nodes", nodes);
             chapters.add(ct);
         }
@@ -1188,6 +1192,10 @@ public final class Quests {
     }
 
     static CompoundTag node(QuestCatalog catalog, CompoundTag log, Quest q) {
+        return node(catalog, log, q, new CompoundTag());
+    }
+
+    static CompoundTag node(QuestCatalog catalog, CompoundTag log, Quest q, CompoundTag rematchBest) {
         var n = new CompoundTag();
         n.putString("id", q.id());
         n.putString("title", q.title());
@@ -1215,6 +1223,9 @@ public final class Quests {
             tasks.add(tt);
         }
         n.put("tasks", tasks);
+        if (rematchBest != null && rematchBest.contains(q.id())) {
+            n.putInt("rematch_best", rematchBest.getInt(q.id()));
+        }
         n.putString("reward", rewardText(catalog, q));
         return n;
     }

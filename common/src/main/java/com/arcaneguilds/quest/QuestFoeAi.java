@@ -131,11 +131,8 @@ public final class QuestFoeAi {
 
     private static int specialInterval(Mob mob) {
         int rematch = PlayerStore.INSTANCE.extra(mob).getInt(StoryBattles.FOE_REMATCH);
-        return switch (rematch) {
-            case 2 -> (int) (SPECIAL_EVERY * 0.75); // Hard: faster patterns
-            case 3 -> (int) (SPECIAL_EVERY * 0.55); // Nightmare: aggressive patterns
-            default -> SPECIAL_EVERY;
-        };
+        if (rematch <= 0) return SPECIAL_EVERY;
+        return Math.max(40, (int) Math.round(SPECIAL_EVERY * BossRematchRules.active().specialCooldownMult(rematch)));
     }
 
     /** A quick hop to one side of the line to the target. */

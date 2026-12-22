@@ -43,7 +43,7 @@ public final class ClientPayloads {
     private static long ownRankPopUntil;
     private static MageRank ownRankPopRank = MageRank.D;
 
-    static void intent(String action, String school) {
+    public static void intent(String action, String school) {
         dev.architectury.networking.NetworkManager.sendToServer(
                 new ModNetwork.Intent(action, school, state.getInt("revision"), ++sequence));
     }
@@ -81,6 +81,10 @@ public final class ClientPayloads {
         }
         if (phase.equals("quest_book")) {
             QuestBook.receive(t);
+            return;
+        }
+        if (phase.equals("rematch_window")) {
+            com.arcaneguilds.quest.client.RematchScreen.open(t);
             return;
         }
         if (phase.equals("spirit_companion")) {                    // step 4.8b

@@ -30,21 +30,32 @@
 - Added idempotent generator `tools/data/fights_p2a.py` and updated the 11 story chapters (17 approved fights, keeping pay and rating unchanged, leaving `loke` untouched, replacing plain `kill any` tasks on the 2 Tenrou rows).
 - Added GameTest `oldSavesKeepFinishedAndPartwayProgressAndNewFightsHaveStyles` confirming all 19 styled entries exist, Twin Dragons share `together=true`, finished quests stay finished, and shorter pre-change progress arrays survive without crashing.
 
+### Part 2 B: Boss rematches (Normal / Hard / Nightmare)
+- `data/arcaneguilds/quest_rematch.json`: Normal (`1.0x HP, 1.0x dmg, +0 patterns`), Hard (`1.5x HP, 1.25x dmg, +1 pattern`), Nightmare (`2.0x HP, 1.5x dmg, +2 patterns`).
+- `BossRematchRules.java`: pure config loader & rules (`unlocked`, `xpShare`, `jewelPay`, `rewardRarity`, `rarityForRating`, `label`, `specialCooldownMult`).
+- `BossRematches.java`: saved per player under `arcaneguilds.rematch` (best beaten, runs, last UTC daily reward day, first-win Hard/Nightmare bitmask). Enforces unlocks on start & party join, awards first-win Item Satchel / Armour Cache (+1 rarity band on Nightmare), daily full XP & Jewel once per UTC day with repeat XP halving (floor 10%), and never alters story progress.
+- `RematchScreen.java`: FairyCraft parchment/ink rematch window opened by right-clicking a dimmer mode-2 `StoryWarp`.
+- Quest Book tooltip (`Quests.book`/`node` + `QuestBook.tooltip`): displays `Best rematch beaten: <Normal|Hard|Nightmare>`.
+- Wired `StoryBattles` (`onWarpClick`, reload listener, party unlock checks, `applyRematchStats`, `onWin`), `QuestFoeAi` (`specialCooldownMult`), `ClientPayloads` (`rematch_window` + public `intent`), and `ModNetwork` (`rematch_start`).
+- Tests: `BossRematchRulesTest` (3 JUnit tests) and `BossRematchTests` (3 GameTests).
+
 ## In progress
-- Starting **Part 2 B**: Boss rematches (config JSON, pure rules, server manager, rematch window UI, Quest Book tooltip, party unlock checks, JUnit + GameTests).
+- Starting **Part 2 C**: generating all 42 remaining story fight arenas in 5 batches of 3 chapters (`tools/art/story_arenas_all.py`).
 
 ## Next
-1. **Part 2 B:** Boss rematches (Normal / Hard / Nightmare config JSON, per-player per-boss unlock tracking, first-win Item Satchel / Armour Cache rewards, daily full XP+Jewel + repeat halving floor 10%, party unlock check, rematch UI window, Quest Book tooltip, JUnit + GameTests).
-2. **Part 2 C:** All remaining story fight arenas (`.nbt` + `quest_arenas/*.json` + previews), committing/testing every 3 chapters.
-3. Final full `./gradlew build` + `:neoforge:runGameTestServer`, push, and summarize for Evan.
+1. **Part 2 C:** Generate & verify all 5 batches (42 arenas), preview key arenas in `docs/magic/media/story-battles/`, run tests & checkpoint every 3 chapters.
+2. Final full `./gradlew build` + `:neoforge:runGameTestServer`, push, and summarize for Evan.
 
 ## Tests
 - **2026-12-22 (Part 1):**
   - `./gradlew build`: **BUILD SUCCESSFUL**
   - `:neoforge:runGameTestServer`: **All 649 required tests passed** (38.36 s)
 - **2026-12-22 (Part 2 A):**
-  - `./gradlew build`: **BUILD SUCCESSFUL** (`checkCommonImports`, `checkMagicLook`, `common:test`, `fabric:build`, `neoforge:build`)
-  - `:neoforge:runGameTestServer`: **All `StoryBattleTests` (7/7) passed**. Two unrelated existing flakes failed in this run: `burningfueldrainsthereserves` (0.475 < 0.5 Shard) and `silencingeveryfacepaysandleavesnothingbehind` (intermittent 6th Face Warden).
+  - `./gradlew build`: **BUILD SUCCESSFUL**
+  - `:neoforge:runGameTestServer`: **7/7 `StoryBattleTests` passed** (2 unrelated flakes: `burningfueldrainsthereserves`, `silencingeveryfacepaysandleavesnothingbehind`)
+- **2026-12-22 (Part 2 B):**
+  - `./gradlew build`: **BUILD SUCCESSFUL** (`common:test` incl. `BossRematchRulesTest`, `fabric:build`, `neoforge:build`)
+  - `:neoforge:runGameTestServer`: **10/10 `StoryBattleTests` + `BossRematchTests` passed** (1 unrelated pre-existing flake: `Step415Tests.silencingEveryFacePaysAndLeavesNothingBehind`)
 
 ## Choices for Evan
 - `dimension_type/story.json` omits `fixed_time` so players in concurrent slots each receive their arena's own `time_of_day` via `ClientboundSetTimePacket`.
