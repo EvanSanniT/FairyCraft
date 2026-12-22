@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        renderer: [vanilla, sodium]
+        renderer: [vanilla, sodium, pack]  # pack = Sodium beside every other mod players get
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Headless OpenGL
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick
       - name: Add Sodium
-        if: matrix.renderer == 'sodium'
+        if: matrix.renderer != 'vanilla'
         run: |
           mkdir -p neoforge/run-bench/mods
           version=mc1.21.1-0.8.15-neoforge
@@ -41,6 +41,20 @@ jobs:
           sum=$(jq -r '.files[] | select(.primary) | .hashes.sha512' version.json)
           curl -fsSL "$url" -o neoforge/run-bench/mods/sodium.jar
           echo "$sum  neoforge/run-bench/mods/sodium.jar" | sha512sum -c
+      - name: Add the rest of the pack
+        if: matrix.renderer == 'pack'
+        run: |
+          python3 - <<'PY' > urls.txt
+          import sys
+          sys.path.insert(0, 'tools/pack')
+          import modlist
+          for m in modlist.load():
+              if m['name'] != 'Sodium':
+                  print(modlist.cdn_url(m))
+          PY
+          (cd neoforge/run-bench/mods && xargs -n1 -P4 curl -fsSLO --retry 3 < "$GITHUB_WORKSPACE/urls.txt")
+          cp pack/bundled/*.jar neoforge/run-bench/mods/
+          ls -la neoforge/run-bench/mods
       - name: Client options for an unattended run
         run: |
           mkdir -p neoforge/run-bench
@@ -71,7 +85,7 @@ jobs:
           }
           test -f neoforge/run-bench/screenshots/fairycraft-bench/auto/DONE
       - name: Sodium really was drawing
-        if: matrix.renderer == 'sodium'
+        if: matrix.renderer != 'vanilla'
         run: grep -im5 "sodium" neoforge/run-bench/logs/latest.log
       - name: Frame times
         run: |
