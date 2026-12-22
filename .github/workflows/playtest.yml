@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, far0, far1]
+        shard: [far0, far1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

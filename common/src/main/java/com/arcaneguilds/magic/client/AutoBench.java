@@ -357,6 +357,14 @@ final class AutoBench {
             }
             return;
         }
+        // Seen by another player 24 blocks away: only the spells in FC_AUDIT_FAR (comma-separated ids without the namespace).
+        String auditFar = System.getenv("FC_AUDIT_FAR");
+        if (auditFar != null && !auditFar.isBlank()) {
+            var ids = java.util.Set.of(auditFar.split(","));
+            jobs.add(new Job("audit-far", "watcher", () -> LookBench.catalog(root.resolve("audit-far"),
+                    move -> ids.contains(move.id().substring(move.id().indexOf(':') + 1)))));
+            return;
+        }
         String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
         if (auditSchools != null && !auditSchools.isBlank()) {
             boolean live = "1".equals(System.getenv("FC_LIVE"));
@@ -1027,7 +1035,7 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (System.getenv("FC_AUDIT_SCHOOLS") == null
+                if (System.getenv("FC_AUDIT_SCHOOLS") == null && System.getenv("FC_AUDIT_FAR") == null
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
