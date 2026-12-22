@@ -157,4 +157,22 @@ public class StaffTests {
         h.assertTrue(seen.size() > 500, "Every page has its buttons: " + seen.size());
         h.succeed();
     }
+
+    /** From Prestige III every stat also helps in a fight, and the menu says so. */
+    @GameTest(template = "empty", batch = "staff")
+    public static void statsPageShowsThePrestigeThreeBonuses(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        run(p, "staff prestige 2");
+        h.assertTrue(!statText(p, "Focus").contains("spells +"), "No bonus before Prestige III: " + statText(p, "Focus"));
+        run(p, "staff prestige 3");
+        h.assertTrue(statText(p, "Focus").contains("spells +"), "Focus adds spell damage: " + statText(p, "Focus"));
+        h.assertTrue(statText(p, "Speed").contains("max HP"), "Speed adds health: " + statText(p, "Speed"));
+        h.succeed();
+    }
+
+    private static String statText(ServerPlayer p, String stat) {
+        for (Tag r : StaffPanel.view(p, "player", "stats", p.getGameProfile().getName()).getList("rows", Tag.TAG_COMPOUND))
+            if (((CompoundTag) r).getString("title").startsWith(stat + ":")) return ((CompoundTag) r).getString("sub");
+        return "no " + stat + " row";
+    }
 }
