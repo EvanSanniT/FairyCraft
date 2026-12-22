@@ -14,7 +14,7 @@
   "fx": {
     "seal": "script_magic",
     "tint": "#D9D3E8",
-    "preset": "arcaneguilds:pool_p8_requip_estoc"
+    "preset": "arcaneguilds:pool_c_rapier_lunge"
   },
   "source": {
     "canon": false

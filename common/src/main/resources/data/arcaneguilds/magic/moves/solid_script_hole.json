@@ -27,7 +27,7 @@
     "preset": "arcaneguilds:solid_script_hole",
     "seal": "solid_script"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "character": "Levy McGarden",

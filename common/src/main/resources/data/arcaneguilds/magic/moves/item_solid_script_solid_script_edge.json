@@ -27,7 +27,7 @@
     "seal": "solid_script",
     "tint": "#FFB957"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": false

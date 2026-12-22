@@ -78,7 +78,7 @@ class AnswerSpellsTest {
                 }
             }
         }
-        assertTrue(pairs >= 14, "only " + pairs + " pairs");
+        assertTrue(pairs >= 13, "only " + pairs + " pairs");
     }
 
     @Test

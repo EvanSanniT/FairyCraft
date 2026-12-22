@@ -16,7 +16,7 @@ Evan approved the names on Dec 22 2026.
 - They come on top of the usual ladder (`ladder_extra`), so no other spell opens later than before.
 - Scrolls: common, deep and temple chests for ranks C, B and A.
 - They hit slightly softer than a school's best spells, so they answer a Slayer without replacing the usual loadout.
-- They borrow existing looks for now.
+- Each has its own look (`CasterLookTable`) and shares the sound of an older spell.
 
 How often each school beats its Slayer at even level, when it brings these spells (bots, 1,500 duels each):
 
@@ -38,7 +38,8 @@ Evan's rule (Dec 22 2026): as in the show, a Slayer has the higher win rate agai
 had pushed Wind (against Sky God) and Lightning (against Lightning God) past 50%. `fair_fights.slayer_edges` in `balance.json`
 gives a Slayer 1 to 12% more damage dealt, and that much less taken, against those schools only. The table includes it, and
 `AnswerSpellsTest` checks all such pairs at Levels 1, 50 and 100. A mage 15 levels higher still wins 65 to 88% of the time in the five pairs tried.
-Solid Script has its edge because nearly all of its spells are tagged fire; measure again after the retag.
+Solid Script needs no edge: nearly all of its words used to be tagged fire by mistake, even Water. Now Fire is fire, Water is
+water, Thunder is lightning, Shine is light and every other word is script, which no Slayer eats.
 
 The bots ignore ranks, so the Level 1 column shows the numbers only: a real mage opens these at ranks C to A.
 

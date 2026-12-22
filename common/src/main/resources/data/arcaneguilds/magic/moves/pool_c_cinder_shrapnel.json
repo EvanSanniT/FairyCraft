@@ -15,7 +15,7 @@
   "fx": {
     "seal": "fire",
     "tint": "#8A5A44",
-    "preset": "arcaneguilds:vulcan_boulder_toss"
+    "preset": "arcaneguilds:pool_c_cinder_shrapnel"
   },
   "source": {
     "canon": false
