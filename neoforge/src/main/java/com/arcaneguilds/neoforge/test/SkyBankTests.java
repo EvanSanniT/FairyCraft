@@ -69,7 +69,7 @@ public class SkyBankTests {
             h.assertTrue(SkyBank.at(p), "at the Sky Bank after the warm-up");
             h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "on the arrival point");
             h.assertTrue(WarpRules.AT_BANK.equals(EdolasSpawn.bankRefusal(p)), "no warping again from there");
-            h.assertTrue(EdolasSpawn.refusal(p) == null || EdolasSpawn.refusal(p).contains("recharging"),
+            h.assertTrue(EdolasSpawn.refusal(p) == null,
                     "/spawn works from the bank");
             // falling off the edge: the wards set you down on the plaza
             p.teleportTo(ANCHOR.getX() + 60.5, ANCHOR.getY() - 30, ANCHOR.getZ() + 0.5);

@@ -20,7 +20,7 @@ A bank on a floating island, reached with `/warp bank`. Jewel Economy runs the a
 
 ## Rules
 
-- `/warp bank` from the Overworld, with the usual warm-up, combat check and cooldown. `/spawn` works from the bank. Standing on the lodestone pad for 3 seconds sends a player home.
+- `/warp bank` from the Overworld, with the usual warm-up, combat check and spam limit. `/spawn` works from the bank. Standing on the lodestone pad for 3 seconds sends a player home.
 - Blocks can't be broken or placed except in creative, explosions don't touch it, and no monsters spawn there.
 - A player who falls off is caught and brought back to the plaza.
 - Without Jewel Economy the tellers say the bank is closed.
