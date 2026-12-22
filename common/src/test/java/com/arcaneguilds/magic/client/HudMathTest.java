@@ -60,6 +60,8 @@ class HudMathTest {
             {213, 120}, // 854x480 @ scale 4
             {960, 540}, // 1920x1080 @ scale 2
             {640, 360}, // 1920x1080 @ scale 3
+            {427, 240}, // 1280x720 @ scale 3
+            {320, 240}, // the narrowest screen Minecraft allows
             {480, 270}, // 1920x1080 @ scale 4
         };
         for (int[] vp : viewports) {
@@ -80,6 +82,8 @@ class HudMathTest {
                 }
                 int[] dodge = HudMath.dodgePos(bar, gw, gh);
                 assertTrue(dodge[0] >= 0 && dodge[0] + 18 <= gw, "dodge fits horizontally at " + gw + "x" + gh);
+                if (!bar.stacked() && dodge[0] < bar.x() + bar.blockW())
+                    assertTrue(dodge[1] + 18 <= bar.y0() - 28 || dodge[1] == 2, "dodge clears the frame label at " + gw);
                 assertTrue(dodge[1] >= 0 && dodge[1] + 18 <= gh, "dodge fits vertically at " + gw + "x" + gh);
             }
             // Slayer left badges must clear offhand slot (cx - 120 .. cx - 98) whenever offhand is populated.

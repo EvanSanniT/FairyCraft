@@ -35,6 +35,26 @@ public final class ClientEvents {
             // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
 
+    /** Whether the item this move needs is out, the same way the server's {@code ModNetwork.owns} looks for it. */
+    private static boolean holdsItem(net.minecraft.world.entity.player.Player player, MoveDef move, String drawn) {
+        if (move.behavior().flag("item", false)) return !drawn.isEmpty();
+        var items = move.requiresItems();
+        if (items.isEmpty() || isFocus(player.getMainHandItem(), items)) return true;
+        if (!move.inventoryFocus()) return false;
+        String keyPrefix = "arcaneguilds:celestial_key_";
+        if (items.stream().anyMatch(id -> id.startsWith(keyPrefix)))
+            return isFocus(player.getOffhandItem(), items) || items.stream().anyMatch(id -> id.startsWith(keyPrefix)
+                    && drawn.equals("arcaneguilds:key_" + id.substring(keyPrefix.length())));
+        var inv = player.getInventory();
+        for (int slot = 0; slot < inv.getContainerSize(); slot++) if (isFocus(inv.getItem(slot), items)) return true;
+        return false;
+    }
+
+    private static boolean isFocus(net.minecraft.world.item.ItemStack stack, java.util.List<String> items) {
+        return !stack.isEmpty() && items.contains(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+    }
+
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
                 "key.arcaneguilds." + name,
@@ -387,7 +407,6 @@ public final class ClientEvents {
         // Evan (Dec 11): the partial Satan Soul spell is gone; Soul Extinctor's mini transformation is Satan Soul now.
         boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:soul_extinctor");
         boolean exceedCarrying = s.getBoolean("exceed_carrying");
-        boolean hasDrawnItem = !s.getString("item").isEmpty();
         if (school != null) {
             StringBuilder line = new StringBuilder();
             for (int i = 0; i < n; i++) {
@@ -402,9 +421,7 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                boolean needsItem = (slots[i].behavior().flag("item", false) && !hasDrawnItem)
-                        || (slots[i].requiresItems() != null && !slots[i].requiresItems().isEmpty()
-                        && !slots[i].inventoryFocus() && !hasDrawnItem);
+                boolean needsItem = !holdsItem(mc.player, slots[i], s.getString("item"));
                 boolean canForm = formOk && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
                 reasons[i] = HudMath.blockReason(cds[i], s.getFloat("mana"), costs[i], canForm, !needsItem);
                 usable[i] = s.getFloat("mana") >= costs[i] && canForm && !needsItem;

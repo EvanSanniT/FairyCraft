@@ -120,7 +120,8 @@ final class SpellHud {
         int selectedCost = selIdx < n && slots[selIdx] != null
                 ? (costs[selIdx] > 0 ? costs[selIdx] : slots[selIdx].cost()) : 0;
         bar(g, x, y0 - 8, blockW, mana, max, selectedCost, fx, now);
-        boolean framed = formFrame(g, x, y0, blockW, rows, mana, now);
+        boolean dodgeBeside = dpos != null && dpos[0] >= x + blockW;
+        boolean framed = formFrame(g, x, y0, blockW, rows, mana, now, dodgeBeside ? dpos[0] - 1 : g.guiWidth());
         // Drawn last so the Mana bar and the form frame never cover them.
         int tagY = y0 - (framed ? 28 : 19);
         for (int i = 0; i < n; i++)
@@ -133,7 +134,7 @@ final class SpellHud {
             int lx = Math.max(2, Math.min(x + blockW - mc.font.width(label), g.guiWidth() - mc.font.width(label) - 2));
             g.drawString(mc.font, label, lx, tagY - 9, tint, true);
         }
-        int chainW = !layout.stacked() && dodge != null ? blockW + 22 : blockW;
+        int chainW = dodgeBeside ? blockW + 22 : blockW;
         drawChainHud(g, x, y0, chainW, tagY - (held != null ? 18 : 9), fx, now);
         int selected = ClientEvents.selected;
         if (mc.screen == null && selected >= 0 && selected < n && slots[selected] != null) {
@@ -217,7 +218,7 @@ final class SpellHud {
      * Step 2.11 (Evan's pick 2): in a full transformation the spell bar gets a border in the form's colour,
      * plus a thin bar and a seconds count for how long the Mana keeps the form up.
      */
-    private static boolean formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now) {
+    private static boolean formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now, int maxRight) {
         var st = ClientPayloads.state;
         MoveDef form = MagicKits.def(st.getString("in_form"));
         var power = MagicKits.active().powerUps().get(st.getString("powerup_active"));
@@ -231,7 +232,7 @@ final class SpellHud {
                 : form != null ? lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary))
                 : exceedCarrying ? 0xFFF4E6A2 : 0xffa6a3ad;
         int top = y0 - 16, bottom = y0 + rows * SLOT + (rows - 1) * (GAP + 3) + 2;
-        int l = x - 4, r = x + w + 4;
+        int l = x - 4, r = Math.min(x + w + 4, maxRight);
         g.fill(l, top, r, top + 1, tint);
         g.fill(l, bottom, r, bottom + 1, tint);
         g.fill(l, top, l + 1, bottom + 1, tint);
@@ -241,7 +242,9 @@ final class SpellHud {
         // The bar empties over the first minute shown; flashes clearly during the last 2 seconds (<= 40 ticks).
         float frac = drained > 0 ? Math.clamp(drained / 100f, 0f, 1f) : Math.clamp(ticksLeft / 1200f, 0f, 1f);
         boolean flashing = drained == 0 && HudMath.isTimerFlashing(ticksLeft);
-        boolean pulseRed = flashing && (LedgerEffects.low() || (now & 3) < 2);
+        // A slow red pulse from 10 s left, then the fast flash.
+        boolean pulseRed = flashing ? LedgerEffects.low() || (now & 3) < 2
+                : drained == 0 && secs <= 10 && !LedgerEffects.low() && (now & 8) == 0;
         if (drained > 0 && !LedgerEffects.low() && (now & 4) != 0) tint = 0xff66636e;
         g.fill(x, y0 - 13, x + w, y0 - 11, 0xC0161220);
         g.fill(x, y0 - 13, x + (int) (w * frac), y0 - 11, pulseRed ? 0xFFE04A4A : tint);
@@ -290,7 +293,8 @@ final class SpellHud {
         var font = Minecraft.getInstance().font;
         int bw = 10, bh = 10;
         int bx = Math.min(x + blockW + 4, g.guiWidth() - bw - 2);
-        int by = y0 + (SLOT - bh) / 2;
+        // Against the screen edge the counter would cover the dodge icon, so it goes just above it.
+        int by = bx < x + blockW ? y0 - bh : y0 + (SLOT - bh) / 2;
         int aBg = ((color >>> 24) * 192 / 255) << 24;
         g.fill(bx, by, bx + bw, by + bh, aBg | 0x161220);
         g.fill(bx, by, bx + bw, by + 1, color);
@@ -449,7 +453,6 @@ final class SpellHud {
                 // Small amber padlock for a form-locked finisher or active-form conflict.
                 g.fill(cx - 2, cy - 1, cx + 2, cy + 3, 0xFFE8B84A);
                 g.fill(cx - 1, cy - 3, cx + 1, cy - 1, 0xFFE8B84A);
-                g.fill(cx, cy - 2, cx, cy - 1, 0xFF161220);
                 g.fill(cx, cy, cx + 1, cy + 2, 0xFF161220);
             }
             case NO_ITEM -> {

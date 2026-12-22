@@ -16,6 +16,9 @@ public final class HudMath {
     public static final int VANILLA_BAR_TOP = 39; // hearts/food end ~39px from bottom (extra rows for armor/absorption)
     public static final int ARMOR_ROW_CLEAR = 52; // leaves room for armor + food/hearts cleanly
 
+    /** How far above the spell bar the dodge icon sits when it can't go beside it: clear of the form frame and its label. */
+    public static final int DODGE_LIFT = 56;
+
     /** Why a spell slot cannot be cast right now. */
     public enum BlockReason {
         NONE,
@@ -123,15 +126,17 @@ public final class HudMath {
     /** Position of a dodge icon (18x18) that never clips past the screen edge or overlaps the spell bar. */
     public static int[] dodgePos(BarLayout bar, int guiW, int guiH) {
         int size = 18;
-        if (!bar.stacked() && bar.x() + bar.blockW() + 4 + size <= guiW - 2) {
-            return new int[]{bar.x() + bar.blockW() + 4, bar.y0() + SLOT - size};
+        int right = bar.x() + bar.blockW();
+        if (!bar.stacked() && right + 2 + size <= guiW - 1) {
+            // A 4 px gap, or 2 px where the screen is just too narrow for it (1280 wide at GUI scale 3).
+            return new int[]{Math.min(right + 4, guiW - 1 - size), bar.y0() + SLOT - size};
         }
         // Place neatly to the left of the stacked spell bar (or right edge above it if too tight).
         int lx = bar.x() - size - 4;
         if (bar.stacked() && lx >= 2) {
             return new int[]{lx, bar.y0() + SLOT - size};
         }
-        return new int[]{Math.max(2, bar.x() + bar.blockW() - size), Math.max(2, bar.y0() - 28)};
+        return new int[]{Math.max(2, bar.x() + bar.blockW() - size), Math.max(2, bar.y0() - DODGE_LIFT)};
     }
 
     /** Position of left-side SlayerHud badges (Full box and Power Ring) clearing the vanilla offhand slot. */

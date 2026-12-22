@@ -541,6 +541,13 @@ public final class MagicChoiceScreen extends Screen {
                     int chartRadius = availH >= 64 ? 22 : (availH >= 48 ? 16 : (availH >= 34 ? 11 : 0));
                     int stageW = (!compact && availH >= 36 && wide >= 220) ? 72 : 0;
                     int rightReserve = (chartRadius > 0 ? chartRadius * 2 + 26 : 0) + (stageW > 0 ? stageW + 8 : 0);
+                    // On small windows the help text needs the whole width; without it the last lines left the panel.
+                    if (rightReserve > 0 && ty + (compact ? 2 : 4) + 10 * font.split(
+                            Component.literal(school.help + roleEdge(school)), Math.max(80, wide - rightReserve)).size() > pbot) {
+                        chartRadius = 0;
+                        stageW = 0;
+                        rightReserve = 0;
+                    }
                     int textWide = rightReserve > 0 ? Math.max(80, wide - rightReserve) : wide;
                     int afterHelp = lines(g, school.help + roleEdge(school), left, ty + (compact ? 2 : 4), textWide, INK, false);
                     if (chartRadius > 0) {
