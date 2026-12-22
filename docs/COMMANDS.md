@@ -91,7 +91,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/titles` | Every title you have earned. |
 | `/season` | This week's theme, the season, and your Season Marks. |
 | `/season top` | The ten mages with the most Season Marks. |
-| `/cup` | The Magnolia Magic Cup: when it is, who is in, or which fight is on. |
+| `/cup` | The Magnolia Magic Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
 | `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC). |
 | `/cup leave` | Leaves before it starts. |
 | `/request` | The Player Request Board. |

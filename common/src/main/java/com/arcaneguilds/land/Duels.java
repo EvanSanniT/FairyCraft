@@ -220,14 +220,15 @@ public final class Duels {
     }
 
     /**
-     * Step 4.14: an arranged fight round {@code centre}, with no wager and no challenge. {@code after} gets the winner
+     * Step 4.14: an arranged fight round {@code centre}, with no wager and no challenge, always on fair terms. {@code after} gets the winner
      * once it is over, or null for a draw; it isn't told when the server stops. False if either is already duelling.
      */
     public static boolean match(ServerPlayer a, ServerPlayer b, Vec3 centre, java.util.function.Consumer<UUID> after) {
         if (a == b || inDuel(a) || inDuel(b) || a.level() != b.level()) return false;
         OUT.remove(a.getUUID());
         OUT.remove(b.getUUID());
-        Fight f = new Fight(a.getUUID(), b.getUUID(), 0, centre, Land.dim(a.level()), a.server.getTickCount());
+        Fight f = new Fight(a.getUUID(), b.getUUID(), 0, centre, Land.dim(a.level()), a.server.getTickCount(),
+                FairDuel.terms(a, b), true, true);
         FIGHTS.put(f.a, f);
         FIGHTS.put(f.b, f);
         AFTER.put(f, after);
