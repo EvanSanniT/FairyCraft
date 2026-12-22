@@ -132,6 +132,7 @@ jobs:
           FC_BENCH_ITEMS_REVIEW: ${{ (github.ref_name == 'magic/step-3.9a-items-rare' || github.head_ref == 'magic/step-3.9a-items-rare') && '1' || '0' }}
           FC_BENCH_POOLS412_REVIEW: ${{ (github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b') && '1' || '0' }}
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
+          FC_BENCH_P8_GEAR: ${{ github.ref_name == 'magic/p4-gear-shapes' && '1' || '0' }}
           FC_BENCH_P6_SLAYERS: ${{ (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
@@ -142,6 +143,16 @@ jobs:
             exit "$status"
           }
           test -f "$loader/run-bench/screenshots/fairycraft-bench/auto/DONE"
+      - name: Part 8 worn gear pictures
+        if: ${{ always() && matrix.loader == 'neoforge' && github.ref_name == 'magic/p4-gear-shapes' }}
+        run: |
+          cd neoforge/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          for d in gear-*; do
+            f=$(ls $d/*-day-circle.png 2>/dev/null | head -1); [ -n "$f" ] || f=$(ls $d/*day*.png | head -1)
+            [ -f "$f" ] || continue
+            convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$d.jpg"
+            echo "=====FCIMG $d====="; base64 -w0 "$RUNNER_TEMP/$d.jpg"; echo; echo "=====END $d====="
+          done
       - name: Particle budget (four casters)
         run: |
           f=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/budget.txt

@@ -343,8 +343,12 @@ final class AutoBench {
     private static void plan() {
         Path root = root();
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
-            addWardrobeJob(jobs, root, "school-gear-front", "wardrobe-close-front", "school-gear");
-            addWardrobeJob(jobs, root, "school-gear-side", "wardrobe-close-3q", "school-gear");
+            for (int page = 0; page < LookScenes.GEAR_SAMPLES.length / 3; page++) {
+                String mode = "gear-" + page;
+                boolean back = page == 5;  // staffs, blades and mauls hang on the back
+                addWardrobeJob(jobs, root, mode, back ? "wardrobe-close-back" : "wardrobe-close-front", mode);
+                addWardrobeJob(jobs, root, mode + "-3q", "wardrobe-close-3q", mode);
+            }
             return;
         }
         String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
