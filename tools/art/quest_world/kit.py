@@ -120,19 +120,21 @@ class Site:
 
     def land(self, height, top="grass_block", under="dirt", rock=("stone", "stone", "andesite", "tuff"), beach="sand"):
         """Solid ground: height(x, z) gives the y people stand on, or None for open water."""
-        for z in range(-self.hz, self.hz + 1):
-            for x in range(-self.hx, self.hx + 1):
-                h = height(x, z)
-                if h is None: continue
-                h = min(round(h), self.top)
-                low = h <= 0
-                for y in range(self.y0, h + 1):
-                    self.set(x, y, z, (beach if h <= 1 and beach else (top(x, h, z) if callable(top) else top) if y == h else
-                                       under if y >= h - 2 else rock) if not low else (beach or rock) if y >= h - 1 else rock)
-                if h >= 1:
-                    self.ground[x, z] = h
-                    for y in range(h + 1, self.top + 1):
-                        if self.get(x, y, z) == "": self.set(x, y, z, "air")
+        hs = {(x, z): h for z in range(-self.hz, self.hz + 1) for x in range(-self.hx, self.hx + 1) if (h := height(x, z)) is not None}
+        hs = {p: min(round(h), self.top) for p, h in hs.items()}
+        # low shores step down to the waterline, so a swimmer can walk out of the sea
+        for step in (0, 1):
+            wet = {p for p, h in hs.items() if step < h <= step + 2 and any(hs.get((p[0] + dx, p[1] + dz), -9) < step for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
+            hs.update({p: step for p in wet})
+        for (x, z), h in hs.items():
+            low = h <= 0
+            for y in range(self.y0, h + 1):
+                self.set(x, y, z, (beach if h <= 1 and beach else (top(x, h, z) if callable(top) else top) if y == h else
+                                   under if y >= h - 2 else rock) if not low else (beach or rock) if y >= h - 1 else rock)
+            if h >= 0:
+                self.ground[x, z] = h
+                for y in range(h + 1, self.top + 1):
+                    if self.get(x, y, z) == "": self.set(x, y, z, "air")
 
     def island(self, radius, height=2.0, rough=.18, seed=0, hills=0.0, **mats):
         """A round islet with a beach; the slope runs down to the seabed so nothing floats."""
@@ -261,10 +263,20 @@ class Site:
     def dock(self, z0=None, x=0, wood="spruce", y=1):
         """A jetty running south to deep water, so every islet has a place to land a boat."""
         z = max((q for (p, q), h in self.ground.items() if p == x and h >= y), default=0) if z0 is None else z0
-        for zz in range(z - 1, min(z + 14, self.hz) + 1):
+        end = min(z + 14, self.hz - 1)
+        self.box(x, -2, end, x, y, end, f"{wood}_planks")
+        for yy in range(-2, y + 1): self.set(x, yy, end + 1, f"ladder[facing=south,waterlogged={'true' if yy <= 0 else 'false'}]")
+        for zz in range(z - 1, end + 1):
             for dx in (-1, 0, 1): self.set(x + dx, y, zz, f"{wood}_planks"), self.box(x + dx, y + 1, zz, x + dx, y + 3, zz, "air")
             if zz % 5 == 0:
                 for dx in (-1, 1): self.box(x + dx, self.y0, zz, x + dx, y - 1, zz, f"{wood}_log"), self.post(x + dx, zz, 1, f"{wood}_fence", y=y) if zz % 10 == 0 else None
+
+    def sea_ladder(self, x, z, y, side=1):
+        """A ladder out of the water up to level y, on the wall one block north (side 1) or south (side -1) of z."""
+        for yy in range(-2, y + 1):
+            if not self.solid(x, yy, z - side): self.set(x, yy, z - side, "stone_bricks" if y > 1 else "spruce_planks")
+            self.set(x, yy, z, f"ladder[facing={'south' if side > 0 else 'north'},waterlogged={'true' if yy <= 0 else 'false'}]")
+        self.box(x, y + 1, z, x, y + 3, z, "air")
 
     # ---- quests ----
     def place(self, pid, x, y, z, r):
@@ -281,7 +293,37 @@ class Site:
             passable = lambda n: n == "air" or n == "" and y > 0 or n.split("[")[0] in ("snow", "short_grass", "fern", "rail", "red_carpet", "purple_carpet", "poppy")
             if not self.solid(x, y - 1, z) or not passable(self.get(x, y, z)) or not passable(self.get(x, y + 1, z)):
                 bad.append(f"{self.name}/{pid} at {x},{y},{z}: under={self.get(x, y - 1, z)} feet={self.get(x, y, z)} head={self.get(x, y + 1, z)}")
-        return bad
+        return bad + self.cut_off()
+
+    def cut_off(self):
+        """Every spot must be reachable on foot from the water (one block up at a time, ladders, falls of up to three)."""
+        kind = np.array([self._kind(b) for b in self.pal], np.uint8)[self.a]      # 0 solid, 1 open, 2 climbable or water
+        k = -self.y0
+        kind[:k + 1][self.a[:k + 1] == KEEP] = 2                                     # the sea
+        ny, nz, nx = kind.shape
+
+        def free(x, y, z): return 0 <= x < nx and 0 <= z < nz and (y >= ny or y >= 0 and kind[y, z, x] > 0)
+
+        def stand(x, y, z): return free(x, y, z) and free(x, y + 1, z) and (y < ny and kind[y, z, x] == 2 or 0 < y <= ny and kind[y - 1, z, x] == 0)
+        todo = [(x, k, z) for z in range(nz) for x in range(nx) if kind[k, z, x] == 2]
+        seen = set(todo)
+        while todo:
+            x, y, z = todo.pop()
+            steps = [(x, y + 1, z), (x, y - 1, z)] if y < ny and kind[y, z, x] == 2 or y > 0 and kind[y - 1, z, x] == 2 else []
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                steps += [(x + dx, y + d, z + dz) for d in (1, 0, -1, -2, -3)]
+            for q in steps:
+                if q not in seen and q[1] < ny and stand(*q) and (q[1] <= y or free(x, y + 2, z)) and all(free(q[0], h, q[2]) for h in range(q[1], y + 2)):
+                    seen.add(q), todo.append(q)
+        return [f"{self.name}/{pid} at {x},{y},{z}: cannot be walked to" for pid, (x, y, z, *_) in {**self.places, **self.people}.items()
+                if (x + self.hx, y + k, z + self.hz) not in seen]
+
+    @staticmethod
+    def _kind(b):
+        n = b.replace("minecraft:", "").split("[")[0]
+        if n in ("water", "ladder", "vine", "scaffolding", "bubble_column"): return 2
+        soft = ("", "air", "snow", "short_grass", "fern", "rail", "torch", "dead_bush", "poppy", "dandelion", "allium", "azure_bluet", "cornflower")
+        return int(n in soft or n.endswith(("_carpet", "torch", "_petals", "_tulip", "_door", "_sign", "_button", "pressure_plate", "_daisy", "_orchid", "_banner")))
 
     def data(self):
         # trim empty sides so the file and the area it touches are no bigger than the build

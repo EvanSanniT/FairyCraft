@@ -264,6 +264,9 @@ def oshibana_line():
         for y in range(3, 8):
             for x in range(-4, 6): s.set(x, y, z, "air")
         s.set(-2, 3, z, "powered_rail[shape=north_south,powered=false]" if z % 9 == 0 else "rail[shape=north_south]")
+    for z in (-8, 9):                                                   # boat ladders at two piers, with a gap in the wall
+        s.box(6, 3, z, 6, 4, z, "air"), s.box(6, -2, z, 6, 2, z, "stone_bricks")
+        for y in range(-2, 3): s.set(7, y, z, f"ladder[facing=east,waterlogged={'true' if y <= 0 else 'false'}]")
     s.place("oshibana_line", 3, 3, 0, 16)
     return s
 
@@ -322,6 +325,9 @@ def clover_canyon():
         for z in range(-12, 13, 6): s.line((q * 4, 18, z), (q * 8, s.y0 + 6, z), "dark_oak_log")
     for x, z in ((-22, -34), (-16, 34), (20, -30), (24, 36), (14, 26), (-26, 24)): s.pine(x, z, 8) if (x, z) in s.ground else None
     s.scatter(90, ("dead_bush", "short_grass", "fern"), ("grass_block",))
+    for z in (-49, 49):                                                 # boat ladders at both ends
+        for y in range(-2, s.g(7, z) + 1): s.set(7, y, z, "stone_bricks"), s.set(8, y, z, f"ladder[facing=east,waterlogged={'true' if y <= 0 else 'false'}]")
+        s.box(8, s.g(7, z) + 1, z, 8, s.g(7, z) + 3, z, "air")
     s.place("clover_canyon", 3, 21, 0, 14)
     return s
 
@@ -365,12 +371,11 @@ def galuna_village():
         if abs(z) < 3 and x > 0: continue
         y = s.g(x, z)
         s.box(x, y - 2, z, x, y + 4 + i % 2, z, "stripped_jungle_log")
-    for q in (-3, 3): s.box(19, 1, q, 19, 9, q, "jungle_log"), s.set(19, 10, q, "purple_candle[candles=3,lit=true]" if False else "soul_lantern")
+    for q in (-3, 3): s.box(19, 1, q, 19, 9, q, "jungle_log"), s.set(19, 10, q, "soul_lantern")
     s.box(19, 9, -3, 19, 9, 3, "jungle_log"), s.box(17, 4, -2, 21, 8, 2, "air")
     for i, (x, z) in enumerate(((-13, -6), (-13, 6), (-4, -13), (5, -13), (-4, 13), (6, 13))):
         s.cyl(x, 3, 3, z, 3.4, "jungle_planks"), s.tube(x, 4, 6, z, 3.4, ("stripped_jungle_log", "mud_bricks", "packed_mud")), s.cyl(x, 4, 6, z, 2.3, "air")
         s.cone(x, 7, z, 5, 5, "hay_block")
-        s.line((x, 4, z), (0, 4, 0), "air") if False else None
         dx, dz = (1, 0) if x < -8 else (0, 1) if z < 0 else (0, -1)
         s.box(x + dx * 2, 4, z + dz * 2, x + dx * 4, 5, z + dz * 4, "air")
         s.set(x, 4, z, "campfire[lit=false]")
@@ -435,29 +440,22 @@ def phantom_lord():
                 if R - 1.4 < d <= R: s.set(dx, F + 15 + dy, z, "gold_block" if z % 9 == 0 or z > 44 else "polished_blackstone")
                 elif d <= R - 1.4: s.set(dx, F + 15 + dy, z, "air" if z > 30 else "sea_lantern" if z < 20 else "light_blue_stained_glass")
     for z in (20, 28): s.box(-1, F + 1, z, 1, F + 10, z, "iron_block")
-    # stair tower outside the keep to the summit
+    # ladder up the keep to the summit
     top = F + 40
-    for i in range(0, 40):
-        t = i * .42
-        x, z = 24 * 0 + round(19 + 3 * math.cos(t)), round(-20 + 3 * math.sin(t))
-        s.set(x, F + 1 + i, z, "polished_blackstone_brick_slab[type=bottom]") if False else None
     for y in range(F + 1, top + 1): s.set(8, y, -3, "ladder[facing=east]"), s.set(7, y, -3, "polished_blackstone") if not s.solid(7, y, -3) else None
-    for y in (F + 18, F + 30, F + 40): s.set(8, y, -3, "ladder[facing=east]"), s.box(8, y + 1, -3, 9, y + 3, -2, "air")
+    for y in (F + 18, F + 30, F + 40): s.box(9, y + 1, -3, 9, y + 3, -2, "air")
     s.set(7, top, -3, "polished_blackstone")
     s.box(-5, top + 1, -11, 5, top + 6, -1, "air")
     s.box(0, top + 1, -11, 0, top + 8, -11, "polished_blackstone_wall"), s.box(1, top + 5, -11, 5, top + 8, -11, "purple_wool")
     # a boarding ramp down to a jetty in front
-    for i in range(F + 1):
-        z = 31 + i * .0
-        s.box(-22 + 0, F - i, 31 + 0, -20, F - i, 31, "air") if False else None
     for i in range(F - 1):
         x = 20 - i
         s.box(x, F - i, 31, x, F - i, 33, "polished_blackstone_brick_stairs[facing=east]"), s.box(x, F - i - 1, 31, x, F - i - 1, 33, B), s.box(x, F - i + 1, 31, x, F - i + 4, 33, "air")
     s.box(19, F + 1, 30, 21, F + 3, 30, "air"), s.box(21, F, 31, 22, F, 33, "stone_bricks")
-    s.box(-12, 1, 28, 0, 1, 40, "spruce_planks"), s.box(-12, 2, 28, -1, 5, 40, "air")
+    s.box(-12, 1, 28, 0, 1, 40, "spruce_planks"), s.box(-12, 2, 28, -1, 5, 40, "air"), s.sea_ladder(-6, 41, 1)
     for x in (-12, 0):
         for z in (28, 40): s.box(x, s.y0, z, x, 1, z, "spruce_log"), s.post(x, z, 1, y=1) if x or z == 40 else None
-    s.place("phantom_approach", -6, 2, 36, 12), s.place("phantom_jupiter_room", 0, F + 2, -5, 9), s.place("phantom_hall_interior", 0, F + 2, 8, 12)
+    s.place("phantom_approach", -6, 2, 36, 12), s.place("phantom_jupiter_room", 0, F + 1, -5, 9), s.place("phantom_hall_interior", 0, F + 1, 8, 12)
     s.place("phantom_summit", 0, top + 1, -6, 8)
     return s
 
@@ -575,17 +573,20 @@ def tower_of_heaven():
     for y in floors:
         cx, cz = axis(y)
         s.disc(cx, y, cz, rad(y) - 1.5, "polished_deepslate" if y != 20 else ("red_wool", "red_wool", "gold_block"))
-    # inner stair: a spiral against the wall from the cells to the top, always two wide
-    y, a = 3.0, 0.0
-    while y < H - 1:
-        cx, cz = axis(round(y))
-        r = rad(round(y)) - 3
-        for q in (0, 1, 1.8):
-            x, z = round(cx + (r - q) * math.cos(a)), round(cz + (r - q) * math.sin(a))
-            for yy in range(1, 5): s.set(x, math.floor(y) + yy, z, "air") if s.get(x, math.floor(y) + yy, z) not in ("polished_deepslate_slab[type=bottom]", "polished_deepslate_slab[type=top]") or yy > 1 else None
-            s.set(x, math.floor(y), z, "polished_deepslate_slab[type=" + ("bottom" if y % 1 < .5 else "top") + "]")
-        a += .5 / max(2.5, r) * 1.0
-        y += .25
+    def stair(y, end, a):
+        """A spiral against the wall, always two wide; returns the angle it stopped at."""
+        while y < end:
+            cx, cz = axis(round(y))
+            r = rad(round(y)) - 3
+            for q in (0, 1, 1.8):
+                x, z = round(cx + (r - q) * math.cos(a)), round(cz + (r - q) * math.sin(a))
+                for yy in range(1, 5):
+                    if yy > 1 or "slab" not in s.get(x, math.floor(y) + yy, z): s.set(x, math.floor(y) + yy, z, "air")
+                s.set(x, math.floor(y), z, "polished_deepslate_slab[type=" + ("bottom" if y % 1 < .5 else "top") + "]")
+            a += .5 / max(2.5, r)
+            y += .25
+        return a
+    turn = stair(3.0, H - 5, 0.0)
     # the outer door and the cells
     cx, cz = axis(4)
     s.box(-2, 4, 5, 2, 7, 16, "air"), s.box(-2, 3, 5, 2, 3, 22, "polished_deepslate")
@@ -605,9 +606,7 @@ def tower_of_heaven():
         r = 3.4 * (1 - i / 80)
         s.ball(round(cx + r * math.cos(i * .45)), H + 18 + round(i * .18), round(cz + r * math.sin(i * .45)), 1, "gold_block")
     s.disc(cx, H + 1, cz, 3, "air"), s.box(cx - 1, H + 1, cz + 7, cx + 1, H + 3, cz + 11, "air")
-    # openings from the spiral stair onto each floor
-    ladder = axis(H)
-    for yy in range(H - 8, H + 1): s.set(round(ladder[0]), yy, round(ladder[1]), "air") if False else None
+    stair(H - 5.0, H + 1, turn)                                         # and on through the crown's floor
     for name, y, r in (("heaven_tower_cells", 3, 10), ("heaven_card_room", 20, 8), ("heaven_stairwell", 36, 8), ("heaven_keep_landing", 58, 7)):
         x, z = (round(v) for v in axis(y))
         s.box(x - 1, y, z - 1, x + 1, y, z + 1, "polished_deepslate" if y != 20 else "red_wool"), s.box(x - 1, y + 1, z - 1, x + 1, y + 4, z + 1, "air")
@@ -714,13 +713,11 @@ def nirvana():
         s.box(round(7 * math.cos(a)), F + 4, round(7 * math.sin(a)), round(7 * math.cos(a)), F + 12, round(7 * math.sin(a)), "polished_tuff")
     s.disc(0, F + 13, 0, 8.5, "tuff_bricks", 3.2), s.disc(0, F + 14, 0, 7, "polished_tuff", 3.2)
     for y in range(F + 15, 78): s.disc(0, y, 0, 2.6, "white_stained_glass" if (y // 3) % 2 else "black_stained_glass", 1.6), s.set(0, y, 0, "sea_lantern")
-    for i in range(24):                                                 # stair up from the jetty, round the south leg gap
-        s.box(-2 + 0, F - i, 35 + i // 2, 2, F - i, 35 + i // 2, "air") if False else None
-    for i in range(F - 1):
+    for i in range(F - 1):                                              # stair up from the jetty
         x = 30 - i
         s.box(x, F - i, 36, x, F - i, 38, "stone_brick_stairs[facing=east]"), s.box(x, F - i - 1, 36, x, F - i - 1, 38, STONE), s.box(x, F - i + 1, 36, x, F - i + 4, 38, "air")
     s.box(30, F, 14, 33, F, 38, "stone_bricks"), s.box(31, F + 1, 12, 33, F + 4, 38, "air"), s.box(28, F + 1, 12, 33, F + 3, 17, "air"), s.box(27, F, 12, 33, F, 18, "stone_bricks")
-    s.box(-9, 1, 34, 1, 1, 42, "spruce_planks"), s.box(-9, 2, 34, -1, 5, 42, "air")
+    s.box(-9, 1, 34, 1, 1, 42, "spruce_planks"), s.box(-9, 2, 34, -1, 5, 42, "air"), s.sea_ladder(-4, 43, 1)
     for x in (-9, 1):
         for z in (34, 42): s.box(x, s.y0, z, x, 1, z, "spruce_log")
     s.place("nirvana_ruins", 0, F + 1, 20, 12), s.place("nirvana_core", 0, F + 4, 0, 9)
@@ -749,7 +746,7 @@ def windmill_hall():
                 for q in (1, 2): s.set(x - q * math.sin(t), y + q * math.cos(t), 3, "white_wool" if (a + k) % 7 else "air")
     s.path([(-9, 6), (-9, 12), (0, 26)], ROAD, 1.4)
     for x, z in ((-22, -6), (-20, 10), (16, 12), (20, -4), (4, -20)): s.tree(x, z, "oak", 6, 3) if (x, z) in s.ground else None
-    s.box(-20, 4, 12, -4, 4, 12, "oak_fence"), s.scatter(150, ("short_grass", "wheat[age=7]" if False else "dandelion", "fern", "oxeye_daisy"))
+    s.box(-20, 4, 12, -4, 4, 12, "oak_fence"), s.scatter(150, ("short_grass", "dandelion", "fern", "oxeye_daisy"))
     s.place("magnolia_windmill_hall", -8, 4, 10, 14), s.person("seven_years_caretaker", -5, 4, 8, 0)
     s.dock()
     return s
@@ -820,13 +817,12 @@ def sky_labyrinth():
                     s.set(*p, "bricks")
         s.set(x, y, z, "sea_lantern")
     # the way up: a magic lift of water, straight from the islet to the labyrinth's door
-    s.box(-1, 2, 21, 1, 2, 23, "polished_blackstone") if False else None
     for y in range(3, M): s.walls(-1, y, 13, 1, y, 15, "light_blue_stained_glass"), s.set(0, y, 14, "water")
     s.box(-2, s.y0, 12, 2, 1, 16, "stone_bricks"), s.box(-2, 2, 12, 2, 2, 16, "stone_bricks"), s.set(0, 2, 14, "soul_sand")
-    s.box(0, 3, 13, 0, 4, 13, "air"), s.set(0, 3, 13, "oak_sign[rotation=8]"), s.set(0, 4, 13, "ladder[facing=north]") if False else s.set(0, 4, 13, "oak_sign[rotation=8]")
+    s.box(0, 3, 13, 0, 4, 13, "air"), s.set(0, 3, 13, "oak_sign[rotation=8]"), s.set(0, 4, 13, "oak_sign[rotation=8]")
     s.box(-1, M, 13, 1, M + 3, 18, "air"), s.box(-1, M - 1, 13, 1, M - 1, 18, "stone_bricks"), s.set(0, M - 1, 14, "water"), s.set(0, M - 2, 14, "water"), s.set(0, M - 3, 14, "water")
     s.place("sky_labyrinth", 0, M, 17, 10)
-    s.dock()
+    s.dock(x=-6)
     return s
 
 
@@ -988,6 +984,7 @@ def tenrou_airship():
     for x in range(-6, 7, 4): s.set(x, D + 7, -14, "soul_lantern[hanging=true]"), s.box(x, D + 8, -14, x, D + 15, -14, "chain")
     # a jetty and rope ladder down to the water at the stern's side
     s.box(-13, 1, 0, -9, 1, 6, "spruce_planks"), s.box(-13, s.y0, 0, -13, 0, 0, "spruce_log"), s.box(-13, s.y0, 6, -13, 0, 6, "spruce_log")
+    s.sea_ladder(-12, 7, 1)
     for y in range(2, D + 2): s.set(-10, y, 3, "ladder[facing=west]"), s.set(-9, y, 3, "dark_oak_planks") if not s.solid(-9, y, 3) or y > D else None
     s.set(-9, D + 1, 3, "air"), s.set(-9, D + 2, 3, "air"), s.set(-10, D + 1, 3, "air"), s.set(-9, D, 3, "dark_oak_planks")
     s.place("tenrou_airship", 0, D + 1, 16, 14)
@@ -1010,7 +1007,7 @@ def old_guild_ruins():
     s.line((-8, 11, -8), (5, 4, 2), "dark_oak_log", 0), s.box(-3, 4, 14, 3, 5, 14, "spruce_planks")
     s.box(-6, 4, -11, 6, 4, -10, "dark_oak_slab"), s.set(0, 4, -5, "campfire[lit=false]")
     for x, z in ((4, -4), (-11, 4), (-21, 0), (21, -6), (12, -19)): s.tree(x, z, "oak", 7, 3)
-    s.scatter(150, ("fern", "short_grass", "vine" if False else "poppy"))
+    s.scatter(150, ("fern", "short_grass", "poppy"))
     s.place("old_guild_hall_ruins", 0, 4, 4, 12)
     s.dock()
     return s
@@ -1030,6 +1027,12 @@ def lacrima_mine():
     s.land(h, top=("grass_block", "coarse_dirt", "stone"))
     s.box(-3, 3, -20, 3, 7, 12, "air"), s.box(-3, 2, -20, 3, 2, 14, ("gravel", "coarse_dirt")), s.ball(0, 5, -14, 8, "air"), s.box(-9, -4, -23, 9, 2, -5, "stone"), s.box(-8, 2, -22, 8, 2, -6, ("gravel", "stone"))
     s.ball(0, 6, -14, 9.2, ("stone", "deepslate"), 8)
+    for z in range(4, 30):                                              # the open cutting that leads in from the jetty
+        for x in range(-5, 6):
+            if (x, z) in s.ground and (s.g(x, z) >= 3 or abs(x) < 4 and z < 15):
+                s.box(x, 3, z, x, 28, z, "air"), s.set(x, 2, z, ("gravel", "coarse_dirt")), s.ground.update({(x, z): 2})
+    for x in (-6, 6): [s.box(x, 3, z, x, max(4, min(8, s.g(x, z) + 1)), z, ("cobblestone", "mossy_cobblestone")) for z in range(4, 18)]
+    s.box(-5, 3, 3, 5, 9, 3, "stripped_oak_log"), s.box(-5, 10, 3, 5, 10, 3, "dark_oak_planks"), s.set(-3, 5, 4, "wall_torch[facing=south]"), s.set(3, 5, 4, "wall_torch[facing=south]")
     s.box(-2, 3, -10, 2, 6, 6, "air")
     for z in range(-6, 7, 4): [s.box(q * 3, 3, z, q * 3, 6, z, "oak_log") for q in (-1, 1)], s.box(-3, 7, z, 3, 7, z, "oak_log[axis=x]"), s.set(0, 6, z, "lantern[hanging=true]") if z % 8 else None
     for z in range(-16, 15): s.set(0, 3, z, "rail[shape=north_south]")
@@ -1037,6 +1040,7 @@ def lacrima_mine():
         a = i * .52
         p = (7 * math.cos(a), 3 + i % 4, -14 + 7 * math.sin(a))
         s.line(p, (p[0] * .75, p[1] + 3, -14 + (p[2] + 14) * .75), ("amethyst_block", "light_blue_stained_glass", "sea_lantern"), 0) if p[2] < -9 else None
+    s.level(9, 11, 15, 18, 2, "coarse_dirt")
     s.box(9, 3, 12, 13, 3, 14, "spruce_slab"), s.box(9, 4, 12, 11, 4, 12, "white_wool"), s.set(13, 3, 15, "spruce_trapdoor[open=true]"), s.set(10, 3, 16, "barrel"), s.set(12, 3, 17, "barrel")
     for p, q in ((14, 12), (-14, 12), (-16, 6), (19, 4)): s.tree(p, q, "oak", 5, 2) if (p, q) in s.ground and s.g(p, q) < 6 and p != 14 else None
     s.scatter(80, ("short_grass", "dead_bush", "fern"))
@@ -1067,7 +1071,7 @@ def dragon_grave():
         s.line((-4, 8, q * 4), (-14, 20, q * 22), B, .9)
         for k in range(3): s.line((-14, 20, q * 22), (4 + k * -12, 4, q * (30 - k * 4)), "bone_block")
     for i in range(7): s.box(-20 + i * 7, 4, 26 - i % 3, -20 + i * 7, 6 + i % 2, 26 - i % 3, "stone_brick_wall") if (-20 + i * 7, 26) in s.ground else None
-    s.scatter(120, ("dead_bush", "short_grass", "wither_rose" if False else "fern"), ("grass_block", "podzol", "coarse_dirt"))
+    s.scatter(120, ("dead_bush", "short_grass", "fern"), ("grass_block", "podzol", "coarse_dirt"))
     X, Z = 8, 18
     s.place("dragon_grave", X, s.g(X, Z) + 1, Z, 14), s.person("dragon_grave_watcher", -16, s.g(-16, 20) + 1, 20, 180)
     for a, b in ((X, Z), (-16, 20)): s.box(a, s.g(a, b) + 1, b, a, s.g(a, b) + 2, b, "air")
@@ -1213,6 +1217,7 @@ def east_bridge():
             for yy in range(y + 1, y + 6): s.set(x, yy, z, "air")
         for z in (-4, 4): s.set(x, y + 1, z, "stone_brick_wall" if x % 8 else "chiseled_stone_bricks"), s.set(x, y + 2, z, "lantern") if x % 8 == 0 else None
         s.ground[x, 0] = y
+    for z in (-5, 5): s.box(-24, s.g(-24, 0) + 1, z // 5 * 4, -24, s.g(-24, 0) + 2, z // 5 * 4, "air"), s.sea_ladder(-24, z, s.g(-24, 0), z // 5)
     s.place("magnolia_east_bridge", 0, s.g(0, 0) + 1, 0, 12)
     return s
 
