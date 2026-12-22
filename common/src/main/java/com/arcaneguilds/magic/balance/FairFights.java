@@ -45,6 +45,7 @@ public final class FairFights {
             double[] bossPartyHealth,
             Map<String, Double> pvpDials,
             Map<String, Map<String, Double>> slayerEdges,
+            Map<String, Map<String, Double>> prestigeEdges,
             Map<String, Double> tankPierce
     ) {
         public static final Settings DEFAULT = new Settings(
@@ -61,6 +62,7 @@ public final class FairFights {
                 200, // 10 s finishers
                 new double[]{1.0, 1.7, 2.3, 2.8},
                 Map.of(), // everyone at 100%
+                Map.of(),
                 Map.of(),
                 Map.of()
         );
@@ -83,14 +85,6 @@ public final class FairFights {
             if (ff.has("pvp_dials") && ff.get("pvp_dials").isJsonObject())
                 for (var e : ff.getAsJsonObject("pvp_dials").entrySet())
                     dials.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
-            var edges = new TreeMap<String, Map<String, Double>>();
-            if (ff.has("slayer_edges") && ff.get("slayer_edges").isJsonObject())
-                for (var slayer : ff.getAsJsonObject("slayer_edges").entrySet()) {
-                    var against = new TreeMap<String, Double>();
-                    for (var e : slayer.getValue().getAsJsonObject().entrySet())
-                        against.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 1, MAX_EDGE));
-                    edges.put(slayer.getKey(), Map.copyOf(against));
-                }
             var pierce = new TreeMap<String, Double>();
             if (ff.has("tank_pierce") && ff.get("tank_pierce").isJsonObject())
                 for (var e : ff.getAsJsonObject("tank_pierce").entrySet())
@@ -109,9 +103,22 @@ public final class FairFights {
                     intOr(ff, "finisher_floor_ticks", d.finisherFloorTicks),
                     party,
                     Map.copyOf(dials),
-                    Map.copyOf(edges),
+                    edges(ff, "slayer_edges"),
+                    edges(ff, "slayer_edges_prestige"),
                     Map.copyOf(pierce)
             );
+        }
+
+        private static Map<String, Map<String, Double>> edges(JsonObject ff, String key) {
+            var edges = new TreeMap<String, Map<String, Double>>();
+            if (ff.has(key) && ff.get(key).isJsonObject())
+                for (var slayer : ff.getAsJsonObject(key).entrySet()) {
+                    var against = new TreeMap<String, Double>();
+                    for (var e : slayer.getValue().getAsJsonObject().entrySet())
+                        against.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 1, MAX_EDGE));
+                    edges.put(slayer.getKey(), Map.copyOf(against));
+                }
+            return Map.copyOf(edges);
         }
 
         private static int intOr(JsonObject obj, String key, int fallback) {
@@ -166,8 +173,16 @@ public final class FairFights {
      * {@code slayer_edges} makes it deal that much more to them and take that much less. 1 for every other pair.
      */
     public static double slayerEdge(String attacker, String victim) {
+        return slayerEdge(attacker, victim, false);
+    }
+
+    /**
+     * @param everyStat both mages are at the prestige where every stat fights ({@code Stats.everyStatFights}), so
+     *                  {@code slayer_edges_prestige} counts, for the pairs it lists, in place of {@code slayer_edges}
+     */
+    public static double slayerEdge(String attacker, String victim, boolean everyStat) {
         if (dialsOff || attacker == null || victim == null) return 1;
-        return edge(attacker, victim) / edge(victim, attacker);
+        return edge(attacker, victim, everyStat) / edge(victim, attacker, everyStat);
     }
 
     /**
@@ -180,8 +195,9 @@ public final class FairFights {
         return (MagicRole.TANK_TAKEN + (1 - MagicRole.TANK_TAKEN) * share) / MagicRole.TANK_TAKEN;
     }
 
-    private static double edge(String slayer, String prey) {
-        return active.slayerEdges().getOrDefault(slayer, Map.of()).getOrDefault(prey, 1.0);
+    private static double edge(String slayer, String prey, boolean everyStat) {
+        Double late = everyStat ? active.prestigeEdges().getOrDefault(slayer, Map.of()).get(prey) : null;
+        return late != null ? late : active.slayerEdges().getOrDefault(slayer, Map.of()).getOrDefault(prey, 1.0);
     }
 
     /** Shared minimum gap between any two spell casts (0.4 s = 8 ticks). Weapon Arts swings keep their own timing. */

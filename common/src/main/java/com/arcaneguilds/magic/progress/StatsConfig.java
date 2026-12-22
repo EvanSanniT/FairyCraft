@@ -22,7 +22,11 @@ public record StatsConfig(
         double focusWindupPerPoint,
         double focusWindupMaxReduction,
         double speedPerPoint,
-        double speedMaxBonus) {
+        double speedMaxBonus,
+        double focusSpellPerPoint,
+        double strengthSpellPerPoint,
+        double ethernanoHealthPerPoint,
+        double speedHealthPerPoint) {
 
     /**
      * Step 2.17 (Evan, Dec 10: stats must be felt, and grow steeper): 4 points a level at rank D, 2 more
@@ -37,7 +41,9 @@ public record StatsConfig(
             2, 600,
             0.006,
             0.015, 0.004, 0.30,
-            0.003, 0.40);
+            0.003, 0.40,
+            // Evan, Dec 22: from Prestige III (manual_prestige) every stat also helps you hit or last, see Stats.
+            0.003, 0.003, 1.0, 1.0);
 
     public StatsConfig {
         pointsPerLevel = Math.clamp(pointsPerLevel, 0, 100);
@@ -56,6 +62,10 @@ public record StatsConfig(
         focusWindupMaxReduction = Math.clamp(focusWindupMaxReduction, 0.0, 0.9);
         speedPerPoint = Math.max(0.0, speedPerPoint);
         speedMaxBonus = Math.clamp(speedMaxBonus, 0.0, 2.0);
+        focusSpellPerPoint = Math.max(0.0, focusSpellPerPoint);
+        strengthSpellPerPoint = Math.max(0.0, strengthSpellPerPoint);
+        ethernanoHealthPerPoint = Math.max(0.0, ethernanoHealthPerPoint);
+        speedHealthPerPoint = Math.max(0.0, speedHealthPerPoint);
     }
 
     public static StatsConfig parse(JsonObject json) {
@@ -76,7 +86,11 @@ public record StatsConfig(
                 numDouble(json, "focus_windup_per_point", DEFAULT.focusWindupPerPoint),
                 numDouble(json, "focus_windup_max_reduction", DEFAULT.focusWindupMaxReduction),
                 numDouble(json, "speed_per_point", DEFAULT.speedPerPoint),
-                numDouble(json, "speed_max_bonus", DEFAULT.speedMaxBonus));
+                numDouble(json, "speed_max_bonus", DEFAULT.speedMaxBonus),
+                numDouble(json, "focus_spell_per_point", DEFAULT.focusSpellPerPoint),
+                numDouble(json, "strength_spell_per_point", DEFAULT.strengthSpellPerPoint),
+                numDouble(json, "ethernano_health_per_point", DEFAULT.ethernanoHealthPerPoint),
+                numDouble(json, "speed_health_per_point", DEFAULT.speedHealthPerPoint));
     }
 
     private static int numInt(JsonObject o, String k, int def) {
