@@ -27,7 +27,7 @@
         }
       ],
       "rewards": {
-        "jewel": 132
+        "jewel": 27000
       }
     },
     {
@@ -49,7 +49,7 @@
         }
       ],
       "rewards": {
-        "jewel": 154
+        "jewel": 28500
       },
       "requires": [
         "star_shards"
@@ -78,7 +78,7 @@
         }
       ],
       "rewards": {
-        "jewel": 352,
+        "jewel": 34500,
         "cache": "epic"
       },
       "requires": [

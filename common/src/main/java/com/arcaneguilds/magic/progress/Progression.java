@@ -273,7 +273,7 @@ public final class Progression {
                              java.util.Map<Stat, Integer> before) {
         StringBuilder line = new StringBuilder("Level ").append(level).append(": +").append(gained).append(" stat points");
         if (d.isManualStats()) {
-            line.append(" to spend in the K menu");
+            line.append(" to spend in your mage menu ({key:ledger})");
         } else {
             for (Stat st : Stat.values()) {
                 int up = d.stat(st) - before.getOrDefault(st, 0);
@@ -287,7 +287,7 @@ public final class Progression {
         // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not
         // take up the screen); the details go to chat.
         Mastery.banner(player, "Level " + level + " · +" + gained + " stat points");
-        player.sendSystemMessage(Component.literal(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
+        player.sendSystemMessage(com.arcaneguilds.core.KeyText.of(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     private static void applyProgress(ServerPlayer player, MagicData d, int nextLevel, long nextXp, int prestige) {

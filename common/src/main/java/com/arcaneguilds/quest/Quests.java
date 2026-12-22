@@ -92,6 +92,7 @@ public final class Quests {
         });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
+        Lessons.init();
         TickEvent.SERVER_POST.register(QuestBridge::tick);
     }
 
@@ -259,7 +260,7 @@ public final class Quests {
     static void say(ServerPlayer p, QuestCatalog.Npc npc, String line) {
         if (line == null || line.isBlank()) return;
         p.sendSystemMessage(Component.literal(npc.title() + ": ").withStyle(s -> s.withColor(npc.colour()))
-                .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+                .append(com.arcaneguilds.core.KeyText.of(line).withStyle(ChatFormatting.WHITE)));
     }
 
     // ------------------------------------------------------------------ starting, moving on, finishing
@@ -280,7 +281,62 @@ public final class Quests {
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
         check(p, q);
         changed(p);
+        if (Lessons.is(q)) Lessons.prompt(p, q, false);
         return true;
+    }
+
+    // ------------------------------------------------------------------ the tutorial, with or without its people
+
+    /** The tutorial's first quest. A mage who signs their very first school starts on it by themselves. */
+    public static final String FIRST_SPELLS = "how_it_works/first_spells";
+    /** Saved in the log once the tutorial has started by itself, so that never happens twice. */
+    static final String WELCOMED = "welcomed";
+
+    /** Starts and tracks {@link #FIRST_SPELLS} for a mage who just signed their first school. Only ever once. */
+    public static boolean welcome(ServerPlayer p) {
+        var log = log(p);
+        var q = QuestCatalog.active().quest(FIRST_SPELLS);
+        if (q == null || log.getBoolean(WELCOMED) || !available(log, QuestCatalog.active(), q)) return false;
+        log.putBoolean(WELCOMED, true);
+        store(p, log);
+        start(p, q);
+        track(p, q.id());
+        return true;
+    }
+
+    /** True when no staff member has placed this quest giver in the world (or they were removed). */
+    public static boolean unplaced(ServerPlayer p, String person) {
+        return QuestPlaces.of(p.server).get(QuestPlaces.NPC + person) == null;
+    }
+
+    /** A tutorial step that needs a person nobody has placed does without them, so a new mage never gets stuck. */
+    static boolean selfServed(ServerPlayer p, Quest q, String person) {
+        return Lessons.is(q) && unplaced(p, person);
+    }
+
+    /** The tutorial quest this mage can take now, or null (finished, already on one, or no tutorial loaded). */
+    public static Quest nextLesson(ServerPlayer p) {
+        var catalog = QuestCatalog.active();
+        var log = log(p);
+        for (var c : catalog.ordered()) {
+            if (c.kind() != Kind.TUTORIAL) continue;
+            for (var q : catalog.quests(c)) if (available(log, catalog, q)) return q;
+        }
+        return null;
+    }
+
+    /** Starts and tracks the next tutorial quest when its giver isn't in the world. */
+    public static boolean startLesson(ServerPlayer p) {
+        var q = nextLesson(p);
+        if (q == null || !unplaced(p, q.giver()) || !start(p, q)) return false;
+        track(p, q.id());
+        return true;
+    }
+
+    /** The player opened the Quest Book (a tutorial step). */
+    public static void openBook(ServerPlayer p) {
+        onAction(p, "quest_book");
+        sendBook(p);
     }
 
     /** Adds {@code amount} to task {@code index} of an active quest; finishes it when it needs no turn-in. */
@@ -298,18 +354,22 @@ public final class Quests {
         log.put("active", active);
         store(p, log);
         var catalog = QuestCatalog.active();
+        Lessons.moved(p);
         if (prog[index] >= t.need()) {
             int next = current(q, prog);
             if (next < 0) {
                 var turnIn = catalog.npcs().get(q.turnIn());
-                if (q.turnIn().isBlank() || turnIn == null) complete(p, q);
+                if (q.turnIn().isBlank() || turnIn == null || selfServed(p, q, q.turnIn())) complete(p, q);
                 else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
             } else {
-                p.displayClientMessage(Component.literal(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
+                if (!Lessons.is(q))
+                    p.displayClientMessage(com.arcaneguilds.core.KeyText.of(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
                 check(p, q);
+                // The world may already have finished the next step too: then that step has spoken for itself.
+                if (Lessons.is(q) && active(p, q.id()) && current(q, progress(p, q.id())) == next) Lessons.prompt(p, q, true);
             }
         } else if (t.need() > 1) {
-            p.displayClientMessage(Component.literal(taskText(catalog, t) + " " + prog[index] + "/" + t.need()), true);
+            p.displayClientMessage(com.arcaneguilds.core.KeyText.of(taskText(catalog, t) + " " + prog[index] + "/" + t.need()), true);
         }
         changed(p);
     }
@@ -370,7 +430,7 @@ public final class Quests {
                 active.putIntArray(q.id(), prog);
                 log.put("active", active);
                 store(p, log);
-                p.displayClientMessage(Component.literal(q.title() + ": " + taskText(catalog, t)), true);
+                p.displayClientMessage(com.arcaneguilds.core.KeyText.of(q.title() + ": " + taskText(catalog, t)), true);
                 changed(p);
                 return false;
             }
@@ -410,9 +470,7 @@ public final class Quests {
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
         if ((first || repeats) && r.jewel() > 0) {
-            var magic = PlayerStore.INSTANCE.magic(p);
-            magic.earnJewel(r.jewel());
-            PlayerStore.INSTANCE.setMagic(p, magic);
+            com.arcaneguilds.land.Jewels.pay(p, r.jewel(), "FairyCraft: quest " + q.title());
         }
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
@@ -436,7 +494,7 @@ public final class Quests {
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
         var paid = new StringBuilder();
         if (gained > 0) paid.append(" +").append(gained).append(" XP");
-        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
+        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(com.arcaneguilds.land.Jewels.amount(r.jewel()));
         if (!first && !repeats) paid.append(" (repeat ").append(runs + 1).append(": ")
                 .append(Math.round(QuestRating.repeatShare(runs) * 100)).append("% XP, rewards only come once)");
         else if (catchUp > 1.01) paid.append(" (catch-up ").append(Math.round(catchUp * 100)).append("% XP)");
@@ -447,6 +505,7 @@ public final class Quests {
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
         ModNetwork.sync(p);
         changed(p);
+        if (kind == Kind.TUTORIAL) Lessons.finished(p, q, first);
         return true;
     }
 
@@ -530,8 +589,8 @@ public final class Quests {
     }
 
     /**
-     * Part 10 magic tutorial: {@code player} used a control ({@code "dodge"}: dodged, {@code "charge_mana"}: pressed the
-     * charge key). Advances a live {@code action} task with that target.
+     * Part 10 magic tutorial: {@code player} used a control or opened a page: one of
+     * {@link QuestCatalog#ACTIONS}. Advances a live {@code action} task with that target.
      */
     public static void onAction(ServerPlayer player, String action) {
         if (player == null || action == null || !hasActive(player)) return;
@@ -570,6 +629,7 @@ public final class Quests {
         tickTintedFoes(server);
         QuestFoeAi.tick(server);
         if (server.getTickCount() % 20 != 0) return;
+        Lessons.tick(server);
         pruneTintTeams(server);
         if (server.getTickCount() % 400 == 0 && QuestCatalog.refreshDay(today()))     // step 4.11: new contracts
             for (var p : server.getPlayerList().getPlayers()) changed(p);
@@ -588,7 +648,10 @@ public final class Quests {
     public static void check(ServerPlayer p, Quest q) {
         int[] prog = progress(p, q.id());
         int at = current(q, prog);
-        if (at < 0) return;
+        if (at < 0) {
+            if (active(p, q.id()) && selfServed(p, q, q.turnIn())) complete(p, q);
+            return;
+        }
         Task t = q.tasks().get(at);
         switch (t.type()) {
             case COLLECT -> {
@@ -603,6 +666,14 @@ public final class Quests {
             case REACH -> {
                 var place = QuestPlaces.of(p.server).get(t.target());
                 if (place == null || QuestPlaces.inside(place, p)) advance(p, q, at, t.need());
+            }
+            // The tutorial does without people nobody has placed, and its practice target rises here.
+            case TALK -> {
+                if (selfServed(p, q, t.target())) advance(p, q, at, t.need());
+            }
+            case HIT -> Lessons.target(p, q, t);
+            case ACTION -> {
+                if (Lessons.nothingToPick(p, t)) advance(p, q, at, t.need());
             }
             case DEFEAT -> raise(p, q, t, t.need() - (at < prog.length ? prog[at] : 0));
             default -> {}
@@ -830,7 +901,11 @@ public final class Quests {
             case HIT -> "Land " + t.need() + " spells";
             case ACTION -> switch (t.target()) {
                 case "dodge" -> "Dodge " + t.need() + (t.need() == 1 ? " time" : " times");
-                case "charge_mana" -> "Charge your Mana";
+                case "charge_mana" -> "Charge your Mana (hold {key:charge_mana_hold})";
+                case "pick_spell" -> "Pick another spell (hold {key:sneak} and scroll)";
+                case "cast_spell" -> "Cast a spell ({key:cast})";
+                case "quest_book" -> "Open the Quest Book ({key:ledger}, Quests tab)";
+                case "guide" -> "Type /guide and click a topic";
                 default -> t.target().replace('_', ' ');
             };
             case RATING -> "Reach power rating " + t.count();
@@ -864,6 +939,10 @@ public final class Quests {
         int at = current(q, prog);
         var hud = new CompoundTag();
         hud.putString("title", q.title());
+        if (q.tasks().size() > 1 && at >= 0) {
+            hud.putInt("step", at + 1);
+            hud.putInt("steps", q.tasks().size());
+        }
         var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
         if (where != null) {           // step 4.11: the HUD arrow and the map pin point here
             hud.putString("tdim", where.dimension().location().toString());
@@ -877,6 +956,7 @@ public final class Quests {
         } else {
             Task task = q.tasks().get(at);
             hud.putString("task", taskText(catalog, task));
+            if (task.type() == TaskType.ACTION) hud.putString("action", task.target());
             if (task.need() > 1) {
                 hud.putInt("have", at < prog.length ? prog[at] : 0);
                 hud.putInt("need", task.need());
@@ -1024,7 +1104,7 @@ public final class Quests {
         var parts = new ArrayList<String>();
         long xp = QuestRating.xp(catalog, q);
         if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
-        if (r.jewel() > 0) parts.add(r.jewel() + " Jewel");
+        if (r.jewel() > 0) parts.add(com.arcaneguilds.land.Jewels.amount(r.jewel()));
         if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
         if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel");
         for (var it : r.items())

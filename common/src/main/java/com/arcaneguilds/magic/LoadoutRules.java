@@ -193,7 +193,7 @@ public final class LoadoutRules {
             MoveDef m = catalog.move(id);
             if (m == null || !known(catalog, d).contains(m)) return "You haven't learned that move.";
             if (!choices.contains(m)) return isFormOnly(m) ? "That move belongs to another form."
-                    : "Full transformations go on V, not in a slot.";
+                    : "Full transformations have their own key, not a slot.";
             if (!seen.add(id)) return "Each move goes in one slot.";
             if (m.signature()) signatures++;
         }
@@ -245,7 +245,7 @@ public final class LoadoutRules {
             MoveDef m = catalog.move(id);
             if (m == null || !known.contains(m)) return "You haven't learned that move.";
             if (isFormOnly(m)) return "That move only works in its form. Put it in the form's loadout.";
-            if (slotless(m)) return "Full transformations go on V, not in a slot.";
+            if (slotless(m)) return "Full transformations have their own key, not a slot.";
             if (!seen.add(id)) return "Each move goes in one slot.";
             if (m.signature()) signatures++;
         }

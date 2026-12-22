@@ -41,6 +41,10 @@ public final class MagicRequests {
     }
 
     public record MagicJob(int index, TaskType type, String target, int goal, int emeralds, long guildXp) {
+        public int jewel() {
+            return emeralds * Requests.JEWEL_PER_EMERALD;
+        }
+
         public String completionKey() {
             return "magic_" + index;
         }
@@ -182,7 +186,7 @@ public final class MagicRequests {
             int cur = Math.min(job.goal(), effectiveProgress(player, day, job));
             MutableComponent line = Component.literal(" • [Magic] ").withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(job.description() + " (" + cur + "/" + job.goal() + ") — "
-                            + job.emeralds() + "e + " + job.guildXp() + " Guild XP").withStyle(ChatFormatting.WHITE))
+                            + com.arcaneguilds.land.Jewels.amount(job.jewel()) + " + " + job.guildXp() + " Guild XP").withStyle(ChatFormatting.WHITE))
                     .append(" ");
             if (data.hasCompleted(player.getUUID(), day, completionSlot(job))) {
                 line.append(Component.translatable("message.arcaneguilds.board.done").withStyle(ChatFormatting.DARK_GRAY));
@@ -219,9 +223,9 @@ public final class MagicRequests {
         data.addFame(guild, 1);
         data.addGuildXp(guild, job.guildXp());
         int playerXp = Progression.awardGuildJob(player);
-        MagicData magic = Requests.rewardMage(player, job.emeralds(), Requests.MANA_REWARD);
+        MagicData magic = Requests.rewardMage(player, job.jewel(), Requests.MANA_REWARD);
         player.sendSystemMessage(Component.literal("Magic job complete! +" + job.guildXp() + " Guild XP for "
-                + guild.name + ", +" + playerXp + " XP, " + job.emeralds() + " Jewels (Mana "
+                + guild.name + ", +" + playerXp + " XP, " + com.arcaneguilds.land.Jewels.amount(job.jewel()) + " (Mana "
                 + (int) magic.maxMana() + ").").withStyle(ChatFormatting.GREEN));
         return null;
     }
@@ -238,7 +242,7 @@ public final class MagicRequests {
         data.addFame(guild, 1);
         data.addGuildXp(guild, job.guildXp());
         Progression.awardGuildJob(player);
-        Requests.rewardMage(player, job.emeralds(), Requests.MANA_REWARD);
+        Requests.rewardMage(player, job.jewel(), Requests.MANA_REWARD);
         return true;
     }
 }

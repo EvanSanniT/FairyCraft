@@ -29,6 +29,8 @@ import net.minecraft.world.item.Items;
 public final class Requests {
     public static final int PER_DAY = 3;
     public static final float MANA_REWARD = 2;
+    /** A job pays this many Jewels per emerald: 5,000 to 15,000 J (100 J is worth 1 US dollar). */
+    public static final int JEWEL_PER_EMERALD = 2500;
     private static final long BOARD_WINDOW_TICKS = 1200;
     private static final List<Job> POOL = List.of(
         new Job(Items.WHEAT, 32, 3), new Job(Items.COBBLESTONE, 64, 2), new Job(Items.OAK_LOG, 32, 3),
@@ -67,7 +69,7 @@ public final class Requests {
             Job job = jobs.get(i);
             MutableComponent line = Component.literal(" • ").withStyle(ChatFormatting.GRAY)
                 .append(Component.translatable("message.arcaneguilds.board.job", job.count(),
-                    job.item().getDescription(), job.emeralds()).withStyle(ChatFormatting.WHITE)).append(" ");
+                    job.item().getDescription(), job.emeralds(), com.arcaneguilds.land.Jewels.amount(job.jewel())).withStyle(ChatFormatting.WHITE)).append(" ");
             if (data.hasCompleted(player.getUUID(), day, i)) {
                 line.append(Component.translatable("message.arcaneguilds.board.done").withStyle(ChatFormatting.DARK_GRAY));
             } else {
@@ -129,20 +131,19 @@ public final class Requests {
         }
         data.markCompleted(player.getUUID(), day, index);
         data.addFame(guild, 1);
-        MagicData magic = rewardMage(player, job.emeralds(), MANA_REWARD);
+        MagicData magic = rewardMage(player, job.jewel(), MANA_REWARD);
         com.arcaneguilds.magic.ArmourFinds.boardJob(player); // step 4.7: jobs sometimes pay in armour
         com.arcaneguilds.magic.ItemFinds.boardJob(player); // step 4.9: and sometimes in magic items
         com.arcaneguilds.world.edolas.vehicle.EngineeringBench.guildJob(player);
         com.arcaneguilds.magic.cosmetic.Wardrobe.onBoardJob(player);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.complete", job.emeralds(),
-            guild.name, (int) magic.maxMana()).withStyle(ChatFormatting.GREEN));
+            guild.name, (int) magic.maxMana(), com.arcaneguilds.land.Jewels.amount(job.jewel())).withStyle(ChatFormatting.GREEN));
         return null;
     }
 
     static MagicData rewardMage(ServerPlayer player, int jewel, float mana) {
+        com.arcaneguilds.land.Jewels.pay(player, jewel, "FairyCraft: guild job");
         MagicData magic = PlayerStore.INSTANCE.magic(player);
-
-        magic.earnJewel(jewel);
         if (!player.isCreative() && !player.isSpectator()) magic.study();
         PlayerStore.INSTANCE.setMagic(player, magic);
         ModNetwork.sync(player);
@@ -153,7 +154,12 @@ public final class Requests {
         lastBoardUse.remove(player);
     }
 
-    public record Job(Item item, int count, int emeralds) {}
+    public record Job(Item item, int count, int emeralds) {
+        public int jewel() {
+            return emeralds * JEWEL_PER_EMERALD;
+        }
+    }
+
 
     private record BoardAccess(ServerLevel level, BlockPos pos, long opened) {}
 }

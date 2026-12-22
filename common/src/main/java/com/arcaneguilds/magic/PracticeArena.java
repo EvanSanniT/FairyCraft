@@ -253,8 +253,8 @@ public final class PracticeArena {
 
         if (PlayerStore.INSTANCE.magic(p).hasChosen()) {
             // Step 2.13: a bound mage is practising a drafted loadout, not trying a school to bind.
-            p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter_loadout",
-                    school.title(), Component.keybind("key.arcaneguilds.ledger")));
+            p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter_loadout", school.title(),
+                    Component.keybind("key.arcaneguilds.ledger")));
             return;
         }
         var m1 = Casting.slotDef(trial, 1);

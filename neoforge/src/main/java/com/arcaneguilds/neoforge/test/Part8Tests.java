@@ -219,15 +219,22 @@ public class Part8Tests {
         var move = MagicKits.def("arcaneguilds:pool_p8_celestial_magic_binary_orbit");
         var p = caster(h, School.CELESTIAL_SPIRIT, move);
         var ringed = foe(h, 2.5, 24, 9);
+        // As in the dagger test: the foe must tick for the first hit's hurt-proof time to wear off, which it doesn't
+        // always do on a busy CI server. Without that the second hit does nothing.
+        var level = h.getLevel();
+        var chunk = ringed.chunkPosition();
+        boolean forced = level.setChunkForced(chunk.x, chunk.z, true);
         Casting.castPoolForTest(p, move);
-        h.runAfterDelay(20, () -> {
+        TestWait.until(h, 20, 40, () -> ringed.invulnerableTime <= 10, () -> {
             float first = ringed.getHealth();
             h.assertTrue(first < 1000, "The stars find their foe");
             var other = foe(h, 4, 24, 9);
             var outside = foe(h, 2.5, 24, 15);
             h.runAfterDelay(30, () -> {
+                if (forced) level.setChunkForced(chunk.x, chunk.z, false);
                 h.assertTrue(other.getHealth() < 1000, "Passing between the stars hurts");
-                h.assertTrue(ringed.getHealth() < first, "and strikes the ringed foe again");
+                h.assertTrue(ringed.getHealth() < first, "and strikes the ringed foe again (hurt-proof for "
+                        + ringed.invulnerableTime + " more ticks)");
                 h.assertTrue(outside.getHealth() == 1000, "but nobody outside the circle");
                 Casting.clear(p);
                 h.succeed();
