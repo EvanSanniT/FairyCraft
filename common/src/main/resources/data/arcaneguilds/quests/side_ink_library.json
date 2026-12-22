@@ -27,7 +27,7 @@
         }
       ],
       "rewards": {
-        "jewel": 66000
+        "jewel": 29500
       }
     },
     {
@@ -53,7 +53,7 @@
         }
       ],
       "rewards": {
-        "jewel": 68000
+        "jewel": 31000
       },
       "requires": [
         "vanished"
@@ -82,7 +82,7 @@
         }
       ],
       "rewards": {
-        "jewel": 77000,
+        "jewel": 36000,
         "cache": "legendary",
         "item_satchel": "epic"
       },

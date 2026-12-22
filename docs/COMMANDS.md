@@ -72,9 +72,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port deliver` | Delivers the crew's report at the lectern. |
 | `/port cancel` | Clears the contract (captain or leader). |
 | `/port status` | The current objective. |
-| `/port escort` | Takes the escort contract (50,000 Jewel). |
-| `/port retrieval` | Takes the mansion retrieval contract (65,000 Jewel). |
-| `/port warden` | Takes the island boss contract (80,000 Jewel). |
+| `/port escort` | Takes the escort contract (25,000 Jewel). |
+| `/port retrieval` | Takes the mansion retrieval contract (32,000 Jewel). |
+| `/port warden` | Takes the island boss contract (40,000 Jewel). |
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |

@@ -149,7 +149,7 @@ public final class QuestGen {
                 summary += " A rival mage wants the job too.";
             }
             case LACRIMA -> {
-                jewel += 10_000;
+                jewel += 6_000;
                 summary += " A stolen lacrima is in the mix: the client pays extra to get it back.";
             }
             default -> {}

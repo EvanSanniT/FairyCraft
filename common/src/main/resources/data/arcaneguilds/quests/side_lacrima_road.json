@@ -26,7 +26,7 @@
         }
       ],
       "rewards": {
-        "jewel": 53000
+        "jewel": 22000
       }
     },
     {
@@ -49,7 +49,7 @@
         }
       ],
       "rewards": {
-        "jewel": 54000
+        "jewel": 22500
       },
       "requires": [
         "missing_carts"
@@ -87,7 +87,7 @@
         }
       ],
       "rewards": {
-        "jewel": 64000,
+        "jewel": 28500,
         "cache": "rare"
       },
       "requires": [

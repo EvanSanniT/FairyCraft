@@ -65,7 +65,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 | Field | Meaning |
 |---|---|
 | `xp` | Optional. Leave it out for story quests: their XP comes from the chapter budget. Other quests default to a quarter of a level per size at their rating. |
-| `jewel` | Jewel, paid into Jewel Economy's bank (the mage wallet without that mod). 100 J is worth 1 US dollar and every quest pays **50,000 to 100,000** (Brad, Dec 21 2026; checked by `QuestPaceTest`). Harder quests pay more. Tutorial lessons pay nothing until the last one, which pays 50,000. |
+| `jewel` | Jewel, paid into Jewel Economy's bank (the mage wallet without that mod). 100 J is worth 1 US dollar and every quest pays **20,000 to 50,000** (Brad, Dec 21 2026; checked by `QuestPaceTest`). Harder quests pay more. Tutorial lessons pay nothing until the last one, which pays 50,000. |
 | `cache` | An armour cache: `common` to `legendary`. |
 | `item_satchel` | A Magic Item Satchel (step 4.9): `common` to `legendary`. Opening it adds an item from the player's own magic. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |

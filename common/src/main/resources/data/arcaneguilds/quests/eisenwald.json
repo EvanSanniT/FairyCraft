@@ -15,7 +15,7 @@
       "x": 0, "y": 1, "size": 1,
       "tasks": [{"type": "reach", "target": "eisenwald_station", "text": "Reach the rail station"},
                 {"type": "talk", "target": "station_conductor", "text": "Speak to the Station Conductor"}],
-      "rewards": {"jewel": 70000}
+      "rewards": {"jewel": 32000}
     },
     {
       "id": "shadows_on_the_platform", "title": "Shadows on the Platform", "giver": "station_conductor", "turn_in": "station_conductor",
@@ -28,7 +28,7 @@
                  "text": "Defeat Eisenwald's station grunts"},
                 {"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Eisenwald Shadow Mage", "role": "miniboss",
                  "at": "eisenwald_station", "text": "Defeat the Eisenwald Shadow Mage"}],
-      "rewards": {"jewel": 72000, "cache": "uncommon"}
+      "rewards": {"jewel": 33000, "cache": "uncommon"}
     },
     {
       "id": "the_magic_mobile_chase", "title": "Chasing the Runaway Train", "giver": "station_conductor", "turn_in": "guild_master_envoy",
@@ -39,7 +39,7 @@
       "x": 2, "y": 1, "size": 1,
       "tasks": [{"type": "reach", "target": "oshibana_line", "text": "Pursue the train down the Oshibana line"},
                 {"type": "hit", "count": 6, "text": "Break through Eisenwald's trailing magic (6 spell hits)"}],
-      "rewards": {"jewel": 73000, "blueprints": ["magic_mobile"], "flags": ["blueprint_magic_mobile"]}
+      "rewards": {"jewel": 34000, "blueprints": ["magic_mobile"], "flags": ["blueprint_magic_mobile"]}
     },
     {
       "id": "trapped_by_the_wind", "title": "Trapped by the Wind Barrier", "giver": "guild_master_envoy", "turn_in": "guild_master_envoy",
@@ -50,7 +50,7 @@
       "x": 3, "y": 0, "size": 1,
       "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Eisenwald Wind Guard", "at": "oshibana_station",
                  "text": "Defeat the wind barrier guards"}],
-      "rewards": {"jewel": 73000, "cache": "common"}
+      "rewards": {"jewel": 34000, "cache": "common"}
     },
     {
       "id": "reaper_of_eisenwald", "title": "Reaper of Eisenwald", "giver": "guild_master_envoy", "turn_in": "guild_master_envoy",
@@ -61,7 +61,7 @@
       "x": 4, "y": 1, "size": 2,
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Reaper of Eisenwald", "role": "miniboss",
                  "at": "oshibana_station", "text": "Defeat the Reaper of Eisenwald"}],
-      "rewards": {"jewel": 76000, "cache": "rare"}
+      "rewards": {"jewel": 35500, "cache": "rare"}
     },
     {
       "id": "flight_to_clover", "title": "Road to Clover", "giver": "guild_master_envoy", "turn_in": "guild_master",
@@ -72,7 +72,7 @@
       "x": 5, "y": 0, "size": 1,
       "tasks": [{"type": "reach", "target": "clover_canyon", "text": "Cross the canyon to Clover"},
                 {"type": "talk", "target": "guild_master", "text": "Warn the Guild Master at Clover"}],
-      "rewards": {"jewel": 74000}
+      "rewards": {"jewel": 34500}
     },
     {
       "id": "the_lullaby_awakens", "title": "The Lullaby Awakens", "giver": "guild_master", "turn_in": "guild_master",
@@ -84,7 +84,7 @@
       "tasks": [{"type": "reach", "target": "clover_valley", "text": "Confront the demon in Clover Valley"},
                 {"type": "defeat", "target": "minecraft:evoker", "count": 1, "name": "Lullaby Demon", "role": "boss",
                  "scale": 1.85, "tint": "9B59B6", "at": "clover_valley", "text": "Defeat the Lullaby Demon"}],
-      "rewards": {"jewel": 79000, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
+      "rewards": {"jewel": 37500, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
     },
     {
       "id": "after_the_flute", "title": "Silence in the Valley", "giver": "guild_master", "turn_in": "guild_master_envoy",
@@ -94,7 +94,7 @@
       "done": "The Council will hear of what your guild stopped today. Rest well; darker rumors already drift south from the sea.",
       "x": 7, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "guild_master_envoy", "text": "Report the victory to the Guild Council Envoy"}],
-      "rewards": {"jewel": 75000, "title": "Flute Breaker", "flags": ["arc_eisenwald_done"], "cosmetics": ["cape_royal_herald"]}
+      "rewards": {"jewel": 35000, "title": "Flute Breaker", "flags": ["arc_eisenwald_done"], "cosmetics": ["cape_royal_herald"]}
     }
   ]
 }

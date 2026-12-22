@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Bellwake {
     public static final ResourceKey<Level> SEA = ResourceKey.create(Registries.DIMENSION, ArcaneGuilds.id("bellwake"));
     /** What each contract pays every mage in the crew, in Jewels (100 J is worth 1 US dollar). */
-    public static final int ESCORT_PAY = 50_000, RETRIEVAL_PAY = 65_000, WARDEN_PAY = 80_000;
+    public static final int ESCORT_PAY = 25_000, RETRIEVAL_PAY = 32_000, WARDEN_PAY = 40_000;
     static final String BOSS = "arcaneguilds.bellwake_warden";
     private static final String PILOT = "arcaneguilds.bellwake_pilot";
     private static final List<BlockPos> PILOT_ROUTE = List.of(new BlockPos(1,1,14),

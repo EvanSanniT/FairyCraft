@@ -12,7 +12,7 @@
       "done": "He's a mage of this guild; he'll come home. But you can go and fetch him. Take food: the mountain is in a blizzard.",
       "x": 0, "y": 1, "size": 1,
       "tasks": [{"type": "talk", "target": "guild_master", "text": "Ask the Guild Master about the job"}],
-      "rewards": {"jewel": 51000}
+      "rewards": {"jewel": 20500}
     },
     {
       "id": "pack_for_snow", "title": "Pack for the Snow", "giver": "guild_master", "turn_in": "guild_master",
@@ -22,7 +22,7 @@
       "done": "Good. Now go: the trail starts north of town.",
       "x": 1, "y": 0, "size": 1,
       "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 6}],
-      "rewards": {"jewel": 50000, "items": [{"id": "minecraft:leather_boots", "count": 1}]}
+      "rewards": {"jewel": 20000, "items": [{"id": "minecraft:leather_boots", "count": 1}]}
     },
     {
       "id": "the_mountain_hut", "title": "The Mountain Hut", "giver": "guild_master", "turn_in": "hakobe_hut_keeper",
@@ -33,7 +33,7 @@
       "x": 2, "y": 1, "size": 1,
       "tasks": [{"type": "reach", "target": "hakobe_trail", "text": "Climb the Hakobe trail"},
                 {"type": "talk", "target": "hakobe_hut_keeper", "text": "Talk to the Mountain Hut Keeper"}],
-      "rewards": {"jewel": 53000}
+      "rewards": {"jewel": 22000}
     },
     {
       "id": "tracks_in_the_snow", "title": "Tracks in the Snow", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
@@ -45,7 +45,7 @@
       "tasks": [{"type": "reach", "target": "hakobe_ridge", "text": "Follow the tracks up the ridge"},
                 {"type": "defeat", "target": "minecraft:zombie", "count": 4, "name": "Snow Vulcan", "at": "hakobe_ridge",
                  "text": "Fight off the Snow Vulcans"}],
-      "rewards": {"jewel": 56000, "cache": "common"}
+      "rewards": {"jewel": 23500, "cache": "common"}
     },
     {
       "id": "alpha_of_the_ridge", "title": "Alpha of the Ridge", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
@@ -56,7 +56,7 @@
       "x": 4, "y": 0, "size": 2,
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "White-Fur Alpha", "role": "miniboss",
                  "at": "hakobe_ridge", "text": "Defeat the White-Fur Alpha"}],
-      "rewards": {"jewel": 60000, "cache": "common"}
+      "rewards": {"jewel": 26000, "cache": "common"}
     },
     {
       "id": "the_ape_king", "title": "The Ape King's Cave", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
@@ -68,7 +68,7 @@
       "tasks": [{"type": "reach", "target": "hakobe_cave", "text": "Enter the cave under the peak"},
                 {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Hakobe Ape King", "role": "boss",
                  "at": "hakobe_cave", "text": "Defeat the Hakobe Ape King"}],
-      "rewards": {"jewel": 64000, "cache": "uncommon", "item_satchel": "uncommon", "cosmetics": ["cape_frostweave_shawl", "outfit_alpine_parka", "mark_emerald"]}
+      "rewards": {"jewel": 28500, "cache": "uncommon", "item_satchel": "uncommon", "cosmetics": ["cape_frostweave_shawl", "outfit_alpine_parka", "mark_emerald"]}
     },
     {
       "id": "home_again", "title": "Home Again", "giver": "hakobe_hut_keeper", "turn_in": "worried_boy",
@@ -78,7 +78,7 @@
       "done": "You found him? You really found him! Thank you... when I'm older I'm joining this guild too.",
       "x": 6, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "worried_boy", "text": "Tell the boy his father is safe"}],
-      "rewards": {"jewel": 67000}
+      "rewards": {"jewel": 30000}
     }
   ]
 }

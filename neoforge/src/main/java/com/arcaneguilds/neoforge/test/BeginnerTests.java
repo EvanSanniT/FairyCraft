@@ -200,7 +200,7 @@ public class BeginnerTests {
             var q = Step43Tests.quest("hakobe/pack_for_snow");
             Quests.start(p, q);
             Quests.forceComplete(p, q);
-            h.assertTrue(q.reward().jewel() >= 50_000 && Jewels.balance(p) == 300 + q.reward().jewel(),
+            h.assertTrue(q.reward().jewel() >= 20_000 && Jewels.balance(p) == 300 + q.reward().jewel(),
                     "A quest pays the bank: " + Jewels.balance(p));
             h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() == 0, "and not the wallet");
             h.assertFalse(Jewels.charge(p, 10_000_000, "test"), "Nobody spends more than they have");

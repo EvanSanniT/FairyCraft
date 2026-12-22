@@ -24,9 +24,9 @@ class QuestPaceTest {
         }
     }
 
-    /** Brad (Dec 21 2026): 100 J is 1 US dollar and a quest pays 500 to 1,000 dollars; the tutorial pays at its end. */
+    /** Brad (Dec 21 2026): 100 J is 1 US dollar and a quest pays 200 to 500 dollars; the tutorial pays at its end. */
     @Test
-    void everyQuestPaysFiveHundredToAThousandDollars() {
+    void everyQuestPaysTwoHundredToFiveHundredDollars() {
         for (var q : CATALOG.quests().values()) {
             if (CATALOG.chapter(q.chapter()).kind() == QuestCatalog.Kind.TUTORIAL) continue;
             int pay = q.reward().jewel();
@@ -34,7 +34,7 @@ class QuestPaceTest {
         }
         assertEquals(50_000, CATALOG.quests(CATALOG.chapter("how_it_works")).stream().mapToInt(q -> q.reward().jewel()).sum());
         for (int rating = 0; rating <= QuestRating.MAX; rating++)
-            assertTrue(QuestRating.pay(rating) >= QuestRating.PAY_MIN && QuestRating.pay(rating) + 10_000 <= QuestRating.PAY_MAX);
+            assertTrue(QuestRating.pay(rating) >= QuestRating.PAY_MIN && QuestRating.pay(rating) + 6_000 <= QuestRating.PAY_MAX);
     }
 
     @Test

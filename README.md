@@ -74,9 +74,9 @@ Holders receive their school’s bound equipment. With a full inventory, make sp
 
 Create a guild with `/guild create <name>`, invite with `/guild invite <player>` and join with `/guild join <name>`. Use `/port` for the town and `/port home` to return. At the port lectern, one player accepts a job and up to three others join before fieldwork starts.
 
-- Escort Mira from the south wharf to the market and ring its bell for **50,000 Jewel** each.
-- Read the Greywake House lectern and search the upstairs barrel for **65,000 Jewel** each.
-- Defeat the Undertow Warden on Easy, Normal or Hard for **80,000 Jewel** each. Six spaced hits break its ward solo. A different crewmate can finish an opening within three seconds. Weapon hits work for every school, including Ice-Make. The crew votes for a beacon or reading room after delivering its report.
+- Escort Mira from the south wharf to the market and ring its bell for **25,000 Jewel** each.
+- Read the Greywake House lectern and search the upstairs barrel for **32,000 Jewel** each.
+- Defeat the Undertow Warden on Easy, Normal or Hard for **40,000 Jewel** each. Six spaced hits break its ward solo. A different crewmate can finish an opening within three seconds. Weapon hits work for every school, including Ice-Make. The crew votes for a beacon or reading room after delivering its report.
 
 Return to the hall to collect. Crewmates who missed the delivery collect on their next visit. Guild Request Boards also offer daily deliveries and a co-op defense.
 

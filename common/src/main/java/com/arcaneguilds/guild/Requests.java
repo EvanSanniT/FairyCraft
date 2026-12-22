@@ -29,8 +29,8 @@ import net.minecraft.world.item.Items;
 public final class Requests {
     public static final int PER_DAY = 3;
     public static final float MANA_REWARD = 2;
-    /** A job pays this many Jewels per emerald: 10,000 to 30,000 J (100 J is worth 1 US dollar). */
-    public static final int JEWEL_PER_EMERALD = 5000;
+    /** A job pays this many Jewels per emerald: 5,000 to 15,000 J (100 J is worth 1 US dollar). */
+    public static final int JEWEL_PER_EMERALD = 2500;
     private static final long BOARD_WINDOW_TICKS = 1200;
     private static final List<Job> POOL = List.of(
         new Job(Items.WHEAT, 32, 3), new Job(Items.COBBLESTONE, 64, 2), new Job(Items.OAK_LOG, 32, 3),

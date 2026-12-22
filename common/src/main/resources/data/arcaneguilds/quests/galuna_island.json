@@ -14,7 +14,7 @@
       "x": 0, "y": 1, "size": 1,
       "tasks": [{"type": "collect", "target": "minecraft:cooked_beef", "count": 4, "text": "Pack 4 cooked beef for the voyage"},
                 {"type": "reach", "target": "galuna_shore", "text": "Land on Galuna Island's shore"}],
-      "rewards": {"jewel": 74000}
+      "rewards": {"jewel": 34500}
     },
     {
       "id": "village_under_the_moon", "title": "Village Under the Purple Moon", "giver": "island_boatman", "turn_in": "galuna_village_chief",
@@ -25,7 +25,7 @@
       "x": 1, "y": 0, "size": 1,
       "tasks": [{"type": "reach", "target": "galuna_village", "text": "Reach Galuna Village"},
                 {"type": "talk", "target": "galuna_village_chief", "text": "Speak to the Galuna Village Chief"}],
-      "rewards": {"jewel": 75000}
+      "rewards": {"jewel": 35000}
     },
     {
       "id": "ruins_of_the_moon_drip", "title": "Ruins of the Moon-Drip", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
@@ -39,7 +39,7 @@
                  "text": "Defeat the Moon-Drip acolytes"},
                 {"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Moon-Drip Cultist", "role": "miniboss",
                  "at": "galuna_temple", "text": "Defeat the Moon-Drip Cultist"}],
-      "rewards": {"jewel": 76000, "cache": "uncommon"}
+      "rewards": {"jewel": 35500, "cache": "uncommon"}
     },
     {
       "id": "defend_the_village", "title": "Defend the Village", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
@@ -52,7 +52,7 @@
                  "text": "Repel the cult raiders"},
                 {"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Scaled Island Warrior", "role": "miniboss",
                  "at": "galuna_village", "text": "Defeat the Scaled Island Warrior"}],
-      "rewards": {"jewel": 77000, "cache": "rare"}
+      "rewards": {"jewel": 36000, "cache": "rare"}
     },
     {
       "id": "stop_the_revival", "title": "Race the Revival", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
@@ -63,7 +63,7 @@
       "x": 4, "y": 1, "size": 1,
       "tasks": [{"type": "reach", "target": "galuna_temple", "text": "Race back to the temple crater"},
                 {"type": "hit", "count": 10, "text": "Disrupt the Moon-Drip circle (10 spell hits)"}],
-      "rewards": {"jewel": 77000}
+      "rewards": {"jewel": 36000}
     },
     {
       "id": "the_ice_demon", "title": "The Ice Demon", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
@@ -74,7 +74,7 @@
       "x": 5, "y": 0, "size": 3,
       "tasks": [{"type": "defeat", "target": "minecraft:stray", "count": 1, "name": "The Ice Demon", "role": "boss",
                  "scale": 1.6, "tint": "7CE8FF", "at": "galuna_temple", "text": "Defeat The Ice Demon"}],
-      "rewards": {"jewel": 81000, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"], "cosmetics": ["cape_moonlit_cloak", "tint_frost_glaze", "aura_astral_cyan"]}
+      "rewards": {"jewel": 38500, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"], "cosmetics": ["cape_moonlit_cloak", "tint_frost_glaze", "aura_astral_cyan"]}
     },
     {
       "id": "breaking_the_illusion", "title": "Under the Same Sky", "giver": "galuna_village_chief", "turn_in": "island_boatman",
@@ -84,7 +84,7 @@
       "done": "First clear sky over Galuna in years. Climb aboard; the Guild Master is going to have plenty to say about this trip.",
       "x": 6, "y": 1, "size": 1,
       "tasks": [{"type": "talk", "target": "island_boatman", "text": "Return to the Island Boatman"}],
-      "rewards": {"jewel": 78000, "title": "Moon Breaker", "flags": ["arc_galuna_done"]}
+      "rewards": {"jewel": 37000, "title": "Moon Breaker", "flags": ["arc_galuna_done"]}
     }
   ]
 }

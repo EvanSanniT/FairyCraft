@@ -47,11 +47,11 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 | What | Pays (each) |
 | --- | --- |
 | Finishing the tutorial | 50,000 J, once |
-| Quests, daily contracts, job board | 50,000 to 100,000 J; harder quests pay more |
-| Weekly `/bounty` hunt | 60,000 to 100,000 J, plus XP and a Rare armour cache |
-| Bellwake contracts (`/port`) | 50,000 to 80,000 J |
-| Guild board: defense fight | 50,000 J, once a day |
-| Guild board: deliveries and magic jobs | 10,000 to 30,000 J, plus emeralds for deliveries |
+| Quests, daily contracts, job board | 20,000 to 50,000 J; harder quests pay more |
+| Weekly `/bounty` hunt | 30,000 to 50,000 J, plus XP and a Rare armour cache |
+| Bellwake contracts (`/port`) | 25,000 to 40,000 J |
+| Guild board: defense fight | 25,000 J, once a day |
+| Guild board: deliveries and magic jobs | 5,000 to 15,000 J, plus emeralds for deliveries |
 
 **Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 6,000 to 45,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
 

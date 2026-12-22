@@ -31,7 +31,7 @@
         }
       ],
       "rewards": {
-        "jewel": 93000
+        "jewel": 46000
       },
       "x": 0,
       "y": 0
@@ -64,7 +64,7 @@
         }
       ],
       "rewards": {
-        "jewel": 94000
+        "jewel": 46500
       },
       "x": 1,
       "y": 1,
@@ -96,7 +96,7 @@
         }
       ],
       "rewards": {
-        "jewel": 94000,
+        "jewel": 46500,
         "items": [
           {
             "id": "arcaneguilds:ether_stew",
@@ -132,7 +132,7 @@
         }
       ],
       "rewards": {
-        "jewel": 95000,
+        "jewel": 47000,
         "cache": "epic"
       },
       "x": 3,
@@ -168,7 +168,7 @@
         }
       ],
       "rewards": {
-        "jewel": 96000
+        "jewel": 47500
       },
       "x": 4,
       "y": 0,
@@ -198,7 +198,7 @@
         }
       ],
       "rewards": {
-        "jewel": 97000,
+        "jewel": 48000,
         "cache": "legendary",
         "item_satchel": "epic",
         "items": [

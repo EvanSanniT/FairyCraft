@@ -31,7 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 public final class DefenseRequests {
     private static final int REQUEST_ID = 3;
-    private static final int REWARD = 50_000;
+    private static final int REWARD = 25_000;
     private static final int RADIUS = 16;
     private static final int MUSTER_TICKS = 200;
     private static final int BATTLE_TICKS = 1800;
