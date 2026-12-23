@@ -31,7 +31,7 @@ The canon ones follow what the Fairy Tail wiki says about each place, built from
 
 ## The Training Grounds
 
-`training_grounds` is the tutorial's island, about 95 blocks across. On the hub it stands in the sea southwest of the city; players get there with `/warp training`, which chat offers to new mages. Clockwise from the landing: the Spell Range, the Hammer Lane with its Mana spring, the Sparring Ring, the Great Helmet and the Library.
+`training_grounds` is where the tutorial's lessons have their stops, a green rise about 115 blocks across whose edge is level with the city's streets. On the hub it stands just outside the West Gate; players walk there or use `/warp training`, which chat offers to new mages. Clockwise from the landing: the Spell Range, the Hammer Lane with its Mana spring, the Sparring Ring, the Great Helmet and the Library.
 
 A Guild Trainer stands at four stops and a Guild Master in the Library. They are copies (`guild_trainer#2` in `sites.json`): quests treat them as the same person, the arrow points to the nearest one, and the ones in town stay where they are.
 

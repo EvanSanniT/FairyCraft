@@ -98,7 +98,7 @@ public class TrainingGroundsTests {
         });
     }
 
-    /** The whole island, or a test player's foes would stand in chunks that never tick. */
+    /** The whole of the grounds, or a test player's foes would stand in chunks that never tick. */
     private static void keepLoaded(ServerPlayer p, boolean on) {
         for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++)
             p.server.overworld().setChunkForced((SPOT.getX() >> 4) + x, (SPOT.getZ() >> 4) + z, on);

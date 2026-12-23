@@ -107,7 +107,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - If a tutorial quest's giver hasn't been placed, it starts by itself after the quest before it. If its `turn_in` person hasn't been placed, it finishes on its last task.
 - A tutorial `talk` task with someone who hasn't been placed is skipped.
 - Each step is announced in chat and on the action bar, with a chime and a banner when it is done. The quest panel shows "step 2/3".
-- With the Training Grounds built (`/fc quest setup`, landmark `training_grounds`), chat offers `/warp training`. On the island every lesson has its own stop: the arrow leads there, its steps start once the player arrives, and the next lesson starts when the last is handed in. Off the island lessons happen where the player stands. The stops are in `quest/TrainingGrounds.java`.
+- With the Training Grounds built (`/fc quest setup`, landmark `training_grounds`), chat offers `/warp training`. On the grounds every lesson has its own stop: the arrow leads there, its steps start once the player arrives, and the next lesson starts when the last is handed in. Anywhere else lessons happen where the player stands. The stops are in `quest/TrainingGrounds.java`.
 - Placing the person (`/fc quest npc guild_trainer`, `guild_master`) brings back the normal talk-to-them flow.
 
 ## Places staff must set

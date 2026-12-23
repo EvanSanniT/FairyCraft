@@ -42,7 +42,7 @@ public final class EdolasSpawn {
             return switch (to) {
                 case EDOLAS -> Edolas.contains(p);
                 case BANK -> com.arcaneguilds.world.bank.SkyBank.at(p);
-                case TRAINING -> false;  // from one end of the island back to its landing
+                case TRAINING -> false;  // from one end of the grounds back to its landing
                 case HOME -> false;  // /spawn also works from elsewhere in the Overworld
             };
         }

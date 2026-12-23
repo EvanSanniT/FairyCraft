@@ -1,5 +1,7 @@
-"""The training grounds: the tutorial's five lessons, one stop each, on an island new mages walk round."""
+"""The training grounds: the tutorial's five lessons, one stop each, in a park new mages walk round."""
 import math
+
+import numpy as np
 
 from kit import Site
 
@@ -39,7 +41,16 @@ def training_grounds():
     hammers that ends at a Mana spring, a sparring ring under a crossed sword and staff, a helmet you walk into to dress,
     and a library made of three giant books."""
     s = Site("training_grounds", "The Training Grounds", (59, 59), 48, 29)
-    s.isle(47, 4, 29, .1, hills=[(-46, 0, 9, 7, .4), (42, 32, 10, 8, .4)], flats=[(0, 0, 41, 4)], stacks=7)
+    # a low green rise: level with the city's streets (one block over the sea) at its edge, three blocks up at the court
+    X, Z = s.XZ
+    R = np.hypot(X, Z) + 2.5 * s.fbm(15, 29, 2)
+    H = 1 + 3 * np.clip((54 - R) / 9, 0, 1)
+    for x, z, r, up in ((-46, 0, 8, 5), (43, 33, 9, 5), (-38, 38, 9, 4), (40, -40, 8, 4)):
+        H = H + up * np.clip(1 - np.hypot(X - x, Z - z) / r, 0, 1) ** 1.3 * np.clip((57 - R) / 8, 0, 1)
+    H = np.where((np.abs(X) < 4) & (Z > 30), 1 + 3 * np.clip((56 - Z) / 9, 0, 1), H)       # the walk up from the road
+    s.terrain(np.where(np.hypot(X, Z) > 58.5 + s.fbm(9, 31, 2), np.nan, H), beach=(), seed=29)
+    for (x, z), y in s.ground.items():
+        if y == 1: s.set(x, 1, z, "grass_block"), s.set(x, 0, z, "dirt")
     # the middle: a paved court and the crystal every path starts from
     s.disc(0, 4, 0, 11, PAVE), s.disc(0, 4, 0, 11, "polished_deepslate", 10), s.disc(0, 4, 0, 7, "polished_deepslate", 6)
     for i in range(5):
@@ -58,7 +69,7 @@ def training_grounds():
             s.set(r * COS(a), h + 1.6 * SIN(a + h), r * SIN(a), "gold_block")
     # the ring road, the landing and its gate
     ring = [(26 * COS(i * TAU / 40), 26 * SIN(i * TAU / 40)) for i in range(41)]
-    s.path([(0, 50), (0, 10)], PAVE, 2.2)
+    s.path([(0, 59), (0, 10)], PAVE, 2.4)
     for x, z in ((-13, 13), (-20, -10), (0, -14), (14, -12), (14, 13)): s.path([(0, 0), (x, z)], PAVE, 1.6)
     s.path([(0, 26), (-14, 20), (-19, 14), (-20, 0), (-24, -8)], PAVE, 1.8), s.path([(-24, -26), (-13, -18), (0, -14), (13, -18), (17, -16), (19, 0), (17, 14), (12, 21), (0, 26)], PAVE, 1.8)
     for q in (-1, 1):
@@ -188,5 +199,4 @@ def training_grounds():
     s.place("training_ring", 0, 5, -27, 10), s.place("training_armoury", 28, 5, -14, 8), s.place("training_library", 28, 5, 15, 9)
     s.person("guild_trainer#1", -20, 5, 20, 150), s.person("guild_trainer#2", -22, 5, -28, -60), s.person("guild_trainer#3", 6, 5, -15, 0), s.person("guild_trainer#4", 32, 5, -14, 90)
     s.person("guild_master#1", 33, 5, 15, 90)
-    s.dock()
     return s

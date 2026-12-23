@@ -22,9 +22,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The island where new mages walk from lesson to lesson (landmark {@code training_grounds}, or places staff set by hand).
+ * The park where new mages walk from lesson to lesson (landmark {@code training_grounds}, or places staff set by hand).
  * There each lesson has its own stop: the arrow leads to it, and its steps begin once the player is there. Everywhere
- * else, and on a server without the island, the lessons happen where the player stands, as {@link Lessons} runs them.
+ * else, and on a server without it, the lessons happen where the player stands, as {@link Lessons} runs them.
  */
 public final class TrainingGrounds {
     private TrainingGrounds() {}
