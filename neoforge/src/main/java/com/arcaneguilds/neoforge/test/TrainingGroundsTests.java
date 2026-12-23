@@ -73,7 +73,7 @@ public class TrainingGroundsTests {
         var level = p.server.overworld();
         var places = QuestPlaces.of(p.server);
         for (String person : List.of("guild_trainer", "guild_master")) places.remove(QuestPlaces.NPC + person);
-        level.getChunk(SPOT);
+        keepLoaded(p, true);
         go(p, SPOT.atY(level.getMaxBuildHeight() - 20));
         p.setNoGravity(true);
         p.setInvulnerable(true);
@@ -81,10 +81,40 @@ public class TrainingGroundsTests {
         h.assertFalse(EdolasSpawn.warmingUp(p), "/warp training needs the grounds");
         run(p, "fc quest setup site training_grounds", 2);
         int[] stage = {0};
+        Throwable[] broke = {null};                                 // succeedWhen tries again; a stage must not
         h.succeedWhen(() -> {
+            if (broke[0] != null) h.fail(broke[0].getMessage());
             h.assertTrue(!QuestWorld.busy(), "still at work");
-            if (stage[0] == 0) {
-                stage[0] = 1;
+            // a test player loads no chunks, so the ring needs a moment after they were asked for
+            if (stage[0] == 2) h.assertTrue(foes(p).size() == 3, "Three foes rise in the ring, got " + foes(p).size());
+            try {
+                if (step(h, p, stage[0])) return;
+            } catch (RuntimeException e) {
+                broke[0] = e;
+                throw e;
+            }
+            stage[0]++;
+            h.fail("on to stage " + stage[0]);
+        });
+    }
+
+    /** The whole island, or a test player's foes would stand in chunks that never tick. */
+    private static void keepLoaded(ServerPlayer p, boolean on) {
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++)
+            p.server.overworld().setChunkForced((SPOT.getX() >> 4) + x, (SPOT.getZ() >> 4) + z, on);
+    }
+
+    private static List<Mob> foes(ServerPlayer p) {
+        return p.serverLevel().getEntitiesOfClass(Mob.class, new AABB(p.blockPosition()).inflate(60),
+                m -> m.isAlive() && m.hasCustomName() && "Training Foe".equals(m.getCustomName().getString()));
+    }
+
+    /** One stretch of the walk. True after the last. */
+    private static boolean step(GameTestHelper h, ServerPlayer p, int stage) {
+        var level = p.server.overworld();
+        var places = QuestPlaces.of(p.server);
+        switch (stage) {
+            case 0 -> {
                 h.assertTrue(TrainingGrounds.stands(p.server), "The grounds stand");
                 var home = h.absolutePos(new BlockPos(3, 2, 3));
                 go(p, home);
@@ -111,16 +141,13 @@ public class TrainingGroundsTests {
                 Quests.onAction(p, "charge_mana");
                 handIn(h, p, "guild_trainer");
                 Quests.check(p, Step43Tests.quest("how_it_works/real_fight"));
-                h.fail("now the fight");
             }
-            if (stage[0] == 1) {
-                stage[0] = 2;
+            case 1 -> {
                 walk(h, p, "real_fight", "training_ring", "Sparring Ring");
                 Quests.check(p, Step43Tests.quest("how_it_works/real_fight"));
-                var foes = level.getEntitiesOfClass(Mob.class, new AABB(p.blockPosition()).inflate(12),
-                        m -> m.isAlive() && m.hasCustomName() && "Training Foe".equals(m.getCustomName().getString()));
-                h.assertTrue(foes.size() == 3, "Three foes rise in the ring, got " + foes.size());
-                foes.forEach(Entity::kill);
+            }
+            case 2 -> {
+                foes(p).forEach(Entity::kill);
                 handIn(h, p, "guild_trainer");
                 walk(h, p, "dress_for_the_job", "training_armoury", "Great Helmet");
                 Quests.onAction(p, "wear_armour");
@@ -131,12 +158,16 @@ public class TrainingGroundsTests {
                 handIn(h, p, "guild_master");
                 h.assertTrue(Quests.done(p, Quests.LAST_LESSON), "The Guild Master in the Library ends the tutorial");
                 run(p, "fc quest setup undo training_grounds", 2);
-                h.fail("now the undo");
             }
-            h.assertFalse(TrainingGrounds.stands(p.server), "Undo takes the stops back");
-            h.assertTrue(Quests.unplaced(p, "guild_trainer") && Quests.unplaced(p, "guild_master"), "and every trainer");
-            h.assertTrue(level.getEntitiesOfClass(QuestNpc.class, new AABB(SPOT.atY(63)).inflate(70)).isEmpty(), "who leave");
-            p.discard();
-        });
+            default -> {
+                h.assertFalse(TrainingGrounds.stands(p.server), "Undo takes the stops back");
+                h.assertTrue(Quests.unplaced(p, "guild_trainer") && Quests.unplaced(p, "guild_master"), "and every trainer");
+                h.assertTrue(level.getEntitiesOfClass(QuestNpc.class, new AABB(SPOT.atY(-55)).inflate(70)).isEmpty(), "who leave");
+                keepLoaded(p, false);
+                p.discard();
+                return true;
+            }
+        }
+        return false;
     }
 }
