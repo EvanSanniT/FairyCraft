@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 final class StarlightAura {
     private StarlightAura() {}
 
-    private record Queued(Vec3 feet, int id, float age, int seed) {}
+    private record Queued(Vec3 feet, int id, float age, int seed, float alpha) {}
 
     private static final List<Queued> QUEUE = new ArrayList<>();
     private static final RenderType[] LAYERS = new RenderType[StarlightModels.IDS.length];
@@ -36,7 +36,13 @@ final class StarlightAura {
 
     /** Queues a keeper's aura: feet relative to the camera, Lineup 1 model id, age in ticks, a per-entity seed. */
     static void queue(Vec3 feet, int id, double age, int seed) {
-        if (id >= 0 && id < LAYERS.length && feet.lengthSqr() < 1024) QUEUE.add(new Queued(feet, id, (float) age, seed));
+        queue(feet, id, age, seed, 1f);
+    }
+
+    /** The same, faded by {@code alpha} as a summoned spirit comes and goes. */
+    static void queue(Vec3 feet, int id, double age, int seed, float alpha) {
+        if (id >= 0 && id < LAYERS.length && feet.lengthSqr() < 1024)
+            QUEUE.add(new Queued(feet, id, (float) age, seed, alpha));
     }
 
     private static RenderType layer(int id) {
@@ -62,7 +68,7 @@ final class StarlightAura {
             pose.pushPose();
             pose.translate(q.feet().x, q.feet().y, q.feet().z);
             emit(pose, buffers.getBuffer(layer(q.id())), q.id(), q.age(), q.seed(), yaw, pitch, q.feet().lengthSqr(),
-                    0, reduced);
+                    0, reduced, q.alpha());
             pose.popPose();
         }
         QUEUE.clear();
@@ -70,9 +76,9 @@ final class StarlightAura {
     }
 
     private static void emit(PoseStack ps, VertexConsumer v, int i, float age, int seed, float yaw, float pitch,
-                             double d2, float flash, boolean reduced) {
+                             double d2, float flash, boolean reduced, float alpha) {
         float h = HEIGHT[i], r = SPAN[i], t = age * .05f + (seed & 255) * .43f;
-        float fade = Math.clamp((float) ((1024 - d2) / 448), 0f, 1f);
+        float fade = alpha * Math.clamp((float) ((1024 - d2) / 448), 0f, 1f);
         float pulse = Math.clamp(flash, 0f, 1f), wave = (float) Math.sin(t * 2);
         boolean near = !reduced && d2 < 324;
         ps.pushPose();

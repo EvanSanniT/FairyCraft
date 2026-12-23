@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxMesh;
 import com.arcaneguilds.magic.client.fx.FxPose;
@@ -10,6 +11,7 @@ import com.arcaneguilds.magic.client.fx.Materials.Tile;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.StarlightFx;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -112,28 +114,18 @@ final class SpiritFx {
             motes(c);
             return;
         }
+        int star = StarlightFx.id(spirit);
+        if (star >= 0) {                        // the sixteen Starlight bodies, shared with the Spirit World's Keepers
+            StarlightFx.draw(c, feet.x, feet.y, feet.z, yawDeg, age, star, attack, feet.length() < FxBudget.FULL_DETAIL,
+                    1, walkPos, AMT, alpha, hurt);
+            return;
+        }
         S = scale(spirit);
         frame(feet, yawDeg, S);
         switch (spirit) {
-            case "leo" -> leo(c);
-            case "aries" -> aries(c);
-            case "aquarius" -> aquarius(c);
-            case "gemini" -> gemini(c);
-            case "capricorn" -> capricorn(c);
-            case "taurus" -> taurus(c);
-            case "cancer" -> cancer(c);
-            case "virgo" -> virgo(c);
-            case "libra" -> libra(c);
-            case "scorpio" -> scorpio(c);
-            case "sagittarius" -> sagittarius(c);
-            case "pisces" -> pisces(c);
             case "plue" -> plue(c);
-            case "lyra" -> lyra(c);
-            case "horologium" -> horologium(c);
             case "crux" -> crux(c);
-            case "pyxis" -> pyxis(c);
             case "caelum" -> caelum(c);
-            case "ophiuchus" -> ophiuchus(c);
             case "corvus" -> corvus(c);
             case "lepus" -> lepus(c);
             case "delphinus" -> delphinus(c);
@@ -175,353 +167,6 @@ final class SpiritFx {
     }
 
     // ---------------------------------------------------------------- the twelve Zodiac spirits
-
-    /** The Lion: a lion-headed knight in a long navy coat, gold pauldrons, fists wrapped in light. */
-    private static void leo(FxCanvas c) {
-        Material coat = m(Tile.BROCADE, 0x23284A), trim = GOLD, fur = m(Tile.FLEECE, 0xE9A23B),
-                pelt = m(Tile.FUR, 0xD9A55A);
-        legs(c, m(Tile.SILK, 0x1C1F38), m(Tile.STEEL, 0x3A3550), .93, .12, .085);
-        torso(c, coat, trim, 1.15, .95, 1.55);
-        for (int s = -1; s <= 1; s += 2) panel(c, coat, s * .14, 1.0, -.08, s * .12, -1, -.25, .78, .24);   // coat tails
-        pauldrons(c, trim, 1.55, .36);
-        restHands(1.55, .36);
-        arms(c, coat, pelt, 1.55, .36, .085);
-        for (double[] h : new double[][] {LH, RH}) {
-            gball(c, h[0], h[1], h[2], .13, .55f, 0xFFD35A);
-            gball(c, h[0], h[1], h[2], .07, 1f, 0xFFF4C0);
-        }
-        neckHead(1.55, .26);
-        // Lion head: muzzle, ears, a great mane of spikes round the face.
-        blob(c, pelt, HEAD[0], HEAD[1], HEAD[2], .17, .19, .17, 0, 0, 1);
-        blob(c, pelt, HEAD[0], HEAD[1] - .07, HEAD[2] + .15, .1, .08, .09, 0, 0, 1);
-        blob(c, DARK, HEAD[0], HEAD[1] - .02, HEAD[2] + .23, .035, .025, .02, 0, 0, 1);
-        for (int k = 0; k < 14; k++) {
-            double a = k * Math.PI * 2 / 14;
-            double dx = Math.cos(a), dy = Math.sin(a);
-            spike(c, fur, HEAD[0] + dx * .13, HEAD[1] + dy * .14, HEAD[2] - .04, dx, dy - .15, -.55, .3, .06);
-        }
-        for (int s = -1; s <= 1; s += 2) blob(c, pelt, s * .12, HEAD[1] + .17, HEAD[2] + .02, .045, .05, .025, 0, 0, 1);
-        eyes(c, .07, .05, .155, EYE);
-        chestStar(c, 1.42, .2);
-    }
-
-    /** The Ram: a shepherdess in a fleece capelet and long dress, curled horns, a crook, wool cloud at her feet. */
-    private static void aries(FxCanvas c) {
-        Material wool = m(Tile.FLEECE, 0xF7EEE4), dress = m(Tile.SILK, 0xF4B7C8), hair = m(Tile.FLEECE, 0xF6CFD9);
-        robe(c, dress, GOLD, 1.0, .5);
-        torso(c, dress, GOLD, .95, 1.0, 1.52);
-        blob(c, wool, 0, 1.52, .0, .34, .13, .26, 0, .2, 1);                                    // capelet
-        for (int k = 0; k < 7; k++) {
-            double a = k * Math.PI * 2 / 7 + AGE * .01;
-            blob(c, wool, Math.cos(a) * .55, .14 + .04 * Math.sin(AGE * .08 + k), Math.sin(a) * .55, .16, .11, .16, 0, 1, 0);
-        }
-        restHands(1.52, .3);
-        LH[0] = -.34; LH[1] = 1.15; LH[2] = .28;                                               // the crook hand
-        arms(c, dress, SKIN, 1.52, .3, .065);
-        cap(c, m(Tile.EARTH, 0x9A6B3E), new double[] {-.36, .1, .3}, new double[] {-.34, 1.95, .3}, .028);
-        crook(c, -.34, 1.95, .3);
-        neckHead(1.52, .25);
-        face(c, SKIN, .15);
-        hairLong(c, hair, .15, .55);
-        for (int s = -1; s <= 1; s += 2) ramHorn(c, s, HEAD[1], HEAD[2], m(Tile.BONE, 0xE8D7BC));
-        eyes(c, .055, .02, .14, EYE);
-        chestStar(c, 1.36, .16);
-    }
-
-    /** The Water-Bearer: a robed figure whose hem becomes a turning column of water, an urn pouring at her shoulder. */
-    private static void aquarius(FxCanvas c) {
-        Material robeM = m(Tile.SILK, 0x2E7CA8), over = m(Tile.BROCADE, 0x6FC3D9), hair = m(Tile.SILK, 0x2B5FA0),
-                water = Materials.WATER, urn = m(Tile.FILIGREE, 0xC9A14A);
-        double h = .25 + .05 * Math.sin(AGE * .06);
-        for (int k = 0; k < 6; k++) {                                                          // the water column
-            double t = k / 5.0, a = AGE * .12 + k * 1.1;
-            blob(c, water, Math.cos(a) * .06, h * .2 + t * (.9 + h * .6), Math.sin(a) * .06, .3 - t * .08, .17, .3 - t * .08,
-                    Math.sin(a) * .3, 1, Math.cos(a) * .3);
-        }
-        hem(c, .06, .55 + .05 * Math.sin(AGE * .1), .12, 0x9AE8F7, .6f * ALPHA);
-        torso(c, robeM, GOLD, .95, 1.02 + h * .5, 1.55 + h * .5);
-        double sy = 1.55 + h * .5;
-        for (int s = -1; s <= 1; s += 2) panel(c, over, s * .17, sy, .16, s * .12, -1, .1, .6, .2);
-        restHands(sy, .3);
-        RH[0] = .34; RH[1] = sy + .3; RH[2] = -.02;                                            // steadying the urn
-        if (ATT > 0) { RH[1] = sy + .3 - .2 * Math.sin(ATT * Math.PI); RH[2] = .25 * Math.sin(ATT * Math.PI); }
-        arms(c, robeM, SKIN, sy, .3, .065);
-        // The urn on her right shoulder, tipped forward, pouring a ribbon of water.
-        double ux = .38, uy = sy + .42, uz = .0;
-        blob(c, urn, ux, uy, uz, .17, .2, .17, .3, .2, 1);
-        gring(c, ux + .05, uy + .12, uz + .1, .1, .02, GOLD_RGB, 1f, .3, .6, .7);
-        for (int k = 0; k < 8; k++) {
-            double t = k / 7.0, wob = .04 * Math.sin(AGE * .3 - k);
-            gball(c, ux + .12 + t * .12 + wob, uy + .05 - t * t * 1.0, uz + .2 + t * .7, .07 - t * .02, .7f, 0x7CCBFF);
-        }
-        neckHead(sy, .25);
-        face(c, SKIN, .15);
-        hairLong(c, hair, .15, .7);
-        for (int k = 0; k < 3; k++) gball(c, -.12 + k * .12, HEAD[1] + .16, HEAD[2] + .05, .025, 1f, 0x9AE8F7);
-        eyes(c, .055, .02, .14, EYE);
-        chestStar(c, sy - .14, .16);
-    }
-
-    /** The Twins: two small star sprites, gold and silver, circling each other hand in hand. */
-    private static void gemini(FxCanvas c) {
-        double spin = AGE * .05;
-        double ox = FR.ox, oy = FR.oy, oz = FR.oz;
-        double[] r = FR.r.clone(), u = FR.u.clone(), f = FR.f.clone();
-        for (int t = 0; t < 2; t++) {
-            double a = spin + t * Math.PI;
-            double px = Math.cos(a) * .42, pz = Math.sin(a) * .42, py = .25 + .1 * Math.sin(AGE * .1 + t * 2);
-            FR.at(px, py, pz, A);
-            FR.set(A[0], A[1], A[2], r, u, f);
-            Material suit = m(Tile.SILK, t == 0 ? 0xF2C14E : 0x9DB8E8), trim = t == 0 ? m(Tile.FILIGREE, 0xFFF0B0) : STEELM;
-            robe(c, suit, trim, .62, .38);
-            torso(c, suit, trim, .7, .65, 1.05);
-            restHands(1.05, .22);
-            (t == 0 ? RH : LH)[0] = (t == 0 ? 1 : -1) * .3;
-            arms(c, suit, SKIN, 1.05, .22, .05);
-            neckHead(1.05, .22);
-            face(c, SKIN, .16);
-            for (int k = 0; k < 5; k++) {                                                      // star crown
-                double b = k * Math.PI * 2 / 5 + AGE * .02;
-                spike(c, trim, HEAD[0] + Math.cos(b) * .1, HEAD[1] + .12, HEAD[2] + Math.sin(b) * .1,
-                        Math.cos(b) * .5, 1, Math.sin(b) * .5, .14, .03);
-            }
-            eyes(c, .055, .02, .15, t == 0 ? 0xFFE08A : 0xBFD8FF);
-            FR.set(ox, oy, oz, r, u, f);
-        }
-        for (int k = 0; k < 10; k++) {                                                         // the orbit trail
-            double a = spin - k * .18;
-            gball(c, Math.cos(a) * .42, .7, Math.sin(a) * .42, .03, .5f * (1 - k / 10f), STARLIGHT);
-        }
-    }
-
-    /** The Sea-Goat: a goat-headed fighter whose legs end in a curling fish tail; he swims through the air. */
-    private static void capricorn(FxCanvas c) {
-        Material hide = m(Tile.FUR, 0x6D6A5E), scales = m(Tile.SCALES, 0x2F7D74), vest = m(Tile.BROCADE, 0x1E2A2A);
-        double h = .35 + .06 * Math.sin(AGE * .07);
-        double[] prev = {0, 1.0 + h, -.02};
-        for (int k = 1; k <= 6; k++) {                                                         // the tail, curling back
-            double t = k / 6.0, sw = .25 * Math.sin(AGE * .12 - k * .7) * (.4 + t);
-            double[] p = {sw, 1.0 + h - t * .75 + t * t * .55, -t * .75};
-            cap(c, scales, prev, p, .2 - t * .14);
-            prev = p;
-        }
-        fin(c, scales, prev[0], prev[1], prev[2], .28);
-        torso(c, vest, GOLD, 1.1, 1.05 + h, 1.6 + h);
-        blob(c, hide, 0, 1.45 + h, .08, .24, .17, .12, 0, 0, 1);
-        double sy = 1.6 + h;
-        pauldrons(c, GOLD, sy, .36);
-        restHands(sy, .36);
-        arms(c, vest, hide, sy, .36, .09);
-        for (int s = -1; s <= 1; s += 2) {                                                     // hoof-knuckled fists
-            double[] hd = s < 0 ? LH : RH;
-            blob(c, DARK, hd[0], hd[1] - .03, hd[2] + .03, .08, .05, .08, 0, 0, 1);
-        }
-        neckHead(sy, .24);
-        blob(c, hide, HEAD[0], HEAD[1], HEAD[2] + .02, .13, .15, .16, 0, -.3, 1);              // long goat face
-        blob(c, hide, HEAD[0], HEAD[1] - .1, HEAD[2] + .16, .08, .07, .1, 0, -.4, 1);
-        spike(c, m(Tile.FLEECE, 0xDAD3C4), HEAD[0], HEAD[1] - .16, HEAD[2] + .12, 0, -1, .2, .2, .05);   // beard
-        for (int s = -1; s <= 1; s += 2) {
-            spike(c, DARK, s * .08, HEAD[1] + .12, HEAD[2] - .02, s * .25, .65, -.75, .42, .045); // swept horns
-            spike(c, hide, s * .14, HEAD[1] + .03, HEAD[2] - .02, s, .1, -.3, .14, .035);       // ears
-        }
-        eyes(c, .065, .03, .14, EYE);
-        chestStar(c, sy - .15, .21);
-    }
-
-    /** The Bull: a towering horned warrior in black-and-white hide with a gold nose ring and a double axe. */
-    private static void taurus(FxCanvas c) {
-        Material hide = m(Tile.FUR, 0xEEE8DC), patch = m(Tile.FUR, 0x2B2626), belt = m(Tile.EARTH, 0x6B4A2E);
-        legs(c, patch, DARK, .9, .15, .12);
-        torso(c, hide, GOLD, 1.45, .92, 1.6);
-        blob(c, patch, .12, 1.3, .14, .14, .16, .08, 0, 0, 1);
-        blob(c, patch, -.18, 1.05, .12, .1, .1, .07, 0, 0, 1);
-        hem(c, .95, .32, .07, 0x6B4A2E, ALPHA);
-        restHands(1.6, .46);
-        // Both hands on the haft, raised high on a swing.
-        double lift = Math.sin(ATT * Math.PI);
-        RH[0] = .3; RH[1] = 1.2 + lift * .7; RH[2] = .35 + lift * .2;
-        LH[0] = .05; LH[1] = 1.05 + lift * .55; LH[2] = .38 + lift * .15;
-        arms(c, hide, hide, 1.6, .46, .12);
-        double[] top = {RH[0] - .05, RH[1] + .65 - lift * .2, RH[2] - .25 + lift * .45};
-        double[] low = {LH[0] - .05, LH[1] - .45, LH[2] + .1};
-        cap(c, belt, low, top, .04);
-        for (int s = -1; s <= 1; s += 2)                                                       // double axe head
-            panel(c, STEELM, top[0], top[1] - .05, top[2], s * 1, .15, 0, .38, .45);
-        neckHead(1.6, .26);
-        blob(c, hide, HEAD[0], HEAD[1], HEAD[2] + .04, .2, .18, .18, 0, 0, 1);
-        blob(c, patch, HEAD[0], HEAD[1] - .06, HEAD[2] + .2, .13, .09, .07, 0, 0, 1);         // muzzle
-        gring(c, HEAD[0], HEAD[1] - .12, HEAD[2] + .26, .045, .012, GOLD_RGB, 1f, 0, 1, 0);
-        for (int s = -1; s <= 1; s += 2) {
-            cap(c, HORNS, new double[] {s * .16, HEAD[1] + .12, HEAD[2]}, new double[] {s * .36, HEAD[1] + .18, HEAD[2] + .06}, .055);
-            spike(c, HORNS, s * .36, HEAD[1] + .18, HEAD[2] + .06, s * .2, .8, .5, .2, .03);
-        }
-        eyes(c, .085, .04, .19, EYE);
-        chestStar(c, 1.42, .26);
-    }
-
-    /** The Crab: a knight in red shell plate, a crab helm with eye stalks, pincer gauntlets, legs folded on its back. */
-    private static void cancer(FxCanvas c) {
-        Material shell = m(Tile.CHITIN, 0xC8462F), pale = m(Tile.CHITIN, 0xF1C39A), under = m(Tile.SILK, 0x3A2430);
-        legs(c, under, shell, .93, .13, .09);
-        torso(c, shell, pale, 1.15, .95, 1.55);
-        blob(c, shell, 0, 1.4, -.12, .36, .26, .2, 0, .2, 1);                                  // carapace back
-        for (int s = -1; s <= 1; s += 2)
-            for (int k = 0; k < 3; k++) {                                                      // folded legs
-                double w = Math.sin(AGE * .1 + k + s) * .1;
-                spike(c, shell, s * .2, 1.45 - k * .12, -.25, s * .9, .3 + w, -.4, .38, .04);
-            }
-        pauldrons(c, shell, 1.55, .38);
-        restHands(1.55, .38);
-        arms(c, shell, shell, 1.55, .38, .09);
-        for (int s = -1; s <= 1; s += 2) {                                                     // pincers
-            double[] hd = s < 0 ? LH : RH;
-            double open = .25 + .2 * Math.sin(AGE * .15 + s) + ATT * .4;
-            blob(c, shell, hd[0], hd[1], hd[2] + .05, .12, .1, .16, 0, 0, 1);
-            spike(c, pale, hd[0], hd[1] + .04, hd[2] + .15, 0, open, 1, .24, .05);
-            spike(c, shell, hd[0], hd[1] - .04, hd[2] + .15, 0, -open * .6, 1, .2, .045);
-        }
-        neckHead(1.55, .24);
-        blob(c, shell, HEAD[0], HEAD[1], HEAD[2], .17, .15, .17, 0, 0, 1);                     // helm
-        blob(c, DARK, HEAD[0], HEAD[1] - .02, HEAD[2] + .14, .12, .04, .04, 0, 0, 1);         // visor slit
-        for (int s = -1; s <= 1; s += 2) {
-            cap(c, shell, new double[] {s * .07, HEAD[1] + .12, HEAD[2] + .06}, new double[] {s * .11, HEAD[1] + .28, HEAD[2] + .1}, .025);
-            gball(c, s * .11, HEAD[1] + .3, HEAD[2] + .1, .04, 1f, EYE);
-        }
-        chestStar(c, 1.42, .21);
-    }
-
-    /** The Maiden: a long white-and-green dress, a flower crown, a sheaf of wheat; she rises from below to strike. */
-    private static void virgo(FxCanvas c) {
-        Material dress = m(Tile.SILK, 0xF4F1EA), sash = m(Tile.SILK, 0x6E9E5A), hair = m(Tile.SILK, 0xC79B5B),
-                wheat = m(Tile.FLEECE, 0xE8C15A);
-        robe(c, dress, m(Tile.SILK, 0x9CC48A), 1.0, .48);
-        torso(c, dress, GOLD, .92, 1.0, 1.52);
-        hem(c, 1.02, .24, .06, 0x6E9E5A, ALPHA);
-        for (int s = -1; s <= 1; s += 2) panel(c, sash, s * .06, 1.0, .2, s * .08, -1, .1, .45, .09);
-        restHands(1.52, .29);
-        LH[0] = -.22; LH[1] = 1.2; LH[2] = .3;
-        arms(c, dress, SKIN, 1.52, .29, .062);
-        for (int k = -2; k <= 2; k++) {                                                        // the sheaf
-            double a = k * .12;
-            cap(c, m(Tile.FLEECE, 0xC9A65A), new double[] {-.24, .95, .32}, new double[] {-.24 + a * .8, 1.6, .32 + a * .3}, .015);
-            blob(c, wheat, -.24 + a * .9, 1.66, .32 + a * .34, .03, .08, .03, a, 1, 0);
-        }
-        neckHead(1.52, .25);
-        face(c, SKIN, .15);
-        hairLong(c, hair, .15, .65);
-        for (int k = 0; k < 8; k++) {                                                          // flower crown
-            double a = k * Math.PI * 2 / 8;
-            gball(c, HEAD[0] + Math.cos(a) * .15, HEAD[1] + .1, HEAD[2] + Math.sin(a) * .15, .035, 1f,
-                    k % 2 == 0 ? 0xF6F2EA : 0xF2A8C0);
-        }
-        eyes(c, .055, .02, .14, EYE);
-        chestStar(c, 1.36, .16);
-    }
-
-    /** The Scales: a blindfolded judge in violet and gold who holds the balance up; the pans swing with the fight. */
-    private static void libra(FxCanvas c) {
-        Material robeM = m(Tile.BROCADE, 0x5A3A82), trim = GOLD, hair = m(Tile.SILK, 0x2A2238);
-        robe(c, robeM, trim, 1.0, .5);
-        torso(c, robeM, trim, 1.0, 1.0, 1.55);
-        for (int s = -1; s <= 1; s += 2) panel(c, trim, s * .1, 1.55, .2, s * .05, -1, .12, 1.4, .05);
-        pauldrons(c, trim, 1.55, .32);
-        restHands(1.55, .32);
-        RH[0] = .4; RH[1] = 1.95; RH[2] = .25;
-        arms(c, robeM, SKIN, 1.55, .32, .07);
-        double tilt = .25 * Math.sin(AGE * .05) + ATT * .4;
-        double[] beam = {RH[0], RH[1] + .15, RH[2]};
-        cap(c, GOLD, new double[] {RH[0], RH[1], RH[2]}, beam, .02);
-        for (int s = -1; s <= 1; s += 2) {
-            double ex = beam[0] + s * .38, ey = beam[1] + s * tilt * .3;
-            cap(c, GOLD, beam, new double[] {ex, ey, beam[2]}, .02);
-            for (int k = -1; k <= 1; k += 2)
-                cap(c, GOLD, new double[] {ex, ey, beam[2]}, new double[] {ex + k * .1, ey - .32, beam[2]}, .008);
-            blob(c, GOLD, ex, ey - .34, beam[2], .14, .03, .14, 0, 1, 0);
-            gball(c, ex, ey - .3, beam[2], .07, .8f, s < 0 ? 0xD7B8FF : 0xFFE6A0);
-        }
-        neckHead(1.55, .25);
-        face(c, SKIN, .15);
-        hairLong(c, hair, .15, .5);
-        blob(c, m(Tile.SILK, 0xF4F1EA), HEAD[0], HEAD[1] + .03, HEAD[2] + .02, .165, .045, .165, 0, 0, 1);  // blindfold
-        for (int s = -1; s <= 1; s += 2) panel(c, m(Tile.SILK, 0xF4F1EA), s * .04, HEAD[1] + .03, HEAD[2] - .15, s * .2, -1, -.4, .3, .05);
-        gball(c, 0, HEAD[1] + .03, HEAD[2] + .17, .04, 1f, EYE);                               // the sight behind the cloth
-        chestStar(c, 1.4, .17);
-    }
-
-    /** The Scorpion: a desert warrior in sand wraps, a segmented tail arched over its head with a glowing sting. */
-    private static void scorpio(FxCanvas c) {
-        Material wrap = m(Tile.SILK, 0xC9A26A), plate = m(Tile.CHITIN, 0x8A3A2A), dark = m(Tile.CHITIN, 0x3A1E1A);
-        legs(c, wrap, dark, .93, .13, .085);
-        torso(c, wrap, plate, 1.05, .95, 1.55);
-        blob(c, plate, 0, 1.4, .1, .26, .17, .1, 0, 0, 1);
-        for (int s = -1; s <= 1; s += 2) panel(c, wrap, s * .1, 1.65, -.1, s * .35, -1, -.3, .8, .2);   // flowing scarf
-        restHands(1.55, .34);
-        if (ATT > 0) { LH[2] += .3 * Math.sin(ATT * Math.PI); LH[1] += .2 * Math.sin(ATT * Math.PI); }
-        arms(c, wrap, wrap, 1.55, .34, .075);
-        double strike = Math.sin(ATT * Math.PI);
-        double[] prev = {0, 1.0, -.2};
-        for (int k = 1; k <= 8; k++) {                                                         // the tail
-            double t = k / 8.0, a = t * Math.PI * (1.05 + strike * .3);
-            double[] p = {.05 * Math.sin(AGE * .1 + k), 1.0 + Math.sin(a) * 1.05,
-                    -.2 - Math.sin(a) * .25 + (1 - Math.cos(a)) * .35 * Math.min(1, t * 2) + strike * t * .3};
-            cap(c, k % 2 == 0 ? plate : dark, prev, p, .09 - t * .04);
-            prev = p;
-        }
-        spike(c, plate, prev[0], prev[1], prev[2], 0, -.4, 1, .25, .05);
-        gball(c, prev[0], prev[1] - .03, prev[2] + .2, .07, .9f, 0xFF7A3A);
-        neckHead(1.55, .24);
-        face(c, m(Tile.PORCELAIN, 0xD9B48E), .15);
-        blob(c, wrap, HEAD[0], HEAD[1] + .03, HEAD[2] - .02, .165, .16, .165, 0, .2, 1);       // head wrap
-        blob(c, wrap, HEAD[0], HEAD[1] - .1, HEAD[2] + .08, .14, .06, .1, 0, 0, 1);            // face veil
-        eyes(c, .055, .03, .145, EYE);
-        chestStar(c, 1.42, .2);
-    }
-
-    /** The Archer: a centaur with a chestnut horse body, a green leather jerkin and a drawn bow. */
-    private static void sagittarius(FxCanvas c) {
-        Material coat = m(Tile.FUR, 0x8A5232), jerkin = m(Tile.BROCADE, 0x3F6A3A), hair = m(Tile.SILK, 0x4A2E1E),
-                tail = m(Tile.FLEECE, 0x3A2416);
-        horse(c, coat, DARK, tail, 1.0, .0, false);
-        // Human torso rising from the horse's shoulders.
-        double by = .95, bz = .35;
-        blob(c, jerkin, 0, by + .35, bz + .05, .25, .28, .18, 0, 1, .2);
-        blob(c, jerkin, 0, by + .62, bz + .08, .3, .2, .19, 0, 1, .1);
-        hem(c, by + .15, .24, .05, GOLD_RGB, ALPHA);
-        double sy = by + .78;
-        // The bow: left arm out front holding it, right hand drawing back to the cheek.
-        double draw = .5 + .5 * Math.sin(ATT * Math.PI);
-        LH[0] = -.08; LH[1] = sy - .02; LH[2] = bz + .65;
-        RH[0] = .1; RH[1] = sy + .02; RH[2] = bz + .65 - .5 * draw;
-        armsAt(c, jerkin, SKIN, sy, .3, .07, bz);
-        double[] top = {LH[0], LH[1] + .55, LH[2] - .12}, bot = {LH[0], LH[1] - .55, LH[2] - .12};
-        cap(c, m(Tile.EARTH, 0x6B4A2E), new double[] {LH[0], LH[1], LH[2] + .04}, top, .025);
-        cap(c, m(Tile.EARTH, 0x6B4A2E), new double[] {LH[0], LH[1], LH[2] + .04}, bot, .025);
-        cap(c, GOLD, top, RH, .006);
-        cap(c, GOLD, bot, RH, .006);
-        cap(c, STEELM, RH, new double[] {LH[0], LH[1], LH[2] + .2}, .012);                    // the arrow
-        gball(c, LH[0], LH[1], LH[2] + .22, .05, .9f, EYE);
-        blob(c, m(Tile.EARTH, 0x6B4A2E), -.12, sy, bz - .2, .07, .3, .07, .3, 1, -.3);         // quiver
-        HEAD[0] = 0; HEAD[1] = sy + .25; HEAD[2] = bz + .1;
-        cap(c, SKIN, new double[] {0, sy, bz + .08}, HEAD, .055);
-        face(c, SKIN, .15);
-        hairShort(c, hair, .15);
-        eyes(c, .055, .02, .14, EYE);
-        chestStar(c, sy - .12, .2 + bz);
-    }
-
-    /** The Fishes: two great fish, one dusk-blue and one pearl, circling each other tied by a ribbon of light. */
-    private static void pisces(FxCanvas c) {
-        for (int t = 0; t < 2; t++) {
-            double a = AGE * .06 + t * Math.PI, rr = .6;
-            double x = Math.cos(a) * rr, z = Math.sin(a) * rr, y = 1.0 + .25 * Math.sin(AGE * .09 + t * 2);
-            fish(c, m(Tile.SCALES, t == 0 ? 0x3C4C9A : 0xEDE6F2), m(Tile.MEMBRANE, t == 0 ? 0x7A8AE8 : 0xF2B8CF),
-                    x, y, z, -Math.sin(a), 0, Math.cos(a), 1.35 + ATT * .2, AGE * .3 + t);
-        }
-        for (int k = 0; k < 9; k++) {
-            double a = AGE * .06 + k * Math.PI / 8;
-            gball(c, Math.cos(a) * .6, 1.0 + .25 * Math.sin(AGE * .09 + k * .7), Math.sin(a) * .6, .025, .6f, 0xF7E6FF);
-        }
-    }
 
     // ---------------------------------------------------------------- Spirit World keepers
 
@@ -972,62 +617,6 @@ final class SpiritFx {
         gball(c, wag * .2, .76, -.35, .06, 1f, STARLIGHT);
     }
 
-    /** The Harp: a bard in sky-blue robes playing a lyre whose strings shine; notes drift up when she strikes. */
-    private static void lyra(FxCanvas c) {
-        Material robeM = m(Tile.SILK, 0x7FB4E6), over = m(Tile.BROCADE, 0xF4F1EA), hair = m(Tile.SILK, 0xF0D07A);
-        robe(c, robeM, GOLD, 1.0, .46);
-        torso(c, over, GOLD, .92, 1.0, 1.52);
-        restHands(1.52, .29);
-        LH[0] = -.16; LH[1] = 1.3; LH[2] = .3;
-        RH[0] = .1; RH[1] = 1.22 + .05 * Math.sin(AGE * .4); RH[2] = .34;
-        arms(c, over, SKIN, 1.52, .29, .062);
-        // The lyre: two curved horns on a base, five strings of light.
-        double lx = -.06, ly = 1.05, lz = .38;
-        blob(c, GOLD, lx, ly, lz, .14, .03, .04, 1, 0, 0);
-        for (int s = -1; s <= 1; s += 2) {
-            cap(c, GOLD, new double[] {lx + s * .12, ly, lz}, new double[] {lx + s * .2, ly + .25, lz}, .02);
-            cap(c, GOLD, new double[] {lx + s * .2, ly + .25, lz}, new double[] {lx + s * .12, ly + .45, lz}, .02);
-        }
-        cap(c, GOLD, new double[] {lx - .14, ly + .42, lz}, new double[] {lx + .14, ly + .42, lz}, .015);
-        for (int k = -2; k <= 2; k++) cap(c, GOLD, new double[] {lx + k * .04, ly + .02, lz}, new double[] {lx + k * .04, ly + .41, lz}, .004);
-        for (int k = 0; k < 4; k++) {
-            double t = ((AGE * .02 + k * .25) % 1.0);
-            gball(c, lx + .3 * Math.sin(t * 6 + k), ly + .5 + t * 1.2, lz, .04, (float) (1 - t), 0xBFE4FF);
-        }
-        neckHead(1.52, .25);
-        face(c, SKIN, .15);
-        hairLong(c, hair, .15, .5);
-        eyes(c, .055, .02, .14, EYE);
-        chestStar(c, 1.36, .16);
-    }
-
-    /** The Clock: a floating pendulum clock with brass arms, its hands turning and its pendulum swinging. */
-    private static void horologium(FxCanvas c) {
-        Material wood = m(Tile.EARTH, 0x6E4426), brass = GOLD, face = m(Tile.PORCELAIN, 0xF6EEDC);
-        double h = .2 + .06 * Math.sin(AGE * .06);
-        slab(c, wood, 0, 1.0 + h, 0, .55, 1.4, .34);
-        blob(c, wood, 0, 1.78 + h, 0, .32, .22, .2, 0, 0, 1);
-        blob(c, face, 0, 1.45 + h, .17, .22, .22, .03, 0, 0, 1);
-        gring(c, 0, 1.45 + h, .18, .23, .02, GOLD_RGB, 1f, 0, 0, 1);
-        double ah = AGE * .02, am = AGE * .2;
-        cap(c, DARK, new double[] {0, 1.45 + h, .21}, new double[] {Math.sin(ah) * .12, 1.45 + h + Math.cos(ah) * .12, .21}, .015);
-        cap(c, DARK, new double[] {0, 1.45 + h, .21}, new double[] {Math.sin(am) * .18, 1.45 + h + Math.cos(am) * .18, .21}, .01);
-        double sw = Math.sin(AGE * .2) * .35;
-        double[] piv = {0, 1.15 + h, .18}, bob = {Math.sin(sw) * .45, 1.15 + h - Math.cos(sw) * .45, .18};
-        cap(c, brass, piv, bob, .012);
-        blob(c, brass, bob[0], bob[1], bob[2], .08, .08, .02, 0, 0, 1);
-        for (int s = -1; s <= 1; s += 2) {
-            double[] sh = {s * .3, 1.45 + h, 0};
-            double reach = s > 0 ? Math.sin(ATT * Math.PI) * .4 : 0;
-            double[] hd = {s * .55, 1.05 + h + reach * .5, .15 + reach};
-            cap(c, brass, sh, hd, .035);
-            blob(c, brass, hd[0], hd[1], hd[2], .06, .06, .06, 0, 0, 1);
-        }
-        gball(c, -.1, 1.82 + h, .19, .035, 1f, EYE);
-        gball(c, .1, 1.82 + h, .19, .035, 1f, EYE);
-        chestStar(c, 1.95 + h, .1);
-    }
-
     /** Sheltering Horologium: full-size wooden grandfather clock standing around the summoner with a clear glass door. */
     private static void horologiumShelter(FxCanvas c) {
         Material wood = m(Tile.EARTH, 0x6E4426), brass = GOLD, face = m(Tile.PORCELAIN, 0xF6EEDC);
@@ -1091,23 +680,6 @@ final class SpiritFx {
         gring(c, 0, 1.45 + h, -.15, .55, .02, GOLD_RGB, .7f, 0, 0, 1);
     }
 
-    /** The Compass: a floating mariner's compass in turning gimbal rings, its needle swinging to the foe. */
-    private static void pyxis(FxCanvas c) {
-        double h = .8 + .08 * Math.sin(AGE * .07);
-        blob(c, GOLD, 0, h, 0, .3, .07, .3, 0, 1, 0);
-        blob(c, m(Tile.PORCELAIN, 0xF6EEDC), 0, h + .05, 0, .26, .02, .26, 0, 1, 0);
-        double needle = Math.sin(AGE * .1) * .3;
-        double nx = Math.sin(needle), nz = Math.cos(needle);
-        spike(c, m(Tile.CHITIN, 0xC8462F), 0, h + .08, 0, nx, 0, nz, .24, .03);
-        spike(c, STEELM, 0, h + .08, 0, -nx, 0, -nz, .24, .03);
-        gring(c, 0, h, 0, .42, .02, GOLD_RGB, 1f, Math.sin(AGE * .04), 0, Math.cos(AGE * .04));
-        gring(c, 0, h, 0, .5, .02, GOLD_RGB, .8f, 0, Math.cos(AGE * .05), Math.sin(AGE * .05));
-        for (int s = -1; s <= 1; s += 2) {                                                     // little wings
-            sheet(c, m(Tile.FEATHERS, 0xF4F1EA), s * .28, h + .05, 0, s, .3 + .3 * Math.sin(AGE * .4), 0, 0, 0, 1, .4, .22);
-        }
-        gball(c, 0, h + .12, 0, .05, 1f, EYE);
-    }
-
     /** The Chisel: a floating star-crystal core ringed by engraver's blades that fly out when it strikes. */
     private static void caelum(FxCanvas c) {
         double h = 1.15 + .08 * Math.sin(AGE * .07);
@@ -1121,37 +693,6 @@ final class SpiritFx {
             blob(c, m(Tile.EARTH, 0x6E4426), x, h, z, .05, .05, .12, -Math.cos(a), 0, -Math.sin(a));
         }
         gring(c, 0, h, 0, .5, .015, GOLD_RGB, .7f, 0, 1, 0);
-    }
-
-    /** The Serpent-Bearer: a hooded healer with a staff and a great serpent coiled about the shoulders. */
-    private static void ophiuchus(FxCanvas c) {
-        Material robeM = m(Tile.SILK, 0x3E5A4A), over = m(Tile.BROCADE, 0x7A8C5A), snake = m(Tile.SCALES, 0x4FA36A),
-                belly = m(Tile.SCALES, 0xE6D28A);
-        robe(c, robeM, GOLD, 1.0, .5);
-        torso(c, over, GOLD, 1.0, 1.0, 1.55);
-        restHands(1.55, .32);
-        LH[0] = -.38; LH[1] = 1.2; LH[2] = .2;
-        arms(c, over, SKIN, 1.55, .32, .07);
-        cap(c, m(Tile.EARTH, 0x8A5A34), new double[] {-.4, .05, .22}, new double[] {-.38, 2.05, .2}, .03);
-        gball(c, -.38, 2.1, .2, .07, 1f, 0x9AF2B0);
-        // The serpent: coils round the shoulders and lifts its head over the right shoulder at the foe.
-        double strike = Math.sin(ATT * Math.PI);
-        double[] prev = null;
-        for (int k = 0; k <= 16; k++) {
-            double t = k / 16.0, a = t * Math.PI * 2.2 + .5;
-            double[] p = t < .8
-                    ? new double[] {Math.cos(a) * .36, 1.5 + t * .15 + .03 * Math.sin(AGE * .2 + k), Math.sin(a) * .26}
-                    : new double[] {.3 + (t - .8) * .5, 1.75 + (t - .8) * 1.2, .1 + (t - .8) * (1.5 + strike * 2.5)};
-            if (prev != null) cap(c, k % 3 == 0 ? belly : snake, prev, p, .07 - t * .02);
-            prev = p;
-        }
-        blob(c, snake, prev[0], prev[1], prev[2] + .05, .07, .05, .1, 0, 0, 1);
-        for (int s = -1; s <= 1; s += 2) gball(c, prev[0] + s * .04, prev[1] + .03, prev[2] + .1, .018, 1f, EYE);
-        neckHead(1.55, .25);
-        face(c, SKIN, .15);
-        blob(c, over, HEAD[0], HEAD[1] + .04, HEAD[2] - .05, .2, .22, .2, 0, .1, 1);            // hood
-        eyes(c, .055, .02, .14, EYE);
-        chestStar(c, 1.4, .17);
     }
 
     /** The Crow: a big black bird with a silver sheen, hovering and diving. */
