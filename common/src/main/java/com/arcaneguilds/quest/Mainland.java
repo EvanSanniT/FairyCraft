@@ -138,15 +138,19 @@ public final class Mainland {
             return here != null ? here.biome() : chunk.getSection(chunk.getSectionIndexFromSectionY(y >> 2)).getNoiseBiome(x & 3, y & 3, z & 3);
         }, level.getChunkSource().randomState().sampler());
         chunk.initializeLightSources();
+        // new hills need a layer of light over them at once for whoever stands near
+        for (int i = chunk.getSectionIndex(SEA); i < chunk.getSectionsCount(); i++)
+            if (!chunk.getSection(i).hasOnlyAir()) level.getLightEngine().updateSectionStatus(net.minecraft.core.SectionPos.of(chunk.getPos(), chunk.getSectionYFromSectionIndex(i)), false);
         chunk.setLightCorrect(false);
         chunk.setUnsaved(true);
     }
 
     /** Whether a block is the mainland's own ground where it was raised, not something built on it since. */
     static boolean earth(ServerLevel level, BlockPos p, BlockState s) {
-        var shape = shape(level.getServer().getResourceManager());
+        var shape = QuestWorld.mainland(level.getServer()) ? shape(level.getServer().getResourceManager()) : null;
         if (shape == null || p.getY() > shape.height(p.getX(), p.getZ())) return false;
         int code = shape.code(p.getX(), p.getZ()), plain = code >= shape.pad ? code - shape.pad : code;
+        if (plain == shape.road || plain == shape.edge) return List.of(plain == shape.road ? ROAD : EDGE).contains(s.getBlock());
         var land = plain > 0 && plain < shape.kinds.length ? WildLands.country(level, shape.kinds[plain]) : null;
         return land != null && (s == land.soil() || List.of(land.ground()).contains(s) || List.of(land.rock()).contains(s));
     }
