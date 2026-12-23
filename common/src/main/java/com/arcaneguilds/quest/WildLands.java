@@ -503,14 +503,12 @@ public final class WildLands {
                 low = Math.min(low, tops[j]);
                 high = Math.max(high, tops[j]);
             }
-            double n = .75 * w.patches.getValue(x / 21.0, z / 21.0) + .4 * w.patches.getValue(x / 5.0, z / 5.0);
             boolean steep = high - low >= 3 && !water;
             var top = water || y <= w.sea - 1 ? land.bed : land.ground;
             for (int d = 0; d <= (steep ? Math.min(12, y - low + 1) : 3); d++) {
                 var old = chunk.getBlockState(p.set(x, y - d, z));
                 if (!earth(old)) break;
-                level.setBlock(p, steep ? land.rock[Math.floorMod(Mth.floor((y - d + 3 * w.patches.getValue(x / 48.0, z / 48.0)) / 2.6), land.rock.length)]
-                        : d > 0 ? land.soil : top[Math.clamp((int) ((n * .62 + .5) * top.length), 0, top.length - 1)], Block.UPDATE_CLIENTS);
+                level.setBlock(p, ground(w, land, top, x, y - d, z, d, steep), Block.UPDATE_CLIENTS);
             }
         }
         var r = RandomSource.create(w.seed ^ c.toLong() * 0x5DEECE66DL);
@@ -530,7 +528,27 @@ public final class WildLands {
         }
     }
 
-    private static int count(double tries, RandomSource r) {
+    /** A biome by name. Null: there is none, or the Overworld isn't one these are made for. */
+    static @Nullable Country country(ServerLevel level, String name) {
+        var w = world(level.getChunkSource().getGenerator());
+        if (w != null) for (var c : w.countries.values()) if (c.name.equals(name)) return c;
+        return null;
+    }
+
+    /** A biome's block at a depth {@code d} below the top: its ground in patches, the soil under it, or layers of rock where it is steep. */
+    static BlockState ground(ServerLevel level, Country land, int x, int y, int z, int d, boolean steep) {
+        var w = world(level.getChunkSource().getGenerator());
+        return w == null ? land.soil : ground(w, land, land.ground, x, y, z, d, steep);
+    }
+
+    private static BlockState ground(World w, Country land, BlockState[] top, int x, int y, int z, int d, boolean steep) {
+        if (steep) return land.rock[Math.floorMod(Mth.floor((y + 3 * w.patches.getValue(x / 48.0, z / 48.0)) / 2.6), land.rock.length)];
+        if (d > 0) return land.soil;
+        double n = .75 * w.patches.getValue(x / 21.0, z / 21.0) + .4 * w.patches.getValue(x / 5.0, z / 5.0);
+        return top[Math.clamp((int) ((n * .62 + .5) * top.length), 0, top.length - 1)];
+    }
+
+    static int count(double tries, RandomSource r) {
         int n = (int) tries;
         return n + (r.nextDouble() < tries - n ? 1 : 0);
     }

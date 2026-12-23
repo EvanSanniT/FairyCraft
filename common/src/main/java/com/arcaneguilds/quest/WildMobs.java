@@ -36,6 +36,8 @@ public final class WildMobs {
 
     /** At most this many of them within {@link #NEAR} blocks of where one would appear. */
     private static final int CROWD = 7, NEAR = 56;
+    /** None within this many blocks of the world spawn: the city is safe from them. */
+    private static final int TOWN = 420;
 
     private static <T extends Mob> RegistrySupplier<EntityType<T>> type(String id, EntityType.EntityFactory<T> factory, float width, float height, float eye) {
         return ModRegistry.ENTITIES.register(id, () -> EntityType.Builder.of(factory, MobCategory.MONSTER).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(id));
@@ -65,6 +67,7 @@ public final class WildMobs {
     private static <T extends Monster> boolean roams(EntityType<T> type, ServerLevelAccessor level, MobSpawnType why, BlockPos at, RandomSource r) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || !Mob.checkMobSpawnRules(type, level, why, at, r)) return false;
         if (why != MobSpawnType.NATURAL) return true;
+        if (at.distSqr(level.getLevel().getSharedSpawnPos().atY(at.getY())) < TOWN * TOWN) return false;
         if (at.getY() < level.getSeaLevel() - 2 || !level.canSeeSky(at) && at.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1) return false;
         if (level.getLevel().isDay() && r.nextInt(3) > 0) return false;
         return level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(NEAR), e -> e instanceof WildBandit || e instanceof WildMage || e instanceof WildVulcan).size() < CROWD;
