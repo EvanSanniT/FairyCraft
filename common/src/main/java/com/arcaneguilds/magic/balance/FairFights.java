@@ -50,7 +50,9 @@ public final class FairFights {
             Map<String, Double> formDials,
             double formPunch,
             double spiritDealt,
-            double spiritPairRest
+            double spiritPairRest,
+            Map<String, Double> pvpDialsPrestige,
+            Map<String, Map<String, Double>> edgeFade
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -72,7 +74,9 @@ public final class FairFights {
                 Map.of(),
                 1,
                 1,
-                1
+                1,
+                Map.of(),
+                Map.of()
         );
 
         public static Settings parse(JsonObject root) {
@@ -97,6 +101,10 @@ public final class FairFights {
             if (ff.has("tank_pierce") && ff.get("tank_pierce").isJsonObject())
                 for (var e : ff.getAsJsonObject("tank_pierce").entrySet())
                     pierce.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 0, 1));
+            var late = new TreeMap<String, Double>();
+            if (ff.has("pvp_dials_prestige") && ff.get("pvp_dials_prestige").isJsonObject())
+                for (var e : ff.getAsJsonObject("pvp_dials_prestige").entrySet())
+                    late.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
             var forms = new TreeMap<String, Double>();
             if (ff.has("form_dials") && ff.get("form_dials").isJsonObject())
                 for (var e : ff.getAsJsonObject("form_dials").entrySet())
@@ -115,23 +123,25 @@ public final class FairFights {
                     intOr(ff, "finisher_floor_ticks", d.finisherFloorTicks),
                     party,
                     Map.copyOf(dials),
-                    edges(ff, "slayer_edges"),
-                    edges(ff, "slayer_edges_prestige"),
+                    edges(ff, "slayer_edges", 1, MAX_EDGE),
+                    edges(ff, "slayer_edges_prestige", 1, MAX_EDGE),
                     Map.copyOf(pierce),
                     Map.copyOf(forms),
                     ff.has("form_punch") ? Math.clamp(ff.get("form_punch").getAsDouble(), MIN_DIAL, 1) : d.formPunch,
                     ff.has("spirit_dealt") ? Math.clamp(ff.get("spirit_dealt").getAsDouble(), MIN_DIAL, 1) : d.spiritDealt,
-                    ff.has("spirit_pair_rest") ? Math.clamp(ff.get("spirit_pair_rest").getAsDouble(), 1, 3) : d.spiritPairRest
+                    ff.has("spirit_pair_rest") ? Math.clamp(ff.get("spirit_pair_rest").getAsDouble(), 1, 3) : d.spiritPairRest,
+                    Map.copyOf(late),
+                    edges(ff, "slayer_edge_fade", 0, 1)
             );
         }
 
-        private static Map<String, Map<String, Double>> edges(JsonObject ff, String key) {
+        private static Map<String, Map<String, Double>> edges(JsonObject ff, String key, double min, double max) {
             var edges = new TreeMap<String, Map<String, Double>>();
             if (ff.has(key) && ff.get(key).isJsonObject())
                 for (var slayer : ff.getAsJsonObject(key).entrySet()) {
                     var against = new TreeMap<String, Double>();
                     for (var e : slayer.getValue().getAsJsonObject().entrySet())
-                        against.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 1, MAX_EDGE));
+                        against.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), min, max));
                     edges.put(slayer.getKey(), Map.copyOf(against));
                 }
             return Map.copyOf(edges);
@@ -179,9 +189,22 @@ public final class FairFights {
         return dialsOff || school == null ? 1 : active.pvpDials().getOrDefault(school, 1.0);
     }
 
+    /**
+     * @param everyStat the mage is at the prestige where every stat fights ({@code Stats.everyStatFights}), so
+     *                  {@code pvp_dials_prestige} counts, for the schools it lists, in place of {@code pvp_dials}
+     */
+    public static double pvpDealt(String school, boolean everyStat) {
+        double plain = pvpDealt(school);
+        return dialsOff || school == null || !everyStat ? plain : active.pvpDialsPrestige().getOrDefault(school, plain);
+    }
+
     /** How much of another player's damage this school takes; see {@link #pvpDealt}. */
     public static double pvpTaken(String school, MagicRole role) {
-        return role == MagicRole.TANK ? 1 : 1 / pvpDealt(school);
+        return pvpTaken(school, role, false);
+    }
+
+    public static double pvpTaken(String school, MagicRole role, boolean everyStat) {
+        return role == MagicRole.TANK ? 1 : 1 / pvpDealt(school, everyStat);
     }
 
     /**
@@ -189,16 +212,22 @@ public final class FairFights {
      * {@code slayer_edges} makes it deal that much more to them and take that much less. 1 for every other pair.
      */
     public static double slayerEdge(String attacker, String victim) {
-        return slayerEdge(attacker, victim, false);
+        return slayerEdge(attacker, victim, false, 1);
     }
 
     /**
      * @param everyStat both mages are at the prestige where every stat fights ({@code Stats.everyStatFights}), so
      *                  {@code slayer_edges_prestige} counts, for the pairs it lists, in place of {@code slayer_edges}
+     * @param level     the lower of the two levels: with {@code everyStat} the edge of the pairs in
+     *                  {@code slayer_edge_fade} shrinks by that share on the way to Level 100
      */
-    public static double slayerEdge(String attacker, String victim, boolean everyStat) {
+    public static double slayerEdge(String attacker, String victim, boolean everyStat, int level) {
         if (dialsOff || attacker == null || victim == null) return 1;
-        return edge(attacker, victim, everyStat) / edge(victim, attacker, everyStat);
+        double edge = edge(attacker, victim, everyStat) / edge(victim, attacker, everyStat);
+        if (!everyStat || edge == 1) return edge;
+        // Strong mages fight for longer and Dragon Force never runs dry, so for some pairs the same edge decides far more.
+        double fade = Math.max(fade(attacker, victim), fade(victim, attacker));
+        return Math.pow(edge, 1 - fade * Math.clamp((level - 1) / 99.0, 0, 1));
     }
 
     /**
@@ -239,6 +268,10 @@ public final class FairFights {
      */
     public static double spiritRest(int out) {
         return dialsOff || out < 2 ? 1 : active.spiritPairRest();
+    }
+
+    private static double fade(String slayer, String prey) {
+        return active.edgeFade().getOrDefault(slayer, Map.of()).getOrDefault(prey, 0.0);
     }
 
     private static double edge(String slayer, String prey, boolean everyStat) {
