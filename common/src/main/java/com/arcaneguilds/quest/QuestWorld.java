@@ -366,7 +366,8 @@ public final class QuestWorld {
         if (shape != null && data.mainland <= shape.rows() + 1) QUEUE.add(new Raise(server.overworld(), shape));
         for (var site : sites.values()) {
             boolean half = data.building.equals(site.name());
-            if (!half && (data.stands.containsKey(site.name()) || site.spots().stream().allMatch(s -> isSet(server, s)))) continue;
+            if (site.spots().isEmpty() && (fiore == null || !fiore.sites().containsKey(site.name()))) continue;   // a road leads nowhere on another map
+            if (!half && (data.stands.containsKey(site.name()) || !site.spots().isEmpty() && site.spots().stream().allMatch(s -> isSet(server, s)))) continue;
             int[] on = shape == null ? null : shape.land().get(site.name()), at = shape == null ? null : shape.sea().get(site.name());
             if (on != null && ashore.containsKey(site.name())) {
                 QUEUE.add(new Build(server.overworld(), ashore.get(site.name()), half ? data.buildingAt : null, new BlockPos(on[0], on[2], on[1]), true, true));
@@ -551,7 +552,7 @@ public final class QuestWorld {
     private static void put(ServerLevel level, String spot, BlockPos at, int radius, int yaw) {
         var server = level.getServer();
         if (spot.startsWith(QuestPlaces.NPC)) {
-            var npc = QuestCatalog.active().npcs().get(spot.substring(QuestPlaces.NPC.length()));
+            var npc = QuestCatalog.active().npcs().get(QuestPlaces.person(spot.substring(QuestPlaces.NPC.length())));
             var e = npc == null ? null : ModRegistry.QUEST_NPC.get().create(level);
             if (e == null) {
                 note("The quest data has no " + spot);
@@ -562,8 +563,9 @@ public final class QuestWorld {
             e.setYBodyRot(yaw);
             e.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.COMMAND, null);
             e.setPerson(npc);
+            if (spot.contains(QuestPlaces.COPY)) e.setSpot(spot.substring(QuestPlaces.NPC.length()));
             level.addFreshEntity(e);
-            QuestPlaces.of(server).noteNpc(npc.id(), level, at);
+            QuestPlaces.of(server).noteNpc(e.spot(), level, at);
         } else QuestPlaces.of(server).set(spot, level.dimension(), at, radius);
         var data = Data.get(server);
         data.ours.put(spot, new Spot(level.dimension(), at));
@@ -581,7 +583,7 @@ public final class QuestWorld {
         var level = server.getLevel(ours.dim);
         if (level != null && spot.startsWith(QuestPlaces.NPC)) {
             String person = spot.substring(QuestPlaces.NPC.length());
-            for (var e : level.getEntitiesOfClass(QuestNpc.class, new AABB(ours.pos).inflate(3), n -> n.person().equals(person))) e.discard();
+            for (var e : level.getEntitiesOfClass(QuestNpc.class, new AABB(ours.pos).inflate(3), n -> n.spot().equals(person))) e.discard();
         }
         if (now != null && now.dimension() == ours.dim && now.pos().closerThan(ours.pos, 3)) QuestPlaces.of(server).remove(spot);
     }
@@ -1160,6 +1162,7 @@ public final class QuestWorld {
         int[] cells, size, origin;
         BlockPos at;
         int i;
+        boolean emptied;
 
         Undo(ServerLevel level, String name, List<String> spots) {
             this.level = level;
@@ -1187,6 +1190,10 @@ public final class QuestWorld {
                 chunks = new Chunks(level, at.getX() + origin[0], at.getZ() + origin[2], at.getX() + origin[0] + size[0] - 1, at.getZ() + origin[2] + size[2] - 1);
             }
             if (!chunks.ready()) return false;
+            if (!emptied) {                                                             // people first, or they fall with the ground and are lost
+                for (String s : spots) forget(level.getServer(), s);
+                emptied = true;
+            }
             var p = new BlockPos.MutableBlockPos();
             for (; i >= 0; i--) {                                                       // from the top, so nothing falls
                 if ((i & 255) == 0 && System.nanoTime() > deadline) return false;
@@ -1195,7 +1202,6 @@ public final class QuestWorld {
                 p.set(at.getX() + origin[0] + x, at.getY() + origin[1] + y, at.getZ() + origin[2] + z);
                 if (level.getBlockState(p) != palette[cells[i]]) level.setBlock(p, palette[cells[i]], PLACE_FLAGS);
             }
-            for (String s : spots) forget(level.getServer(), s);
             data.stands.remove(name);
             if (data.building.equals(name)) data.building = "";
             data.setDirty();

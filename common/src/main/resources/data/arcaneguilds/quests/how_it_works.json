@@ -87,7 +87,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:zombie",
+          "target": "minecraft:husk",
           "count": 3,
           "name": "Training Foe",
           "text": "Defeat 3 training foes ({key:cast} casts, {key:dodge_key} dodges)"

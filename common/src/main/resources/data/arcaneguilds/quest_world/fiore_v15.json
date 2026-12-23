@@ -33,7 +33,9 @@
     "dark_guild_hideout": [530, -740],
     "moonlit_shrine": [-210, 390],
     "wizards_crater": [110, 430],
-    "east_bridge": [273, -27]
+    "east_bridge": [273, -27],
+    "training_grounds": [-320, -95],
+    "west_road": [-278, -28]
   },
   "places": {
     "magnolia_guild_hall": [134, 64, 20, 24],
