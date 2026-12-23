@@ -82,4 +82,6 @@ Win rates at Levels 1 / 50 / 100, 300 duels each:
 ## Measuring it yourself
 
 `BALANCE_TABLE="50:1,100:3" ./gradlew :common:test --tests '*BalanceTableTest'` writes every school's average, worst and best
-fights at those levels and prestiges (`level:prestige`) to `common/build/balance-table.md`. Each one takes about 15 seconds.
+fights at those levels and prestiges (`level:prestige`) to `common/build/balance-table.md`. Each one takes about
+20 seconds. It also lists every school's best and worst loadout, the spells that carry it, and whether 15 more levels or an expert
+player turn its worst fights.

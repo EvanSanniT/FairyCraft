@@ -66,6 +66,8 @@ class BalanceTableTest {
                 .append(" lopsided pairs (over 75%)\n\n| School | Average | Worst fights | Best fights |\n| --- | ---: | --- | --- |\n");
         for (var r : rows) out.append("| ").append(r[1]).append(" | ").append(r[0]).append("% | ").append(r[2]).append(" | ")
                 .append(r[3]).append(" |\n");
+        loadouts(out, catalog, at);
+        hopeless(out, catalog, schools, wins, at, level, duels);
         out.append("\nSlayers and the element they eat (the mage must stay under 48%):\n\n");
         for (int s = 0; s < size; s++) {
             var lost = schools.get(s).lost();
@@ -77,12 +79,49 @@ class BalanceTableTest {
         }
     }
 
+    /** An average hides this: how a school does with its worst and best four spells, and which spells carry it. */
+    private static void loadouts(StringBuilder out, KitCatalog catalog, Fighter.Setup at) {
+        var report = SparringSim.run(catalog, at);
+        out.append("\n| School | Worst loadout | Average | Best loadout | Best four spells |\n| --- | ---: | ---: | ---: | --- |\n");
+        report.schools().stream().sorted(Comparator.comparingDouble(r -> -r.bestWinRate())).forEach(r ->
+                out.append(String.format("| %s | %.0f%% | %.0f%% | %.0f%% | %s |%n", shortId(r.school()), 100 * r.worstWinRate(),
+                        100 * r.avgWinRate(), 100 * r.bestWinRate(),
+                        String.join(", ", r.bestLoadout().stream().map(BalanceTableTest::shortId).toList()))));
+        out.append("\nSpells that carry their school (win rate with it, minus the school's average):\n\n");
+        report.topCauses().stream().limit(20).forEach(c -> out.append(String.format("- %s (%s): %+.0f%n", shortId(c.spell()),
+                shortId(c.school()), 100 * c.liftVsSchool())));
+    }
+
+    /** The fights a school wins under a quarter of the time, and whether 15 more levels or an expert player turn them. */
+    private static void hopeless(StringBuilder out, KitCatalog catalog, List<SchoolDef> schools, double[][] wins,
+                                 Fighter.Setup at, int level, int duels) {
+        var higher = Fighter.Setup.at(Math.min(100, level + 15)).withPrestige(at.prestige());
+        var expert = at.withSkill(Fighter.Skill.EXPERT);
+        int size = schools.size();
+        var lines = IntStream.range(0, size * size).parallel().filter(k -> k / size != k % size && wins[k / size][k % size] < 0.25)
+                .mapToObj(k -> {
+                    var me = schools.get(k / size);
+                    var foe = schools.get(k % size);
+                    double up = SparringSim.winRate(catalog, me, higher, foe, at, duels);
+                    double better = SparringSim.winRate(catalog, me, expert, foe, at, duels);
+                    return String.format("| %s v %s | %.0f%% | %.0f%% | %.0f%% |%s%n", name(me), name(foe),
+                            100 * wins[k / size][k % size], 100 * up, 100 * better, up < 0.5 && better < 0.5 ? " **hopeless**" : "");
+                }).toList();
+        out.append("\n| Fights under 25% | Even | ").append(higher.level() == level ? "same level" : "15 levels higher")
+                .append(" | Expert player |\n| --- | ---: | ---: | ---: |\n");
+        lines.forEach(out::append);
+    }
+
+    private static String shortId(String id) {
+        return id.substring(id.indexOf(':') + 1);
+    }
+
     private static String list(List<SchoolDef> schools, double[] wins, List<Integer> foes) {
         return String.join(", ", foes.stream().map(b -> name(schools.get(b)) + " " + Math.round(100 * wins[b])).toList());
     }
 
     private static String name(SchoolDef school) {
-        return school.id().substring(school.id().indexOf(':') + 1);
+        return shortId(school.id());
     }
 
     private static String mainElement(KitCatalog catalog, SchoolDef school) {
