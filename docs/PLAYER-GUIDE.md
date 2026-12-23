@@ -17,6 +17,11 @@ New here? This page takes you from download to your first guild. In the game, `/
 4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
 5. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
+## Where you can build
+
+- **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything.
+- **The wilds** start where Fiore ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
+
 ## Keys
 
 These are the defaults. Change them in **Options → Controls**; `/guide magic` always shows your own.
