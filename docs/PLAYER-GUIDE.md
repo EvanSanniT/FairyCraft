@@ -44,6 +44,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 - **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/guild invite <player>`; a guild holds up to 15.
 - **Work together:** a Guild Request Board has three delivery jobs every Minecraft day, plus a defense fight. No board nearby? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
 - **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
+- **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
 
 ## Earning Jewels
 

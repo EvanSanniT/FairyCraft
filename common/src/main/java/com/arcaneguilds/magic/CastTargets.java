@@ -39,7 +39,8 @@ final class CastTargets {
         }
         return !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
                 && !(e instanceof net.minecraft.world.entity.npc.Npc)
-                && !e.isInvulnerable();
+                && !e.isInvulnerable()
+                && com.arcaneguilds.quest.QuestFoes.mayFight(p, e);               // another player's quest foe
     }
 
     /** The foes a cast may hit: at most {@code maxTargets}, the nearest to the caster first. */

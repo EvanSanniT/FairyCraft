@@ -3,88 +3,302 @@
   "kind": "story",
   "order": 4,
   "rating": 43,
-  "requires": ["eisenwald"],
+  "requires": [
+    "eisenwald"
+  ],
   "summary": "A forbidden S-class request pulls you across fogbound waters to an island cursed by a purple moon and a frozen demon.",
   "quests": [
     {
-      "id": "forbidden_s_class_job", "title": "The Unsanctioned Crossing", "giver": "island_boatman", "turn_in": "island_boatman",
+      "id": "forbidden_s_class_job",
+      "title": "The Unsanctioned Crossing",
+      "giver": "island_boatman",
+      "turn_in": "island_boatman",
       "summary": "Meet the boatman waiting at the docks for the forbidden voyage to Galuna Island.",
       "start": "Nobody takes an S-class flyer without permission—but if you're set on Galuna, grab rations and board before the fog closes.",
       "done": "We're through the squall. The pier ahead belongs to Galuna Island. Watch yourself once the moon rises.",
-      "x": 0, "y": 1, "size": 1,
-      "tasks": [{"type": "collect", "target": "minecraft:cooked_beef", "count": 4, "text": "Pack 4 cooked beef for the voyage"},
-                {"type": "reach", "target": "galuna_shore", "text": "Land on Galuna Island's shore"}],
-      "rewards": {"jewel": 34500}
+      "x": 0,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:cooked_beef",
+          "count": 4,
+          "text": "Pack 4 cooked beef for the voyage"
+        },
+        {
+          "type": "reach",
+          "target": "galuna_shore",
+          "text": "Land on Galuna Island's shore"
+        }
+      ],
+      "rewards": {
+        "jewel": 22500
+      }
     },
     {
-      "id": "village_under_the_moon", "title": "Village Under the Purple Moon", "giver": "island_boatman", "turn_in": "galuna_village_chief",
-      "requires": ["forbidden_s_class_job"],
+      "id": "village_under_the_moon",
+      "title": "Village Under the Purple Moon",
+      "giver": "island_boatman",
+      "turn_in": "galuna_village_chief",
+      "requires": [
+        "forbidden_s_class_job"
+      ],
       "summary": "Follow the island path inland and meet the village chief before nightfall.",
       "start": "Head past the ruined gate and speak with the elder. He'll tell you what the purple moon does to them.",
       "done": "Every night the moon turns purple and twists our bodies. Someone is dripping moonlight into the old temple below.",
-      "x": 1, "y": 0, "size": 1,
-      "tasks": [{"type": "reach", "target": "galuna_village", "text": "Reach Galuna Village"},
-                {"type": "talk", "target": "galuna_village_chief", "text": "Speak to the Galuna Village Chief"}],
-      "rewards": {"jewel": 35000}
+      "x": 1,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "galuna_village",
+          "text": "Reach Galuna Village"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 1,
+          "name": "Giant Temple Rat",
+          "role": "miniboss",
+          "at": "galuna_village",
+          "scale": 1.7,
+          "tint": "40E0D0",
+          "style": "rat",
+          "text": "Defeat the Giant Temple Rat",
+          "look": "giant_temple_rat"
+        },
+        {
+          "type": "talk",
+          "target": "galuna_village_chief",
+          "text": "Speak to the Galuna Village Chief"
+        }
+      ],
+      "rewards": {
+        "jewel": 30000
+      }
     },
     {
-      "id": "ruins_of_the_moon_drip", "title": "Ruins of the Moon-Drip", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
-      "requires": ["village_under_the_moon"],
+      "id": "ruins_of_the_moon_drip",
+      "title": "Ruins of the Moon-Drip",
+      "giver": "galuna_village_chief",
+      "turn_in": "galuna_village_chief",
+      "requires": [
+        "village_under_the_moon"
+      ],
       "summary": "Infiltrate the temple ruins and sabotage the cultists channeling the Moon-Drip ceremony.",
       "start": "They gather inside the temple crater each night to melt the ice sealing an ancient demon. Break their circle!",
       "done": "You stopped that chant—wait. They sent raiders straight toward the village walls!",
-      "x": 2, "y": 1, "size": 2,
-      "tasks": [{"type": "reach", "target": "galuna_temple", "text": "Enter the Moon-Drip temple ruins"},
-                {"type": "defeat", "target": "minecraft:skeleton", "count": 4, "name": "Moon-Drip Acolyte", "at": "galuna_temple",
-                 "text": "Defeat the Moon-Drip acolytes"},
-                {"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Moon-Drip Cultist", "role": "miniboss",
-                 "at": "galuna_temple", "text": "Defeat the Moon-Drip Cultist"}],
-      "rewards": {"jewel": 35500, "cache": "uncommon"}
+      "x": 2,
+      "y": 1,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "galuna_temple",
+          "text": "Enter the Moon-Drip temple ruins"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 4,
+          "name": "Moon-Drip Acolyte",
+          "at": "galuna_temple",
+          "text": "Defeat the Moon-Drip acolytes",
+          "look": "cult_raider",
+          "extra": "hood"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Moon-Drip Cultist",
+          "role": "miniboss",
+          "at": "galuna_temple",
+          "text": "Defeat the Moon-Drip Cultist",
+          "look": "moon_drip_cultist",
+          "extra": "hood,staff",
+          "style": "dark_demon"
+        }
+      ],
+      "rewards": {
+        "jewel": 31000,
+        "cache": "uncommon"
+      }
     },
     {
-      "id": "defend_the_village", "title": "Defend the Village", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
-      "requires": ["ruins_of_the_moon_drip"],
+      "id": "defend_the_village",
+      "title": "Defend the Village",
+      "giver": "galuna_village_chief",
+      "turn_in": "galuna_village_chief",
+      "requires": [
+        "ruins_of_the_moon_drip"
+      ],
       "summary": "Protect Galuna Village from the cult's retaliatory attack.",
       "start": "Hold the village gate! A scaled warrior leads their raiders out of the jungle!",
       "done": "The villagers are safe—for now. But the temple beam just flared bright purple.",
-      "x": 3, "y": 0, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Cult Raider", "at": "galuna_village",
-                 "text": "Repel the cult raiders"},
-                {"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Scaled Island Warrior", "role": "miniboss",
-                 "at": "galuna_village", "text": "Defeat the Scaled Island Warrior"}],
-      "rewards": {"jewel": 36000, "cache": "rare"}
+      "x": 3,
+      "y": 0,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 4,
+          "name": "Cult Raider",
+          "at": "galuna_village",
+          "text": "Repel the cult raiders",
+          "look": "cult_raider",
+          "extra": "hood"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Scaled Island Warrior",
+          "role": "miniboss",
+          "at": "galuna_village",
+          "text": "Defeat the Scaled Island Warrior",
+          "look": "island_warrior",
+          "extra": "horns,sword",
+          "style": "sword"
+        }
+      ],
+      "rewards": {
+        "jewel": 30500,
+        "cache": "rare"
+      }
     },
     {
-      "id": "stop_the_revival", "title": "Race the Revival", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
-      "requires": ["defend_the_village"],
+      "id": "stop_the_revival",
+      "title": "Race the Revival",
+      "giver": "galuna_village_chief",
+      "turn_in": "galuna_village_chief",
+      "requires": [
+        "defend_the_village"
+      ],
       "summary": "Race back to the temple crater and disrupt the Moon-Drip magic before the seal melts completely.",
       "start": "Hurry! If the ice breaks, nothing on this island survives the night!",
       "done": "Too late—the ice shell just split open! Brace yourself!",
-      "x": 4, "y": 1, "size": 1,
-      "tasks": [{"type": "reach", "target": "galuna_temple", "text": "Race back to the temple crater"},
-                {"type": "hit", "count": 10, "text": "Disrupt the Moon-Drip circle (10 spell hits)"}],
-      "rewards": {"jewel": 36000}
+      "x": 4,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "galuna_temple",
+          "text": "Race back to the temple crater"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Rival Ice Mage",
+          "role": "miniboss",
+          "at": "galuna_temple",
+          "scale": 1.2,
+          "tint": "7DD3FC",
+          "style": "ice",
+          "text": "Defeat the Rival Ice Mage",
+          "look": "rival_ice_mage",
+          "extra": "cape"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Masked Time Mage",
+          "role": "miniboss",
+          "at": "galuna_temple",
+          "scale": 1.2,
+          "tint": "A855F7",
+          "style": "time",
+          "text": "Defeat the Masked Time Mage",
+          "look": "masked_time_mage",
+          "extra": "hood,cape"
+        },
+        {
+          "type": "hit",
+          "count": 10,
+          "text": "Disrupt the Moon-Drip circle (10 spell hits)"
+        }
+      ],
+      "rewards": {
+        "jewel": 32000
+      }
     },
     {
-      "id": "the_ice_demon", "title": "The Ice Demon", "giver": "galuna_village_chief", "turn_in": "galuna_village_chief",
-      "requires": ["stop_the_revival"],
+      "id": "the_ice_demon",
+      "title": "The Ice Demon",
+      "giver": "galuna_village_chief",
+      "turn_in": "galuna_village_chief",
+      "requires": [
+        "stop_the_revival"
+      ],
       "summary": "Defeat the newly thawed demon of disaster before it escapes the island.",
       "start": "Finish what the seal could not—bring down the Ice Demon!",
       "done": "It crumbled to mist! Wait... look up. The purple film across the sky is peeling away.",
-      "x": 5, "y": 0, "size": 3,
-      "tasks": [{"type": "defeat", "target": "minecraft:stray", "count": 1, "name": "The Ice Demon", "role": "boss",
-                 "scale": 1.6, "tint": "7CE8FF", "at": "galuna_temple", "text": "Defeat The Ice Demon"}],
-      "rewards": {"jewel": 38500, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"], "cosmetics": ["cape_moonlit_cloak", "tint_frost_glaze", "aura_astral_cyan"]}
+      "x": 5,
+      "y": 0,
+      "size": 3,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 1,
+          "name": "The Ice Demon",
+          "role": "boss",
+          "scale": 2.0,
+          "tint": "7CE8FF",
+          "at": "galuna_temple",
+          "text": "Defeat The Ice Demon",
+          "look": "ice_demon",
+          "style": "ice_demon"
+        }
+      ],
+      "rewards": {
+        "jewel": 35000,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "scrolls": [
+          "pool"
+        ],
+        "cosmetics": [
+          "cape_moonlit_cloak",
+          "tint_frost_glaze",
+          "aura_astral_cyan"
+        ]
+      }
     },
     {
-      "id": "breaking_the_illusion", "title": "Under the Same Sky", "giver": "galuna_village_chief", "turn_in": "island_boatman",
-      "requires": ["the_ice_demon"],
+      "id": "breaking_the_illusion",
+      "title": "Under the Same Sky",
+      "giver": "galuna_village_chief",
+      "turn_in": "island_boatman",
+      "requires": [
+        "the_ice_demon"
+      ],
       "summary": "The curse was a spell hiding the sky above the island. Sail home under a clear moon.",
       "start": "Thank you for lifting the veil from our eyes. Go back to your boatman—and tell your guild we owe you everything.",
       "done": "First clear sky over Galuna in years. Climb aboard; the Guild Master is going to have plenty to say about this trip.",
-      "x": 6, "y": 1, "size": 1,
-      "tasks": [{"type": "talk", "target": "island_boatman", "text": "Return to the Island Boatman"}],
-      "rewards": {"jewel": 37000, "title": "Moon Breaker", "flags": ["arc_galuna_done"]}
+      "x": 6,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "island_boatman",
+          "text": "Return to the Island Boatman"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000,
+        "title": "Moon Breaker",
+        "flags": [
+          "arc_galuna_done"
+        ]
+      }
     }
   ]
 }

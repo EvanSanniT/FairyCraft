@@ -30,7 +30,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000
+        "jewel": 23000
       },
       "x": 0,
       "y": 0
@@ -65,7 +65,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000
+        "jewel": 26000
       },
       "x": 1,
       "y": 1,
@@ -85,13 +85,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "name": "Ogre Debt Collector",
           "role": "miniboss",
           "count": 1,
           "scale": 1.25,
           "tint": "8A3B1E",
-          "at": "magnolia_windmill_hall"
+          "at": "magnolia_windmill_hall",
+          "look": "ogre_collector"
         },
         {
           "type": "kill",
@@ -101,7 +102,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000,
+        "jewel": 36500,
         "cache": "epic"
       },
       "x": 2,
@@ -122,13 +123,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Ogre Club Bruiser",
           "role": "miniboss",
           "count": 2,
           "scale": 1.3,
           "tint": "7A4424",
-          "at": "magnolia_windmill_hall"
+          "at": "magnolia_windmill_hall",
+          "look": "ogre_bruiser",
+          "extra": "shoulder,hammer",
+          "style": "brawler"
         },
         {
           "type": "hit",
@@ -137,7 +141,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000
+        "jewel": 36000
       },
       "x": 3,
       "y": 1,
@@ -157,13 +161,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:zombified_piglin",
+          "target": "arcaneguilds:story_mage",
           "name": "Twilight Ogre's Boss",
           "role": "boss",
           "count": 1,
           "scale": 1.45,
           "tint": "9E3D22",
-          "at": "twilight_ogre_hall"
+          "at": "twilight_ogre_hall",
+          "look": "twilight_ogre_boss",
+          "extra": "shoulder,axe",
+          "style": "brawler"
         },
         {
           "type": "talk",
@@ -172,7 +179,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000,
+        "jewel": 43000,
         "cache": "legendary",
         "item_satchel": "epic",
         "scrolls": [
@@ -214,7 +221,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000,
+        "jewel": 35500,
         "cache": "epic"
       },
       "x": 5,
@@ -251,7 +258,7 @@
         }
       ],
       "rewards": {
-        "jewel": 50000,
+        "jewel": 26000,
         "scrolls": [
           "pool"
         ],

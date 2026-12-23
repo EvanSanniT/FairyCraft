@@ -1,0 +1,49 @@
+{
+  "id": "magnolia_central_avenue",
+  "title": "Magnolia Central Avenue",
+  "structure": "arcaneguilds:story/magnolia_central_avenue",
+  "version": 5,
+  "time_of_day": 6000,
+  "player_spawn": [
+    46,
+    7,
+    60
+  ],
+  "boss_spawn": [
+    50,
+    7,
+    36
+  ],
+  "minion_spawns": [
+    [
+      44,
+      7,
+      29
+    ],
+    [
+      47,
+      7,
+      43
+    ],
+    [
+      49,
+      7,
+      29
+    ],
+    [
+      45,
+      7,
+      34
+    ],
+    [
+      52,
+      7,
+      42
+    ],
+    [
+      54,
+      7,
+      47
+    ]
+  ]
+}

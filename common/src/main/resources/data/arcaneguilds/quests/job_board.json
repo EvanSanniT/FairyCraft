@@ -13,7 +13,7 @@
       "start": "Easy starter posting: clear six monsters off the ridge road.",
       "done": "Good work. The merchants will breathe easier tonight.",
       "tasks": [{"type": "kill", "target": "any", "count": 6, "text": "Defeat 6 monsters"}],
-      "rewards": {"jewel": 22000}
+      "rewards": {"jewel": 24000}
     },
     {
       "id": "band_1_herb_run", "title": "Herbs for the Guild", "giver": "job_board_clerk", "turn_in": "guild_barkeep",
@@ -22,7 +22,7 @@
       "start": "The barkeep is out of berries for trail rations. Bring eight to the bar.",
       "done": "Fresh off the bushes! Here's your pay.",
       "tasks": [{"type": "collect", "target": "minecraft:sweet_berries", "count": 8}],
-      "rewards": {"jewel": 21000}
+      "rewards": {"jewel": 21500}
     },
     {
       "id": "band_15_bandit_watch", "title": "Roadside Watch", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -32,7 +32,7 @@
       "done": "Road's open again. Nicely handled.",
       "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Roadside Raider",
                  "text": "Defeat 4 Roadside Raiders"}],
-      "rewards": {"jewel": 26500, "cache": "common"}
+      "rewards": {"jewel": 24000, "cache": "common"}
     },
     {
       "id": "band_15_supply_crate", "title": "Lost Supply Run", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -41,7 +41,7 @@
       "start": "Bring six leather so we can replace a wagon's missing packs.",
       "done": "Right on time. The courier sends thanks.",
       "tasks": [{"type": "collect", "target": "minecraft:leather", "count": 6}],
-      "rewards": {"jewel": 26000}
+      "rewards": {"jewel": 22000}
     },
     {
       "id": "band_30_rail_clear", "title": "Clear the Tracks", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -51,7 +51,7 @@
       "done": "Line's clear. Conductors owe you a ticket.",
       "tasks": [{"type": "defeat", "target": "minecraft:skeleton", "count": 5, "name": "Rail Lurker",
                  "text": "Defeat 5 Rail Lurkers"}],
-      "rewards": {"jewel": 30000, "cache": "common"}
+      "rewards": {"jewel": 25000, "cache": "common"}
     },
     {
       "id": "band_30_dark_scout", "title": "Shadow Scout Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -61,7 +61,7 @@
       "done": "Good catch. We'll pass their notes to the Council.",
       "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Shadow Scout", "role": "miniboss",
                  "text": "Defeat the Shadow Scout"}],
-      "rewards": {"jewel": 31500, "cache": "uncommon"}
+      "rewards": {"jewel": 29000, "cache": "uncommon"}
     },
     {
       "id": "band_43_shore_guard", "title": "Harbor Night Watch", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -71,7 +71,7 @@
       "done": "Boats are launching again. Good work.",
       "tasks": [{"type": "defeat", "target": "minecraft:drowned", "count": 6, "name": "Harbor Raider",
                  "text": "Defeat 6 Harbor Raiders"}],
-      "rewards": {"jewel": 32500, "cache": "uncommon"}
+      "rewards": {"jewel": 25500, "cache": "uncommon"}
     },
     {
       "id": "band_43_shrine_clear", "title": "Ruined Shrine Clear", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -80,7 +80,7 @@
       "start": "Eight iron ingots for the coastal shrine fence. Keep it sealed tight.",
       "done": "Sturdy enough to hold through storm season.",
       "tasks": [{"type": "collect", "target": "minecraft:iron_ingot", "count": 8}],
-      "rewards": {"jewel": 32000}
+      "rewards": {"jewel": 22000}
     },
     {
       "id": "band_58_guild_courier", "title": "Urgent Guild Dispatch", "giver": "job_board_clerk", "turn_in": "guild_master",
@@ -90,7 +90,7 @@
       "done": "Sharp form. You're ready for C-rank work.",
       "tasks": [{"type": "collect", "target": "minecraft:paper", "count": 4},
                 {"type": "hit", "count": 10, "text": "Land 10 spells"}],
-      "rewards": {"jewel": 34000, "cache": "uncommon"}
+      "rewards": {"jewel": 23000, "cache": "uncommon"}
     },
     {
       "id": "band_58_iron_raiders", "title": "Iron Raider Hunt", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -100,7 +100,7 @@
       "done": "Caravans are moving again. Strong finish.",
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Iron Raider Captain", "role": "miniboss",
                  "text": "Defeat the Iron Raider Captain"}],
-      "rewards": {"jewel": 35000, "cache": "rare"}
+      "rewards": {"jewel": 30000, "cache": "rare"}
     },
     {
       "id": "band_67_gate_warden", "title": "Rift Energy Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -109,7 +109,7 @@
       "start": "Eight monsters drawn to the rift outside town. Push them back.",
       "done": "The air settled right down. Much appreciated.",
       "tasks": [{"type": "kill", "target": "any", "count": 8, "text": "Defeat 8 monsters"}],
-      "rewards": {"jewel": 35500, "cache": "rare"}
+      "rewards": {"jewel": 26500, "cache": "rare"}
     },
     {
       "id": "band_67_spirit_relic", "title": "Recover the Charm", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -118,7 +118,7 @@
       "start": "Six amethyst shards—clean cut, if you can find them.",
       "done": "They hum just right. Here's your fee.",
       "tasks": [{"type": "collect", "target": "minecraft:amethyst_shard", "count": 6}],
-      "rewards": {"jewel": 35000}
+      "rewards": {"jewel": 22500}
     },
     {
       "id": "band_75_high_hunt", "title": "High-Tier Monster Hunt", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -128,7 +128,7 @@
       "done": "Only an A-rank mage could make that look easy.",
       "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 3, "name": "Highland Construct",
                  "text": "Defeat 3 Highland Constructs"}],
-      "rewards": {"jewel": 37000, "cache": "rare", "scrolls": ["pool"]}
+      "rewards": {"jewel": 25000, "cache": "rare", "scrolls": ["pool"]}
     },
     {
       "id": "band_75_sea_watch", "title": "Coastline Defense", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -138,7 +138,7 @@
       "done": "The beacon stayed lit all night. Well done.",
       "tasks": [{"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Tower Siege Beast", "role": "miniboss",
                  "text": "Defeat the Tower Siege Beast"}],
-      "rewards": {"jewel": 37500, "cache": "rare"}
+      "rewards": {"jewel": 30000, "cache": "rare"}
     },
     {
       "id": "band_88_s_rank_sweep", "title": "S-Rank Outlaw Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -148,7 +148,7 @@
       "done": "Magnolia stays quiet tonight because of you.",
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 4, "name": "S-Rank Outlaw",
                  "text": "Defeat 4 S-Rank Outlaws"}],
-      "rewards": {"jewel": 39000, "cache": "epic"}
+      "rewards": {"jewel": 25500, "cache": "epic"}
     },
     {
       "id": "band_88_storm_lacrima", "title": "Storm Lacrima Patrol", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
@@ -157,7 +157,7 @@
       "start": "Bring twelve redstone so our engineers can test the backup barrier.",
       "done": "Stable and humming. S-rank pay, as promised.",
       "tasks": [{"type": "collect", "target": "minecraft:redstone", "count": 12}],
-      "rewards": {"jewel": 38500, "cache": "rare", "scrolls": ["pool"]}
+      "rewards": {"jewel": 22500, "cache": "rare", "scrolls": ["pool"]}
     }
   ]
 }

@@ -1,0 +1,49 @@
+{
+  "id": "akane_resort_pier",
+  "title": "Akane Resort Pier",
+  "structure": "arcaneguilds:story/akane_resort_pier",
+  "version": 5,
+  "time_of_day": 11500,
+  "player_spawn": [
+    37,
+    5,
+    66
+  ],
+  "boss_spawn": [
+    61,
+    4,
+    72
+  ],
+  "minion_spawns": [
+    [
+      58,
+      9,
+      62
+    ],
+    [
+      54,
+      6,
+      67
+    ],
+    [
+      57,
+      2,
+      75
+    ],
+    [
+      62,
+      6,
+      67
+    ],
+    [
+      61,
+      2,
+      82
+    ],
+    [
+      62,
+      3,
+      76
+    ]
+  ]
+}

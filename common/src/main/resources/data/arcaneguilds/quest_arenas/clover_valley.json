@@ -1,0 +1,49 @@
+{
+  "id": "clover_valley",
+  "title": "Clover Canyon",
+  "structure": "arcaneguilds:story/clover_valley",
+  "version": 5,
+  "time_of_day": 9000,
+  "player_spawn": [
+    47,
+    8,
+    61
+  ],
+  "boss_spawn": [
+    49,
+    8,
+    37
+  ],
+  "minion_spawns": [
+    [
+      51,
+      8,
+      28
+    ],
+    [
+      40,
+      8,
+      35
+    ],
+    [
+      40,
+      8,
+      44
+    ],
+    [
+      45,
+      8,
+      37
+    ],
+    [
+      48,
+      8,
+      48
+    ],
+    [
+      44,
+      8,
+      27
+    ]
+  ]
+}

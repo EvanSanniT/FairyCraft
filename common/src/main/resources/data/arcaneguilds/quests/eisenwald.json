@@ -4,97 +4,312 @@
   "order": 3,
   "rating": 30,
   "budget_to": 43,
-  "requires": ["daybreak"],
+  "requires": [
+    "daybreak"
+  ],
   "summary": "A dark guild stole the cursed flute Lullaby and boarded a train bound for the guild masters' meeting at Clover.",
   "quests": [
     {
-      "id": "rumors_at_the_station", "title": "Rumors of the Cursed Flute", "giver": "guild_master_envoy", "turn_in": "station_conductor",
+      "id": "rumors_at_the_station",
+      "title": "Rumors of the Cursed Flute",
+      "giver": "guild_master_envoy",
+      "turn_in": "station_conductor",
       "summary": "The Council Envoy warns that Eisenwald has seized a cursed flute. Question the Station Conductor.",
       "start": "Eisenwald took the Lullaby flute—a death curse disguised as music. Check the rail station before they depart!",
       "done": "They hijacked the eastbound line minutes ago! Cloaked mages are still holding the platform.",
-      "x": 0, "y": 1, "size": 1,
-      "tasks": [{"type": "reach", "target": "eisenwald_station", "text": "Reach the rail station"},
-                {"type": "talk", "target": "station_conductor", "text": "Speak to the Station Conductor"}],
-      "rewards": {"jewel": 32000}
+      "x": 0,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "eisenwald_station",
+          "text": "Reach the rail station"
+        },
+        {
+          "type": "talk",
+          "target": "station_conductor",
+          "text": "Speak to the Station Conductor"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
     },
     {
-      "id": "shadows_on_the_platform", "title": "Shadows on the Platform", "giver": "station_conductor", "turn_in": "station_conductor",
-      "requires": ["rumors_at_the_station"],
+      "id": "shadows_on_the_platform",
+      "title": "Shadows on the Platform",
+      "giver": "station_conductor",
+      "turn_in": "station_conductor",
+      "requires": [
+        "rumors_at_the_station"
+      ],
       "summary": "Clear Eisenwald's rearguard from the station platform before pursuing the train.",
       "start": "Their vanguard is blocking the tracks! Push them back so we can open the line.",
       "done": "They fled down the rails. Take this blueprint—you'll need a Magic Mobile to catch that train!",
-      "x": 1, "y": 0, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:skeleton", "count": 3, "name": "Eisenwald Grunt", "at": "eisenwald_station",
-                 "text": "Defeat Eisenwald's station grunts"},
-                {"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Eisenwald Shadow Mage", "role": "miniboss",
-                 "at": "eisenwald_station", "text": "Defeat the Eisenwald Shadow Mage"}],
-      "rewards": {"jewel": 33000, "cache": "uncommon"}
+      "x": 1,
+      "y": 0,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 3,
+          "name": "Eisenwald Grunt",
+          "at": "eisenwald_station",
+          "text": "Defeat Eisenwald's station grunts",
+          "look": "eisenwald_grunt"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Eisenwald Shadow Mage",
+          "role": "miniboss",
+          "at": "eisenwald_station",
+          "text": "Defeat the Eisenwald Shadow Mage",
+          "look": "eisenwald_shadow_mage",
+          "extra": "cape,staff",
+          "style": "shades"
+        }
+      ],
+      "rewards": {
+        "jewel": 30000,
+        "cache": "uncommon"
+      }
     },
     {
-      "id": "the_magic_mobile_chase", "title": "Chasing the Runaway Train", "giver": "station_conductor", "turn_in": "guild_master_envoy",
-      "requires": ["shadows_on_the_platform"],
+      "id": "the_magic_mobile_chase",
+      "title": "Chasing the Runaway Train",
+      "giver": "station_conductor",
+      "turn_in": "guild_master_envoy",
+      "requires": [
+        "shadows_on_the_platform"
+      ],
       "summary": "Chase Eisenwald's hijacked train down the line before it reaches Oshibana.",
       "start": "Here is the Magic Mobile blueprint. Catch the train before it clears Oshibana Station!",
       "done": "You made it—but Eisenwald just sealed Oshibana in a wall of wind.",
-      "x": 2, "y": 1, "size": 1,
-      "tasks": [{"type": "reach", "target": "oshibana_line", "text": "Pursue the train down the Oshibana line"},
-                {"type": "hit", "count": 6, "text": "Break through Eisenwald's trailing magic (6 spell hits)"}],
-      "rewards": {"jewel": 34000, "blueprints": ["magic_mobile"], "flags": ["blueprint_magic_mobile"]}
+      "x": 2,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "oshibana_line",
+          "text": "Pursue the train down the Oshibana line"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Ribbon Mage of Eisenwald",
+          "role": "miniboss",
+          "at": "oshibana_station",
+          "scale": 1.15,
+          "tint": "C084FC",
+          "style": "ribbons",
+          "text": "Defeat the Ribbon Mage of Eisenwald",
+          "look": "ribbon_mage",
+          "extra": "cape"
+        },
+        {
+          "type": "hit",
+          "count": 6,
+          "text": "Break through Eisenwald's trailing magic (6 spell hits)"
+        }
+      ],
+      "rewards": {
+        "jewel": 30000,
+        "blueprints": [
+          "magic_mobile"
+        ],
+        "flags": [
+          "blueprint_magic_mobile"
+        ]
+      }
     },
     {
-      "id": "trapped_by_the_wind", "title": "Trapped by the Wind Barrier", "giver": "guild_master_envoy", "turn_in": "guild_master_envoy",
-      "requires": ["the_magic_mobile_chase"],
+      "id": "trapped_by_the_wind",
+      "title": "Trapped by the Wind Barrier",
+      "giver": "guild_master_envoy",
+      "turn_in": "guild_master_envoy",
+      "requires": [
+        "the_magic_mobile_chase"
+      ],
       "summary": "Fight through the wind-trapped station to force open the barrier guarding the Reaper.",
       "start": "Their wind wall cuts off every exit. Shatter the outer guards holding the spell anchors.",
       "done": "The barrier is thinning. He's waiting at the far platform with the flute.",
-      "x": 3, "y": 0, "size": 1,
-      "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Eisenwald Wind Guard", "at": "oshibana_station",
-                 "text": "Defeat the wind barrier guards"}],
-      "rewards": {"jewel": 34000, "cache": "common"}
+      "x": 3,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 4,
+          "name": "Eisenwald Wind Guard",
+          "at": "oshibana_station",
+          "text": "Defeat the wind barrier guards",
+          "look": "eisenwald_grunt",
+          "extra": "hood"
+        }
+      ],
+      "rewards": {
+        "jewel": 24500,
+        "cache": "common"
+      }
     },
     {
-      "id": "reaper_of_eisenwald", "title": "Reaper of Eisenwald", "giver": "guild_master_envoy", "turn_in": "guild_master_envoy",
-      "requires": ["trapped_by_the_wind"],
+      "id": "reaper_of_eisenwald",
+      "title": "Reaper of Eisenwald",
+      "giver": "guild_master_envoy",
+      "turn_in": "guild_master_envoy",
+      "requires": [
+        "trapped_by_the_wind"
+      ],
       "summary": "Defeat the scythe-wielding leader of Eisenwald before he leaves with Lullaby.",
       "start": "His wind scythe slices through steel. Break his stance and stop him!",
       "done": "He dropped the flute—no, someone grabbed it and ran toward the Clover canyon!",
-      "x": 4, "y": 1, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Reaper of Eisenwald", "role": "miniboss",
-                 "at": "oshibana_station", "text": "Defeat the Reaper of Eisenwald"}],
-      "rewards": {"jewel": 35500, "cache": "rare"}
+      "x": 4,
+      "y": 1,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Reaper of Eisenwald",
+          "role": "miniboss",
+          "at": "oshibana_station",
+          "text": "Defeat the Reaper of Eisenwald",
+          "look": "storm_reaper",
+          "extra": "hood,cape",
+          "style": "wind_mail"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000,
+        "cache": "rare"
+      }
     },
     {
-      "id": "flight_to_clover", "title": "Road to Clover", "giver": "guild_master_envoy", "turn_in": "guild_master",
-      "requires": ["reaper_of_eisenwald"],
+      "id": "flight_to_clover",
+      "title": "Road to Clover",
+      "giver": "guild_master_envoy",
+      "turn_in": "guild_master",
+      "requires": [
+        "reaper_of_eisenwald"
+      ],
       "summary": "Race through the canyon pass to warn the Guild Master at the Clover meeting hall.",
       "start": "If Lullaby sounds inside Clover Hall, every guild master in Fiore dies. Run!",
       "done": "We heard the horn! Stand ready—the flute is waking up in the valley outside.",
-      "x": 5, "y": 0, "size": 1,
-      "tasks": [{"type": "reach", "target": "clover_canyon", "text": "Cross the canyon to Clover"},
-                {"type": "talk", "target": "guild_master", "text": "Warn the Guild Master at Clover"}],
-      "rewards": {"jewel": 34500}
+      "x": 5,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "clover_canyon",
+          "text": "Cross the canyon to Clover"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Reaper in Storm Mail",
+          "role": "miniboss",
+          "at": "clover_valley",
+          "scale": 1.3,
+          "tint": "64748B",
+          "style": "wind_mail",
+          "text": "Defeat the Reaper in Storm Mail",
+          "look": "storm_reaper",
+          "extra": "hood,cape"
+        },
+        {
+          "type": "talk",
+          "target": "guild_master",
+          "text": "Warn the Guild Master at Clover"
+        }
+      ],
+      "rewards": {
+        "jewel": 30000
+      }
     },
     {
-      "id": "the_lullaby_awakens", "title": "The Lullaby Awakens", "giver": "guild_master", "turn_in": "guild_master",
-      "requires": ["flight_to_clover"],
+      "id": "the_lullaby_awakens",
+      "title": "The Lullaby Awakens",
+      "giver": "guild_master",
+      "turn_in": "guild_master",
+      "requires": [
+        "flight_to_clover"
+      ],
       "summary": "The cursed flute unfolds into a towering wooden demon outside Clover. Silence it before it plays.",
       "start": "That thing is no longer a flute—it's a demon! Strike hard and shut it down!",
       "done": "The curse is shattered, and Clover still stands. Not bad for a single afternoon's work.",
-      "x": 6, "y": 1, "size": 3,
-      "tasks": [{"type": "reach", "target": "clover_valley", "text": "Confront the demon in Clover Valley"},
-                {"type": "defeat", "target": "minecraft:evoker", "count": 1, "name": "Lullaby Demon", "role": "boss",
-                 "scale": 1.85, "tint": "9B59B6", "at": "clover_valley", "text": "Defeat the Lullaby Demon"}],
-      "rewards": {"jewel": 37500, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
+      "x": 6,
+      "y": 1,
+      "size": 3,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "clover_valley",
+          "text": "Confront the demon in Clover Valley"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 1,
+          "name": "Lullaby Demon",
+          "role": "boss",
+          "scale": 2.3,
+          "tint": "9B59B6",
+          "at": "clover_valley",
+          "text": "Defeat the Lullaby Demon",
+          "look": "lullaby_demon",
+          "style": "dark_demon"
+        }
+      ],
+      "rewards": {
+        "jewel": 35000,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "scrolls": [
+          "pool"
+        ]
+      }
     },
     {
-      "id": "after_the_flute", "title": "Silence in the Valley", "giver": "guild_master", "turn_in": "guild_master_envoy",
-      "requires": ["the_lullaby_awakens"],
+      "id": "after_the_flute",
+      "title": "Silence in the Valley",
+      "giver": "guild_master",
+      "turn_in": "guild_master_envoy",
+      "requires": [
+        "the_lullaby_awakens"
+      ],
       "summary": "Report the destruction of Lullaby to the Guild Council Envoy.",
       "start": "Tell the envoy the flute is done for. Oh—and try not to mention the valley ridge we knocked flat.",
       "done": "The Council will hear of what your guild stopped today. Rest well; darker rumors already drift south from the sea.",
-      "x": 7, "y": 0, "size": 1,
-      "tasks": [{"type": "talk", "target": "guild_master_envoy", "text": "Report the victory to the Guild Council Envoy"}],
-      "rewards": {"jewel": 35000, "title": "Flute Breaker", "flags": ["arc_eisenwald_done"], "cosmetics": ["cape_royal_herald"]}
+      "x": 7,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "guild_master_envoy",
+          "text": "Report the victory to the Guild Council Envoy"
+        }
+      ],
+      "rewards": {
+        "jewel": 20500,
+        "title": "Flute Breaker",
+        "flags": [
+          "arc_eisenwald_done"
+        ],
+        "cosmetics": [
+          "cape_royal_herald"
+        ]
+      }
     }
   ]
 }

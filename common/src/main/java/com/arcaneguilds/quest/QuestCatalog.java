@@ -46,12 +46,15 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /** Ordinary foes, a mini-boss (5% over the quest's rating) or a boss (10% over), plan section 2. */
     public enum Role {
-        MINION(1.0), MINIBOSS(1.05), BOSS(1.10);
+        MINION(1.0, 0), MINIBOSS(1.05, 50), BOSS(1.10, 100);
 
         public final double over;
+        /** What a foe in this role starts with before its rating, so a boss on a small mob's body isn't over in one hit. */
+        public final double leastHealth;
 
-        Role(double over) {
+        Role(double over, double leastHealth) {
             this.over = over;
+            this.leastHealth = leastHealth;
         }
 
         static Role of(String s) {
@@ -83,11 +86,26 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /**
      * One task. {@code scale} sizes a raised foe via {@code Attributes.SCALE} (1.0 default), {@code tint} is a hex RGB
-     * colour (-1 for none) used for the foe's glow outline and nameplate, and {@code fx} adds a visual-only boss aura
-     * such as {@code "lightning"}.
+     * colour (-1 for none) used for the foe's glow outline and nameplate, {@code fx} adds a visual-only boss aura
+     * such as {@code "lightning"}, and {@code style} picks a themed special attack in {@link QuestFoeAi}.
      */
     public record Task(TaskType type, String target, int count, String text, String name, Role role, String at,
-                       double scale, int tint, String fx) {
+                       double scale, int tint, String fx, String style, boolean together, String look, String extra) {
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, "", false, "", "");
+        }
+
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx, String style) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, false, "", "");
+        }
+
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx, String style, boolean together) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, together, "", "");
+        }
+
         public int need() {
             return type == TaskType.RATING || type == TaskType.BOUNTY ? 1 : Math.max(1, count);
         }
@@ -106,7 +124,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     public record Item(String id, int count) {}
 
     /**
-     * One quest. {@code size} weighs its share of the chapter's XP (a boss quest is bigger). {@code x, y} place its
+     * One quest. {@code size} is what a season's marks count; pay and XP follow {@link QuestPay}. {@code x, y} place its
      * node on the chapter's map in the Quest Book.
      */
     public record Quest(String id, String chapter, String title, String summary, String giver, String turnIn,
@@ -270,7 +288,9 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             int tint = tintStr.isBlank() ? -1 : (int) Long.parseLong(tintStr.startsWith("#") ? tintStr.substring(1) : tintStr, 16);
             tasks.add(new Task(TaskType.of(str(t, "type", "talk")), str(t, "target", ""),
                     t.has("count") ? t.get("count").getAsInt() : 1, str(t, "text", ""), str(t, "name", ""),
-                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", "")));
+                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", ""), str(t, "style", ""),
+                    t.has("together") && t.get("together").getAsBoolean(),
+                    str(t, "look", ""), str(t, "extra", "")));
         }
         Reward reward = Reward.NONE;
         if (j.has("rewards")) {

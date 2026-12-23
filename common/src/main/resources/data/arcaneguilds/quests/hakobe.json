@@ -6,79 +6,238 @@
   "summary": "A guildmate went up Mt. Hakobe on a job and hasn't come back. His son is waiting at the guild hall.",
   "quests": [
     {
-      "id": "a_worried_son", "title": "A Worried Son", "giver": "worried_boy", "turn_in": "guild_master",
+      "id": "a_worried_son",
+      "title": "A Worried Son",
+      "giver": "worried_boy",
+      "turn_in": "guild_master",
       "summary": "A boy's father went up Mt. Hakobe to hunt Vulcans and is three days late. Ask the Guild Master.",
       "start": "My dad went to Mt. Hakobe for a job. He said three days... it's been a week. Please, ask the Guild Master!",
       "done": "He's a mage of this guild; he'll come home. But you can go and fetch him. Take food: the mountain is in a blizzard.",
-      "x": 0, "y": 1, "size": 1,
-      "tasks": [{"type": "talk", "target": "guild_master", "text": "Ask the Guild Master about the job"}],
-      "rewards": {"jewel": 20500}
+      "x": 0,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "guild_master",
+          "text": "Ask the Guild Master about the job"
+        }
+      ],
+      "rewards": {
+        "jewel": 20000
+      }
     },
     {
-      "id": "pack_for_snow", "title": "Pack for the Snow", "giver": "guild_master", "turn_in": "guild_master",
-      "requires": ["a_worried_son"],
+      "id": "pack_for_snow",
+      "title": "Pack for the Snow",
+      "giver": "guild_master",
+      "turn_in": "guild_master",
+      "requires": [
+        "a_worried_son"
+      ],
       "summary": "Bring food for the climb: Mt. Hakobe is in a summer blizzard.",
       "start": "Bring six loaves of bread. Nobody climbs Hakobe hungry.",
       "done": "Good. Now go: the trail starts north of town.",
-      "x": 1, "y": 0, "size": 1,
-      "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 6}],
-      "rewards": {"jewel": 20000, "items": [{"id": "minecraft:leather_boots", "count": 1}]}
+      "x": 1,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:bread",
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "jewel": 21500,
+        "items": [
+          {
+            "id": "minecraft:leather_boots",
+            "count": 1
+          }
+        ]
+      }
     },
     {
-      "id": "the_mountain_hut", "title": "The Mountain Hut", "giver": "guild_master", "turn_in": "hakobe_hut_keeper",
-      "requires": ["pack_for_snow"],
+      "id": "the_mountain_hut",
+      "title": "The Mountain Hut",
+      "giver": "guild_master",
+      "turn_in": "hakobe_hut_keeper",
+      "requires": [
+        "pack_for_snow"
+      ],
       "summary": "Climb to the hut on the Hakobe trail and ask the keeper what he's seen.",
       "start": "The hut keeper sees everyone who climbs. Ask him.",
       "done": "A mage? Went up the ridge a week ago, toward the old cave. The Vulcans have been restless since.",
-      "x": 2, "y": 1, "size": 1,
-      "tasks": [{"type": "reach", "target": "hakobe_trail", "text": "Climb the Hakobe trail"},
-                {"type": "talk", "target": "hakobe_hut_keeper", "text": "Talk to the Mountain Hut Keeper"}],
-      "rewards": {"jewel": 22000}
+      "x": 2,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "hakobe_trail",
+          "text": "Climb the Hakobe trail"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 3,
+          "name": "Snow Vulcan",
+          "role": "minion",
+          "at": "hakobe_trail",
+          "scale": 1.15,
+          "tint": "E0F7FA",
+          "style": "vulcan",
+          "text": "Defeat the 3 Snow Vulcans",
+          "look": "snow_vulcan"
+        },
+        {
+          "type": "talk",
+          "target": "hakobe_hut_keeper",
+          "text": "Talk to the Mountain Hut Keeper"
+        }
+      ],
+      "rewards": {
+        "jewel": 24000
+      }
     },
     {
-      "id": "tracks_in_the_snow", "title": "Tracks in the Snow", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
-      "requires": ["the_mountain_hut"],
+      "id": "tracks_in_the_snow",
+      "title": "Tracks in the Snow",
+      "giver": "hakobe_hut_keeper",
+      "turn_in": "hakobe_hut_keeper",
+      "requires": [
+        "the_mountain_hut"
+      ],
       "summary": "Follow the tracks up the ridge. Snow Vulcans hunt in the hollows.",
       "start": "Follow the ridge. If you meet Vulcans, don't let them get behind you.",
       "done": "Those were his tracks, all right. They end at the cave under the peak.",
-      "x": 3, "y": 0, "size": 2,
-      "tasks": [{"type": "reach", "target": "hakobe_ridge", "text": "Follow the tracks up the ridge"},
-                {"type": "defeat", "target": "minecraft:zombie", "count": 4, "name": "Snow Vulcan", "at": "hakobe_ridge",
-                 "text": "Fight off the Snow Vulcans"}],
-      "rewards": {"jewel": 23500, "cache": "common"}
+      "x": 3,
+      "y": 0,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "hakobe_ridge",
+          "text": "Follow the tracks up the ridge"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 4,
+          "name": "Snow Vulcan",
+          "at": "hakobe_ridge",
+          "text": "Fight off the Snow Vulcans",
+          "look": "snow_vulcan",
+          "style": "vulcan"
+        }
+      ],
+      "rewards": {
+        "jewel": 24000,
+        "cache": "common"
+      }
     },
     {
-      "id": "alpha_of_the_ridge", "title": "Alpha of the Ridge", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
-      "requires": ["tracks_in_the_snow"],
+      "id": "alpha_of_the_ridge",
+      "title": "Alpha of the Ridge",
+      "giver": "hakobe_hut_keeper",
+      "turn_in": "hakobe_hut_keeper",
+      "requires": [
+        "tracks_in_the_snow"
+      ],
       "summary": "A larger white-furred Vulcan guards the ridge above the hollows. Clear the path to the cave.",
       "start": "Before you reach the peak cave, an alpha leads the pack along the ridge. Take it down first.",
       "done": "That opened the ridge path. The cave mouth lies just beyond.",
-      "x": 4, "y": 0, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "White-Fur Alpha", "role": "miniboss",
-                 "at": "hakobe_ridge", "text": "Defeat the White-Fur Alpha"}],
-      "rewards": {"jewel": 26000, "cache": "common"}
+      "x": 4,
+      "y": 0,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 1,
+          "name": "White-Fur Alpha",
+          "role": "miniboss",
+          "at": "hakobe_ridge",
+          "text": "Defeat the White-Fur Alpha",
+          "scale": 1.25,
+          "look": "white_fur_alpha",
+          "style": "vulcan"
+        }
+      ],
+      "rewards": {
+        "jewel": 27000,
+        "cache": "common"
+      }
     },
     {
-      "id": "the_ape_king", "title": "The Ape King's Cave", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
-      "requires": ["alpha_of_the_ridge"],
+      "id": "the_ape_king",
+      "title": "The Ape King's Cave",
+      "giver": "hakobe_hut_keeper",
+      "turn_in": "hakobe_hut_keeper",
+      "requires": [
+        "alpha_of_the_ridge"
+      ],
       "summary": "The trail ends at the cave under the peak. Something big lives there.",
       "start": "The cave belongs to the biggest Vulcan on the mountain. Be careful.",
       "done": "You found him! Hurt, but breathing. Let's get him down to the hut.",
-      "x": 5, "y": 1, "size": 3,
-      "tasks": [{"type": "reach", "target": "hakobe_cave", "text": "Enter the cave under the peak"},
-                {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Hakobe Ape King", "role": "boss",
-                 "at": "hakobe_cave", "text": "Defeat the Hakobe Ape King"}],
-      "rewards": {"jewel": 28500, "cache": "uncommon", "item_satchel": "uncommon", "cosmetics": ["cape_frostweave_shawl", "outfit_alpine_parka", "mark_emerald"]}
+      "x": 5,
+      "y": 1,
+      "size": 3,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "hakobe_cave",
+          "text": "Enter the cave under the peak"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "count": 1,
+          "name": "Hakobe Ape King",
+          "role": "boss",
+          "at": "hakobe_cave",
+          "text": "Defeat the Hakobe Ape King",
+          "scale": 1.6,
+          "look": "hakobe_ape_king",
+          "style": "brawler"
+        }
+      ],
+      "rewards": {
+        "jewel": 32000,
+        "cache": "uncommon",
+        "item_satchel": "uncommon",
+        "cosmetics": [
+          "cape_frostweave_shawl",
+          "outfit_alpine_parka",
+          "mark_emerald"
+        ]
+      }
     },
     {
-      "id": "home_again", "title": "Home Again", "giver": "hakobe_hut_keeper", "turn_in": "worried_boy",
-      "requires": ["the_ape_king"],
+      "id": "home_again",
+      "title": "Home Again",
+      "giver": "hakobe_hut_keeper",
+      "turn_in": "worried_boy",
+      "requires": [
+        "the_ape_king"
+      ],
       "summary": "Bring the good news back to the boy at the guild hall.",
       "start": "Go on ahead and tell his boy. We'll bring him down once the storm breaks.",
       "done": "You found him? You really found him! Thank you... when I'm older I'm joining this guild too.",
-      "x": 6, "y": 0, "size": 1,
-      "tasks": [{"type": "talk", "target": "worried_boy", "text": "Tell the boy his father is safe"}],
-      "rewards": {"jewel": 30000}
+      "x": 6,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "worried_boy",
+          "text": "Tell the boy his father is safe"
+        }
+      ],
+      "rewards": {
+        "jewel": 20000
+      }
     }
   ]
 }

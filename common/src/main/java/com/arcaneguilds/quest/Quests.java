@@ -81,6 +81,7 @@ public final class Quests {
     private static final Map<UUID, Long> confirmTime = new HashMap<>();
 
     public static void init() {
+        QuestFoes.init();
         dev.architectury.registry.ReloadListenerRegistry.register(PackType.SERVER_DATA,
                 (ResourceManagerReloadListener) QuestCatalog::reload);
         EntityEvent.LIVING_DEATH.register((victim, source) -> {
@@ -638,6 +639,10 @@ public final class Quests {
         clearTintTeam(victim);
         var catalog = QuestCatalog.active();
         var tag = PlayerStore.INSTANCE.extra(victim);
+        if (tag.contains(StoryBattles.FOE_SLOT)) {
+            StoryBattles.onFoeDeath(victim, source);
+            return;
+        }
         if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
             var owner = victim.getServer().getPlayerList().getPlayer(tag.getUUID(FOE_OWNER));
             var q = catalog.quest(tag.getString(FOE_QUEST));
@@ -812,6 +817,10 @@ public final class Quests {
     /** Raises {@code missing} foes for a defeat task unless enough of them are still about. */
     static void raise(ServerPlayer p, Quest q, Task t, int missing) {
         if (missing <= 0) return;
+        if (StoryBattles.isInstanced(p, q, t)) {       // Part 1: a warp to a private copy instead of foes out here
+            StoryBattles.openWarp(p, t.at());
+            return;
+        }
         ServerLevel level = p.serverLevel();
         var box = new AABB(p.blockPosition()).inflate(FOE_RANGE);
         var aliveMobs = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive()
@@ -857,6 +866,8 @@ public final class Quests {
             var sp = level.getServer().getPlayerList().getPlayer(owner);
             if (sp != null) partySize = Math.max(1, Party.nearby(sp).size());
         }
+        if (mob instanceof StoryMage sm) sm.setLook(t.look(), t.extra());
+        if (mob instanceof StoryBeast sb) sb.setLook(t.look());
         scale(mob, q.rating(), t.role(), partySize);
         if (t.scale() > 0 && t.scale() != 1.0) {
             var size = mob.getAttribute(Attributes.SCALE);
@@ -888,7 +899,7 @@ public final class Quests {
             }
             mob.setTarget(foeOf);
         }
-        QuestFoeAi.track(mob, t.role());  // Part 5: side-steps, keeps distance, specials with a body tell
+        QuestFoeAi.track(mob, t.role(), t.style());  // Part 5 + Part 2A: side-steps, keeps distance, themed specials
         return mob;
     }
 
@@ -1022,7 +1033,7 @@ public final class Quests {
         var hp = mob.getAttribute(Attributes.MAX_HEALTH);
         double partyMult = role == QuestCatalog.Role.BOSS
                 ? com.arcaneguilds.magic.balance.FairFights.partyHealthMult(partySize) : 1.0;
-        if (hp != null) hp.setBaseValue(hp.getBaseValue() * QuestRating.health(rating, role) * partyMult);
+        if (hp != null) hp.setBaseValue(Math.max(role.leastHealth, hp.getBaseValue()) * QuestRating.health(rating, role) * partyMult);
         var dmg = mob.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) dmg.setBaseValue(dmg.getBaseValue() * QuestRating.damage(rating, role));
         mob.setHealth(mob.getMaxHealth());
@@ -1083,6 +1094,7 @@ public final class Quests {
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
         t.put("quest_marks", marks(catalog, log));
+        t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
         WorldEvents.writeHud(t);                                       // step 4.11: world event panel
         FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);
@@ -1110,7 +1122,8 @@ public final class Quests {
             hud.putString("task", TrainingGrounds.walk(q));
         } else {
             Task task = q.tasks().get(at);
-            hud.putString("task", taskText(catalog, task));
+            hud.putString("task", taskText(catalog, task) + (StoryBattles.isInstanced(p, q, task) && !StoryBattles.contains(p)
+                    ? " (through the portal)" : ""));
             if (task.type() == TaskType.ACTION) hud.putString("action", task.target());
             if (task.need() > 1) {
                 hud.putInt("have", at < prog.length ? prog[at] : 0);
@@ -1194,11 +1207,15 @@ public final class Quests {
      * their title, so the road ahead is visible without spoiling it.
      */
     public static CompoundTag book(ServerPlayer p) {
-        return book(QuestCatalog.active(), log(p), rating(p));
+        return book(QuestCatalog.active(), log(p), rating(p), BossRematches.bestMap(p));
     }
 
     /** The book for a saved log; the look bench builds one from a sample log. */
     public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating) {
+        return book(catalog, log, rating, new CompoundTag());
+    }
+
+    public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating, CompoundTag rematchBest) {
         var out = new CompoundTag();
         out.putString("phase", "quest_book");
         out.putInt("rating", rating);
@@ -1221,7 +1238,7 @@ public final class Quests {
             }
             ct.putString("summary", c.summary());
             var nodes = new ListTag();
-            for (var q : catalog.quests(c)) nodes.add(node(catalog, log, q));
+            for (var q : catalog.quests(c)) nodes.add(node(catalog, log, q, rematchBest));
             ct.put("nodes", nodes);
             chapters.add(ct);
         }
@@ -1230,6 +1247,10 @@ public final class Quests {
     }
 
     static CompoundTag node(QuestCatalog catalog, CompoundTag log, Quest q) {
+        return node(catalog, log, q, new CompoundTag());
+    }
+
+    static CompoundTag node(QuestCatalog catalog, CompoundTag log, Quest q, CompoundTag rematchBest) {
         var n = new CompoundTag();
         n.putString("id", q.id());
         n.putString("title", q.title());
@@ -1257,6 +1278,9 @@ public final class Quests {
             tasks.add(tt);
         }
         n.put("tasks", tasks);
+        if (rematchBest != null && rematchBest.contains(q.id())) {
+            n.putInt("rematch_best", rematchBest.getInt(q.id()));
+        }
         n.putString("reward", rewardText(catalog, q));
         return n;
     }

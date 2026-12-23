@@ -37,7 +37,7 @@
         }
       ],
       "rewards": {
-        "jewel": 21500
+        "jewel": 22500
       }
     },
     {
@@ -113,7 +113,7 @@
         }
       ],
       "rewards": {
-        "jewel": 25000
+        "jewel": 23500
       }
     },
     {
@@ -155,7 +155,7 @@
         }
       ],
       "rewards": {
-        "jewel": 26500,
+        "jewel": 31500,
         "cache": "uncommon"
       }
     },
@@ -195,7 +195,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28000
+        "jewel": 26000
       }
     },
     {
@@ -233,7 +233,7 @@
         }
       ],
       "rewards": {
-        "jewel": 29500,
+        "jewel": 24000,
         "cache": "rare",
         "cosmetics": [
           "outfit_festival_haori"

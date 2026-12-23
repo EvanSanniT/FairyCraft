@@ -1,0 +1,49 @@
+{
+  "id": "phantom_approach",
+  "title": "Phantom Approach",
+  "structure": "arcaneguilds:story/phantom_approach",
+  "version": 5,
+  "time_of_day": 15000,
+  "player_spawn": [
+    55,
+    7,
+    78
+  ],
+  "boss_spawn": [
+    39,
+    7,
+    72
+  ],
+  "minion_spawns": [
+    [
+      37,
+      7,
+      79
+    ],
+    [
+      41,
+      8,
+      68
+    ],
+    [
+      45,
+      7,
+      79
+    ],
+    [
+      44,
+      7,
+      73
+    ],
+    [
+      41,
+      13,
+      63
+    ],
+    [
+      49,
+      7,
+      71
+    ]
+  ]
+}

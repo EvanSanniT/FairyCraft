@@ -21,7 +21,7 @@
       "start": "The trainer wants fifteen clean spell hits logged before sundown.",
       "done": "Crisp aim. Keep practicing like that and your rank will climb fast.",
       "tasks": [{"type": "hit", "count": 15, "text": "Land 15 spells"}],
-      "rewards": {"jewel": 24000, "cache": "common"}
+      "rewards": {"jewel": 21500, "cache": "common"}
     },
     {
       "id": "daily_supply_gather", "title": "Daily Chore: Guild Provisions", "giver": "job_board_clerk", "turn_in": "guild_barkeep",
@@ -30,7 +30,7 @@
       "start": "Barkeep needs eight loaves before the evening rush.",
       "done": "Right on time—every mage eats twice as much after a hunt.",
       "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 8}],
-      "rewards": {"jewel": 23500}
+      "rewards": {"jewel": 21500}
     }
   ]
 }

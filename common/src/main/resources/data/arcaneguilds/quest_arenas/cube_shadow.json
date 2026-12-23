@@ -1,0 +1,49 @@
+{
+  "id": "cube_shadow",
+  "title": "Shadow of the Cube",
+  "structure": "arcaneguilds:story/cube_shadow",
+  "version": 5,
+  "time_of_day": 18000,
+  "player_spawn": [
+    51,
+    7,
+    37
+  ],
+  "boss_spawn": [
+    44,
+    7,
+    60
+  ],
+  "minion_spawns": [
+    [
+      38,
+      7,
+      52
+    ],
+    [
+      39,
+      7,
+      65
+    ],
+    [
+      55,
+      7,
+      64
+    ],
+    [
+      48,
+      7,
+      60
+    ],
+    [
+      33,
+      7,
+      62
+    ],
+    [
+      48,
+      7,
+      51
+    ]
+  ]
+}

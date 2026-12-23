@@ -30,7 +30,7 @@ Tick "Elevate permissions" on the reward, and use `{p}` for the player:
 | `/fc reward {p} cache rare` | an Armour Cache of that rarity (common, uncommon, rare, epic, legendary) |
 | `/fc reward {p} satchel epic` | a Magic Item Satchel of that rarity |
 
-Keep FTB rewards in line with ours: a quest pays 20,000 to 50,000 Jewel, where 100 J is worth 1 US dollar. A daily contract pays 24,000 (new mage) to 44,000 (Prestige V), plus 6,000 with a stolen lacrima.
+Keep FTB rewards in line with ours: a quest pays 20,000 to 50,000 Jewel, where 100 J is worth 1 US dollar. Easy ones pay near the bottom and boss fights near the top; `QuestPay` has the scale.
 
 ## World events (staff)
 

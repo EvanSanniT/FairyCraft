@@ -1,0 +1,49 @@
+{
+  "id": "heaven_stairwell",
+  "title": "Tower Spiral Stairwell",
+  "structure": "arcaneguilds:story/heaven_stairwell",
+  "version": 5,
+  "time_of_day": 18000,
+  "player_spawn": [
+    49,
+    7,
+    40
+  ],
+  "boss_spawn": [
+    47,
+    7,
+    53
+  ],
+  "minion_spawns": [
+    [
+      54,
+      7,
+      48
+    ],
+    [
+      53,
+      7,
+      54
+    ],
+    [
+      44,
+      7,
+      48
+    ],
+    [
+      44,
+      7,
+      56
+    ],
+    [
+      38,
+      7,
+      48
+    ],
+    [
+      53,
+      7,
+      51
+    ]
+  ]
+}

@@ -30,6 +30,11 @@ public final class ClientPayloads {
     public static int questMark(String person) {
         return person == null ? 0 : state.getCompound("quest_marks").getInt(person);
     }
+
+    /** Part 1/2B: 1 when a live story battle warp stands here, 2 when a boss/miniboss rematch is unlocked, else 0. */
+    public static int storyWarpMode(String placeId) {
+        return placeId == null ? 0 : state.getCompound("story_warps").getInt(placeId);
+    }
     static long syncedAt;
     static boolean open;
     private static long sequence;
@@ -38,7 +43,7 @@ public final class ClientPayloads {
     private static long ownRankPopUntil;
     private static MageRank ownRankPopRank = MageRank.D;
 
-    static void intent(String action, String school) {
+    public static void intent(String action, String school) {
         dev.architectury.networking.NetworkManager.sendToServer(
                 new ModNetwork.Intent(action, school, state.getInt("revision"), ++sequence));
     }
@@ -88,6 +93,10 @@ public final class ClientPayloads {
         }
         if (phase.equals("staff_panel")) {
             StaffScreen.receive(t);
+            return;
+        }
+        if (phase.equals("rematch_window")) {
+            com.arcaneguilds.quest.client.RematchScreen.open(t);
             return;
         }
         if (phase.equals("spirit_companion")) {                    // step 4.8b

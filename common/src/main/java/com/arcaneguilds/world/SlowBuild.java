@@ -156,7 +156,7 @@ public final class SlowBuild {
     }
 
     /** How long a build may work in a tick, when ticks have lately taken {@code average} nanoseconds. */
-    static long budget(long average) {
+    public static long budget(long average) {
         return Math.max(LEAST, Math.min(MOST, BUSY - average));
     }
 
