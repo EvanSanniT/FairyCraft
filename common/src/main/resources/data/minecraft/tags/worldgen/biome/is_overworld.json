@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneguilds:hakobe_snowfields",
+    "arcaneguilds:worth_woodsea",
+    "arcaneguilds:east_forest",
+    "arcaneguilds:oshibana_woods",
+    "arcaneguilds:crocus_fields",
+    "arcaneguilds:clover_hills",
+    "arcaneguilds:clover_canyonlands",
+    "arcaneguilds:desierto",
+    "arcaneguilds:ashen_wastes",
+    "arcaneguilds:lacrima_vale",
+    "arcaneguilds:moonlit_glade",
+    "arcaneguilds:tenrou_jungle",
+    "arcaneguilds:sunlit_sea",
+    "arcaneguilds:storm_sea"
+  ]
+}

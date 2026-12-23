@@ -32,6 +32,9 @@ public class QuestNpc extends PathfinderMob {
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(QuestNpc.class,
             EntityDataSerializers.STRING);
 
+    /** One of the people at a landmark in the wild: quest directions don't send anyone to them. */
+    private boolean wild;
+
     public QuestNpc(EntityType<? extends QuestNpc> type, Level level) {
         super(type, level);
         setInvulnerable(true);
@@ -83,6 +86,10 @@ public class QuestNpc extends PathfinderMob {
         setCustomNameVisible(true);
     }
 
+    void setWild() {
+        wild = true;
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
@@ -103,13 +110,13 @@ public class QuestNpc extends PathfinderMob {
     public void tick() {
         super.tick();
         // Step 4.11: remember where this giver stands, for quest directions.
-        if (!level().isClientSide && tickCount % 100 == 1 && level() instanceof net.minecraft.server.level.ServerLevel sl)
+        if (!wild && !level().isClientSide && tickCount % 100 == 1 && level() instanceof net.minecraft.server.level.ServerLevel sl)
             QuestPlaces.of(sl.getServer()).noteNpc(spot(), sl, blockPosition());
     }
 
     @Override
     public void remove(RemovalReason reason) {
-        if (reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl)
+        if (!wild && reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl)
             QuestPlaces.of(sl.getServer()).forgetNpc(spot(), sl, blockPosition());
         super.remove(reason);
     }
@@ -133,6 +140,7 @@ public class QuestNpc extends PathfinderMob {
         tag.putString("person", person());
         tag.putString("look", look());
         if (!spot.isBlank()) tag.putString("spot", spot);
+        if (wild) tag.putBoolean("wild", true);
     }
 
     @Override
@@ -140,6 +148,7 @@ public class QuestNpc extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         entityData.set(PERSON, tag.getString("person"));
         spot = tag.getString("spot");
+        wild = tag.getBoolean("wild");
         if (!tag.getString("look").isBlank()) entityData.set(LOOK, tag.getString("look"));
     }
 }

@@ -12,6 +12,8 @@ import numpy as np
 
 KEEP, AIR = 0, 1
 SEABED = -24
+#: The wild copies of the landmarks that stand on dry land: no beach, reef, sea stacks, jetties or boats (make_sites.py sets it).
+LAND = False
 
 
 def nbt(v):
@@ -151,6 +153,7 @@ class Site:
 
     def dock(self, z0=None, x=0, wood="spruce", y=1):
         """A jetty running south to deep water, so every islet has a place to land a boat."""
+        if LAND: return
         z = max((q for (p, q), h in self.ground.items() if p == x and h >= y), default=0) if z0 is None else z0
         end = min(z + 14, self.hz - 1)
         self.box(x, -2, end, x, y, end, f"{wood}_planks")
@@ -162,9 +165,10 @@ class Site:
 
     def sea_ladder(self, x, z, y, side=1):
         """A ladder out of the water up to level y, on the wall one block north (side 1) or south (side -1) of z."""
+        wet = "false" if LAND else "true"
         for yy in range(-2, y + 1):
             if not self.solid(x, yy, z - side): self.set(x, yy, z - side, "stone_bricks" if y > 1 else "spruce_planks")
-            self.set(x, yy, z, f"ladder[facing={'south' if side > 0 else 'north'},waterlogged={'true' if yy <= 0 else 'false'}]")
+            self.set(x, yy, z, f"ladder[facing={'south' if side > 0 else 'north'},waterlogged={wet if yy <= 0 else 'false'}]")
         self.box(x, y + 1, z, x, y + 3, z, "air")
 
     # ---- whole arrays: land, trees and rocks with a natural shape ----
@@ -208,18 +212,22 @@ class Site:
         def near(f, a, fill):
             q = np.pad(a, 1, constant_values=fill)
             return f.reduce([q[1 + dz:q.shape[0] - 1 + dz, 1 + dx:q.shape[1] - 1 + dx] for dx in (-1, 0, 1) for dz in (-1, 0, 1)])
-        for step in (0, 1):                                             # low shores step out of the sea
+        if LAND: beach = None
+        for step in (1, 2) if LAND else ():                             # so do the edges on dry land: no wall to climb
+            hi = np.where((hi > step) & (hi <= step + 3) & (near(np.minimum, hi, -99) < step), step, hi)
+        for step in () if LAND else (0, 1):                             # low shores step out of the sea
             hi = np.where((hi > step) & (hi <= step + 2) & (near(np.minimum, hi, -99) < step), step, hi)
         drop = hi - near(np.minimum, hi, 99)
         tops, unders, sand, floor = self.patches(top, 11, seed), self.id(under), self.patches(beach or rock, 8, seed + 1), self.patches(bed, 7, seed + 2)
         layer = self.strata(rock, seed + 3, thick)
+        dry = -1 if LAND else 1                                         # land this low is beach
         lap = near(np.minimum, hi, 99) <= 0
         for y in range(self.y0, self.top + 1):
             d, k = hi - y, y - self.y0
             b = layer(y)
             soft = drop < steep
-            b = np.where((d <= 2) & soft & (hi > 1), unders, b)
-            b = np.where((d == 0) & soft & (hi > 1), tops, b)
+            b = np.where((d <= 2) & soft & (hi > dry), unders, b)
+            b = np.where((d == 0) & soft & (hi > dry), tops, b)
             if beach: b = np.where((d <= 2) & (hi <= 1 + (lap & (drop < 3))) & (hi >= -2), sand, b)
             b = np.where((d <= 1) & (hi < -2) & soft, floor, b)
             if snow is not None: b = np.where((d <= 1) & (y >= snow + self.fbm(20, seed + 9, 2) * 6) & (drop < steep + 3), self.id("snow_block"), b)
@@ -234,6 +242,7 @@ class Site:
     def isle(self, R, h=3, seed=1, warp=.22, hills=(), flats=(), stacks=6, reef=1.0, stretch=(1, 1), lumps=1.0, shape=None, bays=(), grow=0.0, **mats):
         """An island with a ragged coast, a shallow shelf with a reef round it, and rocks standing off shore.
         hills: (x, z, radius, height, ruggedness). flats: (x0, z0, x1, z1, y) or (x, z, radius, y). bays: (x, z, radius)."""
+        if LAND: stacks, reef = 0, 0
         X, Z = self.XZ
         n, f = self.fbm(R * .95, seed), self.fbm(13, seed + 1, 3)
         d = np.hypot(X / stretch[0], Z / stretch[1]) / (R * (1 + warp * n + .035 * f))
@@ -270,7 +279,7 @@ class Site:
             if abs(sx) < 12 and sz > 0: continue                        # keep the landing clear
             q = np.hypot(X - sx, Z - sz) / (r.uniform(2.6, 5) * (1 + .25 * f))
             H = np.where(q < 1, np.maximum(H, r.uniform(4, 13) * (1 - q ** 5)), np.where(q < 1.7, np.maximum(H, -1.5 - (q - 1) * 6), H))
-        H = np.where(H < self.y0, np.nan, H)
+        H = np.where((H < self.y0) | (LAND & (inland <= 0)), np.nan, H)
         self.terrain(H, seed=seed, **mats)
         self.inland = inland
         if reef: self.reef(reef, seed)
@@ -591,6 +600,7 @@ class Site:
 
     def boat(self, x, z, y=1, sail="white", big=1.0):
         """A small sailing boat lying at anchor."""
+        if LAND: return
         L = round(6 * big)
         for i in range(-L, L + 1):
             w = 2.4 * big * (1 - (i / (L + .6)) ** 2) ** .6
@@ -613,7 +623,7 @@ class Site:
         bad = []
         for x, y, z, *_ in [*self.places.values(), *self.people.values()]:    # nobody stands in a flower bed
             for h in (y, y + 1):
-                if self._kind(self.get(x, h, z)) == 1: self.set(x, h, z, "air")
+                if self._kind(self.get(x, h, z)) == 1 or self.get(x, h, z).split("[")[0].endswith("azalea_leaves"): self.set(x, h, z, "air")
         for pid, (x, y, z, *_) in {**self.places, **self.people}.items():
             passable = lambda n: n == "air" or n == "" and y > 0 or n.split("[")[0] in ("snow", "short_grass", "fern", "rail", "red_carpet", "purple_carpet", "poppy")
             if not self.solid(x, y - 1, z) or not passable(self.get(x, y, z)) or not passable(self.get(x, y + 1, z)):
@@ -621,16 +631,17 @@ class Site:
         return bad + self.cut_off()
 
     def cut_off(self):
-        """Every spot must be reachable on foot from the water (one block up at a time, ladders, falls of up to three)."""
+        """Every spot must be reachable on foot from the water, or from the land round it (one block up at a time, ladders, falls of up to three)."""
         kind = np.array([self._kind(b) for b in self.pal], np.uint8)[self.a]      # 0 solid, 1 open, 2 climbable or water
         k = -self.y0
-        kind[:k + 1][self.a[:k + 1] == KEEP] = 2                                     # the sea
+        kind[:k + 1][self.a[:k + 1] == KEEP] = 0 if LAND else 2                      # the ground, or the sea
         ny, nz, nx = kind.shape
 
         def free(x, y, z): return 0 <= x < nx and 0 <= z < nz and (y >= ny or y >= 0 and kind[y, z, x] > 0)
 
         def stand(x, y, z): return free(x, y, z) and free(x, y + 1, z) and (y < ny and kind[y, z, x] == 2 or 0 < y <= ny and kind[y - 1, z, x] == 0)
-        todo = [(x, k, z) for z in range(nz) for x in range(nx) if kind[k, z, x] == 2]
+        if LAND: todo = [(x, k + 1, z) for z in range(nz) for x in range(nx) if self.a[k, z, x] == KEEP and stand(x, k + 1, z)]
+        else: todo = [(x, k, z) for z in range(nz) for x in range(nx) if kind[k, z, x] == 2]
         seen = set(todo)
         while todo:
             x, y, z = todo.pop()

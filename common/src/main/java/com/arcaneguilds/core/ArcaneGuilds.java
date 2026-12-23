@@ -51,6 +51,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
+        com.arcaneguilds.quest.WildMobs.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
         com.arcaneguilds.world.edolas.boss.BossRegistry.attributes();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.attributes();

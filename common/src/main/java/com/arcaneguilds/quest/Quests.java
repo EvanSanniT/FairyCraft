@@ -104,6 +104,7 @@ public final class Quests {
         Seasons.init();                                                // step 4.14
         Arena.init();
         QuestWorld.init();
+        WildLands.init();
         MagicCup.init();
         PlayerRequests.init();
         FaceCountdown.init();                                          // step 4.15
@@ -792,7 +793,7 @@ public final class Quests {
                 if (com.arcaneguilds.core.launch.WeeklyBounty.isDoneThisWeek(p)) advance(p, q, at, t.need());
             }
             case REACH -> {
-                var place = QuestPlaces.of(p.server).get(t.target());
+                var place = QuestPlaces.near(p, t.target());
                 if (place == null || QuestPlaces.inside(place, p)) advance(p, q, at, t.need());
             }
             // The tutorial does without people nobody has placed, and its practice target rises here.
@@ -826,7 +827,7 @@ public final class Quests {
         }
         BlockPos at = p.blockPosition();
         var ring = TrainingGrounds.stop(p, q);
-        var place = ring != null ? ring : QuestPlaces.of(p.server).get(t.at());
+        var place = ring != null ? ring : QuestPlaces.near(p, t.at());
         if (place != null) {
             if (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), PLACE_WAKE)) return;
             at = place.pos();
@@ -1140,9 +1141,7 @@ public final class Quests {
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;
-        String spot = targetPlace(q, at);
-        var places = QuestPlaces.of(p.server);
-        return spot.startsWith(QuestPlaces.NPC) ? places.nearest(spot.substring(QuestPlaces.NPC.length()), p) : places.get(spot);
+        return QuestPlaces.near(p, targetPlace(q, at));
     }
 
     /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */

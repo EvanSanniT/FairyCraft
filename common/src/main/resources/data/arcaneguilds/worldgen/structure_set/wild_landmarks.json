@@ -1,0 +1,130 @@
+{
+  "structures": [
+    {
+      "structure": "arcaneguilds:hakobe",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:sun_village",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:worth_woodsea",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:rune_tower",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:nirvana",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:twilight_ogre",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:windmill_hall",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:eisenwald_station",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:oshibana_station",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:daybreak",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:councillor_house",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:eclipse_gate",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:clover_valley",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:exceed_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:sky_labyrinth",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:clover_canyon",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:face_canyon",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:dragon_grave",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:wizards_crater",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:cube_shadow",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:lacrima_mine",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:moonlit_shrine",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:spirit_grave",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:old_guild_ruins",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:akane_resort",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:galuna_village",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:phantom_lord",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:tower_of_heaven",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:tenrou_airship",
+      "weight": 1
+    },
+    {
+      "structure": "arcaneguilds:dark_guild_hideout",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "arcaneguilds:wild_spread",
+    "spacing": 44,
+    "separation": 22,
+    "salt": 71820931
+  }
+}

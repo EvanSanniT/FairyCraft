@@ -30,6 +30,20 @@ public final class ModRegistry {
             DeferredRegister.create("arcaneguilds", Registries.ENTITY_TYPE);
     public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS =
             DeferredRegister.create("arcaneguilds", Registries.MOB_EFFECT);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURES =
+            DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_TYPE);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
+            DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_PIECE);
+
+    /** The quest landmarks that turn up in the wild. */
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> STRUCTURE_PLACEMENTS =
+            DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_PLACEMENT);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<com.arcaneguilds.quest.WildSpread>> WILD_SPREAD =
+            STRUCTURE_PLACEMENTS.register("wild_spread", () -> () -> com.arcaneguilds.quest.WildSpread.CODEC);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.StructureType<com.arcaneguilds.quest.WildLandmark>> WILD_LANDMARK =
+            STRUCTURES.register("wild_landmark", () -> () -> com.arcaneguilds.quest.WildLandmark.CODEC);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> WILD_LANDMARK_PIECE =
+            STRUCTURE_PIECES.register("wild_landmark", () -> (context, tag) -> new com.arcaneguilds.quest.WildLandmark.Piece(tag));
 
     /** Edolas E1.3: the X-Ball lets Earth Land magic work in Edolas. */
     public static final Supplier<net.minecraft.world.effect.MobEffect> X_BALL_EFFECT =
@@ -347,6 +361,8 @@ public final class ModRegistry {
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.mobs.MobsRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.quest.WildMobs.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.raid.RaidRegistry.set()
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 out.accept(com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.MIRROR_CHARM.get());
@@ -364,12 +380,16 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.init();
         com.arcaneguilds.world.edolas.arms.ArmsRegistry.init();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.init();
+        com.arcaneguilds.quest.WildMobs.init();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
         com.arcaneguilds.world.edolas.boss.BossRegistry.init();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
+        STRUCTURES.register();
+        STRUCTURE_PIECES.register();
+        STRUCTURE_PLACEMENTS.register();
         MOB_EFFECTS.register();
         TABS.register();
     }
