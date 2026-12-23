@@ -43,7 +43,7 @@ COUNTRIES = {
         plants=TREES(("fancy_oak", 3), ("oak", 1.5), ("birch_tall", 1), ("patch_large_fern", 1.2), ("patch_grass", 4), ("forest_flowers", .4), ("huge_red_mushroom", .15)),
         props=[P("giant", f"oak_wood oak_leaves{LEAF} shroomlight", .14, 30, 44), P("boulder", "mossy_cobblestone stone moss_block", .4, 1.5, 4), P("log", "oak_wood moss_carpet", .12, 7, 12)]),
     "oshibana_woods": dict(
-        title="Oshibana Woods", land="eisenwald_station oshibana_station", sky=0xA8BFD6, fog=0xE3C9A2, water=0x4F7D9C, grass=0xB08C3C, foliage=0xD9721E, temp=.65, wet=.6,
+        title="Oshibana Woods", land="eisenwald_station oshibana_station", sky=0xA8BFD6, fog=0xE3C9A2, water=0x4F7D9C, grass=0xD0A648, foliage=0xFF9A34, temp=.65, wet=.6,
         particle=None, music="minecraft:music.overworld.forest", spawn="forest", folk=(110, 25, 25), camp=.012,
         ground="grass_block grass_block podzol coarse_dirt grass_block", soil="dirt", bed="gravel sand", rock="stone andesite granite stone",
         plants=TREES(("oak", 2.6), ("fancy_oak", 2.4), ("dark_oak", .6), ("patch_pumpkin", .08), ("patch_grass", 3), ("patch_brown_mushroom", .3)),
@@ -87,7 +87,7 @@ COUNTRIES = {
     "lacrima_vale": dict(
         title="Lacrima Vale", land="lacrima_mine", sky=0x7FA6E0, fog=0xB6D3EE, water=0x45D3E6, grass=0x4FA88A, foliage=0x3F8F86, temp=.5, wet=.5,
         particle=("minecraft:end_rod", .0018), music="minecraft:music.overworld.grove", spawn="forest", folk=(60, 50, 30), camp=.008,
-        ground="grass_block grass_block calcite grass_block podzol", soil="stone", bed="calcite clay", rock="calcite stone calcite andesite",
+        ground="podzol grass_block grass_block grass_block grass_block calcite", soil="dirt", bed="calcite clay", rock="calcite stone calcite andesite",
         plants=TREES(("spruce", 2.2), ("pine", 1.2), ("patch_taiga_grass", 2), ("patch_large_fern", .6)),
         props=[P("cluster", "amethyst_block purple_stained_glass amethyst_block magenta_stained_glass", .07, 7, 16), P("cluster", "light_blue_stained_glass sea_lantern cyan_stained_glass", .07, 7, 16),
                P("spike", "amethyst_block purple_stained_glass", .25, 4, 11), P("boulder", "calcite stone amethyst_block", .4, 1.4, 3), P("isle", "moss_block calcite amethyst_block", .025, 6, 11), P("pool", "calcite amethyst_block", .03, 3, 6)]),

@@ -1,5 +1,6 @@
 package com.arcaneguilds.quest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.Nullable;
 
@@ -104,6 +106,12 @@ public class WildBandit extends Monster implements RangedAttackMob {
         return super.finalizeSpawn(level, difficulty, why, group);
     }
 
+    /** At home in daylight: other monsters can't appear where it is bright. */
+    @Override
+    public float getWalkTargetValue(BlockPos at, LevelReader level) {
+        return 0;
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -149,7 +157,7 @@ public class WildBandit extends Monster implements RangedAttackMob {
     }
 
     static void home(Monster m, CompoundTag tag) {
-        if (tag.contains("camp")) m.restrictTo(net.minecraft.core.BlockPos.of(tag.getLong("camp")), (int) tag.getFloat("camp_reach"));
+        if (tag.contains("camp")) m.restrictTo(BlockPos.of(tag.getLong("camp")), (int) tag.getFloat("camp_reach"));
     }
 
     @Override

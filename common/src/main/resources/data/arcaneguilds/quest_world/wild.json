@@ -1135,13 +1135,14 @@
     },
     "lacrima_vale": {
       "ground": [
+        "podzol",
         "grass_block",
         "grass_block",
-        "calcite",
         "grass_block",
-        "podzol"
+        "grass_block",
+        "calcite"
       ],
-      "soil": "stone",
+      "soil": "dirt",
       "bed": [
         "calcite",
         "clay"

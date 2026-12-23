@@ -1,5 +1,6 @@
 package com.arcaneguilds.quest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,6 +60,12 @@ public class WildVulcan extends Monster {
         var biome = level.getBiome(blockPosition());
         entityData.set(COAT, biome.value().coldEnoughToSnow(blockPosition()) ? 1 : biome.is(com.arcaneguilds.core.ArcaneGuilds.id("ashen_wastes")) ? 2 : 0);
         return super.finalizeSpawn(level, difficulty, why, group);
+    }
+
+    /** At home in daylight: other monsters can't appear where it is bright. */
+    @Override
+    public float getWalkTargetValue(BlockPos at, LevelReader level) {
+        return 0;
     }
 
     @Override

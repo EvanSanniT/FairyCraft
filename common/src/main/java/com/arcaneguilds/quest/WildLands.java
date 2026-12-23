@@ -321,6 +321,8 @@ public final class WildLands {
                 if (best == null) best = c;
                 if (Math.hypot(x, z) < NEAREST || w.old.any(x - 150, z - 150, x + 150, z + 150) || villageNear(w, c)) continue;
                 double rough = Math.abs(guess(w, x, z));
+                var here = country(w, x, z);                                // well inside its own biome, if it can be
+                for (int q = 0; q < 4; q++) if (country(w, x + 120 * ((q & 1) * 2 - 1), z + 120 * ((q >> 1) * 2 - 1)) != here) rough += 9;
                 if (rough < least) {
                     least = rough;
                     best = c;
@@ -460,7 +462,8 @@ public final class WildLands {
         int from = w.sea - 23 >> 2;
         chunk.fillBiomesFromNoise((x, y, z, sampler) -> {
             var here = y >= from ? in[(x & 3) + (z & 3) * 4] : null;
-            return here != null ? here.biome : chunk.getNoiseBiome(x, y, z);
+            // the chunk itself won't tell its biomes until it is done with them, but its sections will
+            return here != null ? here.biome : chunk.getSection(chunk.getSectionIndexFromSectionY(y >> 2)).getNoiseBiome(x & 3, y & 3, z & 3);
         }, w.random.sampler());
     }
 

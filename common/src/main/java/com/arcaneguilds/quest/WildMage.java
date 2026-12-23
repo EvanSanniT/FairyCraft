@@ -1,5 +1,6 @@
 package com.arcaneguilds.quest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -59,6 +61,12 @@ public class WildMage extends Monster {
 
     public boolean casting() {
         return entityData.get(CASTING);
+    }
+
+    /** At home in daylight: other monsters can't appear where it is bright. */
+    @Override
+    public float getWalkTargetValue(BlockPos at, LevelReader level) {
+        return 0;
     }
 
     @Override
