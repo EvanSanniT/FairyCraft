@@ -11,7 +11,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -28,20 +34,38 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.EnumSet;
 
 /**
- * A mage of no lawful guild. Gathers dark light in one hand, then looses it in a straight line at where its target was a
+ * A mage of no lawful guild. Gathers light in one hand (dark, or of fire, ice or lightning), then looses it in a straight line at where its target was a
  * moment before, so stepping aside dodges it. The bolt stops at the first wall and never harms the land.
  */
 public class WildMage extends Monster {
+    /** What it casts: darkness; fire that burns; ice that slows; or lightning, quicker and weaker. */
+    public enum Element {
+        SHADOW(.84f, .24f, .75f, .2f, .1f, .32f, 24, 1), FLAME(1, .55f, .15f, .75f, .12f, .05f, 26, .9f), FROST(.75f, .93f, 1, .3f, .55f, .95f, 24, .85f), STORM(1, .95f, .45f, .55f, .6f, .85f, 17, .75f);
+
+        final DustParticleOptions glow, dark;
+        final int windUp;
+        final float power;
+
+        Element(float r, float g, float b, float r2, float g2, float b2, int windUp, float power) {
+            glow = new DustParticleOptions(new Vector3f(r, g, b), 1.1f);
+            dark = new DustParticleOptions(new Vector3f(r2, g2, b2), 1.5f);
+            this.windUp = windUp;
+            this.power = power;
+        }
+    }
+
+    private static final EntityDataAccessor<Integer> ELEMENT = SynchedEntityData.defineId(WildMage.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CASTING = SynchedEntityData.defineId(WildMage.class, EntityDataSerializers.BOOLEAN);
-    private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(.84f, .24f, .75f), 1.1f), DARK = new DustParticleOptions(new Vector3f(.2f, .1f, .32f), 1.5f);
-    private static final int WIND_UP = 24, AIMED = 7, REST = 34;
+    private static final int AIMED = 7, REST = 34;
     private static final double RANGE = 20;
 
     public WildMage(EntityType<? extends WildMage> type, Level level) {
@@ -57,6 +81,26 @@ public class WildMage extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(CASTING, false);
+        data.define(ELEMENT, 0);
+    }
+
+    public Element element() {
+        return Element.values()[Mth.clamp(entityData.get(ELEMENT), 0, 3)];
+    }
+
+    public void element(Element e) {
+        entityData.set(ELEMENT, e.ordinal());
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType why, @Nullable SpawnGroupData group) {
+        var r = level.getRandom();
+        var biome = level.getBiome(blockPosition()).value();
+        int n = r.nextInt(10);                                              // half of them as suits the place, the rest anything
+        element(n < 3 ? Element.SHADOW : n < 5 ? biome.coldEnoughToSnow(blockPosition()) ? Element.FROST : !biome.hasPrecipitation() ? Element.FLAME : Element.STORM : Element.values()[r.nextInt(4)]);
+        WildSize.set(this, WildSize.person(r));
+        WildMobs.arrived(this, why);
+        return super.finalizeSpawn(level, difficulty, why, group);
     }
 
     public boolean casting() {
@@ -136,9 +180,9 @@ public class WildMage extends Monster {
                 playSound(SoundEvents.EVOKER_PREPARE_ATTACK, .7f, 1.5f);
             }
             clock++;
-            if (clock == WIND_UP - AIMED) aim = target.getEyePosition().subtract(0, .4, 0);
+            if (clock == element().windUp - AIMED) aim = target.getEyePosition().subtract(0, .4, 0);
             if (level() instanceof ServerLevel s) gather(s);
-            if (clock < WIND_UP) return;
+            if (clock < element().windUp) return;
             loose(aim);
             entityData.set(CASTING, false);
             clock = -REST;
@@ -152,8 +196,8 @@ public class WildMage extends Monster {
 
     private void gather(ServerLevel level) {
         var h = hand();
-        level.sendParticles(GLOW, h.x, h.y, h.z, 3, .14, .14, .14, 0);
-        level.sendParticles(DARK, h.x, h.y, h.z, 1, .25, .25, .25, 0);
+        level.sendParticles(element().glow, h.x, h.y, h.z, 3, .14, .14, .14, 0);
+        level.sendParticles(element().dark, h.x, h.y, h.z, 1, .25, .25, .25, 0);
     }
 
     private void loose(Vec3 aim) {
@@ -174,23 +218,33 @@ public class WildMage extends Monster {
         double far = to.distanceTo(from);
         for (double d = 0; d < far; d += .3) {
             var p = from.lerp(to, d / far);
-            level.sendParticles(d % .6 < .3 ? GLOW : DARK, p.x, p.y, p.z, 1, .05, .05, .05, 0);
+            level.sendParticles(d % .6 < .3 ? element().glow : element().dark, p.x, p.y, p.z, 1, .05, .05, .05, 0);
         }
-        level.sendParticles(ParticleTypes.WITCH, to.x, to.y, to.z, 12, .2, .2, .2, .1);
+        level.sendParticles(switch (element()) {
+            case SHADOW -> ParticleTypes.WITCH;
+            case FLAME -> ParticleTypes.FLAME;
+            case FROST -> ParticleTypes.SNOWFLAKE;
+            case STORM -> ParticleTypes.ELECTRIC_SPARK;
+        }, to.x, to.y, to.z, 12, .2, .2, .2, .1);
         playSound(SoundEvents.ILLUSIONER_CAST_SPELL, 1, 1.4f);
-        if (hit != null) hit.hurt(damageSources().indirectMagic(this, this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (hit != null && hit.hurt(damageSources().indirectMagic(this, this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * element().power)) {
+            if (element() == Element.FLAME) hit.igniteForSeconds(3);
+            if (element() == Element.FROST) hit.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), this);
+        }
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         WildBandit.camp(this, tag);
+        tag.putInt("element", entityData.get(ELEMENT));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         WildBandit.home(this, tag);
+        entityData.set(ELEMENT, tag.getInt("element"));
     }
 
     @Override

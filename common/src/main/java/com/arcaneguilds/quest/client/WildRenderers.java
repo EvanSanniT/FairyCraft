@@ -19,7 +19,7 @@ import net.minecraft.world.entity.monster.Monster;
 public final class WildRenderers {
     private WildRenderers() {}
 
-    private static ResourceLocation tex(String name) {
+    static ResourceLocation tex(String name) {
         return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/wild/" + name + ".png");
     }
 
@@ -38,7 +38,7 @@ public final class WildRenderers {
         EntityRendererRegistry.register(WildMobs.DARK_MAGE, ctx -> new HumanoidMobRenderer<WildMage, Folk<WildMage>>(ctx, new Folk<>(WildMeshes.folk().bakeRoot()), .5f) {
             @Override
             public ResourceLocation getTextureLocation(WildMage e) {
-                return tex("dark_mage");
+                return tex(e.element() == WildMage.Element.SHADOW ? "dark_mage" : "dark_mage_" + e.element().name().toLowerCase(java.util.Locale.ROOT));
             }
         });
         EntityRendererRegistry.register(WildMobs.VULCAN, ctx -> new MobRenderer<WildVulcan, Vulcan>(ctx, new Vulcan(WildMeshes.vulcan().bakeRoot()), 1) {
@@ -47,6 +47,7 @@ public final class WildRenderers {
                 return tex("vulcan_" + e.coat());
             }
         });
+        BeastRenderers.register();
     }
 
     /** One figure for all of them: each look shows only its own kit (HIDDEN in make_wild_mobs.py lists the same parts). */

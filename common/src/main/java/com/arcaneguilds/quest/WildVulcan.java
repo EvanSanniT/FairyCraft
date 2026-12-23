@@ -59,7 +59,19 @@ public class WildVulcan extends Monster {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType why, @Nullable SpawnGroupData group) {
         var biome = level.getBiome(blockPosition());
         entityData.set(COAT, biome.value().coldEnoughToSnow(blockPosition()) ? 1 : biome.is(com.arcaneguilds.core.ArcaneGuilds.id("ashen_wastes")) ? 2 : 0);
+        WildSize.set(this, WildSize.fit(this, level, WildSize.beast(level.getRandom())));
+        WildMobs.arrived(this, why);
         return super.finalizeSpawn(level, difficulty, why, group);
+    }
+
+    @Override
+    protected int getBaseExperienceReward() {
+        return super.getBaseExperienceReward() * WildSize.worth(this);
+    }
+
+    @Override
+    protected void dropFromLootTable(DamageSource source, boolean byPlayer) {
+        for (int i = WildSize.worth(this); i > 0; i--) super.dropFromLootTable(source, byPlayer);
     }
 
     /** At home in daylight: other monsters can't appear where it is bright. */

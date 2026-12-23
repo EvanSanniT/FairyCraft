@@ -69,7 +69,10 @@ final class WildCamp {
         if (e == null) return;
         e.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, r.nextInt(360), 0);
         e.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.STRUCTURE, null);
-        if (chief && e instanceof WildBandit b) b.become(WildBandit.Role.BRUTE);
+        if (chief && e instanceof WildBandit b) {
+            b.become(WildBandit.Role.BRUTE);
+            WildSize.set(b, 1.25);                                          // a head taller than the rest
+        }
         e.restrictTo(at, 24);
         e.setPersistenceRequired();
         level.addFreshEntityWithPassengers(e);

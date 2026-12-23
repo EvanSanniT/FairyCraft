@@ -90,6 +90,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.SlowBuild::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.quest.WildMobs::tick);
         // the Sky Bank: no hostile mobs spawn on its island
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, level, x, y, z, type, spawner) ->
                 com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)

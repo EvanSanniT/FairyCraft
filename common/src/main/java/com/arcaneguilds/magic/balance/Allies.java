@@ -40,8 +40,12 @@ public final class Allies {
         }
     }
 
-    /** One Celestial spirit: its key, moves, Mana a tick to keep its gate open and health. */
-    public record Spirit(String key, List<MoveDef> moves, double drain, double health) {}
+    /** One Celestial spirit: its key, moves, Mana a tick to keep its gate open and its mage's prestige. */
+    public record Spirit(String key, List<MoveDef> moves, double drain, int prestige) {
+        double health(double mageHealth) {
+            return SpiritCompanions.maxHealth(prestige, mageHealth);
+        }
+    }
 
     static boolean eaten(Fighter foe, String school, MoveDef m) {
         return foe.lost() != null && !foe.lost().notFrom().contains(school) && foe.lost().elements().contains(m.element());
@@ -67,7 +71,7 @@ public final class Allies {
             } else if (e.id().contains(":key_") && !own.isEmpty()) {
                 var moves = own.stream().sorted(java.util.Comparator.comparing(MoveDef::id)).toList();
                 var spirit = new Spirit(e.id(), moves, SpiritCompanions.drain(e.rarity(), e.id()) / 20.0,
-                        SpiritCompanions.BASE_HEALTH + SpiritCompanions.HEALTH_PER_PRESTIGE * setup.prestige());
+                        setup.prestige());
                 spirits.add(new Draw(e.id(), null, null, List.of(), open ? List.of(spirit) : List.of()));
             }
         }

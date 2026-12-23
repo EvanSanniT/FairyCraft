@@ -22,7 +22,7 @@ On the Fiore hub map the round sea becomes one country, laid out like Fiore in t
 - It only fills open water. A column stays exactly as it is if it isn't water at sea level, if anything is built in it or over it, or if a guild has claimed the chunk.
 - If landmarks already stand in the sea from an earlier setup, it says so and leaves the sea alone. Run `/fc quest setup undo all`, then `/fc quest setup`.
 - It goes on after a restart where it stopped. `/fc quest setup status` shows how far it is.
-- Bandits, dark mages and Vulcans stay about 420 blocks away from the world spawn.
+- None of the wild's mobs appear in Fiore or within 420 blocks of the world spawn.
 
 `tools/art/quest_world/read_map.py` reads the map's surface and `make_mainland.py` draws the land (coast, roads, heights, where each landmark stands) into `quest_world/mainland.bin` and `mainland.json`. `quest/Mainland.java` raises it. `Mainland.height(server, x, z)` gives the ground's height, or 0 where there is none. `WildLandsTest` walks from the gates to every landmark and fails if one is cut off.
 
@@ -39,12 +39,37 @@ On the hub map players can walk, ride, fight, quest, sit down, open doors and ch
 
 Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land.dat` in the world folder), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
 
-- Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
+- Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. Some of our mobs stray into them (below). The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
 - There are 14 Fairy Tail biomes, each about 1,200 blocks across: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
 - Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
-- Bandits (raiders, archers, brutes), dark mages and Vulcans roam ours by day and night, and bandits pitch camps with a chest. A dark mage's bolt can be sidestepped. There are spawn eggs for all three.
+- Bandits pitch camps with a chest in ours.
 
-`python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the three models.
+### Who lives there
+
+Every biome of the wilds has at least four hostile kinds, from weak to strong (at sea one of them is Minecraft's drowned), by day and by night. The kinds are the show's; the designs are our own. Every heavy blow is shown before it lands and can be sidestepped, and none of them breaks blocks. There are spawn eggs for all.
+
+| Kind | Health | How it fights |
+| --- | --- | --- |
+| Goblin (field, horned) | 14 | in groups of 2 to 5, with clubs |
+| Bandit (raider, archer, brute) | 20 to 48 | sword, bow or axe |
+| Harpy | 22 | from the air, with gusts of wind; rests on the ground after three |
+| Dark mage (shadow, flame, frost, storm) | 26 | bolts; fire burns, frost slows, lightning is quicker |
+| Weretiger | 30 | fast, leaps |
+| Lizardman (spiked, crocodile) | 32 | blade; the spiked one hurts whoever strikes it |
+| Rollidillo | 40 | curls up and rolls over you |
+| Sea serpent | 50 | bites and turns away, only in water |
+| Sand Beast | 60 | charges, horns down |
+| Vulcan | 60 | leaps and swats |
+| Wyvern (green, Blizzardvern, red) | 70 | dives, then sits on the ground a moment; leaves you alone beyond 16 blocks |
+| Golem (stone, lacrima, ash, frost) | 80 | slams the ground; jump to avoid it |
+| Doscadon | 110 | rams with its head |
+
+- **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage, XP and drops grow with size: a giant has about three times the health and drops four times as much. People differ by a tenth at most. The code is `WildSize`.
+- **How many:** `WildMobs.tick` brings a group every so often 30 to 80 blocks from each player on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
+- **Which where:** `folk` in `make_wild.py` for our biomes, `WildMobs.visit` for Minecraft's.
+- **Drops:** food, leather, bones and the like, with Lacrima Shards from mages, golems, Wyverns, sea serpents, bandits and goblins. `LOOT` in `make_wild_beasts.py`.
+
+`python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and everyone's drops.
 
 ## The landmarks
 

@@ -57,6 +57,7 @@ public final class SpiritCompanions {
     public static final String SAVE_KEY = "arcaneguilds.spirit_companions";
     public static final float BASE_HEALTH = 30;
     public static final float HEALTH_PER_PRESTIGE = 8;
+    public static final double HEALTH_SHARE = 0.15;
     public static final float DAMAGE_SHARE = 0.5f;
     public static final float GEMINI_COPY_POWER = 0.70f;
     public static final float AQUARIUS_ALLY_SHARE = 0.35f;
@@ -164,7 +165,14 @@ public final class SpiritCompanions {
     }
 
     public static float maxHealth(MagicData d) {
-        return BASE_HEALTH + HEALTH_PER_PRESTIGE * Math.max(0, d.prestige());
+        return maxHealth(d.prestige(), com.arcaneguilds.magic.progress.Stats.maxHealth(d, Power.config(),
+                com.arcaneguilds.magic.progress.Stats.config()));
+    }
+
+    /** A spirit grows with its mage: at least {@link #HEALTH_SHARE} of the mage's own health, up to Minecraft's cap. */
+    public static float maxHealth(int prestige, double mageHealth) {
+        return (float) Math.min(com.arcaneguilds.magic.progress.Stats.GAME_HEALTH_CAP,
+                Math.max(BASE_HEALTH + HEALTH_PER_PRESTIGE * Math.max(0, prestige), mageHealth * HEALTH_SHARE));
     }
 
     /** True if the mage is standing near water or carries a water bottle / bucket for Aquarius. */

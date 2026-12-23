@@ -1,0 +1,609 @@
+package com.arcaneguilds.quest;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+/**
+ * The beasts of Earth Land that roam the wilds. Each kind fights its own way: goblins mob you, Sand Beasts and Doscadons
+ * charge, a Rollidillo rolls, a golem slams the ground, Wyverns swoop, harpies throw wind, and
+ * sea serpents bite and turn away. Every heavy blow is shown
+ * beforehand and goes where you stood, so it can be sidestepped, and none of them harms the land.
+ */
+public class WildBeast extends Monster {
+    /** How it fights: bites and blows only, leaping at its prey, a straight charge, a blow to the ground, from the air, or in the water. */
+    enum Style { MELEE, POUNCE, CHARGE, SLAM, SWOOP, GUST, SWIM }
+
+    public enum Kind {
+        GOBLIN(.65f, 1.15f, .85f, 14, 3, .3, 0, 0, 6, false, Style.MELEE, "field", "horned"),
+        LIZARDMAN(.8f, 2, 1.7f, 32, 6, .28, 8, .2, 12, false, Style.MELEE, "spiked", "crocodile"),
+        WERETIGER(.8f, 2.1f, 1.8f, 30, 6, .36, 2, .1, 14, false, Style.POUNCE, "tawny", "snow", "dusk"),
+        SAND_BEAST(1.4f, 2.6f, 2.2f, 60, 9, .27, 4, .7, 18, true, Style.CHARGE, "desert", "canyon"),
+        ROLLIDILLO(1.4f, 1.3f, .8f, 40, 7, .24, 14, .6, 14, true, Style.CHARGE, "jungle", "dune"),
+        DOSCADON(2, 3.1f, 2.7f, 110, 11, .3, 6, .9, 30, true, Style.CHARGE, "tenrou", "rust"),
+        GOLEM(1.6f, 2.8f, 2.4f, 80, 10, .2, 12, 1, 22, true, Style.SLAM, "stone", "lacrima", "ash", "frost"),
+        HARPY(.7f, 1.7f, 1.5f, 22, 4, .25, 0, 0, 10, false, Style.GUST, "black", "green"),
+        WYVERN(2.2f, 2, 1.7f, 70, 9, .25, 6, .5, 26, true, Style.SWOOP, "green", "blizzard", "dusk"),
+        SEA_SERPENT(1.6f, 1.2f, .7f, 50, 7, .3, 4, .4, 20, true, Style.SWIM, "sunlit", "storm");
+
+        public final float width, height, eye;
+        final double health, damage, speed, armor, steady;
+        final int xp;
+        /** Big, dangerous ones keep apart from each other. */
+        final boolean heavy;
+        final Style style;
+        public final String[] coats;
+
+        Kind(float width, float height, float eye, double health, double damage, double speed, double armor, double steady, int xp, boolean heavy, Style style, String... coats) {
+            this.width = width;
+            this.height = height;
+            this.eye = eye;
+            this.health = health;
+            this.damage = damage;
+            this.speed = speed;
+            this.armor = armor;
+            this.steady = steady;
+            this.xp = xp;
+            this.heavy = heavy;
+            this.style = style;
+            this.coats = coats;
+        }
+
+        public String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        public boolean flies() {
+            return style == Style.SWOOP || style == Style.GUST;
+        }
+
+        AttributeSupplier.Builder attributes() {
+            return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.MOVEMENT_SPEED, speed).add(Attributes.ARMOR, armor)
+                    .add(Attributes.KNOCKBACK_RESISTANCE, steady).add(Attributes.ATTACK_KNOCKBACK, heavy ? 1.2 : 0).add(Attributes.FOLLOW_RANGE, 26).add(Attributes.SAFE_FALL_DISTANCE, 12)
+                    .add(Attributes.STEP_HEIGHT, heavy ? 1 : .6);
+        }
+    }
+
+    /** What it is in the middle of, for its looks: nothing much, gathering for a blow, or in the blow itself. */
+    public static final int CALM = 0, GATHER = 1, STRIKE = 2;
+    private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT), MODE = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT);
+    public final Kind kind;
+
+    public WildBeast(EntityType<? extends WildBeast> type, Level level, Kind kind) {
+        super(type, level);
+        this.kind = kind;
+        xpReward = kind.xp;
+        if (level != null && !level.isClientSide) goals();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder data) {
+        super.defineSynchedData(data);
+        data.define(COAT, 0);
+        data.define(MODE, CALM);
+    }
+
+    public String coat() {
+        return kind.coats[Mth.clamp(entityData.get(COAT), 0, kind.coats.length - 1)];
+    }
+
+    public int mode() {
+        return entityData.get(MODE);
+    }
+
+    private void mode(int mode) {
+        entityData.set(MODE, mode);
+    }
+
+    /** Called once the kind is known (Minecraft's registerGoals comes too early for that). */
+    private void goals() {
+        if (kind.flies()) goalSelector.addGoal(1, new Flight());
+        else if (kind.style == Style.SWIM) goalSelector.addGoal(1, new Swim());
+        else {
+            goalSelector.addGoal(0, new FloatGoal(this));
+            if (kind.style == Style.CHARGE) goalSelector.addGoal(1, new Charge());
+            if (kind.style == Style.SLAM) goalSelector.addGoal(1, new Slam());
+            if (kind.style == Style.POUNCE) goalSelector.addGoal(1, new LeapAtTargetGoal(this, .45f));
+            goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
+            goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .75));
+            goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12));
+            goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        }
+        var back = new HurtByTargetGoal(this, WildBeast.class);
+        targetSelector.addGoal(1, kind.heavy ? back : back.setAlertOthers());
+        // A Wyvern only guards its ground: it leaves you alone until you come close.
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, p -> kind != Kind.WYVERN || distanceTo(p) < 16));
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType why, @Nullable SpawnGroupData group) {
+        entityData.set(COAT, pick(level.getBiome(blockPosition()), level.getRandom()));
+        WildSize.set(this, WildSize.fit(this, level, WildSize.beast(level.getRandom())));
+        WildMobs.arrived(this, why);
+        return super.finalizeSpawn(level, difficulty, why, group);
+    }
+
+    /** The coat for where it lives. */
+    private int pick(Holder<Biome> biome, RandomSource r) {
+        boolean cold = biome.value().coldEnoughToSnow(blockPosition()), dry = !biome.value().hasPrecipitation();
+        boolean ash = biome.is(ArcaneGuilds.id("ashen_wastes")), glow = biome.is(ArcaneGuilds.id("lacrima_vale")) || biome.is(ArcaneGuilds.id("moonlit_glade"));
+        return switch (kind) {
+            case WERETIGER -> cold ? 1 : glow || ash || biome.is(ArcaneGuilds.id("worth_woodsea")) ? 2 : 0;
+            case GOLEM -> cold ? 3 : ash ? 2 : glow ? 1 : 0;
+            case WYVERN -> cold ? 1 : dry ? 2 : 0;
+            case SEA_SERPENT -> biome.value().getBaseTemperature() < .6f ? 1 : 0;
+            case SAND_BEAST, ROLLIDILLO, DOSCADON -> (kind == Kind.SAND_BEAST ? biome.is(ArcaneGuilds.id("clover_canyonlands")) : dry) ? 1 : 0;
+            default -> r.nextInt(kind.coats.length);
+        };
+    }
+
+    /** At home in daylight: other monsters can't appear where it is bright. */
+    @Override
+    public float getWalkTargetValue(BlockPos at, LevelReader level) {
+        return 0;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && coat().equals("spiked") && source.isDirect() && source.getEntity() instanceof LivingEntity e && distanceTo(e) < 5) e.hurt(damageSources().thorns(this), 2);
+        return hurt;
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !kind.flies() && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    @Override
+    protected int getBaseExperienceReward() {
+        return super.getBaseExperienceReward() * WildSize.worth(this);
+    }
+
+    @Override
+    protected void dropFromLootTable(DamageSource source, boolean byPlayer) {
+        for (int i = WildSize.worth(this); i > 0; i--) super.dropFromLootTable(source, byPlayer);
+    }
+
+    // ---- the special blows ----
+
+    /** Strikes everyone in a box who is not already in the list: players, and whoever it is after. */
+    private void strike(AABB box, float times, double push, List<LivingEntity> done) {
+        for (var e : level().getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && (e instanceof Player || e == getTarget()) && !done.contains(e))) {
+            done.add(e);
+            if (e.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * times)) e.knockback(push, getX() - e.getX(), getZ() - e.getZ());
+        }
+    }
+
+    private void dust(double wide, int n) {
+        if (level() instanceof ServerLevel s) {
+            var ground = getBlockStateOn();
+            if (!ground.isAir()) s.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + .1, getZ(), n, wide, .1, wide, .15);
+        }
+    }
+
+    /** Paws the ground, then runs straight at where its target was. A wall stops it. */
+    private final class Charge extends Goal {
+        private static final int WIND_UP = 24, RUN = 26, REST = 24;
+        private final List<LivingEntity> done = new ArrayList<>();
+        private int clock, next;
+        private Vec3 way = Vec3.ZERO;
+
+        Charge() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            var t = getTarget();
+            if (t == null || !t.isAlive() || tickCount < next || !onGround()) return false;
+            double far = distanceTo(t);
+            return far > 4 && far < 17 && Math.abs(t.getY() - getY()) < 4 && hasLineOfSight(t);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return clock < WIND_UP + RUN + REST;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            clock = 0;
+            done.clear();
+            getNavigation().stop();
+            mode(GATHER);
+            playSound(voice(0), 1.4f, getVoicePitch() * .8f);
+        }
+
+        @Override
+        public void stop() {
+            mode(CALM);
+            next = tickCount + 70 + getRandom().nextInt(60);
+        }
+
+        @Override
+        public void tick() {
+            var t = getTarget();
+            if (++clock < WIND_UP) {
+                if (t != null && clock < WIND_UP - 6) {
+                    getLookControl().setLookAt(t, 30, 30);
+                    way = t.position().subtract(position()).multiply(1, 0, 1).normalize();
+                }
+                face(way);
+                if (clock % 5 == 0) dust(.4, 6);
+                return;
+            }
+            if (clock == WIND_UP) mode(STRIKE);
+            if (clock < WIND_UP + RUN) {
+                face(way);
+                double fast = kind == Kind.ROLLIDILLO ? .68 : .6;
+                setDeltaMovement(way.x * fast, getDeltaMovement().y, way.z * fast);
+                if (clock % 2 == 0) dust(.5, 5);
+                strike(getBoundingBox().inflate(.35, 0, .35), 1.4f, 1.6, done);
+                if (horizontalCollision && clock > WIND_UP + 2 || isInWater()) {
+                    clock = WIND_UP + RUN;
+                    dust(.8, 30);
+                    playSound(SoundEvents.RAVAGER_STUNNED, .8f, 1);
+                }
+            }
+            if (clock >= WIND_UP + RUN) mode(CALM);
+        }
+    }
+
+    private void face(Vec3 way) {
+        if (way.lengthSqr() < 1e-6) return;
+        float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90;
+        setYRot(Mth.rotLerp(.35f, getYRot(), yaw));
+        yBodyRot = getYRot();
+        yHeadRot = getYRot();
+    }
+
+    /** Lifts both fists and brings them down: everyone standing near is thrown back, but not someone in mid-jump. */
+    private final class Slam extends Goal {
+        private static final int WIND_UP = 28, REST = 22;
+        private int clock, next;
+
+        Slam() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private double reach() {
+            return 3.6 * getScale() + 1;
+        }
+
+        @Override
+        public boolean canUse() {
+            var t = getTarget();
+            return t != null && t.isAlive() && tickCount >= next && onGround() && distanceTo(t) < reach() * .85 && Math.abs(t.getY() - getY()) < 3;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return clock < WIND_UP + REST;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            clock = 0;
+            getNavigation().stop();
+            mode(GATHER);
+            playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.2f, .5f);
+        }
+
+        @Override
+        public void stop() {
+            mode(CALM);
+            next = tickCount + 30 + getRandom().nextInt(40);
+        }
+
+        @Override
+        public void tick() {
+            if (++clock < WIND_UP) {
+                if (getTarget() != null) getLookControl().setLookAt(getTarget(), 20, 20);
+                return;
+            }
+            if (clock == WIND_UP) {
+                mode(STRIKE);
+                double r = reach();
+                var done = new ArrayList<LivingEntity>();
+                for (var e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(r, 1, r), e -> e.distanceTo(WildBeast.this) > r || !e.onGround() && !e.isInWater())) done.add(e);
+                strike(getBoundingBox().inflate(r, 1, r), 1.3f, 1.3, done);
+                dust(r * .5, 90);
+                playSound(SoundEvents.GENERIC_EXPLODE.value(), .7f, .7f);
+            }
+            if (clock == WIND_UP + 10) mode(CALM);
+        }
+    }
+
+    /** Circles overhead. A Wyvern then dives at where you stood and sits a moment on the ground; a harpy throws gusts and rests after three. */
+    private final class Flight extends Goal {
+        private final List<LivingEntity> done = new ArrayList<>();
+        private int clock = 40, step, casts;
+        private double turn;
+        private @Nullable Vec3 to;
+        private Vec3 aim = Vec3.ZERO;
+        /** 0 circling, 1 gathering, 2 diving, 3 resting on the ground. */
+        private int part;
+
+        Flight() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return true;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        private void part(int part, int mode) {
+            this.part = part;
+            step = 0;
+            mode(mode);
+        }
+
+        @Override
+        public void tick() {
+            step++;
+            boolean dives = kind == Kind.WYVERN;
+            setNoGravity(part != 3 && !isInWater());
+            var t = getTarget();
+            if (part == 3) {
+                if (t != null) face(t.position().subtract(position()));
+                if (step > (dives ? 38 : 45)) {
+                    clock = 40 + getRandom().nextInt(40);
+                    part(0, CALM);
+                }
+                return;
+            }
+            if (t == null || !t.isAlive()) {
+                if (part != 0) part(0, CALM);
+                wander();
+                return;
+            }
+            var eye = t.position().add(0, t.getBbHeight() * .6, 0);
+            if (part == 0) {
+                turn += dives ? .05 : .07;
+                double r = dives ? 10 : 8, up = dives ? 7 : 4;
+                steer(t.position().add(Math.cos(turn) * r, up, Math.sin(turn) * r), dives ? .5 : .42);
+                if (--clock <= 0 && distanceTo(t) < 22 && hasLineOfSight(t)) {
+                    part(1, GATHER);
+                    playSound(voice(0), 1.6f, getVoicePitch() * 1.2f);
+                }
+            } else if (part == 1) {
+                setDeltaMovement(getDeltaMovement().scale(.7));
+                face(eye.subtract(position()));
+                if (step < 12) aim = eye;
+                if (step < 18) return;
+                if (dives) {
+                    done.clear();
+                    part(2, STRIKE);
+                } else {
+                    gust(aim);
+                    clock = 30 + getRandom().nextInt(25);
+                    part(++casts % 3 == 0 ? 3 : 0, CALM);
+                }
+            } else {
+                var way = aim.subtract(position().add(0, getBbHeight() * .4, 0));
+                if (step == 1) to = way.normalize();
+                setDeltaMovement(to.scale(.95));
+                face(to);
+                strike(getBoundingBox().inflate(.3), 1.2f, 1.4, done);
+                if (step > 3 && (way.dot(to) < 0 || horizontalCollision || verticalCollision) || step > 34) {
+                    to = null;
+                    dust(1, 12);
+                    part(3, CALM);
+                }
+            }
+        }
+
+        private void wander() {
+            if (to == null || position().distanceToSqr(to) < 9 || step > 160) {
+                step = 0;
+                double x = getX() + (getRandom().nextDouble() - .5) * 40, z = getZ() + (getRandom().nextDouble() - .5) * 40;
+                if (!level().hasChunkAt(BlockPos.containing(x, 0, z))) return;
+                to = new Vec3(x, level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)) + 5 + getRandom().nextInt(9), z);
+            }
+            steer(to, .28);
+        }
+
+        private void steer(Vec3 to, double fast) {
+            var way = to.subtract(position());
+            var v = getDeltaMovement().lerp(way.normalize().scale(Math.min(fast, way.length() * .15)), .16);
+            if (horizontalCollision) v = v.add(0, .12, 0);
+            setDeltaMovement(v);
+            face(part == 0 && getTarget() != null && kind == Kind.HARPY ? getTarget().position().subtract(position()) : v.multiply(1, 0, 1));
+        }
+    }
+
+    /** Winds through the water, bites what swims there, and turns away for another pass. Out of the water it can only flop about. */
+    private final class Swim extends Goal {
+        private final List<LivingEntity> done = new ArrayList<>();
+        private @Nullable Vec3 to;
+        private int clock, away;
+
+        Swim() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return true;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            setNoGravity(isInWater());
+            if (!isInWater()) {
+                if (onGround()) setDeltaMovement((getRandom().nextDouble() - .5) * .3, .35, (getRandom().nextDouble() - .5) * .3);
+                return;
+            }
+            clock++;
+            var t = getTarget();
+            boolean hunt = t != null && t.isAlive() && (t.isInWater() || t.getVehicle() != null || !level().getFluidState(t.blockPosition()).isEmpty()) && away <= 0;
+            if (away > 0) away--;
+            if (hunt) {
+                to = t.position().add(0, t.getVehicle() == null ? .4 : -.6, 0);
+                mode(distanceTo(t) < 7 ? STRIKE : CALM);
+                done.clear();
+                strike(getBoundingBox().inflate(.35), 1, .6, done);
+                if (!done.isEmpty()) {
+                    away = 45;
+                    to = null;
+                    playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1, .6f);
+                }
+            } else mode(CALM);
+            if (to == null || !hunt && (position().distanceToSqr(to) < 6 || clock > 140 || horizontalCollision)) {
+                clock = 0;
+                var p = blockPosition().offset(getRandom().nextInt(25) - 12, getRandom().nextInt(9) - 5, getRandom().nextInt(25) - 12);
+                to = level().getFluidState(p).isEmpty() ? null : Vec3.atCenterOf(p);
+                if (to == null) return;
+            }
+            var way = to.subtract(position());
+            var v = getDeltaMovement().lerp(way.normalize().scale(hunt ? .42 : .16), .14);
+            if (v.y > 0 && level().getFluidState(blockPosition().above()).isEmpty()) v = v.multiply(1, 0, 1);
+            setDeltaMovement(v);
+            face(v.multiply(1, 0, 1));
+        }
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return kind != Kind.SEA_SERPENT;
+    }
+
+    /** A harpy's blast of wind, in a line that the first wall stops. */
+    private void gust(Vec3 aim) {
+        if (!(level() instanceof ServerLevel s)) return;
+        var from = getEyePosition();
+        var to = from.add(aim.subtract(from).normalize().scale(24));
+        to = s.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
+        double far = to.distanceTo(from);
+        for (double d = 1; d < far; d += .8) {
+            var p = from.lerp(to, d / far);
+            s.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 1, .12, .12, .12, .01);
+            if ((int) (d / .8) % 4 == 0) s.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+        }
+        playSound(SoundEvents.BREEZE_SHOOT, 1, 1.1f);
+        for (var e : s.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1), e -> e.isAlive() && (e instanceof Player || e == getTarget())))
+            if (e.getBoundingBox().inflate(.4).clip(from, to).isPresent() && e.hurt(damageSources().indirectMagic(this, this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE)))
+                e.knockback(1.1, from.x - e.getX(), from.z - e.getZ());
+    }
+
+    // ---- saving and sounds ----
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("coat", entityData.get(COAT));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(COAT, tag.getInt("coat"));
+    }
+
+    /** 0: its call, 1: hurt, 2: dying. */
+    private SoundEvent voice(int n) {
+        return switch (kind) {
+            case GOBLIN -> n == 0 ? SoundEvents.PIGLIN_AMBIENT : n == 1 ? SoundEvents.PIGLIN_HURT : SoundEvents.PIGLIN_DEATH;
+            case LIZARDMAN -> n == 0 ? SoundEvents.ZOGLIN_AMBIENT : n == 1 ? SoundEvents.ZOGLIN_HURT : SoundEvents.ZOGLIN_DEATH;
+            case WERETIGER -> n == 0 ? SoundEvents.POLAR_BEAR_WARNING : n == 1 ? SoundEvents.POLAR_BEAR_HURT : SoundEvents.POLAR_BEAR_DEATH;
+            case SAND_BEAST -> n == 0 ? SoundEvents.HOGLIN_ANGRY : n == 1 ? SoundEvents.HOGLIN_HURT : SoundEvents.HOGLIN_DEATH;
+            case ROLLIDILLO -> n == 0 ? SoundEvents.ARMADILLO_AMBIENT : n == 1 ? SoundEvents.ARMADILLO_HURT : SoundEvents.ARMADILLO_DEATH;
+            case DOSCADON -> n == 0 ? SoundEvents.RAVAGER_ROAR : n == 1 ? SoundEvents.RAVAGER_HURT : SoundEvents.RAVAGER_DEATH;
+            case GOLEM -> n == 0 ? SoundEvents.STONE_BREAK : n == 1 ? SoundEvents.IRON_GOLEM_HURT : SoundEvents.IRON_GOLEM_DEATH;
+            case SEA_SERPENT -> n == 0 ? SoundEvents.ELDER_GUARDIAN_AMBIENT : n == 1 ? SoundEvents.ELDER_GUARDIAN_HURT : SoundEvents.ELDER_GUARDIAN_DEATH;
+            case HARPY, WYVERN -> n == 0 ? SoundEvents.PHANTOM_AMBIENT : n == 1 ? SoundEvents.PHANTOM_HURT : SoundEvents.PHANTOM_DEATH;
+        };
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return voice(0);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return voice(1);
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return voice(2);
+    }
+
+    @Override
+    public float getVoicePitch() {
+        float own = switch (kind) {
+            case GOBLIN -> 1.5f;
+            case WERETIGER -> 1.35f;
+            case ROLLIDILLO, WYVERN -> .6f;
+            case SAND_BEAST, DOSCADON, GOLEM, SEA_SERPENT -> .75f;
+            default -> 1;
+        };
+        return Mth.clamp(super.getVoicePitch() * own / Mth.sqrt(getScale()), .4f, 2);
+    }
+}

@@ -100,4 +100,11 @@ class SparringFighterTest {
             assertTrue(wins > 0.4 && wins < 0.66, id + " wins " + wins + " at Prestige I");
         }
     }
+
+    @Test
+    void aSpiritGrowsWithItsMage() {
+        assertEquals(38, com.arcaneguilds.magic.SpiritCompanions.maxHealth(1, 120), 1e-3, "a new mage's spirit keeps the usual health");
+        assertEquals(90, com.arcaneguilds.magic.SpiritCompanions.maxHealth(3, 600), 1e-3);
+        assertEquals(1024, com.arcaneguilds.magic.SpiritCompanions.maxHealth(3, 50_000), 1e-3, "Minecraft's cap");
+    }
 }
