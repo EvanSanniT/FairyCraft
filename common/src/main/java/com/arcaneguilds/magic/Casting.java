@@ -352,7 +352,10 @@ public final class Casting {
         int base = isWeaponArt(p, m) ? 120 : com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
         int cooldown = (int) Math.round(base * ServerSettings.cooldownMultiplier());
         if (!isWeaponArt(p, m)) {
-            cooldown = com.arcaneguilds.magic.balance.FairFights.applyCooldownFloor(m, cooldown);
+            // The further a mage is, the shorter the wait; a fair duel counts both at its even level.
+            var fair = com.arcaneguilds.land.Duels.fairTerms(p);
+            cooldown = com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, cooldown,
+                    fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level());
         }
         d.commit(m.id(), cost, cooldown, now);
     }
@@ -665,7 +668,7 @@ public final class Casting {
     public static int displayCooldown(MagicData d, MoveDef m) {
         int base = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
         int scaled = (int) Math.round(base * ServerSettings.cooldownMultiplier());
-        return com.arcaneguilds.magic.balance.FairFights.applyCooldownFloor(m, scaled);
+        return com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, scaled, d.prestige(), d.level());
     }
 
     /** Test helper to apply a timed hold through the exact same free-window rules. */

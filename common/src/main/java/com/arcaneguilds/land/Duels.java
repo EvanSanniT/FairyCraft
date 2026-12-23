@@ -109,6 +109,12 @@ public final class Duels {
         return f != null && f == FIGHTS.get(y.getUUID()) ? f.fair : null;
     }
 
+    /** The even level {@code p} fights at right now, or null outside a fair duel. */
+    public static FairDuel.Terms fairTerms(ServerPlayer p) {
+        Fight f = FIGHTS.get(p.getUUID());
+        return f == null ? null : f.fair;
+    }
+
     static int cooldown(MinecraftServer server, UUID id) {
         long t = COOLDOWN.getOrDefault(id, 0L) - server.getTickCount();
         return t <= 0 ? 0 : (int) ((t + 19) / 20);

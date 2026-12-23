@@ -39,7 +39,7 @@ import java.util.List;
 public record Fighter(String school, double health, double mana, double regen, double damage, double taken,
                       double speed, double windup, double strike, int strikeTicks, double strikeReach, int strikeCost,
                       boolean shot, LostDef lost, PowerUp power, Skill skill, boolean everyStat, double strength,
-                      List<Allies.Draw> draws, int level) {
+                      List<Allies.Draw> draws, int level, int prestige) {
 
     /** A power-up as the duel sees it; {@code drain} is Mana a tick, and recovery stops while it is on. */
     public record PowerUp(double damage, double speed, double defensePierce, double start, double drain) {}
@@ -143,12 +143,12 @@ public record Fighter(String school, double health, double mana, double regen, d
                 strike, ticks, reach, cost, shot,
                 s.eating() && school.lost() != null && school.lost().slayer() ? school.lost() : null,
                 up, s.skill(), Stats.everyStatFights(s.prestige(), stats),
-                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of(), s.level());
+                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of(), s.level(), s.prestige());
     }
 
     Fighter withDraws(List<Allies.Draw> all) {
         return new Fighter(school, health, mana, regen, damage, taken, speed, windup, strike, strikeTicks, strikeReach,
-                strikeCost, shot, lost, power, skill, everyStat, strength, all, level);
+                strikeCost, shot, lost, power, skill, everyStat, strength, all, level, prestige);
     }
 
     /** The last hit of a combo is stronger; this spreads it over the whole combo. */

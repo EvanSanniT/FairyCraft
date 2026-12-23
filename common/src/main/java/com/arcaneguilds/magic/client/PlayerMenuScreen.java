@@ -1761,7 +1761,10 @@ public final class PlayerMenuScreen extends Screen {
         boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
         // Step 2.16: a rookie cooldown shows until the move reaches Level 3.
-        int cd = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(m, level);
+        // The real wait, with the spell's category and your own progress counted in.
+        int cd = com.arcaneguilds.magic.balance.FairFights.grownCooldown(m,
+                com.arcaneguilds.magic.progress.Mastery.cooldownTicks(m, level),
+                ClientPayloads.state.getInt("prestige"), Math.max(1, ClientPayloads.state.getInt("level")));
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
         return head + " · " + com.arcaneguilds.magic.Power.shown(cost) + " Mana · " + tail;
     }
