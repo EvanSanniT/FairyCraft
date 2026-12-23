@@ -28,5 +28,6 @@
     "character": "Lisanna Strauss",
     "canon": false
   },
-  "form": "arcaneguilds:animal_soul_penguin"
+  "form": "arcaneguilds:animal_soul_penguin",
+  "windup_ticks": 6
 }

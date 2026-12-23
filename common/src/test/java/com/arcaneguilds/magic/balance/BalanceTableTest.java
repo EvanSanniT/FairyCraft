@@ -45,10 +45,13 @@ class BalanceTableTest {
         List<SchoolDef> schools = catalog.schools().values().stream().filter(s -> catalog.isEnabled(s.id()))
                 .sorted(Comparator.comparing(SchoolDef::id)).toList();
         int size = schools.size();
+        var fighters = schools.stream().map(s -> SparringSim.fighter(catalog, s, at)).toList();
+        var usual = schools.stream().map(s -> SparringSim.sampleLoadouts(catalog, s, new java.util.Random(42L))).toList();
         double[][] wins = new double[size][size];
         IntStream.range(0, size * size).parallel().filter(k -> k / size < k % size).forEach(k -> {
             int a = k / size, b = k % size;
-            wins[a][b] = SparringSim.winRate(catalog, schools.get(a), at, schools.get(b), at, duels);
+            wins[a][b] = SparringSim.winRatePrepared(catalog, schools.get(a), fighters.get(a), usual.get(a),
+                    schools.get(b), fighters.get(b), usual.get(b), duels);
             wins[b][a] = 1 - wins[a][b];
         });
         int lopsided = 0;
@@ -67,8 +70,8 @@ class BalanceTableTest {
         for (var r : rows) out.append("| ").append(r[1]).append(" | ").append(r[0]).append("% | ").append(r[2]).append(" | ")
                 .append(r[3]).append(" |\n");
         loadouts(out, catalog, at);
-        loadoutStyles(out, catalog, schools, at, duels);
-        hopeless(out, catalog, schools, wins, at, level, duels);
+        if (!"0".equals(System.getenv("BALANCE_STYLES"))) loadoutStyles(out, catalog, schools, fighters, usual, at, duels);
+        hopeless(out, catalog, schools, fighters, usual, wins, at, level, duels);
         out.append("\nSlayers and the element they eat (the mage must stay under 48%):\n\n");
         for (int s = 0; s < size; s++) {
             var lost = schools.get(s).lost();
@@ -95,8 +98,10 @@ class BalanceTableTest {
 
     /** Step 0: test 40 random loadouts per school of each style against every other school's usual mix. */
     private static void loadoutStyles(StringBuilder out, KitCatalog catalog, List<SchoolDef> schools,
+                                      List<Fighter> fighters, List<List<List<com.arcaneguilds.magic.kit.MoveDef>>> usual,
                                       Fighter.Setup at, int duels) {
-        int styleDuels = Math.max(40, Math.min(duels, 80));
+        String envStyle = System.getenv("BALANCE_STYLE_DUELS");
+        int styleDuels = envStyle == null || envStyle.isBlank() ? 40 : Integer.parseInt(envStyle.trim());
         int size = schools.size();
         record StyleResult(String school, double fourAtk, double threeAtkMov, double twoAtkMovDef) {}
         var results = IntStream.range(0, size).parallel().mapToObj(a -> {
@@ -104,9 +109,9 @@ class BalanceTableTest {
             var four = sampleStyle(catalog, school, 4, 0, 0, new java.util.Random(101L + a));
             var three = sampleStyle(catalog, school, 3, 1, 0, new java.util.Random(202L + a));
             var two = sampleStyle(catalog, school, 2, 1, 1, new java.util.Random(303L + a));
-            double w4 = avgVsMix(catalog, schools, a, four, at, styleDuels);
-            double w3 = avgVsMix(catalog, schools, a, three, at, styleDuels);
-            double w2 = avgVsMix(catalog, schools, a, two, at, styleDuels);
+            double w4 = avgVsMix(catalog, schools, fighters, usual, a, four, styleDuels);
+            double w3 = avgVsMix(catalog, schools, fighters, usual, a, three, styleDuels);
+            double w2 = avgVsMix(catalog, schools, fighters, usual, a, two, styleDuels);
             return new StyleResult(shortId(school.id()), w4, w3, w2);
         }).toList();
         double avg4 = results.stream().mapToDouble(StyleResult::fourAtk).average().orElse(0);
@@ -132,16 +137,17 @@ class BalanceTableTest {
                         r.school(), 100 * r.fourAtk(), 100 * r.threeAtkMov(), 100 * r.twoAtkMovDef())));
     }
 
-    private static double avgVsMix(KitCatalog catalog, List<SchoolDef> schools, int me,
-                                   List<List<com.arcaneguilds.magic.kit.MoveDef>> loadouts,
-                                   Fighter.Setup at, int duels) {
+    private static double avgVsMix(KitCatalog catalog, List<SchoolDef> schools, List<Fighter> fighters,
+                                   List<List<List<com.arcaneguilds.magic.kit.MoveDef>>> usual, int me,
+                                   List<List<com.arcaneguilds.magic.kit.MoveDef>> loadouts, int duels) {
         if (loadouts.isEmpty()) return 0.5;
         SchoolDef a = schools.get(me);
+        Fighter fa = fighters.get(me);
         double sum = 0;
         int n = 0;
         for (int b = 0; b < schools.size(); b++) {
             if (b == me) continue;
-            sum += SparringSim.winRateWithLoadouts(catalog, a, at, loadouts, schools.get(b), at, duels);
+            sum += SparringSim.winRatePrepared(catalog, a, fa, loadouts, schools.get(b), fighters.get(b), usual.get(b), duels);
             n++;
         }
         return sum / Math.max(1, n);
@@ -181,19 +187,23 @@ class BalanceTableTest {
     }
 
     /** The fights a school wins under a quarter of the time, and whether 15 more levels or an expert player turn them. */
-    private static void hopeless(StringBuilder out, KitCatalog catalog, List<SchoolDef> schools, double[][] wins,
+    private static void hopeless(StringBuilder out, KitCatalog catalog, List<SchoolDef> schools, List<Fighter> fighters,
+                                 List<List<List<com.arcaneguilds.magic.kit.MoveDef>>> usual, double[][] wins,
                                  Fighter.Setup at, int level, int duels) {
         var higher = Fighter.Setup.at(Math.min(100, level + 15)).withPrestige(at.prestige());
         var expert = at.withSkill(Fighter.Skill.EXPERT);
         int size = schools.size();
         var lines = IntStream.range(0, size * size).parallel().filter(k -> k / size != k % size && wins[k / size][k % size] < 0.25)
                 .mapToObj(k -> {
-                    var me = schools.get(k / size);
-                    var foe = schools.get(k % size);
-                    double up = SparringSim.winRate(catalog, me, higher, foe, at, duels);
-                    double better = SparringSim.winRate(catalog, me, expert, foe, at, duels);
+                    int ai = k / size, bi = k % size;
+                    var me = schools.get(ai);
+                    var foe = schools.get(bi);
+                    double up = SparringSim.winRatePrepared(catalog, me, SparringSim.fighter(catalog, me, higher), usual.get(ai),
+                            foe, fighters.get(bi), usual.get(bi), duels);
+                    double better = SparringSim.winRatePrepared(catalog, me, SparringSim.fighter(catalog, me, expert), usual.get(ai),
+                            foe, fighters.get(bi), usual.get(bi), duels);
                     return String.format("| %s v %s | %.0f%% | %.0f%% | %.0f%% |%s%n", name(me), name(foe),
-                            100 * wins[k / size][k % size], 100 * up, 100 * better, up < 0.5 && better < 0.5 ? " **hopeless**" : "");
+                            100 * wins[ai][bi], 100 * up, 100 * better, up < 0.5 && better < 0.5 ? " **hopeless**" : "");
                 }).toList();
         out.append("\n| Fights under 25% | Even | ").append(higher.level() == level ? "same level" : "15 levels higher")
                 .append(" | Expert player |\n| --- | ---: | ---: | ---: |\n");

@@ -25,7 +25,7 @@
   ],
   "slot": 1,
   "cost": 6,
-  "damage": 18,
+  "damage": 16,
   "cooldown_ticks": 30,
   "cast": {
     "type": "instant",
@@ -35,5 +35,6 @@
   "role": "single_target",
   "range": 28,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "windup_ticks": 4
 }

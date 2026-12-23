@@ -31,5 +31,6 @@
   "source": {
     "character": "Meredy",
     "canon": false
-  }
+  },
+  "windup_ticks": 6
 }

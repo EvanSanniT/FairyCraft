@@ -664,20 +664,23 @@ public final class SparringSim {
     /** Same duel loop as {@link #winRate}, testing caller-supplied loadouts for {@code a} against {@code b}'s usual mix. */
     static double winRateWithLoadouts(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, List<List<MoveDef>> loadoutsA,
                                       SchoolDef b, Fighter.Setup sb, int duels) {
+        return winRatePrepared(catalog, a, fighter(catalog, a, sa), loadoutsA,
+                b, fighter(catalog, b, sb), sampleLoadouts(catalog, b, new Random(42L)), duels);
+    }
+
+    /** Fast path for reports that reuse precomputed {@link Fighter} and {@code sampleLoadouts} across many pairs. */
+    static double winRatePrepared(KitCatalog catalog, SchoolDef a, Fighter fa, List<List<MoveDef>> loadoutsA,
+                                  SchoolDef b, Fighter fb, List<List<MoveDef>> loadoutsB, int duels) {
         var rng = new Random(42L);
-        // The same seed for both, so two mages of one school draw from the same loadouts.
-        Fighter fa = fighter(catalog, a, sa), fb = fighter(catalog, b, sb);
         var la = prepareAll(catalog, a, loadoutsA, fb);
-        var lb = prepareAll(catalog, b, sampleLoadouts(catalog, b, new Random(42L)), fa);
+        var lb = prepareAll(catalog, b, loadoutsB, fa);
+        double[] ra = ranges(la), rb = ranges(lb);
         double wins = 0;
+        boolean randomPick = la.size() == SparringSim.LOADOUTS_PER_SCHOOL && lb.size() == SparringSim.LOADOUTS_PER_SCHOOL;
         for (int m = 0; m < duels; m++) {
-            var x = la.get(m % la.size());
-            var y = lb.get((m / la.size() + m) % lb.size());
-            if (la.size() == SparringSim.LOADOUTS_PER_SCHOOL && lb.size() == SparringSim.LOADOUTS_PER_SCHOOL) {
-                x = la.get(rng.nextInt(la.size()));
-                y = lb.get(rng.nextInt(lb.size()));
-            }
-            int won = duel(fa, x, preferredRange(x), fb, y, preferredRange(y), m % 2 == 1, rng,
+            int ka = randomPick ? rng.nextInt(la.size()) : m % la.size();
+            int kb = randomPick ? rng.nextInt(lb.size()) : (m / la.size() + m) % lb.size();
+            int won = duel(fa, la.get(ka), ra[ka], fb, lb.get(kb), rb[kb], m % 2 == 1, rng,
                     new HashMap<>(), new HashMap<>());
             wins += won > 0 ? 1 : won == 0 ? 0.5 : 0;
         }

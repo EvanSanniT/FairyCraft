@@ -1,5 +1,5 @@
 {
-  "title": "Dark Écriture: Trespass",
+  "title": "Dark \u00c9criture: Trespass",
   "school": "arcaneguilds:script_magic",
   "slot": 2,
   "role": "aoe",
@@ -31,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 2
 }
