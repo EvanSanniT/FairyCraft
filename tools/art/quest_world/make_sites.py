@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import kit  # noqa: E402
 import sites_story  # noqa: E402
 import sites_towns  # noqa: E402
 import sites_wild  # noqa: E402
@@ -29,33 +30,42 @@ sun_village councillor_house face_canyon cube_shadow tenrou_airship old_guild_ru
 exceed_lookout dark_guild_hideout moonlit_shrine wizards_crater east_bridge
 """                                                                     # as the story visits them
 SITES = {name: BUILDS[name] for name in ORDER.split()}
+#: The landmarks that also turn up in the wild on dry land, built without their shores. The rest of ORDER turns up at sea
+#: as it is, but for the two that only join other places up.
+WILD_LAND = """
+hakobe daybreak eisenwald_station oshibana_station clover_canyon clover_valley spirit_grave eclipse_gate worth_woodsea
+nirvana windmill_hall twilight_ogre sky_labyrinth sun_village councillor_house face_canyon cube_shadow old_guild_ruins
+lacrima_mine dragon_grave rune_tower exceed_lookout moonlit_shrine wizards_crater
+""".split()
 
 
-def build(name, draw_it, out):
+def build(name, land, draw_it, out):
+    kit.LAND = land
     s = SITES[name]()
     row = s.save(out)
     if draw_it:
         from preview import draw
-        draw(s, ROOT / f"build/quest-sites/{name}.png")
-    return name, row, s.check()
+        draw(s, ROOT / f"build/quest-sites/{name}{'-wild' if land else ''}.png")
+    return name, land, row, s.check()
 
 
 def main():
-    """No names: rebuild every site. Names: rebuild those and draw them. --draw: rebuild and draw all."""
-    names = [a for a in sys.argv[1:] if a != "--draw"]
+    """No names: rebuild every site. Names: rebuild those and draw them. --draw: rebuild and draw all. --wild: only the dry land ones."""
+    names = [a for a in sys.argv[1:] if not a.startswith("--")]
     want = names or list(SITES)
-    out = DATA / "quest_sites"
-    out.mkdir(parents=True, exist_ok=True)
-    index_file = DATA / "quest_world/sites.json"
-    index_file.parent.mkdir(parents=True, exist_ok=True)
-    index = json.loads(index_file.read_text()) if index_file.exists() and names else {}
+    jobs = [(n, True) for n in want if n in WILD_LAND] + ([] if "--wild" in sys.argv else [(n, False) for n in want])
+    folder = {False: DATA / "quest_sites", True: DATA / "quest_sites/wild"}
+    files = {False: DATA / "quest_world/sites.json", True: DATA / "quest_world/wild_sites.json"}
+    for f in (*folder.values(), files[False].parent): f.mkdir(parents=True, exist_ok=True)
+    index = {k: json.loads(f.read_text()) if f.exists() else {} for k, f in files.items()}
     bad = []
     with multiprocessing.Pool() as pool:
-        for name, row, wrong in pool.starmap(build, [(n, bool(sys.argv[1:]), out) for n in want], 1):
-            index[name], bad = row, bad + wrong
-            print(f"{name:20s} {row['blocks']:7d} blocks {row['size']} {(out / (name + '.nbt')).stat().st_size // 1024} KB")
-    index = {k: index[k] for k in SITES if k in index}
-    index_file.write_text("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in index.items()) + "\n}\n")
+        for name, land, row, wrong in pool.starmap(build, [(n, land, bool(names) or "--draw" in sys.argv, folder[land]) for n, land in jobs], 1):
+            index[land][name], bad = row, bad + [("wild " if land else "") + w for w in wrong]
+            print(f"{name:20s} {'wild' if land else '    '} {row['blocks']:7d} blocks {row['size']} {(folder[land] / (name + '.nbt')).stat().st_size // 1024} KB")
+    for land, f in files.items():
+        rows = {k: index[land][k] for k in SITES if k in index[land] and (not land or k in WILD_LAND)}
+        f.write_text("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in rows.items()) + "\n}\n")
     for b in bad: print("BAD SPOT", b)
     return 1 if bad else 0
 

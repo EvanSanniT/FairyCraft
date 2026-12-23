@@ -255,7 +255,7 @@ public final class QuestWorld {
         });
         LifecycleEvent.SERVER_STOPPED.register(s -> reset());
         Land.PROTECTED_CHUNKS.add((level, c) -> level.dimension() == Level.OVERWORLD && Data.get(level.getServer()).stands.values().stream()
-                .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)));
+                .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)) || WildLands.touches(level, c));
     }
 
     static void reset() {
@@ -948,7 +948,7 @@ public final class QuestWorld {
             Blocks.MUSHROOM_STEM);
 
     /** A site's blocks as block states. */
-    private static final class States {
+    static final class States {
         final int[] size, origin;
         final BlockState[] palette;
         final byte[] cells;
@@ -1147,8 +1147,26 @@ public final class QuestWorld {
     public static boolean protects(LevelAccessor level, BlockPos pos) {
         if (!(level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return false;
         for (var s : Data.get(sl.getServer()).stands.values()) if (s.contains(pos)) return true;
-        return false;
+        return WildLands.standing(sl, pos) != null;
     }
+
+    /** What the quest landmark or the wild quest biome at a spot is called, or null. */
+    public static @Nullable Component areaName(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Level.OVERWORLD) return null;
+        for (var e : Data.get(level.getServer()).stands.entrySet()) if (e.getValue().contains(pos)) {
+            String title = TITLES.computeIfAbsent(e.getKey(), k -> {
+                var site = sites(level.getServer()).get(k);
+                return site == null ? "" : site.title();
+            });
+            return title.isEmpty() ? null : Component.literal(title);
+        }
+        var wild = WildLands.standing(level, pos);
+        if (wild != null) return Component.literal(wild.site().title());
+        var biome = level.getBiome(pos).unwrapKey().orElse(null);
+        return biome != null && biome.location().getNamespace().equals("arcaneguilds") ? Component.translatable(biome.location().toLanguageKey("biome")) : null;
+    }
+
+    private static final Map<String, String> TITLES = new HashMap<>();
 
     // ---- staff commands ----
 

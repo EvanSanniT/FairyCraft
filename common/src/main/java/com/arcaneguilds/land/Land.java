@@ -244,17 +244,18 @@ public final class Land {
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         LandData d = LandData.get(server);
-        boolean any = !d.zones().isEmpty() || !d.claims.isEmpty();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (!any) {
-                AREA.remove(p.getUUID());
-                continue;
-            }
             Zone z = zoneAt(p.level(), p.blockPosition());
             String owner = z == null ? claimOwner(p.level(), p.blockPosition()) : null;
-            String key = z != null ? "z:" + z.name() : owner != null ? "g:" + owner : "w";
+            // Quest landmarks and the biomes round the wild ones have names too.
+            Component place = z == null && owner == null ? com.arcaneguilds.quest.QuestWorld.areaName(p.serverLevel(), p.blockPosition()) : null;
+            String key = z != null ? "z:" + z.name() : owner != null ? "g:" + owner : place != null ? "p:" + place : "w";
             String was = AREA.put(p.getUUID(), key);
             if (was == null || was.equals(key)) continue;
+            if (place != null) {
+                p.displayClientMessage(Component.literal("Entering ").append(place).withStyle(ChatFormatting.AQUA), true);
+                continue;
+            }
             String label = LandRules.areaLabel(z == null ? null : z.name(), z == null ? null : z.type(),
                     owner == null ? null : d.displayName(owner), owner != null && d.isAbandoned(owner));
             ChatFormatting colour = z != null ? (z.type() == ZoneType.SAFE ? ChatFormatting.GREEN : ChatFormatting.RED)
