@@ -43,12 +43,26 @@ public class StoryBattleTests {
         Quests.check(p, q);
     }
 
+    /**
+     * Runs {@code then} so many ticks after every arena stands. They go up a little each tick, sharing one budget, so how
+     * long that takes depends on how busy the server is.
+     */
+    private static net.minecraft.gametest.framework.GameTestSequence whenReady(GameTestHelper h, int after, Runnable then) {
+        return whenReady(h.startSequence().thenIdle(2), h, after, then);
+    }
+
+    private static net.minecraft.gametest.framework.GameTestSequence whenReady(
+            net.minecraft.gametest.framework.GameTestSequence sequence, GameTestHelper h, int after, Runnable then) {
+        return sequence.thenWaitUntil(() -> h.assertFalse(StoryBattles.preparing(), "Arenas are still going up"))
+                .thenExecuteAfter(after, then);
+    }
+
     private static List<Mob> slotFoes(ServerLevel story, int slot) {
         BlockPos origin = new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
         return story.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(72), m -> m.isAlive());
     }
 
-    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 260)
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)
     public static void twoSoloPlayersGetSeparateSlotsAndNoCrossCredit(GameTestHelper h) {
         ServerPlayer a = Step43Tests.mage(h);
         ServerPlayer b = Step43Tests.mage(h);
@@ -61,7 +75,7 @@ public class StoryBattleTests {
         h.assertTrue(slotA >= 0 && slotB >= 0 && slotA != slotB,
                 "Two solo players must get different slots, got " + slotA + " and " + slotB);
 
-        h.runAfterDelay(120, () -> {
+        whenReady(h, 70, () -> {
             ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
             var foesA = slotFoes(story, slotA);
             var foesB = slotFoes(story, slotB);
@@ -81,7 +95,7 @@ public class StoryBattleTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 260)
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)
     public static void partyOfThreeSharesOneSlotAndUnclickedMateStaysPut(GameTestHelper h) {
         ServerPlayer leader = Step43Tests.mage(h);
         ServerPlayer m1 = Step43Tests.mage(h);
@@ -105,7 +119,7 @@ public class StoryBattleTests {
         h.assertTrue(StoryBattles.join(m1, leader), "Mate 1 joined");
         h.assertTrue(StoryBattles.join(m2, leader), "Mate 2 joined");
 
-        h.runAfterDelay(120, () -> {
+        whenReady(h, 70, () -> {
             // Mate who never clicked must stay right where they were in the shared world
             h.assertTrue(!StoryBattles.contains(unclicked), "Unclicked mate stayed outside story dimension");
             h.assertTrue(unclicked.position().distanceTo(unclickedPos) < 1.0, "Unclicked mate did not move");
@@ -126,7 +140,7 @@ public class StoryBattleTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 280)
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)
     public static void deathLeaveAndSlotReuseKeepBagAndHome(GameTestHelper h) {
         ServerPlayer p = Step43Tests.mage(h);
         p.getInventory().add(new ItemStack(Items.DIAMOND, 3));
@@ -137,7 +151,7 @@ public class StoryBattleTests {
 
         int slot1 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
         h.assertTrue(slot1 >= 0, "First battle claimed slot " + slot1);
-        h.runAfterDelay(160, () -> {
+        whenReady(h, 100, () -> {
             ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
             var foes = slotFoes(story, slot1);
             h.assertTrue(!foes.isEmpty(), "Boss spawned inside slot");
@@ -175,7 +189,8 @@ public class StoryBattleTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 200)
+    /** In a batch of its own: it wipes every running battle, the other tests' too. */
+    @GameTest(template = "empty", batch = "story-battles-restart", timeoutTicks = 12000)
     public static void logoutAndSimulatedRestartReturnPlayerHomeWithBag(GameTestHelper h) {
         ServerPlayer p = Step43Tests.mage(h);
         p.getInventory().add(new ItemStack(Items.EMERALD, 5));
@@ -185,7 +200,7 @@ public class StoryBattleTests {
 
         int slot = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
         h.assertTrue(slot >= 0, "Slot claimed");
-        h.runAfterDelay(80, () -> {
+        var inside = whenReady(h, 10, () -> {
             h.assertTrue(StoryBattles.contains(p), "Player is inside arcaneguilds:story");
             // Simulate logout
             dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.invoker().quit(p);
@@ -196,15 +211,15 @@ public class StoryBattleTests {
             // Simulate crash/restart stranding player in arcaneguilds:story with no active battle
             int slot2 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
             h.assertTrue(slot2 >= 0, "Second slot claimed");
-            h.runAfterDelay(80, () -> {
-                h.assertTrue(StoryBattles.contains(p), "Player inside before simulated restart");
-                StoryBattles.reset(); // wipes in-memory battles like a server restart
-                dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.invoker().join(p);
-                h.assertTrue(!StoryBattles.contains(p) && p.position().distanceTo(homePos) < 1.5,
-                        "Simulated restart login returned stranded player home");
-                h.assertTrue(p.getInventory().countItem(Items.EMERALD) == 5, "Restart kept bag");
-                h.succeed();
-            });
+        }).thenIdle(2);
+        whenReady(inside, h, 10, () -> {
+            h.assertTrue(StoryBattles.contains(p), "Player inside before simulated restart");
+            StoryBattles.reset(); // wipes in-memory battles like a server restart
+            dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.invoker().join(p);
+            h.assertTrue(!StoryBattles.contains(p) && p.position().distanceTo(homePos) < 1.5,
+                "Simulated restart login returned stranded player home");
+            h.assertTrue(p.getInventory().countItem(Items.EMERALD) == 5, "Restart kept bag");
+            h.succeed();
         });
     }
 
@@ -226,7 +241,7 @@ public class StoryBattleTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)
     public static void allArenasLoadAndSpawnsStandOnSolidGround(GameTestHelper h) {
         ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
         h.assertTrue(story != null, "arcaneguilds:story dimension exists");
@@ -243,7 +258,7 @@ public class StoryBattleTests {
         int s1 = StoryBattles.startOrRejoin(p2, q, 1, "domus_flau_arena", 0);
         ServerPlayer p3 = Step43Tests.mage(h);
         int s2 = StoryBattles.startOrRejoin(p3, q, 1, "tenrou_airship", 0);
-        h.runAfterDelay(110, () -> {
+        whenReady(h, 10, () -> {
             checkArenaSpawns(h, story, s0, "hakobe_cave");
             checkArenaSpawns(h, story, s1, "domus_flau_arena");
             checkArenaSpawns(h, story, s2, "tenrou_airship");

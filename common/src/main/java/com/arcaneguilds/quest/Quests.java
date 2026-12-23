@@ -1033,7 +1033,7 @@ public final class Quests {
         var hp = mob.getAttribute(Attributes.MAX_HEALTH);
         double partyMult = role == QuestCatalog.Role.BOSS
                 ? com.arcaneguilds.magic.balance.FairFights.partyHealthMult(partySize) : 1.0;
-        if (hp != null) hp.setBaseValue(hp.getBaseValue() * QuestRating.health(rating, role) * partyMult);
+        if (hp != null) hp.setBaseValue(Math.max(role.leastHealth, hp.getBaseValue()) * QuestRating.health(rating, role) * partyMult);
         var dmg = mob.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) dmg.setBaseValue(dmg.getBaseValue() * QuestRating.damage(rating, role));
         mob.setHealth(mob.getMaxHealth());

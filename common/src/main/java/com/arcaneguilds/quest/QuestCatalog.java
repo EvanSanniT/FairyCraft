@@ -46,12 +46,15 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /** Ordinary foes, a mini-boss (5% over the quest's rating) or a boss (10% over), plan section 2. */
     public enum Role {
-        MINION(1.0), MINIBOSS(1.05), BOSS(1.10);
+        MINION(1.0, 0), MINIBOSS(1.05, 50), BOSS(1.10, 100);
 
         public final double over;
+        /** What a foe in this role starts with before its rating, so a boss on a small mob's body isn't over in one hit. */
+        public final double leastHealth;
 
-        Role(double over) {
+        Role(double over, double leastHealth) {
             this.over = over;
+            this.leastHealth = leastHealth;
         }
 
         static Role of(String s) {

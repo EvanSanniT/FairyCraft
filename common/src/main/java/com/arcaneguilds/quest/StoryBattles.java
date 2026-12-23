@@ -172,8 +172,18 @@ public final class StoryBattles {
             return Math.min(100, (int) (((doneClear + blockIdx) * 100L) / Math.max(1, total)));
         }
 
+        private long spent;
+        private int ticks;
+
         boolean step(ServerLevel level, long budgetNanos) {
             long start = System.nanoTime();
+            ticks++;
+            boolean stands = work(level, start, budgetNanos);
+            spent += System.nanoTime() - start;
+            return stands;
+        }
+
+        private boolean work(ServerLevel level, long start, long budgetNanos) {
             while (!clearingDone) {
                 BlockPos pos = origin.offset(clearX, clearY, clearZ);
                 if (!level.getBlockState(pos).isAir()) {
@@ -345,6 +355,12 @@ public final class StoryBattles {
 
     public static Battle battleAtSlot(int slot) {
         return BATTLES.get(slot);
+    }
+
+    /** Whether an arena is still going up. */
+    public static boolean preparing() {
+        for (Battle b : BATTLES.values()) if (!b.ready) return true;
+        return false;
     }
 
     public static int activeCount() {
@@ -570,7 +586,7 @@ public final class StoryBattles {
     /** Once the arena is read and its land is loaded, its building can start. */
     private static void startBuild(ServerLevel storyLevel, Battle b) {
         if (!b.reading.isDone()) return;
-        for (ChunkPos c : chunks(b.slot)) if (storyLevel.getChunkSource().getChunkNow(c.x, c.z) == null) return;
+        for (ChunkPos c : chunks(b.slot)) if (!storyLevel.isPositionEntityTicking(c.getWorldPosition())) return;
         SlotData data = SlotData.get(storyLevel.getServer());
         List<BlockEntry> entries = b.reading.join();
         b.reading = null;
@@ -683,6 +699,8 @@ public final class StoryBattles {
                 long left = buildUntil - System.nanoTime();
                 boolean finished = b.build != null && left > 0 && b.build.step(storyLevel, left);
                 if (finished) {
+                    LOGGER.debug("Raised story arena {} in slot {}: {} blocks, {} ms of work over {} ticks", b.arena.id(),
+                            b.slot, b.build.blocks.size(), b.build.spent / 1_000_000, b.build.ticks);
                     SlotData data = SlotData.get(server);
                     data.arenaId[b.slot] = b.arena.id();
                     data.version[b.slot] = b.arena.version();

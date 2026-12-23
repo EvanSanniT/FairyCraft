@@ -31,6 +31,7 @@ public class QuestFoeTests {
         h.assertTrue(foe != null, "The quest's boss rises");
         var by = h.getLevel().damageSources();
         float full = foe.getHealth();
+        h.assertTrue(full >= 100, "A boss lasts longer than one hit, whatever mob it is made from, not " + full);
 
         h.assertFalse(foe.hurt(by.playerAttack(stranger), 5), "A stranger's hit does nothing");
         h.assertFalse(foe.hurt(by.indirectMagic(stranger, stranger), 5), "nor their spells");
