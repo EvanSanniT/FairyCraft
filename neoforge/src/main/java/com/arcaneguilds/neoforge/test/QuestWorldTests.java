@@ -103,4 +103,47 @@ public class QuestWorldTests {
             p.discard();
         });
     }
+
+    /** A world set up before the Quest Village has those people in its city: they move, but not one staff placed. */
+    @GameTest(template = "empty", batch = "quest_world_3", timeoutTicks = 12000)
+    public static void theCitysQuestPeopleMoveToTheQuestVillage(GameTestHelper h) {
+        var spot = SPOT.offset(0, 0, 2600);
+        var p = staff(h, spot);
+        var level = p.server.overworld();
+        var places = QuestPlaces.of(p.server);
+        String boy = QuestPlaces.NPC + "worried_boy", keeper = QuestPlaces.NPC + "guild_barkeep";
+        var city = h.absolutePos(new BlockPos(1, 2, 1));
+        for (String s : new String[]{boy, keeper, "kardia_cathedral", "magnolia_square"}) places.remove(s);
+        QuestWorld.setAsBefore(level, boy, city);
+        QuestWorld.setAsBefore(level, "kardia_cathedral", city);
+        places.set("magnolia_square", p, 9);
+        var mine = places.get("magnolia_square");
+        run(p, "warp quests");
+        h.assertFalse(com.arcaneguilds.world.edolas.EdolasSpawn.warmingUp(p), "/warp quests needs the village");
+        run(p, "fc quest setup site quest_village");
+        boolean[] undone = {false};
+        h.succeedWhen(() -> {
+            h.assertTrue(!QuestWorld.busy(), "still at work");
+            if (!undone[0]) {
+                var gate = places.get("quest_village");
+                h.assertTrue(gate != null, "the village stands");
+                for (String s : new String[]{boy, keeper, "kardia_cathedral"})
+                    h.assertTrue(places.get(s) != null && places.get(s).pos().closerThan(gate.pos(), 125), s + " is in the village");
+                h.assertTrue(mine.equals(places.get("magnolia_square")), "the staff's place stays");
+                h.assertTrue(level.getEntitiesOfClass(QuestNpc.class, new AABB(city).inflate(3), n -> n.person().equals("worried_boy")).isEmpty(), "nobody is left in the city");
+                var now = new net.minecraft.world.level.ChunkPos(places.get(boy).pos());
+                level.setChunkForced(now.x, now.z, true);                    // people of a chunk come in a moment after it
+                h.assertTrue(level.getEntitiesOfClass(QuestNpc.class, new AABB(places.get(boy).pos()).inflate(3), n -> n.person().equals("worried_boy")).size() == 1, "one Worried Boy");
+                com.arcaneguilds.quest.QuestVillage.arrive(p);
+                h.assertTrue(p.blockPosition().closerThan(gate.pos(), 2), "/warp quests lands at its gate");
+                level.setChunkForced(now.x, now.z, false);
+                undone[0] = true;
+                run(p, "fc quest setup undo quest_village");
+                h.fail("now the undo");
+            }
+            h.assertTrue(places.get(boy) == null && places.get("quest_village") == null, "undo takes them back");
+            places.remove("magnolia_square");
+            p.discard();
+        });
+    }
 }

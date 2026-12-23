@@ -145,6 +145,17 @@ public final class Mainland {
         chunk.setUnsaved(true);
     }
 
+    /** What the mainland's woods have besides plain nature: boulders, stumps and glowing mushrooms. */
+    private static final java.util.Set<Block> GROWN = java.util.Set.of(Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.SHROOMLIGHT,
+            Blocks.OAK_WOOD, Blocks.DARK_OAK_WOOD, Blocks.SPRUCE_WOOD, Blocks.BIRCH_WOOD);
+
+    /** Whether a block is one of those, standing where the mainland was raised. */
+    static boolean grown(ServerLevel level, BlockPos p, BlockState s) {
+        var shape = GROWN.contains(s.getBlock()) && QuestWorld.mainland(level.getServer()) ? shape(level.getServer().getResourceManager()) : null;
+        int y = shape == null ? 0 : shape.height(p.getX(), p.getZ());
+        return y > 0 && p.getY() >= y - 2 && p.getY() < y + 32;
+    }
+
     /** Whether a block is the mainland's own ground where it was raised, not something built on it since. */
     static boolean earth(ServerLevel level, BlockPos p, BlockState s) {
         var shape = QuestWorld.mainland(level.getServer()) ? shape(level.getServer().getResourceManager()) : null;

@@ -103,7 +103,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 
 ## The tutorial (`"kind": "tutorial"`)
 
-- A player who picks their very first magic starts `how_it_works/first_spells` by themselves, once. Existing mages and staff resets don't; they can type `/guide tutorial`.
+- A player who picks their very first magic starts `how_it_works/first_spells` by themselves, once; where the Training Grounds stand, chat offers the way there instead and the lesson starts on arrival. Existing mages and staff resets don't; they can type `/guide tutorial`.
 - If a tutorial quest's giver hasn't been placed, it starts by itself after the quest before it. If its `turn_in` person hasn't been placed, it finishes on its last task.
 - A tutorial `talk` task with someone who hasn't been placed is skipped.
 - Each step is announced in chat and on the action bar, with a chime and a banner when it is done. The quest panel shows "step 2/3".

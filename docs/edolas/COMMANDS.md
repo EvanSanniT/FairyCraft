@@ -14,6 +14,7 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 | `/warp earthland` | The same as `/spawn`. |
 | `/warp bank` | Goes to the Sky Bank's arrival plaza after a 3-second warm-up, from anywhere in the Overworld. Same fight block and spam limit as the other warps. |
 | `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
+| `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 3-second warm-up. Same fight block and spam limit as the other warps. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |

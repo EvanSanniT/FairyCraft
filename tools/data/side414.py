@@ -107,7 +107,7 @@ def town_growth() -> dict:
                 "tasks": [
                     {"type": "collect", "target": "minecraft:wheat", "count": 8, "text": "Bring 8 wheat"},
                     {"type": "craft", "target": "minecraft:bread", "count": 2, "text": "Craft 2 loaves of bread"},
-                    {"type": "reach", "target": "magnolia_guild_hall", "text": "Deliver word to the Magnolia guild hall"},
+                    {"type": "reach", "target": "magnolia_guild_hall", "text": "Take word to the guild hall gate"},
                 ],
                 "rewards": {"jewel": 23000},
             },
@@ -166,7 +166,7 @@ def town_growth() -> dict:
                 "done": "Listen to that ring—you can hear it down by the station.",
                 "tasks": [
                     {"type": "collect", "target": "minecraft:gold_ingot", "count": 8, "text": "Bring 8 gold ingots"},
-                    {"type": "reach", "target": "kardia_cathedral", "text": "Go to Kardia Cathedral"},
+                    {"type": "reach", "target": "kardia_cathedral", "text": "Go to the Kardia Cathedral gate"},
                     {"type": "defeat", "target": "minecraft:stray", "name": "Cathedral Trespasser", "role": "minion", "count": 3},
                 ],
                 "rewards": {"jewel": 28000},

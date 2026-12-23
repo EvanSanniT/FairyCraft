@@ -367,7 +367,9 @@ public final class QuestWorld {
         for (var site : sites.values()) {
             boolean half = data.building.equals(site.name());
             if (site.spots().isEmpty() && (fiore == null || !fiore.sites().containsKey(site.name()))) continue;   // a road leads nowhere on another map
-            if (!half && (data.stands.containsKey(site.name()) || !site.spots().isEmpty() && site.spots().stream().allMatch(s -> isSet(server, s)))) continue;
+            // spots this class set before the landmark existed don't count: they move there (the city's quest people to the Quest Village)
+            if (!half && (data.stands.containsKey(site.name())
+                    || !site.spots().isEmpty() && site.spots().stream().allMatch(s -> isSet(server, s) && !data.ours.containsKey(s)))) continue;
             int[] on = shape == null ? null : shape.land().get(site.name()), at = shape == null ? null : shape.sea().get(site.name());
             if (on != null && ashore.containsKey(site.name())) {
                 QUEUE.add(new Build(server.overworld(), ashore.get(site.name()), half ? data.buildingAt : null, new BlockPos(on[0], on[2], on[1]), true, true));
@@ -382,7 +384,9 @@ public final class QuestWorld {
             var site = sites.get(e.getKey());
             var other = ashore.get(e.getKey());
             if (other != null && e.getValue().box[3] - e.getValue().box[0] == other.size()[0] - 1 && e.getValue().box[5] - e.getValue().box[2] == other.size()[2] - 1) site = other;
-            if (site != null) spotsOf(server.overworld(), site, e.getValue().at);
+            if (site == null) continue;
+            spotsOf(server.overworld(), site, e.getValue().at);
+            bringOver(server.overworld(), site, e.getValue());
         }
         var spawn = server.overworld().getSharedSpawnPos();
         boolean hub = fiore != null;
@@ -416,6 +420,25 @@ public final class QuestWorld {
     private static void spotsOf(ServerLevel level, Site site, BlockPos at) {
         site.places().forEach((id, p) -> QUEUE.add(new Loose(level, id, at.offset(p[0], p[1], p[2]), p[3], 0, false)));
         site.people().forEach((id, p) -> QUEUE.add(new Loose(level, QuestPlaces.NPC + id, at.offset(p[0], p[1], p[2]), 3, p[3], false)));
+    }
+
+    /** Sets a spot the way an earlier version's setup did, for tests: its chunk must be loaded. */
+    public static void setAsBefore(ServerLevel level, String spot, BlockPos at) {
+        put(level, spot, at, 14, 0);
+    }
+
+    /** Moves a landmark's people and places to it that this class set somewhere else earlier. Those staff set themselves stay. */
+    private static void bringOver(ServerLevel level, Site site, Stand stand) {
+        var ours = Data.get(level.getServer()).ours;
+        for (String spot : site.spots()) {
+            var old = ours.get(spot);
+            var from = old == null ? null : level.getServer().getLevel(old.dim);
+            if (from == null || from == level && stand.contains(old.pos)) continue;
+            boolean person = spot.startsWith(QuestPlaces.NPC);
+            int[] p = person ? site.people().get(spot.substring(QuestPlaces.NPC.length())) : site.places().get(spot);
+            QUEUE.addFirst(new Loose(level, spot, stand.at.offset(p[0], p[1], p[2]), person ? 3 : p[3], person ? p[3] : 0, false));
+            QUEUE.addFirst(new Take(from, spot, old.pos));
+        }
     }
 
     // ---- one spot ----
@@ -817,7 +840,7 @@ public final class QuestWorld {
                             if (blocks.state(i) == null) continue;
                             var s = level.getBlockState(blocks.pos(p, at, i));
                             if (sunken(level, p, s)) continue;                       // stays, untouched
-                            if (!natural(s) && !(fiore && Mainland.earth(level, p, s)) && ++built > BUILT) {
+                            if (!natural(s) && !(fiore && (Mainland.earth(level, p, s) || Mainland.grown(level, p, s))) && ++built > BUILT) {
                                 if (first != null && tries == 1) tell("Something is built where " + site.title() + " should go, so it moves a little.");
                                 LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
                                 phase = 0;
@@ -876,8 +899,9 @@ public final class QuestWorld {
                     default -> {
                         var data = Data.get(level.getServer());
                         int[] b = site.box();
-                        data.stands.put(site.name(), new Stand(at, new int[]{at.getX() + b[0], at.getY() + b[1], at.getZ() + b[2],
-                                at.getX() + b[3], at.getY() + b[4], at.getZ() + b[5]}));
+                        var stand = new Stand(at, new int[]{at.getX() + b[0], at.getY() + b[1], at.getZ() + b[2],
+                                at.getX() + b[3], at.getY() + b[4], at.getZ() + b[5]});
+                        data.stands.put(site.name(), stand);
                         data.building = "";
                         data.setDirty();
                         site.places().forEach((id, q) -> {
@@ -886,6 +910,7 @@ public final class QuestWorld {
                         site.people().forEach((id, q) -> {
                             if (!isSet(level.getServer(), QuestPlaces.NPC + id)) put(level, QuestPlaces.NPC + id, at.offset(q[0], q[1], q[2]), 3, q[3]);
                         });
+                        bringOver(level, site, stand);
                         chunks.relight();
                         close();
                         tell("Built: " + site.title() + " at " + at.toShortString());

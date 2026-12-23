@@ -17,6 +17,7 @@ import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.arcaneguilds.magic.item.SpellScrollItem;
 import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.magic.progress.Mastery;
 import com.arcaneguilds.magic.progress.Progression;
 import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestPlaces;
@@ -137,6 +138,13 @@ public final class StaffCommands {
                             ModNetwork.sync(p);
                             return name(p) + " learned " + MagicKits.def(m).title();
                         })))
+                .then(number("mastery", "level", 1, Mastery.MAX_LEVEL, (c, p) -> {
+                    needMagic(p);
+                    int level = IntegerArgumentType.getInteger(c, "level");
+                    int n = Mastery.setAll(PlayerStore.INSTANCE.magic(p), level);
+                    ModNetwork.sync(p);
+                    return "All " + n + " spells of " + name(p) + "'s magic are now Level " + level;
+                }))
                 .then(id("scroll", "spell", StaffCommands::poolMoves, (c, p) -> {
                     var m = MagicKits.def(full(c, "spell"));
                     if (m == null) throw new Refusal("There is no spell called " + path(c, "spell"));

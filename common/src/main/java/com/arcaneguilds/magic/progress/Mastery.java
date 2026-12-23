@@ -221,6 +221,19 @@ public final class Mastery {
         ModNetwork.sync(p);
     }
 
+    /** Puts every spell of a mage's magic at one level, with no fanfare ({@code /staff mastery}). Returns how many. */
+    public static int setAll(MagicData d, int level) {
+        var school = com.arcaneguilds.magic.MagicKits.active().schools().get(d.schoolId());
+        if (school == null) return 0;
+        var ids = new java.util.LinkedHashSet<>(school.poolMoves());
+        for (String id : d.loadout().learned()) {
+            var m = com.arcaneguilds.magic.MagicKits.def(id);
+            if (m != null && m.school().equals(d.schoolId())) ids.add(id);
+        }
+        for (String id : ids) d.setCollection(d.collection().withUse(id, usesFor(level)));
+        return ids.size();
+    }
+
     /** The gold banner on the mage's own screen (same look as a new best). */
     public static void banner(ServerPlayer p, String text) {
         if (p == null || p.server == null) return;

@@ -26,7 +26,7 @@
         {
           "type": "reach",
           "target": "crocus_capital",
-          "text": "Walk into Crocus, the Flower Capital"
+          "text": "Go to the gate to Crocus, the Flower Capital"
         }
       ],
       "rewards": {
@@ -85,7 +85,7 @@
         {
           "type": "reach",
           "target": "domus_flau_arena",
-          "text": "Step onto the Domus Flau arena floor"
+          "text": "Go to the Domus Flau gate"
         },
         {
           "type": "defeat",
@@ -135,7 +135,7 @@
         {
           "type": "reach",
           "target": "domus_flau_arena",
-          "text": "Take your mark at the Domus Flau Chariot track"
+          "text": "Go to the Domus Flau gate for the Chariot race"
         },
         {
           "type": "defeat",
@@ -227,7 +227,7 @@
         {
           "type": "reach",
           "target": "domus_flau_arena",
-          "text": "Dive into the Domus Flau water sphere"
+          "text": "Go to the Domus Flau gate for the water sphere"
         },
         {
           "type": "defeat",

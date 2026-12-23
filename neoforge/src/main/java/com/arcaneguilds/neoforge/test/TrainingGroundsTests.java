@@ -142,10 +142,11 @@ public class TrainingGroundsTests {
                 var home = h.absolutePos(new BlockPos(3, 2, 3));
                 go(p, home);
                 ModNetwork.bindSchool(p, School.FIRE, 0);
-                h.assertTrue(Quests.active(p, Quests.FIRST_SPELLS) && hud(p).getInt("step") == 1 && arrow(p) == null, "Off the grounds a lesson happens right here: " + hud(p));
+                h.assertFalse(Quests.active(p, Quests.FIRST_SPELLS), "Nobody gets a quest in the city where they joined");
                 h.assertTrue(Welcome.next(p).line().getString().contains("Training Grounds"), "and /guide offers the way there");
                 TrainingGrounds.arrive(p);
                 h.assertTrue(TrainingGrounds.on(p), "/warp training lands there");
+                h.assertTrue(Quests.active(p, Quests.FIRST_SPELLS), "and the first lesson starts there");
                 Quests.onAction(p, "pick_spell");
                 h.assertTrue(hud(p).getInt("step") == 1, "Nothing counts on the way");
                 walk(h, p, "first_spells", "training_range", "Spell Range");

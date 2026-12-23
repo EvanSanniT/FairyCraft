@@ -12,6 +12,7 @@ import com.arcaneguilds.quest.Lessons;
 import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestRating;
+import com.arcaneguilds.quest.QuestVillage;
 import com.arcaneguilds.quest.Quests;
 import com.arcaneguilds.quest.TrainingGrounds;
 import com.arcaneguilds.world.bank.SkyBank;
@@ -118,9 +119,10 @@ public final class Welcome {
     private static Step story(ServerPlayer p, QuestCatalog.Quest q) {
         String giver = QuestCatalog.active().npcs().get(q.giver()).title();
         var at = QuestPlaces.of(p.server).get(QuestPlaces.NPC + q.giver());
-        return at != null && at.dimension() == p.level().dimension()
+        var step = at != null && at.dimension() == p.level().dimension()
                 ? step("story_at", giver, q.title(), at.pos().getX(), at.pos().getY(), at.pos().getZ())
                 : step("story", giver, q.title());
+        return QuestVillage.leadsTo(p, q.giver()) ? new Step(step.id(), step.line().copy().append(" ").append(QuestVillage.button())) : step;
     }
 
     private static Step step(String id, Object... args) {

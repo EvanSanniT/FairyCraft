@@ -9,6 +9,7 @@ import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
+import com.arcaneguilds.magic.progress.Mastery;
 import com.arcaneguilds.magic.progress.Stat;
 import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.quest.QuestCatalog;
@@ -388,6 +389,8 @@ public final class StaffPanel {
                     return;
                 }
                 g.row("Every spell", "Teaches all of them at once", GOLD).button("Learn all", "staff learn all" + me);
+                g.row("Spell levels", "Sets every spell of this magic at once", GOLD).button("Max all", "staff mastery " + Mastery.MAX_LEVEL + me)
+                        .button("Back to Level 1", "staff mastery 1" + me, "sure");
                 for (String id : own.poolMoves()) {
                     var m = MagicKits.def(id);
                     if (m == null) continue;

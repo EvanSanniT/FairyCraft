@@ -12,10 +12,11 @@ New here? This page takes you from download to your first guild. In the game, `/
 ## Your first 10 minutes
 
 1. **Choose your magic.** The Ledger opens when you first join. Pick a school and press **Try** to test it on a dummy. **Sign the Ledger → Confirm Binding** makes it yours. You can't switch schools afterwards, so try a few.
-2. **Follow the quest on your screen.** Your first quest, First Spells, starts by itself and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target.
-3. **Finish the tutorial.** `/warp training` takes you to the Training Grounds, a park with a stop for each lesson, if the server has them. If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
+2. **Learn to cast.** Click **Go to the Training Grounds** in chat, or type `/warp training`. Your first quest, First Spells, starts there and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target. On a server without the Training Grounds it starts by itself, right where you stand.
+3. **Finish the tutorial.** The Training Grounds have a stop for each lesson. If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
 4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
-5. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
+5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, everyone with a **!**, and six gates that lead to story battles.
+6. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
 ## Where you can build
 
