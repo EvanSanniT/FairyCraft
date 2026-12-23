@@ -2,6 +2,7 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.launch.Welcome;
 import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.land.Land;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.quest.Lessons;
 import com.arcaneguilds.quest.QuestNpc;
@@ -15,8 +16,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -109,6 +114,23 @@ public class TrainingGroundsTests {
                 m -> m.isAlive() && m.hasCustomName() && "Training Foe".equals(m.getCustomName().getString()));
     }
 
+    /** It is a public server: anyone may walk here, nobody may change a block. */
+    private static void visitorsBreakNothing(GameTestHelper h, ServerPlayer p) {
+        var level = p.server.overworld();
+        for (var stop : List.of("training_landing", "training_range", "training_footwork", "training_ring", "training_armoury", "training_library")) {
+            var at = QuestPlaces.of(p.server).get(stop).pos();
+            var floor = level.getBlockState(at.below());
+            h.assertTrue(Land.blocksBreak(level, at.below(), p) && Land.blocksPlace(level, at, p), "no digging or building at " + stop);
+            for (var item : List.of(Items.LAVA_BUCKET, Items.FLINT_AND_STEEL)) {
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+                h.assertTrue(Land.blocksUse(p, InteractionHand.MAIN_HAND, at.below()), "no " + item + " at " + stop);
+            }
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            level.explode(null, at.getX() + .5, at.getY() + .5, at.getZ() + .5, 4, true, Level.ExplosionInteraction.TNT);
+            h.assertTrue(level.getBlockState(at.below()) == floor, "TNT leaves " + stop + " as it was");
+        }
+    }
+
     /** One stretch of the walk. True after the last. */
     private static boolean step(GameTestHelper h, ServerPlayer p, int stage) {
         var level = p.server.overworld();
@@ -116,6 +138,7 @@ public class TrainingGroundsTests {
         switch (stage) {
             case 0 -> {
                 h.assertTrue(TrainingGrounds.stands(p.server), "The grounds stand");
+                visitorsBreakNothing(h, p);
                 var home = h.absolutePos(new BlockPos(3, 2, 3));
                 go(p, home);
                 ModNetwork.bindSchool(p, School.FIRE, 0);

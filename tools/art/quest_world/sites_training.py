@@ -178,7 +178,7 @@ def training_grounds():
         s.box(bx - 7, 5, bz + z, bx + 6, 11, bz + z, "bookshelf"), [s.box(bx + x, 5, bz + z, bx + x, 12, bz + z, "stripped_dark_oak_log") for x in (-8, -3, 2)]
         for x in (-6, 0, 5): s.box(bx + x - 1, 8, bz + z, bx + x, 9, bz + z, "yellow_stained_glass"), s.box(bx + x - 1, 8, bz + z + (1 if z > 0 else -1), bx + x, 9, bz + z + (1 if z > 0 else -1), "yellow_stained_glass")
     s.box(bx + 6, 5, bz - 6, bx + 6, 11, bz + 6, "bookshelf"), s.box(bx + 6, 7, bz - 1, bx + 6, 10, bz + 1, "gold_block"), s.box(bx + 6, 8, bz, bx + 6, 9, bz, "sea_lantern")
-    for q in (-4, 4): s.set(bx, 5, bz + q, "lectern[facing=west]"), s.set(bx - 5, 5, bz + q, "spruce_stairs[facing=west]"), s.box(bx - 4, 5, bz + q, bx - 3, 5, bz + q, "dark_oak_slab[type=top]"), s.set(bx - 4, 6, bz + q, "candle[candles=3,lit=true]")
+    for q in (-4, 4): s.set(bx, 5, bz + q, "lectern[facing=west]"), s.set(bx - 5, 5, bz + q, "spruce_stairs[facing=west]"), s.box(bx - 4, 5, bz + q, bx - 3, 5, bz + q, "dark_oak_slab[type=top]"), s.set(bx - 4, 6, bz + q, "lantern")
     for x in (-5, 3):
         for z in (-4, 0, 4): s.set(bx + x, 12, bz + z, "chain"), s.set(bx + x, 11, bz + z, "lantern[hanging=true]")
     book(bx - 6, 14, bz - 6, bx + 7, 18, bz + 5, "green_terracotta", "gold_block")
