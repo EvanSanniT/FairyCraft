@@ -9,7 +9,7 @@
   },
   "cost": 7,
   "cooldown_ticks": 23,
-  "damage": 17,
+  "damage": 15,
   "range": 5,
   "radius": 0,
   "max_targets": 1,
@@ -33,5 +33,6 @@
   "source": {
     "character": "Ultear Milkovich",
     "canon": false
-  }
+  },
+  "windup_ticks": 4
 }

@@ -79,13 +79,15 @@ public final class SparringSim {
                          List<SpellStat> topDamage,
                          List<SpellStat> topHoldTicks) {}
 
-    private static boolean isDefense(MoveDef m) {
+    /** True when the move is defensive (shield, wall or defensive role). */
+    static boolean isDefense(MoveDef m) {
         if (m == null) return false;
         String t = m.behavior().type();
         return t.endsWith(":shield") || t.endsWith(":wall") || m.role() == MoveRole.DEFENSIVE;
     }
 
-    private static boolean isMovement(MoveDef m) {
+    /** True when the move is a movement spell (dodge, teleport or blink). */
+    static boolean isMovement(MoveDef m) {
         if (m == null) return false;
         BehaviorDef b = m.behavior();
         String t = b.type();
@@ -96,7 +98,7 @@ public final class SparringSim {
         return FairFights.isAreaMove(m) || FairFights.isHardHold(m) || FairFights.holdTicks(m) >= 20;
     }
 
-    private static boolean isEligible(MoveDef m, SchoolDef school) {
+    static boolean isEligible(MoveDef m, SchoolDef school) {
         if (!m.school().equals(school.id())) return false;
         if (m.behavior().type().endsWith(":form")) return false;
         if (LoadoutRules.isFormOnly(m) || m.behavior().flag("item", false)) return false;
@@ -397,11 +399,11 @@ public final class SparringSim {
             double punch = body() == null ? 0 : body().behavior().num("melee_damage", 0);
             double fist = Fighter.FIST + MagicKits.bundledPower().fistBonusVsPlayers();
             if (punch <= 0) punch = body() == null ? 0 : fist * body().behavior().num("melee_bonus", 1);
-            return punch * FairFights.formPunch(punch, fist) * f.strength() * (form == null ? 1 : FairFights.formDial(form.id()));
+            return punch * FairFights.formPunch(punch, fist) * f.strength() * (form == null ? 1 : FairFights.formDial(form.id(), f.level()));
         }
 
         double dealt() {
-            return f.damage() * (form == null ? 1 : Allies.roleDealt(f.school(), form));
+            return f.damage() * (form == null ? 1 : Allies.roleDealt(f.school(), form, f.level()));
         }
 
         /** Takes the full form with Mana to spare and lets it go before running dry, which would exhaust it. */
@@ -503,10 +505,11 @@ public final class SparringSim {
             if (from.powered && from.f.power().defensePierce() > 0)
                 taken += (1 - taken) * from.f.power().defensePierce();
             if (body() != null) taken *= body().behavior().num(melee ? "melee_cut" : "other_cut", 1);
-            if (form != null) taken *= Allies.roleTaken(f.school(), form);
+            if (form != null) taken *= Allies.roleTaken(f.school(), form, f.level());
             if (t < guardUntil) taken *= 0.8;
             hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school(), from.f.everyStat() && f.everyStat(),
                     Math.min(from.f.level(), f.level()))
+                    * FairFights.showEdge(from.f.school(), f.school())
                     * FairFights.tankPierce(from.f.school(), MagicKits.role(f.school()));
         }
 
@@ -656,16 +659,29 @@ public final class SparringSim {
      */
     public static double winRate(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, SchoolDef b, Fighter.Setup sb,
                                  int duels) {
+        return winRateWithLoadouts(catalog, a, sa, sampleLoadouts(catalog, a, new Random(42L)), b, sb, duels);
+    }
+
+    /** Same duel loop as {@link #winRate}, testing caller-supplied loadouts for {@code a} against {@code b}'s usual mix. */
+    static double winRateWithLoadouts(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, List<List<MoveDef>> loadoutsA,
+                                      SchoolDef b, Fighter.Setup sb, int duels) {
+        return winRatePrepared(catalog, a, fighter(catalog, a, sa), loadoutsA,
+                b, fighter(catalog, b, sb), sampleLoadouts(catalog, b, new Random(42L)), duels);
+    }
+
+    /** Fast path for reports that reuse precomputed {@link Fighter} and {@code sampleLoadouts} across many pairs. */
+    static double winRatePrepared(KitCatalog catalog, SchoolDef a, Fighter fa, List<List<MoveDef>> loadoutsA,
+                                  SchoolDef b, Fighter fb, List<List<MoveDef>> loadoutsB, int duels) {
         var rng = new Random(42L);
-        // The same seed for both, so two mages of one school draw from the same loadouts.
-        Fighter fa = fighter(catalog, a, sa), fb = fighter(catalog, b, sb);
-        var la = prepareAll(catalog, a, sampleLoadouts(catalog, a, new Random(42L)), fb);
-        var lb = prepareAll(catalog, b, sampleLoadouts(catalog, b, new Random(42L)), fa);
+        var la = prepareAll(catalog, a, loadoutsA, fb);
+        var lb = prepareAll(catalog, b, loadoutsB, fa);
+        double[] ra = ranges(la), rb = ranges(lb);
         double wins = 0;
+        boolean randomPick = la.size() == SparringSim.LOADOUTS_PER_SCHOOL && lb.size() == SparringSim.LOADOUTS_PER_SCHOOL;
         for (int m = 0; m < duels; m++) {
-            var x = la.get(rng.nextInt(la.size()));
-            var y = lb.get(rng.nextInt(lb.size()));
-            int won = duel(fa, x, preferredRange(x), fb, y, preferredRange(y), m % 2 == 1, rng,
+            int ka = randomPick ? rng.nextInt(la.size()) : m % la.size();
+            int kb = randomPick ? rng.nextInt(lb.size()) : (m / la.size() + m) % lb.size();
+            int won = duel(fa, la.get(ka), ra[ka], fb, lb.get(kb), rb[kb], m % 2 == 1, rng,
                     new HashMap<>(), new HashMap<>());
             wins += won > 0 ? 1 : won == 0 ? 0.5 : 0;
         }

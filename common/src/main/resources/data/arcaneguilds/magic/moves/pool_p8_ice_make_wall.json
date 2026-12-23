@@ -17,9 +17,9 @@
     "canon": true
   },
   "slot": 2,
-  "cost": 14,
+  "cost": 11,
   "damage": 0,
-  "cooldown_ticks": 30,
+  "cooldown_ticks": 26,
   "cast": {
     "type": "charge",
     "windup_ticks": 20

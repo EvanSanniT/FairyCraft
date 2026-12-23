@@ -10,7 +10,7 @@
   },
   "cost": 6,
   "cooldown_ticks": 60,
-  "damage": 23,
+  "damage": 20,
   "range": 14,
   "radius": 4,
   "max_targets": 7,
@@ -31,5 +31,6 @@
     "character": "Lucy Heartfilia",
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo"
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "windup_ticks": 4
 }

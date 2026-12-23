@@ -21,7 +21,7 @@
   "requires_item": "arcaneguilds:heavens_wheel_blade",
   "slot": 1,
   "cost": 5,
-  "damage": 19,
+  "damage": 17,
   "cooldown_ticks": 30,
   "cast": {
     "type": "instant",
@@ -31,5 +31,6 @@
   "role": "single_target",
   "range": 4,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "windup_ticks": 2
 }

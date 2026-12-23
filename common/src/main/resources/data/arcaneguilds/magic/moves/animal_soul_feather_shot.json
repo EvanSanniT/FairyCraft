@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 5,
-  "cooldown_ticks": 42,
-  "damage": 7,
+  "cost": 6,
+  "cooldown_ticks": 30,
+  "damage": 5,
   "range": 18,
   "radius": 0,
   "max_targets": 1,
@@ -34,5 +34,6 @@
     "character": "Lisanna Strauss",
     "canon": false
   },
-  "form": "arcaneguilds:animal_soul_bird"
+  "form": "arcaneguilds:animal_soul_bird",
+  "windup_ticks": 4
 }

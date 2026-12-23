@@ -31,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 6
 }

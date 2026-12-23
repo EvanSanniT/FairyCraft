@@ -21,7 +21,7 @@
   "inventory_focus": true,
   "slot": 2,
   "cost": 5,
-  "damage": 21,
+  "damage": 18,
   "cooldown_ticks": 70,
   "cast": {
     "type": "instant",
@@ -31,5 +31,6 @@
   "role": "aoe",
   "range": 24,
   "radius": 1.6,
-  "max_targets": 6
+  "max_targets": 6,
+  "windup_ticks": 4
 }

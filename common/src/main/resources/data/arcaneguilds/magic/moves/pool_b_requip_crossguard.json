@@ -34,5 +34,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "windup_ticks": 2
 }

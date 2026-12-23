@@ -8,7 +8,7 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 30,
   "damage": 4,
   "range": 23,
@@ -17,7 +17,7 @@
   "behavior": {
     "count": 5,
     "ladder_rank": "B",
-    "max_hits_per_target": 5,
+    "max_hits_per_target": 4,
     "per_tick_fx": true,
     "reset_immunity": true,
     "scroll_quest": "weeklies/weekly_outlaw_chief",
@@ -36,5 +36,6 @@
   "damage_type": "magic",
   "source": {
     "canon": true
-  }
+  },
+  "windup_ticks": 4
 }

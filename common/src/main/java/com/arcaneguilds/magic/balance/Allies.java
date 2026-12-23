@@ -127,15 +127,15 @@ public final class Allies {
     }
 
     /** How much more damage a mage deals in {@code form}, from the role the form gives. */
-    static double roleDealt(String school, MoveDef form) {
-        return FairFights.formDial(form.id()) * attack(MagicRole.of(form.behavior().text("role", null))) / attack(MagicKits.role(school));
+    static double roleDealt(String school, MoveDef form, int level) {
+        return FairFights.formDial(form.id(), level) * attack(MagicRole.of(form.behavior().text("role", null))) / attack(MagicKits.role(school));
     }
 
     /** How much of the damage still lands in {@code form}, from the role the form gives. */
-    static double roleTaken(String school, MoveDef form) {
+    static double roleTaken(String school, MoveDef form, int level) {
         var was = MagicKits.role(school);
         var now = MagicRole.of(form.behavior().text("role", null));
-        double dial = FairFights.formDial(form.id());
+        double dial = FairFights.formDial(form.id(), level);
         if (now == null || now == MagicRole.NONE || now == was) return 1 / dial;
         return tank(school, now) / tank(school, was) / dial;
     }
