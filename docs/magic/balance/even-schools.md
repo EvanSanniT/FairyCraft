@@ -68,7 +68,7 @@ What is left is mostly a Slayer eating the only element its opponent has ([step 
 
 These numbers are for mages before Prestige III; see `playtest-matchups.md` for what changes there.
 
-These are bots, with estimated skill. `FairFightsRulesTest` fails if a later change breaks the targets.
+These are bots, with estimated skill, from before they could transform or call spirits (see `transformations-and-spirits.md`). `FairFightsRulesTest` fails if a later change breaks the targets.
 
 ## Guns pierces tanks
 

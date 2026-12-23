@@ -71,7 +71,7 @@ class AnswerSpellsTest {
             for (var prey : catalog.schools().values()) {
                 if (prey.lostMagic() || !slayer.lost().elements().contains(mainElement(catalog, prey))) continue;
                 pairs++;
-                for (int prestige : new int[]{0, 3}) for (int level : new int[]{1, 50, 100}) {
+                for (int prestige : new int[]{0, 1, 2, 3}) for (int level : new int[]{1, 50, 100}) {
                     var at = Fighter.Setup.at(level).withPrestige(prestige);
                     double wins = SparringSim.winRate(catalog, prey, at, slayer, at, 600);
                     assertTrue(wins < 0.48, prey.id() + " wins " + wins + " against " + slayer.id() + " at Level " + level

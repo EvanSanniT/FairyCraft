@@ -120,6 +120,23 @@ public class Step24Tests {
                 float formVsPlayer = Casting.punch(enemy, enemy.damageSources().playerAttack(brawler), 1f);
                 h.assertTrue(Math.abs(formVsPlayer - 16.8f) < 0.05f,
                         "Expected 16.8 form melee dmg (Strength only), got " + formVsPlayer);
+                // Power balance B7: with the player-against-player dials on, a transformed punch is softened for players only.
+                String beast = School.BEAST.id, fire = School.FIRE.id;
+                float softened, vsMob = Casting.punch(zombie, zombie.damageSources().playerAttack(brawler), 1f), vsMobDials;
+                com.arcaneguilds.magic.balance.FairFights.dialsOffForTests(false);
+                double expected;
+                try {
+                    softened = Casting.punch(enemy, enemy.damageSources().playerAttack(brawler), 1f);
+                    vsMobDials = Casting.punch(zombie, zombie.damageSources().playerAttack(brawler), 1f);
+                    expected = 16.8 * com.arcaneguilds.magic.balance.FairFights.formPunch(12, 5)
+                            * com.arcaneguilds.magic.balance.FairFights.pvpDealt(beast)
+                            * com.arcaneguilds.magic.balance.FairFights.pvpTaken(fire, MagicKits.role(fire));
+                } finally {
+                    com.arcaneguilds.magic.balance.FairFights.dialsOffForTests(true);
+                }
+                h.assertTrue(softened < 12 && Math.abs(softened - expected) < 0.05f,
+                        "A transformed punch on a player lands for " + expected + ", got " + softened);
+                h.assertTrue(Math.abs(vsMob - vsMobDials) < 0.01f, "Monsters still take the full punch: " + vsMobDials);
                 clear(brawler, enemy);
                 h.succeed();
             });

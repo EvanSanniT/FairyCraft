@@ -22,7 +22,7 @@
     "preset": "arcaneguilds:lucy_punch",
     "seal": "celestial_spirit"
   },
-  "element": "light",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Lucy Heartfilia",
