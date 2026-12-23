@@ -30,7 +30,7 @@ import java.util.Optional;
 
 /**
  * A quest landmark that the world makes by itself, as Minecraft makes villages. {@link WildLands} decides which one goes
- * where. {@code /locate structure arcaneguilds:hakobe} finds one, {@code /place structure} puts one down.
+ * where. {@code /locate structure arcaneguilds:hakobe} finds one.
  */
 public final class WildLandmark extends Structure {
     public static final MapCodec<WildLandmark> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i),

@@ -1,17 +1,24 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.quest.Mainland;
+import com.arcaneguilds.quest.QuestNpc;
+import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.WildBandit;
 import com.arcaneguilds.quest.WildMobs;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -26,28 +33,27 @@ public class WildTests {
     /** Puts a player and a mob on a stone floor this far apart and waits until the player is hurt by it. */
     private static <T extends Monster> void fights(GameTestHelper h, EntityType<T> type, int x0, int apart, Consumer<T> ready) {
         var level = h.getLevel();
-        level.getServer().setDifficulty(Difficulty.NORMAL, true);
-        var floor = new BlockPos(x0, 200, 24000);
-        for (int x = -4; x <= apart + 4; x++) for (int z = -5; z <= 5; z++) {
+        Difficulty.normal(level.getServer());
+        var floor = new BlockPos(x0, 200, 24008);
+        for (int x = -12; x <= apart + 12; x++) for (int z = -14; z <= 14; z++) {
             level.getChunk(floor.offset(x, 0, z));
             level.setBlockAndUpdate(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState());
         }
+        for (int x = -4; x <= apart + 4; x += 4) level.setChunkForced(x0 + x >> 4, 1500, true);
         ServerPlayer p = MagicTrainingTests.survivalPlayer(h);
-        p.teleportTo(level, x0 + .5, 201, 24000.5, -90, 0);
+        p.teleportTo(level, x0 + .5, 201, 24008.5, -90, 0);
         var mob = type.create(level);
-        mob.moveTo(x0 + apart + .5, 201, 24000.5, 90, 0);
+        mob.moveTo(x0 + apart + .5, 201, 24008.5, 90, 0);
         ready.accept(mob);
         mob.setPersistenceRequired();
         level.addFreshEntity(mob);
-        float[] full = {0};
-        h.onEachTick(() -> {
-            if (full[0] == 0 && h.getTick() > 2) full[0] = p.getHealth();
-        });
         h.succeedWhen(() -> {
-            h.assertTrue(mob.isAlive() && mob.getTarget() == p, "it goes for the player");
-            h.assertTrue(p.getLastHurtByMob() == mob, "and hurts them");
+            h.assertTrue(mob.isAlive() && mob.getTarget() == p, "it goes for the player: " + mob.getHealth() + " HP at " + mob.position() + " age " + mob.tickCount + ", player at " + p.position() + " " + p.gameMode.getGameModeForPlayer());
+            h.assertTrue(p.getLastHurtByMob() == mob, "and hurts them, from " + mob.position());
             mob.discard();
             p.discard();
+            Difficulty.release(level.getServer());
+            for (int x = -4; x <= apart + 4; x += 4) level.setChunkForced(x0 + x >> 4, 1500, false);
         });
     }
 
@@ -96,6 +102,41 @@ public class WildTests {
         h.assertTrue(level.getBlockState(p.set(x0 + 2, 64, z0 + 2)).is(Blocks.OAK_PLANKS) && level.getBlockState(p.set(x0 + 5, 50, z0 + 5)).is(Blocks.CHEST) && level.getBlockState(p.set(x0 + 8, 55, z0 + 8)).is(Blocks.OAK_PLANKS), "and so does what was built");
         h.assertTrue(level.getBlockState(p.set(x0 + 11, 63, z0 + 11)).isAir(), "dry land stays as it is");
         h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wild_landmark", timeoutTicks = 400)
+    public static void aWildLandmarkHasItsPeopleAndCountsForQuests(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var level = p.server.overworld();
+        var at = new BlockPos(-26000, 0, 28000);
+        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) level.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
+        p.teleportTo(level, at.getX() + .5, level.getMaxBuildHeight() - 20, at.getZ() + .5, 0, 0);
+        p.setNoGravity(true);
+        p.setInvulnerable(true);
+        // as the world does it: the landmark starts in one chunk, and every chunk it reaches knows of it
+        var source = level.getChunkSource();
+        var mark = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, ArcaneGuilds.id("councillor_house")));
+        var c = new ChunkPos(at);
+        var start = mark.generate(level.registryAccess(), source.getGenerator(), source.getGenerator().getBiomeSource(), source.randomState(), level.getStructureManager(), level.getSeed(), c, 0, level, b -> true);
+        h.assertTrue(start.isValid(), "it finds its ground");
+        level.getChunk(c.x, c.z).setStartForStructure(mark, start);
+        var box = start.getBoundingBox();
+        ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4), new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4)).forEach(q -> {
+            level.getChunk(q.x, q.z).addReferenceForStructure(mark, c.toLong());
+            start.placeInChunk(level, level.structureManager(), source.getGenerator(), level.getRandom(), new BoundingBox(q.getMinBlockX(), level.getMinBuildHeight(), q.getMinBlockZ(), q.getMaxBlockX(), level.getMaxBuildHeight(), q.getMaxBlockZ()), q);
+        });
+        h.succeedWhen(() -> {
+            var place = QuestPlaces.near(p, "councillor_house");
+            h.assertTrue(place != null && place.pos().distManhattan(at.atY(place.pos().getY())) < 90, "the quest place is the wild one here: " + place);
+            h.assertTrue(level.getBlockState(place.pos()).isAir() && !level.getBlockState(place.pos().below()).isAir(), "you can stand there");
+            var who = level.getEntitiesOfClass(QuestNpc.class, new AABB(place.pos()).inflate(60), n -> n.person().equals("last_council_survivor"));
+            h.assertTrue(who.size() == 1, "one Last Council Survivor (" + who.size() + ")");
+            who.forEach(QuestNpc::discard);
+            p.teleportTo(level, at.getX() + 3000.5, 200, at.getZ() + .5, 0, 0);
+            var far = QuestPlaces.near(p, "councillor_house");
+            h.assertTrue(far == null || !far.equals(place), "and far away it is not");
+            p.discard();
+        });
     }
 
     @GameTest(template = "empty", batch = "wild_mainland")

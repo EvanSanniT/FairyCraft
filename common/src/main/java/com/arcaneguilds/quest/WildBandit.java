@@ -128,7 +128,7 @@ public class WildBandit extends Monster implements RangedAttackMob {
         var bow = getMainHandItem();
         AbstractArrow arrow = ProjectileUtil.getMobArrow(this, new ItemStack(Items.ARROW), power, bow);
         double dx = target.getX() - getX(), dy = target.getY(1 / 3.0) - arrow.getY(), dz = target.getZ() - getZ();
-        arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * .2, dz, 1.6f, 10);
+        arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * .2, dz, 1.6f, 14 - level().getDifficulty().getId() * 4);
         playSound(SoundEvents.ARROW_SHOOT, 1, 1 / (getRandom().nextFloat() * .4f + .8f));
         level().addFreshEntity(arrow);
     }
