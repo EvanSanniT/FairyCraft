@@ -371,7 +371,7 @@ public final class SparringSim {
             this.canTransform = full;
             this.formBar = full ? Allies.bar(spells, draw.fullOwn(), foe, f.school()) : normalBar;
             this.formRange = full ? preferredRange(formBar) : normalRange;
-            if (draw != null) for (var s : draw.spirits()) allies.add(new Ally(s));
+            if (draw != null) for (var s : draw.spirits()) allies.add(new Ally(s, f.health()));
             this.f = f;
             this.hp = f.health();
             this.mana = f.mana();
@@ -505,7 +505,8 @@ public final class SparringSim {
             if (body() != null) taken *= body().behavior().num(melee ? "melee_cut" : "other_cut", 1);
             if (form != null) taken *= Allies.roleTaken(f.school(), form);
             if (t < guardUntil) taken *= 0.8;
-            hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school(), from.f.everyStat() && f.everyStat())
+            hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school(), from.f.everyStat() && f.everyStat(),
+                    Math.min(from.f.level(), f.level()))
                     * FairFights.tankPierce(from.f.school(), MagicKits.role(f.school()));
         }
 
@@ -548,13 +549,15 @@ public final class SparringSim {
     /** One Celestial spirit in a duel. It keeps up with the foe, so only its reach at the start and its gaps matter. */
     private static final class Ally {
         final Allies.Spirit s;
+        final double full;
         double hp;
         long nextMove = 20, restUntil = 0;
         int turn = 0;
 
-        Ally(Allies.Spirit s) {
+        Ally(Allies.Spirit s, double mageHealth) {
             this.s = s;
-            this.hp = s.health();
+            this.full = s.health(mageHealth);
+            this.hp = full;
         }
     }
 
@@ -562,7 +565,7 @@ public final class SparringSim {
     private static void tickAllies(Bot me, Bot foe, int t, Random rng, Map<String, Double> dmg, Map<String, Long> hold) {
         for (var a : me.allies) {
             if (t < a.restUntil) continue;
-            if (a.hp <= 0) a.hp = a.s.health();
+            if (a.hp <= 0) a.hp = a.full;
             if (me.mana <= a.s.drain()) continue;      // the gate stays shut until there is Mana again
             if (t >= me.shelterUntil) me.mana -= a.s.drain();
             if (t < a.nextMove) continue;

@@ -89,6 +89,10 @@ class AnswerSpellsTest {
         assertEquals(1, FairFights.slayerEdge(god, wind) * FairFights.slayerEdge(wind, god), 1e-9);
         assertEquals(1, FairFights.slayerEdge(god, "arcaneguilds:water"));
         assertEquals(1, FairFights.slayerEdge(null, wind));
+        String white = "arcaneguilds:white_dragon_slayer", stars = "arcaneguilds:celestial_spirit";
+        assertTrue(FairFights.slayerEdge(white, stars, true, 1) > FairFights.slayerEdge(white, stars, true, 50));
+        assertEquals(1, FairFights.slayerEdge(white, stars, true, 100), 1e-9, "this pair's edge fades by Level 100");
+        assertEquals(FairFights.slayerEdge(god, wind, true, 1), FairFights.slayerEdge(god, wind, true, 100), "others keep theirs");
     }
 
     private static String mainElement(KitCatalog catalog, SchoolDef school) {

@@ -192,7 +192,30 @@ class FairFightsRulesTest {
         assertEquals(1, FairFights.pvpDealt("arcaneguilds:unknown"));
     }
 
-    /** Evan, Dec 22 2026: bullets pierce half of a tank's 25% protection, and only Guns Magic gets that. */
+    /** From Prestige III every stat fights, so the schools listed in {@code pvp_dials_prestige} use their own dial. */
+    @Test
+    void prestigeDialsOnlyCountFromPrestigeThree() {
+        String iron = "arcaneguilds:iron_dragon_slayer", fire = "arcaneguilds:fire";
+        assertTrue(FairFights.pvpDealt(iron, true) > FairFights.pvpDealt(iron, false));
+        assertEquals(FairFights.pvpDealt(iron), FairFights.pvpDealt(iron, false));
+        assertEquals(FairFights.pvpDealt(fire), FairFights.pvpDealt(fire, true), "a school that isn't listed keeps its dial");
+        assertEquals(1, FairFights.pvpTaken(iron, com.arcaneguilds.magic.kit.MagicRole.TANK, true), "tanks stay as tough");
+    }
+
+    /** Evan (Dec 23): the toughest schools should beat Demon and Celestial Spirit, but not hopelessly. */
+    @Test
+    void theToughestSchoolsWinWithoutCrushingDemonAndCelestial() {
+        var catalog = MagicKits.bundled();
+        for (int prestige : new int[]{1, 3}) for (String weak : new String[]{"demon", "celestial_spirit"})
+            for (String tough : new String[]{"titan", "iron_dragon_slayer", "lightning_god_slayer"}) {
+                var at = com.arcaneguilds.magic.balance.Fighter.Setup.at(50).withPrestige(prestige);
+                double wins = com.arcaneguilds.magic.balance.SparringSim.winRate(catalog,
+                        catalog.schools().get("arcaneguilds:" + weak), at, catalog.schools().get("arcaneguilds:" + tough), at, 300);
+                assertTrue(wins > 0.24 && wins < 0.6, weak + " wins " + wins + " against " + tough + " at Prestige " + prestige);
+            }
+    }
+
+    /** Evan, Dec 22 2026: bullets pierce half of a tank's 25% protection. Dec 23: Demon's curses nearly half. */
     @Test
     void gunsPierceHalfOfATanksProtection() {
         var tank = com.arcaneguilds.magic.kit.MagicRole.TANK;
@@ -200,6 +223,7 @@ class FairFightsRulesTest {
         assertEquals(0.875, com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN * FairFights.tankPierce(guns, tank), 1e-9);
         assertEquals(1, FairFights.tankPierce(guns, com.arcaneguilds.magic.kit.MagicRole.ATTACKER));
         assertEquals(1, FairFights.tankPierce("arcaneguilds:fire", tank));
+        assertTrue(FairFights.tankPierce("arcaneguilds:demon", tank) > 1);
         assertEquals(1, FairFights.tankPierce(null, tank));
         var catalog = MagicKits.bundled();
         var at = com.arcaneguilds.magic.balance.Fighter.Setup.at(50);
