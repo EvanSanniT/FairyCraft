@@ -162,18 +162,18 @@
       "arcaneguilds:wind": 1.09
     },
     "pvp_dials_prestige": {
-      "arcaneguilds:celestial_spirit": 0.96,
+      "arcaneguilds:celestial_spirit": 0.98,
       "arcaneguilds:iron_dragon_slayer": 0.79,
       "arcaneguilds:lightning_god_slayer": 0.78,
       "arcaneguilds:titan": 0.82,
       "arcaneguilds:sky_dragon_slayer": 0.99,
       "arcaneguilds:sky_god_slayer": 1.01,
-      "arcaneguilds:high_speed": 1.13,
+      "arcaneguilds:high_speed": 1.09,
       "arcaneguilds:teleport": 1.06,
-      "arcaneguilds:wind": 1.1,
+      "arcaneguilds:wind": 1.07,
       "arcaneguilds:lightning": 1.12,
       "arcaneguilds:poison_dragon_slayer": 1.03,
-      "arcaneguilds:shadow_dragon_slayer": 1.09,
+      "arcaneguilds:shadow_dragon_slayer": 1.06,
       "arcaneguilds:crash": 1.06,
       "arcaneguilds:sword_magic": 1.1,
       "arcaneguilds:ice_devil_slayer": 1.18,
@@ -183,7 +183,7 @@
       "arcaneguilds:seith_magic": 1.16,
       "arcaneguilds:sensory_link": 1.11,
       "arcaneguilds:heavenly_body": 1.1,
-      "arcaneguilds:fire_god_slayer": 1.06,
+      "arcaneguilds:fire_god_slayer": 1.03,
       "arcaneguilds:white_dragon_slayer": 1.03,
       "arcaneguilds:fire_dragon_slayer": 0.98,
       "arcaneguilds:lightning_dragon_slayer": 1.05,
@@ -200,8 +200,8 @@
     },
     "form_punch": 0.65,
     "form_dials": {
-      "arcaneguilds:dark_ecriture_darkness_full": 0.66,
-      "arcaneguilds:astral_body_full": 0.88
+      "arcaneguilds:dark_ecriture_darkness_full": 0.8,
+      "arcaneguilds:astral_body_full": 0.97
     },
     "spirit_dealt": 0.5,
     "spirit_pair_rest": 2,
@@ -225,7 +225,7 @@
         "arcaneguilds:lightning": 1.06
       },
       "arcaneguilds:shadow_dragon_slayer": {
-        "arcaneguilds:demon": 1.19,
+        "arcaneguilds:demon": 1.15,
         "arcaneguilds:script_magic": 1.04,
         "arcaneguilds:seith_magic": 1.07
       },
