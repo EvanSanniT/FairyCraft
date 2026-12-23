@@ -135,6 +135,21 @@ public class Step48Tests {
         h.succeed();
     }
 
+    /** Spells used to hit spirits ten times as hard, as if they were monsters, so any hit sent them home for a minute. */
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void aSpiritIsNotHitLikeAMonster(GameTestHelper h) {
+        var p = celestial(h, 1, "arcaneguilds:key_taurus");
+        SpiritCompanions.toggle(p);
+        var s = SpiritCompanions.out(p).get(0);
+        var husk = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.HUSK, new net.minecraft.core.BlockPos(1, 1, 1));
+        h.assertTrue(com.arcaneguilds.magic.Power.monsterMultiplier(husk) > 1, "Monsters take the bonus");
+        h.assertTrue(com.arcaneguilds.magic.Power.monsterMultiplier(s) == 1, "A spirit doesn't");
+        s.hurt(p.damageSources().magic(), 12);
+        h.assertTrue(s.isAlive() && SpiritCompanions.out(p).contains(s), "Taurus takes a 12 damage spell and fights on");
+        SpiritCompanions.toggle(p);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "step48_spirits")
     public static void leoOpensHisOwnGate(GameTestHelper h) {
         var p = celestial(h, 1, "arcaneguilds:key_leo");

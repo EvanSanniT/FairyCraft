@@ -142,9 +142,7 @@ public class SpiritCompanion extends PathfinderMob {
 
     /** The key's spirit name used by the looks: {@code key_canis_minor} is Plue. */
     public static String spirit(String key) {
-        String slug = key.substring(key.indexOf(':') + 1);
-        if (slug.startsWith("key_")) slug = slug.substring(4);
-        return slug.equals("canis_minor") ? "plue" : slug;
+        return SpiritCompanions.spirit(key);
     }
 
     @Override

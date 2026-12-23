@@ -46,9 +46,9 @@ public final class Power {
         return String.format(java.util.Locale.ROOT, "%,d", config().shown(raw));
     }
 
-    /** True for any non-boss {@link Mob}; excludes players, non-mobs and entities in {@code arcaneguilds:bosses}. */
+    /** True for any non-boss {@link Mob}; excludes players, Celestial spirits, non-mobs and entities in {@code arcaneguilds:bosses}. */
     public static boolean isNonBossMonster(LivingEntity target) {
-        return target instanceof Mob && !target.getType().is(BOSSES);
+        return target instanceof Mob && !(target instanceof SpiritCompanion) && !target.getType().is(BOSSES);
     }
 
     /** Monster bonus applied to spells against non-boss mobs (1.0 vs players and bosses). */
@@ -236,6 +236,10 @@ public final class Power {
         double dial = 1;
         if (from.hasChosen()) dial *= FairFights.pvpDealt(from.schoolId());
         if (to.hasChosen()) dial *= FairFights.pvpTaken(to.schoolId(), MagicKits.role(to));
+        var form = Casting.heldForm(attacker);
+        if (form != null) dial *= FairFights.formDial(form.id());
+        form = Casting.heldForm(victim);
+        if (form != null) dial /= FairFights.formDial(form.id());
         if (from.hasChosen() && to.hasChosen())
             dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId(),
                             Stats.everyStatFights(Math.min(from.prestige(), to.prestige()), Stats.config()))

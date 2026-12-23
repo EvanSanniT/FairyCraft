@@ -24,7 +24,7 @@
     "preset": "arcaneguilds:earth_wave",
     "seal": "celestial_spirit"
   },
-  "element": "light",
+  "element": "earth",
   "damage_type": "magic",
   "source": {
     "character": "Lucy Heartfilia",
