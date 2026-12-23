@@ -279,6 +279,8 @@ public final class ClientEvents {
                     ctx -> new com.arcaneguilds.world.edolas.vehicle.client.VehicleRenderer(ctx, frame));
         // E3.2/E3.4: the Royal Army and Edolas's creatures, each on its own model.
         com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.register();
+        // The folk of the wild biomes.
+        com.arcaneguilds.quest.client.WildRenderers.register();
         // E3.6: counterparts, in their owners' mirrored skins.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART,

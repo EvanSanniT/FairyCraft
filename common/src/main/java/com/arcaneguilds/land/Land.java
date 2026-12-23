@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -40,14 +41,40 @@ import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.HangingEntityItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.HoneycombItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SignApplicator;
 import net.minecraft.world.item.SolidBucketItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
+import net.minecraft.world.level.block.BeehiveBlock;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.block.DaylightDetectorBlock;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.DragonEggBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -134,6 +161,8 @@ public final class Land {
     /** BlockEvent.BREAK. */
     public static boolean blocksBreak(Level level, BlockPos pos, Player p) {
         if (p.isCreative()) return false;
+        if (level instanceof ServerLevel sl && com.arcaneguilds.quest.QuestWorld.inFiore(sl, pos) && lockedBlocks(level, pos))
+            p.displayClientMessage(Component.literal("Fiore is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
         return lockedBlocks(level, pos) || outsider(p, level, pos);
     }
 
@@ -161,7 +190,11 @@ public final class Land {
         Level level = sp.level();
         boolean zone = lockedBlocks(level, pos);
         boolean stranger = outsider(sp, level, pos);
-        if (!zone && !stranger) return false;
+        if (!zone && !stranger) {
+            if (!spills(sp.serverLevel(), pos, sp.getItemInHand(hand).getItem())) return false;
+            sp.displayClientMessage(Component.literal("Too close to Fiore: that would run over its border.").withStyle(ChatFormatting.RED), true);
+            return true;
+        }
         BlockEntity be = level.getBlockEntity(pos);
         boolean menu = be instanceof Container || be instanceof MenuProvider;
         if (stranger && menu && !(level.getBlockState(pos).getBlock() instanceof EnderChestBlock)) {
@@ -174,7 +207,56 @@ public final class Land {
             sp.displayClientMessage(Component.literal("You can't change the land here.").withStyle(ChatFormatting.RED), true);
             return true;
         }
+        if (com.arcaneguilds.quest.QuestWorld.protects(level, pos) && altering(sp, level.getBlockState(pos), be, sp.getItemInHand(hand))) {
+            sp.displayClientMessage(Component.literal("You can't change that here.").withStyle(ChatFormatting.RED), true);
+            return true;
+        }
         return false;
+    }
+
+    /** Water or lava poured out so close to Fiore that it would run in. */
+    private static boolean spills(ServerLevel level, BlockPos pos, Item held) {
+        return held instanceof BucketItem && claimOwner(level, pos) == null && com.arcaneguilds.quest.QuestWorld.inFiore(level, pos, 10);
+    }
+
+    /** Blocks that a bare click changes or empties, and tools that change the block they are used on. Doors, buttons, beds, chests and the mod's own blocks aren't among them. */
+    private static boolean altering(ServerPlayer p, BlockState s, BlockEntity be, ItemStack held) {
+        var b = s.getBlock();
+        if (be instanceof SignBlockEntity sign) {                   // a sign that runs a command still does
+            return held.getItem() instanceof SignApplicator || !sign.isWaxed() && !sign.getText(sign.isFacingFrontText(p)).hasAnyClickCommands(p);
+        }
+        return b instanceof FlowerPotBlock || b instanceof ChiseledBookShelfBlock || b instanceof DecoratedPotBlock || b instanceof CakeBlock || b instanceof AbstractCandleBlock
+                || b instanceof CampfireBlock || b instanceof RepeaterBlock || b instanceof ComparatorBlock || b instanceof DaylightDetectorBlock || b instanceof NoteBlock
+                || b instanceof JukeboxBlock || b instanceof SweetBerryBushBlock || b instanceof CaveVines || b instanceof BeehiveBlock || b instanceof ComposterBlock
+                || b instanceof AbstractCauldronBlock || b instanceof RespawnAnchorBlock || b instanceof DragonEggBlock || b instanceof TntBlock
+                || held.getItem() instanceof ShearsItem || held.getItem() instanceof HoneycombItem
+                || held.getItem() instanceof PotionItem && s.is(BlockTags.CONVERTABLE_TO_MUD);
+    }
+
+    /** Item frames, paintings and armour stands: nobody but creative players and {@code /kill} breaks, turns or strips them on locked land. */
+    public static boolean blocksDecor(Entity decor, Entity by) {
+        return lockedBlocks(decor.level(), decor.blockPosition()) && !(by instanceof Player p && p.isCreative());
+    }
+
+    public static boolean blocksDecor(Entity decor, DamageSource source) {
+        return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && blocksDecor(decor, source.getEntity());
+    }
+
+    /** Arrows and the like that would shatter a pot, light a candle or set off TNT on locked land. */
+    public static boolean blocksShot(Entity shot, Entity owner, BlockPos pos) {
+        return !(owner instanceof Player p && p.isCreative()) && lockedBlocks(shot.level(), pos);
+    }
+
+    /** Fire on locked land neither spreads nor burns anything. Returns true when it was dealt with: it goes out, unless it stands on something that burns for ever. */
+    public static boolean tamesFire(ServerLevel level, BlockPos pos) {
+        if (!lockedBlocks(level, pos)) return false;
+        if (!level.getBlockState(pos.below()).is(level.dimensionType().infiniburn())) level.removeBlock(pos, false);
+        return true;
+    }
+
+    /** Endermen, withers, ravagers and other monsters that would take or break blocks. */
+    public static boolean blocksGriefing(Entity e) {
+        return e != null && !(e instanceof Player) && (e instanceof Enemy || e instanceof net.minecraft.world.entity.projectile.Projectile) && lockedBlocks(e.level(), e.blockPosition());
     }
 
     /** InteractionEvent.RIGHT_CLICK_ITEM: buckets aimed at water or lava. */
@@ -184,7 +266,7 @@ public final class Land {
         if (!(held instanceof BucketItem) && !(held instanceof SolidBucketItem)) return false;
         var hit = sp.pick(sp.blockInteractionRange(), 0, true);
         BlockPos at = hit instanceof net.minecraft.world.phys.BlockHitResult b ? b.getBlockPos() : sp.blockPosition();
-        return lockedBlocks(sp.level(), at) || outsider(sp, sp.level(), at);
+        return lockedBlocks(sp.level(), at) || outsider(sp, sp.level(), at) || spills(sp.serverLevel(), at, held);
     }
 
     /** PlayerEvent.ATTACK_ENTITY: armor stands, item frames, paintings, animals and villagers in zones or on others' land. */
@@ -217,6 +299,7 @@ public final class Land {
         }
         if (src instanceof ServerPlayer a && !a.isCreative() && !(target instanceof Enemy)) {
             if (zoneType(target) != null) return true;
+            if (target instanceof net.minecraft.world.entity.npc.AbstractVillager && com.arcaneguilds.quest.QuestWorld.protects(target.level(), target.blockPosition())) return true;
             return outsider(a, target.level(), target.blockPosition());
         }
         return false;
@@ -244,17 +327,18 @@ public final class Land {
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 10 != 0) return;
         LandData d = LandData.get(server);
-        boolean any = !d.zones().isEmpty() || !d.claims.isEmpty();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (!any) {
-                AREA.remove(p.getUUID());
-                continue;
-            }
             Zone z = zoneAt(p.level(), p.blockPosition());
             String owner = z == null ? claimOwner(p.level(), p.blockPosition()) : null;
-            String key = z != null ? "z:" + z.name() : owner != null ? "g:" + owner : "w";
+            // Quest landmarks and the biomes round the wild ones have names too.
+            Component place = z == null && owner == null ? com.arcaneguilds.quest.QuestWorld.areaName(p.serverLevel(), p.blockPosition()) : null;
+            String key = z != null ? "z:" + z.name() : owner != null ? "g:" + owner : place != null ? "p:" + place : "w";
             String was = AREA.put(p.getUUID(), key);
             if (was == null || was.equals(key)) continue;
+            if (place != null) {
+                p.displayClientMessage(Component.literal("Entering ").append(place).withStyle(ChatFormatting.AQUA), true);
+                continue;
+            }
             String label = LandRules.areaLabel(z == null ? null : z.name(), z == null ? null : z.type(),
                     owner == null ? null : d.displayName(owner), owner != null && d.isAbandoned(owner));
             ChatFormatting colour = z != null ? (z.type() == ZoneType.SAFE ? ChatFormatting.GREEN : ChatFormatting.RED)

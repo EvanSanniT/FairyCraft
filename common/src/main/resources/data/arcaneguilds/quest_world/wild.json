@@ -1,0 +1,1598 @@
+{
+  "landmarks": {
+    "hakobe": {
+      "biome": "hakobe_snowfields",
+      "sea": false
+    },
+    "sun_village": {
+      "biome": "hakobe_snowfields",
+      "sea": false
+    },
+    "worth_woodsea": {
+      "biome": "worth_woodsea",
+      "sea": false
+    },
+    "rune_tower": {
+      "biome": "worth_woodsea",
+      "sea": false
+    },
+    "nirvana": {
+      "biome": "worth_woodsea",
+      "sea": false
+    },
+    "twilight_ogre": {
+      "biome": "east_forest",
+      "sea": false
+    },
+    "windmill_hall": {
+      "biome": "east_forest",
+      "sea": false
+    },
+    "eisenwald_station": {
+      "biome": "oshibana_woods",
+      "sea": false
+    },
+    "oshibana_station": {
+      "biome": "oshibana_woods",
+      "sea": false
+    },
+    "daybreak": {
+      "biome": "crocus_fields",
+      "sea": false
+    },
+    "councillor_house": {
+      "biome": "crocus_fields",
+      "sea": false
+    },
+    "eclipse_gate": {
+      "biome": "crocus_fields",
+      "sea": false
+    },
+    "clover_valley": {
+      "biome": "clover_hills",
+      "sea": false
+    },
+    "exceed_lookout": {
+      "biome": "clover_hills",
+      "sea": false
+    },
+    "sky_labyrinth": {
+      "biome": "clover_hills",
+      "sea": false
+    },
+    "clover_canyon": {
+      "biome": "clover_canyonlands",
+      "sea": false
+    },
+    "face_canyon": {
+      "biome": "desierto",
+      "sea": false
+    },
+    "dragon_grave": {
+      "biome": "ashen_wastes",
+      "sea": false
+    },
+    "wizards_crater": {
+      "biome": "ashen_wastes",
+      "sea": false
+    },
+    "cube_shadow": {
+      "biome": "ashen_wastes",
+      "sea": false
+    },
+    "lacrima_mine": {
+      "biome": "lacrima_vale",
+      "sea": false
+    },
+    "moonlit_shrine": {
+      "biome": "moonlit_glade",
+      "sea": false
+    },
+    "spirit_grave": {
+      "biome": "moonlit_glade",
+      "sea": false
+    },
+    "old_guild_ruins": {
+      "biome": "tenrou_jungle",
+      "sea": false
+    },
+    "akane_resort": {
+      "biome": "sunlit_sea",
+      "sea": true
+    },
+    "galuna_village": {
+      "biome": "sunlit_sea",
+      "sea": true
+    },
+    "phantom_lord": {
+      "biome": "storm_sea",
+      "sea": true
+    },
+    "tower_of_heaven": {
+      "biome": "storm_sea",
+      "sea": true
+    },
+    "tenrou_airship": {
+      "biome": "storm_sea",
+      "sea": true
+    },
+    "dark_guild_hideout": {
+      "biome": "storm_sea",
+      "sea": true
+    }
+  },
+  "biomes": {
+    "hakobe_snowfields": {
+      "ground": [
+        "snow_block",
+        "snow_block",
+        "snow_block",
+        "grass_block",
+        "packed_ice"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "gravel",
+        "stone"
+      ],
+      "rock": [
+        "stone",
+        "packed_ice",
+        "andesite",
+        "stone"
+      ],
+      "plants": [
+        {
+          "feature": "spruce",
+          "tries": 3
+        },
+        {
+          "feature": "pine",
+          "tries": 1.4
+        },
+        {
+          "feature": "mega_spruce",
+          "tries": 0.25
+        },
+        {
+          "feature": "patch_berry_bush",
+          "tries": 0.2
+        }
+      ],
+      "props": [
+        {
+          "kind": "spike",
+          "blocks": [
+            "packed_ice",
+            "blue_ice",
+            "packed_ice"
+          ],
+          "tries": 0.12,
+          "size": [
+            6,
+            18
+          ]
+        },
+        {
+          "kind": "cluster",
+          "blocks": [
+            "blue_ice",
+            "packed_ice",
+            "light_blue_stained_glass"
+          ],
+          "tries": 0.05,
+          "size": [
+            6,
+            12
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "snow_block",
+            "stone",
+            "packed_ice"
+          ],
+          "tries": 0.4,
+          "size": [
+            1.5,
+            4
+          ]
+        },
+        {
+          "kind": "arch",
+          "blocks": [
+            "packed_ice",
+            "blue_ice"
+          ],
+          "tries": 0.03,
+          "size": [
+            7,
+            11
+          ]
+        },
+        {
+          "kind": "giant",
+          "blocks": [
+            "spruce_wood",
+            "spruce_leaves[persistent=true]",
+            "snow_block"
+          ],
+          "tries": 0.03,
+          "size": [
+            24,
+            34
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.008
+    },
+    "worth_woodsea": {
+      "ground": [
+        "moss_block",
+        "podzol",
+        "grass_block",
+        "moss_block",
+        "rooted_dirt"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "mud",
+        "clay"
+      ],
+      "rock": [
+        "mossy_cobblestone",
+        "stone",
+        "tuff"
+      ],
+      "plants": [
+        {
+          "feature": "dark_oak",
+          "tries": 6
+        },
+        {
+          "feature": "mega_spruce",
+          "tries": 0.8
+        },
+        {
+          "feature": "swamp_oak",
+          "tries": 1.5
+        },
+        {
+          "feature": "huge_brown_mushroom",
+          "tries": 0.4
+        },
+        {
+          "feature": "huge_red_mushroom",
+          "tries": 0.3
+        },
+        {
+          "feature": "patch_large_fern",
+          "tries": 1
+        },
+        {
+          "feature": "patch_taiga_grass",
+          "tries": 3
+        },
+        {
+          "feature": "patch_brown_mushroom",
+          "tries": 0.6
+        }
+      ],
+      "props": [
+        {
+          "kind": "boulder",
+          "blocks": [
+            "mossy_cobblestone",
+            "moss_block",
+            "mossy_cobblestone",
+            "cobblestone"
+          ],
+          "tries": 0.5,
+          "size": [
+            1.5,
+            3.8
+          ]
+        },
+        {
+          "kind": "snag",
+          "blocks": [
+            "dark_oak_wood"
+          ],
+          "tries": 0.25,
+          "size": [
+            7,
+            13
+          ]
+        },
+        {
+          "kind": "tuft",
+          "blocks": [
+            "shroomlight"
+          ],
+          "tries": 0.3,
+          "size": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "giant",
+          "blocks": [
+            "dark_oak_wood",
+            "dark_oak_leaves[persistent=true]",
+            "shroomlight"
+          ],
+          "tries": 0.05,
+          "size": [
+            26,
+            36
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "mossy_stone_bricks",
+            "cracked_stone_bricks",
+            "mossy_cobblestone"
+          ],
+          "tries": 0.015,
+          "size": [
+            5,
+            9
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.007
+    },
+    "east_forest": {
+      "ground": [
+        "grass_block",
+        "moss_block",
+        "grass_block",
+        "podzol"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "clay",
+        "gravel"
+      ],
+      "rock": [
+        "mossy_cobblestone",
+        "stone",
+        "moss_block",
+        "andesite"
+      ],
+      "plants": [
+        {
+          "feature": "fancy_oak",
+          "tries": 3
+        },
+        {
+          "feature": "oak",
+          "tries": 1.5
+        },
+        {
+          "feature": "birch_tall",
+          "tries": 1
+        },
+        {
+          "feature": "patch_large_fern",
+          "tries": 1.2
+        },
+        {
+          "feature": "patch_grass",
+          "tries": 4
+        },
+        {
+          "feature": "forest_flowers",
+          "tries": 0.4
+        },
+        {
+          "feature": "huge_red_mushroom",
+          "tries": 0.15
+        }
+      ],
+      "props": [
+        {
+          "kind": "giant",
+          "blocks": [
+            "oak_wood",
+            "oak_leaves[persistent=true]",
+            "shroomlight"
+          ],
+          "tries": 0.14,
+          "size": [
+            30,
+            44
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "mossy_cobblestone",
+            "stone",
+            "moss_block"
+          ],
+          "tries": 0.4,
+          "size": [
+            1.5,
+            4
+          ]
+        },
+        {
+          "kind": "log",
+          "blocks": [
+            "oak_wood",
+            "moss_carpet"
+          ],
+          "tries": 0.12,
+          "size": [
+            7,
+            12
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.008
+    },
+    "oshibana_woods": {
+      "ground": [
+        "grass_block",
+        "grass_block",
+        "podzol",
+        "coarse_dirt",
+        "grass_block"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "gravel",
+        "sand"
+      ],
+      "rock": [
+        "stone",
+        "andesite",
+        "granite",
+        "stone"
+      ],
+      "plants": [
+        {
+          "feature": "oak",
+          "tries": 2.6
+        },
+        {
+          "feature": "fancy_oak",
+          "tries": 2.4
+        },
+        {
+          "feature": "dark_oak",
+          "tries": 0.6
+        },
+        {
+          "feature": "patch_pumpkin",
+          "tries": 0.08
+        },
+        {
+          "feature": "patch_grass",
+          "tries": 3
+        },
+        {
+          "feature": "patch_brown_mushroom",
+          "tries": 0.3
+        }
+      ],
+      "props": [
+        {
+          "kind": "boulder",
+          "blocks": [
+            "stone",
+            "mossy_cobblestone",
+            "andesite"
+          ],
+          "tries": 0.3,
+          "size": [
+            1.3,
+            3
+          ]
+        },
+        {
+          "kind": "tuft",
+          "blocks": [
+            "hay_block"
+          ],
+          "tries": 0.08,
+          "size": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "giant",
+          "blocks": [
+            "oak_wood",
+            "oak_leaves[persistent=true]",
+            "oak_leaves[persistent=true]"
+          ],
+          "tries": 0.035,
+          "size": [
+            22,
+            32
+          ]
+        },
+        {
+          "kind": "log",
+          "blocks": [
+            "oak_wood",
+            "brown_mushroom"
+          ],
+          "tries": 0.1,
+          "size": [
+            5,
+            9
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "stone_bricks",
+            "cracked_stone_bricks",
+            "bricks"
+          ],
+          "tries": 0.012,
+          "size": [
+            5,
+            8
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.012
+    },
+    "crocus_fields": {
+      "ground": [
+        "grass_block",
+        "grass_block",
+        "grass_block",
+        "moss_block"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "sand",
+        "clay"
+      ],
+      "rock": [
+        "calcite",
+        "diorite",
+        "calcite",
+        "moss_block"
+      ],
+      "plants": [
+        {
+          "feature": "cherry",
+          "tries": 0.9
+        },
+        {
+          "feature": "fancy_oak",
+          "tries": 0.15
+        },
+        {
+          "feature": "flower_cherry",
+          "tries": 0.7
+        },
+        {
+          "feature": "flower_flower_forest",
+          "tries": 2
+        },
+        {
+          "feature": "patch_sunflower",
+          "tries": 0.2
+        },
+        {
+          "feature": "patch_grass",
+          "tries": 3
+        },
+        {
+          "feature": "patch_tall_grass",
+          "tries": 0.4
+        }
+      ],
+      "props": [
+        {
+          "kind": "meadow",
+          "blocks": [
+            "pink_tulip",
+            "white_tulip",
+            "red_tulip",
+            "orange_tulip",
+            "allium",
+            "cornflower",
+            "oxeye_daisy",
+            "lily_of_the_valley"
+          ],
+          "tries": 0.9,
+          "size": [
+            5,
+            9
+          ]
+        },
+        {
+          "kind": "tuft",
+          "blocks": [
+            "flowering_azalea",
+            "azalea"
+          ],
+          "tries": 0.6,
+          "size": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "calcite",
+            "diorite",
+            "moss_block"
+          ],
+          "tries": 0.12,
+          "size": [
+            1.2,
+            2.6
+          ]
+        },
+        {
+          "kind": "giant",
+          "blocks": [
+            "cherry_wood",
+            "cherry_leaves[persistent=true]",
+            "cherry_leaves[persistent=true]"
+          ],
+          "tries": 0.02,
+          "size": [
+            20,
+            28
+          ]
+        },
+        {
+          "kind": "isle",
+          "blocks": [
+            "moss_block",
+            "calcite",
+            "diorite"
+          ],
+          "tries": 0.008,
+          "size": [
+            6,
+            9
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.009
+    },
+    "clover_hills": {
+      "ground": [
+        "grass_block",
+        "moss_block",
+        "grass_block",
+        "grass_block"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "sand",
+        "gravel"
+      ],
+      "rock": [
+        "stone",
+        "mossy_cobblestone",
+        "andesite",
+        "stone"
+      ],
+      "plants": [
+        {
+          "feature": "fancy_oak",
+          "tries": 0.9
+        },
+        {
+          "feature": "azalea_tree",
+          "tries": 0.5
+        },
+        {
+          "feature": "birch_tall",
+          "tries": 0.4
+        },
+        {
+          "feature": "flower_meadow",
+          "tries": 1.2
+        },
+        {
+          "feature": "forest_flowers",
+          "tries": 0.6
+        },
+        {
+          "feature": "patch_grass",
+          "tries": 5
+        },
+        {
+          "feature": "patch_tall_grass",
+          "tries": 1
+        }
+      ],
+      "props": [
+        {
+          "kind": "boulder",
+          "blocks": [
+            "mossy_cobblestone",
+            "stone",
+            "moss_block"
+          ],
+          "tries": 0.3,
+          "size": [
+            1.4,
+            3.6
+          ]
+        },
+        {
+          "kind": "arch",
+          "blocks": [
+            "mossy_stone_bricks",
+            "stone_bricks",
+            "cracked_stone_bricks"
+          ],
+          "tries": 0.02,
+          "size": [
+            6,
+            10
+          ]
+        },
+        {
+          "kind": "isle",
+          "blocks": [
+            "moss_block",
+            "stone",
+            "andesite"
+          ],
+          "tries": 0.03,
+          "size": [
+            6,
+            12
+          ]
+        },
+        {
+          "kind": "butte",
+          "blocks": [
+            "moss_block",
+            "stone",
+            "mossy_cobblestone",
+            "andesite"
+          ],
+          "tries": 0.025,
+          "size": [
+            5,
+            9
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "mossy_stone_bricks",
+            "stone_bricks",
+            "cracked_stone_bricks"
+          ],
+          "tries": 0.012,
+          "size": [
+            5,
+            9
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.009
+    },
+    "clover_canyonlands": {
+      "ground": [
+        "red_sand",
+        "terracotta",
+        "red_sand",
+        "orange_terracotta",
+        "coarse_dirt"
+      ],
+      "soil": "terracotta",
+      "bed": [
+        "red_sand"
+      ],
+      "rock": [
+        "terracotta",
+        "orange_terracotta",
+        "red_terracotta",
+        "white_terracotta",
+        "brown_terracotta",
+        "yellow_terracotta"
+      ],
+      "plants": [
+        {
+          "feature": "acacia",
+          "tries": 0.4
+        },
+        {
+          "feature": "patch_dead_bush",
+          "tries": 1.2
+        },
+        {
+          "feature": "patch_cactus",
+          "tries": 0.5
+        },
+        {
+          "feature": "patch_grass",
+          "tries": 0.6
+        }
+      ],
+      "props": [
+        {
+          "kind": "butte",
+          "blocks": [
+            "red_sand",
+            "terracotta",
+            "orange_terracotta",
+            "red_terracotta",
+            "white_terracotta",
+            "brown_terracotta",
+            "yellow_terracotta"
+          ],
+          "tries": 0.16,
+          "size": [
+            5,
+            13
+          ]
+        },
+        {
+          "kind": "spike",
+          "blocks": [
+            "terracotta",
+            "orange_terracotta",
+            "red_terracotta",
+            "white_terracotta"
+          ],
+          "tries": 0.2,
+          "size": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "red_sandstone",
+            "orange_terracotta",
+            "terracotta"
+          ],
+          "tries": 0.4,
+          "size": [
+            1.6,
+            4
+          ]
+        },
+        {
+          "kind": "arch",
+          "blocks": [
+            "terracotta",
+            "orange_terracotta",
+            "red_terracotta"
+          ],
+          "tries": 0.05,
+          "size": [
+            8,
+            13
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.012
+    },
+    "desierto": {
+      "ground": [
+        "sand",
+        "sand",
+        "sand",
+        "smooth_sandstone",
+        "sand"
+      ],
+      "soil": "sandstone",
+      "bed": [
+        "sand"
+      ],
+      "rock": [
+        "sandstone",
+        "smooth_sandstone",
+        "cut_sandstone",
+        "sandstone",
+        "calcite"
+      ],
+      "plants": [
+        {
+          "feature": "patch_dead_bush",
+          "tries": 1.6
+        },
+        {
+          "feature": "patch_cactus",
+          "tries": 0.7
+        },
+        {
+          "feature": "acacia",
+          "tries": 0.06
+        }
+      ],
+      "props": [
+        {
+          "kind": "butte",
+          "blocks": [
+            "sand",
+            "sandstone",
+            "smooth_sandstone",
+            "calcite",
+            "cut_sandstone"
+          ],
+          "tries": 0.05,
+          "size": [
+            5,
+            11
+          ]
+        },
+        {
+          "kind": "spike",
+          "blocks": [
+            "sandstone",
+            "calcite",
+            "smooth_sandstone"
+          ],
+          "tries": 0.1,
+          "size": [
+            7,
+            18
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "sandstone",
+            "smooth_sandstone"
+          ],
+          "tries": 0.3,
+          "size": [
+            1.5,
+            3.8
+          ]
+        },
+        {
+          "kind": "arch",
+          "blocks": [
+            "sandstone",
+            "calcite"
+          ],
+          "tries": 0.03,
+          "size": [
+            7,
+            11
+          ]
+        },
+        {
+          "kind": "ribs",
+          "blocks": [
+            "bone_block"
+          ],
+          "tries": 0.012,
+          "size": [
+            6,
+            9
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "cut_sandstone",
+            "chiseled_sandstone",
+            "sandstone"
+          ],
+          "tries": 0.025,
+          "size": [
+            5,
+            9
+          ]
+        },
+        {
+          "kind": "pool",
+          "blocks": [
+            "sandstone",
+            "moss_block"
+          ],
+          "tries": 0.015,
+          "size": [
+            3,
+            5
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.011
+    },
+    "ashen_wastes": {
+      "ground": [
+        "coarse_dirt",
+        "tuff",
+        "gravel",
+        "coarse_dirt",
+        "basalt",
+        "cobbled_deepslate"
+      ],
+      "soil": "tuff",
+      "bed": [
+        "gravel",
+        "tuff"
+      ],
+      "rock": [
+        "blackstone",
+        "basalt",
+        "smooth_basalt",
+        "tuff"
+      ],
+      "plants": [
+        {
+          "feature": "patch_dead_bush",
+          "tries": 1.5
+        }
+      ],
+      "props": [
+        {
+          "kind": "snag",
+          "blocks": [
+            "dark_oak_wood"
+          ],
+          "tries": 0.8,
+          "size": [
+            5,
+            12
+          ]
+        },
+        {
+          "kind": "spike",
+          "blocks": [
+            "basalt",
+            "blackstone",
+            "smooth_basalt"
+          ],
+          "tries": 0.3,
+          "size": [
+            5,
+            18
+          ]
+        },
+        {
+          "kind": "ribs",
+          "blocks": [
+            "bone_block"
+          ],
+          "tries": 0.05,
+          "size": [
+            7,
+            11
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "blackstone",
+            "magma_block",
+            "basalt"
+          ],
+          "tries": 0.4,
+          "size": [
+            1.4,
+            3.6
+          ]
+        },
+        {
+          "kind": "tuft",
+          "blocks": [
+            "magma_block"
+          ],
+          "tries": 0.8,
+          "size": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "polished_blackstone_bricks",
+            "cracked_polished_blackstone_bricks",
+            "blackstone"
+          ],
+          "tries": 0.015,
+          "size": [
+            5,
+            10
+          ]
+        },
+        {
+          "kind": "cluster",
+          "blocks": [
+            "crying_obsidian",
+            "obsidian",
+            "blackstone"
+          ],
+          "tries": 0.02,
+          "size": [
+            6,
+            12
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.007
+    },
+    "lacrima_vale": {
+      "ground": [
+        "podzol",
+        "grass_block",
+        "grass_block",
+        "grass_block",
+        "grass_block",
+        "calcite"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "calcite",
+        "clay"
+      ],
+      "rock": [
+        "calcite",
+        "stone",
+        "calcite",
+        "andesite"
+      ],
+      "plants": [
+        {
+          "feature": "spruce",
+          "tries": 2.2
+        },
+        {
+          "feature": "pine",
+          "tries": 1.2
+        },
+        {
+          "feature": "patch_taiga_grass",
+          "tries": 2
+        },
+        {
+          "feature": "patch_large_fern",
+          "tries": 0.6
+        }
+      ],
+      "props": [
+        {
+          "kind": "cluster",
+          "blocks": [
+            "amethyst_block",
+            "purple_stained_glass",
+            "amethyst_block",
+            "magenta_stained_glass"
+          ],
+          "tries": 0.07,
+          "size": [
+            7,
+            16
+          ]
+        },
+        {
+          "kind": "cluster",
+          "blocks": [
+            "light_blue_stained_glass",
+            "sea_lantern",
+            "cyan_stained_glass"
+          ],
+          "tries": 0.07,
+          "size": [
+            7,
+            16
+          ]
+        },
+        {
+          "kind": "spike",
+          "blocks": [
+            "amethyst_block",
+            "purple_stained_glass"
+          ],
+          "tries": 0.25,
+          "size": [
+            4,
+            11
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "calcite",
+            "stone",
+            "amethyst_block"
+          ],
+          "tries": 0.4,
+          "size": [
+            1.4,
+            3
+          ]
+        },
+        {
+          "kind": "isle",
+          "blocks": [
+            "moss_block",
+            "calcite",
+            "amethyst_block"
+          ],
+          "tries": 0.025,
+          "size": [
+            6,
+            11
+          ]
+        },
+        {
+          "kind": "pool",
+          "blocks": [
+            "calcite",
+            "amethyst_block"
+          ],
+          "tries": 0.03,
+          "size": [
+            3,
+            6
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.008
+    },
+    "moonlit_glade": {
+      "ground": [
+        "grass_block",
+        "moss_block",
+        "grass_block",
+        "grass_block"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "sand",
+        "clay"
+      ],
+      "rock": [
+        "calcite",
+        "deepslate",
+        "calcite",
+        "tuff"
+      ],
+      "plants": [
+        {
+          "feature": "cherry",
+          "tries": 1.2
+        },
+        {
+          "feature": "fancy_oak",
+          "tries": 1
+        },
+        {
+          "feature": "flower_cherry",
+          "tries": 0.5
+        },
+        {
+          "feature": "forest_flowers",
+          "tries": 0.6
+        },
+        {
+          "feature": "patch_grass",
+          "tries": 3
+        }
+      ],
+      "props": [
+        {
+          "kind": "tuft",
+          "blocks": [
+            "pearlescent_froglight"
+          ],
+          "tries": 0.4,
+          "size": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "tuft",
+          "blocks": [
+            "flowering_azalea"
+          ],
+          "tries": 0.5,
+          "size": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "spike",
+          "blocks": [
+            "calcite",
+            "quartz_block",
+            "smooth_quartz"
+          ],
+          "tries": 0.08,
+          "size": [
+            6,
+            13
+          ]
+        },
+        {
+          "kind": "pool",
+          "blocks": [
+            "calcite",
+            "pearlescent_froglight"
+          ],
+          "tries": 0.07,
+          "size": [
+            3,
+            6
+          ]
+        },
+        {
+          "kind": "giant",
+          "blocks": [
+            "cherry_wood",
+            "cherry_leaves[persistent=true]",
+            "pearlescent_froglight"
+          ],
+          "tries": 0.035,
+          "size": [
+            24,
+            34
+          ]
+        },
+        {
+          "kind": "isle",
+          "blocks": [
+            "moss_block",
+            "calcite",
+            "quartz_block"
+          ],
+          "tries": 0.02,
+          "size": [
+            5,
+            9
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "quartz_bricks",
+            "smooth_quartz",
+            "calcite"
+          ],
+          "tries": 0.015,
+          "size": [
+            5,
+            8
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.006
+    },
+    "tenrou_jungle": {
+      "ground": [
+        "grass_block",
+        "moss_block",
+        "grass_block",
+        "podzol"
+      ],
+      "soil": "dirt",
+      "bed": [
+        "sand",
+        "clay"
+      ],
+      "rock": [
+        "mossy_cobblestone",
+        "stone",
+        "mossy_cobblestone",
+        "andesite"
+      ],
+      "plants": [
+        {
+          "feature": "jungle_tree",
+          "tries": 4
+        },
+        {
+          "feature": "mega_jungle_tree",
+          "tries": 0.5
+        },
+        {
+          "feature": "jungle_bush",
+          "tries": 4
+        },
+        {
+          "feature": "bamboo_some_podzol",
+          "tries": 0.15
+        },
+        {
+          "feature": "patch_grass_jungle",
+          "tries": 4
+        },
+        {
+          "feature": "patch_melon",
+          "tries": 0.05
+        },
+        {
+          "feature": "patch_large_fern",
+          "tries": 1
+        }
+      ],
+      "props": [
+        {
+          "kind": "giant",
+          "blocks": [
+            "jungle_wood",
+            "jungle_leaves[persistent=true]",
+            "shroomlight"
+          ],
+          "tries": 0.07,
+          "size": [
+            32,
+            44
+          ]
+        },
+        {
+          "kind": "boulder",
+          "blocks": [
+            "mossy_cobblestone",
+            "moss_block",
+            "stone"
+          ],
+          "tries": 0.4,
+          "size": [
+            1.5,
+            4
+          ]
+        },
+        {
+          "kind": "ruin",
+          "blocks": [
+            "mossy_stone_bricks",
+            "mossy_cobblestone",
+            "cracked_stone_bricks"
+          ],
+          "tries": 0.025,
+          "size": [
+            5,
+            9
+          ]
+        },
+        {
+          "kind": "butte",
+          "blocks": [
+            "moss_block",
+            "stone",
+            "mossy_cobblestone"
+          ],
+          "tries": 0.02,
+          "size": [
+            5,
+            9
+          ]
+        }
+      ],
+      "sea": false,
+      "camp": 0.007
+    },
+    "sunlit_sea": {
+      "ground": [
+        "sand",
+        "sand",
+        "grass_block"
+      ],
+      "soil": "sandstone",
+      "bed": [
+        "sand",
+        "sand",
+        "sandstone"
+      ],
+      "rock": [
+        "sandstone",
+        "calcite"
+      ],
+      "plants": [
+        {
+          "feature": "warm_ocean_vegetation",
+          "tries": 1.2
+        },
+        {
+          "feature": "sea_pickle",
+          "tries": 0.4
+        },
+        {
+          "feature": "seagrass_short",
+          "tries": 12
+        }
+      ],
+      "props": [
+        {
+          "kind": "arch",
+          "blocks": [
+            "sandstone",
+            "calcite"
+          ],
+          "tries": 0.02,
+          "size": [
+            7,
+            12
+          ]
+        }
+      ],
+      "sea": true,
+      "camp": 0
+    },
+    "storm_sea": {
+      "ground": [
+        "stone",
+        "gravel",
+        "grass_block"
+      ],
+      "soil": "stone",
+      "bed": [
+        "gravel",
+        "stone",
+        "tuff"
+      ],
+      "rock": [
+        "stone",
+        "tuff",
+        "andesite"
+      ],
+      "plants": [
+        {
+          "feature": "kelp",
+          "tries": 10
+        },
+        {
+          "feature": "seagrass_mid",
+          "tries": 8
+        }
+      ],
+      "props": [
+        {
+          "kind": "boulder",
+          "blocks": [
+            "stone",
+            "tuff",
+            "cobblestone"
+          ],
+          "tries": 0.3,
+          "size": [
+            2,
+            4
+          ]
+        },
+        {
+          "kind": "spike",
+          "blocks": [
+            "stone",
+            "tuff",
+            "andesite"
+          ],
+          "tries": 0.1,
+          "size": [
+            12,
+            34
+          ]
+        }
+      ],
+      "sea": true,
+      "camp": 0
+    }
+  }
+}

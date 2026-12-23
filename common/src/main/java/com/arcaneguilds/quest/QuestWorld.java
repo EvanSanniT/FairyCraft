@@ -117,6 +117,10 @@ public final class QuestWorld {
         boolean running;
         String building = "";
         BlockPos buildingAt = BlockPos.ZERO;
+        /** The mainland's next row of chunks to raise. 0: not begun. */
+        int mainland;
+        /** Whether Fiore is locked against players: 0 where this is the hub map, 1 always, 2 never. */
+        int lock;
 
         static Data get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
@@ -143,6 +147,8 @@ public final class QuestWorld {
             tag.putBoolean("running", running);
             tag.putString("building", building);
             tag.putLong("building_at", buildingAt.asLong());
+            tag.putInt("mainland", mainland);
+            tag.putInt("lock", lock);
             return tag;
         }
 
@@ -161,6 +167,8 @@ public final class QuestWorld {
             d.running = tag.getBoolean("running");
             d.building = tag.getString("building");
             d.buildingAt = BlockPos.of(tag.getLong("building_at"));
+            d.mainland = tag.getInt("mainland");
+            d.lock = tag.getInt("lock");
             return d;
         }
     }
@@ -194,6 +202,21 @@ public final class QuestWorld {
             LOG.error("The quest world layout {} can't be read", name, e);
             return null;
         }
+    }
+
+    /** The landmarks as they stand on dry land, without the sea bed and beach they bring along elsewhere. */
+    private static Map<String, Site> dry(MinecraftServer server) {
+        try {
+            return QuestSite.sites(QuestSite.json(server.getResourceManager(), "wild_sites"));
+        } catch (IOException | RuntimeException e) {
+            LOG.error("The landmarks for dry land can't be read", e);
+            return Map.of();
+        }
+    }
+
+    /** Whether this world's sea has been turned into the mainland ({@link Mainland}), or is being turned into it. */
+    static boolean mainland(MinecraftServer server) {
+        return Data.get(server).mainland > 0;
     }
 
     private static boolean isSet(MinecraftServer server, String spot) {
@@ -249,13 +272,22 @@ public final class QuestWorld {
 
     static void init() {
         TickEvent.SERVER_POST.register(QuestWorld::tick);
+        LifecycleEvent.SERVER_STARTED.register(s -> {
+            // the hub map knows only one biome; looking for its lodestones in another world would make land there
+            var source = s.overworld().getChunkSource().getGenerator().getBiomeSource();
+            hub = Data.get(s).mainland > 0 || source instanceof net.minecraft.world.level.biome.FixedBiomeSource && fiore(s) != null;
+        });
         LifecycleEvent.SERVER_STOPPING.register(s -> {
             QUEUE.forEach(Task::finishLoading);
             reset();
         });
-        LifecycleEvent.SERVER_STOPPED.register(s -> reset());
+        LifecycleEvent.SERVER_STOPPED.register(s -> {
+            reset();
+            hub = false;
+        });
         Land.PROTECTED_CHUNKS.add((level, c) -> level.dimension() == Level.OVERWORLD && Data.get(level.getServer()).stands.values().stream()
-                .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)));
+                .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)) || WildLands.touches(level, c)
+                || inFiore(level, c.getMiddleBlockPosition(0)));
     }
 
     static void reset() {
@@ -271,7 +303,7 @@ public final class QuestWorld {
             LOG.info("Going on with the quest world setup");
             start(server, null);
         }
-        work(server, System.nanoTime() + BUDGET_NANOS);
+        work(server, System.nanoTime() + (server.getPlayerCount() == 0 ? 3 : 1) * BUDGET_NANOS);       // an empty server has time to spare
     }
 
     private static void work(MinecraftServer server, long deadline) {
@@ -325,15 +357,30 @@ public final class QuestWorld {
             if (old != null && now != null && old.dim == now.dim && !old.pos.closerThan(now.pos, 32)) forget(server, s);
         }
         total = missing(server).size();
+        var shape = fiore == null ? null : Mainland.shape(server.getResourceManager());
+        var ashore = shape == null ? Map.<String, Site>of() : dry(server);
+        if (shape != null && data.mainland == 0 && !data.stands.isEmpty()) {
+            tell("Landmarks already stand in the sea round the city, so the mainland can't go there. To get it, take them back with /fc quest setup undo all, then run /fc quest setup again.");
+            shape = null;
+        }
+        if (shape != null && data.mainland <= shape.rows() + 1) QUEUE.add(new Raise(server.overworld(), shape));
         for (var site : sites.values()) {
             boolean half = data.building.equals(site.name());
             if (!half && (data.stands.containsKey(site.name()) || site.spots().stream().allMatch(s -> isSet(server, s)))) continue;
-            int[] at = fiore == null ? null : fiore.sites().get(site.name());
-            QUEUE.add(new Build(server.overworld(), site, half ? data.buildingAt : null, at == null ? null : new BlockPos(at[0], 0, at[1]), fiore != null));
+            int[] on = shape == null ? null : shape.land().get(site.name()), at = shape == null ? null : shape.sea().get(site.name());
+            if (on != null && ashore.containsKey(site.name())) {
+                QUEUE.add(new Build(server.overworld(), ashore.get(site.name()), half ? data.buildingAt : null, new BlockPos(on[0], on[2], on[1]), true, true));
+                continue;
+            }
+            if (on != null) at = on;
+            if (at == null) at = fiore == null ? null : fiore.sites().get(site.name());
+            QUEUE.add(new Build(server.overworld(), site, half ? data.buildingAt : null, at == null ? null : new BlockPos(at[0], 0, at[1]), fiore != null, false));
         }
         // a landmark that stands but lost a person or a place gets it back
         for (var e : data.stands.entrySet()) {
             var site = sites.get(e.getKey());
+            var other = ashore.get(e.getKey());
+            if (other != null && e.getValue().box[3] - e.getValue().box[0] == other.size()[0] - 1 && e.getValue().box[5] - e.getValue().box[2] == other.size()[2] - 1) site = other;
             if (site != null) spotsOf(server.overworld(), site, e.getValue().at);
         }
         var spawn = server.overworld().getSharedSpawnPos();
@@ -581,6 +628,16 @@ public final class QuestWorld {
             }
         }
 
+        /** Has the light worked out afresh when these load next: so many blocks at once can outrun the light, and then it would be saved unfinished. */
+        void relight() {
+            for (var c : all) {
+                var chunk = level.getChunkSource().getChunkNow(c.x, c.z);
+                if (chunk == null) continue;
+                chunk.setLightCorrect(false);
+                chunk.setUnsaved(true);
+            }
+        }
+
         void release() {
             while (asked > 0) {
                 var c = all.get(--asked);
@@ -601,6 +658,85 @@ public final class QuestWorld {
         return null;
     }
 
+    /** Raises the mainland one row of chunks after another, and plants each row once the next one is up. */
+    private static final class Raise implements Task {
+        final ServerLevel level;
+        final Mainland.Shape shape;
+        final ArrayDeque<Chunks> held = new ArrayDeque<>();
+        int i;
+        boolean planting;
+
+        Raise(ServerLevel level, Mainland.Shape shape) {
+            this.level = level;
+            this.shape = shape;
+        }
+
+        /** Holds a row of chunks. The first is row 1. */
+        private Chunks row(int n) {
+            int z = -shape.half() + (n - 1) * 16;
+            return new Chunks(level, -shape.half(), z, shape.half() - 1, z);
+        }
+
+        @Override
+        public boolean step(long deadline) {
+            var data = Data.get(level.getServer());
+            if (data.mainland == 0) {
+                data.mainland = 1;
+                data.setDirty();
+                tell("Raising the mainland round the city.");
+            }
+            int n = data.mainland;
+            if (held.isEmpty()) for (int back = Math.max(1, n - 2); back <= n && back <= shape.rows(); back++) held.add(row(back));      // after a restart too
+            for (var c : held) if (!c.ready()) return false;
+            var land = LandData.get(level.getServer());
+            while (true) {
+                List<ChunkPos> row = planting ? row(n - 1).all : n <= shape.rows() ? held.getLast().all : List.<ChunkPos>of();
+                for (; i < row.size(); i++) {
+                    if (System.nanoTime() > deadline) return false;
+                    var c = row.get(i);
+                    var chunk = level.getChunkSource().getChunkNow(c.x, c.z);
+                    if (chunk == null) return false;
+                    if (land.owner(com.arcaneguilds.land.LandRules.key(c.x, c.z)) != null) continue;
+                    if (!planting) Mainland.fill(level, chunk, shape);
+                    else {
+                        if (i > 0 && i < row.size() - 1) Mainland.plant(level, chunk, shape);
+                        Mainland.show(level, chunk);
+                    }
+                }
+                i = 0;
+                planting = !planting && n > 1;
+                if (planting) continue;
+                if (held.size() > 2 || n > shape.rows()) held.removeFirst().release();
+                data.mainland = n + 1;
+                data.setDirty();
+                if (n > shape.rows()) {
+                    close();
+                    tell("The mainland is up. Next: its landmarks.");
+                    return true;
+                }
+                if (n % 40 == 0) tell("The mainland is " + n * 100 / shape.rows() + "% up.");
+                if (n < shape.rows()) held.add(row(n + 1));
+                return false;
+            }
+        }
+
+        @Override
+        public String now() {
+            return "raising the mainland, " + Data.get(level.getServer()).mainland * 100 / (shape.rows() + 1) + "% done";
+        }
+
+        @Override
+        public void close() {
+            held.forEach(Chunks::release);
+            held.clear();
+        }
+
+        @Override
+        public void finishLoading() {
+            held.forEach(Chunks::finish);
+        }
+    }
+
     // ---- building a landmark ----
 
     /** The generated surface and sea bed by chunk corner, kept while a setup runs: asking needs no chunks but takes time. */
@@ -617,7 +753,7 @@ public final class QuestWorld {
     private static final class Build implements Task {
         final ServerLevel level;
         final Site site;
-        final boolean fiore;
+        final boolean fiore, dry;
         final @Nullable BlockPos resume, first;
         @Nullable States blocks;
         @Nullable Chunks chunks;
@@ -634,18 +770,19 @@ public final class QuestWorld {
         @Nullable Layout hub;
         Map<String, Site> every = Map.of();
 
-        Build(ServerLevel level, Site site, @Nullable BlockPos resume, @Nullable BlockPos first, boolean fiore) {
+        Build(ServerLevel level, Site site, @Nullable BlockPos resume, @Nullable BlockPos first, boolean fiore, boolean dry) {
             this.level = level;
             this.site = site;
             this.resume = resume;
             this.first = first;
             this.fiore = fiore;
+            this.dry = dry;
         }
 
         @Override
         public boolean step(long deadline) {
             if (blocks == null) {
-                blocks = States.read(level, site.name());
+                blocks = States.read(level, dry ? "wild/" + site.name() : site.name());
                 if (blocks == null) throw new Stuck("The blocks of " + site.title() + " are missing or broken, so it isn't built.");
             }
             while (System.nanoTime() < deadline) {
@@ -678,7 +815,7 @@ public final class QuestWorld {
                             if (blocks.state(i) == null) continue;
                             var s = level.getBlockState(blocks.pos(p, at, i));
                             if (sunken(level, p, s)) continue;                       // stays, untouched
-                            if (!natural(s) && ++built > BUILT) {
+                            if (!natural(s) && !(fiore && Mainland.earth(level, p, s)) && ++built > BUILT) {
                                 if (first != null && tries == 1) tell("Something is built where " + site.title() + " should go, so it moves a little.");
                                 LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
                                 phase = 0;
@@ -747,6 +884,7 @@ public final class QuestWorld {
                         site.people().forEach((id, q) -> {
                             if (!isSet(level.getServer(), QuestPlaces.NPC + id)) put(level, QuestPlaces.NPC + id, at.offset(q[0], q[1], q[2]), 3, q[3]);
                         });
+                        chunks.relight();
                         close();
                         tell("Built: " + site.title() + " at " + at.toShortString());
                         return true;
@@ -890,6 +1028,7 @@ public final class QuestWorld {
 
         /** Sets the middle's y from the ground really there: the sea's surface, or level ground. Null when it is neither. */
         private @Nullable BlockPos level(BlockPos p, boolean picked) {
+            if (dry && picked) return p;                                            // the mainland was levelled for it
             int[] b = site.box();
             int wet = 0, n = 0;
             var heights = new ArrayList<Integer>();
@@ -900,6 +1039,7 @@ public final class QuestWorld {
                     if (y == level.getSeaLevel() - 1 && !level.getFluidState(new BlockPos(x, y, z)).isEmpty()) wet++;
                     heights.add(y);
                 }
+            if (dry && wet > n * .1) return null;
             if (picked && fiore || wet >= n * (picked ? .5 : .97)) return p.atY(level.getSeaLevel() - 1);
             heights.sort(null);
             // a pond, a beach, a gully or a lone boulder doesn't matter: the landmark brings its own ground
@@ -948,7 +1088,7 @@ public final class QuestWorld {
             Blocks.MUSHROOM_STEM);
 
     /** A site's blocks as block states. */
-    private static final class States {
+    static final class States {
         final int[] size, origin;
         final BlockState[] palette;
         final byte[] cells;
@@ -1059,6 +1199,7 @@ public final class QuestWorld {
             data.stands.remove(name);
             if (data.building.equals(name)) data.building = "";
             data.setDirty();
+            chunks.relight();
             close();
             tell("Taken away: " + name);
             return true;
@@ -1147,8 +1288,42 @@ public final class QuestWorld {
     public static boolean protects(LevelAccessor level, BlockPos pos) {
         if (!(level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return false;
         for (var s : Data.get(sl.getServer()).stands.values()) if (s.contains(pos)) return true;
-        return false;
+        return WildLands.standing(sl, pos) != null || inFiore(sl, pos) && Land.claimOwner(sl, pos) == null;
     }
+
+    /** True while this server runs the Fiore hub map. */
+    private static volatile boolean hub;
+
+    /** Whether a spot lies in Fiore, the hub map's own country (the city, the mainland and the islands), and Fiore is locked: players walk, fight and quest there but change nothing. */
+    public static boolean inFiore(ServerLevel level, BlockPos pos) {
+        return inFiore(level, pos, 0);
+    }
+
+    /** With a margin of some blocks round it. */
+    public static boolean inFiore(ServerLevel level, BlockPos pos, int margin) {
+        if (level.dimension() != Level.OVERWORLD || Math.abs(pos.getX()) > 1400 || Math.abs(pos.getZ()) > 1400) return false;
+        int lock = Data.get(level.getServer()).lock;
+        if (lock == 2 || lock == 0 && !hub) return false;
+        return Math.hypot(pos.getX(), pos.getZ()) < WildLands.WILDS + margin || Mainland.height(level.getServer(), pos.getX(), pos.getZ()) > 0;
+    }
+
+    /** What the quest landmark or the wild quest biome at a spot is called, or null. */
+    public static @Nullable Component areaName(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Level.OVERWORLD) return null;
+        for (var e : Data.get(level.getServer()).stands.entrySet()) if (e.getValue().contains(pos)) {
+            String title = TITLES.computeIfAbsent(e.getKey(), k -> {
+                var site = sites(level.getServer()).get(k);
+                return site == null ? "" : site.title();
+            });
+            return title.isEmpty() ? null : Component.literal(title);
+        }
+        var wild = WildLands.standing(level, pos);
+        if (wild != null) return Component.literal(wild.site().title());
+        var biome = level.getBiome(pos).unwrapKey().orElse(null);
+        return biome != null && biome.location().getNamespace().equals("arcaneguilds") ? Component.translatable(biome.location().toLanguageKey("biome")) : null;
+    }
+
+    private static final Map<String, String> TITLES = new HashMap<>();
 
     // ---- staff commands ----
 
@@ -1160,8 +1335,8 @@ public final class QuestWorld {
                     boolean hub = fiore(src.getServer()) != null;
                     int n = start(src.getServer(), src.getPlayer());
                     src.sendSuccess(() -> Component.literal(n == 0 ? "Every quest person and place is already set. Checking the landmarks."
-                            : (hub ? "This is the Fiore hub map. " : "This isn't the Fiore hub map, so spots are searched for. ")
-                            + "Setting " + n + " quest people and places over the next few minutes. You can keep playing."), true);
+                            : (hub ? "This is the Fiore hub map. The sea round the city becomes the mainland first, which takes a while; anything built stays. " : "This isn't the Fiore hub map, so spots are searched for. ")
+                            + "Setting " + n + (hub ? " quest people and places after that. You" : " quest people and places over the next few minutes. You") + " can keep playing."), true);
                     return Math.max(1, n);
                 })
                 .then(Commands.literal("status").executes(c -> {
@@ -1174,6 +1349,11 @@ public final class QuestWorld {
                     for (String n : NOTES) src.sendSuccess(() -> Component.literal("! " + n), false);
                     return Math.max(1, Data.get(server).stands.size());
                 }))
+                .then(Commands.literal("lock")
+                        .executes(c -> lock(c.getSource(), -1))
+                        .then(Commands.literal("auto").executes(c -> lock(c.getSource(), 0)))
+                        .then(Commands.literal("on").executes(c -> lock(c.getSource(), 1)))
+                        .then(Commands.literal("off").executes(c -> lock(c.getSource(), 2))))
                 .then(Commands.literal("site").then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(sites(c.getSource().getServer()).keySet(), b))
                         .executes(c -> {
@@ -1185,7 +1365,7 @@ public final class QuestWorld {
                             if (p.level().dimension() != Level.OVERWORLD) return fail(src, "Landmarks stand in the Overworld.");
                             if (Data.get(src.getServer()).stands.containsKey(site.name())) return fail(src, site.title() + " already stands. Undo it first: /fc quest setup undo " + site.name());
                             by = p;
-                            QUEUE.add(new Build(src.getServer().overworld(), site, null, p.blockPosition(), false));
+                            QUEUE.add(new Build(src.getServer().overworld(), site, null, p.blockPosition(), false, false));
                             src.sendSuccess(() -> Component.literal("Building " + site.title() + " round you. Step back: it is " + site.size()[0] + " by " + site.size()[2] + " blocks."), true);
                             return 1;
                         })))
@@ -1203,6 +1383,18 @@ public final class QuestWorld {
                             src.sendSuccess(() -> Component.literal("Taking back " + n + " things. Spots that staff set stay."), true);
                             return n;
                         })));
+    }
+
+    private static int lock(CommandSourceStack src, int to) {
+        var data = Data.get(src.getServer());
+        if (to >= 0) {
+            data.lock = to;
+            data.setDirty();
+        }
+        boolean on = data.lock == 1 || data.lock == 0 && hub;
+        src.sendSuccess(() -> Component.literal(on ? "Fiore is locked: within " + WildLands.WILDS + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold."
+                : "Fiore isn't locked" + (data.lock == 0 ? ", because this isn't the Fiore hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
+        return on ? 1 : 0;
     }
 
     private static int fail(CommandSourceStack src, String why) {

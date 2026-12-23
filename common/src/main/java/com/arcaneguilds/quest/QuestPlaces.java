@@ -36,6 +36,12 @@ public final class QuestPlaces extends SavedData {
         return id == null || id.isBlank() ? null : places.get(id);
     }
 
+    /** Where the place is for this player: at the wild landmark they are at if it has one ({@link WildLands}), else where it was set. */
+    public static Place near(ServerPlayer p, String id) {
+        var wild = WildLands.place(p.serverLevel(), p.blockPosition(), id);
+        return wild != null ? wild : of(p.server).get(id);
+    }
+
     public Map<String, Place> all() {
         return java.util.Collections.unmodifiableMap(places);
     }

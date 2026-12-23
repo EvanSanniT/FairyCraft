@@ -49,6 +49,12 @@ public final class NeoFairyCraft {
         else e.setAmount(Casting.punch(e.getEntity(), e.getSource(), e.getAmount()));
     }
 
+    /** Monsters take and break no blocks on locked land. */
+    @SubscribeEvent
+    public static void griefing(net.neoforged.neoforge.event.entity.EntityMobGriefingEvent e) {
+        if (com.arcaneguilds.land.Land.blocksGriefing(e.getEntity())) e.setCanGrief(false);
+    }
+
     @SubscribeEvent
     public static void track(PlayerEvent.StartTracking e) {
         if (e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer p)

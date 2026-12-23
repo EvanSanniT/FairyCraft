@@ -282,6 +282,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/warp edolas` | Goes to Edolas after a 3-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. No cooldown, but after 15 warp commands (including `/spawn`) in a minute the next one starts a 60 s wait. Staff skip the unlock. |
 | `/warp earthland` | The same as `/spawn`. |
 | `/warp bank` | Goes to the Sky Bank's arrival plaza after a 3-second warm-up, from anywhere in the Overworld. Same fight block and spam limit as the other warps. |
+| `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 3-second warm-up. Same fight block and spam limit as the other warps. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
@@ -467,8 +468,12 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
-| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map they go to picked spots in Magnolia, Tenrou and Galuna, and the places the map lacks are built as landmarks in the sea round it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map they go to picked spots in Magnolia, Tenrou and Galuna, the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. |
 | `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
+| `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
+| `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
+| `/fc quest setup lock on` | Staff: locks it on any map. |
+| `/fc quest setup lock off` | Staff: unlocks it. |
 | `/fc quest setup site <name>` | Staff: builds one landmark round you, e.g. `hakobe`, and sets its people and places. |
 | `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `all` undoes the whole setup. Spots staff set stay. |
 | `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
