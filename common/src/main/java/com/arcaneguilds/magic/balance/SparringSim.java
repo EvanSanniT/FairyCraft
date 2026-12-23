@@ -385,6 +385,11 @@ public final class SparringSim {
             this.strafeFlipAt = strafeFlipAt;
         }
 
+        /** How long {@code m} rests after this mage casts it, never less than {@code least} before their progress counts. */
+        int cooldown(MoveDef m, int least) {
+            return FairFights.grownCooldown(m, Math.max(least, m.cooldownTicks()), f.prestige(), f.level());
+        }
+
         long readyAt(MoveDef m) {
             return ready.getOrDefault(m.id(), 0L);
         }
@@ -976,7 +981,7 @@ public final class SparringSim {
             if (!isDefense(m) || isMovement(m)) continue;
             if (t < bot.readyAt(m) || bot.mana < m.cost()) continue;
             bot.spend(m.cost(), t);
-            int cd = Math.max(20, m.cooldownTicks());
+            int cd = bot.cooldown(m, 20);
             bot.ready.put(m.id(), (long) t + cd);
             bot.lastCast = t;
             String type = m.behavior().type();
@@ -995,7 +1000,7 @@ public final class SparringSim {
             if (!isMovement(m)) continue;
             if (t < bot.readyAt(m) || bot.mana < m.cost()) continue;
             bot.spend(m.cost(), t);
-            int cd = Math.max(20, FairFights.applyCooldownFloor(m, m.cooldownTicks()));
+            int cd = bot.cooldown(m, 20);
             bot.ready.put(m.id(), (long) t + cd);
             bot.lastCast = t;
             bot.iframeUntil = t + DODGE_IFRAMES;
@@ -1031,7 +1036,7 @@ public final class SparringSim {
 
         var cfg = FairFights.settings();
         atk.spend(m.cost(), t);
-        int cd = FairFights.applyCooldownFloor(m, m.cooldownTicks());
+        int cd = atk.cooldown(m, 0);
         atk.ready.put(m.id(), (long) t + cd);
         atk.lastSpell = m;
 

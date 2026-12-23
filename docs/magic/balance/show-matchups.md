@@ -6,6 +6,8 @@ Each school below gets a small edge over the other in player fights: `show_edges
 
 The rates are the winner's, in bot fights at even level: Level 1, 50 and 100 at each prestige.
 
+The numbers below are from before spells got shorter waits with progress; see [cooldown-growth.md](cooldown-growth.md) for what changed after.
+
 ## Fights from the show
 
 | Winner | Loser | Why | Before Prestige I | Prestige I | Prestige III |

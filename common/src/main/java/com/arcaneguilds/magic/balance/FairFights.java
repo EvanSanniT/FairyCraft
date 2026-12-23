@@ -29,6 +29,8 @@ public final class FairFights {
     public static final double MIN_DIAL = 0.5, MAX_DIAL = 1.4;
     /** The most a Slayer can gain over a school of the element it eats. */
     public static final double MAX_EDGE = 1.4;
+    /** No spell's wait ever shrinks by more than this share, however far its mage gets. */
+    public static final double MAX_COOLDOWN_CUT = 0.6;
 
     public record Settings(
             int castGapTicks,
@@ -55,7 +57,8 @@ public final class FairFights {
             Map<String, Map<String, Double>> edgeFade,
             Map<String, Map<String, Double>> showEdges,
             Map<String, Double> highLevelDials,
-            Map<String, Double> highLevelDialsPrestige
+            Map<String, Double> highLevelDialsPrestige,
+            Map<String, Double> cooldownGrowth
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -78,6 +81,7 @@ public final class FairFights {
                 1,
                 1,
                 1,
+                Map.of(),
                 Map.of(),
                 Map.of(),
                 Map.of(),
@@ -124,7 +128,8 @@ public final class FairFights {
                     edges(ff, "slayer_edge_fade", 0, 1),
                     edges(ff, "show_edges", 1, MAX_EDGE),
                     numbers(ff, "pvp_dials_high_level", MIN_DIAL, MAX_DIAL),
-                    numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL)
+                    numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL),
+                    numbers(ff, "cooldown_growth", 0, MAX_COOLDOWN_CUT)
             );
         }
 
@@ -464,6 +469,32 @@ public final class FairFights {
     }
 
     /**
+     * How far a mage has come, 0 to (never quite) 1, for {@code cooldown_growth}. Prestige counts first, so starting a
+     * new prestige at Level 1 never makes a spell slower again: 40% of the way at Level 100, two thirds
+     * at Prestige III and still creeping up at Prestige X.
+     */
+    public static double cooldownProgress(int prestige, int level) {
+        double runs = Math.max(0, prestige) + Math.clamp((level - 1) / 100.0, 0, 1);
+        return runs / (runs + 1.5);
+    }
+
+    /** The spell's wait for a mage this far: its category's {@code cooldown_growth} share shorter at full progress. */
+    public static int grownCooldown(MoveDef m, int scaledTicks, int prestige, int level) {
+        int floored = applyCooldownFloor(m, scaledTicks);
+        double cut = cooldownCut(m, prestige, level);
+        if (cut <= 0) return floored;
+        int least = Math.min(floored, 10);
+        int ht = isCooldownExempt(m) ? 0 : holdTicks(m);
+        if (ht > 0) least = Math.max(least, Math.min(floored, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN)));
+        return Math.max(least, (int) Math.round(floored * (1 - cut)));
+    }
+
+    public static double cooldownCut(MoveDef m, int prestige, int level) {
+        if (m == null || m.behavior().flag("fixed_cooldown", false)) return 0;
+        return active.cooldownGrowth().getOrDefault(category(m), 0.0) * cooldownProgress(prestige, level);
+    }
+
+    /**
      * Effective role label used in Fair Fights reports and documentation.
      */
     public static String category(MoveDef m) {
@@ -476,6 +507,7 @@ public final class FairFights {
         }
         if (isFinisher(m)) return "finisher";
         if (isHardHold(m)) return "hold";
+        if (m.damage() <= 0 && m.role() == MoveRole.DEFENSIVE) return "support";
         if (isAreaMove(m)) return "area";
         if (m.damage() <= 0 || (m.damage() <= 8.0 && m.cost() <= 7)) return "poke";
         return "single_target";

@@ -20,7 +20,8 @@
     "ally_radius": 8,
     "mana_regen_bonus": 0.5,
     "mana_discount": 1,
-    "long_cooldown": true
+    "long_cooldown": true,
+    "fixed_cooldown": true
   },
   "fx": {
     "preset": "arcaneguilds:second_origin_release",
