@@ -24,7 +24,7 @@
   "inventory_focus": true,
   "slot": 1,
   "cost": 6,
-  "damage": 16,
+  "damage": 14,
   "cooldown_ticks": 40,
   "cast": {
     "type": "instant",
@@ -34,5 +34,6 @@
   "role": "single_target",
   "range": 24,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "windup_ticks": 4
 }

@@ -9,7 +9,7 @@
   },
   "cost": 6,
   "cooldown_ticks": 23,
-  "damage": 16,
+  "damage": 14,
   "range": 5,
   "radius": 0,
   "max_targets": 1,
@@ -33,5 +33,6 @@
   "element": "time",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 4
 }

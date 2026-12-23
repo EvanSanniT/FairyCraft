@@ -195,10 +195,10 @@ class FairFightsRulesTest {
     /** From Prestige III every stat fights, so the schools listed in {@code pvp_dials_prestige} use their own dial. */
     @Test
     void prestigeDialsOnlyCountFromPrestigeThree() {
-        String iron = "arcaneguilds:iron_dragon_slayer", fire = "arcaneguilds:fire";
+        String iron = "arcaneguilds:iron_dragon_slayer", guns = "arcaneguilds:guns_magic";
         assertTrue(FairFights.pvpDealt(iron, true) > FairFights.pvpDealt(iron, false));
         assertEquals(FairFights.pvpDealt(iron), FairFights.pvpDealt(iron, false));
-        assertEquals(FairFights.pvpDealt(fire), FairFights.pvpDealt(fire, true), "a school that isn't listed keeps its dial");
+        assertEquals(FairFights.pvpDealt(guns), FairFights.pvpDealt(guns, true), "a school that isn't listed keeps its dial");
         assertEquals(1, FairFights.pvpTaken(iron, com.arcaneguilds.magic.kit.MagicRole.TANK, true), "tanks stay as tough");
     }
 

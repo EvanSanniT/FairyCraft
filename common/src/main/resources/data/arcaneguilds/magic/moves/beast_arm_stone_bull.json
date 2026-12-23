@@ -30,5 +30,6 @@
     "character": "Elfman Strauss",
     "canon": true
   },
-  "form": "arcaneguilds:beast_arm"
+  "form": "arcaneguilds:beast_arm",
+  "windup_ticks": 4
 }

@@ -34,5 +34,6 @@
   "role": "aoe",
   "range": 16,
   "radius": 0.55,
-  "max_targets": 3
+  "max_targets": 3,
+  "windup_ticks": 2
 }

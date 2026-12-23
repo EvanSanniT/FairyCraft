@@ -10,7 +10,7 @@
   },
   "cost": 9,
   "cooldown_ticks": 21,
-  "damage": 16,
+  "damage": 14,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
@@ -31,5 +31,6 @@
   "damage_type": "physical",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 6
 }

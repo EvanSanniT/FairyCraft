@@ -7,9 +7,9 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 7,
+  "cost": 8,
   "cooldown_ticks": 37,
-  "damage": 14,
+  "damage": 12,
   "range": 16,
   "radius": 0.9,
   "max_targets": 4,
@@ -32,5 +32,6 @@
   "element": "time",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 6
 }
