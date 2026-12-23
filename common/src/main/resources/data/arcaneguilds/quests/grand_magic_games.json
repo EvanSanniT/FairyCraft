@@ -378,7 +378,7 @@
           "name": "Dragon of the Eclipse",
           "role": "boss",
           "count": 1,
-          "scale": 2.2,
+          "scale": 3.0,
           "tint": "4A2A7A",
           "at": "eclipse_gate_plaza",
           "look": "eclipse_dragon",

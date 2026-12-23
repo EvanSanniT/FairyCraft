@@ -2,48 +2,48 @@
   "id": "oshibana_station",
   "title": "Oshibana Rail Line",
   "structure": "arcaneguilds:story/oshibana_station",
-  "version": 2,
+  "version": 3,
   "time_of_day": 13000,
   "player_spawn": [
-    28,
-    2,
-    11
+    51,
+    7,
+    40
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    45,
+    7,
+    63
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      51,
+      7,
+      63
     ],
     [
-      37,
-      2,
-      36
+      46,
+      7,
+      68
     ],
     [
-      15,
-      2,
-      30
+      52,
+      7,
+      54
     ],
     [
-      41,
-      2,
-      30
+      36,
+      7,
+      66
     ],
     [
-      21,
-      2,
-      43
+      42,
+      7,
+      56
     ],
     [
-      35,
-      2,
-      43
+      47,
+      7,
+      53
     ]
   ]
 }

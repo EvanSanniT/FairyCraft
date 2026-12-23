@@ -29,9 +29,9 @@ public final class StoryBattleRules {
     /** Max players per story battle (matches {@link Party#QUEST_MAX}). */
     public static final int MAX_PLAYERS = Party.QUEST_MAX;
     /** Maximum allowed arena dimensions. */
-    public static final int MAX_WIDTH = 64;
-    public static final int MAX_HEIGHT = 40;
-    public static final int MAX_LENGTH = 64;
+    public static final int MAX_WIDTH = 96;
+    public static final int MAX_HEIGHT = 64;
+    public static final int MAX_LENGTH = 96;
     public static final String ALL_BUSY = "All story battle arenas are busy right now. Try again in a moment.";
     public static final String NOT_INVITED = "That battle has not invited you, or the invitation expired.";
     public static final String FULL = "That story battle is already full (4 players max).";
@@ -83,7 +83,7 @@ public final class StoryBattleRules {
         return x >= 0 && x < sx && y >= 0 && y < sy && z >= 0 && z < sz;
     }
 
-    /** True when a structure size fits inside the {@code 64 x 40 x 64} arena limit. */
+    /** True when a structure size fits inside the {@code 96 x 64 x 96} arena limit. */
     public static boolean validSize(int sx, int sy, int sz) {
         return sx > 0 && sy > 0 && sz > 0 && sx <= MAX_WIDTH && sy <= MAX_HEIGHT && sz <= MAX_LENGTH;
     }

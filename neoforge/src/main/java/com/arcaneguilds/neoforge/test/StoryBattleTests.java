@@ -59,7 +59,7 @@ public class StoryBattleTests {
 
     private static List<Mob> slotFoes(ServerLevel story, int slot) {
         BlockPos origin = new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
-        return story.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(72), m -> m.isAlive());
+        return story.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(110), m -> m.isAlive());
     }
 
     @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)

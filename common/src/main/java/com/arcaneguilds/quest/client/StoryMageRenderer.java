@@ -68,7 +68,12 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                     case "hood" -> {
                         pose.pushPose();
                         getParentModel().head.translateAndRotate(pose);
-                        box(pose, vc, light, -0.30f, -0.56f, -0.30f, 0.30f, 0.04f, 0.30f, 40, 36, 52);
+                        // Open at the front, so the face shows.
+                        box(pose, vc, light, -0.32f, -0.58f, -0.33f, 0.32f, -0.50f, 0.34f, 48, 43, 62);
+                        box(pose, vc, light, -0.32f, -0.50f, 0.26f, 0.32f, 0.04f, 0.34f, 40, 36, 52);
+                        box(pose, vc, light, -0.34f, -0.52f, -0.30f, -0.26f, 0.04f, 0.30f, 40, 36, 52);
+                        box(pose, vc, light, 0.26f, -0.52f, -0.30f, 0.34f, 0.04f, 0.30f, 40, 36, 52);
+                        box(pose, vc, light, -0.12f, -0.52f, 0.34f, 0.12f, -0.22f, 0.48f, 34, 30, 46);
                         pose.popPose();
                     }
                     case "horns" -> {

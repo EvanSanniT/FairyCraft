@@ -2,48 +2,48 @@
   "id": "councillor_house",
   "title": "Councillor's Estate",
   "structure": "arcaneguilds:story/councillor_house",
-  "version": 2,
+  "version": 3,
   "time_of_day": 17000,
   "player_spawn": [
-    28,
-    2,
-    11
+    37,
+    7,
+    47
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    61,
+    7,
+    49
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      55,
+      7,
+      53
     ],
     [
-      37,
-      2,
-      36
+      63,
+      7,
+      44
     ],
     [
-      15,
-      2,
-      30
+      63,
+      7,
+      60
     ],
     [
-      41,
-      2,
-      30
+      51,
+      7,
+      48
     ],
     [
-      21,
-      2,
-      43
+      62,
+      7,
+      38
     ],
     [
-      35,
-      2,
-      43
+      60,
+      7,
+      55
     ]
   ]
 }

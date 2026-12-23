@@ -2,48 +2,48 @@
   "id": "heaven_keep_landing",
   "title": "Tower Keep Landing",
   "structure": "arcaneguilds:story/heaven_keep_landing",
-  "version": 2,
+  "version": 3,
   "time_of_day": 17000,
   "player_spawn": [
-    28,
-    2,
-    11
+    54,
+    7,
+    43
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    44,
+    7,
+    51
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      47,
+      7,
+      54
     ],
     [
-      37,
-      2,
-      36
+      44,
+      7,
+      42
     ],
     [
-      15,
-      2,
-      30
+      40,
+      7,
+      48
+    ],
+    [
+      53,
+      7,
+      53
+    ],
+    [
+      45,
+      7,
+      47
     ],
     [
       41,
-      2,
-      30
-    ],
-    [
-      21,
-      2,
-      43
-    ],
-    [
-      35,
-      2,
-      43
+      7,
+      44
     ]
   ]
 }

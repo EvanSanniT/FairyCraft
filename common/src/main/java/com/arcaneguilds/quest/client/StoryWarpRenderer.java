@@ -7,6 +7,8 @@ import com.arcaneguilds.magic.client.fx.FxRenderTypes;
 import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.client.fx.Seals;
 import com.arcaneguilds.quest.StoryWarp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,14 +25,17 @@ import net.minecraft.world.inventory.InventoryMenu;
  * Renders a {@link StoryWarp} only for players who can use it:
  * <ul>
  *   <li>Mode 0: hidden (renders nothing).</li>
- *   <li>Mode 1: bright cyan/gold rotating cel-shaded magic rings with ink outline (live story fight).</li>
- *   <li>Mode 2: dimmer violet/amber rings (boss/miniboss rematch).</li>
+ *   <li>Mode 1: a doorway of night in a turning gold rim behind a magic circle (live story fight).</li>
+ *   <li>Mode 2: a smaller violet one (boss/miniboss rematch).</li>
  * </ul>
  */
 public class StoryWarpRenderer extends EntityRenderer<StoryWarp> {
-    private static final FxMesh OUTER_RING = Primitives.ring(1.15, 0.11, 16, 6);
-    private static final FxMesh INNER_RING = Primitives.ring(0.72, 0.08, 12, 6);
-    private static final FxMesh CORE = Primitives.sphere(0.24, 1);
+    private static final FxMesh RIM = Primitives.ring(1, .07, 24, 6), PANE = Primitives.prism(24, 1);
+    private static final Materials.Material
+            GOLD = new Materials.Material("warp_rim", Materials.Tile.WHITE, 0xFFD85A, 0xC08A22, 0xFFF7D6, 1f, .03f),
+            VIOLET = new Materials.Material("warp_rim_rematch", Materials.Tile.WHITE, 0xB48AF0, 0x6A46A8, 0xE6D4FF, 1f, .03f),
+            NIGHT = new Materials.Material("warp_pane", Materials.Tile.WHITE, 0x1B2A66, 0x131C46, 0x5CE8FF, .82f, .02f),
+            DUSK = new Materials.Material("warp_pane_rematch", Materials.Tile.WHITE, 0x34205C, 0x22143E, 0xC6A2F0, .7f, .02f);
 
     public StoryWarpRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
@@ -48,73 +53,46 @@ public class StoryWarpRenderer extends EntityRenderer<StoryWarp> {
 
         float time = warp.tickCount + partial;
         boolean rematch = mode == 2;
-        float bob = (float) Math.sin(time * 0.08f) * 0.08f;
-        float cy = 1.35f + bob;
-        double camYaw = Math.toRadians(-this.entityRenderDispatcher.camera.getYRot());
+        var school = rematch ? SchoolFx.DEMON : SchoolFx.CELESTIAL_SPIRIT;
+        double r = rematch ? 1.2 : 1.6, cy = r + .35 + Math.sin(time * .08) * .06;
+        var camera = this.entityRenderDispatcher.camera.getPosition().subtract(warp.getPosition(partial));
+        double flat = Math.max(.01, Math.hypot(camera.x, camera.z));
+        double[] toward = {camera.x / flat, 0, camera.z / flat}, up = {0, 1, 0}, ahead = {0, 0, 1};
+        float turn = (float) Math.toDegrees(Math.atan2(toward[0], toward[2]));
 
-        Materials.Material outerMat = new Materials.Material("warp_outer", Materials.Tile.ICE,
-                rematch ? 0x9068C8 : 0x5CE8FF, rematch ? 0x4A2E7A : 0x1F80B8,
-                rematch ? 0xC6A2F0 : 0xE7FAFF, rematch ? 0.65f : 0.92f, 0.028f);
-        Materials.Material innerMat = new Materials.Material("warp_inner", Materials.Tile.LIGHTNING,
-                rematch ? 0xC89B42 : 0xFFE680, rematch ? 0x7A541C : 0xD9A620,
-                0xFFF7D6, rematch ? 0.62f : 0.92f, 0.022f);
-        Materials.Material coreMat = new Materials.Material("warp_core", Materials.Tile.WHITE,
-                rematch ? 0xC6A2F0 : 0xE7FAFF, rematch ? 0x7B55B8 : 0x7CCBFF,
-                0xFFFFFF, rematch ? 0.55f : 0.90f, 0.02f);
-
-        double spin1 = time * (rematch ? 1.2 : 2.8);
-        double spin2 = -time * (rematch ? 2.4 : 5.2);
-        float camYawDeg = -this.entityRenderDispatcher.camera.getYRot();
-        float scale = rematch ? 0.8f : 1.0f;
-
+        // The doorway: a dark pane in a turning gold rim, with the seal in front of it and one more on the ground.
         pose.pushPose();
-        pose.translate(0.0, cy, 0.0);
-        VertexConsumer bodyBuf = buffers.getBuffer(rematch ? FxRenderTypes.TRANSLUCENT_WORLD : FxRenderTypes.CEL);
-        VertexConsumer inkBuf = buffers.getBuffer(FxRenderTypes.INK);
-        FxPose origin = new FxPose().origin(0, 0, 0);
-
-        pose.pushPose();
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(camYawDeg));
-        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90f));
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) spin1));
-        var m1 = pose.last().pose();
-        MeshFx.body(OUTER_RING, origin, outerMat, MeshFx.FULL_BRIGHT,
-                (x, y, z, argb, u, v, l) -> bodyBuf.addVertex(m1, x, y, z)
-                        .setColor((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                        .setUv(u, v).setLight(l));
-        MeshFx.outline(OUTER_RING, origin, outerMat.outline(), Materials.INK,
-                (x, y, z, argb, u, v, l) -> inkBuf.addVertex(m1, x, y, z)
-                        .setColor((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                        .setUv(u, v).setLight(l));
+        pose.translate(0, cy, 0);
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(turn));
+        var pane = new org.joml.Matrix4f(pose.last().pose());
+        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(time * 1.6f));
+        var rim = new org.joml.Matrix4f(pose.last().pose());
         pose.popPose();
+        var world = pose.last().pose();
+        FxPose ring = new FxPose().origin(0, 0, 0).scale(r), glass = new FxPose().origin(0, 0, -.06).scale(r * .97, r * .97, .05);
 
-        pose.pushPose();
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(camYawDeg));
-        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90f));
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) spin2));
-        var m2 = pose.last().pose();
-        MeshFx.body(INNER_RING, origin, innerMat, MeshFx.FULL_BRIGHT,
-                (x, y, z, argb, u, v, l) -> bodyBuf.addVertex(m2, x, y, z)
-                        .setColor((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                        .setUv(u, v).setLight(l));
-        MeshFx.outline(INNER_RING, origin, innerMat.outline(), Materials.INK,
-                (x, y, z, argb, u, v, l) -> inkBuf.addVertex(m2, x, y, z)
-                        .setColor((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                        .setUv(u, v).setLight(l));
-        pose.popPose();
-
-        var m3 = pose.last().pose();
-        MeshFx.body(CORE, new FxPose().origin(0, 0, 0).scale(scale), coreMat, MeshFx.FULL_BRIGHT,
-                (x, y, z, argb, u, v, l) -> bodyBuf.addVertex(m3, x, y, z)
-                        .setColor((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                        .setUv(u, v).setLight(l));
-        pose.popPose();
+        // One buffer at a time: asking for the next one ends the last, and writing on after that crashes the game.
+        MeshFx.body(RIM, ring, rematch ? VIOLET : GOLD, MeshFx.FULL_BRIGHT, into(buffers.getBuffer(FxRenderTypes.CEL), rim));
+        MeshFx.outline(RIM, ring, GOLD.outline(), Materials.INK, into(buffers.getBuffer(FxRenderTypes.INK), rim));
+        MeshFx.body(PANE, glass, rematch ? DUSK : NIGHT, MeshFx.FULL_BRIGHT, into(buffers.getBuffer(FxRenderTypes.TRANSLUCENT_WORLD), pane));
+        for (boolean glow : new boolean[]{false, true}) {
+            var out = into(buffers.getBuffer(glow ? FxRenderTypes.SEAL_GLOW : FxRenderTypes.SEAL), world);
+            MeshFx.Sink none = (x, y, z, argb, u, v, l) -> {};
+            Seals.draw(school, toward[0] * .12, cy, toward[2] * .12, toward, up, r * .98, time + 20, Seals.Mode.CAST, glow ? none : out, glow ? out : none);
+            Seals.draw(school, 0, .04, 0, up, ahead, r * 1.25, time + 20, Seals.Mode.CAST, glow ? none : out, glow ? out : none);
+        }
 
         pose.pushPose();
         Component label = Component.literal(rematch ? "Rematch · Right-Click" : "Story Battle · Right-Click")
                 .withStyle(s -> s.withColor(rematch ? 0xC6A2F0 : 0x7CE8FF).withBold(!rematch));
-        renderLabel(pose, buffers, label, cy + 1.45f, light);
+        renderLabel(pose, buffers, label, (float) (cy + r + .35), MeshFx.FULL_BRIGHT);
         pose.popPose();
+    }
+
+    private static MeshFx.Sink into(VertexConsumer buffer, org.joml.Matrix4f at) {
+        return (x, y, z, argb, u, v, l) -> buffer.addVertex(at, x, y, z)
+                .setColor((argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
+                .setUv(u, v).setLight(l);
     }
 
     private void renderLabel(PoseStack pose, MultiBufferSource buffers, Component text, float y, int light) {

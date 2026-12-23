@@ -2,48 +2,48 @@
   "id": "nirvana_ruins",
   "title": "Nirvana Ruins",
   "structure": "arcaneguilds:story/nirvana_ruins",
-  "version": 2,
+  "version": 3,
   "time_of_day": 16000,
   "player_spawn": [
-    28,
-    2,
-    11
+    36,
+    7,
+    51
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    60,
+    7,
+    44
   ],
   "minion_spawns": [
     [
-      19,
-      2,
+      68,
+      7,
+      49
+    ],
+    [
+      62,
+      11,
       36
     ],
     [
-      37,
-      2,
-      36
+      49,
+      11,
+      40
     ],
     [
-      15,
-      2,
-      30
+      50,
+      7,
+      50
     ],
     [
-      41,
-      2,
-      30
+      62,
+      7,
+      48
     ],
     [
-      21,
-      2,
-      43
-    ],
-    [
-      35,
-      2,
-      43
+      67,
+      11,
+      37
     ]
   ]
 }

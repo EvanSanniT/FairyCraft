@@ -160,6 +160,7 @@
           "role": "miniboss",
           "at": "hakobe_ridge",
           "text": "Defeat the White-Fur Alpha",
+          "scale": 1.25,
           "look": "white_fur_alpha",
           "style": "vulcan"
         }
@@ -197,6 +198,7 @@
           "role": "boss",
           "at": "hakobe_cave",
           "text": "Defeat the Hakobe Ape King",
+          "scale": 1.6,
           "look": "hakobe_ape_king",
           "style": "brawler"
         }

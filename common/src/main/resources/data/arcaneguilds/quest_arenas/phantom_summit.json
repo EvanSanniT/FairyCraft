@@ -2,48 +2,48 @@
   "id": "phantom_summit",
   "title": "Phantom Summit Chamber",
   "structure": "arcaneguilds:story/phantom_summit",
-  "version": 2,
+  "version": 3,
   "time_of_day": 18000,
   "player_spawn": [
-    28,
-    2,
-    11
+    39,
+    7,
+    40
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    55,
+    7,
+    55
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      51,
+      7,
+      49
     ],
     [
-      37,
-      2,
-      36
+      49,
+      7,
+      57
     ],
     [
-      15,
-      2,
-      30
+      56,
+      7,
+      46
     ],
     [
-      41,
-      2,
-      30
+      46,
+      7,
+      52
     ],
     [
-      21,
-      2,
-      43
+      57,
+      7,
+      51
     ],
     [
-      35,
-      2,
-      43
+      51,
+      7,
+      44
     ]
   ]
 }

@@ -2,48 +2,48 @@
   "id": "magnolia_guild_hall",
   "title": "Magnolia Guild Hall",
   "structure": "arcaneguilds:story/magnolia_guild_hall",
-  "version": 2,
+  "version": 3,
   "time_of_day": 6000,
   "player_spawn": [
-    28,
-    2,
-    11
+    47,
+    7,
+    35
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    49,
+    7,
+    59
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      55,
+      7,
+      54
     ],
     [
-      37,
-      2,
-      36
+      46,
+      8,
+      51
     ],
     [
-      15,
-      2,
-      30
+      45,
+      7,
+      68
     ],
     [
-      41,
-      2,
-      30
+      48,
+      7,
+      63
     ],
     [
-      21,
-      2,
-      43
+      57,
+      7,
+      63
     ],
     [
-      35,
-      2,
-      43
+      40,
+      8,
+      53
     ]
   ]
 }

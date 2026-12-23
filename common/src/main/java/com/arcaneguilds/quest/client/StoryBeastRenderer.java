@@ -1,203 +1,177 @@
 package com.arcaneguilds.quest.client;
 
 import com.arcaneguilds.quest.StoryBeast;
+import com.arcaneguilds.world.edolas.raid.client.DormaAnimModel;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * Low-poly blocky custom models for story beasts, demons, and dragons ({@link StoryBeast}), scaled to tower over the
- * player: {@code snow_vulcan}, {@code white_fur_alpha}, {@code hakobe_ape_king}, {@code lullaby_demon},
- * {@code ice_demon}, {@code giant_temple_rat}, {@code eclipse_dragon}, {@code dorma_anim}.
+ * Draws the story's big beasts ({@link StoryBeast}) on the models in {@link StoryMeshes}, each with eyes that shine in the
+ * dark; {@link StoryBeast#look()} picks the model. Their size comes from Minecraft's scale attribute.
  */
 public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
-    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
+    private final EntityRendererProvider.Context context;
+    private final Map<String, Look> looks = new HashMap<>();
 
-    public StoryBeastRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx);
-        this.shadowRadius = 0.9f;
+    public StoryBeastRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.context = context;
+    }
+
+    private Look look(StoryBeast e) {
+        return looks.computeIfAbsent(e.look(), look -> new Look(context, look));
     }
 
     @Override
-    public ResourceLocation getTextureLocation(StoryBeast entity) {
-        return WHITE;
+    public ResourceLocation getTextureLocation(StoryBeast e) {
+        return look(e).getTextureLocation(e);
     }
 
     @Override
-    public void render(StoryBeast e, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        String kind = e.look();
-        float t = e.tickCount + partialTick;
-        float bob = (float) Math.sin(t * 0.1f) * 0.06f;
-        float stride = (float) Math.sin(e.walkAnimation.position(partialTick) * 0.6f) * e.walkAnimation.speed(partialTick) * 0.25f;
-        VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(WHITE));
+    protected float getShadowRadius(StoryBeast e) {
+        return e.getBbWidth() * .6f;
+    }
 
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(180f - yaw));
-        pose.translate(0, bob, 0);
+    @Override
+    public void render(StoryBeast e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        look(e).render(e, yaw, partial, pose, buffers, light);
+    }
 
-        switch (kind) {
-            case "snow_vulcan", "white_fur_alpha", "hakobe_ape_king" -> {
-                float s = "hakobe_ape_king".equals(kind) ? 1.55f : "white_fur_alpha".equals(kind) ? 1.25f : 1.0f;
-                int[] fur = "hakobe_ape_king".equals(kind) ? new int[]{218, 224, 236}
-                        : "white_fur_alpha".equals(kind) ? new int[]{208, 228, 248}
-                        : new int[]{226, 236, 244};
-                int[] skin = new int[]{118, 126, 146};
-                pose.scale(s, s, s);
-                // Legs
-                box(pose, vc, light, -0.45f, 0, -0.22f + stride, -0.10f, 0.85f, 0.22f + stride, fur);
-                box(pose, vc, light, 0.10f, 0, -0.22f - stride, 0.45f, 0.85f, 0.22f - stride, fur);
-                // Broad chest
-                box(pose, vc, light, -0.62f, 0.80f, -0.40f, 0.62f, 1.90f, 0.40f, fur);
-                // Heavy ape arms
-                box(pose, vc, light, -0.98f, 0.55f, -0.22f - stride, -0.62f, 1.82f, 0.22f - stride, fur);
-                box(pose, vc, light, 0.62f, 0.55f, -0.22f + stride, 0.98f, 1.82f, 0.22f + stride, fur);
-                // Head + brow + glowing eyes + horns
-                box(pose, vc, light, -0.34f, 1.85f, -0.32f, 0.34f, 2.42f, 0.32f, skin);
-                box(pose, vc, light, -0.36f, 2.28f, -0.34f, 0.36f, 2.48f, 0.34f, fur);
-                box(pose, vc, 0xF000F0, -0.22f, 2.08f, 0.31f, -0.10f, 2.18f, 0.35f, new int[]{255, 220, 72});
-                box(pose, vc, 0xF000F0, 0.10f, 2.08f, 0.31f, 0.22f, 2.18f, 0.35f, new int[]{255, 220, 72});
-                if (!"snow_vulcan".equals(kind)) {
-                    box(pose, vc, light, -0.42f, 2.40f, -0.06f, -0.26f, 2.86f, 0.08f, new int[]{244, 232, 198});
-                    box(pose, vc, light, 0.26f, 2.40f, -0.06f, 0.42f, 2.86f, 0.08f, new int[]{244, 232, 198});
+    private static ModelPart mesh(String look) {
+        return (switch (look) {
+            case "lullaby_demon" -> StoryMeshes.lullaby();
+            case "ice_demon" -> StoryMeshes.ice_demon();
+            case "giant_temple_rat" -> StoryMeshes.temple_rat();
+            case "eclipse_dragon" -> StoryMeshes.jade_dragon();
+            case "dorma_anim" -> DormaAnimModel.layer();
+            default -> StoryMeshes.ape();
+        }).bakeRoot();
+    }
+
+    private static final class Look extends MobRenderer<StoryBeast, Model> {
+        /** The raid's model is drawn small and scaled up; this makes it as tall as the others. */
+        private static final float MACHINE = 1.4f;
+        private final ResourceLocation skin;
+        private final boolean machine;
+
+        Look(EntityRendererProvider.Context context, String look) {
+            super(context, new Model(look, mesh(look)), 1);
+            machine = look.equals("dorma_anim");
+            String path = "textures/entity/" + (machine ? "" : "story/") + look;
+            skin = ResourceLocation.fromNamespaceAndPath("arcaneguilds", path + ".png");
+            var glow = RenderType.eyes(ResourceLocation.fromNamespaceAndPath("arcaneguilds", path + "_glow.png"));
+            addLayer(new EyesLayer<>(this) {
+                @Override
+                public RenderType renderType() {
+                    return glow;
                 }
-            }
-            case "lullaby_demon" -> {
-                // Towering ~5.0 block skeletal wood-and-bone cursed demon!
-                int[] wood = {68, 52, 46}, bone = {216, 204, 184}, glow = {255, 58, 72};
-                box(pose, vc, light, -0.35f, 0, -0.35f, 0.35f, 2.2f, 0.35f, wood); // tall root-pillar torso
-                box(pose, vc, light, -0.85f, 2.0f, -0.55f, 0.85f, 3.6f, 0.55f, wood); // broad chest
-                for (float ry = 2.2f; ry <= 3.3f; ry += 0.36f) {
-                    box(pose, vc, light, -0.92f, ry, -0.60f, 0.92f, ry + 0.14f, 0.60f, bone); // rib bars
-                }
-                // Huge splayed skeletal arms
-                box(pose, vc, light, -1.95f, 1.4f, -0.22f, -0.85f, 3.4f, 0.22f, wood);
-                box(pose, vc, light, 0.85f, 1.4f, -0.22f, 1.95f, 3.4f, 0.22f, wood);
-                // Flute-skull head + 3 glowing red eyes!
-                box(pose, vc, light, -0.52f, 3.6f, -0.52f, 0.52f, 4.75f, 0.52f, bone);
-                box(pose, vc, 0xF000F0, -0.32f, 4.15f, 0.50f, -0.14f, 4.35f, 0.56f, glow);
-                box(pose, vc, 0xF000F0, 0.14f, 4.15f, 0.50f, 0.32f, 4.35f, 0.56f, glow);
-                box(pose, vc, 0xF000F0, -0.10f, 4.44f, 0.50f, 0.10f, 4.62f, 0.56f, glow);
-                // Horned crown
-                box(pose, vc, light, -0.78f, 4.6f, -0.14f, -0.44f, 5.45f, 0.14f, wood);
-                box(pose, vc, light, 0.44f, 4.6f, -0.14f, 0.78f, 5.45f, 0.14f, wood);
-            }
-            case "ice_demon" -> {
-                // Colossal ~4.8 block horned icy-armored demon!
-                int[] body = {76, 98, 128}, ice = {138, 212, 252}, eye = {140, 250, 255};
-                box(pose, vc, light, -0.68f, 0, -0.42f + stride, -0.16f, 1.4f, 0.42f + stride, body);
-                box(pose, vc, light, 0.16f, 0, -0.42f - stride, 0.68f, 1.4f, 0.42f - stride, body);
-                box(pose, vc, light, -1.10f, 1.35f, -0.68f, 1.10f, 3.45f, 0.68f, body);
-                // Jagged ice shoulder armor & back spines
-                box(pose, vc, light, -1.45f, 2.55f, -0.58f, -0.85f, 3.75f, 0.58f, ice);
-                box(pose, vc, light, 0.85f, 2.55f, -0.58f, 1.45f, 3.75f, 0.58f, ice);
-                box(pose, vc, light, -1.65f, 0.9f, -0.35f, -1.08f, 2.75f, 0.35f, body);
-                box(pose, vc, light, 1.08f, 0.9f, -0.35f, 1.65f, 2.75f, 0.35f, body);
-                // Head + curved ice horns + glowing cyan eyes
-                box(pose, vc, light, -0.48f, 3.40f, -0.46f, 0.48f, 4.35f, 0.46f, body);
-                box(pose, vc, light, -0.78f, 4.15f, -0.16f, -0.38f, 5.10f, 0.16f, ice);
-                box(pose, vc, light, 0.38f, 4.15f, -0.16f, 0.78f, 5.10f, 0.16f, ice);
-                box(pose, vc, 0xF000F0, -0.30f, 3.85f, 0.44f, -0.12f, 4.02f, 0.50f, eye);
-                box(pose, vc, 0xF000F0, 0.12f, 3.85f, 0.44f, 0.30f, 4.02f, 0.50f, eye);
-            }
-            case "giant_temple_rat" -> {
-                // Giant flying turquoise rat with oversized ears, bat wings & whip tail!
-                int[] fur = {58, 198, 192}, ear = {148, 224, 218}, wing = {44, 108, 118};
-                float flap = (float) Math.sin(t * 0.25f) * 20f;
-                box(pose, vc, light, -0.68f, 0.75f, -1.10f, 0.68f, 1.85f, 0.90f, fur);
-                box(pose, vc, light, -0.52f, 0.95f, 0.85f, 0.52f, 1.78f, 1.65f, fur); // snout head
-                box(pose, vc, light, -0.78f, 1.75f, 0.95f, -0.28f, 2.35f, 1.25f, ear); // left ear
-                box(pose, vc, light, 0.28f, 1.75f, 0.95f, 0.78f, 2.35f, 1.25f, ear); // right ear
-                box(pose, vc, 0xF000F0, -0.34f, 1.38f, 1.62f, -0.18f, 1.52f, 1.69f, new int[]{255, 200, 56});
-                box(pose, vc, 0xF000F0, 0.18f, 1.38f, 1.62f, 0.34f, 1.52f, 1.69f, new int[]{255, 200, 56});
-                box(pose, vc, light, -0.12f, 1.0f, -2.55f, 0.12f, 1.22f, -1.10f, ear); // whip tail
-                for (int s : new int[]{-1, 1}) {
-                    pose.pushPose();
-                    pose.translate(s * 0.65f, 1.60f, -0.10f);
-                    pose.mulPose(Axis.ZP.rotationDegrees(s * flap));
-                    box(pose, vc, light, s < 0 ? -1.45f : 0, -0.08f, -0.55f, s < 0 ? 0 : 1.45f, 0.08f, 0.45f, wing);
-                    pose.popPose();
-                }
-            }
-            case "eclipse_dragon" -> {
-                // Towering ~5.4 block four-legged diamond-scaled dragon!
-                int[] pearl = {196, 224, 246}, gem = {112, 184, 248}, eye = {255, 196, 62};
-                // 4 sturdy legs
-                for (float lx : new float[]{-1.05f, 0.55f}) {
-                    for (float lz : new float[]{-1.35f, 0.85f}) {
-                        box(pose, vc, light, lx, 0, lz, lx + 0.50f, 1.75f, lz + 0.50f, pearl);
-                    }
-                }
-                // Diamond torso & arched neck
-                box(pose, vc, light, -1.15f, 1.65f, -1.65f, 1.15f, 3.15f, 1.55f, pearl);
-                box(pose, vc, light, -0.62f, 2.75f, 1.10f, 0.62f, 4.45f, 2.15f, pearl);
-                // Head + swept crystal horns + glowing amber eyes
-                box(pose, vc, light, -0.68f, 4.15f, 1.75f, 0.68f, 5.10f, 3.15f, gem);
-                box(pose, vc, light, -0.88f, 4.95f, 1.10f, -0.52f, 5.65f, 2.10f, gem);
-                box(pose, vc, light, 0.52f, 4.95f, 1.10f, 0.88f, 5.65f, 2.10f, gem);
-                box(pose, vc, 0xF000F0, -0.52f, 4.55f, 3.12f, -0.26f, 4.76f, 3.20f, eye);
-                box(pose, vc, 0xF000F0, 0.26f, 4.55f, 3.12f, 0.52f, 4.76f, 3.20f, eye);
-                // Tail & huge crystalline wings
-                box(pose, vc, light, -0.42f, 1.85f, -3.55f, 0.42f, 2.55f, -1.60f, gem);
-                float flap = (float) Math.sin(t * 0.08f) * 10f;
-                for (int s : new int[]{-1, 1}) {
-                    pose.pushPose();
-                    pose.translate(s * 1.10f, 2.95f, -0.25f);
-                    pose.mulPose(Axis.ZP.rotationDegrees(s * (24f + flap)));
-                    box(pose, vc, light, s < 0 ? -3.1f : 0, -0.14f, -1.10f, s < 0 ? 0 : 3.1f, 0.14f, 0.85f, gem);
-                    pose.popPose();
-                }
-            }
-            default -> {
-                // dorma_anim: massive dark-armored mechanical dragon-knight with glowing cyan energy vents!
-                int[] plate = {52, 58, 72}, trim = {148, 158, 174}, vent = {72, 232, 255};
-                box(pose, vc, light, -0.82f, 0, -0.48f + stride, -0.18f, 1.5f, 0.48f + stride, plate);
-                box(pose, vc, light, 0.18f, 0, -0.48f - stride, 0.82f, 1.5f, 0.48f - stride, plate);
-                box(pose, vc, light, -1.25f, 1.45f, -0.78f, 1.25f, 3.65f, 0.78f, plate);
-                box(pose, vc, 0xF000F0, -0.55f, 2.15f, 0.75f, 0.55f, 2.65f, 0.82f, vent);
-                box(pose, vc, light, -1.75f, 2.55f, -0.62f, -1.15f, 3.90f, 0.62f, trim);
-                box(pose, vc, light, 1.15f, 2.55f, -0.62f, 1.75f, 3.90f, 0.62f, trim);
-                box(pose, vc, light, -0.56f, 3.60f, -0.54f, 0.56f, 4.65f, 0.54f, plate);
-                box(pose, vc, 0xF000F0, -0.34f, 4.05f, 0.52f, 0.34f, 4.24f, 0.58f, vent);
-                box(pose, vc, light, -0.38f, 1.55f, -2.55f, 0.38f, 2.25f, -0.78f, trim);
-            }
+            });
         }
 
-        pose.popPose();
-        super.render(e, yaw, partialTick, pose, buffers, light);
+        @Override
+        public ResourceLocation getTextureLocation(StoryBeast e) {
+            return skin;
+        }
+
+        @Override
+        protected void scale(StoryBeast e, PoseStack pose, float partial) {
+            if (machine) pose.scale(MACHINE, MACHINE, MACHINE);
+        }
     }
 
-    private static void box(PoseStack pose, VertexConsumer vc, int light,
-                            float x0, float y0, float z0, float x1, float y1, float z1, int[] c) {
-        var m = pose.last();
-        quad(vc, m, light, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, c[0], c[1], c[2], 0, 0, 1);
-        quad(vc, m, light, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, sh(c[0], 0.78f), sh(c[1], 0.78f), sh(c[2], 0.78f), 0, 0, -1);
-        quad(vc, m, light, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, sh(c[0], 0.86f), sh(c[1], 0.86f), sh(c[2], 0.86f), -1, 0, 0);
-        quad(vc, m, light, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, sh(c[0], 0.86f), sh(c[1], 0.86f), sh(c[2], 0.86f), 1, 0, 0);
-        quad(vc, m, light, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, sh(c[0], 1.08f), sh(c[1], 1.08f), sh(c[2], 1.08f), 0, 1, 0);
-        quad(vc, m, light, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, sh(c[0], 0.65f), sh(c[1], 0.65f), sh(c[2], 0.65f), 0, -1, 0);
-    }
+    /** Moves every look; the parts carry the same names in each mesh, and a part a look doesn't have is skipped. */
+    private static final class Model extends HierarchicalModel<StoryBeast> {
+        private final String look;
+        private final ModelPart root;
+        private final Map<String, ModelPart> parts = new HashMap<>();
 
-    private static int sh(int v, float f) {
-        return Math.max(0, Math.min(255, Math.round(v * f)));
-    }
+        Model(String look, ModelPart root) {
+            this.look = look;
+            this.root = root;
+            collect(root);
+            for (var name : switch (look) {                                 // HIDDEN in make_story_beasts.py lists the same parts
+                case "hakobe_ape_king" -> new String[0];
+                case "white_fur_alpha" -> new String[]{"crown", "beard", "spikes"};
+                case "snow_vulcan" -> new String[]{"horns", "crown", "beard", "mantle", "spikes"};
+                default -> new String[0];
+            }) parts.get(name).visible = false;
+        }
 
-    private static void quad(VertexConsumer vc, PoseStack.Pose m, int light,
-                             float ax, float ay, float az, float bx, float by, float bz,
-                             float cx, float cy, float cz, float dx, float dy, float dz,
-                             int r, int g, int b, float nx, float ny, float nz) {
-        vc.addVertex(m, ax, ay, az).setColor(r, g, b, 255).setUv(0, 0)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(m, nx, ny, nz);
-        vc.addVertex(m, bx, by, bz).setColor(r, g, b, 255).setUv(1, 0)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(m, nx, ny, nz);
-        vc.addVertex(m, cx, cy, cz).setColor(r, g, b, 255).setUv(1, 1)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(m, nx, ny, nz);
-        vc.addVertex(m, dx, dy, dz).setColor(r, g, b, 255).setUv(0, 1)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(m, nx, ny, nz);
+        private void collect(ModelPart part) {
+            for (var name : NAMES)
+                if (part.hasChild(name)) {
+                    parts.put(name, part.getChild(name));
+                    collect(part.getChild(name));
+                }
+            for (var side : new String[]{"wing_l", "wing_r"})
+                if (part.hasChild(side) && part.getChild(side).hasChild("wing2")) parts.put(side + "2", part.getChild(side).getChild("wing2"));
+        }
+
+        private static final String[] NAMES = {"body", "neck", "head", "jaw", "arm_l", "arm_r", "leg_l", "leg_r", "fore_l", "fore_r", "hind_l", "hind_r", "wing_l", "wing_r",
+                "tail", "tail2", "tail3", "horns", "crown", "beard", "mantle", "spikes"};
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        private void turn(String name, float x, float y, float z) {
+            var p = parts.get(name);
+            if (p == null) return;
+            p.xRot += x;
+            p.yRot += y;
+            p.zRot += z;
+        }
+
+        @Override
+        public void setupAnim(StoryBeast e, float swing, float amount, float age, float yaw, float pitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float step = Math.min(1, amount), hit = Mth.sin(attackTime * Mth.PI), breath = Mth.sin(age * .07f), pace = Mth.cos(swing * .45f) * step;
+            boolean dragon = look.equals("eclipse_dragon"), rat = look.equals("giant_temple_rat");
+            turn("head", pitch * Mth.DEG_TO_RAD * .7f - hit * .2f, yaw * Mth.DEG_TO_RAD * .7f, 0);
+            turn("jaw", breath * .06f + hit * .5f, 0, 0);
+            turn("body", breath * .015f + step * .06f, 0, 0);
+            turn("leg_l", pace * .8f, 0, 0);
+            turn("leg_r", -pace * .8f, 0, 0);
+            turn("arm_l", -pace * .7f - .08f - hit * 1.9f + breath * .04f, 0, -.09f - breath * .03f);
+            turn("arm_r", pace * .7f - .08f - hit * 1.9f - breath * .04f, 0, .09f + breath * .03f);
+            turn("fore_l", pace * .6f - hit * .5f, 0, 0);
+            turn("hind_r", pace * .6f, 0, 0);
+            turn("fore_r", -pace * .6f, 0, 0);
+            turn("hind_l", -pace * .6f, 0, 0);
+            if (rat) {                                                      // hangs in the air under its whirling tail
+                turn("tail", .55f, 0, 0);
+                turn("tail2", Mth.sin(age * 1.3f) * .9f, Mth.cos(age * 1.3f) * .9f, 0);
+                turn("tail3", Mth.sin(age * 1.3f - .6f) * .5f, Mth.cos(age * 1.3f - .6f) * .5f, 0);
+                turn("leg_l", .25f + breath * .1f, 0, 0);
+                turn("leg_r", .25f - breath * .1f, 0, 0);
+                root.y = -5 - Mth.sin(age * .12f) * 2;
+            } else {
+                root.y = 0;
+                turn("tail", 0, Mth.sin(age * .06f) * .2f, 0);
+                turn("tail2", 0, Mth.sin(age * .06f - .8f) * .22f, 0);
+                turn("tail3", 0, Mth.sin(age * .06f - 1.6f) * .25f, 0);
+            }
+            if (dragon) {                                                   // half open, and spread wide to strike
+                float beat = Mth.sin(age * .09f) * .12f + hit * .6f;
+                turn("neck", breath * .04f + hit * .4f, 0, 0);
+                turn("wing_l", 0, -.25f, -.5f - beat);
+                turn("wing_r", 0, .25f, .5f + beat);
+                turn("wing_l2", 0, -.35f, .45f + beat * .6f);
+                turn("wing_r2", 0, .35f, -.45f - beat * .6f);
+            }
+        }
     }
 }

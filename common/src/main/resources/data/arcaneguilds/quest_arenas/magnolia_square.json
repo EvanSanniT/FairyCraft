@@ -2,47 +2,47 @@
   "id": "magnolia_square",
   "title": "Magnolia Square",
   "structure": "arcaneguilds:story/magnolia_square",
-  "version": 2,
+  "version": 3,
   "time_of_day": 5000,
   "player_spawn": [
-    28,
-    2,
-    11
+    36,
+    7,
+    48
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    60,
+    7,
+    47
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      57,
+      7,
+      52
     ],
     [
-      37,
-      2,
-      36
+      62,
+      7,
+      57
     ],
     [
-      15,
-      2,
-      30
-    ],
-    [
-      41,
-      2,
-      30
-    ],
-    [
-      21,
-      2,
+      58,
+      7,
       43
     ],
     [
-      35,
-      2,
+      63,
+      7,
+      43
+    ],
+    [
+      69,
+      7,
+      54
+    ],
+    [
+      52,
+      7,
       43
     ]
   ]

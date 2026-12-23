@@ -2,48 +2,48 @@
   "id": "galuna_village",
   "title": "Galuna Island Village",
   "structure": "arcaneguilds:story/galuna_village",
-  "version": 2,
+  "version": 3,
   "time_of_day": 18000,
   "player_spawn": [
-    28,
-    2,
-    11
+    37,
+    7,
+    43
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    59,
+    7,
+    52
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      54,
+      7,
+      54
     ],
     [
-      37,
-      2,
-      36
+      50,
+      7,
+      49
     ],
     [
-      15,
-      2,
-      30
+      57,
+      7,
+      44
     ],
     [
-      41,
-      2,
-      30
+      66,
+      7,
+      57
     ],
     [
-      21,
-      2,
-      43
+      63,
+      7,
+      49
     ],
     [
-      35,
-      2,
-      43
+      59,
+      7,
+      56
     ]
   ]
 }

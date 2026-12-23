@@ -2,48 +2,48 @@
   "id": "magnolia_east_bridge",
   "title": "Magnolia East Bridge",
   "structure": "arcaneguilds:story/magnolia_east_bridge",
-  "version": 2,
+  "version": 3,
   "time_of_day": 6000,
   "player_spawn": [
-    28,
-    2,
-    11
+    60,
+    7,
+    22
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    36,
+    7,
+    25
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      42,
+      7,
+      16
     ],
     [
-      37,
-      2,
-      36
+      32,
+      6,
+      18
     ],
     [
-      15,
-      2,
-      30
+      44,
+      7,
+      32
     ],
     [
-      41,
-      2,
-      30
+      29,
+      6,
+      26
     ],
     [
-      21,
-      2,
-      43
+      39,
+      7,
+      29
     ],
     [
-      35,
-      2,
-      43
+      46,
+      7,
+      26
     ]
   ]
 }

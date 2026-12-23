@@ -2,48 +2,48 @@
   "id": "sun_village_square",
   "title": "Sun Village Square",
   "structure": "arcaneguilds:story/sun_village_square",
-  "version": 2,
+  "version": 3,
   "time_of_day": 14000,
   "player_spawn": [
-    28,
-    2,
-    11
+    50,
+    7,
+    36
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    45,
+    7,
+    60
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      51,
+      7,
+      59
     ],
     [
-      37,
-      2,
-      36
-    ],
-    [
-      15,
-      2,
-      30
-    ],
-    [
-      41,
-      2,
-      30
-    ],
-    [
-      21,
-      2,
-      43
+      47,
+      7,
+      50
     ],
     [
       35,
-      2,
-      43
+      7,
+      65
+    ],
+    [
+      44,
+      7,
+      55
+    ],
+    [
+      39,
+      7,
+      56
+    ],
+    [
+      44,
+      7,
+      66
     ]
   ]
 }

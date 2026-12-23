@@ -155,7 +155,7 @@ Story-chapter `defeat` steps whose `at` place has a file at `common/src/main/res
 }
 ```
 
-- All spawns are offsets inside the structure (`<= 64 x 40 x 64`) and must sit on solid ground with 3 free air blocks above.
+- All spawns are offsets inside the structure (`<= 96 x 64 x 96`) and must sit on solid ground with 3 free air blocks above.
 - `StoryArenas.validateStructures` reports missing `.nbt` files, oversized structures, and out-of-bounds spawns.
 - Bumping `version` makes the next battle in a slot rebuild its arena.
 

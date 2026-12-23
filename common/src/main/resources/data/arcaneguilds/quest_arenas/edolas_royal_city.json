@@ -2,48 +2,48 @@
   "id": "edolas_royal_city",
   "title": "Edolas Royal Plaza",
   "structure": "arcaneguilds:story/edolas_royal_city",
-  "version": 2,
+  "version": 3,
   "time_of_day": 4000,
   "player_spawn": [
-    28,
-    2,
-    11
+    46,
+    7,
+    48
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    48,
+    7,
+    24
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      47,
+      7,
+      17
     ],
     [
-      37,
-      2,
-      36
+      48,
+      7,
+      32
     ],
     [
-      15,
-      2,
-      30
+      59,
+      8,
+      21
     ],
     [
-      41,
-      2,
-      30
+      39,
+      8,
+      27
     ],
     [
-      21,
-      2,
-      43
+      55,
+      8,
+      16
     ],
     [
-      35,
-      2,
-      43
+      43,
+      7,
+      32
     ]
   ]
 }

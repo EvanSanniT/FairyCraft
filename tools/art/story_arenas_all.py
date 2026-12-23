@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Upgrades all 42 Part 2C story battle arenas (plus exports helper for Part 1's 3 arenas) so EVERY
+Builds the story battle arenas of the places that have no quest landmark to be cut from (tools/art/quest_world/make_story_arenas.py
+cuts the others, and this script leaves those alone) so every
 place matches its Fairy Tail show look unmistakably from the inside (see docs/magic/quests/show-look.md).
 
 All arenas are 56x32x56 (well under 64x40x64), enclosed with a landmark backdrop so no void shows
@@ -720,9 +721,15 @@ def main():
     targets = list(BATCHES.keys()) if args.all else ([args.batch] if args.batch else [])
     if not targets:
         ap.error("Specify --batch N or --all")
+    import sys
+    sys.path.insert(0, str(ROOT / "tools/art/quest_world"))
+    from make_story_arenas import CUTS
+    cut = " ".join(CUTS.values()).split()
     total = 0
     for bn in targets:
         for cfg in BATCHES[bn]:
+            if cfg["id"] in cut:
+                continue
             b, floor_blk = build_show_arena(cfg)
             n = b.save(cfg["id"], cfg["title"], cfg["tod"], floor_blk)
             print(f"[batch {bn}] {cfg['id']:26s} {W}x{H}x{D}  {n:5d} blocks")

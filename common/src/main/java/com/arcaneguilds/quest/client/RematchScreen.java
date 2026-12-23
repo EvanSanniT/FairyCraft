@@ -78,9 +78,10 @@ public class RematchScreen extends Screen {
                 .bounds(x0 + panelW / 2 - 36, y0 + panelH - 28, 72, 18).build());
     }
 
+    /** The sheet is part of the background: {@code Screen.render} blurs everything that was drawn before it. */
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        renderBackground(g, mx, my, partialTick);
+    public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
+        super.renderBackground(g, mx, my, partialTick);
         int panelW = 316, panelH = 196;
         int x0 = (width - panelW) / 2, y0 = (height - panelH) / 2;
 
@@ -123,11 +124,12 @@ public class RematchScreen extends Screen {
                 g.drawString(font, "+" + extra + (extra == 1 ? " pattern" : " patterns"), cx + 8, cy + 44, MUTED, false);
                 String first = lv.getString("first_reward");
                 if (!first.isBlank()) {
-                    g.drawString(font, font.plainSubstrByWidth(first, cardW - 12), cx + 8, cy + 58, 0xff8b5a00, false);
+                    int line = 0;
+                    for (var part : font.split(net.minecraft.network.chat.Component.literal(first), cardW - 12))
+                        if (line < 2) g.drawString(font, part, cx + 8, cy + 54 + 9 * line++, 0xff8b5a00, false);
                 }
             }
         }
-        super.render(g, mx, my, partialTick);
     }
 
     @Override

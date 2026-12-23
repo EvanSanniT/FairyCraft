@@ -2,48 +2,48 @@
   "id": "crocus_capital",
   "title": "Crocus Capital Square",
   "structure": "arcaneguilds:story/crocus_capital",
-  "version": 2,
+  "version": 3,
   "time_of_day": 18000,
   "player_spawn": [
-    28,
-    2,
-    11
+    60,
+    7,
+    45
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    37,
+    7,
+    50
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
-    ],
-    [
-      37,
-      2,
-      36
-    ],
-    [
-      15,
-      2,
-      30
+      32,
+      7,
+      52
     ],
     [
       41,
-      2,
-      30
+      7,
+      40
     ],
     [
-      21,
-      2,
-      43
+      44,
+      7,
+      50
+    ],
+    [
+      43,
+      7,
+      45
     ],
     [
       35,
-      2,
-      43
+      7,
+      45
+    ],
+    [
+      27,
+      7,
+      48
     ]
   ]
 }

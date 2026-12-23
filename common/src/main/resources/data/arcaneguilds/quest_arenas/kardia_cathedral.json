@@ -2,48 +2,48 @@
   "id": "kardia_cathedral",
   "title": "Kardia Cathedral",
   "structure": "arcaneguilds:story/kardia_cathedral",
-  "version": 2,
+  "version": 3,
   "time_of_day": 15000,
   "player_spawn": [
-    28,
-    2,
-    11
+    49,
+    7,
+    60
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    47,
+    7,
+    35
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
+      44,
+      8,
+      42
     ],
     [
-      37,
-      2,
-      36
+      52,
+      8,
+      38
     ],
     [
-      15,
-      2,
+      54,
+      7,
+      28
+    ],
+    [
+      48,
+      7,
+      28
+    ],
+    [
+      39,
+      7,
       30
     ],
     [
-      41,
-      2,
-      30
-    ],
-    [
-      21,
-      2,
-      43
-    ],
-    [
-      35,
-      2,
-      43
+      58,
+      7,
+      36
     ]
   ]
 }

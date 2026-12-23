@@ -2,48 +2,48 @@
   "id": "phantom_approach",
   "title": "Phantom Approach",
   "structure": "arcaneguilds:story/phantom_approach",
-  "version": 2,
+  "version": 3,
   "time_of_day": 15000,
   "player_spawn": [
-    28,
-    2,
-    11
+    55,
+    7,
+    78
   ],
   "boss_spawn": [
-    28,
-    2,
-    40
+    39,
+    7,
+    72
   ],
   "minion_spawns": [
     [
-      19,
-      2,
-      36
-    ],
-    [
       37,
-      2,
-      36
-    ],
-    [
-      15,
-      2,
-      30
+      7,
+      79
     ],
     [
       41,
-      2,
-      30
+      8,
+      68
     ],
     [
-      21,
-      2,
-      43
+      45,
+      7,
+      79
     ],
     [
-      35,
-      2,
-      43
+      44,
+      7,
+      73
+    ],
+    [
+      41,
+      13,
+      63
+    ],
+    [
+      49,
+      7,
+      71
     ]
   ]
 }

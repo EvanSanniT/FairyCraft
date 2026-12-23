@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * Show-look low-poly beast/demon/dragon enemy entity with its own blocky model chosen by {@link #look()}:
+ * A beast, demon or dragon of the story, with its own model chosen by {@link #look()}:
  * {@code snow_vulcan}, {@code white_fur_alpha}, {@code hakobe_ape_king}, {@code lullaby_demon},
  * {@code ice_demon}, {@code giant_temple_rat}, {@code eclipse_dragon}, {@code dorma_anim}.
  */

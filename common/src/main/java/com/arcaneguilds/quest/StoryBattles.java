@@ -664,9 +664,7 @@ public final class StoryBattles {
         float yaw = (float) Math.toDegrees(Math.atan2(-(bp.getX() - sp.getX()), bp.getZ() - sp.getZ()));
         p.fallDistance = 0;
         p.teleportTo(storyLevel, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, yaw, 0);
-        if (p.connection != null) {
-            p.connection.send(new ClientboundSetTimePacket(0, -b.arena.timeOfDay(), false));
-        }
+        sendTime(p, b);
         b.inside.add(p.getUUID());
         b.queued.remove(p.getUUID());
         b.emptySinceTick = -1;
@@ -675,6 +673,12 @@ public final class StoryBattles {
             p.displayClientMessage(Component.literal(b.arena.title() + " — battle begins in 3 s!"), true);
             storyLevel.playSound(null, sp, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1f, 1f);
         }
+    }
+
+    /** The arena's own hour, standing still. The server tells everyone the world's time once a second, so this follows each time. */
+    private static void sendTime(ServerPlayer p, Battle b) {
+        if (p.connection == null) return;
+        p.connection.send(new ClientboundSetTimePacket(p.serverLevel().getGameTime(), Math.max(1, b.arena.timeOfDay()), false));
     }
 
     private static boolean isOnStep(ServerPlayer p, String questId, int taskIndex) {
@@ -730,6 +734,7 @@ public final class StoryBattles {
             });
             for (UUID id : b.inside) {
                 ServerPlayer sp = server.getPlayerList().getPlayer(id);
+                if (sp != null && now % 20 == 0) sendTime(sp, b);
                 if (sp != null && sp.getY() < b.origin.getY() - 6) {
                     BlockPos ps = b.origin.offset(b.arena.playerSpawn());
                     sp.fallDistance = 0;
@@ -924,7 +929,7 @@ public final class StoryBattles {
             }
         }
         // Defensive sweep: discard any foe tagged for this slot even if battle already ended or UUID drifted
-        var slotBox = new AABB(origin).inflate(72);
+        var slotBox = new AABB(origin).expandTowards(StoryBattleRules.MAX_WIDTH, StoryBattleRules.MAX_HEIGHT, StoryBattleRules.MAX_LENGTH).inflate(8);
         for (Mob stray : storyLevel.getEntitiesOfClass(Mob.class, slotBox,
                 m -> PlayerStore.INSTANCE.extra(m).contains(FOE_SLOT)
                         && PlayerStore.INSTANCE.extra(m).getInt(FOE_SLOT) == slot)) {
