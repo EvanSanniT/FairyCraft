@@ -50,6 +50,9 @@ FOLK = {  # skin, hair, cloth (hood, scarf, cloak), shirt, vest, trousers, leath
     "bandit_archer": dict(skin=(210, 160, 120), hair=(40, 34, 32), cloth=(62, 92, 58), shirt=(150, 134, 100), vest=(84, 74, 46), legs=(70, 60, 46), hide=(92, 62, 38), metal=(150, 130, 86), eye=(70, 110, 60)),
     "bandit_brute": dict(skin=(198, 144, 108), hair=(120, 60, 30), cloth=(58, 54, 66), shirt=(198, 144, 108), vest=(62, 48, 42), legs=(92, 58, 38), hide=(48, 36, 32), metal=(130, 132, 142), eye=(170, 60, 40)),
     "dark_mage": dict(skin=(206, 188, 190), hair=(60, 50, 84), cloth=(44, 34, 66), shirt=(70, 50, 98), vest=(54, 40, 80), legs=(36, 30, 48), hide=(30, 26, 38), metal=(196, 160, 72), eye=(214, 60, 190)),
+    "dark_mage_flame": dict(skin=(214, 164, 130), hair=(120, 34, 24), cloth=(92, 26, 24), shirt=(140, 52, 30), vest=(70, 26, 24), legs=(44, 26, 26), hide=(38, 24, 22), metal=(232, 160, 60), eye=(255, 150, 40)),
+    "dark_mage_frost": dict(skin=(214, 220, 230), hair=(206, 224, 240), cloth=(38, 66, 104), shirt=(96, 140, 184), vest=(44, 74, 116), legs=(34, 46, 68), hide=(30, 40, 58), metal=(206, 226, 240), eye=(90, 200, 255)),
+    "dark_mage_storm": dict(skin=(196, 156, 120), hair=(226, 196, 84), cloth=(40, 44, 58), shirt=(92, 88, 60), vest=(52, 54, 70), legs=(34, 36, 46), hide=(28, 28, 36), metal=(240, 212, 80), eye=(250, 230, 90)),
 }
 
 
@@ -60,12 +63,13 @@ HIDDEN = {
     "bandit_brute": {("head", "hood"), ("head", "scarf"), ("head", "band"), ("body", "vest"), ("body", "cloak")},
     "dark_mage": {("head", "scarf"), ("head", "band"), ("head", "horns"), ("right_arm", "pad")},
 }
+HIDDEN |= {f"dark_mage_{e}": HIDDEN["dark_mage"] for e in ("flame", "frost", "storm")}
 
 
 def folk_paint(name):
     q = FOLK[name]
     skin, hair, cloth, shirt, vest, legs, hide, metal = (q[k] for k in ("skin", "hair", "cloth", "shirt", "vest", "legs", "hide", "metal"))
-    mage, brute = name == "dark_mage", name == "bandit_brute"
+    mage, brute = name.startswith("dark_mage"), name == "bandit_brute"
 
     def folds(t, fs, c, step=6):
         for k in SIDES:
@@ -172,7 +176,7 @@ def folk_paint(name):
         if mage:                                                                                                    # a many-pointed star, the mark of no real guild
             f = fs["back"]
             for i in range(4): t.line(f, 20 - [0, 9, 7, 7][i], 26 - [9, 0, 7, -7][i], 20 + [0, 9, 7, 7][i], 26 + [9, 0, 7, -7][i], metal)
-            t.disc(f, 20.5, 26.5, 3, (214, 60, 190))
+            t.disc(f, 20.5, 26.5, 3, q["eye"])
 
     def arm(t, b):
         c = skin if brute else shirt

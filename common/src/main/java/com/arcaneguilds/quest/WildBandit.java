@@ -103,6 +103,8 @@ public class WildBandit extends Monster implements RangedAttackMob {
         RandomSource r = level.getRandom();
         int n = r.nextInt(10);
         become(n < 5 ? Role.RAIDER : n < 8 ? Role.ARCHER : Role.BRUTE);
+        WildSize.set(this, WildSize.person(r));
+        WildMobs.arrived(this, why);
         return super.finalizeSpawn(level, difficulty, why, group);
     }
 

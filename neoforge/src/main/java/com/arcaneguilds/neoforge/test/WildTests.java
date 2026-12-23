@@ -6,7 +6,9 @@ import com.arcaneguilds.quest.QuestNpc;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestWorld;
 import com.arcaneguilds.quest.WildBandit;
+import com.arcaneguilds.quest.WildBeast;
 import com.arcaneguilds.quest.WildMobs;
+import com.arcaneguilds.quest.WildSize;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -14,8 +16,11 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Monster;
@@ -50,7 +55,7 @@ public class WildTests {
             level.getChunk(floor.offset(x, 0, z));
             level.setBlockAndUpdate(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState());
         }
-        for (int x = -4; x <= apart + 4; x += 4) level.setChunkForced(x0 + x >> 4, 1500, true);
+        for (int x = -16; x <= apart + 16; x += 4) for (int z = 1499; z <= 1501; z++) level.setChunkForced(x0 + x >> 4, z, true);
         ServerPlayer p = MagicTrainingTests.survivalPlayer(h);
         p.teleportTo(level, x0 + .5, 201, 24008.5, -90, 0);
         var mob = type.create(level);
@@ -64,7 +69,7 @@ public class WildTests {
             mob.discard();
             p.discard();
             Difficulty.release(level.getServer());
-            for (int x = -4; x <= apart + 4; x += 4) level.setChunkForced(x0 + x >> 4, 1500, false);
+            for (int x = -16; x <= apart + 16; x += 4) for (int z = 1499; z <= 1501; z++) level.setChunkForced(x0 + x >> 4, z, false);
         });
     }
 
@@ -86,6 +91,110 @@ public class WildTests {
     @GameTest(template = "empty", batch = "wild_mobs", timeoutTicks = 500)
     public static void aVulcanSwats(GameTestHelper h) {
         fights(h, WildMobs.VULCAN.get(), 24300, 8, b -> {});
+    }
+
+    private static void beast(GameTestHelper h, WildBeast.Kind kind, int apart) {
+        fights(h, WildMobs.beast(kind), 24400 + kind.ordinal() * 100, apart, b -> {});
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts", timeoutTicks = 600)
+    public static void aGoblinClubs(GameTestHelper h) {
+        beast(h, WildBeast.Kind.GOBLIN, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts", timeoutTicks = 600)
+    public static void aLizardmanStrikes(GameTestHelper h) {
+        beast(h, WildBeast.Kind.LIZARDMAN, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts", timeoutTicks = 600)
+    public static void aWeretigerPounces(GameTestHelper h) {
+        beast(h, WildBeast.Kind.WERETIGER, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts", timeoutTicks = 600)
+    public static void aSandBeastCharges(GameTestHelper h) {
+        beast(h, WildBeast.Kind.SAND_BEAST, 11);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts", timeoutTicks = 600)
+    public static void aRollidilloRollsOverYou(GameTestHelper h) {
+        beast(h, WildBeast.Kind.ROLLIDILLO, 11);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_big", timeoutTicks = 600)
+    public static void aDoscadonRams(GameTestHelper h) {
+        beast(h, WildBeast.Kind.DOSCADON, 11);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_big", timeoutTicks = 600)
+    public static void aGolemSlams(GameTestHelper h) {
+        beast(h, WildBeast.Kind.GOLEM, 7);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_big", timeoutTicks = 800)
+    public static void aHarpyThrowsWind(GameTestHelper h) {
+        beast(h, WildBeast.Kind.HARPY, 9);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_big", timeoutTicks = 800)
+    public static void aWyvernSwoops(GameTestHelper h) {
+        beast(h, WildBeast.Kind.WYVERN, 9);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_big", timeoutTicks = 800)
+    public static void aSeaSerpentBites(GameTestHelper h) {
+        var level = h.getLevel();
+        int x0 = 24400 + WildBeast.Kind.SEA_SERPENT.ordinal() * 100;
+        for (int x = -7; x <= 15; x++) for (int z = -7; z <= 7; z++) for (int y = 201; y < 206; y++) {
+            var p = new BlockPos(x0 + x, y, 24008 + z);
+            level.setBlock(p, (x == -7 || x == 15 || Math.abs(z) == 7 ? Blocks.GLASS : Blocks.WATER).defaultBlockState(), 2);
+        }
+        beast(h, WildBeast.Kind.SEA_SERPENT, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_size")
+    public static void biggerOnesAreHarderToBeatAndPayMore(GameTestHelper h) {
+        double before = 0;
+        for (double size : new double[]{.7, 1, 1.4, 2}) {
+            var b = WildMobs.beast(WildBeast.Kind.GOBLIN).create(h.getLevel());
+            WildSize.set(b, size);
+            h.assertTrue(b.getMaxHealth() > before && b.getHealth() == b.getMaxHealth(), "tougher at " + size + ": " + b.getMaxHealth());
+            h.assertTrue(Math.abs(b.getBbHeight() - 1.15 * size) < .01, "and as big as it looks: " + b.getBbHeight());
+            before = b.getMaxHealth();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wild_size")
+    public static void everyOverworldBiomeHasFourHostileKinds(GameTestHelper h) {
+        var biomes = h.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        var bare = new java.util.ArrayList<String>();
+        for (var b : biomes.getTagOrEmpty(BiomeTags.IS_OVERWORLD)) {
+            String id = b.unwrapKey().orElseThrow().location().getPath();
+            if (id.endsWith("_caves") || id.equals("deep_dark") || id.equals("mushroom_fields") || id.endsWith("river")) continue;      // Minecraft's own quiet places
+            long n = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().map(s -> s.type)
+                    .filter(t -> t == EntityType.DROWNED || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("arcaneguilds")).distinct().count();
+            if (n < 4) bare.add(id + " " + n);
+        }
+        h.assertTrue(bare.isEmpty(), "at least four in each: " + bare);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wild_size")
+    public static void theyComeInGroupsWithRoomBetween(GameTestHelper h) {
+        var level = h.getLevel();
+        var at = new BlockPos(29000, 100, 29000);
+        level.getChunk(at);
+        var goblin = WildMobs.beast(WildBeast.Kind.GOBLIN);
+        h.assertTrue(WildMobs.room(level, goblin, at), "an empty place has room");
+        var one = goblin.create(level);
+        one.moveTo(at, 0, 0);
+        WildMobs.arrived(one, MobSpawnType.NATURAL);
+        h.assertTrue(WildMobs.room(level, goblin, at.east(3)), "for its companions, who come in the same moment");
+        h.assertFalse(WildMobs.room(level, WildMobs.BANDIT.get(), at.east(20)), "but not for others straight after");
+        h.assertTrue(WildMobs.room(level, WildMobs.BANDIT.get(), at.east(80)), "further off there is room");
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "wild_mainland")

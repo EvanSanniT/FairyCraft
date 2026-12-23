@@ -74,7 +74,7 @@
       },
       {
         "type": "arcaneguilds:bandit",
-        "weight": 60,
+        "weight": 45,
         "minCount": 1,
         "maxCount": 4
       },
@@ -86,9 +86,27 @@
       },
       {
         "type": "arcaneguilds:vulcan",
-        "weight": 110,
+        "weight": 70,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:goblin",
+        "weight": 55,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "arcaneguilds:weretiger",
+        "weight": 28,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "arcaneguilds:wyvern",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [

@@ -68,21 +68,45 @@
       },
       {
         "type": "arcaneguilds:bandit",
-        "weight": 80,
+        "weight": 60,
         "minCount": 1,
         "maxCount": 4
       },
       {
         "type": "arcaneguilds:dark_mage",
-        "weight": 20,
+        "weight": 15,
         "minCount": 1,
         "maxCount": 2
       },
       {
         "type": "arcaneguilds:vulcan",
-        "weight": 30,
+        "weight": 20,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:goblin",
+        "weight": 65,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "arcaneguilds:golem",
+        "weight": 22,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:wyvern",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:harpy",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": [
