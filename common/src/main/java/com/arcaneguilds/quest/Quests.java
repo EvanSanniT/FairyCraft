@@ -340,16 +340,24 @@ public final class Quests {
     /** Saved in the log once the tutorial has started by itself, so that never happens twice. */
     static final String WELCOMED = "welcomed";
 
-    /** Starts and tracks {@link #FIRST_SPELLS} for a mage who just signed their first school. Only ever once. */
+    /**
+     * Starts and tracks {@link #FIRST_SPELLS} for a mage who just signed their first school. Only ever once. Where the
+     * Training Grounds stand, chat offers the way there instead: nobody gets a quest in the city they joined in.
+     */
     public static boolean welcome(ServerPlayer p) {
         var log = log(p);
         var q = QuestCatalog.active().quest(FIRST_SPELLS);
         if (q == null || log.getBoolean(WELCOMED) || !available(log, QuestCatalog.active(), q)) return false;
         log.putBoolean(WELCOMED, true);
         store(p, log);
-        start(p, q);
-        track(p, q.id());
+        if (!TrainingGrounds.stands(p.server)) {
+            start(p, q);
+            track(p, q.id());
+        }
         com.arcaneguilds.core.guide.GuidebookItem.welcome(p);
+        if (TrainingGrounds.on(p)) startLesson(p);
+        else if (TrainingGrounds.stands(p.server)) p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Learn to cast and fight when you're ready: ")
+                .append(TrainingGrounds.button()));
         return true;
     }
 

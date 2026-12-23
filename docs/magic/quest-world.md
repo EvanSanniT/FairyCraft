@@ -4,11 +4,11 @@
 
 ## How it decides where things go
 
-- **On the Fiore hub map** (recognised by six of its warp lodestones) it follows `fiore_v15.json`: townsfolk and town places stand at spots picked by hand in Magnolia, Tenrou and Galuna, and the places the map doesn't have are built as landmarks. First the sea round the city becomes [the mainland](#the-mainland), and most landmarks stand on it.
-- **On any other world** it follows `anywhere.json`: townsfolk and town places stand round the world spawn, and each landmark looks for open sea, a beach or flat ground further out. If the spawn is out at sea, the townsfolk go to the nearest shore.
+- **On the Fiore hub map** (recognised by six of its warp lodestones) it follows `fiore_v15.json`: the quest people and the town's story gates stand in [the Quest Village](#the-quest-village) outside the West Gate, a few spots are picked by hand on Tenrou, Galuna and at the harbour, and the places the map doesn't have are built as landmarks. First the sea round the city becomes [the mainland](#the-mainland), and most landmarks stand on it.
+- **On any other world** it follows `anywhere.json`: the Cup's arena, the harbour and the two islands' places stand round the world spawn, and each landmark, the Quest Village too, looks for open sea, a beach or flat ground further out. If the spawn is out at sea, the townsfolk go to the nearest shore.
 - Spirit World spots go to the Gate Plaza and the Hall of the King. The Edolas spots go to the Royal City and near the guild hall's site. Run it again after the Royal City is built and those two spots move there.
 
-It never moves a spot staff already set and never builds over anything but plain terrain. If something is in the way, the landmark moves a little. Wrecks, ruins and mines deep under it stay as they are. The hub takes about 15 minutes with players online (the mainland is most of it) and about 8 with nobody on; a new world takes about 8, because its land has to be made first. It works about 12 ms per tick, so people can keep playing, and it goes on after a restart. The ground it covers is saved in the world folder (`arcaneguilds_quest_sites`), and `/fc quest setup undo <name>` or `undo all` puts it back.
+It never moves a spot staff set themselves and never builds over anything but plain terrain. If something is in the way, the landmark moves a little. Wrecks, ruins and mines deep under it stay as they are. The hub takes about 15 minutes with players online (the mainland is most of it) and about 8 with nobody on; a new world takes about 8, because its land has to be made first. It works about 12 ms per tick, so people can keep playing, and it goes on after a restart. The ground it covers is saved in the world folder (`arcaneguilds_quest_sites`), and `/fc quest setup undo <name>` or `undo all` puts it back.
 
 Landmarks can't be dug up or claimed by guilds. Fighting and mobs work there as anywhere else.
 
@@ -73,7 +73,7 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 
 ## The landmarks
 
-`python3 tools/art/quest_world/make_sites.py` builds all 34 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py`, `sites_wild.py` and `sites_training.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
+`python3 tools/art/quest_world/make_sites.py` builds all 35 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py`, `sites_wild.py`, `sites_training.py` and `sites_village.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
 
 The canon ones follow what the Fairy Tail wiki says about each place, built from original designs:
 
@@ -85,6 +85,18 @@ The canon ones follow what the Fairy Tail wiki says about each place, built from
 | Worth Woodsea | [Worth Woodsea](https://fairytail.fandom.com/wiki/Worth_Woodsea): a dark forest with an old city and a cave shrine |
 | Sky Labyrinth | [Grand Magic Games](https://fairytail.fandom.com/wiki/Grand_Magic_Games/X791): a maze made of Crocus's own buildings inside a turning globe |
 | Grimoire Heart's airship | [Grimoire Heart Airship](https://fairytail.fandom.com/wiki/Grimoire_Heart_Airship): a dark boat hull, an upturned boat as its roof, two prows with heads, a rear tower |
+
+## The Quest Village
+
+Nobody gets a quest in the city where everybody joins (Evan, Dec 23 2026: "too complicated"). `quest_village` holds all 24 people who used to stand in Magnolia, on the south side of the West Road across from the Training Grounds. `/warp quests` goes to its gate.
+
+- **The square:** the request board with the Job Board Clerk and the Bounty Warden, the inn with the Guild Master, and the envoys' hall.
+- **The lane:** a stage, a library tower, carts, a carnival tent and a wyvern's roost, each with its storyteller. By the gate are the trainer's yard, a smithy and a star dome.
+- **The court:** six gates, each shaped like the place it leads to (the guild hall, Kardia Cathedral, the square, the central avenue, Domus Flau and Crocus). The story's battles open there. The Coliseum in the city keeps only the Magic Cup.
+
+A world set up with 0.9.3 has those people in the city. Run `/fc quest setup` again: the village is built, and everyone the setup placed in the city moves there. People staff placed by hand stay. The mainland isn't touched.
+
+Where the Training Grounds stand, signing a first magic no longer starts First Spells; chat offers a button that goes there, and the lessons begin on arrival. The village is drawn in `sites_village.py`; its rim follows the mainland's heights.
 
 ## The Training Grounds
 

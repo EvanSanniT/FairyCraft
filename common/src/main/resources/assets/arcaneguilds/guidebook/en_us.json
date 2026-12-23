@@ -51,15 +51,16 @@
           "title": "Your first hour",
           "lines": [
             "- Pick your magic. Press {key:ledger}, choose a school and press Try to test it on a dummy. You keep the school you sign, so try a few first.",
-            "- Finish the tutorial. It starts by itself and says what to press. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. The last lesson pays 50,000 Jewels.",
+            "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
-            "- Start the story. The Worried Boy gives the first quest of Mt. Hakobe.",
+            "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Hakobe.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
             {"label": "What do I do next?", "command": "/guide"},
             {"label": "Tutorial", "command": "/guide tutorial"},
-            {"label": "Training Grounds", "command": "/warp training"}
+            {"label": "Training Grounds", "command": "/warp training"},
+            {"label": "Quest Village", "command": "/warp quests"}
           ]
         },
         {
@@ -333,7 +334,7 @@
         {
           "title": "How quests work",
           "lines": [
-            "Talk to people with a ! over their head. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
+            "Talk to people with a ! over their head. Most of them live in the Quest Village: `/warp quests`. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
             "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first."
           ],
           "commands": [

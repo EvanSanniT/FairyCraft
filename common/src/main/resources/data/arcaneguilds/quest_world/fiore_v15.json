@@ -35,16 +35,11 @@
     "wizards_crater": [110, 430],
     "east_bridge": [273, -27],
     "training_grounds": [-320, -95],
-    "west_road": [-278, -28]
+    "west_road": [-278, -28],
+    "quest_village": [-290, 45]
   },
   "places": {
-    "magnolia_guild_hall": [134, 64, 20, 24],
-    "kardia_cathedral": [-157, 64, -85, 18],
-    "magnolia_square": [0, 64, -20, 24],
-    "magnolia_central_avenue": [0, 64, -60, 14],
-    "domus_flau_arena": [-147, 64, 47, 24],
     "cup_arena": [-147, 64, 47, 24],
-    "crocus_capital": [-1, 64, 87, 14],
     "lighthouse_point": [44, 67, -254, 10],
     "tenrou_beach": [-929, 68, -434, 14],
     "tenrou_great_tree": [-929, 88, -530, 16],
@@ -52,32 +47,8 @@
     "galuna_temple": [-765, 80, 424, 14]
   },
   "people": {
-    "guild_master": [154, 65, 29, 90],
-    "guild_barkeep": [134, 64, 40, 180],
-    "worried_boy": [139, 64, -4, 180],
-    "guild_trainer": [168, 64, -12, 90],
-    "trial_master": [162, 64, -14, 0],
-    "job_board_clerk": [115, 64, 14, -90],
-    "guild_bounty_warden": [115, 64, 19, -90],
-    "guild_quartermaster": [115, 64, 34, -90],
-    "guild_scout": [147, 64, 10, 90],
-    "guild_alliance_envoy": [148, 64, 16, 90],
-    "guild_master_envoy": [148, 64, 22, 90],
-    "s_class_trial_proctor": [150, 64, 36, 90],
-    "lacrima_smith": [147, 64, -4, 180],
-    "author_son": [-36, 64, -60, -90],
     "island_boatman": [-13, 67, -210, 0],
     "harbour_lamplighter": [44, 67, -225, 0],
-    "celestial_mage_ally": [14, 64, -10, 90],
-    "town_festival_steward": [-14, 64, -10, -90],
-    "magnolia_town_planner": [8, 64, -24, 135],
-    "anima_survivor": [-150, 64, -57, 90],
-    "games_herald": [-141, 64, -22, 180],
-    "forest_saint": [117, 64, 144, 180],
-    "theatre_owner": [56, 64, -26, 180],
-    "carnival_barker": [-128, 64, -8, 180],
-    "wyvern_ranch_keeper": [-193, 64, -4, 180],
-    "worried_archivist": [43, 64, 24, 0],
     "road_warden": [-229, 64, -31, -90]
   }
 }

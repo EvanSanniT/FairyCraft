@@ -50,7 +50,7 @@
         {
           "type": "reach",
           "target": "magnolia_guild_hall",
-          "text": "Return to the guild hall"
+          "text": "Go back to the guild hall gate"
         },
         {
           "type": "defeat",
@@ -228,7 +228,7 @@
         {
           "type": "reach",
           "target": "kardia_cathedral",
-          "text": "Enter Kardia Cathedral"
+          "text": "Go to the Kardia Cathedral gate"
         },
         {
           "type": "defeat",

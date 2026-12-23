@@ -79,6 +79,8 @@ public class StaffTests {
         h.assertTrue(Jewels.balance(p) == had, "Jewel taken");
         h.assertTrue(run(p, "staff learn all") == 1
                 && d.loadout().learned().containsAll(MagicKits.active().schools().get(School.FIRE.id).poolMoves()), "Every spell");
+        h.assertTrue(run(p, "staff mastery 5") == 1 && MagicKits.active().schools().get(School.FIRE.id).poolMoves().stream()
+                .allMatch(m -> com.arcaneguilds.magic.progress.Mastery.level(d, MagicKits.def(m)) == 5), "Every spell at Level 5");
         String spell = MagicKits.active().schools().get(School.WIND.id).poolMoves().get(0).replace("arcaneguilds:", "");
         h.assertTrue(run(p, "staff scroll " + spell) == 1 && !p.getInventory().isEmpty(), "A scroll of another magic");
         h.assertTrue(run(p, "staff item all") == 1 && !d.collection().arsenal().isEmpty(), "Magic items");

@@ -71,7 +71,7 @@
         {
           "type": "reach",
           "target": "magnolia_guild_hall",
-          "text": "Deliver word to the Magnolia guild hall"
+          "text": "Take word to the guild hall gate"
         }
       ],
       "rewards": {
@@ -184,7 +184,7 @@
         {
           "type": "reach",
           "target": "kardia_cathedral",
-          "text": "Go to Kardia Cathedral"
+          "text": "Go to the Kardia Cathedral gate"
         },
         {
           "type": "defeat",
