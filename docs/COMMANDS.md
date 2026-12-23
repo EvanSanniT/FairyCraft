@@ -468,8 +468,12 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
-| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map they go to picked spots in Magnolia, Tenrou and Galuna, and the places the map lacks are built as landmarks in the sea round it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map they go to picked spots in Magnolia, Tenrou and Galuna, the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. |
 | `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
+| `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
+| `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
+| `/fc quest setup lock on` | Staff: locks it on any map. |
+| `/fc quest setup lock off` | Staff: unlocks it. |
 | `/fc quest setup site <name>` | Staff: builds one landmark round you, e.g. `hakobe`, and sets its people and places. |
 | `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `all` undoes the whole setup. Spots staff set stay. |
 | `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |

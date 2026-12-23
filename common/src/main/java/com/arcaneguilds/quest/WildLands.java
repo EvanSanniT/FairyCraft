@@ -57,9 +57,9 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The wilds: beyond the hub the whole Overworld is Fairy Tail country, in biomes some 1,200 blocks across (Hakobe
- * Snowfields, Clover Canyonlands, Desierto...), each with its own ground, plants, sky, rocks and folk, and the quest
- * landmarks standing in the biome they belong to.
+ * The wilds: beyond the hub the Overworld is a random mix of Minecraft's own biomes and Fairy Tail ones, some 1,200
+ * blocks across (Hakobe Snowfields, Clover Canyonlands, Desierto...). Ours have their own ground, plants, sky, rocks and
+ * folk, and the quest landmarks stand in the biome they belong to. Minecraft's are left just as Minecraft makes them.
  *
  * <p>Which biome lies where, and which landmark stands in it, follows from the world's seed and the shape of its land
  * alone, so the biome (painted before the ground is made), the ground and plants, and the landmark ({@link WildLandmark},
@@ -74,6 +74,12 @@ public final class WildLands {
     private static final Logger LOG = LogUtils.getLogger();
     /** Blocks from the middle of the world (the hub) to where the wilds begin and to the nearest landmark, and how ragged that edge is. */
     static final int WILDS = 1240, NEAREST = 1500, RAGGED = 50;
+    /** Of a hundred biomes in the wilds, how many are Minecraft's own. */
+    private static final int VANILLA = 50;
+    /** What those are in a world that has only one biome, as the hub's has. Other worlds keep the ones they have. */
+    private static final String[] VANILLA_LAND = {"plains", "forest", "birch_forest", "dark_forest", "flower_forest", "taiga", "old_growth_pine_taiga", "snowy_plains", "snowy_taiga",
+            "savanna", "desert", "jungle", "badlands", "meadow", "cherry_grove", "swamp", "sunflower_plains", "windswept_forest"},
+            VANILLA_SEA = {"ocean", "warm_ocean", "lukewarm_ocean", "cold_ocean", "frozen_ocean"};
     /** How far apart the biomes' middles are, and how far their borders wander. */
     static final int BIOME = 1200, WANDER = 130;
     /** Below this continentalness Minecraft makes open sea. */
@@ -106,8 +112,18 @@ public final class WildLands {
     record Prop(String kind, BlockState[] blocks, double tries, double from, double to) {}
 
     /** A biome: what its ground is made of, the layers seen where it is steep, and what stands on it. {@code camp}: a chunk's chance to try for a camp. */
-    record Country(String name, Holder<Biome> biome, boolean sea, BlockState[] ground, BlockState soil, BlockState[] bed, BlockState[] rock, List<Plant> plants, List<Prop> props,
-                   double camp) {}
+    record Country(String name, @Nullable Holder<Biome> biome, boolean sea, BlockState[] ground, BlockState soil, BlockState[] bed, BlockState[] rock, List<Plant> plants, List<Prop> props,
+                   double camp) {
+        /** One of Minecraft's own biomes. No {@code biome}: whichever the world has there. */
+        static Country vanilla(@Nullable Holder<Biome> biome, boolean sea) {
+            var none = new BlockState[0];
+            return new Country("", biome, sea, none, Blocks.DIRT.defaultBlockState(), none, none, List.of(), List.of(), 0);
+        }
+
+        boolean ours() {
+            return ground.length > 0;
+        }
+    }
 
     private record Kind(Site site, boolean sea, Country country) {}
 
@@ -124,7 +140,9 @@ public final class WildLands {
         final Map<Long, ChunkPos> spots = new ConcurrentHashMap<>();
         final @Nullable RandomSpreadStructurePlacement villages;
         final List<Kind> kinds;
-        final List<Country> land = new ArrayList<>(), seas = new ArrayList<>();
+        final List<Country> land = new ArrayList<>(), seas = new ArrayList<>(), vanillaLand = new ArrayList<>(), vanillaSeas = new ArrayList<>();
+        /** Minecraft's biomes that this world's own generator doesn't know, so it won't grow anything in them. */
+        final java.util.Set<Holder<Biome>> strange = new java.util.HashSet<>();
         final Map<Biome, Country> countries = new java.util.IdentityHashMap<>();
         final OldLand old;
         final SimplexNoise edge, patches;
@@ -145,6 +163,18 @@ public final class WildLands {
             for (var c : all.values()) {
                 (c.sea ? seas : land).add(c);
                 countries.put(c.biome.value(), c);
+            }
+            var known = generator.getBiomeSource().possibleBiomes();
+            if (known.size() > 5) {
+                vanillaLand.add(Country.vanilla(null, false));
+                vanillaSeas.add(Country.vanilla(null, true));
+            } else {
+                var biomes = server.registryAccess().lookupOrThrow(Registries.BIOME);
+                for (String n : VANILLA_LAND) vanillaLand.add(Country.vanilla(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(n))), false));
+                for (String n : VANILLA_SEA) vanillaSeas.add(Country.vanilla(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(n))), true));
+                vanillaLand.forEach(c -> strange.add(c.biome));
+                vanillaSeas.forEach(c -> strange.add(c.biome));
+                strange.removeAll(known);
             }
             Collections.shuffle(land, new Random(seed));                    // each world has its own order of neighbours
             kinds = kinds(server, all);
@@ -271,13 +301,14 @@ public final class WildLands {
 
     /**
      * The biome of a spot in the wilds. The land is cut into squares with a middle somewhere in each; a spot belongs to the
-     * nearest middle, and its open sea to that middle's sea. The numbers in the pattern make neighbours always differ and
-     * every biome turn up within a few squares of anywhere.
+     * nearest middle, and its open sea to that middle's sea. A roll of the dice makes a square ours or Minecraft's. The
+     * numbers in the pattern make two of ours side by side always differ and every one of them turn up not far from anywhere.
      */
     private static Country country(World w, int x, int z) {
         double px = x + WANDER * (w.edge.getValue(x / 420.0, z / 420.0) + .3 * w.edge.getValue(x / 90.0, z / 90.0));
         double pz = z + WANDER * (w.edge.getValue(z / 420.0 + 91, x / 420.0) + .3 * w.edge.getValue(z / 90.0 + 91, x / 90.0));
         int cx = Mth.floor(px / BIOME), cz = Mth.floor(pz / BIOME), bx = 0, bz = 0;
+        long dice = 0;
         double best = Double.MAX_VALUE;
         for (int gx = cx - 1; gx <= cx + 1; gx++)
             for (int gz = cz - 1; gz <= cz + 1; gz++) {
@@ -287,9 +318,15 @@ public final class WildLands {
                     best = dx * dx + dz * dz;
                     bx = gx;
                     bz = gz;
+                    dice = h >>> 32;
                 }
             }
-        var from = openSea(w, x, z) ? w.seas : w.land;
+        boolean sea = openSea(w, x, z);
+        if (dice % 100 < VANILLA) {
+            var from = sea ? w.vanillaSeas : w.vanillaLand;
+            return from.get((int) (dice / 100 % from.size()));
+        }
+        var from = sea ? w.seas : w.land;
         return from.get(Math.floorMod(bx + 5 * bz, from.size()));
     }
 
@@ -320,8 +357,9 @@ public final class WildLands {
                 int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
                 if (best == null) best = c;
                 if (Math.hypot(x, z) < NEAREST || w.old.any(x - 150, z - 150, x + 150, z + 150) || villageNear(w, c)) continue;
-                double rough = Math.abs(guess(w, x, z));
                 var here = country(w, x, z);                                // well inside its own biome, if it can be
+                if (!here.ours()) continue;
+                double rough = Math.abs(guess(w, x, z));
                 for (int q = 0; q < 4; q++) if (country(w, x + 120 * ((q & 1) * 2 - 1), z + 120 * ((q >> 1) * 2 - 1)) != here) rough += 9;
                 if (rough < least) {
                     least = rough;
@@ -345,8 +383,9 @@ public final class WildLands {
     private static List<Stand> choose(World w, ChunkPos c, Random r) {
         int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
         if (Math.hypot(x, z) < NEAREST || w.old.any(x - 150, z - 150, x + 150, z + 150) || villageNear(w, c)) return List.of();
-        double guess = guess(w, x, z);
         var country = country(w, x, z);
+        if (!country.ours()) return List.of();
+        double guess = guess(w, x, z);
         if (Math.abs(guess) > RELIEF * 2.5 || country.sea != guess < 0) return List.of();
         var order = new ArrayList<>(w.kinds);
         order.removeIf(o -> o.country != country);
@@ -456,6 +495,7 @@ public final class WildLands {
         for (int i = 0; i < 16; i++) {
             int x = c.getMinBlockX() + (i & 3) * 4 + 2, z = c.getMinBlockZ() + (i >> 2) * 4 + 2;
             if (wild(w, x, z)) in[i] = country(w, x, z);
+            if (in[i] != null && in[i].biome == null) in[i] = null;            // Minecraft's own stays
             any |= in[i] != null;
         }
         if (!any) return;
@@ -478,6 +518,7 @@ public final class WildLands {
         var w = world(generator);
         var c = chunk.getPos();
         if (w == null || Math.hypot(c.getMiddleBlockX(), c.getMiddleBlockZ()) < WILDS - RAGGED - 32) return;
+        if (!w.strange.isEmpty()) grow(w, level, chunk);
         int x0 = c.getMinBlockX(), z0 = c.getMinBlockZ(), wet = 0, inside = 0;
         var p = new BlockPos.MutableBlockPos();
         int[] tops = new int[256];
@@ -526,6 +567,31 @@ public final class WildLands {
             var at = open(level, c, r, foot, 5, sea);
             if (at != null && here[(at.getX() & 15) + (at.getZ() & 15) * 16] == most && (!camp || c.getMiddleBlockPosition(at.getY()).distManhattan(at) > 12)) plant.feature.value().place(level, generator, r, at);
         }
+    }
+
+    /** Grows what belongs in Minecraft's own biomes where the world's generator doesn't know them: everything it won't do itself. */
+    private static void grow(World w, WorldGenLevel level, ChunkAccess chunk) {
+        var found = new java.util.LinkedHashSet<Holder<Biome>>();
+        for (var section : chunk.getSections()) section.getBiomes().getAll(b -> {
+            if (w.strange.contains(b)) found.add(b);
+        });
+        if (found.isEmpty()) return;
+        var done = new java.util.HashSet<net.minecraft.world.level.levelgen.placement.PlacedFeature>();
+        for (var b : w.generator.getBiomeSource().possibleBiomes()) b.value().getGenerationSettings().features().forEach(step -> step.forEach(f -> done.add(f.value())));
+        var r = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.XoroshiroRandomSource(w.seed));
+        var at = new BlockPos(chunk.getPos().getMinBlockX(), level.getMinBuildHeight(), chunk.getPos().getMinBlockZ());
+        long seed = r.setDecorationSeed(level.getSeed(), at.getX(), at.getZ());
+        int steps = net.minecraft.world.level.levelgen.GenerationStep.Decoration.values().length, n = 0;
+        for (int step = 0; step < steps; step++)
+            for (var b : found) {
+                var features = b.value().getGenerationSettings().features();
+                if (step >= features.size()) continue;
+                for (var f : features.get(step)) {
+                    if (!done.add(f.value())) continue;
+                    r.setFeatureSeed(seed, 1000 + n++, step);
+                    f.value().placeWithBiomeCheck(level, w.generator, r, at);
+                }
+            }
     }
 
     /** A biome by name. Null: there is none, or the Overworld isn't one these are made for. */

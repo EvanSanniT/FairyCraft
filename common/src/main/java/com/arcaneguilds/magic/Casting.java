@@ -3021,6 +3021,7 @@ public final class Casting {
         boolean formOverride = weapon;
         boolean formBonus = false;
         MoveDef formMove = null;
+        float fistBonus = 1f;
         if (source.getDirectEntity() instanceof ServerPlayer p
                 && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
             if (weapon) amount = Power.weaponMeleeDamageFor(p, entity, amount);
@@ -3030,14 +3031,16 @@ public final class Casting {
                 double meleeDmg = f.move.behavior().num("melee_damage", 0);
                 if (meleeDmg > 0) {
                     amount = Power.formMeleeDamageFor(p, entity, (float) meleeDmg) * Math.min(1.5f, amount);
+                    if (entity instanceof ServerPlayer) amount *= (float) com.arcaneguilds.magic.balance.FairFights
+                            .formPunch(meleeDmg, 1 + Power.config().fistBonusVsPlayers());
                     formOverride = true;
                     formBonus = Power.isNonBossMonster(entity) && Power.config().monsterBonus() > 1.0;
                     formMove = f.move;
-                }
+                } else fistBonus = f.move.behavior().flt("melee_bonus", 1f);  // Satan Soul punches like a stronger fist
             }
         }
         var scaled = Power.scaleIncoming(entity, source, amount, formOverride);
-        amount = scaled.amount();
+        amount = scaled.amount() * fistBonus;
         if (amount > 0 && source.getEntity() instanceof ServerPlayer attacker)
             amount *= Stigma.multiplier(attacker, entity);
         if (source.getDirectEntity() instanceof ServerPlayer p
@@ -3542,6 +3545,12 @@ public final class Casting {
     /** Step 4.8b: a Celestial companion's move, drawn with the move's own look from wherever the spirit stands. */
     static void companionFx(ServerPlayer mage, MoveDef move, Vec3 from, Vec3 to, int ticks, double size) {
         fx(mage, move, "strike", from, to, ticks, size);
+    }
+
+    /** A Celestial spirit's hit, dealt in its mage's name. */
+    static boolean spiritHit(ServerPlayer mage, MoveDef move, LivingEntity target, float damage) {
+        return hit(mage, move, target, target instanceof ServerPlayer
+                ? damage * (float) com.arcaneguilds.magic.balance.FairFights.spiritDealt() : damage);
     }
 
     static boolean raidHit(ServerPlayer mage, MoveDef move, LivingEntity target, float damage) {

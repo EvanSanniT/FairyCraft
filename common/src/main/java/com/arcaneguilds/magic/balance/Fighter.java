@@ -11,6 +11,8 @@ import com.arcaneguilds.magic.progress.Stat;
 import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.progress.StatsConfig;
 
+import java.util.List;
+
 /**
  * What one sparring bot brings to a duel besides its spells (power balance step B1). The numbers follow the live
  * rules: {@link Stats} for growth, {@link MagicRole} for role edges, {@link MageRank#prestigeDamage} for prestige and
@@ -30,10 +32,13 @@ import com.arcaneguilds.magic.progress.StatsConfig;
  * @param lost       Slayer rules (what it eats), or null
  * @param power      a power-up it turns on when hurt, or null
  * @param everyStat  true from the prestige where every stat fights ({@link Stats#everyStatFights})
+ * @param strength   Strength multiplier, for the punches of a transformation
+ * @param draws      souls, full forms or Celestial keys it can bring ({@link Allies})
  */
 public record Fighter(String school, double health, double mana, double regen, double damage, double taken,
                       double speed, double windup, double strike, int strikeTicks, double strikeReach, int strikeCost,
-                      boolean shot, LostDef lost, PowerUp power, Skill skill, boolean everyStat) {
+                      boolean shot, LostDef lost, PowerUp power, Skill skill, boolean everyStat, double strength,
+                      List<Allies.Draw> draws) {
 
     /** A power-up as the duel sees it; {@code drain} is Mana a tick, and recovery stops while it is on. */
     public record PowerUp(double damage, double speed, double defensePierce, double start, double drain) {}
@@ -136,7 +141,13 @@ public record Fighter(String school, double health, double mana, double regen, d
                 regen, damage, taken, speed, 1 - Stats.windupReduction(points.get(Stat.FOCUS), stats),
                 strike, ticks, reach, cost, shot,
                 s.eating() && school.lost() != null && school.lost().slayer() ? school.lost() : null,
-                up, s.skill(), Stats.everyStatFights(s.prestige(), stats));
+                up, s.skill(), Stats.everyStatFights(s.prestige(), stats),
+                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of());
+    }
+
+    Fighter withDraws(List<Allies.Draw> all) {
+        return new Fighter(school, health, mana, regen, damage, taken, speed, windup, strike, strikeTicks, strikeReach,
+                strikeCost, shot, lost, power, skill, everyStat, strength, all);
     }
 
     /** The last hit of a combo is stronger; this spreads it over the whole combo. */

@@ -119,6 +119,8 @@ public final class QuestWorld {
         BlockPos buildingAt = BlockPos.ZERO;
         /** The mainland's next row of chunks to raise. 0: not begun. */
         int mainland;
+        /** Whether Fiore is locked against players: 0 where this is the hub map, 1 always, 2 never. */
+        int lock;
 
         static Data get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
@@ -146,6 +148,7 @@ public final class QuestWorld {
             tag.putString("building", building);
             tag.putLong("building_at", buildingAt.asLong());
             tag.putInt("mainland", mainland);
+            tag.putInt("lock", lock);
             return tag;
         }
 
@@ -165,6 +168,7 @@ public final class QuestWorld {
             d.building = tag.getString("building");
             d.buildingAt = BlockPos.of(tag.getLong("building_at"));
             d.mainland = tag.getInt("mainland");
+            d.lock = tag.getInt("lock");
             return d;
         }
     }
@@ -268,13 +272,22 @@ public final class QuestWorld {
 
     static void init() {
         TickEvent.SERVER_POST.register(QuestWorld::tick);
+        LifecycleEvent.SERVER_STARTED.register(s -> {
+            // the hub map knows only one biome; looking for its lodestones in another world would make land there
+            var source = s.overworld().getChunkSource().getGenerator().getBiomeSource();
+            hub = Data.get(s).mainland > 0 || source instanceof net.minecraft.world.level.biome.FixedBiomeSource && fiore(s) != null;
+        });
         LifecycleEvent.SERVER_STOPPING.register(s -> {
             QUEUE.forEach(Task::finishLoading);
             reset();
         });
-        LifecycleEvent.SERVER_STOPPED.register(s -> reset());
+        LifecycleEvent.SERVER_STOPPED.register(s -> {
+            reset();
+            hub = false;
+        });
         Land.PROTECTED_CHUNKS.add((level, c) -> level.dimension() == Level.OVERWORLD && Data.get(level.getServer()).stands.values().stream()
-                .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)) || WildLands.touches(level, c));
+                .anyMatch(s -> s.near(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), 0)) || WildLands.touches(level, c)
+                || inFiore(level, c.getMiddleBlockPosition(0)));
     }
 
     static void reset() {
@@ -617,6 +630,16 @@ public final class QuestWorld {
             }
         }
 
+        /** Has the light worked out afresh when these load next: so many blocks at once can outrun the light, and then it would be saved unfinished. */
+        void relight() {
+            for (var c : all) {
+                var chunk = level.getChunkSource().getChunkNow(c.x, c.z);
+                if (chunk == null) continue;
+                chunk.setLightCorrect(false);
+                chunk.setUnsaved(true);
+            }
+        }
+
         void release() {
             while (asked > 0) {
                 var c = all.get(--asked);
@@ -794,7 +817,7 @@ public final class QuestWorld {
                             if (blocks.state(i) == null) continue;
                             var s = level.getBlockState(blocks.pos(p, at, i));
                             if (sunken(level, p, s)) continue;                       // stays, untouched
-                            if (!natural(s) && !(dry && Mainland.earth(level, p, s)) && ++built > BUILT) {
+                            if (!natural(s) && !(fiore && Mainland.earth(level, p, s)) && ++built > BUILT) {
                                 if (first != null && tries == 1) tell("Something is built where " + site.title() + " should go, so it moves a little.");
                                 LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
                                 phase = 0;
@@ -863,6 +886,7 @@ public final class QuestWorld {
                         site.people().forEach((id, q) -> {
                             if (!isSet(level.getServer(), QuestPlaces.NPC + id)) put(level, QuestPlaces.NPC + id, at.offset(q[0], q[1], q[2]), 3, q[3]);
                         });
+                        chunks.relight();
                         close();
                         tell("Built: " + site.title() + " at " + at.toShortString());
                         return true;
@@ -1181,6 +1205,7 @@ public final class QuestWorld {
             data.stands.remove(name);
             if (data.building.equals(name)) data.building = "";
             data.setDirty();
+            chunks.relight();
             close();
             tell("Taken away: " + name);
             return true;
@@ -1269,7 +1294,23 @@ public final class QuestWorld {
     public static boolean protects(LevelAccessor level, BlockPos pos) {
         if (!(level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return false;
         for (var s : Data.get(sl.getServer()).stands.values()) if (s.contains(pos)) return true;
-        return WildLands.standing(sl, pos) != null;
+        return WildLands.standing(sl, pos) != null || inFiore(sl, pos) && Land.claimOwner(sl, pos) == null;
+    }
+
+    /** True while this server runs the Fiore hub map. */
+    private static volatile boolean hub;
+
+    /** Whether a spot lies in Fiore, the hub map's own country (the city, the mainland and the islands), and Fiore is locked: players walk, fight and quest there but change nothing. */
+    public static boolean inFiore(ServerLevel level, BlockPos pos) {
+        return inFiore(level, pos, 0);
+    }
+
+    /** With a margin of some blocks round it. */
+    public static boolean inFiore(ServerLevel level, BlockPos pos, int margin) {
+        if (level.dimension() != Level.OVERWORLD || Math.abs(pos.getX()) > 1400 || Math.abs(pos.getZ()) > 1400) return false;
+        int lock = Data.get(level.getServer()).lock;
+        if (lock == 2 || lock == 0 && !hub) return false;
+        return Math.hypot(pos.getX(), pos.getZ()) < WildLands.WILDS + margin || Mainland.height(level.getServer(), pos.getX(), pos.getZ()) > 0;
     }
 
     /** What the quest landmark or the wild quest biome at a spot is called, or null. */
@@ -1314,6 +1355,11 @@ public final class QuestWorld {
                     for (String n : NOTES) src.sendSuccess(() -> Component.literal("! " + n), false);
                     return Math.max(1, Data.get(server).stands.size());
                 }))
+                .then(Commands.literal("lock")
+                        .executes(c -> lock(c.getSource(), -1))
+                        .then(Commands.literal("auto").executes(c -> lock(c.getSource(), 0)))
+                        .then(Commands.literal("on").executes(c -> lock(c.getSource(), 1)))
+                        .then(Commands.literal("off").executes(c -> lock(c.getSource(), 2))))
                 .then(Commands.literal("site").then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(sites(c.getSource().getServer()).keySet(), b))
                         .executes(c -> {
@@ -1343,6 +1389,18 @@ public final class QuestWorld {
                             src.sendSuccess(() -> Component.literal("Taking back " + n + " things. Spots that staff set stay."), true);
                             return n;
                         })));
+    }
+
+    private static int lock(CommandSourceStack src, int to) {
+        var data = Data.get(src.getServer());
+        if (to >= 0) {
+            data.lock = to;
+            data.setDirty();
+        }
+        boolean on = data.lock == 1 || data.lock == 0 && hub;
+        src.sendSuccess(() -> Component.literal(on ? "Fiore is locked: within " + WildLands.WILDS + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold."
+                : "Fiore isn't locked" + (data.lock == 0 ? ", because this isn't the Fiore hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
+        return on ? 1 : 0;
     }
 
     private static int fail(CommandSourceStack src, String why) {

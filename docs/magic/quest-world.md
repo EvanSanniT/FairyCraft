@@ -26,13 +26,23 @@ On the Fiore hub map the round sea becomes one country, laid out like Fiore in t
 
 `tools/art/quest_world/read_map.py` reads the map's surface and `make_mainland.py` draws the land (coast, roads, heights, where each landmark stands) into `quest_world/mainland.bin` and `mainland.json`. `quest/Mainland.java` raises it. `Mainland.height(server, x, z)` gives the ground's height, or 0 where there is none. `WildLandsTest` walks from the gates to every landmark and fails if one is cut off.
 
+## Fiore is locked
+
+On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, plus the mainland and its islands. That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
+
+- Staff in creative build as before.
+- Guilds can't claim land in Fiore. Land a guild already holds there stays theirs to build on.
+- `/fc quest setup lock` says whether it is on; `off` and `auto` switch it.
+- Outside, players build and dig as they like, except at the wild landmarks.
+
 ## The wilds
 
-All Overworld land that nobody has explored yet is made as Fairy Tail country, so `/rtp` lands in it. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land.dat` in the world folder), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
+Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land.dat` in the world folder), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
 
-- There are 14 biomes, each about 1,200 blocks across: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
-- Each has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
-- Bandits (raiders, archers, brutes), dark mages and Vulcans roam there by day and night, and bandits pitch camps with a chest. A dark mage's bolt can be sidestepped. There are spawn eggs for all three.
+- Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
+- There are 14 Fairy Tail biomes, each about 1,200 blocks across: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
+- Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
+- Bandits (raiders, archers, brutes), dark mages and Vulcans roam ours by day and night, and bandits pitch camps with a chest. A dark mage's bolt can be sidestepped. There are spawn eggs for all three.
 
 `python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the three models.
 

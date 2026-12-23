@@ -31,7 +31,7 @@
     "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_fiend_step"
   },
-  "element": "dark",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false

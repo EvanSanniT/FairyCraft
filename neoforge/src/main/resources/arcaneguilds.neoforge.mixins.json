@@ -5,6 +5,11 @@
   "mixins": [
     "WildBiomeMixin",
     "WildGroundMixin",
+    "LockedDecorMixin",
+    "LockedFrameMixin",
+    "LockedStandMixin",
+    "LockedShotMixin",
+    "LockedFireMixin",
     "SlayerEffectMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",

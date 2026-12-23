@@ -4,21 +4,32 @@ import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.quest.Mainland;
 import com.arcaneguilds.quest.QuestNpc;
 import com.arcaneguilds.quest.QuestPlaces;
+import com.arcaneguilds.quest.QuestWorld;
 import com.arcaneguilds.quest.WildBandit;
 import com.arcaneguilds.quest.WildMobs;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -137,6 +148,73 @@ public class WildTests {
             h.assertTrue(far == null || !far.equals(place), "and far away it is not");
             p.discard();
         });
+    }
+
+    @GameTest(template = "empty", batch = "fiore_lock", timeoutTicks = 200)
+    public static void playersChangeNothingInFioreButBuildOutside(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var level = server.overworld();
+        var p = MagicTrainingTests.survivalPlayer(h);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "fc quest setup lock on");
+        BlockPos in = new BlockPos(800, 100, 800), out = new BlockPos(1100, 100, 1100);
+        for (var at : new BlockPos[]{in, out}) {
+            level.getChunk(at);
+            level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+            for (var q : BlockPos.betweenClosed(at.offset(0, 0, 0), at.offset(9, 0, 9))) level.setBlockAndUpdate(q, Blocks.OAK_PLANKS.defaultBlockState());
+            for (int x = 0; x < 9; x += 2) level.setBlockAndUpdate(at.offset(x, 1, 1), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(at.offset(0, 1, 4), Blocks.POTTED_POPPY.defaultBlockState());
+            level.setBlockAndUpdate(at.offset(1, 1, 4), Blocks.OAK_SIGN.defaultBlockState());
+            level.setBlockAndUpdate(at.offset(2, 1, 4), Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR));
+        }
+        boolean[] broke = new boolean[2], placed = new boolean[2], pot = new boolean[2], lever = new boolean[2], frame = new boolean[2], stand = new boolean[2];
+        for (int i = 0; i < 2; i++) {
+            var at = i == 0 ? in : out;
+            p.teleportTo(level, at.getX() + 3.5, 101, at.getZ() + 3.5, 0, 0);
+            p.gameMode.destroyBlock(at.offset(4, 1, 1));
+            broke[i] = level.isEmptyBlock(at.offset(4, 1, 1));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE));
+            use(p, at.offset(3, 0, 6));
+            placed[i] = level.getBlockState(at.offset(3, 1, 6)).is(Blocks.COBBLESTONE);
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            use(p, at.offset(0, 1, 4));
+            pot[i] = !level.getBlockState(at.offset(0, 1, 4)).is(Blocks.POTTED_POPPY);
+            use(p, at.offset(2, 1, 4));
+            lever[i] = level.getBlockState(at.offset(2, 1, 4)).getValue(BlockStateProperties.POWERED);
+            var f = new ItemFrame(level, at.offset(0, 1, 2), Direction.SOUTH);
+            level.addFreshEntity(f);
+            f.hurt(level.damageSources().playerAttack(p), 1);
+            frame[i] = f.isRemoved();
+            var s = new ArmorStand(level, at.getX() + 6.5, 101, at.getZ() + 6.5);
+            level.addFreshEntity(s);
+            s.hurt(level.damageSources().playerAttack(p), 1);
+            s.hurt(level.damageSources().explosion(null, p), 5);
+            stand[i] = s.isRemoved();
+            f.discard();
+            s.discard();
+            level.explode(null, at.getX() + 8.5, 101.5, at.getZ() + 8.5, 3, Level.ExplosionInteraction.TNT);
+            level.setBlockAndUpdate(at.offset(7, 1, 7), Blocks.FIRE.defaultBlockState());
+        }
+        h.assertTrue(!broke[0] && !placed[0], "no breaking and no placing in Fiore: " + broke[0] + " " + placed[0]);
+        h.assertTrue(broke[1] && placed[1], "both work outside: " + broke[1] + " " + placed[1]);
+        h.assertTrue(!pot[0] && pot[1], "flowers stay in their pots in Fiore only: " + pot[0] + " " + pot[1]);
+        h.assertTrue(lever[0] && lever[1], "levers work in both");
+        h.assertTrue(!frame[0] && !stand[0] && frame[1] && stand[1], "so do item frames and armour stands: " + frame[0] + stand[0] + frame[1] + stand[1]);
+        h.assertTrue(level.getBlockState(in.offset(8, 0, 8)).is(Blocks.OAK_PLANKS) && !level.getBlockState(out.offset(8, 0, 8)).is(Blocks.OAK_PLANKS), "TNT leaves Fiore whole");
+        var enderman = EntityType.ENDERMAN.create(level);
+        enderman.moveTo(in.getX(), 101, in.getZ());
+        h.assertTrue(com.arcaneguilds.land.Land.blocksGriefing(enderman), "endermen take nothing");
+        h.succeedWhen(() -> {
+            h.assertTrue(!level.getBlockState(in.offset(7, 1, 7)).is(Blocks.FIRE), "fire goes out in Fiore");
+            for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) h.assertTrue(level.getBlockState(in.offset(x, 0, z)).is(Blocks.OAK_PLANKS), "and burns nothing");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "fc quest setup lock auto");
+            h.assertTrue(!QuestWorld.inFiore(level, in), "this is not the hub map, so without the command nothing is locked");
+            for (var at : new BlockPos[]{in, out}) level.setChunkForced(at.getX() >> 4, at.getZ() >> 4, false);
+            p.discard();
+        });
+    }
+
+    private static void use(ServerPlayer p, BlockPos at) {
+        p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(at.getCenter().add(0, .5, 0), Direction.UP, at, false));
     }
 
     @GameTest(template = "empty", batch = "wild_mainland")

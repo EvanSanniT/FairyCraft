@@ -29,7 +29,7 @@
     "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_aqua_metria"
   },
-  "element": "light",
+  "element": "water",
   "damage_type": "magic",
   "source": {
     "canon": true
