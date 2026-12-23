@@ -50,7 +50,8 @@ def training_grounds():
     H = np.where((np.abs(X) < 4) & (Z > 30), 1 + 3 * np.clip((56 - Z) / 9, 0, 1), H)       # the walk up from the road
     s.terrain(np.where(np.hypot(X, Z) > 58.5 + s.fbm(9, 31, 2), np.nan, H), beach=(), seed=29)
     for (x, z), y in s.ground.items():
-        if y == 1: s.set(x, 1, z, "grass_block"), s.set(x, 0, z, "dirt")
+        if y == 0 and x < 0 and abs(z) < 2: continue                     # three blocks low in the west: the way up from the water on other maps
+        if y <= 1: s.set(x, 1, z, "grass_block"), s.set(x, 0, z, "dirt"), s.ground.update({(x, z): 1})      # no beach: the mainland goes on from here
     # the middle: a paved court and the crystal every path starts from
     s.disc(0, 4, 0, 11, PAVE), s.disc(0, 4, 0, 11, "polished_deepslate", 10), s.disc(0, 4, 0, 7, "polished_deepslate", 6)
     for i in range(5):
@@ -208,7 +209,7 @@ def west_road():
     It goes on from the gate's paving (east end) and stops at x -324, where the mainland's road takes over. No spots: only the hub has it."""
     s = Site("west_road", "The West Road", (46, 8), 14, 31)
     old = 36                                                            # from here on the city's beach is under it: only pave
-    for x in range(-46, 44):
+    for x in range(-46, 43):
         for z in range(-8, 7):
             road, spur = abs(z) <= 3, abs(x + 42) <= 2 and z < -3
             if x >= old:
@@ -217,7 +218,7 @@ def west_road():
                 s.box(x, s.y0, z, x, -2, z, "stone"), s.box(x, -2, z, x, 0, z, "dirt")
             s.ground[x, z] = 1
             s.set(x, 1, z, ("stone_bricks", "stone_bricks", "cracked_stone_bricks") if abs(z) == 3 and not (abs(x + 42) <= 2 and z < 0) else PAVE if road or spur else "grass_block")
-            s.box(x, 2, z, x, 5, z, "air")
+            if x < old: s.box(x, 2, z, x, 5, z, "air")
     for x in range(-34, old, 12): s.lamp(x, -5), s.lamp(x + 6, 5)
     # a bullseye on a post where the way to the training grounds turns off, facing whoever comes out of the gate
     x, z = -37, -5
