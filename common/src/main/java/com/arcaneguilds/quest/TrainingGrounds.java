@@ -79,7 +79,8 @@ public final class TrainingGrounds {
     // ------------------------------------------------------------------ getting there
 
     public static MutableComponent button() {
-        return Welcome.button(Component.literal("Go to the Training Grounds"), "/warp training");
+        return Welcome.button(Component.literal("Go to the Training Grounds"), "/warp training")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
     }
 
     /** True for a mage on a lesson who isn't on the grounds yet. */
@@ -89,7 +90,7 @@ public final class TrainingGrounds {
 
     static void offer(ServerPlayer p) {
         if (wanted(p)) p.sendSystemMessage(Component.literal("You can learn this right here, or walk through it with the Guild Trainer: ")
-                .withStyle(ChatFormatting.AQUA).append(button()));
+                .append(button()));
     }
 
     /** Puts a player on the landing, looking at the crystal, with a lesson to walk to. */

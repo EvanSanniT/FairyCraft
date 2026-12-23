@@ -1021,6 +1021,7 @@ public final class QuestWorld {
         int[] cells, size, origin;
         BlockPos at;
         int i;
+        boolean emptied;
 
         Undo(ServerLevel level, String name, List<String> spots) {
             this.level = level;
@@ -1048,6 +1049,10 @@ public final class QuestWorld {
                 chunks = new Chunks(level, at.getX() + origin[0], at.getZ() + origin[2], at.getX() + origin[0] + size[0] - 1, at.getZ() + origin[2] + size[2] - 1);
             }
             if (!chunks.ready()) return false;
+            if (!emptied) {                                                             // people first, or they fall with the ground and are lost
+                for (String s : spots) forget(level.getServer(), s);
+                emptied = true;
+            }
             var p = new BlockPos.MutableBlockPos();
             for (; i >= 0; i--) {                                                       // from the top, so nothing falls
                 if ((i & 255) == 0 && System.nanoTime() > deadline) return false;
@@ -1056,7 +1061,6 @@ public final class QuestWorld {
                 p.set(at.getX() + origin[0] + x, at.getY() + origin[1] + y, at.getZ() + origin[2] + z);
                 if (level.getBlockState(p) != palette[cells[i]]) level.setBlock(p, palette[cells[i]], PLACE_FLAGS);
             }
-            for (String s : spots) forget(level.getServer(), s);
             data.stands.remove(name);
             if (data.building.equals(name)) data.building = "";
             data.setDirty();

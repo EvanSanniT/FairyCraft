@@ -68,18 +68,18 @@ def training_grounds():
     for x in range(-5, 6): s.box(x, 13 + round(2.4 * COS(x * .3)), 35, x, 14 + round(2.4 * COS(x * .3)), 37, "stone_bricks"), s.set(x, 12 + round(2.4 * COS(x * .3)), 36, "gold_block")
 
     # 1: the range. The firing line looks west over open sand at a bullseye as tall as a house.
-    s.box(-38, 4, 6, -22, 4, 23, ("sand", "sand", "smooth_sandstone")), s.box(-21, 4, 5, -20, 4, 24, "smooth_quartz"), s.box(-22, 4, 5, -22, 4, 24, "red_concrete")
-    for z in (5, 24): s.box(-38, 5, z, -23, 5, z, "spruce_fence"), [s.set(x, 6, z, "lantern") for x in (-38, -30, -23)]
+    s.box(-38, 4, 6, -22, 4, 22, ("sand", "sand", "smooth_sandstone")), s.box(-21, 4, 5, -20, 4, 23, "smooth_quartz"), s.box(-22, 4, 5, -22, 4, 23, "red_concrete")
+    for z in (5, 23): s.box(-38, 5, z, -23, 5, z, "spruce_fence"), [s.set(x, 6, z, "lantern") for x in (-38, -30, -23)]
     for dy in range(-9, 10):
         for dz in range(-9, 10):
             d = math.hypot(dy, dz)
             if d > 9.3: continue
             b = "gold_block" if d < 1.6 else ("red_concrete", "white_concrete")[int((d - 1.6) / 2) % 2]
-            s.set(-39, 14 + dy, 14.5 + dz, b), s.set(-40, 14 + dy, 14.5 + dz, "stripped_spruce_wood"), s.set(-38, 14 + dy, 14.5 + dz, b) if d < 1.6 else None
-    for z in (8, 21): s.line((-41, 4, z), (-41, 20, 14.5 + (z - 14.5) * .3), "dark_oak_wood", .9), s.line((-45, 3, z), (-41, 14, z), "dark_oak_wood")
+            s.set(-39, 14 + dy, 14 + dz, b), s.set(-40, 14 + dy, 14 + dz, "stripped_spruce_wood"), s.set(-38, 14 + dy, 14 + dz, b) if d < 1.6 else None
+    for z in (7, 21): s.line((-41, 4, z), (-41, 20, 14 + (z - 14) * .3), "dark_oak_wood", .9), s.line((-45, 3, z), (-41, 14, z), "dark_oak_wood")
     for z, y, c in ((11, 17, "orange"), (18, 11, "light_blue"), (16, 19, "purple")): s.line((-38, y, z), (-34, y + 1, z), f"{c}_stained_glass"), s.set(-33, y + 1, z, "sea_lantern")      # spells that stuck
-    for z in (9, 14, 19): s.set(-33, 4, z, "target")
-    number(s, 1, -19, 27, "red", "x")
+    for z in (8, 11, 14, 17, 20): s.set(-28, 4, z, "target")
+    number(s, 1, -12, 20, "red", "x")
 
     # 2: footwork. Three hammers hang over the lane at different points of their swing; the spring is at the end of it.
     s.box(-32, 4, -26, -24, 4, -8, ("smooth_stone", "stone_bricks", "polished_andesite")), s.box(-32, 4, -26, -32, 4, -8, "yellow_concrete"), s.box(-24, 4, -26, -24, 4, -8, "yellow_concrete")
@@ -145,8 +145,10 @@ def training_grounds():
         x, z = cx + 6.2 * COS(a), cz + 6.2 * SIN(a)
         s.set(x, 5, z, "chest[facing=west]"), s.set(x, 7, z, "polished_deepslate"), s.set(x, 8, z, ("red_wool", "blue_wool", "gold_block", "green_wool", "purple_wool")[round(a / .55) + 2])
     s.set(cx + 1, 5, cz + 5, "anvil"), s.set(cx - 1, 5, cz + 5, "smithing_table"), s.set(cx + 1, 5, cz - 5, "loom"), s.set(cx - 1, 5, cz - 5, "smithing_table")
-    s.box(cx, 19, cz, cx, 22, cz, "chain"), s.set(cx, 18, cz, "lantern[hanging=true]"), [s.set(cx + a, 16, cz + b, "shroomlight") for a, b in ((7, 3), (7, -3), (-2, 7), (-2, -7))]
-    number(s, 4, 16, -20, "blue", "z")
+    s.box(cx, 12, cz, cx, 22, cz, "chain"), s.disc(cx, 11, cz, 2, "gold_block", 1), s.disc(cx, 11, cz, 1, "shroomlight"), [s.set(cx + a, 10, cz + b, "lantern[hanging=true]") for a, b in ((2, 0), (-2, 0), (0, 2), (0, -2))]
+    for a in (-.83, -.28, .28, .83): s.set(cx + 7 * COS(a), 6, cz + 7 * SIN(a), "shroomlight")
+    [s.set(cx + a, 16, cz + b, "shroomlight") for a, b in ((7, 3), (7, -3), (-2, 7), (-2, -7))]
+    number(s, 4, 25, -2, "blue", "x")
 
     # 5: the library. The lowest of three giant books is the reading room; the top one lies open.
     bx, bz = 30, 15
@@ -165,23 +167,24 @@ def training_grounds():
         for x in (-6, 0, 5): s.box(bx + x - 1, 8, bz + z, bx + x, 9, bz + z, "yellow_stained_glass"), s.box(bx + x - 1, 8, bz + z + (1 if z > 0 else -1), bx + x, 9, bz + z + (1 if z > 0 else -1), "yellow_stained_glass")
     s.box(bx + 6, 5, bz - 6, bx + 6, 11, bz + 6, "bookshelf"), s.box(bx + 6, 7, bz - 1, bx + 6, 10, bz + 1, "gold_block"), s.box(bx + 6, 8, bz, bx + 6, 9, bz, "sea_lantern")
     for q in (-4, 4): s.set(bx, 5, bz + q, "lectern[facing=west]"), s.set(bx - 5, 5, bz + q, "spruce_stairs[facing=west]"), s.box(bx - 4, 5, bz + q, bx - 3, 5, bz + q, "dark_oak_slab[type=top]"), s.set(bx - 4, 6, bz + q, "candle[candles=3,lit=true]")
-    for x in (-5, 2): s.set(bx + x, 12, bz, "chain"), s.set(bx + x, 11, bz, "lantern[hanging=true]")
+    for x in (-5, 3):
+        for z in (-4, 0, 4): s.set(bx + x, 12, bz + z, "chain"), s.set(bx + x, 11, bz + z, "lantern[hanging=true]")
     book(bx - 6, 14, bz - 6, bx + 7, 18, bz + 5, "green_terracotta", "gold_block")
     for x in range(-10, 11):                                            # the open book, pages curling up from its spine
         h = 19 + round(1.2 + 2.6 * SIN(min(1, abs(x) / 9) * 2.6))
         for z in range(-8, 9):
-            s.set(bx + x * .9, h - 1, bz + z, "red_terracotta"), s.set(bx + x * .9, h, bz + z, "red_terracotta" if abs(z) == 8 or abs(x) == 10 else "smooth_quartz")
-            if abs(z) < 7 and 2 < abs(x) < 9 and z % 2 == 0 and (x * 5 + z * 3) % 11: s.set(bx + x * .9, h, bz + z, "light_gray_concrete")
+            s.set(bx + x, h - 1, bz + z, "red_terracotta"), s.set(bx + x, h, bz + z, "red_terracotta" if abs(z) == 8 or abs(x) == 10 else "smooth_quartz")
+            if abs(z) < 7 and 2 < abs(x) < 9 and z % 2 == 0 and (x * 5 + z * 3) % 11: s.set(bx + x, h, bz + z, "light_gray_concrete")
     s.box(bx, 19, bz - 8, bx, 20, bz + 8, "red_terracotta"), s.curve([(bx, 21, bz + 5), (bx, 20, bz + 10), (bx, 14, bz + 11), (bx, 9, bz + 10)], "yellow_wool", .7)
     for i, (dx, dy, dz) in enumerate(((-4, 4, -2), (2, 6, 1), (-1, 9, -1), (4, 8, 3))): s.set(bx + dx, 20 + dy, bz + dz, ("sea_lantern", "shroomlight")[i % 2]), [s.set(bx + dx + a, 20 + dy + b, bz + dz, "gold_block") for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]      # letters taking off
     number(s, 5, 17, 22, "purple", "x")
 
-    keep = [(0, 0, 15), (0, 30, 10), (0, 45, 8), (-30, 14, 15), (-28, -16, 14), (-28, -31, 9), (0, -28, 20), (29, -14, 15), (30, 15, 15), (-19, 27, 6), (17, 22, 6), (-19, 0, 5), (19, 0, 5), (-41, 14, 13), (0, -45, 18), (-14, 20, 5), (12, 21, 5)]
+    keep = [(0, 0, 15), (0, 26, 14), (25, -2, 6), (-26, -2, 11), (16, 8, 8), (16, -7, 7), (0, 45, 8), (-30, 14, 15), (-28, -16, 14), (-28, -31, 9), (0, -28, 20), (29, -14, 15), (30, 15, 15), (-12, 20, 8), (17, 22, 6), (-19, 0, 5), (19, 0, 5), (-41, 14, 13), (0, -45, 18), (-14, 20, 5), (12, 21, 5)]
     for x, z in ((-4, 30), (4, 23), (-16, 20), (-17, 4), (-17, -4), (-15, -16), (15, -5), (15, 6), (8, 20), (-8, 11), (7, -11)): s.lamp(x, z) if s.free_ground(x, z, 0) or s.get(x, 5, z) == "air" else None
     s.grove(9, lambda x, z: s.bigtree(x, z, "cherry", s.r.randint(8, 11), 5, 1), 9, keep), s.grove(9, lambda x, z: s.bigtree(x, z, "oak", s.r.randint(8, 12), 5, 1), 8, keep), s.boulders(6, keep=keep)
     s.garden(("poppy", "dandelion", "cornflower", "oxeye_daisy", "orange_tulip"), .75)
     s.place("training_grounds", 0, 5, 9, 62), s.place("training_landing", 0, 5, 31, 6)
-    s.place("training_range", -20, 5, 14, 9), s.place("training_target", -32, 5, 14, 6), s.place("training_footwork", -28, 5, -20, 13)
+    s.place("training_range", -20, 5, 14, 9), s.place("training_target", -28, 5, 14, 6), s.place("training_footwork", -28, 5, -20, 13)
     s.place("training_ring", 0, 5, -27, 10), s.place("training_armoury", 28, 5, -14, 8), s.place("training_library", 28, 5, 15, 9)
     s.person("guild_trainer#1", -20, 5, 20, 150), s.person("guild_trainer#2", -22, 5, -28, -60), s.person("guild_trainer#3", 6, 5, -15, 0), s.person("guild_trainer#4", 32, 5, -14, 90)
     s.person("guild_master#1", 33, 5, 15, 90)
