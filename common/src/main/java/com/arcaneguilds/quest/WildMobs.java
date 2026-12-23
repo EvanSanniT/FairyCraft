@@ -2,18 +2,21 @@ package com.arcaneguilds.quest;
 
 import com.arcaneguilds.core.registry.ModRegistry;
 import dev.architectury.core.item.ArchitecturySpawnEggItem;
+import dev.architectury.hooks.level.biome.BiomeProperties;
+import dev.architectury.hooks.level.biome.SpawnProperties;
+import dev.architectury.registry.level.biome.BiomeModifications;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.level.entity.SpawnPlacementsRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
-import dev.architectury.registry.level.biome.BiomeModifications;
-import dev.architectury.hooks.level.biome.BiomeProperties;
-import dev.architectury.hooks.level.biome.SpawnProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -23,7 +26,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -64,9 +67,11 @@ public final class WildMobs {
     private static final Supplier<Item> VULCAN_EGG = egg("vulcan", VULCAN, 0x40804C, 0xC4D696);
 
     /** At most this many of them within {@link #NEAR} blocks of where one would appear, by day and by night. */
-    private static final int DAY = 4, NIGHT = 7, NEAR = 56;
-    /** After some have appeared, how long until others do within {@link #NEAR} blocks, in ticks: a minute and a half by day, 45 seconds by night. */
-    private static final int DAY_PACE = 1800, NIGHT_PACE = 900;
+    private static final int DAY = 6, NIGHT = 10, NEAR = 56;
+    /** After some have appeared, how long until others do within {@link #NEAR} blocks, in ticks: a minute by day, half of that by night. */
+    private static final int DAY_PACE = 1200, NIGHT_PACE = 600;
+    /** How often, in ticks, someone may turn up near a player, and never closer than this many blocks. */
+    private static final int EVERY = 40, CLOSE = 26;
     /** The big dangerous ones keep this far from each other. */
     private static final int APART = 96;
     private static final List<Pack> PACKS = new ArrayList<>();
@@ -149,8 +154,7 @@ public final class WildMobs {
         EntityAttributeRegistry.register(VULCAN, WildVulcan::attributes);
         for (var k : WildBeast.Kind.values()) {
             EntityAttributeRegistry.register(BEASTS.get(k), k::attributes);
-            // Fliers come over water too.
-            SpawnPlacementsRegistry.register(BEASTS.get(k), k == WildBeast.Kind.SEA_SERPENT ? SpawnPlacementTypes.IN_WATER : k.flies() ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WildMobs::roams);
+            SpawnPlacementsRegistry.register(BEASTS.get(k), k == WildBeast.Kind.SEA_SERPENT ? SpawnPlacementTypes.IN_WATER : SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WildMobs::roams);
         }
         SpawnPlacementsRegistry.register(BANDIT, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WildMobs::roams);
         SpawnPlacementsRegistry.register(DARK_MAGE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WildMobs::roams);
@@ -163,15 +167,55 @@ public final class WildMobs {
         return all;
     }
 
-    /** They roam the surface in any light, in small groups with room between them, and never in Fiore. */
+    /** Eggs, spawners and commands may put them anywhere; in the wild they come only by {@link #tick}. */
     private static <T extends Monster> boolean roams(EntityType<T> type, ServerLevelAccessor level, MobSpawnType why, BlockPos at, RandomSource r) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL || why != MobSpawnType.SPAWNER && !water(type) && !level.getBlockState(at).getCollisionShape(level, at).isEmpty()) return false;
-        if (why != MobSpawnType.NATURAL) return true;
-        var world = level.getLevel();
-        if (world.dimension() != Level.OVERWORLD || at.distSqr(world.getSharedSpawnPos().atY(at.getY())) < TOWN * TOWN) return false;
-        if (water(type) ? at.getY() < level.getSeaLevel() - 24 || !level.getFluidState(at.above()).is(FluidTags.WATER) || !level.getFluidState(at.above(2)).is(FluidTags.WATER)
-                : at.getY() < level.getSeaLevel() - 2 || !level.canSeeSky(at) && at.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 1) return false;
-        return room(world, type, at) && !QuestWorld.inFiore(world, at, 24);
+        return why != MobSpawnType.NATURAL && level.getDifficulty() != Difficulty.PEACEFUL;
+    }
+
+    /**
+     * Brings them near the players in the wild, day and night. Minecraft's own spawning would do so only as long as the
+     * caves below have few monsters in them, so how many you met would be down to luck.
+     */
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % EVERY != 0) return;
+        var level = server.overworld();
+        if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
+        for (var p : level.players()) {
+            if (p.isSpectator() || p.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 24) continue;
+            var r = level.getRandom();
+            double turn = r.nextDouble() * Math.PI * 2, far = CLOSE + 4 + r.nextDouble() * 52;
+            come(level, p.blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far)), r);
+        }
+    }
+
+    /** A group of whoever lives at a spot turns up there, if there is room for them. */
+    private static void come(ServerLevel level, BlockPos spot, RandomSource r) {
+        if (!level.isPositionEntityTicking(spot)) return;
+        spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
+        if (spot.distSqr(level.getSharedSpawnPos().atY(spot.getY())) < TOWN * TOWN || QuestWorld.inFiore(level, spot, 24)) return;
+        var here = level.getBiome(spot).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().filter(d -> ours(d.type)).toList();
+        var pick = WeightedRandom.getRandomItem(r, here).orElse(null);
+        if (pick == null || !room(level, pick.type, spot)) return;
+        for (int i = Mth.nextInt(r, pick.minCount, pick.maxCount); i > 0; i--) {
+            var at = i == 1 ? spot : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.offset(r.nextInt(9) - 4, 0, r.nextInt(9) - 4));
+            if (water(pick.type)) at = at.below(3);
+            boolean fits = water(pick.type) ? level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.below()).is(FluidTags.WATER)
+                    : level.getFluidState(at.below()).isEmpty() ? level.getBlockState(at.below()).isValidSpawn(level, at.below(), pick.type) : flies(pick.type);
+            if (!fits || Math.abs(at.getY() - spot.getY()) > 5 || level.hasNearbyAlivePlayer(at.getX(), at.getY(), at.getZ(), CLOSE)
+                    || !level.noCollision(pick.type.getSpawnAABB(at.getX() + .5, at.getY(), at.getZ() + .5))) continue;
+            if (!(pick.type.create(level) instanceof Mob m)) return;
+            m.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, r.nextInt(360), 0);
+            m.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null);
+            level.addFreshEntityWithPassengers(m);
+        }
+    }
+
+    private static boolean ours(EntityType<?> type) {
+        return type == BANDIT.get() || type == DARK_MAGE.get() || type == VULCAN.get() || BEASTS.values().stream().anyMatch(b -> b.get() == type);
+    }
+
+    private static boolean flies(EntityType<?> type) {
+        return BEASTS.entrySet().stream().anyMatch(e -> e.getValue().get() == type && e.getKey().flies());
     }
 
     /** Whether there is room for one more here: not too many about, none that came just before, and the big ones well apart. */
