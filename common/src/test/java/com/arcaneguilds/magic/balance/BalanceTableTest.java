@@ -67,6 +67,7 @@ class BalanceTableTest {
         for (var r : rows) out.append("| ").append(r[1]).append(" | ").append(r[0]).append("% | ").append(r[2]).append(" | ")
                 .append(r[3]).append(" |\n");
         loadouts(out, catalog, at);
+        loadoutStyles(out, catalog, schools, at, duels);
         hopeless(out, catalog, schools, wins, at, level, duels);
         out.append("\nSlayers and the element they eat (the mage must stay under 48%):\n\n");
         for (int s = 0; s < size; s++) {
@@ -90,6 +91,93 @@ class BalanceTableTest {
         out.append("\nSpells that carry their school (win rate with it, minus the school's average):\n\n");
         report.topCauses().stream().limit(20).forEach(c -> out.append(String.format("- %s (%s): %+.0f%n", shortId(c.spell()),
                 shortId(c.school()), 100 * c.liftVsSchool())));
+    }
+
+    /** Step 0: test 40 random loadouts per school of each style against every other school's usual mix. */
+    private static void loadoutStyles(StringBuilder out, KitCatalog catalog, List<SchoolDef> schools,
+                                      Fighter.Setup at, int duels) {
+        int styleDuels = Math.max(40, Math.min(duels, 80));
+        int size = schools.size();
+        record StyleResult(String school, double fourAtk, double threeAtkMov, double twoAtkMovDef) {}
+        var results = IntStream.range(0, size).parallel().mapToObj(a -> {
+            SchoolDef school = schools.get(a);
+            var four = sampleStyle(catalog, school, 4, 0, 0, new java.util.Random(101L + a));
+            var three = sampleStyle(catalog, school, 3, 1, 0, new java.util.Random(202L + a));
+            var two = sampleStyle(catalog, school, 2, 1, 1, new java.util.Random(303L + a));
+            double w4 = avgVsMix(catalog, schools, a, four, at, styleDuels);
+            double w3 = avgVsMix(catalog, schools, a, three, at, styleDuels);
+            double w2 = avgVsMix(catalog, schools, a, two, at, styleDuels);
+            return new StyleResult(shortId(school.id()), w4, w3, w2);
+        }).toList();
+        double avg4 = results.stream().mapToDouble(StyleResult::fourAtk).average().orElse(0);
+        double avg3 = results.stream().mapToDouble(StyleResult::threeAtkMov).average().orElse(0);
+        double avg2 = results.stream().mapToDouble(StyleResult::twoAtkMovDef).average().orElse(0);
+        out.append("\n### Loadout styles vs usual mix (40 random loadouts each, ").append(styleDuels).append(" duels/pair)\n\n");
+        out.append(String.format("| Style | Average | Strongest | Weakest |%n| --- | ---: | --- | --- |%n"));
+        var top4 = results.stream().max(Comparator.comparingDouble(StyleResult::fourAtk)).orElseThrow();
+        var bot4 = results.stream().min(Comparator.comparingDouble(StyleResult::fourAtk)).orElseThrow();
+        var top3 = results.stream().max(Comparator.comparingDouble(StyleResult::threeAtkMov)).orElseThrow();
+        var bot3 = results.stream().min(Comparator.comparingDouble(StyleResult::threeAtkMov)).orElseThrow();
+        var top2 = results.stream().max(Comparator.comparingDouble(StyleResult::twoAtkMovDef)).orElseThrow();
+        var bot2 = results.stream().min(Comparator.comparingDouble(StyleResult::twoAtkMovDef)).orElseThrow();
+        out.append(String.format("| Four attacks | %.1f%% | %s %.1f%% | %s %.1f%% |%n",
+                100 * avg4, top4.school(), 100 * top4.fourAtk(), bot4.school(), 100 * bot4.fourAtk()));
+        out.append(String.format("| Three attacks + movement | %.1f%% | %s %.1f%% | %s %.1f%% |%n",
+                100 * avg3, top3.school(), 100 * top3.threeAtkMov(), bot3.school(), 100 * bot3.threeAtkMov()));
+        out.append(String.format("| Two attacks + movement + defence | %.1f%% | %s %.1f%% | %s %.1f%% |%n",
+                100 * avg2, top2.school(), 100 * top2.twoAtkMovDef(), bot2.school(), 100 * bot2.twoAtkMovDef()));
+        out.append("\n| School | 4 attacks | 3 atk + mov | 2 atk + mov + def |\n| --- | ---: | ---: | ---: |\n");
+        results.stream().sorted(Comparator.comparingDouble(r -> -r.fourAtk())).forEach(r ->
+                out.append(String.format("| %s | %.1f%% | %.1f%% | %.1f%% |%n",
+                        r.school(), 100 * r.fourAtk(), 100 * r.threeAtkMov(), 100 * r.twoAtkMovDef())));
+    }
+
+    private static double avgVsMix(KitCatalog catalog, List<SchoolDef> schools, int me,
+                                   List<List<com.arcaneguilds.magic.kit.MoveDef>> loadouts,
+                                   Fighter.Setup at, int duels) {
+        if (loadouts.isEmpty()) return 0.5;
+        SchoolDef a = schools.get(me);
+        double sum = 0;
+        int n = 0;
+        for (int b = 0; b < schools.size(); b++) {
+            if (b == me) continue;
+            sum += SparringSim.winRateWithLoadouts(catalog, a, at, loadouts, schools.get(b), at, duels);
+            n++;
+        }
+        return sum / Math.max(1, n);
+    }
+
+    private static List<List<com.arcaneguilds.magic.kit.MoveDef>> sampleStyle(
+            KitCatalog catalog, SchoolDef school, int attacks, int moves, int defs, java.util.Random rng) {
+        var all = catalog.moves().values().stream().filter(m -> SparringSim.isEligible(m, school))
+                .sorted(Comparator.comparing(com.arcaneguilds.magic.kit.MoveDef::id)).toList();
+        var atkPool = all.stream().filter(SparringSim::isAttack).toList();
+        var movPool = all.stream().filter(SparringSim::isMovement).toList();
+        var defPool = all.stream().filter(m -> SparringSim.isDefense(m) && !SparringSim.isMovement(m)).toList();
+        var out = new ArrayList<List<com.arcaneguilds.magic.kit.MoveDef>>();
+        for (int k = 0; k < SparringSim.LOADOUTS_PER_SCHOOL; k++) {
+            var picked = new ArrayList<com.arcaneguilds.magic.kit.MoveDef>();
+            var used = new java.util.HashSet<String>();
+            pickRandom(atkPool, used, picked, attacks, rng);
+            pickRandom(movPool, used, picked, moves, rng);
+            pickRandom(defPool, used, picked, defs, rng);
+            if (picked.size() < 4) pickRandom(atkPool, used, picked, 4 - picked.size(), rng);
+            if (!picked.isEmpty()) out.add(picked);
+        }
+        return out;
+    }
+
+    private static void pickRandom(List<com.arcaneguilds.magic.kit.MoveDef> pool, java.util.HashSet<String> used,
+                                   List<com.arcaneguilds.magic.kit.MoveDef> picked, int count, java.util.Random rng) {
+        if (pool.isEmpty() || count <= 0) return;
+        int added = 0;
+        for (int tries = 0; tries < pool.size() * 3 && added < count; tries++) {
+            var m = pool.get(rng.nextInt(pool.size()));
+            if (used.add(m.id())) {
+                picked.add(m);
+                added++;
+            }
+        }
     }
 
     /** The fights a school wins under a quarter of the time, and whether 15 more levels or an expert player turn them. */

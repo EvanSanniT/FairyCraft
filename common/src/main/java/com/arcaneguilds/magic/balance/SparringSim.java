@@ -79,13 +79,15 @@ public final class SparringSim {
                          List<SpellStat> topDamage,
                          List<SpellStat> topHoldTicks) {}
 
-    private static boolean isDefense(MoveDef m) {
+    /** True when the move is defensive (shield, wall or defensive role). */
+    static boolean isDefense(MoveDef m) {
         if (m == null) return false;
         String t = m.behavior().type();
         return t.endsWith(":shield") || t.endsWith(":wall") || m.role() == MoveRole.DEFENSIVE;
     }
 
-    private static boolean isMovement(MoveDef m) {
+    /** True when the move is a movement spell (dodge, teleport or blink). */
+    static boolean isMovement(MoveDef m) {
         if (m == null) return false;
         BehaviorDef b = m.behavior();
         String t = b.type();
@@ -96,7 +98,7 @@ public final class SparringSim {
         return FairFights.isAreaMove(m) || FairFights.isHardHold(m) || FairFights.holdTicks(m) >= 20;
     }
 
-    private static boolean isEligible(MoveDef m, SchoolDef school) {
+    static boolean isEligible(MoveDef m, SchoolDef school) {
         if (!m.school().equals(school.id())) return false;
         if (m.behavior().type().endsWith(":form")) return false;
         if (LoadoutRules.isFormOnly(m) || m.behavior().flag("item", false)) return false;
@@ -656,15 +658,25 @@ public final class SparringSim {
      */
     public static double winRate(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, SchoolDef b, Fighter.Setup sb,
                                  int duels) {
+        return winRateWithLoadouts(catalog, a, sa, sampleLoadouts(catalog, a, new Random(42L)), b, sb, duels);
+    }
+
+    /** Same duel loop as {@link #winRate}, testing caller-supplied loadouts for {@code a} against {@code b}'s usual mix. */
+    static double winRateWithLoadouts(KitCatalog catalog, SchoolDef a, Fighter.Setup sa, List<List<MoveDef>> loadoutsA,
+                                      SchoolDef b, Fighter.Setup sb, int duels) {
         var rng = new Random(42L);
         // The same seed for both, so two mages of one school draw from the same loadouts.
         Fighter fa = fighter(catalog, a, sa), fb = fighter(catalog, b, sb);
-        var la = prepareAll(catalog, a, sampleLoadouts(catalog, a, new Random(42L)), fb);
+        var la = prepareAll(catalog, a, loadoutsA, fb);
         var lb = prepareAll(catalog, b, sampleLoadouts(catalog, b, new Random(42L)), fa);
         double wins = 0;
         for (int m = 0; m < duels; m++) {
-            var x = la.get(rng.nextInt(la.size()));
-            var y = lb.get(rng.nextInt(lb.size()));
+            var x = la.get(m % la.size());
+            var y = lb.get((m / la.size() + m) % lb.size());
+            if (la.size() == SparringSim.LOADOUTS_PER_SCHOOL && lb.size() == SparringSim.LOADOUTS_PER_SCHOOL) {
+                x = la.get(rng.nextInt(la.size()));
+                y = lb.get(rng.nextInt(lb.size()));
+            }
             int won = duel(fa, x, preferredRange(x), fb, y, preferredRange(y), m % 2 == 1, rng,
                     new HashMap<>(), new HashMap<>());
             wins += won > 0 ? 1 : won == 0 ? 0.5 : 0;
