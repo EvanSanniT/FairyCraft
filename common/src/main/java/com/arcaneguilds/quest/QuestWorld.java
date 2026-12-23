@@ -840,7 +840,7 @@ public final class QuestWorld {
                             if (blocks.state(i) == null) continue;
                             var s = level.getBlockState(blocks.pos(p, at, i));
                             if (sunken(level, p, s)) continue;                       // stays, untouched
-                            if (!natural(s) && !(fiore && Mainland.earth(level, p, s)) && ++built > BUILT) {
+                            if (!natural(s) && !(fiore && (Mainland.earth(level, p, s) || Mainland.grown(level, p, s))) && ++built > BUILT) {
                                 if (first != null && tries == 1) tell("Something is built where " + site.title() + " should go, so it moves a little.");
                                 LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
                                 phase = 0;

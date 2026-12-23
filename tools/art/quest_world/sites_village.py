@@ -14,7 +14,7 @@ from kit import Site
 SITES = {}
 COS, SIN, TAU = math.cos, math.sin, math.tau
 PAVE = ("stone_bricks", "polished_andesite", "stone_bricks", "andesite", "cobblestone")
-LANE = ("dirt_path", "dirt_path", "packed_mud", "dirt_path", "gravel")
+LANE = ("dirt_path", "dirt_path", "dirt_path", "dirt_path", "packed_mud", "gravel")
 MIDDLE = (-290, 45)                                              # where the hub map has it (fiore_v15.json)
 
 
@@ -139,6 +139,15 @@ def story_gate(s, x, z, y, face, look):
         for u in range(-8, 9): put(u, y + 13, -1, ("flowering_azalea_leaves[persistent=true]", "azalea_leaves[persistent=true]")), put(u, y + 11, -1, "flowering_azalea_leaves[persistent=true]") if abs(u) > 4 and u % 2 else None
 
 
+def ivy(s, x, z, y, face):
+    """Leaves climbing the back of a gate, thick at the foot and thin at the top."""
+    put, n = turned(s, x, z, face), s.fbm(5, x + z, 2)
+    for u in range(-7, 8):
+        top = 3 + 9 * n[(u * 3 + 60) % n.shape[0], (x + u * 5) % n.shape[1]]
+        for h in range(1, 12):
+            if h < top + s.r.random() * 2: put(u, y + h, 5, ("oak_leaves[persistent=true]", "azalea_leaves[persistent=true]", "flowering_azalea_leaves[persistent=true]"))
+
+
 def notice_board(s, x, z, y):
     """The request board: two long faces full of notices under a shingled roof, on a round step."""
     s.disc(x, y + 1, z, 5.5, "smooth_stone_slab", 4.4)
@@ -194,10 +203,10 @@ def quest_village():
 
     # the ways: from the road through the gate and the square to the court, with side paths to every door
     s.path([(0, -65), (0, 24)], PAVE, 2.4)
-    for q in (-1, 1): s.path([(q * 3, -56), (q * 3, 22)], LANE, 1)
+    for q in (-1, 1): s.path([(q * 3, -56), (q * 3, 22)], LANE, 1.5)
     s.disc(0, 3, -14, 16, PAVE), s.disc(0, 3, -14, 16, "polished_deepslate", 15), s.disc(0, 3, -14, 9, "smooth_sandstone", 8)
-    for z, w in ((-42, 30), (4, 30), (16, 34)): s.path([(-w, z), (w, z)], LANE, 1.8)
-    for q in (-1, 1): s.path([(q * 34, 16), (q * 26, 26)], LANE, 1.8)
+    for z, w in ((-42, 30), (4, 30), (16, 34)): s.path([(-w, z), (w, z)], LANE, 2.3)
+    for q in (-1, 1): s.path([(q * 34, 16), (q * 26, 26)], LANE, 2.3)
     for x in range(-2, 3):                                               # steps up to the court
         for z in range(14, 26):
             if s.g(x, z) == s.g(x, z - 1) + 1: s.set(x, s.g(x, z), z, "stone_brick_stairs[facing=south]")
@@ -307,7 +316,7 @@ def quest_village():
                 gx, gz = (x + side, z + d) if face == "n" else (x + d, z + side)
                 front = d * (az_ or ax_) > 0
                 if (gx, gz) in s.ground and (front and s.get(gx, cy, gz).split("_")[0] == "grass" or s.g(gx, gz) != cy): s.level(gx, gz, gx, gz, cy, PAVE if front else "grass_block", "dirt")
-        story_gate(s, x, z, cy, face, look)
+        story_gate(s, x, z, cy, face, look), ivy(s, x, z, cy, face)
         s.place(pid, x + ax_ * 2, cy + 1, z + az_ * 2, 6)
     s.disc(0, cy + 1, 39, 3.4, "polished_deepslate_slab", 2.4), s.disc(0, cy, 39, 2.4, "sea_lantern")
     for yy in range(1, 13):
@@ -320,7 +329,7 @@ def quest_village():
 
     # light, trees and flowers
     for x, z in ((-5, -48), (5, -48), (-5, -38), (5, -38), (-12, -25), (12, -25), (-12, -3), (12, -3), (-5, 6), (5, 6), (-5, 16), (5, 16), (-20, -42), (27, -40), (20, 9), (-20, 13), (-30, 17), (30, 17)): s.lamp(x, z)
-    keep = [(0, z, 7) for z in range(-66, 26, 6)] + [(0, -14, 20), (-30, -14, 17), (30, -14, 17), (-31, 5, 13), (33, 5, 12), (-39, 23, 11), (42, 22, 11), (40, -36, 10), (22, -49, 13), (-23, -48, 13), (-39, -43, 9), (0, 39, 34), (-36, 39, 13), (36, 39, 13), (-30, 58, 12), (-10, 58, 12), (10, 58, 12), (30, 58, 12), (14, 19, 6), (32, -42, 6), (22, 5, 7), (-8, 9, 7), (8, 9, 7)]
+    keep = [(0, z, 7) for z in range(-66, 26, 6)] + [(0, -14, 20), (-30, -14, 17), (30, -14, 17), (-31, 5, 13), (33, 5, 12), (-39, 23, 11), (42, 22, 11), (40, -36, 10), (22, -49, 13), (-23, -48, 13), (-39, -43, 9), (0, 39, 34), (-36, 39, 13), (36, 39, 13), (-30, 58, 12), (-10, 58, 12), (10, 58, 12), (30, 58, 12), (14, 19, 6), (32, -42, 6), (21, 5, 12), (-21, 5, 9), (-8, 9, 7), (8, 9, 7)]
     s.grove(12, lambda x, z: s.bigtree(x, z, "cherry", s.r.randint(8, 11), 5, 1), 9, keep, lambda x, z: abs(x) < 46 and abs(z) < 62), s.grove(12, lambda x, z: s.bigtree(x, z, "oak", s.r.randint(8, 12), 5, 1), 8, keep, lambda x, z: abs(x) < 46 and abs(z) < 62)
     s.garden(("poppy", "dandelion", "cornflower", "oxeye_daisy", "pink_tulip", "orange_tulip"), .75)
 
