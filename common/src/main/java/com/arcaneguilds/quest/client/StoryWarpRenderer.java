@@ -102,9 +102,8 @@ public class StoryWarpRenderer extends EntityRenderer<StoryWarp> {
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
         pose.scale(0.025f, -0.025f, 0.025f);
         float x = -font.width(text) / 2.0f;
-        int bg = (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.35f) * 255.0f) << 24;
-        font.drawInBatch(text, x, 0, 0xFFFFFFFF, false, pose.last().pose(), buffers,
-                Font.DisplayMode.NORMAL, bg, light);
+        int colour = text.getStyle().getColor() == null ? 0xFFFFFF : text.getStyle().getColor().getValue();
+        font.drawInBatch8xOutline(text.getVisualOrderText(), x, 0, 0xFF000000 | colour, 0xFF1A1426, pose.last().pose(), buffers, light);
         pose.popPose();
     }
 }

@@ -348,6 +348,20 @@
           ]
         },
         {
+          "title": "Boss battles",
+          "lines": [
+            "Story bosses, minibosses and their crews wait in a private copy of the place, just for you and your party. A golden portal opens where the quest sends you: right-click it to step through.",
+            "- The step under your quest says \"through the portal\" when it's time.",
+            "- Win, and you're brought back after a few seconds. `/quests leave` takes you out sooner; you can go back in and try again.",
+            "- If you fall in there you keep your things and your XP, and wake up where you stood before.",
+            "- Bosses out in the world are for everyone, but a foe your own quest brings out can only be hurt by you and your party.",
+            "- Beaten a boss? Click its portal again for a rematch: Normal, Hard or Nightmare. The first win on Hard and Nightmare has a gift."
+          ],
+          "commands": [
+            {"label": "Leave the battle", "command": "/quests leave"}
+          ]
+        },
+        {
           "title": "Side stories and jobs",
           "lines": [
             "- Side stories are short tales with their own people: a lighthouse that won't go out, a library that eats readers and more.",
@@ -360,6 +374,7 @@
           "title": "Rewards and repeats",
           "lines": [
             "A quest pays {fact:quest_min} to {fact:quest_max} Jewels, plus XP and sometimes scrolls, armour or a title.",
+            "The harder the work, the better the pay: talking to someone or bringing bread pays least, a boss pays most.",
             "Doing the same quest again pays half the XP each time, down to a tenth, and its items come only once. Daily and weekly jobs always pay in full after they start over."
           ],
           "commands": [

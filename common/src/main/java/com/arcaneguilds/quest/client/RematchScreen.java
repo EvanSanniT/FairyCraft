@@ -23,7 +23,7 @@ public class RematchScreen extends Screen {
     private int selectedBoss;
 
     public RematchScreen(CompoundTag data) {
-        super(Component.literal(data.getString("title") + " — Rematch"));
+        super(Component.literal(data.getString("title") + ": rematch"));
         this.data = data.copy();
     }
 
@@ -38,7 +38,7 @@ public class RematchScreen extends Screen {
 
     private void rebuildButtons() {
         clearWidgets();
-        int panelW = 316, panelH = 196;
+        int panelW = 316, panelH = 208;
         int x0 = (width - panelW) / 2, y0 = (height - panelH) / 2;
 
         ListTag bosses = data.getList("bosses", Tag.TAG_COMPOUND);
@@ -69,7 +69,7 @@ public class RematchScreen extends Screen {
             var btn = Button.builder(Component.literal(btnLabel), b -> {
                 ClientPayloads.intent("rematch_start", questId + "|" + id);
                 onClose();
-            }).bounds(startX + i * (cardW + gap), y0 + 140, cardW, 20).build();
+            }).bounds(startX + i * (cardW + gap), y0 + 152, cardW, 20).build();
             btn.active = open;
             addRenderableWidget(btn);
         }
@@ -82,7 +82,7 @@ public class RematchScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
         super.renderBackground(g, mx, my, partialTick);
-        int panelW = 316, panelH = 196;
+        int panelW = 316, panelH = 208;
         int x0 = (width - panelW) / 2, y0 = (height - panelH) / 2;
 
         g.fill(x0 - 2, y0 - 2, x0 + panelW + 2, y0 + panelH + 2, FRAME);
@@ -115,18 +115,18 @@ public class RematchScreen extends Screen {
                 int cx = startX + i * (cardW + gap);
                 int cy = y0 + 62;
                 boolean open = lv.getBoolean("unlocked");
-                g.fill(cx, cy, cx + cardW, cy + 74, open ? 0xff4a3927 : 0xff7a7165);
-                g.fill(cx + 1, cy + 1, cx + cardW - 1, cy + 73, open ? 0xfffaf3e0 : 0xffded7c8);
+                g.fill(cx, cy, cx + cardW, cy + 86, open ? 0xff4a3927 : 0xff7a7165);
+                g.fill(cx + 1, cy + 1, cx + cardW - 1, cy + 85, open ? 0xfffaf3e0 : 0xffded7c8);
                 g.drawString(font, lv.getString("name"), cx + 8, cy + 8, open ? INK : MUTED, false);
-                g.drawString(font, String.format(Locale.ROOT, "HP %.1fx", lv.getDouble("hp_mult")), cx + 8, cy + 22, MUTED, false);
-                g.drawString(font, String.format(Locale.ROOT, "DMG %.2fx", lv.getDouble("damage_mult")), cx + 8, cy + 33, MUTED, false);
+                g.drawString(font, String.format(Locale.ROOT, "Health x%.1f", lv.getDouble("hp_mult")), cx + 8, cy + 22, MUTED, false);
+                g.drawString(font, String.format(Locale.ROOT, "Damage x%.2f", lv.getDouble("dmg_mult")), cx + 8, cy + 33, MUTED, false);
                 int extra = lv.getInt("extra_patterns");
-                g.drawString(font, "+" + extra + (extra == 1 ? " pattern" : " patterns"), cx + 8, cy + 44, MUTED, false);
+                g.drawString(font, extra == 0 ? "Usual attacks" : extra + (extra == 1 ? " new attack" : " new attacks"), cx + 8, cy + 44, MUTED, false);
                 String first = lv.getString("first_reward");
                 if (!first.isBlank()) {
                     int line = 0;
                     for (var part : font.split(net.minecraft.network.chat.Component.literal(first), cardW - 12))
-                        if (line < 2) g.drawString(font, part, cx + 8, cy + 54 + 9 * line++, 0xff8b5a00, false);
+                        if (line < 3) g.drawString(font, part, cx + 8, cy + 54 + 9 * line++, 0xff8b5a00, false);
                 }
             }
         }

@@ -158,6 +158,9 @@ Story-chapter `defeat` steps whose `at` place has a file at `common/src/main/res
 - All spawns are offsets inside the structure (`<= 96 x 64 x 96`) and must sit on solid ground with 3 free air blocks above.
 - `StoryArenas.validateStructures` reports missing `.nbt` files, oversized structures, and out-of-bounds spawns.
 - Bumping `version` makes the next battle in a slot rebuild its arena.
+- `python3 tools/art/quest_world/make_story_arenas.py --map <Fiore Hub v15 folder>` cuts 40 of the arenas out of the real places (about 30 seconds): the quest landmarks, Magnolia, Crocus and Tenrou from the hub's map, the Royal City and the Celestial Spirit King's hall. Without `--map` the seven town arenas stay as they are. Run it again after a landmark changes. The ape's cave, the moon temple, the games' arena, Eisenwald's station and the airship come from `tools/art/story_arenas.py` and `story_arenas_all.py`.
+- Nothing lies below an arena, so the script puts a floor under water, sand and gravel.
+- The big beasts' models come from `tools/art/quest_world/make_story_beasts.py`.
 
 ## Not built yet (after step 4.3)
 

@@ -723,8 +723,8 @@ def main():
         ap.error("Specify --batch N or --all")
     import sys
     sys.path.insert(0, str(ROOT / "tools/art/quest_world"))
-    from make_story_arenas import CUTS
-    cut = " ".join(CUTS.values()).split()
+    from make_story_arenas import CUTS, TOWNS, WORLDS
+    cut = " ".join(CUTS.values()).split() + TOWNS + WORLDS
     total = 0
     for bn in targets:
         for cfg in BATCHES[bn]:
