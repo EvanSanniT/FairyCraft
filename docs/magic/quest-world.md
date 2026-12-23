@@ -73,7 +73,7 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 
 ## The landmarks
 
-`python3 tools/art/quest_world/make_sites.py` builds all 32 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py` and `sites_wild.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
+`python3 tools/art/quest_world/make_sites.py` builds all 34 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py`, `sites_wild.py` and `sites_training.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
 
 The canon ones follow what the Fairy Tail wiki says about each place, built from original designs:
 
@@ -85,6 +85,12 @@ The canon ones follow what the Fairy Tail wiki says about each place, built from
 | Worth Woodsea | [Worth Woodsea](https://fairytail.fandom.com/wiki/Worth_Woodsea): a dark forest with an old city and a cave shrine |
 | Sky Labyrinth | [Grand Magic Games](https://fairytail.fandom.com/wiki/Grand_Magic_Games/X791): a maze made of Crocus's own buildings inside a turning globe |
 | Grimoire Heart's airship | [Grimoire Heart Airship](https://fairytail.fandom.com/wiki/Grimoire_Heart_Airship): a dark boat hull, an upturned boat as its roof, two prows with heads, a rear tower |
+
+## The Training Grounds
+
+`training_grounds` is where the tutorial's lessons have their stops, a green rise about 115 blocks across whose edge is level with the city's streets. On the hub it stands just outside the West Gate; players walk there along the West Road (`west_road`, built on the hub only) or use `/warp training`, which chat offers to new mages. Clockwise from the landing: the Spell Range, the Hammer Lane with its Mana spring, the Sparring Ring, the Great Helmet and the Library.
+
+A Guild Trainer stands at four stops and a Guild Master in the Library. They are copies (`guild_trainer#2` in `sites.json`): quests treat them as the same person, the arrow points to the nearest one, and the ones in town stay where they are.
 
 ## Adding one
 

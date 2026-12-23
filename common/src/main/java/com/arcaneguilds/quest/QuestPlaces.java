@@ -36,10 +36,11 @@ public final class QuestPlaces extends SavedData {
         return id == null || id.isBlank() ? null : places.get(id);
     }
 
-    /** Where the place is for this player: at the wild landmark they are at if it has one ({@link WildLands}), else where it was set. */
+    /** Where the place is for this player: at the wild landmark they are at if it has one ({@link WildLands}), else where it was set, or the nearest of a person who stands in several spots. */
     public static Place near(ServerPlayer p, String id) {
         var wild = WildLands.place(p.serverLevel(), p.blockPosition(), id);
-        return wild != null ? wild : of(p.server).get(id);
+        if (wild != null) return wild;
+        return id != null && id.startsWith(NPC) ? of(p.server).nearest(id.substring(NPC.length()), p) : of(p.server).get(id);
     }
 
     public Map<String, Place> all() {
@@ -53,6 +54,30 @@ public final class QuestPlaces extends SavedData {
 
     /** Step 4.11: where quest givers stand, so quest directions can point at them ("npc:<person>"). */
     public static final String NPC = "npc:";
+
+    /**
+     * Marks one more of a person who already stands somewhere: {@code guild_trainer#2}. The training grounds have a
+     * Guild Trainer at every stop, while the one in town stays the one quests name.
+     */
+    public static final String COPY = "#";
+
+    /** "guild_trainer" for "guild_trainer#2". */
+    static String person(String spot) {
+        int at = spot.indexOf(COPY);
+        return at < 0 ? spot : spot.substring(0, at);
+    }
+
+    /** Where this person stands, the nearest to {@code p} when there are several. Null when nobody placed them. */
+    public Place nearest(String person, ServerPlayer p) {
+        Place best = places.get(NPC + person);
+        for (var e : places.entrySet()) {
+            if (!e.getKey().startsWith(NPC + person + COPY)) continue;
+            var o = e.getValue();
+            if (best == null || o.dimension() == p.level().dimension() && (best.dimension() != o.dimension()
+                    || o.pos().distSqr(p.blockPosition()) < best.pos().distSqr(p.blockPosition()))) best = o;
+        }
+        return best;
+    }
 
     /** Sets a place from a build instead of from where a staff member stands ({@link QuestWorld}). */
     void set(String id, ResourceKey<Level> dimension, BlockPos pos, int radius) {

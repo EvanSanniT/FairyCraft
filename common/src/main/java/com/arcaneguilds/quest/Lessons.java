@@ -64,7 +64,8 @@ public final class Lessons {
     static void prompt(ServerPlayer p, Quest q, boolean done) {
         int at = Quests.current(q, Quests.progress(p, q.id()));
         if (at < 0) return;
-        String text = Quests.taskText(QuestCatalog.active(), q.tasks().get(at));
+        String text = TrainingGrounds.away(p, q) ? TrainingGrounds.walk(q) + ". The arrow shows the way."
+                : Quests.taskText(QuestCatalog.active(), q.tasks().get(at));
         var line = Component.literal("Step " + (at + 1) + " of " + q.tasks().size() + ": ").withStyle(ChatFormatting.AQUA)
                 .append(KeyText.of(text).withStyle(ChatFormatting.WHITE));
         p.sendSystemMessage(line);
@@ -72,7 +73,7 @@ public final class Lessons {
         if (done) {
             Mastery.banner(p, "✔ " + q.title() + " " + at + "/" + q.tasks().size());
             p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, .8f, 1.3f);
-        }
+        } else TrainingGrounds.offer(p);
     }
 
     /** Repeats the live tutorial step ({@code /guide tutorial}). False when the player isn't on one. */
@@ -103,6 +104,8 @@ public final class Lessons {
             p.sendSystemMessage(Component.literal("Tutorial complete! ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                     .append(Component.literal("Next: ").append(Welcome.next(p).line())
                             .withStyle(s -> s.withBold(false).withColor(ChatFormatting.WHITE))));
+            if (TrainingGrounds.on(p)) p.sendSystemMessage(Component.literal("You're ready. ").withStyle(ChatFormatting.AQUA)
+                    .append(Welcome.button(Component.literal("Back to spawn"), "/spawn")));
         }
     }
 
@@ -112,18 +115,21 @@ public final class Lessons {
     static void target(ServerPlayer p, Quest q, Task t) {
         if (t.target().isBlank()) return;
         var old = TARGETS.get(p.getUUID());
+        var range = TrainingGrounds.range(p, q);
         if (old != null && old.mob().isAlive() && old.quest().equals(q.id()) && old.mob().level() == p.level()
-                && old.mob().distanceToSqr(p) < TARGET_RANGE * TARGET_RANGE) return;
+                && (range != null || old.mob().distanceToSqr(p) < TARGET_RANGE * TARGET_RANGE)) return;
         clear(p.getUUID());
         var level = p.serverLevel();
         if (!(EntityType.byString(t.target()).map(type -> type.create(level)).orElse(null) instanceof Mob mob)) return;
+        float look = range != null ? range.yaw() : p.getYRot() + 180;
         double yaw = Math.toRadians(p.getYRot());
-        BlockPos at = BlockPos.containing(p.getX() - Math.sin(yaw) * TARGET_AHEAD, p.getY(), p.getZ() + Math.cos(yaw) * TARGET_AHEAD);
+        BlockPos at = range != null ? lane(range) : BlockPos.containing(p.getX() - Math.sin(yaw) * TARGET_AHEAD, p.getY(), p.getZ() + Math.cos(yaw) * TARGET_AHEAD);
         BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
         if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
         if (!level.getBlockState(ground).getCollisionShape(level, ground).isEmpty()) ground = p.blockPosition();
-        mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, p.getYRot() + 180, 0);
-        mob.setYHeadRot(p.getYRot() + 180);
+        mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, look, 0);
+        mob.setYHeadRot(look);
+        mob.setYBodyRot(look);
         mob.setNoAi(true);
         mob.setSilent(true);
         mob.setGlowingTag(true);
@@ -140,6 +146,13 @@ public final class Lessons {
         level.addFreshEntity(mob);
     }
 
+    /** The first free lane of the range, so mages who practise together each have their own target. */
+    private static BlockPos lane(TrainingGrounds.Range range) {
+        for (var at : range.lanes())
+            if (TARGETS.values().stream().noneMatch(t -> t.mob().isAlive() && t.mob().blockPosition().closerThan(at, 2))) return at;
+        return range.lanes().getFirst();
+    }
+
     /** The practice target raised for this player, or null. */
     public static LivingEntity targetOf(ServerPlayer p) {
         var t = TARGETS.get(p.getUUID());
@@ -153,6 +166,7 @@ public final class Lessons {
 
     /** Takes away targets nobody needs any more. */
     static void tick(MinecraftServer server) {
+        TrainingGrounds.tick(server);
         for (UUID id : java.util.List.copyOf(TARGETS.keySet())) {
             var p = server.getPlayerList().getPlayer(id);
             if (p == null || !needed(p, TARGETS.get(id).quest())) clear(id);

@@ -13,6 +13,7 @@ import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestRating;
 import com.arcaneguilds.quest.Quests;
+import com.arcaneguilds.quest.TrainingGrounds;
 import com.arcaneguilds.world.bank.SkyBank;
 import com.arcaneguilds.world.edolas.EdolasData;
 import com.arcaneguilds.world.tartaros.TartarosRules;
@@ -64,7 +65,7 @@ public final class Welcome {
     }
 
     /** Clickable text that runs {@code command}, which also shows on hover. */
-    private static MutableComponent button(Component label, String command) {
+    public static MutableComponent button(Component label, String command) {
         return Component.literal("[").append(label).append("]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(command))));
@@ -87,10 +88,12 @@ public final class Welcome {
         var quest = state.getCompound("quest");
         if (!quest.isEmpty()) {
             String count = quest.contains("need") ? " (" + quest.getInt("have") + "/" + quest.getInt("need") + ")" : "";
-            return step("quest", quest.getString("title"), KeyText.of(quest.getString("task") + count));
+            var line = KeyText.of(quest.getString("task") + count);
+            return step("quest", quest.getString("title"), TrainingGrounds.wanted(p) ? line.append(". ").append(TrainingGrounds.button()) : line);
         }
         var lesson = d.prestige() == 0 && d.level() < TUTORIAL_LEVEL ? Quests.nextLesson(p) : null;
         if (lesson != null) {
+            if (TrainingGrounds.stands(p.server)) return step("tutorial", TrainingGrounds.button());
             var giver = QuestCatalog.active().npcs().get(lesson.giver());
             return giver == null || Quests.unplaced(p, lesson.giver())
                     ? step("tutorial", button(text("start_tutorial"), "/guide tutorial"))

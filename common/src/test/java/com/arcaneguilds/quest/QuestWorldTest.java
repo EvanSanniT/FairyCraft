@@ -52,7 +52,7 @@ class QuestWorldTest {
             missing.removeAll(have);
             assertEquals(Set.of(), missing, map + ": every spot is covered");
             for (String s : have) if (s.startsWith(QuestPlaces.NPC))
-                assertTrue(QuestCatalog.bundled().npcs().containsKey(s.substring(QuestPlaces.NPC.length())), s + " is a quest person");
+                assertTrue(QuestCatalog.bundled().npcs().containsKey(QuestPlaces.person(s.substring(QuestPlaces.NPC.length()))), s + " is a quest person");
         }
     }
 

@@ -41,6 +41,8 @@ public class QuestNpc extends PathfinderMob {
         setPersistenceRequired();
     }
 
+    private String spot = "";
+
     public static AttributeSupplier.Builder attributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 100).add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.FOLLOW_RANGE, 16).add(Attributes.KNOCKBACK_RESISTANCE, 1);
@@ -61,6 +63,15 @@ public class QuestNpc extends PathfinderMob {
 
     public String person() {
         return entityData.get(PERSON);
+    }
+
+    /** What {@link QuestPlaces} calls this one: the person, or {@code person#n} for one more of them elsewhere. */
+    public String spot() {
+        return spot.isBlank() ? person() : spot;
+    }
+
+    void setSpot(String spot) {
+        this.spot = spot;
     }
 
     public String look() {
@@ -100,13 +111,13 @@ public class QuestNpc extends PathfinderMob {
         super.tick();
         // Step 4.11: remember where this giver stands, for quest directions.
         if (!wild && !level().isClientSide && tickCount % 100 == 1 && level() instanceof net.minecraft.server.level.ServerLevel sl)
-            QuestPlaces.of(sl.getServer()).noteNpc(person(), sl, blockPosition());
+            QuestPlaces.of(sl.getServer()).noteNpc(spot(), sl, blockPosition());
     }
 
     @Override
     public void remove(RemovalReason reason) {
         if (!wild && reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl)
-            QuestPlaces.of(sl.getServer()).forgetNpc(person(), sl, blockPosition());
+            QuestPlaces.of(sl.getServer()).forgetNpc(spot(), sl, blockPosition());
         super.remove(reason);
     }
 
@@ -128,6 +139,7 @@ public class QuestNpc extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         tag.putString("person", person());
         tag.putString("look", look());
+        if (!spot.isBlank()) tag.putString("spot", spot);
         if (wild) tag.putBoolean("wild", true);
     }
 
@@ -135,6 +147,7 @@ public class QuestNpc extends PathfinderMob {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(PERSON, tag.getString("person"));
+        spot = tag.getString("spot");
         wild = tag.getBoolean("wild");
         if (!tag.getString("look").isBlank()) entityData.set(LOOK, tag.getString("look"));
     }
