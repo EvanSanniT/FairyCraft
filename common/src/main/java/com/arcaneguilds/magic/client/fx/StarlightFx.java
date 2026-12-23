@@ -77,13 +77,6 @@ public final class StarlightFx {
         };
     }
 
-    /** The yaw (Minecraft degrees) a body faces for a spell frame, from its right axis when it aims straight up or down. */
-    static double yaw(double[] forward, double[] right) {
-        if (forward[0] * forward[0] + forward[2] * forward[2] > .01)
-            return Math.toDegrees(Math.atan2(-forward[0], forward[2]));
-        return Math.toDegrees(Math.atan2(-right[2], -right[0]));
-    }
-
     // Per-part pose: rotations (radians, Minecraft's order Z then Y then X) and a pivot shift in model units.
     private static double xr, yr, zr, dx, dy, dz;
     private static final double[] M = new double[9], RIGHT = new double[3], UP = new double[3], FWD = new double[3],
@@ -95,15 +88,15 @@ public final class StarlightFx {
      */
     public static void draw(FxTarget c, double fx, double fy, double fz, double yawDeg, double age, int id, double cast,
                             boolean ink) {
-        draw(c, fx, fy, fz, yawDeg, age, id, cast, ink, 1, 0, 0, 1, false);
+        draw(c, fx, fy, fz, yawDeg, age, id, cast, ink, 0, 0, 1, false);
     }
 
     /**
-     * The same body for a summoned spirit or a spell: {@code size} scales it from the feet, {@code walkPos} and
-     * {@code walkAmt} (0..1) swing its legs and arms, {@code alpha} fades it and {@code hurt} flushes it red.
+     * The same body for a summoned spirit: {@code walkPos} and {@code walkAmt} (0..1) swing its legs and arms,
+     * {@code alpha} fades it and {@code hurt} flushes it red.
      */
     public static void draw(FxTarget c, double fx, double fy, double fz, double yawDeg, double age, int id, double cast,
-                            boolean ink, double size, double walkPos, double walkAmt, float alpha, boolean hurt) {
+                            boolean ink, double walkPos, double walkAmt, float alpha, boolean hurt) {
         if (id < 0 || id >= StarlightModels.IDS.length || alpha <= .02f) return;
         Part[] parts = model(id);
         double yaw = Math.toRadians(yawDeg);
@@ -117,7 +110,7 @@ public final class StarlightFx {
         FWD[0] = -Math.sin(yaw);
         FWD[1] = 0;
         FWD[2] = Math.cos(yaw);
-        double pulse = Math.sin(Math.PI * Math.max(0, Math.min(1, cast))), wave = Math.sin(age * .1), unit = size / 16;
+        double pulse = Math.sin(Math.PI * Math.max(0, Math.min(1, cast))), wave = Math.sin(age * .1), unit = 1 / 16.0;
         boolean clear = alpha < .999f;
         for (Part part : parts) {
             xr = yr = zr = dx = dy = dz = 0;
@@ -145,7 +138,7 @@ public final class StarlightFx {
                 MeshFx.body(CUBE, POSE, m.tile(), Materials.argb(alpha, lit), Materials.argb(alpha, shade), c.light(),
                         clear ? c.translucent() : c.solid());
                 if (ink && alpha > .5f && Math.min(w, Math.min(h, d)) >= INK_MIN)
-                    MeshFx.outline(CUBE, POSE, (float) size * MeshFx.outlineWidth(m.outline(), POSE), Materials.INK, c.ink());
+                    MeshFx.outline(CUBE, POSE, MeshFx.outlineWidth(m.outline(), POSE), Materials.INK, c.ink());
             }
         }
     }

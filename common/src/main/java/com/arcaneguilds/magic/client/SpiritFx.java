@@ -117,7 +117,7 @@ final class SpiritFx {
         int star = StarlightFx.id(spirit);
         if (star >= 0) {                        // the sixteen Starlight bodies, shared with the Spirit World's Keepers
             StarlightFx.draw(c, feet.x, feet.y, feet.z, yawDeg, age, star, attack, feet.length() < FxBudget.FULL_DETAIL,
-                    1, walkPos, AMT, alpha, hurt);
+                    walkPos, AMT, alpha, hurt);
             return;
         }
         S = scale(spirit);

@@ -138,9 +138,7 @@ public final class CelestialKeyShapes {
 
         // Big, unmistakable spirit silhouette centered in the focal plane so every key reads as its spirit.
         double iconZ = switch (spec.mode) {
-            // A guard sits on its caster, so a Starlight body stands behind them instead of inside them.
-            case "guard" -> StarlightFx.id(spec.spirit) >= 0 ? -1.1 : .18;
-            case "wall", "burst" -> .18;
+            case "guard", "wall", "burst" -> .18;
             default -> Math.min(reach * .48, Math.max(1.15, front * .52));
         };
         double iconY = switch (spec.mode) {
@@ -176,7 +174,7 @@ public final class CelestialKeyShapes {
         int core = Materials.lighten(rgb, .55f);
         float a = hurt ? fade * (float) (.55 + .45 * Math.abs(Math.sin(age * .9))) : fade;
         drawKeySeal(c, f, true, age, rgb, a * .8f);
-        // A Starlight spirit's own body is already there (CompanionFx), so its gate is only the seal.
+        // A Starlight spirit's own body stands here (CompanionFx), so its gate is only the seal.
         if (StarlightFx.id(spirit) < 0)
             drawSpiritIcon(c, f, spirit, Materials.CELESTIAL, rgb, core, 1.05, 1.35, 0, age, a, false);
     }
@@ -197,35 +195,168 @@ public final class CelestialKeyShapes {
         MeshFx.glow(STAR6, POSE, Materials.argb(.18f * fade, STAR_WHITE), c.glow());
     }
 
-    /**
-     * One of the sixteen Starlight spirits inside its spell: the same body as the summoned spirit and the Keeper, stood
-     * upright and sized to the emblem it replaces, centred on local (0, oy, oz). It stays solid for most of the
-     * spell, so its overlapping boxes don't show through each other, then fades.
-     */
-    private static void starlight(FxCanvas c, Frame f, int star, double oy, double sc, double oz, double age, float fade,
-                                  boolean low) {
-        f.at(0, oy, oz, A);
-        double scale = sc / StarlightFx.height(star);
-        double cast = Math.clamp(age / 12, 0, 1);
-        StarlightFx.draw(c, A[0], A[1] - sc * .5, A[2], StarlightFx.yaw(f.f, f.r), age, star, cast, !low, scale, 0, 0,
-                Math.min(1f, fade * 1.7f), false);
-    }
-
     /** Unique cel-shaded spirit emblem/silhouette per Celestial Spirit (40 distinct forms). */
     private static void drawSpiritIcon(FxCanvas c, Frame f, String spirit, Material mat, int rgb, int core,
                                        double oy, double sc, double oz, double age, float fade, boolean low) {
         double bob = .08 * Math.sin(age * .22);
-        int star = StarlightFx.id(spirit);
-        if (star >= 0) {
-            starlight(c, f, star, oy + bob, sc, oz, age, fade, low);
-            return;
-        }
         f.at(0, oy + bob, oz, A);
         int light = c.light();
         switch (spirit) {
-            case "hydra" -> {
+            case "aquarius" -> {
+                // Golden water urn pouring a glowing ribbon arc.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(.35).scale(.28 * sc, .38 * sc, .28 * sc);
+                cel(c, PRISM, Materials.CELESTIAL, GOLD, light, fade);
+                POSE.origin(A[0], A[1] + .3 * sc, A[2]).axes(f.r, f.u, f.f).scale(.18 * sc, .12 * sc, .18 * sc);
+                cel(c, RING, Materials.CELESTIAL, STAR_WHITE, light, fade);
+                f.at(0, oy + bob - .2, oz + .25, B);
+                POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.36 * sc, .14 * sc, .5 * sc);
+                glow(c, ARC, rgb, .75f * fade);
+            }
+            case "taurus" -> {
+                // Muscular black-and-white spotted bull head, snout ring, curved horns, and heavy battle axe.
+                POSE.origin(A[0], A[1] - .16 * sc, A[2]).axes(f.r, f.u, f.f).scale(.52 * sc, .44 * sc, .28 * sc);
+                cel(c, SLAB, Materials.BEAST, 0x26262E, light, fade);
+                POSE.origin(A[0], A[1] + .16 * sc, A[2] + .06 * sc).axes(f.r, f.u, f.f).scale(.36 * sc, .32 * sc, .34 * sc);
+                cel(c, OCT, Materials.BONE, 0xF2EFEA, light, fade);
+                POSE.origin(A[0], A[1] + .06 * sc, A[2] + .28 * sc).axes(f.r, f.u, f.f).scale(.2 * sc, .14 * sc, .16 * sc);
+                cel(c, OCT, Materials.BEAST, 0x3A3030, light, fade);
+                // Nose ring.
+                POSE.origin(A[0], A[1] + .0 * sc, A[2] + .36 * sc).axes(f.r, f.u, f.f).scale(.1 * sc);
+                cel(c, RING, Materials.CELESTIAL, GOLD, light, fade);
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .32 * sc, oy + bob + .34 * sc, oz, B);
+                    f.dir(s * .82, .62, .12, D);
+                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.09 * sc, .09 * sc, .56 * sc);
+                    cel(c, CRYSTAL, Materials.BONE, STAR_WHITE, light, fade);
+                    f.at(s * .48 * sc, oy + bob - .08 * sc, oz + .14 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .5).scale(.48 * sc, .38 * sc, .12 * sc);
+                    cel(c, ARC, Materials.STEEL, 0xDCE3EE, light, fade);
+                }
+            }
+            case "cancer" -> {
+                // Big articulated coral-red crab carapace crest + huge snapping pincer claws with white inner blades.
+                double snap = .14 + .16 * Math.sin(age * .45);
+                // Crab carapace shield & stalked eyes.
+                POSE.origin(A[0], A[1] - .05 * sc, A[2] - .12 * sc).axes(f.r, f.u, f.f).scale(.42 * sc, .3 * sc, .24 * sc);
+                cel(c, OCT, Materials.STEEL, 0xDC5545, light, fade);
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .16 * sc, oy + bob + .2 * sc, oz - .02 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.06 * sc, .16 * sc, .06 * sc);
+                    cel(c, SLAB, Materials.STEEL, 0xC84232, light, fade);
+                    POSE.origin(B[0], B[1] + .1 * sc, B[2] + .03 * sc).scale(.065 * sc);
+                    cel(c, ORB, Materials.CELESTIAL, 0x1A1822, light, fade);
+                    // Giant outer coral-red pincer claw (upper curved shell + lower jaw + crisp white shear edge).
+                    f.at(s * .52 * sc, oy + bob + .02 * sc, oz + .1 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * (.38 + snap))
+                            .scale(.62 * sc, .44 * sc, .22 * sc);
+                    cel(c, ARC, Materials.STEEL, 0xE65C4A, light, fade);
+                    POSE.origin(B[0], B[1] - .08 * sc, B[2] + .06 * sc).axes(f.r, f.u, f.f).roll(s * (-.22 - snap))
+                            .scale(.54 * sc, .28 * sc, .18 * sc);
+                    cel(c, ARC, Materials.STEEL, 0xF5F6FA, light, fade);
+                    // Thick forearm shell cuff joining claw to carapace.
+                    POSE.origin(B[0] - s * .24 * sc, B[1] - .1 * sc, B[2] - .12 * sc).axes(f.r, f.u, f.f)
+                            .scale(.24 * sc, .18 * sc, .2 * sc);
+                    cel(c, OCT, Materials.STEEL, 0xB83C2E, light, fade);
+                }
+            }
+            case "virgo" -> {
+                // Twin orbiting golden chain rings + vertical drill cone.
+                for (int k = 0; k < 2; k++) {
+                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .12 + k * 1.1)
+                            .scale((.45 + k * .16) * sc, (.25 + k * .1) * sc, .45 * sc);
+                    glow(c, RING, k == 0 ? GOLD : core, .8f * fade);
+                }
+                f.dir(0, -1, 0, D);
+                POSE.origin(A[0], A[1] - .2 * sc, A[2]).aim(D[0], D[1], D[2]).roll(age * .4).scale(.22 * sc, .22 * sc, .65 * sc);
+                cel(c, CRYSTAL, mat, rgb, light, fade);
+            }
+            case "libra" -> {
+                // Floating brass balance beam with twin hanging pans.
+                double tilt = .22 * Math.sin(age * .18);
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(tilt).scale(1.1 * sc, .08 * sc, .08 * sc);
+                cel(c, SLAB, Materials.CELESTIAL, GOLD, light, fade);
+                for (int s = -1; s <= 1; s += 2) {
+                    double py = oy + bob - .28 * sc + s * Math.sin(tilt) * .45 * sc;
+                    f.at(s * .52 * sc, py, oz, B);
+                    POSE.origin(B[0], B[1], B[2]).aim(0, 1, 0).scale(.26 * sc, .26 * sc, .06 * sc);
+                    cel(c, OCT, mat, core, light, fade);
+                    glow(c, RING, GOLD, .75f * fade);
+                }
+            }
+            case "scorpio" -> {
+                // Arching segmented scorpion tail ending in a glowing stinger.
+                int segs = low ? 4 : 6;
+                for (int i = 0; i < segs; i++) {
+                    double t = i / (double) (segs - 1);
+                    double ang = t * 2.1 - .4;
+                    f.at(0, oy + bob - .3 * sc + Math.sin(ang) * .68 * sc, oz - Math.cos(ang) * .42 * sc, B);
+                    double sz = (.18 - .06 * t) * sc;
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(sz, sz, sz * 1.3);
+                    cel(c, OCT, mat, i == segs - 1 ? 0x8AC84A : rgb, light, fade);
+                }
+            }
+            case "sagittarius" -> {
+                // Curved golden archer's bow + nocked star arrow pointing forward.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(Math.PI / 2).scale(.68 * sc, .52 * sc, .16 * sc);
+                cel(c, ARC, Materials.CELESTIAL, GOLD, light, fade);
+                POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).scale(.09 * sc, .09 * sc, 1.05 * sc);
+                cel(c, LANCE, Materials.CELESTIAL, STAR_WHITE, light, fade);
+                glow(c, STAR, core, .85f * fade);
+            }
+            case "capricorn" -> {
+                // Recognizable horned goat butler silhouette: dark charcoal suit torso, white shirt V + gold tie,
+                // sculpted goat head + muzzle + sunglasses visor, and sweeping curved ribbed horns.
+                // Suit torso & shoulders.
+                POSE.origin(A[0], A[1] - .28 * sc, A[2]).axes(f.r, f.u, f.f).scale(.48 * sc, .54 * sc, .24 * sc);
+                cel(c, SLAB, Materials.EARTH, 0x262630, light, fade);
+                // Crisp white dress shirt front & dark tie.
+                POSE.origin(A[0], A[1] - .18 * sc, A[2] + .13 * sc).axes(f.r, f.u, f.f).scale(.16 * sc, .32 * sc, .04 * sc);
+                cel(c, SLAB, Materials.BONE, 0xF4F6FA, light, fade);
+                POSE.origin(A[0], A[1] - .22 * sc, A[2] + .155 * sc).axes(f.r, f.u, f.f).scale(.05 * sc, .26 * sc, .03 * sc);
+                cel(c, SLAB, Materials.CELESTIAL, GOLD, light, fade);
+                // Broad dark suit lapels / shoulders.
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .28 * sc, oy + bob - .05 * sc, oz + .05 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * -.22).scale(.18 * sc, .18 * sc, .26 * sc);
+                    cel(c, SLAB, Materials.EARTH, 0x343440, light, fade);
+                }
+                // Goat head & forward-jutting muzzle.
+                POSE.origin(A[0], A[1] + .24 * sc, A[2] + .02 * sc).axes(f.r, f.u, f.f).scale(.26 * sc, .26 * sc, .28 * sc);
+                cel(c, OCT, Materials.BONE, 0x4A3F36, light, fade);
+                POSE.origin(A[0], A[1] + .16 * sc, A[2] + .22 * sc).axes(f.r, f.u, f.f).scale(.16 * sc, .14 * sc, .24 * sc);
+                cel(c, OCT, Materials.BONE, 0x5E5044, light, fade);
+                // Dark butler sunglasses bar + tiny golden glint.
+                POSE.origin(A[0], A[1] + .28 * sc, A[2] + .24 * sc).axes(f.r, f.u, f.f).scale(.26 * sc, .075 * sc, .06 * sc);
+                cel(c, SLAB, Materials.STEEL, 0x111118, light, fade);
+                // Tall swept curved goat horns arching back & outward above the head.
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .24 * sc, oy + bob + .46 * sc, oz - .06 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .68).scale(.48 * sc, .38 * sc, .14 * sc);
+                    cel(c, ARC, Materials.BONE, 0xD8C6A2, light, fade);
+                }
+            }
+            case "gemini" -> {
+                // Twin mirrored diamond orbs orbiting one another.
+                for (int s = -1; s <= 1; s += 2) {
+                    double ang = age * .18 + (s < 0 ? 0 : Math.PI);
+                    f.at(Math.cos(ang) * .44 * sc, oy + bob + Math.sin(ang) * .12 * sc, oz + Math.sin(ang) * .25 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.22 * sc);
+                    cel(c, ORB, mat, s < 0 ? rgb : core, light, fade);
+                    glow(c, RING, STAR_WHITE, .7f * fade);
+                }
+            }
+            case "pisces" -> {
+                // Twin yin-yang fish crescents chasing in a circle.
+                for (int s = -1; s <= 1; s += 2) {
+                    double a = age * .2 + (s < 0 ? 0 : Math.PI);
+                    f.at(Math.cos(a) * .34 * sc, oy + bob + Math.sin(a) * .34 * sc, oz, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(a + Math.PI / 2).scale(.42 * sc, .28 * sc, .14 * sc);
+                    cel(c, ARC, Materials.WATER, s < 0 ? 0x3A90C0 : 0xD8F4FF, light, fade);
+                }
+            }
+            case "ophiuchus", "hydra" -> {
                 // Coiled multi-ring serpent body with flaring hood/fangs.
-                int heads = 3;
+                int heads = "hydra".equals(spirit) ? 3 : 1;
                 POSE.origin(A[0], A[1] - .15 * sc, A[2]).axes(f.r, f.u, f.f).roll(age * .1).scale(.45 * sc);
                 cel(c, RING, mat, rgb, light, fade);
                 for (int h = 0; h < heads; h++) {
@@ -245,6 +376,27 @@ public final class CelestialKeyShapes {
                 POSE.origin(B[0], B[1], B[2]).aim(f.f[0], f.f[1], f.f[2]).scale(.06 * sc, .06 * sc, .22 * sc);
                 cel(c, LANCE, Materials.EARTH, 0xFFA848, light, fade);
             }
+            case "lyra" -> {
+                // Golden winged harp with glowing vertical strings.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.48 * sc, .58 * sc, .12 * sc);
+                cel(c, RING, Materials.CELESTIAL, GOLD, light, fade);
+                for (int i = -1; i <= 1; i++) {
+                    f.at(i * .12 * sc, oy + bob, oz, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.025 * sc, .42 * sc, .025 * sc);
+                    glow(c, SLAB, core, .9f * fade);
+                }
+            }
+            case "horologium" -> {
+                // Grandfather clock silhouette with swinging pendulum.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.48 * sc, .9 * sc, .32 * sc);
+                cel(c, SLAB, Materials.EARTH, rgb, light, fade);
+                POSE.origin(A[0], A[1] + .22 * sc, A[2] + .18 * sc).axes(f.r, f.u, f.f).scale(.2 * sc, .2 * sc, .05 * sc);
+                cel(c, OCT, Materials.CELESTIAL, STAR_WHITE, light, fade);
+                double swing = Math.sin(age * .28) * .45;
+                POSE.origin(A[0] + Math.sin(swing) * .12 * sc, A[1] - .2 * sc, A[2] + .18 * sc)
+                        .axes(f.r, f.u, f.f).roll(swing).scale(.04 * sc, .28 * sc, .04 * sc);
+                glow(c, SLAB, GOLD, .9f * fade);
+            }
             case "crux" -> {
                 // Radiant four-pointed Southern Cross emblem.
                 POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.14 * sc, .95 * sc, .1 * sc);
@@ -252,6 +404,13 @@ public final class CelestialKeyShapes {
                 POSE.origin(A[0], A[1] + .15 * sc, A[2]).axes(f.r, f.u, f.f).scale(.68 * sc, .14 * sc, .1 * sc);
                 cel(c, SLAB, Materials.CELESTIAL, GOLD, light, fade);
                 glow(c, STAR, STAR_WHITE, .85f * fade);
+            }
+            case "pyxis" -> {
+                // Floating brass compass rose with spinning red needle.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.46 * sc, .46 * sc, .08 * sc);
+                cel(c, RING, Materials.CELESTIAL, GOLD, light, fade);
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .25).scale(.11 * sc, .62 * sc, .07 * sc);
+                cel(c, BLADE, Materials.STEEL, 0xFF6060, light, fade);
             }
             case "caelum" -> {
                 // Geometric winged celestial cannon / prism blade.
@@ -395,6 +554,36 @@ public final class CelestialKeyShapes {
                 cel(c, CRYSTAL, Materials.CELESTIAL, rgb, light, fade);
                 POSE.origin(A[0], A[1] + .06 * sc, A[2] + .18 * sc).scale(.14 * sc);
                 cel(c, ORB, Materials.CELESTIAL, NIGHT, light, fade);
+            }
+            case "leo" -> {
+                // Step 4.8: the Lion. A golden mane of blades around a pale face, a star on the brow.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.34 * sc, .36 * sc, .3 * sc);
+                cel(c, OCT, Materials.BEAST, 0xF2E2C0, light, fade);
+                for (int i = 0; i < 10; i++) {
+                    double t = i * TAU / 10 + age * .01;
+                    f.at(Math.cos(t) * .3 * sc, oy + bob + Math.sin(t) * .3 * sc, oz - .06 * sc, B);
+                    f.dir(Math.cos(t), Math.sin(t), -.1, D);
+                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.1 * sc, .1 * sc, .34 * sc);
+                    cel(c, CRYSTAL, Materials.CELESTIAL, i % 2 == 0 ? 0xE8A63A : GOLD, light, fade);
+                }
+                POSE.origin(A[0], A[1] + .2 * sc, A[2] + .18 * sc).axes(f.r, f.u, f.f).roll(age * .08).scale(.12 * sc);
+                glow(c, STAR, STAR_WHITE, .85f * fade);
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.62 * sc);
+                glow(c, RING, rgb, .45f * fade);
+            }
+            case "aries" -> {
+                // Step 4.8: the Ram. A soft pink fleece cloud with two curled horns.
+                for (int i = 0; i < 6; i++) {
+                    double t = i * TAU / 6 + age * .02;
+                    f.at(Math.cos(t) * .2 * sc, oy + bob + Math.sin(t) * .14 * sc, oz, B);
+                    POSE.origin(B[0], B[1], B[2]).scale(.22 * sc);
+                    cel(c, ORB, Materials.CELESTIAL, 0xF8C8DC, light, fade);
+                }
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .26 * sc, oy + bob + .16 * sc, oz + .06 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .9).scale(.24 * sc, .24 * sc, .14 * sc);
+                    cel(c, ARC, Materials.BONE, 0xEADBC4, light, fade);
+                }
             }
             default -> {
                 POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .15).scale(.45 * sc);

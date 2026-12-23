@@ -465,17 +465,11 @@ final class AutoBench {
             // No early return: budgets, menus and catalogs still have to run and pass.
         }
 
-        // The sixteen Starlight spirits: "bodies" shows them summoned, "spells" inside their key spells.
-        String starlight = System.getenv("FC_BENCH_STARLIGHT");
-        if (starlight != null && !starlight.isBlank()) {
-            if (starlight.contains("bodies")) spiritJobs(root);
-            if (starlight.contains("spells")) {
-                Predicate<MoveDef> keys = move -> {
-                    var spec = com.arcaneguilds.magic.client.fx.CelestialKeyShapes.SPECS.get(move.id().toString());
-                    return spec != null && com.arcaneguilds.magic.client.fx.StarlightFx.id(spec.spirit()) >= 0;
-                };
-                jobs.add(new Job("starlight-spells", "side", () -> LookBench.catalog(root.resolve("starlight-spells"), keys)));
-            }
+        // Only the Celestial spirits' bodies and canon behaviours.
+        if ("1".equals(System.getenv("FC_BENCH_STARLIGHT"))) {
+            // The first scene of a run resets the page it was asked for, so a plain one goes first.
+            jobs.add(new Job("warm-up", "hero", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("warm-up"))));
+            spiritJobs(root);
             return;
         }
 
