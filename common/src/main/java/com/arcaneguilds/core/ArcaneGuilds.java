@@ -51,6 +51,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
+        com.arcaneguilds.quest.WildMobs.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
         com.arcaneguilds.world.edolas.boss.BossRegistry.attributes();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.attributes();
@@ -89,6 +90,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.SlowBuild::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.quest.WildMobs::tick);
         // the Sky Bank: no hostile mobs spawn on its island
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, level, x, y, z, type, spawner) ->
                 com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)

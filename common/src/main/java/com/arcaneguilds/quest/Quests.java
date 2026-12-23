@@ -104,6 +104,7 @@ public final class Quests {
         Seasons.init();                                                // step 4.14
         Arena.init();
         QuestWorld.init();
+        WildLands.init();
         MagicCup.init();
         PlayerRequests.init();
         FaceCountdown.init();                                          // step 4.15
@@ -791,7 +792,7 @@ public final class Quests {
                 if (com.arcaneguilds.core.launch.WeeklyBounty.isDoneThisWeek(p)) advance(p, q, at, t.need());
             }
             case REACH -> {
-                var place = QuestPlaces.of(p.server).get(t.target());
+                var place = QuestPlaces.near(p, t.target());
                 if (place == null || QuestPlaces.inside(place, p)) advance(p, q, at, t.need());
             }
             // The tutorial does without people nobody has placed, and its practice target rises here.
@@ -824,7 +825,7 @@ public final class Quests {
             return;
         }
         BlockPos at = p.blockPosition();
-        var place = QuestPlaces.of(p.server).get(t.at());
+        var place = QuestPlaces.near(p, t.at());
         if (place != null) {
             if (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), PLACE_WAKE)) return;
             at = place.pos();
@@ -1092,7 +1093,7 @@ public final class Quests {
             hud.putInt("step", at + 1);
             hud.putInt("steps", q.tasks().size());
         }
-        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        var where = QuestPlaces.near(p, targetPlace(q, at));
         if (where != null) {           // step 4.11: the HUD arrow and the map pin point here
             hud.putString("tdim", where.dimension().location().toString());
             hud.putInt("tx", where.pos().getX());
@@ -1126,7 +1127,7 @@ public final class Quests {
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return null;
         int at = current(q, log.getCompound("active").getIntArray(id));
-        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        var where = QuestPlaces.near(p, targetPlace(q, at));
         if (where == null || !p.level().dimension().equals(where.dimension())) return null;
         return where.pos();
     }
