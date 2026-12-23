@@ -35,14 +35,14 @@ class EvenSchoolsTest {
             var report = reports.get(idx);
             String label = "L50 P" + p;
 
-            // Target 1 (non-Slayer average: goal 42-58%; guard with noise margin around achieved 34-61%)
+            // Target 1 (non-Slayer average: goal 42-58%; guard with noise margin around achieved 38-61%)
             // Target 2 (Slayer average: goal 50-65%; guard with noise margin around achieved 42-66%)
             for (var s : report.schools()) {
                 if (isSlayer(catalog, s.school())) {
-                    assertTrue(s.avgWinRate() >= 0.40 && s.avgWinRate() <= 0.67,
+                    assertTrue(s.avgWinRate() >= 0.41 && s.avgWinRate() <= 0.66,
                             String.format(Locale.ROOT, "%s %s Slayer avg %.1f%% out of bounds", label, s.school(), 100 * s.avgWinRate()));
                 } else {
-                    assertTrue(s.avgWinRate() >= 0.32 && s.avgWinRate() <= 0.65,
+                    assertTrue(s.avgWinRate() >= 0.36 && s.avgWinRate() <= 0.63,
                             String.format(Locale.ROOT, "%s %s non-Slayer avg %.1f%% out of bounds", label, s.school(), 100 * s.avgWinRate()));
                 }
                 // Target 3 (best loadout goal <= 75%; documented in even-everything.md why best-4 stays higher)
@@ -58,7 +58,7 @@ class EvenSchoolsTest {
             // Target 5 (no single fight at even level collapses to 0%; eating counters sit near 7-14%)
             for (var m : report.matchups()) {
                 double min = Math.min(m.aWins(), m.bWins()) / (double) Math.max(1, m.aWins() + m.bWins() + m.draws());
-                assertTrue(min >= 0.04,
+                assertTrue(min >= 0.06,
                         String.format(Locale.ROOT, "%s %s v %s collapsed to %.1f%%", label, m.a(), m.b(), 100 * min));
             }
         }

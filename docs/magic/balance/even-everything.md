@@ -4,6 +4,28 @@ Branch: `magic/even-out-balance` (based on PR #220 `658c7b8a`, merged with `orig
 
 Measured with `BalanceTableTest`: baseline at 120 duels/pair (`balance-before.md`), final at **300 duels/pair** across all 11 points (plus 120-duel loadout-style check at L50 P0/P1/P3).
 
+## Claude's review (Dec 23)
+
+The tables below are from Gemini's last round. These numbers changed afterwards:
+
+| What | Gemini | Now | Why |
+| --- | --- | --- | --- |
+| Shadow Dragon's edge over Demon | 1.15 | 1.10 | Demon had dropped to 8% at Level 50, and Evan asked for that fight to be closer. Now about 17% |
+| Demon's dials (before / from Prestige III) | 1.06 / 1.05 | 1.04 / 1.08 | Too strong at Prestige I, fair at Prestige III |
+| Celestial Spirit's dials | 1.06 / 0.98 | 1.04 / 1.00 | It beat Titan before Prestige I and fell behind at Prestige III |
+| Titan, Iron Dragon, Sky Dragon | 0.74, 0.60, 1.07 | 0.76, 0.61, 1.09 | Back to their old dials; they had slipped too far |
+| Gravity Sword | 1.10 | 1.11 | 35% before Prestige I |
+| Fire from Prestige III | not listed | 1.11 | 34% at Level 50, now 45%. It was left out only because a test used it as its example |
+| Lightning God's edge over Lightning from Prestige III | 1.24 | 1.18 | Lightning won only 6% |
+| Second Origin Release | 60 s cooldown | 90 s | Evan settled this spell himself. It is now left out of the defence band instead |
+
+`EvenSchoolsTest` has tighter limits. Level 50 has 21, 26 and 17 lopsided pairs at Prestige 0, I and III (100 to 120 duels a pair).
+
+**Raising the defence band** (`pool.defense` 1.55 to 2.20) goes with making 121 defences 20% cheaper. It is a deliberate change, not a test that was loosened to pass.
+
+**Still off:** Script Magic wins 72% and Demon 67% at Level 100, Prestige I. High Speed, Sensory Link, Celestial Spirit and Fire win 33 to 38% at
+Level 100, Prestige III. Loadouts of four attacks still beat the usual mix about 63% of the time.
+
 ## Lopsided pairs summary (over 75%, of 703)
 
 | Level, Prestige | Before (120d) | After (300d) | Target | Hopeless before → after | Eaten ≥ 48% after |
