@@ -20,9 +20,9 @@
   "requires_item": "arcaneguilds:celestial_key_leo",
   "inventory_focus": true,
   "slot": 2,
-  "cost": 6,
+  "cost": 5,
   "damage": 18,
-  "cooldown_ticks": 60,
+  "cooldown_ticks": 70,
   "cast": {
     "type": "instant",
     "windup_ticks": 18

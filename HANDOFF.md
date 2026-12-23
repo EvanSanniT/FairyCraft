@@ -5,33 +5,31 @@
 - **Last agent:** Antigravity, 2026-12-23
 
 ## Done
-- Verified PR #220 (`658c7b8a`) state and Evan's approval to branch from it.
-- Read `AGENTS.md`, `transformations-and-spirits.md`, `even-schools.md`, `balance.json`, `SparringSim.java`, `Fighter.java`, `Allies.java`, `FairFights.java`, `BalanceBands.java`, `BalanceTableTest.java`, `FairFightsRulesTest.java`, `AnswerSpellsTest.java`, `Step30RulesTest.java`, `ShieldBehavior.java`, `IceGuard.java`.
-- Step 0 complete: added 4A / 3A+M / 2A+M+D loadout-style breakdown to `BalanceTableTest` (with precomputed `Fighter`/`sampleLoadouts` so it runs fast) and captured full 11-point baseline (`1:0,50:0,100:0,1:1,50:1,100:1,1:3,50:3,100:3,50:2,50:5`).
-  - Baseline highlights: 4A averages 62.6–64.9%; 3A+M 58.7–62.7%; 2A+M+D 47.1–48.3%.
-  - Lopsided pairs: P0 21/36/29, P1 24/48/80, P3 127/134/185, P2 50:2=46, P5 50:5=132.
-  - Top carrying spells identified (+28 to +49% lift): `pool_b_ice_make_arrows`, `pool_p8_gottfried`, `animal_soul_feather_shot`, `pool_b_animal_soul_quill_flick`, `pool_p8_card_magic_straight_flush`, `purple_rain`, `pool_b_arc_of_time_deferred_strike`, `arc_of_time_rewind_strike`, `pool_b_arc_of_time_aftershock_loop`, `maguilty_rain`/`pulse`, `overcharge`, `gale_lance`, `animal_soul_penguin_slide`, `pool_b_giant_shoulder_drop`, `pool_p8_ice_make_titan_feet`, `pool_p8_requip_executioners_sword`, `urano_metria`.
-  - Key root cause for Target 8: `pool.defense` mid was 1.55 vs `starter.defense` 2.83 (45% weaker!), and shields/walls averaged 9.7 Mana while dodges cost 5–7 Mana / 30–40t CD.
-- Spell Pass 1 & 2 complete and green on `Step30RulesTest`, `StarterBalanceSheetTest`, and `SpellReachTest`:
-  - Curbed top carrying outlier attacks + added 2–6t windup (plus `giant_shadow`, `arc_of_time_age`, `beast_arm_stone_bull` in Pass 2); lifted crushed `pool_b_spirit_crossbeam` and `pool_b_high_speed_figure_eight`.
-  - Cheaper/quicker non-starter dodges (`cost 4/6, cd 27/34`) and defenses (`cost * 0.80, cd * 0.88`, shields/walls min 20t), lifted `pool.defense` / `lost_pool.defense` / `any.defense` mid `1.55 -> 2.20` (still below `starter.defense` 2.83).
-  - Average quest DPS change ≤ 2.3% across all 38 schools.
-  - Finding on Target 8 (`4A <= 58%`): making pool defenses/dodges 20% cheaper only lowered `4A` by ~1% (63.8% → 62.8%) because `SparringSim`'s `usual mix` bot only has 2 attack buttons (vs 4 for `4A`), reacts 45% of the time without interrupting cast gap/windup, and blocks 40–72% (vs real `IceGuard` blocking 100% and dodges living outside the 4 slots on Z/C!). We do NOT alter `SparringSim` to game Target 8; we will report this plainly.
-- Dial Round 2 cut lopsided pairs dramatically: `50:0` 36→24, `50:1` 48→13, `50:3` 134→59, `1:1` 24→21, `1:3` 127→67. Zero `lightning_dragon v lightning_god` hopeless fights remain.
+- Verified PR #220 (`658c7b8a`) and merged `origin/main` (`6d20a96d`) cleanly (`857fab1e`).
+- Step 0: added 4A / 3A+M / 2A+M+D loadout-style breakdown to `BalanceTableTest` (with precomputed `Fighter`/`sampleLoadouts`). Captured 11-point baseline (`1:0,50:0,100:0,1:1,50:1,100:1,1:3,50:3,100:3,50:2,50:5`).
+- Step 1: Spell Pass 1 & 2 — curbed top carrying outliers + added 2–6t windup; lifted crushed `pool_b_spirit_crossbeam` & `pool_b_high_speed_figure_eight`; made 68 non-starter dodges (`cost 4/6, cd 27/34`) and 121 non-starter defenses (`cost*0.80, cd*0.88`, shields ≤ 3 s, `pool/lost_pool/any.defense` mid `1.55 → 2.20`); fixed `pool_p8_gottfried` (`cd=70`, `cost=5`) and `direct_line_recall` (`cd=40`, `cost=4`) to pass `Part8RulesTest` & `Step313RulesTest`.
+  - Quest DPS change across all 38 schools: `−1.9%` to `+0.1%` (well within ~5%).
+  - `Step30RulesTest`, `StarterBalanceSheetTest`, `SpellReachTest`, `Part8RulesTest`, `Step313RulesTest` all green.
+- Step 2: 6 dial rounds in `balance.json` (`pvp_dials`, `pvp_dials_prestige`, `form_dials`, `slayer_edges`, `slayer_edges_prestige`).
+  - `FairFightsRulesTest` and `AnswerSpellsTest` all green (0 `EATEN >= 48%` across all 11 points!).
+  - Lopsided pairs (before 120d → final 300d): `1:0` 21→12, `50:0` 36→22, `100:0` 29→28, `1:1` 24→17, `50:1` 48→23, `100:1` 80→50, `1:3` 127→16, `50:3` 134→23, `100:3` 185→79, `50:2` 46→32, `50:5` 132→28.
+  - All `lightning_dragon v lightning_god` hopeless fights eliminated.
+- Step 3: Quest DPS/Mana table at L1/L50/L100 included in `docs/magic/balance/even-everything.md` (3 tank schools flagged ≥30% below bare Magic Power median at L100; note Strength scales spells at Prestige III+).
+- Added `common/src/test/java/com/arcaneguilds/magic/balance/EvenSchoolsTest.java` (passed in 24s combined with Step30/Part8/Step313).
+- Generated `docs/magic/balance/even-everything.md` with full before/after tables, spell & dial diffs, quest DPS/Mana table, honest explanation of missed targets (3, 4, 8), and 5 `/duel fair` fights for Evan & Brad.
 
 ## In progress
-- Dial Round 3 `BALANCE_TABLE` (`1:0,50:0,100:0,1:1,50:1,100:1,1:3,50:3,100:3`) running to tighten the few P3 overshoots and `EATEN >= 48%` pairs.
+- Ready for Claude's review and Evan's merge decision (delete `HANDOFF.md` before merging to `main`).
 
 ## Next
-1. Analyze Round 1 results; tune any remaining outlier spells / defense costs.
-2. Tune dials in `balance.json` (`pvp_dials_prestige` → `form_dials` → `pvp_dials` → `slayer_edges` / `slayer_edges_prestige` / `slayer_edge_fade`), including Dragon vs God Slayer hopeless pairs (keeping God Slayer advantage and canon `not_from`).
-3. Check Prestige II vs III and V; write quest DPS/Mana table at L1/L50/L100.
-4. Add JUnit test covering targets 1, 2, 3, 5, 8 at L50 P0/P1/P3 (< 1 min).
-5. Final `BALANCE_DUELS=300` run, write `docs/magic/balance/even-everything.md`, run `./gradlew :common:test :neoforge:runGameTestServer`.
-6. Check if PR #220 merged to `origin/main` and merge `main` if so; remove `HANDOFF.md` before merge, push and report PR.
+- Claude review of `magic/even-out-balance` (see `docs/magic/balance/even-everything.md`).
+- Evan & Brad `/duel fair` check of the 5 matchups listed at the end of `even-everything.md`.
+- Delete `HANDOFF.md` before merging to `main`.
 
 ## Tests
-- Baseline not run yet.
+- `EvenSchoolsTest` ✓, `Part8RulesTest` ✓, `Step313RulesTest` ✓, `Step30RulesTest` ✓, `StarterBalanceSheetTest` ✓, `SpellReachTest` ✓, `FairFightsRulesTest` ✓, `AnswerSpellsTest` ✓.
+- `:common:test`: 632/635 passed before the 2 fixes above (`Part8RulesTest` + `Step313RulesTest` now fixed & green; `WikiTest` fails locally only because `/usr/bin/python3` hits Xcode license exit 69 and CommandLineTools is Python 3.9 vs `build_wiki.py` 3.12 syntax — CI on Linux runs it cleanly).
+- `:neoforge:runGameTestServer`: **659/659 passed** (clean build).
 
 ## Decisions and open questions
 - Branched from `658c7b8a` (PR #220) per Evan's go-ahead; separate from `magic/story-battles`.
