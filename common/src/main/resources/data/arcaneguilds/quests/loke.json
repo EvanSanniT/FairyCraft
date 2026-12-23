@@ -27,7 +27,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37500
+        "jewel": 21000
       }
     },
     {
@@ -64,7 +64,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500,
+        "jewel": 30500,
         "cache": "rare"
       }
     },
@@ -101,7 +101,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 23500
       }
     },
     {
@@ -131,7 +131,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 23000
       }
     },
     {
@@ -165,7 +165,7 @@
         }
       ],
       "rewards": {
-        "jewel": 41000,
+        "jewel": 36000,
         "cache": "epic",
         "item_satchel": "epic",
         "scrolls": [
@@ -195,7 +195,7 @@
         }
       ],
       "rewards": {
-        "jewel": 39000,
+        "jewel": 21000,
         "title": "Friend of the Spirits",
         "flags": [
           "arc_loke_done"

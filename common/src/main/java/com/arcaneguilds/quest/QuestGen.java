@@ -135,7 +135,7 @@ public final class QuestGen {
                 summary = "A rogue mage is terrorising the " + client + ". Settle it in a duel.";
             }
         }
-        int jewel = QuestRating.pay(rating);
+        int extra = 0;
         switch (twist) {
             case ELITE -> {
                 tasks.add(boss(job == Job.DUEL ? "minecraft:evoker" : monster, "Elite " + (job == Job.DUEL ? mage.name()
@@ -149,7 +149,7 @@ public final class QuestGen {
                 summary += " A rival mage wants the job too.";
             }
             case LACRIMA -> {
-                jewel += 6_000;
+                extra = 6_000;
                 summary += " A stolen lacrima is in the mix: the client pays extra to get it back.";
             }
             default -> {}
@@ -159,7 +159,15 @@ public final class QuestGen {
         q.addProperty("done", "Contract complete. The " + client + " sends thanks, and your pay.");
         q.add("tasks", tasks);
         var rewards = new JsonObject();
-        rewards.addProperty("jewel", jewel);
+        var work = new java.util.ArrayList<Double>();
+        for (var t : tasks) {
+            var task = t.getAsJsonObject();
+            work.add(QuestPay.effort(QuestCatalog.TaskType.of(task.get("type").getAsString()),
+                    QuestCatalog.Role.of(task.has("role") ? task.get("role").getAsString() : ""),
+                    task.has("count") ? task.get("count").getAsInt() : 1));
+        }
+        rewards.addProperty("jewel", Math.min(QuestRating.PAY_MAX,
+                QuestPay.jewel(rating, QuestPay.effort(work, 1)) + extra));
         q.add("rewards", rewards);
         return q;
     }

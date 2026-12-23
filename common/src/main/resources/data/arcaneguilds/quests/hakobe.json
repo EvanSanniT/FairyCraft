@@ -24,7 +24,7 @@
         }
       ],
       "rewards": {
-        "jewel": 20500
+        "jewel": 20000
       }
     },
     {
@@ -49,7 +49,7 @@
         }
       ],
       "rewards": {
-        "jewel": 20000,
+        "jewel": 21500,
         "items": [
           {
             "id": "minecraft:leather_boots",
@@ -98,7 +98,7 @@
         }
       ],
       "rewards": {
-        "jewel": 22000
+        "jewel": 24000
       }
     },
     {
@@ -133,7 +133,7 @@
         }
       ],
       "rewards": {
-        "jewel": 23500,
+        "jewel": 24000,
         "cache": "common"
       }
     },
@@ -165,7 +165,7 @@
         }
       ],
       "rewards": {
-        "jewel": 26000,
+        "jewel": 27000,
         "cache": "common"
       }
     },
@@ -202,7 +202,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28500,
+        "jewel": 32000,
         "cache": "uncommon",
         "item_satchel": "uncommon",
         "cosmetics": [
@@ -234,7 +234,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000
+        "jewel": 20000
       }
     }
   ]

@@ -121,7 +121,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     public record Item(String id, int count) {}
 
     /**
-     * One quest. {@code size} weighs its share of the chapter's XP (a boss quest is bigger). {@code x, y} place its
+     * One quest. {@code size} is what a season's marks count; pay and XP follow {@link QuestPay}. {@code x, y} place its
      * node on the chapter's map in the Quest Book.
      */
     public record Quest(String id, String chapter, String title, String summary, String giver, String turnIn,

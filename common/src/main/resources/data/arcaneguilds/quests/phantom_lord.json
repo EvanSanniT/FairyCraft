@@ -41,7 +41,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000
+        "jewel": 26000
       }
     },
     {
@@ -76,7 +76,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37000,
+        "jewel": 26000,
         "cache": "uncommon"
       }
     },
@@ -107,7 +107,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37500,
+        "jewel": 23000,
         "cache": "rare"
       }
     },
@@ -140,7 +140,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 30000
       }
     },
     {
@@ -172,7 +172,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 30000
       }
     },
     {
@@ -204,7 +204,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000,
+        "jewel": 30000,
         "cache": "rare"
       }
     },
@@ -237,7 +237,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500
+        "jewel": 30000
       }
     },
     {
@@ -290,7 +290,7 @@
         }
       ],
       "rewards": {
-        "jewel": 41000,
+        "jewel": 38000,
         "cache": "epic",
         "item_satchel": "epic",
         "scrolls": [
@@ -321,7 +321,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500,
+        "jewel": 22500,
         "title": "Guild Defender",
         "flags": [
           "arc_phantom_lord_done"

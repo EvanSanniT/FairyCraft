@@ -37,7 +37,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500
+        "jewel": 26000
       }
     },
     {
@@ -72,7 +72,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500,
+        "jewel": 26000,
         "cache": "rare"
       }
     },
@@ -105,7 +105,7 @@
         }
       ],
       "rewards": {
-        "jewel": 39000,
+        "jewel": 30000,
         "cache": "rare"
       }
     },
@@ -138,7 +138,7 @@
         }
       ],
       "rewards": {
-        "jewel": 40000
+        "jewel": 30000
       }
     },
     {
@@ -175,7 +175,7 @@
         }
       ],
       "rewards": {
-        "jewel": 40000,
+        "jewel": 30500,
         "cache": "rare"
       }
     },
@@ -220,7 +220,7 @@
         }
       ],
       "rewards": {
-        "jewel": 40000
+        "jewel": 31500
       }
     },
     {
@@ -254,7 +254,7 @@
         }
       ],
       "rewards": {
-        "jewel": 42000,
+        "jewel": 36500,
         "cache": "epic",
         "item_satchel": "epic",
         "scrolls": [
@@ -284,7 +284,7 @@
         }
       ],
       "rewards": {
-        "jewel": 40500,
+        "jewel": 21000,
         "title": "Tower Survivor",
         "flags": [
           "arc_tower_of_heaven_done"

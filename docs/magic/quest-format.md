@@ -32,7 +32,7 @@ Quests are data: no code is needed for a new chapter. This is the format Gemini 
 | `turn_in` | The person who takes it in (defaults to the giver). If empty, it finishes by itself when the last task is done. |
 | `requires` | Quests that must be done first: a short id for this chapter, or a full id. |
 | `rating` | Defaults to the chapter's rating. Players more than 10% under it are warned first, and can confirm by talking again. |
-| `size` | Its share of the chapter's story XP (1 normal, 2 big, 3 boss). Story quests split 55% of the chapter's budget by size. |
+| `size` | 1 normal, 2 big, 3 boss, 4 a finale. Season marks count it, and a finale pays the most. |
 | `start`, `done` | What the giver says on start, and what the turn-in person says at the end. |
 | `x`, `y` | Its node on the chapter's map in the Quest Book (small grid units). |
 | `tasks` | Done in order: only the first unfinished task is live. |
@@ -67,8 +67,8 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 
 | Field | Meaning |
 |---|---|
-| `xp` | Optional. Leave it out for story quests: their XP comes from the chapter budget. Other quests default to a quarter of a level per size at their rating. |
-| `jewel` | Jewel, paid into Jewel Economy's bank (the mage wallet without that mod). 100 J is worth 1 US dollar and every quest pays **20,000 to 50,000** (Brad, Dec 21 2026; checked by `QuestPaceTest`). Harder quests pay more. Tutorial lessons pay nothing until the last one, which pays 50,000. |
+| `xp` | Optional. Leave it out for story quests: 55% of the chapter's budget is split by how hard each quest is. Other quests default to an eighth of a level per point of effort at their rating. |
+| `jewel` | Jewel, paid into Jewel Economy's bank (the mage wallet without that mod). 100 J is worth 1 US dollar and every quest pays **20,000 to 50,000** (Brad, Dec 21 2026; checked by `QuestPaceTest`). Don't pick a number: run `python3 tools/data/quest_pay.py`, which sets it from the tasks and the rating (Evan, Dec 23 2026: easy quests must not pay like hard ones). Errands pay least, then gathering and crafting, hunting, mini-bosses, bosses (`QuestPay`). Tutorial lessons pay nothing until the last one, which pays 50,000. |
 | `cache` | An armour cache: `common` to `legendary`. |
 | `item_satchel` | A Magic Item Satchel (step 4.9): `common` to `legendary`. Opening it adds an item from the player's own magic. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |

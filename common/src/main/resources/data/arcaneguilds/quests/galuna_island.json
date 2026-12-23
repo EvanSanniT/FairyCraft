@@ -33,7 +33,7 @@
         }
       ],
       "rewards": {
-        "jewel": 34500
+        "jewel": 22500
       }
     },
     {
@@ -76,7 +76,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35000
+        "jewel": 30000
       }
     },
     {
@@ -123,7 +123,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35500,
+        "jewel": 31000,
         "cache": "uncommon"
       }
     },
@@ -166,7 +166,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000,
+        "jewel": 30500,
         "cache": "rare"
       }
     },
@@ -225,7 +225,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000
+        "jewel": 32000
       }
     },
     {
@@ -258,7 +258,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500,
+        "jewel": 35000,
         "cache": "rare",
         "item_satchel": "rare",
         "scrolls": [
@@ -293,7 +293,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37000,
+        "jewel": 21000,
         "title": "Moon Breaker",
         "flags": [
           "arc_galuna_done"

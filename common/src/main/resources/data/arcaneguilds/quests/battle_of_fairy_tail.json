@@ -29,7 +29,7 @@
         }
       ],
       "rewards": {
-        "jewel": 40000
+        "jewel": 22500
       }
     },
     {
@@ -73,7 +73,7 @@
         }
       ],
       "rewards": {
-        "jewel": 40000
+        "jewel": 32000
       }
     },
     {
@@ -110,7 +110,7 @@
         }
       ],
       "rewards": {
-        "jewel": 41000,
+        "jewel": 31000,
         "cache": "rare"
       }
     },
@@ -143,7 +143,7 @@
         }
       ],
       "rewards": {
-        "jewel": 41000
+        "jewel": 30500
       }
     },
     {
@@ -180,7 +180,7 @@
         }
       ],
       "rewards": {
-        "jewel": 41000,
+        "jewel": 31000,
         "cache": "rare"
       }
     },
@@ -206,7 +206,7 @@
         }
       ],
       "rewards": {
-        "jewel": 41500,
+        "jewel": 22500,
         "cache": "epic"
       }
     },
@@ -247,7 +247,7 @@
         }
       ],
       "rewards": {
-        "jewel": 44000,
+        "jewel": 37000,
         "cache": "legendary",
         "item_satchel": "legendary",
         "scrolls": [
@@ -277,7 +277,7 @@
         }
       ],
       "rewards": {
-        "jewel": 42000,
+        "jewel": 21000,
         "title": "Magnolia's Shield",
         "flags": [
           "arc_battle_of_fairy_tail_done"

@@ -33,7 +33,7 @@
         }
       ],
       "rewards": {
-        "jewel": 32000
+        "jewel": 21000
       }
     },
     {
@@ -74,7 +74,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33000,
+        "jewel": 30000,
         "cache": "uncommon"
       }
     },
@@ -119,7 +119,7 @@
         }
       ],
       "rewards": {
-        "jewel": 34000,
+        "jewel": 30000,
         "blueprints": [
           "magic_mobile"
         ],
@@ -155,7 +155,7 @@
         }
       ],
       "rewards": {
-        "jewel": 34000,
+        "jewel": 24500,
         "cache": "common"
       }
     },
@@ -188,7 +188,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35500,
+        "jewel": 29000,
         "cache": "rare"
       }
     },
@@ -233,7 +233,7 @@
         }
       ],
       "rewards": {
-        "jewel": 34500
+        "jewel": 30000
       }
     },
     {
@@ -271,7 +271,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37500,
+        "jewel": 35000,
         "cache": "rare",
         "item_satchel": "rare",
         "scrolls": [
@@ -301,7 +301,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35000,
+        "jewel": 20500,
         "title": "Flute Breaker",
         "flags": [
           "arc_eisenwald_done"

@@ -70,7 +70,7 @@
         }
       ],
       "rewards": {
-        "jewel": 25500,
+        "jewel": 22500,
         "blueprints": [
           "magic_bike",
           "spark_engine"
@@ -112,7 +112,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28500,
+        "jewel": 24000,
         "cache": "uncommon"
       }
     },
@@ -152,7 +152,7 @@
         }
       ],
       "rewards": {
-        "jewel": 31000,
+        "jewel": 24500,
         "item_satchel": "rare"
       }
     },
@@ -195,7 +195,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33500,
+        "jewel": 34500,
         "cache": "rare",
         "item_satchel": "epic"
       }

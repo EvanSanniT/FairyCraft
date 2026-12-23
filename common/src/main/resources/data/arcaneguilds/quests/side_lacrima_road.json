@@ -26,7 +26,7 @@
         }
       ],
       "rewards": {
-        "jewel": 22000
+        "jewel": 25000
       }
     },
     {
@@ -87,7 +87,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28500,
+        "jewel": 36000,
         "cache": "rare"
       },
       "requires": [
