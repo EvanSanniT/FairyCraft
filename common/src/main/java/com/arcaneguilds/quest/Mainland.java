@@ -22,6 +22,7 @@ import org.slf4j.Logger;
 import java.io.IOException;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
@@ -35,8 +36,8 @@ public final class Mainland {
 
     private static final Logger LOG = LogUtils.getLogger();
     private static final int SEA = 62;
-    /** Where it is: the drawing's own numbers, see make_mainland.py. */
-    record Shape(int half, String[] kinds, int beach, int road, int edge, int pad, byte[] heights, byte[] codes, Map<String, int[]> land, Map<String, int[]> sea) {
+    /** The drawing: its numbers are make_mainland.py's. */
+    public record Shape(int half, String[] kinds, int beach, int road, int edge, int pad, byte[] heights, byte[] codes, Map<String, int[]> land, Map<String, int[]> sea) {
         /** The top block's height at a column, or 0 where the world stays as it is. */
         int height(int x, int z) {
             return inside(x, z) ? heights[x + half + (z + half) * half * 2] & 255 : 0;
@@ -100,7 +101,7 @@ public final class Mainland {
     private static final Block[] ROAD = {Blocks.STONE_BRICKS, Blocks.POLISHED_ANDESITE, Blocks.ANDESITE, Blocks.STONE_BRICKS, Blocks.SMOOTH_STONE}, EDGE = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS};
 
     /** Fills one chunk's open water. The chunk's light is worked out afresh the next time it loads. */
-    static void fill(ServerLevel level, LevelChunk chunk, Shape s) {
+    public static void fill(ServerLevel level, LevelChunk chunk, Shape s) {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         var raised = new WildLands.Country[16];
         boolean any = false;
@@ -139,6 +140,15 @@ public final class Mainland {
         chunk.initializeLightSources();
         chunk.setLightCorrect(false);
         chunk.setUnsaved(true);
+    }
+
+    /** Whether a block is the mainland's own ground where it was raised, not something built on it since. */
+    static boolean earth(ServerLevel level, BlockPos p, BlockState s) {
+        var shape = shape(level.getServer().getResourceManager());
+        if (shape == null || p.getY() > shape.height(p.getX(), p.getZ())) return false;
+        int code = shape.code(p.getX(), p.getZ()), plain = code >= shape.pad ? code - shape.pad : code;
+        var land = plain > 0 && plain < shape.kinds.length ? WildLands.country(level, shape.kinds[plain]) : null;
+        return land != null && (s == land.soil() || List.of(land.ground()).contains(s) || List.of(land.rock()).contains(s));
     }
 
     /** Whether a column is open water with nothing built in it or over it, up to where the land would reach. */

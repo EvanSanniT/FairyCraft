@@ -79,7 +79,7 @@ public class WildBandit extends Monster implements RangedAttackMob {
     }
 
     /** Makes it this kind of bandit, with the weapon and the strength for it. */
-    void become(Role role) {
+    public void become(Role role) {
         entityData.set(ROLE, role.ordinal());
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(role.health);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(role.damage);
