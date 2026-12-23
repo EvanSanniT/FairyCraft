@@ -48,6 +48,30 @@ public final class QuestPlaces extends SavedData {
     /** Step 4.11: where quest givers stand, so quest directions can point at them ("npc:<person>"). */
     public static final String NPC = "npc:";
 
+    /**
+     * Marks one more of a person who already stands somewhere: {@code guild_trainer#2}. The training grounds have a
+     * Guild Trainer at every stop, while the one in town stays the one quests name.
+     */
+    public static final String COPY = "#";
+
+    /** "guild_trainer" for "guild_trainer#2". */
+    static String person(String spot) {
+        int at = spot.indexOf(COPY);
+        return at < 0 ? spot : spot.substring(0, at);
+    }
+
+    /** Where this person stands, the nearest to {@code p} when there are several. Null when nobody placed them. */
+    public Place nearest(String person, ServerPlayer p) {
+        Place best = places.get(NPC + person);
+        for (var e : places.entrySet()) {
+            if (!e.getKey().startsWith(NPC + person + COPY)) continue;
+            var o = e.getValue();
+            if (best == null || o.dimension() == p.level().dimension() && (best.dimension() != o.dimension()
+                    || o.pos().distSqr(p.blockPosition()) < best.pos().distSqr(p.blockPosition()))) best = o;
+        }
+        return best;
+    }
+
     /** Sets a place from a build instead of from where a staff member stands ({@link QuestWorld}). */
     void set(String id, ResourceKey<Level> dimension, BlockPos pos, int radius) {
         places.put(id, new Place(dimension, pos.immutable(), Math.max(2, radius)));

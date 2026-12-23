@@ -353,7 +353,7 @@ public final class Quests {
 
     /** True when no staff member has placed this quest giver in the world (or they were removed). */
     public static boolean unplaced(ServerPlayer p, String person) {
-        return QuestPlaces.of(p.server).get(QuestPlaces.NPC + person) == null;
+        return QuestPlaces.of(p.server).nearest(person, p) == null;
     }
 
     /** A tutorial step that needs a person nobody has placed does without them, so a new mage never gets stuck. */
@@ -402,10 +402,10 @@ public final class Quests {
         return c != null && c.questIds().stream().allMatch(q -> everDone(log, q));
     }
 
-    /** Starts and tracks the next tutorial quest when its giver isn't in the world. */
+    /** Starts and tracks the next tutorial quest when its giver isn't in the world, or on the training grounds. */
     public static boolean startLesson(ServerPlayer p) {
         var q = nextLesson(p);
-        if (q == null || !unplaced(p, q.giver()) || !start(p, q)) return false;
+        if (q == null || !unplaced(p, q.giver()) && !TrainingGrounds.on(p) || !start(p, q)) return false;
         track(p, q.id());
         return true;
     }
@@ -678,7 +678,7 @@ public final class Quests {
     public static void onAction(ServerPlayer player, String action) {
         if (player == null || action == null || !hasActive(player)) return;
         forCurrent(player, TaskType.ACTION, (q, at, t) -> {
-            if (action.equals(t.target())) advance(player, q, at, 1);
+            if (action.equals(t.target()) && !TrainingGrounds.away(player, q)) advance(player, q, at, 1);
         });
     }
 
@@ -780,6 +780,7 @@ public final class Quests {
             return;
         }
         Task t = q.tasks().get(at);
+        if (TrainingGrounds.away(p, q)) return;
         switch (t.type()) {
             case COLLECT -> {
                 if (count(p, t.target()) >= t.need()) advance(p, q, at, t.need());
@@ -824,7 +825,8 @@ public final class Quests {
             return;
         }
         BlockPos at = p.blockPosition();
-        var place = QuestPlaces.of(p.server).get(t.at());
+        var ring = TrainingGrounds.stop(p, q);
+        var place = ring != null ? ring : QuestPlaces.of(p.server).get(t.at());
         if (place != null) {
             if (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), PLACE_WAKE)) return;
             at = place.pos();
@@ -1092,7 +1094,8 @@ public final class Quests {
             hud.putInt("step", at + 1);
             hud.putInt("steps", q.tasks().size());
         }
-        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        var where = where(p, q, at);
+        boolean walk = TrainingGrounds.away(p, q);
         if (where != null) {           // step 4.11: the HUD arrow and the map pin point here
             hud.putString("tdim", where.dimension().location().toString());
             hud.putInt("tx", where.pos().getX());
@@ -1102,6 +1105,8 @@ public final class Quests {
         if (at < 0) {
             var turnIn = catalog.npcs().get(q.turnIn());
             hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+        } else if (walk) {
+            hud.putString("task", TrainingGrounds.walk(q));
         } else {
             Task task = q.tasks().get(at);
             hud.putString("task", taskText(catalog, task));
@@ -1126,9 +1131,18 @@ public final class Quests {
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return null;
         int at = current(q, log.getCompound("active").getIntArray(id));
-        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        var where = where(p, q, at);
         if (where == null || !p.level().dimension().equals(where.dimension())) return null;
         return where.pos();
+    }
+
+    /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
+    private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+        var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
+        if (stop != null) return stop;
+        String spot = targetPlace(q, at);
+        var places = QuestPlaces.of(p.server);
+        return spot.startsWith(QuestPlaces.NPC) ? places.nearest(spot.substring(QuestPlaces.NPC.length()), p) : places.get(spot);
     }
 
     /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */

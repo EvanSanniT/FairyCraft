@@ -51,14 +51,15 @@
           "title": "Your first hour",
           "lines": [
             "- Pick your magic. Press {key:ledger}, choose a school and press Try to test it on a dummy. You keep the school you sign, so try a few first.",
-            "- Finish the tutorial. It starts by itself and says what to press. The last lesson pays 50,000 Jewels.",
+            "- Finish the tutorial. It starts by itself and says what to press. On servers with the Training Grounds, `/warp training` takes you to an island with a stop for each lesson. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
             "- Start the story. The Worried Boy gives the first quest of Mt. Hakobe.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
             {"label": "What do I do next?", "command": "/guide"},
-            {"label": "Tutorial", "command": "/guide tutorial"}
+            {"label": "Tutorial", "command": "/guide tutorial"},
+            {"label": "Training Grounds", "command": "/warp training"}
           ]
         },
         {

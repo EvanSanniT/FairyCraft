@@ -33,8 +33,8 @@ public final class EdolasSpawn {
     /** How far you may drift during the warm-up (looking around is fine, walking is not). */
     public static final double MOVE_TOLERANCE = 0.5;
 
-    /** Where a warm-up goes: home to spawn (/spawn), Edolas (/warp edolas, E4.5) or the Sky Bank (/warp bank). */
-    private enum To { HOME, EDOLAS, BANK }
+    /** Where a warm-up goes: home to spawn (/spawn), Edolas (/warp edolas, E4.5), the Sky Bank (/warp bank) or the Training Grounds (/warp training). */
+    private enum To { HOME, EDOLAS, BANK, TRAINING }
 
     private record Warmup(Vec3 from, long until, To to) {
         /** Whether the player is already where this warm-up goes (it is then dropped). */
@@ -42,6 +42,7 @@ public final class EdolasSpawn {
             return switch (to) {
                 case EDOLAS -> Edolas.contains(p);
                 case BANK -> com.arcaneguilds.world.bank.SkyBank.at(p);
+                case TRAINING -> false;  // from one end of the island back to its landing
                 case HOME -> false;  // /spawn also works from elsewhere in the Overworld
             };
         }
@@ -54,6 +55,7 @@ public final class EdolasSpawn {
             return switch (to) {
                 case EDOLAS -> "Warping to Edolas in " + secs + "s. Don't move.";
                 case BANK -> "Warping to the Sky Bank in " + secs + "s. Don't move.";
+                case TRAINING -> "Off to the Training Grounds in " + secs + "s. Don't move.";
                 case HOME -> "Returning to spawn in " + secs + "s. Don't move.";
             };
         }
@@ -82,6 +84,8 @@ public final class EdolasSpawn {
                         .executes(c -> warpEdolas(c.getSource().getPlayerOrException())))
                 .then(Commands.literal(WarpRules.BANK)
                         .executes(c -> warpBank(c.getSource().getPlayerOrException())))
+                .then(Commands.literal(WarpRules.TRAINING)
+                        .executes(c -> warpTraining(c.getSource().getPlayerOrException())))
                 .then(Commands.literal(WarpRules.EARTHLAND)
                         .executes(c -> spawn(c.getSource().getPlayerOrException()))));
         dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
@@ -213,6 +217,8 @@ public final class EdolasSpawn {
         p.sendSystemMessage(Component.literal(" /warp earthland - " + (home == null ? "ready (same as /spawn)" : home)));
         String bank = bankRefusal(p);
         p.sendSystemMessage(Component.literal(" /warp bank - " + (bank == null ? "ready" : bank)));
+        String training = trainingRefusal(p, blockedFor(p));
+        p.sendSystemMessage(Component.literal(" /warp training - " + (training == null ? "ready" : training)));
         return 1;
     }
 
@@ -268,6 +274,36 @@ public final class EdolasSpawn {
         return 1;
     }
 
+    private static String trainingRefusal(ServerPlayer p, long blockedFor) {
+        return WarpRules.training(com.arcaneguilds.quest.TrainingGrounds.stands(p.server),
+                p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
+                com.arcaneguilds.magic.PracticeArena.active(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
+    }
+
+    /** /warp training: the landing of the Training Grounds, after a 3-second warm-up. */
+    public static int warpTraining(ServerPlayer p) {
+        attempt(p);
+        String no = trainingRefusal(p, blockedFor(p));
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.TRAINING);
+        warmups.put(p.getUUID(), w);
+        bar(p, w.countdown(secs(WARMUP_TICKS)));
+        return 1;
+    }
+
+    private static void trainingNow(ServerPlayer p) {
+        String no = trainingRefusal(p, 0);
+        if (no != null) {
+            bar(p, no);
+            return;
+        }
+        bar(p, "");
+        com.arcaneguilds.quest.TrainingGrounds.arrive(p);
+    }
+
     public static boolean warmingUp(ServerPlayer p) {
         return warmups.containsKey(p.getUUID());
     }
@@ -297,6 +333,7 @@ public final class EdolasSpawn {
                 switch (w.to) {
                     case EDOLAS -> warpNow(p);
                     case BANK -> bankNow(p);
+                    case TRAINING -> trainingNow(p);
                     case HOME -> home(p);
                 }
             } else if ((w.until - time) % 20 == 0) {

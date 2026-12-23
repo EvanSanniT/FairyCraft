@@ -7,7 +7,7 @@ package com.arcaneguilds.world.edolas.warp;
  * goes to the Sky Bank from anywhere in the Overworld, with the same warm-up and timers.
  */
 public final class WarpRules {
-    public static final String EDOLAS = "edolas", EARTHLAND = "earthland", BANK = "bank";
+    public static final String EDOLAS = "edolas", EARTHLAND = "earthland", BANK = "bank", TRAINING = "training";
     public static final String CLOSED = "/warp edolas is closed right now. Use the Anima Gate in the guild hall.";
     public static final String ALREADY_THERE = "You're already in Edolas.";
     public static final String NO_SPAWN_HERE = "/spawn works from Earth Land, Edolas and the Sky Bank. Use the way out of here first.";
@@ -16,11 +16,14 @@ public final class WarpRules {
     public static final String BANK_FROM_EARTH = "/warp bank works from Earth Land. Head home first.";
     public static final String AT_BANK = "You're already at the Sky Bank.";
 
+    public static final String TRAINING_NOT_BUILT = "The Training Grounds haven't been built on this server yet.";
+    public static final String TRAINING_FROM_EARTH = "/warp training works from Earth Land. Head home first.";
+
     private WarpRules() {}
 
     /** Warp names a player can type, in the order /warp lists them. */
     public static java.util.List<String> names() {
-        return java.util.List.of(EDOLAS, EARTHLAND, BANK);
+        return java.util.List.of(EDOLAS, EARTHLAND, BANK, TRAINING);
     }
 
     /**
@@ -51,6 +54,15 @@ public final class WarpRules {
         if (!built) return BANK_NOT_BUILT;
         if (!inOverworld) return BANK_FROM_EARTH;
         if (atBank) return AT_BANK;
+        return timers(warming, combatLeft, blockedFor);
+    }
+
+    /** Why {@code /warp training} can't start, or null if it can. The Training Grounds stand in the Overworld. */
+    public static String training(boolean built, boolean inOverworld, boolean practicing, boolean warming, long combatLeft,
+                                  long blockedFor) {
+        if (!built) return TRAINING_NOT_BUILT;
+        if (!inOverworld) return TRAINING_FROM_EARTH;
+        if (practicing) return PRACTICING;
         return timers(warming, combatLeft, blockedFor);
     }
 

@@ -504,7 +504,7 @@ public final class QuestWorld {
     private static void put(ServerLevel level, String spot, BlockPos at, int radius, int yaw) {
         var server = level.getServer();
         if (spot.startsWith(QuestPlaces.NPC)) {
-            var npc = QuestCatalog.active().npcs().get(spot.substring(QuestPlaces.NPC.length()));
+            var npc = QuestCatalog.active().npcs().get(QuestPlaces.person(spot.substring(QuestPlaces.NPC.length())));
             var e = npc == null ? null : ModRegistry.QUEST_NPC.get().create(level);
             if (e == null) {
                 note("The quest data has no " + spot);
@@ -515,8 +515,9 @@ public final class QuestWorld {
             e.setYBodyRot(yaw);
             e.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.COMMAND, null);
             e.setPerson(npc);
+            if (spot.contains(QuestPlaces.COPY)) e.setSpot(spot.substring(QuestPlaces.NPC.length()));
             level.addFreshEntity(e);
-            QuestPlaces.of(server).noteNpc(npc.id(), level, at);
+            QuestPlaces.of(server).noteNpc(e.spot(), level, at);
         } else QuestPlaces.of(server).set(spot, level.dimension(), at, radius);
         var data = Data.get(server);
         data.ours.put(spot, new Spot(level.dimension(), at));
@@ -534,7 +535,7 @@ public final class QuestWorld {
         var level = server.getLevel(ours.dim);
         if (level != null && spot.startsWith(QuestPlaces.NPC)) {
             String person = spot.substring(QuestPlaces.NPC.length());
-            for (var e : level.getEntitiesOfClass(QuestNpc.class, new AABB(ours.pos).inflate(3), n -> n.person().equals(person))) e.discard();
+            for (var e : level.getEntitiesOfClass(QuestNpc.class, new AABB(ours.pos).inflate(3), n -> n.spot().equals(person))) e.discard();
         }
         if (now != null && now.dimension() == ours.dim && now.pos().closerThan(ours.pos, 3)) QuestPlaces.of(server).remove(spot);
     }

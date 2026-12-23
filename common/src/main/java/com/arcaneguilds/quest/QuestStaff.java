@@ -183,7 +183,7 @@ public final class QuestStaff {
     /** "Village Elder" for a person, "Hakobe cave" for a place. */
     public static String spotName(String spot) {
         if (spot.startsWith(QuestPlaces.NPC)) {
-            var npc = QuestCatalog.active().npcs().get(spot.substring(QuestPlaces.NPC.length()));
+            var npc = QuestCatalog.active().npcs().get(QuestPlaces.person(spot.substring(QuestPlaces.NPC.length())));
             if (npc != null) return npc.title();
             spot = spot.substring(QuestPlaces.NPC.length());
         }
@@ -222,7 +222,7 @@ public final class QuestStaff {
             if (level != null) {
                 level.getChunkAt(place.pos());
                 for (var e : level.getEntitiesOfClass(QuestNpc.class, new net.minecraft.world.phys.AABB(place.pos()).inflate(5)))
-                    if (person.equals(e.person())) e.discard();
+                    if (person.equals(e.spot())) e.discard();
             }
         }
         QuestPlaces.of(server).remove(spot);
