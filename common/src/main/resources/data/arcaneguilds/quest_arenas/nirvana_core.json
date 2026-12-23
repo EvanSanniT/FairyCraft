@@ -2,7 +2,7 @@
   "id": "nirvana_core",
   "title": "Nirvana Core Chamber",
   "structure": "arcaneguilds:story/nirvana_core",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     31,

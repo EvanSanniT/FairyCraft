@@ -2,47 +2,47 @@
   "id": "spirit_grave_hill",
   "title": "Spirit Grave Hill",
   "structure": "arcaneguilds:story/spirit_grave_hill",
-  "version": 3,
+  "version": 5,
   "time_of_day": 17000,
   "player_spawn": [
     37,
-    7,
+    30,
     45
   ],
   "boss_spawn": [
     59,
-    8,
+    31,
     51
   ],
   "minion_spawns": [
     [
       54,
-      7,
+      30,
       49
     ],
     [
       53,
-      9,
+      32,
       60
     ],
     [
       64,
-      7,
+      30,
       41
     ],
     [
       66,
-      7,
+      30,
       46
     ],
     [
       66,
-      9,
+      32,
       58
     ],
     [
       63,
-      8,
+      31,
       53
     ]
   ]

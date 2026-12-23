@@ -2,47 +2,47 @@
   "id": "daybreak_hall",
   "title": "Daybreak Manor Library",
   "structure": "arcaneguilds:story/daybreak_hall",
-  "version": 3,
+  "version": 5,
   "time_of_day": 6000,
   "player_spawn": [
     60,
-    7,
+    8,
     49
   ],
   "boss_spawn": [
     36,
-    7,
+    8,
     48
   ],
   "minion_spawns": [
     [
       32,
-      7,
+      8,
       38
     ],
     [
       37,
-      7,
+      8,
       53
     ],
     [
       36,
-      7,
+      8,
       44
     ],
     [
       30,
-      7,
+      8,
       44
     ],
     [
       46,
-      7,
+      8,
       49
     ],
     [
       43,
-      7,
+      8,
       44
     ]
   ]

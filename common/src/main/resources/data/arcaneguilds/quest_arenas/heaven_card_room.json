@@ -2,7 +2,7 @@
   "id": "heaven_card_room",
   "title": "Tower Card Chamber",
   "structure": "arcaneguilds:story/heaven_card_room",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     59,

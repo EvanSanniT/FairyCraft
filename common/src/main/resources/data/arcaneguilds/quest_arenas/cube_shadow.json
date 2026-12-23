@@ -2,7 +2,7 @@
   "id": "cube_shadow",
   "title": "Shadow of the Cube",
   "structure": "arcaneguilds:story/cube_shadow",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     51,

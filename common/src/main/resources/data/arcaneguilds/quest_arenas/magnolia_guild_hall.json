@@ -2,7 +2,7 @@
   "id": "magnolia_guild_hall",
   "title": "Magnolia Guild Hall",
   "structure": "arcaneguilds:story/magnolia_guild_hall",
-  "version": 3,
+  "version": 5,
   "time_of_day": 6000,
   "player_spawn": [
     47,

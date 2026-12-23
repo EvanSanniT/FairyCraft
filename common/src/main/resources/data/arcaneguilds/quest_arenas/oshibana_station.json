@@ -2,7 +2,7 @@
   "id": "oshibana_station",
   "title": "Oshibana Rail Line",
   "structure": "arcaneguilds:story/oshibana_station",
-  "version": 3,
+  "version": 5,
   "time_of_day": 13000,
   "player_spawn": [
     51,

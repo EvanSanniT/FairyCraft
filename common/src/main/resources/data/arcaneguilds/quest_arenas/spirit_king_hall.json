@@ -2,7 +2,7 @@
   "id": "spirit_king_hall",
   "title": "Lion Spirit's Trial Hall",
   "structure": "arcaneguilds:story/spirit_king_hall",
-  "version": 3,
+  "version": 5,
   "time_of_day": 5000,
   "player_spawn": [
     34,

@@ -2,7 +2,7 @@
   "id": "crocus_capital",
   "title": "Crocus Capital Square",
   "structure": "arcaneguilds:story/crocus_capital",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     60,

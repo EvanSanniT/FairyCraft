@@ -2,7 +2,7 @@
   "id": "heaven_keep_landing",
   "title": "Tower Keep Landing",
   "structure": "arcaneguilds:story/heaven_keep_landing",
-  "version": 3,
+  "version": 5,
   "time_of_day": 17000,
   "player_spawn": [
     54,

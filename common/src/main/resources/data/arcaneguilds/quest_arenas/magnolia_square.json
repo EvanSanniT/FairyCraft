@@ -2,7 +2,7 @@
   "id": "magnolia_square",
   "title": "Magnolia Square",
   "structure": "arcaneguilds:story/magnolia_square",
-  "version": 3,
+  "version": 5,
   "time_of_day": 5000,
   "player_spawn": [
     36,

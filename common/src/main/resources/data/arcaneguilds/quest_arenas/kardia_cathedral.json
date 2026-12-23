@@ -2,7 +2,7 @@
   "id": "kardia_cathedral",
   "title": "Kardia Cathedral",
   "structure": "arcaneguilds:story/kardia_cathedral",
-  "version": 3,
+  "version": 5,
   "time_of_day": 15000,
   "player_spawn": [
     49,

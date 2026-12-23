@@ -2,7 +2,7 @@
   "id": "phantom_summit",
   "title": "Phantom Summit Chamber",
   "structure": "arcaneguilds:story/phantom_summit",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     39,

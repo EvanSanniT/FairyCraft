@@ -2,47 +2,47 @@
   "id": "hakobe_ridge",
   "title": "Mt. Hakobe Ridge",
   "structure": "arcaneguilds:story/hakobe_ridge",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     38,
-    6,
+    29,
     35
   ],
   "boss_spawn": [
     51,
-    8,
+    31,
     54
   ],
   "minion_spawns": [
     [
       46,
-      7,
+      30,
       52
     ],
     [
       41,
-      7,
+      30,
       52
     ],
     [
       45,
-      7,
+      30,
       57
     ],
     [
       45,
-      7,
+      30,
       45
     ],
     [
       51,
-      8,
+      31,
       59
     ],
     [
       53,
-      7,
+      30,
       47
     ]
   ]

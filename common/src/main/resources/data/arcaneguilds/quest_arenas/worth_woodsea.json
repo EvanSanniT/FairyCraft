@@ -2,47 +2,47 @@
   "id": "worth_woodsea",
   "title": "Worth Woodsea",
   "structure": "arcaneguilds:story/worth_woodsea",
-  "version": 3,
+  "version": 5,
   "time_of_day": 10000,
   "player_spawn": [
     52,
-    7,
+    9,
     59
   ],
   "boss_spawn": [
     44,
-    7,
+    9,
     37
   ],
   "minion_spawns": [
     [
       48,
-      7,
+      9,
       45
     ],
     [
       38,
-      7,
+      9,
       44
     ],
     [
       36,
-      8,
+      10,
       29
     ],
     [
       52,
-      7,
+      9,
       39
     ],
     [
       47,
-      9,
+      11,
       27
     ],
     [
       40,
-      7,
+      9,
       39
     ]
   ]

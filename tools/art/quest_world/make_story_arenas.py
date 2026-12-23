@@ -96,14 +96,15 @@ def spots(ok, py, half, rng, tall):
 class Volume:
     """A piece of world: numbers a[y, z, x] into pal (0 and 1: nothing), its corner in the world, and where the fight is."""
 
-    def __init__(self, a, pal, corner, at):
+    def __init__(self, a, pal, corner, at, land=None, sea=None):
         self.a, self.pal, self.corner, self.at = a, pal, corner, at
+        self.land, self.sea = land, sea     # how high the plain ground, or the sea, lies round it (None: neither). It isn't in the numbers: 0 is "as the world has it".
 
 
 def landmark(site, arena):
     kit.LAND = site in make_sites.WILD_LAND
     s = make_sites.SITES[site]()
-    return Volume(s.a, s.pal, (-s.hx, s.y0, -s.hz), s.places[arena][:3])
+    return Volume(s.a, s.pal, (-s.hx, s.y0, -s.hz), s.places[arena][:3], 0 if kit.LAND else None, None if kit.LAND else 0)
 
 
 def town(world, arena):
@@ -132,7 +133,7 @@ def town(world, arena):
                     here.append(ids[name])
                 n = np.array(here)[unpack(sec["block_states"]["data"], max(4, (len(here) - 1).bit_length()))] if len(here) > 1 else np.full(4096, here[0])
                 a[(sec["Y"] - y0) * 16:(sec["Y"] - y0) * 16 + 16, (z - cz) * 16:(z - cz) * 16 + 16, (x - cx) * 16:(x - cx) * 16 + 16] = n.reshape(16, 16, 16)
-    return Volume(a, pal, (cx * 16, y0 * 16, cz * 16), (px, py, pz))
+    return Volume(a, pal, (cx * 16, y0 * 16, cz * 16), (px, py, pz), None, 62)
 
 
 def elsewhere(arena):
@@ -196,19 +197,36 @@ def cut(source, arena):
     me, boss, others, open_cells, tall = spots(ok, py, 22, random.Random(arena), 8)
     # The window: 96 x 96 round the fight, slid inwards where the landmark ends.
     slide = lambda c, low, size: max(low, min(c - SIZE // 2, low + size - SIZE))
-    x0, z0, y0 = slide(px, cx, v.a.shape[2]), slide(pz, cz, v.a.shape[1]), max(cy, py - UNDER)
-    a = v.a[y0 - cy:y0 - cy + UNDER + OVER, z0 - cz:z0 - cz + SIZE, x0 - cx:x0 - cx + SIZE].astype(np.uint16)
+    x0, z0, y0 = slide(px, cx, v.a.shape[2]), slide(pz, cz, v.a.shape[1]), py - UNDER
+    level = v.land if v.land is not None else v.sea
+    if level is not None and level - 3 < y0 <= level + 20: y0 = level - 3                       # low enough to see the ground or the sea below
+    y0 = max(y0, cy) if level is None else y0
+    a = v.a[max(0, y0 - cy):y0 - cy + UNDER + OVER, z0 - cz:z0 - cz + SIZE, x0 - cx:x0 - cx + SIZE].astype(np.uint16)
+    if y0 < cy: a = np.pad(a, ((cy - y0, 0), (0, 0), (0, 0)))
     pal = list(v.pal)
+    if v.land is not None and y0 <= v.land:                                                     # the plain round a landmark is of what its own edge is of
+        top = v.a[v.land - cy]
+        count = np.bincount(top[~S[v.land - cy + 1]].astype(int), minlength=len(pal))
+        plain = max((i for i, b in enumerate(bare) if b in ("grass_block", "moss_block", "snow_block", "sand", "red_sand", "podzol", "coarse_dirt")), key=lambda i: count[i])
+        low = a[:v.land - y0 + 1]
+        low[low == 0] = plain
+    elif v.sea == 0 and y0 <= 0:
+        if "minecraft:water" not in pal: pal.append("minecraft:water")
+        low = a[:1 - y0]
+        low[low == 0] = pal.index("minecraft:water")
+        bare = [b.split("[")[0].split(":")[-1] for b in pal]
+        full = np.array([*full, False][: len(pal)])
     barrier = len(pal)
-    pal += ["minecraft:barrier", "minecraft:prismarine"]
+    pal += ["minecraft:barrier", "minecraft:sandstone"]
+    loose = np.array([b in ("sand", "red_sand", "gravel", "suspicious_sand", "suspicious_gravel") or b.endswith("concrete_powder") for b in bare] + [False, False])
     a[a == 1] = 0
     water = np.array([b == "water" for b in bare] + [False, False])
     wet = water[a]
-    a[0][wet[0]] = barrier + 1                                                                  # the sea gets a floor and glassy sides, so it can't pour out
+    a[0][wet[0]] = barrier + 1                                                                  # the sea gets a floor and unseen sides, so it can't pour out
     for face in (np.s_[:, 0, :], np.s_[:, -1, :], np.s_[:, :, 0], np.s_[:, :, -1]):
         f = a[face]
         f[water[f]] = barrier
-        side = f[: UNDER + 26]
+        side = f[: py - y0 + 26]
         side[(side == 0)] = barrier                                                             # and nobody walks off the edge
     opaque = np.append(full, [False, True])[a]
     hide = opaque.copy()
@@ -219,7 +237,10 @@ def cut(source, arena):
             edge[axis] = 0 if step == 1 else -1
             n[tuple(edge)] = True
             hide &= n
+    hide[:-1] &= ~loose[a[1:]]                                                                  # there is nothing below an arena: what falls needs something to lie on
     a[hide] = 0
+    a[0][loose[a[0]]] = barrier + 1
+    a[:-1][loose[a[1:]] & (a[:-1] == 0)] = barrier + 1
     ys, zs, xs = np.nonzero(a)
     used = sorted(set(a[ys, zs, xs].tolist()))
     where = {v: i + 1 for i, v in enumerate(used)}
@@ -233,7 +254,7 @@ def cut(source, arena):
     (DATA / f"structure/story/{arena}.nbt").write_bytes(gzip.compress(b"\x0a\0\0" + kit.nbt(root)[1], mtime=0))
     local = lambda p: [px + p[0] - x0, p[1] - y0, pz + p[2] - z0]
     old = json.loads((DATA / f"quest_arenas/{arena}.json").read_text())
-    old.update(version=3, player_spawn=local(me), boss_spawn=local(boss), minion_spawns=[local(o) for o in others])
+    old.update(version=5, player_spawn=local(me), boss_spawn=local(boss), minion_spawns=[local(o) for o in others])
     (DATA / f"quest_arenas/{arena}.json").write_text(json.dumps(old, indent=2) + "\n")
     return f"{arena:24s} {root['size']} {len(blocks):6d} blocks, open {open_cells}, me {local(me)} boss {local(boss)} ({tall} tall), {len(others)} helpers"
 

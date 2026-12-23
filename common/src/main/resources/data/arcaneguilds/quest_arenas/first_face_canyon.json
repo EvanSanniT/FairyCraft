@@ -2,7 +2,7 @@
   "id": "first_face_canyon",
   "title": "First Face Canyon",
   "structure": "arcaneguilds:story/first_face_canyon",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     41,

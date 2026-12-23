@@ -2,7 +2,7 @@
   "id": "heaven_tower_summit",
   "title": "Tower Summit Altar",
   "structure": "arcaneguilds:story/heaven_tower_summit",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     42,

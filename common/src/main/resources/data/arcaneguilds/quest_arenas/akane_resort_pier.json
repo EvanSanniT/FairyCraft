@@ -2,7 +2,7 @@
   "id": "akane_resort_pier",
   "title": "Akane Resort Pier",
   "structure": "arcaneguilds:story/akane_resort_pier",
-  "version": 3,
+  "version": 5,
   "time_of_day": 11500,
   "player_spawn": [
     37,

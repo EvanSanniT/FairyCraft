@@ -2,47 +2,47 @@
   "id": "eternal_flame_altar",
   "title": "Eternal Flame Altar",
   "structure": "arcaneguilds:story/eternal_flame_altar",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     57,
-    7,
+    16,
     62
   ],
   "boss_spawn": [
     47,
-    7,
+    16,
     42
   ],
   "minion_spawns": [
     [
       54,
-      -1,
+      8,
       33
     ],
     [
       39,
-      6,
+      15,
       49
     ],
     [
       53,
-      6,
+      15,
       47
     ],
     [
       44,
-      7,
+      16,
       48
     ],
     [
       45,
-      2,
+      11,
       35
     ],
     [
       51,
-      7,
+      16,
       40
     ]
   ]

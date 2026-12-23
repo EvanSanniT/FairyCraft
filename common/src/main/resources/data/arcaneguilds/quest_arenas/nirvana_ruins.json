@@ -2,7 +2,7 @@
   "id": "nirvana_ruins",
   "title": "Nirvana Ruins",
   "structure": "arcaneguilds:story/nirvana_ruins",
-  "version": 3,
+  "version": 5,
   "time_of_day": 16000,
   "player_spawn": [
     36,

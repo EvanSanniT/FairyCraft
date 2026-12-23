@@ -2,7 +2,7 @@
   "id": "phantom_hall_interior",
   "title": "Phantom Hall Interior",
   "structure": "arcaneguilds:story/phantom_hall_interior",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     48,

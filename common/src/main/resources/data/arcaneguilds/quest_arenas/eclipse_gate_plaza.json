@@ -2,47 +2,47 @@
   "id": "eclipse_gate_plaza",
   "title": "Eclipse Gate Plaza",
   "structure": "arcaneguilds:story/eclipse_gate_plaza",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     55,
-    7,
+    8,
     58
   ],
   "boss_spawn": [
     41,
-    7,
+    8,
     38
   ],
   "minion_spawns": [
     [
       38,
-      7,
+      8,
       29
     ],
     [
       43,
-      7,
+      8,
       49
     ],
     [
       31,
-      7,
+      8,
       40
     ],
     [
       45,
-      7,
+      8,
       34
     ],
     [
       50,
-      7,
+      8,
       36
     ],
     [
       50,
-      7,
+      8,
       31
     ]
   ]

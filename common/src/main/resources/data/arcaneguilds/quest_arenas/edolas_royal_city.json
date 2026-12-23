@@ -2,7 +2,7 @@
   "id": "edolas_royal_city",
   "title": "Edolas Royal Plaza",
   "structure": "arcaneguilds:story/edolas_royal_city",
-  "version": 3,
+  "version": 5,
   "time_of_day": 4000,
   "player_spawn": [
     46,

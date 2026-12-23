@@ -2,7 +2,7 @@
   "id": "phantom_approach",
   "title": "Phantom Approach",
   "structure": "arcaneguilds:story/phantom_approach",
-  "version": 3,
+  "version": 5,
   "time_of_day": 15000,
   "player_spawn": [
     55,

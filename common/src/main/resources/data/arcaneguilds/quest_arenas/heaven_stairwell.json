@@ -2,7 +2,7 @@
   "id": "heaven_stairwell",
   "title": "Tower Spiral Stairwell",
   "structure": "arcaneguilds:story/heaven_stairwell",
-  "version": 3,
+  "version": 5,
   "time_of_day": 18000,
   "player_spawn": [
     49,
