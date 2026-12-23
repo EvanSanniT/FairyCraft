@@ -47,22 +47,27 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Cube Soldier",
           "role": "minion",
           "count": 8,
           "scale": 1.1,
-          "at": "councillor_house"
+          "at": "councillor_house",
+          "look": "cube_soldier",
+          "extra": "horns"
         },
         {
           "type": "defeat",
-          "target": "minecraft:piglin_brute",
+          "target": "arcaneguilds:story_mage",
           "name": "Cube Captain",
           "role": "miniboss",
           "count": 1,
           "scale": 1.3,
           "tint": "FF7A2E",
-          "at": "councillor_house"
+          "at": "councillor_house",
+          "look": "cube_captain",
+          "extra": "horns,shoulder,cape",
+          "style": "dark_demon"
         }
       ],
       "rewards": {
@@ -128,12 +133,15 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vex",
+          "target": "arcaneguilds:story_mage",
           "name": "Cube Scout",
           "role": "minion",
           "count": 8,
           "scale": 1.2,
-          "at": "cube_shadow"
+          "at": "cube_shadow",
+          "look": "cube_scout",
+          "extra": "wings",
+          "style": "shades"
         }
       ],
       "rewards": {
@@ -187,13 +195,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Face Warden",
           "role": "miniboss",
           "count": 1,
           "scale": 1.4,
           "tint": "9A8FB0",
-          "at": "first_face_canyon"
+          "at": "first_face_canyon",
+          "look": "face_warden",
+          "extra": "shoulder,halo",
+          "style": "holy"
         }
       ],
       "rewards": {
@@ -250,12 +261,15 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:piglin_brute",
+          "target": "arcaneguilds:story_mage",
           "name": "Cube Captain",
           "role": "miniboss",
           "count": 2,
           "scale": 1.3,
-          "tint": "D2452B"
+          "tint": "D2452B",
+          "look": "cube_captain",
+          "extra": "horns,shoulder,cape",
+          "style": "dark_demon"
         }
       ],
       "rewards": {

@@ -1,0 +1,49 @@
+{
+  "id": "spirit_king_hall",
+  "title": "Lion Spirit's Trial Hall",
+  "structure": "arcaneguilds:story/spirit_king_hall",
+  "version": 2,
+  "time_of_day": 5000,
+  "player_spawn": [
+    28,
+    2,
+    11
+  ],
+  "boss_spawn": [
+    28,
+    2,
+    40
+  ],
+  "minion_spawns": [
+    [
+      19,
+      2,
+      36
+    ],
+    [
+      37,
+      2,
+      36
+    ],
+    [
+      15,
+      2,
+      30
+    ],
+    [
+      41,
+      2,
+      30
+    ],
+    [
+      21,
+      2,
+      43
+    ],
+    [
+      35,
+      2,
+      43
+    ]
+  ]
+}

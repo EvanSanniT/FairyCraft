@@ -1,0 +1,49 @@
+{
+  "id": "nirvana_core",
+  "title": "Nirvana Core Chamber",
+  "structure": "arcaneguilds:story/nirvana_core",
+  "version": 2,
+  "time_of_day": 18000,
+  "player_spawn": [
+    28,
+    2,
+    11
+  ],
+  "boss_spawn": [
+    28,
+    2,
+    40
+  ],
+  "minion_spawns": [
+    [
+      19,
+      2,
+      36
+    ],
+    [
+      37,
+      2,
+      36
+    ],
+    [
+      15,
+      2,
+      30
+    ],
+    [
+      41,
+      2,
+      30
+    ],
+    [
+      21,
+      2,
+      43
+    ],
+    [
+      35,
+      2,
+      43
+    ]
+  ]
+}

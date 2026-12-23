@@ -31,6 +31,7 @@ public final class ArcaneGuilds {
 
     public static void init() {
         com.arcaneguilds.land.LandHooks.init();   // first, so a duellist's death is called off before other handlers
+        com.arcaneguilds.quest.StoryBattles.init(); // Part 1: private story battle copies in arcaneguilds:story
         com.arcaneguilds.quest.Trials.init();     // step 4.14: solo mastery trials (also intercepts lethal blows)
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.magic.SlayerPassives::useItem);

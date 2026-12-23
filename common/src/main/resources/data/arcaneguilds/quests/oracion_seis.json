@@ -47,23 +47,29 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:spider",
+          "target": "arcaneguilds:story_mage",
           "name": "Venom Serpent Rider",
           "role": "miniboss",
           "count": 1,
           "scale": 1.6,
           "tint": "6B8E23",
-          "at": "worth_woodsea"
+          "at": "worth_woodsea",
+          "look": "venom_serpent_rider",
+          "extra": "cape,hood",
+          "style": "poison"
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Speed-Bending Outrider",
           "role": "miniboss",
           "count": 1,
           "scale": 1.15,
           "tint": "C0C0C0",
-          "at": "worth_woodsea"
+          "at": "worth_woodsea",
+          "look": "speed_outrider",
+          "extra": "cape",
+          "style": "speed"
         }
       ],
       "rewards": {
@@ -94,13 +100,16 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:bogged",
+          "target": "arcaneguilds:story_mage",
           "name": "Earth-Softening Treasure Hunter",
           "role": "miniboss",
           "count": 1,
           "scale": 1.2,
           "tint": "8B6B3A",
-          "at": "worth_woodsea"
+          "at": "worth_woodsea",
+          "look": "earth_treasure_hunter",
+          "extra": "shoulder",
+          "style": "earth"
         }
       ],
       "rewards": {
@@ -122,6 +131,20 @@
       "start": "One of ours took a venom bite. The healer needs herbs to slow it while she works.",
       "done": "The poison's out. He'll fight again.",
       "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 2,
+          "name": "Dark Guild Brawler",
+          "role": "miniboss",
+          "at": "worth_woodsea",
+          "scale": 1.2,
+          "tint": "F97316",
+          "style": "brawler",
+          "text": "Defeat the 2 Dark Guild Brawlers",
+          "look": "dark_guild_brawler",
+          "extra": "shoulder"
+        },
         {
           "type": "collect",
           "target": "minecraft:spider_eye",
@@ -154,13 +177,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "name": "Silver Key Thief",
           "role": "miniboss",
           "count": 1,
           "scale": 1.15,
           "tint": "B5D6E8",
-          "at": "nirvana_ruins"
+          "at": "nirvana_ruins",
+          "look": "silver_key_thief",
+          "extra": "cape,staff",
+          "style": "spirit"
         }
       ],
       "rewards": {
@@ -210,13 +236,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Dream-Reflecting Sleeper",
           "role": "miniboss",
           "count": 1,
           "scale": 1.2,
           "tint": "7B68EE",
-          "at": "nirvana_core"
+          "at": "nirvana_core",
+          "look": "dream_sleeper",
+          "extra": "cape,staff",
+          "style": "wind"
         },
         {
           "type": "hit",
@@ -246,13 +275,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:husk",
+          "target": "arcaneguilds:story_mage",
           "name": "Nirvana's Master",
           "role": "boss",
           "count": 1,
           "scale": 1.6,
           "tint": "1E3B2F",
-          "at": "nirvana_core"
+          "at": "nirvana_core",
+          "look": "nirvana_master",
+          "extra": "cape,staff",
+          "style": "dark_demon"
         }
       ],
       "rewards": {

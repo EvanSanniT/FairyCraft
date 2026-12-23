@@ -90,8 +90,16 @@ public class Step43Tests {
         p.teleportTo(at.getX() + .5, at.getY(), at.getZ() + .5);
         var q = quest("hakobe/tracks_in_the_snow");
         Quests.start(p, q);
-        // The ridge isn't placed in a test world: the reach task passes and the Vulcans gather round the player.
+        // The ridge isn't placed in a test world: the reach task passes.
+        // Since Part 2C gave hakobe_trail a private story arena, Quests.check does not spawn Vulcans in the shared world;
+        // spawn them directly here to keep testing scaling, no-duplicate guard, kill credit, and turn-in.
         Quests.check(p, q);
+        var task = q.tasks().get(1);
+        h.assertTrue(com.arcaneguilds.quest.StoryBattles.isInstanced(q, task),
+                "hakobe/tracks_in_the_snow defeat step now uses a private story arena");
+        for (int i = 0; i < task.need(); i++) {
+            Quests.spawnFoe(h.getLevel(), task, q, p.getUUID(), at.offset(i - 1, 0, 0));
+        }
         h.runAfterDelay(2, () -> {
             var foes = h.getLevel().getEntitiesOfClass(Mob.class, new AABB(at).inflate(20),
                     m -> m.isAlive() && m.hasCustomName() && "Snow Vulcan".equals(m.getCustomName().getString()));

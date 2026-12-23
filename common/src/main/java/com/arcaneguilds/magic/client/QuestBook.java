@@ -251,6 +251,13 @@ public final class QuestBook {
         }
         if (!n.getString("reward").isBlank())
             out.add(Component.literal("Reward: " + n.getString("reward")).withStyle(s -> s.withColor(0xf0c060)));
+        int rematchBest = n.getInt("rematch_best");
+        if (rematchBest > 0) {
+            String lbl = com.arcaneguilds.quest.BossRematchRules.label(rematchBest);
+            if (!lbl.isBlank()) {
+                out.add(Component.literal("Best rematch beaten: " + lbl).withStyle(s -> s.withColor(0xc59aff)));
+            }
+        }
         return out;
     }
 
