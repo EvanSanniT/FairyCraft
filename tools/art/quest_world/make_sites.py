@@ -27,7 +27,7 @@ ORDER = """
 hakobe daybreak eisenwald_station oshibana_line oshibana_station clover_canyon clover_valley galuna_village phantom_lord
 spirit_grave akane_resort tower_of_heaven eclipse_gate worth_woodsea nirvana windmill_hall twilight_ogre sky_labyrinth
 sun_village councillor_house face_canyon cube_shadow tenrou_airship old_guild_ruins lacrima_mine dragon_grave rune_tower
-exceed_lookout dark_guild_hideout moonlit_shrine wizards_crater east_bridge training_grounds
+exceed_lookout dark_guild_hideout moonlit_shrine wizards_crater east_bridge training_grounds west_road
 """                                                                     # as the story visits them
 SITES = {name: BUILDS[name] for name in ORDER.split()}
 

@@ -327,8 +327,9 @@ public final class QuestWorld {
         total = missing(server).size();
         for (var site : sites.values()) {
             boolean half = data.building.equals(site.name());
-            if (!half && (data.stands.containsKey(site.name()) || site.spots().stream().allMatch(s -> isSet(server, s)))) continue;
             int[] at = fiore == null ? null : fiore.sites().get(site.name());
+            if (site.spots().isEmpty() && at == null) continue;                       // a road leads nowhere on another map
+            if (!half && (data.stands.containsKey(site.name()) || !site.spots().isEmpty() && site.spots().stream().allMatch(s -> isSet(server, s)))) continue;
             QUEUE.add(new Build(server.overworld(), site, half ? data.buildingAt : null, at == null ? null : new BlockPos(at[0], 0, at[1]), fiore != null));
         }
         // a landmark that stands but lost a person or a place gets it back

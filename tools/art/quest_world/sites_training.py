@@ -1,4 +1,4 @@
-"""The training grounds: the tutorial's five lessons, one stop each, in a park new mages walk round."""
+"""The training grounds and the road to them: the tutorial's five lessons, one stop each, in a park new mages walk round."""
 import math
 
 import numpy as np
@@ -199,4 +199,34 @@ def training_grounds():
     s.place("training_ring", 0, 5, -27, 10), s.place("training_armoury", 28, 5, -14, 8), s.place("training_library", 28, 5, 15, 9)
     s.person("guild_trainer#1", -20, 5, 20, 150), s.person("guild_trainer#2", -22, 5, -28, -60), s.person("guild_trainer#3", 6, 5, -15, 0), s.person("guild_trainer#4", 32, 5, -14, 90)
     s.person("guild_master#1", 33, 5, 15, 90)
+    return s
+
+
+@site
+def west_road():
+    """The road from the city's West Gate past the training grounds, on a bank of its own where there is no land yet.
+    It goes on from the gate's paving (east end) and stops at x -324, where the mainland's road takes over. No spots: only the hub has it."""
+    s = Site("west_road", "The West Road", (46, 8), 14, 31)
+    old = 36                                                            # from here on the city's beach is under it: only pave
+    for x in range(-46, 44):
+        for z in range(-8, 7):
+            road, spur = abs(z) <= 3, abs(x + 42) <= 2 and z < -3
+            if x >= old:
+                if not road: continue
+            else:
+                s.box(x, s.y0, z, x, -2, z, "stone"), s.box(x, -2, z, x, 0, z, "dirt")
+            s.ground[x, z] = 1
+            s.set(x, 1, z, ("stone_bricks", "stone_bricks", "cracked_stone_bricks") if abs(z) == 3 and not (abs(x + 42) <= 2 and z < 0) else PAVE if road or spur else "grass_block")
+            s.box(x, 2, z, x, 5, z, "air")
+    for x in range(-34, old, 12): s.lamp(x, -5), s.lamp(x + 6, 5)
+    # a bullseye on a post where the way to the training grounds turns off, facing whoever comes out of the gate
+    x, z = -37, -5
+    s.box(x, 2, z, x, 5, z, "stripped_dark_oak_log")
+    for dy in range(-2, 3):
+        for dz in range(-2, 3):
+            d = math.hypot(dy, dz)
+            if d < 2.5: s.set(x, 8 + dy, z + dz, "gold_block" if d < .5 else "red_concrete" if d < 1.5 else "white_concrete"), s.set(x - 1, 8 + dy, z + dz, "stripped_spruce_wood")
+    s.set(x, 11, z, "lantern")
+    for q in (-46, -38): s.set(q, 2, -8, "stone_brick_wall"), s.set(q, 3, -8, "lantern")
+    s.garden(("poppy", "dandelion", "cornflower", "oxeye_daisy", "orange_tulip"), .5)
     return s
