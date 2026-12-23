@@ -221,7 +221,7 @@ def west_road():
             if x < old: s.box(x, 2, z, x, 5, z, "air")
     for x in range(-34, old, 12): s.lamp(x, -5), s.lamp(x + 6, 5)
     # a bullseye on a post where the way to the training grounds turns off, facing whoever comes out of the gate
-    x, z = -37, -5
+    x, z = -29, -5
     s.box(x, 2, z, x, 5, z, "stripped_dark_oak_log")
     for dy in range(-2, 3):
         for dz in range(-2, 3):
