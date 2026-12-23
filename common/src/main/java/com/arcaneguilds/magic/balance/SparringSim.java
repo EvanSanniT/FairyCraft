@@ -399,11 +399,11 @@ public final class SparringSim {
             double punch = body() == null ? 0 : body().behavior().num("melee_damage", 0);
             double fist = Fighter.FIST + MagicKits.bundledPower().fistBonusVsPlayers();
             if (punch <= 0) punch = body() == null ? 0 : fist * body().behavior().num("melee_bonus", 1);
-            return punch * FairFights.formPunch(punch, fist) * f.strength() * (form == null ? 1 : FairFights.formDial(form.id()));
+            return punch * FairFights.formPunch(punch, fist) * f.strength() * (form == null ? 1 : FairFights.formDial(form.id(), f.level()));
         }
 
         double dealt() {
-            return f.damage() * (form == null ? 1 : Allies.roleDealt(f.school(), form));
+            return f.damage() * (form == null ? 1 : Allies.roleDealt(f.school(), form, f.level()));
         }
 
         /** Takes the full form with Mana to spare and lets it go before running dry, which would exhaust it. */
@@ -505,10 +505,11 @@ public final class SparringSim {
             if (from.powered && from.f.power().defensePierce() > 0)
                 taken += (1 - taken) * from.f.power().defensePierce();
             if (body() != null) taken *= body().behavior().num(melee ? "melee_cut" : "other_cut", 1);
-            if (form != null) taken *= Allies.roleTaken(f.school(), form);
+            if (form != null) taken *= Allies.roleTaken(f.school(), form, f.level());
             if (t < guardUntil) taken *= 0.8;
             hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school(), from.f.everyStat() && f.everyStat(),
                     Math.min(from.f.level(), f.level()))
+                    * FairFights.showEdge(from.f.school(), f.school())
                     * FairFights.tankPierce(from.f.school(), MagicKits.role(f.school()));
         }
 

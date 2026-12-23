@@ -23,8 +23,9 @@ The tables below are from Gemini's last round. These numbers changed afterwards:
 
 **Raising the defence band** (`pool.defense` 1.55 to 2.20) goes with making 121 defences 20% cheaper. It is a deliberate change, not a test that was loosened to pass.
 
-**Still off:** Script Magic wins 72% and Demon 67% at Level 100, Prestige I. High Speed, Sensory Link, Celestial Spirit and Fire win 33 to 38% at
-Level 100, Prestige III. Loadouts of four attacks still beat the usual mix about 63% of the time.
+Afterwards every dial was set once more, so that the matchups fit the show and hold at Level 100. The current numbers are in [show-matchups.md](show-matchups.md); where the tables here differ, that page is right.
+
+Loadouts of four attacks still beat the usual mix about 63% of the time.
 
 ## Lopsided pairs summary (over 75%, of 703)
 

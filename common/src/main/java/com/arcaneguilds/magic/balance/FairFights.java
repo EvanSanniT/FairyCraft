@@ -52,7 +52,10 @@ public final class FairFights {
             double spiritDealt,
             double spiritPairRest,
             Map<String, Double> pvpDialsPrestige,
-            Map<String, Map<String, Double>> edgeFade
+            Map<String, Map<String, Double>> edgeFade,
+            Map<String, Map<String, Double>> showEdges,
+            Map<String, Double> highLevelDials,
+            Map<String, Double> highLevelDialsPrestige
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -76,6 +79,9 @@ public final class FairFights {
                 1,
                 1,
                 Map.of(),
+                Map.of(),
+                Map.of(),
+                Map.of(),
                 Map.of()
         );
 
@@ -93,22 +99,6 @@ public final class FairFights {
                     for (int i = 0; i < arr.size(); i++) party[i] = arr.get(i).getAsDouble();
                 }
             }
-            var dials = new TreeMap<String, Double>(d.pvpDials);
-            if (ff.has("pvp_dials") && ff.get("pvp_dials").isJsonObject())
-                for (var e : ff.getAsJsonObject("pvp_dials").entrySet())
-                    dials.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
-            var pierce = new TreeMap<String, Double>();
-            if (ff.has("tank_pierce") && ff.get("tank_pierce").isJsonObject())
-                for (var e : ff.getAsJsonObject("tank_pierce").entrySet())
-                    pierce.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 0, 1));
-            var late = new TreeMap<String, Double>();
-            if (ff.has("pvp_dials_prestige") && ff.get("pvp_dials_prestige").isJsonObject())
-                for (var e : ff.getAsJsonObject("pvp_dials_prestige").entrySet())
-                    late.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
-            var forms = new TreeMap<String, Double>();
-            if (ff.has("form_dials") && ff.get("form_dials").isJsonObject())
-                for (var e : ff.getAsJsonObject("form_dials").entrySet())
-                    forms.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
             return new Settings(
                     intOr(ff, "cast_gap_ticks", d.castGapTicks),
                     intOr(ff, "free_window_ticks", d.freeWindowTicks),
@@ -122,17 +112,28 @@ public final class FairFights {
                     intOr(ff, "hard_to_dodge_area_floor_ticks", d.hardToDodgeAreaFloorTicks),
                     intOr(ff, "finisher_floor_ticks", d.finisherFloorTicks),
                     party,
-                    Map.copyOf(dials),
+                    numbers(ff, "pvp_dials", MIN_DIAL, MAX_DIAL),
                     edges(ff, "slayer_edges", 1, MAX_EDGE),
                     edges(ff, "slayer_edges_prestige", 1, MAX_EDGE),
-                    Map.copyOf(pierce),
-                    Map.copyOf(forms),
+                    numbers(ff, "tank_pierce", 0, 1),
+                    numbers(ff, "form_dials", MIN_DIAL, MAX_DIAL),
                     ff.has("form_punch") ? Math.clamp(ff.get("form_punch").getAsDouble(), MIN_DIAL, 1) : d.formPunch,
                     ff.has("spirit_dealt") ? Math.clamp(ff.get("spirit_dealt").getAsDouble(), MIN_DIAL, 1) : d.spiritDealt,
                     ff.has("spirit_pair_rest") ? Math.clamp(ff.get("spirit_pair_rest").getAsDouble(), 1, 3) : d.spiritPairRest,
-                    Map.copyOf(late),
-                    edges(ff, "slayer_edge_fade", 0, 1)
+                    numbers(ff, "pvp_dials_prestige", MIN_DIAL, MAX_DIAL),
+                    edges(ff, "slayer_edge_fade", 0, 1),
+                    edges(ff, "show_edges", 1, MAX_EDGE),
+                    numbers(ff, "pvp_dials_high_level", MIN_DIAL, MAX_DIAL),
+                    numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL)
             );
+        }
+
+        private static Map<String, Double> numbers(JsonObject ff, String key, double min, double max) {
+            var numbers = new TreeMap<String, Double>();
+            if (ff.has(key) && ff.get(key).isJsonObject())
+                for (var e : ff.getAsJsonObject(key).entrySet())
+                    numbers.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), min, max));
+            return Map.copyOf(numbers);
         }
 
         private static Map<String, Map<String, Double>> edges(JsonObject ff, String key, double min, double max) {
@@ -198,13 +199,41 @@ public final class FairFights {
         return dialsOff || school == null || !everyStat ? plain : active.pvpDialsPrestige().getOrDefault(school, plain);
     }
 
+    /**
+     * @param level the mage's level: some schools' spells grow faster than others, so from Level 50 on their dial moves
+     *              towards {@code dial} times {@code pvp_dials_high_level}, which counts in full at Level 100. Once
+     *              every stat fights, {@code pvp_dials_high_level_prestige} counts instead.
+     */
+    public static double pvpDealt(String school, boolean everyStat, int level) {
+        return dialsOff || school == null ? 1 : pvpDealt(school, everyStat) * highLevel(school, everyStat, level);
+    }
+
+    private static double highLevel(String id, boolean everyStat, int level) {
+        var high = everyStat ? active.highLevelDialsPrestige() : active.highLevelDials();
+        return Math.pow(high.getOrDefault(id, 1.0), Math.clamp((level - 50) / 50.0, 0, 1));
+    }
+
     /** How much of another player's damage this school takes; see {@link #pvpDealt}. */
     public static double pvpTaken(String school, MagicRole role) {
         return pvpTaken(school, role, false);
     }
 
     public static double pvpTaken(String school, MagicRole role, boolean everyStat) {
-        return role == MagicRole.TANK ? 1 : 1 / pvpDealt(school, everyStat);
+        return pvpTaken(school, role, everyStat, 1);
+    }
+
+    public static double pvpTaken(String school, MagicRole role, boolean everyStat, int level) {
+        return role == MagicRole.TANK ? 1 : 1 / pvpDealt(school, everyStat, level);
+    }
+
+    /**
+     * Who beats whom in the show: balance.json {@code show_edges} gives the winner's school the same kind of edge a
+     * Slayer has over its element, only smaller. The list and its reasons: docs/magic/balance/show-matchups.md.
+     */
+    public static double showEdge(String attacker, String victim) {
+        if (dialsOff || attacker == null || victim == null) return 1;
+        return active.showEdges().getOrDefault(attacker, Map.of()).getOrDefault(victim, 1.0)
+                / active.showEdges().getOrDefault(victim, Map.of()).getOrDefault(attacker, 1.0);
     }
 
     /**
@@ -246,6 +275,11 @@ public final class FairFights {
      */
     public static double formDial(String form) {
         return dialsOff || form == null ? 1 : active.formDials().getOrDefault(form, 1.0);
+    }
+
+    /** {@code level} the mage's: a form can be listed in {@code pvp_dials_high_level} like a school. */
+    public static double formDial(String form, int level) {
+        return dialsOff || form == null ? 1 : formDial(form) * highLevel(form, false, level);
     }
 
     /**

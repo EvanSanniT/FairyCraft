@@ -90,13 +90,13 @@ public record Fighter(String school, double health, double mana, double regen, d
         // From the given school, not the active catalog, so a test can duel changed schools.
         var points = Stats.allocateAuto(s.level(), school.statWeights(), stats);
         Stats.roleBase(role).forEach((stat, n) -> points.merge(stat, n, Integer::sum));
-        double dial = FairFights.pvpDealt(school.id(), Stats.everyStatFights(s.prestige(), stats));
+        double dial = FairFights.pvpDealt(school.id(), Stats.everyStatFights(s.prestige(), stats), s.level());
         double origin = s.prestige() >= 1 ? SECOND_ORIGIN : 1;
         double damage = Stats.spellMultiplier(points::get, 0, s.prestige(), stats)
                 * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1) * MageRank.prestigeDamage(s.prestige()) * dial;
         double taken = (1 - Stats.defenseReduction(points.get(Stat.DEFENSE) + s.armour(), stats))
                 * (role == MagicRole.TANK ? MagicRole.TANK_TAKEN : 1)
-                * FairFights.pvpTaken(school.id(), role, Stats.everyStatFights(s.prestige(), stats));
+                * FairFights.pvpTaken(school.id(), role, Stats.everyStatFights(s.prestige(), stats), s.level());
         double regen = BASE_REGEN / 20 * Stats.regenMultiplier(points.get(Stat.FOCUS), stats) * origin
                 * (role == MagicRole.SUPPORT ? MagicRole.SUPPORT_REGEN : 1);
         double speed = 1 + Stats.speedBonus(points.get(Stat.SPEED), stats)

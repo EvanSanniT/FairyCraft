@@ -123,82 +123,83 @@
       2.8
     ],
     "pvp_dials": {
-      "arcaneguilds:animal_soul": 1.09,
-      "arcaneguilds:arc_of_embodiment": 1.04,
-      "arcaneguilds:arc_of_time": 1.16,
-      "arcaneguilds:beast": 0.87,
-      "arcaneguilds:card_magic": 0.94,
-      "arcaneguilds:celestial_spirit": 1.04,
-      "arcaneguilds:crash": 0.95,
-      "arcaneguilds:demon": 1.04,
-      "arcaneguilds:earth": 0.79,
+      "arcaneguilds:animal_soul": 1.1,
+      "arcaneguilds:arc_of_embodiment": 1.06,
+      "arcaneguilds:arc_of_time": 1.17,
+      "arcaneguilds:beast": 0.86,
+      "arcaneguilds:card_magic": 0.93,
+      "arcaneguilds:celestial_spirit": 1.06,
+      "arcaneguilds:crash": 0.96,
+      "arcaneguilds:demon": 1.03,
+      "arcaneguilds:earth": 0.78,
       "arcaneguilds:edolas_staves": 1.27,
-      "arcaneguilds:fire": 1.03,
-      "arcaneguilds:fire_dragon_slayer": 0.93,
-      "arcaneguilds:fire_god_slayer": 0.96,
+      "arcaneguilds:fire": 1.04,
+      "arcaneguilds:fire_dragon_slayer": 0.92,
+      "arcaneguilds:fire_god_slayer": 0.97,
       "arcaneguilds:gravity_sword": 1.11,
-      "arcaneguilds:guns_magic": 0.99,
-      "arcaneguilds:heavenly_body": 1.02,
-      "arcaneguilds:high_speed": 1.12,
-      "arcaneguilds:ice_devil_slayer": 1.02,
-      "arcaneguilds:ice_make": 1.03,
-      "arcaneguilds:iron_dragon_slayer": 0.61,
-      "arcaneguilds:lightning": 1.19,
-      "arcaneguilds:lightning_dragon_slayer": 1.0,
-      "arcaneguilds:lightning_god_slayer": 0.61,
-      "arcaneguilds:memory_make": 1.08,
+      "arcaneguilds:guns_magic": 0.97,
+      "arcaneguilds:heavenly_body": 1.04,
+      "arcaneguilds:high_speed": 1.11,
+      "arcaneguilds:ice_devil_slayer": 1.01,
+      "arcaneguilds:ice_make": 1.02,
+      "arcaneguilds:iron_dragon_slayer": 0.6,
+      "arcaneguilds:lightning": 1.23,
+      "arcaneguilds:lightning_dragon_slayer": 0.99,
+      "arcaneguilds:lightning_god_slayer": 0.59,
+      "arcaneguilds:memory_make": 1.06,
       "arcaneguilds:poison_dragon_slayer": 1.08,
-      "arcaneguilds:script_magic": 1.16,
-      "arcaneguilds:seith_magic": 1.1,
-      "arcaneguilds:sensory_link": 1.09,
-      "arcaneguilds:shadow_dragon_slayer": 1.04,
-      "arcaneguilds:sky_dragon_slayer": 1.09,
+      "arcaneguilds:script_magic": 1.19,
+      "arcaneguilds:seith_magic": 1.11,
+      "arcaneguilds:sensory_link": 1.1,
+      "arcaneguilds:shadow_dragon_slayer": 1.01,
+      "arcaneguilds:sky_dragon_slayer": 1.1,
       "arcaneguilds:sky_god_slayer": 1.11,
       "arcaneguilds:solid_script": 1.29,
-      "arcaneguilds:sword_magic": 1.04,
-      "arcaneguilds:teleport": 1.16,
-      "arcaneguilds:titan": 0.76,
+      "arcaneguilds:sword_magic": 1.02,
+      "arcaneguilds:teleport": 1.15,
+      "arcaneguilds:titan": 0.74,
       "arcaneguilds:water": 1.22,
-      "arcaneguilds:white_dragon_slayer": 0.98,
+      "arcaneguilds:white_dragon_slayer": 0.97,
       "arcaneguilds:wind": 1.09
     },
     "pvp_dials_prestige": {
-      "arcaneguilds:celestial_spirit": 1.0,
-      "arcaneguilds:fire": 1.11,
-      "arcaneguilds:iron_dragon_slayer": 0.79,
-      "arcaneguilds:lightning_god_slayer": 0.78,
-      "arcaneguilds:titan": 0.82,
-      "arcaneguilds:sky_dragon_slayer": 0.99,
-      "arcaneguilds:sky_god_slayer": 1.01,
-      "arcaneguilds:high_speed": 1.09,
-      "arcaneguilds:teleport": 1.06,
-      "arcaneguilds:wind": 1.07,
-      "arcaneguilds:lightning": 1.12,
-      "arcaneguilds:poison_dragon_slayer": 1.03,
-      "arcaneguilds:shadow_dragon_slayer": 1.06,
-      "arcaneguilds:crash": 1.06,
-      "arcaneguilds:sword_magic": 1.1,
-      "arcaneguilds:ice_devil_slayer": 1.18,
-      "arcaneguilds:water": 1.23,
-      "arcaneguilds:ice_make": 1.07,
-      "arcaneguilds:card_magic": 0.96,
-      "arcaneguilds:seith_magic": 1.16,
-      "arcaneguilds:sensory_link": 1.11,
-      "arcaneguilds:heavenly_body": 1.1,
-      "arcaneguilds:fire_god_slayer": 1.03,
-      "arcaneguilds:white_dragon_slayer": 1.03,
-      "arcaneguilds:fire_dragon_slayer": 0.98,
-      "arcaneguilds:lightning_dragon_slayer": 1.05,
-      "arcaneguilds:gravity_sword": 1.15,
-      "arcaneguilds:edolas_staves": 1.28,
-      "arcaneguilds:beast": 0.95,
+      "arcaneguilds:animal_soul": 1.08,
       "arcaneguilds:arc_of_embodiment": 1.08,
-      "arcaneguilds:arc_of_time": 1.15,
-      "arcaneguilds:script_magic": 1.16,
-      "arcaneguilds:earth": 0.82,
-      "arcaneguilds:solid_script": 1.24,
-      "arcaneguilds:demon": 1.08,
-      "arcaneguilds:memory_make": 1.09
+      "arcaneguilds:arc_of_time": 1.14,
+      "arcaneguilds:beast": 0.96,
+      "arcaneguilds:card_magic": 0.94,
+      "arcaneguilds:celestial_spirit": 1.01,
+      "arcaneguilds:crash": 1.06,
+      "arcaneguilds:demon": 1.06,
+      "arcaneguilds:earth": 0.83,
+      "arcaneguilds:edolas_staves": 1.28,
+      "arcaneguilds:fire": 1.11,
+      "arcaneguilds:fire_dragon_slayer": 0.99,
+      "arcaneguilds:fire_god_slayer": 1.06,
+      "arcaneguilds:gravity_sword": 1.15,
+      "arcaneguilds:heavenly_body": 1.12,
+      "arcaneguilds:high_speed": 1.05,
+      "arcaneguilds:ice_devil_slayer": 1.19,
+      "arcaneguilds:ice_make": 1.08,
+      "arcaneguilds:iron_dragon_slayer": 0.81,
+      "arcaneguilds:lightning": 1.12,
+      "arcaneguilds:lightning_dragon_slayer": 1.06,
+      "arcaneguilds:lightning_god_slayer": 0.8,
+      "arcaneguilds:memory_make": 1.07,
+      "arcaneguilds:poison_dragon_slayer": 1.04,
+      "arcaneguilds:script_magic": 1.21,
+      "arcaneguilds:seith_magic": 1.13,
+      "arcaneguilds:sensory_link": 1.1,
+      "arcaneguilds:shadow_dragon_slayer": 1.04,
+      "arcaneguilds:sky_dragon_slayer": 0.99,
+      "arcaneguilds:sky_god_slayer": 1.03,
+      "arcaneguilds:solid_script": 1.22,
+      "arcaneguilds:sword_magic": 1.1,
+      "arcaneguilds:teleport": 1.05,
+      "arcaneguilds:titan": 0.82,
+      "arcaneguilds:water": 1.23,
+      "arcaneguilds:white_dragon_slayer": 1.05,
+      "arcaneguilds:wind": 1.03
     },
     "form_punch": 0.65,
     "form_dials": {
@@ -224,7 +225,7 @@
         "arcaneguilds:lightning_god_slayer": 1.32
       },
       "arcaneguilds:lightning_god_slayer": {
-        "arcaneguilds:lightning": 1.06
+        "arcaneguilds:lightning": 1.11
       },
       "arcaneguilds:shadow_dragon_slayer": {
         "arcaneguilds:demon": 1.1,
@@ -236,10 +237,13 @@
         "arcaneguilds:sky_god_slayer": 1.26
       },
       "arcaneguilds:sky_god_slayer": {
-        "arcaneguilds:wind": 1.11
+        "arcaneguilds:wind": 1.125
       },
       "arcaneguilds:ice_devil_slayer": {
         "arcaneguilds:ice_make": 1.06
+      },
+      "arcaneguilds:white_dragon_slayer": {
+        "arcaneguilds:celestial_spirit": 1.03
       }
     },
     "slayer_edges_prestige": {
@@ -253,7 +257,7 @@
         "arcaneguilds:lightning": 1.17
       },
       "arcaneguilds:lightning_god_slayer": {
-        "arcaneguilds:lightning": 1.18
+        "arcaneguilds:lightning": 1.14
       },
       "arcaneguilds:sky_god_slayer": {
         "arcaneguilds:wind": 1.15
@@ -272,6 +276,142 @@
       "arcaneguilds:white_dragon_slayer": {
         "arcaneguilds:celestial_spirit": 1
       }
+    },
+    "show_edges": {
+      "arcaneguilds:demon": {
+        "arcaneguilds:script_magic": 1.08
+      },
+      "arcaneguilds:celestial_spirit": {
+        "arcaneguilds:seith_magic": 1.05
+      },
+      "arcaneguilds:sword_magic": {
+        "arcaneguilds:gravity_sword": 1.06,
+        "arcaneguilds:wind": 1.04
+      },
+      "arcaneguilds:gravity_sword": {
+        "arcaneguilds:celestial_spirit": 1.07
+      },
+      "arcaneguilds:crash": {
+        "arcaneguilds:gravity_sword": 1.13
+      },
+      "arcaneguilds:beast": {
+        "arcaneguilds:earth": 1.07
+      },
+      "arcaneguilds:script_magic": {
+        "arcaneguilds:beast": 1.02,
+        "arcaneguilds:arc_of_embodiment": 1.08
+      },
+      "arcaneguilds:animal_soul": {
+        "arcaneguilds:arc_of_embodiment": 1.06
+      },
+      "arcaneguilds:solid_script": {
+        "arcaneguilds:script_magic": 1.07
+      },
+      "arcaneguilds:ice_make": {
+        "arcaneguilds:water": 1.08,
+        "arcaneguilds:arc_of_time": 1.08,
+        "arcaneguilds:memory_make": 1.08,
+        "arcaneguilds:high_speed": 1.08
+      },
+      "arcaneguilds:water": {
+        "arcaneguilds:sensory_link": 1.06,
+        "arcaneguilds:fire": 1.07
+      },
+      "arcaneguilds:fire_dragon_slayer": {
+        "arcaneguilds:iron_dragon_slayer": 1.08,
+        "arcaneguilds:heavenly_body": 1.1
+      },
+      "arcaneguilds:iron_dragon_slayer": {
+        "arcaneguilds:solid_script": 1.08,
+        "arcaneguilds:high_speed": 1.02,
+        "arcaneguilds:celestial_spirit": 1.02
+      },
+      "arcaneguilds:lightning_dragon_slayer": {
+        "arcaneguilds:earth": 1.02
+      },
+      "arcaneguilds:lightning": {
+        "arcaneguilds:water": 1.06
+      },
+      "arcaneguilds:fire": {
+        "arcaneguilds:ice_make": 1.06
+      },
+      "arcaneguilds:earth": {
+        "arcaneguilds:lightning": 1.06
+      },
+      "arcaneguilds:titan": {
+        "arcaneguilds:celestial_spirit": 1.1
+      },
+      "arcaneguilds:lightning_god_slayer": {
+        "arcaneguilds:celestial_spirit": 1.03
+      }
+    },
+    "pvp_dials_high_level": {
+      "arcaneguilds:arc_of_embodiment": 0.99,
+      "arcaneguilds:astral_body_full": 0.89,
+      "arcaneguilds:beast": 1.03,
+      "arcaneguilds:card_magic": 0.99,
+      "arcaneguilds:celestial_spirit": 0.99,
+      "arcaneguilds:dark_ecriture_darkness_full": 0.85,
+      "arcaneguilds:demon": 0.96,
+      "arcaneguilds:earth": 1.06,
+      "arcaneguilds:fire_dragon_slayer": 0.97,
+      "arcaneguilds:guns_magic": 1.06,
+      "arcaneguilds:heavenly_body": 1.01,
+      "arcaneguilds:high_speed": 1.01,
+      "arcaneguilds:ice_devil_slayer": 0.99,
+      "arcaneguilds:ice_make": 0.99,
+      "arcaneguilds:iron_dragon_slayer": 1.07,
+      "arcaneguilds:lightning_dragon_slayer": 1.01,
+      "arcaneguilds:lightning_god_slayer": 1.11,
+      "arcaneguilds:memory_make": 1.02,
+      "arcaneguilds:poison_dragon_slayer": 0.98,
+      "arcaneguilds:script_magic": 0.97,
+      "arcaneguilds:seith_magic": 0.99,
+      "arcaneguilds:sensory_link": 1.01,
+      "arcaneguilds:shadow_dragon_slayer": 1.02,
+      "arcaneguilds:sky_god_slayer": 0.99,
+      "arcaneguilds:solid_script": 1.04,
+      "arcaneguilds:sword_magic": 0.99,
+      "arcaneguilds:teleport": 0.98,
+      "arcaneguilds:titan": 0.98,
+      "arcaneguilds:water": 0.99,
+      "arcaneguilds:white_dragon_slayer": 0.98,
+      "arcaneguilds:wind": 1.03
+    },
+    "pvp_dials_high_level_prestige": {
+      "arcaneguilds:animal_soul": 1.02,
+      "arcaneguilds:arc_of_time": 1.02,
+      "arcaneguilds:beast": 1.01,
+      "arcaneguilds:card_magic": 1.03,
+      "arcaneguilds:celestial_spirit": 1.03,
+      "arcaneguilds:crash": 1.02,
+      "arcaneguilds:demon": 0.96,
+      "arcaneguilds:earth": 1.04,
+      "arcaneguilds:fire": 1.04,
+      "arcaneguilds:fire_dragon_slayer": 0.95,
+      "arcaneguilds:fire_god_slayer": 0.94,
+      "arcaneguilds:gravity_sword": 0.99,
+      "arcaneguilds:guns_magic": 1.01,
+      "arcaneguilds:heavenly_body": 1.01,
+      "arcaneguilds:high_speed": 1.09,
+      "arcaneguilds:ice_devil_slayer": 0.96,
+      "arcaneguilds:ice_make": 0.97,
+      "arcaneguilds:iron_dragon_slayer": 0.96,
+      "arcaneguilds:lightning_dragon_slayer": 0.97,
+      "arcaneguilds:lightning_god_slayer": 0.98,
+      "arcaneguilds:memory_make": 1.01,
+      "arcaneguilds:poison_dragon_slayer": 0.96,
+      "arcaneguilds:script_magic": 0.99,
+      "arcaneguilds:seith_magic": 1.02,
+      "arcaneguilds:sensory_link": 1.06,
+      "arcaneguilds:shadow_dragon_slayer": 1.05,
+      "arcaneguilds:sky_god_slayer": 0.95,
+      "arcaneguilds:solid_script": 1.03,
+      "arcaneguilds:sword_magic": 0.95,
+      "arcaneguilds:titan": 0.98,
+      "arcaneguilds:water": 1.03,
+      "arcaneguilds:white_dragon_slayer": 0.95,
+      "arcaneguilds:wind": 1.06
     }
   }
 }
