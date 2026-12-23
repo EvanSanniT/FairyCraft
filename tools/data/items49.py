@@ -430,6 +430,10 @@ def main():
         write(MAGIC / "moves" / (mid.removeprefix(MOD) + ".json"), move)
     for school_id, school in school_edits.items():
         write(MAGIC / "schools" / (school_id + ".json"), school)
+    from slayers_p6 import ROAR_LOOK_ITEMS  # Part 6: item Roars are breath cones and draw the roar look
+    for mid in ROAR_LOOK_ITEMS:
+        if MOD + mid in looks:
+            looks[MOD + mid] = MOD + "dragon_roar"
     rows = ",\n".join(f'            Map.entry("{mid}", "{look}")' for mid, look in sorted(looks.items()))
     LOOKS_JAVA.write_text(
         "package com.arcaneguilds.magic.kit;\n\nimport java.util.Map;\n\n"

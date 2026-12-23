@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 25,
+  "cost": 7,
+  "cooldown_ticks": 32,
   "damage": 11.5,
   "range": 14,
   "radius": 3.0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 24,
-    "form_only": true
+    "form_only": true,
+    "technique": "jump"
   },
   "fx": {
     "preset": "arcaneguilds:frog_full_big_leap",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 30,
+  "cost": 6,
+  "cooldown_ticks": 40,
   "damage": 10,
   "range": 16,
   "radius": 0,
@@ -22,7 +22,8 @@
     "speed": 2.0,
     "width": 0.35,
     "duration_ticks": 12,
-    "form_only": true
+    "form_only": true,
+    "technique": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:jackal_full_snap_volley",

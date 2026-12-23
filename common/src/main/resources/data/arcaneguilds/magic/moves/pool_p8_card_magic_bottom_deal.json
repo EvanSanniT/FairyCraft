@@ -1,0 +1,35 @@
+{
+  "title": "Card Magic: Bottom Deal",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "pierce": true,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:lane",
+    "width": 0.65,
+    "technique": "bottom"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_bottom_deal"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 2,
+  "cost": 4,
+  "damage": 14,
+  "cooldown_ticks": 70,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "lane",
+  "role": "aoe",
+  "range": 16,
+  "radius": 0.65,
+  "max_targets": 4
+}

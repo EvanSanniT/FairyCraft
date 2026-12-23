@@ -1,0 +1,35 @@
+{
+  "title": "Requip: Estoc",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "armor_piercing": true,
+    "break_guard": true,
+    "kind": "lane_cut",
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:strike"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_estoc"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 1,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1
+}

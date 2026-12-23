@@ -1,0 +1,35 @@
+{
+  "title": "Static Palm",
+  "school": "arcaneguilds:lightning",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "kind": "lane_cut",
+    "scroll_chest": "deep_chest",
+    "slow_ticks": 12,
+    "type": "arcaneguilds:strike",
+    "ladder_rank": "A",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#FFE14A",
+    "preset": "arcaneguilds:pool_c_static_palm"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 36,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1
+}

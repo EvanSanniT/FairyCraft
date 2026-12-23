@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 18,
+  "cost": 6,
+  "cooldown_ticks": 24,
   "damage": 13,
   "range": 20,
   "radius": 0,
@@ -19,14 +19,15 @@
     "width": 0.6,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pierce"
   },
   "fx": {
     "preset": "arcaneguilds:item_solid_script_solid_script_edge",
     "seal": "solid_script",
     "tint": "#FFB957"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": false

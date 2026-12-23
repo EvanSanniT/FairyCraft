@@ -1,27 +1,27 @@
 {
-  "title": "\"Spiral\" Kata",
+  "title": "\"Pendulum\" Kata",
   "school": "arcaneguilds:gravity_sword",
   "slot": 2,
   "role": "aoe",
-  "shape": "burst",
+  "shape": "cone",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
-  "damage": 12,
-  "range": 12,
-  "radius": 3.0,
-  "max_targets": 6,
+  "cost": 4,
+  "cooldown_ticks": 60,
+  "damage": 13,
+  "range": 7,
+  "radius": 2,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:delayed_burst",
-    "delay_ticks": 12,
-    "duration_ticks": 34,
-    "fx_height": 7.0,
-    "step412": true,
+    "half_angle_deg": 70,
+    "knockback": 0.55,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "step412": true,
+    "type": "arcaneguilds:cone",
+    "technique": "pull"
   },
   "fx": {
     "seal": "gravity_sword",

@@ -1,0 +1,35 @@
+{
+  "title": "Totem Crash",
+  "school": "arcaneguilds:seith_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "delay_ticks": 12,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:delayed_burst",
+    "ladder_rank": "C",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "seith_magic",
+    "tint": "#B98A5A",
+    "preset": "arcaneguilds:pool_c_totem_crash"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:seith_dolls",
+  "slot": 2,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5
+}

@@ -27,7 +27,7 @@ import java.util.UUID;
  * and Barrier clouds, so several parties can climb at the same time without meeting. A run climbs floor by floor
  * ({@link CubeClimb}): each floor's demons rise by themselves and the party is lifted on when the floor is cleared.
  *
- * <p>Server cost: a copy is placed only the first time it is claimed (and again after a layout update); a check
+ * <p>Server cost: the copies are raised in the background after the first start (and after a layout update); a check
  * every two seconds while anyone is in Tartaros. Runs are not saved: after a restart a copy is free again once
  * nobody is in it, and players who were inside can still walk out with {@code /tartaros leave}.
  */
@@ -83,6 +83,19 @@ public final class CubeRuns {
         return busy;
     }
 
+    /** A free copy for a new run, one that already stands if there is one, or -1. */
+    private static int freeCopy(ServerLevel level) {
+        boolean[] busy = busy(level), unready = busy.clone();
+        for (int k = 1; k < unready.length; k++) unready[k] |= !Tartaros.built(level.getServer(), k);
+        int ready = CubeRunRules.freeSlot(unready);
+        return ready >= 0 ? ready : CubeRunRules.freeSlot(busy);
+    }
+
+    /** Whether a copy of the Cube is free for a new run. */
+    static boolean hasRoom(ServerLevel level) {
+        return CubeRunRules.freeSlot(busy(level)) >= 0;
+    }
+
     /** {@code /tartaros run}: claims a copy, takes the leader in and invites those nearby. Returns the copy, or -1. */
     public static int start(ServerPlayer leader) {
         String no = Tartaros.refusal(leader);
@@ -101,7 +114,7 @@ public final class CubeRuns {
                     + leader.getGameProfile().getName() + " takes you back.").withStyle(s -> s.withColor(EMBER)));
             return -1;
         }
-        int k = CubeRunRules.freeSlot(busy(level));
+        int k = freeCopy(level);
         if (k < 0) {
             leader.sendSystemMessage(Component.literal(CubeRunRules.NO_ROOM));
             return -1;
@@ -305,13 +318,11 @@ public final class CubeRuns {
     public static LiteralArgumentBuilder<CommandSourceStack> runsCommand() {
         return Commands.literal("runs").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("prepare").executes(c -> {
-                    // placing a copy stalls the server about a second; staff can do them all at a quiet moment
                     ServerLevel level = c.getSource().getServer().getLevel(Tartaros.LEVEL);
                     if (level == null) return 0;
-                    int placed = 0;
-                    for (int k = 1; k <= CubeRunRules.MAX_RUNS; k++) if (Tartaros.ensureBuilds(level, k) > 0) placed++;
-                    int n = placed;
-                    c.getSource().sendSuccess(() -> Component.literal("Built " + n + " copies of the Cube; the rest were ready."), true);
+                    int n = Tartaros.prepare(level);
+                    c.getSource().sendSuccess(() -> Component.literal(n == 0 ? "Every free copy of the Cube is ready."
+                            : "Raising " + n + " copies of the Cube in the background."), true);
                     return n;
                 }))
                 .executes(c -> {

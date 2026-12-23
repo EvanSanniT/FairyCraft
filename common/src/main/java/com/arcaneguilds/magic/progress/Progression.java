@@ -121,7 +121,10 @@ public final class Progression {
             return;
         }
         if (target instanceof ServerPlayer victim) {
+            // Step B5: hitting someone far weaker teaches nothing, unless a fair duel has evened the two out.
             if (victim != attacker
+                    && (com.arcaneguilds.land.Duels.fairTerms(attacker, victim) != null
+                            || !com.arcaneguilds.magic.FairDuel.farAbove(attacker, victim))
                     && TRACKER.recordPvpHit(attacker.getUUID(), victim.getUUID(), now, cfg.pvpHitCooldownTicks())) {
                 addXp(attacker, cfg.pvpHitXp());
             }
@@ -129,7 +132,12 @@ public final class Progression {
         }
         if (target instanceof Mob) {
             if (TRACKER.recordMobHit(attacker.getUUID(), castStamp, target.getUUID(), cfg.mobHitMaxTargets())) {
-                addXp(attacker, cfg.mobHitXp());
+                double mult = 1.0;
+                if (!target.getType().is(Power.BOSSES)) {
+                    String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
+                    mult = AntiFarm.recordHit(attacker.getUUID(), now / 24000L, typeId);
+                }
+                addXp(attacker, AntiFarm.scaleXp(cfg.mobHitXp(), mult));
             }
         }
     }
@@ -149,7 +157,10 @@ public final class Progression {
             if (TRACKER.recordBossKill(killer.getUUID(), day, typeId)) addXp(killer, cfg.bossKillXp());
             return;
         }
-        addXp(killer, XpCurve.mobKillXp(victim.getMaxHealth(), cfg));
+        long day = killer.server.overworld().getGameTime() / 24000L;
+        String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        double mult = AntiFarm.recordKill(killer.getUUID(), day, typeId);
+        addXp(killer, AntiFarm.scaleXp(XpCurve.mobKillXp(victim.getMaxHealth(), cfg), mult));
     }
 
     public static void awardClashWin(ServerPlayer winner) {
@@ -229,7 +240,7 @@ public final class Progression {
         Power.syncAttributes(player);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal("Prestige "
                 + MageRank.prestigeRoman(next) + ": back to level 1, and your spells hit harder."
-                + (next == Stats.config().manualPrestige() ? " You now place your own stat points." : "")), false);
+                + (next == Stats.config().manualPrestige() ? " You now place your own stat points, and every stat helps you hit harder or last longer." : "")), false);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, true);
         com.arcaneguilds.magic.SecondOrigin.prestiged(player, next);  // step 4.8: release / title card
@@ -262,12 +273,12 @@ public final class Progression {
                              java.util.Map<Stat, Integer> before) {
         StringBuilder line = new StringBuilder("Level ").append(level).append(": +").append(gained).append(" stat points");
         if (d.isManualStats()) {
-            line.append(" to spend in the K menu");
+            line.append(" to spend in your mage menu ({key:ledger})");
         } else {
             for (Stat st : Stat.values()) {
                 int up = d.stat(st) - before.getOrDefault(st, 0);
                 if (up <= 0) continue;
-                String now = Stats.describe(st, d.stat(st));
+                String now = Stats.describe(st, d.stat(st), d.prestige());
                 int colon = now.indexOf(": ");
                 line.append(" · ").append(st.title).append(" +").append(up);
                 if (colon >= 0) line.append(" (").append(now.substring(colon + 2)).append(")");
@@ -276,7 +287,7 @@ public final class Progression {
         // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not
         // take up the screen); the details go to chat.
         Mastery.banner(player, "Level " + level + " · +" + gained + " stat points");
-        player.sendSystemMessage(Component.literal(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
+        player.sendSystemMessage(com.arcaneguilds.core.KeyText.of(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     private static void applyProgress(ServerPlayer player, MagicData d, int nextLevel, long nextXp, int prestige) {

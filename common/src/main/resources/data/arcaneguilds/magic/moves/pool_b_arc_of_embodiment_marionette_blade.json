@@ -1,26 +1,26 @@
 {
-  "title": "Arc of Embodiment: Marionette Blade",
+  "title": "Arc of Embodiment: Clockwork Jaws",
   "school": "arcaneguilds:arc_of_embodiment",
-  "slot": 3,
-  "role": "single_target",
-  "shape": "bolt",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 6,
-  "cooldown_ticks": 29,
-  "damage": 14,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 4,
+  "cooldown_ticks": 120,
+  "damage": 21,
+  "range": 14,
+  "radius": 2,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.35,
-    "width": 0.65,
-    "step412": true,
+    "aimed_ground": true,
     "ladder_rank": "B",
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "step412": true,
+    "stun_ticks": 12,
+    "type": "arcaneguilds:burst"
   },
   "fx": {
     "seal": "script_magic",
@@ -31,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 2
 }

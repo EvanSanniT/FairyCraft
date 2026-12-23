@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 18,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,7 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_wings",
+    "preset": "arcaneguilds:tailwind_veil",
     "seal": "wind"
   },
   "element": "wind",

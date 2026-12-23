@@ -22,7 +22,7 @@
     "knockback": 0.3
   },
   "fx": {
-    "preset": "arcaneguilds:ice_devils_zeroth_destruction_fist",
+    "preset": "arcaneguilds:hidden_fire_form_crimson_lotus_phoenix_blade",
     "seal": "fire",
     "tint": "#FF7544",
     "ring_tint": "#C1E2FF"

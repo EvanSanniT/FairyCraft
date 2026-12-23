@@ -120,7 +120,9 @@ public final class Materials {
     }
 
     public static int darken(int rgb, float k) {
-        int r = (int) (((rgb >> 16) & 0xFF) * k), g = (int) (((rgb >> 8) & 0xFF) * k), b = (int) ((rgb & 0xFF) * k);
+        // k may be above 1 (the bright tones of a tinted puff): stop at full, or the channels spill into each other.
+        int r = Math.min(255, (int) (((rgb >> 16) & 0xFF) * k)), g = Math.min(255, (int) (((rgb >> 8) & 0xFF) * k)),
+                b = Math.min(255, (int) ((rgb & 0xFF) * k));
         return (r << 16) | (g << 8) | b;
     }
 

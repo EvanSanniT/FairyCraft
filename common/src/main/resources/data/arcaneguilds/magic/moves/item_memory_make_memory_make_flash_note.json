@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 7,
-  "cooldown_ticks": 22,
+  "cost": 6,
+  "cooldown_ticks": 26,
   "damage": 12,
   "range": 5,
   "radius": 0,
@@ -21,7 +21,8 @@
     "memory_ticks": 200,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_flash_note",

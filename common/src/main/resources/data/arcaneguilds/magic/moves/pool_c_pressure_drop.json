@@ -1,0 +1,35 @@
+{
+  "title": "Pressure Drop",
+  "school": "arcaneguilds:wind",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "aimed_ground": true,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:burst",
+    "vertical_push": -0.35,
+    "ladder_rank": "B",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#D8F2E8",
+    "preset": "arcaneguilds:pool_c_pressure_drop"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 12,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5
+}

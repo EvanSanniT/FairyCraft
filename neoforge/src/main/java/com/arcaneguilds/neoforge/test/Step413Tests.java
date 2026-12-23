@@ -80,6 +80,7 @@ public class Step413Tests {
             Casting.clear(caster);
             var st = Casting.state(caster);
             st.regen(st.maxMana());
+            st.clearCooldownsForTest();
 
             h.assertTrue(Wardrobe.hasUnlocked(caster, Wardrobe.SAINT_VESTMENTS_ID), "Prestige III unlocked vestments");
             Wardrobe.grantFromCommand(caster, "all");

@@ -124,7 +124,7 @@ public final class ItemKits {
             MoveDef m = catalog.move(id);
             if (m == null || !known.contains(m)) return "You haven't learned that move.";
             if (!choices.contains(m)) return isItemSpell(m) ? "That spell belongs to another item."
-                    : LoadoutRules.slotless(m) ? "Full transformations go on V, not in a slot."
+                    : LoadoutRules.slotless(m) ? "Full transformations have their own key, not a slot."
                     : "That move only works in its transformation.";
             if (!seen.add(id)) return "Each move goes in one slot.";
             if (m.signature()) signatures++;

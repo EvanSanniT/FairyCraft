@@ -13,7 +13,7 @@ import com.arcaneguilds.magic.progress.XpCurve;
  *
  * <ul><li><b>Power rating</b> = prestige x 100 + level: Prestige V level 100 is 600.</li>
  * <li><b>XP budget</b> of a story chapter = the XP between its rating and the next chapter's. Story quests give
- * {@link #STORY_SHARE} of it, split by quest size; other quests and mobs make up the rest.</li>
+ * {@link #STORY_SHARE} of it, split by how hard each quest is ({@link QuestPay}); other quests and mobs make up the rest.</li>
  * <li><b>Quest foes</b> scale with the rating: health with what a mage of that rating deals, damage with what one can
  * take. Mini-bosses are 5% over, bosses 10% over.</li></ul>
  * Shares, the start margin and the fall-off are Claude's numbers (plan section 2b), checked by {@code QuestPaceTest}.
@@ -26,8 +26,8 @@ public final class QuestRating {
     public static final double STORY_SHARE = .55;
     /** A quest can be started up to 10% under its rating; below that the giver warns first. */
     public static final double START_MARGIN = .10;
-    /** An other quest with no XP of its own gives this many levels' worth of XP at its rating per size. */
-    public static final double OTHER_LEVELS_PER_SIZE = .25;
+    /** An other quest with no XP of its own gives this many levels' worth of XP at its rating per {@link QuestPay#effort}. */
+    public static final double OTHER_LEVELS_PER_EFFORT = .125;
     /** Repeatable quests well under your rating fall off: full XP up to this far over, then down to {@link #FLOOR}. */
     public static final int FALL_START = 10, FALL_END = 60;
     public static final double FLOOR = .10;
@@ -50,6 +50,14 @@ public final class QuestRating {
         long sum = 0;
         for (int i = 0; i < p; i++) sum += XpCurve.xpForLevel(100, i, ProgressionConfig.DEFAULT);
         return sum + XpCurve.xpForLevel(level(rating), p, ProgressionConfig.DEFAULT);
+    }
+
+    /** What a quest pays, in Jewels: 100 J is worth 1 US dollar, so 200 to 500 dollars (Brad, Dec 21 2026). */
+    public static final int PAY_MIN = 20_000, PAY_MAX = 50_000;
+
+    /** The pay of a world event at {@code rating}: 24,000 J for a new mage, 44,000 J at the top. */
+    public static int pay(int rating) {
+        return 24_000 + 500 * Math.round(40f * Math.clamp(rating, 0, MAX) / MAX);
     }
 
     /** XP between two ratings (0 if {@code to <= from}). */
@@ -78,11 +86,11 @@ public final class QuestRating {
         var c = catalog.chapter(q.chapter());
         if (c != null && c.kind() == QuestCatalog.Kind.STORY) {
             long budget = between(c.rating(), nextStoryRating(catalog, c));
-            int sizes = 0;
-            for (var other : catalog.quests(c)) sizes += Math.max(1, other.size());
-            return Math.round(budget * STORY_SHARE * Math.max(1, q.size()) / Math.max(1, sizes));
+            double all = 0;
+            for (var other : catalog.quests(c)) all += QuestPay.effort(other);
+            return Math.round(budget * STORY_SHARE * QuestPay.effort(q) / Math.max(1, all));
         }
-        return Math.round(between(q.rating(), Math.min(MAX, q.rating() + 1)) * OTHER_LEVELS_PER_SIZE * Math.max(1, q.size()));
+        return Math.round(between(q.rating(), Math.min(MAX, q.rating() + 1)) * OTHER_LEVELS_PER_EFFORT * QuestPay.effort(q));
     }
 
     /** Each clear after the first pays half the XP of the one before, down to this floor; items only come once. */
@@ -121,14 +129,14 @@ public final class QuestRating {
     /** What a mage of this rating deals, relative to Prestige 0 level 1 (Magic Power from auto stats, prestige bonus). */
     public static double offense(int rating) {
         var pts = Stats.allocateFor(level(rating), (com.arcaneguilds.magic.School) null, StatsConfig.DEFAULT);
-        return Stats.magicPowerMultiplier(pts.getOrDefault(Stat.MAGIC_POWER, 0), StatsConfig.DEFAULT)
+        return Stats.spellMultiplier(s -> pts.getOrDefault(s, 0), 0, prestige(rating), StatsConfig.DEFAULT)
                 * MageRank.prestigeDamage(prestige(rating));
     }
 
     /** What a mage of this rating can take: max health through Defense. */
     public static double toughness(int rating) {
         var pts = Stats.allocateFor(level(rating), (com.arcaneguilds.magic.School) null, StatsConfig.DEFAULT);
-        double hp = Stats.maxHealth(true, pts.getOrDefault(Stat.HEALTH, 0), PowerConfig.DEFAULT, StatsConfig.DEFAULT);
+        double hp = Stats.maxHealth(s -> pts.getOrDefault(s, 0), prestige(rating), PowerConfig.DEFAULT, StatsConfig.DEFAULT);
         double reduction = Stats.defenseReduction(pts.getOrDefault(Stat.DEFENSE, 0), StatsConfig.DEFAULT);
         return hp / Math.max(.05, 1 - reduction);
     }

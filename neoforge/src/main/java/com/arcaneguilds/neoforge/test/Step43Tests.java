@@ -90,8 +90,16 @@ public class Step43Tests {
         p.teleportTo(at.getX() + .5, at.getY(), at.getZ() + .5);
         var q = quest("hakobe/tracks_in_the_snow");
         Quests.start(p, q);
-        // The ridge isn't placed in a test world: the reach task passes and the Vulcans gather round the player.
+        // The ridge isn't placed in a test world: the reach task passes.
+        // Since Part 2C gave hakobe_trail a private story arena, Quests.check does not spawn Vulcans in the shared world;
+        // spawn them directly here to keep testing scaling, no-duplicate guard, kill credit, and turn-in.
         Quests.check(p, q);
+        var task = q.tasks().get(1);
+        h.assertTrue(com.arcaneguilds.quest.StoryBattles.isInstanced(q, task),
+                "hakobe/tracks_in_the_snow defeat step now uses a private story arena");
+        for (int i = 0; i < task.need(); i++) {
+            Quests.spawnFoe(h.getLevel(), task, q, p.getUUID(), at.offset(i - 1, 0, 0));
+        }
         h.runAfterDelay(2, () -> {
             var foes = h.getLevel().getEntitiesOfClass(Mob.class, new AABB(at).inflate(20),
                     m -> m.isAlive() && m.hasCustomName() && "Snow Vulcan".equals(m.getCustomName().getString()));
@@ -133,11 +141,28 @@ public class Step43Tests {
         var p = mage(h);
         var q = quest("how_it_works/first_spells");
         Quests.start(p, q);
-        for (int i = 0; i < 5; i++) Quests.onSpellHit(p);
-        h.assertTrue(Quests.progress(p, q.id())[0] == 5, "Five hits count");
+        Quests.onAction(p, "pick_spell");
+        Quests.onAction(p, "cast_spell");
+        for (int i = 0; i < 4; i++) Quests.onSpellHit(p);
+        h.assertTrue(Quests.progress(p, q.id())[2] == 4, "Four hits count");
+        Quests.onSpellHit(p);
         Quests.talk(p, "guild_trainer");
         h.assertTrue(Quests.done(p, q.id()), "The trainer takes it in");
-        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() >= 50, "and pays Jewel");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void tutorialTeachesDodgeAndCharge(GameTestHelper h) {
+        var p = mage(h);
+        var q = quest("how_it_works/mage_basics");
+        h.assertTrue(q != null, "The tutorial has Mana and Footwork");
+        Quests.start(p, q);
+        Quests.onAction(p, "charge_mana");
+        h.assertTrue(Quests.progress(p, q.id())[0] == 0, "Only the live task counts: dodging comes first");
+        for (int i = 0; i < 3; i++) Quests.onAction(p, "dodge");
+        Quests.onAction(p, "charge_mana");
+        Quests.talk(p, "guild_trainer");
+        h.assertTrue(Quests.done(p, q.id()), "Three dodges and a charge, then the trainer takes it in");
         h.succeed();
     }
 

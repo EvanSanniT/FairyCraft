@@ -2,24 +2,26 @@
   "title": "White Shadow Dragon's Twilight Wing",
   "slot": 3,
   "role": "aoe",
-  "shape": "lane",
+  "shape": "cone",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 32,
   "damage": 12,
-  "range": 12,
-  "radius": 2,
-  "max_targets": 3,
+  "range": 10,
+  "radius": 3,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 1.15,
-    "pierce": true
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 75,
+    "duration_ticks": 14,
+    "knockback": 0.8,
+    "vertical_push": 0.15
   },
   "fx": {
-    "preset": "arcaneguilds:storm_shred",
+    "preset": "arcaneguilds:white_shadow_dragons_twilight_wing",
     "seal": "script_magic",
     "tint": "#D8D2E8"
   },

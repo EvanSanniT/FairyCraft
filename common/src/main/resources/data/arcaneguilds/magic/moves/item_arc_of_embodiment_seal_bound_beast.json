@@ -7,8 +7,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 7,
-  "cooldown_ticks": 21,
+  "cost": 9,
+  "cooldown_ticks": 16,
   "damage": 17,
   "range": 5,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "pounce"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_seal_bound_beast",

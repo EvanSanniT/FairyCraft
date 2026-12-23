@@ -1,0 +1,49 @@
+{
+  "id": "tenrou_great_tree",
+  "title": "Tenrou Great Tree",
+  "structure": "arcaneguilds:story/tenrou_great_tree",
+  "version": 5,
+  "time_of_day": 6000,
+  "player_spawn": [
+    47,
+    30,
+    36
+  ],
+  "boss_spawn": [
+    49,
+    29,
+    60
+  ],
+  "minion_spawns": [
+    [
+      47,
+      29,
+      55
+    ],
+    [
+      52,
+      28,
+      53
+    ],
+    [
+      54,
+      29,
+      61
+    ],
+    [
+      45,
+      27,
+      61
+    ],
+    [
+      58,
+      29,
+      66
+    ],
+    [
+      46,
+      29,
+      49
+    ]
+  ]
+}

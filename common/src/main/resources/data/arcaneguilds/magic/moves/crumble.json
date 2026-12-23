@@ -19,7 +19,7 @@
     "width": 0.5
   },
   "fx": {
-    "preset": "arcaneguilds:wind_edge",
+    "preset": "arcaneguilds:crumble",
     "seal": "seith_magic"
   },
   "element": "dark",

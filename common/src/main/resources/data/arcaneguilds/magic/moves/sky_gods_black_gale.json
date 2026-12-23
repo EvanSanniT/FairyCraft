@@ -22,7 +22,7 @@
     "knockback": 0.3
   },
   "fx": {
-    "preset": "arcaneguilds:ice_devils_zeroth_destruction_fist",
+    "preset": "arcaneguilds:sky_gods_black_gale",
     "seal": "wind",
     "tint": "#181E24",
     "ring_tint": "#C1E2FF"

@@ -1,0 +1,49 @@
+{
+  "id": "sun_village_square",
+  "title": "Sun Village Square",
+  "structure": "arcaneguilds:story/sun_village_square",
+  "version": 5,
+  "time_of_day": 14000,
+  "player_spawn": [
+    50,
+    8,
+    36
+  ],
+  "boss_spawn": [
+    45,
+    8,
+    60
+  ],
+  "minion_spawns": [
+    [
+      51,
+      8,
+      59
+    ],
+    [
+      47,
+      8,
+      50
+    ],
+    [
+      35,
+      8,
+      65
+    ],
+    [
+      44,
+      8,
+      55
+    ],
+    [
+      39,
+      8,
+      56
+    ],
+    [
+      44,
+      8,
+      66
+    ]
+  ]
+}

@@ -1,0 +1,79 @@
+# FairyCraft player guide
+
+New here? This page takes you from download to your first guild. In the game, `/guide` tells you what to do next, and your Guidebook (mage menu, **Guide** tab) explains everything.
+
+## Install
+
+1. Install the [CurseForge app](https://www.curseforge.com/download/app) and own Minecraft Java Edition.
+2. Open the newest folder in [`releases/`](../releases/README.md) and download `FairyCraft-<version>-NeoForge-CurseForge.zip`. Don't unzip it.
+3. In CurseForge: **Minecraft → Create Custom Profile → Import**, pick the ZIP, then press **Play**.
+4. Join the server. Your version must match the server's; if it doesn't, a message names the one you need.
+
+## Your first 10 minutes
+
+1. **Choose your magic.** The Ledger opens when you first join. Pick a school and press **Try** to test it on a dummy. **Sign the Ledger → Confirm Binding** makes it yours. You can't switch schools afterwards, so try a few.
+2. **Follow the quest on your screen.** Your first quest, First Spells, starts by itself and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target.
+3. **Finish the tutorial.** `/warp training` takes you to the Training Grounds, a park with a stop for each lesson, if the server has them. If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
+4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
+5. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
+
+## Where you can build
+
+- **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything.
+- **The wilds** start where Fiore ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
+
+## Keys
+
+These are the defaults. Change them in **Options → Controls**; `/guide magic` always shows your own.
+
+| Key | What it does |
+| --- | --- |
+| **Sneak (Shift) + scroll** | Picks a move |
+| **R** | Casts it |
+| **C** (hold, standing still) | Charges Mana |
+| **Z** | Dodges |
+| **K** | Opens your mage menu |
+| **V** | Transforms, if your magic can; again to stop |
+| **X** | Draws your next Arsenal item, or puts it away |
+| **H** | Movement form (from Prestige II), or your Exceed |
+| Not set | Unison Raid with a partner, and the spell wheel |
+
+## Your first guild
+
+- **Join one:** `/guild list` shows them all. Ask a guild's leader for an invite, then type `/guild join <name>`.
+- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/guild invite <player>`; a guild holds up to 15.
+- **Work together:** a Guild Request Board has three delivery jobs every Minecraft day, plus a defense fight. No board nearby? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
+- **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
+- **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
+
+## Earning Jewels
+
+Everything you earn goes into your Jewel Economy bank, and everything is paid from it.
+
+| What | Pays (each) |
+| --- | --- |
+| Finishing the tutorial | 50,000 J, once |
+| Quests, daily contracts, job board | 20,000 to 50,000 J; harder quests pay more |
+| Weekly `/bounty` hunt | 30,000 to 50,000 J, plus XP and a Rare armour cache |
+| Bellwake contracts (`/port`) | 25,000 to 40,000 J |
+| Guild board: defense fight | 25,000 J, once a day |
+| Guild board: deliveries and magic jobs | 5,000 to 15,000 J, plus emeralds for deliveries |
+
+**Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 6,000 to 45,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
+
+People with a **!** over their head have quests.
+
+## What to do at each rank
+
+Spell hits, kills and quests give XP.
+
+| Rank | Level | What's new | Good goals |
+| --- | --- | --- | --- |
+| **D** | 1 | 2 move slots | Tutorial, a guild, story quests. Level 20: the Anima Gate quest to Edolas. Level 40: Tartaros with a party (`/tartaros enter`) |
+| **C** | 50 | 3rd move slot, a longer dodge, more Spell Scrolls you can learn | Learn moves from scrolls and add them beside a Loadout Lacrima |
+| **B** | 60 | 4th move slot, more scrolls | Fill all four slots |
+| **A** | 70 | More scrolls | Harder jobs, better armour |
+| **S** | 85 | More scrolls | Bosses, then level 100 |
+| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II |
+
+**Lost Magic** (Dragon, God and Devil Slayers and more) is hidden in the world and very rare. `/firsts` shows who found what first.

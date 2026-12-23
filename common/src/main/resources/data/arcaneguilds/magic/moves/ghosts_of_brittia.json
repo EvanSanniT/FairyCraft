@@ -21,7 +21,7 @@
     "launch_y": 0.15
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:ghosts_of_brittia",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

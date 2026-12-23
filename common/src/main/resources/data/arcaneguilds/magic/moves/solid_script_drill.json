@@ -23,10 +23,10 @@
     "self_effects": "speed:60:1"
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_body",
+    "preset": "arcaneguilds:solid_script_drill",
     "seal": "solid_script"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "character": "Levy McGarden",

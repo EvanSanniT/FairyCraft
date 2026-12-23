@@ -1,0 +1,36 @@
+{
+  "title": "Celestial Magic: Hunter\u2019s Belt",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "duration_ticks": 70,
+    "melee_bonus": 1.35,
+    "scroll_chest": "temple_chest",
+    "self_effects": "strength:46:0",
+    "type": "arcaneguilds:aura"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_celestial_magic_hunters_belt"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 2,
+  "cost": 3,
+  "damage": 0,
+  "cooldown_ticks": 32,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

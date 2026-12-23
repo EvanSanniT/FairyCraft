@@ -72,6 +72,11 @@ public final class BuildLayout {
         return cached;
     }
 
+    @Override
+    public String toString() {
+        return path.toString();
+    }
+
     /** Forget the cached layout (server stop). */
     public void reset() {
         cached = null;

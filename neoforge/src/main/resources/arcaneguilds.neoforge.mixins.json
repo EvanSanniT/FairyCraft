@@ -3,6 +3,13 @@
   "package": "com.arcaneguilds.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "WildBiomeMixin",
+    "WildGroundMixin",
+    "LockedDecorMixin",
+    "LockedFrameMixin",
+    "LockedStandMixin",
+    "LockedShotMixin",
+    "LockedFireMixin",
     "SlayerEffectMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",

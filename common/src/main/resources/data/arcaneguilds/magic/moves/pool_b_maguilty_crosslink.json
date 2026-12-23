@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 13,
+  "cost": 6,
+  "cooldown_ticks": 31,
+  "damage": 15,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
@@ -19,7 +19,8 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "technique": "mark"
   },
   "fx": {
     "seal": "sensory_link",
@@ -30,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 6
 }

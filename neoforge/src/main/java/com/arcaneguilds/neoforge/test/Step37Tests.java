@@ -79,6 +79,10 @@ public class Step37Tests {
         h.assertFalse(PowerUps.equip(p, FORCE), "A mage below Prestige III cannot equip Dragon Force");
         d.setProgress(70, 0, 3);
         Stats.recompute(p);
+        // Prestige III now starts from the Level 1 spread with points to place (Evan, Dec 21); this test is about
+        // Dragon Force, so give the mage the usual Level 70 spread as if those points were already placed.
+        d.recomputeAutoStats(Stats.config());
+        d.setManualStats(true, 0);  // placed, so later recomputes leave the spread alone
         d.setLost(d.lost().withOffer(p.getScoreboardName(), 0, "test", 3).awakened());
         d.regen(d.maxMana());
         var near = foe(h, 1, y, 5);
@@ -107,6 +111,7 @@ public class Step37Tests {
         });
         h.runAfterDelay(45, () -> {
             h.assertTrue(Math.abs(afterStart[0] - d.mana() - 9) < .51, "The held power-up drains 9 Mana per second");
+            d.clearCooldownsForTest();
             cast(p, roar, far);
         });
         h.runAfterDelay(72, () -> {
@@ -152,6 +157,7 @@ public class Step37Tests {
             powered[0] = foe(h, 1, y, 4);
             poweredHp[0] = powered[0].getHealth();
             h.assertTrue(PowerUps.equip(p, id) && PowerUps.toggle(p), "Drive starts at Prestige III");
+            d.clearCooldownsForTest();
             cast(p, spell, powered[0]);
         });
         h.runAfterDelay(57, () -> {
@@ -212,6 +218,7 @@ public class Step37Tests {
             demon.setDeltaMovement(Vec3.ZERO);
             before[0] = demon.getHealth();
             h.assertTrue(PowerUps.equip(p, DEVIL) && PowerUps.toggle(p), "Ice Devil can Demonize at S");
+            data(p).clearCooldownsForTest();
             cast(p, rage, demon);
         });
         h.runAfterDelay(128, () -> {
@@ -257,6 +264,7 @@ public class Step37Tests {
             h.assertTrue(PowerUps.equip(p, GOD) && PowerUps.toggle(p), "God's Wrath starts at S");
             h.assertTrue(Math.abs(Casting.punch(defender, damageSource, 10) - 10 * (1 - .8 * reduction)) < .001,
                     "God's Wrath ignores one fifth of the target's Defence");
+            schoolData.clearCooldownsForTest();
             cast(p, supper, second);
         });
         h.runAfterDelay(61, () -> {

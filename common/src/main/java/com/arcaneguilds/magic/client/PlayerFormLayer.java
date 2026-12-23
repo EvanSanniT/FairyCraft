@@ -64,6 +64,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
+        var item = GearLook.magicItem(player.getId());
+        if (item != null) item.draw(stack, buffers, light, model);
         if (!RequipWorn.render(stack, buffers, light, player, model)) {
             ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
             WardrobeWorn.render(stack, buffers, light, player, model);  // Step 4.13: Wardrobe outfits, capes & marks
@@ -236,6 +238,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                     || HARPY.equals(preset)
                     || LedgerEffects.BIRD.equals(preset)
                     || "arcaneguilds:lizardman".equals(preset)
+                    || "arcaneguilds:beast_soul_lizardman".equals(preset)
                     || "arcaneguilds:beast_soul".equals(preset)
                     || "arcaneguilds:animal_soul_cat".equals(preset)
                     || "arcaneguilds:animal_soul_penguin".equals(preset);
@@ -270,7 +273,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 return;
             }
             switch (preset) {
-                case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover",
+                case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover", "arcaneguilds:beast_arm_iron_bull",
                         "arcaneguilds:animal_soul_takeover", "arcaneguilds:demon_takeover" -> drawArm(canvas, age);
                 case "arcaneguilds:beast_soul" -> {
                     drawArm(canvas, age);
@@ -278,7 +281,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                             com.arcaneguilds.magic.client.fx.Materials.BONE);
                     com.arcaneguilds.magic.client.fx.KitShapes.beastSoulBody(canvas.pose(torso), LOCAL, age, canvas.light());
                 }
-                case "arcaneguilds:lizardman" -> {
+                case "arcaneguilds:lizardman", "arcaneguilds:beast_soul_lizardman" -> {
                     drawArm(canvas, age);
                     com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(canvas.pose(torso), LOCAL, age, canvas.light());
                 }
@@ -325,12 +328,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 return;
             }
             switch (preset) {
-                case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover",
+                case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover", "arcaneguilds:beast_arm_iron_bull",
                         "arcaneguilds:animal_soul_takeover", "arcaneguilds:demon_takeover" ->
                         MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
                 case "arcaneguilds:beast_soul" ->
                         com.arcaneguilds.magic.client.fx.KitShapes.beastSoulArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
-                case "arcaneguilds:lizardman" ->
+                case "arcaneguilds:lizardman", "arcaneguilds:beast_soul_lizardman" ->
                         com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
                 case "arcaneguilds:animal_soul_cat" ->
                         com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
@@ -366,13 +369,13 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             return;
         }
         switch (attachment.preset) {
-            case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover",
+            case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover", "arcaneguilds:beast_arm_iron_bull",
                     "arcaneguilds:animal_soul_takeover", "arcaneguilds:demon_takeover" ->
                     MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
             case "arcaneguilds:beast_soul" ->
                     com.arcaneguilds.magic.client.fx.KitShapes.beastSoulArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
                             player.tickCount, canvas.light());
-            case "arcaneguilds:lizardman" ->
+            case "arcaneguilds:lizardman", "arcaneguilds:beast_soul_lizardman" ->
                     com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
                             player.tickCount, canvas.light());
             case "arcaneguilds:animal_soul_cat" ->

@@ -376,6 +376,14 @@ public final class SkyIslands {
     public static BlockPos defaultCentre(MinecraftServer server, BlockPos here) {
         var meta = meta(server);
         int height = meta == null ? 200 : meta.getAsJsonObject("extalia").get("height").getAsInt();
+        // E2.1 Phase C: over a built Royal City, high enough that Extalia's underside clears the palace spire.
+        var city = com.arcaneguilds.world.edolas.city.RoyalCity.spot(server, "plaza");
+        Integer top = com.arcaneguilds.world.edolas.city.RoyalCity.topY(server);
+        if (city != null && top != null) {
+            int depth = meta == null ? 72 : meta.getAsJsonObject("extalia").get("depth").getAsInt();
+            return new BlockPos(city.getX(), com.arcaneguilds.world.edolas.city.RoyalCityRules.extaliaHeight(height, depth, top,
+                    com.arcaneguilds.world.edolas.city.RoyalCity.EXTALIA_CLEARANCE), city.getZ());
+        }
         var w = FactionWorld.get(server);
         if (w.cityMin != null && w.cityMax != null)
             return new BlockPos((w.cityMin.getX() + w.cityMax.getX()) / 2, height, (w.cityMin.getZ() + w.cityMax.getZ()) / 2);

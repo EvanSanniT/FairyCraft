@@ -1,0 +1,49 @@
+{
+  "id": "sun_village_hall",
+  "title": "Frozen Sun Village Hall",
+  "structure": "arcaneguilds:story/sun_village_hall",
+  "version": 5,
+  "time_of_day": 15000,
+  "player_spawn": [
+    60,
+    8,
+    49
+  ],
+  "boss_spawn": [
+    36,
+    8,
+    47
+  ],
+  "minion_spawns": [
+    [
+      33,
+      8,
+      39
+    ],
+    [
+      42,
+      8,
+      54
+    ],
+    [
+      38,
+      8,
+      36
+    ],
+    [
+      34,
+      8,
+      54
+    ],
+    [
+      46,
+      8,
+      42
+    ],
+    [
+      40,
+      8,
+      45
+    ]
+  ]
+}

@@ -37,20 +37,23 @@
     "arcaneguilds:pool_b_magnetic_arc",
     "arcaneguilds:pool_b_forked_flash",
     "arcaneguilds:pool_b_thunderhead_mantle",
-    "arcaneguilds:pool_b_lightning_magic_sky_circuit"
+    "arcaneguilds:pool_b_lightning_magic_sky_circuit",
+    "arcaneguilds:pool_c_thunder_drum",
+    "arcaneguilds:pool_c_magnet_toss",
+    "arcaneguilds:pool_c_static_palm"
   ],
   "grows": {
     "arcaneguilds:lightning_body": "arcaneguilds:yuri_lightning_magic",
     "arcaneguilds:lightning_magic_chain_bolt": "arcaneguilds:thunder_palace"
   },
   "stat_weights": {
-    "strength": 0.05,
-    "health": 0.05,
-    "defense": 0.1,
-    "ethernano": 0.15,
-    "magic_power": 0.2,
-    "focus": 0.15,
-    "speed": 0.3
+    "strength": 0.04,
+    "health": 0.07,
+    "defense": 0.15,
+    "ethernano": 0.11,
+    "magic_power": 0.25,
+    "focus": 0.11,
+    "speed": 0.27
   },
   "movement_moves": [
     "arcaneguilds:spark_sidestep",

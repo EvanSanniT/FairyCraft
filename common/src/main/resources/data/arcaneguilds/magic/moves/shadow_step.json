@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 6,
-  "cooldown_ticks": 26,
+  "cost": 5,
+  "cooldown_ticks": 23,
   "damage": 0,
   "range": 6,
   "radius": 0,
@@ -20,7 +20,7 @@
     "swap_ally": false
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_rescue",
+    "preset": "arcaneguilds:shadow_step",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#66429B"

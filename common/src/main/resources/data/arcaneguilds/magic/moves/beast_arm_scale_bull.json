@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 18,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -20,10 +20,11 @@
     "width": 0.9,
     "knockback": 0.6,
     "vertical_push": 0.2,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "technique": "bash"
   },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:beast_arm_scale_bull",
     "seal": "beast"
   },
   "element": "physical",

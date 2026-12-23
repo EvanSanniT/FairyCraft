@@ -9,7 +9,7 @@
   },
   "cost": 7,
   "cooldown_ticks": 22,
-  "damage": 17,
+  "damage": 15,
   "range": 5,
   "radius": 0,
   "max_targets": 1,
@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:ice_devils_black_ice_lance",
     "seal": "ice",
     "tint": "#85C5FF"
   },
@@ -32,5 +32,6 @@
   "source": {
     "character": "Silver Fullbuster",
     "canon": false
-  }
+  },
+  "windup_ticks": 4
 }

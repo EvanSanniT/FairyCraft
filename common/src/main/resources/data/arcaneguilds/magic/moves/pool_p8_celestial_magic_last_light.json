@@ -1,0 +1,39 @@
+{
+  "title": "Celestial Magic: Last Light",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "homing": true,
+    "max_homing_ticks": 10,
+    "per_tick_fx": true,
+    "scroll_chest": "deep_chest",
+    "speed": 1.7,
+    "type": "arcaneguilds:projectile",
+    "technique": "last_light"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_celestial_magic_last_light"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 1,
+  "cost": 6,
+  "damage": 14,
+  "cooldown_ticks": 40,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "windup_ticks": 4
+}

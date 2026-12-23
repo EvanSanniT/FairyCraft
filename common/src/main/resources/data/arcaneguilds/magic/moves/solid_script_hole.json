@@ -24,10 +24,10 @@
     "effects": "weakness:100:0,slowness:100:1"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_fear",
+    "preset": "arcaneguilds:solid_script_hole",
     "seal": "solid_script"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "character": "Levy McGarden",

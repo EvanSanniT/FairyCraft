@@ -23,6 +23,15 @@ public final class DuelRules {
     /** Largest wager, in Jewels. */
     public static final long MAX_WAGER = 10_000_000L;
 
+    /** What a fair duel does, said in the challenge. */
+    public static final String FAIR_NOTE = "Levels, prestige and armour are evened out, so only magic and skill count. ";
+
+    /** Who you are up against; {@code power} is the real power score, since a prestige badge alone can mislead. */
+    public static String strength(String name, int level, int prestige, int power, String compared) {
+        return name + " is Level " + level + (prestige > 0 ? ", Prestige " + prestige : "") + ", power " + power
+                + ": " + compared + ". ";
+    }
+
     public enum End {
         /** The loser took a blow that would have killed them. */
         DEFEATED,

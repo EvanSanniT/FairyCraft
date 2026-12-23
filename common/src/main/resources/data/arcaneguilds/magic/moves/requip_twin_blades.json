@@ -1,27 +1,28 @@
 {
   "title": "Requip: Twin Blades",
   "school": "arcaneguilds:sword_magic",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "strike",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 16,
-  "range": 14,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 4,
+  "cooldown_ticks": 60,
+  "damage": 13,
+  "range": 6,
+  "radius": 1,
+  "max_targets": 3,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.7,
-    "duration_ticks": 12
+    "follow_up_damage": 6,
+    "follow_up_delay": 11,
+    "type": "arcaneguilds:lane",
+    "width": 1,
+    "technique": "flank"
   },
   "fx": {
-    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
+    "preset": "arcaneguilds:requip_twin_blades",
     "seal": "sword_magic"
   },
   "element": "physical",
@@ -30,5 +31,6 @@
     "character": "Erza Scarlet",
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "windup_ticks": 4
 }

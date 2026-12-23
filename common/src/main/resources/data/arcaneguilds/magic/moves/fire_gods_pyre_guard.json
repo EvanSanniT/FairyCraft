@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 26,
+  "cost": 5,
+  "cooldown_ticks": 23,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -21,7 +21,7 @@
     "thorns": 2
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:fire_gods_pyre_guard",
     "seal": "fire",
     "tint": "#211016",
     "ring_tint": "#EDD7FF"

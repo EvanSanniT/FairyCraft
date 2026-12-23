@@ -22,7 +22,7 @@
     "effects": "slowness:40:1"
   },
   "fx": {
-    "preset": "arcaneguilds:falcon_heavenward",
+    "preset": "arcaneguilds:ice_make_super_freeze_arrow",
     "seal": "ice_make"
   },
   "element": "ice",

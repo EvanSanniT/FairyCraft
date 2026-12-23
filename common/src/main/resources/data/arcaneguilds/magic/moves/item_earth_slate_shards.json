@@ -8,10 +8,10 @@
     "type": "instant",
     "windup_ticks": 11
   },
-  "cost": 9,
-  "cooldown_ticks": 18,
+  "cost": 13,
+  "cooldown_ticks": 12,
   "damage": 10,
-  "range": 20,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
@@ -23,7 +23,8 @@
     "spike_height": 2.2,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "fracture"
   },
   "fx": {
     "preset": "arcaneguilds:item_earth_slate_shards",

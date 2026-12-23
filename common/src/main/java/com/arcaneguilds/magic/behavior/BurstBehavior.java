@@ -5,8 +5,7 @@ import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import com.arcaneguilds.magic.SlowBreak;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -47,7 +46,7 @@ public final class BurstBehavior implements SpellBehavior {
                 for (var e : ctx.areaTargets(spot.add(0, 0.9, 0), radius, List.of())) {
                     if (groundPin) ctx.pin(e, ctx.now() + pinUntil, false);
                     if (groundSlow > 0)
-                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, groundSlow, b.integer("slow_amp", 1)), ctx.caster());
+                        SlowBreak.slow(e, groundSlow, b.integer("slow_amp", 1), ctx.caster());
                 }
             }
             return true;
@@ -78,7 +77,7 @@ public final class BurstBehavior implements SpellBehavior {
             }
             if (pin) ctx.pin(e, ctx.now() + duration, heavy);
             if (slowTicks > 0)
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowTicks, slowAmp), ctx.caster());
+                SlowBreak.slow(e, slowTicks, slowAmp, ctx.caster());
         }
         return true;
     }

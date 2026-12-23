@@ -25,20 +25,32 @@
     "arcaneguilds:pool_b_flare_round",
     "arcaneguilds:pool_b_crossfire_round",
     "arcaneguilds:pool_b_counterburst_shot",
-    "arcaneguilds:pool_b_full_magazine_salvo"
+    "arcaneguilds:pool_b_full_magazine_salvo",
+    "arcaneguilds:pool_p8_needle_round",
+    "arcaneguilds:pool_p8_grapnel_round",
+    "arcaneguilds:pool_p8_tripwire_volley",
+    "arcaneguilds:pool_p8_recoil_vault",
+    "arcaneguilds:pool_p8_covering_fire",
+    "arcaneguilds:pool_p8_tracer_round",
+    "arcaneguilds:pool_p8_breach_load",
+    "arcaneguilds:pool_p8_splinter_round",
+    "arcaneguilds:pool_p8_deadeyes_patience",
+    "arcaneguilds:pool_p8_interceptor_round",
+    "arcaneguilds:pool_p8_skipping_bullet",
+    "arcaneguilds:pool_p8_six_at_sundown"
   ],
   "grows": {
     "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",
     "arcaneguilds:spark_shot": "arcaneguilds:tornado_shot"
   },
   "stat_weights": {
-    "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.15,
-    "magic_power": 0.25,
+    "strength": 0.06,
+    "health": 0.08,
+    "defense": 0.08,
+    "ethernano": 0.18,
+    "magic_power": 0.23,
     "focus": 0.2,
-    "speed": 0.15
+    "speed": 0.17
   },
   "arsenal": [
     {

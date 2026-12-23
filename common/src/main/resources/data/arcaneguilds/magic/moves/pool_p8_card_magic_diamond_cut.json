@@ -1,0 +1,35 @@
+{
+  "title": "Card Magic: Diamond Cut",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "per_tick_fx": true,
+    "scroll_chest": "common_chest",
+    "speed": 1.3,
+    "type": "arcaneguilds:projectile",
+    "technique": "split_shot"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_diamond_cut"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 1,
+  "cost": 6,
+  "damage": 13,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1
+}

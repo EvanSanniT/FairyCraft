@@ -57,6 +57,7 @@ public final class SpiritCompanions {
     public static final String SAVE_KEY = "arcaneguilds.spirit_companions";
     public static final float BASE_HEALTH = 30;
     public static final float HEALTH_PER_PRESTIGE = 8;
+    public static final double HEALTH_SHARE = 0.15;
     public static final float DAMAGE_SHARE = 0.5f;
     public static final float GEMINI_COPY_POWER = 0.70f;
     public static final float AQUARIUS_ALLY_SHARE = 0.35f;
@@ -164,7 +165,14 @@ public final class SpiritCompanions {
     }
 
     public static float maxHealth(MagicData d) {
-        return BASE_HEALTH + HEALTH_PER_PRESTIGE * Math.max(0, d.prestige());
+        return maxHealth(d.prestige(), com.arcaneguilds.magic.progress.Stats.maxHealth(d, Power.config(),
+                com.arcaneguilds.magic.progress.Stats.config()));
+    }
+
+    /** A spirit grows with its mage: at least {@link #HEALTH_SHARE} of the mage's own health, up to Minecraft's cap. */
+    public static float maxHealth(int prestige, double mageHealth) {
+        return (float) Math.min(com.arcaneguilds.magic.progress.Stats.GAME_HEALTH_CAP,
+                Math.max(BASE_HEALTH + HEALTH_PER_PRESTIGE * Math.max(0, prestige), mageHealth * HEALTH_SHARE));
     }
 
     /** True if the mage is standing near water or carries a water bottle / bucket for Aquarius. */
@@ -211,8 +219,42 @@ public final class SpiritCompanions {
     }
 
     private static ArsenalEntry entry(MagicData d, String key) {
-        for (var e : keys(d)) if (e.id().equals(key)) return e;
+        for (var e : ArsenalRules.shelf(MagicKits.active(), d))   // one key's moves, not every key's: this runs often
+            if (e.id().equals(key)) return key.contains(":key_") && !moves(key).isEmpty() ? e : null;
         return null;
+    }
+
+    // ---------------------------------------------------------------- numbers for the duel bots (balance.Allies)
+
+    /** The spirit's name from its key; kept here so tests can read the numbers without a running game. */
+    static String spirit(String key) {
+        String slug = key.substring(key.indexOf(':') + 1);
+        if (slug.startsWith("key_")) slug = slug.substring(4);
+        return slug.equals("canis_minor") ? "plue" : slug;
+    }
+
+    /** Ticks this spirit waits after {@code m}, as in {@link #serverTick}. */
+    public static int restAfter(String key, MoveDef m) {
+        if ("arcaneguilds:horologium_shelter".equals(m.id())) return SHELTER_COOLDOWN_TICKS;
+        Profile prof = PROFILES.get(spirit(key));
+        return Math.max(prof == null ? MIN_GAP : prof.gapTicks(), m.cooldownTicks() * 2);
+    }
+
+    /** The share of {@code m}'s damage one use by this spirit deals to a single foe, every hit of a combo counted. */
+    public static double strikeShare(String key, MoveDef m) {
+        String spirit = spirit(key), move = m.id().substring(m.id().indexOf(':') + 1);
+        Profile prof = PROFILES.get(spirit);
+        return switch (move) {
+            case "wool_bomb", "lyra_lullaby", "plue_shiver", "crux_search", "pyxis_compass" -> 0;
+            case "horologium_chime" -> DAMAGE_SHARE * 0.6;
+            case "cancer_scissor_cut" -> DAMAGE_SHARE * 5 * 0.28;
+            case "capricorn_goat_kick" -> DAMAGE_SHARE * 3 * 0.45;
+            case "pisces_twin_fish" -> DAMAGE_SHARE * 2 * 0.65;
+            case "sagittarius_arrow_barrage" -> DAMAGE_SHARE * 1.2;
+            case "ophiuchus_coil" -> DAMAGE_SHARE * (0.6 + 3 * 0.45);
+            case "virgo_dig", "libra_gravity_change", "caelum_beam" -> DAMAGE_SHARE;
+            default -> DAMAGE_SHARE * (prof == null ? 1 : prof.dmgMult());
+        };
     }
 
     // ---------------------------------------------------------------- saved choice
@@ -671,7 +713,8 @@ public final class SpiritCompanions {
         s.moveTurn++;
         int baseGap = "horologium".equals(spirit) && "arcaneguilds:horologium_shelter".equals(m.id())
                 ? SHELTER_COOLDOWN_TICKS : Math.max(prof.gapTicks(), exec.cooldownTicks() * 2);
-        s.nextMove = now + baseGap;
+        s.nextMove = now + (target instanceof ServerPlayer
+                ? Math.round(baseGap * com.arcaneguilds.magic.balance.FairFights.spiritRest(out(owner).size())) : baseGap);
     }
 
     /** Handles multi-tick ongoing states: Horologium shelter, Crux dozing, Virgo burrow, combos, coils, Lyra Mana song. */
@@ -693,7 +736,7 @@ public final class SpiritCompanions {
             Entity raw = level.getEntity(s.comboTargetId);
             if (raw instanceof LivingEntity foe && foe.isAlive() && s.comboMove != null) {
                 foe.invulnerableTime = 0;
-                Casting.raidHit(owner, s.comboMove, foe, s.comboDmg);
+                Casting.spiritHit(owner, s.comboMove, foe, s.comboDmg);
                 if (s.comboPush > 0) pushAway(s.position(), foe, s.comboPush, 0.08);
                 Casting.companionFx(owner, s.comboMove, s.position().add(0, 1, 0),
                         foe.position().add(0, foe.getBbHeight() * 0.5, 0), 4, 1.0);
@@ -708,7 +751,7 @@ public final class SpiritCompanions {
             if (raw instanceof LivingEntity foe && foe.isAlive() && s.coilMove != null) {
                 if (s.coilTicks % 15 == 0) {
                     foe.invulnerableTime = 0;
-                    Casting.raidHit(owner, s.coilMove, foe, s.coilDmg * 0.45f);
+                    Casting.spiritHit(owner, s.coilMove, foe, s.coilDmg * 0.45f);
                 }
             } else {
                 s.coilTicks = 0;
@@ -904,15 +947,15 @@ public final class SpiritCompanions {
         s.setAiState(SpiritCompanion.STATE_SHELTER);
         s.moveTo(s.shelterAnchor.x, s.shelterAnchor.y, s.shelterAnchor.z);
         Casting.companionFx(owner, m, s.shelterAnchor.add(0, 1, 0), owner.getEyePosition(), 24, 1.8);
-        say(owner, "Horologium shelters you inside his clock! Press X or cast to step out.");
+        say(owner, "Horologium shelters you inside his clock! Press {key:swap_item} or cast to step out.");
     }
 
     private static void triggerHorologiumChime(ServerPlayer owner, SpiritCompanion s, MoveDef m) {
         Vec3 at = s.position().add(0, 1.0, 0);
         Casting.companionFx(owner, m, at, at.add(0, .5, 0), 12, 4.0);
         for (var e : Casting.raidArea(owner, m, s.position(), 4.0, x -> !friendly(s, x))) {
-            Casting.raidHit(owner, m, e, (float) m.damage() * DAMAGE_SHARE * 0.6f);
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 1), owner);
+            Casting.spiritHit(owner, m, e, (float) m.damage() * DAMAGE_SHARE * 0.6f);
+            SlowBreak.slow(e, 70, 1, owner);
         }
     }
 
@@ -937,7 +980,7 @@ public final class SpiritCompanions {
                 pushAway(center, e, 0.7, 0.2);
                 continue;
             }
-            Casting.raidHit(owner, m, e, fullDmg);
+            Casting.spiritHit(owner, m, e, fullDmg);
             pushAway(center, e, 1.15, 0.35);
         }
     }
@@ -962,7 +1005,7 @@ public final class SpiritCompanions {
         Casting.companionFx(owner, m, at, at.add(0, 1.8, 0), 16, Math.max(1.5, m.radius()));
         float dmg = (float) m.damage() * DAMAGE_SHARE;
         for (var e : Casting.raidArea(owner, m, at, Math.max(2.5, m.radius()), x -> !friendly(s, x))) {
-            Casting.raidHit(owner, m, e, dmg);
+            Casting.spiritHit(owner, m, e, dmg);
             Vec3 vel = e.getDeltaMovement();
             e.setDeltaMovement(vel.x, Math.max(vel.y, 0) + 0.78, vel.z);
             e.hurtMarked = true;
@@ -1061,7 +1104,7 @@ public final class SpiritCompanions {
         if (target != null && !friendly(s, target)) {
             Casting.companionFx(owner, m, s.position().add(0, .6, 0), target.getEyePosition(), 12, 2.0);
             Casting.pin(target, now + 10, false, m, true);
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0), owner);
+            SlowBreak.slow(target, 20, 0, owner);
         }
     }
 
@@ -1077,7 +1120,7 @@ public final class SpiritCompanions {
         Vec3 at = target == null ? s.position() : target.position();
         Casting.companionFx(owner, m, s.position().add(0, 1, 0), at.add(0, 1, 0), 16, 3.2);
         for (var e : Casting.raidArea(owner, m, at, 3.5, x -> !friendly(s, x))) {
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1), owner);
+            SlowBreak.slow(e, 80, 1, owner);
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), owner);
         }
     }
@@ -1103,7 +1146,7 @@ public final class SpiritCompanions {
         Vec3 at = target == null ? s.position() : target.position();
         Casting.companionFx(owner, m, s.position().add(0, 1, 0), at.add(0, 1, 0), 18, 3.5);
         for (var e : Casting.raidArea(owner, m, at, 3.5, x -> !friendly(s, x))) {
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2), owner);
+            SlowBreak.slow(e, 80, 2, owner);
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), owner);
         }
     }
@@ -1130,7 +1173,7 @@ public final class SpiritCompanions {
         s.libraLiftNext = !lift;
         float dmg = (float) m.damage() * DAMAGE_SHARE;
         for (var e : Casting.raidArea(owner, m, at, 3.2, x -> !friendly(s, x))) {
-            Casting.raidHit(owner, m, e, dmg);
+            Casting.spiritHit(owner, m, e, dmg);
             if (lift) {
                 e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 28, 1), owner);
                 Vec3 vel = e.getDeltaMovement();
@@ -1138,7 +1181,7 @@ public final class SpiritCompanions {
                 e.hurtMarked = true;
             } else {
                 Casting.pin(e, now + 35, true, m, false);
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 3), owner);
+                SlowBreak.slow(e, 50, 3, owner);
             }
         }
     }
@@ -1151,7 +1194,7 @@ public final class SpiritCompanions {
         Casting.companionFx(owner, m, start, end, 10, Math.max(0.8, m.behavior().num("width", 0.8)));
         float dmg = (float) m.damage() * DAMAGE_SHARE;
         for (var e : Casting.raidLane(owner, start, end, Math.max(0.9, m.behavior().num("width", 0.9)))) {
-            if (!friendly(s, e)) Casting.raidHit(owner, m, e, dmg);
+            if (!friendly(s, e)) Casting.spiritHit(owner, m, e, dmg);
         }
     }
 
@@ -1160,7 +1203,7 @@ public final class SpiritCompanions {
         if (target == null) return;
         float perHit = (float) m.damage() * DAMAGE_SHARE * perHitFraction;
         target.invulnerableTime = 0;
-        Casting.raidHit(owner, m, target, perHit);
+        Casting.spiritHit(owner, m, target, perHit);
         if (push > 0) pushAway(s.position(), target, push, 0.08);
         Casting.companionFx(owner, m, s.position().add(0, 1, 0), target.getEyePosition(), 6, 1.0);
         s.comboRemaining = Math.max(0, totalHits - 1);
@@ -1184,7 +1227,7 @@ public final class SpiritCompanions {
             Vec3 to = tgt.position().add((i - 1.5) * 0.25, tgt.getBbHeight() * 0.5, 0);
             int ticks = Math.max(3, (int) Math.round(from.distanceTo(to) / 2.0));
             Casting.companionFx(owner, m, from, to, ticks, 0.5);
-            Casting.raidHit(owner, m, tgt, dmg);
+            Casting.spiritHit(owner, m, tgt, dmg);
         }
     }
 
@@ -1194,7 +1237,7 @@ public final class SpiritCompanions {
         stepToward(s, target, 2.2);
         float dmg = (float) m.damage() * DAMAGE_SHARE;
         Casting.companionFx(owner, m, s.position().add(0, 1, 0), target.getEyePosition(), 16, 1.4);
-        Casting.raidHit(owner, m, target, dmg * 0.6f);
+        Casting.spiritHit(owner, m, target, dmg * 0.6f);
         Casting.pin(target, now + 40, false, m, false);
         target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), owner);
         s.coilTargetId = target.getId();
@@ -1253,7 +1296,7 @@ public final class SpiritCompanions {
 
         for (var e : victims) {
             if (friendly(s, e)) continue;
-            Casting.raidHit(owner, m, e, dmg);
+            Casting.spiritHit(owner, m, e, dmg);
             if (!eff.isEmpty()) Casting.applyEffects(e, eff, m.id());
             if (burn > 0) e.igniteForTicks(burn);
             if (stun > 0) Casting.pin(e, now + stun, false, m, true);
@@ -1269,7 +1312,7 @@ public final class SpiritCompanions {
 
     /** Each spirit's canon role (Gemini starts GUARD, Libra AREA, Lyra GUARD; silver keys keep theirs). */
     public static Role role(String key) {
-        String sp = SpiritCompanion.spirit(key);
+        String sp = spirit(key);
         Profile prof = PROFILES.get(sp);
         if (prof != null) return prof.role();
         return switch (sp) {
@@ -1385,7 +1428,7 @@ public final class SpiritCompanions {
     }
 
     private static void say(ServerPlayer p, String text) {
-        if (p != null && p.connection != null) p.displayClientMessage(Component.literal(text), true);
+        if (p != null && p.connection != null) p.displayClientMessage(com.arcaneguilds.core.KeyText.of(text), true);
     }
 
     /** Tests: forget every spirit (they are discarded with their test). */

@@ -36,11 +36,15 @@ class WallSizesTest {
             "arcaneguilds:item_earth_tablet_bulwark", "arcaneguilds:item_seith_magic_marionette_screen",
             "arcaneguilds:pool_b_ice_make_cocoon", "arcaneguilds:pool_b_solid_script_bastion",
             "arcaneguilds:pool_b_wind_wall",
+            "arcaneguilds:pool_p8_ice_make_wall", "arcaneguilds:pool_p8_ice_make_rampart",
+            "arcaneguilds:pool_p8_requip_pavise", "arcaneguilds:pool_b_arc_of_time_unspent_hour",
             // Phase 4 spell audit
             "arcaneguilds:arc_shield", "arcaneguilds:card_magic_shield_card", "arcaneguilds:demon_wall",
             "arcaneguilds:giant_body_wall", "arcaneguilds:shadow_dragons_shade_wall", "arcaneguilds:wool_shield",
             "arcaneguilds:pool_b_abyssal_counter", "arcaneguilds:pool_b_arc_of_embodiment_phantom_keep",
-            "arcaneguilds:pool_b_basalt_enclosure");
+            "arcaneguilds:pool_b_basalt_enclosure",
+            // Phase 4 Part 4 fair-fights
+            "arcaneguilds:pool_b_firebreak_guard", "arcaneguilds:pool_b_giant_knee_guard");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

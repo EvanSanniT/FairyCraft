@@ -175,12 +175,14 @@ public class Step23Tests {
             h.runAfterDelay(32, () -> {
                 long firstPvp = data.xp() - beforePvp;
                 h.assertTrue(firstPvp == 6L, "First PvP spell hit grants 6 XP, got " + firstPvp);
+                data.clearCooldownsForTest();
                 Casting.input(attacker, "start1"); // Same pair within 60s -> 0 XP
                 h.runAfterDelay(32, () -> {
                     h.assertTrue(data.xp() - beforePvp == 6L, "Second PvP hit within 60s grants 0 XP");
 
                     // Hit practice dummy -> updates rolling 5s DPS + last hit and grants +2 dummy XP.
                     long beforeDummy = data.xp();
+                    data.clearCooldownsForTest();
                     attacker.lookAt(EntityAnchorArgument.Anchor.EYES, dummy.getBoundingBox().getCenter());
                     Casting.input(attacker, "start1");
                     h.runAfterDelay(15, () -> {
@@ -230,6 +232,7 @@ public class Step23Tests {
             w2.setNoAi(true);
             w2.setHealth(5f);
             long before2 = data.xp();
+            data.clearCooldownsForTest();
             caster.lookAt(EntityAnchorArgument.Anchor.EYES, w2.getBoundingBox().getCenter());
             Casting.input(caster, "start1"); // Same boss type same day -> only +4 hit, 0 boss kill XP
             h.runAfterDelay(20, () -> {
@@ -267,6 +270,44 @@ public class Step23Tests {
             ModNetwork.setRankSinkForTest(null);
         }
         clear(viewer, target);
+        h.succeed();
+    }
+
+    /** Evan (Dec 21): Prestige V set by command left stats on auto, so no points could be placed. */
+    @GameTest(template = "empty", batch = "step23")
+    public static void prestigeSetByCommandStillPlacesOwnPoints(GameTestHelper h) {
+        var p = mage(h, School.FIRE, 1, 1);
+        Progression.setLevel(p, 100);
+        Progression.setPrestige(p, 5);
+        var d = PlayerStore.INSTANCE.magic(p);
+        var cfg = com.arcaneguilds.magic.progress.Stats.config();
+        int expected = com.arcaneguilds.magic.progress.Stats.pointsBetween(1, 100, cfg);
+        h.assertTrue(d.isManualStats() && d.unspentPoints() == expected && expected > 0,
+                "Prestige V by command switches to placing points with every level's points: manual="
+                        + d.isManualStats() + " unspent=" + d.unspentPoints() + " expected=" + expected);
+        var stat = com.arcaneguilds.magic.progress.Stat.STRENGTH;
+        int before = d.stat(stat);
+        h.assertTrue(com.arcaneguilds.magic.progress.Stats.spend(p, stat) && d.stat(stat) == before + 1
+                        && d.unspentPoints() == expected - 1, "A point can be spent at Prestige V");
+        clear(p);
+        h.succeed();
+    }
+
+    /** Evan (Dec 22): health keeps growing past Minecraft's 1,024 cap, as damage taken shared out over it. */
+    @GameTest(template = "empty", batch = "step23")
+    public static void healthPastTheGameCapKeepsCounting(GameTestHelper h) {
+        var p = mage(h, School.FIRE, 1, 1);
+        Progression.setPrestige(p, 3);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.HEALTH, 974);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.DEFENSE, 0);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.ETHERNANO, 0);
+        com.arcaneguilds.magic.progress.Stats.setStat(p, com.arcaneguilds.magic.progress.Stat.SPEED, 0);
+        var d = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(Math.abs(p.getMaxHealth() - 1024) < .01, "Minecraft health stops at 1,024, got " + p.getMaxHealth());
+        h.assertTrue(Math.abs(com.arcaneguilds.magic.progress.Stats.healthScale(d) - 2) < 1e-6, "2,048 health in all");
+        float taken = com.arcaneguilds.magic.Power.scaleIncoming(p, p.damageSources().fall(), 40, false).amount();
+        h.assertTrue(Math.abs(taken - 20) < .01, "so each hit takes half, got " + taken);
+        clear(p);
         h.succeed();
     }
 }

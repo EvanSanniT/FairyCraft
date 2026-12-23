@@ -1,26 +1,28 @@
 {
-  "title": "Requip: Crossguard",
+  "title": "Requip: Catching Fork",
   "school": "arcaneguilds:sword_magic",
-  "slot": 2,
-  "role": "defensive",
-  "shape": "armor",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 0,
-  "range": 0,
+  "cost": 4,
+  "cooldown_ticks": 120,
+  "damage": 34,
+  "range": 5,
   "radius": 0,
-  "max_targets": 0,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 120,
-    "self_effects": "slow_falling:120:0,jump_boost:120:1",
-    "step412": true,
+    "kind": "lane_cut",
+    "knockback": 0.7,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "pin_ticks": 12,
+    "scroll_chest": "temple_chest",
+    "step412": true,
+    "type": "arcaneguilds:strike",
+    "technique": "turn"
   },
   "fx": {
     "seal": "sword_magic",
@@ -32,5 +34,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "windup_ticks": 2
 }

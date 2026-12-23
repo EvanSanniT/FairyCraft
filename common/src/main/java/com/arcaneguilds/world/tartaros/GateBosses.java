@@ -93,16 +93,48 @@ public final class GateBosses {
         return kind == GateBossRules.KING ? GateBossRules.onCrown(dx, dy, dz) : GateBossRules.inChamber(dx, dy, dz);
     }
 
-    /** The players fighting in an arena: alive, not spectating or in creative. */
+    /**
+     * The players fighting in an arena: alive, not spectating or in creative. A keeper's chamber or the Crown counts
+     * who stands in it. An open hall arena of a party's climb ({@code arena_<floor>}, see {@link ClimbRules}) counts
+     * everyone on that floor of the copy: the party walks in at the far end of the hall, and a demon that only saw
+     * its 13 x 13 square gave up after 20 s before they reached it (Brad, Dec 21: "the boss isn't automatically
+     * spawning when I go in").
+     */
     public static List<ServerPlayer> arena(ServerLevel level, int kind, BlockPos centre) {
+        MinecraftServer server = level.getServer();
+        int instance = CubeRunRules.instanceAt(centre.getX() + .5);
+        int floor = hallFloor(server, kind, centre, instance);
         List<ServerPlayer> out = new ArrayList<>();
-        for (ServerPlayer p : level.players())
-            if (p.isAlive() && !p.isSpectator() && !p.isCreative() && inArena(kind, centre, p)) out.add(p);
+        for (ServerPlayer p : level.players()) {
+            if (!p.isAlive() || p.isSpectator() || p.isCreative()) continue;
+            boolean in = floor >= 0
+                    ? Tartaros.instanceOf(p) == instance && Tartaros.floorOf(server, p) == floor
+                    : inArena(kind, centre, p);
+            if (in) out.add(p);
+        }
         return out;
+    }
+
+    /** The floor of an open hall arena, or -1 for a keeper's own chamber or the Crown. */
+    static int hallFloor(MinecraftServer server, int kind, BlockPos centre, int instance) {
+        if (kind == GateBossRules.KING) return -1;
+        BlockPos own = centre(server, kind, instance);
+        if (own == null || own.equals(centre)) return -1;
+        return TartarosRules.floorAt(centre.getY(), Tartaros.floorHeights(server));
     }
 
     public static int seals(ServerPlayer p) {
         return PlayerStore.INSTANCE.extra(p).getInt(SEALS);
+    }
+
+    /** Every demon now awake in a copy of the Cube. */
+    public static List<GateDemon> activeIn(int instance) {
+        List<GateDemon> out = new java.util.ArrayList<>();
+        for (int kind = 0; kind < GateBossRules.KINDS; kind++) {
+            GateDemon d = active(instance, kind);
+            if (d != null) out.add(d);
+        }
+        return out;
     }
 
     /** The demon awake in an arena of the shared Cube, or null. */
@@ -195,6 +227,7 @@ public final class GateBosses {
             if (kind == GateBossRules.KING)
                 com.arcaneguilds.magic.Armour.rewardBoss(p, "underworld_king");
             paid.add(p);
+            com.arcaneguilds.quest.Quests.onGateBroken(p, kind == GateBossRules.KING);   // step 4.15
         }
         level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);
         if (!paid.isEmpty()) com.arcaneguilds.core.launch.Firsts.claimGroup(paid,

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 18,
+  "cost": 6,
+  "cooldown_ticks": 24,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "technique": "mark"
   },
   "fx": {
     "seal": "lightning",

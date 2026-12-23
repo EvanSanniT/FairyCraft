@@ -83,6 +83,10 @@ public final class KitCatalogNbt {
         stc.putDouble("focus_windup_max_reduction", sc.focusWindupMaxReduction());
         stc.putDouble("speed_per_point", sc.speedPerPoint());
         stc.putDouble("speed_max_bonus", sc.speedMaxBonus());
+        stc.putDouble("focus_spell_per_point", sc.focusSpellPerPoint());
+        stc.putDouble("strength_spell_per_point", sc.strengthSpellPerPoint());
+        stc.putDouble("ethernano_health_per_point", sc.ethernanoHealthPerPoint());
+        stc.putDouble("speed_health_per_point", sc.speedHealthPerPoint());
         out.put("stats", stc);
         CompoundTag powerUps = new CompoundTag();
         catalog.powerUps().forEach((id, def) ->
@@ -378,7 +382,11 @@ public final class KitCatalogNbt {
                 st.contains("focus_windup_per_point") ? st.getDouble("focus_windup_per_point") : d.focusWindupPerPoint(),
                 st.contains("focus_windup_max_reduction") ? st.getDouble("focus_windup_max_reduction") : d.focusWindupMaxReduction(),
                 st.contains("speed_per_point") ? st.getDouble("speed_per_point") : d.speedPerPoint(),
-                st.contains("speed_max_bonus") ? st.getDouble("speed_max_bonus") : d.speedMaxBonus());
+                st.contains("speed_max_bonus") ? st.getDouble("speed_max_bonus") : d.speedMaxBonus(),
+                st.contains("focus_spell_per_point") ? st.getDouble("focus_spell_per_point") : d.focusSpellPerPoint(),
+                st.contains("strength_spell_per_point") ? st.getDouble("strength_spell_per_point") : d.strengthSpellPerPoint(),
+                st.contains("ethernano_health_per_point") ? st.getDouble("ethernano_health_per_point") : d.ethernanoHealthPerPoint(),
+                st.contains("speed_health_per_point") ? st.getDouble("speed_health_per_point") : d.speedHealthPerPoint());
     }
 
     private static ListTag writeStrings(List<String> values) {

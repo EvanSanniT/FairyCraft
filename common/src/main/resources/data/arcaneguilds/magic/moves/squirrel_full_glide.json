@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 35,
+  "cost": 7,
+  "cooldown_ticks": 40,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "self_effects": "slow_falling:100:0,speed:60:0",
     "form_only": true,
-    "damage_reduction": 0.35
+    "damage_reduction": 0.35,
+    "technique": "glide"
   },
   "fx": {
     "preset": "arcaneguilds:squirrel_full_glide",

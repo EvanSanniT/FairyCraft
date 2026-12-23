@@ -179,9 +179,17 @@ public final class ModNetwork {
                                             com.arcaneguilds.magic.progress.Stats.spend(p, stat);
                                         }
                                         // Step 4.3: the Quest Book asks for its pages; a node click picks the HUD's quest.
-                                        case "quest_book" -> com.arcaneguilds.quest.Quests.sendBook(p);
+                                        case "guide_goals" -> com.arcaneguilds.core.guide.Goals.open(p);
+                                        case "quest_book" -> com.arcaneguilds.quest.Quests.openBook(p);
+                                        case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
+                                        case "staff_view" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, false);
+                                        case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
-                                        case "charge_start" -> com.arcaneguilds.magic.ManaCharge.start(p);
+                                        case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
+                                        case "charge_start" -> {
+                                            com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
+                                            com.arcaneguilds.magic.ManaCharge.start(p);
+                                        }
                                         case "charge_stop" -> com.arcaneguilds.magic.ManaCharge.stop(p);
                                         case "prestige_up" -> com.arcaneguilds.magic.progress.Progression.prestigeUp(p);
                                         case "lost_review", "lost_accept", "lost_decline" ->
@@ -191,14 +199,8 @@ public final class ModNetwork {
                                                 p.displayClientMessage(Component.literal(
                                                         "That magic is turned off on this server."), true);
                                                 send(p, false, true);
-                                            } else if (!p.isSpectator()
-                                                    && p.isAlive()
-                                                    && d.bind(School.find(m.school), m.revision)) {
-                                                PracticeArena.leave(p);
-                                                com.arcaneguilds.magic.Power.syncAttributes(p);
-                                                claim(p);
-                                                broadcastRank(p, false);
-                                            } else send(p, false, true);
+                                            } else if (!bindSchool(p, School.find(m.school), m.revision))
+                                                send(p, false, true);
                                         }
                                         case "try" -> {
                                             if (School.find(m.school) != null && !School.find(m.school).lostMagic
@@ -359,6 +361,20 @@ public final class ModNetwork {
         }
         send(p, false, true);
         return ok;
+    }
+
+    /** Signs the Ledger: binds an unbound player to {@code school}. A first-ever pick also starts the tutorial. */
+    public static boolean bindSchool(ServerPlayer p, School school, int revision) {
+        if (p.isSpectator() || !p.isAlive()) return false;
+        var d = PlayerStore.INSTANCE.magic(p);
+        boolean first = d.revision == 0;     // a staff reset or a Lost Magic leaves a higher revision
+        if (!d.bind(school, revision)) return false;
+        PracticeArena.leave(p);
+        com.arcaneguilds.magic.Power.syncAttributes(p);
+        claim(p);
+        broadcastRank(p, false);
+        if (first) com.arcaneguilds.quest.Quests.welcome(p);
+        return true;
     }
 
     public static void claim(ServerPlayer p) {
@@ -589,6 +605,8 @@ public final class ModNetwork {
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
         var req = com.arcaneguilds.magic.Armour.requipped(target);
         t.putString("requip", req == null ? "" : req.id());
+        var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
+        if (item != null && "magic_item".equals(item.kind())) t.putString("magic_item", item.id());
         return t;
     }
 
@@ -674,7 +692,8 @@ public final class ModNetwork {
         t.put("stats", statsTag);
         t.putBoolean("manual_stats", persistent.isManualStats());
         t.putInt("unspent_points", persistent.unspentPoints());
-        t.putInt("jewel", d.jewel());
+        t.putDouble("health_scale", com.arcaneguilds.magic.progress.Stats.healthScale(persistent));
+        t.putLong("jewel", com.arcaneguilds.land.Jewels.balance(p));
         t.putInt("clashes_won", persistent.clashesWon());
         var rec = persistent.records();
         var recTag = new CompoundTag();
@@ -823,10 +842,11 @@ public final class ModNetwork {
             }
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
             t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
-            t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
-            int cd = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(persistent, m)
-                    * ServerSettings.cooldownMultiplier());
-            t.putInt("cdt" + slot, cd);
+            long gapLeft = Math.max(0L, d.lastCast() + com.arcaneguilds.magic.MagicData.CAST_GAP - time);
+            long moveLeft = Math.max(0L, d.readyAt(m) - time);
+            t.putInt("cd" + slot, (int) Math.clamp(Math.max(moveLeft, gapLeft), 0L, 6000L));
+            int cd = Casting.displayCooldown(persistent, m);
+            t.putInt("cdt" + slot, moveLeft >= gapLeft || moveLeft > 0 ? cd : com.arcaneguilds.magic.MagicData.CAST_GAP);
         }
         var dodge = Casting.activeDodge(p, d);
         t.putString("dodge_id", dodge == null ? "" : dodge.id());

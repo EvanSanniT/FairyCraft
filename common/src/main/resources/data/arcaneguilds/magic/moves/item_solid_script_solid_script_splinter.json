@@ -21,14 +21,15 @@
     "knockback": 0.4,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "flank"
   },
   "fx": {
     "preset": "arcaneguilds:item_solid_script_solid_script_splinter",
     "seal": "solid_script",
     "tint": "#FFB957"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": false

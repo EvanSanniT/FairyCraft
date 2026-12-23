@@ -1,29 +1,27 @@
 {
   "title": "Ice-Make: Cold Slicer",
   "school": "arcaneguilds:ice_make",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "strike",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 4
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 21,
-  "damage": 14,
-  "range": 10,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 4,
+  "cooldown_ticks": 70,
+  "damage": 17,
+  "range": 12,
+  "radius": 0.75,
+  "max_targets": 3,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.9,
-    "knockback": 0.6,
-    "vertical_push": 0.2,
-    "duration_ticks": 12,
-    "step412": true,
+    "effects": "slowness:14:1",
     "ladder_rank": "A",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "step412": true,
+    "type": "arcaneguilds:lane",
+    "width": 0.75,
+    "technique": "frost"
   },
   "fx": {
     "seal": "ice_make",

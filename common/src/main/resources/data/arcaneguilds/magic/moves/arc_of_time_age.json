@@ -9,7 +9,7 @@
   },
   "cost": 6,
   "cooldown_ticks": 22,
-  "damage": 16,
+  "damage": 15,
   "range": 5,
   "radius": 0,
   "max_targets": 1,
@@ -20,7 +20,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:photon_slicer",
+    "preset": "arcaneguilds:arc_of_time_age",
     "seal": "script_magic",
     "tint": "#E8B253"
   },
@@ -30,5 +30,6 @@
   "source": {
     "character": "Ultear Milkovich",
     "canon": false
-  }
+  },
+  "windup_ticks": 4
 }

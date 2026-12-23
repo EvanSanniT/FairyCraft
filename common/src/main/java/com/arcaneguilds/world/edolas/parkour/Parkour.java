@@ -396,6 +396,18 @@ public final class Parkour {
         return origin.offset(vec(meta, "start"));
     }
 
+    /**
+     * E2.1 Phase C: the built Royal City's Spire Climb becomes the course (its pads are part of the city): the stage
+     * count and the leaderboard move to it. Boards and first clears are kept.
+     */
+    public static void adopt(MinecraftServer server, GlobalPos board, int stages) {
+        var data = ParkourData.get(server);
+        data.stages = stages;
+        data.board = board;
+        data.setDirty();
+        refreshBoard(server);
+    }
+
     // ---- commands ----
 
     /** Staff: /edolas parkour build|board|stages n|top|reset week|reset all. */

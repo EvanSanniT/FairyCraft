@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:memory_make_sword_of_frozen_black_lightning",
     "seal": "script_magic",
     "tint": "#B465E8"
   },

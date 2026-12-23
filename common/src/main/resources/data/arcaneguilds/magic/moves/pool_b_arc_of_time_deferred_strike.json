@@ -9,7 +9,7 @@
   },
   "cost": 6,
   "cooldown_ticks": 23,
-  "damage": 16,
+  "damage": 14,
   "range": 5,
   "radius": 0,
   "max_targets": 1,
@@ -20,7 +20,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "prime"
   },
   "fx": {
     "seal": "script_magic",
@@ -32,5 +33,6 @@
   "element": "time",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 4
 }

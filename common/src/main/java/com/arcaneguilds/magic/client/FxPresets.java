@@ -263,14 +263,15 @@ final class FxPresets {
                 .groundSeal().duration(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.form(m, d, true);
+                    if (LedgerEffects.takeOver(m.canvas(), d, LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), lowFx)) return;
                     com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(canvas,
-                            LedgerEffects.frame(LedgerEffects.basis(canvas,
-                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            elapsed, LedgerEffects.low());
+                    var at = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    if (LedgerEffects.takeOver(canvas, d, at, elapsed, 20, LedgerEffects.low())) return true;
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(canvas, at, elapsed, LedgerEffects.low());
                     return true;
                 });
 
@@ -278,14 +279,15 @@ final class FxPresets {
                 .groundSeal().duration(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.form(m, d, true);
+                    if (LedgerEffects.takeOver(m.canvas(), d, LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), lowFx)) return;
                     com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(canvas,
-                            LedgerEffects.frame(LedgerEffects.basis(canvas,
-                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            elapsed, LedgerEffects.low());
+                    var at = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    if (LedgerEffects.takeOver(canvas, d, at, elapsed, 20, LedgerEffects.low())) return true;
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(canvas, at, elapsed, LedgerEffects.low());
                     return true;
                 });
 
@@ -293,14 +295,15 @@ final class FxPresets {
                 .groundSeal().duration(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.form(m, d, true);
+                    if (LedgerEffects.takeOver(m.canvas(), d, LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), lowFx)) return;
                     com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(canvas,
-                            LedgerEffects.frame(LedgerEffects.basis(canvas,
-                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            elapsed, LedgerEffects.low());
+                    var at = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    if (LedgerEffects.takeOver(canvas, d, at, elapsed, 20, LedgerEffects.low())) return true;
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(canvas, at, elapsed, LedgerEffects.low());
                     return true;
                 });
 
@@ -1006,6 +1009,8 @@ final class FxPresets {
                 });
         registerStep215();
         registerStep39();
+        Part8Looks.register(PRESETS);
+        SpellLooks.register(PRESETS);
     }
 
     /** Step 3.9a: the Legendary items' signature looks (Step39Shapes). */
@@ -1174,6 +1179,17 @@ final class FxPresets {
                     else Step215Shapes.quickDraw(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), rgb,
                             m.canvas().light());
                 });
+        // Weapon Arts of the guns: a fan of three tracers, and one heavy charged round wrapped in rings.
+        for (boolean fan : new boolean[] {true, false})
+            reg(fan ? "arcaneguilds:weapon_fan_shot" : "arcaneguilds:weapon_charged_shot", Materials.GUN, Mark.SCORCH, Pose.PALM_THRUST)
+                    .projectileTrail().benchRange(10)
+                    .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                        int rgb = tint(d, t, u, fan ? 0xF2C57A : 0xFFB04A);
+                        var fr = LedgerEffects.frame(m, 0, 0, 0);
+                        if (tell) MoveShapes.handCrescent(m.canvas(), fr, Materials.GUN, rgb, u * t.duration(), m.canvas().light());
+                        else if (fan) Step215Shapes.fanShot(m.canvas(), fr, z, rgb, m.canvas().light());
+                        else Step215Shapes.chargedShot(m.canvas(), fr, z, u * t.duration(), rgb, m.canvas().light());
+                    });
         reg("arcaneguilds:revolvers_ricochet", Materials.GUN, Mark.SCORCH, Pose.PALM_THRUST)
                 .projectileTrail().benchRange(10)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
@@ -1403,6 +1419,35 @@ final class FxPresets {
                             tint(d, t, u, spec.defaultTint()), lowFx));
         }
 
+        // Phase 4 Part 6: Slayer moves that work like the show (punch, wide wings, big Brilliant Flame...).
+        for (var spec : com.arcaneguilds.magic.client.fx.SlayerShapes.SPECS.values()) {
+            Preset p = reg(spec.id(), spec.material(), Mark.SCORCH,
+                    "dragon_punch".equals(spec.kind()) || "horn_charge".equals(spec.kind()) ? Pose.OVERHEAD : Pose.TWO_HAND_CHARGE)
+                    .groundSeal().projectileTrail().duration("brilliant_orb".equals(spec.kind()) ? 24 : 16).benchRange(8);
+            p.world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                    com.arcaneguilds.magic.client.fx.SlayerShapes.draw(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
+                            Math.max(2, len), Math.max(1.5, t.size()), u * t.duration(), t.duration(),
+                            tint(d, t, u, spec.defaultTint()), lowFx));
+        }
+
+        // Phase 4 Part 7: Unique cel-shaded forged weapon & armour looks for every Requip (sword_magic) spell.
+        for (var spec : com.arcaneguilds.magic.client.fx.RequipShapes.SPECS.values()) {
+            Pose pose = switch (spec.pose()) {
+                case SLASH -> Pose.SWORD_SLASH;
+                case OVERHEAD -> Pose.OVERHEAD;
+                case GUARD, CHARGE -> Pose.TWO_HAND_CHARGE;
+                case THRUST, EVADE -> Pose.PALM_THRUST;
+            };
+            Preset p = reg(spec.id(), spec.material(), Mark.SLASH, pose)
+                    .groundSeal().projectileTrail().duration(18).benchRange(8);
+            p.world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                    com.arcaneguilds.magic.client.fx.RequipShapes.draw(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
+                            Math.max(2.5, len), Math.max(1.5, t.size()), u * t.duration(), t.duration(),
+                            tint(d, t, u, spec.primary()), lowFx));
+        }
+
         // Step 4.1 Fire overrides: heavy orange Fire Blast + Blue Fire keeping PR #143 flame puffs plus frost impact.
         reg("arcaneguilds:fire_blast", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
                 .groundSeal().projectileTrail().duration(20).impactOffset(12).showLinger().benchRange(10)
@@ -1449,16 +1494,12 @@ final class FxPresets {
         reg(id, Materials.WIND, Mark.SPLASH, Pose.PALM_THRUST)
                 .duration(12).benchRange(5)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (!tell) {
-                        LedgerEffects.vec(m.origin(), p1);
-                        LedgerEffects.vec(m.at(0, 0, Math.max(1.5, len)), p2);
-                        int rgb = tint(d, t, u, 0x99D8FF);
-                        Step312bShapes.dodgeTrail(m.canvas(), p1, p2, u * t.duration(), t.duration(),
-                                style, rgb, m.canvas().light());
-                        var school = d == null ? null : com.arcaneguilds.magic.School.find(d.school());
-                        Step312bShapes.dodgeFlair(m.canvas(), p1, p2, u, d == null ? null : d.element(),
-                                school != null && school.lostMagic, rgb, lowFx);
-                    }
+                    if (tell) return;
+                    var mc = net.minecraft.client.Minecraft.getInstance();
+                    boolean first = mc.player != null && mc.player.getId() == t.owner() && mc.options.getCameraType().isFirstPerson();
+                    com.arcaneguilds.magic.client.fx.DodgeShapes.draw(m.canvas(), LedgerEffects.frame(m, 0, -1, 0),
+                            d == null ? "arcaneguilds:wind" : d.school(), style, tint(d, t, u, 0x99D8FF),
+                            Math.max(1.5, len), u * t.duration(), t.duration(), t.stamp(), lowFx, first);
                 });
     }
 

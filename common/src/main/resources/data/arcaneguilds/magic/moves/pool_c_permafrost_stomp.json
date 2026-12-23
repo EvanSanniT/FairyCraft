@@ -1,0 +1,35 @@
+{
+  "title": "Permafrost Stomp",
+  "school": "arcaneguilds:ice_make",
+  "element": "earth",
+  "damage_type": "magic",
+  "behavior": {
+    "centered_on_caster": true,
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:burst",
+    "vertical_push": 0.35,
+    "ladder_rank": "A",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#A9B7BF",
+    "preset": "arcaneguilds:pool_c_permafrost_stomp"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 0,
+  "radius": 4.5,
+  "max_targets": 6
+}

@@ -25,7 +25,19 @@
     "arcaneguilds:pool_b_card_magic_fourfold_deal",
     "arcaneguilds:pool_b_card_magic_falling_court",
     "arcaneguilds:pool_b_card_magic_crown_draw",
-    "arcaneguilds:pool_b_card_magic_final_hand"
+    "arcaneguilds:pool_b_card_magic_final_hand",
+    "arcaneguilds:pool_p8_card_magic_ace_of_spades",
+    "arcaneguilds:pool_p8_card_magic_pair_of_hearts",
+    "arcaneguilds:pool_p8_card_magic_three_of_clubs",
+    "arcaneguilds:pool_p8_card_magic_diamond_cut",
+    "arcaneguilds:pool_p8_card_magic_jokers_switch",
+    "arcaneguilds:pool_p8_card_magic_house_rules",
+    "arcaneguilds:pool_p8_card_magic_bottom_deal",
+    "arcaneguilds:pool_p8_card_magic_fold",
+    "arcaneguilds:pool_p8_card_magic_double_down",
+    "arcaneguilds:pool_p8_card_magic_wild_suit",
+    "arcaneguilds:pool_p8_card_magic_cut_the_deck",
+    "arcaneguilds:pool_p8_card_magic_straight_flush"
   ],
   "grows": {
     "arcaneguilds:wind_edge": "arcaneguilds:explosion_cards",
@@ -33,11 +45,11 @@
   },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.25,
-    "magic_power": 0.2,
-    "focus": 0.25,
+    "health": 0.12,
+    "defense": 0.12,
+    "ethernano": 0.23,
+    "magic_power": 0.21,
+    "focus": 0.22,
     "speed": 0.05
   },
   "arsenal": [

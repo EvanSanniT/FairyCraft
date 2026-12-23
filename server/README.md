@@ -4,8 +4,8 @@ FairyCraft runs on Minecraft Java **1.21.1** with **Java 21**, on either loader.
 
 | Loader | Put these in the server's `mods/` folder (and in every player's) |
 | --- | --- |
-| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.8 for NeoForge, and FTB Library 2101.1.30 |
-| Fabric Loader 0.16.14 | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.8 for Fabric, and Fabric API 0.116.19+1.21.1 |
+| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.11 for NeoForge, and FTB Library 2101.1.41 |
+| Fabric Loader 0.16.14 | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.11 for Fabric, and Fabric API 0.116.19+1.21.1 |
 
 The release's `FairyCraft-<version>-<loader>-Server.zip` already holds the right `mods/` folder plus everything in this folder. FTB Library's licence doesn't let us bundle it, so the Server ZIP lists it in `mods/required-mods.txt` and the start scripts download it from CurseForge on first start (`fetch-mods.sh` / `fetch-mods.ps1`). The player pack gets it the same way, through CurseForge.
 
@@ -79,9 +79,9 @@ Every player and staff command Edolas adds is listed in [docs/edolas/COMMANDS.md
 
 ## Warping to Edolas
 
-Players who have unlocked the Anima Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 5 seconds without moving, then arrive at the Edolas arrival point. `/spawn` (or `/warp earthland`) brings them back. `/warp` lists both warps and says why one isn't ready.
+Players who have unlocked the Anima Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 3 seconds without moving, then arrive at the Edolas arrival point. `/spawn` (or `/warp earthland`) brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
 
-Fights block a warp for 15 seconds, and `/warp edolas` shares the 60-second cooldown with `/spawn`. Operators can close it, for example during the Anima Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Anima Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
+Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There is no cooldown between warps, but after 15 warp commands in a minute the next one starts a 60-second wait. Operators can close it, for example during the Anima Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Anima Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
 
 ## The Edolas finale
 

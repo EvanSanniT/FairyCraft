@@ -31,6 +31,8 @@ public final class ArcaneGuilds {
 
     public static void init() {
         com.arcaneguilds.land.LandHooks.init();   // first, so a duellist's death is called off before other handlers
+        com.arcaneguilds.quest.StoryBattles.init(); // Part 1: private story battle copies in arcaneguilds:story
+        com.arcaneguilds.quest.Trials.init();     // step 4.14: solo mastery trials (also intercepts lethal blows)
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.magic.SlayerPassives::useItem);
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
@@ -50,6 +52,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
+        com.arcaneguilds.quest.WildMobs.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
         com.arcaneguilds.world.edolas.boss.BossRegistry.attributes();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.attributes();
@@ -63,6 +66,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.journey.Journey.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.city.RoyalCity.playerCommands(dispatcher);
                     com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
                     com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);
                     com.arcaneguilds.world.bank.SkyBank.commands(dispatcher);
@@ -70,11 +74,15 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                     com.arcaneguilds.quest.QuestCommands.register(dispatcher);
+                    com.arcaneguilds.staff.StaffCommands.register(dispatcher);
+                    com.arcaneguilds.quest.Trials.commands(dispatcher);
+                    com.arcaneguilds.auction.AuctionHouse.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.tartaros.CubeRuns::joined);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.launch.Welcome::login);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.auction.AuctionHouse::login);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.ZodiacIsles::forget);
@@ -82,6 +90,8 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.GateRitual::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.SlowBuild::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.quest.WildMobs::tick);
         // the Sky Bank: no hostile mobs spawn on its island
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, level, x, y, z, type, spawner) ->
                 com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)
@@ -101,6 +111,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.spirit.SilverGarden.reset();
             com.arcaneguilds.world.spirit.GateRitual.reset();
             com.arcaneguilds.world.bank.SkyBank.reset();
+            com.arcaneguilds.world.SlowBuild.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();
@@ -111,6 +122,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.raid.Raid.reset();
             com.arcaneguilds.world.edolas.rift.AnimaRift.reset();
             com.arcaneguilds.world.edolas.finale.Finale.reset();
+            com.arcaneguilds.world.edolas.city.RoyalCity.reset();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
@@ -224,6 +236,7 @@ public final class ArcaneGuilds {
             return dev.architectury.event.EventResult.interruptFalse();
         });
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
+            com.arcaneguilds.magic.Casting.onHeldHit(entity, source);
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
             com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.reflect(entity, source, amount);
             if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
@@ -233,6 +246,9 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.Tartaros::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.GateBosses::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCity::tick);  // E2.1: raises the Royal City
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCityResidents::tick);  // E2.1 Phase C: guards, dealer, quartermaster
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCityAmbience::tick);  // E2.1 Phase D: fountains, hum, bells
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.GateRitual::tick);
@@ -294,6 +310,7 @@ public final class ArcaneGuilds {
                                         || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
                                         || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
                                         || com.arcaneguilds.world.bank.SkyBank.protects(world, pos, p)
+                                        || com.arcaneguilds.world.edolas.city.RoyalCity.protects(world, pos, p)
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
@@ -306,6 +323,7 @@ public final class ArcaneGuilds {
                                                 || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
                                         || (entity instanceof net.minecraft.world.entity.player.Player pl
                                                 && com.arcaneguilds.world.bank.SkyBank.protects(world, pos, pl))
+                                        || (entity != null && com.arcaneguilds.world.edolas.city.RoyalCity.protects(world, pos, entity))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(
@@ -314,6 +332,7 @@ public final class ArcaneGuilds {
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
                     if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.bank.SkyBank.inside(level, pos));
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.city.RoyalCity.inside(level, pos));
                 });
     }
 

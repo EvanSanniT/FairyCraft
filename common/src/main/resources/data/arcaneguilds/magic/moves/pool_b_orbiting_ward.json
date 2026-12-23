@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 14,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "technique": "guard"
   },
   "fx": {
     "seal": "seith_magic",

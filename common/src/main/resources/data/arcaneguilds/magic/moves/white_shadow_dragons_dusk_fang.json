@@ -22,7 +22,7 @@
     "stigma_ticks": 80
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_claw_strike",
+    "preset": "arcaneguilds:white_shadow_dragons_dusk_fang",
     "seal": "script_magic",
     "tint": "#D8D2E8",
     "ring_tint": "#E6EFFF"

@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 9,
-  "cooldown_ticks": 48,
-  "damage": 14,
+  "cost": 6,
+  "cooldown_ticks": 30,
+  "damage": 5,
   "range": 16,
   "radius": 0,
   "max_targets": 1,
@@ -36,5 +36,6 @@
   "source": {
     "canon": false
   },
-  "form": "arcaneguilds:animal_soul_cat"
+  "form": "arcaneguilds:animal_soul_cat",
+  "windup_ticks": 4
 }

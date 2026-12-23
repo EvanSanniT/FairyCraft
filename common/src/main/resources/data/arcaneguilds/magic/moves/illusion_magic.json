@@ -9,9 +9,9 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 4,
-  "range": 18,
+  "cooldown_ticks": 30,
+  "damage": 6,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
@@ -24,7 +24,7 @@
     "slow_ticks": 20
   },
   "fx": {
-    "preset": "arcaneguilds:human_possession",
+    "preset": "arcaneguilds:illusion_magic",
     "seal": "edolas_staves"
   },
   "element": "arcane",

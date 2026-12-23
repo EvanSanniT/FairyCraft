@@ -1,0 +1,35 @@
+{
+  "title": "Ice-Make: Titan Feet",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "levitation:5:0",
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:rain",
+    "wave_interval_ticks": 11,
+    "waves": 2
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_titan_feet"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 5,
+  "damage": 15,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "rain",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5,
+  "windup_ticks": 4
+}

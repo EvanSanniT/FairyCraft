@@ -8,10 +8,10 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
+  "cost": 11,
   "cooldown_ticks": 24,
   "damage": 3,
-  "range": 20,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
@@ -24,7 +24,8 @@
     "effects": "weakness:100:0,slowness:100:1",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "ground"
   },
   "fx": {
     "preset": "arcaneguilds:item_script_magic_dark_ecriture_binding_point",

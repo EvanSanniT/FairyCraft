@@ -37,7 +37,10 @@
     "arcaneguilds:pool_b_dark_ecriture_panic",
     "arcaneguilds:pool_b_dark_ecriture_severance",
     "arcaneguilds:pool_b_jutsu_shiki_binding_clause",
-    "arcaneguilds:pool_b_dark_ecriture_black_edict"
+    "arcaneguilds:pool_b_dark_ecriture_black_edict",
+    "arcaneguilds:pool_c_rapier_lunge",
+    "arcaneguilds:pool_c_jutsu_shiki_weight",
+    "arcaneguilds:pool_c_winged_dive"
   ],
   "grows": {
     "arcaneguilds:dark_ecriture_fear": "arcaneguilds:dark_ecriture_pain",

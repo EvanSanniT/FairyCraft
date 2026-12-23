@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 11,
-  "cooldown_ticks": 19,
+  "cost": 6,
+  "cooldown_ticks": 34,
   "damage": 12,
   "range": 16,
   "radius": 2.8,
@@ -22,7 +22,8 @@
     "duration_ticks": 16,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:item_water_cloudburst_needles",

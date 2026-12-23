@@ -32,11 +32,16 @@ public class QuestNpc extends PathfinderMob {
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(QuestNpc.class,
             EntityDataSerializers.STRING);
 
+    /** One of the people at a landmark in the wild: quest directions don't send anyone to them. */
+    private boolean wild;
+
     public QuestNpc(EntityType<? extends QuestNpc> type, Level level) {
         super(type, level);
         setInvulnerable(true);
         setPersistenceRequired();
     }
+
+    private String spot = "";
 
     public static AttributeSupplier.Builder attributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 100).add(Attributes.MOVEMENT_SPEED, 0)
@@ -60,6 +65,15 @@ public class QuestNpc extends PathfinderMob {
         return entityData.get(PERSON);
     }
 
+    /** What {@link QuestPlaces} calls this one: the person, or {@code person#n} for one more of them elsewhere. */
+    public String spot() {
+        return spot.isBlank() ? person() : spot;
+    }
+
+    void setSpot(String spot) {
+        this.spot = spot;
+    }
+
     public String look() {
         return entityData.get(LOOK);
     }
@@ -72,10 +86,17 @@ public class QuestNpc extends PathfinderMob {
         setCustomNameVisible(true);
     }
 
+    void setWild() {
+        wild = true;
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp) Quests.talk(sp, person());
+        if (player instanceof ServerPlayer sp) {
+            if (Trials.NPC_ID.equals(person())) Trials.showList(sp);
+            else Quests.talk(sp, person());
+        }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
@@ -89,8 +110,15 @@ public class QuestNpc extends PathfinderMob {
     public void tick() {
         super.tick();
         // Step 4.11: remember where this giver stands, for quest directions.
-        if (!level().isClientSide && tickCount % 100 == 1 && level() instanceof net.minecraft.server.level.ServerLevel sl)
-            QuestPlaces.of(sl.getServer()).noteNpc(person(), sl, blockPosition());
+        if (!wild && !level().isClientSide && tickCount % 100 == 1 && level() instanceof net.minecraft.server.level.ServerLevel sl)
+            QuestPlaces.of(sl.getServer()).noteNpc(spot(), sl, blockPosition());
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!wild && reason.shouldDestroy() && level() instanceof net.minecraft.server.level.ServerLevel sl)
+            QuestPlaces.of(sl.getServer()).forgetNpc(spot(), sl, blockPosition());
+        super.remove(reason);
     }
 
     @Override
@@ -111,12 +139,16 @@ public class QuestNpc extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         tag.putString("person", person());
         tag.putString("look", look());
+        if (!spot.isBlank()) tag.putString("spot", spot);
+        if (wild) tag.putBoolean("wild", true);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(PERSON, tag.getString("person"));
+        spot = tag.getString("spot");
+        wild = tag.getBoolean("wild");
         if (!tag.getString("look").isBlank()) entityData.set(LOOK, tag.getString("look"));
     }
 }

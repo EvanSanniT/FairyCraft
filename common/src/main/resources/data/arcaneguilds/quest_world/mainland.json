@@ -1,0 +1,180 @@
+{
+ "about": "The mainland of the Fiore hub map, drawn by tools/art/quest_world/make_mainland.py. mainland.bin holds a height and a kind for every column of the square.",
+ "half": 1264,
+ "kinds": [
+  "magnolia",
+  "hakobe_snowfields",
+  "lacrima_vale",
+  "moonlit_glade",
+  "ashen_wastes",
+  "east_forest",
+  "oshibana_woods",
+  "desierto",
+  "clover_canyonlands",
+  "clover_hills",
+  "crocus_fields",
+  "tenrou_jungle",
+  "worth_woodsea"
+ ],
+ "beach": 100,
+ "road": 101,
+ "edge": 102,
+ "pad": 128,
+ "land": {
+  "hakobe": [
+   -80,
+   -880,
+   78
+  ],
+  "sun_village": [
+   175,
+   -1010,
+   82
+  ],
+  "lacrima_mine": [
+   440,
+   -900,
+   74
+  ],
+  "spirit_grave": [
+   300,
+   -640,
+   66
+  ],
+  "moonlit_shrine": [
+   490,
+   -650,
+   67
+  ],
+  "dragon_grave": [
+   900,
+   -850,
+   70
+  ],
+  "wizards_crater": [
+   790,
+   -600,
+   69
+  ],
+  "cube_shadow": [
+   1000,
+   -560,
+   68
+  ],
+  "windmill_hall": [
+   420,
+   -27,
+   65
+  ],
+  "twilight_ogre": [
+   430,
+   -240,
+   67
+  ],
+  "eisenwald_station": [
+   640,
+   -300,
+   65
+  ],
+  "oshibana_line": [
+   640,
+   -145,
+   65
+  ],
+  "oshibana_station": [
+   640,
+   10,
+   65
+  ],
+  "face_canyon": [
+   985,
+   -170,
+   68
+  ],
+  "clover_canyon": [
+   930,
+   90,
+   70
+  ],
+  "clover_valley": [
+   670,
+   340,
+   68
+  ],
+  "sky_labyrinth": [
+   850,
+   430,
+   72
+  ],
+  "exceed_lookout": [
+   500,
+   440,
+   70
+  ],
+  "daybreak": [
+   -120,
+   500,
+   66
+  ],
+  "eclipse_gate": [
+   70,
+   700,
+   66
+  ],
+  "councillor_house": [
+   230,
+   500,
+   66
+  ],
+  "old_guild_ruins": [
+   480,
+   760,
+   67
+  ],
+  "rune_tower": [
+   -500,
+   130,
+   66
+  ],
+  "worth_woodsea": [
+   -700,
+   -40,
+   67
+  ],
+  "nirvana": [
+   -950,
+   10,
+   68
+  ]
+ },
+ "sea": {
+  "phantom_lord": [
+   -300,
+   -590
+  ],
+  "tenrou_airship": [
+   -1010,
+   -270
+  ],
+  "akane_resort": [
+   -420,
+   380
+  ],
+  "galuna_village": [
+   -880,
+   440
+  ],
+  "tower_of_heaven": [
+   -520,
+   660
+  ],
+  "dark_guild_hideout": [
+   -200,
+   830
+  ],
+  "east_bridge": [
+   273,
+   -27
+  ]
+ }
+}

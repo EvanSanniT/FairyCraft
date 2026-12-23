@@ -30,6 +30,20 @@ public final class ModRegistry {
             DeferredRegister.create("arcaneguilds", Registries.ENTITY_TYPE);
     public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS =
             DeferredRegister.create("arcaneguilds", Registries.MOB_EFFECT);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURES =
+            DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_TYPE);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
+            DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_PIECE);
+
+    /** The quest landmarks that turn up in the wild. */
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> STRUCTURE_PLACEMENTS =
+            DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_PLACEMENT);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<com.arcaneguilds.quest.WildSpread>> WILD_SPREAD =
+            STRUCTURE_PLACEMENTS.register("wild_spread", () -> () -> com.arcaneguilds.quest.WildSpread.CODEC);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.StructureType<com.arcaneguilds.quest.WildLandmark>> WILD_LANDMARK =
+            STRUCTURES.register("wild_landmark", () -> () -> com.arcaneguilds.quest.WildLandmark.CODEC);
+    public static final Supplier<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> WILD_LANDMARK_PIECE =
+            STRUCTURE_PIECES.register("wild_landmark", () -> (context, tag) -> new com.arcaneguilds.quest.WildLandmark.Piece(tag));
 
     /** Edolas E1.3: the X-Ball lets Earth Land magic work in Edolas. */
     public static final Supplier<net.minecraft.world.effect.MobEffect> X_BALL_EFFECT =
@@ -187,6 +201,10 @@ public final class ModRegistry {
                     "spell_scroll",
                     () -> new com.arcaneguilds.magic.item.SpellScrollItem(
                             new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** The Mage's Guidebook: opens the Guide tab. New mages get one; crafted from a book and a feather. */
+    public static final Supplier<Item> GUIDEBOOK =
+            ITEMS.register("guidebook", () -> new com.arcaneguilds.core.guide.GuidebookItem(
+                    new Item.Properties().stacksTo(1)));
     // ---- Step 3.2: Lost Magic teachers and their items ----
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>>
             DRAGON_TEACHER = teacher("dragon_teacher", 4.0f, 7.0f),
@@ -220,6 +238,27 @@ public final class ModRegistry {
                     .<com.arcaneguilds.quest.QuestNpc>of(com.arcaneguilds.quest.QuestNpc::new,
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.95f).fireImmune().clientTrackingRange(10).build("quest_npc"));
+
+    /** Part 1: private story-battle warp portals (invisible to players without that live step or rematch). */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryWarp>>
+            STORY_WARP = ENTITIES.register("story_warp", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.StoryWarp>of(com.arcaneguilds.quest.StoryWarp::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(1.6f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("story_warp"));
+
+    /** Show-look: human story enemies on the player model with shaded skins and optional 3D extra layers. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryMage>>
+            STORY_MAGE = ENTITIES.register("story_mage", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.StoryMage>of(com.arcaneguilds.quest.StoryMage::new,
+                            net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).build("story_mage"));
+
+    /** Show-look: custom low-poly beasts, demons, and dragons for story fights. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryBeast>>
+            STORY_BEAST = ENTITIES.register("story_beast", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.StoryBeast>of(com.arcaneguilds.quest.StoryBeast::new,
+                            net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(1.4f, 2.8f).clientTrackingRange(12).build("story_beast"));
 
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
@@ -320,6 +359,7 @@ public final class ModRegistry {
                                                                         REQUEST_BOARD_ITEM.get());
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
+                                                                out.accept(GUIDEBOOK.get());
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
@@ -342,6 +382,8 @@ public final class ModRegistry {
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.mobs.MobsRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.quest.WildMobs.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.raid.RaidRegistry.set()
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 out.accept(com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.MIRROR_CHARM.get());
@@ -359,12 +401,16 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.init();
         com.arcaneguilds.world.edolas.arms.ArmsRegistry.init();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.init();
+        com.arcaneguilds.quest.WildMobs.init();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
         com.arcaneguilds.world.edolas.boss.BossRegistry.init();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
+        STRUCTURES.register();
+        STRUCTURE_PIECES.register();
+        STRUCTURE_PLACEMENTS.register();
         MOB_EFFECTS.register();
         TABS.register();
     }

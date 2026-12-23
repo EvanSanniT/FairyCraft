@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
-  "cooldown_ticks": 18,
+  "cost": 6,
+  "cooldown_ticks": 24,
   "damage": 11,
   "range": 22,
   "radius": 0,
@@ -22,7 +22,8 @@
     "push_on_impact": true,
     "scroll_quest": "daybreak/the_dukes_guard",
     "step412": true,
-    "ladder_rank": "A"
+    "ladder_rank": "A",
+    "technique": "pierce"
   },
   "fx": {
     "seal": "water",

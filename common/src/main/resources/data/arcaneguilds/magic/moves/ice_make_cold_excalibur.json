@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:ice_make_cold_excalibur",
     "seal": "ice_make"
   },
   "element": "ice",

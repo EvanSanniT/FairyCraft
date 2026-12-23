@@ -3,6 +3,7 @@ package com.arcaneguilds.magic;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.balance.FairFights;
 import com.arcaneguilds.magic.kit.PowerConfig;
 import com.arcaneguilds.magic.progress.Stat;
 import com.arcaneguilds.magic.progress.Stats;
@@ -45,9 +46,9 @@ public final class Power {
         return String.format(java.util.Locale.ROOT, "%,d", config().shown(raw));
     }
 
-    /** True for any non-boss {@link Mob}; excludes players, non-mobs and entities in {@code arcaneguilds:bosses}. */
+    /** True for any non-boss {@link Mob}; excludes players, Celestial spirits, non-mobs and entities in {@code arcaneguilds:bosses}. */
     public static boolean isNonBossMonster(LivingEntity target) {
-        return target instanceof Mob && !target.getType().is(BOSSES);
+        return target instanceof Mob && !(target instanceof SpiritCompanion) && !target.getType().is(BOSSES);
     }
 
     /** Monster bonus applied to spells against non-boss mobs (1.0 vs players and bosses). */
@@ -115,7 +116,7 @@ public final class Power {
         boolean chosen = data.hasChosen();
         AttributeInstance healthAttr = player.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) {
-            double targetMax = Stats.maxHealth(chosen, data.stat(Stat.HEALTH), config(), Stats.config());
+            double targetMax = Math.min(Stats.GAME_HEALTH_CAP, Stats.maxHealth(data, config(), Stats.config()));
             double bonus = targetMax - 20.0;
             AttributeModifier existing = healthAttr.getModifier(MAGE_HEALTH_ID);
             if (chosen) {
@@ -217,9 +218,37 @@ public final class Power {
                     if (chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.TANK)
                         amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
                 }
+                amount /= (float) Stats.healthScale(data);
             }
         }
+        if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker) {
+            amount *= pvpDial(attacker, hurt);
+            var fair = com.arcaneguilds.land.Duels.fairTerms(attacker, hurt);
+            if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
+        }
         return new IncomingResult(amount, fistHit, fistMonster);
+    }
+
+    /** Both schools' dials for one player hitting another (balance.json); players without a magic have none. */
+    private static float pvpDial(ServerPlayer attacker, ServerPlayer victim) {
+        var from = PlayerStore.INSTANCE.magic(attacker);
+        var to = PlayerStore.INSTANCE.magic(victim);
+        double dial = 1;
+        if (from.hasChosen()) dial *= FairFights.pvpDealt(from.schoolId(),
+                Stats.everyStatFights(from.prestige(), Stats.config()), from.level());
+        if (to.hasChosen()) dial *= FairFights.pvpTaken(to.schoolId(), MagicKits.role(to),
+                Stats.everyStatFights(to.prestige(), Stats.config()), to.level());
+        var form = Casting.heldForm(attacker);
+        if (form != null) dial *= FairFights.formDial(form.id(), from.level());
+        form = Casting.heldForm(victim);
+        if (form != null) dial /= FairFights.formDial(form.id(), to.level());
+        if (from.hasChosen() && to.hasChosen())
+            dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId(),
+                            Stats.everyStatFights(Math.min(from.prestige(), to.prestige()), Stats.config()),
+                            Math.min(from.level(), to.level()))
+                    * FairFights.showEdge(from.schoolId(), to.schoolId())
+                    * FairFights.tankPierce(from.schoolId(), MagicKits.role(to));
+        return (float) dial;
     }
 
     /** Pure math helper tested in {@code PowerTest}: scales an empty-hand mage punch. */

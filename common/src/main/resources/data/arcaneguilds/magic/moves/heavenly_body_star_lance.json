@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:heavenly_body_star_lance",
     "seal": "heavenly_body"
   },
   "element": "celestial",

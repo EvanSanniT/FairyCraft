@@ -30,6 +30,11 @@ public final class ClientPayloads {
     public static int questMark(String person) {
         return person == null ? 0 : state.getCompound("quest_marks").getInt(person);
     }
+
+    /** Part 1/2B: 1 when a live story battle warp stands here, 2 when a boss/miniboss rematch is unlocked, else 0. */
+    public static int storyWarpMode(String placeId) {
+        return placeId == null ? 0 : state.getCompound("story_warps").getInt(placeId);
+    }
     static long syncedAt;
     static boolean open;
     private static long sequence;
@@ -38,7 +43,7 @@ public final class ClientPayloads {
     private static long ownRankPopUntil;
     private static MageRank ownRankPopRank = MageRank.D;
 
-    static void intent(String action, String school) {
+    public static void intent(String action, String school) {
         dev.architectury.networking.NetworkManager.sendToServer(
                 new ModNetwork.Intent(action, school, state.getInt("revision"), ++sequence));
     }
@@ -74,8 +79,24 @@ public final class ClientPayloads {
             receiveRankSync(t);
             return;
         }
+        if (phase.equals("guide_goals")) {
+            GuideTab.receive(t);
+            return;
+        }
+        if (phase.equals("guide_open")) {
+            GuideTab.open();
+            return;
+        }
         if (phase.equals("quest_book")) {
             QuestBook.receive(t);
+            return;
+        }
+        if (phase.equals("staff_panel")) {
+            StaffScreen.receive(t);
+            return;
+        }
+        if (phase.equals("rematch_window")) {
+            com.arcaneguilds.quest.client.RematchScreen.open(t);
             return;
         }
         if (phase.equals("spirit_companion")) {                    // step 4.8b
@@ -159,6 +180,11 @@ public final class ClientPayloads {
                 markNewBest(now + NEW_BEST_TICKS, t.getString("text"));
                 if (t.getBoolean("chain")) {
                     markChainCallout(now + com.arcaneguilds.magic.ChainTracker.CALLOUT_TICKS, t.getString("text"));
+                    // Part 5: a stronger third-hit effect: a heavy impact (ring, debris, pause, shake) on the target.
+                    var chainMove = com.arcaneguilds.magic.MagicKits.def(t.getString("move"));
+                    if (chainMove != null && t.contains("x"))
+                        ImpactFx.hit(chainMove, new net.minecraft.world.phys.Vec3(t.getDouble("x"), t.getDouble("y"),
+                                t.getDouble("z")), true, 0, 24f);
                 }
                 CastFx.rankFlash(mc.player.getId(), mc.player.position(), NEW_BEST_GOLD, "★");
             }
@@ -331,6 +357,11 @@ public final class ClientPayloads {
         if (stat == null || state == null) return 0;
         if (!state.contains("stats", CompoundTag.TAG_COMPOUND)) return 0;
         return Math.max(0, state.getCompound("stats").getInt(stat.id));
+    }
+
+    /** Health as players read it: past Minecraft's own cap each point stands for more ({@code Stats.healthScale}). */
+    public static double shownHealth(double raw) {
+        return raw * (state != null && state.contains("health_scale") ? Math.max(1, state.getDouble("health_scale")) : 1);
     }
 
     public static void catalog(CompoundTag t) {

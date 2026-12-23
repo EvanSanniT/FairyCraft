@@ -1,0 +1,35 @@
+{
+  "title": "Cold Shoulder",
+  "school": "arcaneguilds:ice_make",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "knockback": 0.9,
+    "pierce": true,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:dash",
+    "ladder_rank": "B",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#C9E4F2",
+    "preset": "arcaneguilds:pool_c_cold_shoulder"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 2,
+  "cost": 5,
+  "damage": 13,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "aoe",
+  "range": 11,
+  "radius": 1,
+  "max_targets": 4
+}

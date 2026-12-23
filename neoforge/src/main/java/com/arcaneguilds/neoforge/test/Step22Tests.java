@@ -75,6 +75,7 @@ public class Step22Tests {
         Casting.input(caster, "start1"); // ice_make_eagle: 12 * 10 = 120 vs non-boss mobs
         h.runAfterDelay(32, () -> {
             h.assertTrue(zombie.isDeadOrDying(), "Ice-Make: Eagle one-shots 20 HP Zombie");
+            PlayerStore.INSTANCE.magic(caster).clearCooldownsForTest();
             caster.lookAt(EntityAnchorArgument.Anchor.EYES, golem.getBoundingBox().getCenter());
             Casting.input(caster, "start1");
             h.runAfterDelay(25, () -> {

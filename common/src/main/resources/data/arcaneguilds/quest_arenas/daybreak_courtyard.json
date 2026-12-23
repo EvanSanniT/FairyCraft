@@ -1,0 +1,49 @@
+{
+  "id": "daybreak_courtyard",
+  "title": "Daybreak Courtyard",
+  "structure": "arcaneguilds:story/daybreak_courtyard",
+  "version": 5,
+  "time_of_day": 4000,
+  "player_spawn": [
+    36,
+    8,
+    51
+  ],
+  "boss_spawn": [
+    59,
+    8,
+    44
+  ],
+  "minion_spawns": [
+    [
+      55,
+      8,
+      46
+    ],
+    [
+      62,
+      8,
+      40
+    ],
+    [
+      59,
+      8,
+      35
+    ],
+    [
+      66,
+      8,
+      53
+    ],
+    [
+      51,
+      8,
+      36
+    ],
+    [
+      51,
+      8,
+      52
+    ]
+  ]
+}

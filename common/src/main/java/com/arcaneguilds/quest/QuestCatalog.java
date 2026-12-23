@@ -27,6 +27,10 @@ import java.util.TreeMap;
 public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> quests, Map<String, Npc> npcs,
                            List<String> errors) {
 
+    /** What an {@code action} task can ask for; {@link Quests#onAction} is called with one of these. */
+    public static final java.util.Set<String> ACTIONS =
+            java.util.Set.of("dodge", "charge_mana", "pick_spell", "cast_spell", "quest_book", "guide", "wear_armour");
+
     /** Story chapters follow each other; the others stand beside them. */
     public enum Kind {
         STORY, SIDE, TUTORIAL, DAILY, WEEKLY;
@@ -42,12 +46,15 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /** Ordinary foes, a mini-boss (5% over the quest's rating) or a boss (10% over), plan section 2. */
     public enum Role {
-        MINION(1.0), MINIBOSS(1.05), BOSS(1.10);
+        MINION(1.0, 0), MINIBOSS(1.05, 50), BOSS(1.10, 100);
 
         public final double over;
+        /** What a foe in this role starts with before its rating, so a boss on a small mob's body isn't over in one hit. */
+        public final double leastHealth;
 
-        Role(double over) {
+        Role(double over, double leastHealth) {
             this.over = over;
+            this.leastHealth = leastHealth;
         }
 
         static Role of(String s) {
@@ -58,11 +65,14 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     /**
      * What a task asks. talk: speak to an NPC. kill: kill {@code count} of a mob type (or any monster with
      * {@code "any"}). defeat: beat foes the quest raises for you, scaled to its rating. collect: carry items (taken
-     * on turn-in). reach: go to a named place. hit: land spells. rating: reach a power rating. bounty: finish this
-     * week's server-wide hunt.
+     * on turn-in). craft: craft items in a crafting grid or assemble at the Engineering Bench. reach: go to a named
+     * place. hit: land spells (a {@code target} mob type raises a practice target in tutorial quests). rating: reach a
+     * power rating. bounty: finish this week's server-wide hunt. action: do something once per count (target: one of
+     * {@link #ACTIONS}, see {@link Quests#onAction}), for the magic tutorial. gate: beat a keeper of the Cube (target:
+     * {@code any} for any of the nine, or {@code king}). face: silence a Face during a {@link FaceCountdown}.
      */
     public enum TaskType {
-        TALK, KILL, DEFEAT, COLLECT, REACH, HIT, RATING, BOUNTY;
+        TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE;
 
         static TaskType of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
@@ -76,11 +86,26 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /**
      * One task. {@code scale} sizes a raised foe via {@code Attributes.SCALE} (1.0 default), {@code tint} is a hex RGB
-     * colour (-1 for none) used for the foe's glow outline and nameplate, and {@code fx} adds a visual-only boss aura
-     * such as {@code "lightning"}.
+     * colour (-1 for none) used for the foe's glow outline and nameplate, {@code fx} adds a visual-only boss aura
+     * such as {@code "lightning"}, and {@code style} picks a themed special attack in {@link QuestFoeAi}.
      */
     public record Task(TaskType type, String target, int count, String text, String name, Role role, String at,
-                       double scale, int tint, String fx) {
+                       double scale, int tint, String fx, String style, boolean together, String look, String extra) {
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, "", false, "", "");
+        }
+
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx, String style) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, false, "", "");
+        }
+
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx, String style, boolean together) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, together, "", "");
+        }
+
         public int need() {
             return type == TaskType.RATING || type == TaskType.BOUNTY ? 1 : Math.max(1, count);
         }
@@ -99,7 +124,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     public record Item(String id, int count) {}
 
     /**
-     * One quest. {@code size} weighs its share of the chapter's XP (a boss quest is bigger). {@code x, y} place its
+     * One quest. {@code size} is what a season's marks count; pay and XP follow {@link QuestPay}. {@code x, y} place its
      * node on the chapter's map in the Quest Book.
      */
     public record Quest(String id, String chapter, String title, String summary, String giver, String turnIn,
@@ -185,11 +210,16 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         lastNpcs = new TreeMap<>(npcs);
         builtDay = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay();
         chapters.put(QuestGen.CHAPTER, QuestGen.chapter(builtDay));
-        active = build(chapters, npcs, errors);
+        active = build(chapters, npcs, errors, QuestCatalog::registryHasItem);
         var log = LogUtils.getLogger();
         log.info("FairyCraft quests: {} chapters, {} quests, {} people", active.chapters().size(),
                 active.quests().size(), active.npcs().size());
         active.errors().forEach(e -> log.warn("FairyCraft quests: {}", e));
+    }
+
+    private static boolean registryHasItem(String rawId) {
+        var rl = net.minecraft.resources.ResourceLocation.tryParse(rawId);
+        return rl != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl);
     }
 
     private static volatile Map<String, JsonObject> lastChapters, lastNpcs;
@@ -201,11 +231,16 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         var chapters = new TreeMap<>(lastChapters);
         chapters.put(QuestGen.CHAPTER, QuestGen.chapter(day));
         builtDay = day;
-        active = build(chapters, new TreeMap<>(lastNpcs), new ArrayList<>());
+        active = build(chapters, new TreeMap<>(lastNpcs), new ArrayList<>(), QuestCatalog::registryHasItem);
         return true;
     }
 
     static QuestCatalog build(Map<String, JsonObject> chapterJson, Map<String, JsonObject> npcJson, List<String> errors) {
+        return build(chapterJson, npcJson, errors, null);
+    }
+
+    static QuestCatalog build(Map<String, JsonObject> chapterJson, Map<String, JsonObject> npcJson, List<String> errors,
+                              java.util.function.Predicate<String> knownItem) {
         var chapters = new LinkedHashMap<String, Chapter>();
         var quests = new LinkedHashMap<String, Quest>();
         var npcs = new LinkedHashMap<String, Npc>();
@@ -239,7 +274,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             }
         });
         var catalog = new QuestCatalog(Map.copyOf(chapters), Map.copyOf(quests), Map.copyOf(npcs), errors);
-        errors.addAll(catalog.check());
+        errors.addAll(catalog.check(knownItem));
         return new QuestCatalog(catalog.chapters(), catalog.quests(), catalog.npcs(), List.copyOf(errors));
     }
 
@@ -253,7 +288,9 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             int tint = tintStr.isBlank() ? -1 : (int) Long.parseLong(tintStr.startsWith("#") ? tintStr.substring(1) : tintStr, 16);
             tasks.add(new Task(TaskType.of(str(t, "type", "talk")), str(t, "target", ""),
                     t.has("count") ? t.get("count").getAsInt() : 1, str(t, "text", ""), str(t, "name", ""),
-                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", "")));
+                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", ""), str(t, "style", ""),
+                    t.has("together") && t.get("together").getAsBoolean(),
+                    str(t, "look", ""), str(t, "extra", "")));
         }
         Reward reward = Reward.NONE;
         if (j.has("rewards")) {
@@ -280,15 +317,30 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                 j.has("x") ? j.get("x").getAsInt() : 0, j.has("y") ? j.get("y").getAsInt() : 0);
     }
 
-    /** Broken links a writer should hear about: unknown people, requirements and places in a reach task. */
+    /** Broken links a writer should hear about: unknown people, requirements, actions and crafted items. */
     List<String> check() {
+        return check(null);
+    }
+
+    List<String> check(java.util.function.Predicate<String> knownItem) {
         var out = new ArrayList<String>();
         for (var q : quests.values()) {
             if (!q.giver().isBlank() && !npcs.containsKey(q.giver())) out.add(q.id() + ": unknown giver " + q.giver());
             if (!q.turnIn().isBlank() && !npcs.containsKey(q.turnIn())) out.add(q.id() + ": unknown turn_in " + q.turnIn());
             for (String r : q.requires()) if (!quests.containsKey(r)) out.add(q.id() + ": requires unknown " + r);
-            for (var t : q.tasks())
+            for (var t : q.tasks()) {
                 if (t.type() == TaskType.TALK && !npcs.containsKey(t.target())) out.add(q.id() + ": talk to unknown " + t.target());
+                if (t.type() == TaskType.ACTION && !ACTIONS.contains(t.target()))
+                    out.add(q.id() + ": unknown action " + t.target());
+                if (t.type() == TaskType.GATE && !java.util.Set.of("any", "king").contains(t.target()))
+                    out.add(q.id() + ": unknown gate " + t.target());
+                if (t.type() == TaskType.CRAFT) {
+                    var rl = t.target().isBlank() ? null : net.minecraft.resources.ResourceLocation.tryParse(t.target());
+                    if (rl == null) out.add(q.id() + ": invalid craft item " + t.target());
+                    else if (knownItem != null && !knownItem.test(t.target()))
+                        out.add(q.id() + ": unknown craft item " + t.target());
+                }
+            }
             if (q.tasks().isEmpty()) out.add(q.id() + ": no tasks");
         }
         for (var c : chapters.values())

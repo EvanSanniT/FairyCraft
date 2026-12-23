@@ -166,6 +166,25 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def update_translations(additions):
+    """Only replace move keys in this wave, preserving unrelated translations and formatting."""
+    text = LANG.read_text(encoding="utf-8")
+    pending = dict(additions)
+
+    def translate(match):
+        key = match.group(2)
+        if key not in pending:
+            return match.group(0)
+        return match.group(1) + json.dumps(pending.pop(key), ensure_ascii=False)
+
+    text = re.sub(r'(?m)^( *"(move\.arcaneguilds\.[a-z0-9_]+)": *)"[^\n]*?"(?=,?$)', translate, text)
+    if pending:
+        rows = [f"  {json.dumps(key)}: {json.dumps(title, ensure_ascii=False)}" for key, title in pending.items()]
+        text = text.rstrip().removesuffix("}").rstrip() + ",\n" + ",\n".join(rows) + "\n}\n"
+    assert json.loads(text).items() >= additions.items()
+    LANG.write_text(text, encoding="utf-8")
+
+
 def slug(title):
     ascii_title = unicodedata.normalize("NFKD", title.casefold()).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "_", ascii_title.replace("'", "")).strip("_")
@@ -205,7 +224,7 @@ def school_pool(school, moves):
                               item.get("form"), item.get("full_form")) if move_id}
     return [
         data_id(move_id) for move_id in school["pool_moves"]
-        if not data_id(move_id).startswith(PREFIX) and move_id not in taught
+        if not data_id(move_id).startswith((PREFIX, "pool_p8_")) and move_id not in taught
         and not ({"item", "form_only"} & moves[data_id(move_id)]["behavior"].keys())
     ]
 
@@ -249,6 +268,7 @@ def convert(move, target, index):
     result = copy.deepcopy(move)
     result.pop("signature", None)
     result["behavior"].pop("clash_roar", None)
+    result["behavior"].pop("technique", None)
     for key in ("form", "requires_item", "inventory_focus"):
         result.pop(key, None)
         if key in target:
@@ -408,15 +428,14 @@ def main():
 
     save_looks(aliases)
     save_chests(chests)
-    lang = read(LANG)
-    changed = {key: title for key, title in additions.items() if lang.get(key) != title}
-    if not changed.keys() & lang.keys() and changed:
-        tail = LANG.read_text(encoding="utf-8").rstrip().removesuffix("}").rstrip()
-        rows = [f"  {json.dumps(key)}: {json.dumps(title, ensure_ascii=False)}" for key, title in changed.items()]
-        LANG.write_text(tail + ",\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
-    elif changed:
-        raise ValueError("Conflicting Wave B translations")
+    # Part 8 preserves these ids and replaces approved original titles in its final pass.
+    from pools_p8 import RENAMES
+    for key, (title, _) in RENAMES.items():
+        additions["move.arcaneguilds." + key] = title
+    update_translations(additions)
     print(f"Generated {len(aliases)} Wave B moves across {len(schools)} schools")
+    import pools_p8
+    pools_p8.main()
 
 
 if __name__ == "__main__":

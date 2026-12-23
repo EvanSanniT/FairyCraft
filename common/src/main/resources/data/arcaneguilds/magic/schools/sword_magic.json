@@ -25,20 +25,32 @@
     "arcaneguilds:pool_b_requip_bladed_pinwheel",
     "arcaneguilds:pool_b_requip_greatsword_descent",
     "arcaneguilds:pool_b_requip_shield_march",
-    "arcaneguilds:pool_b_requip_falling_arsenal"
+    "arcaneguilds:pool_b_requip_falling_arsenal",
+    "arcaneguilds:pool_p8_requip_rapier_salute",
+    "arcaneguilds:pool_p8_requip_swordbreaker",
+    "arcaneguilds:pool_p8_requip_jousting_lance",
+    "arcaneguilds:pool_p8_requip_vaulting_staff",
+    "arcaneguilds:pool_p8_requip_chain_flail",
+    "arcaneguilds:pool_p8_requip_pavise",
+    "arcaneguilds:pool_p8_requip_dagger_recall",
+    "arcaneguilds:pool_p8_requip_estoc",
+    "arcaneguilds:pool_p8_requip_banner_of_the_knight",
+    "arcaneguilds:pool_p8_requip_draw_cut",
+    "arcaneguilds:pool_p8_requip_twin_scabbards",
+    "arcaneguilds:pool_p8_requip_executioners_sword"
   ],
   "grows": {
     "arcaneguilds:heavens_wheel_circle_sword": "arcaneguilds:black_wing_moon_flash",
     "arcaneguilds:heavens_wheel_pentagram_sword": "arcaneguilds:heavens_wheel_blumenblatt"
   },
   "stat_weights": {
-    "strength": 0.3,
-    "health": 0.15,
-    "defense": 0.25,
-    "ethernano": 0.05,
-    "magic_power": 0.1,
-    "focus": 0.05,
-    "speed": 0.1
+    "strength": 0.36,
+    "health": 0.12,
+    "defense": 0.2,
+    "ethernano": 0.06,
+    "magic_power": 0.08,
+    "focus": 0.06,
+    "speed": 0.12
   },
   "arsenal": [
     {

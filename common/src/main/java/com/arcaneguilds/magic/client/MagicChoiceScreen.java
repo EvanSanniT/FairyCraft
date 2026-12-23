@@ -167,7 +167,7 @@ public final class MagicChoiceScreen extends Screen {
                         + ". "
                         + techniques
                         + ". "
-                        + school.help
+                        + com.arcaneguilds.core.KeyText.local(school.help)
                         + " "
                         + gear()
                         + ". "
@@ -458,7 +458,7 @@ public final class MagicChoiceScreen extends Screen {
                     page == Page.SIGN
                             ? "Your magic is yours for life. " + gear() + ". Your guild membership is kept."
                             : "Practice request: "
-                                    + school.help
+                                    + com.arcaneguilds.core.KeyText.local(school.help)
                                     + " Cast ["
                                     + ClientEvents.glyph(ClientEvents.CAST)
                                     + "]. "
@@ -494,28 +494,39 @@ public final class MagicChoiceScreen extends Screen {
                 } else {
                     int top = panel(g, px0, pt, px1, pbot, null);
                     big(g, school.title().getString(), left, top, false);
-                    g.drawString(font, path(school.path) + " magic, as used by " + school.character,
+                    g.drawString(font, MenuLayout.fit(path(school.path) + " magic, as used by " + school.character,
+                            Math.max(60, wide - 58), font::width),
                             left, top + (compact ? 14 : 16), MUTED, false);
                     // Right after the big title, left of the Hide costs button; skipped when there's no room.
                     roleChip(g, school, left + font.width(school.title().getString()) * 3 / 2 + 8, top + 1, px1 - 84);
-                    int ty = top + (compact ? 25 : 30);
+                    int ty = top + (compact ? 25 : 29);
+                    String roleLine = Component.translatableWithFallback("school.role." + school.id.replace(':', '.'), "").getString();
+                    if (!roleLine.isEmpty()) {
+                        g.drawString(font, MenuLayout.fit(roleLine, wide, font::width), left, ty, ACCENT, false);
+                        ty += compact ? 9 : 11;
+                    }
                     g.fill(left, ty, px1 - 8, ty + 1, FRAME);
-                    ty += compact ? 3 : 5;
+                    ty += compact ? 3 : 4;
                     g.drawString(font, "Starter moves", left, ty, ACCENT, false);
-                    ty += compact ? 10 : 12;
+                    ty += compact ? 9 : 11;
                     int idx = 0;
                     int rowH = compact ? 12 : 14;
                     int rowStep = compact ? 13 : 16;
+                    com.arcaneguilds.magic.client.fx.SchoolFx schoolFx = MagicFx.school(school.id);
                     for (var move : school.starterDefs()) {
                         boolean rowHover = benchHoverSlot == idx
                                 || (mx >= left && mx <= px1 - 8 && my >= ty && my <= ty + rowH);
                         g.fill(left, ty, px1 - 8, ty + rowH, FRAME);
                         g.fill(left + 1, ty + 1, px1 - 9, ty + rowH - 1, rowHover ? 0xffffebbc : 0xffeed7af);
-                        g.fill(left + 2, ty + 2, left + 4, ty + rowH - 2, ACCENT);
-                        g.drawString(font, Component.translatableWithFallback(move.translationKey(), move.title()),
-                                left + 8, ty + (compact ? 2 : 3), INK, false);
+                        g.fill(left + 2, ty + 2, left + 4, ty + rowH - 2, 0xff000000 | schoolFx.edge);
+                        drawShapeIcon(g, move.shape(), left + 7, ty + (rowH - 8) / 2, schoolFx.primary, schoolFx.edge);
                         String r = stats ? com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana, " + com.arcaneguilds.magic.progress.Mastery.cooldownTicks(move, 1) + " ticks" : role(move);
-                        g.drawString(font, r, px1 - 12 - font.width(r), ty + (compact ? 2 : 3), MUTED, false);
+                        int rw = font.width(r);
+                        int nameRoom = Math.max(40, (px1 - 12 - rw - 6) - (left + 18));
+                        g.drawString(font, MenuLayout.fit(
+                                Component.translatableWithFallback(move.translationKey(), move.title()).getString(),
+                                nameRoom, font::width), left + 18, ty + (compact ? 2 : 3), INK, false);
+                        g.drawString(font, r, px1 - 12 - rw, ty + (compact ? 2 : 3), MUTED, false);
                         if (rowHover && hoveredMove == null) {
                             hoveredMove = move;
                             hoverLeft = left;
@@ -527,22 +538,42 @@ public final class MagicChoiceScreen extends Screen {
                     }
                     int bottomLimit = pbot - 14;
                     int availH = bottomLimit - (ty + 2);
-                    int chartRadius = availH >= 64 ? 23 : (availH >= 48 ? 17 : (availH >= 34 ? 12 : 0));
-                    int textWide = chartRadius > 0 ? Math.max(80, wide - (chartRadius * 2 + 34)) : wide;
-                    int afterHelp = lines(g, school.help + roleEdge(school), left, ty + (compact ? 2 : 4), textWide, INK, false);
+                    String help = com.arcaneguilds.core.KeyText.local(school.help) + roleEdge(school);
+                    int chartRadius = availH >= 64 ? 22 : (availH >= 48 ? 16 : (availH >= 34 ? 11 : 0));
+                    int stageW = (!compact && availH >= 36 && wide >= 220) ? 72 : 0;
+                    int rightReserve = (chartRadius > 0 ? chartRadius * 2 + 26 : 0) + (stageW > 0 ? stageW + 8 : 0);
+                    // On small windows the help text needs the whole width; without it the last lines left the panel.
+                    if (rightReserve > 0 && ty + (compact ? 2 : 4) + 10 * font.split(
+                            Component.literal(help), Math.max(80, wide - rightReserve)).size() > pbot) {
+                        chartRadius = 0;
+                        stageW = 0;
+                        rightReserve = 0;
+                    }
+                    int textWide = rightReserve > 0 ? Math.max(80, wide - rightReserve) : wide;
+                    int afterHelp = lines(g, help, left, ty + (compact ? 2 : 4), textWide, INK, false);
                     if (chartRadius > 0) {
-                        int chartCx = px1 - 12 - chartRadius - 12;
+                        int chartCx = px1 - 12 - chartRadius - 10;
                         int chartCy = (ty + 2 + bottomLimit) / 2;
                         StatShapeWidget.render(
                                 g, font, chartCx, chartCy, chartRadius,
                                 school.id, com.arcaneguilds.magic.progress.Stats.weightsFor(school),
                                 mx, my, hoveredMove == null);
+                        if (stageW > 0) {
+                            var previewMove = hoveredMove != null ? hoveredMove
+                                    : school.starterDefs().isEmpty() ? null : school.starterDefs().get(0);
+                            int stageH = Math.min(38, availH - 4);
+                            int stageX = chartCx - chartRadius - 12 - stageW;
+                            int stageY = chartCy - stageH / 2;
+                            if (previewMove != null && stageX >= left + textWide + 2)
+                                drawMiniPreview(g, previewMove, stageX, stageY, stageW, stageH, schoolFx, partial);
+                        }
                     }
                     String cast = "Cast [" + ClientEvents.glyph(ClientEvents.CAST) + "]  •  "
                             + (school.path == School.Path.TRANSFORMATION
-                                    ? "Exit [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
+                                    ? "Transform [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
                                     : school.path == School.Path.HOLDER ? gear() : "Item-free");
-                    if (pbot - 12 > Math.max(afterHelp - 1, ty + 2)) g.drawString(font, cast, left, pbot - 12, MUTED, false);
+                    if (pbot - 12 > Math.max(afterHelp - 1, ty + 2))
+                        g.drawString(font, MenuLayout.fit(cast, wide, font::width), left, pbot - 12, MUTED, false);
                 }
             }
         }
@@ -597,6 +628,131 @@ public final class MagicChoiceScreen extends Screen {
             g.blit(art, xx, sy - lift, panelW, panelH, i * 48, 0, 48, 34, 144, 34);
             g.drawString(font, labels[i], xx, sy + panelH + 3, MUTED, false);
         }
+        g.pose().popPose();
+    }
+
+    /** Small 8x8 pixel-art shape icon matching a starter move's geometry. */
+    private static void drawShapeIcon(GuiGraphics g, com.arcaneguilds.magic.kit.MoveShape shape, int x, int y, int primaryRgb, int edgeRgb) {
+        int c = 0xff000000 | primaryRgb;
+        int e = 0xff000000 | edgeRgb;
+        g.fill(x, y, x + 8, y + 8, 0xc01a1410);
+        if (shape == null) {
+            g.fill(x + 2, y + 2, x + 6, y + 6, c);
+            return;
+        }
+        switch (shape) {
+            case BOLT -> {
+                g.fill(x + 1, y + 3, x + 5, y + 5, e);
+                g.fill(x + 4, y + 2, x + 7, y + 6, c);
+            }
+            case STRIKE -> {
+                for (int i = 0; i < 6; i++) g.fill(x + 1 + i, y + 6 - i, x + 2 + i, y + 7 - i, i >= 3 ? c : e);
+            }
+            case CONE -> {
+                g.fill(x + 1, y + 3, x + 3, y + 5, e);
+                g.fill(x + 3, y + 2, x + 5, y + 6, c);
+                g.fill(x + 5, y + 1, x + 7, y + 7, c);
+            }
+            case LANE -> {
+                g.fill(x + 1, y + 2, x + 7, y + 6, e);
+                g.fill(x + 1, y + 3, x + 7, y + 5, c);
+            }
+            case BURST -> {
+                g.fill(x + 2, y + 1, x + 6, y + 7, e);
+                g.fill(x + 1, y + 2, x + 7, y + 6, e);
+                g.fill(x + 2, y + 2, x + 6, y + 6, c);
+            }
+            case RAIN -> {
+                g.fill(x + 1, y + 1, x + 2, y + 4, c);
+                g.fill(x + 3, y + 3, x + 5, y + 6, c);
+                g.fill(x + 6, y + 1, x + 7, y + 5, e);
+            }
+            case WALL -> {
+                g.fill(x + 2, y + 1, x + 6, y + 7, e);
+                g.fill(x + 3, y + 2, x + 5, y + 6, c);
+            }
+            case SHIELD -> {
+                g.fill(x + 1, y + 1, x + 7, y + 5, e);
+                g.fill(x + 2, y + 2, x + 6, y + 5, c);
+                g.fill(x + 2, y + 5, x + 6, y + 6, e);
+                g.fill(x + 3, y + 6, x + 5, y + 7, c);
+            }
+            case ARMOR -> {
+                g.fill(x + 1, y + 1, x + 7, y + 3, c);
+                g.fill(x + 2, y + 3, x + 6, y + 7, e);
+                g.fill(x + 3, y + 3, x + 5, y + 5, c);
+            }
+            case SUMMON -> {
+                g.fill(x + 2, y + 1, x + 6, y + 3, c);
+                g.fill(x + 3, y + 3, x + 5, y + 7, e);
+                g.fill(x + 1, y + 4, x + 7, y + 5, c);
+            }
+        }
+    }
+
+    /** Lightweight looping mini stage showing a starter move's own silhouette and school palette. */
+    private void drawMiniPreview(GuiGraphics g, com.arcaneguilds.magic.kit.MoveDef move, int x0, int y0, int pw, int ph,
+                                 com.arcaneguilds.magic.client.fx.SchoolFx fx, float partial) {
+        g.fill(x0, y0, x0 + pw, y0 + ph, FRAME);
+        g.fill(x0 + 1, y0 + 1, x0 + pw - 1, y0 + ph - 1, 0xff1d1824);
+        int floorY = y0 + ph - 6;
+        g.fill(x0 + 1, floorY, x0 + pw - 1, y0 + ph - 1, 0xff2b2435);
+        int primary = 0xff000000 | fx.primary;
+        int edge = 0xff000000 | fx.edge;
+        int core = 0xff000000 | MagicFx.tint(move, clock);
+        // Caster silhouette (left) and target silhouette (right)
+        int cx = x0 + 9, cy = floorY - 12;
+        g.fill(cx, cy, cx + 4, cy + 4, 0xffd9d0be);
+        g.fill(cx - 1, cy + 4, cx + 5, floorY, 0xff706580);
+        int tx = x0 + pw - 13, ty = floorY - 12;
+        g.fill(tx, ty, tx + 4, ty + 4, 0xffa85a5a);
+        g.fill(tx - 1, ty + 4, tx + 5, floorY, 0xff6b3a3a);
+        // Loop 0..1 every 36 ticks; clean mid-frame still under reduced motion.
+        double t = reduced() ? 0.55 : (((clock + partial) % 36.0) / 36.0);
+        int sx = cx + 6, sy = cy + 6, ex = tx - 2;
+        int px = sx + (int) Math.round((ex - sx) * Math.min(1.0, t * 1.15));
+        switch (move.shape() == null ? com.arcaneguilds.magic.kit.MoveShape.BOLT : move.shape()) {
+            case BOLT, LANE -> {
+                g.fill(sx, sy - 1, Math.min(ex, px + 3), sy + 2, edge);
+                g.fill(Math.max(sx, px - 6), sy, Math.min(ex, px + 4), sy + 1, primary);
+                if (t > 0.7) g.fill(tx - 2, sy - 4, tx + 6, sy + 4, 0x80000000 | (core & 0xffffff));
+            }
+            case RAIN -> {
+                for (int i = 0; i < 3; i++) {
+                    double rt = (t + i * 0.22) % 1.0;
+                    int rx = x0 + 20 + i * 14 + (int) (rt * 8);
+                    int ry = y0 + 5 + (int) (rt * (floorY - y0 - 8));
+                    g.fill(rx, ry, rx + 2, ry + 5, i == 1 ? primary : edge);
+                }
+            }
+            case BURST, CONE -> {
+                int r = (int) (3 + Math.sin(t * Math.PI) * 11);
+                int bx = move.shape() == com.arcaneguilds.magic.kit.MoveShape.BURST ? tx + 2 : sx + r;
+                g.fill(bx - r, sy - r / 2, bx + r, sy + r / 2, 0x90000000 | (edge & 0xffffff));
+                g.fill(bx - r / 2, sy - r / 3, bx + r / 2, sy + r / 3, primary);
+            }
+            case WALL, SHIELD -> {
+                int wh = (int) (4 + Math.min(1.0, t * 2.0) * 12);
+                int wx = cx + 10;
+                g.fill(wx, floorY - wh, wx + 4, floorY, edge);
+                g.fill(wx + 1, floorY - wh + 1, wx + 3, floorY - 1, primary);
+            }
+            case STRIKE -> {
+                int s = (int) (t * 14);
+                g.fill(tx - 6 + s / 2, ty + s / 2, tx - 3 + s / 2, ty + 8 + s / 3, primary);
+                g.fill(tx - 5 + s / 2, ty + 1 + s / 2, tx - 4 + s / 2, ty + 7 + s / 3, core);
+            }
+            default -> {
+                int r = 3 + (int) (Math.sin(t * Math.PI * 2) * 2);
+                g.fill(cx + 8 - r, cy + 4 - r, cx + 8 + r, cy + 4 + r, edge);
+                g.fill(cx + 10, cy + 2, cx + 13, cy + 5, primary);
+            }
+        }
+        String tag = MenuLayout.fit(move.title(), pw - 4, font::width);
+        g.pose().pushPose();
+        g.pose().translate(x0 + 2, y0 + 2, 0);
+        g.pose().scale(0.6f, 0.6f, 1f);
+        g.drawString(font, tag, 0, 0, 0xfff3e8cc, false);
         g.pose().popPose();
     }
 

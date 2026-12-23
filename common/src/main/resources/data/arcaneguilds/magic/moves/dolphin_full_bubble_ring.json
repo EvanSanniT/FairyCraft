@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 30,
+  "cost": 7,
+  "cooldown_ticks": 39,
   "damage": 13,
   "range": 14,
   "radius": 3.0,
@@ -20,7 +20,8 @@
     "delay_ticks": 12,
     "duration_ticks": 24,
     "effects": "slowness:40:1",
-    "form_only": true
+    "form_only": true,
+    "technique": "pull"
   },
   "fx": {
     "preset": "arcaneguilds:dolphin_full_bubble_ring",

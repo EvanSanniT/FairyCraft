@@ -21,7 +21,7 @@
     "burn_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:burning_earth_dance",
+    "preset": "arcaneguilds:shadow_dragons_eclipse",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#FFB765"

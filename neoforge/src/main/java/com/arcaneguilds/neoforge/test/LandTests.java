@@ -221,6 +221,34 @@ public class LandTests {
         });
     }
 
+    /** Power balance step B5: in a fair duel a Level 100 and a Level 1 Wind mage take the same share of each other's health. */
+    @GameTest(template = "empty", batch = "land_fair_duel", timeoutTicks = 260)
+    public static void fairDuelsRemoveTheLevelGap(GameTestHelper h) {
+        var a = at(h, new BlockPos(1, 1, 1));
+        var b = at(h, new BlockPos(3, 1, 1));
+        for (var p : new ServerPlayer[]{a, b}) {
+            var d = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p);
+            d.bind(com.arcaneguilds.magic.School.WIND, 0);
+            if (p == a) com.arcaneguilds.magic.progress.Progression.setLevel(p, 100);
+            com.arcaneguilds.magic.Power.syncAttributes(p);
+        }
+        h.assertTrue(share(a, b) > share(b, a) * 1.5, "outside a duel the levels count");
+        run(a, "duel fair " + b.getGameProfile().getName());
+        run(b, "duel accept");
+        h.assertTrue(Duels.fairTerms(a, b) != null, "a fair duel began");
+        h.assertTrue(Math.abs(share(a, b) / share(b, a) - 1) < 0.02, "a hit takes the same share: " + share(a, b) + " and " + share(b, a));
+        run(a, "duel cancel");
+        h.assertTrue(Duels.fairTerms(a, b) == null, "over");
+        h.succeed();
+    }
+
+    /** The share of {@code to}'s health that a 10 damage spell from {@code from} takes. */
+    private static double share(ServerPlayer from, ServerPlayer to) {
+        float spell = 10 * com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(from);
+        return com.arcaneguilds.magic.Power.scaleIncoming(to, from.damageSources().indirectMagic(from, from), spell, false).amount()
+                / to.getMaxHealth();
+    }
+
     private static int DuelRules_COUNTDOWN() {
         return com.arcaneguilds.land.DuelRules.COUNTDOWN_SECONDS;
     }

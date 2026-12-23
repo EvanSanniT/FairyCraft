@@ -32,7 +32,7 @@ Quests are data: no code is needed for a new chapter. This is the format Gemini 
 | `turn_in` | The person who takes it in (defaults to the giver). If empty, it finishes by itself when the last task is done. |
 | `requires` | Quests that must be done first: a short id for this chapter, or a full id. |
 | `rating` | Defaults to the chapter's rating. Players more than 10% under it are warned first, and can confirm by talking again. |
-| `size` | Its share of the chapter's story XP (1 normal, 2 big, 3 boss). Story quests split 55% of the chapter's budget by size. |
+| `size` | 1 normal, 2 big, 3 boss, 4 a finale. Season marks count it, and a finale pays the most. |
 | `start`, `done` | What the giver says on start, and what the turn-in person says at the end. |
 | `x`, `y` | Its node on the chapter's map in the Quest Book (small grid units). |
 | `tasks` | Done in order: only the first unfinished task is live. |
@@ -48,24 +48,33 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `kill` | `target`: mob id, or `any` for any monster; `count` | The player kills that many. |
 | `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place; optional `scale` (float, sets `Attributes.SCALE`, clamped 0.25–4.0); optional `tint` (hex RGB like `"7CE8FF"`, glowing outline team colour + nameplate colour); optional `fx` (`"lightning"` for visual-only lightning strikes that never damage or change terrain) | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
+| `craft` | `target`: item id; `count` | The player crafts them in a crafting grid (including shift-click) or assembles them at the Engineering Bench / Refinery while the quest is active. |
 | `reach` | `target`: place | The player stands inside the place. |
-| `hit` | `count` | The player lands that many spells. |
+| `hit` | `count`; tutorial quests can add `target` (mob id) and `name` | The player lands that many spells. With a `target`, a glowing practice target stands in front of them until the step is done. |
+| `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book`, `guide` or `wear_armour`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, opens the Guide tab or a `/guide` topic, or wears a piece of FairyCraft armour. |
+| `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
+| `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
 Places are named spots that staff set in the world with `/fc quest place <id> [radius]`. A place that isn't set yet doesn't block a quest: reach tasks pass, and foes gather around the player.
 
+## Keys in text
+
+Never write a key as a letter: players rebind them. Write `{key:cast}` in any quest or person text and each player reads their own key. FairyCraft keys: `cast`, `ledger` (the mage menu), `dodge_key`, `charge_mana_hold`, `exit_form` (transform), `swap_item`, `movement_form`. Minecraft keys: `sneak`, `chat`, `inventory`, `jump`, `use`, `attack`.
+
 ## Rewards
 
 | Field | Meaning |
 |---|---|
-| `xp` | Optional. Leave it out for story quests: their XP comes from the chapter budget. Other quests default to a quarter of a level per size at their rating. |
-| `jewel` | Jewel. |
+| `xp` | Optional. Leave it out for story quests: 55% of the chapter's budget is split by how hard each quest is. Other quests default to an eighth of a level per point of effort at their rating. |
+| `jewel` | Jewel, paid into Jewel Economy's bank (the mage wallet without that mod). 100 J is worth 1 US dollar and every quest pays **20,000 to 50,000** (Brad, Dec 21 2026; checked by `QuestPaceTest`). Don't pick a number: run `python3 tools/data/quest_pay.py`, which sets it from the tasks and the rating (Evan, Dec 23 2026: easy quests must not pay like hard ones). Errands pay least, then gathering and crafting, hunting, mini-bosses, bosses (`QuestPay`). Tutorial lessons pay nothing until the last one, which pays 50,000. |
 | `cache` | An armour cache: `common` to `legendary`. |
 | `item_satchel` | A Magic Item Satchel (step 4.9): `common` to `legendary`. Opening it adds an item from the player's own magic. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
 | `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
+| `cosmetics` | Wardrobe cosmetic ids unlocked via `Wardrobe.grant` (e.g. `["outfit_festival_haori"]`). |
 | `flags` | Story flags other systems read (`Quests.flag`). |
 | `title` | A title the player earns. Original titles need Evan's approval. |
 
@@ -92,9 +101,18 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, satchels, scrolls, blueprints and titles come only with the first clear.
 - Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
 
+## The tutorial (`"kind": "tutorial"`)
+
+- A player who picks their very first magic starts `how_it_works/first_spells` by themselves, once. Existing mages and staff resets don't; they can type `/guide tutorial`.
+- If a tutorial quest's giver hasn't been placed, it starts by itself after the quest before it. If its `turn_in` person hasn't been placed, it finishes on its last task.
+- A tutorial `talk` task with someone who hasn't been placed is skipped.
+- Each step is announced in chat and on the action bar, with a chime and a banner when it is done. The quest panel shows "step 2/3".
+- With the Training Grounds built (`/fc quest setup`, landmark `training_grounds`), chat offers `/warp training`. On the grounds every lesson has its own stop: the arrow leads there, its steps start once the player arrives, and the next lesson starts when the last is handed in. Anywhere else lessons happen where the player stands. The stops are in `quest/TrainingGrounds.java`.
+- Placing the person (`/fc quest npc guild_trainer`, `guild_master`) brings back the normal talk-to-them flow.
+
 ## Places staff must set
 
-Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).
+`/fc quest setup` places every person and place below in one go ([quest-world.md](quest-world.md)). Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).
 
 - **Mt. Hakobe (`hakobe`):** `hakobe_trail`, `hakobe_ridge`, `hakobe_cave`
 - **Daybreak (`daybreak`):** `daybreak_mansion_gate`, `daybreak_library`, `daybreak_courtyard` *(spawn-only: `daybreak_hall`)*
@@ -107,6 +125,13 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **Oración Seis (`oracion_seis`):** *(spawn-only: `worth_woodsea`, `nirvana_ruins`, `nirvana_core`)*
 - **Edolas (`edolas_story`):** *(spawn-only, in Edolas: `edolas_forest_hideout`, `edolas_royal_city`)*. While a quest of this chapter is active, magic works in Edolas without an X-Ball; Mana only regenerates there after eating lacrima food.
 - **Tenrou Island (`tenrou`):** *(spawn-only: `tenrou_beach`, `tenrou_great_tree`, `tenrou_airship`)*
+- **X791 (`x791`):** `magnolia_windmill_hall`, `spirit_world_training_ground` *(spawn-only: `twilight_ogre_hall`)*
+- **Grand Magic Games (`grand_magic_games`):** `crocus_capital`, `sky_labyrinth`, `domus_flau_arena`, `eclipse_gate_plaza`
+- **Sun Village (`sun_village`):** `sun_village_hall`, `eternal_flame_altar` *(spawn-only: `sun_village_square`)*
+- **Mastery Trials (`Trials`):** `trial_ground` *(optional: if unset or more than 64 blocks away, trials run around the player with no teleport; staff place the Trial Master with `/fc quest npc trial_master`)*
+- **Side chapters (step 4.14):** `town_growth` (`magnolia_town_planner`), `guild_growth` (`guild_quartermaster`), and `lacrima_craft` (`lacrima_smith`) reuse `magnolia_guild_hall` and `kardia_cathedral`.
+- **Tartaros (`tartaros`):** `cube_shadow` *(spawn-only: `councillor_house`, `first_face_canyon`)*
+- **The arena (Magnolia Magic Cup and Wizard Saint duels):** `cup_arena`, the middle of the arena floor, set with radius 24. Until it is set, no Cup opens and Saint duels can't start.
 
 ## Side arcs, hidden givers and landmarks (step 4.11)
 
@@ -114,8 +139,38 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - Hidden givers (`"hidden": true` in `quest_npcs`) never get a "!" or "?" and are never pointed at; players find them by exploring. Brad places each one at its landmark: `mountain_cave_hermit`, `sunken_shrine_priestess`, `lost_exceed_scout`, `caravan_ghost`, `dragon_grave_watcher`, `swamp_hag_of_the_reeds` (chapter `hidden_paths`).
 - Landmark place ids (spawn-only, set with `/fc quest place <id> <radius>` once Brad builds them): `old_guild_hall_ruins`, `abandoned_lacrima_mine`, `dragon_grave`, `fallen_rune_tower`, `exceed_lookout`, `dark_guild_hideout`, `moonlit_shrine`, `wizards_crater`, plus `lighthouse_point`.
 
+## Private story battle arenas (`quest_arenas/`)
+
+Story-chapter `defeat` steps whose `at` place has a file at `common/src/main/resources/data/arcaneguilds/quest_arenas/<place_id>.json` run inside private copies in the `arcaneguilds:story` dimension (16 slots max, 1,024 blocks apart along X, built incrementally with a per-tick budget so the server never stalls past 50 ms). Places without an arena file, side quests, job board, dailies, weeklies, events, and trials stay in the shared world unchanged.
+
+```json
+{
+  "title": "Mt. Hakobe Ice Cave",
+  "structure": "arcaneguilds:story/hakobe_cave",
+  "player_spawn": [28, 5, 44],
+  "boss_spawn": [28, 5, 18],
+  "minion_spawns": [[20, 5, 22], [36, 5, 22]],
+  "time_of_day": 15000,
+  "version": 1
+}
+```
+
+- All spawns are offsets inside the structure (`<= 96 x 64 x 96`) and must sit on solid ground with 3 free air blocks above.
+- `StoryArenas.validateStructures` reports missing `.nbt` files, oversized structures, and out-of-bounds spawns.
+- Bumping `version` makes the next battle in a slot rebuild its arena.
+- `python3 tools/art/quest_world/make_story_arenas.py --map <Fiore Hub v15 folder>` cuts 40 of the arenas out of the real places (about 30 seconds): the quest landmarks, Magnolia, Crocus and Tenrou from the hub's map, the Royal City and the Celestial Spirit King's hall. Without `--map` the seven town arenas stay as they are. Run it again after a landmark changes. The ape's cave, the moon temple, the games' arena, Eisenwald's station and the airship come from `tools/art/story_arenas.py` and `story_arenas_all.py`.
+- Nothing lies below an arena, so the script puts a floor under water, sand and gravel.
+- The big beasts' models come from `tools/art/quest_world/make_story_beasts.py`.
+
 ## Not built yet (after step 4.3)
 
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
 - A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
 - Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.
+
+## Weekly themes, seasons, the Cup and player requests (step 4.14)
+
+- **Weekly theme** (`SeasonRules.Theme`): one each UTC week. Daily, weekly and `repeatable` quests that fit it pay 50% more Jewel and 25% more XP. Story and side quests never change. In World in Peril Week, world events come twice as often.
+- **Season:** four weeks. Season Marks come from quests, world events, Face countdowns and the Cup. Five tiers pay once each.
+- **Magnolia Magic Cup** (`MagicCup`): Saturdays at 20:00 UTC, 4 to 16 mages. A restart during a Cup calls it off, and everyone is sent back to where they were when they log in.
+- **Player Request Board** (`PlayerRequests`): the Jewel is held from the moment a request is posted.

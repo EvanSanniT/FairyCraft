@@ -22,7 +22,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:jutsu_shiki",
     "seal": "script_magic"
   },
   "element": "dark",

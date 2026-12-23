@@ -1,0 +1,49 @@
+{
+  "id": "heaven_tower_cells",
+  "title": "Tower of Heaven Cells",
+  "structure": "arcaneguilds:story/heaven_tower_cells",
+  "version": 5,
+  "time_of_day": 18000,
+  "player_spawn": [
+    39,
+    8,
+    56
+  ],
+  "boss_spawn": [
+    57,
+    8,
+    41
+  ],
+  "minion_spawns": [
+    [
+      51,
+      8,
+      44
+    ],
+    [
+      54,
+      8,
+      35
+    ],
+    [
+      60,
+      8,
+      37
+    ],
+    [
+      46,
+      8,
+      44
+    ],
+    [
+      64,
+      8,
+      42
+    ],
+    [
+      52,
+      8,
+      51
+    ]
+  ]
+}

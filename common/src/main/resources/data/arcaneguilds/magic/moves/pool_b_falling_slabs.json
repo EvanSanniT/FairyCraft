@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 10,
-  "cooldown_ticks": 24,
+  "cost": 13,
+  "cooldown_ticks": 18,
   "damage": 12,
   "range": 18,
   "radius": 0,
@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon",
+    "technique": "slam"
   },
   "fx": {
     "seal": "earth",

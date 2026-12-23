@@ -1,0 +1,49 @@
+{
+  "id": "hakobe_trail",
+  "title": "Mt. Hakobe Trail",
+  "structure": "arcaneguilds:story/hakobe_trail",
+  "version": 5,
+  "time_of_day": 14000,
+  "player_spawn": [
+    36,
+    8,
+    53
+  ],
+  "boss_spawn": [
+    60,
+    8,
+    51
+  ],
+  "minion_spawns": [
+    [
+      64,
+      8,
+      52
+    ],
+    [
+      60,
+      8,
+      47
+    ],
+    [
+      52,
+      8,
+      47
+    ],
+    [
+      55,
+      8,
+      53
+    ],
+    [
+      65,
+      8,
+      45
+    ],
+    [
+      60,
+      8,
+      42
+    ]
+  ]
+}

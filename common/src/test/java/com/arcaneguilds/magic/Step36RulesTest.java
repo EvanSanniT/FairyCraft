@@ -52,7 +52,9 @@ class Step36RulesTest {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));
             assertNotNull(bands.band(row.key()), "Dedicated Lost Magic band missing for " + row.key());
             assertEquals(bands.band(row.key()), row.band());
-            assertTrue(row.band().contains(row.score()), () -> row.move() + " " + row.tooltip());
+            // Evan settled Second Origin Release himself (20 s, +50%, 90 s cooldown), so it is on the ignore list.
+            if (!bands.ignore().contains(row.move()))
+                assertTrue(row.band().contains(row.score()), () -> row.move() + " " + row.tooltip());
             var move = catalog.move(row.move());
             assertTrue(move.range() <= SpellReach.maxReach(move), row.move());
         }

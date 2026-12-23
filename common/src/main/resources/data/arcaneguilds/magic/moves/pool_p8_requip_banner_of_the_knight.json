@@ -1,0 +1,35 @@
+{
+  "title": "Requip: Banner of the Knight",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "ally_radius": 5,
+    "duration_ticks": 65,
+    "scroll_chest": "deep_chest",
+    "self_effects": "resistance:45:0",
+    "type": "arcaneguilds:aura"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_banner_of_the_knight"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 2,
+  "cost": 4,
+  "damage": 0,
+  "cooldown_ticks": 26,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

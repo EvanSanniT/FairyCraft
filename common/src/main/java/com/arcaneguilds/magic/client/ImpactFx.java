@@ -283,7 +283,8 @@ public final class ImpactFx {
             for (int i = 0; i < aged; i++) DEBRIS.tick();
         }
         if (aged > 0) return;
-        if (!LedgerEffects.low() && d < 24) PAUSE.hit(3);
+        // Part 5: the hit pause grows with the hit (1 to 3 ticks; the VFX spec caps it at 3).
+        if (!LedgerEffects.low() && d < 24) PAUSE.hit(dmg >= 14f ? 3 : dmg >= 8f ? 2 : 1);
         if (!LedgerEffects.low() && shakeOn) SHAKE.hit(d, clock);
     }
 
@@ -386,6 +387,14 @@ public final class ImpactFx {
                     at.x, at.y, at.z, Double.isNaN(g) ? at.y - 1.0 : g, .7);
         }
         MagicFx.benchBurst(MagicFx.school(m), 2, 6, at, new Vec3(0, 1, 0), -1, -1, false);
+    }
+
+    /** Faint shimmer emitted when a target enters the 1.5 s post-hold free window (Fair Fights v3). */
+    static void holdFreeShimmer(Vec3 at) {
+        if (budget().level() == FxBudget.Level.MINIMAL) return;
+        int count = budget().level() == FxBudget.Level.FULL ? 6 : 3;
+        MagicFx.benchBurst(MagicFx.school("arcaneguilds:white_dragon_slayer"), 2, count, at,
+                new Vec3(0, 1, 0), 0xFFF4D0, -1, false);
     }
 
     /**

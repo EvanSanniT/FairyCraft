@@ -1,0 +1,407 @@
+{
+  "title": "Tartaros",
+  "kind": "story",
+  "order": 15,
+  "rating": 529,
+  "requires": [
+    "sun_village"
+  ],
+  "summary": "Nine demons wipe out the Magic Council and set three thousand Faces counting down to the end of magic.",
+  "quests": [
+    {
+      "id": "the_council_falls",
+      "title": "The Council Falls",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 1,
+      "summary": "Hear what happened to the Magic Council.",
+      "start": "They walked in smiling and the building was gone. Nine demons, and every one of them hunts the people who ran the Council.",
+      "done": "You're strong enough to hear the rest. The old councillors are next.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "last_council_survivor",
+          "text": "Hear the survivor out"
+        },
+        {
+          "type": "hit",
+          "count": 50,
+          "text": "Warm up for war (land 50 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 25500
+      },
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "guard_the_old_councillors",
+      "title": "Guard the Old Councillors",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 2,
+      "summary": "Protect the retired councillors from the demons' hunters.",
+      "start": "They retired years ago. They still know where the weapon is, and the demons know that. Stand at their door.",
+      "done": "One of them talked before the end. The weapon is called Face.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Cube Soldier",
+          "role": "minion",
+          "count": 8,
+          "scale": 1.1,
+          "at": "councillor_house",
+          "look": "cube_soldier",
+          "extra": "horns"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Cube Captain",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.3,
+          "tint": "FF7A2E",
+          "at": "councillor_house",
+          "look": "cube_captain",
+          "extra": "horns,shoulder,cape",
+          "style": "dark_demon"
+        }
+      ],
+      "rewards": {
+        "jewel": 37500,
+        "cache": "epic"
+      },
+      "x": 1,
+      "y": 1,
+      "requires": [
+        "the_council_falls"
+      ]
+    },
+    {
+      "id": "poison_over_magnolia",
+      "title": "Poison over Magnolia",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 1,
+      "summary": "Gather a cure while the town chokes on Barrier Particles.",
+      "start": "The demon burst, and what was inside him is in the air. Anyone with magic is dying of it. Bring me what the healers need.",
+      "done": "The fever is breaking. Now we go to them.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:honey_bottle",
+          "count": 8
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:glistering_melon_slice",
+          "count": 8
+        },
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 25,
+          "text": "Keep monsters off the sick (25)"
+        }
+      ],
+      "rewards": {
+        "jewel": 38000
+      },
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "guard_the_old_councillors"
+      ]
+    },
+    {
+      "id": "the_hidden_island",
+      "title": "The Hidden Island",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 1,
+      "summary": "Find the Cube, the demons' flying island.",
+      "start": "It isn't under us and it isn't beyond the sea. It flies. Follow the trail to where its shadow falls.",
+      "done": "There. That's no cloud.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "cube_shadow",
+          "text": "Find where the Cube's shadow falls"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Cube Scout",
+          "role": "minion",
+          "count": 8,
+          "scale": 1.2,
+          "at": "cube_shadow",
+          "look": "cube_scout",
+          "extra": "wings",
+          "style": "shades"
+        }
+      ],
+      "rewards": {
+        "jewel": 31500,
+        "flags": [
+          "tartaros_reached"
+        ]
+      },
+      "x": 3,
+      "y": 1,
+      "requires": [
+        "poison_over_magnolia"
+      ]
+    },
+    {
+      "id": "prisoners_of_the_cube",
+      "title": "Prisoners of the Cube",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 2,
+      "summary": "Break the first gate and free the prisoners.",
+      "start": "They took two of ours alive. Go in through the Gate Hall (/tartaros run) and break the first keeper you meet. Bring a party.",
+      "done": "They're out. They say the weapon isn't one weapon.",
+      "tasks": [
+        {
+          "type": "gate",
+          "target": "any",
+          "count": 1,
+          "text": "Break a gate of the Cube"
+        }
+      ],
+      "rewards": {
+        "jewel": 44500,
+        "cache": "epic"
+      },
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "the_hidden_island"
+      ]
+    },
+    {
+      "id": "the_first_face",
+      "title": "The First Face",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 2,
+      "summary": "Stop the first Face before it wakes.",
+      "start": "It's a stone head as tall as a house. When it opens its eyes, all Ethernano near it dies. Something stands guard at its feet.",
+      "done": "It cracked from chin to crown. One down.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Face Warden",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.4,
+          "tint": "9A8FB0",
+          "at": "first_face_canyon",
+          "look": "face_warden",
+          "extra": "shoulder,halo",
+          "style": "holy"
+        }
+      ],
+      "rewards": {
+        "jewel": 36000
+      },
+      "x": 5,
+      "y": 1,
+      "requires": [
+        "prisoners_of_the_cube"
+      ]
+    },
+    {
+      "id": "seals_of_the_nine_gates",
+      "title": "Seals of the Nine Gates",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 3,
+      "summary": "Break five gates of the Cube.",
+      "start": "Nine keepers, nine gates. Break enough of them and their king has to stand up.",
+      "done": "He felt that. The whole island felt that.",
+      "tasks": [
+        {
+          "type": "gate",
+          "target": "any",
+          "count": 5,
+          "text": "Break 5 gates of the Cube"
+        }
+      ],
+      "rewards": {
+        "jewel": 44500,
+        "cache": "legendary",
+        "item_satchel": "epic"
+      },
+      "x": 6,
+      "y": 0,
+      "requires": [
+        "the_first_face"
+      ]
+    },
+    {
+      "id": "alegria",
+      "title": "Alegria",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 2,
+      "summary": "Fight free when the Cube swallows everyone inside.",
+      "start": "The king has turned the island into a beast and everyone in it to stone. You're the only one still moving. Make a noise.",
+      "done": "A king from the stars answered, and the stone broke. He won't answer twice.",
+      "tasks": [
+        {
+          "type": "hit",
+          "count": 70,
+          "text": "Break the living stone (land 70 spells)"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Cube Captain",
+          "role": "miniboss",
+          "count": 2,
+          "scale": 1.3,
+          "tint": "D2452B",
+          "look": "cube_captain",
+          "extra": "horns,shoulder,cape",
+          "style": "dark_demon"
+        }
+      ],
+      "rewards": {
+        "jewel": 38000
+      },
+      "x": 7,
+      "y": 1,
+      "requires": [
+        "seals_of_the_nine_gates"
+      ]
+    },
+    {
+      "id": "three_thousand_faces",
+      "title": "Three Thousand Faces",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 3,
+      "summary": "Silence Faces before the countdown ends.",
+      "start": "Three thousand of them, all over the continent, and one clock. Every mage alive will be out there. A countdown begins as soon as you step into the open.",
+      "done": "The last one near us is quiet. That leaves the one who built them.",
+      "tasks": [
+        {
+          "type": "face",
+          "count": 3,
+          "text": "Silence 3 Faces in the countdown"
+        }
+      ],
+      "rewards": {
+        "jewel": 44500,
+        "cache": "legendary"
+      },
+      "x": 8,
+      "y": 0,
+      "requires": [
+        "alegria"
+      ]
+    },
+    {
+      "id": "the_underworld_king",
+      "title": "The Underworld King",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 4,
+      "summary": "Bring down the king on the Crown of the Cube.",
+      "start": "He waits on the Crown for whoever holds the seals of the first five gates. This was made for a party of four at the height of their power. Don't go alone.",
+      "done": "The book is closed. The king is gone.",
+      "tasks": [
+        {
+          "type": "gate",
+          "target": "king",
+          "text": "Defeat the Underworld King on the Crown"
+        }
+      ],
+      "rewards": {
+        "jewel": 50000,
+        "cache": "legendary",
+        "item_satchel": "legendary",
+        "scrolls": [
+          "pool"
+        ],
+        "flags": [
+          "arc_tartaros_done"
+        ],
+        "title": "Breaker of the Nine Gates"
+      },
+      "rating": 600,
+      "x": 9,
+      "y": 1,
+      "requires": [
+        "three_thousand_faces"
+      ]
+    },
+    {
+      "id": "wings_of_the_black_dragon",
+      "title": "Wings of the Black Dragon",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 2,
+      "summary": "Hold on while two dragons fight over your head.",
+      "start": "The black dragon is back. Something older has come out to meet him. This isn't our fight to win. Keep people alive until it's over.",
+      "done": "He's gone, and so is the one who saved us. Hats off, all of you.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 40,
+          "text": "Drive off what the dragons stirred up (40 monsters)"
+        },
+        {
+          "type": "hit",
+          "count": 80,
+          "text": "Throw everything at the falling rock (land 80 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 37500
+      },
+      "rating": 600,
+      "x": 10,
+      "y": 0,
+      "requires": [
+        "the_underworld_king"
+      ]
+    },
+    {
+      "id": "the_last_page",
+      "title": "The Last Page",
+      "giver": "last_council_survivor",
+      "turn_in": "last_council_survivor",
+      "size": 1,
+      "summary": "Come back to the survivor when it's quiet.",
+      "start": "Ten seats stand open among the Wizard Saints. After this, nobody will argue if you sign for one (/saints).",
+      "done": "Rest. Then find out what comes after the last page.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "last_council_survivor",
+          "text": "Sit down with the survivor"
+        }
+      ],
+      "rewards": {
+        "jewel": 23000,
+        "cosmetics": [
+          "cape_obsidian_tattered"
+        ]
+      },
+      "rating": 600,
+      "x": 11,
+      "y": 1,
+      "requires": [
+        "wings_of_the_black_dragon"
+      ]
+    }
+  ]
+}

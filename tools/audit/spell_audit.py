@@ -81,6 +81,11 @@ def read_looks(moves):
     aliases = {}
     for name in ("ItemLooks", "ItemLooks49", "PoolLooks412"):
         aliases.update(re.findall(r'Map\.entry\("([^"]+)", "([^"]+)"\)', (KIT / f"{name}.java").read_text()))
+    # FxPresets.lookup resolves directly registered presets before legacy fallback aliases.
+    registry = KIT / "Part8Presets.java"
+    if registry.exists():
+        for direct in re.findall(r'"(arcaneguilds:[a-z0-9_]+)"', registry.read_text()):
+            aliases.pop(direct, None)
     wave_a = ast.parse((ROOT / "tools/data/pools46.py").read_text(encoding="utf-8"))
     names = next(ast.literal_eval(node.value) for node in wave_a.body if isinstance(node, ast.Assign)
                  and any(isinstance(target, ast.Name) and target.id == "N" for target in node.targets))

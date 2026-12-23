@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 21,
+  "cost": 9,
+  "cooldown_ticks": 18,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -23,14 +23,15 @@
     "self_effects": "speed:60:1",
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "technique": "shove"
   },
   "fx": {
     "seal": "solid_script",
     "tint": "#FFB957",
     "preset": "arcaneguilds:pool_b_solid_script_carriage"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": true

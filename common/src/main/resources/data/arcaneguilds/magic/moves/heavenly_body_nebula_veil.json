@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 11,
-  "cooldown_ticks": 20,
+  "cost": 7,
+  "cooldown_ticks": 21,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -18,10 +18,11 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 80,
     "melee_bonus": 1.3,
-    "self_effects": "speed:120:3"
+    "self_effects": "speed:120:3",
+    "technique": "veil"
   },
   "fx": {
-    "preset": "arcaneguilds:meteor",
+    "preset": "arcaneguilds:heavenly_body_nebula_veil",
     "seal": "heavenly_body"
   },
   "element": "celestial",

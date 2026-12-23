@@ -12,7 +12,7 @@
       "start": "Same morning routine: keep ten monsters off the outer paths.",
       "done": "Perimeter clear for today. Check back tomorrow morning.",
       "tasks": [{"type": "kill", "target": "any", "count": 10, "text": "Defeat 10 monsters"}],
-      "rewards": {"jewel": 90}
+      "rewards": {"jewel": 25000}
     },
     {
       "id": "daily_spell_practice", "title": "Daily Drill: Spell Control", "giver": "job_board_clerk", "turn_in": "guild_trainer",
@@ -21,7 +21,7 @@
       "start": "The trainer wants fifteen clean spell hits logged before sundown.",
       "done": "Crisp aim. Keep practicing like that and your rank will climb fast.",
       "tasks": [{"type": "hit", "count": 15, "text": "Land 15 spells"}],
-      "rewards": {"jewel": 85, "cache": "common"}
+      "rewards": {"jewel": 21500, "cache": "common"}
     },
     {
       "id": "daily_supply_gather", "title": "Daily Chore: Guild Provisions", "giver": "job_board_clerk", "turn_in": "guild_barkeep",
@@ -30,7 +30,7 @@
       "start": "Barkeep needs eight loaves before the evening rush.",
       "done": "Right on time—every mage eats twice as much after a hunt.",
       "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 8}],
-      "rewards": {"jewel": 75}
+      "rewards": {"jewel": 21500}
     }
   ]
 }

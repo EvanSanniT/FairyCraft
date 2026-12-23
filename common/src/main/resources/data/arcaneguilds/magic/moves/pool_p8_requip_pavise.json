@@ -1,0 +1,33 @@
+{
+  "title": "Requip: Pavise",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "hits": 3,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:shield"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_pavise"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 2,
+  "cost": 11,
+  "damage": 0,
+  "cooldown_ticks": 26,
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 20
+  },
+  "shape": "shield",
+  "role": "defensive",
+  "range": 2,
+  "radius": 1.6,
+  "max_targets": 1
+}

@@ -1,0 +1,276 @@
+{
+  "title": "X791",
+  "kind": "story",
+  "order": 12,
+  "rating": 354,
+  "requires": [
+    "tenrou"
+  ],
+  "summary": "Seven years after Tenrou Island vanished, a shrunken guild struggles under Twilight Ogre's debts until the sleepers return and train to reclaim their strength.",
+  "quests": [
+    {
+      "id": "seven_years_gone",
+      "title": "Seven Years Gone",
+      "giver": "seven_years_caretaker",
+      "turn_in": "seven_years_caretaker",
+      "size": 1,
+      "summary": "Hear how the town changed during the seven missing years.",
+      "start": "Everyone thought the island was gone for good. Walk with me and see what's left of Magnolia's strongest hall.",
+      "done": "We never closed the doors, even when the crowd stopped coming.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "seven_years_caretaker",
+          "text": "Hear what seven years changed"
+        },
+        {
+          "type": "reach",
+          "target": "magnolia_windmill_hall",
+          "text": "Visit the small windmill guild hall"
+        }
+      ],
+      "rewards": {
+        "jewel": 23000
+      },
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "windmill_guild_hall",
+      "title": "The Windmill Guild Hall",
+      "giver": "seven_years_caretaker",
+      "turn_in": "seven_years_caretaker",
+      "size": 1,
+      "summary": "Help patch up the little windmill building the guild works from now.",
+      "start": "The roof leaks, the lamp oil runs low, and the old hall isn't ours anymore. Bring timber and iron so we can keep the place standing.",
+      "done": "Good as new—well, sturdy enough to outlast another storm.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:oak_planks",
+          "count": 16,
+          "text": "Bring 16 oak planks to patch the windmill"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:iron_ingot",
+          "count": 6,
+          "text": "Bring 6 iron ingots for the frame"
+        },
+        {
+          "type": "action",
+          "target": "charge_mana",
+          "count": 3,
+          "text": "Steady the ward lamp (charge Mana 3 times)"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000
+      },
+      "x": 1,
+      "y": 1,
+      "requires": [
+        "seven_years_gone"
+      ]
+    },
+    {
+      "id": "debts_to_twilight_ogre",
+      "title": "Debts to Twilight Ogre",
+      "giver": "seven_years_caretaker",
+      "turn_in": "seven_years_caretaker",
+      "size": 2,
+      "summary": "Stop Twilight Ogre's collector from harassing the guild right outside the windmill.",
+      "start": "They lent us coin when times turned sour and double the fee every month. Their collector is roughing up the street right outside.",
+      "done": "That shut them up for a night—though their boss won't let it slide.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Ogre Debt Collector",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.25,
+          "tint": "8A3B1E",
+          "at": "magnolia_windmill_hall",
+          "look": "ogre_collector"
+        },
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 18,
+          "text": "Clear 18 monsters off the road to the windmill"
+        }
+      ],
+      "rewards": {
+        "jewel": 36500,
+        "cache": "epic"
+      },
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "windmill_guild_hall"
+      ]
+    },
+    {
+      "id": "collectors_at_the_door",
+      "title": "Collectors at the Door",
+      "giver": "seven_years_caretaker",
+      "turn_in": "seven_years_caretaker",
+      "size": 2,
+      "summary": "Push back Twilight Ogre's heavy bruisers when they come knocking for the windmill hall.",
+      "start": "They brought clubs to take the windmill deeds. Stand firm beside our banner and hold the doorstep.",
+      "done": "Bruisers sent packing. Still, their leader is waiting in person at Twilight Ogre's hall.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Ogre Club Bruiser",
+          "role": "miniboss",
+          "count": 2,
+          "scale": 1.3,
+          "tint": "7A4424",
+          "at": "magnolia_windmill_hall",
+          "look": "ogre_bruiser",
+          "extra": "shoulder,hammer",
+          "style": "brawler"
+        },
+        {
+          "type": "hit",
+          "count": 35,
+          "text": "Keep them off the threshold (land 35 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 36000
+      },
+      "x": 3,
+      "y": 1,
+      "requires": [
+        "debts_to_twilight_ogre"
+      ]
+    },
+    {
+      "id": "home_from_tenrou",
+      "title": "Home from Tenrou",
+      "giver": "seven_years_caretaker",
+      "turn_in": "guild_master",
+      "size": 3,
+      "summary": "Storm Twilight Ogre's hall and send their boss packing when the sleepers finally walk home.",
+      "start": "The islanders are back—every last one of them! Head to Twilight Ogre's hall and settle our debt with their boss once and for all.",
+      "done": "The bullying ends today. Magnolia remembers who we are.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Twilight Ogre's Boss",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.45,
+          "tint": "9E3D22",
+          "at": "twilight_ogre_hall",
+          "look": "twilight_ogre_boss",
+          "extra": "shoulder,axe",
+          "style": "brawler"
+        },
+        {
+          "type": "talk",
+          "target": "guild_master",
+          "text": "Welcome the Guild Master back home"
+        }
+      ],
+      "rewards": {
+        "jewel": 43000,
+        "cache": "legendary",
+        "item_satchel": "epic",
+        "scrolls": [
+          "pool"
+        ]
+      },
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "collectors_at_the_door"
+      ]
+    },
+    {
+      "id": "three_months_in_one_day",
+      "title": "Three Months in One Day",
+      "giver": "seven_years_caretaker",
+      "turn_in": "seven_years_caretaker",
+      "size": 2,
+      "summary": "Train hard inside the Celestial Spirit World before the clock catches up.",
+      "start": "Seven years left everyone rusty, and the Games start in three months. One day among the stars costs three months out here—make every second count.",
+      "done": "The training stuck, even after the stars spat us back three months later.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "spirit_world_training_ground",
+          "text": "Step onto the starlit training ground"
+        },
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 30,
+          "text": "Spar through the starlight waves (30 monsters)"
+        },
+        {
+          "type": "action",
+          "target": "dodge",
+          "count": 10,
+          "text": "Sharpen your footwork (dodge 10 times)"
+        }
+      ],
+      "rewards": {
+        "jewel": 35500,
+        "cache": "epic"
+      },
+      "x": 5,
+      "y": 1,
+      "requires": [
+        "home_from_tenrou"
+      ]
+    },
+    {
+      "id": "unlocking_second_origin",
+      "title": "Unlocking the Second Origin",
+      "giver": "seven_years_caretaker",
+      "turn_in": "seven_years_caretaker",
+      "size": 2,
+      "summary": "Open your Second Origin all the way to recover the edge lost to seven missing years.",
+      "start": "Your Second Origin cracked open long ago; now open it all the way. Hold your focus until every drop answers cleanly.",
+      "done": "It's wide open now—no ceiling left. The Flower Capital is waiting.",
+      "tasks": [
+        {
+          "type": "rating",
+          "count": 354,
+          "text": "Reach power rating 354"
+        },
+        {
+          "type": "hit",
+          "count": 50,
+          "text": "Pour everything into opening it all the way (land 50 spells)"
+        },
+        {
+          "type": "collect",
+          "target": "arcaneguilds:lacrima_shard",
+          "count": 8,
+          "text": "Gather 8 lacrima shards to seal the training"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000,
+        "scrolls": [
+          "pool"
+        ],
+        "flags": [
+          "arc_x791_done"
+        ]
+      },
+      "x": 6,
+      "y": 0,
+      "requires": [
+        "three_months_in_one_day"
+      ]
+    }
+  ]
+}

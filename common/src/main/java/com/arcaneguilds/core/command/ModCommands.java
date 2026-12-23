@@ -190,6 +190,14 @@ public final class ModCommands {
    }
 
    public static void register(CommandDispatcher<CommandSourceStack> d) {
+      // Step 4.18: leaderboards and player stats for everyone (the /fc copies stay for staff).
+      d.register(Commands.literal("top")
+            .then(Commands.argument("board", StringArgumentType.word())
+               .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("level", "prestige", "mastery", "bosses", "duels"), b))
+               .executes(ModCommands::topCommand)));
+      d.register(Commands.literal("stats")
+            .executes(c -> playerSummary(c, c.getSource().getPlayerOrException()))
+            .then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::playerSummary)));
       d.register(
          Commands.literal("guild")
             .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)))
@@ -213,6 +221,8 @@ public final class ModCommands {
             )
             .then(Commands.literal("list").executes(ModCommands::list))
             .then(Commands.literal("request").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(ModCommands::request)))
+            .then(Commands.literal("magic").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(c ->
+               requestResult(c, com.arcaneguilds.guild.MagicRequests.turnIn(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "index"))))))
             .then(Commands.literal("defend").executes(c ->
                requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
       );
@@ -249,6 +259,11 @@ public final class ModCommands {
          Commands.literal("fc")
             .requires(com.arcaneguilds.core.platform.Permissions.requireAny(
                     com.arcaneguilds.core.platform.Permissions.FC.stream().map(com.arcaneguilds.core.platform.Permissions::fc).toList()))
+            .then(Commands.literal("top").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("top")))
+               .then(Commands.argument("board", StringArgumentType.word())
+                  .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                     List.of("level", "prestige", "mastery", "bosses", "duels"), b))
+                  .executes(ModCommands::topCommand)))
             .then(Commands.literal("rank").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("rank")))
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
@@ -483,6 +498,7 @@ public final class ModCommands {
                     .then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> cosmeticList(c.getSource(), EntityArgument.getPlayer(c, "player"))))))
             .then(Commands.literal("stats").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("stats")))
+                .then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::playerSummary))
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                         var target = EntityArgument.getPlayer(c, "player");
@@ -527,7 +543,8 @@ public final class ModCommands {
                                 com.arcaneguilds.magic.progress.Stats.setStat(target, stat, pts);
                                 c.getSource().sendSuccess(() -> Component.literal(
                                         target.getGameProfile().getName() + " · "
-                                                + com.arcaneguilds.magic.progress.Stats.describe(stat, pts)), true);
+                                                + com.arcaneguilds.magic.progress.Stats.describe(stat, pts,
+                                                        PlayerStore.INSTANCE.magic(target).prestige())), true);
                                 return 1;
                             }))))))
       );
@@ -784,6 +801,45 @@ public final class ModCommands {
 
    public static MutableComponent tag(GuildData.Guild g) {
       return Component.literal("[" + g.name + "]").withStyle(g.color);
+   }
+
+   private static int playerSummary(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      return playerSummary(c, EntityArgument.getPlayer(c, "player"));
+   }
+
+   private static int playerSummary(CommandContext<CommandSourceStack> c, ServerPlayer target) {
+      var snap = com.arcaneguilds.magic.progress.Leaderboards.get(c.getSource().getServer()).capture(target);
+      String school = snap.school().contains(":") ? snap.school().substring(snap.school().indexOf(':') + 1) : snap.school();
+      String spells = snap.topSpells().isEmpty() ? "none yet" : String.join(", ", snap.topSpells());
+      c.getSource().sendSuccess(() -> Component.literal(snap.name() + " — " + school
+              + " | " + com.arcaneguilds.magic.progress.MageRank.formatLabel(snap.level(), snap.prestige())
+              + " | Second Origin: " + (snap.secondOrigin() ? "Released" : "Locked")
+              + " | Mastery stars: " + snap.masteryStars()
+              + " | Duels: " + snap.duelWins() + "W/" + snap.duelLosses() + "L/" + snap.duelDraws() + "D"
+              + "\nTop spells: " + spells), false);
+      return 1;
+   }
+
+   private static int topCommand(CommandContext<CommandSourceStack> c) {
+      String raw = StringArgumentType.getString(c, "board");
+      var cat = com.arcaneguilds.magic.progress.Leaderboards.Category.parse(raw);
+      if (cat == null) {
+         c.getSource().sendFailure(Component.literal("Usage: /fc top level|prestige|mastery|bosses|duels"));
+         return 0;
+      }
+      var rows = com.arcaneguilds.magic.progress.Leaderboards.get(c.getSource().getServer()).top(c.getSource().getServer(), cat);
+      c.getSource().sendSuccess(() -> Component.literal("=== Top 10: " + cat.label + " ===").withStyle(ChatFormatting.GOLD), false);
+      if (rows.isEmpty()) {
+         c.getSource().sendSuccess(() -> Component.literal("No players recorded yet.").withStyle(ChatFormatting.GRAY), false);
+         return 1;
+      }
+      for (int i = 0; i < rows.size(); i++) {
+         var r = rows.get(i);
+         int rank = i + 1;
+         c.getSource().sendSuccess(() -> Component.literal(
+                 "#" + rank + " " + r.name() + " — " + r.score(cat)), false);
+      }
+      return rows.size();
    }
 
    private static int fail(CommandContext<CommandSourceStack> c, String key) {

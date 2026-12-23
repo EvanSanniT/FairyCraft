@@ -97,13 +97,13 @@
     "arcaneguilds:darkness_stream": "arcaneguilds:soul_extinctor"
   },
   "stat_weights": {
-    "strength": 0.25,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.15,
-    "magic_power": 0.2,
+    "strength": 0.23,
+    "health": 0.12,
+    "defense": 0.12,
+    "ethernano": 0.13,
+    "magic_power": 0.22,
     "focus": 0.05,
-    "speed": 0.15
+    "speed": 0.13
   },
   "arsenal": [
     {

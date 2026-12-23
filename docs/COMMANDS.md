@@ -6,6 +6,46 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 - **Staff:** everything else needs operator level 2 (`/op <name>`); the console and command blocks can run them too. The server no longer uses LuckPerms, so the `arcaneguilds.command.*` permission nodes are not needed.
 - `<player>` is a player name or selector, `[x]` is optional.
 
+## The staff menu (start here)
+
+Built for playtesting. `/staff` alone opens a menu that does all of this with buttons. Typed, a player name at the end is optional: without it, it is you. Needs operator level 2.
+
+| Command | What it does |
+|---|---|
+| `/staff` | Opens the staff menu: Quests, Player, Give, Test setups, World. Every button runs a command from this page. |
+| `/staff quest next`, `/staff quest next <player>` | Finishes the current step of the quest you follow. |
+| `/staff quest start <quest>`, `/staff quest start <quest> <player>` | Starts a quest, even a locked one, and follows it. |
+| `/staff quest step <quest>`, `/staff quest step <quest> <player>` | Finishes only the current step of that quest. |
+| `/staff quest finish <quest>`, `/staff quest finish <quest> <player>` | Finishes the whole quest and pays it. |
+| `/staff quest goto <quest>`, `/staff quest goto <quest> <player>` | Teleports to where the quest happens now (or to who gives it). |
+| `/staff quest forget <quest>`, `/staff quest forget <quest> <player>` | Forgets a quest so it can be taken again. |
+| `/staff quest forget_all`, `/staff quest forget_all <player>` | Forgets every quest. |
+| `/staff quest open <chapter>`, `/staff quest open <chapter> <player>` | Opens a chapter: everything before it counts as done and pays nothing. |
+| `/staff level <level>`, `/staff level <level> <player>` | Sets the level (1 to 100), keeping the prestige. |
+| `/staff prestige <prestige>`, `/staff prestige <prestige> <player>` | Sets the prestige (0 to 5). |
+| `/staff school <school>`, `/staff school <school> <player>` | Switches magic, Lost Magic too. |
+| `/staff heal`, `/staff heal <player>` | Full health, food and Mana, and no cooldowns. |
+| `/staff xp <amount>`, `/staff xp <amount> <player>` | Gives magic XP. |
+| `/staff jewel <amount>`, `/staff jewel <amount> <player>` | Gives Jewel; a minus number takes it. |
+| `/staff learn all`, `/staff learn all <player>` | Teaches every spell of their magic. |
+| `/staff learn spell <spell>`, `/staff learn spell <spell> <player>` | Teaches one spell of their magic. |
+| `/staff scroll <spell>`, `/staff scroll <spell> <player>` | Gives the scroll of any spell. |
+| `/staff item all`, `/staff item all <player>` | Fills their Arsenal, the rarest items first. |
+| `/staff item give <item>`, `/staff item give <item> <player>` | Gives one magic item of their magic. |
+| `/staff armour <set>`, `/staff armour <set> <player>` | Gives a full FairyCraft armour set. |
+| `/staff cosmetic <look>`, `/staff cosmetic <look> <player>` | Unlocks a wardrobe look, or `all`. |
+| `/staff loadout`, `/staff loadout <player>` | Turns changing spells anywhere on or off (no Loadout Lacrima needed). |
+| `/staff goto <spot>`, `/staff goto <spot> <player>` | Teleports to `spawn`, `edolas`, `spirit_world`, `tartaros`, `sky_bank` or any placed quest spot. |
+| `/staff test new`, `/staff test new <player>` | Test character: a new mage with nothing. The real character is saved first. |
+| `/staff test mid`, `/staff test mid <player>` | Test character: Level 50. |
+| `/staff test tartaros`, `/staff test tartaros <player>` | Test character: ready for Tartaros (Prestige V Level 29). |
+| `/staff test max`, `/staff test max <player>` | Test character: Prestige V Level 100 with every spell, item and look. |
+| `/staff restore`, `/staff restore <player>` | Brings the real character back. |
+| `/staff place <spot>` | Puts a quest person or place where you stand (radius 6). |
+| `/staff place <spot> <radius>` | The same with another radius. |
+| `/staff unplace <spot>` | Removes a placed person or place. |
+| `/staff clear_monsters` | Removes hostile monsters within 100 blocks of you. |
+
 ## Setting up a server (once)
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
@@ -16,7 +56,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
-   3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas parkour build` then `/edolas parkour board`, `/edolas raid anchor` (in the palace hangar), `/edolas faction city <from> <to>`, `/edolas faction extalia <radius>`, `/edolas reserves sign`.
+   3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas city build` first, so the sky isles go over it (the Royal City brings its own parkour course, raid hangar and dealer; `/edolas parkour build` and `/edolas raid anchor` are only for a world without it), `/edolas faction extalia <radius>`, `/edolas reserves sign`.
    4. In the Overworld: `/edolas finale village`.
    5. The launch event: `/edolas rift region <from> <to>` round the guild building, `/edolas rift rehearse`, then `/edolas rift schedule <minutes>`.
 
@@ -38,6 +78,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
+| `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
 | `/guild claim` | Shows the price of the chunk you stand in and outlines it (leader). |
 | `/guild claim confirm` | Buys that chunk with your Jewels (within 30 s, standing in it). |
@@ -56,6 +97,8 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/party chat <message>` | Talks to your party only. |
 | `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. |
 | `/duel <player> <wager>` | Challenges them for Jewels: both stake the wager, the winner takes both. |
+| `/duel fair <player>` | Challenges them to a fair duel: levels, prestige and armour are evened out. |
+| `/duel fair <player> <wager>` | The same, for Jewels. |
 | `/duel accept` | Accepts the newest challenge. |
 | `/duel accept <player>` | Accepts that player's challenge. |
 | `/duel decline` | Declines the newest challenge. |
@@ -63,7 +106,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
-| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
+| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual fair <player>`, `/dual fair <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
 | `/port join` | Joins your guild's contract crew. |
@@ -71,9 +114,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port deliver` | Delivers the crew's report at the lectern. |
 | `/port cancel` | Clears the contract (captain or leader). |
 | `/port status` | The current objective. |
-| `/port escort` | Takes the escort contract (12 Jewel). |
-| `/port retrieval` | Takes the mansion retrieval contract (16 Jewel). |
-| `/port warden` | Takes the island boss contract (24 Jewel). |
+| `/port escort` | Takes the escort contract (25,000 Jewel). |
+| `/port retrieval` | Takes the mansion retrieval contract (32,000 Jewel). |
+| `/port warden` | Takes the island boss contract (40,000 Jewel). |
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
@@ -84,8 +127,46 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty list` | The 10 most wanted players and their bounties. |
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
-| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
-| `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
+| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
+| `/quests join <owner>` | Joins a party mate's invited story battle or rematch. |
+| `/titles` | Every title you have earned. |
+| `/season` | This week's theme, the season, and your Season Marks. |
+| `/season top` | The ten mages with the most Season Marks. |
+| `/cup` | The Magnolia Magic Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
+| `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC). |
+| `/cup leave` | Leaves before it starts. |
+| `/request` | The Player Request Board. |
+| `/request post <item> <count> <jewel>` | Asks other players for items. The Jewel is taken now and held until someone fills it, or returned after 7 days. |
+| `/request fill <id>` | Hands the items in from your inventory and takes the Jewel. Only plain items count. |
+| `/request cancel <id>` | Takes your request down and returns the Jewel (staff: anyone's). |
+| `/saints` | The Saints' Register: the Ten Wizard Saints. |
+| `/saints claim` | Takes the best empty seat (Prestige V, after beating the Underworld King). |
+| `/saints challenge <seat>` | Calls out the holder of a seat. They have 7 days to answer. |
+| `/saints accept` | Answers a challenge for your seat: both of you are brought to the arena. |
+| `/saints resign` | Gives up your seat. |
+| `/trial` | Lists the five mastery trials, your best rank on each, and clears toward Breeze Jade. |
+| `/trial start <trial>` | Starts a solo mastery trial (`moving_targets`, `hold_the_line`, `long_dash`, `combo_chain`, `against_the_clock`). |
+| `/trial leave` | Leaves your running mastery trial and clears its entities. |
+| `/ah` | The auction house: buy what other players are selling. Tabs filter by item type; the hopper sorts by newest, price, price per item, item type or ending soon. A click asks before it buys. |
+| `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time. |
+| `/ah sell <price> <count>` | Sells only that many of the held stack; the price is for the lot. |
+| `/ah search <text>` | Opens the auction house showing only items or sellers that match. |
+| `/ah listings` | Your own listings. Click one to take it back, ended ones included. |
+| `/ah help` | These commands in chat. |
+| `/ah sell` | Says how to sell. |
+| `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
+| `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
+| `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
+| `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
+| `/guide guilds` | Joining or founding a guild, and guild jobs. |
+| `/guide money` | Earning and spending Jewels. |
+| `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
+| `/guide tutorial` | Repeats your current tutorial step, or starts the next lesson when no Guild Trainer has been placed. New mages start it by themselves; finishing it pays 50,000 Jewel. |
+| `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
+| `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
+| `/stats <player>` | The same for another player. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
@@ -105,7 +186,7 @@ Client settings (only on your own screen):
 
 | Command | What it does |
 |---|---|
-| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. |
+| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. |
 | `/fc shake on`, `/fc shake off` | Screen shake on hits. |
 | `/fc callouts on`, `/fc callouts off` | Spell name callouts. |
 | `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |
@@ -118,6 +199,12 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 
 | Command | What it does |
 |---|---|
+| `/cup open` | Opens a Cup now, starting in 5 minutes. Set the arena first: `/fc quest place cup_arena 24`. |
+| `/cup start` | Starts the open Cup at once. |
+| `/cup stop` | Calls the Cup off. |
+| `/saints remove <seat>` | Empties a Saint's seat. |
+| `/fc faces start` | Starts a Face countdown round you (Overworld). |
+| `/fc faces stop` | Stops it, with no pay and no pulse. |
 | `/zone` | Says what land you're standing in. |
 | `/zone create <name> <type> <from> <to>` | Makes a `safe` or `pvp` zone between two corners in your world (replaces a zone of that name). Guild land inside it goes back with a full refund. |
 | `/zone create <name> <type> radius <blocks>` | The same, a square around you, bedrock to sky. |
@@ -194,10 +281,11 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
-| `/warp edolas` | Goes to Edolas after a 5-second warm-up. Moving or being hurt cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight; shares the 60 s cooldown with `/spawn`. Staff skip the unlock. |
-| `/warp earthland` | The same as `/spawn`, from Edolas. |
-| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 5-second warm-up, from anywhere in the Overworld. Same fight block and cooldown as the other warps. |
-| `/spawn` | From Edolas or the Sky Bank, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
+| `/warp edolas` | Goes to Edolas after a 3-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. No cooldown, but after 15 warp commands (including `/spawn`) in a minute the next one starts a 60 s wait. Staff skip the unlock. |
+| `/warp earthland` | The same as `/spawn`. |
+| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 3-second warm-up, from anywhere in the Overworld. Same fight block and spam limit as the other warps. |
+| `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
+| `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 3-second warm-up. Same fight block and spam limit as the other warps. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
@@ -261,7 +349,13 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/edolas faction npc <faction>` | Places a faction contact where you stand. |
-| `/edolas faction city <from> <to>` | Marks the Royal City area (the box includes both corners). |
+| `/edolas city build` | Raises the Royal City (E2.1) on the nearest wide, flat Royal Plains to the arrival point, a step a tick (about 20 s), then sets the city box and hands its spots to the captains, the raid hangar, the parkour and the sky islands. `build confirm` re-places a built city (or replaces a hand-marked box). |
+| `/edolas city build confirm` / `/edolas city build here confirm` | Builds it again over the one that stands, or replaces a city box that staff marked by hand. The plain command says when this is needed. |
+| `/edolas city build here` | Raises the Royal City centred on you instead. |
+| `/edolas city where` / `/edolas city status` / `/edolas city tp` | Where the city's gate is; how far a build has got (and whether Extalia clears the spire); go to the gate. |
+| `/edolas city residents` | Tops up the city's posts now (guards, the Royal Quartermaster, the black market dealer); they also top up every 10 s while a player is near. |
+| `/royalcity` | Anyone: where the Royal City's gate is, and how far and which way from you in Edolas. |
+| `/edolas faction city <from> <to>` | Marks the Royal City area by hand (the box includes both corners). `/edolas city build` sets it for you. |
 | `/edolas faction city clear` | Removes the Royal City area. |
 | `/edolas faction extalia <radius>` | Marks the Extalia area round where you stand. |
 | `/edolas faction extalia clear` | Removes the Extalia area. |
@@ -358,9 +452,11 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc cosmetic give <player> <cosmetic>` | Unlocks a cosmetic (`all` for every cosmetic) for testing. |
 | `/fc cosmetic list` | Lists your unlocked Wardrobe cosmetics. |
 | `/fc cosmetic list <player>` | Lists a player's unlocked Wardrobe cosmetics. |
+| `/fc stats <player>` | Shows a player's school, level, prestige, Second Origin, mastery stars, top 4 spells, and duel record. |
 | `/fc stats get <player>` | A player's stat points. |
 | `/fc stats set <player> <stat> <points>` | Sets a stat. |
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
+| `/fc top <board>` | Shows the cached top-10 server leaderboard (`level`, `prestige`, `mastery`, `bosses`, or `duels`). |
 | `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
@@ -374,13 +470,21 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map they go to picked spots in Magnolia, Tenrou and Galuna, the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. |
+| `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
+| `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
+| `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
+| `/fc quest setup lock on` | Staff: locks it on any map. |
+| `/fc quest setup lock off` | Staff: unlocks it. |
+| `/fc quest setup site <name>` | Staff: builds one landmark round you, e.g. `hakobe`, and sets its people and places. |
+| `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `all` undoes the whole setup. Spots staff set stay. |
 | `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
 | `/fc event start` | Staff: starts a random world event near you (step 4.11). |
 | `/fc event start <kind>` | Staff: starts that world event: dragon_sighting, dark_guild_raid, lacrima_meteor, rune_knight_call, monster_stampede, edolas_rift. |
 | `/fc event status` | Staff: the running world event, its wave, foes left and helpers. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
 | `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. |
-| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel. |
+| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |
 | `/fc reward <players> scroll <id>` | Staff and FTB Quests: a spell scroll (a move id, or `pool` for a random older scroll of their school). |
 | `/fc reward <players> cache <id>` | Staff and FTB Quests: an Armour Cache of that rarity. |
 | `/fc reward <players> satchel <id>` | Staff and FTB Quests: a Magic Item Satchel of that rarity. |

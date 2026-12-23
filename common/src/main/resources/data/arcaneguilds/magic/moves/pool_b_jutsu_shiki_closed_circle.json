@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 11,
-  "cooldown_ticks": 30,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 16,
   "radius": 3.0,
@@ -24,7 +24,8 @@
     "duration_ticks": 18,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "loke/spirits_trial"
+    "scroll_quest": "loke/spirits_trial",
+    "technique": "vortex"
   },
   "fx": {
     "seal": "script_magic",

@@ -19,6 +19,7 @@ import net.minecraft.world.entity.MobSpawnType;
  * <ul><li>{@code npc <person>}: puts a quest giver where you stand, facing the way you face;</li>
  * <li>{@code place <id> [radius]} / {@code unplace <id>}: names the spot a quest points at;</li>
  * <li>{@code start|complete|reset <player> <quest>}, {@code reset <player>}: for testing and fixing saves;</li>
+ * <li>{@code setup}: puts every quest person and place into the world at once ({@link QuestWorld});</li>
  * <li>{@code info}: what the data holds and any broken links in it.</li></ul>
  * Players read their quests in the Quest Book (K menu); {@code /quests} prints the tracked one.
  */
@@ -27,6 +28,17 @@ public final class QuestCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         QuestBridge.register(d);                                       // step 4.11: FTB Quests rewards
+        Seasons.commands(d);                                           // step 4.14
+        MagicCup.commands(d);
+        PlayerRequests.commands(d);
+        Saints.commands(d);                                            // step 4.15
+        FaceCountdown.commands(d);
+        d.register(Commands.literal("titles").executes(c -> {
+            var titles = Quests.titles(c.getSource().getPlayerOrException());
+            c.getSource().sendSuccess(() -> Component.literal(titles.isEmpty() ? "No titles yet. Boss quests, seasons and the Magic Cup give them."
+                    : "Your titles: " + String.join(", ", titles)), false);
+            return titles.size();
+        }));
         d.register(Commands.literal("fc").then(Commands.literal("quest").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("npc").then(Commands.argument("person", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestCatalog.active().npcs().keySet(), b))
@@ -52,6 +64,7 @@ public final class QuestCommands {
                             return 1;
                         })
                         .then(quest().executes(c -> act(c, "reset")))))
+                .then(QuestWorld.command())
                 .then(Commands.literal("info").executes(QuestCommands::info))));
         d.register(Commands.literal("fc").then(Commands.literal("event").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("status").executes(c -> {
@@ -68,17 +81,30 @@ public final class QuestCommands {
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(WorldEvents.Kind.values()).map(k -> k.name().toLowerCase()), b))
                                 .executes(c -> startEvent(c, StringArgumentType.getString(c, "kind")))))));
-        d.register(Commands.literal("quests").executes(c -> {
-            var p = c.getSource().getPlayerOrException();
-            var t = new net.minecraft.nbt.CompoundTag();
-            Quests.writeHud(p, t);
-            var hud = t.getCompound("quest");
-            c.getSource().sendSuccess(() -> Component.literal(hud.isEmpty()
-                    ? "No quest on the go. Quest givers have a title over their head: talk to one. K opens your Quest Book."
-                    : hud.getString("title") + ": " + hud.getString("task")
-                    + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
-            return 1;
-        }));
+        d.register(Commands.literal("quests")
+                .executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    Quests.writeHud(p, t);
+                    var hud = t.getCompound("quest");
+                    c.getSource().sendSuccess(() -> com.arcaneguilds.core.KeyText.of(hud.isEmpty()
+                            ? "No quest on the go. Quest givers have a title over their head: talk to one. {key:ledger} opens your Quest Book."
+                            : hud.getString("title") + ": " + hud.getString("task")
+                            + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
+                    return 1;
+                })
+                .then(Commands.literal("leave").executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    if (!StoryBattles.leave(p)) {
+                        c.getSource().sendFailure(Component.literal("You are not in a story battle."));
+                        return 0;
+                    }
+                    c.getSource().sendSuccess(() -> Component.literal("Returned from story battle."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("join").then(Commands.argument("owner", EntityArgument.player())
+                        .executes(c -> StoryBattles.join(c.getSource().getPlayerOrException(),
+                                EntityArgument.getPlayer(c, "owner")) ? 1 : 0))));
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> quest() {

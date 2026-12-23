@@ -19,7 +19,7 @@
     "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:water_cane",
+    "preset": "arcaneguilds:overcharge",
     "seal": "lightning"
   },
   "element": "lightning",
@@ -27,5 +27,6 @@
   "source": {
     "character": "Yuri Dreyar",
     "canon": false
-  }
+  },
+  "windup_ticks": 3
 }

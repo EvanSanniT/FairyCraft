@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 9,
+  "cooldown_ticks": 19,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -24,7 +24,8 @@
     "momentum_ticks": 60,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "flank"
   },
   "fx": {
     "seal": "high_speed",

@@ -40,7 +40,8 @@ public final class PlayerMenuScreen extends Screen {
         ARMOUR("Armour"),
         WARDROBE("Wardrobe"),
         QUESTS("Quests"),
-        RECORDS("Records");
+        RECORDS("Records"),
+        GUIDE("Guide");
 
         final String label;
 
@@ -88,6 +89,12 @@ public final class PlayerMenuScreen extends Screen {
         else super.onClose();
     }
 
+    static PlayerMenuScreen openGuide() {
+        var screen = new PlayerMenuScreen();
+        screen.tab = Tab.GUIDE;
+        return screen;
+    }
+
     /** Look-dev bench only: opens straight at one tab. */
     static PlayerMenuScreen benchPreview(Tab tab) {
         return benchPreview(tab, "");
@@ -99,6 +106,7 @@ public final class PlayerMenuScreen extends Screen {
         s.tab = tab;
         s.editForm = formId == null ? "" : formId;
         if (tab == Tab.QUESTS) QuestBook.benchSample();
+        if (tab == Tab.GUIDE) GuideTab.benchSample(formId);
         return s;
     }
 
@@ -121,9 +129,10 @@ public final class PlayerMenuScreen extends Screen {
         accent = accentFor(school());
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
-        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE} : Tab.values();
+        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE, Tab.GUIDE} : Tab.values();
         // Step 4.3: the Quest Book asks for fresh pages each time it opens.
         if (tab == Tab.QUESTS && !AutoBench.running()) ClientPayloads.intent("quest_book", "");
+        if (tab == Tab.GUIDE && !AutoBench.running()) ClientPayloads.intent("guide_goals", "");
         boolean twoRows = tabs.length > 5;
         int row1Count = twoRows ? (tabs.length + 1) / 2 : tabs.length;
         int rowH = twoRows ? 15 : 18;
@@ -154,6 +163,19 @@ public final class PlayerMenuScreen extends Screen {
             }
         }
         addRenderableWidget(new ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Close", false, this::onClose));
+        if (tab == Tab.CHARACTER) {
+            // The same setting as /fc effects, where players on slower computers can find it.
+            var level = MagicFx.level();
+            String label = Component.translatable("arcaneguilds.effects.set",
+                    Component.translatable("arcaneguilds.effects." + level.name().toLowerCase(java.util.Locale.ROOT))).getString();
+            int bw = Math.min(font.width(label) + 16, w - 178);
+            var b = new ParchmentButton(x + w - 74 - bw, y + h - 23, bw, 18, label, false, () -> {
+                MagicFx.set(level.next());
+                rebuildWidgets();
+            });
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("arcaneguilds.effects.tip")));
+            addRenderableWidget(b);
+        }
         if (tab == Tab.TECHNIQUES && school() != null) {
             // Step 2.6: save needs the guild hall (a Loadout Lacrima); practice works anywhere.
             int bx = x + 10;
@@ -196,7 +218,7 @@ public final class PlayerMenuScreen extends Screen {
             String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
-        int top = (school == null ? 2 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
+        int top = (school == null ? 3 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
         java.util.List<Component> questTip = null;
@@ -213,6 +235,9 @@ public final class PlayerMenuScreen extends Screen {
         } else if (tab == Tab.QUESTS) {
             questTip = QuestBook.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
                     (qx, qy, qw, qh, qa) -> clicks.add(new Click(qx, qy, qw, qh, qa)));
+        } else if (tab == Tab.GUIDE) {
+            GuideTab.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
+                    (gx, gy, gw, gh, ga) -> clicks.add(new Click(gx, gy, gw, gh, ga)));
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
             centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
@@ -222,7 +247,7 @@ public final class PlayerMenuScreen extends Screen {
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
-                case ARMOUR, WARDROBE, QUESTS -> null;
+                case ARMOUR, WARDROBE, QUESTS, GUIDE -> null;
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
@@ -335,7 +360,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean hover = mx >= sx && mx < sx + colW && my >= sy - 1 && my < sy + 10;
             if (hover) {
                 g.fill(sx - 1, sy - 1, sx + colW, sy + 10, 0x40ffffff);
-                tip = Component.literal(Stats.describe(all[i], val));
+                tip = Component.literal(Stats.describe(all[i], val, prestige));
             }
             statDot(g, sx, sy + 1, all[i].color);
             String num = Integer.toString(val);
@@ -359,8 +384,8 @@ public final class PlayerMenuScreen extends Screen {
         }
         int y2 = sy0 + 4 * 12 + 6;
         String hp = minecraft != null && minecraft.player != null
-                ? "Health " + com.arcaneguilds.magic.Power.shown(Math.ceil(minecraft.player.getHealth()))
-                        + " / " + com.arcaneguilds.magic.Power.shown(minecraft.player.getMaxHealth())
+                ? "Health " + com.arcaneguilds.magic.Power.shown(Math.ceil(ClientPayloads.shownHealth(minecraft.player.getHealth())))
+                        + " / " + com.arcaneguilds.magic.Power.shown(ClientPayloads.shownHealth(minecraft.player.getMaxHealth()))
                 : "";
         String mana = "Mana " + com.arcaneguilds.magic.Power.shown((int) s.getFloat("mana"))
                 + " / " + com.arcaneguilds.magic.Power.shown((int) s.getFloat("max"));
@@ -735,14 +760,15 @@ public final class PlayerMenuScreen extends Screen {
                     MoveDef dm = dodgeMoves.get(i);
                     boolean rankC = com.arcaneguilds.magic.MovementSpells.isRankC(dm);
                     boolean unlocked = !rankC || cOpen;
-                    boolean selected = unlocked;
+                    // C casts the best dodge unlocked: the Rank C one replaces the Level 1 one once it opens.
+                    boolean selected = unlocked && (rankC || !cOpen || dodgeMoves.size() < 2);
                     int dx = left + i * (dw + dgap);
                     boolean hover = mx >= dx && mx < dx + dw && my >= cy && my < cy + dh;
                     g.fill(dx, cy, dx + dw, cy + dh, selected ? accent : unlocked ? FRAME : 0xffb8a07a);
                     g.fill(dx + 1, cy + 1, dx + dw - 1, cy + dh - 1,
                             !unlocked ? 0xffd9c49c : selected ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
                     String rankTag = rankC ? "Rank C" : "Lv 1";
-                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.DASH2);
+                    String keyHint = ClientEvents.glyph(ClientEvents.DODGE);
                     String label = "[" + keyHint + "] "
                             + Component.translatableWithFallback(dm.translationKey(), dm.title()).getString();
                     int tagW = font.width(rankTag) + 6;
@@ -750,7 +776,7 @@ public final class PlayerMenuScreen extends Screen {
                         lockIcon(g, dx + 4, cy + 3, false);
                         g.drawString(font, MenuLayout.fit(label, dw - tagW - 18, font::width), dx + 15, cy + 4, MUTED, false);
                         g.drawString(font, rankTag, dx + dw - tagW, cy + 4, MUTED, false);
-                        if (hover) tip = Component.literal("Unlocks at Rank C: " + dm.title());
+                        if (hover) tip = Component.literal("At Rank C your dodge becomes " + dm.title());
                     } else {
                         g.drawString(font, MenuLayout.fit(label, dw - tagW - 8, font::width), dx + 5, cy + 4, INK, false);
                         g.drawString(font, rankTag, dx + dw - tagW, cy + 4, selected ? accent : MUTED, false);
@@ -926,6 +952,7 @@ public final class PlayerMenuScreen extends Screen {
             QuestBook.listScroll = Math.max(0, QuestBook.listScroll - (int) Math.signum(sy));
             return true;
         }
+        if (tab == Tab.GUIDE) return GuideTab.scrolled(mx, sy);
         if (tab == Tab.RECORDS && recordsMaxScroll > 0) {
             recordsScroll = Math.clamp(recordsScroll - (int) Math.signum(sy) * 20, 0, recordsMaxScroll);
             return true;
@@ -1205,7 +1232,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean out = state().getBoolean("spirit_out");
             var picks = state().getList("spirit_picked", net.minecraft.nbt.Tag.TAG_STRING);
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Celestial spirits · draw a key with X in battle and its spirit fights for you",
+                g.drawString(font, MenuLayout.fit(com.arcaneguilds.core.KeyText.local("Celestial spirits · draw a key with {key:swap_item} in battle and its spirit fights for you"),
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             int rows = Math.max(1, slots);
@@ -1219,7 +1246,7 @@ public final class PlayerMenuScreen extends Screen {
                     String name = key.isEmpty() ? (slot == 0 ? "No gate open" : "Second spirit · draw another key")
                             : spiritName(key) + (key.endsWith(":key_leo") ? " · opens his own gate" : "");
                     String detail = slots == 0 ? "Reach Prestige I to walk with a spirit (two at Prestige III)"
-                            : key.isEmpty() ? "X draws your next key; past the last, X puts them away"
+                            : key.isEmpty() ? com.arcaneguilds.core.KeyText.local("{key:swap_item} draws your next key; past the last, it puts them away")
                             : (out ? "Fighting beside you · Mana each second" : "Resting in the Spirit World")
                             + " · knocked out = 60 s rest";
                     g.drawString(font, MenuLayout.fit(name, bx - left - 10, font::width), left + 7, cy + 3,
@@ -1250,7 +1277,7 @@ public final class PlayerMenuScreen extends Screen {
                     clicks.add(new Click(bx, by, bw, 16, () -> ClientPayloads.intent("exceed_toggle", "")));
                 }
                 String title = exceed.name() + (exceedOpen ? " · Ready" : " · Prestige II");
-                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.CAST) + "): " + exceed.tapName()
+                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.DODGE) + "): " + exceed.tapName()
                         + (hidden ? " · Companion hidden" : "");
                 g.drawString(font, MenuLayout.fit(title, bx - left - 10, font::width), left + 7, cy + 3,
                         exceedOpen ? INK : MUTED, false);
@@ -1495,10 +1522,10 @@ public final class PlayerMenuScreen extends Screen {
             boolean eligible = offer.getInt("rating") <= armour.getInt("rating");
             int price = offer.getInt("price");
             boolean town = armour.getBoolean("town");
-            boolean enabled = mayEquip && !active && eligible && (owned || town && state().getInt("jewel") >= price);
+            boolean enabled = mayEquip && !active && eligible && (owned || town && state().getLong("jewel") >= price);
             Component title = id.isEmpty() ? gear("empty") : Armour.title(id);
             Component action = active ? gear("equipped") : !eligible ? gear("rating", offer.getInt("rating"))
-                    : owned ? gear("equip") : town ? gear("buy", price) : gear("town");
+                    : owned ? gear("equip") : town ? gear("buy", String.format(java.util.Locale.ROOT, "%,d", price)) : gear("town");
             // Step 4.7 (Evan, Dec 19): found and quest gear shows its rarity.
             String rarityName = offer.getString("rarity");
             var rarity = rarityName.isEmpty() ? null : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.parse(rarityName);

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 25,
+  "cost": 7,
+  "cooldown_ticks": 28,
   "damage": 5,
   "range": 16,
   "radius": 0,
@@ -22,7 +22,8 @@
     "width": 0.7,
     "pin": true,
     "reset_immunity": true,
-    "form_only": true
+    "form_only": true,
+    "technique": "pull"
   },
   "fx": {
     "preset": "arcaneguilds:sand_beast_full_quicksand",

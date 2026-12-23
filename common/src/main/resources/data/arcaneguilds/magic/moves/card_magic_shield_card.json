@@ -8,8 +8,8 @@
     "type": "charge",
     "windup_ticks": 20
   },
-  "cost": 10,
-  "cooldown_ticks": 19,
+  "cost": 6,
+  "cooldown_ticks": 20,
   "damage": 0,
   "range": 0,
   "radius": 1.6,
@@ -20,7 +20,7 @@
     "reflect": true
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:card_magic_shield_card",
     "seal": "card_magic"
   },
   "element": "fire",

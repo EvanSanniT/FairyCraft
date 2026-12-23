@@ -10,7 +10,7 @@
   "cost": 6,
   "cooldown_ticks": 24,
   "damage": 10,
-  "range": 12,
+  "range": 16,
   "radius": 3,
   "max_targets": 4,
   "behavior": {
@@ -22,7 +22,7 @@
     "clash_roar": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_roar",
+    "preset": "arcaneguilds:lightning_gods_judgment",
     "seal": "lightning",
     "tint": "#1B1528"
   },

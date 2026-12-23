@@ -1,0 +1,34 @@
+{
+  "title": "Ice-Make: Rampart",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "hits": 2,
+    "kind": "pillar_ring",
+    "pillar_count": 4,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:wall"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_rampart"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 7,
+  "damage": 0,
+  "cooldown_ticks": 26,
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 20
+  },
+  "shape": "wall",
+  "role": "defensive",
+  "range": 2,
+  "radius": 1.6,
+  "max_targets": 1
+}

@@ -103,6 +103,10 @@ public class BossTests {
         h.assertTrue(BossRules.reach(2) > BossRules.reach(0), "his reach grows with the phases");
         var inLine = standing(h, e, 0, 6);   // yaw 0 points along +z
         var aside = standing(h, e, 4, 6);
+        // Keep the chunks they stand in ticking, or the players never tick and stay spawn-safe.
+        var level = h.getLevel();
+        var chunks = java.util.stream.Stream.of(e, inLine, aside).map(x -> x.chunkPosition()).distinct()
+                .filter(c -> level.setChunkForced(c.x, c.z, true)).toList();
         float[] before = new float[2];
         // A new player can't be hurt until it has ticked 60 times, and on a busy CI server the test's chunks are
         // sometimes not entity-ticking yet (seen: "player ticks 0" after 100 ticks), so wait for real ticks.
@@ -131,6 +135,7 @@ public class BossTests {
                 e.discard();
                 cleanUp(h, Boss.PANTHER_CAPTAIN, inLine, aside);
                 Difficulty.release(server);
+                chunks.forEach(c -> level.setChunkForced(c.x, c.z, false));
             }
             h.succeed();
             });

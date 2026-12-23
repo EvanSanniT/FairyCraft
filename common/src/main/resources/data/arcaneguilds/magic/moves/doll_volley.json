@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_palm",
+    "preset": "arcaneguilds:doll_volley",
     "seal": "seith_magic"
   },
   "element": "dark",

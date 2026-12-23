@@ -126,7 +126,8 @@ public class Step312cTests {
         Casting.input(p, "travel");
         h.assertTrue(Exceeds.isCarrying(p), "Carried by Happy");
         var d = Casting.state(p);
-        var ironFist = MagicKits.def("arcaneguilds:fire_dragons_iron_fist");
+        // Phase 4 Part 6: Iron Fist now lunges, so a standing spell (Roar) checks casting while carried.
+        var ironFist = MagicKits.def("arcaneguilds:fire_dragons_roar");
         long cdBefore = d.readyAt(ironFist);
 
         Casting.castPoolForTest(p, ironFist);

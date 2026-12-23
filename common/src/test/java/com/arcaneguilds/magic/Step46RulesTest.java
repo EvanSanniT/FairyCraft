@@ -52,7 +52,9 @@ class Step46RulesTest {
 
     private static List<String> waveAPool(SchoolDef school) {
         return PoolLadder.laddered(school).stream()
-                .filter(id -> !MagicKits.def(id).behavior().flag("step412", false)).toList();
+                .filter(id -> !id.startsWith("arcaneguilds:pool_p8_"))
+                .filter(id -> !MagicKits.def(id).behavior().flag("step412", false))
+                .filter(id -> !MagicKits.def(id).behavior().flag("ladder_extra", false)).toList();
     }
 
     private static MagicData mage(int level, int prestige) {

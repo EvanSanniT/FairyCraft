@@ -58,6 +58,7 @@ final class MirrorDuel {
     private final List<Shot> shots = new ArrayList<>();
     private MoveDef aura;
     private long auraUntil;
+    private final int prestige;
 
     private record Cast(MoveDef move, long release, Vec3 aim) {}
     private record Shot(MoveDef move, Vec3 start, Vec3 end, double speed, long release) {}
@@ -71,6 +72,7 @@ final class MirrorDuel {
         var data = PlayerStore.INSTANCE.magic(student);
         reflecting = taught == null;
         school = reflecting ? data.school : taught;
+        prestige = reflecting ? data.prestige() : 0;
         MageRank current = data.rank();
         rank = !reflecting || current == MageRank.S ? current : MageRank.values()[current.ordinal() + 1];
         var config = Stats.config();
@@ -85,7 +87,7 @@ final class MirrorDuel {
         mana = maxMana();
         if (!reflecting) return;
         demon.getAttribute(Attributes.MAX_HEALTH).setBaseValue(
-                Stats.maxHealth(data.hasChosen(), points.get(Stat.HEALTH), Power.config(), config));
+                data.hasChosen() ? Stats.maxHealth(points::get, prestige, Power.config(), config) : 20);
         demon.setHealth(demon.getMaxHealth());
         demon.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(
                 4 * Stats.strengthMultiplier(points.get(Stat.STRENGTH), config));
@@ -421,7 +423,7 @@ final class MirrorDuel {
         var b = move.behavior();
         float role = school != null && MagicKits.role(school.id) == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1f;
         float damage = SlayerPassives.mirrorDamage(school, student, (float) move.damage()
-                * Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), Stats.config()) * role);
+                * Stats.spellMultiplier(points::get, 0, prestige, Stats.config()) * role);
         if (damage > 0) {
             if (!student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
             PowerUps.ateSpell(demon, school, student, move);
@@ -431,8 +433,7 @@ final class MirrorDuel {
         Casting.applyEffects(student, b.text("effects", ""), move.id());
         int slow = b.integer("slow_ticks", 0);
         if (slow > 0) {
-            student.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow,
-                    b.integer("slow_amp", 0)), demon);
+            SlowBreak.slow(student, slow, b.integer("slow_amp", 0), demon);
         }
         int burn = b.integer("burn_ticks", 0);
         if (burn > 0) student.igniteForTicks(burn);

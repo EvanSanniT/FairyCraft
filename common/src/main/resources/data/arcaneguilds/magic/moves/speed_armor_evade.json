@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 2
   },
-  "cost": 7,
-  "cooldown_ticks": 40,
+  "cost": 6,
+  "cooldown_ticks": 34,
   "damage": 0,
   "range": 6.5,
   "radius": 0,
@@ -24,7 +24,7 @@
     "lift": 0.2
   },
   "fx": {
-    "preset": "arcaneguilds:dodge_dash",
+    "preset": "arcaneguilds:speed_armor_evade",
     "seal": "sword_magic",
     "tint": "#E07A68"
   },

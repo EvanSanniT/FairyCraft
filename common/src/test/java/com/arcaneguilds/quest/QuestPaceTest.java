@@ -24,6 +24,19 @@ class QuestPaceTest {
         }
     }
 
+    /** Brad (Dec 21 2026): 100 J is 1 US dollar and a quest pays 200 to 500 dollars; the tutorial pays at its end. */
+    @Test
+    void everyQuestPaysTwoHundredToFiveHundredDollars() {
+        for (var q : CATALOG.quests().values()) {
+            if (CATALOG.chapter(q.chapter()).kind() == QuestCatalog.Kind.TUTORIAL) continue;
+            int pay = q.reward().jewel();
+            assertTrue(pay >= QuestRating.PAY_MIN && pay <= QuestRating.PAY_MAX, q.id() + " pays " + pay);
+        }
+        assertEquals(50_000, CATALOG.quests(CATALOG.chapter("how_it_works")).stream().mapToInt(q -> q.reward().jewel()).sum());
+        for (int rating = 0; rating <= QuestRating.MAX; rating++)
+            assertTrue(QuestRating.pay(rating) >= QuestRating.PAY_MIN && QuestRating.pay(rating) + 6_000 <= QuestRating.PAY_MAX);
+    }
+
     @Test
     void questGiversHaveDescriptiveTitles() {
         // Evan: bosses and NPCs get descriptive titles, never character names. A title is at least two words or a role.
@@ -172,14 +185,25 @@ class QuestPaceTest {
     void arcBossesUseDistinctVanillaBasesWithScaleAndTint() {
         var bossBases = new java.util.HashSet<String>();
         for (var c : CATALOG.story()) {
+            if ("tartaros".equals(c.id())) {      // step 4.15: its boss is the King already in the Cube
+                assertTrue(CATALOG.quest("tartaros/the_underworld_king").tasks().stream()
+                        .anyMatch(t -> t.type() == QuestCatalog.TaskType.GATE && "king".equals(t.target())));
+                continue;
+            }
             var bossTask = CATALOG.quests(c).stream()
                     .flatMap(q -> q.tasks().stream())
                     .filter(t -> t.role() == QuestCatalog.Role.BOSS)
                     .findFirst().orElseThrow(() -> new AssertionError(c.id() + " has no boss task"));
-            assertTrue(bossBases.add(bossTask.target()),
-                    c.id() + " reuses boss mob base " + bossTask.target());
+            assertTrue("arcaneguilds:story_mage".equals(bossTask.target())
+                            || "arcaneguilds:story_beast".equals(bossTask.target()),
+                    c.id() + " boss must use custom story entity, got " + bossTask.target());
+            assertTrue(!bossTask.look().isBlank(), c.id() + " boss must specify a custom look/model");
+            String key = bossTask.target() + ":" + bossTask.look();
+            assertTrue(bossBases.add(key),
+                    c.id() + " reuses boss look " + key);
             if ("hakobe".equals(c.id())) {
-                assertEquals("minecraft:ravager", bossTask.target(), "Hakobe Ape King keeps ravager");
+                assertEquals("arcaneguilds:story_beast", bossTask.target(), "Hakobe Ape King uses custom StoryBeast model");
+                assertEquals("hakobe_ape_king", bossTask.look(), "Hakobe Ape King uses hakobe_ape_king model");
             } else {
                 assertTrue(bossTask.scale() > 1.0, c.id() + " boss should be scaled up: " + bossTask.scale());
                 assertTrue(bossTask.tint() >= 0, c.id() + " boss should define a tint colour");
@@ -187,6 +211,6 @@ class QuestPaceTest {
             if ("battle_of_fairy_tail".equals(c.id()))
                 assertEquals("lightning", bossTask.fx(), "Lightning Heir should have visual-only lightning fx");
         }
-        assertEquals(11, bossBases.size(), "All 11 story arcs must have distinct boss bases");
+        assertEquals(14, bossBases.size(), "All 14 story arcs must have distinct boss looks/models");
     }
 }

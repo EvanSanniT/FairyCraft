@@ -1,0 +1,34 @@
+{
+  "title": "Tailwind Kick",
+  "school": "arcaneguilds:wind",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "knockback": 0.8,
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:dash",
+    "ladder_rank": "A",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#BAF6DD",
+    "preset": "arcaneguilds:pool_c_tailwind_kick"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 6,
+  "damage": 12,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1
+}

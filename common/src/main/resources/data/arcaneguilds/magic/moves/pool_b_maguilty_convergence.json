@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 21,
-  "damage": 10,
+  "cost": 7,
+  "cooldown_ticks": 40,
+  "damage": 15,
   "range": 24,
   "radius": 0,
   "max_targets": 3,
@@ -21,7 +21,8 @@
     "pierce": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "eisenwald/the_lullaby_awakens"
+    "scroll_quest": "eisenwald/the_lullaby_awakens",
+    "technique": "pull"
   },
   "fx": {
     "seal": "sensory_link",

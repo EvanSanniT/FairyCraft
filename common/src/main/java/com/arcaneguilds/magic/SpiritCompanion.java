@@ -135,6 +135,11 @@ public class SpiritCompanion extends PathfinderMob {
         entityData.set(COPIED_TINT, rgb);
     }
 
+    /** The mage this spirit fights for. */
+    public java.util.UUID ownerId() {
+        return ownerId;
+    }
+
     void setOwner(net.minecraft.server.level.ServerPlayer owner) {
         ownerId = owner.getUUID();
         entityData.set(OWNER, owner.getId());
@@ -142,9 +147,7 @@ public class SpiritCompanion extends PathfinderMob {
 
     /** The key's spirit name used by the looks: {@code key_canis_minor} is Plue. */
     public static String spirit(String key) {
-        String slug = key.substring(key.indexOf(':') + 1);
-        if (slug.startsWith("key_")) slug = slug.substring(4);
-        return slug.equals("canis_minor") ? "plue" : slug;
+        return SpiritCompanions.spirit(key);
     }
 
     @Override

@@ -1,0 +1,35 @@
+{
+  "title": "Ice-Make: Diamond Cage",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "resistance:24:2",
+    "kind": "lane_cut",
+    "pin_ticks": 24,
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:strike"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_diamond_cage"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 1,
+  "cost": 4,
+  "damage": 30,
+  "cooldown_ticks": 120,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "windup_ticks": 2
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Ashfall",
+  "school": "arcaneguilds:fire",
+  "element": "earth",
+  "damage_type": "magic",
+  "behavior": {
+    "effects": "blindness:30:0",
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:rain",
+    "wave_interval_ticks": 8,
+    "waves": 3,
+    "ladder_rank": "A",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "fire",
+    "tint": "#A39C96",
+    "preset": "arcaneguilds:pool_c_ashfall"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 2,
+  "cost": 4,
+  "damage": 11,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "rain",
+  "role": "aoe",
+  "range": 14,
+  "radius": 3,
+  "max_targets": 5
+}

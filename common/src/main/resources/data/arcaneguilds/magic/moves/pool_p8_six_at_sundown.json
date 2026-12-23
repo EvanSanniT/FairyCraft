@@ -1,0 +1,37 @@
+{
+  "title": "Six at Sundown",
+  "school": "arcaneguilds:guns_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "half_angle_deg": 36,
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:cone",
+    "technique": "sundown"
+  },
+  "fx": {
+    "seal": "guns_magic",
+    "tint": "#F3C982",
+    "preset": "arcaneguilds:pool_p8_six_at_sundown"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "slot": 2,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 13
+  },
+  "shape": "cone",
+  "role": "aoe",
+  "range": 22,
+  "radius": 2,
+  "max_targets": 6
+}

@@ -197,17 +197,13 @@ public final class Step215Shapes {
 
     /** Target Lock: a slim blue round wrapped in two turning lock rings. */
     public static void targetLockShot(FxTarget out, Frame fr, double z, double age, int rgb, int light) {
-        fr.at(0, 0, z, A);
-        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.09, .09, .55);
-        cel(out, Primitives.lance(1, 1, 6, .2), Materials.GUN, rgb, light, 1f);
+        MoveShapes.tracer(out, fr, 0, 0, z, 1, rgb, light);
         FxMesh ring = Primitives.ring(1, .07, 16, 4);
         for (int i = 0; i < 2; i++) {
             fr.at(0, 0, z - .25 - i * .35, B);
-            POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * (i == 0 ? .6 : -.6)).scale(.22 + i * .08);
+            POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * (i == 0 ? .6 : -.6)).scale(.36 + i * .14);
             glow(ring, .8f - i * .25f, lighten(rgb, .3), out);
         }
-        fr.dir(0, 0, 1, D);
-        tail(out, A, D, Math.min(z, 3), .12, rgb, .6f);
     }
 
     /** Pierce Shot: a long tracer from the muzzle, a spinning round at its head and muzzle rings. */
@@ -232,36 +228,47 @@ public final class Step215Shapes {
 
     /** Quick Draw: two rounds side by side, one from each revolver. */
     public static void quickDraw(FxTarget out, Frame fr, double z, double age, int rgb, int light) {
-        FxMesh round = Primitives.lance(1, 1, 5, .2);
         for (int s = -1; s <= 1; s += 2) {
-            double lag = s > 0 ? .45 : 0;
-            fr.at(s * .2, 0, z - lag, A);
-            POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.08, .08, .4);
-            cel(out, round, Materials.GUN, rgb, light, 1f);
-            POSE.scale(.16, .16, .5);
-            glow(round, .45f, lighten(rgb, .4), out);
-            fr.dir(0, 0, 1, D);
-            tail(out, A, D, Math.min(z, 2.2), .1, rgb, .7f);
+            MoveShapes.tracer(out, fr, s * .32, 0, Math.max(0, z - (s > 0 ? .9 : 0)), .85, rgb, light);
+        }
+    }
+
+    /** Fan Shot (Weapon Art): three tracers side by side, the middle one leading. */
+    public static void fanShot(FxTarget out, Frame fr, double z, int rgb, int light) {
+        for (int i = -1; i <= 1; i++)
+            MoveShapes.tracer(out, fr, i * .5, 0, Math.max(0, z - Math.abs(i) * .8), .8, rgb, light);
+    }
+
+    /** Charged Shot (Weapon Art): one heavy round with rings of pressed air sliding back along it. */
+    public static void chargedShot(FxTarget out, Frame fr, double z, double age, int rgb, int light) {
+        MoveShapes.tracer(out, fr, 0, 0, z, 1.5, rgb, light);
+        FxMesh ring = Primitives.ring(1, .08, 18, 4);
+        for (int i = 0; i < 3; i++) {
+            double back = i * .8 + (age * .25) % .8;
+            if (back > z) break;
+            fr.at(0, 0, z - back, B);
+            POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.35 + back * .3);
+            glow(ring, (float) (.85 - back * .3), lighten(rgb, .4), out);
         }
     }
 
     /** Ricochet: a round with a zig-zag spark trail behind it, the bounce it is about to make. */
     public static void ricochet(FxTarget out, Frame fr, double z, double age, int rgb, int light) {
         fr.at(0, 0, z, A);
-        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .7).scale(.09, .09, .45);
+        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .7).scale(.15, .15, .65);
         cel(out, Primitives.lance(1, 1, 5, .2), Materials.GUN, rgb, light, 1f);
-        double back = Math.min(z, 3);
+        double back = Math.min(z, 5);
         for (int i = 0; i < 5; i++) {
             double z0 = z - back * i / 5, z1 = z - back * (i + 1) / 5;
-            double s0 = (i % 2 == 0 ? 1 : -1) * .22 * (i == 0 ? 0 : 1), s1 = (i % 2 == 0 ? -1 : 1) * .22;
+            double s0 = (i % 2 == 0 ? 1 : -1) * .42 * (i == 0 ? 0 : 1), s1 = (i % 2 == 0 ? -1 : 1) * .42;
             fr.at(s0, s0 * .5, z0, B);
             fr.at(s1, s1 * .5, z1, C);
             float a = .8f * (1 - i / 5f);
-            Trails.beam(B[0], B[1], B[2], C[0], C[1], C[2], .06, Materials.argb(a, lighten(rgb, .3)), out.glow());
+            Trails.beam(B[0], B[1], B[2], C[0], C[1], C[2], .16, Materials.argb(a, lighten(rgb, .3)), out.glow());
         }
         fr.at(0, 0, z + .1, B);
-        POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.16);
-        glow(Primitives.sphere(1, 0), .6f, 0xFFF7D6, out);
+        POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.26);
+        glow(Primitives.sphere(1, 0), .7f, 0xFFF7D6, out);
     }
 
     // ==== Card Magic: The Lovers and the Lightning Card ====

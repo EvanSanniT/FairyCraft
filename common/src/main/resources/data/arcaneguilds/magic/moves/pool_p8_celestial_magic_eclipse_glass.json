@@ -1,0 +1,39 @@
+{
+  "title": "Celestial Magic: Eclipse Glass",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "ally_radius": 5,
+    "duration_ticks": 46,
+    "projectile_cut": 0.5,
+    "scroll_chest": "temple_chest",
+    "self_effects": "absorption:46:0",
+    "spell_cut": 0.35,
+    "type": "arcaneguilds:aura",
+    "technique": "eclipse_glass"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_celestial_magic_eclipse_glass"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 2,
+  "cost": 3,
+  "damage": 0,
+  "cooldown_ticks": 32,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

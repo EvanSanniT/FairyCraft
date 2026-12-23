@@ -8,10 +8,10 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 13,
+  "cooldown_ticks": 12,
   "damage": 4,
-  "range": 18,
+  "range": 16,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
@@ -24,7 +24,8 @@
     "slow_ticks": 20,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "sanctuary"
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_totem_interpose",

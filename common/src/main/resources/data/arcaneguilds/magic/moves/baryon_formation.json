@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:victory_formation",
+    "preset": "arcaneguilds:baryon_formation",
     "seal": "seith_magic"
   },
   "element": "dark",

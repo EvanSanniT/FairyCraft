@@ -4,6 +4,7 @@ import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.arcaneguilds.world.SlowBuild;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -72,11 +73,15 @@ public final class Tartaros {
     /** The floor each player was last seen on (not saved: a fresh title after a restart is fine). */
     private static final java.util.Map<java.util.UUID, Integer> FLOOR = new java.util.HashMap<>();
 
+    /** Once the server has settled after starting, the copies of the Cube are raised before anyone asks for one. */
+    private static final int PREPARE_AT = 205;
+
     /** Catches players who fall off the ledge or bridge, and names each floor of the Cube as players reach it. */
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 10 != 5) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
+        if (SlowBuild.BEFOREHAND && server.getTickCount() == PREPARE_AT) prepare(level);
         for (ServerPlayer p : java.util.List.copyOf(level.players())) {
             if (!p.isSpectator() && !p.isCreative() && p.getY() < TartarosRules.RESCUE_Y) rescue(p);
             int floor = floorOf(server, p);
@@ -225,37 +230,64 @@ public final class Tartaros {
 
     // ---- builds ----
 
+    /** The version of the builds the server's data packs hold. */
+    private static int wanted(MinecraftServer server) {
+        return TartarosBuilds.BUILDS.layout(server).version();
+    }
+
+    private static BlockPos offset(int instance) {
+        return new BlockPos(CubeRunRules.offsetX(instance), 0, 0);
+    }
+
+    /** Whether a copy of the Cube stands and is up to date, so going in costs nothing. */
+    public static boolean built(MinecraftServer server, int instance) {
+        var data = Data.get(server);
+        return (instance == 0 ? data.buildsVersion : data.runBuilds[instance]) >= wanted(server);
+    }
+
+    private static void setBuilt(MinecraftServer server, int instance, int version) {
+        var data = Data.get(server);
+        if (instance == 0) data.buildsVersion = version;
+        else data.runBuilds[instance] = version;
+        data.setDirty();
+    }
+
+    /** Raises every copy of the Cube that is missing or out of date and empty, a little each tick. Returns how many. */
+    public static int prepare(ServerLevel level) {
+        MinecraftServer server = level.getServer();
+        if (TartarosBuilds.BUILDS.layout(server).pieces().isEmpty()) return 0;
+        boolean[] busy = CubeRuns.busy(level);
+        busy[0] = level.players().stream().anyMatch(p -> instanceOf(p) == 0);
+        int n = 0;
+        for (int k = 0; k <= CubeRunRules.MAX_RUNS; k++) {
+            if (built(server, k) || busy[k]) continue;
+            int copy = k;
+            SlowBuild.queue(level, TartarosBuilds.BUILDS, offset(k), () -> setBuilt(server, copy, wanted(server)));
+            n++;
+        }
+        return n;
+    }
+
     /** Places the Cube if it isn't there or the layout's version is newer. Returns templates placed. */
     public static int ensureBuilds(ServerLevel level) {
         return ensureBuilds(level, 0);
     }
 
-    /** Places a copy of the Cube for a party's run if it isn't there or is out of date. Returns templates placed. */
+    /**
+     * Places a copy of the Cube (0 is the shared one) if it isn't there or is out of date. Returns templates placed.
+     * {@link #prepare} normally has it standing already; if not, this stops the server while the rest goes up.
+     */
     public static int ensureBuilds(ServerLevel level, int instance) {
-        if (instance > 0) {
-            var data = Data.get(level.getServer());
-            int want = TartarosBuilds.BUILDS.layout(level.getServer()).version();
-            BlockPos at = arrival(instance);
-            if (data.runBuilds[instance] >= want && !level.getBlockState(at.below()).isAir()) return 0;
-            int n = TartarosBuilds.BUILDS.placeAll(level, new BlockPos(CubeRunRules.offsetX(instance), 0, 0));
-            if (n == 0)
-                for (int dx = -3; dx <= 3; dx++)
-                    for (int dz = -3; dz <= 3; dz++)
-                        level.setBlockAndUpdate(at.offset(dx, -1, dz), Blocks.BLACKSTONE.defaultBlockState());
-            data.runBuilds[instance] = want;
-            data.setDirty();
-            return n;
-        }
-        var data = Data.get(level.getServer());
-        int want = TartarosBuilds.BUILDS.layout(level.getServer()).version();
-        if (data.buildsVersion >= want && !level.getBlockState(ARRIVAL.below()).isAir()) return 0;
-        int n = TartarosBuilds.BUILDS.placeAll(level);
+        MinecraftServer server = level.getServer();
+        BlockPos floor = arrival(instance).below();
+        if (built(server, instance) && !level.getBlockState(floor).isAir()) return 0;
+        if (SlowBuild.finishNow(level, TartarosBuilds.BUILDS, offset(instance))) return TartarosBuilds.BUILDS.layout(server).pieces().size();
+        int n = TartarosBuilds.BUILDS.placeAll(level, offset(instance));
         if (n == 0) // templates missing: at least a ledge to stand on
             for (int dx = -3; dx <= 3; dx++)
                 for (int dz = -3; dz <= 3; dz++)
-                    level.setBlockAndUpdate(ARRIVAL.offset(dx, -1, dz), Blocks.BLACKSTONE.defaultBlockState());
-        data.buildsVersion = want;
-        data.setDirty();
+                    level.setBlockAndUpdate(floor.offset(dx, 0, dz), Blocks.BLACKSTONE.defaultBlockState());
+        setBuilt(server, instance, wanted(server));
         return n;
     }
 
@@ -290,11 +322,13 @@ public final class Tartaros {
                 .then(Commands.literal("rebuild").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().getLevel(LEVEL);
                     if (level == null) return 0;
-                    int n = TartarosBuilds.BUILDS.placeAll(level);
                     var data = Data.get(level.getServer());
-                    java.util.Arrays.fill(data.runBuilds, 0);       // the party copies are re-placed when next claimed
+                    data.buildsVersion = 0;
+                    java.util.Arrays.fill(data.runBuilds, 0);
                     data.setDirty();
-                    c.getSource().sendSuccess(() -> Component.literal("Tartaros builds re-placed (" + n + " pieces). Party copies refresh on their next run."), true);
+                    int n = prepare(level);
+                    c.getSource().sendSuccess(() -> Component.literal("Raising " + n + " copies of the Cube again in the background. "
+                            + "A copy with players in it is redone when it is next opened."), true);
                     return 1;
                 }))
                 .then(CubeRuns.runCommand())
@@ -328,7 +362,7 @@ public final class Tartaros {
         return all.size();
     }
 
-    private static int[] floorHeights(MinecraftServer server) {
+    static int[] floorHeights(MinecraftServer server) {
         int[] ys = new int[TartarosRules.FLOOR_NAMES.size()];
         for (int i = 0; i < ys.length; i++) {
             BlockPos f = TartarosBuilds.BUILDS.layout(server).spot("floor_" + i);
@@ -337,20 +371,31 @@ public final class Tartaros {
         return ys;
     }
 
+    /**
+     * {@code /tartaros enter} (Brad, Dec 21: going in should wake the bosses): starts a run, so the party climbs its own
+     * copy and the first boss rises 3 s after it steps into the Gate Hall ({@link CubeClimb}). Someone already on a run
+     * goes back to it. Only when every copy is taken does it fall back to the shared Cube and its walk-in keepers.
+     */
     static int tryEnter(ServerPlayer p) {
         String no = refusal(p);
         if (no != null) {
             p.sendSystemMessage(Component.literal(no));
             return 0;
         }
-        return enter(p) ? 1 : 0;
+        if (CubeRuns.runOf(p.getUUID()) != null) return CubeRuns.rejoin(p) ? 1 : 0;
+        ServerLevel level = p.server.getLevel(LEVEL);
+        if (level != null && !CubeRuns.hasRoom(level)) {
+            p.sendSystemMessage(Component.literal(CubeRunRules.SHARED_FALLBACK).withStyle(s -> s.withColor(EMBER)));
+            return enter(p) ? 1 : 0;
+        }
+        return CubeRuns.start(p) >= 0 ? 1 : 0;
     }
 
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
         c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
-                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter (the shared Cube) or /tartaros run "
-                + "(a private copy for your party); /tartaros leave brings you back."),
+                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter (or /tartaros run): your party climbs its own copy of the Cube, "
+                + "a boss on every floor. /tartaros leave brings you back."),
                 false);
         return 1;
     }

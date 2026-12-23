@@ -1,0 +1,49 @@
+{
+  "id": "first_face_canyon",
+  "title": "First Face Canyon",
+  "structure": "arcaneguilds:story/first_face_canyon",
+  "version": 5,
+  "time_of_day": 18000,
+  "player_spawn": [
+    41,
+    7,
+    58
+  ],
+  "boss_spawn": [
+    54,
+    7,
+    38
+  ],
+  "minion_spawns": [
+    [
+      60,
+      7,
+      39
+    ],
+    [
+      50,
+      7,
+      33
+    ],
+    [
+      50,
+      7,
+      38
+    ],
+    [
+      44,
+      7,
+      36
+    ],
+    [
+      59,
+      7,
+      46
+    ],
+    [
+      47,
+      7,
+      44
+    ]
+  ]
+}

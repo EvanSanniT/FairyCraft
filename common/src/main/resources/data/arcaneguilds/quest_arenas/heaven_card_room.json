@@ -1,0 +1,49 @@
+{
+  "id": "heaven_card_room",
+  "title": "Tower Card Chamber",
+  "structure": "arcaneguilds:story/heaven_card_room",
+  "version": 5,
+  "time_of_day": 18000,
+  "player_spawn": [
+    59,
+    7,
+    46
+  ],
+  "boss_spawn": [
+    41,
+    7,
+    50
+  ],
+  "minion_spawns": [
+    [
+      50,
+      7,
+      45
+    ],
+    [
+      44,
+      7,
+      44
+    ],
+    [
+      50,
+      7,
+      51
+    ],
+    [
+      42,
+      7,
+      56
+    ],
+    [
+      39,
+      7,
+      46
+    ],
+    [
+      47,
+      7,
+      56
+    ]
+  ]
+}

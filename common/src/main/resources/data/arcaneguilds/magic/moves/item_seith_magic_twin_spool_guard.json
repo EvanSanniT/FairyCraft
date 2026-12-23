@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 11,
+  "cooldown_ticks": 14,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1",
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "fortify"
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_twin_spool_guard",

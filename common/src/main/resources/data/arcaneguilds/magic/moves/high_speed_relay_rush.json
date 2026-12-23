@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_palm",
+    "preset": "arcaneguilds:high_speed_relay_rush",
     "seal": "high_speed"
   },
   "element": "speed",

@@ -1,0 +1,49 @@
+{
+  "id": "tenrou_beach",
+  "title": "Tenrou Island Beach",
+  "structure": "arcaneguilds:story/tenrou_beach",
+  "version": 5,
+  "time_of_day": 12500,
+  "player_spawn": [
+    59,
+    7,
+    47
+  ],
+  "boss_spawn": [
+    35,
+    8,
+    46
+  ],
+  "minion_spawns": [
+    [
+      31,
+      11,
+      40
+    ],
+    [
+      29,
+      8,
+      45
+    ],
+    [
+      30,
+      5,
+      50
+    ],
+    [
+      43,
+      9,
+      42
+    ],
+    [
+      41,
+      12,
+      37
+    ],
+    [
+      36,
+      11,
+      38
+    ]
+  ]
+}

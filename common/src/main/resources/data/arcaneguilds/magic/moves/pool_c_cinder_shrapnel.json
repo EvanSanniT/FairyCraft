@@ -1,0 +1,36 @@
+{
+  "title": "Cinder Shrapnel",
+  "school": "arcaneguilds:fire",
+  "element": "earth",
+  "damage_type": "magic",
+  "behavior": {
+    "per_tick_fx": true,
+    "projectile_blast_radius": 2.5,
+    "scroll_chest": "common_chest",
+    "speed": 1.9,
+    "type": "arcaneguilds:projectile",
+    "ladder_rank": "C",
+    "ladder_extra": true
+  },
+  "fx": {
+    "seal": "fire",
+    "tint": "#8A5A44",
+    "preset": "arcaneguilds:pool_c_cinder_shrapnel"
+  },
+  "source": {
+    "canon": false
+  },
+  "slot": 1,
+  "cost": 5,
+  "damage": 11,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1
+}

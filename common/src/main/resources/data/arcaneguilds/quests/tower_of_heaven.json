@@ -3,97 +3,296 @@
   "kind": "story",
   "order": 7,
   "rating": 75,
-  "requires": ["loke"],
+  "requires": [
+    "loke"
+  ],
   "summary": "Old ghosts strike at a seaside resort and drag friends away to a tower built of lacrima, while the Council aims Etherion from above.",
   "quests": [
     {
-      "id": "raid_at_the_resort", "title": "Raid at the Resort", "giver": "resort_captive", "turn_in": "resort_captive",
+      "id": "raid_at_the_resort",
+      "title": "Raid at the Resort",
+      "giver": "resort_captive",
+      "turn_in": "resort_captive",
       "summary": "Break up the masked raiders seizing prisoners along the resort shore.",
       "start": "Masked mages swept the pier and grabbed everyone who fought back! Help clear the walkway!",
       "done": "They took our friend to the sea tower. There's a boat hidden beyond the cove—let's go!",
-      "x": 0, "y": 1, "size": 1,
-      "tasks": [{"type": "reach", "target": "akane_resort_pier", "text": "Reach the resort pier"},
-                {"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Tower Kidnapper", "at": "akane_resort_pier",
-                 "text": "Drive off the resort raiders"}],
-      "rewards": {"jewel": 640}
+      "x": 0,
+      "y": 1,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "akane_resort_pier",
+          "text": "Reach the resort pier"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 4,
+          "name": "Tower Kidnapper",
+          "at": "akane_resort_pier",
+          "text": "Drive off the resort raiders",
+          "look": "tower_warden",
+          "extra": "hood,shoulder"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000
+      }
     },
     {
-      "id": "cells_of_the_tower", "title": "Cells of the Tower", "giver": "resort_captive", "turn_in": "resort_captive",
-      "requires": ["raid_at_the_resort"],
+      "id": "cells_of_the_tower",
+      "title": "Cells of the Tower",
+      "giver": "resort_captive",
+      "turn_in": "resort_captive",
+      "requires": [
+        "raid_at_the_resort"
+      ],
       "summary": "Slip through the tower's dungeon cells and fight past the guards watching the stairwell.",
       "start": "Keep close to the stone arches—once we clear the cellblock we can climb toward the card hall.",
       "done": "We're out of the cells. Wait—watch out above the chandelier!",
-      "x": 1, "y": 0, "size": 1,
-      "tasks": [{"type": "reach", "target": "heaven_tower_cells", "text": "Enter the tower cellblock"},
-                {"type": "defeat", "target": "minecraft:skeleton", "count": 5, "name": "Tower Warden", "at": "heaven_tower_cells",
-                 "text": "Defeat the cellblock wardens"}],
-      "rewards": {"jewel": 680, "cache": "rare"}
+      "x": 1,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "heaven_tower_cells",
+          "text": "Enter the tower cellblock"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 5,
+          "name": "Tower Warden",
+          "at": "heaven_tower_cells",
+          "text": "Defeat the cellblock wardens",
+          "look": "tower_warden",
+          "extra": "shoulder"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000,
+        "cache": "rare"
+      }
     },
     {
-      "id": "the_card_room_trap", "title": "The Card Room Trap", "giver": "resort_captive", "turn_in": "resort_captive",
-      "requires": ["cells_of_the_tower"],
+      "id": "the_card_room_trap",
+      "title": "The Card Room Trap",
+      "giver": "resort_captive",
+      "turn_in": "resort_captive",
+      "requires": [
+        "cells_of_the_tower"
+      ],
       "summary": "Spring free from the ambush in the gilded hall and defeat the owl-shaped assassin.",
       "start": "That mechanical owl swooped right through the curtains—don't let it pin you down!",
       "done": "One of the tower's three ravens down. Two still guard the upper stairs.",
-      "x": 2, "y": 1, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Owl Automaton", "role": "miniboss",
-                 "at": "heaven_card_room", "text": "Defeat the Owl Automaton"}],
-      "rewards": {"jewel": 740, "cache": "rare"}
+      "x": 2,
+      "y": 1,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Owl Automaton",
+          "role": "miniboss",
+          "at": "heaven_card_room",
+          "text": "Defeat the Owl Automaton",
+          "look": "owl_automaton",
+          "extra": "wings,shoulder",
+          "style": "wind"
+        }
+      ],
+      "rewards": {
+        "jewel": 30000,
+        "cache": "rare"
+      }
     },
     {
-      "id": "blades_in_the_stairwell", "title": "Blades in the Stairwell", "giver": "resort_captive", "turn_in": "resort_captive",
-      "requires": ["the_card_room_trap"],
+      "id": "blades_in_the_stairwell",
+      "title": "Blades in the Stairwell",
+      "giver": "resort_captive",
+      "turn_in": "resort_captive",
+      "requires": [
+        "the_card_room_trap"
+      ],
       "summary": "Best the swift blade assassin cutting off the spiral stairwell.",
       "start": "He vanishes between shadows! Watch the corners and strike when he stops.",
       "done": "The upper gallery is clear—except for a ringing sound shaking the stone.",
-      "x": 3, "y": 0, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "Blade Assassin", "role": "miniboss",
-                 "at": "heaven_stairwell", "text": "Defeat the Blade Assassin"}],
-      "rewards": {"jewel": 760}
+      "x": 3,
+      "y": 0,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Blade Assassin",
+          "role": "miniboss",
+          "at": "heaven_stairwell",
+          "text": "Defeat the Blade Assassin",
+          "look": "blade_assassin",
+          "extra": "cape,sword",
+          "style": "sword"
+        }
+      ],
+      "rewards": {
+        "jewel": 30000
+      }
     },
     {
-      "id": "song_of_the_keep", "title": "Song of the Keep", "giver": "resort_captive", "turn_in": "council_watcher",
-      "requires": ["blades_in_the_stairwell"],
+      "id": "song_of_the_keep",
+      "title": "Song of the Keep",
+      "giver": "resort_captive",
+      "turn_in": "council_watcher",
+      "requires": [
+        "blades_in_the_stairwell"
+      ],
       "summary": "Silence the Rock Siren holding the keep's high landing before the Council fires.",
       "start": "Her voice bends magic right off the stone walls! Break her chord and reach the Council Watcher!",
       "done": "No time to catch your breath—the Council has already approved Etherion. Look at the sky!",
-      "x": 4, "y": 1, "size": 2,
-      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Rock Siren", "role": "miniboss",
-                 "at": "heaven_keep_landing", "text": "Defeat the Rock Siren"},
-                {"type": "talk", "target": "council_watcher", "text": "Speak to the Council Watcher"}],
-      "rewards": {"jewel": 800, "cache": "rare"}
+      "x": 4,
+      "y": 1,
+      "size": 2,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "Rock Siren",
+          "role": "miniboss",
+          "at": "heaven_keep_landing",
+          "text": "Defeat the Rock Siren",
+          "look": "rock_siren",
+          "extra": "cape,staff",
+          "style": "earth"
+        },
+        {
+          "type": "talk",
+          "target": "council_watcher",
+          "text": "Speak to the Council Watcher"
+        }
+      ],
+      "rewards": {
+        "jewel": 30500,
+        "cache": "rare"
+      }
     },
     {
-      "id": "etherion_countdown", "title": "Etherion Countdown", "giver": "council_watcher", "turn_in": "council_watcher",
-      "requires": ["song_of_the_keep"],
+      "id": "etherion_countdown",
+      "title": "Etherion Countdown",
+      "giver": "council_watcher",
+      "turn_in": "council_watcher",
+      "requires": [
+        "song_of_the_keep"
+      ],
       "summary": "Reach the sky-bridge before the crystal beam strikes and destabilize the tower's barrier.",
       "start": "The tower isn't stone—it's giant lacrima built to drink Etherion whole! Race to the top and break its seal!",
       "done": "The blast already hit, and the lacrima absorbed it! He's waiting on the altar!",
-      "x": 5, "y": 0, "size": 1,
-      "tasks": [{"type": "reach", "target": "heaven_tower_summit", "text": "Reach the summit altar"},
-                {"type": "hit", "count": 15, "text": "Strike the lacrima seal (15 spell hits)"}],
-      "rewards": {"jewel": 780}
+      "x": 5,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "heaven_tower_summit",
+          "text": "Reach the summit altar"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "The Tower's Holy Mage",
+          "role": "miniboss",
+          "at": "heaven_tower_summit",
+          "scale": 1.25,
+          "tint": "FDE68A",
+          "style": "holy",
+          "text": "Defeat The Tower's Holy Mage",
+          "look": "towers_holy_mage",
+          "extra": "cape,halo"
+        },
+        {
+          "type": "hit",
+          "count": 15,
+          "text": "Strike the lacrima seal (15 spell hits)"
+        }
+      ],
+      "rewards": {
+        "jewel": 31500
+      }
     },
     {
-      "id": "the_towers_holy_mage", "title": "The Tower's Holy Mage", "giver": "council_watcher", "turn_in": "council_watcher",
-      "requires": ["etherion_countdown"],
+      "id": "the_towers_holy_mage",
+      "title": "The Tower's Holy Mage",
+      "giver": "council_watcher",
+      "turn_in": "council_watcher",
+      "requires": [
+        "etherion_countdown"
+      ],
       "summary": "Defeat the tower's self-proclaimed holy mage before the unstable crystal tears apart the sea.",
       "start": "Stop him before the ritual drains the tower dry!",
       "done": "The core is breaking apart—get down to the boats before the waves swallow the tower!",
-      "x": 6, "y": 1, "size": 3,
-      "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "The Tower's Holy Mage", "role": "boss",
-                 "scale": 1.35, "tint": "E6B0FF", "at": "heaven_tower_summit", "text": "Defeat The Tower's Holy Mage"}],
-      "rewards": {"jewel": 1150, "cache": "epic", "item_satchel": "epic", "scrolls": ["pool"]}
+      "x": 6,
+      "y": 1,
+      "size": 3,
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "name": "The Tower's Holy Mage",
+          "role": "boss",
+          "scale": 1.35,
+          "tint": "E6B0FF",
+          "at": "heaven_tower_summit",
+          "text": "Defeat The Tower's Holy Mage",
+          "look": "towers_holy_mage",
+          "extra": "cape,halo",
+          "style": "holy"
+        }
+      ],
+      "rewards": {
+        "jewel": 36500,
+        "cache": "epic",
+        "item_satchel": "epic",
+        "scrolls": [
+          "pool"
+        ]
+      }
     },
     {
-      "id": "home_from_the_sea", "title": "Home from the Sea", "giver": "council_watcher", "turn_in": "resort_captive",
-      "requires": ["the_towers_holy_mage"],
+      "id": "home_from_the_sea",
+      "title": "Home from the Sea",
+      "giver": "council_watcher",
+      "turn_in": "resort_captive",
+      "requires": [
+        "the_towers_holy_mage"
+      ],
       "summary": "Regroup with the freed captives on the shoreline and sail back to Magnolia.",
       "start": "The Council's ships are pulling back. Go find your friend down at the shoreline.",
       "done": "Everyone made it off the tower alive. I never thought I'd see a calm sea again.",
-      "x": 7, "y": 0, "size": 1,
-      "tasks": [{"type": "talk", "target": "resort_captive", "text": "Reunite with the Tower Captive"}],
-      "rewards": {"jewel": 850, "title": "Tower Survivor", "flags": ["arc_tower_of_heaven_done"], "cosmetics": ["outfit_tower_monk"]}
+      "x": 7,
+      "y": 0,
+      "size": 1,
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "resort_captive",
+          "text": "Reunite with the Tower Captive"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000,
+        "title": "Tower Survivor",
+        "flags": [
+          "arc_tower_of_heaven_done"
+        ],
+        "cosmetics": [
+          "outfit_tower_monk"
+        ]
+      }
     }
   ]
 }

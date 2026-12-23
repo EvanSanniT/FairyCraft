@@ -15,13 +15,14 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:dash",
-    "width": 0.75,
-    "stop_offset": 0.9,
-    "knockback": 0.5,
-    "launch_y": 0.15
+    "width": 0.9,
+    "stop_offset": 1.0,
+    "knockback": 1.3,
+    "launch_y": 0.45,
+    "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:fire_dragons_sword_horn",
     "seal": "fire",
     "tint": "#FF7544"
   },

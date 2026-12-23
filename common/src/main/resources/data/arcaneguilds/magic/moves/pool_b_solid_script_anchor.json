@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
+  "cost": 11,
+  "cooldown_ticks": 15,
   "damage": 14,
   "range": 16,
   "radius": 0,
@@ -21,14 +21,15 @@
     "knockback": 0.4,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "technique": "ground"
   },
   "fx": {
     "seal": "solid_script",
     "tint": "#FFB957",
     "preset": "arcaneguilds:pool_b_solid_script_anchor"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": false

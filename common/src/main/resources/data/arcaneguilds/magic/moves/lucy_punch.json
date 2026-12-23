@@ -19,10 +19,10 @@
     "width": 0.5
   },
   "fx": {
-    "preset": "arcaneguilds:wind_edge",
+    "preset": "arcaneguilds:lucy_punch",
     "seal": "celestial_spirit"
   },
-  "element": "light",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Lucy Heartfilia",

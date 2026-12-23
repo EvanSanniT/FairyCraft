@@ -22,10 +22,10 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:solid_script_bullet",
     "seal": "solid_script"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "character": "Levy McGarden",

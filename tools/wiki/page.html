@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FairyCraft player wiki</title>
+<meta name="claude:search" content="A player wiki and handbook for the FairyCraft Minecraft modpack. Look up every school of magic and its spells, quests, armour, recipes and chat commands, or read the beginner guide. A red header with search, a side menu, and a wall of coloured pixel-art tiles for the schools.">
+<meta name="description" content="How to play FairyCraft: every school of magic, spell, quest, armour set and command.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="wiki.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#home">FairyCraft wiki</a>
+  <div class="find">
+    <input id="search" type="search" placeholder="Search spells, quests, commands" aria-label="Search the wiki" autocomplete="off">
+    <div id="results" hidden></div>
+  </div>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Pages</button>
+</header>
+<div class="shell">
+<nav id="nav" aria-label="Pages">{{nav}}</nav>
+<main>
+{{pages}}
+</main>
+</div>
+<footer>Made from the game's own files, so the numbers match what you play. FairyCraft is a fan project and is not connected to the makers of Fairy Tail or Minecraft.</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

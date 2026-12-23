@@ -34,16 +34,25 @@ class WarpRulesTest {
     }
 
     @Test
-    void fightsAndCooldownsBlockEveryone() {
+    void fightsAndSpamBlockEveryone() {
         assertTrue(WarpRules.edolas(false, true, true, null, false, 40, 0).contains("fight (2s)"));
-        assertTrue(WarpRules.edolas(false, true, false, null, false, 0, 21).contains("recharging (2s)"));
+        assertTrue(WarpRules.edolas(false, true, false, null, false, 0, 21).contains("Too many warps. Try again in 2s"));
         assertTrue(WarpRules.edolas(false, true, false, null, true, 0, 0).contains("on your way"));
         assertNull(WarpRules.edolas(false, true, false, null, false, -5, -1), "expired timers don't count");
     }
 
     @Test
+    void spawnWorksWhereItShould() {
+        assertNull(WarpRules.spawn(true, false, false, 0, 0));
+        assertEquals(WarpRules.NO_SPAWN_HERE, WarpRules.spawn(false, false, false, 0, 0));
+        assertEquals(WarpRules.PRACTICING, WarpRules.spawn(true, true, false, 0, 0));
+        assertTrue(WarpRules.spawn(true, false, false, 40, 0).contains("fight (2s)"));
+        assertTrue(WarpRules.spawn(true, false, false, 0, 21).contains("Too many warps"));
+    }
+
+    @Test
     void listsEveryWarp() {
-        assertEquals(java.util.List.of("edolas", "earthland", "bank"), WarpRules.names());
+        assertEquals(java.util.List.of("edolas", "earthland", "bank", "training"), WarpRules.names());
     }
 
     @Test
@@ -57,7 +66,7 @@ class WarpRulesTest {
     @Test
     void theBankWarpHasTheSameTimers() {
         assertTrue(WarpRules.bank(true, true, false, false, 40, 0).contains("fight (2s)"));
-        assertTrue(WarpRules.bank(true, true, false, false, 0, 21).contains("recharging (2s)"));
+        assertTrue(WarpRules.bank(true, true, false, false, 0, 21).contains("Too many warps. Try again in 2s"));
         assertTrue(WarpRules.bank(true, true, false, true, 0, 0).contains("on your way"));
     }
 }

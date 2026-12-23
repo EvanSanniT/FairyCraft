@@ -1,0 +1,49 @@
+{
+  "id": "heaven_tower_summit",
+  "title": "Tower Summit Altar",
+  "structure": "arcaneguilds:story/heaven_tower_summit",
+  "version": 5,
+  "time_of_day": 18000,
+  "player_spawn": [
+    42,
+    8,
+    49
+  ],
+  "boss_spawn": [
+    53,
+    8,
+    47
+  ],
+  "minion_spawns": [
+    [
+      53,
+      9,
+      53
+    ],
+    [
+      51,
+      9,
+      41
+    ],
+    [
+      45,
+      10,
+      40
+    ],
+    [
+      57,
+      11,
+      46
+    ],
+    [
+      50,
+      9,
+      55
+    ],
+    [
+      48,
+      8,
+      42
+    ]
+  ]
+}

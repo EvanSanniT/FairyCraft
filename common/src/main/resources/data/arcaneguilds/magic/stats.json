@@ -14,5 +14,9 @@
   "focus_windup_per_point": 0.004,
   "focus_windup_max_reduction": 0.3,
   "speed_per_point": 0.003,
-  "speed_max_bonus": 0.4
+  "speed_max_bonus": 0.4,
+  "focus_spell_per_point": 0.003,
+  "strength_spell_per_point": 0.003,
+  "ethernano_health_per_point": 1.0,
+  "speed_health_per_point": 1.0
 }

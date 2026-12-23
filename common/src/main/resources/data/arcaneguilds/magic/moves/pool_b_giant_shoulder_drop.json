@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 13,
+  "cost": 9,
+  "cooldown_ticks": 21,
+  "damage": 14,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
@@ -19,7 +19,8 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "slam"
   },
   "fx": {
     "seal": "titan",
@@ -30,5 +31,6 @@
   "damage_type": "physical",
   "source": {
     "canon": false
-  }
+  },
+  "windup_ticks": 6
 }

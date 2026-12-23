@@ -21,20 +21,39 @@ public final class ClientEvents {
     public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75),
-            // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X since Evan (Dec 19) moved Mana charge to G.
+            // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X by default.
             ITEM = key("swap_item", 88),
-            // Evan (Dec 20, 23:05 UTC): one key, one job. B casts the Rank C movement spell; H uses the movement form
-            // and calls or lands the Exceed (it was Shift+B, which clashed with the dash). New ids, so old saved
-            // bindings (B for both) don't carry the clash over.
-            DASH2 = key("movement_spell", 66),
+            // Evan (Dec 20, 23:05 UTC): H uses the movement form and calls or lands the Exceed.
             TRAVEL = key("movement_form", 72),
-            // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
-            CHARGE = key("charge_mana", 71),
-            UNISON = key("unison", 85),
-            // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
-            DODGE = key("dodge", 67),
-            // Step 4.5: hold Z at a Loadout Lacrima for the spell wheel (Evan, Dec 19: only where loadouts change anyway).
-            WHEEL = key("spell_wheel", 90);
+            // Hold C to charge Mana (new id so old saved G bindings go).
+            CHARGE = key("charge_mana_hold", 67),
+            // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
+            // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
+            UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
+            // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
+            DODGE = key("dodge_key", 90),
+            // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
+            WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
+
+    /** Whether the item this move needs is out, the same way the server's {@code ModNetwork.owns} looks for it. */
+    private static boolean holdsItem(net.minecraft.world.entity.player.Player player, MoveDef move, String drawn) {
+        if (move.behavior().flag("item", false)) return !drawn.isEmpty();
+        var items = move.requiresItems();
+        if (items.isEmpty() || isFocus(player.getMainHandItem(), items)) return true;
+        if (!move.inventoryFocus()) return false;
+        String keyPrefix = "arcaneguilds:celestial_key_";
+        if (items.stream().anyMatch(id -> id.startsWith(keyPrefix)))
+            return isFocus(player.getOffhandItem(), items) || items.stream().anyMatch(id -> id.startsWith(keyPrefix)
+                    && drawn.equals("arcaneguilds:key_" + id.substring(keyPrefix.length())));
+        var inv = player.getInventory();
+        for (int slot = 0; slot < inv.getContainerSize(); slot++) if (isFocus(inv.getItem(slot), items)) return true;
+        return false;
+    }
+
+    private static boolean isFocus(net.minecraft.world.item.ItemStack stack, java.util.List<String> items) {
+        return !stack.isEmpty() && items.contains(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+    }
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -74,6 +93,9 @@ public final class ClientEvents {
         if (slots <= 1) return false;
         selected = Math.floorMod(selected + (amount < 0 ? 1 : -1), slots);
         SpellHud.picked();
+        // The tutorial's pick step: the server can't see the wheel, so tell it while it is asking.
+        if (ClientPayloads.state.getCompound("quest").getString("action").equals("pick_spell"))
+            ClientPayloads.intent("spell_picked", "");
         return true;
     }
 
@@ -88,7 +110,12 @@ public final class ClientEvents {
     private static int heldSlot;
     private static boolean jumpWasDown;
 
+    /** Every FairyCraft key, for the one-time clash check (KeyClash). */
+    static final java.util.List<KeyMapping> ALL_KEYS =
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
+
     public static void tick(Minecraft mc) {
+        KeyClash.tick(mc, ALL_KEYS);
 
         if (mc.player == null) return;
         LedgerEffects.tick();
@@ -140,21 +167,21 @@ public final class ClientEvents {
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
                 ? "weapon_ammo" : "item", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
-        // Step 4.2: G held charges Mana; letting go (or opening a screen) stops it.
+        // Hold C to charge Mana; letting go (or opening a screen) stops it.
         boolean chargeDown = CHARGE.isDown() && mc.screen == null;
         if (chargeDown != chargeWas) ClientPayloads.intent(chargeDown ? "charge_start" : "charge_stop", "");
         chargeWas = chargeDown;
         while (CHARGE.consumeClick()) { }
-        // Evan (Dec 20): B casts the Rank C movement spell; H uses the movement form, and calls or lands the Exceed.
-        while (DASH2.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("dodge2", dodgeDir(mc));
+        // H uses the movement form, and calls or lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("travel", "");
-        // C dashes. While an Exceed carries you, C fires its tap instead (Evan's Dec 16 pick).
+        // Z dodges with the best dodge unlocked (the Rank C one from Rank C). While an Exceed carries you,
+        // Z fires its tap instead.
         while (DODGE.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
                 if (driven != null && driven.fitted(VehiclePart.BOOST))
                     ClientPayloads.intent("vehicle_boost", "");
                 else if (ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_tap", "");
-                else ClientPayloads.intent("dodge1", dodgeDir(mc));
+                else ClientPayloads.intent("dodge", dodgeDir(mc));
             }
         }
     }
@@ -198,6 +225,7 @@ public final class ClientEvents {
                         : 0);
         LookBench.init();
         AutoBench.init();
+        com.arcaneguilds.core.guide.GuidebookItem.opener = GuideTab::open;
         com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
         WingsClient.init();
@@ -236,6 +264,15 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC,
                 com.arcaneguilds.quest.client.QuestNpcRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.STORY_WARP,
+                com.arcaneguilds.quest.client.StoryWarpRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.STORY_MAGE,
+                com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.STORY_BEAST,
+                com.arcaneguilds.quest.client.StoryBeastRenderer::new);
         // Step T1.4: the gate demons are box models (Evan, Dec 16: the blocky look); the fx pass adds their glows.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.GATE_DEMON,
@@ -251,6 +288,8 @@ public final class ClientEvents {
                     ctx -> new com.arcaneguilds.world.edolas.vehicle.client.VehicleRenderer(ctx, frame));
         // E3.2/E3.4: the Royal Army and Edolas's creatures, each on its own model.
         com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.register();
+        // The folk of the wild biomes.
+        com.arcaneguilds.quest.client.WildRenderers.register();
         // E3.6: counterparts, in their owners' mirrored skins.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART,
@@ -271,7 +310,6 @@ public final class ClientEvents {
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
-        KeyMappingRegistry.register(DASH2);
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
@@ -377,6 +415,7 @@ public final class ClientEvents {
         MoveDef[] slots = new MoveDef[n];
         int[] cds = new int[n], totals = new int[n], costs = new int[n];
         boolean[] usable = new boolean[n];
+        HudMath.BlockReason[] reasons = new HudMath.BlockReason[n];
         // Only the picked slot casts on the cast key; the others show the Shift + wheel hint.
         String[] keys = new String[n];
         for (int i = 0; i < n; i++) keys[i] = selected == i ? glyph(CAST) : "⇧";
@@ -397,9 +436,10 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                usable[i] = s.getFloat("mana") >= costs[i]
-                        && formOk
-                        && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
+                boolean needsItem = !holdsItem(mc.player, slots[i], s.getString("item"));
+                boolean canForm = formOk && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
+                reasons[i] = HudMath.blockReason(cds[i], s.getFloat("mana"), costs[i], canForm, !needsItem);
+                usable[i] = s.getFloat("mana") >= costs[i] && canForm && !needsItem;
                 if (i == selected)
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
@@ -445,7 +485,7 @@ public final class ClientEvents {
                         : school.title())
                 .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
         String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
-        String jewelText = s.getInt("jewel") + " Jewel";
+        String jewelText = com.arcaneguilds.land.Jewels.amount(s.getLong("jewel"));
         // Step 2.13: in the practice arena the Jewel line shows the dummy's damage readout instead, and the
         // last line says how to finish (an unbound mage has no rank, Jewel or XP worth showing yet).
         boolean trial = school != null && s.getBoolean("practice");
@@ -463,8 +503,8 @@ public final class ClientEvents {
         String trialHint = !trial ? ""
                 : schoolTrial() ? "Bind or end: Ledger [" + glyph(LEDGER) + "]"
                 : "End practice: Menu [" + glyph(LEDGER) + "]";
-        String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(mc.player.getHealth()))
-                + "/" + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
+        String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(ClientPayloads.shownHealth(mc.player.getHealth())))
+                + "/" + com.arcaneguilds.magic.Power.shown(ClientPayloads.shownHealth(mc.player.getMaxHealth()));
         // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
         // box keeps rank, HP and Jewel only.
         // Step 2.15 (Evan: "the side panel goes past the HUD"): the box measures every line it draws, never
@@ -504,15 +544,15 @@ public final class ClientEvents {
         int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
         boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
-        int x = 6, y = g.guiHeight() / 4;
+        int x = 6, y = g.guiHeight() <= 160 ? 6 : g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
         int hintY = splitHints ? actionY + 9 : -1;
         int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
         int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
         int boxH = lean ? syOff + 48 - y + (powerLine.isEmpty() ? 0 : 11) : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
-        // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
-        SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
+        // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud), or stacked on narrow screens.
+        SpellHud.draw(g, school, slots, cds, totals, costs, usable, reasons, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
         SlayerHud.draw(g);
         if (power != null && school != null)

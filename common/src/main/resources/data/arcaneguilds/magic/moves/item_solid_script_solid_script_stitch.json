@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 17,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -22,14 +22,15 @@
     "slow_amp": 0,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "soothe"
   },
   "fx": {
     "preset": "arcaneguilds:item_solid_script_solid_script_stitch",
     "seal": "solid_script",
     "tint": "#FFB957"
   },
-  "element": "fire",
+  "element": "script",
   "damage_type": "magic",
   "source": {
     "canon": false

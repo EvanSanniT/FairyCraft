@@ -25,20 +25,32 @@
     "arcaneguilds:pool_b_celestial_magic_guiding_thread",
     "arcaneguilds:pool_b_celestial_magic_astral_lifeline",
     "arcaneguilds:pool_b_celestial_magic_lantern_constellation",
-    "arcaneguilds:pool_b_celestial_magic_gate_of_falling_starlight"
+    "arcaneguilds:pool_b_celestial_magic_gate_of_falling_starlight",
+    "arcaneguilds:pool_p8_gottfried",
+    "arcaneguilds:pool_p8_celestial_magic_homeward_star",
+    "arcaneguilds:pool_p8_celestial_magic_binary_orbit",
+    "arcaneguilds:pool_p8_celestial_magic_comet_tail",
+    "arcaneguilds:pool_p8_celestial_magic_moonrise",
+    "arcaneguilds:pool_p8_celestial_magic_hunters_belt",
+    "arcaneguilds:pool_p8_celestial_magic_eclipse_glass",
+    "arcaneguilds:pool_p8_celestial_magic_star_chart",
+    "arcaneguilds:pool_p8_celestial_magic_tidal_star",
+    "arcaneguilds:pool_p8_celestial_magic_evening_wish",
+    "arcaneguilds:pool_p8_celestial_magic_dawn_gate",
+    "arcaneguilds:pool_p8_celestial_magic_last_light"
   ],
   "grows": {
     "arcaneguilds:lucy_kick": "arcaneguilds:open_gate_leo",
     "arcaneguilds:open_gate_taurus": "arcaneguilds:open_gate_aquarius"
   },
   "stat_weights": {
-    "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.1,
-    "ethernano": 0.35,
-    "magic_power": 0.1,
-    "focus": 0.25,
-    "speed": 0.05
+    "strength": 0.04,
+    "health": 0.15,
+    "defense": 0.15,
+    "ethernano": 0.27,
+    "magic_power": 0.15,
+    "focus": 0.2,
+    "speed": 0.04
   },
   "arsenal": [
     {
