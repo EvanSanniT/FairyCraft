@@ -48,6 +48,12 @@ public final class QuestPlaces extends SavedData {
     /** Step 4.11: where quest givers stand, so quest directions can point at them ("npc:<person>"). */
     public static final String NPC = "npc:";
 
+    /** Sets a place from a build instead of from where a staff member stands ({@link QuestWorld}). */
+    void set(String id, ResourceKey<Level> dimension, BlockPos pos, int radius) {
+        places.put(id, new Place(dimension, pos.immutable(), Math.max(2, radius)));
+        setDirty();
+    }
+
     public void noteNpc(String person, ServerLevel level, BlockPos pos) {
         if (person == null || person.isBlank()) return;
         var old = places.get(NPC + person);

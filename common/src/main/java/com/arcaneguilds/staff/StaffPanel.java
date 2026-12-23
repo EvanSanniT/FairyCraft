@@ -15,6 +15,7 @@ import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestCatalog.Quest;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestStaff;
+import com.arcaneguilds.quest.QuestWorld;
 import com.arcaneguilds.quest.TrialRules;
 import com.arcaneguilds.quest.WorldEvents;
 import com.arcaneguilds.world.edolas.boss.BossRules;
@@ -217,16 +218,28 @@ public final class StaffPanel {
                 g.row("Every quest", "Start over as if this player never did a quest. Items and XP stay.", RED)
                         .button("Forget all", "staff quest forget_all" + me, "sure");
             }
-            case "missing" -> spots.forEach((s, used) -> {
-                if (set.get(s) != null) return;
-                g.row(QuestStaff.spotName(s), (s.startsWith(QuestPlaces.NPC) ? "Person" : "Place") + " for " + String.join(", ", used), RED)
-                        .tip(s.startsWith(QuestPlaces.NPC) ? "Stand where they should be, facing the way they should look."
-                                : "Stand in the middle of the spot. For another size: /staff place " + s + " <radius>")
-                        .button("Place here", "staff place " + s);
-            });
-            case "placed" -> set.all().forEach((s, at) -> g.row(QuestStaff.spotName(s),
+            case "missing" -> {
+                if (QuestWorld.busy()) g.row("Placing the quest world", "It goes on by itself. Open this page again to see what is left.", BLUE)
+                        .button("How far?", "fc quest setup status", "close");
+                else if (missing > 0) g.row("All of them at once", "Puts people and places in town and builds the missing landmarks", GOLD)
+                        .tip("Takes a few minutes while everyone keeps playing. Spots you set yourself stay, and nothing anyone built is covered."
+                                + "\nUndo it under Placed spots.")
+                        .button("Place all", "fc quest setup", "sure");
+                spots.forEach((s, used) -> {
+                    if (set.get(s) != null) return;
+                    g.row(QuestStaff.spotName(s), (s.startsWith(QuestPlaces.NPC) ? "Person" : "Place") + " for " + String.join(", ", used), RED)
+                            .tip(s.startsWith(QuestPlaces.NPC) ? "Stand where they should be, facing the way they should look."
+                                    : "Stand in the middle of the spot. For another size: /staff place " + s + " <radius>")
+                            .button("Place here", "staff place " + s);
+                });
+            }
+            case "placed" -> {
+                if (QuestWorld.placedAny(p.server)) g.row("Everything Place all did", "Takes the landmarks away, puts the ground back, and removes those people and places", GREY)
+                        .button("Undo all", "fc quest setup undo all", "sure");
+                set.all().forEach((s, at) -> g.row(QuestStaff.spotName(s),
                             at.pos().toShortString() + " in " + at.dimension().location().getPath() + ", radius " + at.radius(), GREEN)
                     .button("Go", "staff goto " + s + me, "close").button("Remove", "staff unplace " + s, "sure"));
+            }
             case "all" -> catalog.quests().values().forEach(q -> quest(g, p, q, me));
             default -> {
                 g.row("The whole chapter", "Power rating " + chapter.rating() + ". Open marks everything before it as done and pays nothing.", GREY)

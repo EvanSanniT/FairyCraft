@@ -103,6 +103,7 @@ public final class Quests {
         WorldEvents.init();
         Seasons.init();                                                // step 4.14
         Arena.init();
+        QuestWorld.init();
         MagicCup.init();
         PlayerRequests.init();
         FaceCountdown.init();                                          // step 4.15

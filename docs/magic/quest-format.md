@@ -111,7 +111,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 
 ## Places staff must set
 
-Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).
+`/fc quest setup` places every person and place below in one go ([quest-world.md](quest-world.md)). Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).
 
 - **Mt. Hakobe (`hakobe`):** `hakobe_trail`, `hakobe_ridge`, `hakobe_cave`
 - **Daybreak (`daybreak`):** `daybreak_mansion_gate`, `daybreak_library`, `daybreak_courtyard` *(spawn-only: `daybreak_hall`)*
