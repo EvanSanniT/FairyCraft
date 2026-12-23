@@ -93,6 +93,7 @@ public final class QuestFoeAi {
     }
 
     private static void tickFoe(ServerLevel level, Mob mob) {
+        QuestFoes.keepToItsQuest(mob);
         long now = level.getGameTime();
         UUID id = mob.getUUID();
         Long fire = specialFire.get(id);
@@ -258,7 +259,7 @@ public final class QuestFoeAi {
         level.sendParticles(p, mob.getX(), mob.getY() + 0.5, mob.getZ(), 20, 1.2, 0.5, 1.2, 0.08);
         float dmg = baseDamage(mob, mult);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(3.5))) {
-            if (skip(pl)) continue;
+            if (skip(pl, mob)) continue;
             if (pl.hurt(level.damageSources().mobAttack(mob), dmg) && slowTicks > 0) {
                 pl.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowTicks, 1));
             }
@@ -275,7 +276,7 @@ public final class QuestFoeAi {
         level.sendParticles(p, mob.getX(), mob.getY() + 0.8, mob.getZ(), 12, 0.8, 0.4, 0.8, 0.05);
         float dmg = baseDamage(mob, mult);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(3.8))) {
-            if (skip(pl)) continue;
+            if (skip(pl, mob)) continue;
             if (pl.hurt(level.damageSources().mobAttack(mob), dmg)) {
                 Vec3 push = pl.position().subtract(mob.position()).multiply(1, 0, 1).normalize().scale(0.85);
                 pl.push(push.x, 0.3, push.z);
@@ -295,7 +296,7 @@ public final class QuestFoeAi {
         level.sendParticles(p, mob.getX(), mob.getY() + 0.4, mob.getZ(), 22, 0.9, 0.4, 0.9, 0.08);
         float dmg = baseDamage(mob, mult);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(3.2))) {
-            if (skip(pl)) continue;
+            if (skip(pl, mob)) continue;
             if (pl.hurt(level.damageSources().mobAttack(mob), dmg)) {
                 pl.push(0, popY, 0);
                 pl.hurtMarked = true;
@@ -308,7 +309,7 @@ public final class QuestFoeAi {
         if (target == null) return;
         drawLine(level, mob.getEyePosition(), target.getEyePosition(), p, 14);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), snd, SoundSource.HOSTILE, .9f, 1.0f);
-        if (!skip(target) && target.hurt(level.damageSources().mobAttack(mob), baseDamage(mob, mult))) {
+        if (!skip(target, mob) && target.hurt(level.damageSources().mobAttack(mob), baseDamage(mob, mult))) {
             Vec3 pull = mob.position().subtract(target.position()).multiply(1, 0, 1).normalize().scale(0.8);
             target.push(pull.x, 0.25, pull.z);
             target.hurtMarked = true;
@@ -326,7 +327,7 @@ public final class QuestFoeAi {
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), snd, SoundSource.HOSTILE, .9f, 1.0f);
         float dmg = baseDamage(mob, mult);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(range))) {
-            if (skip(pl)) continue;
+            if (skip(pl, mob)) continue;
             Vec3 rel = pl.getEyePosition().subtract(from);
             double proj = rel.dot(dir);
             if (proj < 0 || proj > range) continue;
@@ -345,7 +346,7 @@ public final class QuestFoeAi {
         if (target == null) return;
         drawLine(level, mob.getEyePosition(), target.getEyePosition(), ParticleTypes.CRIT, 24);
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.HOSTILE, 1.0f, 1.2f);
-        if (!skip(target)) {
+        if (!skip(target, mob)) {
             target.hurt(level.damageSources().mobAttack(mob), baseDamage(mob, 1.6));
         }
     }
@@ -360,7 +361,7 @@ public final class QuestFoeAi {
         float dmg = baseDamage(mob, mult);
         var box = new net.minecraft.world.phys.AABB(at.x - 2.8, at.y - 1, at.z - 2.8, at.x + 2.8, at.y + 4, at.z + 2.8);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, box)) {
-            if (skip(pl)) continue;
+            if (skip(pl, mob)) continue;
             if (pl.hurt(level.damageSources().mobAttack(mob), dmg)) {
                 pl.push(0, popY, 0);
                 pl.hurtMarked = true;
@@ -378,7 +379,7 @@ public final class QuestFoeAi {
         }
         float dmg = baseDamage(mob, mult);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(radius))) {
-            if (skip(pl) || pl.distanceTo(mob) > radius + 0.5) continue;
+            if (skip(pl, mob) || pl.distanceTo(mob) > radius + 0.5) continue;
             if (pl.hurt(level.damageSources().mobAttack(mob), dmg)) {
                 Vec3 push = pl.position().subtract(mob.position()).multiply(1, 0, 1).normalize().scale(pushStr);
                 pl.push(push.x, popY, push.z);
@@ -397,7 +398,7 @@ public final class QuestFoeAi {
         }
         float dmg = baseDamage(mob, mult);
         for (var pl : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(radius))) {
-            if (skip(pl) || pl.distanceTo(mob) > radius + 0.5) continue;
+            if (skip(pl, mob) || pl.distanceTo(mob) > radius + 0.5) continue;
             if (pl.hurt(level.damageSources().mobAttack(mob), dmg)) {
                 for (var ef : effects) pl.addEffect(new MobEffectInstance(ef));
             }
@@ -415,8 +416,8 @@ public final class QuestFoeAi {
         }
     }
 
-    private static boolean skip(LivingEntity e) {
-        return e instanceof ServerPlayer p && (p.isSpectator() || p.isCreative());
+    private static boolean skip(LivingEntity e, Mob foe) {
+        return e instanceof ServerPlayer p && (p.isSpectator() || p.isCreative() || !QuestFoes.mayFight(p, foe));
     }
 
     /** The default slam: hits and throws back players within SLAM_RADIUS. Particles only, no blocks change. */

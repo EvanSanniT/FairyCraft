@@ -135,6 +135,11 @@ public class SpiritCompanion extends PathfinderMob {
         entityData.set(COPIED_TINT, rgb);
     }
 
+    /** The mage this spirit fights for. */
+    public java.util.UUID ownerId() {
+        return ownerId;
+    }
+
     void setOwner(net.minecraft.server.level.ServerPlayer owner) {
         ownerId = owner.getUUID();
         entityData.set(OWNER, owner.getId());

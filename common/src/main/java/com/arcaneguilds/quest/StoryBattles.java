@@ -11,6 +11,7 @@ import com.arcaneguilds.quest.QuestCatalog.Role;
 import com.arcaneguilds.quest.QuestCatalog.Task;
 import com.arcaneguilds.quest.QuestCatalog.TaskType;
 import com.arcaneguilds.quest.StoryArenas.ArenaDef;
+import com.arcaneguilds.world.SlowBuild;
 import com.mojang.logging.LogUtils;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.BlockEvent;
@@ -39,6 +40,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -48,9 +50,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
@@ -65,6 +71,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Part 1: private story battle copies in {@code arcaneguilds:story}.
@@ -74,7 +81,7 @@ import java.util.UUID;
  * shared-world behaviour unchanged.
  *
  * <p>Each slot is {@value StoryBattleRules#SPACING} blocks apart along X (16 slots max). Slot builds are spread across
- * ticks using a {@value StoryBattleRules#BUILD_BUDGET_NANOS} ns budget so the server never stalls past 50 ms.
+ * ticks with {@link SlowBuild#budget}, one at a time, so the server never stalls however many battles open at once.
  */
 public final class StoryBattles {
     private StoryBattles() {}
@@ -86,6 +93,9 @@ public final class StoryBattles {
     static final String FOE_SLOT = "arcaneguilds.story_battle";
     static final String FOE_TASK = "arcaneguilds.story_task";
     static final String FOE_REMATCH = "arcaneguilds.story_rematch";
+    private static final String HALF_BUILT = "half_built";
+    private static final TicketType<ChunkPos> TICKET =
+            TicketType.create("arcaneguilds_story", java.util.Comparator.comparingLong(ChunkPos::toLong));
     private static final String SLOT_DATA_FILE = "arcaneguilds_story_slots";
 
     /** Saved record of which arena build & version currently sits in each slot. */
@@ -131,6 +141,8 @@ public final class StoryBattles {
     record BlockEntry(int x, int y, int z, BlockState state) {}
 
     static final class PendingBuild {
+        /** Blocks go down exactly as drawn; a lantern must not drop because its beam isn't placed yet. */
+        private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         final int slot;
         final ArenaDef arena;
         final BlockPos origin;
@@ -138,7 +150,7 @@ public final class StoryBattles {
         int clearX, clearY, clearZ;
         boolean clearingDone;
         final List<BlockEntry> blocks;
-        int blockIdx;
+        int blockIdx, joinIdx;
         boolean done;
 
         PendingBuild(int slot, ArenaDef arena, BlockPos origin, boolean clearFirst, List<BlockEntry> blocks) {
@@ -165,7 +177,7 @@ public final class StoryBattles {
             while (!clearingDone) {
                 BlockPos pos = origin.offset(clearX, clearY, clearZ);
                 if (!level.getBlockState(pos).isAir()) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
                 }
                 clearZ++;
                 if (clearZ >= StoryBattleRules.MAX_LENGTH) {
@@ -184,7 +196,17 @@ public final class StoryBattles {
             while (blockIdx < blocks.size()) {
                 BlockEntry b = blocks.get(blockIdx++);
                 BlockPos pos = origin.offset(b.x, b.y, b.z);
-                level.setBlock(pos, b.state, Block.UPDATE_CLIENTS);
+                level.setBlock(pos, b.state, FLAGS);
+                if (System.nanoTime() - start >= budgetNanos) return false;
+            }
+            // Fences, panes, walls and stairs join their neighbours once everything stands.
+            while (joinIdx < blocks.size()) {
+                BlockEntry b = blocks.get(joinIdx++);
+                var block = b.state.getBlock();
+                if (!(block instanceof CrossCollisionBlock || block instanceof WallBlock || block instanceof StairBlock)) continue;
+                BlockPos pos = origin.offset(b.x, b.y, b.z);
+                var joined = Block.updateFromNeighbourShapes(b.state, level, pos);
+                if (joined != b.state) level.setBlock(pos, joined, FLAGS);
                 if (System.nanoTime() - start >= budgetNanos) return false;
             }
             done = true;
@@ -217,6 +239,8 @@ public final class StoryBattles {
         int needed;
         int scaledFor = 1;
         PendingBuild build;
+        /** The arena's blocks, read from its file on a worker thread. */
+        CompletableFuture<List<BlockEntry>> reading;
 
         Battle(int slot, UUID owner, Quest q, int taskIndex, ArenaDef arena, int rematchLevel) {
             this.slot = slot;
@@ -454,6 +478,7 @@ public final class StoryBattles {
 
         Battle b = new Battle(slot, owner.getUUID(), q, taskIndex, arena, rematchLevel);
         BATTLES.put(slot, b);
+        hold(storyLevel, slot, true);
         prepareAndQueue(storyLevel, b, owner);
 
         // Invite eligible /party mates anywhere in the world (never teleport without clicking!)
@@ -520,7 +545,35 @@ public final class StoryBattles {
             enterSlot(owner, b);
             return;
         }
-        List<BlockEntry> entries = loadStructureBlocks(storyLevel, b.arena.structure());
+        b.reading = CompletableFuture.supplyAsync(() -> loadStructureBlocks(storyLevel, b.arena.structure()),
+                net.minecraft.Util.backgroundExecutor());
+        b.queued.add(owner.getUUID());
+        owner.displayClientMessage(Component.literal("Preparing " + b.arena.title() + "... 0%"), true);
+    }
+
+    /** Keeps a slot's chunks loaded while a battle uses it, or lets them go. */
+    private static void hold(ServerLevel level, int slot, boolean on) {
+        for (ChunkPos c : chunks(slot)) {
+            if (on) level.getChunkSource().addRegionTicket(TICKET, c, 2, c);
+            else level.getChunkSource().removeRegionTicket(TICKET, c, 2, c);
+        }
+    }
+
+    private static List<ChunkPos> chunks(int slot) {
+        int x0 = StoryBattleRules.originX(slot) >> 4;
+        var out = new ArrayList<ChunkPos>();
+        for (int x = 0; x <= (StoryBattleRules.MAX_WIDTH - 1) >> 4; x++)
+            for (int z = 0; z <= (StoryBattleRules.MAX_LENGTH - 1) >> 4; z++) out.add(new ChunkPos(x0 + x, z));
+        return out;
+    }
+
+    /** Once the arena is read and its land is loaded, its building can start. */
+    private static void startBuild(ServerLevel storyLevel, Battle b) {
+        if (!b.reading.isDone()) return;
+        for (ChunkPos c : chunks(b.slot)) if (storyLevel.getChunkSource().getChunkNow(c.x, c.z) == null) return;
+        SlotData data = SlotData.get(storyLevel.getServer());
+        List<BlockEntry> entries = b.reading.join();
+        b.reading = null;
         if (entries.isEmpty()) {
             LOGGER.error("Story arena structure {} missing or empty; building fallback floor", b.arena.structure());
             // Ensure spawnable fallback platform so a missing template never strands/drops a player
@@ -540,8 +593,10 @@ public final class StoryBattles {
         }
         boolean clearFirst = !data.arenaId[b.slot].isBlank();
         b.build = new PendingBuild(b.slot, b.arena, b.origin, clearFirst, entries);
-        b.queued.add(owner.getUUID());
-        owner.displayClientMessage(Component.literal("Preparing " + b.arena.title() + "... 0%"), true);
+        // Until it stands, the slot is noted as half built: if the server stops now, the next battle clears it first.
+        data.arenaId[b.slot] = HALF_BUILT;
+        data.version[b.slot] = 0;
+        data.setDirty();
     }
 
     private static List<BlockEntry> loadStructureBlocks(ServerLevel level, ResourceLocation id) {
@@ -620,10 +675,13 @@ public final class StoryBattles {
         if (now % 20 == 0) ensureWarps(server);
         if (storyLevel == null || BATTLES.isEmpty()) return;
 
+        long buildUntil = System.nanoTime() + SlowBuild.budget(server.getAverageTickTimeNanos());
         for (Battle b : new ArrayList<>(BATTLES.values())) {
-            // 1. Spread-across-ticks arena construction
-            if (!b.ready && b.build != null) {
-                boolean finished = b.build.step(storyLevel, StoryBattleRules.BUILD_BUDGET_NANOS);
+            if (b.reading != null) startBuild(storyLevel, b);
+            // 1. Spread-across-ticks arena construction: every battle shares one tick's budget
+            if (!b.ready) {
+                long left = buildUntil - System.nanoTime();
+                boolean finished = b.build != null && left > 0 && b.build.step(storyLevel, left);
                 if (finished) {
                     SlotData data = SlotData.get(server);
                     data.arenaId[b.slot] = b.arena.id();
@@ -636,7 +694,7 @@ public final class StoryBattles {
                         if (sp != null) enterSlot(sp, b);
                     }
                 } else if (now % 10 == 0) {
-                    int pct = b.build.percent();
+                    int pct = b.build == null ? 0 : b.build.percent();
                     for (UUID id : new ArrayList<>(b.queued)) {
                         ServerPlayer sp = server.getPlayerList().getPlayer(id);
                         if (sp != null) sp.displayClientMessage(
@@ -839,6 +897,7 @@ public final class StoryBattles {
         Battle b = BATTLES.remove(slot);
         ServerLevel storyLevel = server.getLevel(LEVEL);
         if (storyLevel == null) return;
+        if (b != null) hold(storyLevel, slot, false);
         BlockPos origin = b != null ? b.origin : new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
         if (b != null) {
             for (UUID fid : new ArrayList<>(b.foeIds)) {
@@ -989,6 +1048,37 @@ public final class StoryBattles {
 
     // ------------------------------------------------------------------ warps in shared world
 
+    private static final double WARP_WAKE = 64, WARP_BESIDE = 16;
+
+    /**
+     * Opens the warp for {@code p}'s live fight where {@link #ensureWarps} doesn't keep one: at a landmark out in the
+     * wild, or beside the player when no staff ever placed {@code placeId}, so a story never waits for a missing place.
+     * Called while the fight is the player's next step; the warp closes by itself soon after that stops.
+     */
+    static void openWarp(ServerPlayer p, String placeId) {
+        if (contains(p)) return;
+        ServerLevel level = p.serverLevel();
+        var place = QuestPlaces.near(p, placeId);
+        if (place != null && (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), WARP_WAKE)
+                || place.equals(QuestPlaces.of(p.server).get(placeId)))) return;
+        BlockPos at = place != null ? place.pos() : p.blockPosition();
+        for (var w : level.getEntitiesOfClass(StoryWarp.class, new AABB(at).inflate(place != null ? 4 : WARP_BESIDE),
+                w -> placeId.equals(w.placeId()))) {
+            w.keepOpen();
+            return;
+        }
+        if (place == null) {
+            BlockPos ahead = BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(3)));
+            if (level.getBlockState(ahead).isAir() && level.getBlockState(ahead.above()).isAir()) at = ahead;
+        }
+        StoryWarp warp = com.arcaneguilds.core.registry.ModRegistry.STORY_WARP.get().create(level);
+        if (warp == null) return;
+        warp.setPlaceId(placeId);
+        warp.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        warp.keepOpen();
+        level.addFreshEntity(warp);
+    }
+
     /** Ensures one {@link StoryWarp} entity stands at every configured {@link QuestPlaces} spot that has an arena file. */
     public static void ensureWarps(MinecraftServer server) {
         var places = QuestPlaces.of(server);
@@ -999,6 +1089,9 @@ public final class StoryBattles {
             var place = entry.getValue();
             ServerLevel level = server.getLevel(place.dimension());
             if (level == null || level.dimension() == LEVEL) continue;
+            // Only where somebody is near: an entity put into land that isn't loaded can't be found again, so each
+            // check would leave one more behind.
+            if (!level.isPositionEntityTicking(place.pos())) continue;
             UUID existingId = WARP_IDS.get(placeId);
             if (existingId != null && level.getEntity(existingId) instanceof StoryWarp w && !w.isRemoved()) continue;
             var box = new AABB(place.pos()).inflate(4.0);

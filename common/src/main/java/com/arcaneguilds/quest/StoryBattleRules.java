@@ -32,9 +32,6 @@ public final class StoryBattleRules {
     public static final int MAX_WIDTH = 64;
     public static final int MAX_HEIGHT = 40;
     public static final int MAX_LENGTH = 64;
-    /** Per-tick block-placement time budget so building never stalls the server past 50 ms. */
-    public static final long BUILD_BUDGET_NANOS = 12_000_000L;
-
     public static final String ALL_BUSY = "All story battle arenas are busy right now. Try again in a moment.";
     public static final String NOT_INVITED = "That battle has not invited you, or the invitation expired.";
     public static final String FULL = "That story battle is already full (4 players max).";

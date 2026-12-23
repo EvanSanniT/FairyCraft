@@ -81,6 +81,7 @@ public final class Quests {
     private static final Map<UUID, Long> confirmTime = new HashMap<>();
 
     public static void init() {
+        QuestFoes.init();
         dev.architectury.registry.ReloadListenerRegistry.register(PackType.SERVER_DATA,
                 (ResourceManagerReloadListener) QuestCatalog::reload);
         EntityEvent.LIVING_DEATH.register((victim, source) -> {
@@ -816,7 +817,10 @@ public final class Quests {
     /** Raises {@code missing} foes for a defeat task unless enough of them are still about. */
     static void raise(ServerPlayer p, Quest q, Task t, int missing) {
         if (missing <= 0) return;
-        if (StoryBattles.isInstanced(p, q, t)) return; // Part 1: warp stands at t.at() instead of shared-world spawns
+        if (StoryBattles.isInstanced(p, q, t)) {       // Part 1: a warp to a private copy instead of foes out here
+            StoryBattles.openWarp(p, t.at());
+            return;
+        }
         ServerLevel level = p.serverLevel();
         var box = new AABB(p.blockPosition()).inflate(FOE_RANGE);
         var aliveMobs = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive()
@@ -1118,7 +1122,8 @@ public final class Quests {
             hud.putString("task", TrainingGrounds.walk(q));
         } else {
             Task task = q.tasks().get(at);
-            hud.putString("task", taskText(catalog, task));
+            hud.putString("task", taskText(catalog, task) + (StoryBattles.isInstanced(p, q, task) && !StoryBattles.contains(p)
+                    ? " (through the portal)" : ""));
             if (task.type() == TaskType.ACTION) hud.putString("action", task.target());
             if (task.need() > 1) {
                 hud.putInt("have", at < prog.length ? prog[at] : 0);

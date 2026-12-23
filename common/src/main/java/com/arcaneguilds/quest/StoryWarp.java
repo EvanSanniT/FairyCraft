@@ -43,6 +43,13 @@ public class StoryWarp extends Entity {
         entityData.set(PLACE, placeId == null ? "" : placeId);
     }
 
+    private long openUntil;
+
+    /** Makes this a warp that closes by itself unless it is asked for again within half a minute. */
+    void keepOpen() {
+        openUntil = level().getGameTime() + 600;
+    }
+
     @Override
     public boolean isPickable() {
         return true;
@@ -72,9 +79,12 @@ public class StoryWarp extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && tickCount % 100 == 0) {
+        if (openUntil > 0) {
+            if (level().getGameTime() > openUntil) discard();
+        } else if (!level().isClientSide && tickCount % 100 == 0) {
             var place = QuestPlaces.of(getServer()).get(placeId());
-            if (place == null || !StoryArenas.active().has(placeId()) || level().dimension() != place.dimension()) {
+            if (place == null || !StoryArenas.active().has(placeId()) || level().dimension() != place.dimension()
+                    || !place.pos().closerToCenterThan(position(), 6)) {
                 discard();
             }
         }
