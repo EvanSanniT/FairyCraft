@@ -44,9 +44,7 @@ water, Thunder is lightning, Shine is light and every other word is script, whic
 The bots ignore ranks, so the Level 1 column shows the numbers only: a real mage opens these at ranks C to A.
 
 Over all 703 pairs, 18, 26 and 16 are still lopsided (one side wins over 75%) at Levels 1, 50 and 100. The worst are Slayers
-of the same element against each other and Demon against the Shadow Dragon Slayer (1%). That 1% is mostly a limit of the bots:
-they never transform, and Demon's forms have 27 pool spells a Shadow Dragon can't eat (fire, poison, earth, lightning).
-Celestial Spirit against the White Dragon Slayer (about 12%) is similar: bots don't summon spirits, and Lucy Kick, Taurus and
-Aquarius already can't be eaten. Neither gets new spells before the playtest.
+of the same element against each other and Demon against the Shadow Dragon Slayer (1%). That 1% was mostly a limit of those bots, which never transformed or
+called spirits. `transformations-and-spirits.md` has the numbers with bots that do.
 
 Data comes from `tools/data/answers_b4.py`; `AnswerSpellsTest` guards the rules.

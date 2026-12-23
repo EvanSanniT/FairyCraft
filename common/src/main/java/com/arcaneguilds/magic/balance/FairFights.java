@@ -46,7 +46,11 @@ public final class FairFights {
             Map<String, Double> pvpDials,
             Map<String, Map<String, Double>> slayerEdges,
             Map<String, Map<String, Double>> prestigeEdges,
-            Map<String, Double> tankPierce
+            Map<String, Double> tankPierce,
+            Map<String, Double> formDials,
+            double formPunch,
+            double spiritDealt,
+            double spiritPairRest
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -64,7 +68,11 @@ public final class FairFights {
                 Map.of(), // everyone at 100%
                 Map.of(),
                 Map.of(),
-                Map.of()
+                Map.of(),
+                Map.of(),
+                1,
+                1,
+                1
         );
 
         public static Settings parse(JsonObject root) {
@@ -89,6 +97,10 @@ public final class FairFights {
             if (ff.has("tank_pierce") && ff.get("tank_pierce").isJsonObject())
                 for (var e : ff.getAsJsonObject("tank_pierce").entrySet())
                     pierce.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), 0, 1));
+            var forms = new TreeMap<String, Double>();
+            if (ff.has("form_dials") && ff.get("form_dials").isJsonObject())
+                for (var e : ff.getAsJsonObject("form_dials").entrySet())
+                    forms.put(e.getKey(), Math.clamp(e.getValue().getAsDouble(), MIN_DIAL, MAX_DIAL));
             return new Settings(
                     intOr(ff, "cast_gap_ticks", d.castGapTicks),
                     intOr(ff, "free_window_ticks", d.freeWindowTicks),
@@ -105,7 +117,11 @@ public final class FairFights {
                     Map.copyOf(dials),
                     edges(ff, "slayer_edges"),
                     edges(ff, "slayer_edges_prestige"),
-                    Map.copyOf(pierce)
+                    Map.copyOf(pierce),
+                    Map.copyOf(forms),
+                    ff.has("form_punch") ? Math.clamp(ff.get("form_punch").getAsDouble(), MIN_DIAL, 1) : d.formPunch,
+                    ff.has("spirit_dealt") ? Math.clamp(ff.get("spirit_dealt").getAsDouble(), MIN_DIAL, 1) : d.spiritDealt,
+                    ff.has("spirit_pair_rest") ? Math.clamp(ff.get("spirit_pair_rest").getAsDouble(), 1, 3) : d.spiritPairRest
             );
         }
 
@@ -193,6 +209,36 @@ public final class FairFights {
         if (dialsOff || attacker == null || victim != MagicRole.TANK) return 1;
         double share = active.tankPierce().getOrDefault(attacker, 0.0);
         return (MagicRole.TANK_TAKEN + (1 - MagicRole.TANK_TAKEN) * share) / MagicRole.TANK_TAKEN;
+    }
+
+    /**
+     * A full transformation's own dial against other players (balance.json {@code form_dials}), on top of its school's:
+     * the mage deals this many times their damage while in it and takes the inverse.
+     */
+    public static double formDial(String form) {
+        return dialsOff || form == null ? 1 : active.formDials().getOrDefault(form, 1.0);
+    }
+
+    /**
+     * The share of a transformed punch that reaches another player (balance.json {@code form_punch}); a punch in any
+     * form lands twice a second, so at full strength it out-damaged every weapon. Never weaker than a bare
+     * {@code fist}. Monsters take the full punch.
+     */
+    public static double formPunch(double punch, double fist) {
+        return dialsOff || punch <= 0 ? 1 : Math.min(1, Math.max(active.formPunch(), fist / punch));
+    }
+
+    /** The share of a Celestial spirit's damage that reaches another player (balance.json {@code spirit_dealt}). */
+    public static double spiritDealt() {
+        return dialsOff ? 1 : active.spiritDealt();
+    }
+
+    /**
+     * How much longer each spirit rests between moves in a fight with another player while {@code out} of them are out
+     * (balance.json {@code spirit_pair_rest}): a pair takes turns, so one player never faces three mages at once.
+     */
+    public static double spiritRest(int out) {
+        return dialsOff || out < 2 ? 1 : active.spiritPairRest();
     }
 
     private static double edge(String slayer, String prey, boolean everyStat) {

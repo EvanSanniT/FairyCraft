@@ -2,6 +2,7 @@ package com.arcaneguilds.magic.balance;
 
 import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.SpiritCompanions;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.MoveDef;
@@ -47,6 +48,12 @@ public final class SparringSim {
     /** A power-up goes on once a bot is below this share of its health. */
     private static final double POWER_UP_AT = 0.7;
     private static final int DRAINED_TICKS = 100;
+    /** A full form goes on above this share of Mana and off below the other. */
+    private static final double FORM_ON = 0.55, FORM_OFF = 0.10;
+    /** Guesses: how often a spirit's move lands, and how often an area spell catches a spirit. */
+    private static final double SPIRIT_HITS = 0.8, SPIRIT_CAUGHT = 0.4;
+    /** Blocks a melee hit pushes its target. */
+    private static final double MELEE_PUSH = 1.2;
     /** Slayer eating, as in {@code SlayerPassives}: three meals in 200 ticks fill it for 200 ticks. */
     private static final int MEAL_WINDOW = 200;
 
@@ -119,8 +126,16 @@ public final class SparringSim {
 
     /** How long this move puts {@code effect} on its target. */
     private static int effectTicks(MoveDef m, String effect) {
+        return effectTicks(m, "effects", effect);
+    }
+
+    private static int effectTicksSelf(MoveDef m, String effect) {
+        return effectTicks(m, "self_effects", effect);
+    }
+
+    private static int effectTicks(MoveDef m, String key, String effect) {
         int best = 0;
-        for (String part : m.behavior().text("effects", "").split(",")) {
+        for (String part : m.behavior().text(key, "").split(",")) {
             String[] bits = part.trim().split(":");
             if (bits.length < 2 || !bits[0].equals(effect)) continue;
             try {
@@ -138,6 +153,11 @@ public final class SparringSim {
     /** True when the move does something to a foe, so bots will cast it. */
     private static boolean isOffense(MoveDef m) {
         return castDamage(m) > 0 || FairFights.isHardHold(m) || blurTicks(m) > 0;
+    }
+
+    /** An attack or hold, as opposed to a shield or an escape. */
+    static boolean isAttack(MoveDef m) {
+        return isOffense(m) && !isDefense(m) && !isMovement(m);
     }
 
     /** Samples {@value #LOADOUTS_PER_SCHOOL} distinct role-balanced 4-spell loadouts from the school's pool. */
@@ -241,7 +261,7 @@ public final class SparringSim {
         return (castDamage(m) * (FairFights.isHardToDodge(m) ? 1.15 : 0.95)) / (cd / 20.0);
     }
 
-    private static double scoreOffense(MoveDef m) {
+    static double scoreOffense(MoveDef m) {
         int cd = Math.max(10, FairFights.applyCooldownFloor(m, m.cooldownTicks()));
         double dps = (castDamage(m) * (FairFights.isHardToDodge(m) ? 1.15 : 0.92)) / (cd / 20.0);
         double cc = FairFights.isHardHold(m) ? FairFights.holdTicks(m) * 0.06 : FairFights.holdTicks(m) * 0.02;
@@ -295,9 +315,23 @@ public final class SparringSim {
 
     private static final class Bot {
         final Fighter f;
-        final List<MoveDef> spells;
-        final long[] ready;
-        final double prefRange;
+        /** What casts right now: the normal bar, or the full form's. */
+        List<MoveDef> spells;
+        double prefRange;
+        final List<MoveDef> normalBar, formBar;
+        final double normalRange, formRange;
+        /** Cooldowns belong to the spell, so they carry over between the two bars. */
+        final Map<String, Long> ready = new HashMap<>();
+        final Allies.Draw draw;
+        final boolean canTransform;
+        final List<Ally> allies = new ArrayList<>();
+        /** The full transformation while it is on, else null. */
+        MoveDef form = null;
+        long formReady = 0;
+        MoveDef lastSpell = null;
+        long guardUntil = 0, shelterUntil = 0;
+        int shelterHits = 0;
+        long hurtAt = -1000;
         double x, z;
         int strafeSign;
         int strafeFlipAt;
@@ -324,20 +358,73 @@ public final class SparringSim {
         long shieldUntil = 0;
         double shieldBlock = 0.0;
         MoveDef pendingMove = null;
-        int pendingSlot = -1;
         long pendingFireAt = -1;
 
-        Bot(Fighter f, List<MoveDef> spells, double prefRange, double x, double z, int strafeSign, int strafeFlipAt) {
+        Bot(Fighter f, List<MoveDef> spells, double prefRange, Allies.Draw draw, Fighter foe, double x, double z,
+            int strafeSign, int strafeFlipAt) {
+            this.draw = draw;
+            this.normalBar = spells;
+            this.normalRange = prefRange;
+            // Nobody turns into a body whose every spell the foe eats.
+            boolean full = draw != null && draw.full() != null && (draw.fullOwn().isEmpty()
+                    || draw.fullOwn().stream().anyMatch(m -> isAttack(m) && !Allies.eaten(foe, f.school(), m)));
+            this.canTransform = full;
+            this.formBar = full ? Allies.bar(spells, draw.fullOwn(), foe, f.school()) : normalBar;
+            this.formRange = full ? preferredRange(formBar) : normalRange;
+            if (draw != null) for (var s : draw.spirits()) allies.add(new Ally(s));
             this.f = f;
             this.hp = f.health();
             this.mana = f.mana();
-            this.spells = spells;
-            this.ready = new long[spells.size()];
-            this.prefRange = prefRange;
+            this.spells = normalBar;
+            this.prefRange = normalRange;
             this.x = x;
             this.z = z;
             this.strafeSign = strafeSign;
             this.strafeFlipAt = strafeFlipAt;
+        }
+
+        long readyAt(MoveDef m) {
+            return ready.getOrDefault(m.id(), 0L);
+        }
+
+        /** The body it fights with: the full form, else a drawn soul's partial form, else null. */
+        MoveDef body() {
+            return form != null ? form : draw == null ? null : draw.partial();
+        }
+
+        /** Damage of one punch in the current body, 0 when the usual weapon or fist is better or it has no claws. */
+        double clawDamage() {
+            double punch = body() == null ? 0 : body().behavior().num("melee_damage", 0);
+            double fist = Fighter.FIST + MagicKits.bundledPower().fistBonusVsPlayers();
+            if (punch <= 0) punch = body() == null ? 0 : fist * body().behavior().num("melee_bonus", 1);
+            return punch * FairFights.formPunch(punch, fist) * f.strength() * (form == null ? 1 : FairFights.formDial(form.id()));
+        }
+
+        double dealt() {
+            return f.damage() * (form == null ? 1 : Allies.roleDealt(f.school(), form));
+        }
+
+        /** Takes the full form with Mana to spare and lets it go before running dry, which would exhaust it. */
+        void tickForm(int t) {
+            if (!canTransform) return;
+            MoveDef full = draw.full();
+            if (form == null) {
+                if (t < formReady || t < pinUntil || pendingMove != null || mana < f.mana() * FORM_ON) return;
+                spend(full.cost(), t);
+                lastCast = t + full.windupTicks();
+                form = full;
+                spells = formBar;
+                prefRange = formRange;
+                return;
+            }
+            mana -= form.behavior().num("drain_per_sec", 6) / 20;
+            regenAfter = Math.max(regenAfter, t + 20);
+            if (mana < f.mana() * FORM_OFF && pendingMove == null) {
+                form = null;
+                formReady = t + full.cooldownTicks();
+                spells = normalBar;
+                prefRange = normalRange;
+            }
         }
 
         double speed() {
@@ -368,6 +455,17 @@ public final class SparringSim {
             if (t >= regenAfter) mana = Math.min(f.mana(), mana + f.regen());
         }
 
+        /** A punch or swing pushes its target back, as every melee hit in Minecraft does, so claws must close in again. */
+        void knock(Bot from) {
+            double d = Math.max(0.001, distTo(from));
+            x += (x - from.x) / d * MELEE_PUSH;
+            z += (z - from.z) / d * MELEE_PUSH;
+        }
+
+        void heal(double amount) {
+            hp = Math.min(f.health(), hp + amount);
+        }
+
         /** True when this bot eats the hit instead of taking it. */
         boolean eat(MoveDef m, Bot from, int t) {
             if (t < fullUntil || !f.eats(m.element(), from.f, powered || from.powered)) return false;
@@ -389,7 +487,12 @@ public final class SparringSim {
          * Damage this bot takes from a hit of {@code raw} (already scaled by the attacker). As in Minecraft, a hit
          * within 10 ticks of the last one only counts for the part that is stronger, unless it is {@code fresh}.
          */
-        void hurt(double raw, Bot from, int t, boolean fresh) {
+        void hurt(double raw, Bot from, int t, boolean fresh, boolean melee) {
+            if (t < shelterUntil) {
+                if (--shelterHits <= 0) shelterUntil = 0;
+                return;
+            }
+            hurtAt = t;
             double counted = raw;
             if (!fresh && t < safeUntil) {
                 counted = raw - lastHurt;
@@ -399,6 +502,9 @@ public final class SparringSim {
             double taken = f.taken();
             if (from.powered && from.f.power().defensePierce() > 0)
                 taken += (1 - taken) * from.f.power().defensePierce();
+            if (body() != null) taken *= body().behavior().num(melee ? "melee_cut" : "other_cut", 1);
+            if (form != null) taken *= Allies.roleTaken(f.school(), form);
+            if (t < guardUntil) taken *= 0.8;
             hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school(), from.f.everyStat() && f.everyStat())
                     * FairFights.tankPierce(from.f.school(), MagicKits.role(f.school()));
         }
@@ -408,7 +514,7 @@ public final class SparringSim {
         }
 
         void move(Bot other, int t, Random rng) {
-            if (t < pinUntil) return;
+            if (t < pinUntil || t < shelterUntil) return;
             if (t >= strafeFlipAt) {
                 strafeSign = -strafeSign;
                 strafeFlipAt = t + 25 + rng.nextInt(25);
@@ -439,6 +545,98 @@ public final class SparringSim {
         }
     }
 
+    /** One Celestial spirit in a duel. It keeps up with the foe, so only its reach at the start and its gaps matter. */
+    private static final class Ally {
+        final Allies.Spirit s;
+        double hp;
+        long nextMove = 20, restUntil = 0;
+        int turn = 0;
+
+        Ally(Allies.Spirit s) {
+            this.s = s;
+            this.hp = s.health();
+        }
+    }
+
+    /** What the spirits of {@code me} do this tick; the numbers follow {@code SpiritCompanions.executeSpiritMove}. */
+    private static void tickAllies(Bot me, Bot foe, int t, Random rng, Map<String, Double> dmg, Map<String, Long> hold) {
+        for (var a : me.allies) {
+            if (t < a.restUntil) continue;
+            if (a.hp <= 0) a.hp = a.s.health();
+            if (me.mana <= a.s.drain()) continue;      // the gate stays shut until there is Mana again
+            if (t >= me.shelterUntil) me.mana -= a.s.drain();
+            if (t < a.nextMove) continue;
+            var moves = a.s.moves();
+            boolean pressed = t - me.hurtAt < 40;
+            var guard = SpiritCompanions.role(a.s.key()) == SpiritCompanions.Role.GUARD;
+            MoveDef m = moves.get(a.turn % moves.size());
+            if (guard && pressed) for (var g : moves) if (g.damage() <= 0) {
+                m = g;
+                break;
+            }
+            a.turn++;
+            a.nextMove = t + Math.round(SpiritCompanions.restAfter(a.s.key(), m) * FairFights.spiritRest(me.allies.size()));
+            String id = m.id().substring(m.id().indexOf(':') + 1);
+            MoveDef used = id.equals("gemini_copy") ? me.lastSpell : m;
+            if (used == null || used.damage() <= 0) {
+                support(me, foe, id, m, t);
+                continue;
+            }
+            // Hits land where the foe stands, but a quick dodge or running still beats some of them.
+            if (t < foe.iframeUntil || rng.nextDouble() > SPIRIT_HITS * foe.f.skill().evade || foe.eat(used, me, t)) continue;
+            double share = FairFights.spiritDealt()
+                    * (used != m ? SpiritCompanions.GEMINI_COPY_POWER : SpiritCompanions.strikeShare(a.s.key(), m));
+            double dealt = used.damage() * share * me.dealt() + (share > 0 ? castDamage(used) - used.damage() * hits(used) : 0);
+            if (t < foe.shieldUntil) dealt *= 1 - foe.shieldBlock;
+            if (dealt > 0) {
+                foe.hurt(dealt, me, t, false, false);
+                dmg.merge(used.id(), dealt, Double::sum);
+            }
+            if (t < foe.shieldUntil) continue;
+            foe.blurUntil = Math.max(foe.blurUntil, t + blurTicks(used));
+            int slow = id.equals("wool_bomb") || id.equals("lyra_lullaby") ? 80 : id.equals("horologium_chime") ? 70
+                    : id.equals("plue_shiver") ? 20 : 0;
+            int pin = id.equals("ophiuchus_coil") ? 40 : id.equals("plue_shiver") ? 10 : id.equals("horologium_chime") ? 0
+                    : used.behavior().flag("pin", false) ? Math.max(20, used.behavior().integer("duration_ticks", 30))
+                    : used.behavior().integer("stun_ticks", 0);
+            if (pin > 0 && t >= foe.freeUntil && t >= foe.pinUntil) {
+                foe.pinUntil = t + pin;
+                foe.pinDuration = pin;
+                foe.pinHits = 0;
+                hold.merge(used.id(), (long) pin, Long::sum);
+            } else if (slow > 0 && t >= foe.slowUntil + FairFights.settings().freeWindowTicks()) foe.slowUntil = t + slow;
+        }
+    }
+
+    private static double hits(MoveDef m) {
+        double extra = m.behavior().num("follow_up_damage", 0) + m.behavior().integer("burn_ticks", 0) / 20.0
+                + effectTicks(m, "poison") / 25.0 + effectTicks(m, "wither") / 40.0;
+        return m.damage() <= 0 ? 0 : (castDamage(m) - extra) / m.damage();
+    }
+
+    /** A spirit's help for its own mage. */
+    private static void support(Bot me, Bot foe, String id, MoveDef m, int t) {
+        switch (id) {
+            case "horologium_shelter" -> {
+                me.shelterUntil = t + SpiritCompanions.SHELTER_TICKS / 2;  // the mage steps out once it is safe to
+                me.shelterHits = SpiritCompanions.SHELTER_MAX_HITS;
+            }
+            case "lyra_song" -> {
+                me.heal(5);
+                me.mana = Math.min(me.f.mana(), me.mana + 11.5);
+            }
+            case "plue_cheer" -> me.heal(3);
+            case "gemini_copy" -> {}
+            case "wool_wall" -> me.guardUntil = t + 80;
+            default -> {
+                me.heal(m.behavior().num("heal_hp", 0) + effectTicksSelf(m, "regeneration") / 50.0);
+                String self = m.behavior().text("self_effects", "");
+                if (self.isEmpty()) me.guardUntil = t + 80;
+                else me.guardUntil = Math.max(me.guardUntil, t + effectTicksSelf(m, "resistance"));
+            }
+        }
+    }
+
     /** Everyone at Level 50 with average skill. */
     public static Report run(KitCatalog catalog) {
         return run(catalog, Fighter.Setup.at(50));
@@ -446,7 +644,7 @@ public final class SparringSim {
 
     static Fighter fighter(KitCatalog catalog, SchoolDef school, Fighter.Setup setup) {
         return Fighter.of(school, setup, MagicKits.bundledStats(), MagicKits.bundledPower(), MagicKits.weapons(),
-                catalog.powerUps().values());
+                catalog.powerUps().values()).withDraws(Allies.of(catalog, school, setup));
     }
 
     /**
@@ -618,11 +816,13 @@ public final class SparringSim {
     private static int fight(Fighter fa, List<MoveDef> la, double pa, Fighter fb, List<MoveDef> lb, double pb,
                              Random rng, Map<String, Double> dmgTotals, Map<String, Long> holdTotals) {
         double startHalf = Math.min(8.0, Math.max(4.0, (pa + pb) * 0.5));
-        Bot a = new Bot(fa, la, pa, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
-        Bot b = new Bot(fb, lb, pb, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
+        Bot a = new Bot(fa, la, pa, Allies.pick(fa, fb, rng), fb, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
+        Bot b = new Bot(fb, lb, pb, Allies.pick(fb, fa, rng), fa, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
         for (int t = 0; t < MAX_TICKS; t++) {
             a.tickMana(t);
             b.tickMana(t);
+            a.tickForm(t);
+            b.tickForm(t);
             expireStates(a, t);
             expireStates(b, t);
 
@@ -638,6 +838,11 @@ public final class SparringSim {
             strike(b, a, t, rng);
             if (a.hp <= 0) return -1;
 
+            tickAllies(a, b, t, rng, dmgTotals, holdTotals);
+            if (b.hp <= 0) return 1;
+            tickAllies(b, a, t, rng, dmgTotals, holdTotals);
+            if (a.hp <= 0) return -1;
+
             tryReactOrCast(a, b, t, rng);
             tryReactOrCast(b, a, t, rng);
         }
@@ -647,8 +852,21 @@ public final class SparringSim {
     /** A punch, weapon swing or gun shot between spells, when the other bot is in reach. */
     private static void strike(Bot atk, Bot def, int t, Random rng) {
         Fighter f = atk.f;
-        if (f.strike() <= 0 || t < atk.nextStrike || t < atk.pinUntil || atk.pendingMove != null) return;
+        if (t < atk.nextStrike || t < atk.pinUntil || t < atk.shelterUntil || atk.pendingMove != null) return;
         double dist = atk.distTo(def);
+        // Claws need empty hands, so a transformed mage uses whichever hits harder.
+        double claws = atk.clawDamage();
+        if (claws / Fighter.FIST_TICKS > f.strike() / Math.max(1, f.strikeTicks())) {
+            if (dist > Fighter.FIST_REACH + 0.6) return;
+            atk.nextStrike = t + Fighter.FIST_TICKS;
+            if (t < def.iframeUntil || rng.nextDouble() > 0.65 * f.skill().aim * def.f.skill().evade) return;
+            if (t < atk.drainedUntil) claws *= 0.6;
+            if (t < def.shieldUntil) claws *= 1 - def.shieldBlock;
+            def.hurt(claws, atk, t, false, true);
+            def.knock(atk);
+            return;
+        }
+        if (f.strike() <= 0) return;
         if (dist > f.strikeReach() + (f.shot() ? 0 : 0.6)) return;
         if (f.strikeCost() > 0) {
             // Every shot pauses Mana recovery, so a shooter holds fire when low and lets it come back.
@@ -663,7 +881,8 @@ public final class SparringSim {
         double dealt = f.strike() * (t < atk.drainedUntil ? 0.6 : 1)
                 * (f.shot() && atk.powered ? 1 + f.power().damage() : 1);
         if (t < def.shieldUntil) dealt *= 1 - def.shieldBlock;
-        def.hurt(dealt, atk, t, false);
+        def.hurt(dealt, atk, t, false, !f.shot());
+        if (!f.shot()) def.knock(atk);
     }
 
     private static void expireStates(Bot bot, int t) {
@@ -679,7 +898,7 @@ public final class SparringSim {
 
     private static void tryReactOrCast(Bot atk, Bot def, int t, Random rng) {
         var cfg = FairFights.settings();
-        if (t < atk.lastCast + cfg.castGapTicks()) return;
+        if (t < atk.lastCast + cfg.castGapTicks() || t < atk.shelterUntil) return;
 
         boolean dangerIncoming = def.pendingMove != null
                 && (def.pendingFireAt - t) <= 6
@@ -707,7 +926,7 @@ public final class SparringSim {
         for (int i = 0; i < atk.spells.size(); i++) {
             MoveDef m = atk.spells.get(i);
             if (isDefense(m) || isMovement(m)) continue;
-            if (t < atk.ready[i] || atk.mana < m.cost()) continue;
+            if (t < atk.readyAt(m) || atk.mana < m.cost()) continue;
             if (dist > effectiveRange(m) + 0.5) continue;
             double v = castDamage(m)
                     + (FairFights.isHardHold(m) && t >= def.freeUntil ? 8.0 : 0.0)
@@ -722,7 +941,6 @@ public final class SparringSim {
         if (best >= 0) {
             MoveDef m = atk.spells.get(best);
             atk.pendingMove = m;
-            atk.pendingSlot = best;
             atk.pendingFireAt = t + Math.max(1, (int) Math.round(windupOf(m) * atk.f.windup()));
             atk.lastCast = t;
             return;
@@ -737,10 +955,10 @@ public final class SparringSim {
         for (int i = 0; i < bot.spells.size(); i++) {
             MoveDef m = bot.spells.get(i);
             if (!isDefense(m) || isMovement(m)) continue;
-            if (t < bot.ready[i] || bot.mana < m.cost()) continue;
+            if (t < bot.readyAt(m) || bot.mana < m.cost()) continue;
             bot.spend(m.cost(), t);
             int cd = Math.max(20, m.cooldownTicks());
-            bot.ready[i] = t + cd;
+            bot.ready.put(m.id(), (long) t + cd);
             bot.lastCast = t;
             String type = m.behavior().type();
             // Shields use IceGuard small/medium/large life (20t on tap, up to 60t held); model 20t–40t.
@@ -756,10 +974,10 @@ public final class SparringSim {
         for (int i = 0; i < bot.spells.size(); i++) {
             MoveDef m = bot.spells.get(i);
             if (!isMovement(m)) continue;
-            if (t < bot.ready[i] || bot.mana < m.cost()) continue;
+            if (t < bot.readyAt(m) || bot.mana < m.cost()) continue;
             bot.spend(m.cost(), t);
             int cd = Math.max(20, FairFights.applyCooldownFloor(m, m.cooldownTicks()));
-            bot.ready[i] = t + cd;
+            bot.ready.put(m.id(), (long) t + cd);
             bot.lastCast = t;
             bot.iframeUntil = t + DODGE_IFRAMES;
             double dx = other.x - bot.x, dz = other.z - bot.z;
@@ -788,18 +1006,23 @@ public final class SparringSim {
                                        Map<String, Double> dmgTotals, Map<String, Long> holdTotals) {
         if (atk.pendingMove == null || t < atk.pendingFireAt) return;
         MoveDef m = atk.pendingMove;
-        int slot = atk.pendingSlot;
         atk.pendingMove = null;
-        atk.pendingSlot = -1;
         if (t < atk.pinUntil) return;
         if (atk.mana < m.cost()) return;
 
         var cfg = FairFights.settings();
         atk.spend(m.cost(), t);
         int cd = FairFights.applyCooldownFloor(m, m.cooldownTicks());
-        atk.ready[slot] = t + cd;
+        atk.ready.put(m.id(), (long) t + cd);
+        atk.lastSpell = m;
 
         double dist = atk.distTo(def);
+        // An area spell on the foe also catches a spirit fighting next to them.
+        if (FairFights.isAreaMove(m)) for (var ally : def.allies) if (t >= ally.restUntil && ally.hp > 0
+                && rng.nextDouble() < SPIRIT_CAUGHT) {
+            ally.hp -= castDamage(m) * atk.dealt();
+            if (ally.hp <= 0) ally.restUntil = t + SpiritCompanions.REST_TICKS;
+        }
         if (dist > effectiveRange(m) + 2.5) return;
         if (t < def.iframeUntil && rng.nextDouble() < 0.82) return;
 
@@ -818,12 +1041,12 @@ public final class SparringSim {
         if (rng.nextDouble() > Math.clamp(hitChance, 0.10, 0.95)) return;
         if (def.eat(m, atk, t)) return;
 
-        double dealt = castDamage(m) * atk.f.damage() * (atk.powered ? 1 + atk.f.power().damage() : 1);
+        double dealt = castDamage(m) * atk.dealt() * (atk.powered ? 1 + atk.f.power().damage() : 1);
         boolean shielded = t < def.shieldUntil;
         if (shielded) dealt *= (1.0 - def.shieldBlock);
 
         if (dealt > 0) {
-            def.hurt(dealt, atk, t, m.behavior().flag("reset_immunity", false));
+            def.hurt(dealt, atk, t, m.behavior().flag("reset_immunity", false), false);
             dmgTotals.merge(m.id(), dealt, Double::sum);
             if (t < def.pinUntil && def.pinDuration > cfg.longHoldTicks()) {
                 def.pinHits++;
