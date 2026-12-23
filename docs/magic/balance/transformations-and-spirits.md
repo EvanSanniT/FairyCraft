@@ -78,3 +78,8 @@ Win rates at Levels 1 / 50 / 100, 300 duels each:
 - Spells that come from worn or held items aren't in any bot's loadout.
 
 `SparringFighterTest`, `AnswerSpellsTest`, `Step24Tests` and `Step48Tests` guard this.
+
+## Measuring it yourself
+
+`BALANCE_TABLE="50:1,100:3" ./gradlew :common:test --tests '*BalanceTableTest'` writes every school's average, worst and best
+fights at those levels and prestiges (`level:prestige`) to `common/build/balance-table.md`. Each one takes about 15 seconds.
