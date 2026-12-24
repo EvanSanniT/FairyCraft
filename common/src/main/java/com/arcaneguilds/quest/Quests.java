@@ -790,15 +790,21 @@ public final class Quests {
         }
     }
 
-    /** New requests went up: open books and boards show them, and everyone hears of a rare one. */
+    /** New requests went up: open books and boards show them, and everyone hears of a rare one, guild members from their guild. */
     private static void posted(MinecraftServer server, List<Quest> fresh) {
         if (fresh.isEmpty()) return;
+        var guilds = com.arcaneguilds.guild.GuildData.get(server);
         for (var p : server.getPlayerList().getPlayers()) {
             changed(p);
-            for (var q : fresh) if (q.summary().startsWith("RARE"))
-                p.sendSystemMessage(Component.literal("[Quest Board] ").withStyle(ChatFormatting.GOLD).append(Component.literal("A rare request just went up (rating "
-                        + q.rating() + "): " + q.title() + ". It won't stay for long.").withStyle(ChatFormatting.YELLOW)));
+            var guild = guilds.of(p.getUUID());
+            for (var q : fresh) if (q.summary().startsWith("RARE")) p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));
         }
+    }
+
+    /** What chat says about a rare request, for a member of {@code guild} or, with null, for somebody without one. */
+    static Component rareNews(Quest q, @org.jetbrains.annotations.Nullable String guild) {
+        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal("A rare request just went up"
+                + (guild == null ? "" : " on our board") + " (rating " + q.rating() + "): " + q.title() + ". It won't stay for long.").withStyle(ChatFormatting.YELLOW));
     }
 
     /** Gives a request from the board back. Nothing is lost but the progress. */

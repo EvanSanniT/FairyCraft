@@ -18,7 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,33 +38,40 @@ public class GuildBoardTests {
 
     /** Uses a board item on the ground below {@code at}, with the player to the north of it. */
     private static void hang(GameTestHelper h, ServerPlayer p, BlockPos at) {
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) h.getLevel().setBlockAndUpdate(at.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+        for (int x = -4; x <= 4; x++) for (int z = -2; z <= 2; z++) h.getLevel().setBlockAndUpdate(at.offset(x, -1, z), Blocks.STONE.defaultBlockState());
         p.moveTo(at.getX() + .5, at.getY(), at.getZ() - 1.5, 0, 0);                // looks south
         p.setNoGravity(true);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModRegistry.QUEST_BOARD_ITEM.get()));
         p.getMainHandItem().useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at.below()).add(0, .5, 0), Direction.UP, at.below(), false)));
     }
 
+    /** A board is wider than the test's glass box, so the box makes way for it. */
+    private static BlockPos wall(GameTestHelper h) {
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        for (var p : BlockPos.betweenClosed(at.offset(-5, 0, 0), at.offset(5, 3, 0))) h.getLevel().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+        return at;
+    }
+
     private static int parts(GameTestHelper h, BlockPos at) {
         int n = 0;
-        for (var p : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, 3, 3))) if (h.getLevel().getBlockState(p).is(ModRegistry.QUEST_BOARD.get())) n++;
+        for (var p : BlockPos.betweenClosed(at.offset(-6, -1, -3), at.offset(6, 4, 3))) if (h.getLevel().getBlockState(p).is(ModRegistry.QUEST_BOARD.get())) n++;
         return n;
     }
 
     @GameTest(template = "empty", batch = "guild_board", timeoutTicks = UNTIL)
-    public static void theBoardIsSixBlocksThatComeDownTogether(GameTestHelper h) {
+    public static void theBoardIsOnePieceThatComesDownTogether(GameTestHelper h) {
         var p = leader(h);
-        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var at = wall(h);
         hang(h, p, at);
-        h.assertTrue(parts(h, at) == 6, "a board is three wide and two high, found " + parts(h, at));
+        h.assertTrue(parts(h, at) == 15, "a board is five wide and three high, found " + parts(h, at));
         h.assertTrue(p.getMainHandItem().isEmpty(), "placing it uses the item up");
-        var s = h.getLevel().getBlockState(at.east().above());
-        h.assertTrue(s.is(ModRegistry.QUEST_BOARD.get()) && s.getValue(QuestBoardBlock.COLUMN) == 0 && s.getValue(QuestBoardBlock.HALF) == DoubleBlockHalf.UPPER
+        var s = h.getLevel().getBlockState(at.east(2).above(2));
+        h.assertTrue(s.is(ModRegistry.QUEST_BOARD.get()) && s.getValue(QuestBoardBlock.COLUMN) == 0 && s.getValue(QuestBoardBlock.ROW) == 2
                 && s.getValue(QuestBoardBlock.FACING) == Direction.NORTH, "whoever reads it from the north has its first column in the east: " + s);
-        h.assertTrue(p.gameMode.destroyBlock(at.west().above()), "the board can be taken down");
-        h.assertTrue(parts(h, at) == 0, "all six blocks go together, left: " + parts(h, at));
+        h.assertTrue(p.gameMode.destroyBlock(at.west(2).above()), "the board can be taken down");
+        h.assertTrue(parts(h, at) == 0, "all fifteen blocks go together, left: " + parts(h, at));
         int items = 0;
-        for (var e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(5))) if (e.getItem().is(ModRegistry.QUEST_BOARD_ITEM.get())) items += e.getItem().getCount();
+        for (var e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(7))) if (e.getItem().is(ModRegistry.QUEST_BOARD_ITEM.get())) items += e.getItem().getCount();
         h.assertTrue(items == 1, "one board comes back, not " + items);
         h.succeed();
     }
@@ -73,14 +79,14 @@ public class GuildBoardTests {
     @GameTest(template = "empty", batch = "guild_board")
     public static void theBoardNeedsRoom(GameTestHelper h) {
         var p = leader(h);
-        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var at = wall(h);
         h.getLevel().setBlockAndUpdate(at.east(), Blocks.STONE.defaultBlockState());
-        h.getLevel().setBlockAndUpdate(at.west(2).above(), Blocks.STONE.defaultBlockState());
+        h.getLevel().setBlockAndUpdate(at.west(3).above(), Blocks.STONE.defaultBlockState());
         hang(h, p, at);
         h.assertTrue(parts(h, at) == 0 && p.getMainHandItem().getCount() == 1, "no half boards, and the item is kept");
-        h.getLevel().setBlockAndUpdate(at.west(2).above(), Blocks.AIR.defaultBlockState());
+        h.getLevel().setBlockAndUpdate(at.west(3).above(), Blocks.AIR.defaultBlockState());
         hang(h, p, at);
-        h.assertTrue(parts(h, at) == 6, "it moves over when only one side has room");
+        h.assertTrue(parts(h, at) == 15, "it moves over when only one side has room");
         h.succeed();
     }
 

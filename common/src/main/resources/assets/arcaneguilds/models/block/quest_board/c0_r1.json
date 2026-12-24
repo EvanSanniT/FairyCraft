@@ -3,7 +3,7 @@
  "textures": {
   "particle": "arcaneguilds:block/quest_board/wood",
   "wood": "arcaneguilds:block/quest_board/wood",
-  "front": "arcaneguilds:block/quest_board/upper_middle"
+  "front": "arcaneguilds:block/quest_board/c0_r1"
  },
  "elements": [
   {
@@ -46,9 +46,9 @@
   },
   {
    "from": [
+    14.5,
     0,
-    14,
-    11.5
+    12
    ],
    "to": [
     16,
@@ -57,49 +57,19 @@
    ],
    "faces": {
     "north": {
-     "texture": "#front",
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ]
+     "texture": "#wood"
     },
     "up": {
-     "texture": "#wood",
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ]
+     "texture": "#wood"
     },
     "down": {
-     "texture": "#wood",
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ]
+     "texture": "#wood"
     },
     "east": {
-     "texture": "#wood",
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ]
+     "texture": "#wood"
     },
     "west": {
-     "texture": "#wood",
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ]
+     "texture": "#wood"
     }
    }
   }

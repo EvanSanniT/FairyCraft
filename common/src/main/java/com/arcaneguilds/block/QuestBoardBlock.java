@@ -19,9 +19,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -29,22 +26,26 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Guild Quest Board: three blocks wide and two high, with the guild's requests pinned on it ({@link GuildBoard}).
- * A guild gets one when it is founded. One item places all six blocks, and breaking any of them takes the whole board
+ * The Guild Quest Board: five blocks wide and three high, with the guild's requests pinned on it ({@link GuildBoard}).
+ * A guild gets one when it is founded. One item places all fifteen blocks, and breaking any of them takes the whole board
  * down and drops one item.
  */
 public class QuestBoardBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<QuestBoardBlock> CODEC = simpleCodec(QuestBoardBlock::new);
+    public static final int WIDE = 5, HIGH = 3;
     /** 0 is on the left of whoever reads the board. */
-    public static final IntegerProperty COLUMN = IntegerProperty.create("column", 0, 2);
-    public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static final IntegerProperty COLUMN = IntegerProperty.create("column", 0, WIDE - 1);
+    /** 0 is the lowest. */
+    public static final IntegerProperty ROW = IntegerProperty.create("row", 0, HIGH - 1);
+    /** Where in the board the clicked block may end up, the best first. */
+    private static final int[] COLUMNS = {2, 1, 3, 0, 4}, ROWS = {1, 0, 2};
 
     private static final VoxelShape NORTH = Block.box(0, 0, 12, 16, 16, 16), SOUTH = Block.box(0, 0, 0, 16, 16, 4),
             WEST = Block.box(12, 0, 0, 16, 16, 16), EAST = Block.box(0, 0, 0, 4, 16, 16);
 
     public QuestBoardBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLUMN, 1).setValue(HALF, DoubleBlockHalf.LOWER));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLUMN, 2).setValue(ROW, 0));
     }
 
     @Override
@@ -54,7 +55,7 @@ public class QuestBoardBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, COLUMN, HALF);
+        builder.add(FACING, COLUMN, ROW);
     }
 
     @Override
@@ -69,19 +70,19 @@ public class QuestBoardBlock extends HorizontalDirectionalBlock {
 
     /** The left lower block of the board that the block at {@code pos} belongs to. */
     private static BlockPos corner(BlockState s, BlockPos pos) {
-        return pos.relative(s.getValue(FACING).getCounterClockWise(), -s.getValue(COLUMN)).below(s.getValue(HALF) == DoubleBlockHalf.UPPER ? 1 : 0);
+        return pos.relative(s.getValue(FACING).getCounterClockWise(), -s.getValue(COLUMN)).below(s.getValue(ROW));
     }
 
-    private static BlockPos part(BlockPos corner, Direction facing, int column, DoubleBlockHalf half) {
-        return corner.relative(facing.getCounterClockWise(), column).above(half == DoubleBlockHalf.UPPER ? 1 : 0);
+    private static BlockPos part(BlockPos corner, Direction facing, int column, int row) {
+        return corner.relative(facing.getCounterClockWise(), column).above(row);
     }
 
-    /** The clicked block becomes the board's middle, or one of its ends where the middle doesn't fit. */
+    /** The clicked block becomes the board's middle, or the nearest part to it that fits: on the floor, its lowest row. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction facing = ctx.getClickedFace().getAxis().isHorizontal() ? ctx.getClickedFace() : ctx.getHorizontalDirection().getOpposite();
-        for (int column : new int[]{1, 0, 2}) {
-            var state = defaultBlockState().setValue(FACING, facing).setValue(COLUMN, column);
+        for (int row : ROWS) for (int column : COLUMNS) {
+            var state = defaultBlockState().setValue(FACING, facing).setValue(COLUMN, column).setValue(ROW, row);
             if (room(ctx, corner(state, ctx.getClickedPos()), facing)) return state;
         }
         if (ctx.getPlayer() instanceof ServerPlayer p)
@@ -91,8 +92,8 @@ public class QuestBoardBlock extends HorizontalDirectionalBlock {
 
     private static boolean room(BlockPlaceContext ctx, BlockPos corner, Direction facing) {
         var level = ctx.getLevel();
-        for (int c = 0; c < 3; c++) for (var half : DoubleBlockHalf.values()) {
-            var p = part(corner, facing, c, half);
+        for (int c = 0; c < WIDE; c++) for (int r = 0; r < HIGH; r++) {
+            var p = part(corner, facing, c, r);
             if (level.isOutsideBuildHeight(p) || !level.getWorldBorder().isWithinBounds(p) || !level.getBlockState(p).canBeReplaced(ctx)) return false;
             // the game only asks about the clicked block, so nobody hangs the rest of a board over their neighbour's land
             if (ctx.getPlayer() != null && Land.blocksPlace(level, p, ctx.getPlayer())) return false;
@@ -104,9 +105,9 @@ public class QuestBoardBlock extends HorizontalDirectionalBlock {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (level.isClientSide) return;
         var corner = corner(state, pos);
-        for (int c = 0; c < 3; c++) for (var half : DoubleBlockHalf.values()) {
-            var p = part(corner, state.getValue(FACING), c, half);
-            if (!p.equals(pos)) level.setBlock(p, state.setValue(COLUMN, c).setValue(HALF, half), UPDATE_ALL);
+        for (int c = 0; c < WIDE; c++) for (int r = 0; r < HIGH; r++) {
+            var p = part(corner, state.getValue(FACING), c, r);
+            if (!p.equals(pos)) level.setBlock(p, state.setValue(COLUMN, c).setValue(ROW, r), UPDATE_ALL);
         }
     }
 
@@ -114,9 +115,9 @@ public class QuestBoardBlock extends HorizontalDirectionalBlock {
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
         var corner = corner(state, pos);
-        for (int c = 0; c < 3; c++) for (var half : DoubleBlockHalf.values())
-            if (part(corner, state.getValue(FACING), c, half).equals(otherPos)
-                    && !other.equals(state.setValue(COLUMN, c).setValue(HALF, half))) return Blocks.AIR.defaultBlockState();
+        for (int c = 0; c < WIDE; c++) for (int r = 0; r < HIGH; r++)
+            if (part(corner, state.getValue(FACING), c, r).equals(otherPos)
+                    && !other.equals(state.setValue(COLUMN, c).setValue(ROW, r))) return Blocks.AIR.defaultBlockState();
         return super.updateShape(state, side, other, level, pos, otherPos);
     }
 

@@ -97,4 +97,12 @@ class QuestGenTest {
         assertNotNull(c.chapter(QuestGen.CHAPTER));
         assertEquals(List.of(), c.errors());
     }
+
+    @Test
+    void aRareRequestIsAnnouncedByTheReadersOwnGuild() {
+        var q = QuestProbe.requests(1).get(0);
+        String member = Quests.rareNews(q, "Fairy Tail").getString(), alone = Quests.rareNews(q, null).getString();
+        assertTrue(member.startsWith("[Fairy Tail] ") && member.contains("on our board") && member.contains(q.title()), member);
+        assertTrue(alone.startsWith("[Quest Board] ") && alone.contains(q.title()), alone);
+    }
 }
