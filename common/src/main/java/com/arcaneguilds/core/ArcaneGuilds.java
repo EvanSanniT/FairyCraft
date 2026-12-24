@@ -224,6 +224,7 @@ public final class ArcaneGuilds {
         // E3.1: a barkeep left behind by the moving hall is turned away when its chunk loads.
         EntityEvent.ADD.register((entity, level) -> com.arcaneguilds.world.edolas.faction.Factions.keepOut(entity)
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
+        com.arcaneguilds.land.WeaponsMarket.init();
         // E3.1: faction traders and the black market dealer set each player's prices, or refuse them.
         dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) ->
                 player instanceof ServerPlayer sp ? com.arcaneguilds.world.edolas.faction.Factions.interact(sp, entity, hand)
