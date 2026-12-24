@@ -74,7 +74,7 @@ public final class WeaponArts {
         if (attack.mana() > 0 && !d.spend(attack.mana(), time)) return false;
         ManaCharge.stop(p);
         var stats = tuning.stats(entry, level(d, entry.id()));
-        int cooldown = stats.cooldown();
+        int cooldown = ItemUpgrades.swing(p, entry.id(), stats.cooldown());
         state.ready = time + cooldown;
         float base = (float) stats.damage();
         var from = p.getEyePosition();
@@ -113,6 +113,7 @@ public final class WeaponArts {
             float before = target.getHealth() + target.getAbsorptionAmount();
             float raw = base * (float) (last ? attack.lastMultiplier() : 1);
             if (swapStrike) raw *= (float) tuning.requipDamage();
+            raw *= ItemUpgrades.weapon(p, entry.id(), target);
             raw = Armour.meleeDamage(p, last, damage(stats.perk(), target, from, reach, raw));
             if (!Casting.weaponMeleeHit(p, target, raw)) continue;
             landed = true;
@@ -353,6 +354,17 @@ public final class WeaponArts {
         if (entry == null || !move.equals(art(entry))) return;
         Vec3 eye = p.getEyePosition();
         effect(p, entry, "weapon_art_fx", eye, eye.add(p.getLookAngle()), move.element());
+    }
+
+    /** Dec 24: quick-drawing a gun, card or blade for one of its spells shows it in hand for the cast and briefly after. */
+    static void quickDrawEffect(ServerPlayer p, MoveDef move, int ticks) {
+        var owner = ItemKits.owner(MagicKits.active(), move);
+        if (owner == null || owner.weapon() == null || MagicKits.armour().requip().containsKey(owner.id())) return;
+        if (owner.id().equals(Casting.drawnItem(p))) return;
+        var at = p.position();
+        var tag = packet(p, owner, "weapon_draw", at, at, "none");
+        tag.putInt("ticks", Math.max(1, ticks));
+        send(p, tag, at, at);
     }
 
     private static void drawEffect(ServerPlayer p, ArsenalEntry entry) {

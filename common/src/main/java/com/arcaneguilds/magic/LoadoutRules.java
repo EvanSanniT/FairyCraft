@@ -217,7 +217,8 @@ public final class LoadoutRules {
         for (String id : d.loadout().slots()) {
             if (out.size() >= max) break;
             MoveDef m = catalog.move(id);
-            if (m != null && known.contains(m) && !isFormOnly(m) && !slotless(m) && !out.contains(m)) out.add(m);
+            if (m != null && known.contains(m) && (!isFormOnly(m) || ItemKits.quickDraw(catalog, d, m)) && !slotless(m)
+                    && !out.contains(m)) out.add(m);
         }
         if (out.isEmpty()) {
             // No saved loadout (older saves) or nothing valid left: the starters, as before step 2.6,
@@ -244,7 +245,7 @@ public final class LoadoutRules {
         for (String id : ids) {
             MoveDef m = catalog.move(id);
             if (m == null || !known.contains(m)) return "You haven't learned that move.";
-            if (isFormOnly(m)) return "That move only works in its form. Put it in the form's loadout.";
+            if (isFormOnly(m) && !ItemKits.quickDraw(catalog, d, m)) return "That move only works in its form. Put it in the form's loadout.";
             if (slotless(m)) return "Full transformations have their own key, not a slot.";
             if (!seen.add(id)) return "Each move goes in one slot.";
             if (m.signature()) signatures++;

@@ -39,7 +39,7 @@ final class StarlightAura {
         queue(feet, id, age, seed, 1f);
     }
 
-    /** The same, faded by {@code alpha} as a summoned spirit comes and goes. */
+    /** The same, faded by {@code alpha}. */
     static void queue(Vec3 feet, int id, double age, int seed, float alpha) {
         if (id >= 0 && id < LAYERS.length && feet.lengthSqr() < 1024)
             QUEUE.add(new Queued(feet, id, (float) age, seed, alpha));

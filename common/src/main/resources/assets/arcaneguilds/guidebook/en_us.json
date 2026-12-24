@@ -692,6 +692,8 @@
           "lines": [
             "Holders draw magic weapons, cards, keys and Requip armour. Take Over mages collect souls. {key:swap_item} draws the next one.",
             "With a weapon in hand, {key:attack} attacks, {key:use} uses its Weapon Art and {key:cast} casts its spell.",
+            "Any owned armour, weapon, card or key spell can sit on your bar and be called mid-fight: Requip armours flash on for the cast and return after, and guns or cards appear in hand.",
+            "Click an item on the Arsenal shelf to inspect it and upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels. Switch paths any time; your levels stay. Upgrades are off in fair duels.",
             "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it."
           ]
         },
@@ -746,7 +748,9 @@
           "title": "Celestial Spirit World",
           "lines": [
             "A Celestial Spirit mage with a gold key opens it with `/spiritworld enter` and can bring up to four friends who stand in the circle.",
-            "Twelve Zodiac Isles each hold a trial, and time spent there is good training. No key? Make friends with someone who has one."
+            "Twelve Zodiac Isles each hold a trial, and time spent there is good training. No key? Make friends with someone who has one.",
+            "With two spirits out together, they join up for team attacks (such as Aries and Taurus's Wool Typhoon, or Taurus and Scorpio's Sandstorm Axe Aldebaran). Horologium also jumps out on his own below 30% health against monsters.",
+            "From Prestige {fact:stats_prestige}, a sign's gold key plus its Zodiac Isle star mark unlocks Star Dress on {key:exit_form}."
           ],
           "commands": [
             {"label": "Its status", "command": "/spiritworld"}

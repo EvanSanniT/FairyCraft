@@ -284,8 +284,8 @@ final class AutoBench {
                 LookScenes.powerErupt = false;
                 LookScenes.dragonForceElements = false;
                 LookScenes.originBench = false;
-                LookScenes.spiritPage = p;
                 LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-" + p));
+                LookScenes.spiritPage = p;
             }));
         }
         // Phase 4 Part 2: canon spirit behaviours (0=Horologium shelter, 1=Aquarius wave, 2=Virgo dig, 3=Gemini copy).
@@ -405,6 +405,43 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        if ("1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))) {
+            String only = System.getenv("FAIRYCRAFT_BENCH_ONLY");
+            for (int page = 0; page * 8 < LookScenes.SPIRITS.length; page++) {
+                final int p = page;
+                String name = "spirits-" + p;
+                if (only != null && !only.isBlank() && !name.contains(only)) continue;
+                jobs.add(new Job(name, "powerups", () -> {
+                    LookScenes.removeFormers();
+                    LookScenes.dualModesClose = false;
+                    LookScenes.powerErupt = false;
+                    LookScenes.dragonForceElements = false;
+                    LookScenes.originBench = false;
+                    LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name));
+                    // show resets the formers on a scene change, clearing spiritPage.
+                    LookScenes.spiritPage = p;
+                }));
+            }
+            for (int p = 0; p < 7; p++) {
+                final String rmode = "requip-" + p;
+                String f = "wardrobe-" + rmode, b = f + "-back";
+                if (only == null || only.isBlank() || f.contains(only))
+                    addWardrobeJob(jobs, root, f, "wardrobe-close-front", rmode);
+                if (only == null || only.isBlank() || b.contains(only))
+                    addWardrobeJob(jobs, root, b, "wardrobe-close-back", rmode);
+            }
+            if (only == null || only.isBlank() || "wardrobe-requip-swap".contains(only))
+                addWardrobeJob(jobs, root, "wardrobe-requip-swap", "wardrobe-close-front", "requip-swap");
+            for (int p = 0; p < 4; p++) {
+                final String smode = "stardress-" + p;
+                String f = "wardrobe-" + smode, b = f + "-back";
+                if (only == null || only.isBlank() || f.contains(only))
+                    addWardrobeJob(jobs, root, f, "wardrobe-close-front", smode);
+                if (only == null || only.isBlank() || b.contains(only))
+                    addWardrobeJob(jobs, root, b, "wardrobe-close-back", smode);
+            }
+            return;
+        }
         if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
             // What the decoy, dagger, orbit and star chart spells leave in the world.
@@ -1078,6 +1115,7 @@ final class AutoBench {
                 if (System.getenv("FC_AUDIT_SCHOOLS") == null
                         && !LAG_ONLY
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
+                        && !"1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {

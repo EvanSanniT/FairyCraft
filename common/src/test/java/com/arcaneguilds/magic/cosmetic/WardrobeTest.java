@@ -79,12 +79,12 @@ class WardrobeTest {
                 .toList();
         assertEquals(19, armours.size(), "all 19 Requip armours present");
         for (var entry : armours) {
-            assertTrue(com.arcaneguilds.magic.client.RequipModels.ARMOURS.containsKey(entry.id()),
-                    "missing 3D cubes for " + entry.id());
+            assertTrue(com.arcaneguilds.magic.client.RequipModels.has(entry.id()),
+                    "missing 3D body for " + entry.id());
             assertTrue(com.arcaneguilds.magic.client.RequipModels.COLOURS.containsKey(entry.id()),
                     "missing swap palette for " + entry.id());
             String slug = entry.id().substring(entry.id().indexOf(':') + 1);
-            String entRes = "/assets/arcaneguilds/textures/entity/requip/" + slug + ".png";
+            String entRes = "/assets/arcaneguilds/textures/entity/voxel/requip/" + slug + ".png";
             String guiRes = "/assets/arcaneguilds/textures/gui/requip/" + slug + ".png";
             assertNotNull(WardrobeTest.class.getResource(entRes), "missing entity texture: " + entRes);
             assertNotNull(WardrobeTest.class.getResource(guiRes), "missing gui icon: " + guiRes);

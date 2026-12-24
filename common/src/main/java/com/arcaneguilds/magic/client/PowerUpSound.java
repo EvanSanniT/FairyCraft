@@ -53,6 +53,7 @@ final class PowerUpSound extends AbstractTickableSoundInstance {
         String preset = def.fx().preset();
         if (preset.endsWith("white_drive")) return 1.45f;
         if (preset.endsWith("shadow_drive")) return .5f;
+        if (preset.endsWith("star_dress")) return 1.6f;
         return switch (def.family()) {
             case "devil" -> 1.2f;
             case "god" -> .55f;
@@ -72,6 +73,7 @@ final class PowerUpSound extends AbstractTickableSoundInstance {
         else if (preset.endsWith("demonization")) { id = "block.powder_snow.step"; pitch = .7f; }
         else if (school.endsWith("lightning_god_slayer")) { id = "entity.lightning_bolt.impact"; pitch = 1.6f; }
         else if (school.endsWith("sky_god_slayer")) { id = "entity.breeze.wind_burst"; pitch = .8f; }
+        else if (preset.endsWith("star_dress")) { id = "block.amethyst_block.chime"; pitch = 1.1f; }
         else { id = "block.fire.ambient"; pitch = preset.endsWith("god_slayer_state") ? .6f : 1f; }
         level.playLocalSound(owner.getX(), owner.getY() + 1, owner.getZ(),
                 SoundEvent.createVariableRangeEvent(ResourceLocation.withDefaultNamespace(id)), SoundSource.PLAYERS,

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-/** The Starlight bodies shared by the Spirit World's Keepers and the summoned spirits. */
+/** The Starlight bodies of the Spirit World's Keepers. Spirits summoned by magic have bodies of their own (SpiritFx). */
 class StarlightFxTest {
     private static final List<String> SIXTEEN = List.of("leo", "aries", "aquarius", "gemini", "capricorn", "taurus",
             "cancer", "virgo", "libra", "scorpio", "sagittarius", "pisces", "lyra", "horologium", "pyxis", "ophiuchus");

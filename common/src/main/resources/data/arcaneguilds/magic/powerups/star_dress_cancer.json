@@ -1,0 +1,21 @@
+{
+  "title": "Star Dress: Cancer Form",
+  "family": "star_dress",
+  "magics": [
+    "arcaneguilds:celestial_spirit"
+  ],
+  "unlock": {
+    "prestige": 3,
+    "rank": "S"
+  },
+  "drain_per_sec": 9,
+  "start_cost": 12,
+  "mods": {
+    "damage": 0.22,
+    "speed": 0.28
+  },
+  "fx": {
+    "preset": "arcaneguilds:star_dress",
+    "tint": "#7CC6F0"
+  }
+}

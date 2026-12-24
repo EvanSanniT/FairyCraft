@@ -1,0 +1,22 @@
+{
+  "title": "Star Dress: Libra Form",
+  "family": "star_dress",
+  "magics": [
+    "arcaneguilds:celestial_spirit"
+  ],
+  "unlock": {
+    "prestige": 3,
+    "rank": "S"
+  },
+  "drain_per_sec": 9,
+  "start_cost": 12,
+  "mods": {
+    "damage": 0.22,
+    "speed": 0.08,
+    "defense_pierce": 0.22
+  },
+  "fx": {
+    "preset": "arcaneguilds:star_dress",
+    "tint": "#F5A6C9"
+  }
+}

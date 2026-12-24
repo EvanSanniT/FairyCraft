@@ -92,7 +92,7 @@ public final class StarlightFx {
     }
 
     /**
-     * The same body for a summoned spirit: {@code walkPos} and {@code walkAmt} (0..1) swing its legs and arms,
+     * The same body, able to walk, fade and take a hit: {@code walkPos} and {@code walkAmt} (0..1) swing its legs and arms,
      * {@code alpha} fades it and {@code hurt} flushes it red.
      */
     public static void draw(FxTarget c, double fx, double fy, double fz, double yawDeg, double age, int id, double cast,

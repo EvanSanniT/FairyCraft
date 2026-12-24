@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * bodies from PR 185 (tools/art/starlight), drawn box by box by {@link StarlightFx}, with that kit's aura round them:
  * the turning seal at the feet, the constellation halo behind the shoulders and the rising sparkles
  * ({@link StarlightAura}). The kit has no Gardener or Steward, so those two stay the animals of the earlier pass
- * ({@link SpiritFx#keeper}: a hedgehog in a straw hat, a penguin with a tray), with the stars circling at their feet.
+ * ({@link HostAnimals#keeper}: a hedgehog in a straw hat, a penguin with a tray), with the stars circling at their feet.
  */
 final class HostFx {
     private HostFx() {}
@@ -44,7 +44,7 @@ final class HostFx {
             return;
         }
         int col = ZodiacHost.colour(role);
-        SpiritFx.keeper(c, feet, yawDeg, age, role, col);  // the Gardener's hedgehog, the Steward's penguin
+        HostAnimals.keeper(c, feet, yawDeg, age, role, col);  // the Gardener's hedgehog, the Steward's penguin
         frame(feet, yawDeg);
 
         // ---- stars at the feet ----

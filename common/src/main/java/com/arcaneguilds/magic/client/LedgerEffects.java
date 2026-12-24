@@ -552,6 +552,7 @@ public final class LedgerEffects {
 
         Vec3 a = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
         Vec3 b = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w"));
+        a = CompanionFx.cameo(m, phase, owner, a, b, n.getInt("ticks"), level.getGameTime() - aged);
         var t = new Track(
                 m,
                 phase,
@@ -765,7 +766,7 @@ public final class LedgerEffects {
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
+                && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
                 && CompanionFx.idle() && TeacherFx.idle()
@@ -1002,6 +1003,7 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         long crowdBuilt = crowd == null ? 0 : System.nanoTime();
+        SpiritFx.flush();
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx

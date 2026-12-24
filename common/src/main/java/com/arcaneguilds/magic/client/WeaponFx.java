@@ -40,7 +40,8 @@ final class WeaponFx {
         var kind = Kind.parse(tag.getString("kind"));
         int tint = tag.getInt("tint") & 0xFFFFFF;
         if (phase.equals("weapon_draw")) {
-            DRAWN.put(owner, new Look(kind, tint, time + 55));
+            int ticks = tag.contains("ticks") ? Math.max(1, tag.getInt("ticks")) : 55;
+            DRAWN.put(owner, new Look(kind, tint, time + ticks));
             return;
         }
         var a = new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
@@ -76,6 +77,7 @@ final class WeaponFx {
         for (var e : DRAWN.entrySet()) {
             var actor = level.getEntity(e.getKey());
             if (actor == null || actor.isInvisible() || actor.isSpectator() || actor.position().distanceToSqr(camera) > 48 * 48
+                    || RequipWorn.hasBody(actor.getId())    // the armour brings its own weapon
                     || EFFECTS.stream().anyMatch(t -> t.owner == e.getKey() && (t.phase.equals("weapon_swing") || t.phase.equals("weapon_shot"))))
                 continue;
             if (++count > FxBudget.SHAPES) break;
@@ -94,6 +96,7 @@ final class WeaponFx {
             if (DRAWN.containsKey(id) || swordSchool == null) continue;
             var actor = level.getEntity(id);
             if (actor == null || actor.isInvisible() || actor.isSpectator() || actor.position().distanceToSqr(camera) > 48 * 48
+                    || RequipWorn.hasBody(actor.getId())    // the armour brings its own weapon
                     || EFFECTS.stream().anyMatch(t -> t.owner == id && (t.phase.equals("weapon_swing") || t.phase.equals("weapon_shot"))))
                 continue;
             var entry = swordSchool.arsenalEntry(re.getValue());

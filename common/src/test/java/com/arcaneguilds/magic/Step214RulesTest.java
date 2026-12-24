@@ -64,7 +64,8 @@ class Step214RulesTest {
         assertTrue(ArsenalRules.grant(c, d, HW));
         assertTrue(ArsenalRules.grant(c, d, MS));
         assertTrue(LoadoutRules.known(c, d).contains(c.move(TRINITY)), "Known once the armour is on the shelf");
-        assertNotNull(LoadoutRules.problem(c, d, List.of(TRINITY, MOON)), "Can't go in the normal bar");
+        assertNull(LoadoutRules.problem(c, d, List.of(TRINITY, MOON)), "Dec 24: an owned armour's spell calls it mid-fight");
+        assertNotNull(LoadoutRules.problem(c, mage(School.SWORD_MAGIC, 63), List.of(TRINITY, MOON)), "Not without the armour");
         assertEquals(List.of(MOON, BLUMEN), ids(LoadoutRules.active(c, d)), "Normal bar unchanged");
         // Swap order: Heaven's Wheel, Morning Star, then empty hands.
         assertEquals(HW, ItemKits.next(c, d, ""));
@@ -81,8 +82,8 @@ class Step214RulesTest {
         var hw = ItemKits.item(c, d, HW);
         assertEquals(List.of(TRINITY, STORM, MOON, BLUMEN), ids(ItemKits.active(c, d, hw)),
                 "Unsaved: the item's spells first, then the normal moves");
-        assertFalse(ItemKits.choices(c, d, hw).contains(c.move(PHOTON)), "Another item's spell can't go in");
-        assertNotNull(ItemKits.problem(c, d, hw, List.of(PHOTON)));
+        assertTrue(ItemKits.choices(c, d, hw).contains(c.move(PHOTON)), "Dec 24: another owned item's spell calls that item");
+        assertNull(ItemKits.problem(c, d, hw, List.of(PHOTON)));
         assertNull(ItemKits.problem(c, d, hw, List.of(STORM, MOON)));
         assertTrue(ItemKits.set(c, d, hw, List.of(STORM, MOON)));
         assertEquals(List.of(STORM, MOON), ids(ItemKits.active(c, d, hw)), "Saved item loadout");
