@@ -68,7 +68,7 @@ People with a **!** over their head have quests.
 
 ## What to do at each rank
 
-Spell hits, kills and quests give XP.
+Spell hits, kills and quests give XP. Your attack and defense spells also come back faster with every level and Prestige; your Guidebook has the numbers.
 
 | Rank | Level | What's new | Good goals |
 | --- | --- | --- | --- |
