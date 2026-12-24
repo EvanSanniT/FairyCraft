@@ -44,9 +44,9 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         }
     }
 
-    /** Ordinary foes, a mini-boss (5% over the quest's rating) or a boss (10% over), plan section 2. */
+    /** Ordinary foes, a mini-boss (10% over the quest's rating) or a boss (15% over): Evan, Dec 24 2026. */
     public enum Role {
-        MINION(1.0, 0), MINIBOSS(1.05, 50), BOSS(1.10, 100);
+        MINION(1.0, 0), MINIBOSS(1.10, 50), BOSS(1.15, 100);
 
         public final double over;
         /** What a foe in this role starts with before its rating, so a boss on a small mob's body isn't over in one hit. */

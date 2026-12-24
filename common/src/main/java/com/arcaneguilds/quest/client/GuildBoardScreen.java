@@ -114,7 +114,7 @@ public final class GuildBoardScreen extends Screen {
         for (var t : data.getList("notes", Tag.TAG_COMPOUND)) if (filter == Filter.ALL || filter.kind.equals(((CompoundTag) t).getString("kind"))) shown.add((CompoundTag) t);
         shown.sort(Comparator.comparingInt((CompoundTag n) -> switch (n.getInt("state")) {
             case READY -> 0;
-            case FREE -> n.getInt("rating") > mine ? 3 : 2;
+            case FREE -> n.getBoolean("s_rank") ? 1 : n.getInt("rating") > mine ? 3 : 2;
             case DONE -> 4;
             default -> quest(n) ? 1 : 2;
         }).thenComparingInt(n -> n.getInt("rating") > mine ? n.getInt("rating") : -n.getInt("rating")));
@@ -237,6 +237,7 @@ public final class GuildBoardScreen extends Screen {
     private void card(GuiGraphics g, CompoundTag n, int cx, int cy, boolean hover) {
         int state = n.getInt("state");
         if (hover) g.fill(cx - 1, cy - 1, cx + CARD_W + 1, cy + CARD_H + 1, 0xffffe28a);
+        else if (n.getBoolean("s_rank")) g.fill(cx - 1, cy - 1, cx + CARD_W + 1, cy + CARD_H + 1, 0xffffc94a);
         paper(g, cx, cy, CARD_W, CARD_H, name(n).hashCode(), state == DONE);
         g.fill(cx + 1, cy + CARD_H - 3, cx + CARD_W - 1, cy + CARD_H - 1, kindColour(n.getString("kind")));
         int ty = cy + 5;
@@ -252,7 +253,7 @@ public final class GuildBoardScreen extends Screen {
         };
         g.drawString(font, MenuLayout.fit(left, CARD_W - 32, font::width), cx + 5, by, state == READY ? GREEN : state == FREE ? GOLD : MUTED, false);
         if (n.getInt("rating") > 0) {
-            String r = (n.getBoolean("boss") ? "☠ " : "") + n.getInt("rating");
+            String r = (n.getBoolean("s_rank") ? "S " : n.getBoolean("boss") ? "☠ " : "") + n.getInt("rating");
             g.drawString(font, r, cx + CARD_W - 5 - font.width(r), by, n.getInt("rating") > data.getInt("rating") ? RED : MUTED, false);
         }
     }

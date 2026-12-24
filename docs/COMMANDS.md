@@ -506,6 +506,8 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest place <id> <radius>` | Staff: the same with a radius (2 to 128 blocks). |
 | `/fc quest unplace <id>` | Staff: forgets a quest place. |
 | `/fc quest start <player> <quest>` | Staff: starts a quest by id (`hakobe/a_worried_son`). |
+| `/fc quest srank <prestige>` | Staff: gives you this hour's S-rank quest for S-Class (`0`) or a prestige (`1` to `5`), whatever your rank. |
+| `/fc quest srank <prestige> <hours_ago>` | Staff: the same for an earlier hour, which is another story. |
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |

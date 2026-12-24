@@ -137,4 +137,25 @@ public class Step49Tests {
         h.assertTrue(p.getInventory().countItem(satchel) == before + 1, "The first clear hands out the satchel");
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "step49_items")
+    public static void questSatchelsAreMarkedAndAFullShelfKeepsThemSealed(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var data = Casting.state(p);
+        h.assertTrue(data.bind(School.CELESTIAL_SPIRIT, 0), "Bind Celestial Spirit Magic");
+        ItemFinds.grantReward(p, Rarity.LEGENDARY, true);
+        ItemFinds.grantReward(p, Rarity.LEGENDARY);
+        var satchels = p.getInventory().items.stream().filter(s -> s.getItem() instanceof ItemSatchel).toList();
+        h.assertTrue(satchels.size() == 2 && ItemFinds.fromQuest(satchels.get(0)) && !ItemFinds.fromQuest(satchels.get(1)), "Only the quest's satchel is marked");
+        String key = ItemFinds.open(p, Rarity.LEGENDARY, p.getRandom(), true);
+        h.assertTrue(MagicKits.active().schools().get(data.schoolId()).arsenalEntry(key).rarity() == Rarity.LEGENDARY, "A gold key: " + key);
+        for (int i = 0; i < 100; i++) if (ItemFinds.open(p, Rarity.COMMON, p.getRandom()) == null) {
+            int held = Casting.state(p).collection().arsenal().size();
+            h.assertTrue(ItemFinds.open(p, Rarity.LEGENDARY, p.getRandom(), true) == null, "A full shelf keeps the satchel sealed");
+            h.assertTrue(Casting.state(p).collection().arsenal().size() == held, "and nothing is lost or added");
+            h.succeed();
+            return;
+        }
+        h.fail("The shelf never filled up");
+    }
 }
