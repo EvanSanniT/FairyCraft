@@ -408,6 +408,30 @@ public final class ModCommands {
                     c.getSource().sendSuccess(() -> Component.translatable(cleared ? "lost.arcaneguilds.cleared" : "lost.arcaneguilds.no_offer"), false);
                     return cleared ? 1 : 0;
                 })))
+                .then(Commands.literal("list").executes(c -> {
+                    com.arcaneguilds.magic.LostFinder.list(c.getSource().getPlayerOrException()).forEach(line -> c.getSource().sendSuccess(() -> line, false));
+                    return 1;
+                }))
+                .then(Commands.literal("find").then(Commands.argument("what", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(com.arcaneguilds.magic.LostFinder.names(), b))
+                    .executes(c -> {
+                        var said = com.arcaneguilds.magic.LostFinder.find(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "what"));
+                        if (said == null) {
+                            c.getSource().sendFailure(Component.translatable("lost.arcaneguilds.teacher.unknown"));
+                            return 0;
+                        }
+                        c.getSource().sendSuccess(() -> said, true);
+                        return 1;
+                    })))
+                .then(Commands.literal("skip").then(Commands.argument("what", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(com.arcaneguilds.magic.LostSources.all().values().stream()
+                            .map(com.arcaneguilds.magic.LostSources.Source::key), b))
+                    .executes(c -> {
+                        int step = com.arcaneguilds.magic.LostSources.skipStep(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "what"));
+                        if (step == 0) c.getSource().sendFailure(Component.translatable("lost.arcaneguilds.teacher.unknown"));
+                        else c.getSource().sendSuccess(() -> Component.literal("Step " + step + " of the trial is done."), true);
+                        return step;
+                    })))
                 // Step 3.2: testing hook for the Phase 4 story flag that opens the Ice Devil Slayer's mirror duel.
                 .then(Commands.literal("tartaros").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     var target = EntityArgument.getPlayer(c, "player");

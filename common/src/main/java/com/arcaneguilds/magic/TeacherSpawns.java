@@ -86,24 +86,35 @@ public final class TeacherSpawns {
             double a = rng.nextDouble() * Math.PI * 2, r = 32 + rng.nextDouble() * 64;
             int x = near.getX() + (int) (Math.cos(a) * r), z = near.getZ() + (int) (Math.sin(a) * r);
             if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
-            BlockPos found = null;
-            if (spawn.where().equals("peak")) {
-                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                var pos = new BlockPos(x, y, z);
-                // Release playtest (Dec 18): real peaks rarely reach y 180 within 96 blocks of a player, so peak
-                // lairs never appeared. Now: any mountain biome (BiomeTags.IS_MOUNTAIN) at or above min_y (120).
-                if (y >= spawn.minY() && level.getBiome(pos).is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN)
-                        && roomy(level, pos, false, big)) found = pos;
-            } else {
-                int top = Math.min(spawn.maxY(), level.getMaxBuildHeight() - 4);
-                for (int y = top; y > level.getMinBuildHeight() + 6 && found == null; y--) {
-                    var pos = new BlockPos(x, y, z);
-                    if (roomy(level, pos, true, big)) found = pos;
-                }
-            }
+            var found = column(level, x, z, spawn, big);
             if (found != null && !nearHome(level, found)) return found;
         }
         return null;
+    }
+
+    /** Where a teacher could stand at one x and z, or null: on a high mountain, or in the topmost deep cave with room. */
+    static BlockPos column(ServerLevel level, int x, int z, LostSources.Spawn spawn, boolean big) {
+        if (spawn.where().equals("peak")) {
+            var pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            // Release playtest (Dec 18): real peaks rarely reach y 180 within 96 blocks of a player, so peak
+            // lairs never appeared. Now: any mountain biome at or above min_y (120).
+            return pos.getY() >= peak(level.getBiome(pos), spawn) && roomy(level, pos, false, big) ? pos : null;
+        }
+        int top = Math.min(spawn.maxY(), level.getMaxBuildHeight() - 4);
+        for (int y = top; y > level.getMinBuildHeight() + 6; y--) {
+            var pos = new BlockPos(x, y, z);
+            if (roomy(level, pos, true, big)) return pos;
+        }
+        return null;
+    }
+
+    /** Fiore's own mountain country is lower than vanilla's peaks: Mt. Hakobe counts from this height. */
+    private static final int HAKOBE = 86;
+
+    /** How high a mountain teacher's lair must be in a biome; in flat country no height will do. */
+    static int peak(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, LostSources.Spawn spawn) {
+        if (biome.is(com.arcaneguilds.core.ArcaneGuilds.id("hakobe_snowfields"))) return HAKOBE;
+        return biome.is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN) ? spawn.minY() : Integer.MAX_VALUE;
     }
 
     /** Solid floor and a pocket of air (5x7x5 for a dragon, 3x4x3 otherwise); caves must be out of the sky. */
@@ -115,6 +126,8 @@ public final class TeacherSpawns {
             for (int dz = -r; dz <= r; dz++)
                 for (int dy = 0; dy < h; dy++) {
                     var p = feet.offset(dx, dy, dz);
+                    // Out on a mountain the ground may rise by a block round the edge, and a layer of snow is no obstacle.
+                    if (!underground && (dy == 0 && (dx != 0 || dz != 0) || level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.SNOW))) continue;
                     if (!level.getBlockState(p).isAir() || !level.getFluidState(p).isEmpty()) return false;
                 }
         return true;
@@ -154,6 +167,12 @@ public final class TeacherSpawns {
 
     public static boolean canSpawn(MinecraftServer server, String source) {
         return World.get(server).free(source, server.overworld().getGameTime());
+    }
+
+    /** Where a source's teacher is awake, or null. */
+    static BlockPos awakeAt(MinecraftServer server, String source) {
+        var e = World.get(server).entries.get(source);
+        return e == null || e.awayUntil != 0 ? null : e.pos;
     }
 
     /** {@code /fc teacher where}: the nearest awake teacher's source and position. */

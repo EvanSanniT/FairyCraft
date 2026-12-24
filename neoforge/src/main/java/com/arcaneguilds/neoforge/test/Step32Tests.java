@@ -95,6 +95,26 @@ public class Step32Tests {
         h.succeed();
     }
 
+    /** {@code /fc lost find} and {@code skip}: staff visit an awake teacher, get a tome, and can finish a trial step by step. */
+    @GameTest(template = "empty", batch = "step32", timeoutTicks = 100)
+    public static void staffFindLostMagicAndSkipThroughItsTrial(GameTestHelper h) {
+        var p = mage(h, School.WATER);
+        var t = teacher(h, "iron_dragon");
+        p.teleportTo(p.getX() + 40, p.getY(), p.getZ());
+        h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "iron_dragon") != null && p.distanceTo(t) < 5, "Finding an awake dragon takes you to it, " + p.distanceTo(t) + " blocks off");
+        h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "crash_tome") != null
+                && p.getInventory().contains(new ItemStack(com.arcaneguilds.core.registry.ModRegistry.LOST_ITEMS.get("lost_tome_crash").get())), "Finding a tome gives you one");
+        h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "nothing_real") == null, "Unknown names are refused");
+        h.assertTrue(com.arcaneguilds.magic.LostFinder.list(p).size() == com.arcaneguilds.magic.LostFinder.names().size() + 1, "Everything is on the list");
+        p.setShiftKeyDown(true);
+        LostSources.talk(p, t);
+        int steps = LostSources.get("iron_dragon").routes().get("third_gen").steps().size();
+        for (int i = 0; i < steps; i++) h.assertTrue(LostSources.skipStep(p, "iron_dragon") == i + 1, "Each skip finishes one step");
+        h.assertTrue(PlayerStore.INSTANCE.magic(p).lost().offer().equals(School.IRON_DRAGON_SLAYER.id), "The last step ends in the offer");
+        t.discard();
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "step32", timeoutTicks = 20)
     public static void lacrimaAndTomesAndTheTartarosLock(GameTestHelper h) {
         var lacrima = mage(h, School.WIND);

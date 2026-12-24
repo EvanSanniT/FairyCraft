@@ -30,7 +30,7 @@ public final class LostHooks {
     public static final List<String> LACRIMA_TABLES =
             List.of("minecraft:chests/ancient_city", "minecraft:chests/ancient_city_ice_box");
     public static final List<String> TOME_TABLES =
-            List.of("minecraft:chests/stronghold_library", "minecraft:chests/ancient_city");
+            List.of("minecraft:chests/stronghold_library", "betterstrongholds:*library", "minecraft:chests/ancient_city");
 
     public static void init() {
         LostSources.init();
@@ -45,6 +45,8 @@ public final class LostHooks {
         EntityAttributeRegistry.register(ModRegistry.GATE_DEMON, com.arcaneguilds.world.tartaros.GateDemon::attributes);
         EntityAttributeRegistry.register(ModRegistry.SPIRIT_COMPANION, SpiritCompanion::attributes);  // step 4.8b
         TickEvent.SERVER_POST.register(TeacherSpawns::tick);
+        TickEvent.SERVER_POST.register(LostFinder::tick);
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPING.register(s -> LostFinder.stop());
         TickEvent.SERVER_POST.register(IcedShell::tick);
         TickEvent.PLAYER_POST.register(p -> {
             if (p instanceof ServerPlayer sp && sp.tickCount % 20 == 0) LostSources.tickPlayer(sp);
@@ -78,6 +80,8 @@ public final class LostHooks {
         String id = slash >= 0 && key.endsWith("]") ? key.substring(slash + 3, key.length() - 1) : key;
         for (String t : tables) {
             if (id.equals(t)) return true;
+            int star = t.indexOf('*');                                       // "mod:*library": that mod's chests with "library" in the name
+            if (star >= 0 && star < t.length() - 1 && id.startsWith(t.substring(0, star)) && id.contains("chest") && id.contains(t.substring(star + 1))) return true;
             if (t.endsWith("*") && id.startsWith(t.substring(0, t.length() - 1)) && id.contains("chest")) return true;
         }
         return false;

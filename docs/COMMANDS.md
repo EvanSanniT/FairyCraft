@@ -464,6 +464,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
 | `/fc top <board>` | Shows the cached top-10 server leaderboard (`level`, `prestige`, `mastery`, `bosses`, or `duels`). |
 | `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
+| `/fc lost list` | Every Lost Magic and where it is now. Click one to go there. |
+| `/fc lost find <what>` | Takes you to a Lost Magic teacher (it wakes one up in a fitting place if none is awake). For a tome or lacrima: gives you one and says where the nearest chests are that can hold it. |
+| `/fc lost skip <what>` | Finishes the step of its trial that you are on, for testing. |
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |
