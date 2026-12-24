@@ -388,6 +388,7 @@ final class AutoBench {
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {
+            jobs.add(new Job("show-clear", "show-front", () -> server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]")));
             // Items from the show: the everyday look from both sides, then every trick with each of its outcomes.
             for (int page = 0; page < LookScenes.showPages(); page++) {
                 addWardrobeJob(jobs, root, "show-" + page, "show-front", "show-" + page);
@@ -2695,8 +2696,8 @@ final class AutoBench {
                     case "spirits-canon" -> tp(o.add(0, 1.35, -4.4), o.add(-.6, 1.1, 1.5));
                     case "powerups-back" -> tp(o.add(0, 1.25, 11.4), o.add(0, 1.05, 1.5));
                     case "wardrobe-close-front" -> tp(o.add(0, 1.12, -2.9), o.add(0, 1.05, 1.5));
-                    case "show-front" -> tp(o.add(0, 1.7, -3.9), o.add(0, 1.35, 1.5));
-                    case "show-back" -> tp(o.add(0, 1.7, 6.9), o.add(0, 1.35, 1.5));
+                    case "show-front" -> tp(o.add(0, 1.6, -2.7), o.add(0, 1.3, 1.5));
+                    case "show-back" -> tp(o.add(0, 1.6, 5.7), o.add(0, 1.3, 1.5));
                     case "wardrobe-close-back" -> tp(o.add(0, 1.18, 5.9), o.add(0, 1.05, 1.5));
                     case "wardrobe-close-3q" -> tp(o.add(-3.0, 1.22, -1.75), o.add(0, 1.02, 1.5));
                     case "wardrobe-close-auras" -> tp(o.add(0, 1.20, -3.7), o.add(0, 1.05, 1.5));

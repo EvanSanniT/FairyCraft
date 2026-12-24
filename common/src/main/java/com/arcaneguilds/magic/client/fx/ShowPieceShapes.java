@@ -244,9 +244,9 @@ public final class ShowPieceShapes {
         }
         for (int i = 0; i < n; i++) {
             double k = i / (double) n, t = kind == 0 ? u * 1.5 - k * .5 : (u * 2.2 + k) % 1, a = k * TAU * 2.6 + m.age * .28;
-            double r = kind == 0 ? 1.0 - .35 * t : .55 + .15 * hash(i, 5), y = kind == 0 ? 2.5 * t : 3.0 * t;
+            double r = kind == 0 ? .95 - .3 * t : .5 + .15 * hash(i, 5), y = kind == 0 ? 2.5 * t : 3.0 * t;
             double end = Math.min(1, (1 - u) * 4);
-            flame(out, f, "fire", 0, Math.cos(a) * r, y + .1, Math.sin(a) * r, .5 * (1 - .5 * t), fade(t) * end, i);
+            flame(out, f, "fire", 0, Math.cos(a) * r, y + .1, Math.sin(a) * r, .72 * (1 - .4 * t), fade(t) * end, i);
         }
     }
 

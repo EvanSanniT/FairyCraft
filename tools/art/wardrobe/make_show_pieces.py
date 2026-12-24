@@ -87,7 +87,7 @@ def scales(base, line):
         if (x + (2 if y // 2 % 2 else 0)) % 4 == 0 or (y % 2 == 1 and (x + (2 if y // 2 % 2 else 0)) % 4 in (1, 3)):
             return line
         return base
-    paint.edge = True
+    paint.edge = False
     return paint
 
 
@@ -331,10 +331,9 @@ def sound_pod():
 
 def gale_glasses():
     o = "#e2712e"
-    front = rows("ooo.ooo", "o.ooo.o", "o.o.o.o", "ooo.ooo", o=o)
+    front = rows("oooooooo", "o..oo..o", ".oo..oo.", o=o)
     return [
-        (HEAD, -4, -5, -5, 7, 4, 1, .28, front),
-        (HEAD, 3, -5, -5, 1, 1, 1, .2, solid(o)),
+        (HEAD, -4, -5, -5, 8, 3, 1, .1, front),
         (HEAD, -5, -5, -4, 1, 1, 5, -.1, solid(o)), (HEAD, 4, -5, -4, 1, 1, 5, -.1, solid(o)),
         (HEAD, -7, -7, -4, 2, 2, 1, 0, solid("#ffffff")), (HEAD, 5, -7, -4, 2, 2, 1, 0, solid("#ffffff")),
         (HEAD, -6, -6, -4, 2, 2, 1, .1, solid("#f2f6ff")), (HEAD, 4, -6, -4, 2, 2, 1, .1, solid("#f2f6ff")),

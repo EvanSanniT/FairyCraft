@@ -4,7 +4,7 @@ Last agent: Claude, 2026-12-24. Branch `claude/project-thread-mclobi`, from main
 
 - Goal: Evan asked for more items from the show with random, creative effects, such as the cloak Natsu comes back in at the end of part 1. Looks only: no stats, nothing breaks.
 - Done: art and models (`tools/art/wardrobe/make_show_pieces.py`), list and quests (`ShowPieces`), effects (`ShowPieceShapes`, `ShowPieceFx`), drawing on the body (`ShowPieceWorn`), a new Accessories wardrobe slot.
-- Tests: `:common:test --tests '*ShowPieceShapesTest' --tests '*WardrobeTest'` pass. Not run yet: full suite, GameTests, Fabric, a real client.
+- Tests: `:common:test` passes (675), Fabric and NeoForge compile, every piece and trick was looked at in a real NeoForge client. GameTests and the Fabric client: left to CI.
 - How to check: sneak twice quickly while wearing a piece for its trick. Pictures: `FC_BENCH_SHOW=1` with `:neoforge:runBenchClient`.
-- In progress: looking at every piece in the real game, then the PR.
+- In progress: PR review. Not tried by a person yet: the sneak-twice trigger, sounds and first person.
 - Agreed with the "My Look" work on `claude/project-thread-3poxgj`: its Wardrobe, WardrobeTab and WardrobeWorn win on merge; re-add only the `ShowPieces` registry lines and the `ShowPieceWorn` and `undressed` hooks.
