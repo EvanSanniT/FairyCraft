@@ -8,7 +8,9 @@ import com.arcaneguilds.land.LandRules;
 import com.arcaneguilds.magic.ChainTracker;
 import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.PowerUps;
+import com.arcaneguilds.magic.ReactionTracker;
 import com.arcaneguilds.magic.TravelModes;
+import com.arcaneguilds.magic.balance.FairFights;
 import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.progress.Mastery;
 import com.arcaneguilds.quest.CupRules;
@@ -41,6 +43,10 @@ class GuidebookTest {
         }
     }
 
+    private static String percent(double share) {
+        return "" + Math.round(share * 100);
+    }
+
     private static String number(long n) {
         return String.format(Locale.ROOT, "%,d", n);
     }
@@ -62,6 +68,12 @@ class GuidebookTest {
         code.put("stats_prestige", MageRank.prestigeRoman(stats.get("manual_prestige").getAsInt()));
         code.put("chain_seconds", "" + ChainTracker.WINDOW_TICKS / 20);
         code.put("chain_bonus", "" + Math.round((ChainTracker.BONUS - 1) * 100));
+        code.put("opening_movement", percent(FairFights.openingDamage(FairFights.Opening.MOVEMENT) - 1));
+        code.put("opening_control", percent(FairFights.openingDamage(FairFights.Opening.CONTROL) - 1));
+        code.put("opening_seconds", "" + FairFights.openingTicks() / 20);
+        code.put("combo_seconds", "" + ReactionTracker.WINDOW_TICKS / 20);
+        code.put("combo_bonus", percent(ReactionTracker.COMBO_BONUS));
+        code.put("reaction_bonus", percent(ReactionTracker.REACTION_BONUS));
         code.put("quest_min", number(QuestRating.PAY_MIN));
         code.put("quest_max", number(QuestRating.PAY_MAX));
         code.put("party_quest", "" + Party.QUEST_MAX);

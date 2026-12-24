@@ -2,6 +2,7 @@ package com.arcaneguilds.magic.balance;
 
 import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.MovementSpells;
 import com.arcaneguilds.magic.SpiritCompanions;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KitCatalog;
@@ -99,7 +100,7 @@ public final class SparringSim {
     }
 
     static boolean isEligible(MoveDef m, SchoolDef school) {
-        if (!m.school().equals(school.id())) return false;
+        if (!m.school().equals(school.id()) || school.movementMoves().contains(m.id())) return false;
         if (m.behavior().type().endsWith(":form")) return false;
         if (LoadoutRules.isFormOnly(m) || m.behavior().flag("item", false)) return false;
         return true;
@@ -359,6 +360,9 @@ public final class SparringSim {
         long iframeUntil = 0;
         long shieldUntil = 0;
         double shieldBlock = 0.0;
+        /** Set by a movement spell or a landed hold or slow: the next attack hits harder. */
+        FairFights.Opening opening = null;
+        long openUntil = 0;
         MoveDef pendingMove = null;
         long pendingFireAt = -1;
 
@@ -467,6 +471,18 @@ public final class SparringSim {
             double d = Math.max(0.001, distTo(from));
             x += (x - from.x) / d * MELEE_PUSH;
             z += (z - from.z) / d * MELEE_PUSH;
+        }
+
+        void open(FairFights.Opening by, int t) {
+            opening = by;
+            openUntil = t + FairFights.openingTicks();
+        }
+
+        /** Uses up the opening on the attack being cast now. */
+        double takeOpening(int t) {
+            double more = t < openUntil ? FairFights.openingDamage(opening) : 1;
+            opening = null;
+            return more;
         }
 
         void heal(double amount) {
@@ -655,7 +671,17 @@ public final class SparringSim {
 
     static Fighter fighter(KitCatalog catalog, SchoolDef school, Fighter.Setup setup) {
         return Fighter.of(school, setup, MagicKits.bundledStats(), MagicKits.bundledPower(), MagicKits.weapons(),
-                catalog.powerUps().values()).withDraws(Allies.of(catalog, school, setup));
+                catalog.powerUps().values()).withDraws(Allies.of(catalog, school, setup))
+                .withDodge(dodgeKey(catalog, school, setup));
+    }
+
+    /** Every mage has their school's movement spell on the dodge key: the Rank C one once it is unlocked. */
+    private static MoveDef dodgeKey(KitCatalog catalog, SchoolDef school, Fighter.Setup setup) {
+        var moves = MovementSpells.forSchool(catalog, school.id());
+        if (moves.isEmpty()) return null;
+        MoveDef last = moves.getLast();
+        return !MovementSpells.isRankC(last) || MovementSpells.unlockedRankC(setup.level(), setup.prestige())
+                ? last : moves.getFirst();
     }
 
     /**
@@ -995,15 +1021,18 @@ public final class SparringSim {
     }
 
     private static boolean tryUseMovement(Bot bot, Bot other, int t, boolean inward) {
-        for (int i = 0; i < bot.spells.size(); i++) {
-            MoveDef m = bot.spells.get(i);
-            if (!isMovement(m)) continue;
+        // A movement spell in the loadout goes first, because it opens the foe up; the dodge key never does.
+        for (int i = 0; i <= bot.spells.size(); i++) {
+            boolean key = i == bot.spells.size();
+            MoveDef m = key ? bot.f.dodge() : bot.spells.get(i);
+            if (m == null || !isMovement(m)) continue;
             if (t < bot.readyAt(m) || bot.mana < m.cost()) continue;
             bot.spend(m.cost(), t);
             int cd = bot.cooldown(m, 20);
             bot.ready.put(m.id(), (long) t + cd);
             bot.lastCast = t;
             bot.iframeUntil = t + DODGE_IFRAMES;
+            if (!key) bot.open(FairFights.Opening.MOVEMENT, t);
             double dx = other.x - bot.x, dz = other.z - bot.z;
             double d = Math.max(0.001, Math.hypot(dx, dz));
             double nx = dx / d, nz = dz / d;
@@ -1039,6 +1068,7 @@ public final class SparringSim {
         int cd = atk.cooldown(m, 0);
         atk.ready.put(m.id(), (long) t + cd);
         atk.lastSpell = m;
+        double opened = castDamage(m) > 0 && FairFights.opens(m) == null ? atk.takeOpening(t) : 1;
 
         double dist = atk.distTo(def);
         // An area spell on the foe also catches a spirit fighting next to them.
@@ -1065,7 +1095,7 @@ public final class SparringSim {
         if (rng.nextDouble() > Math.clamp(hitChance, 0.10, 0.95)) return;
         if (def.eat(m, atk, t)) return;
 
-        double dealt = castDamage(m) * atk.dealt() * (atk.powered ? 1 + atk.f.power().damage() : 1);
+        double dealt = castDamage(m) * atk.dealt() * (atk.powered ? 1 + atk.f.power().damage() : 1) * opened;
         boolean shielded = t < def.shieldUntil;
         if (shielded) dealt *= (1.0 - def.shieldBlock);
 
@@ -1087,9 +1117,11 @@ public final class SparringSim {
             def.pinDuration = ht;
             def.pinHits = 0;
             holdTotals.merge(m.id(), (long) ht, Long::sum);
+            atk.open(FairFights.Opening.CONTROL, t);
         } else if (!shielded && ht >= 20 && t >= def.slowUntil + cfg.freeWindowTicks()) {
             // A slow never extends another one, and the foe gets the free window after it (SlowBreak).
             def.slowUntil = t + ht;
+            atk.open(FairFights.Opening.CONTROL, t);
         }
     }
 

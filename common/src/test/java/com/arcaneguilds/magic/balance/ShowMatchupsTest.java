@@ -53,6 +53,7 @@ class ShowMatchupsTest {
         assertTrue(FairFights.pvpDealt(DEMON, false, 75) < FairFights.pvpDealt(DEMON, false, 50));
         assertEquals(1, FairFights.pvpDealt(DEMON, false, 100) * FairFights.pvpTaken(DEMON, MagicRole.NONE, false, 100), 1e-9);
         String form = "arcaneguilds:dark_ecriture_darkness_full";
-        assertTrue(FairFights.formDial(form, 100) < FairFights.formDial(form, 50));
+        assertEquals(FairFights.settings().highLevelDials().get(form),
+                FairFights.formDial(form, 100) / FairFights.formDial(form, 50), 1e-9);
     }
 }

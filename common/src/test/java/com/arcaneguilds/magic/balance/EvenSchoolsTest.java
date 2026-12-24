@@ -63,9 +63,9 @@ class EvenSchoolsTest {
             }
         }
 
-        // Target 8 (four-attack loadouts vs usual mix at L50 P0; goal <= 58%, achieved ~62.6% due to 2-vs-4 attack slots)
+        // Four attacks are no better than the usual mix: holds and movement spells open the foe up (balance.json openings)
         double fourAtkAvg = fourAttacksVsMix(catalog, Fighter.Setup.at(50));
-        assertTrue(fourAtkAvg <= 0.68,
+        assertTrue(fourAtkAvg <= 0.55,
                 String.format(Locale.ROOT, "L50 P0 four-attack loadouts averaged %.1f%% vs usual mix", 100 * fourAtkAvg));
         System.out.printf(Locale.ROOT, "EVEN_SCHOOLS_CHECK four_attacks_avg=%.1f%%%n", 100 * fourAtkAvg);
     }
