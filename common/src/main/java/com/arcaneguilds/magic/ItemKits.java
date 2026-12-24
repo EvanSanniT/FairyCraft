@@ -25,6 +25,17 @@ public final class ItemKits {
         return LoadoutRules.isFormOnly(m) && m.behavior().flag("item", false);
     }
 
+    /**
+     * Evan (Dec 24, "how they work in the show too"): a mage who owns an item can call on it in the middle of a fight.
+     * Its spells may sit in any loadout; casting one puts that armour on, draws that weapon or opens that gate for the
+     * spell, and what they held before comes back after. Souls keep their own rules.
+     */
+    public static boolean quickDraw(KitCatalog catalog, MagicData d, MoveDef m) {
+        var owner = owner(catalog, m);
+        return owner != null && !owner.isSoul() && item(catalog, d, owner.id()) != null
+                && spells(catalog, owner).contains(m);
+    }
+
     /** Step 3.10: true when this Arsenal entry is a Take Over soul with partial and full forms. */
     public static boolean isSoul(ArsenalEntry e) {
         return e != null && e.isSoul();
@@ -78,6 +89,7 @@ public final class ItemKits {
         for (MoveDef m : known) if (belongsTo(m, item.id())) out.add(m);
         for (MoveDef m : known)
             if (!LoadoutRules.isFormOnly(m) && !LoadoutRules.slotless(m) && !out.contains(m)) out.add(m);
+        for (MoveDef m : known) if (!out.contains(m) && quickDraw(catalog, d, m)) out.add(m);
         return out;
     }
 

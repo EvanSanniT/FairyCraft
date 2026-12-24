@@ -76,6 +76,7 @@ final class WeaponFx {
         for (var e : DRAWN.entrySet()) {
             var actor = level.getEntity(e.getKey());
             if (actor == null || actor.isInvisible() || actor.isSpectator() || actor.position().distanceToSqr(camera) > 48 * 48
+                    || RequipWorn.hasBody(actor.getId())    // the armour brings its own weapon
                     || EFFECTS.stream().anyMatch(t -> t.owner == e.getKey() && (t.phase.equals("weapon_swing") || t.phase.equals("weapon_shot"))))
                 continue;
             if (++count > FxBudget.SHAPES) break;
@@ -94,6 +95,7 @@ final class WeaponFx {
             if (DRAWN.containsKey(id) || swordSchool == null) continue;
             var actor = level.getEntity(id);
             if (actor == null || actor.isInvisible() || actor.isSpectator() || actor.position().distanceToSqr(camera) > 48 * 48
+                    || RequipWorn.hasBody(actor.getId())    // the armour brings its own weapon
                     || EFFECTS.stream().anyMatch(t -> t.owner == id && (t.phase.equals("weapon_swing") || t.phase.equals("weapon_shot"))))
                 continue;
             var entry = swordSchool.arsenalEntry(re.getValue());

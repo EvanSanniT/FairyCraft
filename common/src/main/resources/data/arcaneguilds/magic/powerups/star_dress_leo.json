@@ -1,0 +1,21 @@
+{
+  "title": "Star Dress: Leo Form",
+  "family": "star_dress",
+  "magics": [
+    "arcaneguilds:celestial_spirit"
+  ],
+  "unlock": {
+    "prestige": 3,
+    "rank": "S"
+  },
+  "drain_per_sec": 9,
+  "start_cost": 12,
+  "mods": {
+    "damage": 0.3,
+    "speed": 0.12
+  },
+  "fx": {
+    "preset": "arcaneguilds:star_dress",
+    "tint": "#FFC04A"
+  }
+}

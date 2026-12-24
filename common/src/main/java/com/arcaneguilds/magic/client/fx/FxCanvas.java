@@ -62,6 +62,12 @@ public final class FxCanvas implements FxTarget {
         return this;
     }
 
+    /** Puts this pass's view into a fresh {@code stack}, for bodies drawn with the game's own model code. */
+    public void copyPose(PoseStack stack) {
+        stack.last().pose().set(pose.pose());
+        stack.last().normal().set(pose.normal());
+    }
+
     /** Draws everything written since {@link #begin}, pass by pass in {@link FxRenderTypes#passes} order. */
     public void end() {
         source.endBatch();

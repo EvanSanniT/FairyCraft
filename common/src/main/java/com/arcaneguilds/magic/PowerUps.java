@@ -76,6 +76,11 @@ public final class PowerUps {
         if (held != null) HELD.put(p, new Held(held.id(), held.school(), held.def(), held.since() - ERUPT_TICKS));
     }
 
+    /** The power-up running now, or "". */
+    public static String activeId(ServerPlayer p) {
+        return active(p) ? HELD.get(p).id() : "";
+    }
+
     /** Step 4.2: the spells the active power-up puts on the bar (dual-element modes), or none. */
     public static java.util.List<String> spells(ServerPlayer p) {
         return active(p) ? HELD.get(p).def().spells() : java.util.List.of();
@@ -226,6 +231,7 @@ public final class PowerUps {
         if (!readyPlayer(p, d)) return false;
         if (active(p)) return fail(p, Component.translatable("powerup.arcaneguilds.equip_active"));
         var reason = lockReason(MagicKits.active().powerUps().get(id), id, d);
+        if (reason == null) reason = StarDress.missing(p, id);
         if (reason != null) return fail(p, reason);
         d.setLost(d.lost().withPowerUp(id, d.lost().powerupReady()));
         ModNetwork.sync(p);
@@ -238,6 +244,7 @@ public final class PowerUps {
      */
     public static boolean hasOwn(ServerPlayer p, MagicData d) {
         if (active(p) || HELD.containsKey(p)) return true;
+        if (d.school == School.CELESTIAL_SPIRIT) return d.prestige() >= 3 && !StarDress.signs(p).isEmpty();
         var equipped = MagicKits.active().powerUps().get(d.lost().equippedPowerup());
         if (equipped != null && equipped.matches(d.schoolId())) return true;
         for (var entry : MagicKits.active().powerUps().entrySet())
@@ -254,10 +261,12 @@ public final class PowerUps {
         if (HELD.containsKey(p)) stop(p, false);
         var d = PlayerStore.INSTANCE.magic(p);
         if (!readyPlayer(p, d)) return false;
-        var id = d.lost().equippedPowerup();
+        var id = d.school == School.CELESTIAL_SPIRIT ? StarDress.choose(p, d.lost().equippedPowerup())
+                : d.lost().equippedPowerup();
         if (id.isEmpty()) return fail(p, Component.translatable("powerup.arcaneguilds.choose"));
         var def = MagicKits.active().powerUps().get(id);
         var reason = lockReason(def, id, d);
+        if (reason == null) reason = StarDress.missing(p, id);
         if (reason != null) return fail(p, reason);
         long time = now(p);
         if (time < d.lost().powerupReady())
@@ -423,6 +432,7 @@ public final class PowerUps {
         var learned = new net.minecraft.nbt.ListTag();
         for (var id : data.lost().powerups()) learned.add(net.minecraft.nbt.StringTag.valueOf(id));
         tag.put("powerup_learned", learned);
+        if (data.school == School.CELESTIAL_SPIRIT) StarDress.writeState(p, tag);
         tag.putLong("powerup_ready", data.lost().powerupReady());
         tag.putInt("slayer_generation", data.lost().generation());
         tag.putLong("powerup_drained", DRAINED_UNTIL.getOrDefault(p, 0L));

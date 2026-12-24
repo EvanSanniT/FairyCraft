@@ -8,157 +8,128 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
- * Step 4.13 (Requip revamp): Renders all 19 original chunky 3D Requip armour models on the player
- * in first person, third person, remote viewers, and the K-menu preview.
+ * Evan (Dec 24): Requip armours that look like the show, each with its own shape, wings and weapon, and the Star Dress
+ * outfits, worn over the player's body in first person, third person and the K menu. They are {@link VoxelModel}s that
+ * hang on the player's own joints.
  *
- * <p>When a Requip armour is drawn, it replaces FairyCraft armour, vanilla armour, and Wardrobe
- * cosmetics on the body; putting it away immediately restores the previous look.
+ * <p>While one is worn it replaces FairyCraft armour, vanilla armour and Wardrobe looks; putting it away brings the
+ * previous look back.
  */
 public final class RequipWorn {
     private RequipWorn() {}
 
-    private static final Map<String, ModelPart> MODELS = new HashMap<>();
-    private static final Map<String, ResourceLocation> TEX = new HashMap<>();
-
-    static ModelPart model(String fullId) {
-        int[][] cubes = RequipModels.ARMOURS.get(fullId);
-        if (cubes == null) return null;
-        return MODELS.computeIfAbsent(fullId, id -> buildModel(cubes));
-    }
-
-    static ResourceLocation texture(String fullId) {
-        return TEX.computeIfAbsent(fullId, id -> {
-            String slug = id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
-            return ArcaneGuilds.id("textures/entity/requip/" + slug + ".png");
-        });
+    static VoxelModel model(String fullId) {
+        if (fullId == null || fullId.isEmpty()) return null;
+        String slug = fullId.substring(fullId.indexOf(':') + 1);
+        return VoxelModel.get(slug.startsWith("star_dress_") ? "star_dress" : "requip", slug);
     }
 
     static ResourceLocation guiIcon(String fullId) {
-        String slug = fullId.contains(":") ? fullId.substring(fullId.indexOf(':') + 1) : fullId;
-        return ArcaneGuilds.id("textures/gui/requip/" + slug + ".png");
+        return ArcaneGuilds.id("textures/gui/requip/" + fullId.substring(fullId.indexOf(':') + 1) + ".png");
     }
 
-    private static ModelPart buildModel(int[][] cubes) {
-        var mesh = new MeshDefinition();
-        var root = mesh.getRoot();
-        var head = CubeListBuilder.create();
-        var body = CubeListBuilder.create();
-        var rightArm = CubeListBuilder.create();
-        var leftArm = CubeListBuilder.create();
-        var rightLeg = CubeListBuilder.create();
-        var leftLeg = CubeListBuilder.create();
-
-        for (int[] c : cubes) {
-            var grow = new CubeDeformation(c[9] / 100f);
-            switch (c[0]) {
-                case 0 -> head.texOffs(c[7], c[8]).addBox(c[1], c[2], c[3], c[4], c[5], c[6], grow);
-                case 1 -> body.texOffs(c[7], c[8]).addBox(c[1], c[2], c[3], c[4], c[5], c[6], grow);
-                case 2 -> rightArm.texOffs(c[7], c[8]).addBox(c[1], c[2], c[3], c[4], c[5], c[6], grow);
-                case 3 -> leftArm.texOffs(c[7], c[8]).addBox(c[1], c[2], c[3], c[4], c[5], c[6], grow);
-                case 4 -> rightLeg.texOffs(c[7], c[8]).addBox(c[1], c[2], c[3], c[4], c[5], c[6], grow);
-                default -> leftLeg.texOffs(c[7], c[8]).addBox(c[1], c[2], c[3], c[4], c[5], c[6], grow);
-            }
-        }
-
-        root.addOrReplaceChild("head", head, PartPose.ZERO);
-        root.addOrReplaceChild("body", body, PartPose.ZERO);
-        root.addOrReplaceChild("right_arm", rightArm, PartPose.ZERO);
-        root.addOrReplaceChild("left_arm", leftArm, PartPose.ZERO);
-        root.addOrReplaceChild("right_leg", rightLeg, PartPose.ZERO);
-        root.addOrReplaceChild("left_leg", leftLeg, PartPose.ZERO);
-        return LayerDefinition.create(mesh, 128, 128).bakeRoot();
+    /** What this player wears over their body: a Star Dress first, then the armour of the running spell, then the drawn one. */
+    static String worn(int playerId) {
+        String dress = StarDressFx.worn(playerId);
+        return !dress.isEmpty() ? dress : GearLook.requip(playerId);
     }
 
-    /** Renders the player's drawn Requip armour. Returns true when a Requip model replaced the body look. */
+    static boolean hasBody(int playerId) {
+        return model(worn(playerId)) != null;
+    }
+
+    /** Draws the player's armour or Star Dress. Returns true when it replaced the body's usual look. */
     static boolean render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                           PlayerModel<AbstractClientPlayer> parent) {
-        String id = GearLook.requip(player.getId());
-        if (id.isEmpty()) return false;
-        ModelPart root = model(id);
-        if (root == null) return false;
-        root.getChild("head").copyFrom(parent.head);
-        root.getChild("body").copyFrom(parent.body);
-        root.getChild("right_arm").copyFrom(parent.rightArm);
-        root.getChild("left_arm").copyFrom(parent.leftArm);
-        root.getChild("right_leg").copyFrom(parent.rightLeg);
-        root.getChild("left_leg").copyFrom(parent.leftLeg);
-        var buf = buffers.getBuffer(RenderType.armorCutoutNoCull(texture(id)));
-        root.render(stack, buf, light, OverlayTexture.NO_OVERLAY);
+        var model = model(worn(player.getId()));
+        if (model == null) return false;
+        model.reset();
+        follow(model, "head", parent.head);
+        follow(model, "body", parent.body);
+        follow(model, "right_arm", parent.rightArm);
+        follow(model, "left_arm", parent.leftArm);
+        follow(model, "right_leg", parent.rightLeg);
+        follow(model, "left_leg", parent.leftLeg);
+        double speed = Math.min(1, player.getDeltaMovement().horizontalDistance() * 4);
+        sway(model, player.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false),
+                speed, !player.onGround());
+        model.draw(stack, buffers.getBuffer(model.type(1)), light, -1, true);
         return true;
     }
 
-    /** Renders the chunky Requip arm gauntlet over the first-person arm while drawn. */
-    static void renderFirstPersonArm(PoseStack stack, MultiBufferSource buffers, int light,
-                                     AbstractClientPlayer player, ModelPart drawnArm, boolean left) {
-        String id = GearLook.requip(player.getId());
-        if (id.isEmpty()) return;
-        ModelPart root = model(id);
-        if (root == null) return;
-        ModelPart part = root.getChild(left ? "left_arm" : "right_arm");
-        part.copyFrom(drawnArm);
-        var buf = buffers.getBuffer(RenderType.armorCutoutNoCull(texture(id)));
-        part.render(stack, buf, light, OverlayTexture.NO_OVERLAY);
+    /** Wings open in the air and breathe on the ground; tails and floating sashes drift. */
+    private static void sway(VoxelModel m, double age, double speed, boolean air) {
+        double beat = air ? .32 * Math.sin(age * .35) - .1 : .05 * Math.sin(age * .07);
+        for (String w : new String[] {"wing_", "wing2_"}) {
+            m.turn(w + "r", 0, -beat, 0);
+            m.turn(w + "l", 0, beat, 0);
+        }
+        m.turn("tail", .06 * Math.sin(age * .09) + .5 * speed, .1 * Math.sin(age * .07), 0);
+        m.turn("tail1", .05 * Math.sin(age * .09 - .6), .1 * Math.sin(age * .07 - .6), 0);
+        m.turn("spin_sash", 0, 0, .06 * Math.sin(age * .05));
+        for (int i = 0; i < 3; i++) {
+            m.turn("crab" + i + "l", 0, .06 * Math.sin(age * .2 + i), .05 * Math.sin(age * .17 + i * 2));
+            m.turn("crab" + i + "r", 0, -.06 * Math.sin(age * .2 + i), -.05 * Math.sin(age * .17 + i * 2));
+        }
     }
 
-    /** Renders a crisp rotating 3D preview of a Requip armour inside the K-menu parchment box. */
+    private static void follow(VoxelModel model, String bone, ModelPart part) {
+        var b = model.bones.get(bone);
+        if (b == null) return;
+        b.part.copyFrom(part);
+        b.visible = part.visible;
+    }
+
+    /** The armoured sleeve and the armour's own weapon, on the first-person arm. */
+    static void renderFirstPersonArm(PoseStack stack, MultiBufferSource buffers, int light,
+                                     AbstractClientPlayer player, ModelPart drawnArm, boolean left) {
+        var model = model(worn(player.getId()));
+        var bone = model == null ? null : model.bones.get(left ? "left_arm" : "right_arm");
+        if (bone == null) return;
+        model.reset();
+        bone.part.copyFrom(drawnArm);
+        bone.draw(stack, buffers.getBuffer(model.type(1)), light,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, -1, true);
+    }
+
+    /** A turning picture of an armour or outfit inside a K menu box. */
     static void renderGuiPreview(GuiGraphics g, int x0, int y0, int x1, int y1, String requipId) {
-        ModelPart root = model(requipId);
-        if (root == null) return;
+        var model = model(requipId);
+        if (model != null) preview(g, x0, y0, x1, y1, model.reset(), 1);
+    }
 
-        // Neutral standing pose
-        for (String name : new String[]{"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"}) {
-            ModelPart part = root.getChild(name);
-            part.x = 0;
-            part.y = switch (name) {
-                case "right_arm" -> 2;
-                case "left_arm" -> 2;
-                case "right_leg" -> 12;
-                case "left_leg" -> 12;
-                default -> 0;
-            };
-            part.z = 0;
-            part.xRot = part.yRot = part.zRot = 0;
-        }
-        root.getChild("right_arm").x = -5;
-        root.getChild("left_arm").x = 5;
-        root.getChild("right_leg").x = -1.9f;
-        root.getChild("left_leg").x = 1.9f;
+    /** A turning picture of a Celestial spirit inside a K menu box. */
+    static void renderSpiritPreview(GuiGraphics g, int x0, int y0, int x1, int y1, String spirit) {
+        var model = VoxelModel.get("spirit", spirit);
+        if (model == null) return;
+        SpiritFx.pose(model, spirit, System.currentTimeMillis() % 3_600_000L / 50.0, 0, 0, 0);
+        preview(g, x0, y0, x1, y1, model, switch (spirit) {
+            case "ophiuchus", "hydra", "draco", "pegasus", "cygnus", "phoenix" -> .62f;
+            case "pisces", "taurus", "grus" -> .75f;
+            default -> .92f;
+        });
+    }
 
-        int cx = (x0 + x1) / 2;
-        int cy = (y0 + y1) / 2;
-        float scale = Math.max(11f, Math.min(24f, (y1 - y0) * 0.42f));
-        float angle = AutoBench.running() ? 205f : (System.currentTimeMillis() % 7200L) * 0.05f;
-
+    private static void preview(GuiGraphics g, int x0, int y0, int x1, int y1, VoxelModel model, float size) {
+        float scale = Math.max(11f, (y1 - y0) * .42f) * size;
+        float angle = AutoBench.running() ? 205f : (System.currentTimeMillis() % 7200L) * .05f;
         g.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
         g.flush();
         Lighting.setupForEntityInInventory();
         var stack = g.pose();
         stack.pushPose();
-        stack.translate(cx, cy - scale * 0.40f, 120f);
+        stack.translate((x0 + x1) / 2f, (y0 + y1) / 2f - (1.5f - .75f / size) * scale, 120f);
         stack.scale(scale, scale, -scale);
-        stack.mulPose(Axis.XP.rotationDegrees(12f));
+        stack.mulPose(Axis.XP.rotationDegrees(10f));
         stack.mulPose(Axis.YP.rotationDegrees(angle));
-
-        var mc = Minecraft.getInstance();
-        var buffers = mc.renderBuffers().bufferSource();
-        var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(texture(requipId)));
-        root.render(stack, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        model.draw(stack, buffers.getBuffer(model.type(1)), LightTexture.FULL_BRIGHT, -1, false);
         buffers.endBatch();
         stack.popPose();
         Lighting.setupFor3DItems();

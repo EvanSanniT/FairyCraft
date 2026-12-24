@@ -531,7 +531,9 @@ public final class SpiritCompanions {
         }
 
         if (p.tickCount % 10 != 0) return;
+        rescue(p);
         var d = PlayerStore.INSTANCE.magic(p);
+        if (guest(p)) return;
         if (wantsOut(p) && !picked(p).contains(Casting.drawnItem(p))) {
             setOut(p, false);
         }
@@ -541,6 +543,113 @@ public final class SpiritCompanions {
         }
         refresh(p);
         if (p.tickCount % 20 == 0) charge(p);
+    }
+
+    // ---------------------------------------------------------------- Evan (Dec 24): how they work in the show
+
+    /** Horologium opens his own gate when his mage is about to fall to a monster, at most this often. */
+    public static final int RESCUE_REST = 5 * 60 * 20;
+    public static final float RESCUE_HEALTH = .3f;
+    private static final Map<UUID, Long> RESCUE = new HashMap<>();
+    private static final String CLOCK = "arcaneguilds:key_horologium";
+
+    /** True while the clock is here on his own; his gate closes behind him afterwards. */
+    private static boolean guest(ServerPlayer p) {
+        long until = RESCUE.getOrDefault(p.getUUID(), 0L);
+        if (until <= 0) return false;
+        for (var s : out(p)) if (isHorologium(s.key()) && s.shelterUntil > 0 && p.isAlive()) return true;
+        RESCUE.put(p.getUUID(), -Math.abs(until));
+        if (!wantsOut(p)) dismissAll(p);
+        return false;
+    }
+
+    /** Checked while a mage is hurt: the clock swallows them for a few seconds when a monster has them on the ropes. */
+    static void rescue(ServerPlayer p) {
+        if (p.getHealth() <= 0 || p.getHealth() > p.getMaxHealth() * RESCUE_HEALTH
+                || p.getLastHurtByMob() == null || p.getLastHurtByMob() instanceof ServerPlayer
+                || p.tickCount - p.getLastHurtByMobTimestamp() > 20) return;
+        var d = PlayerStore.INSTANCE.magic(p);
+        if (!open(d) || PracticeArena.active(p) || !d.collection().arsenal().contains(CLOCK) || sheltered(p)) return;
+        long now = p.serverLevel().getGameTime();
+        long last = Math.abs(RESCUE.getOrDefault(p.getUUID(), -(long) RESCUE_REST));
+        if (RESCUE.containsKey(p.getUUID()) && now - last < RESCUE_REST || restingUntil(p, CLOCK) > now) return;
+        var shelter = MagicKits.def("arcaneguilds:horologium_shelter");
+        if (shelter == null) return;
+        SpiritCompanion clock = out(p).stream().filter(s -> isHorologium(s.key())).findFirst().orElse(null);
+        if (clock == null) clock = spawn(p, d, CLOCK, OUT.computeIfAbsent(p.getUUID(), u -> new ArrayList<>()), now);
+        if (clock == null) return;
+        RESCUE.put(p.getUUID(), Math.max(1, now));
+        clock.shelterReadyAt = 0;
+        startHorologiumShelter(p, clock, shelter, now);
+        say(p, "Horologium came on his own! You are safe inside his clock for a moment.");
+    }
+
+    /**
+     * A key spell from a mage whose spirit is already out: that spirit does it, turning to the target and stepping in,
+     * and rests from its own fighting for the moment it takes.
+     */
+    static void perform(ServerPlayer p, MoveDef m, LivingEntity target) {
+        if (m.form() == null || !m.form().contains(":key_") || StarDress.wearing(p, m)) return;
+        for (var s : out(p)) {
+            if (!s.key().equals(m.form()) || s.aiState() == SpiritCompanion.STATE_SHELTER) continue;
+            if (target != null) {
+                s.getLookControl().setLookAt(target);
+                if (role(s.key()) == Role.MELEE) stepToward(s, target, 2.2);
+            } else {
+                s.setYRot(p.getYRot());
+                s.setYHeadRot(p.getYRot());
+            }
+            s.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            s.nextMove = Math.max(s.nextMove, p.serverLevel().getGameTime() + 15);
+        }
+    }
+
+    /** Two spirits out at once join hands this often. */
+    public static final int TEAM_REST = 14 * 20;
+    static final float TEAM_SHARE = .8f;
+    private static final double TEAM_RADIUS = 3.5;
+    private static final Map<UUID, Long> TEAM_READY = new HashMap<>();
+
+    /** The team attacks the show names; any other pair simply strikes together. */
+    static String teamName(String a, String b) {
+        var pair = java.util.Set.of(a, b);
+        if (pair.equals(java.util.Set.of("aries", "taurus"))) return "Wool Typhoon";
+        if (pair.equals(java.util.Set.of("scorpio", "taurus"))) return "Sandstorm Axe Aldebaran";
+        return "";
+    }
+
+    /** Both spirits rush the same foe: one blow each, together, that catches what stands close by. */
+    private static boolean team(ServerPlayer owner, LivingEntity target, long now) {
+        var pair = out(owner);
+        if (pair.size() < 2 || now < TEAM_READY.getOrDefault(owner.getUUID(), 0L)) return false;
+        for (var s : pair) if (s.distanceTo(target) > 14 || s.aiState() != SpiritCompanion.STATE_NORMAL
+                && s.aiState() != SpiritCompanion.STATE_COPIED) return false;
+        var blows = new ArrayList<MoveDef>();
+        for (var s : pair) {
+            MoveDef best = null;
+            for (var m : moves(s.key())) if (best == null || m.damage() > best.damage()) best = m;
+            if (best == null || best.damage() <= 0) return false;
+            blows.add(best);
+        }
+        TEAM_READY.put(owner.getUUID(), now + TEAM_REST);
+        for (int i = 0; i < pair.size(); i++) {
+            var s = pair.get(i);
+            var m = blows.get(i);
+            s.getLookControl().setLookAt(target);
+            stepToward(s, target, 3.5);
+            s.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            s.nextMove = Math.max(s.nextMove, now + 24);
+            Casting.companionFx(owner, m, s.position().add(0, 1, 0),
+                    target.position().add(0, target.getBbHeight() * .5, 0), 16, TEAM_RADIUS);
+            for (var e : Casting.raidArea(owner, m, target.position(), TEAM_RADIUS, x -> !friendly(s, x))) {
+                e.invulnerableTime = 0;
+                Casting.spiritHit(owner, m, e, (float) m.damage() * DAMAGE_SHARE * TEAM_SHARE);
+            }
+        }
+        String a = SpiritCompanion.spirit(pair.get(0).key()), b = SpiritCompanion.spirit(pair.get(1).key());
+        String name = teamName(a, b);
+        say(owner, name.isEmpty() ? "Your spirits strike together!" : name + "!");
+        return true;
     }
 
     /** One second of open gates: spends Mana (skipping Leo, active Horologium shelter, and active Crux search/doze). */
@@ -589,20 +698,27 @@ public final class SpiritCompanions {
         for (String key : want) {
             if (list.stream().anyMatch(s -> s.key().equals(key))) continue;
             if (restingUntil(p, key) > now) continue;
-            var s = ModRegistry.SPIRIT_COMPANION.get().create(p.serverLevel());
-            if (s == null) continue;
-            s.setKey(key);
-            s.setOwner(p);
-            var at = beside(p, list.size());
-            s.moveTo(at.x, at.y, at.z, p.getYRot(), 0);
-            var hp = s.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-            if (hp != null) hp.setBaseValue(maxHealth(d));
-            s.setHealth(maxHealth(d));
-            s.nextMove = now + 20;
-            p.serverLevel().addFreshEntity(s);
-            list.add(s);
-            fx(p, s, "arrive");
+            spawn(p, d, key, list, now);
         }
+    }
+
+    private static SpiritCompanion spawn(ServerPlayer p, MagicData d, String key, List<SpiritCompanion> list, long now) {
+        var s = ModRegistry.SPIRIT_COMPANION.get().create(p.serverLevel());
+        if (s == null) return null;
+        s.setKey(key);
+        s.setOwner(p);
+        var at = beside(p, list.size());
+        s.moveTo(at.x, at.y, at.z, p.getYRot(), 0);
+        float health = (float) Math.min(com.arcaneguilds.magic.progress.Stats.GAME_HEALTH_CAP,
+                maxHealth(d) * ItemUpgrades.of(p, key).spiritHealth());
+        var hp = s.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (hp != null) hp.setBaseValue(health);
+        s.setHealth(health);
+        s.nextMove = now + 20;
+        p.serverLevel().addFreshEntity(s);
+        list.add(s);
+        fx(p, s, "arrive");
+        return s;
     }
 
     private static Vec3 beside(ServerPlayer p, int index) {
@@ -697,6 +813,7 @@ public final class SpiritCompanions {
         steer(owner, s, spirit, activeRole, exec, target, toOwner, gap, want, prof.chaseSpeed());
 
         if (now < s.nextMove) return;
+        if (team(owner, target, now)) return;
         if ("horologium".equals(spirit) && "arcaneguilds:horologium_shelter".equals(m.id()) && now < s.shelterReadyAt) {
             // Part 4 rule F3: skip Shelter during its 12 s cooldown; use Chime instead if ready.
             m = moveById(moves, "arcaneguilds:horologium_chime", m);
@@ -713,6 +830,8 @@ public final class SpiritCompanions {
         s.moveTurn++;
         int baseGap = "horologium".equals(spirit) && "arcaneguilds:horologium_shelter".equals(m.id())
                 ? SHELTER_COOLDOWN_TICKS : Math.max(prof.gapTicks(), exec.cooldownTicks() * 2);
+        if (ItemUpgrades.Path.FASTER == ItemUpgrades.of(owner, s.key()).path() && !"horologium".equals(spirit))
+            baseGap = ItemUpgrades.of(owner, s.key()).ticks(baseGap);
         s.nextMove = now + (target instanceof ServerPlayer
                 ? Math.round(baseGap * com.arcaneguilds.magic.balance.FairFights.spiritRest(out(owner).size())) : baseGap);
     }
@@ -1435,5 +1554,7 @@ public final class SpiritCompanions {
     public static void resetForTest() {
         OUT.clear();
         LAST_SPELL.clear();
+        RESCUE.clear();
+        TEAM_READY.clear();
     }
 }

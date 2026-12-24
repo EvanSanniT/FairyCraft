@@ -1,0 +1,22 @@
+{
+  "title": "Star Dress: Aries Form",
+  "family": "star_dress",
+  "magics": [
+    "arcaneguilds:celestial_spirit"
+  ],
+  "unlock": {
+    "prestige": 3,
+    "rank": "S"
+  },
+  "drain_per_sec": 9,
+  "start_cost": 12,
+  "mods": {
+    "damage": 0.18,
+    "speed": 0.05,
+    "damage_taken": -0.22
+  },
+  "fx": {
+    "preset": "arcaneguilds:star_dress",
+    "tint": "#F39AC0"
+  }
+}

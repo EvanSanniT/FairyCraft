@@ -1,6 +1,10 @@
 """python3 tools/art/voxel/build.py [preview.jpg]: writes every voxel model and texture; with a path, draws a sheet too."""
 
+import pathlib
 import sys
+
+import numpy as np
+from PIL import Image
 
 import creatures
 import requip
@@ -14,6 +18,23 @@ STARS = ("corvus lepus delphinus columba grus lacerta tucana sculptor fornax sag
          "perseus cassiopeia andromeda phoenix ursa_minor hydra").split()
 
 
+ICONS = pathlib.Path(__file__).resolve().parents[3] / "common/src/main/resources/assets/arcaneguilds/textures/gui/requip"
+
+
+def icon(model):
+    """The 24 by 24 K menu picture of an armour: the armour alone, from the front quarter."""
+    size = dict(yaw=28, w=240, h=264, px=6)
+    shot = render([model], **size)
+    empty = render([model], **{**size, "px": .001})      # the backdrop alone, to cut the armour out of it
+    alpha = np.where((shot == empty).all(axis=2), 0, 255).astype("uint8")
+    img = Image.fromarray(np.dstack([shot, alpha]))
+    img = img.crop(img.getbbox())
+    img.thumbnail((24, 24), Image.LANCZOS)
+    out = Image.new("RGBA", (24, 24))
+    out.paste(img, ((24 - img.width) // 2, (24 - img.height) // 2))
+    out.save(ICONS / (model.name + ".png"))
+
+
 def all_spirits():
     return [getattr(spirits, n)() for n in ZODIAC + SILVER] + [getattr(creatures, n)() for n in STARS]
 
@@ -23,6 +44,8 @@ if __name__ == "__main__":
     for folder, ms in groups.items():
         for m in ms:
             m.export(folder)
+            if folder == "requip":
+                icon(m)
     if len(sys.argv) > 1:
         only = sys.argv[2].split(",")
         W, H, P = (int(v) for v in (sys.argv[3] if len(sys.argv) > 3 else "300,330,6").split(","))

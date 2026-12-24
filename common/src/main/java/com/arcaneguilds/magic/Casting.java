@@ -357,7 +357,7 @@ public final class Casting {
             cooldown = com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, cooldown,
                     fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level());
         }
-        d.commit(m.id(), cost, cooldown, now);
+        d.commit(m.id(), cost, ItemUpgrades.cooldown(p, m, cooldown), now);
     }
 
     static void rememberEnemyMove(ServerPlayer victim, MoveDef move, long time) {
@@ -1257,7 +1257,9 @@ public final class Casting {
             return false;
         if (ItemKits.isItemSpell(move)) {
             var owner = ItemKits.owner(MagicKits.active(), move);
-            if (owner == null || !move.form().equals(drawnItem(p))) return false;
+            if (owner == null) return false;
+            if (StarDress.wearing(p, move) || ItemKits.quickDraw(MagicKits.active(), state(p), move)) return true;
+            if (!move.form().equals(drawnItem(p))) return false;
             return !owner.isSoul() || inForm(p, owner.form());
         }
         return !LoadoutRules.isFormOnly(move) || inFormKey(p, move.form());
@@ -1338,6 +1340,7 @@ public final class Casting {
                 ? firstAllyIn(p, eye, eye.add(p.getLookAngle().scale(m.range())), 0.65) : null;
         if (tethered != null) target = tethered;
         pending.put(p, new Tell(m, now(p), windup, d.revision, target, pre.floor()));
+        Armour.flash(p, m, windup);
         fx(p, m, "tell", eye,
                 target != null ? body(target)
                         : pre.floor() != null ? pre.floor() : eye.add(p.getLookAngle()),
@@ -1355,6 +1358,7 @@ public final class Casting {
         var catalog = MagicKits.active();
         List<MoveDef> list;
         if (held != null) list = LoadoutRules.activeInForm(catalog, d, held);
+        else if (StarDress.is(PowerUps.activeId(p))) list = StarDress.bar(p, d, StarDress.sign(PowerUps.activeId(p)));
         else if (!PowerUps.spells(p).isEmpty()) {
             // Step 4.2 (Evan, Dec 18): a dual-element mode swaps its own spells onto the bar while it runs.
             list = new ArrayList<>();
@@ -1436,6 +1440,7 @@ public final class Casting {
     /** Draws {@code entryId} ("" puts the item away); for the swap key and tests. */
     public static void setDrawnItem(ServerPlayer p, String entryId) {
         String previous = drawnItem(p);
+        Armour.endFlash(p);
         if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
         else drawnItems.put(p.getUUID(), entryId);
         if (!previous.equals(drawnItem(p)) && (previous.startsWith("arcaneguilds:gear_")
@@ -1518,6 +1523,7 @@ public final class Casting {
         Openings.cast(p, m, time, dodgeDirs.containsKey(p.getUUID()));
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
+        SpiritCompanions.perform(p, m, t.target);
         com.arcaneguilds.guild.MagicRequests.onSpellCast(p, m.element());
         com.arcaneguilds.quest.Quests.onAction(p, "cast_spell");
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
@@ -2102,7 +2108,8 @@ public final class Casting {
         if (IcedShell.is(m)) return IcedShell.seal(p, m, e);
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = Part8Combat.damage(p, e, m, damage);
-        damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage));
+        damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage))
+                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m);
         long time = now(p);
         var casterData = state(p);
         boolean chainEligible = ChainTracker.counts(casterData, m);
@@ -2744,6 +2751,7 @@ public final class Casting {
             fireBuffered(p);
             advance(p);
             PowerUps.tick(p);
+            Armour.tickFlash(p);
         }
         if (loadStart != 0) {
             // Fake players are world entities but never join the connected-player list.
@@ -3264,7 +3272,8 @@ public final class Casting {
                     fx(p, f.move, "clash", body(p), body(attacker), 1, 1);
             }
         }
-        return amount * (1 + PowerUps.mods(p).damageTaken());
+        return amount * (1 + PowerUps.mods(p).damageTaken())
+                * ItemUpgrades.taken(p, source.getEntity() instanceof ServerPlayer);
     }
 
     static boolean standing(IceWallPart part) {

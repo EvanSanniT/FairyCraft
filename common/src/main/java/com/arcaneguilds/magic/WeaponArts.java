@@ -74,7 +74,7 @@ public final class WeaponArts {
         if (attack.mana() > 0 && !d.spend(attack.mana(), time)) return false;
         ManaCharge.stop(p);
         var stats = tuning.stats(entry, level(d, entry.id()));
-        int cooldown = stats.cooldown();
+        int cooldown = ItemUpgrades.swing(p, entry.id(), stats.cooldown());
         state.ready = time + cooldown;
         float base = (float) stats.damage();
         var from = p.getEyePosition();
@@ -113,6 +113,7 @@ public final class WeaponArts {
             float before = target.getHealth() + target.getAbsorptionAmount();
             float raw = base * (float) (last ? attack.lastMultiplier() : 1);
             if (swapStrike) raw *= (float) tuning.requipDamage();
+            raw *= ItemUpgrades.weapon(p, entry.id(), target);
             raw = Armour.meleeDamage(p, last, damage(stats.perk(), target, from, reach, raw));
             if (!Casting.weaponMeleeHit(p, target, raw)) continue;
             landed = true;

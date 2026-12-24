@@ -115,6 +115,7 @@ public final class TeacherFx {
         if (level == null) return;
         double now = level.getGameTime() + partial;
         CompanionFx.gates(canvas, camera, level.getGameTime(), partial);
+        CompanionFx.cameos(canvas, camera, level.getGameTime(), partial);
         for (var b : LookScenes.BENCH_COMPANIONS)                                                // step 4.8 bench
             CompanionFx.benchDraw(canvas, b.key(), b.feet().subtract(camera), 180, now, b.state(), b.tint());
         for (var e : level.entitiesForRendering()) {

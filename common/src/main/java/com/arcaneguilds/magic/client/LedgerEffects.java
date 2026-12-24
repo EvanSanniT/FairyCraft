@@ -552,6 +552,7 @@ public final class LedgerEffects {
 
         Vec3 a = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
         Vec3 b = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w"));
+        a = CompanionFx.cameo(m, phase, owner, a, b, n.getInt("ticks"), level.getGameTime() - aged);
         var t = new Track(
                 m,
                 phase,
@@ -1002,6 +1003,7 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         long crowdBuilt = crowd == null ? 0 : System.nanoTime();
+        SpiritFx.flush();
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);

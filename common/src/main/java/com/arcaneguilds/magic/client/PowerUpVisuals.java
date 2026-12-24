@@ -50,6 +50,7 @@ final class PowerUpVisuals {
             case "arcaneguilds:lightning_flame_mode" -> Items.FIRE_CHARGE;
             case "arcaneguilds:iron_shadow_mode" -> Items.RAW_IRON;
             case "arcaneguilds:white_shadow_mode" -> Items.AMETHYST_CLUSTER;
+            case "arcaneguilds:star_dress" -> Items.NETHER_STAR;
             default -> Items.AMETHYST_SHARD;
         });
     }

@@ -73,7 +73,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         captureExceed(stack, model, player);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         Attachment power = LedgerEffects.powerUpAttachment(player.getId());
-        seals(stack, buffers, player, model, power != null, partial);
+        seals(stack, buffers, player, model, power != null && !com.arcaneguilds.magic.StarDress.is(power.move.id()), partial);
         if (attachment == null && power == null) return;
         long t0 = System.nanoTime();
         if (attachment != null) capture(stack, model, player, attachment);
@@ -82,7 +82,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             // Round 3 (Evan, Dec 13): the body itself changes: skin marks and an aura flowing over the model.
             var level = net.minecraft.client.Minecraft.getInstance().level;
             double erupt = level == null ? 1e9 : level.getGameTime() + partial - power.eruptAt;
-            PowerUpSkin.render(stack, buffers, light, player, model, power.preset, power.move.school(),
+            if (!com.arcaneguilds.magic.StarDress.is(power.move.id()))    // a Star Dress shows its outfit instead
+                PowerUpSkin.render(stack, buffers, light, player, model, power.preset, power.move.school(),
                     WardrobeClient.auraTint(player.getId(), power.move.fx().resolvedTint((long) (player.tickCount + partial), MagicFx.school(power.move).primary)),
                     player.tickCount + partial, erupt);
         }
