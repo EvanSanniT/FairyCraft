@@ -87,10 +87,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33500,
-        "cosmetics": [
-          "cape_gildarts_cloak"
-        ]
+        "jewel": 33500
       },
       "x": 2,
       "y": 0,
@@ -171,10 +168,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33500,
-        "cosmetics": [
-          "outfit_zeref_robe"
-        ]
+        "jewel": 33500
       },
       "x": 4,
       "y": 0,
@@ -268,9 +262,6 @@
         "jewel": 22000,
         "scrolls": [
           "pool"
-        ],
-        "cosmetics": [
-          "acc_mavis_wings"
         ]
       },
       "x": 7,

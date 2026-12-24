@@ -159,10 +159,7 @@
       ],
       "rewards": {
         "jewel": 36000,
-        "cache": "epic",
-        "cosmetics": [
-          "outfit_frosch_suit"
-        ]
+        "cache": "epic"
       },
       "x": 3,
       "y": 1,
@@ -209,10 +206,7 @@
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic",
-        "cosmetics": [
-          "acc_mato_head"
-        ]
+        "cache": "epic"
       },
       "x": 4,
       "y": 0,

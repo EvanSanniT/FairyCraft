@@ -193,7 +193,7 @@ public final class Wardrobe {
 
         // 3b. Items from the show, each with its own effect (Evan, Dec 24)
         for (var piece : ShowPieces.ALL.values())
-            reg(piece.id(), piece.category(), piece.title(), piece.hint(), piece.primary(), piece.secondary(), false, 0);
+            reg(piece.id(), piece.category(), piece.title(), ShowPieces.HINT, piece.primary(), piece.secondary(), false, 0);
 
         // 4. 8 Aura Colours (Second Origin + Power-Up aura; zero stat/hitbox changes)
         reg("aura_default", Category.AURA_COLOUR, "School True Colour", "Uses your school's palette", 0xFF8EC8F8, 0xFF4E86D8, true, 0);

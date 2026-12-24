@@ -170,9 +170,6 @@
         "item_satchel": "epic",
         "scrolls": [
           "pool"
-        ],
-        "cosmetics": [
-          "acc_loke_shades"
         ]
       }
     },
@@ -204,7 +201,6 @@
           "arc_loke_done"
         ],
         "cosmetics": [
-          "acc_lucy_keys",
           "cape_starlight_shroud",
           "outfit_astronomer_coat"
         ]

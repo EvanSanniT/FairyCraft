@@ -111,10 +111,7 @@
       ],
       "rewards": {
         "jewel": 31000,
-        "cache": "rare",
-        "cosmetics": [
-          "acc_gale_glasses"
-        ]
+        "cache": "rare"
       }
     },
     {
@@ -255,9 +252,6 @@
         "item_satchel": "legendary",
         "scrolls": [
           "pool"
-        ],
-        "cosmetics": [
-          "cape_laxus_coat"
         ]
       }
     },
@@ -289,7 +283,6 @@
           "arc_battle_of_fairy_tail_done"
         ],
         "cosmetics": [
-          "acc_sound_pod",
           "cape_thunderbolt_drape"
         ]
       }

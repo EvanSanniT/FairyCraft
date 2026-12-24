@@ -140,10 +140,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000,
-        "cosmetics": [
-          "acc_rain_doll"
-        ]
+        "jewel": 30000
       }
     },
     {

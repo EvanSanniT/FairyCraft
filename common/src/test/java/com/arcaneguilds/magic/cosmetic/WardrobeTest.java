@@ -72,18 +72,16 @@ class WardrobeTest {
 
     /** Items from the show: each is a reward of the quest it names, and says what it does. */
     @Test
-    void everyShowPieceIsEarnedInItsOwnQuest() throws Exception {
+    void showPiecesOnlyComeFromTheCrate() throws Exception {
         var lang = JsonParser.parseReader(new InputStreamReader(
                 WardrobeTest.class.getResourceAsStream("/assets/arcaneguilds/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
-        var quests = QuestCatalog.bundled();
+        for (var quest : QuestCatalog.bundled().quests().values())
+            for (String id : quest.reward().cosmetics())
+                assertFalse(ShowPieces.is(id), quest.id() + " gives " + id);
         for (var piece : ShowPieces.ALL.values()) {
-            var quest = quests.quest(piece.quest());
-            assertNotNull(quest, piece.quest());
-            assertTrue(quest.reward().cosmetics().contains(piece.id()), piece.quest() + " does not give " + piece.id());
-            assertTrue(piece.hint().contains(quest.title()), piece.id() + " names the wrong quest");
             assertTrue(lang.has("cosmetic.arcaneguilds." + piece.id() + ".effect"), piece.id() + " doesn't say what it does");
             assertEquals(piece.title(), lang.get("cosmetic.arcaneguilds." + piece.id()).getAsString());
-            assertEquals(piece.hint(), lang.get("cosmetic.arcaneguilds." + piece.id() + ".hint").getAsString());
+            assertEquals(ShowPieces.HINT, lang.get("cosmetic.arcaneguilds." + piece.id() + ".hint").getAsString());
         }
     }
 
