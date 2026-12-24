@@ -103,7 +103,8 @@
             "- Click a coloured quest in the Quests tab to follow that one instead.",
             "- With no quest on the go, the Next panel shows where your next one waits. `/guide hints` turns it off or on.",
             "- Too hard? Bring friends. A party of up to {fact:party_quest} shares a quest and everyone gets the full reward.",
-            "- Lost? `/spawn` takes you home."
+            "- Lost? `/spawn` takes you home.",
+            "- Is someone spoiling the game? `/report <player> <reason>` tells the staff, even when none of them are online."
           ],
           "commands": [
             {"label": "My quest", "command": "/quests"},
