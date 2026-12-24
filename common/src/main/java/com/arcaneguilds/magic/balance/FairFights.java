@@ -470,12 +470,12 @@ public final class FairFights {
 
     /**
      * How far a mage has come, 0 to (never quite) 1, for {@code cooldown_growth}. Prestige counts first, so starting a
-     * new prestige at Level 1 never makes a spell slower again: 40% of the way at Level 100, two thirds
+     * new prestige at Level 1 never makes a spell slower again: half way at Level 100, three quarters
      * at Prestige III and still creeping up at Prestige X.
      */
     public static double cooldownProgress(int prestige, int level) {
         double runs = Math.max(0, prestige) + Math.clamp((level - 1) / 100.0, 0, 1);
-        return runs / (runs + 1.5);
+        return runs / (runs + 1);
     }
 
     /** The spell's wait for a mage this far: its category's {@code cooldown_growth} share shorter at full progress. */

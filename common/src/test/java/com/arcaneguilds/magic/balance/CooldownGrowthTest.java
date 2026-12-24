@@ -54,11 +54,11 @@ class CooldownGrowthTest {
     }
 
     @Test
-    void anAreaSpellGoesFromThreeSecondsToTwo() {
+    void anAreaSpellGoesFromThreeSecondsToOneAndAHalf() {
         var m = MagicKits.bundled().moves().values().stream()
                 .filter(x -> FairFights.category(x).equals("area") && wait(x, 0, 1) == 60 && FairFights.holdTicks(x) == 0).findFirst().orElseThrow();
-        assertTrue(wait(m, 0, 100) <= 51, "a full first run is already felt");
-        assertTrue(wait(m, 5, 100) <= 41);
-        assertTrue(wait(m, 10, 100) >= 36);
+        assertTrue(wait(m, 0, 100) <= 44, "a full first run is already felt");
+        assertTrue(wait(m, 3, 100) <= 34);
+        assertTrue(wait(m, 10, 100) >= 27);
     }
 }
