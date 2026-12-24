@@ -1,0 +1,11 @@
+{
+  "roles": {
+    "minion": {"health": 3.0, "damage": 2.5, "special_every": 200, "lasts": 14, "speed": 0.26},
+    "miniboss": {"health": 8.0, "damage": 2.6, "special_every": 150, "lasts": 60, "speed": 0.32},
+    "boss": {"health": 13.0, "damage": 2.6, "special_every": 120, "lasts": 90, "speed": 0.34}
+  },
+  "easier_until": 30,
+  "easier": 0.6,
+  "angry_below": 0.5,
+  "angry_special": 0.65
+}

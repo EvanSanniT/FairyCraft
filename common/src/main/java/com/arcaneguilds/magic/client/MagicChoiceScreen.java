@@ -212,6 +212,10 @@ public final class MagicChoiceScreen extends Screen {
         }
         if (page == Page.RECEIPT) {
             button("Done", x + w - 84, y + h - 26, 74, this::onClose);
+            if (training()) button("Go to the Training Grounds", x + w - 254, y + h - 26, 164, () -> {
+                onClose();
+                if (minecraft.player != null) minecraft.player.connection.sendCommand("warp training");
+            });
             return;
         }
         if (page != Page.DETAILS) {
@@ -389,6 +393,11 @@ public final class MagicChoiceScreen extends Screen {
         super.onClose();
     }
 
+    /** True when this world has Training Grounds and the new mage's lessons wait there. */
+    private static boolean training() {
+        return ClientPayloads.state.getCompound("quest_next").getBoolean("training");
+    }
+
     private void wrap(GuiGraphics g, String s, int left, int top, int wide, int color) {
         g.drawWordWrap(font, Component.literal(s), left, top, wide, color);
     }
@@ -464,7 +473,9 @@ public final class MagicChoiceScreen extends Screen {
                                     + "]. "
                                     + (ClientPayloads.state.getInt("pending") != 0
                                             ? "Make inventory space and use /ledger claim."
-                                            : "Try it in a clear lane away from other players."),
+                                            : training()
+                                                    ? "Try it on the Training Grounds, where your first lessons are."
+                                                    : "Try it in a clear lane away from other players."),
                     left,
                     top + 40,
                     wide - 40,

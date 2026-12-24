@@ -86,7 +86,7 @@ public final class QuestCommands {
                     var p = c.getSource().getPlayerOrException();
                     var t = new net.minecraft.nbt.CompoundTag();
                     Quests.writeHud(p, t);
-                    var hud = t.getCompound("quest");
+                    var hud = t.getCompound(t.contains("quest") ? "quest" : "quest_next");
                     c.getSource().sendSuccess(() -> com.arcaneguilds.core.KeyText.of(hud.isEmpty()
                             ? "No quest on the go. Quest givers have a title over their head: talk to one. {key:ledger} opens your Quest Book."
                             : hud.getString("title") + ": " + hud.getString("task")

@@ -58,6 +58,8 @@ public final class SlowBuild {
     static final long MOST = 8_000_000, LEAST = 1_000_000;
     /** A tick this long is as busy as the server should be: a build only uses what is left below it. */
     static final long BUSY = 40_000_000;
+    /** A fixed share instead, in nanoseconds, for bot runs where nobody plays and only the wait matters. 0 is off. */
+    private static final long FIXED = Long.getLong("fairycraft.buildBudget", 0);
 
     private static final TicketType<ChunkPos> TICKET =
             TicketType.create("arcaneguilds_build", Comparator.comparingLong(ChunkPos::toLong));
@@ -157,7 +159,7 @@ public final class SlowBuild {
 
     /** How long a build may work in a tick, when ticks have lately taken {@code average} nanoseconds. */
     public static long budget(long average) {
-        return Math.max(LEAST, Math.min(MOST, BUSY - average));
+        return FIXED > 0 ? FIXED : Math.max(LEAST, Math.min(MOST, BUSY - average));
     }
 
     /** Forget everything waiting (server stop). An unfinished build starts over next time. */

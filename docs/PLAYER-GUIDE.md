@@ -15,7 +15,7 @@ New here? This page takes you from download to your first guild. In the game, `/
 2. **Learn to cast.** Click **Go to the Training Grounds** in chat, or type `/warp training`. Your first quest, First Spells, starts there and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target. On a server without the Training Grounds it starts by itself, right where you stand.
 3. **Finish the tutorial.** The Training Grounds have a stop for each lesson. If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
 4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
-5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, everyone with a **!**, and six gates that lead to story battles.
+5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, everyone with a **!**, and six gates that lead to story battles. A gold diamond on your screen shows the way. When a quest leads far away, `/ride` takes you there for free.
 6. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
 ## Where you can build
@@ -45,7 +45,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 - **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/guild invite <player>`; a guild holds up to 15.
 - **Work together:** a Guild Request Board has three delivery jobs every Minecraft day, plus a defense fight. No board nearby? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
 - **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
-- **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
+- **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to: you start the fight with full health and Mana. Bosses brace against a flood of damage, jump after anyone who only shoots from afar, and strike more often below half health, so dodge the big wind-ups. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
 
 ## Earning Jewels
 

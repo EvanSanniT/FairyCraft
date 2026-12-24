@@ -54,7 +54,7 @@ public final class Welcome {
     public record Step(String id, Component line) {}
 
     /** The tutorial is offered up to this level; past it a mage clearly knows how to cast. */
-    static final int TUTORIAL_LEVEL = 20;
+    public static final int TUTORIAL_LEVEL = 20;
 
     private static MutableComponent text(String id, Object... args) {
         return Component.translatable("guide.arcaneguilds." + id, args);
@@ -73,6 +73,7 @@ public final class Welcome {
     }
 
     public static void login(ServerPlayer p) {
+        if (PlayerStore.INSTANCE.magic(p).hasChosen()) com.arcaneguilds.quest.Seasons.news(p);
         p.sendSystemMessage(Component.literal("Welcome to FairyCraft! Type /guide to get started.")
                 .withStyle(s -> s.withColor(ChatFormatting.GOLD)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guide")))
@@ -219,6 +220,11 @@ public final class Welcome {
         var guide = Commands.literal("guide").executes(c -> overview(c.getSource()))
                 .then(Commands.literal("book").executes(c -> book(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("tutorial").executes(c -> tutorial(c.getSource().getPlayerOrException())));
+        guide.then(Commands.literal("hints").executes(c -> {
+            boolean on = Quests.switchHints(c.getSource().getPlayerOrException());
+            c.getSource().sendSuccess(() -> text(on ? "hints.on" : "hints.off"), false);
+            return 1;
+        }));
         for (var t : Topic.values())
             guide.then(Commands.literal(t.id()).executes(c -> show(c.getSource(), t)));
         dispatcher.register(guide);

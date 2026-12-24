@@ -129,6 +129,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/ride` | The magic four-wheeler: a free ride from the Quest Village or any quest landmark to where your tracked quest leads, if that is more than 160 blocks away. A 3-second warm-up. Chat offers it when a step is far off. |
 | `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
 | `/quests join <owner>` | Joins a party mate's invited story battle or rematch. |
 | `/titles` | Every title you have earned. |
@@ -158,6 +159,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/ah sell` | Says how to sell. |
 | `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
+| `/guide hints` | Turns the "Next" panel off or on. With no quest on the go it shows where your next one waits. |
 | `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
 | `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |

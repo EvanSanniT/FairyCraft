@@ -1013,6 +1013,8 @@
   "guide.arcaneguilds.realms.4": "Lost Magic is hidden in the world and very rare.",
   "guide.arcaneguilds.next.story": "talk to the %1$s, who has a story quest for you: %2$s.",
   "guide.arcaneguilds.next.story_at": "talk to the %1$s at %3$s, %4$s, %5$s, who has a story quest for you: %2$s.",
+  "guide.arcaneguilds.hints.on": "The panel at the top right shows your next quest again.",
+  "guide.arcaneguilds.hints.off": "The panel at the top right no longer suggests quests. /guide hints brings it back.",
   "guide.arcaneguilds.book": "Everything is explained in your Guidebook.",
   "guide.arcaneguilds.open_book": "Open it",
   "guide.arcaneguilds.book.received": "You got a Mage's Guidebook. Hold it and press %s to see what to do next.",

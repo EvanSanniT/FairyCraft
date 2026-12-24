@@ -62,6 +62,39 @@ public class StoryBattleTests {
         return story.getEntitiesOfClass(Mob.class, new AABB(origin).inflate(110), m -> m.isAlive());
     }
 
+    /** The last hit of a fight: story foes brace themselves, so no single blow ends one at full health. */
+    private static void fell(Mob foe, ServerPlayer by) {
+        foe.setHealth(.01f);
+        foe.hurt(foe.damageSources().playerAttack(by), 10000f);
+    }
+
+    @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)
+    public static void aBossOutlastsBurstsShowsItsHealthAndComesCloser(GameTestHelper h) {
+        ServerPlayer p = Step43Tests.mage(h);
+        setupHakobeBoss(h, p);
+        var q = QuestCatalog.active().quest("hakobe/the_ape_king");
+        p.setHealth(3);
+        int slot = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
+        h.assertTrue(slot >= 0, "Claimed a slot");
+        whenReady(h, 60, () -> {
+            h.assertTrue(p.getHealth() > p.getMaxHealth() * .5, "A fight starts with full health: " + p.getHealth());
+            ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
+            var boss = slotFoes(story, slot).get(0);
+            var by = story.damageSources().playerAttack(p);
+            boss.hurt(by, 1000f);
+            float once = boss.getHealth() / boss.getMaxHealth();
+            h.assertTrue(boss.isAlive() && once < 1 && once > .5, "One huge blow hurts the boss but doesn't end the fight: " + once);
+            boss.invulnerableTime = 0;
+            boss.hurt(by, 1000f);
+            float twice = boss.getHealth() / boss.getMaxHealth();
+            h.assertTrue(once - twice > 0 && once - twice < 1 - once, "A second one right after counts less: " + twice);
+            h.assertTrue(StoryBattles.barsFor(p) == 1, "Its health bar is on the screen");
+            StoryBattles.end(h.getLevel().getServer(), slot);
+            h.assertTrue(StoryBattles.barsFor(p) == 0, "and goes when the battle ends");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "story-battles", timeoutTicks = 12000)
     public static void twoSoloPlayersGetSeparateSlotsAndNoCrossCredit(GameTestHelper h) {
         ServerPlayer a = Step43Tests.mage(h);
@@ -82,7 +115,7 @@ public class StoryBattleTests {
             h.assertTrue(foesA.size() == 1 && foesB.size() == 1,
                     "Each solo battle must spawn 1 boss, got " + foesA.size() + " and " + foesB.size());
             // Kill player A's boss — only player A should finish the defeat step
-            foesA.get(0).hurt(story.damageSources().playerAttack(a), 10000f);
+            fell(foesA.get(0), a);
             int[] progA = Quests.progress(a, q.id());
             int[] progB = Quests.progress(b, q.id());
             h.assertTrue(progA.length > 1 && progA[1] >= 1, "Player A got kill credit");
@@ -127,7 +160,7 @@ public class StoryBattleTests {
             ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
             var foes = slotFoes(story, slot);
             h.assertTrue(foes.size() == 1, "Party shares one boss, got " + foes.size());
-            foes.get(0).hurt(story.damageSources().playerAttack(leader), 10000f);
+            fell(foes.get(0), leader);
             for (ServerPlayer sp : List.of(leader, m1, m2)) {
                 int[] prog = Quests.progress(sp, q.id());
                 h.assertTrue(prog.length > 1 && prog[1] >= 1,
@@ -377,6 +410,7 @@ public class StoryBattleTests {
         // Verify BossSpells + QuestFoeAi stay compact inside look-update.md budget (1 windup packet per special)
         var boss = Quests.spawnFoe(h.getLevel(), q.tasks().get(1), q, p.getUUID(), at);
         h.assertTrue(boss instanceof com.arcaneguilds.quest.StoryBeast, "Story boss uses custom StoryBeast model");
+        p.teleportTo(at.getX() + 3.5, at.getY(), at.getZ() + .5);     // someone has to be there to see it
         long viewersWithin64 = h.getLevel().players().stream()
                 .filter(v -> v.distanceToSqr(boss.getEyePosition()) <= 64 * 64).count();
         int[] sent = {0};

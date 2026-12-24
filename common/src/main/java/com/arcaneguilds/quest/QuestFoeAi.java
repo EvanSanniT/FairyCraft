@@ -40,10 +40,11 @@ public final class QuestFoeAi {
     static final String FOE_ROLE = "arcaneguilds.quest_role";
     static final String FOE_STYLE = "arcaneguilds.quest_style";
     public static final int SPECIAL_EVERY = 200, SPECIAL_WINDUP = 20, FIRST_SPECIAL = 100;
-    public static final double SLAM_RADIUS = 4.0, KEEP_AWAY = 4.0;
+    public static final double SLAM_RADIUS = 4.0, KEEP_AWAY = 4.0, LUNGE_FROM = 28;
+    private static final int LUNGE_EVERY = 60;
     private static final List<WeakReference<Mob>> FOES = new ArrayList<>();
     private static final Map<UUID, Long> dodgeReady = new HashMap<>(), specialReady = new HashMap<>(),
-            specialFire = new HashMap<>();
+            specialFire = new HashMap<>(), lungeReady = new HashMap<>();
     private static final Map<UUID, Integer> castCount = new HashMap<>();
     private static final Map<UUID, String> activeSpell = new HashMap<>();
 
@@ -88,6 +89,7 @@ public final class QuestFoeAi {
         dodgeReady.remove(id);
         specialReady.remove(id);
         specialFire.remove(id);
+        lungeReady.remove(id);
         castCount.remove(id);
         activeSpell.remove(id);
     }
@@ -141,13 +143,29 @@ public final class QuestFoeAi {
         if ((big || !style.isBlank()) && dist < triggerDist
                 && now >= specialReady.computeIfAbsent(id, k -> now + FIRST_SPECIAL)) {
             startSpecial(level, mob);
+        } else if (big && dist > triggerDist * .75 && dist < LUNGE_FROM && mob.onGround() && StoryBattles.contains(mob)
+                && now >= lungeReady.computeIfAbsent(id, k -> now + LUNGE_EVERY) && !Casting.isPinned(mob) && mob.hasLineOfSight(target)) {
+            lunge(level, mob, target, dist);
+            lungeReady.put(id, now + LUNGE_EVERY);
         }
     }
 
+    /** In a story battle a big foe jumps after a mage who only ever shoots from afar. It does no damage by itself. */
+    private static void lunge(ServerLevel level, Mob mob, LivingEntity target, double dist) {
+        Vec3 dir = target.position().subtract(mob.position()).multiply(1, 0, 1).normalize().scale(Math.clamp(dist * .11, .7, 1.7));
+        mob.setDeltaMovement(dir.x, .4, dir.z);
+        mob.hurtMarked = true;
+        level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + .1, mob.getZ(), 14, mob.getBbWidth() / 2, .1, mob.getBbWidth() / 2, .04);
+        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.GOAT_LONG_JUMP, SoundSource.HOSTILE, .8f, .8f);
+    }
+
     private static int specialInterval(Mob mob) {
+        int every = SPECIAL_EVERY;
+        if (StoryBattles.contains(mob)) every = StoryFights.active().specialEvery(
+                QuestCatalog.Role.valueOf(PlayerStore.INSTANCE.extra(mob).getString(FOE_ROLE)), mob.getHealth() / mob.getMaxHealth());
         int rematch = PlayerStore.INSTANCE.extra(mob).getInt(StoryBattles.FOE_REMATCH);
-        if (rematch <= 0) return SPECIAL_EVERY;
-        return Math.max(40, (int) Math.round(SPECIAL_EVERY * BossRematchRules.active().specialCooldownMult(rematch)));
+        if (rematch <= 0) return every;
+        return Math.max(40, (int) Math.round(every * BossRematchRules.active().specialCooldownMult(rematch)));
     }
 
     /** A quick hop to one side of the line to the target. */
