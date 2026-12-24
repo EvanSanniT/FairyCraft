@@ -360,6 +360,20 @@ public final class LostSources {
         say(p, "duel_lost", t.getDisplayName());
     }
 
+    /** {@code /fc lost skip}: finishes the step a mage is on, with the first path if they had not picked one. The step's number, or 0. */
+    public static int skipStep(ServerPlayer p, String sourceId) {
+        var s = get(sourceId);
+        if (s == null || s.school() == null) return 0;
+        var pr = new Progress(p);
+        if (pr.get(s, "path") == 0) pr.put(s, "path", 1);
+        var route = s.route(pr.get(s, "path"));
+        int at = pr.get(s, "step");
+        if (at >= route.steps().size()) finish(p, s, route);
+        else advance(pr, s, route);
+        pr.save();
+        return Math.min(at, route.steps().size() - 1) + 1;
+    }
+
     /** A lost tome: starts its trial (read_tome is the first step). Returns true if the tome was used up. */
     public static boolean useTome(ServerPlayer p, String sourceId) {
         var s = get(sourceId);

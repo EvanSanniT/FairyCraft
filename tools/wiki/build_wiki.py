@@ -557,6 +557,8 @@ def markdown_table(text, heading):
 def command_page(site):
     text = (ROOT / "docs/COMMANDS.md").read_text(encoding="utf-8")
     rows = markdown_table(text, "## Players") + markdown_table(text, "### Edolas: for players")
+    safety = "## Keeping the server safe (moderation, block log, backups)"
+    rows += [[c, w.replace("Anyone: sends", "Sends").replace(" for `/staff reports`", " for later")] for c, w in markdown_table(text, safety) if c.startswith("`/report")]
     groups = collections.OrderedDict()
     for command, what in rows:
         if what.startswith("Staff:") or command.startswith("`/dual"):

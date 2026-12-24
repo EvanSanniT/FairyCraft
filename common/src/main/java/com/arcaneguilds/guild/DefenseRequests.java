@@ -31,7 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 public final class DefenseRequests {
     private static final int REQUEST_ID = 3;
-    private static final int REWARD = 25_000;
+    public static final int REWARD = 25_000;
     private static final int RADIUS = 16;
     private static final int MUSTER_TICKS = 200;
     private static final int BATTLE_TICKS = 1800;
@@ -48,6 +48,11 @@ public final class DefenseRequests {
         }
         player.sendSystemMessage(text("offer", com.arcaneguilds.land.Jewels.amount(REWARD), RADIUS)
             .append(button("join", "/guild defend")).withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Whether the player already defended a board today. */
+    public static boolean done(ServerPlayer player) {
+        return GuildData.get(player.server).hasCompleted(player.getUUID(), Requests.today(player), REQUEST_ID);
     }
 
     private static MutableComponent button(String label, String command) {
@@ -69,6 +74,7 @@ public final class DefenseRequests {
             return text("completed_today");
         }
         ServerLevel level = player.serverLevel();
+        if (com.arcaneguilds.quest.QuestWorld.calm(level, board)) return text("calm");   // no fights where people join
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return text("peaceful");
         }

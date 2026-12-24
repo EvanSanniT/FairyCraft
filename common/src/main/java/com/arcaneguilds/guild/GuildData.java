@@ -134,6 +134,7 @@ public class GuildData extends SavedData {
          gt.putString("color", g.color.getName());
          gt.putInt("fame", g.fame);
          gt.putLong("guild_xp", g.guildXp);
+         gt.putBoolean("board_given", g.boardGiven);
          ListTag members = new ListTag();
 
          for (UUID m : g.members) {
@@ -173,6 +174,7 @@ public class GuildData extends SavedData {
 
          g.fame = gt.getInt("fame");
          g.guildXp = gt.getLong("guild_xp");
+         g.boardGiven = gt.getBoolean("board_given");
          g.portId = gt.getInt("port_id");
          g.port = gt.getCompound("port");
 
@@ -209,6 +211,8 @@ public class GuildData extends SavedData {
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
       public int fame;
       public long guildXp;
+      /** Whether the leader got the Quest Board that comes with a guild. */
+      public boolean boardGiven;
       public int portId;
       public CompoundTag port = new CompoundTag();
       public final Set<UUID> invites = new HashSet<>();

@@ -46,6 +46,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LostTeacher extends PathfinderMob {
     private static final EntityDataAccessor<String> SOURCE =
             SynchedEntityData.defineId(LostTeacher.class, EntityDataSerializers.STRING);
+    /** Its element and kind, for the client: a server's players don't have the list of sources, and saw every teacher as the Fire Dragon. */
+    private static final EntityDataAccessor<String> LOOK =
+            SynchedEntityData.defineId(LostTeacher.class, EntityDataSerializers.STRING);
     /** 0 asleep, 1 awake, 2 duelling. */
     private static final EntityDataAccessor<Byte> STATE =
             SynchedEntityData.defineId(LostTeacher.class, EntityDataSerializers.BYTE);
@@ -57,6 +60,14 @@ public class LostTeacher extends PathfinderMob {
     private static final Map<UUID, LostTeacher> DUELS = new ConcurrentHashMap<>();
     /** Loaded teachers on the server, for rumours. */
     public static final Set<LostTeacher> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private static final Set<LostTeacher> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** True while the client has a teacher in view: the effects pass, which draws them, has work even when no spell is about. */
+    public static boolean anyOnClient() {
+        CLIENT.removeIf(LostTeacher::isRemoved);
+        return !CLIENT.isEmpty();
+    }
 
     private UUID duelist;
     private int duelTicks;
@@ -80,6 +91,7 @@ public class LostTeacher extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(SOURCE, "");
+        b.define(LOOK, "fire|dragon");
         b.define(STATE, (byte) 0);
         b.define(MIRROR_PHASE, (byte) 0);
     }
@@ -114,7 +126,11 @@ public class LostTeacher extends PathfinderMob {
     }
 
     public String sourceId() { return entityData.get(SOURCE); }
-    public void setSource(String id) { entityData.set(SOURCE, id); }
+    public void setSource(String id) {
+        entityData.set(SOURCE, id);
+        var s = LostSources.get(id);
+        if (s != null) entityData.set(LOOK, s.element() + "|" + s.kind());
+    }
     public int state() { return entityData.get(STATE); }
     public boolean asleep() { return state() == 0; }
     public boolean duelling() { return state() == 2; }
@@ -123,13 +139,13 @@ public class LostTeacher extends PathfinderMob {
     public void benchState(int state) { entityData.set(STATE, (byte) state); }
 
     public String element() {
-        var s = LostSources.get(sourceId());
-        return s == null ? "fire" : s.element();
+        String look = entityData.get(LOOK);
+        return look.substring(0, look.indexOf('|'));
     }
 
     public String kind() {
-        var s = LostSources.get(sourceId());
-        return s == null ? "dragon" : s.kind();
+        String look = entityData.get(LOOK);
+        return look.substring(look.indexOf('|') + 1);
     }
 
     @Override
@@ -157,7 +173,10 @@ public class LostTeacher extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            CLIENT.add(this);
+            return;
+        }
         LIVE.add(this);
         if (asleep() && tickCount % 20 == 0 && level().getNearestPlayer(this, 10) != null) {
             entityData.set(STATE, (byte) 1);

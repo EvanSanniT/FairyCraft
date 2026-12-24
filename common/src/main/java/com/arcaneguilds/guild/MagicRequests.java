@@ -176,14 +176,14 @@ public final class MagicRequests {
         PROGRESS.recordMastery(player.getUUID(), Requests.today(player), level);
     }
 
-    /** Also count any spell mastery level the player already holds on their profile. */
-    private static int effectiveProgress(ServerPlayer player, long day, MagicJob job) {
+    /** How far the player is with one of today's magic jobs. */
+    public static int progress(ServerPlayer player, long day, MagicJob job) {
         return PROGRESS.current(player.getUUID(), day, job);
     }
 
     public static void showOffers(ServerPlayer player, GuildData data, long day) {
         for (MagicJob job : jobsFor(day)) {
-            int cur = Math.min(job.goal(), effectiveProgress(player, day, job));
+            int cur = Math.min(job.goal(), progress(player, day, job));
             MutableComponent line = Component.literal(" • [Magic] ").withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(job.description() + " (" + cur + "/" + job.goal() + ") — "
                             + com.arcaneguilds.land.Jewels.amount(job.jewel()) + " + " + job.guildXp() + " Guild XP").withStyle(ChatFormatting.WHITE))
@@ -215,7 +215,7 @@ public final class MagicRequests {
         if (data.hasCompleted(player.getUUID(), day, completionSlot(job))) {
             return Component.translatable("message.arcaneguilds.board.already");
         }
-        int cur = effectiveProgress(player, day, job);
+        int cur = progress(player, day, job);
         if (cur < job.goal()) {
             return Component.literal("Progress: " + cur + "/" + job.goal() + " — " + job.description());
         }
@@ -237,7 +237,7 @@ public final class MagicRequests {
         if (guild == null) return false;
         long day = Requests.today(player);
         if (data.hasCompleted(player.getUUID(), day, completionSlot(job))) return false;
-        if (effectiveProgress(player, day, job) < job.goal()) return false;
+        if (progress(player, day, job) < job.goal()) return false;
         data.markCompleted(player.getUUID(), day, completionSlot(job));
         data.addFame(guild, 1);
         data.addGuildXp(guild, job.guildXp());

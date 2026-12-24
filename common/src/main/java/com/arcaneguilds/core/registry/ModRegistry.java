@@ -159,6 +159,23 @@ public final class ModRegistry {
             ITEMS.register(
                     "request_board",
                     () -> new BlockItem(REQUEST_BOARD.get(), new Item.Properties()));
+    /** The big board of pinned requests every new guild gets; nothing but its own item comes from it. */
+    public static final Supplier<com.arcaneguilds.block.QuestBoardBlock> QUEST_BOARD =
+            BLOCKS.register(
+                    "quest_board",
+                    () ->
+                            new com.arcaneguilds.block.QuestBoardBlock(
+                                    Properties.of()
+                                            .mapColor(MapColor.WOOD)
+                                            .strength(2.0F, 1200.0F)
+                                            .sound(SoundType.WOOD)
+                                            .noOcclusion()
+                                            .noLootTable()
+                                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final Supplier<BlockItem> QUEST_BOARD_ITEM =
+            ITEMS.register(
+                    "quest_board",
+                    () -> new BlockItem(QUEST_BOARD.get(), new Item.Properties().stacksTo(16)));
     /**
      * Step 2.6: where mages change their move loadout until Brad's guild hall exists. Ops place it
      * (creative tab only, no recipe); it glows softly and can't be pushed by pistons.
@@ -367,6 +384,7 @@ public final class ModRegistry {
                                                             (params, out) -> {
                                                                 out.accept(
                                                                         REQUEST_BOARD_ITEM.get());
+                                                                out.accept(QUEST_BOARD_ITEM.get());
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
                                                                 out.accept(GUIDEBOOK.get());

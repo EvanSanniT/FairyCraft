@@ -190,7 +190,7 @@ public final class Quests {
         var done = log.getCompound("done");
         if (!done.contains(q.id())) return false;
         var c = catalog.chapter(q.chapter());
-        return c == null || !c.repeats() || done.getLong(q.id()) == stamp(c);
+        return c == null || !c.repeats() || c.id().equals(QuestGen.CHAPTER) || done.getLong(q.id()) == stamp(c);
     }
 
     /** The rating of the player's next unfinished story chapter, or 0 once all written story chapters are done. */
@@ -219,6 +219,7 @@ public final class Quests {
         if (log.getCompound("active").contains(q.id()) || isDone(log, catalog, q)) return false;
         var c = catalog.chapter(q.chapter());
         if (c == null || !chapterOpen(log, catalog, c)) return false;
+        if (c.id().equals(QuestGen.CHAPTER) && !c.questIds().contains(q.id())) return false;       // its note came down
         for (String r : q.requires()) if (!everDone(log, r)) return false;
         return true;
     }
@@ -537,6 +538,8 @@ public final class Quests {
         boolean repeats = c != null && c.repeats();
         var done = log.getCompound("done");
         done.putLong(q.id(), stamp(c));
+        for (var records : List.of(done, counts, log.getCompound("flags")))
+            for (String id : List.copyOf(records.getAllKeys())) if (QuestGen.old(id)) records.remove(id);
         log.put("done", done);
         var flags = log.getCompound("flags");
         for (String f : q.reward().flags()) flags.putBoolean(f, true);
@@ -775,8 +778,7 @@ public final class Quests {
         Lessons.tick(server);
         Rides.tick(server);
         pruneTintTeams(server);
-        if (server.getTickCount() % 400 == 0 && QuestCatalog.refreshDay(today()))     // step 4.11: new contracts
-            for (var p : server.getPlayerList().getPlayers()) changed(p);
+        if (server.getTickCount() % 400 == 0) posted(server, QuestCatalog.refresh(QuestGen.now()));
         if (server.getTickCount() % 80 == 0) tickBossFx(server);
         for (var p : server.getPlayerList().getPlayers()) {
             if (!hasActive(p)) continue;
@@ -786,6 +788,72 @@ public final class Quests {
                 if (q != null) check(p, q);
             }
         }
+    }
+
+    /** New requests went up: open books and boards show them, and everyone hears of a rare one, guild members from their guild. */
+    private static void posted(MinecraftServer server, List<Quest> fresh) {
+        if (fresh.isEmpty()) return;
+        var guilds = com.arcaneguilds.guild.GuildData.get(server);
+        for (var p : server.getPlayerList().getPlayers()) {
+            changed(p);
+            var guild = guilds.of(p.getUUID());
+            for (var q : fresh) if (q.summary().startsWith("RARE")) p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));
+        }
+    }
+
+    /** What chat says about a rare request, for a member of {@code guild} or, with null, for somebody without one. */
+    static Component rareNews(Quest q, @org.jetbrains.annotations.Nullable String guild) {
+        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal("A rare request just went up"
+                + (guild == null ? "" : " on our board") + " (rating " + q.rating() + "): " + q.title() + ". It won't stay for long.").withStyle(ChatFormatting.YELLOW));
+    }
+
+    /** Gives a request from the board back. Nothing is lost but the progress. */
+    static boolean drop(ServerPlayer p, String quest) {
+        var log = log(p);
+        var active = log.getCompound("active");
+        if (!quest.startsWith(QuestGen.CHAPTER + "/") || !active.contains(quest)) return false;
+        active.remove(quest);
+        log.put("active", active);
+        if (log.getString("track").equals(quest)) log.putString("track", active.isEmpty() ? "" : active.getAllKeys().iterator().next());
+        store(p, log);
+        changed(p);
+        return true;
+    }
+
+    /** Whether a mage is right now where a {@code find} step sends them; chests report themselves ({@link #found}). */
+    private static boolean at(ServerPlayer p, String what) {
+        var level = p.serverLevel();
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD || p.isSpectator()) return false;
+        var at = p.blockPosition();
+        int colon = what.indexOf(':');
+        String rest = what.substring(colon + 1);
+        return switch (colon < 0 ? what : what.substring(0, colon)) {
+            case "land" -> level.getBiome(at).is(com.arcaneguilds.core.ArcaneGuilds.id(rest));
+            case "far" -> Math.sqrt(at.distSqr(level.getSharedSpawnPos().atY(at.getY()))) >= Integer.parseInt(rest);
+            case "deep" -> at.getY() < -20;
+            case "peak" -> at.getY() > 90 && p.onGround() && level.canSeeSky(at);
+            case "night" -> level.isNight() && level.canSeeSky(at) && WildMobs.wilds(level, at);
+            default -> false;
+        };
+    }
+
+    /** A mage opened a find of the wilds for the first time: {@code ruin}, {@code dungeon} or {@code treasure}. */
+    static void found(ServerPlayer p, String what) {
+        forCurrent(p, TaskType.FIND, (q, at, t) -> {
+            if (t.target().equals(what)) advance(p, q, at, 1);
+        });
+    }
+
+    /** Whoever digs for treasure on a request gets the client's map, once. */
+    private static void lendMap(ServerPlayer p, Quest q) {
+        var log = log(p);
+        var flags = log.getCompound("flags");
+        if (flags.contains(q.id())) return;
+        flags.putBoolean(q.id(), true);
+        log.put("flags", flags);
+        store(p, log);
+        give(p, TreasureMap.stack());
+        p.sendSystemMessage(Component.literal("You get the client's treasure map. Hold it to see the way, and use it at the spot.").withStyle(ChatFormatting.GOLD));
     }
 
     /** Moves the live task when the world already says it is done, and raises quest foes when they are due. */
@@ -817,6 +885,10 @@ public final class Quests {
                 if (selfServed(p, q, t.target())) advance(p, q, at, t.need());
             }
             case HIT -> Lessons.target(p, q, t);
+            case FIND -> {
+                if (t.target().equals("treasure")) lendMap(p, q);
+                else if (at(p, t.target())) advance(p, q, at, 1);
+            }
             case ACTION -> {
                 if (Lessons.alreadyDone(p, t)) advance(p, q, at, t.need());
             }
@@ -851,6 +923,11 @@ public final class Quests {
         if (place != null) {
             if (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), PLACE_WAKE)) return;
             at = place.pos();
+        } else if (QuestWorld.calm(level, at) || com.arcaneguilds.land.Land.claimOwner(level, at) != null) {
+            // a request taken off a guild's board, or in town: its foes wait until the player is out of there
+            if (level.getServer().getTickCount() % 100 < 20)
+                p.displayClientMessage(Component.literal(q.title() + ": your foes are outside. Head out to find them."), true);
+            return;
         }
         for (int i = 0; i < missing; i++) {
             var foe = spawnFoe(level, t, q, p.getUUID(), at.offset(p.getRandom().nextInt(7) - 3, 0, p.getRandom().nextInt(7) - 3));
@@ -1066,6 +1143,7 @@ public final class Quests {
                     .getDescription().getString();
             case CRAFT -> "Craft " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
                     .getDescription().getString();
+            case FIND -> "Find " + t.target();
             case REACH -> "Go to " + t.target().replace('_', ' ');
             case HIT -> "Land " + t.need() + " spells";
             case ACTION -> switch (t.target()) {
@@ -1246,6 +1324,7 @@ public final class Quests {
         return switch (t.type()) {
             case TALK -> QuestPlaces.NPC + t.target();
             case REACH -> t.target();
+            case FIND -> t.target().startsWith("land:") ? t.target() : "";
             case DEFEAT, KILL -> t.at() == null ? "" : t.at();
             default -> "";
         };
@@ -1320,7 +1399,7 @@ public final class Quests {
             }
             ct.putString("summary", c.summary());
             var nodes = new ListTag();
-            for (var q : catalog.quests(c)) nodes.add(node(catalog, log, q, rematchBest));
+            for (var q : catalog.quests(c, log)) nodes.add(node(catalog, log, q, rematchBest));
             ct.put("nodes", nodes);
             chapters.add(ct);
         }
