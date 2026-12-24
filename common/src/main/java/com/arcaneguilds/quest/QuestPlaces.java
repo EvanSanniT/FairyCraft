@@ -40,6 +40,7 @@ public final class QuestPlaces extends SavedData {
     public static Place near(ServerPlayer p, String id) {
         var wild = WildLands.place(p.serverLevel(), p.blockPosition(), id);
         if (wild != null) return wild;
+        if (id != null && id.startsWith("land:")) return Provinces.middle(p.serverLevel(), id.substring(5));
         return id != null && id.startsWith(NPC) ? of(p.server).nearest(id.substring(NPC.length()), p) : of(p.server).get(id);
     }
 

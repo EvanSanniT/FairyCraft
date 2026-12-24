@@ -109,6 +109,11 @@ public final class TeacherFx {
         leaves.add(new Leave(new Vec3(x, y, z), colour(element), kind, mc.level.getGameTime()));
     }
 
+    /** Whether there is no teacher and none flying off to draw. */
+    static boolean idle() {
+        return leaves.isEmpty() && !LostTeacher.anyOnClient();
+    }
+
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
         var level = mc.level;

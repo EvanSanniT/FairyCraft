@@ -45,7 +45,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 
 - **Join one:** `/guild list` shows them all. Ask a guild's leader for an invite, then type `/guild join <name>`.
 - **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/guild invite <player>`; a guild holds up to 15.
-- **Work together:** a Guild Request Board has three delivery jobs every Minecraft day, plus a defense fight. No board nearby? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
+- **Work together:** a new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it: requests go up on it at any time of the day, from chores to giants, duels, ruins and treasure hunts, next to the guild's own deliveries. Lost it? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
 - **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
 - **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to: you start the fight with full health and Mana. Bosses brace against a flood of damage, jump after anyone who only shoots from afar, and strike more often below half health, so dodge the big wind-ups. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
 
@@ -56,7 +56,7 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 | What | Pays (each) |
 | --- | --- |
 | Finishing the tutorial | 50,000 J, once |
-| Quests, daily contracts, job board | 20,000 to 50,000 J; harder quests pay more |
+| Quests, fresh requests on the quest board, job board | 20,000 to 50,000 J; harder quests pay more |
 | Weekly `/bounty` hunt | 30,000 to 50,000 J, plus XP and a Rare armour cache |
 | Bellwake contracts (`/port`) | 25,000 to 40,000 J |
 | Guild board: defense fight | 25,000 J, once a day |

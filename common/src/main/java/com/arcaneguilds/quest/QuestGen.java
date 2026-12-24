@@ -2,17 +2,23 @@ package com.arcaneguilds.quest;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 /**
- * Step 4.11 (Evan, Dec 20: "always something new to do"): the daily contracts. Every UTC day the job board clerk
- * posts eight fresh contracts, one per rating band from a new D-rank mage to Prestige V, mixed from a client, a job
- * and sometimes a twist. The same day gives the same contracts on every server start (seeded by the day), and each
- * day's quests get new ids, so yesterday's half-done contract simply drops off.
+ * The endless requests on the quest boards (Evan, Dec 24 2026: "never ending adventure, fighting and fun", going up "randomly
+ * not just 6pm"). There are {@link #SLOTS} places for them, three for each rating band. In each place a new request goes up
+ * once in every {@link #PERIOD} minutes, at a random minute, and takes the old one down. So somewhere on the board something
+ * changes every ten minutes or so, and nobody can say when or what.
  *
- * <p>Names approved by Evan (NAMES-4.11.md section 7): "&lt;Client&gt;'s Request: &lt;Job&gt;".
+ * <p>A request is worked out from its id alone ({@code n<slot>_<count>}). Every server start gives the same ones, and whoever
+ * took one can finish it long after its note came down.
+ *
+ * <p>Titles are "&lt;Client&gt;'s Request: &lt;what it is about&gt;", the form Evan approved for the contracts of step 4.11.
  */
 public final class QuestGen {
     private QuestGen() {}
@@ -20,156 +26,467 @@ public final class QuestGen {
     public static final String CHAPTER = "contracts";
     static final String CLERK = "job_board_clerk";
 
-    /** The rating each of the day's eight contracts is posted at (D, C, B, A, S, Prestige I, III, V). */
+    /** The ratings requests are posted at (D, C, B, A, S, Prestige I, III, V). */
     static final int[] BANDS = {5, 52, 62, 75, 90, 150, 350, 560};
+    static final int SLOTS = BANDS.length * 3, PERIOD = 240;
+    /** One in this many is a rare one: a special reward, better pay, and the whole server hears of it. */
+    static final int RARE = 14;
 
     static final List<String> CLIENTS = List.of("Magnolia Baker", "Hargeon Fisher", "Onibus Theatre Owner",
-            "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith");
+            "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith",
+            "Crocus Jeweller", "Hosenka Bathhouse Keeper", "Acalypha Trader", "Balsam Innkeeper", "Magic Council Archivist", "Lacrima Miner",
+            "Hakobe Mountain Guide", "Oshibana Stationmaster", "Retired Treasure Hunter", "Lost Cartographer", "Weekly Magazine Reporter", "Nervous Nobleman");
 
-    enum Job {
-        HUNT("Hunt"), ESCORT("Escort"), GATHER("Gather"), DEFEND("Defend the Village"), DUNGEON("Clear the Dungeon"),
-        RESCUE("Rescue"), DELIVER("Deliver"), DUEL("Duel a Rogue Mage");
+    // ---- when ----
 
-        final String label;
-
-        Job(String label) {
-            this.label = label;
-        }
+    static long now() {
+        return System.currentTimeMillis() / 60_000;
     }
 
-    /** Twists the engine can enforce today (the approved list also has timed and night-only ones for later). */
-    enum Twist {
-        NONE(""), ELITE("An Elite Leads Them"), RIVAL("A Rival Mage Interferes"), LACRIMA("Stolen Lacrima");
-
-        final String label;
-
-        Twist(String label) {
-            this.label = label;
-        }
+    private static Random random(int slot, long count, int salt) {
+        long s = slot * 0x9E3779B97F4A7C15L ^ count * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
+        s = (s ^ s >>> 31) * 0xBF58476D1CE4E5B9L;
+        return new Random(s ^ s >>> 29);
     }
 
-    record Mage(String name, String tint) {}
+    /** The minute (since 1970) a place's request number {@code count} goes up. */
+    static long posted(int slot, long count) {
+        return count * PERIOD + random(slot, count, 1).nextInt(PERIOD);
+    }
 
-    static final List<Mage> ROGUES = List.of(new Mage("Rogue Fire Mage", "FF6A2A"), new Mage("Rogue Ice Mage", "9FE0FF"),
-            new Mage("Rogue Wind Mage", "9AF0C0"), new Mage("Rogue Earth Mage", "B08850"),
-            new Mage("Rogue Lightning Mage", "FFF06A"), new Mage("Rogue Shadow Mage", "7A4AA0"));
+    /** The number of the request that is up in a place at a minute. */
+    static long current(int slot, long minute) {
+        long n = Math.floorDiv(minute, PERIOD);
+        return posted(slot, n) <= minute ? n : n - 1;
+    }
 
-    /** Monsters by band, weakest first; a band picks from its own slice and the one below. */
-    static final String[] MONSTERS = {"minecraft:zombie", "minecraft:skeleton", "minecraft:spider", "minecraft:husk",
-            "minecraft:stray", "minecraft:drowned", "minecraft:witch", "minecraft:blaze", "minecraft:wither_skeleton"};
-    static final String[][] GOODS = {{"minecraft:wheat", "16"}, {"minecraft:oak_log", "24"}, {"minecraft:cod", "8"},
-            {"minecraft:leather", "8"}, {"minecraft:iron_ingot", "8"}, {"minecraft:gold_ingot", "6"},
-            {"minecraft:amethyst_shard", "12"}, {"minecraft:blaze_rod", "6"}, {"minecraft:ender_pearl", "4"},
-            {"minecraft:diamond", "2"}};
+    /** Changes whenever a request goes up. */
+    static long state(long minute) {
+        long s = 0;
+        for (int i = 0; i < SLOTS; i++) s = s * 31 + current(i, minute);
+        return s;
+    }
 
-    /** Today's contracts as a chapter file, ready for {@link QuestCatalog#build}. */
-    public static JsonObject chapter(long day) {
+    static String id(int slot, long count) {
+        return "n" + slot + "_" + count;
+    }
+
+    /** The request with a full id ({@code contracts/n3_123}) if it has been up by now, or null. */
+    static @Nullable JsonObject byId(String id) {
+        long[] at = parse(id);
+        return at == null || at[1] < 0 || at[1] > current((int) at[0], now()) ? null : request((int) at[0], at[1]);
+    }
+
+    private static long @Nullable [] parse(String id) {
+        var m = java.util.regex.Pattern.compile(CHAPTER + "/n(\\d{1,2})_(\\d{1,12})").matcher(id);
+        return m.matches() && Integer.parseInt(m.group(1)) < SLOTS ? new long[]{Long.parseLong(m.group(1)), Long.parseLong(m.group(2))} : null;
+    }
+
+    /** Whether the records can forget a finished request: nobody can take it again. Those from before the endless ones count too. */
+    static boolean old(String id) {
+        if (!id.startsWith(CHAPTER + "/")) return false;
+        long[] at = parse(id);
+        return at == null || at[1] < current((int) at[0], now()) - 1;
+    }
+
+    static boolean rare(int slot, long count) {
+        return random(slot, count, 3).nextInt(RARE) == 0;
+    }
+
+    /** The requests that are up at a minute as a chapter file, ready for {@link QuestCatalog#build}. */
+    public static JsonObject chapter(long minute) {
         var c = new JsonObject();
-        c.addProperty("title", "Today's Contracts");
+        c.addProperty("title", "Fresh Requests");
         c.addProperty("kind", "daily");
         c.addProperty("order", 0);
         c.addProperty("rating", 1);
-        c.addProperty("summary", "Fresh contracts every UTC day, from new mages to Prestige V. Pick one at your power rating.");
+        c.addProperty("summary", "New requests go up at any time of the day, for new mages up to Prestige V. Pick one near your power rating before it comes down.");
         var quests = new JsonArray();
-        var rng = new Random(day * 0x9E3779B97F4A7C15L + 4_11L);
-        for (int i = 0; i < BANDS.length; i++) quests.add(contract(day, i, BANDS[i], rng));
+        for (int i = 0; i < SLOTS; i++) quests.add(request(i, current(i, minute)));
         c.add("quests", quests);
         return c;
     }
 
-    static JsonObject contract(long day, int index, int rating, Random rng) {
-        String client = CLIENTS.get(rng.nextInt(CLIENTS.size()));
-        Job job = Job.values()[rng.nextInt(Job.values().length)];
-        Twist twist = rng.nextInt(3) == 0 ? Twist.values()[1 + rng.nextInt(Twist.values().length - 1)] : Twist.NONE;
-        if (twist == Twist.RIVAL && job == Job.DUEL) twist = Twist.ELITE;
-        int tier = Math.min(MONSTERS.length - 1, index + rng.nextInt(2));
-        String monster = MONSTERS[Math.max(0, tier - rng.nextInt(2))];
-        var mage = ROGUES.get(rng.nextInt(ROGUES.size()));
+    // ---- who ----
 
-        var q = new JsonObject();
-        q.addProperty("id", "d" + day + "_" + index);
-        q.addProperty("title", client + "'s Request: " + job.label);
-        q.addProperty("giver", CLERK);
-        q.addProperty("turn_in", CLERK);
-        q.addProperty("rating", rating);
-        q.addProperty("x", index % 4);
-        q.addProperty("y", index / 4);
-        q.addProperty("size", twist == Twist.NONE ? 1 : 2);
-        var tasks = new JsonArray();
-        int many = 6 + index + rng.nextInt(4);
-        String summary;
-        switch (job) {
-            case HUNT -> {
-                tasks.add(task("kill", monster, many, "", "", ""));
-                summary = "The " + client + " wants the monsters near town thinned out.";
-            }
-            case GATHER, DELIVER -> {
-                String[] good = GOODS[Math.min(GOODS.length - 1, index + rng.nextInt(3))];
-                tasks.add(task("collect", good[0], Integer.parseInt(good[1]), "", "", ""));
-                summary = job == Job.GATHER ? "The " + client + " is short on supplies. Bring them to the board."
-                        : "Carry a delivery for the " + client + ". The clerk forwards it.";
-            }
-            case DEFEND -> {
-                tasks.add(task("defeat", "minecraft:pillager", Math.max(4, many - 2), "Drive off the raiders", "Raider", ""));
-                summary = "Raiders are hitting the " + client + "'s village. Hold them off.";
-            }
-            case DUNGEON -> {
-                tasks.add(task("defeat", monster, Math.max(4, many - 2), "Clear the dungeon's halls", "", ""));
-                tasks.add(boss(monster, "Dungeon Warden", "C02F2F"));
-                summary = "Something nests in a dungeon near the " + client + "'s road. Clear it out.";
-            }
-            case RESCUE -> {
-                tasks.add(task("defeat", monster, Math.max(4, many - 3), "Break through to the captive", "", ""));
-                tasks.add(talk());
-                summary = "The " + client + "'s apprentice went missing. Fight through and report back.";
-            }
-            case ESCORT -> {
-                tasks.add(task("defeat", "minecraft:vindicator", Math.max(3, many / 2), "Fight off the bandit ambush",
-                        "Bandit", ""));
-                summary = "Escort the " + client + "'s cart. Bandits will try their luck.";
-            }
-            default -> {   // DUEL
-                var duel = task("defeat", "minecraft:evoker", 1, "Defeat the " + mage.name(), mage.name(), mage.tint());
-                duel.addProperty("role", "miniboss");
-                tasks.add(duel);
-                summary = "A rogue mage is terrorising the " + client + ". Settle it in a duel.";
-            }
+    /** A kind of foe: its body, its looks for the story's bodies, what several are called, and how it fights as a chief. */
+    record Foe(String mob, String look, String extra, String many, String style, double size) {
+        static Foe of(String mob, String many, double size) {
+            return new Foe("arcaneguilds:" + mob, "", "", many, "", size);
         }
-        int extra = 0;
+
+        static Foe mage(String look, String extra, String many, String style) {
+            return new Foe("arcaneguilds:story_mage", look, extra, many, style, 1);
+        }
+    }
+
+    /** Beasts, weakest first; {@code size} is how big their chief is. */
+    static final List<Foe> BEASTS = List.of(Foe.of("goblin", "Goblins", 2), Foe.of("rollidillo", "Rollidillos", 1.8), Foe.of("harpy", "Harpies", 1.8),
+            Foe.of("vulcan", "Vulcans", 1.6), Foe.of("doscadon", "Doscadons", 1.35), Foe.of("weretiger", "Weretigers", 1.7),
+            Foe.of("golem", "Golems", 1.6), Foe.of("sand_beast", "Sand Beasts", 1.5), Foe.of("wyvern", "Wyverns", 1.5));
+    /** Dark guilds and other crooks. */
+    static final List<Foe> CROOKS = List.of(Foe.of("bandit", "Bandits", 1.3), Foe.mage("eisenwald_grunt", "sword", "Eisenwald Thugs", "wind_mail"),
+            Foe.mage("cult_raider", "axe", "Naked Mummy Thieves", "brawler"), Foe.mage("ogre_collector", "", "Debt Collectors", "brawler"),
+            Foe.mage("phantom_raider", "shoulder", "Phantom Raiders", "water"), Foe.mage("moon_drip_cultist", "hood", "Moon Cultists", "ice"),
+            Foe.mage("shade_soldier", "hood", "Shade Soldiers", "shades"), Foe.mage("tower_warden", "shoulder", "Tower Slavers", "lightning"),
+            Foe.of("dark_mage", "Dark Mages", 1.2), Foe.mage("cube_soldier", "horns", "Demon Soldiers", "dark_demon"));
+
+    /** A mage who fights alone. */
+    record Rival(String name, String look, String extra, String style, String tint) {}
+
+    static final List<Rival> RIVALS = List.of(new Rival("Wandering Fire Mage", "fire_element_mage", "cape", "fire", "FF6A2A"),
+            new Rival("Wandering Ice Mage", "rival_ice_mage", "cape", "ice", "9FE0FF"), new Rival("Masked Wind Mage", "wind_element_mage", "hood,cape", "wind", "9AF0C0"),
+            new Rival("Tide Mage", "water_element_mage", "cape,staff", "water", "5AA8F0"), new Rival("Earthbreaker", "earth_element_mage", "shoulder,hammer", "earth", "B08850"),
+            new Rival("Travelling Swordmaster", "blade_assassin", "cape,sword", "sword", "D8E0E8"), new Rival("Ribbon Dancer", "ribbon_mage", "cape", "ribbons", "F07AB0"),
+            new Rival("Shadow Stalker", "eisenwald_shadow_mage", "hood,cape", "shades", "7A4AA0"), new Rival("Sharpshooter", "treasure_sniper", "hat,cape", "sniper", "E0B050"),
+            new Rival("Rune Trickster", "green_rune_trickster", "cape,sword", "runes", "6AE08A"), new Rival("Beast Tamer", "southern_wolf", "shoulder", "wolves", "A08870"),
+            new Rival("Arena Champion", "tiger_champion", "crown,cape", "brawler", "F0A030"), new Rival("Time Thief", "masked_time_mage", "hood,cape", "time", "B090F0"),
+            new Rival("Poison Alchemist", "venom_serpent_rider", "hood,staff", "poison", "9AD040"));
+
+    /** The outer provinces, as a request names them. */
+    static final String[][] LANDS = {{"hakobe_snowfields", "the Hakobe Snowfields"}, {"lacrima_vale", "the Lacrima Vale"}, {"ashen_wastes", "the Ashen Wastes"},
+            {"desierto", "the Desierto sands"}, {"clover_canyonlands", "the Clover Canyonlands"}, {"clover_hills", "the Clover Hills"},
+            {"tenrou_jungle", "the Tenrou Jungle"}, {"crocus_fields", "the Crocus Fields"}, {"oshibana_woods", "the Oshibana Woods"},
+            {"worth_woodsea", "the Worth Woodsea"}, {"east_forest", "the East Forest"}, {"moonlit_glade", "the Moonlit Glade"}};
+
+    static final String[][] GOODS = {{"minecraft:wheat", "16"}, {"minecraft:cod", "8"}, {"minecraft:oak_log", "24"}, {"minecraft:leather", "8"},
+            {"minecraft:honey_bottle", "4"}, {"minecraft:iron_ingot", "8"}, {"minecraft:gold_ingot", "6"}, {"minecraft:amethyst_shard", "12"},
+            {"minecraft:glow_berries", "12"}, {"minecraft:blaze_rod", "4"}, {"minecraft:ender_pearl", "4"}, {"minecraft:diamond", "2"}};
+
+    static final List<String> BEAST_NAMES = List.of("Old Scarface", "The Night Howler", "Stonehide", "Bramblejaw", "The Hungry One", "Gravelgut", "Stormhorn", "The Pale Terror",
+            "Mudfang", "The Orchard Fiend", "Rusttooth", "The Bridge Breaker");
+    static final List<String> LOOT = List.of("the harvest festival's prize cake", "a crate of fire lacrimas", "a wedding ring", "the guild's best barrel", "a wagon of silk",
+            "a singing lacrima", "the only key to the town vault", "a bundle of love letters", "a prize-winning pumpkin", "a sealed Council report");
+
+    // ---- what ----
+
+    enum Job {
+        HUNT, GIANT, NEST, BANDITS, HEIST, AMBUSH, RESCUE, DUEL, GAUNTLET, TOURNAMENT, EXPEDITION, SURVEY, RUINS, DUNGEON, TREASURE, DEEP, PEAK, NIGHT_WATCH, SUPPLIES, FEAST,
+        TWO_FRONTS, IMPOSTOR, MIGRATION, CARAVAN, CURSE, SPELLS;
+
+        /** Whether it suits a mage in their first days, who can't go far yet. */
+        boolean gentle() {
+            return this != EXPEDITION && this != DUNGEON && this != DEEP && this != PEAK && this != GAUNTLET && this != MIGRATION;
+        }
+    }
+
+    enum Twist { NONE, CHIEF, RIVAL, THIEF, PURSE }
+
+    /** One request while it is put together. */
+    private static final class Make {
+        final Random r;
+        final int band;
+        final JsonArray tasks = new JsonArray();
+        String title = "", tale = "", done = "";
+
+        Make(Random r, int band) {
+            this.r = r;
+            this.band = band;
+        }
+
+        <T> T any(List<T> of) {
+            return of.get(r.nextInt(of.size()));
+        }
+
+        /** One that suits the band: from its own part of a list that runs from weak to strong, or a little either side. */
+        <T> T fit(List<T> of) {
+            double middle = band / (double) (BANDS.length - 1) * (of.size() - 1);
+            return of.get(Math.clamp(Math.round(middle + (r.nextDouble() - .5) * 5), 0, of.size() - 1));
+        }
+
+        String word(String... of) {
+            return of[r.nextInt(of.length)];
+        }
+
+        void say(String title, String tale, String done) {
+            this.title = title;
+            this.tale = tale;
+            this.done = done;
+        }
+
+        JsonObject fight(Foe f, int count, String text) {
+            var t = task("defeat", f.mob, count, text.isEmpty() ? "Defeat " + count + " " + f.many : text, one(f), "");
+            look(t, f.look, f.extra);
+            tasks.add(t);
+            return t;
+        }
+
+        /** A bigger and stronger one of a kind, with a name. */
+        void chief(Foe f, String name, boolean boss) {
+            var t = task("defeat", f.mob, 1, "Defeat " + (name.startsWith("The ") ? "the " + name.substring(4) : name), name, word("C02F2F", "E08A2A", "8A4AC0", "3AA0D0", "D0B030"));
+            look(t, f.look, f.extra.isEmpty() || f.extra.contains("cape") || !f.mob.endsWith("mage") ? f.extra : f.extra + ",cape");
+            if (!f.style.isEmpty()) t.addProperty("style", f.style);
+            t.addProperty("role", boss ? "boss" : "miniboss");
+            t.addProperty("scale", Math.round((1 + (f.size - 1) * (boss ? 1 : .6) + (f.size == 1 ? boss ? .35 : .15 : 0)) * 100) / 100.);
+            tasks.add(t);
+        }
+
+        void rival(Rival v, String text) {
+            var t = task("defeat", "arcaneguilds:story_mage", 1, text.isEmpty() ? "Defeat the " + v.name : text, v.name, v.tint);
+            look(t, v.look, v.extra);
+            t.addProperty("style", v.style);
+            t.addProperty("role", "miniboss");
+            tasks.add(t);
+        }
+
+        void find(String what, int count, String text) {
+            tasks.add(task("find", what, count, text, "", ""));
+        }
+
+        /** Off to a province for the strong, or just some way out for those who have only begun. */
+        String travel() {
+            if (band == 0) {
+                find("far:700", 1, "Go out past the farms, 700 blocks from the city");
+                return "the country outside the city";
+            }
+            var land = LANDS[r.nextInt(LANDS.length)];
+            find("land:" + land[0], 1, "Travel to " + land[1]);
+            return land[1];
+        }
+
+        int some(int least) {
+            return least + Math.min(4, band / 2) + r.nextInt(3);
+        }
+    }
+
+    private static void look(JsonObject t, String look, String extra) {
+        if (!look.isEmpty()) t.addProperty("look", look);
+        if (!extra.isEmpty()) t.addProperty("extra", extra);
+    }
+
+    private static String one(Foe f) {
+        String s = f.many;
+        return s.endsWith("Thieves") ? s.replace("Thieves", "Thief") : s.endsWith("ies") ? s.substring(0, s.length() - 3) + "y" : s.substring(0, s.length() - 1);
+    }
+
+    static JsonObject request(int slot, long count) {
+        int band = slot % BANDS.length;
+        var r = random(slot, count, 2);
+        var m = new Make(r, band);
+        String client = CLIENTS.get(r.nextInt(CLIENTS.size()));
+        Job job;
+        do job = Job.values()[r.nextInt(Job.values().length)];
+        while (band == 0 && !job.gentle());
+        fill(m, job, client);
+
+        boolean rare = rare(slot, count), fights = false;
+        for (var t : m.tasks) fights |= t.getAsJsonObject().has("role");
+        var twist = r.nextInt(3) > 0 ? Twist.NONE : Twist.values()[1 + r.nextInt(Twist.values().length - 1)];
+        if (fights && (twist == Twist.CHIEF || twist == Twist.RIVAL)) twist = Twist.PURSE;       // one big fight is enough
+        double bonus = 1;
         switch (twist) {
-            case ELITE -> {
-                tasks.add(boss(job == Job.DUEL ? "minecraft:evoker" : monster, "Elite " + (job == Job.DUEL ? mage.name()
-                        : "Pack Leader"), job == Job.DUEL ? mage.tint() : "C02F2F"));
-                summary += " An elite leads them.";
+            case CHIEF -> {
+                m.chief(m.fit(BEASTS), m.any(BEAST_NAMES), false);
+                m.tale += " Careful: something big has been following whoever takes this job.";
             }
             case RIVAL -> {
-                var rival = task("defeat", "minecraft:evoker", 1, "Defeat the " + mage.name(), mage.name(), mage.tint());
-                rival.addProperty("role", "miniboss");
-                tasks.add(rival);
-                summary += " A rival mage wants the job too.";
+                m.rival(m.any(RIVALS), "");
+                m.tale += " A mage from another guild wants this job too, and won't ask nicely.";
             }
-            case LACRIMA -> {
-                extra = 6_000;
-                summary += " A stolen lacrima is in the mix: the client pays extra to get it back.";
+            case THIEF -> {
+                m.fight(m.fit(CROOKS), m.some(2), "Fend off the thieves on the way back");
+                m.tale += " Word has got round, so expect thieves on the way back.";
+            }
+            case PURSE -> {
+                bonus = 1.25;
+                m.tale += " The client is in a hurry and pays a quarter more.";
             }
             default -> {}
         }
-        q.addProperty("summary", summary + (twist == Twist.NONE ? "" : " (" + twist.label + ")"));
-        q.addProperty("start", summary);
-        q.addProperty("done", "Contract complete. The " + client + " sends thanks, and your pay.");
-        q.add("tasks", tasks);
-        var rewards = new JsonObject();
-        var work = new java.util.ArrayList<Double>();
-        for (var t : tasks) {
-            var task = t.getAsJsonObject();
-            work.add(QuestPay.effort(QuestCatalog.TaskType.of(task.get("type").getAsString()),
-                    QuestCatalog.Role.of(task.has("role") ? task.get("role").getAsString() : ""),
-                    task.has("count") ? task.get("count").getAsInt() : 1));
+        if (rare) bonus = 1.6;
+
+        // A step on the way with the clerk, where talking is part of the story, was put in by the job itself.
+        int rating = band == 0 ? 3 + r.nextInt(12) : Math.min(QuestRating.MAX, (int) Math.round(BANDS[band] * (.94 + r.nextDouble() * .12)));
+        var q = new JsonObject();
+        q.addProperty("id", id(slot, count));
+        q.addProperty("title", client + "'s Request: " + m.title);
+        q.addProperty("giver", CLERK);
+        q.addProperty("turn_in", CLERK);
+        q.addProperty("rating", rating);
+        q.addProperty("x", band);
+        q.addProperty("y", slot / BANDS.length);
+        q.addProperty("size", rare || fights ? 2 : 1);
+        q.addProperty("summary", (rare ? "RARE REQUEST. " : "") + m.tale);
+        q.addProperty("start", m.tale);
+        q.addProperty("done", m.done);
+        q.add("tasks", m.tasks);
+        var work = new ArrayList<Double>();
+        for (var e : m.tasks) {
+            var t = e.getAsJsonObject();
+            work.add(QuestPay.effort(QuestCatalog.TaskType.of(t.get("type").getAsString()), QuestCatalog.Role.of(t.has("role") ? t.get("role").getAsString() : ""), t.get("count").getAsInt()));
         }
-        rewards.addProperty("jewel", Math.min(QuestRating.PAY_MAX,
-                QuestPay.jewel(rating, QuestPay.effort(work, 1)) + extra));
+        var rewards = new JsonObject();
+        rewards.addProperty("jewel", (int) Math.min(QuestRating.PAY_MAX, Math.round(QuestPay.jewel(rating, QuestPay.effort(work, 1)) * bonus / 500) * 500));
+        if (rare) {
+            if (r.nextBoolean()) rewards.addProperty("item_satchel", band < 3 ? "uncommon" : band < 6 ? "rare" : "epic");
+            else {
+                var map = new JsonObject();
+                map.addProperty("id", "arcaneguilds:treasure_map");
+                map.addProperty("count", 2);
+                var items = new JsonArray();
+                items.add(map);
+                rewards.add("items", items);
+            }
+        }
         q.add("rewards", rewards);
         return q;
+    }
+
+    /** The story and the steps of one kind of job. */
+    private static void fill(Make m, Job job, String client) {
+        var r = m.r;
+        var beast = m.fit(BEASTS);
+        var crook = m.fit(CROOKS);
+        var rival = m.any(RIVALS);
+        String name = m.any(BEAST_NAMES), loot = m.any(LOOT), low = beast.many.toLowerCase(Locale.ROOT);
+        switch (job) {
+            case HUNT -> {
+                m.say(m.word("Too Many ", "Trouble with ", "Chase Off the ") + beast.many, beast.many + " are "
+                        + m.word("eating the supplies", "scaring off the customers", "sleeping on the road", "stealing the laundry", "chasing the mail carrier") + ". Thin them out.", "Quiet at last. Here is your pay.");
+                m.fight(beast, m.some(5), "");
+            }
+            case GIANT -> {
+                m.say("The Hunt for " + name, "Everyone laughed at the stories about " + name + ", until it ate a cart. Find it and bring it down.", name + " is gone? They'll sing about this one.");
+                m.fight(beast, m.some(3), "Beat the smaller " + low + " to draw it out");
+                m.chief(beast, name, true);
+            }
+            case NEST -> {
+                var second = m.fit(BEASTS);
+                m.say("The Nest", "Something is breeding out there. First came " + low + ", then worse. Clear out the whole nest before it reaches the farms.", "Not one left? The farms can breathe again.");
+                m.fight(beast, m.some(4), "");
+                m.fight(second, m.some(3), "");
+                m.chief(second, "Nest Mother", false);
+            }
+            case BANDITS -> {
+                m.say(m.word("Toll on the Road", "The Hideout", "Clean Up the Pass"), crook.many + " have set up camp and rob everyone who passes. Break up their camp.", "The road is open again.");
+                m.fight(crook, m.some(4), "");
+                m.chief(crook, one(crook) + " Captain", false);
+            }
+            case HEIST -> {
+                m.say("Stolen!", "Someone made off with " + loot + ". The trail leads to " + crook.many + ". Get it back.", "You got back " + loot + "! Not a scratch on it. Well, almost.");
+                m.travel();
+                m.fight(crook, m.some(3), "Beat the thieves and take back what they stole");
+            }
+            case AMBUSH -> {
+                m.say("Turn the Ambush Around", crook.many + " plan to jump the next traveller. Be the next traveller.", "I would have paid to see their faces.");
+                m.fight(crook, m.some(3), "Walk into the ambush and win");
+                m.fight(crook, m.some(3), "Beat their friends too");
+            }
+            case RESCUE -> {
+                m.say(m.word("My Apprentice Is Missing", "Bring Them Home", "Held for Ransom"), "Somebody never came home, and " + crook.many + " were seen on the same road. Fight your way through and report back.", "They're home, thanks to you.");
+                m.fight(crook, m.some(4), "Break through to the captive");
+                m.rival(rival, "Defeat the " + rival.name + " who guards the captive");
+            }
+            case DUEL -> {
+                m.say(m.word("A Challenge Letter", "Duel at Noon", "Pride and Magic"), "A " + rival.name + " has beaten everyone in town and calls guild mages soft. Teach some manners.", "Word of your duel is all over town.");
+                m.rival(rival, "");
+            }
+            case GAUNTLET -> {
+                m.say("The Gauntlet", "Three fighters have a bet that no guild mage can beat them all in a row. The " + client.toLowerCase(Locale.ROOT) + " bet on you.", "I'm rich! I mean, well fought!");
+                m.rival(rival, "First fight: the " + rival.name);
+                var next = m.any(RIVALS);
+                m.rival(next, "Second fight: the " + next.name);
+                next = m.any(RIVALS);
+                m.rival(next, "Last fight: the " + next.name);
+            }
+            case TOURNAMENT -> {
+                m.say("Backstreet Tournament", "There is a secret tournament with a very public prize. Win two rounds and the final.", "Champion! Don't tell the Council.");
+                m.fight(crook, 2, "Win the first round");
+                m.fight(crook, m.some(3), "Win the second round");
+                m.rival(rival, "Win the final against the " + rival.name);
+            }
+            case EXPEDITION -> {
+                m.say("Expedition", "", "What a trip! I'll draw it all on the new map.");
+                String land = m.travel();
+                m.tale = "An expedition to " + land + " lost its nerve half way. Finish it for them, and keep off whatever scared them.";
+                m.fight(beast, m.some(4), "Drive back the " + low);
+                if (r.nextBoolean()) m.find("ruin", 1, "Find a ruin and open its chest");
+            }
+            case SURVEY -> {
+                m.say(m.word("Blank Spots on the Map", "Paint Me a Horizon", "Postcards from Fiore"), "The old maps are wrong. Go and look with your own eyes, and tell the clerk what is really there.", "So that's what it looks like out there!");
+                m.travel();
+                if (m.band > 0) m.travel();
+            }
+            case RUINS -> {
+                m.say(m.word("Whispers in the Ruins", "The Forgotten Tower", "What the Old Mages Hid"), "Old ruins stand all over the wilds, and most were never searched. Find one and see what is in it.", "Real history! And a little dust.");
+                m.find("ruin", 1, "Find a ruin in the wilds and open its chest");
+                if (r.nextBoolean()) m.fight(crook, m.some(3), "Beat the grave robbers who followed you");
+            }
+            case DUNGEON -> {
+                m.say("Down into the Dark", "A dungeon opened up in the wilds. Beat its keepers, open its chest, and come back alive, in that order.", "You came back! I owe somebody money.");
+                m.find("dungeon", 1, "Open a chest in a dungeon of the wilds");
+                m.fight(beast, m.some(3), "Defeat what followed you out");
+            }
+            case TREASURE -> {
+                m.say(m.word("X Marks the Spot", "Grandfather's Map", "Half of It Is Yours"), "The " + client.toLowerCase(Locale.ROOT) + " has a treasure map and a bad back. Dig it up. You keep what you find.", "So it was real! Grandfather, forgive me.");
+                m.find("treasure", 1, "Follow the treasure map and dig");
+            }
+            case DEEP -> {
+                m.say("Voices from Below", "Miners hear knocking from far below the last tunnel. Climb down and deal with it.", "The knocking stopped. So did my headache.");
+                m.find("deep", 1, "Go deep underground, below height -20");
+                m.fight(beast, m.some(4), "Silence the " + low);
+            }
+            case PEAK -> {
+                m.say("On Top of the World", "The signal lacrima on the heights went dark. Climb up, and clear out whatever put it out.", "I can see the light from here!");
+                m.find("peak", 1, "Climb a mountain above height 90");
+                m.fight(BEASTS.get(r.nextBoolean() ? 2 : 8), m.some(2), "Clear the summit");
+            }
+            case NIGHT_WATCH -> {
+                m.say("The Night Watch", "Things move in the dark outside the walls. Keep watch out there for one night, or most of one.", "The sun is up and so are we. Well done.");
+                m.find("night", 120, "Keep watch outside at night");
+                m.fight(beast, m.some(3), "Face what comes out of the dark");
+            }
+            case SUPPLIES -> {
+                String[] good = m.fit(List.of(GOODS)), more = m.fit(List.of(GOODS));
+                m.say("Empty Shelves", "Three deliveries never arrived. Bring what is missing before the customers riot.", "You saved the shop!");
+                collect(m, good);
+                if (!more[0].equals(good[0])) collect(m, more);
+            }
+            case FEAST -> {
+                String[] dish = GOODS[new int[]{0, 1, 4, 8}[r.nextInt(4)]];
+                m.say(m.word("The Great Guild Feast", "Eating Contest", "A Cake for Three Hundred"), "A hundred hungry mages arrive tonight and the kitchen is empty. The " + low + " smelled it as well.", "Take a seat, there's a plate with your name on it.");
+                collect(m, dish);
+                m.fight(beast, m.some(3), "Keep the " + low + " off the food");
+            }
+            case TWO_FRONTS -> {
+                m.say("Caught in the Middle", crook.many + " and " + low + " fight over the same valley, and the village is in between. Beat both.", "Peace, finally. Who won? You did.");
+                m.fight(crook, m.some(3), "");
+                m.fight(beast, m.some(3), "");
+            }
+            case IMPOSTOR -> {
+                m.say("The Impostor", "Somebody runs around in a borrowed cloak, says they are a famous guild mage, and never pays the bill. Find the fake and their fan club.", "The real one sends their thanks.");
+                m.fight(crook, m.some(3), "Get past the impostor's fan club");
+                m.rival(new Rival("Famous Mage Impostor", rival.look, "hat,cape", rival.style, rival.tint), "Unmask the impostor");
+            }
+            case MIGRATION -> {
+                m.say("The Great Migration", "", "A whole herd! I'd have run the other way.");
+                String land = m.travel();
+                m.tale = "A herd is on the move through " + land + ", and a town lies right in its way. Turn it around.";
+                m.fight(beast, m.some(7), "Turn back the " + low);
+                m.chief(beast, "Herd Leader", false);
+            }
+            case CARAVAN -> {
+                m.say(m.word("Guard the Caravan", "The Night Coach", "Precious Cargo"), "The caravan carries " + loot + ". Three gangs know about it. Clear the way in front of it.", "Not a wheel lost. You're hired for life.");
+                m.fight(CROOKS.getFirst(), m.some(3), "Beat the first gang");
+                m.fight(crook, m.some(3), "Beat the second gang");
+                m.fight(m.fit(CROOKS), m.some(3), "Beat the last gang");
+            }
+            case CURSE -> {
+                m.say("The Cursed Lacrima", "Since a strange lacrima turned up, shadows walk at night and the milk goes sour. Break the curse.", "The milk is fresh again!");
+                collect(m, new String[]{"minecraft:amethyst_shard", "" + (4 + m.band)});
+                m.fight(CROOKS.get(6), m.some(3), "Beat the shadows the lacrima calls");
+                m.chief(CROOKS.get(6), "The Curse Itself", true);
+            }
+            case SPELLS -> {
+                m.say(m.word("Fireworks, Please", "A Show for the Children", "Magic for the Front Page"), "The town wants to see real magic. Give them a show, on something that hits back.", "They're still clapping!");
+                m.tasks.add(task("hit", "any", 10 + 5 * Math.min(4, m.band), "", "", ""));
+                m.fight(beast, m.some(3), "Finish the show with the " + low);
+            }
+        }
+    }
+
+    private static void collect(Make m, String[] good) {
+        m.tasks.add(task("collect", good[0], Integer.parseInt(good[1]), "", "", ""));
     }
 
     static JsonObject task(String type, String target, int count, String text, String name, String tint) {
@@ -180,21 +497,6 @@ public final class QuestGen {
         if (!text.isBlank()) t.addProperty("text", text);
         if (!name.isBlank()) t.addProperty("name", name);
         if (!tint.isBlank()) t.addProperty("tint", tint);
-        return t;
-    }
-
-    static JsonObject boss(String target, String name, String tint) {
-        var t = task("defeat", target, 1, "Defeat the " + name, name, tint);
-        t.addProperty("role", "boss");
-        t.addProperty("scale", 1.3);
-        return t;
-    }
-
-    static JsonObject talk() {
-        var t = new JsonObject();
-        t.addProperty("type", "talk");
-        t.addProperty("target", CLERK);
-        t.addProperty("text", "Report back to the job board");
         return t;
     }
 }

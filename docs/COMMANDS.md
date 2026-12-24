@@ -108,6 +108,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
+| `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
 | `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
@@ -493,6 +494,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
 | `/fc top <board>` | Shows the cached top-10 server leaderboard (`level`, `prestige`, `mastery`, `bosses`, or `duels`). |
 | `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
+| `/fc lost list` | Every Lost Magic and where it is now. Click one to go there. |
+| `/fc lost find <what>` | Takes you to a Lost Magic teacher (it wakes one up in a fitting place if none is awake). For a tome or lacrima: gives you one and says where the nearest chests are that can hold it. |
+| `/fc lost skip <what>` | Finishes the step of its trial that you are on, for testing. |
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |

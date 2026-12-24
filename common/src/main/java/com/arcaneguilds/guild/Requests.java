@@ -31,7 +31,6 @@ public final class Requests {
     public static final float MANA_REWARD = 2;
     /** A job pays this many Jewels per emerald: 5,000 to 15,000 J (100 J is worth 1 US dollar). */
     public static final int JEWEL_PER_EMERALD = 2500;
-    private static final long BOARD_WINDOW_TICKS = 1200;
     private static final List<Job> POOL = List.of(
         new Job(Items.WHEAT, 32, 3), new Job(Items.COBBLESTONE, 64, 2), new Job(Items.OAK_LOG, 32, 3),
         new Job(Items.COAL, 16, 2), new Job(Items.IRON_INGOT, 8, 4), new Job(Items.ROTTEN_FLESH, 16, 2),
@@ -60,7 +59,7 @@ public final class Requests {
             player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.no_guild").withStyle(ChatFormatting.GRAY));
             return;
         }
-        lastBoardUse.put(player.getUUID(), new BoardAccess(player.serverLevel(), pos.immutable(), player.serverLevel().getGameTime()));
+        stand(player, pos);
         long day = today(player);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.title", day + 1)
             .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -88,18 +87,25 @@ public final class Requests {
 
     }
 
-    static BlockPos openBoard(ServerPlayer player) {
+    /** Remembers which board a player uses. */
+    public static void stand(ServerPlayer player, BlockPos pos) {
+        lastBoardUse.put(player.getUUID(), new BoardAccess(player.serverLevel(), pos.immutable()));
+    }
+
+    /** The board a player is using, or null when they walked away from it or it is gone. */
+    public static BlockPos openBoard(ServerPlayer player) {
         BoardAccess access = lastBoardUse.get(player.getUUID());
         ServerLevel level = player.serverLevel();
-        if (access == null || access.level() != level || level.getGameTime() - access.opened() > BOARD_WINDOW_TICKS
-            || !access.pos().closerToCenterThan(player.position(), 8) || !isBoard(level, access.pos())) {
+        if (access == null || access.level() != level || !access.pos().closerToCenterThan(player.position(), 8) || !isBoard(level, access.pos())) {
             return null;
         }
         return access.pos();
     }
 
     static boolean isBoard(ServerLevel level, BlockPos pos) {
-        return level.isLoaded(pos) && level.getBlockState(pos).is(ModRegistry.REQUEST_BOARD.get());
+        if (!level.isLoaded(pos)) return false;
+        var state = level.getBlockState(pos);
+        return state.is(ModRegistry.REQUEST_BOARD.get()) || state.is(ModRegistry.QUEST_BOARD.get());
     }
 
     public static Component turnIn(ServerPlayer player, int index) {
@@ -161,5 +167,5 @@ public final class Requests {
     }
 
 
-    private record BoardAccess(ServerLevel level, BlockPos pos, long opened) {}
+    private record BoardAccess(ServerLevel level, BlockPos pos) {}
 }

@@ -7,5 +7,5 @@
     "P": { "item": "minecraft:paper" },
     "F": { "item": "minecraft:feather" }
   },
-  "result": { "id": "arcaneguilds:request_board", "count": 1 }
+  "result": { "id": "arcaneguilds:quest_board", "count": 1 }
 }

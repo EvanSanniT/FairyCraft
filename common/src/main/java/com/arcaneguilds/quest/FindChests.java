@@ -89,6 +89,7 @@ public final class FindChests {
         var level = p.serverLevel();
         List<ItemStack> all = new ArrayList<>(level.getServer().reloadableRegistries().getLootTable(key).getRandomItems(
                 new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withLuck(p.getLuck()).create(LootContextParamSets.CHEST)));
+        Quests.found(p, key.equals(RUIN) ? "ruin" : key.equals(TREASURE) ? "treasure" : "dungeon");
         var line = Component.literal("You find ").withStyle(ChatFormatting.GOLD);
         for (var s : all) {
             if (s.isEmpty()) continue;
