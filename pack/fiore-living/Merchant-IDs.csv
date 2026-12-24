@@ -1,0 +1,13 @@
+﻿Merchant item,Registry ID,Food,Seconds,Benefit,Price (Jewel)
+Magnolia Honey Roast,fioreliving:magnolia_honey_roast,10,600,"25% chance of one extra crop when breaking ripe wheat, beetroot, potatoes or carrots.",
+Happy’s Harbor Platter,fioreliving:happys_harbor_platter,9,600,25% chance to double a fish catch. Excludes treasure and junk.,
+Blacksmith’s Beef Pie,fioreliving:blacksmiths_beef_pie,9,300,Repair 1 durability on the held item every 10 seconds.,
+Celestial Cheesecake,fioreliving:celestial_cheesecake,6,600,10% more magic XP in FairyCraft.,
+Tenrou Forest Stew,fioreliving:tenrou_forest_stew,8,600,"50% chance of one extra apple, stick or sapling from a qualifying leaf drop.",
+Guildmaster’s Banquet,fioreliving:guildmasters_banquet,14,900,The next guild fame gain earns 1 extra fame in FairyCraft. Once per meal.,
+Dragonfire Barbecue,fioreliving:dragonfire_barbecue,10,300,Recover 10% of net mana spent when casting in FairyCraft.,
+Blue Pegasus Truffle Pasta,fioreliving:blue_pegasus_truffle_pasta,9,600,Get 1 emerald back per 10 spent on villager purchases. Maximum 5. Excludes Jewel shops.,
+Mermaid’s Pearl Chowder,fioreliving:mermaids_pearl_chowder,8,480,Recover 10 air each second underwater.,
+Galuna Moonlit Sushi,fioreliving:galuna_moonlit_sushi,7,600,Gain 3 extra vanilla XP for each successful fish catch.,
+Iron Dragon Hotpot,fioreliving:iron_dragon_hotpot,10,300,"Smelt up to 32 raw iron, copper or gold drops directly from ore. Whole stacks only.",
+Ice-Make Berry Parfait,fioreliving:ice_make_berry_parfait,6,300,Extinguish yourself automatically up to three times.,
