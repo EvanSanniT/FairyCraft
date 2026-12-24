@@ -72,7 +72,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
      * {@code any} for any of the nine, or {@code king}). face: silence a Face during a {@link FaceCountdown}.
      */
     public enum TaskType {
-        TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE;
+        TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE, FIND;
 
         static TaskType of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
@@ -156,7 +156,28 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     }
 
     public Quest quest(String id) {
-        return quests.get(id);
+        var q = quests.get(id);
+        return q != null || id == null || !id.startsWith(QuestGen.CHAPTER + "/") ? q : takenDown(id);
+    }
+
+    /** A request whose note has come down, for those who took it in time ({@link QuestGen#byId}). */
+    private static Quest takenDown(String id) {
+        if (TAKEN_DOWN.size() > 500) TAKEN_DOWN.clear();
+        return TAKEN_DOWN.computeIfAbsent(id, k -> {
+            var j = QuestGen.byId(k);
+            return j == null ? null : quest(QuestGen.CHAPTER, 1, j);
+        });
+    }
+
+    private static final Map<String, Quest> TAKEN_DOWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A chapter's quests, and with the fresh requests also those this mage still works on after their note came down. */
+    List<Quest> quests(Chapter c, net.minecraft.nbt.CompoundTag log) {
+        var out = new ArrayList<>(quests(c));
+        if (c.id().equals(QuestGen.CHAPTER))
+            for (String id : log.getCompound("active").getAllKeys())
+                if (id.startsWith(QuestGen.CHAPTER + "/") && !quests.containsKey(id) && quest(id) != null) out.add(quest(id));
+        return out;
     }
 
     /** Story chapters in story order. */
@@ -194,7 +215,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             var npcs = new TreeMap<String, JsonObject>();
             MagicKits.readClasspath("data/arcaneguilds/quests", errors, chapters::put);
             MagicKits.readClasspath("data/arcaneguilds/quest_npcs", errors, npcs::put);
-            chapters.put(QuestGen.CHAPTER, QuestGen.chapter(java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()));
+            chapters.put(QuestGen.CHAPTER, QuestGen.chapter(QuestGen.now()));
             b = bundled = build(chapters, npcs, errors);
         }
         return b;
@@ -208,8 +229,9 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         MagicKits.read(manager, "quest_npcs", errors, npcs::put);
         lastChapters = new TreeMap<>(chapters);
         lastNpcs = new TreeMap<>(npcs);
-        builtDay = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay();
-        chapters.put(QuestGen.CHAPTER, QuestGen.chapter(builtDay));
+        long now = QuestGen.now();
+        builtState = QuestGen.state(now);
+        chapters.put(QuestGen.CHAPTER, QuestGen.chapter(now));
         active = build(chapters, npcs, errors, QuestCatalog::registryHasItem);
         var log = LogUtils.getLogger();
         log.info("FairyCraft quests: {} chapters, {} quests, {} people", active.chapters().size(),
@@ -223,16 +245,18 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     }
 
     private static volatile Map<String, JsonObject> lastChapters, lastNpcs;
-    private static volatile long builtDay;
+    private static volatile long builtState;
 
-    /** Step 4.11: a new UTC day posts new contracts ({@link QuestGen}); the rest of the catalog stays as loaded. */
-    public static boolean refreshDay(long day) {
-        if (lastChapters == null || day == builtDay) return false;
+    /** Puts up the requests that are due at a minute ({@link QuestGen}); the rest of the catalog stays as loaded. The new ones. */
+    static List<Quest> refresh(long minute) {
+        long state = QuestGen.state(minute);
+        if (lastChapters == null || state == builtState) return List.of();
+        var before = active;
         var chapters = new TreeMap<>(lastChapters);
-        chapters.put(QuestGen.CHAPTER, QuestGen.chapter(day));
-        builtDay = day;
+        chapters.put(QuestGen.CHAPTER, QuestGen.chapter(minute));
+        builtState = state;
         active = build(chapters, new TreeMap<>(lastNpcs), new ArrayList<>(), QuestCatalog::registryHasItem);
-        return true;
+        return active.quests(active.chapter(QuestGen.CHAPTER)).stream().filter(q -> before == null || !before.quests.containsKey(q.id())).toList();
     }
 
     static QuestCatalog build(Map<String, JsonObject> chapterJson, Map<String, JsonObject> npcJson, List<String> errors) {

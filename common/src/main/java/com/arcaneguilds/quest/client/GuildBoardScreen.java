@@ -29,7 +29,7 @@ public final class GuildBoardScreen extends Screen {
     private static final int CARD_W = 104, CARD_H = 58, GAP = 8;
 
     private enum Filter {
-        ALL("All", ""), CONTRACTS("Contracts", "contract"), JOBS("Jobs", "job"), SIDE("Side quests", "side"), GUILD("Guild", "guild"), PLAYERS("Players", "player");
+        ALL("All", ""), CONTRACTS("Fresh", "contract"), JOBS("Jobs", "job"), SIDE("Side quests", "side"), GUILD("Guild", "guild"), PLAYERS("Players", "player");
 
         final String label, kind;
 
@@ -97,6 +97,11 @@ public final class GuildBoardScreen extends Screen {
         if (bw > 0) addRenderableWidget(new Plank(px + pw / 2 - bw - 3, py + ph - 24, bw, 17, action, true,
                 () -> ClientPayloads.intent("guild_board", note.getString("key"))));
         addRenderableWidget(new Plank(bw > 0 ? px + pw / 2 + 3 : px + pw / 2 - 40, py + ph - 24, 80, 17, "Pin it back", false, () -> {
+            reading = "";
+            rebuildWidgets();
+        }));
+        if (note.getInt("state") == TAKEN && note.getString("kind").equals("contract")) addRenderableWidget(new Plank(px + pw - 66, py + ph - 43, 58, 15, "Give it up", false, () -> {
+            ClientPayloads.intent("guild_board", "drop|" + note.getString("key").substring(6));
             reading = "";
             rebuildWidgets();
         }));

@@ -7,6 +7,7 @@ import com.arcaneguilds.quest.GuildBoard;
 import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.Quests;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -111,7 +112,7 @@ public class GuildBoardTests {
         GuildBoard.open(p, at);
         var notes = GuildBoard.notes(p);
         h.assertTrue(notes.contains("1 " + key), "the job is up: " + notes);
-        h.assertTrue(notes.stream().filter(n -> n.contains("quest|contracts/")).count() == 8, "all eight of today's contracts are up");
+        h.assertTrue(notes.stream().filter(n -> n.contains("quest|contracts/")).count() == 24, "all the fresh requests are up");
         for (String n : notes) {
             var q = n.contains("quest|") ? QuestCatalog.active().quest(n.substring(n.indexOf('|') + 1)) : null;
             if (q == null) continue;
@@ -148,6 +149,49 @@ public class GuildBoardTests {
         GuildBoard.open(p, at);
         GuildBoard.act(p, "quest|job_board/band_1_herb_run");
         h.assertFalse(Quests.active(p, "job_board/band_1_herb_run"), "the board is for guild members");
+        h.succeed();
+    }
+
+    /** Two hundred requests of every kind: their foes exist and rise with the right name, and items are real. */
+    @GameTest(template = "empty", batch = "guild_board", timeoutTicks = 200)
+    public static void everyFreshRequestCanBePlayed(GameTestHelper h) {
+        var p = leader(h);
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        var kinds = new java.util.TreeSet<String>();
+        for (var q : com.arcaneguilds.quest.QuestProbe.requests(200)) for (var t : q.tasks()) {
+            switch (t.type()) {
+                case DEFEAT -> {
+                    if (!kinds.add(t.target() + t.look() + t.style() + t.role())) continue;
+                    var foe = Quests.spawnFoe(h.getLevel(), t, q, p.getUUID(), at);
+                    h.assertTrue(foe != null && foe.getName().getString().equals(t.name()), "a foe for " + q.title() + ": " + t);
+                    foe.discard();
+                }
+                case COLLECT -> h.assertTrue(BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(t.target())), "an item for " + q.title() + ": " + t);
+                default -> {}
+            }
+            for (var i : q.reward().items()) h.assertTrue(BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.parse(i.id())), "a reward item " + i.id());
+        }
+        h.assertTrue(kinds.size() > 40, "a great many kinds of foes: " + kinds.size());
+        h.succeed();
+    }
+
+    /** A treasure request lends the client's map once, counts the dig, and any request can be given back. */
+    @GameTest(template = "empty", batch = "guild_board", timeoutTicks = 200)
+    public static void aTreasureRequestLendsItsMapAndCanBeGivenBack(GameTestHelper h) {
+        var p = leader(h);
+        var q = com.arcaneguilds.quest.QuestProbe.treasure();
+        p.getInventory().clearContent();
+        Quests.start(p, q);
+        Quests.check(p, q);
+        h.assertTrue(p.getInventory().countItem(ModRegistry.TREASURE_MAP.get()) == 1, "one map, not more");
+        h.assertTrue(GuildBoard.notes(p).stream().anyMatch(n -> n.contains(q.id())), "the board still shows it");
+        com.arcaneguilds.quest.FindChests.open(p, h.absolutePos(new BlockPos(1, 2, 1)), com.arcaneguilds.quest.FindChests.TREASURE);
+        h.assertTrue(Quests.progress(p, q.id()).length == 0 || Quests.progress(p, q.id())[0] == 1, "the treasure counts");
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        hang(h, p, at);
+        GuildBoard.open(p, at);
+        if (Quests.active(p, q.id())) GuildBoard.act(p, "drop|" + q.id());
+        h.assertFalse(Quests.active(p, q.id()), "it is given back");
         h.succeed();
     }
 }

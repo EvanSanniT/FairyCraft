@@ -30,7 +30,7 @@ class QuestWorldTest {
         for (var c : catalog.ordered())
             for (var q : catalog.quests(c)) {
                 for (String p : List.of(q.giver(), q.turnIn())) if (!p.isBlank()) out.add(QuestPlaces.NPC + p);
-                for (int i = 0; i < q.tasks().size(); i++) out.add(Quests.targetPlace(q, i));
+                for (int i = 0; i < q.tasks().size(); i++) if (!Quests.targetPlace(q, i).startsWith("land:")) out.add(Quests.targetPlace(q, i));   // provinces need no spot
             }
         catalog.npcs().keySet().forEach(n -> out.add(QuestPlaces.NPC + n));
         out.add(Arena.PLACE);

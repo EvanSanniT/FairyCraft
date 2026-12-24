@@ -26,7 +26,7 @@ import java.util.List;
 
 /**
  * The requests pinned on a Guild Quest Board (Evan, Dec 24 2026: "so quests (non story) can appear there just like the
- * show"): the day's contracts, the job board, dailies and weeklies, the side quests of people round Fiore, the guild's
+ * show"): fresh requests at any hour, the job board, dailies and weeklies, the side quests of people round Fiore, the guild's
  * own daily requests and what other players ask for. Never the story or the tutorial.
  *
  * <p>A board also takes finished work back: anything that comes back every day or week can be handed in at it. A side
@@ -83,7 +83,7 @@ public final class GuildBoard {
         var log = Quests.log(p);
         for (var c : catalog.ordered()) {
             if (!onBoard(c) || !Quests.chapterOpen(log, catalog, c)) continue;
-            for (var q : catalog.quests(c)) {
+            for (var q : catalog.quests(c, log)) {
                 var giver = catalog.npcs().get(q.giver());
                 boolean active = log.getCompound("active").contains(q.id());
                 if (!active && giver != null && giver.hidden()) continue;       // found only by exploring
@@ -191,6 +191,7 @@ public final class GuildBoard {
         Component no = null;
         boolean close = false;
         switch (what) {
+            case "drop" -> Quests.drop(p, rest);
             case "quest" -> close = quest(p, rest);
             case "request" -> no = Requests.turnIn(p, number(rest));
             case "magic" -> no = MagicRequests.turnIn(p, number(rest));
