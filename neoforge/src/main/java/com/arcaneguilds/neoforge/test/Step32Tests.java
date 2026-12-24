@@ -101,7 +101,7 @@ public class Step32Tests {
         var p = mage(h, School.WATER);
         var t = teacher(h, "iron_dragon");
         p.teleportTo(p.getX() + 40, p.getY(), p.getZ());
-        h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "iron_dragon") != null && p.distanceTo(t) < 5, "Finding an awake dragon takes you to it, " + p.distanceTo(t) + " blocks off");
+        h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "iron_dragon") != null && p.distanceTo(t) < 9, "Finding an awake dragon takes you to it, " + p.distanceTo(t) + " blocks off");
         h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "crash_tome") != null
                 && p.getInventory().contains(new ItemStack(com.arcaneguilds.core.registry.ModRegistry.LOST_ITEMS.get("lost_tome_crash").get())), "Finding a tome gives you one");
         h.assertTrue(com.arcaneguilds.magic.LostFinder.find(p, "nothing_real") == null, "Unknown names are refused");

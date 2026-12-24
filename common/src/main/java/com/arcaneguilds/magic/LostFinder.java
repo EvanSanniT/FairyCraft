@@ -23,9 +23,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -88,28 +90,32 @@ public final class LostFinder {
     }
 
     private static Component arrive(ServerPlayer p, ServerLevel level, LostSources.Source s, BlockPos at, boolean woken) {
-        visit(p, level, at, s.kind().equals("dragon") ? 2 : 1);
+        visit(p, level, at, s.kind().equals("dragon") ? 8 : 4);
         var said = Component.literal((woken ? "It woke up at " : "It is awake at ") + at.toShortString() + ". Right-click it to start its trial").withStyle(ChatFormatting.GREEN);
         if (s.routes().size() > 1) said.append(" (sneak for its quests instead)");
         if (!LostSources.hasFlag(p, s.locked())) said.append(". It only speaks to mages who reached Tartaros: /fc lost tartaros <player>");
         return said.append(". /fc lost skip " + s.key() + " finishes a step for you.");
     }
 
-    /** Beside the teacher, on ground that holds, facing it, and able to see in the dark. */
-    private static void visit(ServerPlayer p, ServerLevel level, BlockPos at, int apart) {
+    /** A few steps from the teacher where there is room, on ground that holds, facing it, and able to see in the dark. */
+    private static void visit(ServerPlayer p, ServerLevel level, BlockPos at, int most) {
         level.getChunk(at);
         var stand = at;
         float yaw = p.getYRot();
-        for (var d : Direction.Plane.HORIZONTAL) {
-            var beside = at.relative(d, apart);
-            if (!level.getBlockState(beside).isAir() || !level.getBlockState(beside.above()).isAir()
-                    || !level.getBlockState(beside.below()).isFaceSturdy(level, beside.below(), Direction.UP)) continue;
-            stand = beside;
-            yaw = d.getOpposite().toYRot();
-            break;
-        }
+        search:
+        for (int apart = most; apart > 0; apart--)
+            for (var d : Direction.Plane.HORIZONTAL)
+                for (int up = 1; up >= -1; up--) {
+                    var spot = at.relative(d, apart).above(up);
+                    if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()
+                            || !level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), Direction.UP)
+                            || level.clip(new ClipContext(spot.above().getCenter(), at.above(2).getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
+                    stand = spot;
+                    yaw = d.getOpposite().toYRot();
+                    break search;
+                }
         p.stopRiding();
-        p.teleportTo(level, stand.getX() + .5, stand.getY(), stand.getZ() + .5, yaw, 0);
+        p.teleportTo(level, stand.getX() + .5, stand.getY(), stand.getZ() + .5, yaw, -5);
         p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 180, 0, false, false));
     }
 
