@@ -92,6 +92,11 @@ public final class GuildBoard {
                 int state = done ? DONE : !active ? FREE : ready(p, c, q, log.getCompound("active").getIntArray(q.id())) ? READY : TAKEN;
                 var n = note("quest|" + q.id(), c.id().equals(QuestGen.CHAPTER) ? "contract" : c.repeats() ? "job" : "side", q.title(), q.summary(), state);
                 n.putString("client", giver == null ? "" : giver.title());
+                int by = q.title().indexOf("'s Request: ");
+                if (c.id().equals(QuestGen.CHAPTER) && by > 0) {                 // the card has little room: what it is about first
+                    n.putString("title", q.title().substring(by + 12));
+                    n.putString("client", q.title().substring(0, by));
+                }
                 n.putInt("rating", q.rating());
                 n.putBoolean("boss", q.boss());
                 n.putString("reward", Quests.rewardText(catalog, q));
