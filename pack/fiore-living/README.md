@@ -1,12 +1,16 @@
-# Fiore Living 1.0.0
+# Fiore Living 1.2.0
 
 Minecraft Java Edition 1.21.1 • NeoForge 21.1.268 • Java 21
 
 ## Install
 
-1. Back up the world and stop the server. Put **fioreliving-1.21.1-1.0.0.jar** in the server's mods directory and in the mods directory of each player's matching CurseForge profile. For single player, use just the profile. The NeoForge pack bundles the JAR on both sides, so skip this step if it is already present.
-2. Start with a test world. Open the Fiore Living creative tab or use `/give @s fioreliving:fairy_tail_flag_5`. All 82 entries have [shapeless survival recipes](Recipes.md). Use the crafting table even if a recipe is not yet shown in the book.
+1. Back up the world and stop the server. Move any old Fiore Living JAR to a backup outside mods. Put **fioreliving-1.21.1-1.2.0.jar** in the server's mods directory and in the mods directory of each player's matching CurseForge profile. For single player, use just the profile. The NeoForge release includes this JAR on both sides once the pack update ships.
+2. Start with a test world. Open the Fiore Living creative tab or use `/give @s fioreliving:fairy_tail_flag_5`. The original 82 entries have shapeless recipes in [Recipes.md](Recipes.md). See [Tavern-Menu.md](Tavern-Menu.md) for the 12 merchant-only specials and sixteen fish species. Each fish has a raw item, a bucket, and a Creative spawn egg. There are 142 entries in total. Use the crafting table even if a recipe is not yet shown in the book.
 3. Enable the existing Fiore resource pack for its wood, wool and stone. The mod also runs with default materials. It does not place anything automatically in Fiore Hub.
+
+## Fishing journal
+
+Use `/fiorefish` for your discovery list, record lengths and lure clues. Try pink petals in your offhand outdoors during the day. At the chime, tap sneak or tilt your view up 40 degrees within 1.75 seconds, then reel at the usual bite. Use `/fiorefish live` to toggle live catches with a water bucket in hotbar slot 9. See Tavern-Menu.md for all challenges and odds.
 
 ## Guild standards
 
@@ -35,4 +39,14 @@ A renamed item sets a tavern sign. Retrieve it empty-handed. The quest board and
 
 One timed meal and one timed drink slot per player. New choices replace the corresponding slot. Health boosts cap at +4 HP. Instant tea and juice share a 60-second cooldown. Tag a player with `/tag <player> add fiore_tournament` to disable dining buffs, then remove that tag after the match. Food still feeds them. Vanilla status effects share Minecraft's normal effect handling. Test tournament rules before competitive play.
 
-With Arcane Guilds 0.8.9.2, tea restores 15% of max mana, regeneration dishes add 0.10% or 0.15% of maximum per second, and the Games feast grants a 10% refill reserve within the meal duration. The reserve is not an increase to spell cost capacity. Without the magic mod, tea gives nutrition and the mana-only bonuses are dormant. No currency or automatic merchant pricing is included.
+With Arcane Guilds 0.9.3, tea restores 15% of max mana, regeneration dishes add 0.10% or 0.15% of maximum per second, and the Games feast grants a 10% refill reserve within the meal duration. The reserve is not an increase to spell cost capacity. Without the magic mod, tea gives nutrition and the mana-only bonuses are dormant. No currency or automatic merchant pricing is included.
+
+## Pack verification
+
+The [merchant catalogue](Merchant-IDs.csv) lists item IDs and leaves Jewel prices for server staff to choose. Installing this version does not create merchant offers.
+
+Verified with the FairyCraft 0.9.3 NeoForge server dependencies in isolated test worlds. All three Fiore Living suites passed, including 54 blocks, 142 entries, 12 specials, 16 fish bucket releases, fishing challenges, mana and guild fame. The bucket test needs an active chunk. Use a flat test world with spawn near the origin or place the test water near world spawn.
+
+Before rollout, join a staging server with a matching client and check fish rendering, journal sync and existing furniture on a world copy.
+
+JAR SHA-256 `2b213083011785998205406d2e4c665ed2f8db67f3b784330d5438be0da4d7ed`
