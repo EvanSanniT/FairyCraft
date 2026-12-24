@@ -10,6 +10,7 @@ import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.architectury.event.events.common.LootEvent;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -50,6 +52,8 @@ import java.util.UUID;
  *     <li>Structure chests use the groups in {@code data/arcaneguilds/magic/item_finds.json}, so step 4.11 can add
  *     YUNG's and Dungeons and Taverns chests without code. A Lost Magic teacher leaves a Rare satchel when it
  *     teaches. Quests and the job board hand out satchels by rarity.</li>
+ *     <li>The gold Zodiac keys come only out of satchels marked as a reward of a story, rare or S-rank quest (Evan,
+ *     Dec 24 2026). Any other satchel gives a Celestial mage a silver key in their place.</li>
  * </ul>
  */
 public final class ItemFinds {
@@ -188,12 +192,45 @@ public final class ItemFinds {
         return new ItemStack(ModRegistry.ITEM_SATCHELS.get(rarity).get());
     }
 
-    /** Gives a satchel of {@code rarity} (quest rewards, job board). */
+    /** Gives a satchel of {@code rarity} (job board, events). */
     public static boolean grantReward(ServerPlayer player, Rarity rarity) {
+        return grantReward(player, rarity, false);
+    }
+
+    /** Gives a satchel; {@code quest}: from a story, rare or S-rank quest, so it can hold a gold Zodiac key. */
+    public static boolean grantReward(ServerPlayer player, Rarity rarity, boolean quest) {
         if (player == null || rarity == null) return false;
         var stack = satchel(rarity);
+        if (quest) CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.putBoolean(QUEST_MARK, true));
         if (!player.getInventory().add(stack)) player.drop(stack, false);
         return true;
+    }
+
+    private static final String QUEST_MARK = "arcaneguilds.quest_reward";
+
+    public static boolean fromQuest(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(QUEST_MARK);
+    }
+
+    /** The twelve gold Zodiac keys are Celestial's Epic and Legendary items. */
+    static boolean goldKey(String school, ArsenalEntry e) {
+        return e.id().startsWith(ArcaneGuilds.MODID + ":key_") && school.equals(ArcaneGuilds.MODID + ":celestial_spirit")
+                && e.rarity().ordinal() >= Rarity.EPIC.ordinal();
+    }
+
+    /** What a satchel can still give this mage: items of its rarity they haven't earned. In place of gold keys, the best silver ones left. */
+    static List<ArsenalEntry> choices(String school, List<ArsenalEntry> arsenal, Rarity rarity, java.util.function.Predicate<String> has, boolean quest) {
+        boolean gold = false;
+        for (int r = rarity.ordinal(); r >= 0; r--) {
+            var out = new ArrayList<ArsenalEntry>();
+            for (var e : arsenal) {
+                if (e.rarity().ordinal() != r || !e.sourceMob().isEmpty()) continue;
+                if (!quest && goldKey(school, e)) gold = true;
+                else if (!has.test(e.id())) out.add(e);
+            }
+            if (!out.isEmpty() || !gold) return out;
+        }
+        return List.of();
     }
 
     /** A rated satchel for the player (boss rewards). */
@@ -215,10 +252,15 @@ public final class ItemFinds {
 
     /**
      * Opens a satchel: one not yet earned item of {@code rarity} from the opener's magic (not one only a certain mob
-     * gives), added to their Arsenal. Pays Jewel when every such item is earned or the shelf is full. Returns the item
-     * id, "jewel", or null (no magic chosen yet: the satchel stays sealed).
+     * gives), added to their Arsenal. Pays Jewel when every such item is earned. Returns the item id, "jewel", or null
+     * when the satchel stays sealed: no magic chosen yet, or no room on the shelf.
      */
     public static String open(ServerPlayer player, Rarity rarity, RandomSource random) {
+        return open(player, rarity, random, false);
+    }
+
+    /** {@code quest}: the satchel is marked as a quest reward ({@link #fromQuest}). */
+    public static String open(ServerPlayer player, Rarity rarity, RandomSource random, boolean quest) {
         var catalog = MagicKits.active();
         var magic = PlayerStore.INSTANCE.magic(player);
         if (!magic.hasChosen()) {
@@ -227,12 +269,8 @@ public final class ItemFinds {
         }
         var school = catalog.schools().get(magic.schoolId());
         var earned = earned(player);
-        var open = new ArrayList<ArsenalEntry>();
-        if (school != null)
-            for (var e : school.arsenal())
-                if (e.rarity() == rarity && e.sourceMob().isEmpty() && !earned.contains(e.id())
-                        && !magic.collection().arsenal().contains(e.id()))
-                    open.add(e);
+        List<ArsenalEntry> open = school == null ? List.of() : choices(magic.schoolId(), school.arsenal(), rarity,
+                id -> earned.contains(id) || magic.collection().arsenal().contains(id), quest);
         if (!open.isEmpty()) {
             var pick = open.get(random.nextInt(open.size()));
             String why = ArsenalRules.problem(catalog, magic, pick.id());
@@ -241,12 +279,13 @@ public final class ItemFinds {
                 earn(player, pick.id());
                 com.arcaneguilds.magic.progress.Mastery.banner(player, "Found " + pick.title() + "!");
                 player.displayClientMessage(Component.translatable("satchel.arcaneguilds.found", pick.title(),
-                        Component.literal(rarity.label).withColor(rarity.color),
+                        Component.literal(pick.rarity().label).withColor(pick.rarity().color),
                         Component.keybind("key.arcaneguilds.swap_item")), false);
                 ModNetwork.sync(player);
                 return pick.id();
             }
-            player.displayClientMessage(Component.literal(pick.title() + " slips away. " + why), false);
+            player.displayClientMessage(Component.literal("The satchel stays sealed. " + why), false);
+            return null;
         }
         int jewel = DUPLICATE_JEWEL[rarity.ordinal()];
         Jewels.pay(player, jewel, "FairyCraft: item satchel");

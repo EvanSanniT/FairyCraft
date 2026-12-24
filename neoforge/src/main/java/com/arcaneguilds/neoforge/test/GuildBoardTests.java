@@ -118,7 +118,7 @@ public class GuildBoardTests {
         GuildBoard.open(p, at);
         var notes = GuildBoard.notes(p);
         h.assertTrue(notes.contains("1 " + key), "the job is up: " + notes);
-        h.assertTrue(notes.stream().filter(n -> n.contains("quest|contracts/")).count() == 24, "all the fresh requests are up");
+        h.assertTrue(notes.stream().filter(n -> n.contains("quest|contracts/")).count() == 30, "all the fresh requests are up");
         for (String n : notes) {
             var q = n.contains("quest|") ? QuestCatalog.active().quest(n.substring(n.indexOf('|') + 1)) : null;
             if (q == null) continue;
@@ -198,6 +198,22 @@ public class GuildBoardTests {
         GuildBoard.open(p, at);
         if (Quests.active(p, q.id())) GuildBoard.act(p, "drop|" + q.id());
         h.assertFalse(Quests.active(p, q.id()), "it is given back");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "guild_board")
+    public static void theBossOfAnSRankQuestIsAsToughAsAStoryBoss(GameTestHelper h) {
+        var p = leader(h);
+        var q = com.arcaneguilds.quest.QuestProbe.sRank(0);
+        int at = q.tasks().size() - 1;
+        p.moveTo(h.absolutePos(new BlockPos(3, 2, 3)).getCenter());
+        com.arcaneguilds.quest.QuestProbe.raise(p, q, at);
+        var foes = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(12), m -> m.hasCustomName() && m.getName().getString().equals(q.tasks().get(at).name()));
+        h.assertTrue(foes.size() == 1, "one boss comes: " + foes);
+        var boss = foes.getFirst();
+        float lost = com.arcaneguilds.quest.QuestProbe.taken(boss, p, boss.getMaxHealth());
+        h.assertTrue(lost > 0 && lost < boss.getMaxHealth() * .5, "a hit worth all its health doesn't fell it: " + lost + " of " + boss.getMaxHealth());
+        boss.discard();
         h.succeed();
     }
 }

@@ -81,12 +81,16 @@ public final class GuildBoard {
     private static void quests(ServerPlayer p, ListTag notes) {
         var catalog = QuestCatalog.active();
         var log = Quests.log(p);
+        int rating = Quests.rating(p);
+        var friends = friends(p, rating);
         for (var c : catalog.ordered()) {
             if (!onBoard(c) || !Quests.chapterOpen(log, catalog, c)) continue;
             for (var q : catalog.quests(c, log)) {
                 var giver = catalog.npcs().get(q.giver());
                 boolean active = log.getCompound("active").contains(q.id());
                 if (!active && giver != null && giver.hidden()) continue;       // found only by exploring
+                int s = QuestGen.sRank(q.id());
+                if (!active && !QuestGen.shown(q.id(), rating) && !friends.contains(q.id())) continue;
                 boolean done = Quests.isDone(log, catalog, q);
                 if (done ? !c.repeats() : !active && !Quests.available(log, catalog, q)) continue;
                 int state = done ? DONE : !active ? FREE : ready(p, c, q, log.getCompound("active").getIntArray(q.id())) ? READY : TAKEN;
@@ -96,6 +100,10 @@ public final class GuildBoard {
                 if (c.id().equals(QuestGen.CHAPTER) && by > 0) {                 // the card has little room: what it is about first
                     n.putString("title", q.title().substring(by + 12));
                     n.putString("client", q.title().substring(0, by));
+                }
+                if (s >= 0) {
+                    n.putBoolean("s_rank", true);
+                    if (state == FREE) n.putString("text", q.summary() + " It comes down in " + QuestGen.left(QuestGen.now()) + " min.");
                 }
                 n.putInt("rating", q.rating());
                 n.putBoolean("boss", q.boss());
@@ -109,6 +117,15 @@ public final class GuildBoard {
                 notes.add(n);
             }
         }
+    }
+
+    /** S-rank quests of another tier that somebody in the party nearby is on, so a mixed party can take the same one. */
+    private static java.util.Set<String> friends(ServerPlayer p, int rating) {
+        var out = new java.util.HashSet<String>();
+        for (var m : Party.nearby(p)) if (m != p)
+            for (String id : Quests.log(m).getCompound("active").getAllKeys())
+                if (QuestGen.sRank(id) >= 0 && QuestGen.allowed(id, rating)) out.add(id);
+        return out;
     }
 
     private static CompoundTag note(String key, String kind, String title, String text, int state) {
@@ -242,6 +259,10 @@ public final class GuildBoard {
         }
         var giver = catalog.npcs().get(q.giver());
         if (giver != null && giver.hidden() || !Quests.available(log, catalog, q)) return false;
+        if (!QuestGen.allowed(id, Quests.rating(p))) {
+            p.displayClientMessage(Component.literal("Only S-Class mages can take this quest."), true);
+            return false;
+        }
         if (Quests.start(p, q)) Quests.track(p, id);
         return false;
     }

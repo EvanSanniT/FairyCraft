@@ -119,8 +119,7 @@ public class ModerationTests {
         // a wide floor, so the lava has no hole nearby to run toward and spreads every way
         for (int dx = -5; dx <= 5; dx++)
             for (int dz = -5; dz <= 5; dz++) level.setBlockAndUpdate(inside.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
-        // tests start at a random spot, so the test's own barrier wall can stand right where the lava should run
-        level.setBlockAndUpdate(outside.west(), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(outside.west(), Blocks.AIR.defaultBlockState());   // the test's glass box can stand right there
         level.setBlockAndUpdate(outside, Blocks.LAVA.defaultBlockState());
         level.getFluidState(outside).tick(level, outside);   // one spread step, run here so the test needn't wait on chunk ticking
         boolean in = level.getFluidState(inside).is(FluidTags.LAVA);
