@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The magic four-wheeler ({@code /ride}): a free lift to where the tracked quest leads. It stops wherever quests happen
+ * The magic four-wheeler ({@code /drive}): a free lift to where the tracked quest leads. It stops wherever quests happen
  * (the Quest Village, every landmark), so nobody has to walk two thousand blocks for the first job of the story, while
  * the wild between the landmarks still has to be crossed on foot. Chat offers it once for each step that is far away.
  */
@@ -42,7 +42,7 @@ public final class Rides {
     private static final Map<UUID, String> OFFERED = new HashMap<>();
     private static volatile @Nullable Map<String, String> titles;
 
-    /** Why {@code /ride} can't go anywhere from here, or null if it can. Warm-up, fights and spam are the warps' own checks. */
+    /** Why {@code /drive} can't go anywhere from here, or null if it can. Warm-up, fights and spam are the warps' own checks. */
     public static @Nullable String refusal(ServerPlayer p) {
         if (Quests.trackedStep(p) == null) return NO_QUEST;
         if (PracticeArena.active(p)) return com.arcaneguilds.world.edolas.warp.WarpRules.PRACTICING;
@@ -133,7 +133,7 @@ public final class Rides {
             int blocks = (int) Math.round(flat(p.blockPosition(), to.pos()) / 50) * 50;
             p.sendSystemMessage(Component.literal(("your quest".equals(title) ? "Your quest leads" : title + " is") + " " + blocks
                             + " blocks away. Follow the arrow, or ").withStyle(ChatFormatting.AQUA)
-                    .append(Welcome.button(Component.literal("Take the magic four-wheeler"), "/ride").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+                    .append(Welcome.button(Component.literal("Take the magic four-wheeler"), "/drive").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
         }
     }
 }

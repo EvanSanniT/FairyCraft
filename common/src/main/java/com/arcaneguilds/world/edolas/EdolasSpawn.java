@@ -33,7 +33,7 @@ public final class EdolasSpawn {
     /** How far you may drift during the warm-up (looking around is fine, walking is not). */
     public static final double MOVE_TOLERANCE = 0.5;
 
-    /** Where a warm-up goes: home to spawn (/spawn), Edolas (/warp edolas, E4.5), the Sky Bank (/warp bank), the Training Grounds (/warp training) the Quest Village (/warp quests) or where the tracked quest leads (/ride). */
+    /** Where a warm-up goes: home to spawn (/spawn), Edolas (/warp edolas, E4.5), the Sky Bank (/warp bank), the Training Grounds (/warp training) the Quest Village (/warp quests) or where the tracked quest leads (/drive). */
     private enum To { HOME, EDOLAS, BANK, TRAINING, QUESTS, RIDE }
 
     private record Warmup(Vec3 from, long until, To to) {
@@ -82,7 +82,8 @@ public final class EdolasSpawn {
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
-        dispatcher.register(Commands.literal("ride").executes(c -> ride(c.getSource().getPlayerOrException())));
+        // Not /ride: Minecraft has a staff command by that name, and players would be refused.
+        dispatcher.register(Commands.literal("drive").executes(c -> ride(c.getSource().getPlayerOrException())));
         dispatcher.register(Commands.literal("warp")
                 .executes(c -> listWarps(c.getSource().getPlayerOrException()))
                 .then(Commands.literal(WarpRules.EDOLAS)
@@ -337,7 +338,7 @@ public final class EdolasSpawn {
         return WarpRules.ride(com.arcaneguilds.quest.Rides.refusal(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
     }
 
-    /** /ride: from one quest stop to where the tracked quest leads, after a 3-second warm-up. */
+    /** /drive: from one quest stop to where the tracked quest leads, after a 3-second warm-up. */
     public static int ride(ServerPlayer p) {
         attempt(p);
         String no = rideRefusal(p, blockedFor(p));

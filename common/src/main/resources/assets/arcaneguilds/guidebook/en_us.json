@@ -54,7 +54,7 @@
             "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
             "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Hakobe.",
-            "- Follow the gold diamond on your screen. When a quest leads far away, `/ride` takes you there for free from the Quest Village or any quest landmark.",
+            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from the Quest Village or any quest landmark.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
@@ -84,7 +84,7 @@
           ],
           "commands": [
             {"label": "My quest", "command": "/quests"},
-            {"label": "Ride there", "command": "/ride"},
+            {"label": "Ride there", "command": "/drive"},
             {"label": "Go to spawn", "command": "/spawn"}
           ]
         }

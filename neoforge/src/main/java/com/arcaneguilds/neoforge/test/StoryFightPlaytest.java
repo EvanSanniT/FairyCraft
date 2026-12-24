@@ -47,6 +47,7 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -81,6 +82,9 @@ public final class StoryFightPlaytest {
         float last;
         double taken;
         int hits, casts, punches;
+        /** Each spell: how often it was cast, and the health foes lost until the next one. */
+        final Map<String, double[]> spells = new java.util.TreeMap<>();
+        String spell = "";
         boolean fell, sawSpecial;
 
         Bot(ServerPlayer player, List<MoveDef> deck, long seed) {
@@ -210,6 +214,7 @@ public final class StoryFightPlaytest {
         int rating = f.quest.rating(), level = QuestRating.level(rating), prestige = QuestRating.prestige(rating);
         var d = Casting.state(p);
         h.assertTrue(d.bind(f.school, 0), "Bind " + f.school);
+        com.arcaneguilds.core.network.ModNetwork.recover(p);              // the blade, cards or keys a Holder mage gets
         d.setProgress(level, XpCurve.xpForLevel(level, prestige, ProgressionConfig.DEFAULT), prestige);
         d.setStats(Stats.allocateFor(level, f.school, Stats.config()), true, 0);
         var deck = deck(f.school, LoadoutRules.slots(d));
@@ -232,7 +237,7 @@ public final class StoryFightPlaytest {
         List<MoveDef> starters = kit.starterMoves().stream().map(catalog::move).toList();
         var out = new ArrayList<>(starters);
         kit.poolMoves().stream().map(catalog::move).filter(m -> m != null && m.role() != MoveRole.DEFENSIVE && m.damage() > 0
-                        && !m.signature() && !m.needsItem() && m.form() == null && !LoadoutRules.isFormOnly(m)
+                        && !m.signature() && school.foci().containsAll(m.requiresItems().stream().map(i -> i.substring(i.indexOf(':') + 1)).toList()) && m.form() == null && !LoadoutRules.isFormOnly(m)
                         && !LoadoutRules.slotless(m) && !out.contains(m)).forEach(out::add);
         return List.copyOf(out.subList(0, Math.min(slots, out.size())));
     }
@@ -262,6 +267,8 @@ public final class StoryFightPlaytest {
             if (m.getY() < battle.origin.getY() - 3) lane.foeFell = true;
         }
         boolean moved = Math.abs(health - lane.foeLast) > .01;
+        if (lane.bots.size() == 1 && health < lane.foeLast && !lane.bots.getFirst().spell.isEmpty())
+            lane.bots.getFirst().spells.get(lane.bots.getFirst().spell)[1] += lane.foeLast - health;
         lane.foeLast = health;
         boolean anyIn = false;
         for (var bot : lane.bots) {
@@ -345,6 +352,8 @@ public final class StoryFightPlaytest {
             if (attack && gap > Math.max(2.5, reach(m)) || !attack && !special) continue;
             Casting.input(p, "start" + slot);
             bot.casts++;
+            bot.spell = m.id().substring(m.id().indexOf(':') + 1);
+            bot.spells.computeIfAbsent(bot.spell, n -> new double[2])[0]++;
             bot.slot = slot;
             if (m.charge()) bot.release = now + 14;
             bot.nextCast = now + m.windupTicks() + 8 + bot.random.nextInt(9);
@@ -384,6 +393,8 @@ public final class StoryFightPlaytest {
                 t.role() == null ? Role.MINION : t.role(), lane.fight.school.name().toLowerCase(Locale.ROOT), n, result,
                 lane.met == 0 ? 0 : (now - lane.met) / 20.0, left / n, taken / n, hits, lane.foeHit, lane.foeHealth,
                 lane.longestQuiet / 20.0, lane.bots.stream().mapToInt(b -> b.casts).sum() + " casts, " + lane.bots.stream().mapToInt(b -> b.punches).sum() + " punches. "
+                + (lane.bots.size() > 1 ? "" : lane.bots.getFirst().spells.entrySet().stream().map(e -> String.format(Locale.ROOT, "%s %.0fx %.1f%%",
+                        e.getKey(), e.getValue()[0], e.getValue()[1] / lane.foeHealth * 100)).toList() + " ")
                 + (lane.foeFell ? "a foe fell out. " : "") + lane.stuck);
     }
 }

@@ -77,7 +77,7 @@ public final class WarpRules {
         return timers(warming, combatLeft, blockedFor);
     }
 
-    /** Why {@code /ride} can't start, or null if it can. {@code nowhere}: why it has nowhere to go from here, or null. */
+    /** Why {@code /drive} can't start, or null if it can. {@code nowhere}: why it has nowhere to go from here, or null. */
     public static String ride(String nowhere, boolean warming, long combatLeft, long blockedFor) {
         return nowhere != null ? nowhere : timers(warming, combatLeft, blockedFor);
     }

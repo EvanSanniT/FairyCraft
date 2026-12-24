@@ -10,7 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The magic four-wheeler: {@code /ride} from a quest stop to where the tracked quest leads. */
+/** The magic four-wheeler: {@code /drive} from a quest stop to where the tracked quest leads. */
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class RideTests {
