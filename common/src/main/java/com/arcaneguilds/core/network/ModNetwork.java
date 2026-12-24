@@ -265,6 +265,8 @@ public final class ModNetwork {
                                                 send(p, false, false);
                                             }
                                         }
+                                        case "item_upgrade" -> com.arcaneguilds.magic.ItemUpgrades.upgrade(p, m.school);
+                                        case "item_lean" -> com.arcaneguilds.magic.ItemUpgrades.lean(p, m.school);
                                         case "spirit_pick" -> {
                                             if (m.revision == d.revision) {
                                                 int slot = "1".equals(m.school) ? 1 : 0;
@@ -604,8 +606,7 @@ public final class ModNetwork {
         }
         t.put("cosmetics", looks);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
-        var req = com.arcaneguilds.magic.Armour.requipped(target);
-        t.putString("requip", req == null ? "" : req.id());
+        t.putString("requip", com.arcaneguilds.magic.Armour.look(target));
         var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
         if (item != null && "magic_item".equals(item.kind())) t.putString("magic_item", item.id());
         return t;
@@ -811,6 +812,7 @@ public final class ModNetwork {
         t.putBoolean("second_origin", com.arcaneguilds.magic.SecondOrigin.open(persistent));
         t.putBoolean("aura_hidden", com.arcaneguilds.magic.SecondOrigin.auraHidden(p));
         // Step 4.8b: Celestial companions (slots, picked keys, out or not).
+        com.arcaneguilds.magic.ItemUpgrades.writeState(p, t);
         t.putInt("spirit_slots", com.arcaneguilds.magic.SpiritCompanions.slots(persistent));
         t.putBoolean("spirit_out", com.arcaneguilds.magic.SpiritCompanions.wantsOut(p));
         var spiritPicks = new net.minecraft.nbt.ListTag();

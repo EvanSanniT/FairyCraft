@@ -418,6 +418,7 @@ final class LookScenes {
 
     static void removeFormers() {
         BENCH_COMPANIONS.clear();
+        StarDressFx.clearBench();
         var level = net.minecraft.client.Minecraft.getInstance().level;
         for (int k = 0; k < FORMERS.length; k++) {
             if (FORMERS[k] != null && level != null)
@@ -654,6 +655,10 @@ final class LookScenes {
     private static int wardrobeCount() {
         if (wardrobeBench.equals("lingers")) return 1;
         if (wardrobeBench.startsWith("requip-swap")) return 3;
+        if (wardrobeBench.startsWith("stardress-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("stardress-".length()));
+            return Math.min(3, STAR_DRESS_BENCH.length - page * 3);
+        }
         if (wardrobeBench.startsWith("requip-")) {
             int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
             return Math.min(3, REQUIPS_BENCH.size() - page * 3);
@@ -661,14 +666,23 @@ final class LookScenes {
         return wardrobeBench.startsWith("auras") ? 4 : 3;
     }
 
+    private static final String[] STAR_DRESS_BENCH = {
+            "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+            "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"
+    };
+
     private static final java.util.List<String> REQUIPS_BENCH = com.arcaneguilds.magic.MagicKits.active()
             .schools().get(com.arcaneguilds.magic.School.SWORD_MAGIC.id).arsenal().stream()
             .map(com.arcaneguilds.magic.kit.ArsenalEntry::id)
-            .filter(id -> id.startsWith("arcaneguilds:armor_"))
+            .filter(RequipModels::has)
             .toList();
 
+    static int showPages() {
+        return (com.arcaneguilds.magic.cosmetic.ShowPieces.ALL.size() + 2) / 3;
+    }
+
     private static double wardrobeSlotX(int idx, int count) {
-        double spacing = count == 4 ? 1.55 : 1.75;
+        double spacing = wardrobeBench.startsWith("show-") || wardrobeBench.startsWith("trick-") ? 2.6 : count == 4 ? 1.55 : 1.75;
         return spacing * ((count - 1) * 0.5 - idx);
     }
 
@@ -694,11 +708,34 @@ final class LookScenes {
             }
             return;
         }
+        if (wardrobeBench.startsWith("stardress-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("stardress-".length()));
+            int j = page * 3 + idx;
+            String sign = j < STAR_DRESS_BENCH.length ? STAR_DRESS_BENCH[j] : "";
+            GearLook.benchRequip(entityId, "");
+            StarDressFx.bench(entityId, sign.isEmpty() ? "" : com.arcaneguilds.magic.StarDress.id(sign));
+            return;
+        }
         if (wardrobeBench.startsWith("requip-")) {
             int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
             int j = page * 3 + idx;
             String armId = j < REQUIPS_BENCH.size() ? REQUIPS_BENCH.get(j) : "";
             GearLook.benchRequip(entityId, armId);
+            return;
+        }
+        if (wardrobeBench.startsWith("show-") || wardrobeBench.startsWith("trick-")) {
+            String[] mode = wardrobeBench.split("-");
+            var ids = java.util.List.copyOf(com.arcaneguilds.magic.cosmetic.ShowPieces.ALL.keySet());
+            int j = Integer.parseInt(mode[1]) * 3 + idx;
+            String id = j < ids.size() ? ids.get(j) : "";
+            // Gray's trick needs something to lose.
+            String cape = id.startsWith("cape_") ? id : id.equals("acc_gray_necklace") ? "cape_laxus_coat" : "";
+            WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look("hidden", def.markMotif(),
+                    def.markColour(), cape, id.startsWith("outfit_") ? id : "", id.startsWith("acc_") ? id : "", "aura_default", "tint_natural", 0));
+            int want = mode.length > 2 ? Integer.parseInt(mode[2]) : 0, seed = 1;
+            while ((int) (com.arcaneguilds.magic.client.fx.MoveShapes.hash(seed, 1) * 3) != want) seed++;
+            boolean trick = mode[0].equals("trick");
+            ShowPieceFx.bench(FORMERS[idx], trick ? id : "", 5 + 11 * Math.max(0, beat), seed, gameTime);
             return;
         }
         if (wardrobeBench.startsWith("marks-")) {
@@ -709,7 +746,7 @@ final class LookScenes {
             int j = page * 3 + idx;
             if (j < spots.length) {
                 WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
-                        spots[j], motifs[j], inks[j], "", "", "aura_default", "tint_natural", 0));
+                        spots[j], motifs[j], inks[j], "", "", "", "aura_default", "tint_natural", 0));
             }
             return;
         }
@@ -720,7 +757,7 @@ final class LookScenes {
             int j = page * 3 + idx;
             String cape = j < capes.size() ? capes.get(j).id() : "";
             WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
-                    "hidden", def.markMotif(), def.markColour(), cape, "", "aura_default", "tint_natural", 0));
+                    "hidden", def.markMotif(), def.markColour(), cape, "", "", "aura_default", "tint_natural", 0));
             return;
         }
         if (wardrobeBench.startsWith("outfits-")) {
@@ -730,7 +767,7 @@ final class LookScenes {
             int j = page * 3 + idx;
             String outfit = j < outfits.size() ? outfits.get(j).id() : "";
             WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
-                    "hidden", def.markMotif(), def.markColour(), "", outfit, "aura_default", "tint_natural", 0));
+                    "hidden", def.markMotif(), def.markColour(), "", outfit, "", "aura_default", "tint_natural", 0));
             return;
         }
         if (wardrobeBench.startsWith("auras-")) {
@@ -740,7 +777,7 @@ final class LookScenes {
             int j = page * 4 + idx;
             String auraId = j < auras.size() ? auras.get(j).id() : "aura_default";
             WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
-                    "hidden", def.markMotif(), def.markColour(), "", "", auraId, "tint_natural", 0));
+                    "hidden", def.markMotif(), def.markColour(), "", "", "", auraId, "tint_natural", 0));
             if (age == 0 || formBeat != beat) {
                 var t = new net.minecraft.nbt.CompoundTag();
                 t.putInt("owner", entityId);

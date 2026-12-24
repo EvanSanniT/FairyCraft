@@ -36,8 +36,9 @@ class WardrobeTest {
         assertEquals(7, Wardrobe.byCategory(Wardrobe.Category.MARK_SPOT).size());
         assertEquals(4, Wardrobe.byCategory(Wardrobe.Category.MARK_MOTIF).size());
         assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.MARK_COLOUR).size());
-        assertEquals(12, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
-        assertEquals(12, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
+        assertEquals(16, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
+        assertEquals(14, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());
         assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.AURA_COLOUR).size());
         assertEquals(6, Wardrobe.byCategory(Wardrobe.Category.SPELL_TINT).size());
     }
@@ -69,6 +70,21 @@ class WardrobeTest {
         }
     }
 
+    /** Items from the show: each is a reward of the quest it names, and says what it does. */
+    @Test
+    void showPiecesOnlyComeFromTheCrate() throws Exception {
+        var lang = JsonParser.parseReader(new InputStreamReader(
+                WardrobeTest.class.getResourceAsStream("/assets/arcaneguilds/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        for (var quest : QuestCatalog.bundled().quests().values())
+            for (String id : quest.reward().cosmetics())
+                assertFalse(ShowPieces.is(id), quest.id() + " gives " + id);
+        for (var piece : ShowPieces.ALL.values()) {
+            assertTrue(lang.has("cosmetic.arcaneguilds." + piece.id() + ".effect"), piece.id() + " doesn't say what it does");
+            assertEquals(piece.title(), lang.get("cosmetic.arcaneguilds." + piece.id()).getAsString());
+            assertEquals(ShowPieces.HINT, lang.get("cosmetic.arcaneguilds." + piece.id() + ".hint").getAsString());
+        }
+    }
+
     @Test
     void everyRequipArmourHasModelTexturesAndColours() {
         var catalog = com.arcaneguilds.magic.MagicKits.bundled();
@@ -79,12 +95,12 @@ class WardrobeTest {
                 .toList();
         assertEquals(19, armours.size(), "all 19 Requip armours present");
         for (var entry : armours) {
-            assertTrue(com.arcaneguilds.magic.client.RequipModels.ARMOURS.containsKey(entry.id()),
-                    "missing 3D cubes for " + entry.id());
+            assertTrue(com.arcaneguilds.magic.client.RequipModels.has(entry.id()),
+                    "missing 3D body for " + entry.id());
             assertTrue(com.arcaneguilds.magic.client.RequipModels.COLOURS.containsKey(entry.id()),
                     "missing swap palette for " + entry.id());
             String slug = entry.id().substring(entry.id().indexOf(':') + 1);
-            String entRes = "/assets/arcaneguilds/textures/entity/requip/" + slug + ".png";
+            String entRes = "/assets/arcaneguilds/textures/entity/voxel/requip/" + slug + ".png";
             String guiRes = "/assets/arcaneguilds/textures/gui/requip/" + slug + ".png";
             assertNotNull(WardrobeTest.class.getResource(entRes), "missing entity texture: " + entRes);
             assertNotNull(WardrobeTest.class.getResource(guiRes), "missing gui icon: " + guiRes);

@@ -511,6 +511,13 @@ public final class PlayerMenuScreen extends Screen {
         return "its transformation";
     }
 
+    /** An owned item's spell can sit in any loadout: casting it calls that armour, weapon or gate for the spell. */
+    private boolean quickDraw(MoveDef m) {
+        if (!com.arcaneguilds.magic.ItemKits.isItemSpell(m)) return false;
+        var owner = com.arcaneguilds.magic.ItemKits.owner(MagicKits.active(), m);
+        return owner != null && !owner.isSoul() && loadoutTag().getCompound("forms").contains(m.form());
+    }
+
     private CompoundTag loadoutTag() {
         return state().getCompound("loadout");
     }
@@ -562,7 +569,7 @@ public final class PlayerMenuScreen extends Screen {
         for (String id : ids) {
             MoveDef m = MagicKits.def(id);
             if (m != null && m.signature()) sig++;
-            if (m != null && editForm.isEmpty() && formOf(m) != null)
+            if (m != null && editForm.isEmpty() && formOf(m) != null && !quickDraw(m))
                 return name(m) + " only works in " + formOf(m) + ". Put it in that form's loadout.";
         }
         return sig > 1 ? "Only one signature move at a time." : null;
@@ -715,7 +722,7 @@ public final class PlayerMenuScreen extends Screen {
         if (editing != null) {
             g.drawString(font, MenuLayout.fit(editingItem()
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
-                            + " swaps items). Its own spells only work with it."
+                            + " swaps items). Spells of your other items call them for the cast."
                     : "Casts while you are in " + editing
                             + " (" + ClientEvents.glyph(ClientEvents.EXIT) + " transforms or lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
@@ -818,7 +825,7 @@ public final class PlayerMenuScreen extends Screen {
             g.fill(kx + 1, ky + 1, kx + cw - 1, ky + ch - 1, picked ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
             g.fill(kx + 2, ky + 2, kx + 4, ky + ch - 2, accent);
             String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
-            String badge = inSlot >= 0 ? "Slot " + (inSlot + 1) : onlyIn != null ? "Form only"
+            String badge = inSlot >= 0 ? "Slot " + (inSlot + 1) : onlyIn != null ? quickDraw(m) ? MenuLayout.fit(onlyIn, cw / 2, font::width) : "Form only"
                     : m.signature() ? "Signature" : MagicChoiceScreen.role(m);
             g.drawString(font, MenuLayout.fit(name, cw - 16 - font.width(badge) - 6, font::width), kx + 8, ky + 3, INK, false);
             g.drawString(font, badge, kx + cw - 5 - font.width(badge), ky + 3, inSlot >= 0 ? accent : MUTED, false);
@@ -1335,18 +1342,21 @@ public final class PlayerMenuScreen extends Screen {
         var learned = new java.util.ArrayList<String>();
         var learnedTag = st.getList("powerup_learned", net.minecraft.nbt.Tag.TAG_STRING);
         for (int i = 0; i < learnedTag.size(); i++) learned.add(learnedTag.getString(i));
-        var hint = Component.translatable("powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.EXIT));
+        boolean dresses = school == School.CELESTIAL_SPIRIT;
+        var hint = Component.translatable(dresses ? "powerup.arcaneguilds.star_dress.hint" : "powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.EXIT));
         g.drawString(font, MenuLayout.fit(hint.getString(), room, font::width), x0, y0, MUTED, false);
         y0 += 11;
-        // Evan's pick 4 (Dec 13, round 2): when the once-a-day low-health feast is back.
-        long feastLeft = minecraft == null || minecraft.level == null ? 0
-                : st.getLong("powerup_feast") - minecraft.level.getGameTime();
-        var feast = feastLeft <= 0 ? Component.translatable("powerup.arcaneguilds.feast_ready")
-                : Component.translatable("powerup.arcaneguilds.feast_wait",
-                        String.format(java.util.Locale.ROOT, "%dm %02ds", feastLeft / 1200, feastLeft / 20 % 60));
-        g.drawString(font, MenuLayout.fit(feast.getString(), room, font::width), x0, y0,
-                feastLeft <= 0 ? 0xff6f8f3a : MUTED, false);
-        y0 += 13;
+        if (!dresses) {
+            // Evan's pick 4 (Dec 13, round 2): when the once-a-day low-health feast is back.
+            long feastLeft = minecraft == null || minecraft.level == null ? 0
+                    : st.getLong("powerup_feast") - minecraft.level.getGameTime();
+            var feast = feastLeft <= 0 ? Component.translatable("powerup.arcaneguilds.feast_ready")
+                    : Component.translatable("powerup.arcaneguilds.feast_wait",
+                            String.format(java.util.Locale.ROOT, "%dm %02ds", feastLeft / 1200, feastLeft / 20 % 60));
+            g.drawString(font, MenuLayout.fit(feast.getString(), room, font::width), x0, y0,
+                    feastLeft <= 0 ? 0xff6f8f3a : MUTED, false);
+            y0 += 13;
+        }
         int rowHeight = 43;
         powerUpRows = powers.size();
         powerUpVisible = Math.max(1, (bottom - y0 - 3) / rowHeight);
@@ -1360,6 +1370,7 @@ public final class PlayerMenuScreen extends Screen {
             int generation = st.getInt("slayer_generation");
             var lock = com.arcaneguilds.magic.PowerUps.lockReason(def, id, school.id, generation, st.getInt("level"),
                     Math.max(0, st.getInt("prestige")), learned);
+            if (lock == null) lock = com.arcaneguilds.magic.StarDress.missing(id, list(st, "star_signs"));
             boolean equipped = id.equals(st.getString("powerup_equipped"));
             boolean selectable = lock == null && !equipped && st.getString("powerup_active").isEmpty();
             int tint = lock == null ? 0xff000000 | PowerUpVisuals.tint(def, school.id) : 0xff817a72;
@@ -1585,11 +1596,13 @@ public final class PlayerMenuScreen extends Screen {
             var e = def.arsenalEntry(id);
             if (e != null) entries.add(e);
         }
+        for (var e : entries) if (e.id().equals(openItem)) return itemPage(g, e, top, bottom, mx, my);
         entries.sort(java.util.Comparator
                 .comparingInt((com.arcaneguilds.magic.kit.ArsenalEntry e) -> -e.rarity().ordinal())
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::kind)
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::title));
         Component tip = null;
+        String hoverKey = "";
         int max = com.arcaneguilds.magic.ArsenalRules.MAX;
         int size = compact ? 18 : 22, gap = 4;
         int perRow = Math.max(1, Math.min(8, (room + gap) / (size + gap)));
@@ -1605,14 +1618,21 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
                 var icon = shelfIcon(e);
-                if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
+                if (RequipModels.has(e.id()))
+                    g.blit(RequipWorn.guiIcon(e.id()), sx + 2, sy + 2, size - 4, size - 4, 0, 0, 24, 24, 24, 24);
+                else if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
                 else {
                     String initials = initials(e.title());
                     g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
                 }
+                if (hover && e.id().contains(":key_")) hoverKey = e.id();
                 // Step 2.14: an item with spells says which, and how to draw it.
                 var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
+                var up = com.arcaneguilds.magic.ItemUpgrades.read(state(), e.id());
+                if (up.level() > 0) g.drawString(font, "+" + up.level(), sx + 3, sy + 3, 0xffb8860b, false);
+                if (e.weapon() != null || !spells.isEmpty() && !e.isSoul())
+                    clicks.add(new Click(sx, sy, size, size, () -> openItem = e.id()));
                 String weaponLevel = "";
                 if (e.weapon() != null) {
                     int lv = com.arcaneguilds.magic.progress.Mastery.level(state().getCompound("weapon_hits").getInt(e.id()));
@@ -1637,6 +1657,7 @@ public final class PlayerMenuScreen extends Screen {
                             spells.stream().map(PlayerMenuScreen::name).toList()));
                     detail.append("\n").append(Component.translatable("weapon.arcaneguilds.draw",
                             ClientEvents.glyph(ClientEvents.ITEM)));
+                    if (!e.isSoul()) detail.append("\nClick to look at it and upgrade it.");
                     tip = detail;
                 }
             } else if (i < capacity) {
@@ -1677,11 +1698,18 @@ public final class PlayerMenuScreen extends Screen {
         if (def != null && School.SWORD_MAGIC.id.equals(school.id)) {
             String itemId = state().getString("item");
             String armReq = state().getCompound("armour").getString("requip");
-            if (RequipModels.ARMOURS.containsKey(itemId)) drawnReq = itemId;
-            else if (RequipModels.ARMOURS.containsKey(armReq)) drawnReq = armReq;
+            if (RequipModels.has(itemId)) drawnReq = itemId;
+            else if (RequipModels.has(armReq)) drawnReq = armReq;
         }
-        int textRoom = drawnReq.isEmpty() ? room : Math.max(80, room - 64);
-        if (!drawnReq.isEmpty()) {
+        int textRoom = (drawnReq.isEmpty() && hoverKey.isEmpty()) ? room : Math.max(80, room - 64);
+        if (!hoverKey.isEmpty()) {
+            int pw = 56, ph = Math.min(48, Math.max(32, bottom - cy + 8));
+            int px0 = left + room - pw, py0 = Math.max(top2, Math.min(cy - 8, bottom - ph - 3));
+            g.fill(px0, py0, left + room, py0 + ph, FRAME);
+            g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + ph - 1, ROW);
+            RequipWorn.renderSpiritPreview(g, px0, py0, left + room, py0 + ph,
+                    com.arcaneguilds.magic.SpiritCompanion.spirit(hoverKey));
+        } else if (!drawnReq.isEmpty()) {
             int pw = 56, ph = Math.min(48, Math.max(32, bottom - cy + 8));
             int px0 = left + room - pw, py0 = Math.max(top2, Math.min(cy - 8, bottom - ph - 3));
             g.fill(px0, py0, left + room, py0 + ph, FRAME);
@@ -1699,6 +1727,124 @@ public final class PlayerMenuScreen extends Screen {
             cy += 10;
         }
         return tip;
+    }
+
+    /** The item whose page is open in the Arsenal tab ("" = the shelf). */
+    private String openItem = "";
+
+    /**
+     * Evan (Dec 24): one sword, gun, card or key up close: its armour or spirit, what it can do, and its upgrades,
+     * which never run out and lean one of three ways.
+     */
+    private Component itemPage(GuiGraphics g, com.arcaneguilds.magic.kit.ArsenalEntry e, int top, int bottom, int mx, int my) {
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, e.title());
+        int left = x + 16, room = w - 32, cy = top2;
+        Component tip = null;
+        smallButton(g, x + w - 8 - 44, top + 2, 38, "Back", true, mx, my, () -> openItem = "");
+        int picW = Math.min(92, room / 3), picH = Math.max(40, Math.min(128, bottom - cy - 6));
+        g.fill(left, cy, left + picW, cy + picH, e.rarity().color);
+        g.fill(left + 1, cy + 1, left + picW - 1, cy + picH - 1, ROW);
+        String slug = e.id().substring(e.id().indexOf(':') + 1);
+        if (slug.startsWith("key_")) RequipWorn.renderSpiritPreview(g, left, cy, left + picW, cy + picH,
+                com.arcaneguilds.magic.SpiritCompanion.spirit(e.id()));
+        else if (RequipModels.has(e.id())) RequipWorn.renderGuiPreview(g, left, cy, left + picW, cy + picH, e.id());
+        else {
+            var icon = shelfIcon(e);
+            if (!icon.isEmpty()) {
+                g.pose().pushPose();
+                g.pose().translate(left + picW / 2f - 24, cy + picH / 2f - 24, 0);
+                g.pose().scale(3, 3, 1);
+                g.renderItem(icon, 0, 0);
+                g.pose().popPose();
+            }
+        }
+        int tx = left + picW + 8, tw = room - picW - 8;
+        var state = state();
+        var up = com.arcaneguilds.magic.ItemUpgrades.read(state, e.id());
+        boolean key = slug.startsWith("key_");
+        g.drawString(font, MenuLayout.fit(e.rarity().label + " · upgrade +" + up.level(), tw, font::width), tx, cy, accent, false);
+        cy += 12;
+        var weapon = state.getCompound("weapon_stats").getCompound(e.id());
+        if (!weapon.isEmpty()) {
+            g.drawString(font, MenuLayout.fit(Component.translatable("weapon.arcaneguilds.stats",
+                    com.arcaneguilds.magic.Power.shown(weapon.getDouble("damage") * up.damage(false)),
+                    PersonalBests.format(weapon.getDouble("rate") * up.pace()),
+                    PersonalBests.format(weapon.getDouble("reach"))).getString(), tw, font::width), tx, cy, INK, false);
+            cy += 11;
+        }
+        for (var m : com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e)) {
+            if (cy + 9 > bottom - 58) break;
+            g.drawString(font, MenuLayout.fit(name(m) + ": " + meta(m), tw, font::width), tx, cy, INK, false);
+            cy += 10;
+        }
+        cy += 3;
+        g.drawString(font, MenuLayout.fit("Upgrades make it", tw, font::width), tx, cy, MUTED, false);
+        cy += 10;
+        int bx = tx;
+        for (var path : com.arcaneguilds.magic.ItemUpgrades.Path.values()) {
+            String label = Character.toUpperCase(path.id().charAt(0)) + path.id().substring(1);
+            int bw = Math.min((tw - 8) / 3, font.width(label) + 12);
+            boolean on = up.path() == path, hover = mx >= bx && mx < bx + bw && my >= cy && my < cy + 13;
+            g.fill(bx, cy, bx + bw, cy + 13, on ? accent : FRAME);
+            g.fill(bx + 1, cy + 1, bx + bw - 1, cy + 12, on ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
+            g.drawString(font, MenuLayout.fit(label, bw - 4, font::width), bx + (bw - Math.min(bw - 4, font.width(label))) / 2, cy + 3, INK, false);
+            if (hover) tip = Component.literal(leanTip(path, key) + "\nChange it whenever you like. The levels stay.");
+            if (!on) clicks.add(new Click(bx, cy, bw, 13, () -> ClientPayloads.intent("item_lean", e.id() + "|" + path.id())));
+            bx += bw + 4;
+        }
+        cy += 17;
+        for (String line : MenuLayout.wrap(leanNow(up, key), tw, font::width)) {
+            if (cy + 9 > bottom - 26) break;
+            g.drawString(font, line, tx, cy, MUTED, false);
+            cy += 10;
+        }
+        cy = Math.min(cy + 2, bottom - 19);
+        var wallet = state.getCompound("upgrades");
+        int shards = com.arcaneguilds.magic.ItemUpgrades.shards(up.level());
+        long jewel = wallet.getBoolean("bank") ? com.arcaneguilds.magic.ItemUpgrades.jewel(up.level()) : 0;
+        boolean creative = minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild;
+        boolean can = creative || wallet.getInt("shards") >= shards && wallet.getLong("jewel") >= jewel;
+        String label = "Upgrade to +" + (up.level() + 1);
+        int bw = font.width(label) + 14;
+        smallButton(g, tx, cy, bw, label, can, mx, my, () -> ClientPayloads.intent("item_upgrade", e.id()));
+        String cost = shards + " Lacrima Shards (you have " + wallet.getInt("shards") + ")" + (jewel > 0 ? ", " + jewel + " Jewel" : "");
+        g.drawString(font, MenuLayout.fit(cost, tw - bw - 6, font::width), tx + bw + 6, cy + 3, can ? INK : MUTED, false);
+        if (mx >= tx + bw && mx < tx + tw && my >= cy && my < cy + 13) tip = Component.literal(cost);
+        return tip;
+    }
+
+    private void smallButton(GuiGraphics g, int bx, int by, int bw, String label, boolean enabled, int mx, int my, Runnable action) {
+        boolean hover = enabled && mx >= bx && mx < bx + bw && my >= by && my < by + 13;
+        g.fill(bx, by, bx + bw, by + 13, enabled ? hover ? 0xff844922 : FRAME : 0xffb8a07a);
+        g.fill(bx + 1, by + 1, bx + bw - 1, by + 12, enabled ? hover ? 0xffffebbc : 0xffe7bf74 : 0xffe2cfa8);
+        g.drawString(font, label, bx + (bw - font.width(label)) / 2, by + 3, enabled ? INK : 0xff9c8463, false);
+        if (enabled) clicks.add(new Click(bx, by, bw, 13, action));
+    }
+
+    private static String leanTip(com.arcaneguilds.magic.ItemUpgrades.Path path, boolean key) {
+        return switch (path) {
+            case FASTER -> key ? "Its spirit strikes more often and its spells come back sooner."
+                    : "It swings or shoots faster and its spells come back sooner.";
+            case STRONGER -> key ? "Its spirit and its spells hit harder." : "Its hits and its spells do more damage.";
+            case TOUGHER -> key ? "Its spirit has more health and you take less damage while you hold it."
+                    : "You take less damage while you hold or wear it.";
+        };
+    }
+
+    private static String leanNow(com.arcaneguilds.magic.ItemUpgrades.Upgrade up, boolean key) {
+        if (up.level() == 0) return leanTip(up.path(), key);
+        String now = switch (up.path()) {
+            case FASTER -> percent(up.pace() - 1) + " faster, " + percent(up.damage(false) - 1) + " more damage";
+            case STRONGER -> percent(up.damage(false) - 1) + " more damage";
+            case TOUGHER -> percent(1 - up.taken(false)) + " less damage taken, " + percent(up.damage(false) - 1) + " more damage";
+        };
+        return "Now: " + now + (key ? ", spirit health +" + percent(up.spiritHealth() - 1) : "")
+                + ". Against other mages it counts for less.";
+    }
+
+    private static String percent(double share) {
+        double v = share * 100;
+        return (v < 10 ? PersonalBests.format(Math.round(v * 10) / 10.0) : Long.toString(Math.round(v))) + "%";
     }
 
     /** Step 2.14 (Evan's pick 3): the item an Arsenal entry shows on the shelf, or empty for initials. */

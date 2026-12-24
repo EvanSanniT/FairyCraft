@@ -57,7 +57,7 @@ import java.util.Random;
  * <p>A bot is a plain mage at the quest's own rating: real stat points, Mana and cooldowns, four spells of its school,
  * bare hands, and no armour, items, transformation or power-up. It walks at a player's speed, keeps its distance, aims a
  * little off, needs a moment between spells and gets out of the way of half the big attacks it sees coming. Narrow it
- * down with {@code -Pfights=hakobe,loke}, {@code -PfightSchools=fire,titan} and {@code -PfightParty=3}.
+ * down with {@code -Pfights=hakobe,loke}, {@code -PfightSchools=fire,titan} and {@code -PfightParty=3}. {@code -PfightAhead=15} sends mages 15% over the recommended rating.
  */
 @GameTestHolder("arcaneguilds_fights")
 @PrefixGameTestTemplate(false)
@@ -211,7 +211,7 @@ public final class StoryFightPlaytest {
         var p = MagicTrainingTests.survivalPlayer(h);
         Stats.overrideBasePointsForTests(-1);
         FairFights.dialsOffForTests(false);
-        int rating = f.quest.rating(), level = QuestRating.level(rating), prestige = QuestRating.prestige(rating);
+        int rating = f.quest.rating() + (int) Math.round(f.quest.rating() * Integer.getInteger("fairycraft.fightAhead", 0) / 100.), level = QuestRating.level(rating), prestige = QuestRating.prestige(rating);
         var d = Casting.state(p);
         h.assertTrue(d.bind(f.school, 0), "Bind " + f.school);
         com.arcaneguilds.core.network.ModNetwork.recover(p);              // the blade, cards or keys a Holder mage gets

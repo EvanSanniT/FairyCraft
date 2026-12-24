@@ -26,11 +26,13 @@ public final class QuestGen {
     public static final String CHAPTER = "contracts";
     static final String CLERK = "job_board_clerk";
 
-    /** The ratings requests are posted at (D, C, B, A, S, Prestige I, III, V). */
-    static final int[] BANDS = {5, 52, 62, 75, 90, 150, 350, 560};
+    /** The ratings requests are posted at (D, C, B, A, S, Prestige I to V). */
+    static final int[] BANDS = {5, 52, 62, 75, 90, 150, 250, 350, 450, 560};
     static final int SLOTS = BANDS.length * 3, PERIOD = 240;
     /** One in this many is a rare one: a special reward, better pay, and the whole server hears of it. */
     static final int RARE = 14;
+    /** S-rank quests: the places of {@link SRankQuests} after the other places. A new one every so many minutes, and how long it stays up. */
+    static final int S_SLOTS = SRankQuests.PLACES, S_PERIOD = 60, S_UP = 30;
 
     static final List<String> CLIENTS = List.of("Magnolia Baker", "Hargeon Fisher", "Onibus Theatre Owner",
             "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith",
@@ -51,18 +53,46 @@ public final class QuestGen {
 
     /** The minute (since 1970) a place's request number {@code count} goes up. */
     static long posted(int slot, long count) {
-        return count * PERIOD + random(slot, count, 1).nextInt(PERIOD);
+        return slot < SLOTS ? count * PERIOD + random(slot, count, 1).nextInt(PERIOD)
+                : count * S_PERIOD + random(SLOTS, count, 1).nextInt(S_PERIOD);              // every tier at the same time
     }
 
     /** The number of the request that is up in a place at a minute. */
     static long current(int slot, long minute) {
-        long n = Math.floorDiv(minute, PERIOD);
+        long n = Math.floorDiv(minute, slot < SLOTS ? PERIOD : S_PERIOD);
         return posted(slot, n) <= minute ? n : n - 1;
     }
 
-    /** Changes whenever a request goes up. */
+    /** How many more minutes an S-rank quest hangs on the board; 0 or less when it has come down. Others hang until the next one. */
+    static long left(long minute) {
+        return posted(SLOTS, current(SLOTS, minute)) + S_UP - minute;
+    }
+
+    /** The tier of an S-rank quest by its full id, or -1 for every other quest. */
+    static int sRank(String id) {
+        long[] at = parse(id);
+        return at == null || at[0] < SLOTS ? -1 : SRankQuests.tierOf((int) at[0] - SLOTS);
+    }
+
+    /** Whether a quest is a rare request, by its full id. */
+    static boolean rare(String id) {
+        long[] at = parse(id);
+        return at != null && at[0] < SLOTS && rare((int) at[0], at[1]);
+    }
+
+    /** Whether a mage of this rating is shown a quest: everything but the S-rank quests that aren't theirs. */
+    static boolean shown(String id, int rating) {
+        return sRank(id) < 0 || parse(id)[0] - SLOTS == SRankQuests.place(rating);
+    }
+
+    /** Whether a mage of this rating may take a quest: S-rank quests are for S-Class mages, up to the tier they have reached. */
+    static boolean allowed(String id, int rating) {
+        return sRank(id) <= SRankQuests.tier(rating);
+    }
+
+    /** Changes whenever a request goes up, and when an S-rank quest comes down. */
     static long state(long minute) {
-        long s = 0;
+        long s = left(minute) > 0 ? current(SLOTS, minute) : 0;
         for (int i = 0; i < SLOTS; i++) s = s * 31 + current(i, minute);
         return s;
     }
@@ -74,12 +104,12 @@ public final class QuestGen {
     /** The request with a full id ({@code contracts/n3_123}) if it has been up by now, or null. */
     static @Nullable JsonObject byId(String id) {
         long[] at = parse(id);
-        return at == null || at[1] < 0 || at[1] > current((int) at[0], now()) ? null : request((int) at[0], at[1]);
+        return at == null || at[1] < 0 || at[1] > current((int) at[0], now()) ? null : make((int) at[0], at[1]);
     }
 
     private static long @Nullable [] parse(String id) {
         var m = java.util.regex.Pattern.compile(CHAPTER + "/n(\\d{1,2})_(\\d{1,12})").matcher(id);
-        return m.matches() && Integer.parseInt(m.group(1)) < SLOTS ? new long[]{Long.parseLong(m.group(1)), Long.parseLong(m.group(2))} : null;
+        return m.matches() && Integer.parseInt(m.group(1)) < SLOTS + S_SLOTS ? new long[]{Long.parseLong(m.group(1)), Long.parseLong(m.group(2))} : null;
     }
 
     /** Whether the records can forget a finished request: nobody can take it again. Those from before the endless ones count too. */
@@ -103,8 +133,19 @@ public final class QuestGen {
         c.addProperty("summary", "New requests go up at any time of the day, for new mages up to Prestige V. Pick one near your power rating before it comes down.");
         var quests = new JsonArray();
         for (int i = 0; i < SLOTS; i++) quests.add(request(i, current(i, minute)));
+        if (left(minute) > 0) for (int i = SLOTS; i < SLOTS + S_SLOTS; i++) quests.add(make(i, current(i, minute)));
         c.add("quests", quests);
         return c;
+    }
+
+    private static JsonObject make(int slot, long count) {
+        if (slot < SLOTS) return request(slot, count);
+        int place = slot - SLOTS;
+        var q = SRankQuests.request(random(SLOTS + SRankQuests.tierOf(place), count, 2), place, count);
+        q.addProperty("id", id(slot, count));
+        q.addProperty("x", 0);
+        q.addProperty("y", SLOTS / BANDS.length);
+        return q;
     }
 
     // ---- who ----
@@ -249,7 +290,7 @@ public final class QuestGen {
         }
     }
 
-    private static void look(JsonObject t, String look, String extra) {
+    static void look(JsonObject t, String look, String extra) {
         if (!look.isEmpty()) t.addProperty("look", look);
         if (!extra.isEmpty()) t.addProperty("extra", extra);
     }

@@ -91,7 +91,7 @@ public class Step47Tests {
         var p = MagicTrainingTests.survivalPlayer(h);
         var data = Casting.state(p);
         data.setProgress(30, 0, 0);
-        data.earnJewel(20_000);
+        data.earnJewel(30_000);
         h.assertFalse(Armour.buy(p, Slot.CHEST, RUNE_KNIGHT), "No remote purchases outside town");
         var edolas = p.server.getLevel(Edolas.LEVEL);
         var world = FactionWorld.get(p.server);
@@ -105,7 +105,7 @@ public class Step47Tests {
             h.assertFalse(Armour.buy(p, Slot.HEAD, "arcaneguilds:council_robes"), "Purchase checks the rating");
             h.assertTrue(Armour.buy(p, Slot.CHEST, RUNE_KNIGHT), "Pay for one piece in town");
             h.assertFalse(Armour.buy(p, Slot.CHEST, RUNE_KNIGHT), "A retry does not charge again");
-            h.assertTrue(data.jewel() == 14_000, "Charged exactly 6,000 Jewel");
+            h.assertTrue(data.jewel() == 9_000, "Charged exactly 21,000 Jewel");
             h.assertTrue(Armour.equip(p, Slot.CHEST, RUNE_KNIGHT), "The bought piece can be equipped");
             h.assertTrue(data.bind(School.GUNS_MAGIC, 0), "Eligible school for the boss weapon");
             Armour.rewardBoss(p, "fairy_hunter");

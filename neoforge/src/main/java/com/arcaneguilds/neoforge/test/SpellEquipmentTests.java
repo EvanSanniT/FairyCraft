@@ -52,24 +52,28 @@ public final class SpellEquipmentTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "spell-equipment", timeoutTicks = 140)
+    @GameTest(template = "empty", batch = "spell-equipment", timeoutTicks = 160)
     public static void requipRequiresRightArmourThroughRelease(GameTestHelper h) {
         var mage = mage(h, School.SWORD_MAGIC);
         var spell = move("armor_black_wing_moon_flash");
         var data = Casting.state(mage);
-        grant(h, mage, "armor_black_wing");
+        // Unowned armour cannot be cast even while wearing another owned armour.
         grant(h, mage, "armor_adamantine");
         Casting.setDrawnItem(mage, "arcaneguilds:armor_adamantine");
         Casting.castPoolForTest(mage, spell);
         h.runAfterDelay(spell.windupTicks() + 8, () -> {
-            h.assertTrue(data.readyAt(spell) == 0, "Other armour cannot start Moon Flash");
-            Casting.setDrawnItem(mage, spell.form());
+            h.assertTrue(data.readyAt(spell) == 0, "Unowned Black Wing cannot start Moon Flash");
+            grant(h, mage, "armor_black_wing");
             Casting.castPoolForTest(mage, spell);
-            // Change only equipment, so the release guard is tested independently of G cancelling the tell.
-            Casting.setDrawnItem(mage, "");
+            // Dec 24 rule: owning the armour lets its spell flash it on mid-fight from another armour.
+            h.assertTrue("arcaneguilds:armor_black_wing".equals(com.arcaneguilds.magic.Armour.look(mage)),
+                    "Casting Moon Flash flashes Black Wing onto the mage");
+            // Losing ownership during wind-up must still prevent the commit.
+            ArsenalRules.remove(data, "arcaneguilds:armor_black_wing");
             h.runAfterDelay(spell.windupTicks() + 8, () -> {
-                h.assertTrue(data.readyAt(spell) == 0, "Sheathing during wind-up prevents the commit");
-                Casting.input(mage, "item");
+                h.assertTrue(data.readyAt(spell) == 0, "Losing ownership during wind-up prevents the commit");
+                grant(h, mage, "armor_black_wing");
+                Casting.setDrawnItem(mage, "arcaneguilds:armor_adamantine");
                 SpellPlaytest.cast(mage, spell);
                 finish(h, mage, spell);
             });
@@ -100,14 +104,13 @@ public final class SpellEquipmentTests {
         var mage = mage(h, School.CELESTIAL_SPIRIT);
         var spell = move("sagittarius_arrow_barrage");
         var data = Casting.state(mage);
-        grant(h, mage, "key_sagittarius");
         grant(h, mage, "key_leo");
         Casting.setDrawnItem(mage, "arcaneguilds:key_leo");
         Casting.castPoolForTest(mage, spell);
         h.runAfterDelay(spell.windupTicks() + 8, () -> {
-            h.assertTrue(data.readyAt(spell) == 0, "Leo's drawn key cannot cast Sagittarius's barrage");
-            Casting.setDrawnItem(mage, "");
-            Casting.input(mage, "item");
+            h.assertTrue(data.readyAt(spell) == 0, "Without Sagittarius's key, Leo cannot cast Sagittarius's barrage");
+            grant(h, mage, "key_sagittarius");
+            // Dec 24 rule: once owned, Sagittarius's key can quick-draw even while Leo is drawn.
             SpellPlaytest.cast(mage, spell);
             finish(h, mage, spell);
         });

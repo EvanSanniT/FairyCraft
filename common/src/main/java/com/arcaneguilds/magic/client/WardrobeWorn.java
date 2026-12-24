@@ -83,9 +83,10 @@ public final class WardrobeWorn {
                        PlayerModel<AbstractClientPlayer> parent) {
         Wardrobe.Look look = WardrobeClient.look(player.getId());
         if (look == null) return;
+        boolean undressed = ShowPieceFx.undressed(player.getId());
 
         // 1. Outfit (chunky 3D coat/tunic/vestments)
-        if (look.outfit() != null && !look.outfit().isBlank()) {
+        if (!undressed && look.outfit() != null && !look.outfit().isBlank()) {
             int[][] cubes = WardrobeModels.OUTFITS.get(look.outfit());
             if (cubes != null) {
                 ModelPart root = OUTFIT_MODELS.computeIfAbsent(look.outfit(), k -> buildModel(cubes));
@@ -96,7 +97,7 @@ public final class WardrobeWorn {
         }
 
         // 2. Cape (chunky 3D shoulder cloak & tail flaps)
-        boolean wearingCape = look.cape() != null && !look.cape().isBlank();
+        boolean wearingCape = !undressed && look.cape() != null && !look.cape().isBlank();
         if (wearingCape) {
             int[][] cubes = WardrobeModels.CAPES.get(look.cape());
             if (cubes != null) {
@@ -111,6 +112,9 @@ public final class WardrobeWorn {
                 root.render(stack, buf, light, OverlayTexture.NO_OVERLAY);
             }
         }
+
+        // Items from the show: their own models, and the accessories
+        ShowPieceWorn.render(stack, buffers, light, player, parent, look);
 
         // 3. Guild Mark (tinted original crest quad on the selected body zone)
         renderMark(stack, buffers, light, parent, look, wearingCape);

@@ -50,11 +50,71 @@ public final class Armour {
 
     public record Totals(int defense, double toughness, Bonus bonus) {}
 
+    /** Ticks an armour or weapon called for one spell stays on after the cast (Evan, Dec 24: like the show). */
+    public static final int FLASH_TICKS = 50;
+    private record Flash(String item, long until) {}
+    private static final java.util.Map<ServerPlayer, Flash> FLASH = new java.util.WeakHashMap<>();
+
+    /** Armour spells of the pool that name their armour without belonging to its item. */
+    private static String armourOf(MoveDef m) {
+        String id = m.id().substring(m.id().indexOf(':') + 1);
+        if (id.startsWith("heavens_wheel_")) return "arcaneguilds:armor_heavens_wheel";
+        if (id.startsWith("black_wing_")) return "arcaneguilds:armor_black_wing";
+        return ItemKits.isItemSpell(m) ? m.form() : "";
+    }
+
+    /**
+     * Requip as Erza fights: a spell calls its own armour. It is on from the first moment of the cast until a little
+     * after, protecting and strengthening like a drawn one if the mage owns it, and then the last one returns.
+     */
+    public static void flash(ServerPlayer p, MoveDef m, int windup) {
+        if (!m.school().equals(School.SWORD_MAGIC.id)) return;
+        String item = armourOf(m);
+        if (!MagicKits.armour().requip().containsKey(item) || item.equals(Casting.drawnItem(p))) return;
+        FLASH.put(p, new Flash(item, p.serverLevel().getGameTime() + windup + FLASH_TICKS));
+        syncAttributes(p);
+    }
+
+    static void tickFlash(ServerPlayer p) {
+        var f = FLASH.get(p);
+        if (f == null || p.serverLevel().getGameTime() < f.until && p.isAlive()) return;
+        FLASH.remove(p);
+        syncAttributes(p);
+    }
+
+    /** Swapping by hand always wins over the armour of a running spell. */
+    static void endFlash(ServerPlayer p) {
+        FLASH.remove(p);
+    }
+
+    /**
+     * What the mage holds or wears right now: the armour of the running spell if they own it, else the drawn item. A
+     * pool spell can show an armour the mage doesn't own; the one they really wear keeps protecting them then.
+     */
+    static String held(ServerPlayer p) {
+        String flashed = flashed(p);
+        return !flashed.isEmpty() && PlayerStore.INSTANCE.magic(p).collection().arsenal().contains(flashed)
+                ? flashed : Casting.drawnItem(p);
+    }
+
+    private static String flashed(ServerPlayer p) {
+        var f = FLASH.get(p);
+        return f != null && p.serverLevel().getGameTime() < f.until ? f.item : "";
+    }
+
+    /** The Requip look everyone sees, which a pool spell may show before the mage owns that armour. */
+    public static String look(ServerPlayer p) {
+        String flashed = p.isSpectator() ? "" : flashed(p);
+        if (!flashed.isEmpty()) return flashed;
+        var set = requipped(p);
+        return set == null ? "" : set.id();
+    }
+
     public static RequipSet requipped(ServerPlayer player) {
         if (PracticeArena.active(player) || player.isSpectator()) return null;
         var magic = PlayerStore.INSTANCE.magic(player);
         if (magic.school != School.SWORD_MAGIC || !ServerSettings.schoolEnabled(magic.school)) return null;
-        String id = Casting.drawnItem(player);
+        String id = held(player);
         if (id.isEmpty() || !magic.collection().arsenal().contains(id)) return null;
         var school = MagicKits.active().schools().get(magic.schoolId());
         return school == null || school.arsenalEntry(id) == null ? null : MagicKits.armour().requip().get(id);
@@ -172,7 +232,7 @@ public final class Armour {
         var set = MagicKits.armour().town().get(id);
         var saved = saved(player);
         if (set == null || !set.shop() || rating(player) < set.rating() || holds(player, slot, id)) return false;
-        if (!Jewels.charge(player, set.price() / 4, "FairyCraft: town armour")) return false;
+        if (!Jewels.charge(player, set.price(slot), "FairyCraft: town armour")) return false;
         handOut(player, saved, slot, id);
         store(player, saved);
         return true;
@@ -356,7 +416,7 @@ public final class Armour {
                 if (set.rarity() != null) offer.putString("rarity", set.rarity().name());
                 offer.putString("id", set.id());
                 offer.putInt("rating", set.rating());
-                offer.putInt("price", set.price() / 4);
+                offer.putInt("price", set.price(slot));
                 offer.putBoolean("owned", holds(player, slot, set.id()) || set.id().equals(DEFAULT_SET));
                 putPiece(offer, set.piece(slot));
                 list.add(offer);
@@ -404,7 +464,7 @@ public final class Armour {
                 sea ? .65 : 0, AttributeModifier.Operation.ADD_VALUE);
         attribute(player.getAttribute(Attributes.MOVEMENT_SPEED), "requip_armour_speed",
                 speedBonus(player), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        String nextId = set == null ? "" : set.id();
+        String nextId = look(player);
         String prevId = LAST_REQUIP.put(player, nextId);
         if (!nextId.equals(prevId == null ? "" : prevId)) {
             ModNetwork.broadcastRank(player, false);

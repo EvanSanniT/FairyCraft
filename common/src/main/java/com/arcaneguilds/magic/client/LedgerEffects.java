@@ -275,6 +275,7 @@ public final class LedgerEffects {
             TravelFx.clear();
             WeaponFx.clear();
             RequipFx.clear();
+            ShowPieceFx.clear();
             EatFx.clear();
             ReactionFx.clear();
             world = level;
@@ -375,6 +376,7 @@ public final class LedgerEffects {
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
         PrestigeMotes.tick(mc, now);
+        ShowPieceFx.tick(mc, now);
         SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
         MagicFx.tick(mc);
@@ -552,6 +554,7 @@ public final class LedgerEffects {
 
         Vec3 a = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
         Vec3 b = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w"));
+        a = CompanionFx.cameo(m, phase, owner, a, b, n.getInt("ticks"), level.getGameTime() - aged);
         var t = new Track(
                 m,
                 phase,
@@ -765,10 +768,10 @@ public final class LedgerEffects {
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
+                && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && TeacherFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -980,6 +983,7 @@ public final class LedgerEffects {
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
+        ShowPieceFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {
             Entity owner = level.getEntity(entry.getKey());
             if (owner == null || owner.isInvisible() || ownFirstPerson(owner)) continue;
@@ -1002,6 +1006,7 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         long crowdBuilt = crowd == null ? 0 : System.nanoTime();
+        SpiritFx.flush();
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx

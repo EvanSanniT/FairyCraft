@@ -161,7 +161,7 @@ public final class QuestFoeAi {
 
     private static int specialInterval(Mob mob) {
         int every = SPECIAL_EVERY;
-        if (StoryBattles.contains(mob)) every = StoryFights.active().specialEvery(
+        if (StoryFights.tuned(mob)) every = StoryFights.active().specialEvery(
                 QuestCatalog.Role.valueOf(PlayerStore.INSTANCE.extra(mob).getString(FOE_ROLE)), mob.getHealth() / mob.getMaxHealth());
         int rematch = PlayerStore.INSTANCE.extra(mob).getInt(StoryBattles.FOE_REMATCH);
         if (rematch <= 0) return every;

@@ -80,6 +80,11 @@ final class PowerUpAura {
                 quad(pose, glow, false, at, size, frame, tint, pulse * (1 + flare));
                 quad(pose, glow, false, at, size * .78f, frame + 5, 0xE9FBFF, pulse * .6f * (1 + flare));
             }
+            case "arcaneguilds:star_dress" -> {
+                // Starlight: a soft gold glow with the sign's colour, quiet enough to see the outfit.
+                quad(pose, glow, false, at, size * .95f, frame, tint, pulse * .4f * (1 + 2 * flare));
+                quad(pose, glow, false, at, size * .7f, frame + 3, 0xFFE9A0, pulse * .3f * (1 + 2 * flare));
+            }
             default -> {
                 // Dragon Force and the dual modes: the element's colour with a white-hot heart.
                 quad(pose, glow, false, at, size, frame, tint, pulse * (1 + flare));

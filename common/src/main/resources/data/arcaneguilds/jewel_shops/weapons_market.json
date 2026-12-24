@@ -1,0 +1,2103 @@
+{
+  "title": "Weapons Market",
+  "entries": [
+    {
+      "item": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "price": 2000
+    },
+    {
+      "item": {
+        "id": "minecraft:iron_axe",
+        "count": 1
+      },
+      "price": 2000
+    },
+    {
+      "item": {
+        "id": "minecraft:bow",
+        "count": 1
+      },
+      "price": 1000
+    },
+    {
+      "item": {
+        "id": "minecraft:arrow",
+        "count": 16
+      },
+      "price": 600
+    },
+    {
+      "item": {
+        "id": "minecraft:crossbow",
+        "count": 1
+      },
+      "price": 2000
+    },
+    {
+      "item": {
+        "id": "minecraft:spectral_arrow",
+        "count": 8
+      },
+      "price": 900
+    },
+    {
+      "item": {
+        "id": "minecraft:diamond_sword",
+        "count": 1
+      },
+      "price": 8000
+    },
+    {
+      "item": {
+        "id": "minecraft:diamond_axe",
+        "count": 1
+      },
+      "price": 8000
+    },
+    {
+      "item": {
+        "id": "minecraft:trident",
+        "count": 1
+      },
+      "price": 10000
+    },
+    {
+      "item": {
+        "id": "minecraft:diamond_sword",
+        "count": 1,
+        "components": {
+          "minecraft:custom_name": "{\"text\":\"Archenemy\",\"color\":\"dark_purple\",\"italic\":false}",
+          "minecraft:lore": [
+            "{\"text\":\"Kagura keeps it sheathed\",\"color\":\"gray\",\"italic\":false}"
+          ],
+          "minecraft:enchantments": {
+            "levels": {
+              "minecraft:sharpness": 3,
+              "minecraft:unbreaking": 2
+            }
+          }
+        }
+      },
+      "price": 20000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:hargeon_port_leathers"
+          }
+        }
+      },
+      "price": 6000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:hargeon_port_leathers"
+          }
+        }
+      },
+      "price": 10500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:hargeon_port_leathers"
+          }
+        }
+      },
+      "price": 9000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:hargeon_port_leathers"
+          }
+        }
+      },
+      "price": 4500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_armour"
+          }
+        }
+      },
+      "price": 12000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_armour"
+          }
+        }
+      },
+      "price": 21000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_armour"
+          }
+        }
+      },
+      "price": 18000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_armour"
+          }
+        }
+      },
+      "price": 9000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:onibus_travellers_coat"
+          }
+        }
+      },
+      "price": 10000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:onibus_travellers_coat"
+          }
+        }
+      },
+      "price": 17500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:onibus_travellers_coat"
+          }
+        }
+      },
+      "price": 15000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:onibus_travellers_coat"
+          }
+        }
+      },
+      "price": 7500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:clover_town_mage_garb"
+          }
+        }
+      },
+      "price": 22000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:clover_town_mage_garb"
+          }
+        }
+      },
+      "price": 38500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:clover_town_mage_garb"
+          }
+        }
+      },
+      "price": 33000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:clover_town_mage_garb"
+          }
+        }
+      },
+      "price": 16500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:phantom_lord_gear"
+          }
+        }
+      },
+      "price": 22000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:phantom_lord_gear"
+          }
+        }
+      },
+      "price": 38500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:phantom_lord_gear"
+          }
+        }
+      },
+      "price": 33000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:phantom_lord_gear"
+          }
+        }
+      },
+      "price": 16500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lamia_scale_coat"
+          }
+        }
+      },
+      "price": 30000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lamia_scale_coat"
+          }
+        }
+      },
+      "price": 52500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lamia_scale_coat"
+          }
+        }
+      },
+      "price": 45000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lamia_scale_coat"
+          }
+        }
+      },
+      "price": 22500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:council_robes"
+          }
+        }
+      },
+      "price": 26000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:council_robes"
+          }
+        }
+      },
+      "price": 45500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:council_robes"
+          }
+        }
+      },
+      "price": 39000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:council_robes"
+          }
+        }
+      },
+      "price": 19500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:blue_pegasus_suit"
+          }
+        }
+      },
+      "price": 70000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:blue_pegasus_suit"
+          }
+        }
+      },
+      "price": 122500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:blue_pegasus_suit"
+          }
+        }
+      },
+      "price": 105000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:blue_pegasus_suit"
+          }
+        }
+      },
+      "price": 52500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_captains_plate"
+          }
+        }
+      },
+      "price": 184000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_captains_plate"
+          }
+        }
+      },
+      "price": 322000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_captains_plate"
+          }
+        }
+      },
+      "price": 276000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:rune_knight_captains_plate"
+          }
+        }
+      },
+      "price": 138000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:galuna_moonstone_mail"
+          }
+        }
+      },
+      "price": 456000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:galuna_moonstone_mail"
+          }
+        }
+      },
+      "price": 798000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:galuna_moonstone_mail"
+          }
+        }
+      },
+      "price": 684000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:galuna_moonstone_mail"
+          }
+        }
+      },
+      "price": 342000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:fiore_wanderers_cloak"
+          }
+        }
+      },
+      "price": 24000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:fiore_wanderers_cloak"
+          }
+        }
+      },
+      "price": 42000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:fiore_wanderers_cloak"
+          }
+        }
+      },
+      "price": 36000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:fiore_wanderers_cloak"
+          }
+        }
+      },
+      "price": 18000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:mermaid_heel_kimono"
+          }
+        }
+      },
+      "price": 48000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:mermaid_heel_kimono"
+          }
+        }
+      },
+      "price": 84000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:mermaid_heel_kimono"
+          }
+        }
+      },
+      "price": 72000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:mermaid_heel_kimono"
+          }
+        }
+      },
+      "price": 36000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:allied_forces_gear"
+          }
+        }
+      },
+      "price": 36000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:allied_forces_gear"
+          }
+        }
+      },
+      "price": 63000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:allied_forces_gear"
+          }
+        }
+      },
+      "price": 54000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:allied_forces_gear"
+          }
+        }
+      },
+      "price": 27000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:quatro_cerberus_vest"
+          }
+        }
+      },
+      "price": 110000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:quatro_cerberus_vest"
+          }
+        }
+      },
+      "price": 192500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:quatro_cerberus_vest"
+          }
+        }
+      },
+      "price": 165000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:quatro_cerberus_vest"
+          }
+        }
+      },
+      "price": 82500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lacrima_crystal_plate"
+          }
+        }
+      },
+      "price": 294000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lacrima_crystal_plate"
+          }
+        }
+      },
+      "price": 514500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lacrima_crystal_plate"
+          }
+        }
+      },
+      "price": 441000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:lacrima_crystal_plate"
+          }
+        }
+      },
+      "price": 220500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:era_council_warden_plate"
+          }
+        }
+      },
+      "price": 730000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:era_council_warden_plate"
+          }
+        }
+      },
+      "price": 1277500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:era_council_warden_plate"
+          }
+        }
+      },
+      "price": 1095000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:era_council_warden_plate"
+          }
+        }
+      },
+      "price": 547500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:royal_army_plate"
+          }
+        }
+      },
+      "price": 50000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:royal_army_plate"
+          }
+        }
+      },
+      "price": 87500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:royal_army_plate"
+          }
+        }
+      },
+      "price": 75000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:royal_army_plate"
+          }
+        }
+      },
+      "price": 37500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_watch_leathers"
+          }
+        }
+      },
+      "price": 36000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_watch_leathers"
+          }
+        }
+      },
+      "price": 63000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_watch_leathers"
+          }
+        }
+      },
+      "price": 54000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_watch_leathers"
+          }
+        }
+      },
+      "price": 27000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_royal_guard_armour"
+          }
+        }
+      },
+      "price": 72000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_royal_guard_armour"
+          }
+        }
+      },
+      "price": 126000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_royal_guard_armour"
+          }
+        }
+      },
+      "price": 108000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crocus_royal_guard_armour"
+          }
+        }
+      },
+      "price": 54000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:raven_tail_cloak"
+          }
+        }
+      },
+      "price": 152000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:raven_tail_cloak"
+          }
+        }
+      },
+      "price": 266000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:raven_tail_cloak"
+          }
+        }
+      },
+      "price": 228000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:raven_tail_cloak"
+          }
+        }
+      },
+      "price": 114000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:grimoire_heart_robes"
+          }
+        }
+      },
+      "price": 58000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:grimoire_heart_robes"
+          }
+        }
+      },
+      "price": 101500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:grimoire_heart_robes"
+          }
+        }
+      },
+      "price": 87000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:grimoire_heart_robes"
+          }
+        }
+      },
+      "price": 43500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:ethernano_woven_robe"
+          }
+        }
+      },
+      "price": 384000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:ethernano_woven_robe"
+          }
+        }
+      },
+      "price": 672000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:ethernano_woven_robe"
+          }
+        }
+      },
+      "price": 576000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:ethernano_woven_robe"
+          }
+        }
+      },
+      "price": 288000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_palace_regalia"
+          }
+        }
+      },
+      "price": 914000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_palace_regalia"
+          }
+        }
+      },
+      "price": 1599500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_palace_regalia"
+          }
+        }
+      },
+      "price": 1371000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_palace_regalia"
+          }
+        }
+      },
+      "price": 685500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bosco_mercenary_gear"
+          }
+        }
+      },
+      "price": 44000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bosco_mercenary_gear"
+          }
+        }
+      },
+      "price": 77000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bosco_mercenary_gear"
+          }
+        }
+      },
+      "price": 66000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bosco_mercenary_gear"
+          }
+        }
+      },
+      "price": 33000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crime_sorciere_mantle"
+          }
+        }
+      },
+      "price": 166000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crime_sorciere_mantle"
+          }
+        }
+      },
+      "price": 290500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crime_sorciere_mantle"
+          }
+        }
+      },
+      "price": 249000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:crime_sorciere_mantle"
+          }
+        }
+      },
+      "price": 124500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tenrou_pilgrims_robe"
+          }
+        }
+      },
+      "price": 88000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tenrou_pilgrims_robe"
+          }
+        }
+      },
+      "price": 154000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tenrou_pilgrims_robe"
+          }
+        }
+      },
+      "price": 132000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tenrou_pilgrims_robe"
+          }
+        }
+      },
+      "price": 66000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:twilight_ogre_leathers"
+          }
+        }
+      },
+      "price": 64000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:twilight_ogre_leathers"
+          }
+        }
+      },
+      "price": 112000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:twilight_ogre_leathers"
+          }
+        }
+      },
+      "price": 96000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:twilight_ogre_leathers"
+          }
+        }
+      },
+      "price": 48000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_bone_mail"
+          }
+        }
+      },
+      "price": 418000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_bone_mail"
+          }
+        }
+      },
+      "price": 731500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_bone_mail"
+          }
+        }
+      },
+      "price": 627000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_bone_mail"
+          }
+        }
+      },
+      "price": 313500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:magic_council_ethernano_plate"
+          }
+        }
+      },
+      "price": 1022000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:magic_council_ethernano_plate"
+          }
+        }
+      },
+      "price": 1788500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:magic_council_ethernano_plate"
+          }
+        }
+      },
+      "price": 1533000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:magic_council_ethernano_plate"
+          }
+        }
+      },
+      "price": 766500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sabertooth_uniform"
+          }
+        }
+      },
+      "price": 66000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sabertooth_uniform"
+          }
+        }
+      },
+      "price": 115500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sabertooth_uniform"
+          }
+        }
+      },
+      "price": 99000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sabertooth_uniform"
+          }
+        }
+      },
+      "price": 49500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:caracole_isle_divers_suit"
+          }
+        }
+      },
+      "price": 50000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:caracole_isle_divers_suit"
+          }
+        }
+      },
+      "price": 87500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:caracole_isle_divers_suit"
+          }
+        }
+      },
+      "price": 75000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:caracole_isle_divers_suit"
+          }
+        }
+      },
+      "price": 37500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:pergrande_knight_plate"
+          }
+        }
+      },
+      "price": 96000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:pergrande_knight_plate"
+          }
+        }
+      },
+      "price": 168000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:pergrande_knight_plate"
+          }
+        }
+      },
+      "price": 144000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:pergrande_knight_plate"
+          }
+        }
+      },
+      "price": 72000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:seven_kin_battle_garb"
+          }
+        }
+      },
+      "price": 200000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:seven_kin_battle_garb"
+          }
+        }
+      },
+      "price": 350000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:seven_kin_battle_garb"
+          }
+        }
+      },
+      "price": 300000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:seven_kin_battle_garb"
+          }
+        }
+      },
+      "price": 150000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_village_giant_furs"
+          }
+        }
+      },
+      "price": 76000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_village_giant_furs"
+          }
+        }
+      },
+      "price": 133000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_village_giant_furs"
+          }
+        }
+      },
+      "price": 114000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:sun_village_giant_furs"
+          }
+        }
+      },
+      "price": 57000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:etherious_hide_armour"
+          }
+        }
+      },
+      "price": 492000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:etherious_hide_armour"
+          }
+        }
+      },
+      "price": 861000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:etherious_hide_armour"
+          }
+        }
+      },
+      "price": 738000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:etherious_hide_armour"
+          }
+        }
+      },
+      "price": 369000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:abyss_palace_relic_mail"
+          }
+        }
+      },
+      "price": 1190000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:abyss_palace_relic_mail"
+          }
+        }
+      },
+      "price": 2082500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:abyss_palace_relic_mail"
+          }
+        }
+      },
+      "price": 1785000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:abyss_palace_relic_mail"
+          }
+        }
+      },
+      "price": 892500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bellwake_dockhand_coat"
+          }
+        }
+      },
+      "price": 58000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bellwake_dockhand_coat"
+          }
+        }
+      },
+      "price": 101500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bellwake_dockhand_coat"
+          }
+        }
+      },
+      "price": 87000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:bellwake_dockhand_coat"
+          }
+        }
+      },
+      "price": 43500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:worth_woodsea_ranger_garb"
+          }
+        }
+      },
+      "price": 108000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:worth_woodsea_ranger_garb"
+          }
+        }
+      },
+      "price": 189000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:worth_woodsea_ranger_garb"
+          }
+        }
+      },
+      "price": 162000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:worth_woodsea_ranger_garb"
+          }
+        }
+      },
+      "price": 81000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tartaros_gear"
+          }
+        }
+      },
+      "price": 80000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tartaros_gear"
+          }
+        }
+      },
+      "price": 140000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tartaros_gear"
+          }
+        }
+      },
+      "price": 120000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:tartaros_gear"
+          }
+        }
+      },
+      "price": 60000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_scale_mail"
+          }
+        }
+      },
+      "price": 218000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_scale_mail"
+          }
+        }
+      },
+      "price": 381500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_scale_mail"
+          }
+        }
+      },
+      "price": 327000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:dragon_scale_mail"
+          }
+        }
+      },
+      "price": 163500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:face_lacrima_plate"
+          }
+        }
+      },
+      "price": 520000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:face_lacrima_plate"
+          }
+        }
+      },
+      "price": 910000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:face_lacrima_plate"
+          }
+        }
+      },
+      "price": 780000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:face_lacrima_plate"
+          }
+        }
+      },
+      "price": 390000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_head",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:black_dragon_scale_mail"
+          }
+        }
+      },
+      "price": 1230000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_chest",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:black_dragon_scale_mail"
+          }
+        }
+      },
+      "price": 2152500
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_legs",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:black_dragon_scale_mail"
+          }
+        }
+      },
+      "price": 1845000
+    },
+    {
+      "item": {
+        "id": "arcaneguilds:fairy_armour_feet",
+        "count": 1,
+        "components": {
+          "minecraft:custom_data": {
+            "set": "arcaneguilds:black_dragon_scale_mail"
+          }
+        }
+      },
+      "price": 922500
+    }
+  ]
+}

@@ -107,16 +107,20 @@ final class WardrobeTab {
 
         if (section == Section.ALL || section == Section.CAPES) {
             Runnable clearCape = look.cape().isEmpty() ? null : () -> WardrobeClient.equip("clear:cape");
-            drawCategoryHeader(g, font, left, cy, room, "Capes (12)", accent, clearCape, clicks);
+            drawCategoryHeader(g, font, left, cy, room, "Capes", accent, clearCape, clicks);
             drawTileGrid(g, font, left, cy, room, listTop, listBottom, mx, my, accent, prestige,
                     Wardrobe.byCategory(Category.CAPE), look.cape(), tip, clicks);
         }
 
         if (section == Section.ALL || section == Section.OUTFITS) {
             Runnable clearOutfit = look.outfit().isEmpty() ? null : () -> WardrobeClient.equip("clear:outfit");
-            drawCategoryHeader(g, font, left, cy, room, "Outfits (12)", accent, clearOutfit, clicks);
+            drawCategoryHeader(g, font, left, cy, room, "Outfits", accent, clearOutfit, clicks);
             drawTileGrid(g, font, left, cy, room, listTop, listBottom, mx, my, accent, prestige,
                     Wardrobe.byCategory(Category.OUTFIT), look.outfit(), tip, clicks);
+            Runnable clearAccessory = look.accessory().isEmpty() ? null : () -> WardrobeClient.equip("clear:accessory");
+            drawCategoryHeader(g, font, left, cy, room, "Accessories", accent, clearAccessory, clicks);
+            drawTileGrid(g, font, left, cy, room, listTop, listBottom, mx, my, accent, prestige,
+                    Wardrobe.byCategory(Category.ACCESSORY), look.accessory(), tip, clicks);
         }
 
         if (section == Section.ALL || section == Section.TINTS) {
@@ -150,6 +154,7 @@ final class WardrobeTab {
         }
         if (sec == Section.ALL || sec == Section.OUTFITS) {
             h += 16 + gridHeight(Wardrobe.byCategory(Category.OUTFIT).size(), room);
+            h += 16 + gridHeight(Wardrobe.byCategory(Category.ACCESSORY).size(), room);
         }
         if (sec == Section.ALL || sec == Section.TINTS) {
             h += 16 + gridHeight(Wardrobe.byCategory(Category.AURA_COLOUR).size(), room);
@@ -218,7 +223,8 @@ final class WardrobeTab {
             if (hover) {
                 String status = equipped ? "Equipped" : unlocked ? "Click to equip"
                         : (e.minPrestige() > prestige ? "Requires Prestige III · " : "Locked · ") + e.sourceHint();
-                tip[0] = Component.literal(e.title() + "\n" + status);
+                String effect = Component.translatableWithFallback(e.translationKey() + ".effect", "").getString();
+                tip[0] = Component.literal(e.title() + "\n" + (effect.isEmpty() ? "" : effect + "\n") + status);
             }
             if (unlocked) {
                 clicks.add(sx, sy, actualW, rowH, () -> WardrobeClient.equip(e.id()));

@@ -347,7 +347,10 @@ def school_pages(site):
                     "heading to sort.</p>" + rows)
         if s.get("arsenal"):
             order = sorted(s["arsenal"], key=lambda a: (RARITIES.index(a["rarity"]), a["title"]))
-            body.append("<h2>Arsenal</h2>" + table(["Item", "Rarity"], [
+            note = "<p>Owned weapon, armour, card and key spells can sit on any bar and be called mid-fight. Click an item on the Arsenal shelf to upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels; upgrades are off in fair duels.</p>"
+            if i == "celestial_spirit":
+                note += "<p>From Prestige III, holding a Zodiac gold key together with its Zodiac Isle star mark unlocks that sign's Star Dress on V. Two spirits out together also perform team attacks (such as Wool Typhoon and Sandstorm Axe Aldebaran).</p>"
+            body.append("<h2>Arsenal</h2>" + note + table(["Item", "Rarity"], [
                 [esc(a["title"]), f'<span class="r {a["rarity"]}">{a["rarity"].capitalize()}</span>'] for a in order],
                 "pair"))
         ident = "school-" + slug(i)
