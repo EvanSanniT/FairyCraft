@@ -40,7 +40,8 @@ final class WeaponFx {
         var kind = Kind.parse(tag.getString("kind"));
         int tint = tag.getInt("tint") & 0xFFFFFF;
         if (phase.equals("weapon_draw")) {
-            DRAWN.put(owner, new Look(kind, tint, time + 55));
+            int ticks = tag.contains("ticks") ? Math.max(1, tag.getInt("ticks")) : 55;
+            DRAWN.put(owner, new Look(kind, tint, time + ticks));
             return;
         }
         var a = new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));

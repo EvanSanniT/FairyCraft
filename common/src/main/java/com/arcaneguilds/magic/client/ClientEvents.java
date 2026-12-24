@@ -232,7 +232,10 @@ public final class ClientEvents {
         dev.architectury.registry.ReloadListenerRegistry.register(
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
-                        manager -> com.arcaneguilds.magic.client.fx.FxModels.clear());
+                        manager -> {
+                            com.arcaneguilds.magic.client.fx.FxModels.clear();
+                            VoxelModel.reload();
+                        });
         // The ice wall's solid columns are invisible: the client draws the ice from the guard message.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ICE_WALL,

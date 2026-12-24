@@ -1341,6 +1341,7 @@ public final class Casting {
         if (tethered != null) target = tethered;
         pending.put(p, new Tell(m, now(p), windup, d.revision, target, pre.floor()));
         Armour.flash(p, m, windup);
+        WeaponArts.quickDrawEffect(p, m, windup + Armour.FLASH_TICKS);
         fx(p, m, "tell", eye,
                 target != null ? body(target)
                         : pre.floor() != null ? pre.floor() : eye.add(p.getLookAngle()),
@@ -3202,9 +3203,10 @@ public final class Casting {
             if (technique.equals("lesson")) {
                 if (aura.rememberedDamage == null) {
                     aura.rememberedDamage = source.getMsgId();
-                    return amount;
+                    return finishGuard(p, source, amount);
                 }
-                if (!aura.rememberedDamage.equals(source.getMsgId()) || aura.triggered) return amount;
+                if (!aura.rememberedDamage.equals(source.getMsgId()) || aura.triggered)
+                    return finishGuard(p, source, amount);
                 if (fresh) aura.triggered = true;
             }
             if (fresh && ranged && technique.equals("eclipse_glass") && !aura.triggered) {
@@ -3272,6 +3274,10 @@ public final class Casting {
                     fx(p, f.move, "clash", body(p), body(attacker), 1, 1);
             }
         }
+        return finishGuard(p, source, amount);
+    }
+
+    private static float finishGuard(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
         return amount * (1 + PowerUps.mods(p).damageTaken())
                 * ItemUpgrades.taken(p, source.getEntity() instanceof ServerPlayer);
     }

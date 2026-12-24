@@ -1602,6 +1602,7 @@ public final class PlayerMenuScreen extends Screen {
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::kind)
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::title));
         Component tip = null;
+        String hoverKey = "";
         int max = com.arcaneguilds.magic.ArsenalRules.MAX;
         int size = compact ? 18 : 22, gap = 4;
         int perRow = Math.max(1, Math.min(8, (room + gap) / (size + gap)));
@@ -1617,11 +1618,14 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
                 var icon = shelfIcon(e);
-                if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
+                if (RequipModels.has(e.id()))
+                    g.blit(RequipWorn.guiIcon(e.id()), sx + 2, sy + 2, size - 4, size - 4, 0, 0, 24, 24, 24, 24);
+                else if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
                 else {
                     String initials = initials(e.title());
                     g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
                 }
+                if (hover && e.id().contains(":key_")) hoverKey = e.id();
                 // Step 2.14: an item with spells says which, and how to draw it.
                 var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
@@ -1697,8 +1701,15 @@ public final class PlayerMenuScreen extends Screen {
             if (RequipModels.has(itemId)) drawnReq = itemId;
             else if (RequipModels.has(armReq)) drawnReq = armReq;
         }
-        int textRoom = drawnReq.isEmpty() ? room : Math.max(80, room - 64);
-        if (!drawnReq.isEmpty()) {
+        int textRoom = (drawnReq.isEmpty() && hoverKey.isEmpty()) ? room : Math.max(80, room - 64);
+        if (!hoverKey.isEmpty()) {
+            int pw = 56, ph = Math.min(48, Math.max(32, bottom - cy + 8));
+            int px0 = left + room - pw, py0 = Math.max(top2, Math.min(cy - 8, bottom - ph - 3));
+            g.fill(px0, py0, left + room, py0 + ph, FRAME);
+            g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + ph - 1, ROW);
+            RequipWorn.renderSpiritPreview(g, px0, py0, left + room, py0 + ph,
+                    com.arcaneguilds.magic.SpiritCompanion.spirit(hoverKey));
+        } else if (!drawnReq.isEmpty()) {
             int pw = 56, ph = Math.min(48, Math.max(32, bottom - cy + 8));
             int px0 = left + room - pw, py0 = Math.max(top2, Math.min(cy - 8, bottom - ph - 3));
             g.fill(px0, py0, left + room, py0 + ph, FRAME);
