@@ -51,7 +51,8 @@
     "rematch_hard_damage": 25,
     "rematch_nightmare_health": 100,
     "rematch_nightmare_damage": 50,
-    "requests_up": 24,
+    "requests_up": 30,
+    "request_minutes": 8,
     "cup_min": 4,
     "cup_max": 16
   },
@@ -390,7 +391,8 @@
           "title": "How quests work",
           "lines": [
             "Talk to people with a ! over their head. Most of them live in the Quest Village: `/warp quests`. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
-            "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first."
+            "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first.",
+            "After the first story chapter, bosses are a little stronger than a mage at the quest's rating. If one beats you, gain some levels, upgrade your gear or bring friends, and try again."
           ],
           "commands": [
             {"label": "My quest", "command": "/quests"}
@@ -425,8 +427,17 @@
             "- Side stories are short tales with their own people: a lighthouse that won't go out, a library that eats readers and more.",
             "- Hidden people are out in the world with no mark over their head. They teach things nobody else does.",
             "- The Guild Job Board has work for every rank.",
-            "- Requests never run out: {fact:requests_up} are up at once and a fresh one goes up about every 10 minutes, from chores to giants, duels, ruins and treasure hunts. Now and then a rare one pays more. Get them from the Job Board Clerk in the Quest Village or your guild's Quest Board. Take one and it's yours, even after its note comes down.",
+            "- Requests never run out: {fact:requests_up} are up at once and a fresh one goes up about every {fact:request_minutes} minutes, from chores to giants, duels, ruins and treasure hunts. Now and then a rare one pays more. Get them from the Job Board Clerk in the Quest Village or your guild's Quest Board. Take one and it's yours, even after its note comes down.",
             "- Daily jobs start over at 00:00 UTC, weekly jobs on Monday at 00:00 UTC."
+          ]
+        },
+        {
+          "title": "S-rank quests",
+          "lines": [
+            "About once an hour an S-rank quest goes up on the Guild Quest Board, and it comes down after half an hour. Only S-Class mages see it: level {fact:level_s} and up, or anyone with a Prestige.",
+            "- S-Class and each Prestige have quests of their own: a journey to a province with a boss at the end.",
+            "- They pay close to {fact:quest_max} Jewels and a satchel with an Epic or Legendary item of your own magic.",
+            "- Friends of a lower rank can come along in your party."
           ]
         },
         {
@@ -638,7 +649,7 @@
         {
           "title": "Spending them",
           "lines": [
-            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City.",
+            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Kagura's shop at Mermaid Heel sells every set piece by piece.",
             "- Guild land, duel wagers and bounties on other players.",
             "- Anything other players sell."
           ]
@@ -686,7 +697,8 @@
           "lines": [
             "FairyCraft armour has its own column of slots in your inventory, so you can wear it from there or from the mage menu.",
             "- The Guild Uniform is free. Better sets are sold in Bellwake and the Edolas Royal City, once your power rating is high enough.",
-            "- Armour Caches hold the rest. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
+            "- Kagura's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
+            "- Armour Caches hold those sets as well. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
             "- The second column is only for looks."
           ]
         },
@@ -697,7 +709,7 @@
             "With a weapon in hand, {key:attack} attacks, {key:use} uses its Weapon Art and {key:cast} casts its spell.",
             "Any owned armour, weapon, card or key spell can sit on your bar and be called mid-fight: Requip armours flash on for the cast and return after, and guns or cards appear in hand.",
             "Click an item on the Arsenal shelf to inspect it and upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels. Switch paths any time; your levels stay. Upgrades are off in fair duels.",
-            "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it."
+            "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it. Gold Zodiac keys only come in satchels from story, rare and S-rank quests."
           ]
         },
         {

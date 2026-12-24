@@ -437,7 +437,12 @@ def armour_page(site):
 
     bought = [[title(s["id"]), str(s["rating"]), str(s["defense"]), f"{s['price']:,} Jewels" if s["price"] else "Free"]
               for s in sorted(a["town_sets"], key=lambda s: s["rating"])]
-    found = [[title(s["id"]), str(s["rating"]), str(s["defense"]),
+    prices = collections.Counter()
+    for e in load(DATA / "jewel_shops/weapons_market.json")["entries"]:
+        prices[e["item"].get("components", {}).get("minecraft:custom_data", {}).get("set")] += e["price"]
+    if any(not prices[s["id"]] for s in a["world_sets"]):
+        raise SystemExit("weapons_market.json no longer names every armour set as expected")
+    found = [[title(s["id"]), str(s["rating"]), str(s["defense"]), f"{prices[s['id']]:,} Jewels",
               f'<span class="r {s["rarity"]}">{s["rarity"].capitalize()}</span>']
              for s in sorted(a["world_sets"], key=lambda s: s["rating"])]
     requip = [[title(s["id"]), f'<span class="r {s["rarity"]}">{s["rarity"].capitalize()}</span>',
@@ -446,8 +451,8 @@ def armour_page(site):
     site.add("Look it up", "armour", "Every armour set",
              "<h2>In the shops</h2><p>Sold in Bellwake and the Edolas Royal City, except the free uniform. Prices are for "
              "all four pieces.</p>" + table(["Set", "Rating needed", "Defense", "Price"], bought)
-             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests. A cache gives something close "
-             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Rarity"], found)
+             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests, or for a high price at Kagura's shop. A cache gives something close "
+             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Kagura's price", "Rarity"], found)
              + "<h2>Requip armour</h2><p>Only for Requip mages, on top of what they wear.</p>"
              + table(["Armour", "Rarity", "What it does"], requip),
              "Defense is for the whole set. Your power rating is your Prestige times 100 plus your level.")
