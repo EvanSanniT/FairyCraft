@@ -106,3 +106,32 @@ tasks.register('preparePlaytestSettings', Copy) {
 tasks.named('runPlaytestServer') {
     dependsOn 'preparePlaytestSettings'
 }
+
+// Bots play every private story fight and write a table of how each went.
+loom.runs {
+    fightPlaytestServer {
+        server()
+        runDir 'build/fight-playtest'
+        vmArg '-Dneoforge.gameTestServer=true'
+        vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_fights'
+        vmArg '-Dfairycraft.fightPlaytest=true'
+        vmArg '-Dfairycraft.buildBudget=60000000'
+        vmArg '-Dfairycraft.prepareRealms=false'
+        ['fights', 'fightSchools', 'fightParty'].each { name ->
+            if (project.hasProperty(name)) vmArg "-Dfairycraft.${name}=${project.property(name)}"
+        }
+        programArgs '--world', 'world'
+    }
+}
+tasks.register('prepareFightPlaytestWorld', Sync) {
+    from(rootProject.file('tools/test/fixture')) { into 'datapacks/bellwake_test' }
+    into layout.buildDirectory.dir('fight-playtest/world')
+    outputs.upToDateWhen { false }
+}
+tasks.register('prepareFightPlaytestSettings', Copy) {
+    from rootProject.file('tools/test/server.properties')
+    into layout.buildDirectory.dir('fight-playtest')
+}
+tasks.named('runFightPlaytestServer') {
+    dependsOn 'prepareFightPlaytestWorld', 'prepareFightPlaytestSettings'
+}

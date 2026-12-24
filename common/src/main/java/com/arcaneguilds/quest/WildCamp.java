@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import org.jetbrains.annotations.Nullable;
 
 /** A bandits' camp in the wilds: tents round a fire, a lookout, stolen goods, and the bandits. In a dark mages' biome some of them are mages. */
@@ -78,6 +77,16 @@ final class WildCamp {
         level.addFreshEntityWithPassengers(e);
     }
 
+    /** One that keeps watch at a ruin. */
+    static void guard(WorldGenLevel level, EntityType<?> type, BlockPos at, RandomSource r) {
+        if (!level.isEmptyBlock(at) || !level.isEmptyBlock(at.above()) || !(type.create(level.getLevel()) instanceof Monster e)) return;
+        e.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, r.nextInt(360), 0);
+        e.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.STRUCTURE, null);
+        e.restrictTo(at, 16);
+        e.setPersistenceRequired();
+        level.addFreshEntityWithPassengers(e);
+    }
+
     /** A ridge tent of wool that opens towards the fire, two bedrolls wide. The chief's holds the chest. */
     private static void tent(WorldGenLevel level, BlockPos fire, Direction way, Block cloth, boolean chest, RandomSource r) {
         var side = way.getClockWise();
@@ -99,7 +108,7 @@ final class WildCamp {
         if (chest) {
             var p = fire.relative(way, 9);
             put(level, p, Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, way.getOpposite()));
-            RandomizableContainer.setBlockEntityLootTable(level, r, p, BuiltInLootTables.PILLAGER_OUTPOST);
+            RandomizableContainer.setBlockEntityLootTable(level, r, p, FindChests.RUIN);
         } else put(level, fire.relative(way, 9), Blocks.BARREL.defaultBlockState());
         put(level, fire.relative(way, 7).above(2), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
     }

@@ -22,13 +22,23 @@ On the Fiore hub map the round sea becomes one country, laid out like Fiore in t
 - It only fills open water. A column stays exactly as it is if it isn't water at sea level, if anything is built in it or over it, or if a guild has claimed the chunk.
 - If landmarks already stand in the sea from an earlier setup, it says so and leaves the sea alone. Run `/fc quest setup undo all`, then `/fc quest setup`.
 - It goes on after a restart where it stopped. `/fc quest setup status` shows how far it is.
-- None of the wild's mobs appear in Fiore or within 420 blocks of the world spawn.
+- None of the wild's mobs appear on the mainland or within 420 blocks of the world spawn.
 
 `tools/art/quest_world/read_map.py` reads the map's surface and `make_mainland.py` draws the land (coast, roads, heights, where each landmark stands) into `quest_world/mainland.bin` and `mainland.json`. `quest/Mainland.java` raises it. `Mainland.height(server, x, z)` gives the ground's height, or 0 where there is none. `WildLandsTest` walks from the gates to every landmark and fails if one is cut off.
 
+## The outer provinces
+
+On the hub map Fiore goes on past the mainland, to 3,000 blocks from the city: twelve provinces, one for each of our land biomes, each some 1,500 blocks across and placed where the show has its like. Hakobe is in the north, then clockwise Lacrima Vale, Ashen Wastes, Desierto, Clover Canyonlands, Clover Hills, Tenrou Jungle, Crocus Fields, Oshibana Woods, Worth Woodsea, East Forest and Moonlit Glade. The south-west stays sea.
+
+- They appear by themselves as players walk there. No command is needed and nothing is rebuilt. Land that was explored before the update keeps its shape and stays open to build on.
+- The world's own hills and rivers stay. Where the generator would make open sea, new land rises (`Provinces.top`), and it sinks to a shore near older land.
+- The quest landmarks stand there too, as in the wilds, and so do the wild's mobs and camps. Round the city there are still none.
+- `/rtp` belongs to FTB Essentials. Set its smallest distance to 3,200 or more (`rtp` in `serverconfig/ftbessentials.snbt`), so it lands where players may build.
+- `quest/Provinces.java` is the drawing, `WildLands.raise` makes the land.
+
 ## Fiore is locked
 
-On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, plus the mainland and its islands. That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
+On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, the mainland and its islands, and the outer provinces (except land that was explored before they came). That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
 
 - Staff in creative build as before.
 - Guilds can't claim land in Fiore. Land a guild already holds there stays theirs to build on.
@@ -37,12 +47,24 @@ On the hub map players can walk, ride, fight, quest, sit down, open doors and ch
 
 ## The wilds
 
-Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land.dat` in the world folder), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
+Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land_2.dat` in the world folder, noted afresh when the map grew), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
 
 - Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. Some of our mobs stray into them (below). The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
-- There are 14 Fairy Tail biomes, each about 1,200 blocks across: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
+- There are 14 Fairy Tail biomes, each about 3,000 blocks across in the wilds: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
 - Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
-- Bandits pitch camps with a chest in ours.
+- Bandits pitch camps with a chest in ours, and there is more to find (next).
+
+### What there is to find
+
+In our biomes, in the wilds and in Fiore's outer provinces. `WildFinds` builds these while the land is made, from the stone of each biome.
+
+- **Ruins:** a broken watchtower, a shrine with a magic circle, a guild hall without a roof, and a sunken court. Each has a few guards and a chest, about one every 300 blocks.
+- **Dungeons:** under a broken gate a stair leads down to a great hall, two guard rooms and a vault. The guards come from Minecraft's trial spawners, so there are more for more players and they come back after half an hour. The last one, the Keeper, leaves a key for each player who fought it, and the key opens the vault, once for each player.
+- **Chests for everyone:** the chests in ruins and camps give each player their own finds, once, and can't be broken (`FindChests`). So the hundredth visitor finds as much as the first.
+- **Lords of the wild:** every 25 to 45 minutes a giant beast turns up near someone out there, one kind for each biome (`WildLords.ALL`). Everyone within 1,000 blocks hears of it. It is as strong as the mages near it and as tough as a story boss. Everyone who hurts it is paid by their share and gets a treasure map; the top helper also gets an Item Satchel. It leaves after 20 minutes, or when nobody comes for 4.
+- **Treasure maps:** from chests, lords and now and then a bandit. Using one marks a spot 220 to 520 blocks away. Hold it to see the way, and use it there to dig up the treasure. One time in three somebody was watching. No block changes, so they work in Fiore too, but never within 520 blocks of the world spawn.
+- Staff: `/fc wild lord`, `/fc wild stop` and `/fc wild build <tower|shrine|hall|court|dungeon>` (no undo).
+- `tools/art/quest_world/make_finds.py` writes what they hold (`loot_table/finds`).
 
 ### Who lives there
 
@@ -70,6 +92,18 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 - **Drops:** food, leather, bones and the like, with Lacrima Shards from mages, golems, Wyverns, sea serpents, bandits and goblins. `LOOT` in `make_wild_beasts.py`.
 
 `python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and everyone's drops.
+
+
+## Life in the towns
+
+Six landmarks are towns where people live: the Quest Village, Clover Valley, Oshibana, Galuna Village, Sun Village and Akane Resort (`data/arcaneguilds/town_life/towns.json` holds who lives there, what they say and who attacks them). The city everybody joins in is none of them and stays clear.
+
+- **People** (`Townsperson`, `TownLife`): 8 to 11 in each town by day, fewer at night and in the rain. They stroll through the streets, talk to each other, and answer a right-click with the talk of the town or with news. They exist only while a player is near and nothing hurts them.
+- **Festivals** (`Festival`): 15 minutes, with a drum tower, dancers, lanterns, fireworks and four stalls that each give a player food once. Finding all eight wish lanterns pays, and so does hitting ten straw ogres with spells. Everything is made of display entities, so no block changes.
+- **Attacks by a dark guild** (`TownAttack`): the server hears of it, and it begins when the first mage arrives. Four waves come from the edge of the town, the last with the captain. Raiders nobody fights walk to the square and stand there until the town gives up. Pay goes by share of the damage, half of it when the town falls. Those who save it are called "Defender of" the town. The Quest Village is never attacked.
+- On a server one or the other starts every 35 to 55 minutes, in turn. Chat has a button, and `/town` does the same.
+- World events don't start in the city, near it, at the Training Grounds or at the Quest Village (`QuestWorld.calm`).
+- Staff: `/fc town festival <town>`, `/fc town attack <town>`, `/fc town stop`.
 
 ## The landmarks
 

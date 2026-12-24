@@ -75,10 +75,10 @@ public class Step43Tests {
         Quests.start(p, q);
         p.getInventory().add(new ItemStack(Items.BREAD, 8));
         Quests.check(p, q);
-        h.assertTrue(Quests.progress(p, q.id())[0] == 6, "Carrying the bread fills the task");
+        h.assertTrue(Quests.progress(p, q.id())[0] == 4, "Carrying the bread fills the task");
         Quests.talk(p, "guild_master");
         h.assertTrue(Quests.done(p, q.id()), "The Guild Master takes it in");
-        h.assertTrue(p.getInventory().countItem(Items.BREAD) == 2, "and takes six of the eight loaves");
+        h.assertTrue(p.getInventory().countItem(Items.BREAD) == 4, "and takes four of the eight loaves");
         h.assertTrue(p.getInventory().countItem(Items.LEATHER_BOOTS) == 1, "The item reward is given");
         h.succeed();
     }

@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
  * {@code hammer}, {@code axe}, {@code wings}, {@code horns}, {@code crown}, {@code halo}, {@code shoulder}).
  */
 public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerModel<StoryMage>> {
-    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
+    static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
 
     public StoryMageRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
@@ -35,7 +35,7 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
         return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/quest/" + look + ".png");
     }
 
-    private static final class ExtraLayer extends RenderLayer<StoryMage, PlayerModel<StoryMage>> {
+    static final class ExtraLayer extends RenderLayer<StoryMage, PlayerModel<StoryMage>> {
         ExtraLayer(RenderLayerParent<StoryMage, PlayerModel<StoryMage>> parent) {
             super(parent);
         }
@@ -154,7 +154,7 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
             }
         }
 
-        private static void box(PoseStack pose, VertexConsumer vc, int light,
+        static void box(PoseStack pose, VertexConsumer vc, int light,
                                 float x0, float y0, float z0, float x1, float y1, float z1,
                                 int r, int g, int b) {
             var m = pose.last();

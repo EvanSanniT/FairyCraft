@@ -104,7 +104,8 @@ public final class Lessons {
             p.sendSystemMessage(Component.literal("Tutorial complete! ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                     .append(Component.literal("Next: ").append(Welcome.next(p).line())
                             .withStyle(s -> s.withBold(false).withColor(ChatFormatting.WHITE))));
-            if (TrainingGrounds.on(p)) p.sendSystemMessage(Component.literal("You're ready. ").withStyle(ChatFormatting.AQUA)
+            // Where quests live in their village, the line above already leads there instead of back to the city.
+            if (TrainingGrounds.on(p) && !QuestVillage.stands(p.server)) p.sendSystemMessage(Component.literal("You're ready. ").withStyle(ChatFormatting.AQUA)
                     .append(Welcome.button(Component.literal("Back to spawn"), "/spawn")));
         }
     }

@@ -102,7 +102,9 @@ public final class Quests {
         });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
-        Seasons.init();                                                // step 4.14
+        FindChests.init();
+        WildLords.init();
+        TownLife.init();
         Arena.init();
         QuestWorld.init();
         WildLands.init();
@@ -771,6 +773,7 @@ public final class Quests {
         QuestFoeAi.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         Lessons.tick(server);
+        Rides.tick(server);
         pruneTintTeams(server);
         if (server.getTickCount() % 400 == 0 && QuestCatalog.refreshDay(today()))     // step 4.11: new contracts
             for (var p : server.getPlayerList().getPlayers()) changed(p);
@@ -1104,9 +1107,13 @@ public final class Quests {
         t.put("quest_marks", marks(catalog, log));
         t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
         WorldEvents.writeHud(t);                                       // step 4.11: world event panel
+        TownLife.writeHud(p, t);
         FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);
-        if (q == null || !log.getCompound("active").contains(id)) return;
+        if (q == null || !log.getCompound("active").contains(id)) {
+            writeNext(p, log, t);
+            return;
+        }
         int[] prog = log.getCompound("active").getIntArray(id);
         int at = current(q, prog);
         var hud = new CompoundTag();
@@ -1115,7 +1122,7 @@ public final class Quests {
             hud.putInt("step", at + 1);
             hud.putInt("steps", q.tasks().size());
         }
-        var where = where(p, q, at);
+        var where = StoryBattles.contains(p) ? null : where(p, q, at);    // inside a battle the foes come by themselves
         boolean walk = TrainingGrounds.away(p, q);
         if (where != null) {           // step 4.11: the HUD arrow and the map pin point here
             hud.putString("tdim", where.dimension().location().toString());
@@ -1131,7 +1138,7 @@ public final class Quests {
         } else {
             Task task = q.tasks().get(at);
             hud.putString("task", taskText(catalog, task) + (StoryBattles.isInstanced(p, q, task) && !StoryBattles.contains(p)
-                    ? " (through the portal)" : ""));
+                    ? " (right-click the portal)" : ""));
             if (task.type() == TaskType.ACTION) hud.putString("action", task.target());
             if (task.need() > 1) {
                 hud.putInt("have", at < prog.length ? prog[at] : 0);
@@ -1141,8 +1148,75 @@ public final class Quests {
         t.put("quest", hud);
     }
 
+    /** Saved in the log of a mage who doesn't want to be told what comes next ({@code /guide hints}). */
+    private static final String NO_HINTS = "no_hints";
+
+    /** Turns the "what comes next" panel off or on again. True: it is on now. */
+    public static boolean switchHints(ServerPlayer p) {
+        var log = log(p);
+        boolean on = log.getBoolean(NO_HINTS);
+        log.putBoolean(NO_HINTS, !on);
+        store(p, log);
+        changed(p);
+        return on;
+    }
+
+    /**
+     * With no quest on the go, the same panel says where the next one waits: the Training Grounds first, then whoever
+     * gives the next story quest, with the arrow to them. Chat lines fade; a new mage has to be able to look it up.
+     */
+    private static void writeNext(ServerPlayer p, CompoundTag log, CompoundTag t) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        if (!d.hasChosen() || log.getBoolean(NO_HINTS) || !log.getCompound("active").isEmpty()) return;
+        var next = new CompoundTag();
+        if (d.prestige() == 0 && d.level() < com.arcaneguilds.core.launch.Welcome.TUTORIAL_LEVEL && nextLesson(p) != null) {
+            if (!TrainingGrounds.stands(p.server) || TrainingGrounds.on(p)) return;
+            next.putString("title", "Learn your magic");
+            next.putString("task", "Type /warp training");
+            next.putBoolean("training", true);
+        } else {
+            var q = nextStory(p);
+            if (q == null) return;
+            String giver = QuestCatalog.active().npcs().get(q.giver()).title();
+            next.putString("title", q.title());
+            next.putString("task", QuestVillage.leadsTo(p, q.giver()) ? "Type /warp quests, then talk to the " + giver : "Talk to the " + giver);
+            var at = QuestPlaces.near(p, QuestPlaces.NPC + q.giver());
+            if (at != null) {
+                next.putString("tdim", at.dimension().location().toString());
+                next.putInt("tx", at.pos().getX());
+                next.putInt("ty", at.pos().getY());
+                next.putInt("tz", at.pos().getZ());
+            }
+        }
+        t.put("quest_next", next);
+    }
+
     public static boolean isQuestFoe(LivingEntity e) {
         return e != null && PlayerStore.INSTANCE.extra(e).contains(FOE_QUEST);
+    }
+
+    /** The tracked quest's live step as "quest#step" ("quest#-1": hand it in), or null when none is tracked. */
+    static String trackedStep(ServerPlayer p) {
+        var log = log(p);
+        String id = log.getString("track");
+        var q = QuestCatalog.active().quest(id);
+        return q == null || !log.getCompound("active").contains(id) ? null : id + "#" + current(q, log.getCompound("active").getIntArray(id));
+    }
+
+    /** The name of the spot that step happens at ("npc:" and a person, or a place), or null. */
+    static String trackedSpot(ServerPlayer p) {
+        String step = trackedStep(p);
+        if (step == null) return null;
+        int cut = step.lastIndexOf('#');
+        return targetPlace(QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
+    }
+
+    /** Where the tracked quest's live step happens, in whatever world that is, or null. */
+    static QuestPlaces.Place trackedPlace(ServerPlayer p) {
+        String step = trackedStep(p);
+        if (step == null) return null;
+        int cut = step.lastIndexOf('#');
+        return where(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
     }
 
     /** Tracked quest destination in the player's current dimension, or null. */

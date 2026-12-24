@@ -22,8 +22,10 @@ import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -38,19 +40,24 @@ import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -60,6 +67,7 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.InputStream;
@@ -238,6 +246,10 @@ public final class StoryBattles {
         public final Set<UUID> queued = new LinkedHashSet<>();  // waiting for slot build to finish
         public final Map<UUID, Long> invited = new HashMap<>();
         public final List<UUID> foeIds = new ArrayList<>();
+        /** A health bar for each boss and mini-boss. */
+        final Map<UUID, ServerBossEvent> bars = new HashMap<>();
+        /** When each foe was last close to somebody, and when it last saw them. */
+        final Map<UUID, long[]> contact = new HashMap<>();
         public final int rematchLevel; // 0 = story battle; 1 = Normal, 2 = Hard, 3 = Nightmare (Part 2B)
         boolean ready;
         boolean started;
@@ -277,6 +289,8 @@ public final class StoryBattles {
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) StoryArenas::reload);
         dev.architectury.registry.ReloadListenerRegistry.register(net.minecraft.server.packs.PackType.SERVER_DATA,
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener) BossRematchRules::reload);
+        dev.architectury.registry.ReloadListenerRegistry.register(net.minecraft.server.packs.PackType.SERVER_DATA,
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) StoryFights::reload);
 
         // Death interception (keep bag & XP, wake at saved home, battle continues for party)
         EntityEvent.LIVING_DEATH.register((entity, source) -> {
@@ -665,6 +679,11 @@ public final class StoryBattles {
         p.fallDistance = 0;
         p.teleportTo(storyLevel, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, yaw, 0);
         sendTime(p, b);
+        if (!b.started) {                               // everybody starts a fight fresh; coming back to one doesn't heal
+            p.setHealth(p.getMaxHealth());
+            var magic = PlayerStore.INSTANCE.magic(p);
+            magic.regen(magic.maxMana());
+        }
         b.inside.add(p.getUUID());
         b.queued.remove(p.getUUID());
         b.emptySinceTick = -1;
@@ -748,6 +767,10 @@ public final class StoryBattles {
                 spawnBattleFoes(storyLevel, b);
             }
 
+            showBars(storyLevel, b);
+            if (now % 10 == 0 && b.started && !b.won) for (UUID id : b.foeIds)
+                if (storyLevel.getEntity(id) instanceof Mob foe && foe.isAlive()) closeIn(storyLevel, b, foe, now);
+
             // 4. Win return timer (8 seconds)
             if (b.won && b.winLeaveAtTick >= 0 && now >= b.winLeaveAtTick) {
                 end(server, b.slot);
@@ -768,6 +791,7 @@ public final class StoryBattles {
         }
     }
 
+    @SuppressWarnings("unchecked")
     private static void spawnBattleFoes(ServerLevel level, Battle b) {
         Quest q = QuestCatalog.active().quest(b.questId);
         if (q == null || b.taskIndex < 0 || b.taskIndex >= q.tasks().size()) return;
@@ -798,16 +822,9 @@ public final class StoryBattles {
                 Mob foe = Quests.spawnFoe(level, t, q, b.owner, worldAt);
                 if (foe == null) continue;
                 foe.moveTo(worldAt.getX() + 0.5, worldAt.getY(), worldAt.getZ() + 0.5, foe.getYRot(), 0);
-                if (t.role() == Role.BOSS && b.scaledFor > 1) {
-                    var hp = foe.getAttribute(Attributes.MAX_HEALTH);
-                    if (hp != null) {
-                        var ownerP = level.getServer().getPlayerList().getPlayer(b.owner);
-                        int oldCount = ownerP == null ? 1 : Math.max(1, Party.nearby(ownerP).size());
-                        double ratio = FairFights.partyHealthMult(b.scaledFor) / FairFights.partyHealthMult(oldCount);
-                        hp.setBaseValue(hp.getBaseValue() * ratio);
-                        foe.setHealth(foe.getMaxHealth());
-                    }
-                }
+                var body = (EntityType<? extends LivingEntity>) foe.getType();
+                StoryFights.arm(foe, DefaultAttributes.getSupplier(body).getBaseValue(Attributes.MAX_HEALTH),
+                        q.rating(), t.role(), b.scaledFor);
                 if (b.rematchLevel > 1) {
                     applyRematchStats(foe, b.rematchLevel);
                 }
@@ -816,6 +833,9 @@ public final class StoryBattles {
                 extra.putInt(FOE_TASK, taskIdx);
                 if (b.rematchLevel > 0) extra.putInt(FOE_REMATCH, b.rematchLevel);
                 b.foeIds.add(foe.getUUID());
+                if (t.role() != Role.MINION) b.bars.put(foe.getUUID(), new ServerBossEvent(foe.getName(),
+                        t.role() == Role.BOSS ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW,
+                        BossEvent.BossBarOverlay.NOTCHED_10));
             }
         }
         b.needed = Math.max(1, totalNeeded);
@@ -823,13 +843,87 @@ public final class StoryBattles {
                 SoundSource.HOSTILE, 0.9f, 1.0f);
     }
 
+    /** A foe is close within this many blocks, and comes closer after this many ticks out of sight, or out of reach. */
+    private static final double CLOSE = 6;
+    private static final int OUT_OF_SIGHT = 160, OUT_OF_REACH = 280;
+
+    /**
+     * Brings a foe that can't get to anybody (a wall, a ledge, a roof between them) to open ground near the closest mage,
+     * so no fight stands still and nobody wins one from a spot their foe can't reach.
+     */
+    private static void closeIn(ServerLevel level, Battle b, Mob foe, long now) {
+        ServerPlayer near = null;
+        for (UUID id : b.inside) {
+            var p = level.getServer().getPlayerList().getPlayer(id);
+            if (p != null && !p.isSpectator() && !p.isCreative()
+                    && (near == null || foe.distanceToSqr(p) < foe.distanceToSqr(near))) near = p;
+        }
+        if (near == null) return;
+        if (foe.getTarget() == null) foe.setTarget(near);
+        long[] last = b.contact.computeIfAbsent(foe.getUUID(), k -> new long[]{now, now});
+        if (foe.distanceTo(near) < CLOSE + foe.getBbWidth() / 2 && foe.hasLineOfSight(near)) last[0] = last[1] = now;
+        else if (foe.hasLineOfSight(near)) last[1] = now;
+        boolean fell = foe.getY() < b.origin.getY() - 3;
+        if (!fell && now - last[1] < OUT_OF_SIGHT && now - last[0] < OUT_OF_REACH || QuestFoeAi.windingUp(foe) || !near.onGround()) return;
+        var at = openGround(level, foe, near);
+        if (at == null) return;
+        last[0] = last[1] = now;
+        for (Vec3 puff : List.of(foe.position(), at))
+            level.sendParticles(ParticleTypes.CLOUD, puff.x, puff.y + foe.getBbHeight() / 2, puff.z, 24,
+                    foe.getBbWidth() / 2, foe.getBbHeight() / 3, foe.getBbWidth() / 2, .05);
+        foe.teleportTo(at.x, at.y, at.z);
+        foe.setDeltaMovement(Vec3.ZERO);
+        foe.resetFallDistance();
+        foe.getNavigation().stop();
+        level.playSound(null, BlockPos.containing(at), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, .8f, .8f);
+    }
+
+    /** A place a few blocks from {@code p} where {@code foe} has room to stand and sees them, or null. */
+    private static Vec3 openGround(ServerLevel level, Mob foe, ServerPlayer p) {
+        double turn = foe.getRandom().nextDouble() * Math.PI * 2;
+        for (double far : new double[]{5, 7, 3.5}) for (int i = 0; i < 12; i++) {
+            double a = turn + i * Math.PI / 6, r = far + foe.getBbWidth() / 2;
+            for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3}) {
+                var at = Vec3.atBottomCenterOf(BlockPos.containing(p.getX() + Math.cos(a) * r, p.getY() + dy, p.getZ() + Math.sin(a) * r));
+                var under = BlockPos.containing(at.x, at.y - .5, at.z);
+                if (!level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)
+                        || !level.noCollision(foe, foe.getDimensions(foe.getPose()).makeBoundingBox(at))) continue;
+                var clear = level.clip(new ClipContext(at.add(0, foe.getEyeHeight(), 0), p.getEyePosition(),
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, foe));
+                if (clear.getType() == HitResult.Type.MISS) return at;
+            }
+        }
+        return null;
+    }
+
+    /** How many boss bars a player sees now (tests). */
+    public static int barsFor(ServerPlayer p) {
+        return (int) BATTLES.values().stream().flatMap(b -> b.bars.values().stream()).filter(b -> b.getPlayers().contains(p)).count();
+    }
+
+    /** Everyone inside sees how much of each boss is left. */
+    private static void showBars(ServerLevel level, Battle b) {
+        for (var it = b.bars.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            var bar = e.getValue();
+            if (!(level.getEntity(e.getKey()) instanceof Mob foe) || !foe.isAlive()) {
+                bar.removeAllPlayers();
+                it.remove();
+                continue;
+            }
+            bar.setProgress(Math.clamp(foe.getHealth() / foe.getMaxHealth(), 0, 1));
+            for (var p : List.copyOf(bar.getPlayers())) if (!b.inside.contains(p.getUUID())) bar.removePlayer(p);
+            for (UUID id : b.inside) {
+                var p = level.getServer().getPlayerList().getPlayer(id);
+                if (p != null) bar.addPlayer(p);
+            }
+        }
+    }
+
     private static void applyRematchStats(Mob foe, int level) {
         var def = BossRematchRules.active().level(level);
-        var hp = foe.getAttribute(Attributes.MAX_HEALTH);
-        if (hp != null) {
-            hp.setBaseValue(hp.getBaseValue() * def.hpMult());
-            foe.setHealth(foe.getMaxHealth());
-        }
+        StoryFights.moreHealth(foe, def.hpMult());
+        foe.setHealth(foe.getMaxHealth());
         var dmg = foe.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) {
             dmg.setBaseValue(dmg.getBaseValue() * def.damageMult());
@@ -845,10 +939,7 @@ public final class StoryBattles {
         for (UUID fid : b.foeIds) {
             if (level.getEntity(fid) instanceof Mob mob && mob.isAlive()) {
                 String roleStr = PlayerStore.INSTANCE.extra(mob).getString(QuestFoeAi.FOE_ROLE);
-                if ("BOSS".equals(roleStr)) {
-                    var hp = mob.getAttribute(Attributes.MAX_HEALTH);
-                    if (hp != null) hp.setBaseValue(hp.getBaseValue() * mult); // never heals!
-                }
+                if ("BOSS".equals(roleStr) || "MINIBOSS".equals(roleStr)) StoryFights.moreHealth(mob, mult); // never heals!
             }
         }
     }
@@ -920,7 +1011,11 @@ public final class StoryBattles {
         Battle b = BATTLES.remove(slot);
         ServerLevel storyLevel = server.getLevel(LEVEL);
         if (storyLevel == null) return;
-        if (b != null) hold(storyLevel, slot, false);
+        if (b != null) {
+            hold(storyLevel, slot, false);
+            b.bars.values().forEach(ServerBossEvent::removeAllPlayers);
+            b.bars.clear();
+        }
         BlockPos origin = b != null ? b.origin : new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0);
         if (b != null) {
             for (UUID fid : new ArrayList<>(b.foeIds)) {

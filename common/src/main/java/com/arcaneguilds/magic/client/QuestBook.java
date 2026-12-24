@@ -322,6 +322,42 @@ public final class QuestBook {
         return ARROWS[i] + " " + (int) dist + " blocks" + height;
     }
 
+    /** Where a point in front of the camera lies on the screen: x, y, and 1 when it is in view or 0 when it is held at the edge. */
+    static double[] onScreen(double right, double up, double ahead, double fov, int width, int height, int margin) {
+        double f = height / 2.0 / Math.tan(Math.toRadians(fov) / 2), cx = width / 2.0, cy = height / 2.0;
+        if (ahead > .1) {
+            double x = cx + right / ahead * f, y = cy - up / ahead * f;
+            if (x >= margin && x <= width - margin && y >= margin && y <= height - margin) return new double[]{x, y, 1};
+        }
+        // Out of view: on the edge, on the side one has to turn to. Behind counts as beside.
+        double side = Math.abs(right) < 1e-6 ? 1 : Math.signum(right), turn = Math.toDegrees(Math.atan2(Math.abs(right), ahead));
+        if (ahead > .1 && turn < Math.toDegrees(Math.atan(cx / f))) return new double[]{Math.clamp(cx + right / ahead * f, margin, width - margin), up > 0 ? margin : height - margin, 0};
+        return new double[]{side > 0 ? width - margin : margin, Math.clamp(cy - up / Math.max(8, Math.hypot(right, ahead)) * f, margin, height * .62), 0};
+    }
+
+    /** A gold diamond over the place the quest leads to, or at the edge of the screen on the side it lies. */
+    private static void marker(GuiGraphics g, Minecraft mc, CompoundTag q) {
+        if (!q.contains("tx") || !mc.level.dimension().location().toString().equals(q.getString("tdim"))) return;
+        var cam = mc.gameRenderer.getMainCamera();
+        var to = new org.joml.Vector3f((float) (q.getInt("tx") + .5 - cam.getPosition().x), (float) (q.getInt("ty") + 3.2 - cam.getPosition().y),
+                (float) (q.getInt("tz") + .5 - cam.getPosition().z));
+        double dist = to.length();
+        if (dist < 7) return;
+        to.rotate(cam.rotation().conjugate(new org.joml.Quaternionf()));
+        double[] at = onScreen(to.x, to.y, -to.z, mc.options.fov().get(), g.guiWidth(), g.guiHeight(), 26);
+        int x = (int) Math.round(at[0]), y = (int) Math.round(at[1]);
+        boolean seen = at[2] > 0;
+        for (int r = 8; r >= 2; r -= 2) {
+            int c = r == 8 ? 0xe0201408 : r == 2 ? 0xfffff4c8 : seen ? 0xffffc93c : 0xfff0a838;
+            for (int i = -r; i <= r; i++) g.fill(x - r + Math.abs(i), y + i, x + r - Math.abs(i) + 1, y + i + 1, c);
+        }
+        if (!seen && (x <= 26 || x >= g.guiWidth() - 26)) {                              // a little arrowhead on the side to turn to
+            int s = x <= 26 ? -1 : 1;
+            for (int i = 0; i < 5; i++) g.fill(x + s * (11 + i), y - 4 + i, x + s * (11 + i) + 1, y + 5 - i, 0xffffd75e);
+        }
+        g.drawCenteredString(mc.font, (int) dist + " m", x, y + 11, 0xffffe9b0);
+    }
+
     static String dimName(String id) {
         String path = id.substring(id.indexOf(':') + 1).replace("the_", "").replace('_', ' ');
         return path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1);
@@ -354,23 +390,27 @@ public final class QuestBook {
         var font = mc.font;
         int y = Math.max(6, JourneyHud.bottom + 4);
         var q = ClientPayloads.state.getCompound("quest");
+        boolean next = q.isEmpty();
+        if (next) q = ClientPayloads.state.getCompound("quest_next");
         if (!q.isEmpty()) {
             String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
             var lines = new ArrayList<>(font.split(com.arcaneguilds.core.KeyText.of(task), HudMath.rightPanelWrapWidth(g.guiWidth(), 150)));
             String way = direction(mc, q);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
-            y = panel(g, q.getString("title") + (q.contains("steps") ? " · step " + q.getInt("step") + "/" + q.getInt("steps") : ""), lines, y, 0xffc9922a, 0xfff0c060) + 4;
+            marker(g, mc, q);
+            y = panel(g, (next ? "Next: " : "") + q.getString("title") + (q.contains("steps") ? " · step " + q.getInt("step") + "/" + q.getInt("steps") : ""), lines, y, 0xffc9922a, 0xfff0c060) + 4;
         }
         var ev = ClientPayloads.state.getCompound("world_event");     // step 4.11
         if (!ev.isEmpty()) {
             var lines = new ArrayList<net.minecraft.util.FormattedCharSequence>();
             int left = ev.getInt("left");
-            String count = ev.contains("faces") ? "Faces left: " + ev.getInt("faces") : "Wave " + ev.getInt("wave") + "/3";
+            boolean town = ev.contains("text");
+            String count = town ? ev.getString("text") : ev.contains("faces") ? "Faces left: " + ev.getInt("faces") : "Wave " + ev.getInt("wave") + "/3";
             lines.add(Component.literal(count + ", " + left / 60 + ":" + String.format("%02d", left % 60) + " left")
                     .getVisualOrderText());
             String way = direction(mc, ev);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xff9a7a)).getVisualOrderText());
-            panel(g, "World Event: " + ev.getString("title"), lines, y, 0xffd8452b, 0xffff9a7a);
+            panel(g, (town ? "" : "World Event: ") + ev.getString("title"), lines, y, 0xffd8452b, 0xffff9a7a);
         }
     }
 

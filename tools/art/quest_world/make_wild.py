@@ -20,7 +20,7 @@ P = lambda kind, blocks, tries, lo=0, hi=0: {"kind": kind, "blocks": blocks.spli
 LEAF = "[persistent=true]"
 
 # rock: the layers seen where the ground is steep. folk: who lives there and how often each turns up. camp: how likely a
-# chunk of level ground tries for a camp. Every land biome covers land about 1,200 blocks across; the sea ones lie in any open sea.
+# chunk of level ground tries for a camp. Every land biome covers land about 3,000 blocks across; the sea ones lie in any open sea.
 COUNTRIES = {
     "hakobe_snowfields": dict(
         title="Hakobe Snowfields", land="hakobe sun_village", sky=0xA9C4DC, fog=0xDCE8F2, water=0x3D57D6, grass=0x80B497, foliage=0x60A17B, temp=-.6, wet=.6,
