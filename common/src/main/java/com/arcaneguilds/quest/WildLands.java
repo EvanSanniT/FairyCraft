@@ -57,8 +57,8 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The wilds: beyond the hub the Overworld is a random mix of Minecraft's own biomes and Fairy Tail ones, some 1,200
- * blocks across (Hakobe Snowfields, Clover Canyonlands, Desierto...). Ours have their own ground, plants, sky, rocks and
+ * The wilds: beyond the hub the Overworld is a random mix of Minecraft's own biomes and Fairy Tail ones, some 3,000
+ * blocks across (Hakobe Snowfields, Clover Canyonlands, Desierto...). On the hub map Fiore's outer {@link Provinces} come first. Ours have their own ground, plants, sky, rocks and
  * folk, and the quest landmarks stand in the biome they belong to. Minecraft's are left just as Minecraft makes them.
  *
  * <p>Which biome lies where, and which landmark stands in it, follows from the world's seed and the shape of its land
@@ -81,7 +81,7 @@ public final class WildLands {
             "savanna", "desert", "jungle", "badlands", "meadow", "cherry_grove", "swamp", "sunflower_plains", "windswept_forest"},
             VANILLA_SEA = {"ocean", "warm_ocean", "lukewarm_ocean", "cold_ocean", "frozen_ocean"};
     /** How far apart the biomes' middles are, and how far their borders wander. */
-    static final int BIOME = 1200, WANDER = 130;
+    static final int BIOME = 3000, WANDER = 300;
     /** Below this continentalness Minecraft makes open sea. */
     private static final double SEA = -.18;
     /** How uneven the land under a landmark may be, and how many chunks away a village has to be. */
@@ -148,6 +148,7 @@ public final class WildLands {
         final SimplexNoise edge, patches;
         final Map<Long, List<Stand>> squares = new ConcurrentHashMap<>();
         final Map<Long, Integer> ground = new ConcurrentHashMap<>();
+        final Map<String, Country> byName;
 
         World(MinecraftServer server, ServerLevel level) throws IOException, com.mojang.brigadier.exceptions.CommandSyntaxException {
             generator = level.getChunkSource().getGenerator();
@@ -160,6 +161,7 @@ public final class WildLands {
             StructureSet v = sets.get(ResourceLocation.withDefaultNamespace("villages"));
             villages = v != null && v.placement() instanceof RandomSpreadStructurePlacement r ? r : null;
             var all = countries(server);
+            byName = all;
             for (var c : all.values()) {
                 (c.sea ? seas : land).add(c);
                 countries.put(c.biome.value(), c);
@@ -182,6 +184,34 @@ public final class WildLands {
             edge = new SimplexNoise(new LegacyRandomSource(seed ^ 0x51AFD7ED558CCDL));
             patches = new SimplexNoise(new LegacyRandomSource(seed ^ 0x2545F4914F6CDDL));
         }
+
+        /** Where Fiore's outer provinces end: 0 in a world that has none. */
+        int outer() {
+            return QuestWorld.hub() ? Provinces.OUTER : 0;
+        }
+
+        /** The height of new land at one corner of the grid {@link #rise} works on, before it is rounded. 0: the world's own ground stays. */
+        private int corner(int x, int z) {
+            if (Math.hypot(x, z) > outer() + 60) return 0;
+            double inland = random.router().continents().compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 64, z));
+            if (inland >= -.13) return 0;
+            double hills = .7 * patches.getValue(x / 260.0, z / 260.0) + .3 * patches.getValue(x / 70.0, z / 70.0), ridge = edge.getValue(x / 340.0 + 40, z / 340.0);
+            return Provinces.top(x, z, inland, hills, ridge, old.distance(x, z, Provinces.SHORE + 40) + 40 * edge.getValue(x / 75.0, z / 75.0) - 20);
+        }
+
+        /** The top block of the land that rises from the sea at a column, or 0. */
+        int rise(int x, int z) {
+            if (Math.hypot(x, z) > outer() + 70) return 0;
+            if (corners.size() > 200_000) corners.clear();                  // a cache: some 700 chunks' worth
+            int gx = x & ~3, gz = z & ~3;
+            double fx = (x & 3) / 4.0, fz = (z & 3) / 4.0;
+            double a = corners.computeIfAbsent(ChunkPos.asLong(gx, gz), k -> corner(gx, gz)), b = corners.computeIfAbsent(ChunkPos.asLong(gx + 4, gz), k -> corner(gx + 4, gz)),
+                    c = corners.computeIfAbsent(ChunkPos.asLong(gx, gz + 4), k -> corner(gx, gz + 4)), d = corners.computeIfAbsent(ChunkPos.asLong(gx + 4, gz + 4), k -> corner(gx + 4, gz + 4));
+            if (a == 0 || b == 0 || c == 0 || d == 0) return 0;
+            return (int) Math.round(Mth.lerp2(fx, fz, a, b, c, d));
+        }
+
+        private final Map<Long, Integer> corners = new ConcurrentHashMap<>();
 
         /** The ground's height at a block, or the sea bed's as a negative number when it is under water. */
         int look(int x, int z) {
@@ -296,6 +326,7 @@ public final class WildLands {
     }
 
     private static boolean openSea(World w, int x, int z) {
+        if (w.rise(x, z) >= w.sea) return false;
         return Climate.unquantizeCoord(w.random.sampler().sample(x >> 2, 16, z >> 2).continentalness()) < SEA;
     }
 
@@ -305,8 +336,10 @@ public final class WildLands {
      * numbers in the pattern make two of ours side by side always differ and every one of them turn up not far from anywhere.
      */
     private static Country country(World w, int x, int z) {
-        double px = x + WANDER * (w.edge.getValue(x / 420.0, z / 420.0) + .3 * w.edge.getValue(x / 90.0, z / 90.0));
-        double pz = z + WANDER * (w.edge.getValue(z / 420.0 + 91, x / 420.0) + .3 * w.edge.getValue(z / 90.0 + 91, x / 90.0));
+        double px = x + WANDER * (w.edge.getValue(x / 900.0, z / 900.0) + .2 * w.edge.getValue(x / 110.0, z / 110.0));
+        double pz = z + WANDER * (w.edge.getValue(z / 900.0 + 91, x / 900.0) + .2 * w.edge.getValue(z / 110.0 + 91, x / 110.0));
+        if (Math.hypot(x, z) + 100 * (1 + w.edge.getValue(x / 330.0, z / 330.0)) + 12 * (1 + w.edge.getValue(x / 40.0, z / 40.0)) < w.outer())
+            return w.byName.get(!openSea(w, x, z) ? Provinces.at(px, pz).biome() : x < z ? "sunlit_sea" : "storm_sea");
         int cx = Mth.floor(px / BIOME), cz = Mth.floor(pz / BIOME), bx = 0, bz = 0;
         long dice = 0;
         double best = Double.MAX_VALUE;
@@ -406,7 +439,7 @@ public final class WildLands {
         for (int dx = -90; dx <= 90; dx += 45)
             for (int dz = -90; dz <= 90; dz += 45) {
                 // a depth of 1 is 128 blocks of ground overhead
-                double y = 64 + 128 * Climate.unquantizeCoord(w.random.sampler().sample(x + dx >> 2, 16, z + dz >> 2).depth());
+                double y = Math.max(w.rise(x + dx, z + dz), 64 + 128 * Climate.unquantizeCoord(w.random.sampler().sample(x + dx >> 2, 16, z + dz >> 2).depth()));
                 low = Math.min(low, y);
                 high = Math.max(high, y);
             }
@@ -485,6 +518,37 @@ public final class WildLands {
 
     // ---- making the land ----
 
+    /** Raises new land from the sea in a chunk that has just got its stone and water, so Minecraft's own ground, caves and ores follow in it. */
+    public static void raise(ChunkGenerator generator, ChunkAccess chunk) {
+        var w = world(generator);
+        var c = chunk.getPos();
+        if (w == null || w.outer() == 0 || Math.hypot(c.getMiddleBlockX(), c.getMiddleBlockZ()) > w.outer() + 90) return;
+        var p = new BlockPos.MutableBlockPos();
+        boolean any = false;
+        for (int i = 0; i < 256; i++) {
+            int x = c.getMinBlockX() + (i & 15), z = c.getMinBlockZ() + (i >> 4), top = w.rise(x, z);
+            for (int y = top; y > chunk.getMinBuildHeight(); y--) {
+                var s = chunk.getBlockState(p.set(x, y, z));
+                if (!s.isAir() && s.getFluidState().isEmpty()) break;
+                chunk.getSection(chunk.getSectionIndex(y)).setBlockState(x & 15, y & 15, z & 15, Blocks.STONE.defaultBlockState(), false);
+                any = true;
+            }
+        }
+        if (any) Heightmap.primeHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
+    }
+
+    /** The first free height over the land at a column, as Minecraft's structures ask for it: {@code height}, or higher where new land rises. */
+    public static int height(ChunkGenerator generator, int x, int z, int height) {
+        var w = world(generator);
+        return w == null || w.outer() == 0 ? height : Math.max(height, w.rise(x, z) + 1);
+    }
+
+    /** Whether a spot is new land in Fiore's outer provinces. Land that was there before them stays free to build on. */
+    public static boolean province(ServerLevel level, BlockPos pos, int margin) {
+        return Math.hypot(pos.getX(), pos.getZ()) < Provinces.OUTER + margin && QuestWorld.hub()
+                && !OldLand.of(level.getServer()).any(pos.getX(), pos.getZ(), pos.getX(), pos.getZ());
+    }
+
     /** Paints the biomes into a chunk that is being made, from a little under the ground up (caves keep theirs). */
     public static void paint(ChunkGenerator generator, ChunkAccess chunk) {
         var w = world(generator);
@@ -532,6 +596,7 @@ public final class WildLands {
         }
         if (inside == 0) return;
         var s = near(w, c);
+        if (s == null) s = begun(level, chunk);
         var foot = s == null ? null : WildLandmark.footprint(level.getLevel(), s);
         for (int i = 0; i < 256; i++) {
             var land = here[i];
@@ -567,6 +632,18 @@ public final class WildLands {
             var at = open(level, c, r, foot, 5, sea);
             if (at != null && here[(at.getX() & 15) + (at.getZ() & 15) * 16] == most && (!camp || c.getMiddleBlockPosition(at.getY()).distManhattan(at) > 12)) plant.feature.value().place(level, generator, r, at);
         }
+    }
+
+    /** A landmark that reaches into this chunk from land made before the map grew, or null. */
+    private static @Nullable Stand begun(WorldGenLevel level, ChunkAccess chunk) {
+        for (var e : chunk.getAllReferences().entrySet()) {
+            if (!(e.getKey() instanceof WildLandmark mark)) continue;
+            for (long at : e.getValue()) {
+                var start = level.getChunk(ChunkPos.getX(at), ChunkPos.getZ(at), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(mark);
+                if (start != null && !start.getPieces().isEmpty() && start.getPieces().getFirst() instanceof WildLandmark.Piece piece) return piece.stand(level.getLevel());
+            }
+        }
+        return null;
     }
 
     /** Grows what belongs in Minecraft's own biomes where the world's generator doesn't know them: everything it won't do itself. */
@@ -680,7 +757,8 @@ public final class WildLands {
      * of them, or their edge would cut through. Chunks that staff delete to refresh the wilds stop counting.
      */
     static final class OldLand {
-        private static final String FILE = "data/arcaneguilds_old_land.dat";
+        /** Noted afresh when the map grew (0.9.5): what the first wilds had made by then is old land too, so nothing changes in it. */
+        private static final String FILE = "data/arcaneguilds_old_land_2.dat";
         private static @Nullable OldLand current;
         private final Map<Long, BitSet> regions = new HashMap<>();
 
@@ -735,12 +813,29 @@ public final class WildLands {
             return out;
         }
 
+        private boolean has(int x, int z) {
+            var r = regions.get(ChunkPos.asLong(x >> 5, z >> 5));
+            return r != null && r.get((x & 31) + (z & 31) * 32);
+        }
+
+        /** Blocks to the nearest chunk of old land, or {@code reach} if it is further than that. */
+        double distance(int x, int z, int reach) {
+            double best = reach;
+            boolean near = false;
+            for (int rx = x - reach >> 9; rx <= x + reach >> 9; rx++) for (int rz = z - reach >> 9; rz <= z + reach >> 9; rz++) near |= regions.containsKey(ChunkPos.asLong(rx, rz));
+            if (!near) return best;
+            for (int cx = x - reach >> 4; cx <= x + reach >> 4; cx++)
+                for (int cz = z - reach >> 4; cz <= z + reach >> 4; cz++) {
+                    if (!has(cx, cz)) continue;
+                    int dx = Math.max(Math.max((cx << 4) - x, x - (cx << 4) - 15), 0), dz = Math.max(Math.max((cz << 4) - z, z - (cz << 4) - 15), 0);
+                    best = Math.min(best, Math.hypot(dx, dz));
+                }
+            return best;
+        }
+
         boolean any(int x0, int z0, int x1, int z1) {
             for (int x = x0 >> 4; x <= x1 >> 4; x++)
-                for (int z = z0 >> 4; z <= z1 >> 4; z++) {
-                    var r = regions.get(ChunkPos.asLong(x >> 5, z >> 5));
-                    if (r != null && r.get((x & 31) + (z & 31) * 32)) return true;
-                }
+                for (int z = z0 >> 4; z <= z1 >> 4; z++) if (has(x, z)) return true;
             return false;
         }
     }

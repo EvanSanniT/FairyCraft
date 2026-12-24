@@ -1325,17 +1325,27 @@ public final class QuestWorld {
     /** True while this server runs the Fiore hub map. */
     private static volatile boolean hub;
 
-    /** Whether a spot lies in Fiore, the hub map's own country (the city, the mainland and the islands), and Fiore is locked: players walk, fight and quest there but change nothing. */
+    static boolean hub() {
+        return hub;
+    }
+
+    /** For tests: has this world count as the hub map until it stops, or not. */
+    public static void hub(boolean on) {
+        hub = on;
+    }
+
+    /** Whether a spot lies in Fiore, the hub map's own country (the city, the mainland, the islands and the outer provinces), and Fiore is locked: players walk, fight and quest there but change nothing. */
     public static boolean inFiore(ServerLevel level, BlockPos pos) {
         return inFiore(level, pos, 0);
     }
 
     /** With a margin of some blocks round it. */
     public static boolean inFiore(ServerLevel level, BlockPos pos, int margin) {
-        if (level.dimension() != Level.OVERWORLD || Math.abs(pos.getX()) > 1400 || Math.abs(pos.getZ()) > 1400) return false;
+        if (level.dimension() != Level.OVERWORLD || Math.abs(pos.getX()) > Provinces.OUTER + 50 || Math.abs(pos.getZ()) > Provinces.OUTER + 50) return false;
         int lock = Data.get(level.getServer()).lock;
         if (lock == 2 || lock == 0 && !hub) return false;
-        return Math.hypot(pos.getX(), pos.getZ()) < WildLands.WILDS + margin || Mainland.height(level.getServer(), pos.getX(), pos.getZ()) > 0;
+        return Math.hypot(pos.getX(), pos.getZ()) < WildLands.WILDS + margin || Mainland.height(level.getServer(), pos.getX(), pos.getZ()) > 0
+                || WildLands.province(level, pos, margin);
     }
 
     /** What the quest landmark or the wild quest biome at a spot is called, or null. */
@@ -1423,7 +1433,8 @@ public final class QuestWorld {
             data.setDirty();
         }
         boolean on = data.lock == 1 || data.lock == 0 && hub;
-        src.sendSuccess(() -> Component.literal(on ? "Fiore is locked: within " + WildLands.WILDS + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold."
+        src.sendSuccess(() -> Component.literal(on ? "Fiore is locked: within " + (hub ? Provinces.OUTER : WildLands.WILDS) + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold"
+                + (hub ? ", and land beyond " + WildLands.WILDS + " blocks that was explored before the provinces came stays open." : ".")
                 : "Fiore isn't locked" + (data.lock == 0 ? ", because this isn't the Fiore hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
         return on ? 1 : 0;
     }

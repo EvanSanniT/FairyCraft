@@ -20,7 +20,7 @@ New here? This page takes you from download to your first guild. In the game, `/
 
 ## Where you can build
 
-- **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything.
+- **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything. Its twelve outer provinces reach 3,000 blocks from the city, from the snows of Hakobe in the north to the Desierto desert in the east, with landmarks to find and monsters to fight.
 - **The wilds** start where Fiore ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
 
 ## Keys

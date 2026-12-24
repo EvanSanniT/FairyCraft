@@ -22,13 +22,23 @@ On the Fiore hub map the round sea becomes one country, laid out like Fiore in t
 - It only fills open water. A column stays exactly as it is if it isn't water at sea level, if anything is built in it or over it, or if a guild has claimed the chunk.
 - If landmarks already stand in the sea from an earlier setup, it says so and leaves the sea alone. Run `/fc quest setup undo all`, then `/fc quest setup`.
 - It goes on after a restart where it stopped. `/fc quest setup status` shows how far it is.
-- None of the wild's mobs appear in Fiore or within 420 blocks of the world spawn.
+- None of the wild's mobs appear on the mainland or within 420 blocks of the world spawn.
 
 `tools/art/quest_world/read_map.py` reads the map's surface and `make_mainland.py` draws the land (coast, roads, heights, where each landmark stands) into `quest_world/mainland.bin` and `mainland.json`. `quest/Mainland.java` raises it. `Mainland.height(server, x, z)` gives the ground's height, or 0 where there is none. `WildLandsTest` walks from the gates to every landmark and fails if one is cut off.
 
+## The outer provinces
+
+On the hub map Fiore goes on past the mainland, to 3,000 blocks from the city: twelve provinces, one for each of our land biomes, each some 1,500 blocks across and placed where the show has its like. Hakobe is in the north, then clockwise Lacrima Vale, Ashen Wastes, Desierto, Clover Canyonlands, Clover Hills, Tenrou Jungle, Crocus Fields, Oshibana Woods, Worth Woodsea, East Forest and Moonlit Glade. The south-west stays sea.
+
+- They appear by themselves as players walk there. No command is needed and nothing is rebuilt. Land that was explored before the update keeps its shape and stays open to build on.
+- The world's own hills and rivers stay. Where the generator would make open sea, new land rises (`Provinces.top`), and it sinks to a shore near older land.
+- The quest landmarks stand there too, as in the wilds, and so do the wild's mobs and camps. Round the city there are still none.
+- `/rtp` belongs to FTB Essentials. Set its smallest distance to 3,200 or more (`rtp` in `serverconfig/ftbessentials.snbt`), so it lands where players may build.
+- `quest/Provinces.java` is the drawing, `WildLands.raise` makes the land.
+
 ## Fiore is locked
 
-On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, plus the mainland and its islands. That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
+On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, the mainland and its islands, and the outer provinces (except land that was explored before they came). That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
 
 - Staff in creative build as before.
 - Guilds can't claim land in Fiore. Land a guild already holds there stays theirs to build on.
@@ -37,10 +47,10 @@ On the hub map players can walk, ride, fight, quest, sit down, open doors and ch
 
 ## The wilds
 
-Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land.dat` in the world folder), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
+Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land_2.dat` in the world folder, noted afresh when the map grew), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
 
 - Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. Some of our mobs stray into them (below). The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
-- There are 14 Fairy Tail biomes, each about 1,200 blocks across: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
+- There are 14 Fairy Tail biomes, each about 3,000 blocks across in the wilds: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
 - Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
 - Bandits pitch camps with a chest in ours.
 

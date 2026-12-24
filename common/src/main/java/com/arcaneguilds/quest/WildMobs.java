@@ -192,7 +192,7 @@ public final class WildMobs {
     private static void come(ServerLevel level, BlockPos spot, RandomSource r) {
         if (!level.isPositionEntityTicking(spot)) return;
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
-        if (spot.distSqr(level.getSharedSpawnPos().atY(spot.getY())) < TOWN * TOWN || QuestWorld.inFiore(level, spot, 24)) return;
+        if (spot.distSqr(level.getSharedSpawnPos().atY(spot.getY())) < TOWN * TOWN || QuestWorld.inFiore(level, spot, 24) && !WildLands.province(level, spot, 24)) return;
         var here = level.getBiome(spot).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().filter(d -> ours(d.type)).toList();
         var pick = WeightedRandom.getRandomItem(r, here).orElse(null);
         if (pick == null || !room(level, pick.type, spot)) return;
