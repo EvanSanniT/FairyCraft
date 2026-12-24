@@ -297,6 +297,9 @@
         "title": "Moon Breaker",
         "flags": [
           "arc_galuna_done"
+        ],
+        "cosmetics": [
+          "acc_gray_necklace"
         ]
       }
     }

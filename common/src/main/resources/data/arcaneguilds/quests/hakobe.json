@@ -61,6 +61,9 @@
             "id": "minecraft:leather_boots",
             "count": 1
           }
+        ],
+        "cosmetics": [
+          "acc_happy_bundle"
         ]
       }
     },

@@ -393,6 +393,7 @@
       "rewards": {
         "jewel": 23000,
         "cosmetics": [
+          "cape_natsu_cloak",
           "cape_obsidian_tattered"
         ]
       },

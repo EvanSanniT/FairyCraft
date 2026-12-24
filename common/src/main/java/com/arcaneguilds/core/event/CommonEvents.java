@@ -26,6 +26,7 @@ public final class CommonEvents {
         com.arcaneguilds.magic.gear.GearSlots.load(p);
         com.arcaneguilds.magic.Armour.migrate(p);
         com.arcaneguilds.magic.SecondOrigin.login(p);  // step 4.8: older Prestige I+ saves get their release
+        com.arcaneguilds.magic.cosmetic.ShowPieces.login(p);
         Power.syncAttributes(p);
         ModNetwork.sync(p);
         ModNetwork.broadcastRank(p, false);

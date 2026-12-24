@@ -39,6 +39,7 @@ public final class Wardrobe {
         MARK_COLOUR("Ink"),
         CAPE("Capes"),
         OUTFIT("Outfits"),
+        ACCESSORY("Accessories"),
         AURA_COLOUR("Aura"),
         SPELL_TINT("Spell Tint");
 
@@ -76,7 +77,7 @@ public final class Wardrobe {
 
         public String entityTexture() {
             return switch (category) {
-                case CAPE, OUTFIT -> "textures/entity/wardrobe/" + id + ".png";
+                case CAPE, OUTFIT, ACCESSORY -> "textures/entity/wardrobe/" + id + ".png";
                 case MARK_MOTIF -> "textures/cosmetic/" + id + ".png";
                 default -> null;
             };
@@ -90,12 +91,13 @@ public final class Wardrobe {
             String markColour,
             String cape,
             String outfit,
+            String accessory,
             String auraColour,
             String spellTint,
             int guildColourArgb
     ) {
         public static final Look DEFAULT = new Look(
-                "right_shoulder", "crest_guild", "mark_crimson", "", "", "aura_default", "tint_natural", 0);
+                "right_shoulder", "crest_guild", "mark_crimson", "", "", "", "aura_default", "tint_natural", 0);
 
         public CompoundTag toTag() {
             var t = new CompoundTag();
@@ -104,6 +106,7 @@ public final class Wardrobe {
             t.putString("mark_colour", markColour);
             t.putString("cape", cape);
             t.putString("outfit", outfit);
+            t.putString("accessory", accessory);
             t.putString("aura", auraColour);
             t.putString("tint", spellTint);
             if (guildColourArgb != 0) t.putInt("guild_colour", guildColourArgb);
@@ -118,6 +121,7 @@ public final class Wardrobe {
                     orDefault(t.getString("mark_colour"), DEFAULT.markColour),
                     t.getString("cape"),
                     t.getString("outfit"),
+                    t.getString("accessory"),
                     orDefault(t.getString("aura"), DEFAULT.auraColour),
                     orDefault(t.getString("tint"), DEFAULT.spellTint),
                     t.getInt("guild_colour")
@@ -186,6 +190,10 @@ public final class Wardrobe {
         reg("outfit_banquet_attire", Category.OUTFIT, "Grand Banquet Attire", "Reach Rank A or S", 0xFFF4EFE4, 0xFF8F2838, false, 0);
         reg("outfit_nightwatch_cloak", Category.OUTFIT, "Shadowed Watch Garb", "Defeat 10 quest bosses", 0xFF2B2E36, 0xFF4FA89C, false, 0);
         reg(SAINT_VESTMENTS_ID, Category.OUTFIT, "Grand Mage Vestments", "Reach Prestige III", 0xFFF7F4EA, 0xFFE2B448, false, 3);
+
+        // 3b. Items from the show, each with its own effect (Evan, Dec 24)
+        for (var piece : ShowPieces.ALL.values())
+            reg(piece.id(), piece.category(), piece.title(), piece.hint(), piece.primary(), piece.secondary(), false, 0);
 
         // 4. 8 Aura Colours (Second Origin + Power-Up aura; zero stat/hitbox changes)
         reg("aura_default", Category.AURA_COLOUR, "School True Colour", "Uses your school's palette", 0xFF8EC8F8, 0xFF4E86D8, true, 0);
@@ -320,7 +328,7 @@ public final class Wardrobe {
         }
         Look raw = Look.fromTag(tag.getCompound("equipped"));
         return new Look(raw.markSpot(), raw.markMotif(), raw.markColour(),
-                raw.cape(), raw.outfit(), raw.auraColour(), raw.spellTint(), guildColour);
+                raw.cape(), raw.outfit(), raw.accessory(), raw.auraColour(), raw.spellTint(), guildColour);
     }
 
     /** Equips or unequips a cosmetic entry. Always returns false for locked/invalid entries; never changes attributes. */
@@ -333,6 +341,7 @@ public final class Wardrobe {
             String catName = rawId.substring("clear:".length()).toUpperCase(Locale.ROOT);
             if ("CAPE".equals(catName)) eq.putString("cape", "");
             else if ("OUTFIT".equals(catName)) eq.putString("outfit", "");
+            else if ("ACCESSORY".equals(catName)) eq.putString("accessory", "");
             else if ("AURA_COLOUR".equals(catName)) eq.putString("aura", "aura_default");
             else if ("SPELL_TINT".equals(catName)) eq.putString("tint", "tint_natural");
             else return false;
@@ -354,6 +363,7 @@ public final class Wardrobe {
             case MARK_COLOUR -> eq.putString("mark_colour", e.id());
             case CAPE -> eq.putString("cape", e.id().equals(eq.getString("cape")) ? "" : e.id());
             case OUTFIT -> eq.putString("outfit", e.id().equals(eq.getString("outfit")) ? "" : e.id());
+            case ACCESSORY -> eq.putString("accessory", e.id().equals(eq.getString("accessory")) ? "" : e.id());
             case AURA_COLOUR -> eq.putString("aura", e.id());
             case SPELL_TINT -> eq.putString("tint", e.id());
         }

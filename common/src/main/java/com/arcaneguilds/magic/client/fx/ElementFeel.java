@@ -81,11 +81,11 @@ final class ElementFeel {
 
     // ---- Pixel sprites: one digit a pixel, a tone of the palette it is drawn with ----
 
-    private record Run(int x0, int x1, int y, int tone) {}
+    record Run(int x0, int x1, int y, int tone) {}
 
-    private record Sprite(Run[] runs, int size) {}
+    record Sprite(Run[] runs, int size) {}
 
-    private static Sprite sprite(String... rows) {
+    static Sprite sprite(String... rows) {
         var runs = new java.util.ArrayList<Run>();
         int w = 0;
         for (String row : rows) w = Math.max(w, row.length());
@@ -269,7 +269,7 @@ final class ElementFeel {
         return r << 16 | g << 8 | b;
     }
 
-    private static void billboard(MeshFx.Sink sink, Sprite sprite, int[] tones, double px, double py, double pz,
+    static void billboard(MeshFx.Sink sink, Sprite sprite, int[] tones, double px, double py, double pz,
                                   double size, double angle, float alpha) {
         double flat = Math.hypot(px, pz), dist = Math.hypot(flat, py);
         if (dist < .06 || size < .02) return;

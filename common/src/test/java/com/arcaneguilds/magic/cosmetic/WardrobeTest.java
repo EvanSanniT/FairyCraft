@@ -36,8 +36,9 @@ class WardrobeTest {
         assertEquals(7, Wardrobe.byCategory(Wardrobe.Category.MARK_SPOT).size());
         assertEquals(4, Wardrobe.byCategory(Wardrobe.Category.MARK_MOTIF).size());
         assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.MARK_COLOUR).size());
-        assertEquals(12, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
-        assertEquals(12, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
+        assertEquals(16, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
+        assertEquals(14, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());
         assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.AURA_COLOUR).size());
         assertEquals(6, Wardrobe.byCategory(Wardrobe.Category.SPELL_TINT).size());
     }
@@ -66,6 +67,23 @@ class WardrobeTest {
                     assertNotNull(Wardrobe.get(cos), "unknown quest cosmetic reward " + cos + " in " + quest.id());
                 }
             }
+        }
+    }
+
+    /** Items from the show: each is a reward of the quest it names, and says what it does. */
+    @Test
+    void everyShowPieceIsEarnedInItsOwnQuest() throws Exception {
+        var lang = JsonParser.parseReader(new InputStreamReader(
+                WardrobeTest.class.getResourceAsStream("/assets/arcaneguilds/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        var quests = QuestCatalog.bundled();
+        for (var piece : ShowPieces.ALL.values()) {
+            var quest = quests.quest(piece.quest());
+            assertNotNull(quest, piece.quest());
+            assertTrue(quest.reward().cosmetics().contains(piece.id()), piece.quest() + " does not give " + piece.id());
+            assertTrue(piece.hint().contains(quest.title()), piece.id() + " names the wrong quest");
+            assertTrue(lang.has("cosmetic.arcaneguilds." + piece.id() + ".effect"), piece.id() + " doesn't say what it does");
+            assertEquals(piece.title(), lang.get("cosmetic.arcaneguilds." + piece.id()).getAsString());
+            assertEquals(piece.hint(), lang.get("cosmetic.arcaneguilds." + piece.id() + ".hint").getAsString());
         }
     }
 
