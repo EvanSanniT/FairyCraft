@@ -73,8 +73,10 @@ public class WildMage extends Monster {
         xpReward = 12;
     }
 
+    static final double HEALTH = 26;
+
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 26).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.MOVEMENT_SPEED, .27).add(Attributes.FOLLOW_RANGE, 30);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.MOVEMENT_SPEED, .27).add(Attributes.FOLLOW_RANGE, 30);
     }
 
     @Override

@@ -4,7 +4,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
-h1,h2,.brand,.tiles b,.cards b{font-family:"Pixelify Sans","Courier New",monospace;line-height:1.1}
+h1,h2,.brand,.tiles b,.cards b{font-variant-ligatures:none;font-family:"Pixelify Sans","Courier New",monospace;line-height:1.1}
 h1{font-size:clamp(32px,5vw,48px);margin:0 0 12px;font-weight:700}
 h2{font-size:26px;margin:40px 0 8px;font-weight:700}
 p,ul,ol{margin:8px 0;max-width:68ch}li{margin:6px 0}ul,ol{padding-left:22px}

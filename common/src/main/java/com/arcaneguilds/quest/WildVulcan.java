@@ -40,8 +40,10 @@ public class WildVulcan extends Monster {
         xpReward = 16;
     }
 
+    static final double HEALTH = 60;
+
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ATTACK_DAMAGE, 8).add(Attributes.ATTACK_KNOCKBACK, 1.6).add(Attributes.ARMOR, 4)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.ATTACK_DAMAGE, 8).add(Attributes.ATTACK_KNOCKBACK, 1.6).add(Attributes.ARMOR, 4)
                 .add(Attributes.MOVEMENT_SPEED, .3).add(Attributes.KNOCKBACK_RESISTANCE, .7).add(Attributes.FOLLOW_RANGE, 24).add(Attributes.SAFE_FALL_DISTANCE, 12).add(Attributes.STEP_HEIGHT, 1);
     }
 
