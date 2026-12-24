@@ -25,6 +25,13 @@ Fifteen Wardrobe pieces worn by people in the show, each with effects that fit w
 | Gray's Necklace | `acc_gray_necklace` | Snow drifts round you and frost grows under your feet | A snow flurry, and your cape and outfit vanish for a moment |
 | Mato's Pumpkin Head | `acc_mato_head` | Confetti pops out of the hat when you jump | Confetti and a random Magic Power Finder score up to 9999 |
 
+## For the crate (Brad is building it)
+
+- `ShowPieces.ALL` is the list to draw from, by id.
+- `Wardrobe.unlockedIds(player).contains(id)` tells whether the player already has a piece, so the crate can skip it or pay something else.
+- `Wardrobe.grant(player, id)` gives it.
+- The pieces have no rarity yet.
+
 ## Where things are
 
 - `tools/art/wardrobe/make_show_pieces.py` paints the textures and icons, and writes `ShowPieceModels` and the texts. Run it again after a change.
