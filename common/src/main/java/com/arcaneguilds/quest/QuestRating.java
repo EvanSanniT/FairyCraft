@@ -141,6 +141,14 @@ public final class QuestRating {
         return hp / Math.max(.05, 1 - reduction);
     }
 
+    /**
+     * The rating the foes of a quest fight at. A mage who prestiged is back at level 1, and weaker for a while than the
+     * quests they had reached before: those come down to the mage's own strength, so nobody is locked out by a prestige.
+     */
+    public static int foes(int player, int quest) {
+        return player > quest && offense(player) * toughness(player) < offense(quest) * toughness(quest) ? player : quest;
+    }
+
     /** Health multiplier for a quest foe at {@code rating} in {@code role}. */
     public static double health(int rating, QuestCatalog.Role role) {
         return offense(rating) / offense(1) * role.over;

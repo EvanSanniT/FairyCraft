@@ -145,3 +145,10 @@ A Guild Trainer stands at four stops and a Guild Master in the Library. They are
 3. For a person or place that belongs in town, add it to both layout files instead.
 
 `QuestWorldTest` fails while a quest uses a person or place that neither has.
+
+## S-rank quests and how strong quest foes are
+
+- **S-rank quests** (`SRankQuests`): one goes up each hour at a random minute and stays for 30 minutes. S-Class (level 85) and each prestige have four stories of their own. A prestige starts again at level 1, so its quests come in four strengths (levels 15, 40, 70 and 95), and a mage is shown the one near their level. A party member's S-rank quest of a lower tier can be taken too. Rewards grow with the prestige: an Epic item satchel at first, Legendary from Prestige II, plus scrolls and an armour cache at the top.
+- **Gold Zodiac keys** come only out of satchels from story, rare and S-rank quests. Those are marked on the item. Every other satchel gives a Celestial mage a silver key instead. A satchel always holds an item of the opener's own magic, and stays sealed while their shelf is full.
+- **Quest foes** in the world use the same numbers as story battles (`quest_fights.json`). At a quest's rating, test bots lose about half to two thirds of the boss fights from the second chapter on, and win again about ten levels later. The first chapter is softer. After a prestige, older quests come down to the mage's own strength (`QuestRating.foes`). Lords of the wild and town attack captains hit a third as hard as a quest's boss.
+- Check changes with `:neoforge:runFightPlaytestServer -Pfights=eisenwald -PfightSchools=fire,titan`; `-PfightAhead=15` sends mages 15% over the rating.

@@ -269,7 +269,7 @@ public final class Quests {
         Quest offer = null;
         for (var c : catalog.ordered()) {
             for (var q : catalog.quests(c))
-                if (q.giver().equals(person) && available(log, catalog, q)) { offer = q; break; }
+                if (q.giver().equals(person) && available(log, catalog, q) && QuestGen.shown(q.id(), rating(p))) { offer = q; break; }
             if (offer != null) break;
         }
         if (offer != null) {
@@ -570,7 +570,8 @@ public final class Quests {
         }
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
-            if (r.satchel() != null) com.arcaneguilds.magic.ItemFinds.grantReward(p, r.satchel());
+            if (r.satchel() != null) com.arcaneguilds.magic.ItemFinds.grantReward(p, r.satchel(),
+                    kind == Kind.STORY || QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0);
             for (var it : r.items()) {
                 Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
                 give(p, new ItemStack(item, Math.max(1, it.count())));
@@ -790,21 +791,24 @@ public final class Quests {
         }
     }
 
-    /** New requests went up: open books and boards show them, and everyone hears of a rare one, guild members from their guild. */
+    /** New requests went up: open books and boards show them, and everyone hears of a rare one, guild members from their guild. S-Class mages also hear of their S-rank quest. */
     private static void posted(MinecraftServer server, List<Quest> fresh) {
         if (fresh.isEmpty()) return;
         var guilds = com.arcaneguilds.guild.GuildData.get(server);
         for (var p : server.getPlayerList().getPlayers()) {
             changed(p);
             var guild = guilds.of(p.getUUID());
-            for (var q : fresh) if (q.summary().startsWith("RARE")) p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));
+            for (var q : fresh) if (QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0 && QuestGen.shown(q.id(), rating(p)))
+                p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));
         }
     }
 
     /** What chat says about a rare request, for a member of {@code guild} or, with null, for somebody without one. */
     static Component rareNews(Quest q, @org.jetbrains.annotations.Nullable String guild) {
-        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal("A rare request just went up"
-                + (guild == null ? "" : " on our board") + " (rating " + q.rating() + "): " + q.title() + ". It won't stay for long.").withStyle(ChatFormatting.YELLOW));
+        boolean s = QuestGen.sRank(q.id()) >= 0;
+        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal((s ? "An S-rank quest" : "A rare request") + " just went up"
+                + (guild == null ? "" : " on our board") + " (rating " + q.rating() + "): " + q.title() + (s ? ". It comes down in " + QuestGen.S_UP + " minutes." : ". It won't stay for long."))
+                .withStyle(s ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW));
     }
 
     /** Gives a request from the board back. Nothing is lost but the progress. */
@@ -932,7 +936,14 @@ public final class Quests {
         for (int i = 0; i < missing; i++) {
             var foe = spawnFoe(level, t, q, p.getUUID(), at.offset(p.getRandom().nextInt(7) - 3, 0, p.getRandom().nextInt(7) - 3));
             if (foe == null) return;
+            var c = QuestCatalog.active().chapter(q.chapter());
+            if (c == null || c.kind() != Kind.TUTORIAL) StoryFights.armQuest(foe, foeRating(p, q), t.role(), Party.nearby(p).size());
         }
+    }
+
+    /** {@link QuestRating#foes} for the mage a quest's foes are for. */
+    static int foeRating(@org.jetbrains.annotations.Nullable ServerPlayer owner, Quest q) {
+        return owner == null || q.chapter().isBlank() ? q.rating() : QuestRating.foes(rating(owner), q.rating());
     }
 
     /** One quest foe: its mob type, scaled to the quest's rating and role, saved as the owner's. */
@@ -956,7 +967,7 @@ public final class Quests {
         }
         if (mob instanceof StoryMage sm) sm.setLook(t.look(), t.extra());
         if (mob instanceof StoryBeast sb) sb.setLook(t.look());
-        scale(mob, q.rating(), t.role(), partySize);
+        scale(mob, foeRating(level.getServer().getPlayerList().getPlayer(owner), q), t.role(), partySize);
         if (t.scale() > 0 && t.scale() != 1.0) {
             var size = mob.getAttribute(Attributes.SCALE);
             if (size != null) size.setBaseValue(Math.clamp(t.scale(), 0.25, 4.0));
@@ -1111,7 +1122,7 @@ public final class Quests {
         }
     }
 
-    /** Scales a foe's health and melee damage to a mage of {@code rating} (plus 5% for mini-bosses, 10% for bosses). */
+    /** Scales a foe's health and melee damage to a mage of {@code rating} (plus 10% for mini-bosses, 15% for bosses). */
     public static void scale(Mob mob, int rating, QuestCatalog.Role role) {
         scale(mob, rating, role, 1);
     }
@@ -1399,7 +1410,7 @@ public final class Quests {
             }
             ct.putString("summary", c.summary());
             var nodes = new ListTag();
-            for (var q : catalog.quests(c, log)) nodes.add(node(catalog, log, q, rematchBest));
+            for (var q : catalog.quests(c, log)) if (QuestGen.shown(q.id(), rating) || log.getCompound("active").contains(q.id())) nodes.add(node(catalog, log, q, rematchBest));
             ct.put("nodes", nodes);
             chapters.add(ct);
         }
@@ -1453,7 +1464,7 @@ public final class Quests {
         if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
         if (r.jewel() > 0) parts.add(com.arcaneguilds.land.Jewels.amount(r.jewel()));
         if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
-        if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel");
+        if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel (an item of your magic)");
         for (var it : r.items())
             parts.add(it.count() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id())).getDescription().getString());
         if (!r.scrolls().isEmpty()) parts.add(r.scrolls().size() + (r.scrolls().size() == 1 ? " Spell Scroll" : " Spell Scrolls"));

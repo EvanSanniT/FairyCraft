@@ -122,7 +122,7 @@ public class Step43Tests {
     }
 
     @GameTest(template = "empty", batch = "quests")
-    public static void aBossIsTenPercentOverItsQuest(GameTestHelper h) {
+    public static void aBossIsFifteenPercentOverItsQuest(GameTestHelper h) {
         var p = mage(h);
         var q = quest("hakobe/the_ape_king");
         var task = q.tasks().get(1);
@@ -131,7 +131,7 @@ public class Step43Tests {
         double expect = 100 * QuestRating.health(q.rating(), QuestCatalog.Role.BOSS);
         h.assertTrue(Math.abs(boss.getMaxHealth() - expect) < .01, "Boss health " + boss.getMaxHealth() + " vs " + expect);
         h.assertTrue(Math.abs(QuestRating.health(q.rating(), QuestCatalog.Role.BOSS)
-                / QuestRating.health(q.rating(), QuestCatalog.Role.MINION) - 1.10) < 1e-6, "10% over a minion");
+                / QuestRating.health(q.rating(), QuestCatalog.Role.MINION) - 1.15) < 1e-6, "15% over a minion");
         boss.discard();
         h.succeed();
     }

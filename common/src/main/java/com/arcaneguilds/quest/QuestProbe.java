@@ -23,4 +23,20 @@ public final class QuestProbe {
     public static Quest treasure() {
         return requests(2000).stream().filter(q -> q.tasks().getFirst().target().equals("treasure")).findFirst().orElseThrow();
     }
+
+    /** The last S-rank quest that went up for a place of {@link SRankQuests}. */
+    public static Quest sRank(int place) {
+        int slot = QuestGen.SLOTS + place;
+        return QuestCatalog.active().quest(QuestGen.CHAPTER + "/" + QuestGen.id(slot, QuestGen.current(slot, QuestGen.now())));
+    }
+
+    /** Raises the foes of one step around a player, as when they get to it out in the world. */
+    public static void raise(net.minecraft.server.level.ServerPlayer p, Quest q, int task) {
+        Quests.raise(p, q, q.tasks().get(task), 1);
+    }
+
+    /** What a spell hit of {@code amount} takes from a quest foe. */
+    public static float taken(net.minecraft.world.entity.Mob foe, net.minecraft.server.level.ServerPlayer by, float amount) {
+        return StoryFights.taken(foe, by.damageSources().playerAttack(by), amount);
+    }
 }

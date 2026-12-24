@@ -165,7 +165,7 @@ public final class TownAttack {
             int colour = Integer.parseInt(f.raid.colour(), 16);
             var boss = raider(f, new Task(TaskType.DEFEAT, "arcaneguilds:story_mage", 1, "", (String) c.get(2), Role.BOSS, "", ((Number) c.get(3)).doubleValue(),
                     colour, "", "", false, (String) c.get(0), (String) c.get(1)), TownLife.pick(r, edge), here);
-            if (boss != null) StoryFights.arm(boss, 24, f.rating, Role.BOSS, Math.max(1, here.size()));
+            if (boss != null) StoryFights.armWorldBoss(boss, 24, f.rating, Math.max(1, here.size()));
         }
         String side4 = List.of("east", "south", "west", "north").get(Math.floorMod((int) Math.round(side / (Math.PI / 2)), 4));
         for (var p : here) {

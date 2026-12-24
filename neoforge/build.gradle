@@ -117,7 +117,7 @@ loom.runs {
         vmArg '-Dfairycraft.fightPlaytest=true'
         vmArg '-Dfairycraft.buildBudget=60000000'
         vmArg '-Dfairycraft.prepareRealms=false'
-        ['fights', 'fightSchools', 'fightParty'].each { name ->
+        ['fights', 'fightSchools', 'fightParty', 'fightAhead'].each { name ->
             if (project.hasProperty(name)) vmArg "-Dfairycraft.${name}=${project.property(name)}"
         }
         programArgs '--world', 'world'

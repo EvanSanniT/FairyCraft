@@ -31,7 +31,7 @@ Quests are data: no code is needed for a new chapter. This is the format Gemini 
 | `giver` | The person who offers it (a `quest_npcs` id). Talking to them starts it. |
 | `turn_in` | The person who takes it in (defaults to the giver). If empty, it finishes by itself when the last task is done. |
 | `requires` | Quests that must be done first: a short id for this chapter, or a full id. |
-| `rating` | Defaults to the chapter's rating. Players more than 10% under it are warned first, and can confirm by talking again. |
+| `rating` | Defaults to the chapter's rating. Players more than 10% under it are warned first, and can confirm by talking again. Named foes (mini-bosses and bosses) are meant to be 10 to 15% stronger than a mage of this rating, so it pays to come back stronger; `quest_fights.json` holds the numbers. |
 | `size` | 1 normal, 2 big, 3 boss, 4 a finale. Season marks count it, and a finale pays the most. |
 | `start`, `done` | What the giver says on start, and what the turn-in person says at the end. |
 | `x`, `y` | Its node on the chapter's map in the Quest Book (small grid units). |

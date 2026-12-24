@@ -163,7 +163,7 @@ public final class WildLords {
         if (foe == null || foe.isRemoved()) return false;
         if (lord.mob.equals("sea_serpent")) foe.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5);
         @SuppressWarnings("unchecked") var body = (EntityType<? extends LivingEntity>) foe.getType();
-        StoryFights.arm(foe, DefaultAttributes.getSupplier(body).getBaseValue(Attributes.MAX_HEALTH), rating, Role.BOSS, Math.max(1, helpers));
+        StoryFights.armWorldBoss(foe, DefaultAttributes.getSupplier(body).getBaseValue(Attributes.MAX_HEALTH), rating, Math.max(1, helpers));
         PlayerStore.INSTANCE.extra(foe).putBoolean(TAG, true);
         current = new Hunt(lord, foe, rating, level.getServer().getTickCount());
         for (var q : level.players()) if (q.blockPosition().closerThan(at, HEARD)) {

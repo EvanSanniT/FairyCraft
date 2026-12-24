@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * How tough the foes of private story battles are, from {@code data/arcaneguilds/quest_fights.json}. The bot run
+ * How tough the foes of quests are, in private story battles and out in the world, from {@code data/arcaneguilds/quest_fights.json}. The bot run
  * ({@code StoryFightPlaytest}) found that bosses fell in one to three seconds, because spells hit monsters ten times as
  * hard and Minecraft stops health at {@value Stats#GAME_HEALTH_CAP}. Here a foe gets the health its fight should last
  * for. What doesn't fit in the health bar becomes toughness: every hit counts for that much less. A foe also braces
@@ -32,9 +32,11 @@ import java.util.WeakHashMap;
  *
  * @param easierUntil from this rating on a fight is at its full strength; the first chapters are softer
  * @param easier      how strong a fight at rating 1 is, compared with that
+ * @param worldDamage how hard lords of the wild and the captains of town attacks hit, compared with a quest's boss: nobody
+ *                    chose those fights, or came prepared
  * @param angryBelow  the share of its health at which a boss gets angry, and its big attacks come faster
  */
-public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier, double angryBelow, double angrySpecial) {
+public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier, double angryBelow, double angrySpecial, double worldDamage) {
     /** What a role's usual health and damage are multiplied with, the ticks between its big attacks, how many
      * seconds of steady damage it should stand before it braces, and the least speed it runs at. */
     public record Dial(double health, double damage, int specialEvery, double lasts, double speed) {}
@@ -85,7 +87,7 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
                     d.get("special_every").getAsInt(), d.get("lasts").getAsDouble(), d.get("speed").getAsDouble()));
         }
         return new StoryFights(Map.copyOf(dials), o.get("easier_until").getAsInt(), o.get("easier").getAsDouble(),
-                o.get("angry_below").getAsDouble(), o.get("angry_special").getAsDouble());
+                o.get("angry_below").getAsDouble(), o.get("angry_special").getAsDouble(), o.get("world_boss_damage").getAsDouble());
     }
 
     /** How much of its full strength a fight at {@code rating} has. */
@@ -123,6 +125,27 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
         PlayerStore.INSTANCE.extra(foe).putInt(ROLE_RATING, rating);
     }
 
+    /** The same for a boss that came by itself: a lord of the wild or the captain of a town attack. */
+    static void armWorldBoss(Mob foe, double base, int rating, int party) {
+        arm(foe, base, rating, Role.BOSS, party);
+        var hit = foe.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (hit != null) hit.setBaseValue(hit.getBaseValue() * active().worldDamage);
+    }
+
+    private static final String QUEST = "arcaneguilds.quest_fight";
+
+    /** Makes a foe of a quest out in the world as tough as those of the story battles. */
+    static void armQuest(Mob foe, int rating, Role role, int party) {
+        var body = (net.minecraft.world.entity.EntityType<? extends LivingEntity>) foe.getType();
+        arm(foe, net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(body).getBaseValue(Attributes.MAX_HEALTH), rating, role, party);
+        PlayerStore.INSTANCE.extra(foe).putBoolean(QUEST, true);
+    }
+
+    /** Whether a foe fights by the numbers of quest_fights.json: in a story battle, or for a quest out in the world. */
+    static boolean tuned(LivingEntity foe) {
+        return StoryBattles.contains(foe) || foe instanceof Mob m && PlayerStore.INSTANCE.extra(m).getBoolean(QUEST);
+    }
+
     /** Multiplies the health a foe has in all, without healing it. */
     static void moreHealth(Mob foe, double times) {
         double left = foe.getHealth() * tough(foe);
@@ -144,7 +167,7 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
     /** What a hit of {@code amount} counts for on {@code victim}. */
     public static float taken(LivingEntity victim, DamageSource source, float amount) {
         if (!(victim instanceof Mob foe) || amount <= 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || !PlayerStore.INSTANCE.extra(foe).contains(ROLE_RATING) || !StoryBattles.contains(foe) && !PlayerStore.INSTANCE.extra(foe).contains(WildLords.TAG)) return amount;
+                || !PlayerStore.INSTANCE.extra(foe).contains(ROLE_RATING) || !tuned(foe) && !PlayerStore.INSTANCE.extra(foe).contains(WildLords.TAG)) return amount;
         double max = foe.getMaxHealth(), now = foe.getHealth() / max;
         long time = foe.level().getGameTime();
         var pace = PACES.computeIfAbsent(foe, k -> new Pace());

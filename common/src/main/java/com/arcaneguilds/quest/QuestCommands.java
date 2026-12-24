@@ -64,6 +64,9 @@ public final class QuestCommands {
                             return 1;
                         })
                         .then(quest().executes(c -> act(c, "reset")))))
+                .then(Commands.literal("srank").then(Commands.argument("prestige", IntegerArgumentType.integer(0, SRankQuests.TIERS - 1))
+                        .executes(c -> sRank(c, 0))
+                        .then(Commands.argument("hours_ago", IntegerArgumentType.integer(0, 1000)).executes(c -> sRank(c, IntegerArgumentType.getInteger(c, "hours_ago"))))))
                 .then(QuestWorld.command())
                 .then(Commands.literal("info").executes(QuestCommands::info))));
         d.register(Commands.literal("fc").then(Commands.literal("event").requires(s -> s.hasPermission(2))
@@ -161,6 +164,21 @@ public final class QuestCommands {
         e.setPerson(npc);
         level.addFreshEntity(e);
         src.sendSuccess(() -> Component.literal("Placed the " + npc.title()), true);
+        return 1;
+    }
+
+    /** Gives a player this hour's S-rank quest of a tier (0 for S-Class, 1 to 5 for the prestiges), or an earlier one. */
+    private static int sRank(CommandContext<CommandSourceStack> c, int hoursAgo) throws CommandSyntaxException {
+        var p = c.getSource().getPlayerOrException();
+        int prestige = IntegerArgumentType.getInteger(c, "prestige"), mine = Quests.rating(p);
+        int level = prestige == 0 || QuestRating.prestige(mine) != prestige ? 100 : QuestRating.level(mine);
+        int slot = QuestGen.SLOTS + SRankQuests.place(QuestRating.of(prestige, level));
+        var q = QuestCatalog.active().quest(QuestGen.CHAPTER + "/" + QuestGen.id(slot, QuestGen.current(slot, QuestGen.now()) - hoursAgo));
+        if (q == null || !Quests.start(p, q)) {
+            c.getSource().sendFailure(Component.literal("Already on that one. Add a number for an earlier hour's quest."));
+            return 0;
+        }
+        Quests.track(p, q.id());
         return 1;
     }
 

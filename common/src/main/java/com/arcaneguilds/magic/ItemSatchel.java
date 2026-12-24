@@ -28,8 +28,15 @@ public final class ItemSatchel extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
-        if (ItemFinds.open(sp, rarity, sp.getRandom()) == null) return InteractionResultHolder.fail(stack);
+        if (ItemFinds.open(sp, rarity, sp.getRandom(), ItemFinds.fromQuest(stack)) == null) return InteractionResultHolder.fail(stack);
         stack.consume(1, player);
         return InteractionResultHolder.consume(stack);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
+        if (ItemFinds.fromQuest(stack))
+            lines.add(net.minecraft.network.chat.Component.translatable("satchel.arcaneguilds.quest").withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 }

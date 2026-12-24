@@ -824,7 +824,7 @@ public final class StoryBattles {
                 foe.moveTo(worldAt.getX() + 0.5, worldAt.getY(), worldAt.getZ() + 0.5, foe.getYRot(), 0);
                 var body = (EntityType<? extends LivingEntity>) foe.getType();
                 StoryFights.arm(foe, DefaultAttributes.getSupplier(body).getBaseValue(Attributes.MAX_HEALTH),
-                        q.rating(), t.role(), b.scaledFor);
+                        Quests.foeRating(level.getServer().getPlayerList().getPlayer(b.owner), q), t.role(), b.scaledFor);
                 if (b.rematchLevel > 1) {
                     applyRematchStats(foe, b.rematchLevel);
                 }
