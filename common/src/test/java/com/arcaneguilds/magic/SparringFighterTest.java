@@ -84,7 +84,7 @@ class SparringFighterTest {
         assertEquals(0.65, FairFights.formPunch(16, 5), 1e-9);
         assertEquals(5 / 7.0, FairFights.formPunch(7, 5), 1e-9, "never weaker than a bare fist");
         assertTrue(FairFights.formDial("arcaneguilds:dark_ecriture_darkness_full") < 1);
-        assertEquals(1, FairFights.formDial("arcaneguilds:satan_soul_full"));
+        assertEquals(1, FairFights.formDial("arcaneguilds:animal_soul_harpy"));
         assertEquals(1, FairFights.spiritRest(1));
         assertTrue(FairFights.spiritRest(2) > 1 && FairFights.spiritDealt() < 1);
     }

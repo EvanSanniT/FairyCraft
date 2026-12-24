@@ -652,6 +652,9 @@ public final class ModNetwork {
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);
         t.putInt("chain_count", chain.count());
         t.putLong("chain_until", chain.until());
+        var opening = com.arcaneguilds.magic.Openings.snapshot(p.getUUID(), nowTick);
+        t.putInt("opening_bonus", opening.percent());
+        t.putLong("opening_until", opening.until());
         // Step 2.13: a school try-out (unbound mage) and a bound mage's loadout practice look different on the HUD.
         if (PracticeArena.active(p)) t.putString("practice_kind", PracticeArena.kind(p));
         t.putInt("revision", persistent.revision);

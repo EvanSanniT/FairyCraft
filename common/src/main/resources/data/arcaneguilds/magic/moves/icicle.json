@@ -27,7 +27,7 @@
     "preset": "arcaneguilds:icicle",
     "seal": "card_magic"
   },
-  "element": "fire",
+  "element": "ice",
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona",

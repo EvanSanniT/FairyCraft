@@ -284,6 +284,14 @@ final class SpellHud {
             drawChainCounter(g, x, y0, blockW, "3", col);
             return;
         }
+        // Openings: the next attack is stronger, so say by how much while it lasts.
+        long openUntil = st.getLong("opening_until");
+        if (now < openUntil && st.getInt("opening_bonus") > 0) {
+            String text = Component.translatable("hud.arcaneguilds.opening", st.getInt("opening_bonus")).getString();
+            var font = Minecraft.getInstance().font;
+            int alpha = Math.max(0x20, Math.round(Math.clamp((openUntil - now) / 15f, 0f, 1f) * 255)) << 24;
+            g.drawString(font, text, Math.max(2, x + blockW - font.width(text)), labelY, alpha | 0xFFE08A, true);
+        }
         if (count <= 0 || count >= 3 || now >= until) return;
         float fade = Math.clamp((until - now) / 20f, 0.15f, 1f);
         int alpha = Math.max(0x24, Math.round(fade * 255)) << 24;

@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.balance;
 
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.LostDef;
 import com.arcaneguilds.magic.kit.MagicRole;
 import com.arcaneguilds.magic.kit.PowerConfig;
@@ -39,7 +40,7 @@ import java.util.List;
 public record Fighter(String school, double health, double mana, double regen, double damage, double taken,
                       double speed, double windup, double strike, int strikeTicks, double strikeReach, int strikeCost,
                       boolean shot, LostDef lost, PowerUp power, Skill skill, boolean everyStat, double strength,
-                      List<Allies.Draw> draws, int level, int prestige) {
+                      List<Allies.Draw> draws, int level, int prestige, MoveDef dodge) {
 
     /** A power-up as the duel sees it; {@code drain} is Mana a tick, and recovery stops while it is on. */
     public record PowerUp(double damage, double speed, double defensePierce, double start, double drain) {}
@@ -143,12 +144,18 @@ public record Fighter(String school, double health, double mana, double regen, d
                 strike, ticks, reach, cost, shot,
                 s.eating() && school.lost() != null && school.lost().slayer() ? school.lost() : null,
                 up, s.skill(), Stats.everyStatFights(s.prestige(), stats),
-                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of(), s.level(), s.prestige());
+                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of(), s.level(), s.prestige(), null);
     }
 
     Fighter withDraws(List<Allies.Draw> all) {
         return new Fighter(school, health, mana, regen, damage, taken, speed, windup, strike, strikeTicks, strikeReach,
-                strikeCost, shot, lost, power, skill, everyStat, strength, all, level, prestige);
+                strikeCost, shot, lost, power, skill, everyStat, strength, all, level, prestige, dodge);
+    }
+
+    /** {@code spell} is what the dodge key casts, on top of the four spells in the loadout; null for none. */
+    Fighter withDodge(MoveDef spell) {
+        return new Fighter(school, health, mana, regen, damage, taken, speed, windup, strike, strikeTicks, strikeReach,
+                strikeCost, shot, lost, power, skill, everyStat, strength, draws, level, prestige, spell);
     }
 
     /** The last hit of a combo is stronger; this spreads it over the whole combo. */

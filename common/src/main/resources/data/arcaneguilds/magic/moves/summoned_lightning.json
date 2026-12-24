@@ -22,7 +22,7 @@
     "preset": "arcaneguilds:summoned_lightning",
     "seal": "card_magic"
   },
-  "element": "fire",
+  "element": "lightning",
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona",

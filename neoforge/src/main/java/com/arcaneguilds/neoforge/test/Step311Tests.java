@@ -10,6 +10,7 @@ import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.ReactionTracker;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.balance.FairFights;
 import com.arcaneguilds.magic.progress.XpCurve;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -111,6 +112,7 @@ public class Step311Tests {
                     Casting.input(p, "start3");
                     h.runAfterDelay(24, () -> {
                         float thirdDamage = beforeThird - chainMob.getHealth();
+                        // Purple Net opened the foe up, but Blue Fire slows too and so never uses an opening.
                         float expected = baseDamage * 1.25f;
                         h.assertTrue(Math.abs(thirdDamage - expected) < 0.25f,
                                 "3rd hit deals +25% (got " + thirdDamage + ", expected " + expected + ")");
@@ -432,6 +434,81 @@ public class Step311Tests {
                 Casting.clear(whiteMage);
                 Casting.clear(shadowMage);
                 h.succeed();
+            });
+        });
+    }
+
+    private static final String SHADOW_ROAR = "arcaneguilds:shadow_dragons_roar";
+
+    /** Damage of a Shadow Dragon's Roar on a fresh target, cast 15 ticks after {@code before}. */
+    private static void roarAfter(GameTestHelper h, ServerPlayer p, String before, java.util.function.Consumer<Float> then) {
+        Vec3 spot = p.position();
+        Casting.clear(p);
+        PlayerStore.INSTANCE.magic(p).clearCooldownsForTest();
+        refill(p);
+        var mob = targetMob(h, new BlockPos(2, 2, 3));
+        aim(p, mob.getBoundingBox().getCenter());
+        if (!before.isEmpty()) Casting.input(p, before);
+        h.runAfterDelay(15, () -> {
+            p.moveTo(spot);
+            p.setDeltaMovement(Vec3.ZERO);
+            aim(p, mob.getBoundingBox().getCenter());
+            float hp = mob.getHealth();
+            Casting.input(p, "start1");
+            h.runAfterDelay(30, () -> {
+                float dealt = hp - mob.getHealth();
+                mob.discard();
+                then.accept(dealt);
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step311", timeoutTicks = 200)
+    public static void movementSpellFromTheBarOpensButTheDodgeKeyDoesNot(GameTestHelper h) {
+        var p = mage(h, School.SHADOW_DRAGON_SLAYER, new BlockPos(2, 2, 1));
+        var d = PlayerStore.INSTANCE.magic(p);
+        LoadoutRules.learn(MagicKits.active(), d, "arcaneguilds:shadow_step");
+        d.setLoadout(d.loadout().withSlots(List.of(SHADOW_ROAR, "arcaneguilds:shadow_step")));
+        roarAfter(h, p, "", plain -> {
+            h.assertTrue(plain > 1f, "Roar dealt damage: " + plain);
+            roarAfter(h, p, "dodge", dodged -> {
+                h.assertTrue(Math.abs(dodged - plain) < 0.25f, "The dodge key opens nothing: " + dodged + " vs " + plain);
+                roarAfter(h, p, "start2", opened -> {
+                    double more = FairFights.openingDamage(FairFights.Opening.MOVEMENT);
+                    h.assertTrue(Math.abs(opened - plain * more) < 0.25f,
+                            "Shadow Step opens the foe up: " + opened + " vs " + plain + " x " + more);
+                    Casting.clear(p);
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step311", timeoutTicks = 200)
+    public static void twoDifferentSchoolsHitHarderTogether(GameTestHelper h) {
+        var p = mage(h, School.SHADOW_DRAGON_SLAYER, new BlockPos(3, 2, 1));
+        var fire = mage(h, School.FIRE, new BlockPos(1, 2, 1));
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.setLoadout(d.loadout().withSlots(List.of(SHADOW_ROAR)));
+        var mob = targetMob(h, new BlockPos(2, 2, 3));
+        float full = mob.getHealth();
+        aim(fire, mob.getBoundingBox().getCenter());
+        Casting.input(fire, "start1");
+        h.runAfterDelay(50, () -> {
+            aim(p, mob.getBoundingBox().getCenter());
+            float hp = mob.getHealth();
+            h.assertTrue(hp < full, "Fire Blast hit first");
+            Casting.input(p, "start1");
+            h.runAfterDelay(30, () -> {
+                float dealt = hp - mob.getHealth();
+                mob.discard();
+                Casting.clear(fire);
+                roarAfter(h, p, "", plain -> {
+                    h.assertTrue(plain > 1f && Math.abs(dealt - plain * (1 + ReactionTracker.COMBO_BONUS)) < 0.25f,
+                            "Fire then dark is a combo: " + dealt + " vs " + plain);
+                    Casting.clear(p);
+                    h.succeed();
+                });
             });
         });
     }

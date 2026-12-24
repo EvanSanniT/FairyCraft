@@ -13,6 +13,12 @@
     "stats_prestige": "III",
     "chain_seconds": 4,
     "chain_bonus": 25,
+    "opening_movement": 50,
+    "opening_control": 25,
+    "opening_seconds": 3,
+    "combo_seconds": 4,
+    "combo_bonus": 15,
+    "reaction_bonus": 25,
     "quest_min": "20,000",
     "quest_max": "50,000",
     "party_quest": 4,
@@ -172,6 +178,14 @@
           ]
         },
         {
+          "title": "Openings",
+          "lines": [
+            "Some spells open a foe up. Your next attack within {fact:opening_seconds} seconds hits harder, and the bonus shows above your spell bar.",
+            "- A movement spell from your spell bar: {fact:opening_movement}% more damage. The dodge key doesn't count.",
+            "- A spell that holds or slows a foe: {fact:opening_control}% more damage."
+          ]
+        },
+        {
           "title": "Fighting together",
           "lines": [
             "- Unison Raid: stand with a partner, aim at the same spot and both press {key:unison_raid} within a second and a half. The key isn't set at first, so choose one in Controls.",
@@ -179,18 +193,19 @@
           ]
         },
         {
-          "title": "Reactions",
+          "title": "Combos with friends",
           "lines": [
-            "When two mages hit the same foe within a second of each other, these elements react."
+            "Hit a foe within {fact:combo_seconds} seconds of a friend from a different magic school and your hit does {fact:combo_bonus}% more damage.",
+            "Some elements react. Then the second hit does {fact:reaction_bonus}% more damage instead, and more happens:"
           ],
           "table": {
             "head": ["Elements", "Reaction"],
             "rows": [
-              ["Fire and wind", "Firestorm: burns everything close by"],
-              ["Water and lightning", "Shock: stuns for a moment"],
+              ["Fire and wind or poison", "Firestorm: a blast hits the foe and everything close by instead of the extra damage"],
+              ["Lightning and water or iron", "Shock: stuns for a moment"],
               ["Ice and water", "Freeze: holds the foe in place"],
               ["Fire and ice", "Steam: blinds the foe"],
-              ["Light and dark", "Eclipse: the foe takes 10% more damage"]
+              ["Dark and light or celestial", "Eclipse: the foe takes 10% more damage from everyone for 3 seconds"]
             ]
           }
         }
