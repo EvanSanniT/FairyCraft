@@ -5,13 +5,14 @@
     python3 tools/wiki/build_wiki.py --moves    # prints every spell's numbers as JSON (WikiTest compares them)
 
 Nothing on the wiki is typed in twice: the guide comes from guidebook/en_us.json (the in-game Guidebook), and spells,
-quests, armour and recipes come from the data files the game loads. Commands come from docs/COMMANDS.md and the
-install steps from docs/PLAYER-GUIDE.md. Left out on purpose, so players can find them: where Lost Magic is, and the
+quests, armour, recipes and the countries come from the data files and code of the game. Commands come from docs/COMMANDS.md and the
+install steps from docs/PLAYER-GUIDE.md; furniture, food and fish from pack/fiore-living. Left out on purpose, so players can find them: where Lost Magic is, and the
 hidden quest people. It also never links to the repository (Evan, Dec 22).
 """
 import collections
 import html
 import json
+import math
 import re
 import shutil
 import sys
@@ -287,8 +288,9 @@ def guide_pages(site):
                 body.append(table(t["head"], [[rich(x) for x in r] for r in t["rows"]],
                                   "pair" if len(t["head"]) == 2 else "stack"))
         extra = {"schools": school_tiles(False), "lost": lost_list(), "quests": '<p><a href="#all-quests">See every '
-                 'quest</a></p>', "gear": '<p><a href="#armour">Every armour set</a> and <a href="#recipes">every '
-                 'recipe</a></p>'}.get(c["id"], "")
+                 'quest</a></p>', "world": '<p><a href="#countries">Every country, its '
+                 'monsters and its lord</a></p>', "gear": '<p><a href="#armour">Every armour set</a> and <a href="#recipes">every '
+                 'recipe</a>, and <a href="#tavern">food, fish and furniture</a></p>'}.get(c["id"], "")
         site.add("Guide", c["id"], c["title"], extra + "".join(body) if c["id"] == "schools"
                  else "".join(body) + extra, rich(c["summary"]))
 
@@ -341,7 +343,8 @@ def school_pages(site):
             body.append("<p class=lead>Nobody can choose this one in the Ledger. <a href=\"#lost\">What people say "
                         "about Lost Magic</a>.</p>")
         body.append(f"<h2>All {count} spells</h2><p>Damage, Mana and waiting time are what the game shows for a new "
-                    "Level 1 move. Click a heading to sort.</p>" + rows)
+                    "Level 1 move. <a href=\"#magic-shorter-waits\">Most waits get shorter as you grow</a>. Click a "
+                    "heading to sort.</p>" + rows)
         if s.get("arsenal"):
             order = sorted(s["arsenal"], key=lambda a: (RARITIES.index(a["rarity"]), a["title"]))
             note = "<p>Owned weapon, armour, card and key spells can sit on any bar and be called mid-fight. Click an item on the Arsenal shelf to upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels; upgrades are off in fair duels.</p>"
@@ -450,6 +453,34 @@ def armour_page(site):
              "Defense is for the whole set. Your power rating is your Prestige times 100 plus your level.")
 
 
+def country_page(site):
+    """Where each country lies (Provinces.java), its lord (WildLords.java) and its monsters (the biomes)."""
+    def java(file, pattern):
+        return re.findall(pattern, (JAVA / "quest" / file).read_text(encoding="utf-8"))
+
+    ways = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"]
+    way = {b: ways[round(math.degrees(math.atan2(int(x), -int(z))) / 45) % 8]
+           for b, x, z in java("Provinces.java", r'new Province\("(\w+)", (-?\d+), (-?\d+)\)')}
+    lords = {b: f"{title} <small>{LANG['entity.arcaneguilds.' + mob]}</small>"
+             for b, mob, title in java("WildLords.java", r'new Lord\("(\w*)", "(\w+)", "([^"]+)"')}
+    wild = load(DATA / "quest_world/wild.json")["biomes"]
+    if set(way) != {b for b, x in wild.items() if not x["sea"]} or set(lords) != {*wild, ""}:
+        raise SystemExit("Provinces.java or WildLords.java no longer reads as expected")
+    rows = []
+    for b in [*way, *(b for b in wild if b not in way)]:
+        spawns = [x for group in load(DATA / f"worldgen/biome/{b}.json")["spawners"].values() for x in group
+                  if x["type"].startswith("arcaneguilds:")]
+        spawns.sort(key=lambda x: -x["weight"])
+        rows.append([f"<b>{esc(LANG['biome.arcaneguilds.' + b])}</b>", way.get(b, "In the wilds"),
+                     esc(", ".join(LANG["entity.arcaneguilds." + bare(x["type"])] for x in spawns)), lords[b]])
+    site.add("Look it up", "countries", "Every country",
+             table(["Country", "From the city", "Monsters, most common first", "Its lord"], rows)
+             + f"<p>In normal Minecraft country the lord is the {lords['']}.</p>"
+             + '<p><a href="#world-who-lives-there">How each monster fights</a> and <a href="#world-lords-of-the-wild">how '
+             'the lords work</a>.</p>',
+             "The twelve provinces of Fiore lie round the city. The same countries, and two seas, are out in the wilds.")
+
+
 def recipe_page(site):
     rows = []
     for r in folder(DATA / "recipe").values():
@@ -484,6 +515,36 @@ def recipe_page(site):
     site.add("Look it up", "recipes", "Every recipe",
              table(["You make", "You need", "Where it goes"], sorted(rows)),
              "Everything FairyCraft adds to the crafting table.")
+
+
+def tavern_page(site):
+    """Fiore Living, the pack's own mod for furniture, food and fish, from its two lists."""
+    def tables(file):
+        text = (ROOT / "pack/fiore-living" / file).read_text(encoding="utf-8")
+        text = re.sub(r"Mana trickle \((\d+)% of 1% per second\)", lambda m: f"0.{m[1]}% of your Mana back each second", text)
+        text = re.sub(r"(\d+) (max )?HP", lambda m: f"{int(m[1]) * SCALE} {m[2] or ''}Health", text)
+        text = re.sub(r"(\d+) min\b", "\\1\u00a0min", text).replace(" mana", " Mana")
+        return [[[rich(c.strip()) for c in line.split("|")[1:-1]] for line in block.splitlines()[2:]]
+                for block in re.findall(r"(?:^\|.*\n?)+", text, re.M)]
+
+    made, = tables("Recipes.md")
+    dishes, fish, rare = tables("Tavern-Menu.md")
+    if len(made) < 80 or len(fish) + len(rare) != 16:
+        raise SystemExit("pack/fiore-living no longer reads as expected")
+    body = [
+        "<h2>Food and drinks</h2><p>One meal and one drink work at a time. A new one takes the place of the old.</p>"
+        + table(["You make", "You need, in any order", "What it does"], [r for r in made if r[2]]),
+        "<h2>Merchant dishes</h2><p>These can't be crafted. Only merchants sell them, on servers that have set them up.</p>"
+        + table(["Dish", "Food", "Lasts", "What it does"], [r[:4] for r in dishes]),
+        "<h2>Fish</h2><p>You catch these with a normal rod. <code>/fiorefish</code> is your journal.</p>"
+        + table(["Fish", "Chance", "Waters"], [r[:3] for r in fish]),
+        "<h2>Rare fish</h2><p>Hold the lure in your other hand until you reel in. It isn't used up. After the splash, wait "
+        "for the chime, then sneak or look up at once: that makes a rare catch much more likely. Reel in at the bite.</p>"
+        + table(["Fish", "Lure", "Where or how"], [r[:3] for r in rare]),
+        "<h2>Furniture and flags</h2>"
+        + table(["You make", "You need, in any order"], [r[:2] for r in made if not r[2]], "pair")]
+    site.add("Look it up", "tavern", "Food, fish and furniture", "".join(body),
+             "Tavern food with a use, sixteen kinds of fish, and everything for a guild hall.")
 
 
 def markdown_table(text, heading):
@@ -539,7 +600,9 @@ def build(out):
     guide_pages(site)
     quest_pages(site)
     armour_page(site)
+    country_page(site)
     recipe_page(site)
+    tavern_page(site)
     command_page(site)
     school_pages(site)
     groups = collections.OrderedDict((g, []) for g in ("Guide", "Look it up", "Schools of magic", "Lost Magic"))

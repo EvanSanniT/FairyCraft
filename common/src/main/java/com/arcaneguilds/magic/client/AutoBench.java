@@ -273,6 +273,36 @@ final class AutoBench {
         ClientTickEvent.CLIENT_POST.register(AutoBench::tick);
     }
 
+    /** Every Celestial spirit's body, then the four canon behaviours. */
+    private static void spiritJobs(Path root) {
+        // Evan (Dec 20): every Celestial spirit's own body, eight per page, beside a mage for scale.
+        for (int page = 0; page * 8 < LookScenes.SPIRITS.length; page++) {
+            final int p = page;
+            jobs.add(new Job("spirits-" + p, "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.originBench = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-" + p));
+                LookScenes.spiritPage = p;
+            }));
+        }
+        // Phase 4 Part 2: canon spirit behaviours (0=Horologium shelter, 1=Aquarius wave, 2=Virgo dig, 3=Gemini copy).
+        for (int cp = 0; cp < 4; cp++) {
+            final int p = cp;
+            jobs.add(new Job("spirits-canon-" + p, "spirits-canon", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.originBench = false;
+                LookScenes.spiritCanonPage = p;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-canon-" + p));
+            }));
+        }
+    }
+
     private static Path root() {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots/fairycraft-bench/auto");
     }
@@ -472,6 +502,14 @@ final class AutoBench {
             // No early return: budgets, menus and catalogs still have to run and pass.
         }
 
+        // Only the Celestial spirits' bodies and canon behaviours.
+        if ("1".equals(System.getenv("FC_BENCH_STARLIGHT"))) {
+            // The first scene of a run resets the page it was asked for, so a plain one goes first.
+            jobs.add(new Job("warm-up", "hero", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("warm-up"))));
+            spiritJobs(root);
+            return;
+        }
+
         // Phase 4 Part 7 review mode: Beast Soul (beast) contact sheets (release + impact).
         if ("1".equals(System.getenv("FC_BENCH_LOOKS_BEAST"))) {
             Predicate<MoveDef> beast = move -> com.arcaneguilds.magic.kit.BeastLookTable.LOOKS.containsKey(move.id());
@@ -650,32 +688,7 @@ final class AutoBench {
                 LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("armour-sets-" + p));
             }));
         }
-        // Evan (Dec 20): every Celestial spirit's own body, eight per page, beside a mage for scale.
-        for (int page = 0; page * 8 < LookScenes.SPIRITS.length; page++) {
-            final int p = page;
-            jobs.add(new Job("spirits-" + p, "powerups", () -> {
-                LookScenes.removeFormers();
-                LookScenes.dualModesClose = false;
-                LookScenes.powerErupt = false;
-                LookScenes.dragonForceElements = false;
-                LookScenes.originBench = false;
-                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-" + p));
-                LookScenes.spiritPage = p;
-            }));
-        }
-        // Phase 4 Part 2: canon spirit behaviours (0=Horologium shelter, 1=Aquarius wave, 2=Virgo dig, 3=Gemini copy).
-        for (int cp = 0; cp < 4; cp++) {
-            final int p = cp;
-            jobs.add(new Job("spirits-canon-" + p, "spirits-canon", () -> {
-                LookScenes.removeFormers();
-                LookScenes.dualModesClose = false;
-                LookScenes.powerErupt = false;
-                LookScenes.dragonForceElements = false;
-                LookScenes.originBench = false;
-                LookScenes.spiritCanonPage = p;
-                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-canon-" + p));
-            }));
-        }
+        spiritJobs(root);
         jobs.add(new Job("wing-attack-close", "hero", () -> LookBench.catalog(root.resolve("wing-attack-close"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),

@@ -10,6 +10,8 @@
     "LockedStandMixin",
     "LockedShotMixin",
     "LockedFireMixin",
+    "LockedFlowMixin",
+    "LockedPistonMixin",
     "SlayerEffectMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",

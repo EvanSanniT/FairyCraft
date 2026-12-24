@@ -134,7 +134,7 @@ public final class TeacherFx {
                         net.minecraft.core.BlockPos.containing(at.add(0, 1, 0)))));
                 FEET = at.subtract(camera);
                 YAW = Mth.rotLerp(partial, h.yHeadRotO, h.yHeadRot);      // it turns to face whoever it watches
-                HostFx.draw(canvas, FEET, YAW, now + h.getId() * 13, h.sign());
+                HostFx.draw(canvas, FEET, YAW, now + h.getId() * 13, h.sign(), h.getId());
                 continue;
             }
             if (e instanceof com.arcaneguilds.world.tartaros.GateDemon d && !d.isInvisible() && d.isAlive()) {

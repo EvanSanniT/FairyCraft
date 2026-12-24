@@ -35,6 +35,22 @@
     "saint_seats": 10,
     "lacrima_range": 6,
     "powerup_wait": 90,
+    "fiore_edge": "3,000",
+    "lord_least": 25,
+    "lord_most": 45,
+    "lord_stay": 20,
+    "map_near": 220,
+    "map_far": 520,
+    "town_least": 35,
+    "town_most": 55,
+    "town_waves": 4,
+    "festival_minutes": 15,
+    "festival_wishes": 8,
+    "festival_ogres": 10,
+    "rematch_hard_health": 50,
+    "rematch_hard_damage": 25,
+    "rematch_nightmare_health": 100,
+    "rematch_nightmare_damage": 50,
     "cup_min": 4,
     "cup_max": 16
   },
@@ -74,14 +90,9 @@
           "title": "Fiore and the wilds",
           "lines": [
             "- Fiore is the country round the city. On the FairyCraft hub map, paved roads lead from the city gates to places from the story. You can walk, fight and open doors and chests there, but nobody can break or build anything.",
-            "- Fiore's outer provinces reach 3,000 blocks from the city, with landmarks to find and monsters to fight.",
+            "- Fiore's outer provinces reach {fact:fiore_edge} blocks from the city.",
             "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
-            "- Land nobody has explored yet is a mix of normal Minecraft country and Fairy Tail country, with landmarks and quest givers of its own.",
-            "- The wilds have goblins, bandits, dark mages, Vulcans, Wyverns and more, by day and by night. Big ones hit harder and drop more. They show a heavy blow before it lands, so step aside.",
-            "- Look for ruins and dungeons out there. Every player gets their own finds from a chest, once. In a dungeon, beat the Keeper for the key to its vault.",
-            "- Use a treasure map to find out where it leads, hold it to see the way, and use it again on the spot.",
-            "- Now and then a lord of the wild appears and chat says where. Everyone who helps to beat it is paid.",
-            "- When a town has a festival or is attacked, chat says so. Type /town to go there: festivals have free food and games, and everyone who defends a town is paid."
+            "- Both are full of monsters, ruins, treasure and towns. See the chapter Fiore and the wilds."
           ]
         },
         {
@@ -90,6 +101,7 @@
             "- Look for the marks. A ! over someone's head means a new quest, a ? means they are waiting for you.",
             "- Follow the arrow. The quest line on your screen points to the next place when it has one. Quests tab, Pin on map, puts it on your map.",
             "- Click a coloured quest in the Quests tab to follow that one instead.",
+            "- With no quest on the go, the Next panel shows where your next one waits. `/guide hints` turns it off or on.",
             "- Too hard? Bring friends. A party of up to {fact:party_quest} shares a quest and everyone gets the full reward.",
             "- Lost? `/spawn` takes you home."
           ],
@@ -158,7 +170,7 @@
       "id": "magic",
       "title": "Fighting with magic",
       "icon": "minecraft:blaze_powder",
-      "summary": "Mana, dodging, chains and team attacks.",
+      "summary": "Mana, dodging, chains, openings and combos with friends.",
       "pages": [
         {
           "title": "Casting and Mana",
@@ -191,6 +203,24 @@
             "- A movement spell from your spell bar: {fact:opening_movement}% more damage. The dodge key doesn't count.",
             "- A spell that holds or slows a foe: {fact:opening_control}% more damage."
           ]
+        },
+        {
+          "title": "Shorter waits",
+          "lines": [
+            "Attack and defense spells come back faster as you grow. Every level helps, and going back to Level 1 for a new Prestige never makes them slower again.",
+            "Spells that hold or slow a foe can't come back before a set time. Teleports, transformations and the dodge key always keep their wait. The Techniques tab shows your own."
+          ],
+          "table": {
+            "head": ["Kind of spell", "Level 100", "Prestige V, Level 100"],
+            "rows": [
+              ["Small, quick shot", "17% shorter", "30% shorter"],
+              ["Hits one foe", "25% shorter", "43% shorter"],
+              ["Hits an area", "27% shorter", "47% shorter"],
+              ["Finisher", "27% shorter", "47% shorter"],
+              ["Shield or wall", "15% shorter", "26% shorter"],
+              ["Heals, guards and boosts", "22% shorter", "39% shorter"]
+            ]
+          }
         },
         {
           "title": "Fighting together",
@@ -275,6 +305,7 @@
           "lines": [
             "You carry 2 moves at Rank D, 3 at Rank C and 4 from Rank B. After your first Prestige you always keep 4.",
             "Change them within {fact:lacrima_range} blocks of a Loadout Lacrima, the glowing blue block at the guild hall: mage menu, Techniques tab, then Save loadout.",
+            "Carry at least two attacks, so every opening has a hit to follow it. One movement spell or one that holds a foe pays off, and so does a shield.",
             "Practice in the same tab lets you try a set on a dummy from anywhere."
           ]
         },
@@ -379,7 +410,8 @@
             "- Win, and you're brought back after a few seconds. `/quests leave` takes you out sooner; you can go back in and try again.",
             "- If you fall in there you keep your things and your XP, and wake up where you stood before.",
             "- Bosses out in the world are for everyone, but a foe your own quest brings out can only be hurt by you and your party.",
-            "- Beaten a boss? Click its portal again for a rematch: Normal, Hard or Nightmare. The first win on Hard and Nightmare has a gift."
+            "- Beaten a boss? Click its portal again for a rematch: Normal, Hard or Nightmare. The first win on Hard and Nightmare has a gift.",
+            "- On Hard a boss has {fact:rematch_hard_health}% more health and hits {fact:rematch_hard_damage}% harder. On Nightmare it's {fact:rematch_nightmare_health}% and {fact:rematch_nightmare_damage}%. The first rematch of each boss pays in full again every day."
           ],
           "commands": [
             {"label": "Leave the battle", "command": "/quests leave"}
@@ -426,6 +458,111 @@
           "commands": [
             {"label": "Weekly bounty", "command": "/bounty"},
             {"label": "Season", "command": "/season"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "title": "Fiore and the wilds",
+      "icon": "minecraft:filled_map",
+      "summary": "The countries, their monsters, treasure, roaming bosses and towns.",
+      "pages": [
+        {
+          "title": "Where you can build",
+          "lines": [
+            "- Fiore belongs to everyone. On the FairyCraft hub map it reaches {fact:fiore_edge} blocks from the city, and nobody can break or build anything there.",
+            "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
+            "- Land nobody has explored yet is a mix of normal Minecraft country and Fairy Tail country, with landmarks and quest givers of its own."
+          ]
+        },
+        {
+          "title": "The twelve provinces",
+          "lines": [
+            "Round the city lies one province for each kind of Fairy Tail country. To the south-west is the sea. You'll find the same countries in the wilds."
+          ],
+          "table": {
+            "head": ["Province", "Way from the city"],
+            "rows": [
+              ["Hakobe Snowfields", "north"],
+              ["Lacrima Vale", "north-east"],
+              ["Ashen Wastes", "north-east"],
+              ["Desierto Desert", "east"],
+              ["Clover Canyonlands", "east"],
+              ["Clover Hills", "south-east"],
+              ["Tenrou Jungle", "south"],
+              ["Crocus Flower Fields", "south"],
+              ["Oshibana Woods", "south-west"],
+              ["Worth Woodsea", "west"],
+              ["East Forest", "north-west"],
+              ["Moonlit Glade", "north-west"]
+            ]
+          }
+        },
+        {
+          "title": "Who lives there",
+          "lines": [
+            "Monsters roam the provinces and the wilds by day and by night, with more of them after dark. They show a heavy blow before it lands, so step aside.",
+            "Some are young and small, some are big, and a few are giants with about three times the health. The bigger it is, the harder it hits and the more it drops: food, leather, bones and Lacrima Shards."
+          ],
+          "table": {
+            "head": ["Monster", "Health", "How it fights"],
+            "rows": [
+              ["Goblin", "140", "In groups, with clubs"],
+              ["Bandit", "200 to 480", "Sword, bow or axe"],
+              ["Harpy", "220", "Gusts of wind from the air. Rests on the ground after three"],
+              ["Dark Mage", "260", "Bolts. Fire burns, frost slows, lightning is quicker"],
+              ["Weretiger", "300", "Fast, and leaps at you"],
+              ["Lizardman", "320", "A blade. The spiked one hurts whoever strikes it"],
+              ["Rollidillo", "400", "Curls up and rolls over you"],
+              ["Sea Serpent", "500", "Bites and turns away. Only in water"],
+              ["Sand Beast", "600", "Charges with its horns down"],
+              ["Vulcan", "600", "Leaps and swats"],
+              ["Wyvern", "700", "Dives, then sits on the ground for a moment"],
+              ["Golem", "800", "Slams the ground. Jump to avoid it"],
+              ["Doscadon", "1,100", "Rams you with its head"]
+            ]
+          }
+        },
+        {
+          "title": "Ruins, dungeons and treasure",
+          "lines": [
+            "- Ruins and bandit camps have a chest. Every player gets their own finds from it, once, so it doesn't matter who was there first.",
+            "- Dungeons lie under a broken gate: a stair, a great hall, two guard rooms and a vault. More guards come for more players. Beat the Keeper and everyone who fought it gets a key to the vault.",
+            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and use it again there. Sometimes somebody is watching.",
+            "- All of these hold Lacrima Shards, gems, food, Magic Item Satchels and Armour Caches. A dungeon's vault is the best of them."
+          ]
+        },
+        {
+          "title": "Lords of the wild",
+          "lines": [
+            "Every {fact:lord_least} to {fact:lord_most} minutes a giant beast turns up near someone out there, and chat says where. Each country has its own, from Old Frostback in the snow to Deepcoil in the Storm Sea.",
+            "- It's as strong as the mages near it and as tough as a story boss, so bring friends.",
+            "- Everyone who hurts it is paid by their share and gets a treasure map. The top helper also gets a Magic Item Satchel.",
+            "- It leaves after {fact:lord_stay} minutes, or sooner if nobody comes."
+          ]
+        },
+        {
+          "title": "Towns",
+          "lines": [
+            "People live in six towns. Right-click them for the talk of the town and for news. Every {fact:town_least} to {fact:town_most} minutes one of the towns has a festival or is attacked. Chat says so, and `/town` takes you there.",
+            "- A festival lasts {fact:festival_minutes} minutes. Each food stall gives you something once. Finding all {fact:festival_wishes} wish lanterns pays, and so does hitting {fact:festival_ogres} straw ogres with spells.",
+            "- An attack comes in {fact:town_waves} waves, the last one with the captain. Everyone is paid by their share of the fight, or half of that if the town falls. Save the town and you're its Defender: that's a title.",
+            "- The Quest Village is never attacked."
+          ],
+          "table": {
+            "head": ["Town", "Festival", "Attacked by"],
+            "rows": [
+              ["Quest Village", "Harvest Festival", "Nobody"],
+              ["Clover Valley", "Flower Festival", "Eisenwald"],
+              ["Oshibana", "Lantern Night", "Eisenwald"],
+              ["Galuna", "Full Moon Dance", "Grimoire Heart"],
+              ["Sun Village", "Eternal Flame Festival", "Tartaros"],
+              ["Akane Resort", "Beach Fireworks Night", "Naked Mummy"]
+            ]
+          },
+          "commands": [
+            {"label": "Go to the town", "command": "/town"}
           ]
         }
       ]
@@ -538,7 +675,7 @@
       "id": "gear",
       "title": "Armour and gear",
       "icon": "minecraft:iron_chestplate",
-      "summary": "Armour sets, the Arsenal, looks and vehicles.",
+      "summary": "Armour sets, the Arsenal, looks, vehicles, food and furniture.",
       "pages": [
         {
           "title": "Armour",
@@ -576,6 +713,14 @@
           "lines": [
             "Craft an Engineering Bench, then build a Magic Bike, a boat or a four-wheeler from a blueprint. Your first guild board job and first weekly bounty each give blueprints.",
             "Outside Edolas a vehicle runs on the driver's Mana. Dragon Slayers get motion sick."
+          ]
+        },
+        {
+          "title": "Food, fishing and furniture",
+          "lines": [
+            "- Tavern food and drinks help for a while: more health, faster Mana or a little more XP. You can have one meal and one drink at work at a time.",
+            "- Sixteen kinds of fish live in Fiore. `/fiorefish` is your fishing journal, with your records and hints for the rare ones, which want a lure in your other hand.",
+            "- Craft tables, chairs, clocks, shelves and guild flags to dress up your guild hall. Right-click a flag with a banner to give it your own pattern."
           ]
         }
       ]
@@ -710,6 +855,9 @@
             "- Finish all fifteen story chapters.",
             "- Learn every move of your school and take your favourites to Level {fact:move_level_max}.",
             "- Reach Prestige {fact:prestige_max}.",
+            "- Beat the story's bosses again on Nightmare.",
+            "- Defend every town of Fiore and earn its title.",
+            "- Beat the lord of every country in the wilds.",
             "- Beat all nine gate bosses of Tartaros and the Underworld King.",
             "- Earn Platinum in all five mastery trials.",
             "- Win the Cup, or take a Saint's seat.",

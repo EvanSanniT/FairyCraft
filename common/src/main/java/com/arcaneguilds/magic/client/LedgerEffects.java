@@ -1006,6 +1006,7 @@ public final class LedgerEffects {
         SpiritFx.flush();
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
+        StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx
         CastFx.renderCallouts(pose, camera, partial);
         if (crowd != null) crowd.rendered(crowdShapesDrawn, crowdShapesDone - crowdStart, crowdBuilt - crowdShapesDone,
                 System.nanoTime() - crowdBuilt);
