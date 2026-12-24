@@ -170,10 +170,18 @@ public class VehicleTests {
         p.startRiding(cart, true);
         // Count the cart's own ticks: on a busy CI server its chunk is sometimes not entity-ticking for a while,
         // and a cart that doesn't tick doesn't move (seen: 0.32 Shards burned in 110 test ticks).
-        h.onEachTick(() -> { if (!cart.isRemoved()) cart.simulate(cart.tickCount < 75 ? 1 : 0, 0, 0); });
+        // Drive only on ticks the cart itself had: pushed along while it isn't ticking, it would cover the whole
+        // stretch in one jump, and a jump over FuelMath.MAX_TICK_DISTANCE is a teleport that burns nothing.
+        Vec3 start = cart.position();
+        int[] driven = {-1};
+        h.onEachTick(() -> {
+            if (cart.isRemoved() || cart.tickCount == driven[0]) return;
+            driven[0] = cart.tickCount;
+            cart.simulate(cart.tickCount < 75 ? 1 : 0, 0, 0);
+        });
         TestWait.until(h, 110, 300, () -> cart.tickCount >= 110, () -> {
             double used = 8 - cart.fuel();
-            h.assertTrue(used >= 1, "driving burned at least a Shard (" + used + ")");
+            h.assertTrue(used >= 1, "driving burned at least a Shard (" + used + " over " + horizontal(cart.position(), start) + " blocks)");
             int whole = (int) Math.floor(used + 1e-9);
             double expected = 50 - whole * MagicReserves.rates().engineShard();
             h.assertTrue(Math.abs(reserves.percent() - expected) < 1e-9,

@@ -275,6 +275,7 @@ public final class LedgerEffects {
             TravelFx.clear();
             WeaponFx.clear();
             RequipFx.clear();
+            ShowPieceFx.clear();
             EatFx.clear();
             ReactionFx.clear();
             world = level;
@@ -375,6 +376,7 @@ public final class LedgerEffects {
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
         PrestigeMotes.tick(mc, now);
+        ShowPieceFx.tick(mc, now);
         SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
         MagicFx.tick(mc);
@@ -769,7 +771,7 @@ public final class LedgerEffects {
                 && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && TeacherFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -981,6 +983,7 @@ public final class LedgerEffects {
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
+        ShowPieceFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {
             Entity owner = level.getEntity(entry.getKey());
             if (owner == null || owner.isInvisible() || ownFirstPerson(owner)) continue;

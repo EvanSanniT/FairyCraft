@@ -232,7 +232,7 @@ public final class Armour {
         var set = MagicKits.armour().town().get(id);
         var saved = saved(player);
         if (set == null || !set.shop() || rating(player) < set.rating() || holds(player, slot, id)) return false;
-        if (!Jewels.charge(player, set.price() / 4, "FairyCraft: town armour")) return false;
+        if (!Jewels.charge(player, set.price(slot), "FairyCraft: town armour")) return false;
         handOut(player, saved, slot, id);
         store(player, saved);
         return true;
@@ -416,7 +416,7 @@ public final class Armour {
                 if (set.rarity() != null) offer.putString("rarity", set.rarity().name());
                 offer.putString("id", set.id());
                 offer.putInt("rating", set.rating());
-                offer.putInt("price", set.price() / 4);
+                offer.putInt("price", set.price(slot));
                 offer.putBoolean("owned", holds(player, slot, set.id()) || set.id().equals(DEFAULT_SET));
                 putPiece(offer, set.piece(slot));
                 list.add(offer);

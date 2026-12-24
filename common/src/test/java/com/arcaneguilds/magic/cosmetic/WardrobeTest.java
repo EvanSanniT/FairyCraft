@@ -36,8 +36,9 @@ class WardrobeTest {
         assertEquals(7, Wardrobe.byCategory(Wardrobe.Category.MARK_SPOT).size());
         assertEquals(4, Wardrobe.byCategory(Wardrobe.Category.MARK_MOTIF).size());
         assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.MARK_COLOUR).size());
-        assertEquals(12, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
-        assertEquals(12, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
+        assertEquals(16, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
+        assertEquals(14, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());
         assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.AURA_COLOUR).size());
         assertEquals(6, Wardrobe.byCategory(Wardrobe.Category.SPELL_TINT).size());
     }
@@ -66,6 +67,21 @@ class WardrobeTest {
                     assertNotNull(Wardrobe.get(cos), "unknown quest cosmetic reward " + cos + " in " + quest.id());
                 }
             }
+        }
+    }
+
+    /** Items from the show: each is a reward of the quest it names, and says what it does. */
+    @Test
+    void showPiecesOnlyComeFromTheCrate() throws Exception {
+        var lang = JsonParser.parseReader(new InputStreamReader(
+                WardrobeTest.class.getResourceAsStream("/assets/arcaneguilds/lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        for (var quest : QuestCatalog.bundled().quests().values())
+            for (String id : quest.reward().cosmetics())
+                assertFalse(ShowPieces.is(id), quest.id() + " gives " + id);
+        for (var piece : ShowPieces.ALL.values()) {
+            assertTrue(lang.has("cosmetic.arcaneguilds." + piece.id() + ".effect"), piece.id() + " doesn't say what it does");
+            assertEquals(piece.title(), lang.get("cosmetic.arcaneguilds." + piece.id()).getAsString());
+            assertEquals(ShowPieces.HINT, lang.get("cosmetic.arcaneguilds." + piece.id() + ".hint").getAsString());
         }
     }
 

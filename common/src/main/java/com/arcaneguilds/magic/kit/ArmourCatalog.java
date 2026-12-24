@@ -31,6 +31,9 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
 
         public String id() { return name().toLowerCase(Locale.ROOT); }
 
+        /** Percent of a set's protection this slot gives. */
+        public int share() { return to - from; }
+
         public Piece piece(int defense, int toughness) {
             return new Piece(defense * to / 100 - defense * from / 100, toughness * (to - from) / 100.0);
         }
@@ -57,6 +60,9 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
         }
 
         public Piece piece(Slot slot) { return slot.piece(defense, toughness); }
+
+        /** One piece's part of the set's price, by how much of the protection it gives (Evan, Dec 24). */
+        public int price(Slot slot) { return (int) ((long) price * slot.share() / 100); }
     }
     public record RequipSet(String id, Bonus bonus, int defense, int toughness) {
         public Piece piece(Slot slot) { return slot.piece(defense, toughness); }
