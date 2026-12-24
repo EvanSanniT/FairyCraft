@@ -16,7 +16,8 @@
 - CI on the PR. Then Evan or Brad review and merge; release on their yes.
 
 ## Tests
-- Dec 24: local `:neoforge:compileJava :fabric:compileJava :common:test --tests moderation.*` passed. GameTests: CI.
+- Dec 24 06:45 UTC: local `:neoforge:runGameTestServer` passed twice (700 tests); compile both loaders and moderation JUnit passed.
+- Player names resolve online first, then the name cache (GameTest servers have no cache, which broke GameProfileArgument).
 
 ## How to run
 - `./gradlew :common:test` and `./gradlew :neoforge:runGameTestServer`.

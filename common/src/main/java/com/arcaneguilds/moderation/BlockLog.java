@@ -11,7 +11,6 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -223,11 +222,11 @@ public final class BlockLog {
                             : "Inspector off.").withStyle(ChatFormatting.GOLD), false);
                     return 1;
                 }))
-                .then(Commands.literal("lookup").then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(Commands.literal("lookup").then(Moderation.playerArg()
                         .executes(c -> lookup(c, 24))
                         .then(Commands.argument("hours", IntegerArgumentType.integer(1, ModerationRules.KEEP_DAYS * 24))
                                 .executes(c -> lookup(c, IntegerArgumentType.getInteger(c, "hours"))))))
-                .then(Commands.literal("rollback").then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(Commands.literal("rollback").then(Moderation.playerArg()
                         .then(Commands.argument("hours", IntegerArgumentType.integer(1, ModerationRules.KEEP_DAYS * 24))
                                 .executes(c -> rollback(c, -1))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(1, 512))
@@ -239,7 +238,7 @@ public final class BlockLog {
     }
 
     private static Collection<GameProfile> profiles(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        return GameProfileArgument.getGameProfiles(c, "player");
+        return Moderation.players(c);
     }
 
     private static void inspect(ServerPlayer p, Level level, BlockPos pos) {

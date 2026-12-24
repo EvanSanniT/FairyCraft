@@ -11,7 +11,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -109,7 +108,7 @@ public final class Moderation {
                             .withStyle(ChatFormatting.GOLD), false);
                     return 1;
                 })
-                .then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(playerArg()
                         .then(Commands.argument("reason", StringArgumentType.greedyString())
                                 .executes(Moderation::report))));
     }
@@ -128,12 +127,12 @@ public final class Moderation {
                             c.getSource().sendSuccess(() -> Component.literal("Closed " + n + " reports."), true);
                             return n;
                         })))
-                .then(Commands.literal("mute").then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(Commands.literal("mute").then(playerArg()
                         .then(Commands.argument("time", StringArgumentType.word())
                                 .executes(c -> muteCmd(c, ""))
                                 .then(Commands.argument("reason", StringArgumentType.greedyString())
                                         .executes(c -> muteCmd(c, StringArgumentType.getString(c, "reason")))))))
-                .then(Commands.literal("unmute").then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(Commands.literal("unmute").then(playerArg()
                         .executes(c -> {
                             int n = 0;
                             Data d = Data.get(c.getSource().getServer());
@@ -147,11 +146,11 @@ public final class Moderation {
                             c.getSource().sendSuccess(() -> Component.literal(done == 0 ? "Nobody there was muted." : "Unmuted."), true);
                             return n;
                         })))
-                .then(Commands.literal("tempban").then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(Commands.literal("tempban").then(playerArg()
                         .then(Commands.argument("time", StringArgumentType.word())
                                 .then(Commands.argument("reason", StringArgumentType.greedyString())
                                         .executes(Moderation::tempban)))))
-                .then(Commands.literal("unban").then(Commands.argument("player", GameProfileArgument.gameProfile())
+                .then(Commands.literal("unban").then(playerArg()
                         .executes(c -> {
                             var bans = c.getSource().getServer().getPlayerList().getBans();
                             int n = 0;
@@ -168,7 +167,30 @@ public final class Moderation {
     }
 
     private static Collection<GameProfile> profiles(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        return GameProfileArgument.getGameProfiles(c, "player");
+        return players(c);
+    }
+
+    private static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType UNKNOWN =
+            new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("No player by that name has played here."));
+
+    /** A player name, suggested from who is online; offline players are found in the server's name cache. */
+    public static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> playerArg() {
+        return Commands.argument("player", StringArgumentType.word())
+                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(c.getSource().getOnlinePlayerNames(), b));
+    }
+
+    /** The player named in {@link #playerArg()}: online first, then the name cache (a test server has none). */
+    public static Collection<GameProfile> players(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        String name = StringArgumentType.getString(c, "player");
+        MinecraftServer server = c.getSource().getServer();
+        ServerPlayer online = server.getPlayerList().getPlayerByName(name);
+        if (online != null) return List.of(online.getGameProfile());
+        var cache = server.getProfileCache();
+        if (cache != null) {
+            var found = cache.get(name);
+            if (found.isPresent()) return List.of(found.get());
+        }
+        throw UNKNOWN.create();
     }
 
     private static int report(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

@@ -116,16 +116,18 @@ public class ModerationTests {
         h.assertTrue(Land.blocksPush(level, outside.west(), List.of(inside), List.of(), Direction.WEST), "no pulling out");
         h.assertFalse(Land.blocksPush(level, inside.east(), List.of(inside.east(2)), List.of(), Direction.EAST), "the guild's own pistons work");
 
-        for (int dx = -3; dx <= 3; dx++) level.setBlockAndUpdate(inside.offset(dx, -1, 0), Blocks.STONE.defaultBlockState());
+        // a wide floor, so the lava has no hole nearby to run toward and spreads every way
+        for (int dx = -5; dx <= 5; dx++)
+            for (int dz = -5; dz <= 5; dz++) level.setBlockAndUpdate(inside.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(outside, Blocks.LAVA.defaultBlockState());
-        h.runAfterDelay(120, () -> {
-            boolean in = level.getFluidState(inside).is(FluidTags.LAVA);
-            boolean out = level.getFluidState(outside.west()).is(FluidTags.LAVA);
-            level.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
-            data.unclaim(key);
-            h.assertTrue(out, "lava still runs outside");
-            h.assertFalse(in, "but stops at the border");
-            h.succeed();
-        });
+        level.getFluidState(outside).tick(level, outside);   // one spread step, run here so the test needn't wait on chunk ticking
+        boolean in = level.getFluidState(inside).is(FluidTags.LAVA);
+        boolean out = level.getFluidState(outside.west()).is(FluidTags.LAVA);
+        h.assertTrue(out, "lava still runs outside; src=" + level.getBlockState(outside) + " w=" + level.getBlockState(outside.west()) + " n=" + level.getBlockState(outside.north()) + " s=" + level.getBlockState(outside.south()) + " below=" + level.getBlockState(outside.below()) + " zones=" + data.zones().size() + " flowW=" + Land.blocksFlow(level, outside, outside.west()));
+        h.assertFalse(in, "but stops at the border");
+        level.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(outside.west(), Blocks.AIR.defaultBlockState());
+        data.unclaim(key);
+        h.succeed();
     }
 }
