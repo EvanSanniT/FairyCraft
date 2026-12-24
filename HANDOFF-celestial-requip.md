@@ -10,8 +10,28 @@ Last agent: Gemini, 2026-12-24. Branch: `claude/project-thread-ndylkl` (no pull 
 - "Maybe you can redo transformation magic too": Beast Soul, Satan Soul and Animal Soul the same way, as a SECOND pull request after this one.
 
 ## State
-Both loaders build cleanly (`:common:jar`, `:fabric:remapJar`, `:neoforge:build`), unit tests pass (`CelestialRequipRulesTest`, `Step214RulesTest`, `FairFightsRulesTest`, `AnswerSpellsTest`), and **all 715/715 NeoForge GameTests pass** (including updated `SpellEquipmentTests` and 5 new `CelestialRequipTests`).
-**Still to do:** inspect `BALANCE_TABLE` at Prestige III+ (running now), run the real client / AutoBench visual checks and fix anything that looks wrong, and save before/after pictures for the PR.
+**Part 1 is ready for Claude's review and Evan's merge decision.**
+- Both loaders build cleanly (`:common:jar`, `:fabric:remapJar`, `:neoforge:build`).
+- Unit tests pass: `CelestialRequipRulesTest`, `Step214RulesTest`, `FairFightsRulesTest`, `AnswerSpellsTest`, `GuidebookTest`.
+- **All 715/715 NeoForge GameTests pass** (including updated `SpellEquipmentTests` and 5 new `CelestialRequipTests`).
+- Real-client visual bench (`FC_BENCH_CELESTIAL_REQUIP=1 ./gradlew :neoforge:runBenchClient`) ran at 57 FPS on Apple M5 GL 4.1 Metal and captured all 42 spirits, all 20 Requip armours (front & back), the Requip swap flash, and all 12 Star Dress outfits (front & back). Contact sheets saved in `docs/magic/media/celestial-requip/`:
+  - `spirits-after.jpg` (all 42 spirits; compare with "before" `magic/spirits/spirits-v2.jpg`)
+  - `requip-front.jpg`, `requip-back.jpg` (all 20 armours + Heaven's Wheel circling swords + swap flash)
+  - `stardress-front.jpg`, `stardress-back.jpg` (all 12 Star Dress outfits)
+- Balance table (`BALANCE_TABLE="50:3,100:3,50:5" ./gradlew :common:test --tests '*BalanceTableTest'`) ran cleanly:
+  - `celestial_spirit`: L50 P3 **53.7%** | L100 P3 **66.8%** (top school; `demon v celestial_spirit` 10%) | L50 P5 **53.7%**
+  - `sword_magic` (Requip): L50 P3 **48.1%** | L100 P3 **46.7%** | L50 P5 **47.8%**
+  - Flagged for review: `celestial_spirit` spikes at L100 P3 (`star_dress_*.json` gives `damage: 0.3, speed: 0.12`). No global nerfs applied.
+
+### Visual fixes made after inspecting real-client screenshots
+1. `spirits-0` showed power-up auras instead of Leo/Aries/Aquarius/Gemini/Capricorn/Taurus/Cancer/Virgo because `LookBench.show(...)` clears `spiritPage` on scene entry. Moved `LookScenes.spiritPage = p` after `LookBench.show(...)` in both `AutoBench` loops and verified clean re-capture.
+2. Heaven's Wheel's 8 floating steel blades were pointed forward (foreshortened from the front). Re-oriented them radially outward around a wider halo (`radius = 1.38`, `back = 0.72`) and verified crisp silhouettes from both front and back.
+3. Added `FAIRYCRAFT_BENCH_ONLY` filtering inside `FC_BENCH_CELESTIAL_REQUIP=1` for fast re-captures, and multi-player `Map<Integer, String>` support in `StarDressFx.bench` (`clearBench()` called in `LookScenes.removeFormers()`).
+
+### Not tested live in client
+- `PlayerMenuScreen.itemPage` and Arsenal shelf hover spirit previews at small/large window sizes (compiled & logic reviewed, not captured in AutoBench).
+- Leaping spirit cameo mid-jump in first person, Black Wing mid-sprint feather trail, and quick-draw gun/card in hand mid-cast (tested on server side via GameTests for armour flash / quick-draw; not screenshot-captured in client).
+- `WikiTest.everySpellOnTheWikiMatchesTheGame` fails locally only because `/usr/bin/python3` is blocked by the macOS Xcode license prompt (exit 69) and CommandLineTools Python is 3.9 vs `build_wiki.py`'s Python 3.12 f-string syntax; CI runs it on Linux.
 
 ## Done
 1. **Bodies.** `tools/art/voxel/` draws 42 spirits, 20 Requip armours with weapons and 12 Star Dress outfits. `python3 build.py` (run inside that folder) exports `assets/arcaneguilds/voxel/**.json`, `textures/entity/voxel/**.png` and the 24x24 `textures/gui/requip/*.png`. Never hand-edit those outputs. The approved pictures are in the project files, `magic/celestial-requip/`.
@@ -26,10 +46,8 @@ Both loaders build cleanly (`:common:jar`, `:fabric:remapJar`, `:neoforge:build`
 10. **Docs.** Added `docs/magic/celestial-requip.md`, updated `common/src/main/resources/assets/arcaneguilds/guidebook/en_us.json` and `tools/wiki/build_wiki.py`.
 
 ## Next, in this order
-1. Check `BALANCE_TABLE="50:3,100:3,50:5"` results (running) for Celestial Spirit with Star Dress at Prestige III+.
-2. Look at it in a real client / AutoBench and fix anything that looks wrong: every spirit standing, walking and striking; leaping spirits in first and third person (must not block the view); each armour worn and in first person (incl. Heaven's Wheel swords, Black Wing trail); Star Dress; quick-draw gun/card in hand; the item page at small and large window sizes.
-3. Before and after pictures from the game for Evan ("before" spirits: project files, `magic/spirits/spirits-v2.jpg`), then open the pull request and STOP for Claude's review.
-4. Second pull request (do NOT start yet): Beast Soul, Satan Soul and Animal Soul with the same voxel kit (`FullFormShapes`, `MoveShapes`, `PlayerFormLayer.Attachment` and `FormAura` draw them now). Show Evan pictures before building it in.
+1. **STOP here for Claude's review and Evan's approval** of the Part 1 PR (`claude/project-thread-ndylkl` -> `main`). Delete `HANDOFF-celestial-requip.md` right before merging.
+2. Second pull request (do NOT start until Part 1 is merged): Beast Soul, Satan Soul and Animal Soul with the same voxel kit (`FullFormShapes`, `MoveShapes`, `PlayerFormLayer.Attachment` and `FormAura` draw them now). Show Evan pictures before building it in.
 
 ## Rules that are easy to miss
 - Evan or Brad must say yes before any merge, tag, release or push to main. No release until Evan asks for one.

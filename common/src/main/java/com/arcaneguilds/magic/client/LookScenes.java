@@ -418,6 +418,7 @@ final class LookScenes {
 
     static void removeFormers() {
         BENCH_COMPANIONS.clear();
+        StarDressFx.clearBench();
         var level = net.minecraft.client.Minecraft.getInstance().level;
         for (int k = 0; k < FORMERS.length; k++) {
             if (FORMERS[k] != null && level != null)
@@ -654,6 +655,10 @@ final class LookScenes {
     private static int wardrobeCount() {
         if (wardrobeBench.equals("lingers")) return 1;
         if (wardrobeBench.startsWith("requip-swap")) return 3;
+        if (wardrobeBench.startsWith("stardress-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("stardress-".length()));
+            return Math.min(3, STAR_DRESS_BENCH.length - page * 3);
+        }
         if (wardrobeBench.startsWith("requip-")) {
             int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
             return Math.min(3, REQUIPS_BENCH.size() - page * 3);
@@ -661,10 +666,15 @@ final class LookScenes {
         return wardrobeBench.startsWith("auras") ? 4 : 3;
     }
 
+    private static final String[] STAR_DRESS_BENCH = {
+            "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+            "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"
+    };
+
     private static final java.util.List<String> REQUIPS_BENCH = com.arcaneguilds.magic.MagicKits.active()
             .schools().get(com.arcaneguilds.magic.School.SWORD_MAGIC.id).arsenal().stream()
             .map(com.arcaneguilds.magic.kit.ArsenalEntry::id)
-            .filter(id -> id.startsWith("arcaneguilds:armor_"))
+            .filter(RequipModels::has)
             .toList();
 
     private static double wardrobeSlotX(int idx, int count) {
@@ -692,6 +702,14 @@ final class LookScenes {
             if (age == 0 || formBeat != beat) {
                 RequipFx.benchStart(entityId, armId, gameTime - 3);
             }
+            return;
+        }
+        if (wardrobeBench.startsWith("stardress-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("stardress-".length()));
+            int j = page * 3 + idx;
+            String sign = j < STAR_DRESS_BENCH.length ? STAR_DRESS_BENCH[j] : "";
+            GearLook.benchRequip(entityId, "");
+            StarDressFx.bench(entityId, sign.isEmpty() ? "" : com.arcaneguilds.magic.StarDress.id(sign));
             return;
         }
         if (wardrobeBench.startsWith("requip-")) {

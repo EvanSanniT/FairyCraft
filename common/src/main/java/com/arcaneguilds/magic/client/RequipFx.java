@@ -197,26 +197,27 @@ final class RequipFx {
         Vec3 up = new Vec3(0, 1, 0);
         Vec3 center = owner.getPosition(partial).subtract(camera)
                 .add(0, 1.38 + 0.04 * Math.sin(age * 0.12), 0)
-                .subtract(forward.scale(0.55));
+                .subtract(forward.scale(0.72));
         int count = LedgerEffects.low() ? 4 : 8;
-        double radius = 1.18;
+        double radius = 1.38;
         double spin = age * 0.065;
         for (int i = 0; i < count; i++) {
             double theta = spin + (Math.PI * 2.0 * i) / count;
             double ox = Math.cos(theta) * radius;
-            double oy = Math.sin(theta) * radius * 0.72 + 0.14;
-            Vec3 pos = center.add(right.scale(ox)).add(up.scale(oy)).subtract(forward.scale(0.18 * Math.sin(theta)));
-            Vec3 dir = right.scale(Math.cos(theta) * 0.25).add(up.scale(Math.sin(theta) * 0.25)).add(forward).normalize();
-            POSE.origin(pos.x, pos.y, pos.z).aim(dir.x, dir.y, dir.z).roll(theta).scale(0.72);
-            MeshFx.body(SWORD_BLADE, POSE, Materials.Tile.STEEL, 0xFFDFE8F2, 0xFF7B8CA3, light, canvas.solid());
+            double oy = Math.sin(theta) * radius * 0.88 + 0.1;
+            Vec3 radial = right.scale(Math.cos(theta)).add(up.scale(Math.sin(theta))).normalize();
+            Vec3 dir = radial.subtract(forward.scale(0.18)).normalize();
+            Vec3 hiltPos = center.add(radial.scale(radius * 0.72)).add(0, 0.1, 0);
+            Vec3 bladePos = hiltPos.add(dir.scale(0.2));
+            Vec3 guardPos = hiltPos.add(dir.scale(0.14));
+            POSE.origin(bladePos.x, bladePos.y, bladePos.z).aim(dir.x, dir.y, dir.z).roll(0).scale(0.72);
+            MeshFx.body(SWORD_BLADE, POSE, Materials.Tile.STEEL, 0xFFE6EEF8, 0xFF7B8CA3, light, canvas.solid());
             MeshFx.outline(SWORD_BLADE, POSE, MeshFx.outlineWidth(0.018f, POSE), Materials.INK, canvas.ink());
             MeshFx.glow(SWORD_BLADE, POSE, Materials.argb(0.28f, 0xC8E4FF), canvas.glow());
-            Vec3 guardAt = pos.subtract(dir.scale(0.08));
-            POSE.origin(guardAt.x, guardAt.y, guardAt.z).aim(dir.x, dir.y, dir.z).roll(theta).scale(0.72);
+            POSE.origin(guardPos.x, guardPos.y, guardPos.z).aim(dir.x, dir.y, dir.z).roll(0).scale(0.72);
             MeshFx.body(SWORD_GUARD, POSE, Materials.Tile.STEEL, 0xFFE6C86E, 0xFF9E7B23, light, canvas.solid());
             MeshFx.outline(SWORD_GUARD, POSE, MeshFx.outlineWidth(0.016f, POSE), Materials.INK, canvas.ink());
-            Vec3 hiltAt = pos.subtract(dir.scale(0.2));
-            POSE.origin(hiltAt.x, hiltAt.y, hiltAt.z).aim(dir.x, dir.y, dir.z).roll(theta).scale(0.72);
+            POSE.origin(hiltPos.x, hiltPos.y, hiltPos.z).aim(dir.x, dir.y, dir.z).roll(0).scale(0.72);
             MeshFx.body(SWORD_HILT, POSE, Materials.Tile.FUR, 0xFF42526B, 0xFF202A3A, light, canvas.solid());
         }
     }
