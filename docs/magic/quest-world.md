@@ -52,7 +52,19 @@ Outside Fiore the Overworld is open country to build and live in, like normal Mi
 - Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. Some of our mobs stray into them (below). The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
 - There are 14 Fairy Tail biomes, each about 3,000 blocks across in the wilds: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
 - Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
-- Bandits pitch camps with a chest in ours.
+- Bandits pitch camps with a chest in ours, and there is more to find (next).
+
+### What there is to find
+
+In our biomes, in the wilds and in Fiore's outer provinces. `WildFinds` builds these while the land is made, from the stone of each biome.
+
+- **Ruins:** a broken watchtower, a shrine with a magic circle, a guild hall without a roof, and a sunken court. Each has a few guards and a chest, about one every 300 blocks.
+- **Dungeons:** under a broken gate a stair leads down to a great hall, two guard rooms and a vault. The guards come from Minecraft's trial spawners, so there are more for more players and they come back after half an hour. The last one, the Keeper, leaves a key for each player who fought it, and the key opens the vault, once for each player.
+- **Chests for everyone:** the chests in ruins and camps give each player their own finds, once, and can't be broken (`FindChests`). So the hundredth visitor finds as much as the first.
+- **Lords of the wild:** every 25 to 45 minutes a giant beast turns up near someone out there, one kind for each biome (`WildLords.ALL`). Everyone within 1,000 blocks hears of it. It is as strong as the mages near it and as tough as a story boss. Everyone who hurts it is paid by their share and gets a treasure map; the top helper also gets an Item Satchel. It leaves after 20 minutes, or when nobody comes for 4.
+- **Treasure maps:** from chests, lords and now and then a bandit. Using one marks a spot 220 to 520 blocks away. Hold it to see the way, and use it there to dig up the treasure. One time in three somebody was watching. No block changes, so they work in Fiore too, but never within 520 blocks of the world spawn.
+- Staff: `/fc wild lord`, `/fc wild stop` and `/fc wild build <tower|shrine|hall|court|dungeon>` (no undo).
+- `tools/art/quest_world/make_finds.py` writes what they hold (`loot_table/finds`).
 
 ### Who lives there
 
@@ -80,6 +92,18 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 - **Drops:** food, leather, bones and the like, with Lacrima Shards from mages, golems, Wyverns, sea serpents, bandits and goblins. `LOOT` in `make_wild_beasts.py`.
 
 `python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and everyone's drops.
+
+
+## Life in the towns
+
+Six landmarks are towns where people live: the Quest Village, Clover Valley, Oshibana, Galuna Village, Sun Village and Akane Resort (`data/arcaneguilds/town_life/towns.json` holds who lives there, what they say and who attacks them). The city everybody joins in is none of them and stays clear.
+
+- **People** (`Townsperson`, `TownLife`): 8 to 11 in each town by day, fewer at night and in the rain. They stroll through the streets, talk to each other, and answer a right-click with the talk of the town or with news. They exist only while a player is near and nothing hurts them.
+- **Festivals** (`Festival`): 15 minutes, with a drum tower, dancers, lanterns, fireworks and four stalls that each give a player food once. Finding all eight wish lanterns pays, and so does hitting ten straw ogres with spells. Everything is made of display entities, so no block changes.
+- **Attacks by a dark guild** (`TownAttack`): the server hears of it, and it begins when the first mage arrives. Four waves come from the edge of the town, the last with the captain. Raiders nobody fights walk to the square and stand there until the town gives up. Pay goes by share of the damage, half of it when the town falls. Those who save it are called "Defender of" the town. The Quest Village is never attacked.
+- On a server one or the other starts every 35 to 55 minutes, in turn. Chat has a button, and `/town` does the same.
+- World events don't start in the city, near it, at the Training Grounds or at the Quest Village (`QuestWorld.calm`).
+- Staff: `/fc town festival <town>`, `/fc town attack <town>`, `/fc town stop`.
 
 ## The landmarks
 

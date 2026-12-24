@@ -404,12 +404,13 @@ public final class QuestBook {
         if (!ev.isEmpty()) {
             var lines = new ArrayList<net.minecraft.util.FormattedCharSequence>();
             int left = ev.getInt("left");
-            String count = ev.contains("faces") ? "Faces left: " + ev.getInt("faces") : "Wave " + ev.getInt("wave") + "/3";
+            boolean town = ev.contains("text");
+            String count = town ? ev.getString("text") : ev.contains("faces") ? "Faces left: " + ev.getInt("faces") : "Wave " + ev.getInt("wave") + "/3";
             lines.add(Component.literal(count + ", " + left / 60 + ":" + String.format("%02d", left % 60) + " left")
                     .getVisualOrderText());
             String way = direction(mc, ev);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xff9a7a)).getVisualOrderText());
-            panel(g, "World Event: " + ev.getString("title"), lines, y, 0xffd8452b, 0xffff9a7a);
+            panel(g, (town ? "" : "World Event: ") + ev.getString("title"), lines, y, 0xffd8452b, 0xffff9a7a);
         }
     }
 

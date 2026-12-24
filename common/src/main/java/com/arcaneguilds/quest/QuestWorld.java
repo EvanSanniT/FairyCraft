@@ -1348,6 +1348,23 @@ public final class QuestWorld {
                 || WildLands.province(level, pos, margin);
     }
 
+    /** How far round the middle of the hub map's city nothing may start a fight. */
+    private static final int CALM = 330;
+
+    /**
+     * Whether a spot has to stay free of fights that come by themselves: the hub map's city and the land round it, and
+     * the Training Grounds and the Quest Village, where new mages go first (Evan, Dec 24 2026).
+     */
+    public static boolean calm(ServerLevel level, BlockPos pos) {
+        if (!hub || level.dimension() != Level.OVERWORLD) return false;
+        if (Math.hypot(pos.getX(), pos.getZ()) < CALM) return true;
+        for (String site : List.of("quest_village", TrainingGrounds.GROUNDS)) {
+            var s = Data.get(level.getServer()).stands.get(site);
+            if (s != null && s.near(pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), 60)) return true;
+        }
+        return false;
+    }
+
     /** What the quest landmark or the wild quest biome at a spot is called, or null. */
     public static @Nullable Component areaName(ServerLevel level, BlockPos pos) {
         if (level.dimension() != Level.OVERWORLD) return null;

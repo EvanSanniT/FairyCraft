@@ -34,7 +34,7 @@ public final class EdolasSpawn {
     public static final double MOVE_TOLERANCE = 0.5;
 
     /** Where a warm-up goes: home to spawn (/spawn), Edolas (/warp edolas, E4.5), the Sky Bank (/warp bank), the Training Grounds (/warp training) the Quest Village (/warp quests) or where the tracked quest leads (/drive). */
-    private enum To { HOME, EDOLAS, BANK, TRAINING, QUESTS, RIDE }
+    private enum To { HOME, EDOLAS, BANK, TRAINING, QUESTS, RIDE, TOWN }
 
     private record Warmup(Vec3 from, long until, To to) {
         /** Whether the player is already where this warm-up goes (it is then dropped). */
@@ -42,7 +42,7 @@ public final class EdolasSpawn {
             return switch (to) {
                 case EDOLAS -> Edolas.contains(p);
                 case BANK -> com.arcaneguilds.world.bank.SkyBank.at(p);
-                case RIDE -> false;      // checked again when it leaves
+                case RIDE, TOWN -> false;      // checked again when it leaves
                 case QUESTS -> false;    // from anywhere in the village back to its gate
                 case TRAINING -> false;  // from one end of the grounds back to its landing
                 case HOME -> false;  // /spawn also works from elsewhere in the Overworld
@@ -59,6 +59,7 @@ public final class EdolasSpawn {
                 case BANK -> "Warping to the Sky Bank in " + secs + "s. Don't move.";
                 case QUESTS -> "Off to the Quest Village in " + secs + "s. Don't move.";
                 case RIDE -> "The magic four-wheeler leaves in " + secs + "s. Don't move.";
+                case TOWN -> "Off to town in " + secs + "s. Don't move.";
                 case TRAINING -> "Off to the Training Grounds in " + secs + "s. Don't move.";
                 case HOME -> "Returning to spawn in " + secs + "s. Don't move.";
             };
@@ -84,6 +85,7 @@ public final class EdolasSpawn {
         dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
         // Not /ride: Minecraft has a staff command by that name, and players would be refused.
         dispatcher.register(Commands.literal("drive").executes(c -> ride(c.getSource().getPlayerOrException())));
+        dispatcher.register(Commands.literal("town").executes(c -> town(c.getSource().getPlayerOrException())));
         dispatcher.register(Commands.literal("warp")
                 .executes(c -> listWarps(c.getSource().getPlayerOrException()))
                 .then(Commands.literal(WarpRules.EDOLAS)
@@ -362,6 +364,34 @@ public final class EdolasSpawn {
         com.arcaneguilds.quest.Rides.arrive(p);
     }
 
+    private static String townRefusal(ServerPlayer p, long blockedFor) {
+        return WarpRules.ride(com.arcaneguilds.quest.TownLife.refusal(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
+    }
+
+    /** /town: to the town that has a festival or is under attack, after a 3-second warm-up. */
+    public static int town(ServerPlayer p) {
+        attempt(p);
+        String no = townRefusal(p, blockedFor(p));
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.TOWN);
+        warmups.put(p.getUUID(), w);
+        bar(p, w.countdown(secs(WARMUP_TICKS)));
+        return 1;
+    }
+
+    private static void townNow(ServerPlayer p) {
+        String no = townRefusal(p, 0);
+        if (no != null) {
+            bar(p, no);
+            return;
+        }
+        bar(p, "");
+        com.arcaneguilds.quest.TownLife.arrive(p);
+    }
+
     private static void questsNow(ServerPlayer p) {
         String no = questsRefusal(p, 0);
         if (no != null) {
@@ -404,6 +434,7 @@ public final class EdolasSpawn {
                     case TRAINING -> trainingNow(p);
                     case QUESTS -> questsNow(p);
                     case RIDE -> rideNow(p);
+                    case TOWN -> townNow(p);
                     case HOME -> home(p);
                 }
             } else if ((w.until - time) % 20 == 0) {

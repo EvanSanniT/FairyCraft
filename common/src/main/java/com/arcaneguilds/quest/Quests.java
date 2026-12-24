@@ -102,6 +102,9 @@ public final class Quests {
         });
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
+        FindChests.init();
+        WildLords.init();
+        TownLife.init();
         Arena.init();
         QuestWorld.init();
         WildLands.init();
@@ -1104,6 +1107,7 @@ public final class Quests {
         t.put("quest_marks", marks(catalog, log));
         t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
         WorldEvents.writeHud(t);                                       // step 4.11: world event panel
+        TownLife.writeHud(p, t);
         FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) {

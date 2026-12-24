@@ -1,0 +1,59 @@
+{
+  "about": "Fiore's towns. site: a quest landmark. folk: how many people walk its streets by day. raid: which dark guild attacks it (none: never attacked). Lines are what people say when asked; chats are said to each other.",
+  "raids": {
+    "naked_mummy": {"guild": "Naked Mummy", "colour": "C8A04A", "grunts": [["dark_guild_brawler", "", "Naked Mummy Bruiser"], ["cult_raider", "sword", "Naked Mummy Thief"], ["ogre_collector", "", "Naked Mummy Collector"]], "captain": ["ogre_bruiser", "hammer,shoulder", "Naked Mummy Boss", 1.45]},
+    "eisenwald": {"guild": "Eisenwald", "colour": "8A6CC8", "grunts": [["eisenwald_grunt", "sword", "Eisenwald Thug"], ["eisenwald_grunt", "hood", "Eisenwald Lookout"], ["ribbon_mage", "cape", "Eisenwald Mage"]], "captain": ["eisenwald_shadow_mage", "cape,staff,hood", "Eisenwald Captain", 1.35]},
+    "grimoire_heart": {"guild": "Grimoire Heart", "colour": "B048A0", "grunts": [["moon_drip_cultist", "hood", "Grimoire Heart Soldier"], ["cult_raider", "axe", "Grimoire Heart Raider"], ["purgatory_captain", "shoulder", "Grimoire Heart Guard"]], "captain": ["purgatory_captain", "cape,shoulder,sword", "Grimoire Heart Commander", 1.4]},
+    "tartaros": {"guild": "Tartaros", "colour": "9A3CD8", "grunts": [["cube_soldier", "sword", "Tartaros Soldier"], ["cube_scout", "horns", "Tartaros Scout"], ["face_warden", "shoulder", "Tartaros Warden"]], "captain": ["cube_captain", "horns,cape,axe", "Tartaros Captain", 1.5]}
+  },
+  "towns": {
+    "quest_village": {
+      "name": "the Quest Village", "title": "Quest Village", "folk": 9, "raid": "", "festival": "Harvest Festival",
+      "looks": ["town_baker", "town_merchant", "town_student", "town_grandmother", "town_florist", "town_farmer", "townsfolk"],
+      "lines": ["Everyone with a ! over their head has work for you.", "New here? The Training Grounds are just up the road.", "Mages come through here every day. Bring us back a good story!", "The gates by the lane lead to story battles you have already won."]
+    },
+    "clover_valley": {
+      "name": "Clover Valley", "title": "Clover Valley", "folk": 8, "raid": "eisenwald", "festival": "Flower Festival",
+      "looks": ["town_farmer", "town_florist", "town_student", "town_merchant", "town_grandmother", "townsfolk"],
+      "lines": ["The guild masters hold their meeting in the great hall.", "Nothing grows in that torn field. Something slept under it.", "Smell that? Wild flowers. The best in Fiore.", "Eisenwald still holds a grudge against this valley."]
+    },
+    "oshibana_station": {
+      "name": "Oshibana", "title": "Oshibana", "folk": 11, "raid": "eisenwald", "festival": "Lantern Night",
+      "looks": ["town_merchant", "town_smith", "conductor", "town_student", "town_baker", "town_guest", "townsfolk"],
+      "lines": ["The trains run on time. Mostly.", "A wind wall once stood round this whole station!", "The line north goes to Eisenwald's old platform. Don't go alone.", "I sell flowers by the east door. Oshibana means pressed flower, you know."]
+    },
+    "galuna_village": {
+      "name": "Galuna Village", "title": "Galuna", "folk": 8, "raid": "grimoire_heart", "festival": "Full Moon Dance",
+      "looks": ["town_islander", "town_islander_2", "island_warrior", "town_fisher", "village_elder"],
+      "lines": ["When the moon was purple, none of us dared to look up.", "The temple in the hills is older than the village.", "We fish at dawn and dance at dusk.", "The sea round Galuna eats small boats. Be careful."]
+    },
+    "sun_village": {
+      "name": "Sun Village", "title": "Sun Village", "folk": 8, "raid": "tartaros", "festival": "Eternal Flame Festival",
+      "looks": ["town_islander", "island_warrior", "village_elder", "town_smith", "town_miner"],
+      "lines": ["Our flame has burned longer than any guild has stood.", "Everything here is built for giants. Mind the stairs.", "It was all ice once. I still wear two coats.", "Treasure hunters come sniffing around. We send them home."]
+    },
+    "akane_resort": {
+      "name": "Akane Resort", "title": "Akane Resort", "folk": 11, "raid": "naked_mummy", "festival": "Beach Fireworks Night",
+      "looks": ["town_guest", "town_guest", "town_student", "town_florist", "sailor", "town_merchant", "town_islander_2"],
+      "lines": ["Best beach in Fiore! Have you tried the casino?", "On a clear day you can see a tower far out at sea. Nobody goes there.", "I only came for a weekend. That was a month ago.", "Sun, sand and no quests. Well, maybe one."]
+    }
+  },
+  "titles": {
+    "town_baker": "Baker", "town_fisher": "Fisher", "town_farmer": "Farmer", "town_merchant": "Merchant", "town_grandmother": "Grandmother", "town_smith": "Smith", "town_student": "Student", "town_florist": "Florist", "town_islander": "Islander", "town_islander_2": "Islander", "town_miner": "Miner", "town_guest": "Holidaymaker", "townsfolk": "Townsperson", "conductor": "Conductor", "sailor": "Sailor", "island_warrior": "Village Guard", "village_elder": "Elder", "festival_red": "Festival Dancer", "festival_blue": "Festival Dancer", "festival_green": "Festival Dancer", "festival_plum": "Festival Dancer", "festival_drummer": "Festival Drummer"
+  },
+  "lines": ["Did you see the Grand Magic Games? What a match!", "My cousin swears he saw a dragon over the hills.", "I wanted to be a mage too. Then I saw what guilds pay for broken roofs.", "They say there are ruins out in the wild with a chest for everyone who finds them.", "A treasure map is only as good as your legs.", "If a dungeon door asks for a key, look for whoever guards it.", "A flying cat stole my lunch. Nobody believes me."],
+  "chats": [
+    ["Lovely weather today.", "Say that again when the guilds start fighting."],
+    ["Did you hear? Another bridge is gone.", "Let me guess. Fairy Tail?"],
+    ["How is business?", "Better, since the roads are safe again."],
+    ["I saw lights in the old ruins last night.", "Then stay away from the old ruins."],
+    ["My son wants to join a guild.", "Hide your furniture."],
+    ["Is that a new hat?", "It was, before it met a fire mage."],
+    ["The council raised the taxes again.", "They have a lot of towns to rebuild."],
+    ["Want to go fishing later?", "Only if we stay away from the sea serpents."],
+    ["What's for dinner?", "Fish. It's always fish."],
+    ["I counted three shooting stars.", "That was somebody's Meteor."]
+  ],
+  "festival_lines": ["Happy festival!", "Dance with us!", "Have you found all the wish lanterns?", "Pop the straw ogres at the gallery! Any spell will do.", "The food is free tonight. Eat!", "I could dance until morning."],
+  "thanks": ["You saved us!", "Thank you, mages!", "Did you see that spell?!", "Three cheers for the guilds!", "I'll never complain about broken roofs again."]
+}

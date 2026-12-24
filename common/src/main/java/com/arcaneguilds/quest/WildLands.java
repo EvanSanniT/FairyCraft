@@ -446,6 +446,11 @@ public final class WildLands {
         return high < w.sea - 6 ? -1 : low > w.sea - 8 ? 1 + high - low : 999;
     }
 
+    static boolean villageNear(WorldGenLevel level, ChunkPos c) {
+        var w = world(level.getLevel().getChunkSource().getGenerator());
+        return w != null && villageNear(w, c);
+    }
+
     private static boolean villageNear(World w, ChunkPos c) {
         if (w.villages == null) return false;
         int step = w.villages.spacing();
@@ -621,7 +626,9 @@ public final class WildLands {
         boolean sea = wet > 128;
         var most = here[8 + 8 * 16];
         if (inside < 200 || most == null) return;                           // the wilds' edge stays bare, so the two sides run into each other
+        if (sea && !most.sea) return;                                       // a lake: nothing of the land's grows on its bed
         boolean camp = !sea && r.nextDouble() < most.camp && WildCamp.pitch(level, c, most, foot, r);
+        camp |= !camp && !sea && WildFinds.place(level, c, most, foot, r);    // keeps what grows here off it, too
         for (var prop : most.props) for (int i = count(prop.tries, r); i > 0; i--) {
             boolean big = WildProps.big(prop);
             if (camp && big) continue;

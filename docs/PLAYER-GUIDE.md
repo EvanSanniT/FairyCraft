@@ -22,6 +22,8 @@ New here? This page takes you from download to your first guild. In the game, `/
 
 - **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything. Its twelve outer provinces reach 3,000 blocks from the city, from the snows of Hakobe in the north to the Desierto desert in the east, with landmarks to find and monsters to fight.
 - **The wilds** start where Fiore ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
+- **Things to find** in the wilds and the outer provinces: ruins with a chest for every player, dungeons with a vault, treasure maps, and lords of the wild. When chat says a lord has been seen, everyone who helps to beat it is paid.
+- **Towns:** when chat says a town has a festival or is under attack, click "Go there" or type `/town`. Festivals have free food and two games that pay. Everyone who helps to defend a town is paid.
 
 ## Keys
 

@@ -144,7 +144,7 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
     /** What a hit of {@code amount} counts for on {@code victim}. */
     public static float taken(LivingEntity victim, DamageSource source, float amount) {
         if (!(victim instanceof Mob foe) || amount <= 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || !PlayerStore.INSTANCE.extra(foe).contains(ROLE_RATING) || !StoryBattles.contains(foe)) return amount;
+                || !PlayerStore.INSTANCE.extra(foe).contains(ROLE_RATING) || !StoryBattles.contains(foe) && !PlayerStore.INSTANCE.extra(foe).contains(WildLords.TAG)) return amount;
         double max = foe.getMaxHealth(), now = foe.getHealth() / max;
         long time = foe.level().getGameTime();
         var pace = PACES.computeIfAbsent(foe, k -> new Pace());

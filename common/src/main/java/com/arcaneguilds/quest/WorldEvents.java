@@ -36,7 +36,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * the mages around it, the last with a leader. Anyone who hurts the event's foes takes part; when it ends, each one
  * gets Jewel and XP by their share of the damage (at least half the full pay for anyone who helped), and the top
  * helper also gets an Item Satchel. Events never change terrain: they only spawn foes, and every foe left when the time
- * runs out is removed. They start by themselves only on a dedicated server; staff can start one anywhere with
+ * runs out is removed. None starts in or near the city people join in ({@link QuestWorld#calm}). They start by themselves only on a dedicated server; staff can start one anywhere with
  * {@code /fc event start [kind]}.
  */
 public final class WorldEvents {
@@ -158,7 +158,7 @@ public final class WorldEvents {
         var level = server.overworld();
         if (near == null) {
             var options = new ArrayList<ServerPlayer>();
-            for (var p : level.players()) if (!p.isSpectator() && !p.isCreative()) options.add(p);
+            for (var p : level.players()) if (!p.isSpectator() && !p.isCreative() && !QuestWorld.calm(level, p.blockPosition())) options.add(p);
             if (options.isEmpty()) return false;
             near = options.get(level.getRandom().nextInt(options.size()));
         }
@@ -170,9 +170,10 @@ public final class WorldEvents {
         for (int tries = 0; tries < 12 && spot == null; tries++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = tries < 8 ? 40 + rng.nextInt(40) : 12 + rng.nextInt(16);
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
-            if (level.isPositionEntityTicking(at)) spot = at;
+            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at)) spot = at;
         }
         if (spot == null) spot = near.blockPosition();
+        if (QuestWorld.calm(level, spot)) return false;
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
         current = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
         server.getPlayerList().broadcastSystemMessage(Component.literal("[World Event] ").withStyle(ChatFormatting.GOLD)

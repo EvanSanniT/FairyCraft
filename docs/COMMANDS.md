@@ -130,6 +130,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
 | `/drive` | The magic four-wheeler: a free ride from the Quest Village or any quest landmark to where your tracked quest leads, if that is more than 160 blocks away. A 3-second warm-up. Chat offers it when a step is far off. |
+| `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 3-second warm-up. |
 | `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
 | `/quests join <owner>` | Joins a party mate's invited story battle or rematch. |
 | `/titles` | Every title you have earned. |
@@ -486,6 +487,12 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc event start` | Staff: starts a random world event near you (step 4.11). |
 | `/fc event start <kind>` | Staff: starts that world event: dragon_sighting, dark_guild_raid, lacrima_meteor, rune_knight_call, monster_stampede, edolas_rift. |
 | `/fc event status` | Staff: the running world event, its wave, foes left and helpers. |
+| `/fc town attack <town>` | Staff: a dark guild attacks a town: clover_valley, oshibana_station, galuna_village, sun_village or akane_resort. It begins when the first mage arrives. |
+| `/fc town festival <town>` | Staff: starts a festival in a town, quest_village included. |
+| `/fc town stop` | Staff: ends the festival or the attack that is on. |
+| `/fc wild build <kind>` | Staff: builds a find of the wild where you stand: tower, shrine, hall, court or dungeon. There is no undo. |
+| `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
+| `/fc wild stop` | Staff: sends the lord of the wild away. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
 | `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. |
 | `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |
