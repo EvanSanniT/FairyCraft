@@ -356,10 +356,10 @@ public final class WeaponArts {
         effect(p, entry, "weapon_art_fx", eye, eye.add(p.getLookAngle()), move.element());
     }
 
-    /** Dec 24: quick-drawing a gun or card for one of its spells shows it in hand during the cast and briefly after. */
+    /** Dec 24: quick-drawing a gun, card or blade for one of its spells shows it in hand for the cast and briefly after. */
     static void quickDrawEffect(ServerPlayer p, MoveDef move, int ticks) {
         var owner = ItemKits.owner(MagicKits.active(), move);
-        if (owner == null || owner.weapon() == null || !owner.weapon().kind().ranged()) return;
+        if (owner == null || owner.weapon() == null || MagicKits.armour().requip().containsKey(owner.id())) return;
         if (owner.id().equals(Casting.drawnItem(p))) return;
         var at = p.position();
         var tag = packet(p, owner, "weapon_draw", at, at, "none");

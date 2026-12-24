@@ -67,10 +67,10 @@ public final class Armour {
      * Requip as Erza fights: a spell calls its own armour. It is on from the first moment of the cast until a little
      * after, protecting and strengthening like a drawn one if the mage owns it, and then the last one returns.
      */
-    static void flash(ServerPlayer p, MoveDef m, int windup) {
+    public static void flash(ServerPlayer p, MoveDef m, int windup) {
         if (!m.school().equals(School.SWORD_MAGIC.id)) return;
         String item = armourOf(m);
-        if (item.isEmpty() || item.equals(Casting.drawnItem(p))) return;
+        if (!MagicKits.armour().requip().containsKey(item) || item.equals(Casting.drawnItem(p))) return;
         FLASH.put(p, new Flash(item, p.serverLevel().getGameTime() + windup + FLASH_TICKS));
         syncAttributes(p);
     }
@@ -87,18 +87,27 @@ public final class Armour {
         FLASH.remove(p);
     }
 
-    /** What the mage holds or wears right now: the item of the running spell, else the drawn one. */
+    /**
+     * What the mage holds or wears right now: the armour of the running spell if they own it, else the drawn item. A
+     * pool spell can show an armour the mage doesn't own; the one they really wear keeps protecting them then.
+     */
     static String held(ServerPlayer p) {
+        String flashed = flashed(p);
+        return !flashed.isEmpty() && PlayerStore.INSTANCE.magic(p).collection().arsenal().contains(flashed)
+                ? flashed : Casting.drawnItem(p);
+    }
+
+    private static String flashed(ServerPlayer p) {
         var f = FLASH.get(p);
-        return f != null && p.serverLevel().getGameTime() < f.until ? f.item : Casting.drawnItem(p);
+        return f != null && p.serverLevel().getGameTime() < f.until ? f.item : "";
     }
 
     /** The Requip look everyone sees, which a pool spell may show before the mage owns that armour. */
     public static String look(ServerPlayer p) {
-        var f = FLASH.get(p);
+        String flashed = p.isSpectator() ? "" : flashed(p);
+        if (!flashed.isEmpty()) return flashed;
         var set = requipped(p);
-        if (set != null) return set.id();
-        return f != null && p.serverLevel().getGameTime() < f.until && !p.isSpectator() ? f.item : "";
+        return set == null ? "" : set.id();
     }
 
     public static RequipSet requipped(ServerPlayer player) {

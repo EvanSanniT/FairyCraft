@@ -72,6 +72,25 @@ public final class CelestialRequipTests {
         });
     }
 
+    /** A pool spell shows its armour to a mage who doesn't own it, and a plain blade never hides the worn armour. */
+    @GameTest(template = "empty", batch = "celestial-requip", timeoutTicks = 60)
+    public static void unownedArmourOnlyLendsItsLook(GameTestHelper h) {
+        var mage = mage(h, School.SWORD_MAGIC, 100, 0);
+        var data = Casting.state(mage);
+        var catalog = MagicKits.active();
+        h.assertTrue(ArsenalRules.grant(catalog, data, "arcaneguilds:armor_adamantine"), "Grant Adamantine");
+        h.assertTrue(ArsenalRules.grant(catalog, data, "arcaneguilds:blade_benizakura"), "Grant Benizakura");
+        Casting.setDrawnItem(mage, "arcaneguilds:armor_adamantine");
+        Armour.flash(mage, MagicKits.def("arcaneguilds:benizakura_crimson_draw"), 4);
+        h.assertTrue("arcaneguilds:armor_adamantine".equals(Armour.look(mage)), "A blade leaves the worn armour on");
+        Armour.flash(mage, MagicKits.def("arcaneguilds:heavens_wheel_blumenblatt"), 4);
+        h.assertTrue("arcaneguilds:armor_heavens_wheel".equals(Armour.look(mage)), "Heaven's Wheel shows for its spell");
+        h.assertTrue("arcaneguilds:armor_adamantine".equals(Armour.requipped(mage).id()),
+                "The armour the mage really wears keeps protecting them");
+        cleanup(mage);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "celestial-requip", timeoutTicks = 60)
     public static void itemUpgradeTakesPaymentAndKeepsLevelAcrossLean(GameTestHelper h) {
         var mage = mage(h, School.CELESTIAL_SPIRIT, 100, 1);
@@ -137,7 +156,8 @@ public final class CelestialRequipTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "celestial-requip", timeoutTicks = 120)
+    /** In a batch of its own: another test's cleanup sends every mage's spirits home. */
+    @GameTest(template = "empty", batch = "celestial-requip-team", timeoutTicks = 120)
     public static void twoSpiritsPerformNamedTeamAttack(GameTestHelper h) {
         var mage = mage(h, School.CELESTIAL_SPIRIT, 100, 3);
         var data = Casting.state(mage);
