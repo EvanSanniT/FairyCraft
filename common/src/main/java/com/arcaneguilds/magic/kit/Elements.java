@@ -36,7 +36,9 @@ public final class Elements {
         SHOCK("shock", "Shock!", "water", "lightning"),
         FREEZE("freeze", "Freeze!", "ice", "water"),
         STEAM("steam", "Steam!", "fire", "ice"),
-        ECLIPSE("eclipse", "Eclipse!", "light", "dark");
+        ECLIPSE("eclipse", "Eclipse!", "light", "dark"),
+        /** Any two different schools whose elements have no reaction of their own. */
+        COMBO("combo", "Combo!", "", "");
 
         public final String id;
         public final String callout;
@@ -51,15 +53,18 @@ public final class Elements {
         }
     }
 
-    /** Both orders of all 5 element reaction pairs (5 pairs × 2 = 10 directed mappings). */
+    /** Every element pair with a reaction of its own, in both orders. */
     public static final Map<String, Map<String, Reaction>> REACTIONS = Map.of(
-            "fire", Map.of("wind", Reaction.FIRESTORM, "ice", Reaction.STEAM),
+            "fire", Map.of("wind", Reaction.FIRESTORM, "poison", Reaction.FIRESTORM, "ice", Reaction.STEAM),
+            "poison", Map.of("fire", Reaction.FIRESTORM),
             "wind", Map.of("fire", Reaction.FIRESTORM),
             "water", Map.of("lightning", Reaction.SHOCK, "ice", Reaction.FREEZE),
-            "lightning", Map.of("water", Reaction.SHOCK),
+            "lightning", Map.of("water", Reaction.SHOCK, "iron", Reaction.SHOCK),
+            "iron", Map.of("lightning", Reaction.SHOCK),
             "ice", Map.of("water", Reaction.FREEZE, "fire", Reaction.STEAM),
             "light", Map.of("dark", Reaction.ECLIPSE),
-            "dark", Map.of("light", Reaction.ECLIPSE));
+            "celestial", Map.of("dark", Reaction.ECLIPSE),
+            "dark", Map.of("light", Reaction.ECLIPSE, "celestial", Reaction.ECLIPSE));
 
     /** Returns the element reaction triggered by hitting with {@code first} then {@code second}, or null. */
     public static Reaction reaction(String first, String second) {

@@ -33,7 +33,7 @@ final class ReactionFx {
         double now = ImpactFx.now(0);
         BURSTS.removeIf(b -> now - b.born > DURATION);
         if (BURSTS.size() >= 16) BURSTS.removeFirst();
-        BURSTS.add(new Burst(id, palette(first), palette(second), at, now - aged));
+        BURSTS.add(new Burst(id, Elements.normalize(first), Elements.normalize(second), at, now - aged));
         CastFx.reaction("callout.arcaneguilds.reaction." + id, calloutFallback(id), at,
                 reactionColor(id, first, second), aged);
     }
@@ -56,34 +56,39 @@ final class ReactionFx {
             case "freeze" -> 0xFF9DEFFF;
             case "steam" -> 0xFFE9EBF2;
             case "eclipse" -> 0xFFD9C7FF;
-            default -> tintFor(palette(first), palette(second));
+            default -> tintOf(Elements.normalize(second));
         };
     }
 
-    private static int tintFor(String a, String b) {
-        int ca = tintOf(a);
-        int cb = tintOf(b);
-        return ca != 0 ? ca : cb;
-    }
-
-    private static int tintOf(String palette) {
-        return switch (palette) {
+    private static int tintOf(String element) {
+        return switch (element) {
             case "wind" -> SchoolFx.WIND.primary;
             case "water" -> SchoolFx.WATER.primary;
             case "ice" -> SchoolFx.ICE_MAKE.primary;
             case "lightning" -> SchoolFx.LIGHTNING.primary;
             case "fire" -> SchoolFx.FIRE.primary;
-            case "white" -> 0xFFF4ECFF;
+            case "light" -> 0xFFF4ECFF;
             case "dark" -> 0xFF7D48B8;
+            case "poison" -> 0xFFB45CE0;
+            case "iron" -> 0xFFA9B4C2;
+            case "earth" -> 0xFFB98A52;
+            case "celestial" -> 0xFFFFD96B;
+            case "arcane", "script" -> 0xFFB98CFF;
+            case "gravity" -> 0xFF8C6BE8;
+            case "spatial" -> 0xFF5FD0E6;
+            case "time" -> 0xFFE8C98A;
+            case "sound" -> 0xFFFF9ACB;
+            case "speed" -> 0xFFFFE08A;
             default -> 0xFFFFFF;
         };
     }
 
+    /** The puff colours of an element; "wind" has none of its own and is shaded from the tint. */
     private static String palette(String element) {
-        return switch (Elements.normalize(element)) {
+        return switch (element) {
             case "light" -> "white";
-            case "lightning", "iron", "dark", "fire", "ice", "poison", "wind", "water" -> Elements.normalize(element);
-            default -> "fire";
+            case "lightning", "iron", "dark", "fire", "ice", "poison" -> element;
+            default -> "wind";
         };
     }
 
@@ -106,7 +111,7 @@ final class ReactionFx {
                 Vec3 p = b.at.add(Math.cos(angle) * radius, y, Math.sin(angle) * radius).subtract(camera);
                 double size = 0.22 + 0.12 * Math.sin(Math.PI * u);
                 double tilt = Math.PI + ((i % 3) - 1) * 0.22;
-                Step33Shapes.risingPuff(canvas, el, tint, (i % 3) == 0, p.x, p.y, p.z, size, tilt, alpha * 0.92f);
+                Step33Shapes.risingPuff(canvas, palette(el), tint, (i % 3) == 0, p.x, p.y, p.z, size, tilt, alpha * 0.92f);
             }
         }
     }

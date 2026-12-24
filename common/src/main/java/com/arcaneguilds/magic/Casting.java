@@ -1500,6 +1500,7 @@ public final class Casting {
 
         int cost = manaCost(p, d, m);
         var ctx = new Context(p, d, m, t, time);
+        Openings.prepare(p, m, time);
         int memoryTicks = m.behavior().integer("memory_ticks", 0);
         if (memoryTicks > 0) {
             var memory = casters.computeIfAbsent(p.getUUID(), ignored -> new CasterState());
@@ -1514,6 +1515,7 @@ public final class Casting {
             }
         } else if (!Part8Combat.direct(ctx) && !behavior.execute(ctx)) return;
         Part8Combat.cast(ctx);
+        Openings.cast(p, m, time, dodgeDirs.containsKey(p.getUUID()));
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
         com.arcaneguilds.guild.MagicRequests.onSpellCast(p, m.element());
@@ -1663,6 +1665,7 @@ public final class Casting {
             speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(TIME_SLOW,
                     -Math.clamp(fraction, 0, 1), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             timeSlows.put(target, time + ticks);
+            opened(p, m, target, time);
         }
 
         @Override public void grantSecondOrigin(int ticks, double radius) {
@@ -1745,6 +1748,7 @@ public final class Casting {
             if (pin) Casting.pin(target, time + duration, false, m);
             if (slowPlayer && target instanceof ServerPlayer)
                 SlowBreak.slow(target, duration, slowAmp, p);
+            opened(p, m, target, time);
         }
 
         @Override
@@ -1754,7 +1758,10 @@ public final class Casting {
                             com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), atTick, resetImmunity));
         }
 
-        @Override public void pin(LivingEntity target, long untilTick, boolean heavy) { Casting.pin(target, untilTick, heavy, m); }
+        @Override public void pin(LivingEntity target, long untilTick, boolean heavy) {
+            Casting.pin(target, untilTick, heavy, m);
+            opened(p, m, target, time);
+        }
         @Override public void dashCaster(Vec3 flat, double reach) { Casting.dash(p, flat, reach); }
         @Override public void grantDodgePass(int ticks) { dodgePassUntil.put(p.getUUID(), time + Math.max(1, ticks)); }
         @Override public String dodgeDirection() { return dodgeDirs.getOrDefault(p.getUUID(), ""); }
@@ -1926,10 +1933,17 @@ public final class Casting {
         return Power.playerDamageFor(p, raw);
     }
 
+    /** Lets {@code m} open the foe up if it left them held or slowed ({@link Openings}). */
+    private static void opened(ServerPlayer p, MoveDef m, LivingEntity e, long time) {
+        if (e != p && e.isAlive() && (isPinned(e) || timeSlows.containsKey(e) || e.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)
+                || e.hasEffect(MobEffects.LEVITATION))) Openings.control(p, m, time);
+    }
+
     private static void landed(ServerPlayer p, MoveDef m, LivingEntity e) {
         BehaviorDef b = m.behavior();
         int slow = Math.round(b.integer("slow_ticks", 0) * PowerUps.iceSlow(p, m));
         if (slow > 0) SlowBreak.slow(e, slow, b.integer("slow_amp", 0), p);
+        opened(p, m, e, now(p));
         int ignite = b.integer("ignite_ticks", 0);
         if (ignite > 0) e.igniteForTicks(ignite);
         double damped = b.num("damped_motion", 1.0);
@@ -2095,6 +2109,8 @@ public final class Casting {
         float chainMult = chainEligible && ChainTracker.wouldComplete(p.getUUID(), m.id(), time, castStamp)
                 ? ChainTracker.BONUS : 1.0f;
         float eclipseMult = ReactionTracker.damageMultiplier(e, time);
+        float comboMult = 1 + ReactionTracker.bonus(ReactionTracker.peek(e, p.getUUID(), m.school(), m.element(), time,
+                comboAllies(p, e)));
         // Step 2.11: each move level above 1 adds 5% damage; step 3.11 multiplies 3rd-hit chains & Eclipse.
         var role = MagicKits.role(casterData);
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
@@ -2103,7 +2119,7 @@ public final class Casting {
                 damage * roleMult * PowerUps.damage(p, e) * TravelModes.giantPower(p) * (p.isFallFlying() ? FLYING_DAMAGE : 1f)
                         * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(casterData, m)
                         * com.arcaneguilds.magic.progress.MageRank.prestigeDamage(casterData.prestige())
-                        * chainMult * eclipseMult);
+                        * chainMult * eclipseMult * comboMult * (float) Openings.damage(p, m, time));
         finalDamage = Armour.magicDamageTaken(e, m.element(), finalDamage);
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
@@ -2168,6 +2184,7 @@ public final class Casting {
             com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time, farmType);
         }
         if (accepted || (finalDamage <= 0 && statusLanded)) {
+            opened(p, m, e, time);
             afterChainAndReactionHit(p, casterData, m, e, reactionDamage, time, castStamp, chainEligible);
         }
         return accepted;
@@ -2199,14 +2216,18 @@ public final class Casting {
                 ModNetwork.sync(p);
             }
         }
-        ReactionTracker.AllyCheck allies = e instanceof ServerPlayer ? (c1, c2) -> {
+        var match = ReactionTracker.onHit(e, p.getUUID(), m.school(), m.element(), time, comboAllies(p, e));
+        if (match != null) applyReaction(p, e, match, m, hitDamage, time);
+    }
+
+    /** Against a player only guild, team and party mates combine their spells; against monsters everyone does. */
+    private static ReactionTracker.AllyCheck comboAllies(ServerPlayer p, LivingEntity target) {
+        return !(target instanceof ServerPlayer) ? null : (c1, c2) -> {
             if (p.server == null) return false;
             ServerPlayer a = p.server.getPlayerList().getPlayer(c1);
             ServerPlayer b = p.server.getPlayerList().getPlayer(c2);
-            return a != null && b != null && sameSide(a, b);
-        } : null;
-        var match = ReactionTracker.onHit(e, p.getUUID(), m.element(), time, allies);
-        if (match != null) applyReaction(p, e, match, m, hitDamage, time);
+            return a != null && b != null && (sameSide(a, b) || com.arcaneguilds.land.Parties.mates(a).contains(b));
+        };
     }
 
     private static void applyReaction(ServerPlayer secondCaster, LivingEntity target, ReactionTracker.Match match,
@@ -2244,6 +2265,9 @@ public final class Casting {
                 if (target.isAlive())
                     target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,
                             ReactionTracker.STEAM_BLIND_TICKS, 0), secondCaster);
+            }
+            case COMBO -> {
+                // The extra damage already counted in the hit itself.
             }
             case ECLIPSE -> {
                 // Damage multiplier is already active on target in ReactionTracker for 60 ticks.
@@ -3317,6 +3341,7 @@ public final class Casting {
         WeaponArts.clear(p);
         Part8Combat.clear(p);
         ChainTracker.clear(p.getUUID());
+        Openings.clear(p.getUUID());
         pending.remove(p);
         buffered.remove(p.getUUID());
         roars.removeIf(roar -> roar.cast.p == p);
@@ -3372,6 +3397,7 @@ public final class Casting {
         dodgeDirs.clear();
         breakFreeMashes.clear();
         ChainTracker.reset();
+        Openings.reset();
         ReactionTracker.reset();
         Exceeds.reset();
     }

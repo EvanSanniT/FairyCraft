@@ -32,6 +32,8 @@ A fair duel uses the lower level and prestige of the two for both mages. The Tec
 
 Two mages at the same point have the same shorter waits. Some schools gain more from casting often than others, so every school's player-versus-player dial was set again until its average win rate was back within about 7 points of where it was, at Prestige V and below (Script Magic at Level 100, Prestige I was 9 off and got one more fix). Monsters don't have dials, so in quests the shorter waits are a plain bonus.
 
+These counts are from before the test bots had their free dodge key; the current ones are in [openings-and-combos.md](openings-and-combos.md).
+
 Lopsided pairs out of 703 (75% or more), 80 duels a pair, against the balance before any of this:
 
 | | Level 1 | Level 50 | Level 100 |

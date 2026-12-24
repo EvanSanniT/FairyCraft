@@ -19,8 +19,8 @@
     "canon": false
   },
   "slot": 1,
-  "cost": 6,
-  "damage": 12,
+  "cost": 5,
+  "damage": 11.5,
   "cooldown_ticks": 30,
   "cast": {
     "type": "instant",

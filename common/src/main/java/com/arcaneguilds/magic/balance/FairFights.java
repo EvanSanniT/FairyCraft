@@ -58,7 +58,8 @@ public final class FairFights {
             Map<String, Map<String, Double>> showEdges,
             Map<String, Double> highLevelDials,
             Map<String, Double> highLevelDialsPrestige,
-            Map<String, Double> cooldownGrowth
+            Map<String, Double> cooldownGrowth,
+            Map<String, Double> openings
     ) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
@@ -81,6 +82,7 @@ public final class FairFights {
                 1,
                 1,
                 1,
+                Map.of(),
                 Map.of(),
                 Map.of(),
                 Map.of(),
@@ -129,7 +131,8 @@ public final class FairFights {
                     edges(ff, "show_edges", 1, MAX_EDGE),
                     numbers(ff, "pvp_dials_high_level", MIN_DIAL, MAX_DIAL),
                     numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL),
-                    numbers(ff, "cooldown_growth", 0, MAX_COOLDOWN_CUT)
+                    numbers(ff, "cooldown_growth", 0, MAX_COOLDOWN_CUT),
+                    numbers(ff, "openings", 0, 200)
             );
         }
 
@@ -476,6 +479,42 @@ public final class FairFights {
     public static double cooldownProgress(int prestige, int level) {
         double runs = Math.max(0, prestige) + Math.clamp((level - 1) / 100.0, 0, 1);
         return runs / (runs + 1);
+    }
+
+    /** The two ways to open a foe up for the next attack; the ids are the keys of balance.json {@code openings}. */
+    public enum Opening {
+        MOVEMENT("movement"), CONTROL("control");
+
+        public final String id;
+
+        Opening(String id) {
+            this.id = id;
+        }
+    }
+
+    /**
+     * What {@code m} opens: a movement spell from the loadout as it is cast, a hold or slow once it lands, else null.
+     * These spells never use an opening up themselves, so two of them can't feed each other.
+     */
+    public static Opening opens(MoveDef m) {
+        if (m == null) return null;
+        BehaviorDef b = m.behavior();
+        if (b.flag("dodge", false) || b.flag("teleport", false) || b.type().endsWith(":blink")) return Opening.MOVEMENT;
+        return isHardHold(m) || holdTicks(m) >= 20 ? Opening.CONTROL : null;
+    }
+
+    /**
+     * How much more the next attack does after an opening (balance.json {@code openings}), so a spell slot spent on a
+     * movement spell, hold or slow is worth as much as one more attack. 1 for null. Shields need no such help: a
+     * loadout with one already wins as often as four attacks.
+     */
+    public static double openingDamage(Opening by) {
+        return by == null ? 1 : 1 + Math.min(1, active.openings().getOrDefault(by.id, 0.0));
+    }
+
+    /** How long an opening waits for that attack. */
+    public static int openingTicks() {
+        return active.openings().getOrDefault("ticks", 60.0).intValue();
     }
 
     /** The spell's wait for a mage this far: its category's {@code cooldown_growth} share shorter at full progress. */

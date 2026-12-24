@@ -29,7 +29,10 @@ public final class SlowBreak {
     }
 
     public static boolean slow(LivingEntity target, MobEffectInstance slowness, Entity source) {
-        return start(target, slowness.getDuration()) && target.addEffect(slowness, source);
+        if (!start(target, slowness.getDuration()) || !target.addEffect(slowness, source)) return false;
+        if (target != source && target.getServer() != null)
+            Openings.slowed(source, slowness.getDuration(), target.getServer().overworld().getGameTime());
+        return true;
     }
 
     /**

@@ -25,10 +25,10 @@ class Step311RulesTest {
     }
 
     @Test
-    void elementsReactionsCoverAllFivePairsInBothOrders() {
-        assertEquals(5, Elements.Reaction.values().length);
+    void elementsReactionsCoverEveryPairInBothOrders() {
+        assertEquals(6, Elements.Reaction.values().length);
         int directedCount = Elements.REACTIONS.values().stream().mapToInt(m -> m.size()).sum();
-        assertEquals(10, directedCount, "Exactly 5 element pairs x 2 orders = 10 entries in Elements.REACTIONS");
+        assertEquals(16, directedCount, "Exactly 8 element pairs x 2 orders = 16 entries in Elements.REACTIONS");
 
         Object[][] pairs = {
                 {"fire", "wind", Elements.Reaction.FIRESTORM},
@@ -46,6 +46,9 @@ class Step311RulesTest {
             seen.add(expected);
         }
         assertEquals(5, seen.size());
+        assertEquals(Elements.Reaction.SHOCK, Elements.reaction("iron", "lightning"));
+        assertEquals(Elements.Reaction.FIRESTORM, Elements.reaction("poison", "fire"));
+        assertEquals(Elements.Reaction.ECLIPSE, Elements.reaction("celestial", "dark"));
 
         assertNull(Elements.reaction("fire", "fire"));
         assertNull(Elements.reaction("earth", "wind"));
@@ -150,38 +153,53 @@ class Step311RulesTest {
     }
 
     @Test
-    void reactionTrackerEnforcesWindowCooldownAndSameCasterGuard() {
-        UUID a = UUID.randomUUID();
-        UUID b = UUID.randomUUID();
+    void combosNeedTwoMagesWithinTheWindow() {
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
         var st = new ReactionTracker.TargetState();
 
-        // Same caster cannot react with themselves.
-        assertNull(ReactionTracker.onHit(st, a, "fire", 0, null));
-        assertNull(ReactionTracker.onHit(st, a, "wind", 5, null));
+        // Nobody combines with themselves, and a mark fades after the window.
+        assertNull(ReactionTracker.onHit(st, a, "s:fire", "fire", 0, null));
+        assertNull(ReactionTracker.onHit(st, a, "s:fire", "wind", 5, null));
+        assertNull(ReactionTracker.onHit(st, b, "s:wind", "wind", 6 + ReactionTracker.WINDOW_TICKS, null));
 
-        // 21-tick gap exceeds the 20-tick reaction window.
-        assertNull(ReactionTracker.onHit(st, b, "wind", 26, null));
+        // Against a player, two mages who aren't on one side never combine.
+        var player = new ReactionTracker.TargetState();
+        assertNull(ReactionTracker.onHit(player, a, "s:fire", "fire", 10, (x, y) -> false));
+        assertNull(ReactionTracker.onHit(player, b, "s:wind", "wind", 15, (x, y) -> false));
 
-        // Ally check blocks when targeting a player and casters are not allies.
-        var stPlayer = new ReactionTracker.TargetState();
-        assertNull(ReactionTracker.onHit(stPlayer, a, "fire", 10, (x, y) -> false));
-        assertNull(ReactionTracker.onHit(stPlayer, b, "wind", 15, (x, y) -> false));
-
-        // Matching within 20 ticks triggers Firestorm and starts a 40-tick cooldown.
+        // Inside the window they do, and the target then rests for a moment.
         var st2 = new ReactionTracker.TargetState();
-        assertNull(ReactionTracker.onHit(st2, a, "fire", 10, null));
-        var m = ReactionTracker.onHit(st2, b, "wind", 30, null);
-        assertNotNull(m);
-        assertEquals(Elements.Reaction.FIRESTORM, m.reaction());
+        assertNull(ReactionTracker.onHit(st2, a, "s:fire", "fire", 10, null));
+        long hit = 10 + ReactionTracker.WINDOW_TICKS;
+        assertEquals(Elements.Reaction.FIRESTORM, ReactionTracker.onHit(st2, b, "s:wind", "wind", hit, null).reaction());
+        assertNull(ReactionTracker.onHit(st2, a, "s:white", "light", hit + 10, null));
+        assertNull(ReactionTracker.onHit(st2, b, "s:shadow", "dark", hit + 20, null));
+        long after = hit + ReactionTracker.COOLDOWN_TICKS;
+        assertNull(ReactionTracker.onHit(st2, a, "s:white", "light", after, null));
+        assertEquals(Elements.Reaction.ECLIPSE,
+                ReactionTracker.onHit(st2, b, "s:shadow", "dark", after + 10, null).reaction());
+    }
 
-        // Inside 40-tick cooldown (< 70): no trigger.
-        assertNull(ReactionTracker.onHit(st2, a, "light", 40, null));
-        assertNull(ReactionTracker.onHit(st2, b, "dark", 50, null));
+    @Test
+    void anyTwoDifferentSchoolsComboButFittingElementsDoMore() {
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID(), c = UUID.randomUUID();
+        var st = new ReactionTracker.TargetState();
+        assertNull(ReactionTracker.onHit(st, a, "s:water", "water", 0, null));
 
-        // Past 40-tick cooldown (>= 70): Eclipse arms +10% for 60 ticks.
-        assertNull(ReactionTracker.onHit(st2, a, "light", 70, null));
-        var eclipse = ReactionTracker.onHit(st2, b, "dark", 80, null);
-        assertNotNull(eclipse);
-        assertEquals(Elements.Reaction.ECLIPSE, eclipse.reaction());
+        // The same school again only refreshes its own mark.
+        assertNull(ReactionTracker.peek(st, b, "s:water", "water", 5, null));
+        // Another school always combines; elements that fit react instead, whoever hit last.
+        var combo = ReactionTracker.peek(st, b, "s:earth", "earth", 5, null);
+        assertEquals(Elements.Reaction.COMBO, combo.reaction());
+        assertNull(ReactionTracker.onHit(st, c, "s:water", "none", 6, null));
+        var shock = ReactionTracker.peek(st, b, "s:lightning", "lightning", 7, null);
+        assertEquals(Elements.Reaction.SHOCK, shock.reaction());
+        assertTrue(ReactionTracker.bonus(shock) > ReactionTracker.bonus(combo) && ReactionTracker.bonus(combo) > 0);
+        assertEquals(0, ReactionTracker.bonus(null));
+
+        // Looking changes nothing: the real hit still finds the mark, once.
+        assertEquals(Elements.Reaction.SHOCK,
+                ReactionTracker.onHit(st, b, "s:lightning", "lightning", 8, null).reaction());
+        assertNull(ReactionTracker.peek(st, a, "s:water", "water", 9, null));
     }
 }
