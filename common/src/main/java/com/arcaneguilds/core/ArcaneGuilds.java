@@ -82,6 +82,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.tartaros.CubeRuns::joined);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.launch.Welcome::login);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.quest.GuildBoard::gift);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.auction.AuctionHouse::login);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);

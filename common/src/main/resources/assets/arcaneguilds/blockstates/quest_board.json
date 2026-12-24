@@ -1,0 +1,94 @@
+{
+ "variants": {
+  "column=0,facing=north,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_left"
+  },
+  "column=0,facing=east,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_left",
+   "y": 90
+  },
+  "column=0,facing=south,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_left",
+   "y": 180
+  },
+  "column=0,facing=west,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_left",
+   "y": 270
+  },
+  "column=0,facing=north,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_left"
+  },
+  "column=0,facing=east,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_left",
+   "y": 90
+  },
+  "column=0,facing=south,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_left",
+   "y": 180
+  },
+  "column=0,facing=west,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_left",
+   "y": 270
+  },
+  "column=1,facing=north,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_middle"
+  },
+  "column=1,facing=east,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_middle",
+   "y": 90
+  },
+  "column=1,facing=south,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_middle",
+   "y": 180
+  },
+  "column=1,facing=west,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_middle",
+   "y": 270
+  },
+  "column=1,facing=north,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_middle"
+  },
+  "column=1,facing=east,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_middle",
+   "y": 90
+  },
+  "column=1,facing=south,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_middle",
+   "y": 180
+  },
+  "column=1,facing=west,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_middle",
+   "y": 270
+  },
+  "column=2,facing=north,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_right"
+  },
+  "column=2,facing=east,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_right",
+   "y": 90
+  },
+  "column=2,facing=south,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_right",
+   "y": 180
+  },
+  "column=2,facing=west,half=upper": {
+   "model": "arcaneguilds:block/quest_board/upper_right",
+   "y": 270
+  },
+  "column=2,facing=north,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_right"
+  },
+  "column=2,facing=east,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_right",
+   "y": 90
+  },
+  "column=2,facing=south,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_right",
+   "y": 180
+  },
+  "column=2,facing=west,half=lower": {
+   "model": "arcaneguilds:block/quest_board/lower_right",
+   "y": 270
+  }
+ }
+}

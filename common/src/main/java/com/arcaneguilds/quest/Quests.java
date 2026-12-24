@@ -851,6 +851,11 @@ public final class Quests {
         if (place != null) {
             if (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), PLACE_WAKE)) return;
             at = place.pos();
+        } else if (QuestWorld.calm(level, at) || com.arcaneguilds.land.Land.claimOwner(level, at) != null) {
+            // a request taken off a guild's board, or in town: its foes wait until the player is out of there
+            if (level.getServer().getTickCount() % 100 < 20)
+                p.displayClientMessage(Component.literal(q.title() + ": your foes are outside. Head out to find them."), true);
+            return;
         }
         for (int i = 0; i < missing; i++) {
             var foe = spawnFoe(level, t, q, p.getUUID(), at.offset(p.getRandom().nextInt(7) - 3, 0, p.getRandom().nextInt(7) - 3));

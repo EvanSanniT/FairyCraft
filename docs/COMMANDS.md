@@ -78,6 +78,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
+| `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
 | `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
