@@ -31,7 +31,7 @@ class QuestGenTest {
         for (int i = 0; i < 200; i++) {
             var c = at(START + i * 97L);
             assertEquals(List.of(), c.errors());
-            var quests = c.quests(c.chapter(QuestGen.CHAPTER));
+            var quests = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) < 0).toList();
             assertEquals(QuestGen.SLOTS, quests.size());
             for (var q : quests) {
                 assertTrue(q.title().contains("'s Request: "), q.title());
@@ -104,5 +104,77 @@ class QuestGenTest {
         String member = Quests.rareNews(q, "Fairy Tail").getString(), alone = Quests.rareNews(q, null).getString();
         assertTrue(member.startsWith("[Fairy Tail] ") && member.contains("on our board") && member.contains(q.title()), member);
         assertTrue(alone.startsWith("[Quest Board] ") && alone.contains(q.title()), alone);
+    }
+
+    @Test
+    void sRankQuestsGoUpAboutOnceAnHourAndComeDownAgain() {
+        int up = 0, posted = 0;
+        for (long m = START; m < START + 7 * 1440; m++) {
+            var c = m % 7 == 0 ? at(m) : null;
+            boolean on = QuestGen.left(m) > 0;
+            if (on) up++;
+            if (QuestGen.posted(QuestGen.SLOTS, QuestGen.current(QuestGen.SLOTS, m)) == m) posted++;
+            if (c == null) continue;
+            var s = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) >= 0).toList();
+            assertEquals(on ? QuestGen.S_SLOTS : 0, s.size(), "one for every tier while they are up");
+            assertTrue(!on || QuestGen.state(m) != QuestGen.state(m + QuestGen.S_UP), "the board changes when they come down");
+        }
+        assertTrue(posted >= 7 * 24 - 1 && posted <= 7 * 24 + 1, "one an hour: " + posted);
+        assertTrue(up > 7 * 1440 * .3 && up < 7 * 1440 * .55, "and it isn't always there: " + up);
+    }
+
+    @Test
+    void everyPrestigeHasSRankQuestsOfItsOwn() {
+        var stories = new HashSet<String>();
+        int[] jewel = new int[SRankQuests.TIERS];
+        long now = QuestGen.current(QuestGen.SLOTS, QuestGen.now());
+        var mine = new ArrayList<HashSet<String>>();
+        for (int i = 0; i < SRankQuests.TIERS; i++) mine.add(new HashSet<>());
+        for (int place = 0; place < SRankQuests.PLACES; place++) {
+            int tier = SRankQuests.tierOf(place);
+            for (int i = 0; i < SRankQuests.stories(tier) * 3; i++) {
+                var q = QuestCatalog.bundled().quest(QuestGen.CHAPTER + "/" + QuestGen.id(QuestGen.SLOTS + place, now - i));
+                assertEquals(tier, QuestGen.sRank(q.id()));
+                assertEquals(tier, QuestRating.prestige(q.rating()));
+                assertEquals(place, SRankQuests.place(q.rating()), "shown to a mage of its own rating");
+                assertEquals(QuestCatalog.Role.BOSS, q.tasks().getLast().role(), "ends with a boss: " + q.title());
+                assertTrue(q.tasks().getFirst().target().startsWith("land:") && !q.tasks().getFirst().text().endsWith("Travel to "), "far from the city: " + q.title());
+                assertTrue(q.reward().satchel().ordinal() >= com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.EPIC.ordinal());
+                jewel[tier] = q.reward().jewel();
+                mine.get(tier).add(q.title().replaceAll(".*Request: ", ""));
+            }
+        }
+        for (int tier = 0; tier < SRankQuests.TIERS; tier++) {
+            assertEquals(SRankQuests.stories(tier), mine.get(tier).size());
+            for (String title : mine.get(tier)) assertTrue(stories.add(title), "only for one prestige: " + title);
+            assertTrue(tier == 0 || jewel[tier] > jewel[tier - 1], "a higher prestige is paid more");
+        }
+    }
+
+    @Test
+    void sRankQuestsAreForSClassMages() {
+        var ids = new ArrayList<String>();
+        for (int i = 0; i < SRankQuests.PLACES; i++) ids.add(QuestGen.CHAPTER + "/" + QuestGen.id(QuestGen.SLOTS + i, 5));
+        for (int level = 1; level <= 100; level++) assertEquals(level >= 85, QuestGen.allowed(ids.getFirst(), QuestRating.of(0, level)), "level " + level);
+        assertFalse(QuestGen.allowed(ids.get(1), QuestRating.of(0, 100)));
+        for (int prestige = 0; prestige <= 5; prestige++) for (int level = prestige == 0 ? 85 : 1; level <= 100; level++) {
+            int rating = QuestRating.of(prestige, level);
+            var shown = ids.stream().filter(id -> QuestGen.shown(id, rating)).toList();
+            assertEquals(1, shown.size(), "one each");
+            assertEquals(prestige, QuestGen.sRank(shown.getFirst()));
+            int quest = SRankQuests.rating(ids.indexOf(shown.getFirst()));
+            assertTrue(Math.abs(quest - rating) <= 30, "near their level: " + rating + " gets " + quest);
+            for (String id : ids) assertEquals(QuestGen.sRank(id) <= prestige, QuestGen.allowed(id, rating), "they may help out below");
+        }
+        assertTrue(QuestGen.shown("contracts/n3_5", 1) && QuestGen.allowed("hakobe/the_ape_king", 1), "other quests are for everybody");
+    }
+
+    @Test
+    void aPrestigeLocksNobodyOutOfOlderQuests() {
+        assertEquals(88, QuestRating.foes(60, 88), "come back stronger");
+        assertEquals(88, QuestRating.foes(100, 88));
+        assertEquals(101, QuestRating.foes(101, 88), "back at level 1: as strong as the mage, not as before the prestige");
+        assertEquals(5, QuestRating.foes(101, 5));
+        assertEquals(250, QuestRating.foes(201, 250));
     }
 }

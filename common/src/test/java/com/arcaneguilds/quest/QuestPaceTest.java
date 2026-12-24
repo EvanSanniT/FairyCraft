@@ -110,8 +110,8 @@ class QuestPaceTest {
     void bossesAreHarderThanMiniBossesWhichAreHarderThanMinions() {
         for (int r : new int[]{1, 50, 100, 300, 600}) {
             double minion = QuestRating.health(r, QuestCatalog.Role.MINION);
-            assertEquals(minion * 1.05, QuestRating.health(r, QuestCatalog.Role.MINIBOSS), 1e-9);
-            assertEquals(minion * 1.10, QuestRating.health(r, QuestCatalog.Role.BOSS), 1e-9);
+            assertEquals(minion * 1.10, QuestRating.health(r, QuestCatalog.Role.MINIBOSS), 1e-9);
+            assertEquals(minion * 1.15, QuestRating.health(r, QuestCatalog.Role.BOSS), 1e-9);
             assertTrue(QuestRating.damage(r, QuestCatalog.Role.BOSS) > QuestRating.damage(r, QuestCatalog.Role.MINION));
         }
         assertEquals(1.0, QuestRating.health(1, QuestCatalog.Role.MINION), 1e-9);

@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -120,10 +119,7 @@ public class ModerationTests {
         // a wide floor, so the lava has no hole nearby to run toward and spreads every way
         for (int dx = -5; dx <= 5; dx++)
             for (int dz = -5; dz <= 5; dz++) level.setBlockAndUpdate(inside.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
-        // The border can lie outside this test's own room, where a neighbouring test's barrier wall may stand.
-        BlockPos beyond = outside.west();
-        BlockState neighbour = level.getBlockState(beyond);
-        level.setBlockAndUpdate(beyond, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(outside.west(), Blocks.AIR.defaultBlockState());   // the test's glass box can stand right there
         level.setBlockAndUpdate(outside, Blocks.LAVA.defaultBlockState());
         level.getFluidState(outside).tick(level, outside);   // one spread step, run here so the test needn't wait on chunk ticking
         boolean in = level.getFluidState(inside).is(FluidTags.LAVA);
@@ -131,7 +127,7 @@ public class ModerationTests {
         h.assertTrue(out, "lava still runs outside; src=" + level.getBlockState(outside) + " w=" + level.getBlockState(outside.west()) + " n=" + level.getBlockState(outside.north()) + " s=" + level.getBlockState(outside.south()) + " below=" + level.getBlockState(outside.below()) + " zones=" + data.zones().size() + " flowW=" + Land.blocksFlow(level, outside, outside.west()));
         h.assertFalse(in, "but stops at the border");
         level.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
-        level.setBlockAndUpdate(beyond, neighbour);
+        level.setBlockAndUpdate(outside.west(), Blocks.AIR.defaultBlockState());
         data.unclaim(key);
         h.succeed();
     }
