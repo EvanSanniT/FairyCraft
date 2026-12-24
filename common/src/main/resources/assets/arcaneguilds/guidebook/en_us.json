@@ -51,6 +51,7 @@
     "rematch_hard_damage": 25,
     "rematch_nightmare_health": 100,
     "rematch_nightmare_damage": 50,
+    "requests_up": 24,
     "cup_min": 4,
     "cup_max": 16
   },
@@ -423,7 +424,8 @@
           "lines": [
             "- Side stories are short tales with their own people: a lighthouse that won't go out, a library that eats readers and more.",
             "- Hidden people are out in the world with no mark over their head. They teach things nobody else does.",
-            "- The Guild Job Board has work for every rank, with fresh notices every day.",
+            "- The Guild Job Board has work for every rank.",
+            "- Requests never run out: {fact:requests_up} are up at once and a fresh one goes up about every 10 minutes, from chores to giants, duels, ruins and treasure hunts. Now and then a rare one pays more. Get them from the Job Board Clerk in the Quest Village or your guild's Quest Board. Take one and it's yours, even after its note comes down.",
             "- Daily jobs start over at 00:00 UTC, weekly jobs on Monday at 00:00 UTC."
           ]
         },
@@ -589,8 +591,9 @@
         {
           "title": "Guild work",
           "lines": [
-            "- The Guild Request Board has three delivery jobs every Minecraft day, plus magic jobs and a defense fight.",
-            "- No board nearby? Craft one from 4 planks, 4 paper and a feather.",
+            "- A new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it to take requests and hand most of them in. If you had no room for it, `/guild board` gives it to you.",
+            "- The guild's own work is on it too: three deliveries every Minecraft day, plus magic jobs and a defense fight.",
+            "- Lost it? Craft one from 4 planks, 4 paper and a feather.",
             "- `/port` takes you to Bellwake, your guild's harbour town. Its contracts pay 25,000 to 40,000 Jewels and up to four can go together. `/port home` brings you back."
           ],
           "commands": [
