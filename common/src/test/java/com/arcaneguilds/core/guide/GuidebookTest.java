@@ -18,6 +18,7 @@ import com.arcaneguilds.quest.Party;
 import com.arcaneguilds.quest.PlayerRequests;
 import com.arcaneguilds.quest.QuestRating;
 import com.arcaneguilds.quest.SaintRules;
+import com.arcaneguilds.quest.WorldGuideTest;
 import com.arcaneguilds.world.tartaros.TartarosRules;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -92,6 +93,7 @@ class GuidebookTest {
         code.put("powerup_wait", "" + PowerUps.COOLDOWN / 20);
         code.put("cup_min", "" + CupRules.MIN);
         code.put("cup_max", "" + CupRules.MAX);
+        code.putAll(WorldGuideTest.facts());
         assertEquals(new java.util.TreeMap<>(code), new java.util.TreeMap<>(BOOK.facts()),
                 "guidebook/en_us.json 'facts' must match the code");
     }

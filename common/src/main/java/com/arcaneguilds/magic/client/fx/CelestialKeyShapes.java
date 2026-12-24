@@ -174,7 +174,9 @@ public final class CelestialKeyShapes {
         int core = Materials.lighten(rgb, .55f);
         float a = hurt ? fade * (float) (.55 + .45 * Math.abs(Math.sin(age * .9))) : fade;
         drawKeySeal(c, f, true, age, rgb, a * .8f);
-        drawSpiritIcon(c, f, spirit, Materials.CELESTIAL, rgb, core, 1.05, 1.35, 0, age, a, false);
+        // A Starlight spirit's own body stands here (CompanionFx), so its gate is only the seal.
+        if (StarlightFx.id(spirit) < 0)
+            drawSpiritIcon(c, f, spirit, Materials.CELESTIAL, rgb, core, 1.05, 1.35, 0, age, a, false);
     }
 
     private static void drawKeySeal(FxCanvas c, Frame f, boolean ground, double age, int rgb, float fade) {

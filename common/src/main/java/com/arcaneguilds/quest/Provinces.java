@@ -42,6 +42,13 @@ final class Provinces {
         return best;
     }
 
+    /** The middle of a province on Fiore's own map, for the arrow of a request that sends someone there; null elsewhere. */
+    static @org.jetbrains.annotations.Nullable QuestPlaces.Place middle(net.minecraft.server.level.ServerLevel level, String biome) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD || !QuestWorld.hub()) return null;
+        for (var p : ALL) if (p.biome.equals(biome)) return new QuestPlaces.Place(level.dimension(), new net.minecraft.core.BlockPos(p.x, 80, p.z), 200);
+        return null;
+    }
+
     static double smooth(double from, double to, double v) {
         double t = Math.clamp((v - from) / (to - from), 0, 1);
         return t * t * (3 - 2 * t);

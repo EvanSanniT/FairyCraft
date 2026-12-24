@@ -99,6 +99,10 @@ public final class ClientPayloads {
             com.arcaneguilds.quest.client.RematchScreen.open(t);
             return;
         }
+        if (phase.equals(com.arcaneguilds.quest.GuildBoard.PHASE)) {
+            com.arcaneguilds.quest.client.GuildBoardScreen.receive(t);
+            return;
+        }
         if (phase.equals("spirit_companion")) {                    // step 4.8b
             var mc = Minecraft.getInstance();
             CompanionFx.receive(t, mc.level == null ? 0 : mc.level.getGameTime());

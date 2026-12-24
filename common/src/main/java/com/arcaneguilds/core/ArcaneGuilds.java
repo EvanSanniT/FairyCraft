@@ -31,6 +31,7 @@ public final class ArcaneGuilds {
 
     public static void init() {
         com.arcaneguilds.land.LandHooks.init();   // first, so a duellist's death is called off before other handlers
+        com.arcaneguilds.moderation.ModerationHooks.init();   // after land protection: logs only what it let through
         com.arcaneguilds.quest.StoryBattles.init(); // Part 1: private story battle copies in arcaneguilds:story
         com.arcaneguilds.quest.Trials.init();     // step 4.14: solo mastery trials (also intercepts lethal blows)
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
@@ -82,6 +83,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.tartaros.CubeRuns::joined);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.launch.Welcome::login);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.quest.GuildBoard::gift);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.auction.AuctionHouse::login);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);

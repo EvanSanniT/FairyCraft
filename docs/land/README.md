@@ -65,12 +65,11 @@ Every number is a constant in `LandRules` (`BASE_PRICE`, `STEP_PRICE`, `REFUND_P
 - **Members leaving:** a guild above its allowance after members leave keeps its land and protection but can't claim more until it fits again (the plan's rule).
 - **Disbanding** (or the last member leaving): the land is held, still protected, under the old guild's name. A new guild of the same name doesn't inherit it. `/guild admin review` lists it, along with guilds nobody has played in for 90 days. Follow the plan (tell the leader, wait 30 days for an appeal, back up), then `/guild admin release`.
 
-Not covered yet, to test before opening protection (the plan's checklist):
+**From outside (Dec 24 2026):** a piston outside a guild's land can't push blocks into it, pull blocks out of it or break blocks on it (the same for zones). Water and lava stop at its border, and fire on it or right next to it neither spreads nor burns. Fire on netherrack or the like stays lit.
 
-- Pistons pushing into guild land.
-- Fire spreading in.
-- Lava flowing in.
-- Modded machines.
+Not covered yet:
+
+- Modded machines (none in the pack change blocks today).
 - Trusted non-members ("allies").
 
 ## Parties

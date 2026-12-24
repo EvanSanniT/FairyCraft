@@ -109,6 +109,11 @@ public final class TeacherFx {
         leaves.add(new Leave(new Vec3(x, y, z), colour(element), kind, mc.level.getGameTime()));
     }
 
+    /** Whether there is no teacher and none flying off to draw. */
+    static boolean idle() {
+        return leaves.isEmpty() && !LostTeacher.anyOnClient();
+    }
+
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
         var level = mc.level;
@@ -133,7 +138,7 @@ public final class TeacherFx {
                         net.minecraft.core.BlockPos.containing(at.add(0, 1, 0)))));
                 FEET = at.subtract(camera);
                 YAW = Mth.rotLerp(partial, h.yHeadRotO, h.yHeadRot);      // it turns to face whoever it watches
-                HostFx.draw(canvas, FEET, YAW, now + h.getId() * 13, h.sign());
+                HostFx.draw(canvas, FEET, YAW, now + h.getId() * 13, h.sign(), h.getId());
                 continue;
             }
             if (e instanceof com.arcaneguilds.world.tartaros.GateDemon d && !d.isInvisible() && d.isAlive()) {

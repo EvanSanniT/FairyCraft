@@ -182,6 +182,32 @@ public final class PlayerRequests {
                         .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/request fill " + r.id))));
     }
 
+    /** What other players ask for, as notes for the {@link GuildBoard}. */
+    static void notes(ServerPlayer p, ListTag out) {
+        for (var r : Data.get(p.server).requests) {
+            if (r.owner.equals(p.getUUID())) continue;
+            int have = carried(p, item(r.item));
+            String what = r.count + " " + itemName(r.item);
+            var n = new CompoundTag();
+            n.putString("key", "player|" + r.id);
+            n.putString("kind", "player");
+            n.putString("title", "Wanted: " + itemName(r.item));
+            n.putString("client", r.name);
+            n.putString("text", r.name + " is asking for " + what + ". Hand them in here and the Jewel is yours at once.");
+            n.putInt("state", have >= r.count ? GuildBoard.READY : GuildBoard.TAKEN);
+            n.putString("reward", Jewels.amount(r.jewel));
+            n.putInt("jewel", (int) Math.min(Integer.MAX_VALUE, r.jewel));
+            var t = new CompoundTag();
+            t.putString("text", "Bring " + what);
+            t.putInt("have", Math.min(have, r.count));
+            t.putInt("need", r.count);
+            var tasks = new ListTag();
+            tasks.add(t);
+            n.put("tasks", tasks);
+            out.add(n);
+        }
+    }
+
     private static int list(CommandSourceStack src) {
         var all = Data.get(src.getServer()).requests;
         src.sendSuccess(() -> Component.literal(all.isEmpty() ? "The Player Request Board is empty. /request post <item> <count> <jewel> puts one up."

@@ -770,7 +770,7 @@ public final class LedgerEffects {
                 && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && ShowPieceFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -1007,6 +1007,7 @@ public final class LedgerEffects {
         long crowdBuilt = crowd == null ? 0 : System.nanoTime();
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
+        StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx
         CastFx.renderCallouts(pose, camera, partial);
         if (crowd != null) crowd.rendered(crowdShapesDrawn, crowdShapesDone - crowdStart, crowdBuilt - crowdShapesDone,
                 System.nanoTime() - crowdBuilt);

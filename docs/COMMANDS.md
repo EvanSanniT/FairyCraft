@@ -47,6 +47,36 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff unplace <spot>` | Removes a placed person or place. |
 | `/staff clear_monsters` | Removes hostile monsters within 100 blocks of you. |
 
+## Keeping the server safe (moderation, block log, backups)
+
+For a public server. Every player can `/report`; the rest needs operator level 2 (the staff node). Guild land is also safe from pistons, water, lava and fire coming in from outside (see [docs/land/README.md](land/README.md)).
+
+| Command | What it does |
+|---|---|
+| `/report` | Says how to report a player. |
+| `/report <player> <reason>` | Anyone: sends a report to staff online and keeps it for `/staff reports`. One a minute. |
+| `/staff reports` | The 10 newest open reports, with buttons to look up, mute or close. |
+| `/staff reports done <id>` | Closes one report. |
+| `/staff reports clear` | Closes every report. |
+| `/staff mute <player> <time>` | Stops their chat, whispers (`/msg`, `/tell`, `/w`, `/me`) and party chat. Time: `30m`, `2h`, `1d`, `1w`. |
+| `/staff mute <player> <time> <reason>` | The same, telling them why. |
+| `/staff unmute <player>` | Ends a mute early. |
+| `/staff tempban <player> <time> <reason>` | Kicks and bans them for that long (Minecraft's own ban list, so it lifts itself). Not for operators. Use `/ban` for good. |
+| `/staff unban <player>` | Ends a ban early (the same as `/pardon`). |
+| `/staff inspect` | Inspector on or off: hit a block to see who broke or placed it, and when. |
+| `/staff lookup <player>` | What they broke, placed and blew up in the last 24 hours, newest first. |
+| `/staff lookup <player> <hours>` | The same for another number of hours (up to 14 days). |
+| `/staff rollback <player> <hours>` | Undoes everything they broke, placed or blew up in that time, everywhere. Chests come back with what was in them. A block someone else changed since is left alone. |
+| `/staff rollback <player> <hours> <radius>` | The same, only within that many blocks of you. |
+| `/staff extinguish` | Puts out fire and removes lava within 16 blocks of you. |
+| `/staff extinguish <radius>` | The same with another radius (up to 48). |
+| `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. |
+| `/staff backup status` | Shows how often backups run, how many are kept and where. |
+| `/staff backup every <hours>` | Automatic backup every so many hours (6 at first; 0 turns them off). |
+| `/staff backup keep <count>` | How many automatic backups to keep (4 at first); older ones are deleted. |
+
+The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days. Automatic backups only run on a dedicated server, and pause saving for a moment while the world is copied.
+
 ## Setting up a server (once)
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
@@ -78,6 +108,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
 | `/guild list` | All guilds. |
+| `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
 | `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
@@ -463,6 +494,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
 | `/fc top <board>` | Shows the cached top-10 server leaderboard (`level`, `prestige`, `mastery`, `bosses`, or `duels`). |
 | `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
+| `/fc lost list` | Every Lost Magic and where it is now. Click one to go there. |
+| `/fc lost find <what>` | Takes you to a Lost Magic teacher (it wakes one up in a fitting place if none is awake). For a tome or lacrima: gives you one and says where the nearest chests are that can hold it. |
+| `/fc lost skip <what>` | Finishes the step of its trial that you are on, for testing. |
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |

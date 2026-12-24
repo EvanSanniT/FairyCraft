@@ -9,6 +9,7 @@ import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.StarlightFx;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,7 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 4.8b & Phase 4 Part 2: Celestial companions. Each spirit has its own body (SpiritFx),
+ * Step 4.8b & Phase 4 Part 2: Celestial companions. Each spirit has its own body (SpiritFx; sixteen
+ * of them are the Starlight bodies the Spirit World's Keepers wear),
  * gate arrival/departure seals, and state overlays (Horologium shelter enclosure, Crux dozing motes,
  * Gemini copied-spell mirror halo).
  */
@@ -68,6 +70,7 @@ final class CompanionFx {
         SpiritFx.draw(c, spirit, feet, yaw, now + s.getId() * 7, s.walkAnimation.position(partial),
                 s.walkAnimation.speed(partial), s.getAttackAnim(partial), fade, s.hurtTime > 0, colour(spirit),
                 s.aiState() == SpiritCompanion.STATE_SHELTER);
+        aura(spirit, feet, now, s.getId(), fade, s.aiState());
         drawStateOverlay(c, feet, spirit, s.aiState(), s.copiedTint(), now, fade);
     }
 
@@ -82,7 +85,14 @@ final class CompanionFx {
         double attack = beat < 10 ? beat / 10 : 0;
         SpiritFx.draw(c, spirit, feet, yaw, now, 0, 0, attack, 1f, false, colour(spirit),
                 state == SpiritCompanion.STATE_SHELTER);
+        aura(spirit, feet, now, key.hashCode(), 1f, state);
         drawStateOverlay(c, feet, spirit, state, tint, now, 1f);
+    }
+
+    /** The sixteen Starlight spirits wear the Keepers' aura; a sheltering Horologium is a clock case, so it has none. */
+    private static void aura(String spirit, Vec3 feet, double now, int seed, float fade, byte state) {
+        int star = StarlightFx.id(spirit);
+        if (star >= 0 && state != SpiritCompanion.STATE_SHELTER) StarlightAura.queue(feet, star, now, seed, fade);
     }
 
     private static void drawStateOverlay(FxCanvas c, Vec3 feet, String spirit, byte state, int tint, double now, float fade) {
