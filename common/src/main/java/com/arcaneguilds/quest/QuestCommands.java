@@ -81,12 +81,42 @@ public final class QuestCommands {
                                 .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(WorldEvents.Kind.values()).map(k -> k.name().toLowerCase()), b))
                                 .executes(c -> startEvent(c, StringArgumentType.getString(c, "kind")))))));
+        d.register(Commands.literal("fc").then(Commands.literal("town").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("festival").then(townArgument(false)))
+                .then(Commands.literal("attack").then(townArgument(true)))
+                .then(Commands.literal("stop").executes(c -> {
+                    TownLife.stop(c.getSource().getServer());
+                    c.getSource().sendSuccess(() -> Component.literal("All quiet in the towns"), true);
+                    return 1;
+                }))));
+        d.register(Commands.literal("fc").then(Commands.literal("wild").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("lord").executes(c -> {
+                    boolean ok = WildLords.start(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> Component.literal(ok ? "A lord of the wild has come" : "None came: one is out already, or there is no room for it here, or this is the country round the city"), true);
+                    return ok ? 1 : 0;
+                }))
+                .then(Commands.literal("stop").executes(c -> {
+                    WildLords.stop();
+                    c.getSource().sendSuccess(() -> Component.literal("No lord of the wild is about"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("build").then(Commands.argument("kind", StringArgumentType.word())
+                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(WildFinds.Kind.values()).map(k -> k.name().toLowerCase()), b))
+                        .executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            String name = StringArgumentType.getString(c, "kind");
+                            var kind = java.util.Arrays.stream(WildFinds.Kind.values()).filter(k -> k.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+                            var at = p.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, p.blockPosition());
+                            boolean ok = kind != null && WildFinds.build(p.serverLevel(), at, kind, WildLords.of(p.serverLevel(), at).biome(), p.getRandom());
+                            c.getSource().sendSuccess(() -> Component.literal(ok ? "Built. There is no undo" : "Not built: no such kind, or the ground is too uneven or wet"), true);
+                            return ok ? 1 : 0;
+                        })))));
         d.register(Commands.literal("quests")
                 .executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     var t = new net.minecraft.nbt.CompoundTag();
                     Quests.writeHud(p, t);
-                    var hud = t.getCompound("quest");
+                    var hud = t.getCompound(t.contains("quest") ? "quest" : "quest_next");
                     c.getSource().sendSuccess(() -> com.arcaneguilds.core.KeyText.of(hud.isEmpty()
                             ? "No quest on the go. Quest givers have a title over their head: talk to one. {key:ledger} opens your Quest Book."
                             : hud.getString("title") + ": " + hud.getString("task")
@@ -164,12 +194,24 @@ public final class QuestCommands {
         return ok ? 1 : 0;
     }
 
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> townArgument(boolean attack) {
+        return Commands.argument("town", StringArgumentType.word())
+                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(TownLife.towns(), b))
+                .executes(c -> {
+                    String town = StringArgumentType.getString(c, "town");
+                    boolean ok = TownLife.start(c.getSource().getServer(), town, attack);
+                    if (ok) c.getSource().sendSuccess(() -> Component.literal((attack ? "An attack on " : "A festival in ") + town + " begins as soon as the town is loaded"), true);
+                    else c.getSource().sendFailure(Component.literal("Can't start: something is on already, the town isn't built (/fc quest setup), or nobody attacks it"));
+                    return ok ? 1 : 0;
+                });
+    }
+
     private static int startEvent(CommandContext<CommandSourceStack> c, String kind) {
         var src = c.getSource();
         var kindOf = WorldEvents.kind(kind, new java.util.Random());
         boolean ok = WorldEvents.start(src.getServer(), kindOf, src.getPlayer());
         if (ok) src.sendSuccess(() -> Component.literal("Started " + kindOf.title), true);
-        else src.sendFailure(Component.literal("Can't start: an event is running, or no survival player in the Overworld"));
+        else src.sendFailure(Component.literal("Can't start: an event is running, no survival player is in the Overworld, or they are all in or near the city"));
         return ok ? 1 : 0;
     }
 

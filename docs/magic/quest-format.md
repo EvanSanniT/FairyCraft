@@ -139,6 +139,22 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - Hidden givers (`"hidden": true` in `quest_npcs`) never get a "!" or "?" and are never pointed at; players find them by exploring. Brad places each one at its landmark: `mountain_cave_hermit`, `sunken_shrine_priestess`, `lost_exceed_scout`, `caravan_ghost`, `dragon_grave_watcher`, `swamp_hag_of_the_reeds` (chapter `hidden_paths`).
 - Landmark place ids (spawn-only, set with `/fc quest place <id> <radius>` once Brad builds them): `old_guild_hall_ruins`, `abandoned_lacrima_mine`, `dragon_grave`, `fallen_rune_tower`, `exceed_lookout`, `dark_guild_hideout`, `moonlit_shrine`, `wizards_crater`, plus `lighthouse_point`.
 
+## How hard story battles are (`quest_fights.json`)
+
+`data/arcaneguilds/quest_fights.json` sets the foes of private story battles; `quest/StoryFights.java` applies it. Spells hit monsters ten times as hard and Minecraft stops health at 1,024, so without it every boss fell in one to three seconds.
+
+| Key | What it does |
+| --- | --- |
+| `roles.<role>.health`, `damage` | Times the health and damage a foe of the quest's rating has. What doesn't fit in 1,024 becomes toughness: hits count for that much less. |
+| `roles.<role>.lasts` | Seconds of steady damage before the foe braces. Ten times the damage wins about twice as fast, never at once. |
+| `roles.<role>.special_every`, `speed` | Ticks between big attacks, and the least speed it runs at. |
+| `easier_until`, `easier` | Fights below this rating are softer, down to this share at rating 1. |
+| `angry_below`, `angry_special` | Below this share of its health a boss's big attacks come faster. |
+
+Mini-bosses and bosses jump after a mage who stays out of reach, show a health bar, and grow with the party. A foe that is stuck, out of sight or has fallen out leaps back to the nearest mage. Everybody starts a fight with full health and Mana.
+
+**Testing them:** `./gradlew :neoforge:runFightPlaytestServer` sends bots through every story fight and writes `neoforge/build/fight-playtest/fights.tsv` (result, seconds, health left, where they got stuck). Options: `-Pfights=hakobe,loke`, `-PfightSchools=fire,titan`, `-PfightParty=3`. The bots carry a plain deck and dodge half of the big attacks. Aim for groups of 10 to 30 seconds, mini-bosses of 20 to 60 and bosses of 40 to 120.
+
 ## Private story battle arenas (`quest_arenas/`)
 
 Story-chapter `defeat` steps whose `at` place has a file at `common/src/main/resources/data/arcaneguilds/quest_arenas/<place_id>.json` run inside private copies in the `arcaneguilds:story` dimension (16 slots max, 1,024 blocks apart along X, built incrementally with a per-tick budget so the server never stalls past 50 ms). Places without an arena file, side quests, job board, dailies, weeklies, events, and trials stay in the shared world unchanged.

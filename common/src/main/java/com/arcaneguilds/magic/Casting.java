@@ -2167,7 +2167,7 @@ public final class Casting {
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             reactionDamage = dealt;
-            hitFx(p, m, body(e), dealt, bonus, false);
+            hitFx(p, m, body(e), com.arcaneguilds.quest.StoryFights.shown(e, dealt), bonus, false);
             MobWeight.react(p, m, e);  // Part 5: small mobs fly, bosses barely move, big hits stagger
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
             if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, e, dealt);

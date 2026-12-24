@@ -226,6 +226,7 @@ public final class Power {
             var fair = com.arcaneguilds.land.Duels.fairTerms(attacker, hurt);
             if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
         }
+        amount = com.arcaneguilds.quest.StoryFights.taken(victim, source, amount);
         return new IncomingResult(amount, fistHit, fistMonster);
     }
 

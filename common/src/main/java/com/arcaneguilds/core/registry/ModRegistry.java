@@ -239,6 +239,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.95f).fireImmune().clientTrackingRange(10).build("quest_npc"));
 
+    /** The people of Fiore's towns. Never saved: TownLife brings them out while players are near. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.Townsperson>>
+            TOWNSPERSON = ENTITIES.register("townsperson", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.Townsperson>of(com.arcaneguilds.quest.Townsperson::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.95f).noSave().fireImmune().clientTrackingRange(6).build("townsperson"));
+
     /** Part 1: private story-battle warp portals (invisible to players without that live step or rematch). */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryWarp>>
             STORY_WARP = ENTITIES.register("story_warp", () -> net.minecraft.world.entity.EntityType.Builder
@@ -321,6 +328,9 @@ public final class ModRegistry {
         }
     }
 
+    /** Leads to something buried in the wild. */
+    public static final Supplier<Item> TREASURE_MAP = ITEMS.register("treasure_map", () -> new com.arcaneguilds.quest.TreasureMap(new Item.Properties().stacksTo(16)));
+
     /** Step 4.9: school magic items come in sealed satchels, one per rarity. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ITEM_SATCHELS =
             new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);
@@ -363,6 +373,7 @@ public final class ModRegistry {
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
+                                                                out.accept(TREASURE_MAP.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());

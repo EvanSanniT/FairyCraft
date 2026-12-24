@@ -34,6 +34,26 @@ LOOKS = {
     "spirit_herald":         ("f2d4ba", "f0d470", None,     "f2efe6", "e0b848", "e6dfc8", "b08a38", "robe"),
     "prisoner_rags":         ("d8b298", "3c342e", None,     "7c766e", "a88e64", "5a544e", "3c322a", "rags"),
 
+    # --- The people of the towns ---
+    "town_baker":            ("f2ccb0", "a8582c", None,     "f4efe2", "d86a4a", "7a4a34", "3a2418", "baker"),
+    "town_fisher":           ("d8a880", "4a3a30", "4a3a30", "3e6a7c", "d8c890", "4a5058", "2a241e", "straw"),
+    "town_farmer":           ("e0b088", "7a5028", None,     "a8683c", "e8d8a0", "4a5a7c", "3c2a1a", "straw"),
+    "town_merchant":         ("ecc4a4", "2c2420", "2c2420", "6a2c4c", "e8b84c", "3c2c44", "241a1c", "vest"),
+    "town_grandmother":      ("e8c4ac", "dcdce4", None,     "7a5c8c", "e8dcf0", "5c4468", "3a2c34", "gran"),
+    "town_smith":            ("cc9870", "2a2220", "2a2220", "5a5450", "a8482c", "3c3a40", "1e1a18", "apron"),
+    "town_student":          ("f4d0b4", "e0a848", None,     "f0f0f4", "3c5ca8", "2c3c6c", "2a2220", "dress"),
+    "town_florist":          ("f4d2ba", "e88c9c", None,     "7cb878", "f8e8f0", "5c9460", "5a3c2c", "dress"),
+    "town_islander":         ("b88460", "e8e4dc", None,     "c85c34", "f0d078", "8c4028", "5c3820", "wrap"),
+    "town_islander_2":       ("a87450", "2a2420", None,     "2c8c84", "f0e0a8", "1e605c", "5c3820", "wrap"),
+    "town_miner":            ("d4a07c", "5c3c24", None,     "8c7040", "e8c040", "4c4c54", "2a2420", "vest"),
+    "town_guest":            ("f0c8a8", "3c5c8c", None,     "f4e8d0", "f08c5c", "e8dcc0", "a87848", "wrap"),
+    "festival_red":          ("f2ccb0", "2c2428", None,     "c83c48", "f8e4b0", "c83c48", "3a2820", "kimono"),
+    "festival_blue":         ("f0c8a8", "4c3428", None,     "2c4c94", "a8dcf0", "2c4c94", "3a2820", "kimono"),
+    "festival_green":        ("e4b890", "7c4828", None,     "2c7858", "f4d870", "2c7858", "3a2820", "kimono"),
+    "festival_plum":         ("f4d0b8", "e8dce8", None,     "7c3c8c", "f8b8d8", "7c3c8c", "3a2820", "kimono"),
+    "festival_drummer":      ("d8a47c", "2a2220", None,     "28407c", "f4f4f4", "f0ece0", "e8dcc0", "drummer"),
+    "straw_ogre":            ("e0c060", "a8802c", None,     "d8b450", "c8503c", "c8a040", "8c6424", "rags"),
+
     # --- Daybreak ---
     "mansion_guard":         ("dfb292", "3a2e26", None,     "4c4260", "d4a840", "342e42", "221c18", "plate"),
     "mansion_captain":       ("e0b290", "2c2020", "2c2020", "5c2c44", "e0b840", "2e2432", "221818", "plate"),
@@ -241,6 +261,33 @@ def skin(look, pal):
     if kind == "sailor":
         box(px, 20, 20, 8, 3, T, True)
         box(px, 23, 23, 2, 3, T_hi)
+    if kind in ("dress", "gran", "baker", "kimono"):                     # long hair or a bun, a skirt, an apron
+        box(px, 0, 8, 8, 6 if kind != "dress" else 8, H); box(px, 16, 8, 8, 6 if kind != "dress" else 8, H)
+        for x in (1, 4, 6, 17, 20, 22): box(px, x, 9, 1, 4, H_lo)
+        if kind == "dress": box(px, 32, 20, 8, 4, H, True)
+        part(px, 0, 16, 4, 9, 4, mix(C, T, .12)), part(px, 16, 48, 4, 9, 4, mix(C, T, .12))
+        box(px, 0, 28, 16, 1, T), box(px, 16, 60, 16, 1, T)
+    if kind == "baker":
+        box(px, 21, 23, 6, 9, T, True), box(px, 4, 20, 4, 7, T), box(px, 20, 52, 4, 7, T)
+        box(px, 40, 0, 8, 8, rgb("fbfaf4")), box(px, 32, 8, 32, 2, rgb("e8e4d8"))       # a cap
+    if kind == "straw":
+        box(px, 40, 0, 8, 8, rgb("e4c878")), box(px, 42, 2, 4, 4, rgb("f0d890"))
+        box(px, 32, 8, 32, 2, rgb("d0ac58")), box(px, 32, 9, 32, 1, rgb("9c3c30"))
+    if kind == "gran":
+        box(px, 20, 20, 8, 4, T, True), box(px, 32, 20, 8, 6, T, True), box(px, 56, 9, 8, 4, H_hi)
+    if kind == "wrap":                                                    # bare arms, a cloth over one shoulder
+        for ox, oy in ((40, 16), (32, 48)): part(px, ox, oy, 4, 12, 4, S)
+        box(px, 20, 20, 8, 4, S)
+        for i in range(8): box(px, 20 + i, 20 + max(0, 4 - i), 1, 4, C)
+        part(px, 0, 16, 4, 7, 4, C), part(px, 16, 48, 4, 7, 4, C)
+        box(px, 0, 26, 16, 1, T), box(px, 16, 58, 16, 1, T), box(px, 8, 9, 8, 1, T_hi)
+    if kind in ("kimono", "drummer"):
+        for i in range(5): box(px, 20 + i, 20 + i, 1, 2, T_hi), box(px, 27 - i, 20 + i, 1, 2, T_hi)
+        for ox, oy in ((40, 16), (32, 48)): box(px, ox, oy + 10, 16, 2, T)
+        for ox, oy in ((22, 29), (25, 23), (5, 24), (22, 58), (45, 24), (37, 56), (34, 22), (37, 28)):       # flowers on the cloth
+            box(px, ox, oy, 1, 1, T_hi), box(px, ox, oy + 1, 1, 1, T)
+        box(px, 16, 26, 24, 3, T, True)
+    if kind == "drummer": box(px, 0, 9, 32, 1, rgb("c83c48")), box(px, 8, 9, 8, 1, rgb("f4f4f4"))
     if kind == "rags":
         box(px, 21, 22, 2, 2, mix(C, rgb("141010"), 0.30))
         box(px, 25, 25, 2, 2, mix(C, rgb("141010"), 0.30))

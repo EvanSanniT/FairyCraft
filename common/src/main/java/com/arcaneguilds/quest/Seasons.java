@@ -4,7 +4,6 @@ import com.arcaneguilds.core.launch.WeeklyBounty;
 import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.mojang.brigadier.CommandDispatcher;
-import dev.architectury.event.events.common.PlayerEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -47,12 +46,11 @@ public final class Seasons {
         return SeasonRules.theme(week());
     }
 
-    static void init() {
-        PlayerEvent.PLAYER_JOIN.register(p -> {
-            var t = theme();
-            p.sendSystemMessage(Component.literal(t.title + ": ").withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal(t.news + ". /season shows your Season Marks.").withStyle(ChatFormatting.GRAY)));
-        });
+    /** This week's theme, for a mage who joins. Somebody without a magic yet has enough to read. */
+    public static void news(ServerPlayer p) {
+        var t = theme();
+        p.sendSystemMessage(Component.literal(t.title + ": ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(t.news + ". /season shows your Season Marks.").withStyle(ChatFormatting.GRAY)));
     }
 
     public static int marks(ServerPlayer p) {

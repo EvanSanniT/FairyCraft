@@ -7,6 +7,7 @@ import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestWorld;
 import com.arcaneguilds.quest.WildBandit;
 import com.arcaneguilds.quest.WildBeast;
+import com.arcaneguilds.quest.WildLands;
 import com.arcaneguilds.quest.WildMobs;
 import com.arcaneguilds.quest.WildSize;
 import net.minecraft.core.BlockPos;
@@ -329,6 +330,24 @@ public class WildTests {
     @GameTest(template = "empty", batch = "wild_mainland")
     public static void aWorldThatIsNotTheHubHasNoMainland(GameTestHelper h) {
         h.assertTrue(Mainland.height(h.getLevel().getServer(), -330, -28) == 0, "no mainland here");
+        h.succeed();
+    }
+
+    /** Fiore's outer provinces are Fiore too: nothing breaks there, but unlike round the city there are things to fight. */
+    @GameTest(template = "empty", batch = "wild_provinces")
+    public static void theOuterProvincesAreLockedButWild(GameTestHelper h) {
+        var level = h.getLevel().getServer().overworld();
+        var out = new BlockPos(2350, 100, -300);
+        h.assertTrue(!QuestWorld.inFiore(level, out) && !WildLands.province(level, out, 0), "no provinces in a world that isn't the hub map");
+        QuestWorld.hub(true);
+        try {
+            h.assertTrue(QuestWorld.inFiore(level, out), "a province lies in Fiore");
+            h.assertTrue(WildLands.province(level, out, 0), "and counts as new land");
+            h.assertTrue(QuestWorld.inFiore(level, new BlockPos(0, 100, 600)), "so does the country round the city");
+            h.assertTrue(!QuestWorld.inFiore(level, new BlockPos(3100, 100, 0)), "the wilds begin beyond the provinces");
+        } finally {
+            QuestWorld.hub(false);
+        }
         h.succeed();
     }
 }

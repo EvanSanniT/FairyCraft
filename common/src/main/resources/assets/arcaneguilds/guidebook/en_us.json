@@ -60,6 +60,7 @@
             "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
             "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Hakobe.",
+            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from the Quest Village or any quest landmark.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
@@ -73,9 +74,14 @@
           "title": "Fiore and the wilds",
           "lines": [
             "- Fiore is the country round the city. On the FairyCraft hub map, paved roads lead from the city gates to places from the story. You can walk, fight and open doors and chests there, but nobody can break or build anything.",
+            "- Fiore's outer provinces reach 3,000 blocks from the city, with landmarks to find and monsters to fight.",
             "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
             "- Land nobody has explored yet is a mix of normal Minecraft country and Fairy Tail country, with landmarks and quest givers of its own.",
-            "- The wilds have goblins, bandits, dark mages, Vulcans, Wyverns and more, by day and by night. Big ones hit harder and drop more. They show a heavy blow before it lands, so step aside."
+            "- The wilds have goblins, bandits, dark mages, Vulcans, Wyverns and more, by day and by night. Big ones hit harder and drop more. They show a heavy blow before it lands, so step aside.",
+            "- Look for ruins and dungeons out there. Every player gets their own finds from a chest, once. In a dungeon, beat the Keeper for the key to its vault.",
+            "- Use a treasure map to find out where it leads, hold it to see the way, and use it again on the spot.",
+            "- Now and then a lord of the wild appears and chat says where. Everyone who helps to beat it is paid.",
+            "- When a town has a festival or is attacked, chat says so. Type /town to go there: festivals have free food and games, and everyone who defends a town is paid."
           ]
         },
         {
@@ -89,6 +95,7 @@
           ],
           "commands": [
             {"label": "My quest", "command": "/quests"},
+            {"label": "Ride there", "command": "/drive"},
             {"label": "Go to spawn", "command": "/spawn"}
           ]
         }
@@ -367,7 +374,8 @@
           "title": "Boss battles",
           "lines": [
             "Story bosses, minibosses and their crews wait in a private copy of the place, just for you and your party. A golden portal opens where the quest sends you: right-click it to step through.",
-            "- The step under your quest says \"through the portal\" when it's time.",
+            "- The step under your quest says \"right-click the portal\" when it's time.",
+            "- You start with full health and Mana. A bar at the top shows how much the boss has left. Bosses brace when they are hurt fast, jump after anyone who only shoots from afar, and strike more often below half health.",
             "- Win, and you're brought back after a few seconds. `/quests leave` takes you out sooner; you can go back in and try again.",
             "- If you fall in there you keep your things and your XP, and wake up where you stood before.",
             "- Bosses out in the world are for everyone, but a foe your own quest brings out can only be hurt by you and your party.",

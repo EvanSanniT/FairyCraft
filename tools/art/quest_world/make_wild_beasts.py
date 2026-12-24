@@ -451,7 +451,7 @@ def painters(kind, q):
 # ---------------------------------------------------------------- what they leave behind: (item, least, most, chance when a player did it, 1 = always)
 
 LOOT = {
-    "bandit": [("bread", 0, 2, 1), ("gold_nugget", 0, 4, 1), ("arrow", 0, 2, 1), ("leather", 0, 1, 1), ("lacrima_shard", 1, 1, .12), ("emerald", 1, 1, .1)],
+    "bandit": [("bread", 0, 2, 1), ("gold_nugget", 0, 4, 1), ("arrow", 0, 2, 1), ("leather", 0, 1, 1), ("lacrima_shard", 1, 1, .12), ("emerald", 1, 1, .1), ("treasure_map", 1, 1, .02)],
     "dark_mage": [("lacrima_shard", 1, 2, .4), ("redstone", 0, 3, 1), ("glowstone_dust", 0, 2, 1), ("paper", 0, 2, 1), ("bread", 1, 1, .25), ("emerald", 1, 1, .1)],
     "vulcan": [("leather", 0, 3, 1), ("bone", 0, 2, 1), ("mutton", 1, 2, 1), ("sweet_berries", 1, 3, .35)],
     "goblin": [("apple", 0, 1, 1), ("stick", 0, 2, 1), ("gold_nugget", 0, 3, 1), ("sweet_berries", 1, 2, .3), ("lacrima_shard", 1, 1, .06)],
@@ -467,7 +467,7 @@ LOOT = {
 }
 
 
-OURS = {"lacrima_shard"}
+OURS = {"lacrima_shard", "treasure_map"}
 
 
 def loot(rows):

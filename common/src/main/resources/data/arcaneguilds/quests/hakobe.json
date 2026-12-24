@@ -3,7 +3,7 @@
   "kind": "story",
   "order": 1,
   "rating": 1,
-  "summary": "A guildmate went up Mt. Hakobe on a job and hasn't come back. His son is waiting at the guild hall.",
+  "summary": "A guildmate went up Mt. Hakobe on a job and hasn't come back. His son is waiting beside the Guild Master.",
   "quests": [
     {
       "id": "a_worried_son",
@@ -12,7 +12,7 @@
       "turn_in": "guild_master",
       "summary": "A boy's father went up Mt. Hakobe to hunt Vulcans and is three days late. Ask the Guild Master.",
       "start": "My dad went to Mt. Hakobe for a job. He said three days... it's been a week. Please, ask the Guild Master!",
-      "done": "He's a mage of this guild; he'll come home. But you can go and fetch him. Take food: the mountain is in a blizzard.",
+      "done": "He's a mage of this guild; he'll come home. But you can go and fetch him. Here, take some bread: the mountain is in a blizzard.",
       "x": 0,
       "y": 1,
       "size": 1,
@@ -24,7 +24,13 @@
         }
       ],
       "rewards": {
-        "jewel": 20000
+        "jewel": 20000,
+        "items": [
+          {
+            "id": "minecraft:bread",
+            "count": 4
+          }
+        ]
       }
     },
     {
@@ -36,8 +42,8 @@
         "a_worried_son"
       ],
       "summary": "Bring food for the climb: Mt. Hakobe is in a summer blizzard.",
-      "start": "Bring six loaves of bread. Nobody climbs Hakobe hungry.",
-      "done": "Good. Now go: the trail starts north of town.",
+      "start": "Take the four loaves I gave you and show me they're in your bag. Nobody climbs Hakobe hungry.",
+      "done": "Good. Now go: follow the road north to the snow. The Hakobe trail starts there.",
       "x": 1,
       "y": 0,
       "size": 1,
@@ -45,7 +51,7 @@
         {
           "type": "collect",
           "target": "minecraft:bread",
-          "count": 6
+          "count": 4
         }
       ],
       "rewards": {
@@ -222,7 +228,7 @@
       "requires": [
         "the_ape_king"
       ],
-      "summary": "Bring the good news back to the boy at the guild hall.",
+      "summary": "Bring the good news back to the boy.",
       "start": "Go on ahead and tell his boy. We'll bring him down once the storm breaks.",
       "done": "You found him? You really found him! Thank you... when I'm older I'm joining this guild too.",
       "x": 6,
