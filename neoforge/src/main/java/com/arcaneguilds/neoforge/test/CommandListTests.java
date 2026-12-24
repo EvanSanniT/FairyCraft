@@ -23,7 +23,7 @@ public class CommandListTests {
     static final List<String> MOD_ROOTS = List.of("guild", "ledger", "fc", "port", "spiritworld", "tartaros",
             "edolas", "warp", "spawn", "journey", "parkour", "rep", "wanted", "counterpart", "firsts", "bounty", "guide",
             "zone", "party", "duel", "dual", "skybank", "quests", "trial", "top", "stats", "titles", "season", "cup",
-            "request", "saints", "ah", "staff");
+            "request", "saints", "ah", "staff", "report");
 
     /** The whole mod's list, docs/COMMANDS.md, names every server command path too. */
     @GameTest(template = "empty", batch = "commands", timeoutTicks = 40)

@@ -47,6 +47,36 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff unplace <spot>` | Removes a placed person or place. |
 | `/staff clear_monsters` | Removes hostile monsters within 100 blocks of you. |
 
+## Keeping the server safe (moderation, block log, backups)
+
+For a public server. Every player can `/report`; the rest needs operator level 2 (the staff node). Guild land is also safe from pistons, water, lava and fire coming in from outside (see [docs/land/README.md](land/README.md)).
+
+| Command | What it does |
+|---|---|
+| `/report` | Says how to report a player. |
+| `/report <player> <reason>` | Anyone: sends a report to staff online and keeps it for `/staff reports`. One a minute. |
+| `/staff reports` | The 10 newest open reports, with buttons to look up, mute or close. |
+| `/staff reports done <id>` | Closes one report. |
+| `/staff reports clear` | Closes every report. |
+| `/staff mute <player> <time>` | Stops their chat, whispers (`/msg`, `/tell`, `/w`, `/me`) and party chat. Time: `30m`, `2h`, `1d`, `1w`. |
+| `/staff mute <player> <time> <reason>` | The same, telling them why. |
+| `/staff unmute <player>` | Ends a mute early. |
+| `/staff tempban <player> <time> <reason>` | Kicks and bans them for that long (Minecraft's own ban list, so it lifts itself). Not for operators. Use `/ban` for good. |
+| `/staff unban <player>` | Ends a ban early (the same as `/pardon`). |
+| `/staff inspect` | Inspector on or off: hit a block to see who broke or placed it, and when. |
+| `/staff lookup <player>` | What they broke, placed and blew up in the last 24 hours, newest first. |
+| `/staff lookup <player> <hours>` | The same for another number of hours (up to 14 days). |
+| `/staff rollback <player> <hours>` | Undoes everything they broke, placed or blew up in that time, everywhere. Chests come back with what was in them. A block someone else changed since is left alone. |
+| `/staff rollback <player> <hours> <radius>` | The same, only within that many blocks of you. |
+| `/staff extinguish` | Puts out fire and removes lava within 16 blocks of you. |
+| `/staff extinguish <radius>` | The same with another radius (up to 48). |
+| `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. |
+| `/staff backup status` | Shows how often backups run, how many are kept and where. |
+| `/staff backup every <hours>` | Automatic backup every so many hours (6 at first; 0 turns them off). |
+| `/staff backup keep <count>` | How many automatic backups to keep (4 at first); older ones are deleted. |
+
+The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days. Automatic backups only run on a dedicated server, and pause saving for a moment while the world is copied.
+
 ## Setting up a server (once)
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.

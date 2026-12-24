@@ -249,9 +249,51 @@ public final class Land {
 
     /** Fire on locked land neither spreads nor burns anything. Returns true when it was dealt with: it goes out, unless it stands on something that burns for ever. */
     public static boolean tamesFire(ServerLevel level, BlockPos pos) {
-        if (!lockedBlocks(level, pos)) return false;
+        if (!lockedBlocks(level, pos) && !nearClaim(level, pos)) return false;
         if (!level.getBlockState(pos.below()).is(level.dimensionType().infiniburn())) level.removeBlock(pos, false);
         return true;
+    }
+
+    /** Guild land on this block or one beside it, where fire could spread or burn its way in. */
+    static boolean nearClaim(ServerLevel level, BlockPos pos) {
+        for (int dx = -1; dx <= 1; dx += 2)
+            for (int dz = -1; dz <= 1; dz += 2)
+                if (claimOwner(level, pos.offset(dx, 0, dz)) != null) return true;
+        return false;
+    }
+
+    /**
+     * True if water or lava running from {@code from} to {@code to} would cross onto guild land that isn't the source's,
+     * or into a zone from outside it: a griefer pouring lava just past the border.
+     */
+    public static boolean blocksFlow(LevelAccessor level, BlockPos from, BlockPos to) {
+        if (!(level instanceof ServerLevel sl)) return false;
+        if ((from.getX() >> 4) != (to.getX() >> 4) || (from.getZ() >> 4) != (to.getZ() >> 4)) {
+            String into = claimOwner(sl, to);
+            if (into != null && !into.equals(claimOwner(sl, from))) return true;
+        }
+        if (LandData.get(sl.getServer()).zones().isEmpty()) return false;
+        return zoneAt(sl, to) != null && zoneAt(sl, from) == null;
+    }
+
+    /**
+     * True if a piston at {@code piston} would move or break blocks on guild land that isn't its own, or in a zone it
+     * stands outside: pushing into a guild's walls, or pulling them out with a sticky piston.
+     */
+    public static boolean blocksPush(net.minecraft.world.level.Level level, BlockPos piston, java.util.List<BlockPos> moved,
+                                     java.util.List<BlockPos> broken, net.minecraft.core.Direction dir) {
+        if (!(level instanceof ServerLevel sl)) return false;
+        String own = claimOwner(sl, piston);
+        boolean zoned = zoneAt(sl, piston) != null;
+        for (BlockPos p : moved) if (foreign(sl, p, own, zoned) || foreign(sl, p.relative(dir), own, zoned)) return true;
+        for (BlockPos p : broken) if (foreign(sl, p, own, zoned)) return true;
+        return false;
+    }
+
+    private static boolean foreign(ServerLevel level, BlockPos pos, String own, boolean zoned) {
+        String owner = claimOwner(level, pos);
+        if (owner != null && !owner.equals(own)) return true;
+        return !zoned && zoneAt(level, pos) != null;
     }
 
     /** Endermen, withers, ravagers and other monsters that would take or break blocks. */
