@@ -332,6 +332,19 @@ def table(items: dict[str, list[str]], school: dict) -> str:
     return "\n".join(rows)
 
 
+def cards_burn_only_when_they_should() -> None:
+    """A plain thrown card cuts. Only the fire cards burn, so a Fire Slayer no longer eats half of Cana's deck."""
+    for item, spells in CARDS.items():
+        if item in ("card_ember", "card_cinder", "card_flare", "card_the_sun"):
+            continue
+        for name in spells:
+            path = DATA / "moves" / f"{name}.json"
+            move = load(path)
+            if move["element"] == "fire" and move["damage"] > 0:
+                move["element"] = "physical"
+                save(path, move)
+
+
 def mark_mages_own() -> None:
     for name in MAGES_OWN:
         path = DATA / "moves" / f"{name}.json"
@@ -350,6 +363,8 @@ def main() -> None:
         for item, spells in items.items():
             for order, name in enumerate(spells, 1):
                 link(name, item, order)
+        if items is CARDS:
+            cards_burn_only_when_they_should()
         if items is KEYS:
             mark_mages_own()
         for entry in school["arsenal"]:

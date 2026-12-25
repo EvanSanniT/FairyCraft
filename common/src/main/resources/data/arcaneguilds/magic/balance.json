@@ -128,7 +128,7 @@
       "arcaneguilds:arc_of_time": 1.09,
       "arcaneguilds:beast": 0.958,
       "arcaneguilds:card_magic": 0.984,
-      "arcaneguilds:celestial_spirit": 1.035,
+      "arcaneguilds:celestial_spirit": 1.025,
       "arcaneguilds:crash": 0.956,
       "arcaneguilds:demon": 1.12,
       "arcaneguilds:earth": 0.78,
@@ -168,9 +168,9 @@
       "arcaneguilds:arc_of_time": 1.042,
       "arcaneguilds:beast": 1.094,
       "arcaneguilds:card_magic": 0.985,
-      "arcaneguilds:celestial_spirit": 0.965,
+      "arcaneguilds:celestial_spirit": 0.95,
       "arcaneguilds:crash": 1.051,
-      "arcaneguilds:demon": 1.165,
+      "arcaneguilds:demon": 1.205,
       "arcaneguilds:earth": 0.807,
       "arcaneguilds:edolas_staves": 1.19,
       "arcaneguilds:fire": 1.055,
@@ -233,12 +233,10 @@
     "slayer_edges": {
       "arcaneguilds:fire_dragon_slayer": {
         "arcaneguilds:fire": 1.161,
-        "arcaneguilds:fire_god_slayer": 1.2,
-        "arcaneguilds:card_magic": 1.04
+        "arcaneguilds:fire_god_slayer": 1.2
       },
       "arcaneguilds:fire_god_slayer": {
-        "arcaneguilds:fire": 1.07,
-        "arcaneguilds:card_magic": 1.09
+        "arcaneguilds:fire": 1.07
       },
       "arcaneguilds:lightning_dragon_slayer": {
         "arcaneguilds:lightning": 1.06,
@@ -268,19 +266,19 @@
     },
     "slayer_edges_prestige": {
       "arcaneguilds:fire_god_slayer": {
-        "arcaneguilds:fire": 1.047,
-        "arcaneguilds:card_magic": 1.065
+        "arcaneguilds:fire": 1.015
       },
       "arcaneguilds:ice_devil_slayer": {
         "arcaneguilds:ice_make": 1.045
       },
       "arcaneguilds:lightning_dragon_slayer": {
-        "arcaneguilds:lightning": 1.112
+        "arcaneguilds:lightning": 1.085
       },
       "arcaneguilds:lightning_god_slayer": {
-        "arcaneguilds:lightning": 1.075
+        "arcaneguilds:lightning": 1.05
       },
       "arcaneguilds:sky_god_slayer": {
+        "arcaneguilds:fire_god_slayer": 1.03,
         "arcaneguilds:wind": 1.114
       },
       "arcaneguilds:white_dragon_slayer": {
@@ -292,13 +290,15 @@
         "arcaneguilds:demon": 1.021
       },
       "arcaneguilds:sky_dragon_slayer": {
-        "arcaneguilds:wind": 1.073,
-        "arcaneguilds:sky_god_slayer": 1.18
+        "arcaneguilds:wind": 1.05,
+        "arcaneguilds:sky_god_slayer": 1.12
       },
       "arcaneguilds:fire_dragon_slayer": {
         "arcaneguilds:fire_god_slayer": 1.14,
         "arcaneguilds:fire": 1.13,
-        "arcaneguilds:card_magic": 1.045
+        "arcaneguilds:lightning_god_slayer": 1.06,
+        "arcaneguilds:titan": 1.06,
+        "arcaneguilds:beast": 1.06
       }
     },
     "slayer_edge_fade": {
@@ -353,7 +353,7 @@
       "arcaneguilds:iron_dragon_slayer": {
         "arcaneguilds:solid_script": 1.043,
         "arcaneguilds:high_speed": 1.022,
-        "arcaneguilds:celestial_spirit": 1.05
+        "arcaneguilds:celestial_spirit": 1.03
       },
       "arcaneguilds:lightning_dragon_slayer": {
         "arcaneguilds:earth": 1.053

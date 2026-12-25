@@ -86,7 +86,7 @@ class AnswerSpellsTest {
                 }
             }
         }
-        assertTrue(pairs >= 13, "only " + pairs + " pairs");
+        assertTrue(pairs >= 11, "only " + pairs + " pairs");   // Card Magic left: its plain cards cut, only its fire cards burn
     }
 
     @Test

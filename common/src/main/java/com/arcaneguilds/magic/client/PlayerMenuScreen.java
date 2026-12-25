@@ -1714,7 +1714,7 @@ public final class PlayerMenuScreen extends Screen {
                 if (e.weapon() != null || !spells.isEmpty() && itemsOnly()) {
                     int lv = com.arcaneguilds.magic.progress.Mastery.level(state().getCompound("weapon_hits").getInt(e.id()));
                     String badge = Integer.toString(lv);
-                    g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
+                    if (lv > 1) g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
                     weaponLevel = " · " + Component.translatable("weapon.arcaneguilds.level", lv).getString();
                 }
                 if (hover) {
