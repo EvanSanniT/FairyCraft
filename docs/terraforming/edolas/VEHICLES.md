@@ -32,6 +32,18 @@ as such.
 
 Entity ids, items, recipes, seats, tanks and speeds are unchanged, so placed vehicles in existing worlds keep working.
 
+## Three for Fiore (December 2026)
+
+Earth Land vehicles like the Magic Mobile: built at the Engineering Bench from a blueprint, a Chassis, Hulls, Seats, an SE-Plug and an engine, and driven on the driver's Mana outside Edolas. All designs are our own.
+
+| Vehicle | Look | What it does | Blueprint from |
+|---|---|---|---|
+| Party Airship (Sky) | A wooden longboat with a dragon prow under two slim red gasbags, with wings, lanterns and a flag | Six seats. Look up or down to climb or dive. Whoever steps off in the air floats down | Clover's story, last chapter |
+| Submarine (Flame) | A teal and brass fish with lamp eyes and a glass dome | Three seats. Dives where the driver looks, holds its depth, and rises when nobody is aboard. Riders breathe and see under water (Conduit Power) | Margaret's story, third chapter |
+| Dune Glider (Spark) | A sled with swept canvas wings and glowing skids | Two seats. 1.7 times its engine's speed on sand, sandstone, snow and ice, 0.7 on other ground. Sails over drops without fall damage | Malba's story, third chapter |
+
+Each story also gives the blueprint of the engine it needs. `VehicleFrame` holds the numbers; `Medium.DEEP` and `Medium.GLIDE` in `LacrimaVehicle.simulate` are how they move.
+
 ## Detail pass (E3.4 follow-up)
 
 A second search (December 2026) found nothing new about the vehicles' look beyond the table above: no published

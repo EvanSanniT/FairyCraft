@@ -53,12 +53,14 @@
     "master_reach": 24,
     "lacrima_range": 6,
     "powerup_wait": 90,
-    "fiore_edge": "3,000",
+    "fiore_edge": "4,500",
     "lord_least": 25,
     "lord_most": 45,
     "lord_stay": 20,
     "map_near": 220,
     "map_far": 520,
+    "cart_least": "4,000",
+    "cart_most": "7,000",
     "town_least": 35,
     "town_most": 55,
     "town_waves": 4,
@@ -504,7 +506,7 @@
         {
           "title": "The twelve provinces",
           "lines": [
-            "Round the city lies one province for each kind of Fairy Tail country. To the south-west is the sea. You'll find the same countries in the wilds."
+            "Round the city lies one province for each kind of Fairy Tail country. To the south-west is the sea. Beyond the provinces lie the marches, where the same countries come once more in another order, out to Fiore's border. You'll find them in the wilds too."
           ],
           "table": {
             "head": ["Province", "Way from the city"],
@@ -545,9 +547,27 @@
               ["Vulcan", "600", "Leaps and swats"],
               ["Wyvern", "700", "Dives, then sits on the ground for a moment"],
               ["Golem", "800", "Slams the ground. Jump to avoid it"],
-              ["Doscadon", "1,100", "Rams you with its head"]
+              ["Doscadon", "1,100", "Rams you with its head"],
+              ["Dire Wolf", "260", "In packs. The white ones chill, the red ones burn"],
+              ["Mandragora", "280", "Roots burst from the ground where you stood"],
+              ["Horned Toad", "360", "Leaps on you"],
+              ["Giant Scorpion", "450", "Claws, and a sting that poisons"],
+              ["Iron Boar", "500", "Charges, tusks first"],
+              ["Reef Crab", "550", "On the shore. Slams with both claws, so jump"],
+              ["Crystal Beetle", "650", "Hard shell. Charges with its horn"],
+              ["Ogre", "1,300", "A club that shakes the ground. Jump to avoid it"]
             ]
           }
+        },
+        {
+          "title": "Along the roads",
+          "lines": [
+            "Country roads join the outer towns, and there is something beside them every few minutes of walking.",
+            "- Farms give you food and inns give you a meal and a rest, once a day each. Right-click the people.",
+            "- Peddlers sell treasure maps and food for Lacrima Shards.",
+            "- A traveller with a robbed cart needs help: right-click them and four robbers come. Beat them for {fact:cart_least} to {fact:cart_most} Jewels and a gift.",
+            "- Ring the bell of a roadside shrine once a day for a blessing, a few Jewels or a rest."
+          ]
         },
         {
           "title": "Ruins, dungeons and treasure",
@@ -570,7 +590,7 @@
         {
           "title": "Towns",
           "lines": [
-            "People live in eleven towns. Right-click them for the talk of the town and for news. Every {fact:town_least} to {fact:town_most} minutes one of the towns has a festival or is attacked. Chat says so, and `/town` takes you there.",
+            "People live in seventeen towns. Right-click them for the talk of the town and for news. Every {fact:town_least} to {fact:town_most} minutes one of the towns has a festival or is attacked. Chat says so, and `/town` takes you there.",
             "- A festival lasts {fact:festival_minutes} minutes. Each food stall gives you something once. Finding all {fact:festival_wishes} wish lanterns pays, and so does hitting {fact:festival_ogres} straw ogres with spells.",
             "- An attack comes in {fact:town_waves} waves, the last one with the captain. Everyone is paid by their share of the fight, or half of that if the town falls. Save the town and you're its Defender: that's a title.",
             "- The Quest Village is never attacked."
@@ -588,7 +608,13 @@
               ["Hosenka", "Lantern Festival", "Naked Mummy"],
               ["Shirotsume", "Snow Lantern Night", "Eisenwald"],
               ["Onibus", "Opening Night", "Grimoire Heart"],
-              ["Acalypha", "Market Week", "Naked Mummy"]
+              ["Acalypha", "Market Week", "Naked Mummy"],
+              ["Clover", "Four Leaf Fair", "Eisenwald"],
+              ["Freesia", "Petal Parade", "Naked Mummy"],
+              ["Malba", "Feast of the Sun", "Tartaros"],
+              ["Balsam", "Night of Seven Colours", "Grimoire Heart"],
+              ["Margaret", "Regatta of Lights", "Tartaros"],
+              ["Oak", "Acorn Night", "Grimoire Heart"]
             ]
           },
           "commands": [
@@ -598,12 +624,12 @@
         {
           "title": "The Fiore Railway",
           "lines": [
-            "Steam trains run round Fiore all day and night, and riding is free. The line goes Acalypha, Crocus, Hosenka, Shirotsume, Onibus, Eisenwald, Oshibana and back to Acalypha.",
+            "Steam trains run round Fiore all day and night, and riding is free. The line goes Acalypha, Crocus, Hosenka, Shirotsume, Onibus, Malba, Clover, Margaret, Freesia, Balsam, Oak, Eisenwald, Oshibana and back to Acalypha.",
             "- Right-click a train while it stands at a station. The board on the platform shows when the next one comes and how long every ride takes.",
             "- Sneak at a station to get off. Nobody can get off while it moves.",
             "- Nothing can hurt you on a train, and you can't fight from it. Dragon Slayers get sick, as they do on everything that moves.",
             "- If you leave the game on a train, you come back at its next station.",
-            "- Each of the five towns in the outer provinces has people with a story and a clerk with jobs."
+            "- Each of the eleven towns on the line round Fiore has people with a story and a clerk with jobs."
           ]
         }
       ]
@@ -812,6 +838,10 @@
           "title": "Vehicles",
           "lines": [
             "Craft an Engineering Bench, then build a Magic Bike, a boat or a four-wheeler from a blueprint. Your first guild board job and first weekly bounty each give blueprints.",
+            "Three more come from stories in the towns, each with the blueprint of its engine:",
+            "- Dune Glider, from Malba: very fast on sand, snow and ice, slow on grass, and it sails over drops.",
+            "- Submarine, from Margaret: look down to dive and up to rise. Everyone aboard can breathe.",
+            "- Party Airship, from Clover: room for six. Look up or down to climb or dive.",
             "Outside Edolas a vehicle runs on the driver's Mana. Dragon Slayers get motion sick."
           ]
         },

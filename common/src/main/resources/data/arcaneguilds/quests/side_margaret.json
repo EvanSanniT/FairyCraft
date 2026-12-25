@@ -1,0 +1,124 @@
+{
+  "title": "The Serpent's Missing Eye",
+  "kind": "side",
+  "order": 38,
+  "rating": 95,
+  "summary": "One eye of Margaret's stone serpent has gone, and something in the canals is singing.",
+  "quests": [
+    {
+      "id": "empty_eye",
+      "title": "An Empty Eye",
+      "giver": "margaret_stonecarver",
+      "turn_in": "margaret_gondolier",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the gondolier what was heard on the water.",
+      "start": "Two hundred years it watched this square with two eyes. This morning: one! The gondoliers were out all night. Ask.",
+      "done": "I sang, and something sang BACK. Better than me. I've not been so insulted in years.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "margaret_gondolier",
+          "text": "Ask the Gondolier about the night"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
+    },
+    {
+      "id": "a_new_eye",
+      "title": "A Loan of an Eye",
+      "giver": "margaret_gondolier",
+      "turn_in": "margaret_stonecarver",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring the carver what a new eye is made of, to keep the serpent asleep.",
+      "start": "The carver says a one-eyed serpent wakes up grumpy. Better bring something shiny.",
+      "done": "Not a match. But it will keep this eyelid shut till tomorrow.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:prismarine_crystals",
+          "count": 8
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:lapis_lazuli",
+          "count": 16
+        }
+      ],
+      "rewards": {
+        "jewel": 23500
+      },
+      "requires": [
+        "empty_eye"
+      ]
+    },
+    {
+      "id": "canal_choir",
+      "title": "The Choir in the Canal",
+      "giver": "margaret_stonecarver",
+      "turn_in": "margaret_gondolier",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Silence the singers that sing the serpent awake.",
+      "start": "They're singing it a morning song! If they reach the last verse, my family is out of a job, and this town is out of a square.",
+      "done": "The last verse was about to start. I know the tune now. I'll NEVER sing it. Maybe once. Here, my cousin drew a boat that goes under on purpose. You're brave enough for it.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:drowned",
+          "name": "Canal Singer",
+          "role": "minion",
+          "count": 9,
+          "tint": "58C8E0"
+        }
+      ],
+      "rewards": {
+        "jewel": 27000,
+        "blueprints": [
+          "submarine",
+          "flame_engine"
+        ]
+      },
+      "requires": [
+        "a_new_eye"
+      ]
+    },
+    {
+      "id": "serpent_wakes",
+      "title": "The Last Verse",
+      "giver": "margaret_gondolier",
+      "turn_in": "margaret_stonecarver",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Win the eye back from the voice under the bridge.",
+      "start": "The best voice of them all has the eye round its neck. It's coming up under the bridge. I'm rowing the OTHER way.",
+      "done": "Both eyes shut, both eyes ours. I carved a little figure at the serpent's tail. It has your hair.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "The Voice Under the Bridge",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "38A8C8"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000,
+        "cache": "epic",
+        "item_satchel": "epic"
+      },
+      "requires": [
+        "canal_choir"
+      ]
+    }
+  ]
+}

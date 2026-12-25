@@ -263,6 +263,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.95f).noSave().fireImmune().clientTrackingRange(6).build("townsperson"));
 
+    /** People beside the roads: farmers, innkeepers, peddlers, travellers. Saved with the land they were made with. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.Wayfarer>>
+            WAYFARER = ENTITIES.register("wayfarer", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.Wayfarer>of(com.arcaneguilds.quest.Wayfarer::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.95f).fireImmune().clientTrackingRange(6).build("wayfarer"));
+
     /** Part 1: private story-battle warp portals (invisible to players without that live step or rematch). */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryWarp>>
             STORY_WARP = ENTITIES.register("story_warp", () -> net.minecraft.world.entity.EntityType.Builder

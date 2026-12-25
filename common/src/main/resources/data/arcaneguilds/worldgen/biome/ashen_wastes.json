@@ -108,6 +108,24 @@
         "weight": 10,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:dire_wolf",
+        "weight": 42,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "arcaneguilds:giant_scorpion",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:ogre",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [],

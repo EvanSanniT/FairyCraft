@@ -28,12 +28,13 @@ On the Fiore hub map the round sea becomes one country, laid out like Fiore in t
 
 ## The outer provinces
 
-On the hub map Fiore goes on past the mainland, to 3,000 blocks from the city: twelve provinces, one for each of our land biomes, each some 1,500 blocks across and placed where the show has its like. Hakobe is in the north, then clockwise Lacrima Vale, Ashen Wastes, Desierto, Clover Canyonlands, Clover Hills, Tenrou Jungle, Crocus Fields, Oshibana Woods, Worth Woodsea, East Forest and Moonlit Glade. The south-west stays sea.
+On the hub map Fiore goes on past the mainland, to 4,500 blocks from the city. First come twelve provinces, one for each of our land biomes, each some 1,500 blocks across and placed where the show has its like. Hakobe is in the north, then clockwise Lacrima Vale, Ashen Wastes, Desierto, Clover Canyonlands, Clover Hills, Tenrou Jungle, Crocus Fields, Oshibana Woods, Worth Woodsea, East Forest and Moonlit Glade. The south-west stays sea.
 
+- Beyond them, from about 3,000 blocks out, lie the **marches** (`Provinces.MARCHES`): thirteen more, the same countries again, in another order; only the desert goes straight on.
 - They appear by themselves as players walk there. No command is needed and nothing is rebuilt. Land that was explored before the update keeps its shape and stays open to build on.
 - The world's own hills and rivers stay. Where the generator would make open sea, new land rises (`Provinces.top`), and it sinks to a shore near older land.
 - The quest landmarks stand there too, as in the wilds, and so do the wild's mobs and camps. Round the city there are still none.
-- `/rtp` belongs to FTB Essentials. Set its smallest distance to 3,200 or more (`rtp` in `serverconfig/ftbessentials.snbt`), so it lands where players may build.
+- `/rtp` belongs to FTB Essentials. Set its smallest distance to 4,700 or more (`rtp` in `serverconfig/ftbessentials.snbt`), so it lands where players may build.
 - `quest/Provinces.java` is the drawing, `WildLands.raise` makes the land.
 
 ## The outer towns and the Fiore Railway
@@ -44,6 +45,8 @@ Evan's wish (Dec 24 2026): towns from the show in the outer provinces, linked by
 
 ![A train at Crocus station](media/railway/train.jpg)
 
+![The six towns of the marches](media/bigger-world/towns.jpg)
+
 | Town | Where (x, z) | What it is |
 | --- | --- | --- |
 | Crocus | -240, 2256 | the flower capital: the palace in its round lake, ring streets, flower beds |
@@ -51,14 +54,20 @@ Evan's wish (Dec 24 2026): towns from the show in the outer provinces, linked by
 | Shirotsume | -160, -1792 | the snow town: log inns round a frozen pond |
 | Onibus | 880, -1760 | the theatre town |
 | Acalypha | 1360, 1536 | the merchants' town: market halls and a clock tower |
+| Oak | -900, -3352 | the town under the giant oaks, with walks in the branches and the empty castle of a fallen guild |
+| Malba | 3352, -640 | the desert city: an oasis, a sun temple with a golden dome, a covered bazaar |
+| Clover | 3352, 1040 | the meadow town: a square like a four-leaf clover, the round meeting hall, dairies |
+| Margaret | 1200, 3352 | canals and arches: a stone serpent round the fountain, an aqueduct, stepped gardens |
+| Freesia | -160, 3352 | the perfume town: striped flower fields, glass houses, copper stills under a giant freesia |
+| Balsam | -3352, 640 | the terrace village: baths and tea houses on green steps under a waterfall |
 
-- **Towns** (`tools/art/quest_world/sites_outer.py`) are fitted to the ground by `Groundwork.Town`: 26 blocks of hillside round each are blended up or down to its streets. Each has two people with a side story, a job board clerk and town life like the older towns.
-- **The line** (`Railway`, `RailRoute`) is one round trip: Acalypha, Crocus, over the sea to Hosenka, Shirotsume, Onibus, then the old viaduct through Eisenwald and Oshibana. It follows where the towns really stand. The bed keeps near the ground, never climbs more than 1 in 9, and is laid in pieces of about 48 blocks (`Groundwork.Track`): banks, viaducts, cuttings and lit tunnels. On the hub map that is about 11,000 blocks and takes four to five minutes.
+- **Towns** (`tools/art/quest_world/sites_outer.py` and `sites_ring.py`) are fitted to the ground by `Groundwork.Town`: 26 blocks of hillside round each are blended up or down to its streets. Each has two people with a side story, a job board clerk and town life like the older towns.
+- **The line** (`Railway`, `RailRoute`) is one round trip: Acalypha, Crocus, over the sea to Hosenka, Shirotsume, Onibus, east and round the marches by Malba, Clover, Margaret and Freesia, under the Southern Sea to Balsam (`Data.dark`, a tunnel with no track in it), Oak, then the old viaduct through Eisenwald and Oshibana. It follows where the towns really stand. The bed keeps near the ground, never climbs more than 1 in 9, and is laid in pieces of about 48 blocks (`Groundwork.Track`): banks, viaducts, cuttings and lit tunnels. On the hub map that is about 11,000 blocks and takes four to five minutes.
 - **Dark stretches:** a piece on land that is claimed or was explored before is left out. Stone gates (`Groundwork.Mouth`) close the ends, and the train takes its riders from one to the next in five seconds of darkness. That is also how it gets from Onibus to the viaduct and from Oshibana to Acalypha, so no track is laid near the city.
 - **Trains** (`Trains`, `RailCar`): an engine and two carriages of ten seats. Where each one is follows from the world's time alone, so nothing runs where nobody is; its three entities exist only near players and are never saved. A train comes to each station about every two minutes and waits 15 seconds. Riders can't be hurt, can't fight and can't get off between stations. Whoever logs out comes back on the next platform.
 - The train is drawn from blocks at half size (`tools/art/quest_world/make_train.py`, `RailCarRenderer`).
 - **Undo:** `/fc quest setup undo railway` takes the track away. Undoing one of the towns takes the track along; run setup again to lay it anew.
-- On other worlds the five towns stand a third as far from the spawn, without a railway.
+- On other worlds the outer towns stand a third as far from the spawn, without a railway.
 
 ## Fiore is locked
 
@@ -90,9 +99,25 @@ In our biomes, in the wilds and in Fiore's outer provinces. `WildFinds` builds t
 - Staff: `/fc wild lord`, `/fc wild stop` and `/fc wild build <tower|shrine|hall|court|dungeon>` (no undo).
 - `tools/art/quest_world/make_finds.py` writes what they hold (`loot_table/finds`).
 
+### Along the roads
+
+Country roads join the towns of the outer provinces (`Roads.WAYS`), paved with what the biome has, with lamp posts and plank bridges. Every 105 blocks there is something beside them, about 230 places in all, and beyond Fiore the same kinds turn up here and there (`Waysides`). They are made with the land, so only land nobody has seen yet has them.
+
+- **Farms:** the farmer gives each player some food once a day.
+- **Inns:** a meal and a rest once a day: full health, food and Mana.
+- **Caravans:** the peddler sells treasure maps, golden apples and the like for Lacrima Shards.
+- **Robbed carts:** the traveller asks for help and four robbers or goblins come. Beating them pays 4,000 to 7,000 J and some shards or a treasure map, once a day.
+- **Roadside shrines:** ring the bell once a day for a short blessing, 500 to 1,500 J or a rest. They never give Lost Magic; that stays with the heavenly shrines, which look different.
+![Farms, inns, caravans and busy towns](media/bigger-world/lived-in.jpg)
+
+- The people are `Wayfarer`s. What they say is in `data/arcaneguilds/town_life/waysides.json`.
+- Staff: `/fc wild build <way_farm|way_inn|way_caravan|way_shrine|way_wreck>` (no undo).
+
 ### Who lives there
 
 Every biome of the wilds has at least four hostile kinds, from weak to strong (at sea one of them is Minecraft's drowned), by day and by night. The kinds are the show's; the designs are our own. Every heavy blow is shown before it lands and can be sidestepped, and none of them breaks blocks. There are spawn eggs for all.
+
+![The new monsters](media/bigger-world/monsters.jpg)
 
 | Kind | Health | How it fights |
 | --- | --- | --- |
@@ -102,6 +127,14 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 | Dark mage (shadow, flame, frost, storm) | 26 | bolts; fire burns, frost slows, lightning is quicker |
 | Weretiger | 30 | fast, leaps |
 | Lizardman (spiked, crocodile) | 32 | blade; the spiked one hurts whoever strikes it |
+| Dire wolf (frost, ember, shade) | 26 | in packs; the frost one slows, the ember one burns |
+| Mandragora (rose, ghost, ember) | 28 | roots burst from the ground where its target stood |
+| Horned toad (green, violet) | 36 | leaps on you |
+| Giant scorpion (sand, red) | 45 | claws, and a sting that poisons |
+| Iron boar (bristle, frost) | 50 | charges, tusks first |
+| Reef crab (coral, storm) | 55 | on the shore; slams, so jump |
+| Crystal beetle (amethyst, azure) | 65 | hard shell, charges with its horn |
+| Ogre (moss, clay) | 130 | a club that shakes the ground |
 | Rollidillo | 40 | curls up and rolls over you |
 | Sea serpent | 50 | bites and turns away, only in water |
 | Sand Beast | 60 | charges, horns down |
@@ -111,7 +144,7 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 | Doscadon | 110 | rams with its head |
 
 - **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage, XP and drops grow with size: a giant has about three times the health and drops four times as much. People differ by a tenth at most. The code is `WildSize`.
-- **How many:** `WildMobs.tick` brings a group every so often 30 to 80 blocks from each player on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
+- **How many:** `WildMobs.tick` brings a group every so often 30 to 80 blocks from each player on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents, scorpions, crabs, boars, beetles, ogres) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
 - **Which where:** `folk` in `make_wild.py` for our biomes, `WildMobs.visit` for Minecraft's.
 - **Drops:** food, leather, bones and the like, with Lacrima Shards from mages, golems, Wyverns, sea serpents, bandits and goblins. `LOOT` in `make_wild_beasts.py`.
 
@@ -120,9 +153,9 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 
 ## Life in the towns
 
-Eleven landmarks are towns where people live: the Quest Village, Clover Valley, Oshibana, Galuna Village, Sun Village, Akane Resort and the five outer towns (`data/arcaneguilds/town_life/towns.json` holds who lives there, what they say and who attacks them). The city everybody joins in is none of them and stays clear.
+Seventeen landmarks are towns where people live: the Quest Village, Clover Valley, Oshibana, Galuna Village, Sun Village, Akane Resort and the eleven outer towns (`data/arcaneguilds/town_life/towns.json` holds who lives there, what they say and who attacks them). The city everybody joins in is none of them and stays clear.
 
-- **People** (`Townsperson`, `TownLife`): 8 to 13 in each town by day, fewer at night and in the rain. They stroll through the streets, talk to each other, and answer a right-click with the talk of the town or with news. They exist only while a player is near and nothing hurts them.
+- **People** (`Townsperson`, `TownLife`): 16 to 24 in each town by day, fewer at night and in the rain. They stroll through the streets, talk to each other, and answer a right-click with the talk of the town or with news. They exist only while a player is near and nothing hurts them.
 - **Festivals** (`Festival`): 15 minutes, with a drum tower, dancers, lanterns, fireworks and four stalls that each give a player food once. Finding all eight wish lanterns pays, and so does hitting ten straw ogres with spells. Everything is made of display entities, so no block changes.
 - **Attacks by a dark guild** (`TownAttack`): the server hears of it, and it begins when the first mage arrives. Four waves come from the edge of the town, the last with the captain. Raiders nobody fights walk to the square and stand there until the town gives up. Pay goes by share of the damage, half of it when the town falls. Those who save it are called "Defender of" the town. The Quest Village is never attacked.
 - On a server one or the other starts every 35 to 55 minutes, in turn. Chat has a button, and `/town` does the same.
@@ -143,6 +176,14 @@ The canon ones follow what the Fairy Tail wiki says about each place, built from
 | Worth Woodsea | [Worth Woodsea](https://fairytail.fandom.com/wiki/Worth_Woodsea): a dark forest with an old city and a cave shrine |
 | Sky Labyrinth | [Grand Magic Games](https://fairytail.fandom.com/wiki/Grand_Magic_Games/X791): a maze made of Crocus's own buildings inside a turning globe |
 | Grimoire Heart's airship | [Grimoire Heart Airship](https://fairytail.fandom.com/wiki/Grimoire_Heart_Airship): a dark boat hull, an upturned boat as its roof, two prows with heads, a rear tower |
+
+## Light in dark places
+
+Evan's wish (Dec 25 2026): nobody should have to feel their way through a dark room, so dark places get invisible lights (Minecraft's light block).
+
+- Every landmark and town carries its own: `Site.light` in `kit.py` sets them when `make_sites.py` builds.
+- `/fc quest setup` goes through the city and the landmarks that stood before once (`quest/DarkPlaces.java`). It lights spots where people can stand and the light is below 8, but only near something built. Natural caves stay dark, and outdoors the night stays night.
+- Anywhere else, staff use `/fc lights <radius>`, and `/fc lights clear <radius>` takes them away again.
 
 ## The Quest Village
 

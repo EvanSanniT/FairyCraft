@@ -1,0 +1,16 @@
+{
+  "titles": {"farmer": "Farmer", "innkeeper": "Innkeeper", "peddler": "Peddler", "pilgrim": "Pilgrim", "traveller": "Traveller", "stranded": "Traveller"},
+  "lines": {
+    "farmer": ["The goblins only take the hens. It's the Vulcans I don't leave the gate open for.", "Good soil, this. Long way to the market, though.", "If you see my scarecrow walk, tell me. It has been that sort of week.", "Come by tomorrow. There's always something left over."],
+    "farmer_gift": ["You look like you've come a long way. Take some of this, we have plenty.", "A mage! My youngest won't believe it. Here, for the road.", "Nobody leaves this farm hungry. House rule."],
+    "innkeeper": ["You've had your meal today. The beds are upstairs if you need one.", "Last night a guild sat here till morning. I had to mend two tables.", "The road is quiet by day. By night, stay near the lamps.", "Stew again tomorrow. Better stew."],
+    "innkeeper_gift": ["Sit down, sit down. A hot meal and an hour by the fire, on the house.", "Mages always come in half dead. Eat this and you'll feel like new.", "First one's free for anybody who walks these roads and lives."],
+    "peddler": ["Everything here fell off a train. Bought, I mean bought.", "Shards are as good as Jewel to me. Have a look.", "That map? Real. Every one of them is real. Mostly."],
+    "pilgrim": ["Ring the bell once a day. It isn't much, but the road is kinder for it.", "I'm walking to every bell between Oak and Margaret. This is my ninth.", "These little shrines are for travellers. The old ones in the sky are another matter."],
+    "traveller": ["I took the train to Malba once. Sand in my boots to this day.", "They say the town under the giant oaks still has a guild castle, and nobody in it.", "Freesia smells of flowers from an hour away. So does everybody who lives there.", "I'd walk to Balsam for the baths alone.", "Saw something with wings over the hills. Big. I walked faster.", "If a camp has no wagons, keep going. Those aren't travellers.", "You can hear the shrine bells from the road when the wind is right.", "Clover makes the best cheese in Fiore. Don't tell anyone in Crocus I said so."],
+    "stranded": ["They took everything and broke my wheel! They're still here, look out!", "Help! The ones who did this are right behind you!", "It was an ambush, and it isn't over!"],
+    "stranded_fight": ["Behind you! No, the other side!", "Don't let them get the last barrel!"],
+    "stranded_thanks": ["You did it! It isn't much, but it's yours.", "I'd still be hiding under this cart without you. Take this, please.", "Mages like you are why I still take this road."],
+    "stranded_after": ["The wheel will take me a while. Thank you, I'll manage.", "Nearly fixed. Nearly. Safe travels!", "I'm waiting for the next caravan. They can't be long."]
+  }
+}

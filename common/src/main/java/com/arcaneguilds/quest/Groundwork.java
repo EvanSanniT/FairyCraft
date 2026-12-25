@@ -307,7 +307,7 @@ abstract class Groundwork {
         /** As a site without blocks of its own: just the box. */
         Site site(String name) {
             var m = middle();
-            return new Site(name, "The Fiore Railway", new int[]{box[2] - box[0] + 1, 1, box[3] - box[1] + 1}, new int[]{box[0] - m.getX(), 0, box[1] - m.getZ()}, Map.of(), Map.of());
+            return new Site(name, "The Fiore Railway", new int[]{box[2] - box[0] + 1, 1, box[3] - box[1] + 1}, new int[]{box[0] - m.getX(), 0, box[1] - m.getZ()}, Map.of(), Map.of(), 0);
         }
 
         @Override
@@ -462,7 +462,7 @@ abstract class Groundwork {
         }
 
         Site site(String name) {
-            return new Site(name, "The Fiore Railway", new int[]{29, 1, 29}, new int[]{-14, 0, -14}, Map.of(), Map.of());
+            return new Site(name, "The Fiore Railway", new int[]{29, 1, 29}, new int[]{-14, 0, -14}, Map.of(), Map.of(), 0);
         }
 
         BlockPos middle() {

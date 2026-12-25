@@ -1,0 +1,9 @@
+{
+  "title": "Lumberjack",
+  "look": "oak_lumberjack",
+  "colour": "A87038",
+  "idle": [
+    "We only cut what has fallen. The big ones would never forgive us.",
+    "Knock before you lean on a tree here."
+  ]
+}

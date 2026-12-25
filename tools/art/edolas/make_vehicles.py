@@ -52,7 +52,8 @@ FLAME_OUT, FLAME_IN = (255, 146, 36), (255, 222, 84)
 
 def box(x, y, z, w, h, d, color, *decals):
     """A cuboid in model units. Decals paint over its faces: flames, sigil, planks, panels, grille, stripe:<colour>,
-    smooth (no ink edge on top or front)."""
+    smooth (no ink edge on top or front),
+    clear (glass to look through)."""
     return (x, y, z, w, h, d, color, decals)
 
 
@@ -371,8 +372,123 @@ MODELS["river_boat"] = [
     for name, pivot, boxes in MODELS["river_skiff"]
 ]
 
+# Three for Fiore's bigger world. The party airship carries six under two slim gasbags, like a flying longboat; the
+# submarine is a brass fish whose riders sit under a clear dome; the dune glider is a sled with swept canvas wings.
+PARTY_BAG = [box(8, -45, -40, 18, 14, 80, "red", "panels"), box(10, -48, -36, 14, 3, 72, "red", "panels"),
+             box(10, -31, -36, 14, 2, 72, "cream"), box(6.5, -42, -34, 1.5, 8, 68, "red"), box(26, -42, -34, 1.5, 8, 68, "red", "bigsigil"),
+             box(10, -43, -46, 14, 10, 6, "cream"), box(13, -41, -50, 8, 6, 4, "brass"),
+             box(10, -43, 40, 14, 10, 6, "cream"), box(13, -41, 46, 8, 6, 5, "red")]
+PARTY_BANDS = [box(7.5, -46, z, 19, 16, 1.5, "brass", "rivets") for z in (-24, 0, 24)]
+PARTY_ROPES = [box(12, -29, z, 1, 34, 1, "brass") for z in (-26, 0, 26)]
+PARTY_WING = [box(14, 12, -10, 22, 1, 20, "canvas", "stripe:red"), box(14, 11, -11, 24, 1, 1, "brass"),
+              box(14, 11, -1, 22, 1, 1, "brass"), box(14, 11, 9, 20, 1, 1, "brass")]
+PARTY_SIDE = [box(12, 7, -34, 2, 13, 68, "wood", "planks"), box(11.5, 6, -34, 3, 1, 68, "brass"),
+              box(14, 13, -30, 0.5, 2, 60, "red"), box(14, 9, -26, 1, 5, 5, "red", "sigil"), box(14, 9, 18, 1, 5, 5, "red", "sigil")]
+MODELS["party_airship"] = [
+    part("body_hull", [box(-12, 17, -34, 24, 5, 68, "wood", "planks"), box(-8, 22, -28, 16, 2, 56, "wood", "planks"),
+                       box(-2, 24, -30, 4, 1.5, 58, "brass", "rivets")]),
+    part("body_deck", [box(-12, 14.5, -33, 24, 0.5, 66, "wood_lt", "planks")]),
+    part("body_sides", PARTY_SIDE + [mirror(b) for b in PARTY_SIDE]),
+    part("body_bow", [box(-12, 7, -39, 24, 13, 5, "wood", "planks"), box(-9, 5, -44, 18, 13, 5, "wood", "planks"),
+                      box(-6, 2, -48, 12, 13, 4, "wood"), box(-3, -3, -51, 6, 15, 3, "brass", "rivets"),
+                      box(-4, -8, -54, 8, 6, 7, "cream"), box(-3, -6, -57, 6, 3, 3, "brass"),
+                      box(-7, -10, -51, 3, 3, 5, "brass"), box(4, -10, -51, 3, 3, 5, "brass")]),
+    part("body_stern", [box(-12, 3, 34, 24, 17, 5, "wood", "planks"), box(-10, 1, 39, 20, 15, 3, "red", "panels"),
+                        box(-13, 2, 33, 26, 1, 7, "brass")]),
+    part("body_stern_windows", [box(-7, 5, 42, 14, 5, 0.5, "glass")]),
+    part("body_benches", [box(-11, 11.5, -9, 8, 2, 7, "wood_lt"), box(3, 11.5, -9, 8, 2, 7, "wood_lt"),
+                          box(-11, 11.5, 8, 8, 2, 7, "wood_lt"), box(3, 11.5, 8, 8, 2, 7, "wood_lt"),
+                          box(-5, 11.5, 24, 10, 2, 7, "wood_lt")]),
+    part("body_cushions", [box(-10.5, 11, -8.5, 7, 0.5, 6, "leather"), box(3.5, 11, -8.5, 7, 0.5, 6, "leather"),
+                           box(-10.5, 11, 8.5, 7, 0.5, 6, "leather"), box(3.5, 11, 8.5, 7, 0.5, 6, "leather"),
+                           box(-4.5, 11, 24.5, 9, 0.5, 6, "leather"), box(-5, 5, 31, 10, 7, 1.5, "leather")]),
+    part("body_table", [box(-2.5, 9.5, 0, 5, 1, 6, "wood"), box(-0.5, 10.5, 2.5, 1, 4, 1, "brass"), box(-1.5, 8, 1, 2, 1.5, 2, "cream")]),
+    part("body_helm", [box(-4, 4, -26, 8, 8, 1, "wood_lt"), box(-0.5, 8, -25.5, 1, 7, 1, "wood"),
+                       box(-6, 10, -32, 12, 4.5, 4, "wood", "gauge")]),
+    part("body_ropes", PARTY_ROPES + [mirror(b) for b in PARTY_ROPES]),
+    part("body_envelope", PARTY_BAG + [mirror(b) for b in PARTY_BAG]),
+    part("body_bands", PARTY_BANDS + [mirror(b) for b in PARTY_BANDS]),
+    part("body_bridge", [box(-8, -36, -26, 16, 2, 4, "wood", "planks"), box(-8, -36, 22, 16, 2, 4, "wood", "planks"),
+                         box(-1, -36, -22, 2, 1, 44, "brass")]),
+    part("body_fins", [box(-1, -58, 28, 2, 22, 14, "red", "stripe:cream"), box(-1.5, -59, 27, 3, 1.5, 16, "brass"),
+                       box(26, -40, 34, 12, 1.5, 12, "red"), box(-38, -40, 34, 12, 1.5, 12, "red")]),
+    part("body_flag", [box(-0.5, -62, -24, 1, 27, 1, "brass"), box(0, -62, -23, 0.5, 9, 14, "cream", "sigil")]),
+    part("body_wings", PARTY_WING + [mirror(b) for b in PARTY_WING]),
+    part("body_pods", [box(30, 9, -6, 6, 6, 11, "brass", "rivets"), box(-36, 9, -6, 6, 6, 11, "brass", "rivets")]),
+    part("glow_pods", [box(31, 7, -2, 4, 2, 4, "crystal"), box(-35, 7, -2, 4, 2, 4, "crystal")]),
+    part("body_lanterns", [box(-14, 2, -33, 2, 4, 2, "brass"), box(12, 2, -33, 2, 4, 2, "brass"),
+                           box(-14, -1, 33, 2, 4, 2, "brass"), box(12, -1, 33, 2, 4, 2, "brass")]),
+    part("glow_lanterns", [box(-14.25, 2.5, -33.25, 2.5, 2.5, 2.5, "lamp"), box(11.75, 2.5, -33.25, 2.5, 2.5, 2.5, "lamp"),
+                           box(-14.25, -0.5, 32.75, 2.5, 2.5, 2.5, "lamp"), box(11.75, -0.5, 32.75, 2.5, 2.5, 2.5, "lamp")]),
+    part("engine_block", [box(-5, 6, 42.5, 10, 9, 5, "brass", "rivets")]),
+    part("engine_glow", [box(-3, 4, 43, 6, 2, 4, "crystal")]),
+    part("prop_l", [box(-39, 11, -8, 12, 2, 1, "iron"), box(-34, 6, -8, 2, 12, 1, "iron")], pivot=(-33, 12, -8)),
+    part("prop_r", [box(27, 11, -8, 12, 2, 1, "iron"), box(32, 6, -8, 2, 12, 1, "iron")], pivot=(33, 12, -8)),
+    part("prop_main", [box(-8, 9.5, 48, 16, 2, 1, "iron"), box(-1, 2.5, 48, 2, 16, 1, "iron")], pivot=(0, 10.5, 48)),
+]
+SUB_SIDE = [box(11, 8, -18, 3, 11, 36, "teal", "panels"), box(14, 11, -12, 1.5, 5, 24, "teal", "stripe:brass"),
+            box(10, 6, -18, 2, 2, 36, "brass", "rivets")]
+SUB_FIN = [box(15, 13, -6, 9, 1.5, 12, "brass"), box(24, 13, -3, 5, 1, 10, "teal"), box(29, 13, 1, 3, 1, 7, "teal")]
+SUB_PORT = [box(15.5, 11.5, z, 0.75, 4, 4, "brass") for z in (-10, -2, 6)]
+SUB_RIBS = [box(-11, -9, z, 22, 1, 1, "brass") for z in (-15, -1, 14)] + [
+    b for z in (-15, -1, 14) for b in (box(-11, -8, z, 1, 15, 1, "brass"), box(10, -8, z, 1, 15, 1, "brass"))]
+MODELS["submarine"] = [
+    part("body_hull", [box(-11, 17, -20, 22, 5, 40, "teal", "panels"), box(-8, 22, -16, 16, 2, 32, "teal"),
+                       box(-2, 23.5, -18, 4, 1.5, 36, "brass", "rivets")]),
+    part("body_floor", [box(-11, 15.5, -18, 22, 1.5, 36, "wood_lt", "planks")]),
+    part("body_sides", SUB_SIDE + [mirror(b) for b in SUB_SIDE]),
+    part("body_ports", SUB_PORT + [mirror(b) for b in SUB_PORT]),
+    part("glow_ports", [b for z in (-9.25, -1.25, 6.75) for b in (box(16, 12.25, z, 0.75, 2.5, 2.5, "lamp"), box(-16.75, 12.25, z, 0.75, 2.5, 2.5, "lamp"))]),
+    # The nose: a round brass snout with two lamp eyes and a grin, so it reads as a fish from the front.
+    part("body_nose", [box(-12, 8, -24, 24, 13, 6, "teal", "panels"), box(-9, 9, -28, 18, 11, 4, "teal"),
+                       box(-6, 11, -31, 12, 7, 3, "brass", "rivets"), box(-7, 17.5, -29, 14, 1.5, 1.5, "dark")]),
+    part("body_eyes", [box(-13, 8, -27, 6, 6, 4, "brass"), box(7, 8, -27, 6, 6, 4, "brass")]),
+    part("glow_eyes", [box(-12, 9, -28, 4, 4, 1, "lamp", "lens"), box(8, 9, -28, 4, 4, 1, "lamp", "lens")]),
+    part("body_tail", [box(-10, 7, 18, 20, 13, 6, "teal", "panels"), box(-7, 9, 24, 14, 9, 6, "teal"),
+                       box(-4, 11, 30, 8, 5, 5, "brass", "rivets")]),
+    part("body_fins", SUB_FIN + [mirror(b) for b in SUB_FIN] + [
+        box(-1, -3, 24, 2, 12, 9, "teal", "stripe:brass"), box(-1, 18, 25, 2, 7, 8, "teal"),
+        box(-1, -7, 30, 2, 6, 5, "teal"), box(4, 12.5, 30, 9, 1.5, 6, "teal"), box(-13, 12.5, 30, 9, 1.5, 6, "teal")]),
+    part("body_canopy", [box(-10.5, -8.5, -14.5, 21, 15, 29, "glass", "clear")]),
+    part("body_ribs", SUB_RIBS + [box(-0.5, -9.5, -15, 1, 1, 30, "brass"), box(-3, -11, -3, 6, 2, 5, "brass", "rivets")]),
+    part("body_periscope", [box(5, -20, 9, 2, 12, 2, "brass"), box(4.5, -22, 6, 3, 3, 5, "brass")]),
+    part("glow_periscope", [box(5, -21.5, 5.5, 2, 2, 0.5, "crystal")]),
+    part("body_seats", [box(-5, 12, -9, 10, 3.5, 7, "leather"), box(-5, 5, -2, 10, 8, 1.5, "leather"),
+                        box(-10, 12, 4, 9, 3.5, 7, "leather"), box(1, 12, 4, 9, 3.5, 7, "leather"),
+                        box(-10, 6, 11, 20, 7, 1.5, "leather")]),
+    part("body_helm", [box(-9, 9, -17, 18, 6.5, 3, "dark", "gauge"), box(-3, 6, -14, 6, 5, 0.75, "brass")]),
+    part("engine_block", [box(-3, 8, 25, 6, 2, 5, "brass")]),
+    part("engine_glow", [box(-2, 6.5, 26, 4, 1.5, 3, "crystal")]),
+    part("prop_main", [box(-7, 12.5, 35, 14, 2, 1.5, "brass"), box(-1, 6.5, 35, 2, 14, 1.5, "brass"),
+                       box(-1.5, 12, 34.5, 3, 3, 3, "iron")], pivot=(0, 13.5, 35)),
+]
+GLIDER_WING = [box(8, 12, -8, 9, 1, 24, "canvas", "stripe:teal"), box(17, 11.5, -2, 8, 1, 19, "canvas", "stripe:teal"),
+               box(25, 11, 5, 6, 1, 13, "canvas", "stripe:teal"), box(8, 11, -9.5, 10, 1.5, 1.5, "brass"),
+               box(17, 10.5, -3.5, 9, 1.5, 1.5, "brass"), box(25, 10, 3.5, 7, 1.5, 1.5, "brass"), box(31, 8, 6, 1, 5, 12, "teal")]
+GLIDER_SKID = [box(7, 22, -24, 2.5, 2, 44, "wood_lt"), box(7, 20, -28, 2.5, 2, 4, "wood_lt"), box(7, 17, -30, 2.5, 3, 2, "wood_lt"),
+               box(7.5, 18, -14, 1.5, 4, 1.5, "brass"), box(7.5, 18, 10, 1.5, 4, 1.5, "brass")]
+MODELS["dune_glider"] = [
+    part("body_board", [box(-7, 15, -20, 14, 3, 36, "teal", "stripe:cream"), box(-5, 14.5, -26, 10, 3, 6, "teal"),
+                        box(-3, 13.5, -31, 6, 3, 5, "cream"), box(-1, 12, -34, 2, 3, 3, "brass")]),
+    part("body_shield", [box(-6, 8, -17, 12, 6, 1, "glass", "clear"), box(-7, 7, -17, 1, 8, 1, "brass"),
+                         box(6, 7, -17, 1, 8, 1, "brass"), box(-7, 6.5, -17, 14, 1, 1, "brass")]),
+    part("body_bar", [box(-1, 7, -13, 2, 8, 1.5, "iron"), box(-7, 6, -13, 14, 1.5, 1.5, "brass"),
+                      box(-8, 5.5, -13.5, 3, 2.5, 2.5, "dark"), box(5, 5.5, -13.5, 3, 2.5, 2.5, "dark")]),
+    part("body_seats", [box(-4, 12, -6, 8, 3, 9, "leather"), box(-4, 11, 4, 8, 4, 9, "leather"), box(-4, 5, 13, 8, 8, 1.5, "leather")]),
+    part("body_wings", GLIDER_WING + [mirror(b) for b in GLIDER_WING]),
+    part("body_skids", GLIDER_SKID + [mirror(b) for b in GLIDER_SKID]),
+    part("glow_skids", [box(7.5, 24, -20, 1.5, 0.5, 36, "crystal"), box(-9, 24, -20, 1.5, 0.5, 36, "crystal")]),
+    part("body_tail", [box(-1, -2, 17, 2, 15, 9, "teal", "stripe:cream"), box(-1, -5, 21, 2, 4, 7, "cream"),
+                       box(-1.5, -6, 20.5, 3, 1, 8, "brass"), box(-9, 1, 20, 18, 1, 6, "canvas")]),
+    part("body_pennant", [box(-0.25, -4, 28, 0.5, 3, 10, "red")]),
+    part("glow_lamp", [box(-2, 13, -31.5, 4, 2.5, 0.75, "lamp", "lens")]),
+    part("engine_block", [box(-5, 10, 16, 10, 7, 6, "brass", "rivets")]),
+    part("engine_glow", [box(-3, 11.5, 22, 6, 4, 2, "crystal")]),
+]
+
 for frame, side, rear in (("magic_mobile", 11, 23), ("magic_four_wheel", 14, 34),
-                          ("magic_bike", 5, 18), ("river_boat", 10, 23)):
+                          ("magic_bike", 5, 18), ("river_boat", 10, 23),
+                          ("party_airship", 14.5, 36), ("submarine", 16, 34), ("dune_glider", 6, 20)):
     plate = box(-side - 1, 14, -7, 1, 4, 18, "iron", "panels")
     MODELS[frame] += [
         part("upgrade_armour", [plate, mirror(plate)]),
@@ -411,7 +527,7 @@ def pack(model):
 
 
 S = 4  # pixels per model unit: textures are painted at 4x the UV size, so decals have real detail
-SCALE = {"royal_airship": 2}  # the big airship at 2x keeps its sheet at 2048 px
+SCALE = {"royal_airship": 2, "party_airship": 2}  # the big airships at 2x keep their sheets at 2048 px
 
 
 def clampc(c):
@@ -686,6 +802,12 @@ def paint(img, u, v, b, name):
         for f in faces:
             if f.kind in ("front", "back"):
                 glass(f)
+    if "clear" in b[7]:  # a dome to look through: only its edges and a few glints are there
+        for f in faces:
+            for yy in range(2, f.h - 2):
+                for xx in range(2, f.w - 2):
+                    if f.kind == "bottom" or (xx + yy) % 46 not in (0, 1, 7):
+                        f.img.putpixel((f.x0 + xx, f.y0 + yy), (0, 0, 0, 0))
 
 
 def fmt(v):
@@ -831,6 +953,36 @@ def blueprint_icon(level):
     return outline(img)
 
 
+def party_icon():
+    img = icon()
+    for x in (1, 9):
+        rect(img, x, 1, x + 5, 5, PAL["red"][1]); rect(img, x + 1, 0, x + 4, 0, PAL["red"][0])
+        rect(img, x + 2, 1, x + 3, 5, PAL["brass"][1])
+    rect(img, 3, 6, 3, 9, PAL["brass"][1]); rect(img, 12, 6, 12, 9, PAL["brass"][1])
+    rect(img, 1, 9, 14, 12, PAL["wood"][1]); rect(img, 1, 9, 14, 9, PAL["brass"][1]); rect(img, 3, 13, 12, 13, PAL["wood"][2])
+    rect(img, 0, 7, 1, 10, PAL["cream"][1]); rect(img, 6, 10, 9, 11, PAL["red"][1])
+    return outline(img)
+
+
+def submarine_icon():
+    img = icon()
+    rect(img, 2, 7, 12, 12, PAL["teal"][1]); rect(img, 1, 8, 1, 11, PAL["brass"][1]); rect(img, 3, 7, 11, 7, PAL["brass"][1])
+    rect(img, 4, 3, 10, 6, PAL["glass"][1]); rect(img, 5, 3, 6, 4, PAL["glass"][0]); rect(img, 9, 1, 9, 3, PAL["brass"][1])
+    rect(img, 13, 6, 14, 8, PAL["teal"][2]); rect(img, 13, 11, 14, 13, PAL["teal"][2]); rect(img, 13, 9, 13, 10, PAL["brass"][1])
+    for x in (2, 5, 8):
+        rect(img, x, 9, x + 1, 10, PAL["lamp"][1])
+    return outline(img)
+
+
+def glider_icon():
+    img = icon()
+    for i in range(6):
+        rect(img, 1 + i, 9 - i, 2 + i, 10 - i // 2, PAL["canvas"][1]); rect(img, 13 - i, 9 - i, 14 - i, 10 - i // 2, PAL["canvas"][1])
+    rect(img, 6, 3, 9, 12, PAL["teal"][1]); rect(img, 7, 1, 8, 3, PAL["cream"][1]); rect(img, 7, 6, 8, 8, PAL["leather"][1])
+    rect(img, 6, 12, 9, 13, PAL["crystal"][1]); rect(img, 1, 9, 2, 9, PAL["teal"][1]); rect(img, 13, 9, 14, 9, PAL["teal"][1])
+    return outline(img)
+
+
 def bike_icon():
     img = icon()
     rect(img, 2, 9, 6, 13, (58, 58, 73))
@@ -894,6 +1046,9 @@ def part_icon(kind):
 ICONS = {"lacrima_cart": cart_icon, "magic_four_wheel": four_wheel_icon, "river_skiff": river_icon,
          "sky_skiff": sky_icon, "royal_airship": airship_icon,
          "magic_mobile": cart_icon, "magic_bike": bike_icon, "river_boat": river_icon,
+         "party_airship": party_icon, "submarine": submarine_icon, "dune_glider": glider_icon,
+         "dune_glider_blueprint": lambda: blueprint_icon(1), "submarine_blueprint": lambda: blueprint_icon(3),
+         "party_airship_blueprint": lambda: blueprint_icon(4),
          **{f"{name}_blueprint": (lambda n=n: blueprint_icon(n))
             for n, name in enumerate(("magic_bike", "magic_mobile", "river_boat", "magic_four_wheel"), 1)},
          **{name: (lambda kind=kind: part_icon(kind)) for name, kind in {
@@ -905,7 +1060,8 @@ ICONS = {"lacrima_cart": cart_icon, "magic_four_wheel": four_wheel_icon, "river_
 
 FRAMES = {"CART": "lacrima_cart", "FOUR_WHEEL": "magic_four_wheel", "RIVER_SKIFF": "river_skiff",
           "SKY_SKIFF": "sky_skiff", "ROYAL_AIRSHIP": "royal_airship",
-          "MAGIC_MOBILE": "magic_mobile", "MAGIC_BIKE": "magic_bike", "RIVER_BOAT": "river_boat"}
+          "MAGIC_MOBILE": "magic_mobile", "MAGIC_BIKE": "magic_bike", "RIVER_BOAT": "river_boat",
+          "PARTY_AIRSHIP": "party_airship", "SUBMARINE": "submarine", "DUNE_GLIDER": "dune_glider"}
 
 if __name__ == "__main__":
     methods = {}

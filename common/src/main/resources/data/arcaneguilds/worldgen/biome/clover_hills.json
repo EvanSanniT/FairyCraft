@@ -107,6 +107,24 @@
         "weight": 14,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "arcaneguilds:iron_boar",
+        "weight": 34,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:dire_wolf",
+        "weight": 16,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "arcaneguilds:ogre",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [

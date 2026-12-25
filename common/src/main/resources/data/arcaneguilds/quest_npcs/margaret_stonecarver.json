@@ -1,0 +1,9 @@
+{
+  "title": "Stone Carver",
+  "look": "margaret_stonecarver",
+  "colour": "A0A8B8",
+  "idle": [
+    "My family has polished that serpent for two hundred years.",
+    "It moved. Stone doesn't move. I know stone."
+  ]
+}

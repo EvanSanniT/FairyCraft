@@ -192,7 +192,9 @@ public final class QuestGen {
     /** Beasts, weakest first; {@code size} is how big their chief is. */
     static final List<Foe> BEASTS = List.of(Foe.of("goblin", "Goblins", 2), Foe.of("rollidillo", "Rollidillos", 1.8), Foe.of("harpy", "Harpies", 1.8),
             Foe.of("vulcan", "Vulcans", 1.6), Foe.of("doscadon", "Doscadons", 1.35), Foe.of("weretiger", "Weretigers", 1.7),
-            Foe.of("golem", "Golems", 1.6), Foe.of("sand_beast", "Sand Beasts", 1.5), Foe.of("wyvern", "Wyverns", 1.5));
+            Foe.of("golem", "Golems", 1.6), Foe.of("sand_beast", "Sand Beasts", 1.5), Foe.of("wyvern", "Wyverns", 1.5),
+            Foe.of("dire_wolf", "Dire Wolves", 2), Foe.of("giant_scorpion", "Giant Scorpions", 1.7), Foe.of("horned_toad", "Horned Toads", 1.8), Foe.of("reef_crab", "Reef Crabs", 1.7),
+            Foe.of("mandragora", "Mandragoras", 1.8), Foe.of("iron_boar", "Iron Boars", 1.7), Foe.of("crystal_beetle", "Crystal Beetles", 1.6), Foe.of("ogre", "Ogres", 1.4));
     /** Dark guilds and other crooks. */
     static final List<Foe> CROOKS = List.of(Foe.of("bandit", "Bandits", 1.3), Foe.mage("eisenwald_grunt", "sword", "Eisenwald Thugs", "wind_mail"),
             Foe.mage("cult_raider", "axe", "Naked Mummy Thieves", "brawler"), Foe.mage("ogre_collector", "", "Debt Collectors", "brawler"),

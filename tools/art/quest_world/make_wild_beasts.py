@@ -156,6 +156,98 @@ def sea_serpent():
     return [head, body]
 
 
+def legs(rows):
+    """Pairs of jointed legs that reach out sideways. rows: name, z, turn about y, reach."""
+    out = []
+    for name, z, turn, w in rows:
+        for s, tail in ((1, "_l"), (-1, "_r")):
+            out.append(twin(s, name + tail, (w, 16, z), [(0, -1, -1, 6, 2, 2, "shell")], (0, turn, -.45), [
+                twin(s, name + "b" + tail, (5.6, 0, 0), [(-.8, -.4, -.8, 1.6, 11.6, 1.6, "shell")], (0, 0, .3))]))
+    return out
+
+
+def dire_wolf():
+    head = P("head", pivot=(0, 10, -8), boxes=[B(-3.4, -3.8, -5, 6.8, 6.6, 6.4, "face"), B(-2, -.8, -9.4, 4, 2.4, 4.6, "muzzle"), B(-4.4, -4.6, -.6, 8.8, 9.4, 4.6, "mane")], kids=[
+        P("jaw", pivot=(0, 1.8, -4), rot=(.15, 0, 0), boxes=[B(-1.7, -.2, -5, 3.4, 1.2, 5.4, "jaw")]),
+        *[twin(s, "ear" + n, (2.2, -3.6, -1.6), [(-1, -3.6, -.5, 2.2, 3.8, 1, "ear")], (0, 0, .18)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    tail = P("tail", pivot=(0, -2, 8), rot=(-.7, 0, 0), boxes=[B(-1.4, -1.4, 0, 2.8, 2.8, 5, "fur")], kids=[P("tail2", pivot=(0, 0, 4.4), rot=(.3, 0, 0), boxes=[B(-2, -2, 0, 4, 4, 8, "mane")])])
+    body = P("body", pivot=(0, 11.6, 0), boxes=[B(-4, -4, -8, 8, 8.4, 8, "fur"), B(-3.3, -3.4, 0, 6.6, 6.8, 8.6, "fur"), B(-4.8, -5.2, -8.6, 9.6, 8.4, 5, "mane"), B(-1.4, -5, -3.6, 2.8, 2, 9, "mane")], kids=[tail])
+    paws = [p for n, z in (("fore", -5.6), ("hind", 6)) for p in pair(n, (2.6, 14, z), [(-1.5, -1.2, -1.7, 3, 6, 3.4, "fur"), (-1.1, 4.4, -1, 2.2, 4, 2.2, "fur"), (-1.4, 8, -2.2, 2.8, 2, 3.6, "paw")])]
+    return [head, body, *paws]
+
+
+def giant_scorpion():
+    head = P("head", pivot=(0, 15.4, -8), boxes=[B(-4, -2.2, -4, 8, 4.2, 5, "face"), B(-2.4, .4, -6, 4.8, 1.8, 2.4, "horn")])
+    end = P("sting", pivot=(0, 0, 6.8), rot=(1.05, 0, 0), boxes=[B(-2, -2, 0, 4, 4, 4.4, "shell"), B(-.7, -.7, 4, 1.4, 1.4, 4.4, "horn")])
+    for i, (w, turn) in enumerate(((3, 1), (3.6, .75), (4.2, .6))): end = P(("tail3", "tail2", "tail")[i], pivot=(0, 0, 6.8) if i < 2 else (0, -1, 9), rot=(turn, 0, 0), boxes=[B(-w / 2, -w / 2, 0, w, w, 7.2, "shell")], kids=[end])
+    body = P("body", pivot=(0, 15.4, 0), boxes=[B(-5, -2.8, -8, 10, 5.4, 5.6, "shell"), B(-5.8, -3.4, -2.6, 11.6, 6.2, 5.2, "shell"), B(-5, -3, 2.4, 10, 5.4, 4.2, "shell"), B(-3.6, -2.4, 6.4, 7.2, 4.4, 3.2, "shell")], kids=[end])
+    claws = pair("arm", (4.6, 15.6, -8), [(-.6, -1.2, -6.4, 2.6, 2.6, 7, "shell"), (-1.4, -2.2, -13.4, 4.8, 4.4, 7.4, "shell")],
+                 lambda s: [twin(s, "pinch" + ("_l" if s > 0 else "_r"), (0, 0, -13), [(-1.2, -1.2, -6, 1.6, 2.6, 6.4, "horn"), (1.8, -1.2, -5.4, 1.6, 2.6, 5.8, "horn")])])
+    return [head, body, *claws, *legs((("leg1", -5, .5, 4.6), ("leg2", -1, .1, 5.2), ("leg3", 3, -.35, 4.8), ("leg4", 6, -.75, 4)))]
+
+
+def horned_toad():
+    head = P("head", pivot=(0, 12, -5), boxes=[B(-6.4, -5, -6.6, 12.8, 5.6, 8.6, "face"), B(-6.7, .2, -6.9, 13.4, 1, 8.6, "teeth")], kids=[
+        P("jaw", pivot=(0, 1.2, 1.4), rot=(.08, 0, 0), boxes=[B(-6, 0, -8, 12, 3.8, 9, "belly")]),
+        *[twin(s, "horn" + n, (3.8, -4.6, -3), [(-2, -2.6, -2, 4, 3.4, 4, "eyeball"), (-.8, -5.6, .6, 1.6, 4, 1.6, "horn")], (-.1, 0, .15)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    body = P("body", pivot=(0, 13, 1), rot=(-.18, 0, 0), boxes=[B(-7, -5.4, -5.4, 14, 11.4, 9.6, "hull"), B(-5.8, -4, 4, 11.6, 9.6, 6, "hull"), *[B(x, y, z, 2.6, 1.6, 2.6, "wart", id=f"w{i}") for i, (x, y, z) in enumerate(((-5, -6.4, -3), (1.4, -6.6, -1), (-2.4, -6.4, 1.4), (3.4, -5, 4.6), (-4.6, -5, 5.4)))]])
+    fore = pair("fore", (6, 16, -4), [(-1.4, -1, -1.6, 3.2, 6.4, 3.2, "scales"), (-2, 5.2, -4, 4.6, 2.8, 5.4, "claw")])
+    hind = pair("hind", (6, 14, 5), [(-1.6, -2, -5, 4.6, 6, 9.6, "scales"), (-1, 3.4, 1, 3.2, 4.6, 3.4, "scales"), (-1.8, 7.4, -6.4, 5, 2.6, 10, "claw")])
+    return [head, body, *fore, *hind]
+
+
+def reef_crab():
+    head = P("head", pivot=(0, 11.6, -6), boxes=[B(-4, -1.6, -3, 8, 4, 3.6, "face")], kids=[
+        *[twin(s, "eye" + n, (2.2, -1.4, -2), [(-.5, -4, -.5, 1, 4, 1, "shell"), (-1.2, -6, -1.2, 2.4, 2.4, 2.4, "eyeball")], (0, 0, .15)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    body = P("body", pivot=(0, 11.6, 0), boxes=[B(-9, -3, -6, 18, 6, 12, "shell"), B(-7.4, -5.6, -4.6, 14.8, 3, 9.4, "shell"), B(-8, 2.6, -5, 16, 2, 10, "belly"),
+                                                  *[B(x, -8.4, z, 2, 3.4, 2, "horn", id=f"n{i}") for i, (x, z) in enumerate(((-5, -2), (-1, 1), (3, -2.4)))], B(2.4, -8.6, 1.4, 4, 3.4, 3, "gem")])
+    claws = pair("arm", (8.4, 12, -4), [(-1, -1.6, -7, 3.6, 3.6, 7.6, "shell"), (-2, -3.4, -15.4, 6.6, 6.4, 9, "shell")],
+                 lambda s: [twin(s, "pinch" + ("_l" if s > 0 else "_r"), (1.2, 0, -15), [(-2.8, -3, -5.4, 5.4, 2.4, 6, "horn"), (-2.4, 1, -4.4, 4.6, 1.8, 5, "horn")])])
+    return [head, body, *claws, *legs((("leg1", -2.4, .3, 8.2), ("leg2", 1, -.05, 8.4), ("leg3", 4, -.4, 8)))]
+
+
+def mandragora():
+    head = P("head", pivot=(0, 5, 0), boxes=[B(-4.4, -8, -4, 8.8, 8, 8, "face")], kids=[
+        P("petals", pivot=(0, -7.4, 0), boxes=[B(-1.8, -3, -1.8, 3.6, 3, 3.6, "bud")], kids=[
+            P(f"petal{i}", rot=(0, i * 1.2566, 0), kids=[P(f"petal{i}b", rot=(.5, 0, 0), boxes=[B(-3, -1, 0, 6, 1, 10, "petal", **({"id": "pt"} if i == 0 else {"share": "pt"}))])]) for i in range(5)])])
+    body = P("body", pivot=(0, 5, 0), boxes=[B(-2.4, 0, -2, 4.8, 6, 4, "bark"), B(-3.8, 5.4, -3, 7.6, 5.4, 6, "bark"), B(-4.4, -.8, -3.4, 8.8, 1.6, 6.8, "leaf")], kids=[
+        *[twin(s, "frond" + n, (3, 1, 1.6), [(0, -.4, -2.4, 9, .8, 4.8, "leaf")], (0, -.5, -.5)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    arms = pair("arm", (3.6, 6.4, 0), [(-.4, -1, -1.2, 4, 2.4, 2.4, "bark"), (2, .8, -1, 2, 7, 2, "bark"), (1.2, 7.4, -1.6, 3.6, 3, 3.6, "root")])
+    return [head, body, *arms, *pair("leg", (2.2, 15.4, 0), [(-1.5, -.6, -1.5, 3, 5.4, 3, "bark"), (-2.2, 4.4, -2.8, 4.4, 4.2, 5, "root")])]
+
+
+def iron_boar():
+    head = P("head", pivot=(0, 10.4, -9), rot=(.12, 0, 0), boxes=[B(-4.8, -5.2, -6.6, 9.6, 9.6, 8.6, "face"), B(-2.9, -1, -12, 5.8, 4.8, 6, "muzzle"), B(-1.8, -7.6, -5, 3.6, 3.4, 9, "mane")], kids=[
+        *[twin(s, "tusk" + n, (2.8, 2.4, -9), [(0, -1, -1, 3, 2, 2, "horn"), (1.8, -5, -1.6, 1.6, 4.8, 1.8, "horn"), (1.6, -7, -2.6, 1.2, 2.6, 1.4, "horn")], (0, .15, .1)) for s, n in ((1, "_l"), (-1, "_r"))],
+        *[twin(s, "ear" + n, (4, -4.6, .4), [(-.6, -3, -.6, 3, 3.8, 1.2, "ear")], (0, 0, .5)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    body = P("body", pivot=(0, 11, 0), boxes=[B(-6.6, -7, -9, 13.2, 13, 10, "fur"), B(-5.6, -5.4, .6, 11.2, 11, 9.6, "fur"), B(-1.8, -9.6, -9, 3.6, 3.4, 16, "mane")], kids=[
+        P("plates", boxes=[B(-7.4, -7.8, -7.6, 14.8, 7, 6, "plate"), B(-6.4, -6.2, 2, 12.8, 6, 5.6, "plate")]),
+        P("tail", pivot=(0, -3, 10), rot=(-.9, 0, 0), boxes=[B(-.6, -.6, 0, 1.2, 1.2, 5, "fur"), B(-1.2, -1.2, 4, 2.4, 2.4, 2.8, "mane")])])
+    trotters = [p for n, z in (("fore", -5.6), ("hind", 6.6)) for p in pair(n, (4, 15.6, z), [(-2, -1.4, -2.2, 4, 6.4, 4.4, "fur"), (-1.6, 4.8, -1.6, 3.2, 3.8, 3.4, "hoof")])]
+    return [head, body, *trotters]
+
+
+def crystal_beetle():
+    head = P("head", pivot=(0, 14, -9), boxes=[B(-4, -3, -5, 8, 6, 6, "face"), B(-1.4, -4.4, -7.4, 2.8, 3, 3, "horn"), B(-1.2, -9.6, -10, 2.4, 6.4, 3, "gem"), B(-2.6, -11, -10.6, 5.2, 2.2, 2.4, "gem")], kids=[
+        *[twin(s, "mandible" + n, (1.8, 1.6, -5), [(0, -.8, -4.6, 1.8, 1.8, 5, "horn")], (0, -.25, 0)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    body = P("body", pivot=(0, 14, 0), boxes=[B(-6.4, -5, -9, 12.8, 8.4, 6, "shell"), B(-7.6, -7, -3.2, 15.2, 10, 7.2, "shell"), B(-6.4, -6, 3.8, 12.8, 8.6, 5.4, "shell"), B(-5.6, 2.6, -8, 11.2, 2, 16, "belly")], kids=[
+        P("gems", boxes=[B(-5.4, -13.4, -1.6, 3.2, 7.6, 3.2, "gem"), B(-1.4, -16.4, .4, 3.6, 10, 3.6, "gem"), B(3, -12.4, -1, 3, 6.4, 3, "gem"), B(-3.8, -11.4, 4.4, 2.6, 6, 2.6, "gem"), B(1.6, -11.6, 4.8, 3, 6.4, 3, "gem")])])
+    return [head, body, *legs((("leg1", -6, .5, 5.6), ("leg2", 0, 0, 6.6), ("leg3", 5.6, -.5, 5.6)))]
+
+
+def ogre():
+    head = P("head", pivot=(0, -15, -4), boxes=[B(-5, -8, -5, 10, 9, 9, "face"), B(-4, -1.6, -6.4, 8, 3.6, 4, "snout2"), B(-1.6, -9.6, -3, 3.2, 2.4, 7, "mane")], kids=[
+        *[twin(s, "tusk" + n, (2.4, -.4, -6.6), [(-.6, -3.4, -.7, 1.4, 4, 1.4, "horn")], (0, 0, .12)) for s, n in ((1, "_l"), (-1, "_r"))],
+        *[twin(s, "horn" + n, (3.6, -7.4, -2), [(-1, -4.6, -1.2, 2.4, 5, 2.4, "horn")], (0, 0, .45)) for s, n in ((1, "_l"), (-1, "_r"))],
+        *[twin(s, "ear" + n, (4.8, -4, 0), [(0, -1.2, -.6, 5, 2.6, 1.2, "ear")], (0, -.3, .1)) for s, n in ((1, "_l"), (-1, "_r"))]])
+    body = P("body", pivot=(0, -14, 0), rot=(.12, 0, 0), boxes=[B(-10, -2, -5.6, 20, 11, 11.4, "chest"), B(-9.4, 8.6, -7.4, 18.8, 11.4, 14, "belly"), B(-10.4, -3, -6, 6, 13, 12.2, "strap")])
+    loin = P("loin", pivot=(0, 5, .8), boxes=[B(-9.6, -1.4, -6.6, 19.2, 3.4, 13, "belt"), B(-7, 1.6, -6.4, 14, 7.6, 1.6, "rag"), B(-7, 1.6, 4.4, 14, 7.6, 1.6, "rag")])
+    club = lambda s: [] if s > 0 else [P("club", pivot=(-3.4, 19, -1), rot=(-1.25, 0, 0), boxes=[B(-1.3, -4, -1.3, 2.6, 12, 2.6, "wood"), B(-3.2, 7, -3.2, 6.4, 13, 6.4, "wood"), B(-3.7, 10, -3.7, 7.4, 2, 7.4, "steel"), B(-3.7, 15.6, -3.7, 7.4, 2, 7.4, "steel"),
+                                                                                                *[B(x, 12.6, z, w, 1.8, d, "bone", id=f"s{i}") for i, (x, z, w, d) in enumerate(((-5.2, -.9, 2.2, 1.8), (3, -.9, 2.2, 1.8), (-.9, -5.2, 1.8, 2.2), (-.9, 3, 1.8, 2.2)))]])]
+    arms = pair("arm", (10, -12.6, -.6), [(-.6, -3, -3.4, 7.4, 11, 7, "hide2"), (0, 7.6, -3, 6.2, 8.4, 6.2, "hide2"), (-.6, 15.4, -3.8, 7.2, 5.4, 7.4, "fist")], club)
+    return [head, body, loin, *arms, *pair("leg", (5, 9, .6), [(-4, -1.4, -4, 8, 9.4, 8.4, "hide2"), (-4.4, 7.6, -5.8, 8.6, 7.4, 10.2, "claw")])]
+
+
 # ---------------------------------------------------------------- the paint
 
 COATS = {
@@ -183,6 +275,24 @@ COATS = {
                    dusk=dict(main=(146, 82, 72), alt=(238, 210, 172), mark=(96, 46, 52), spine=(240, 196, 92), web=(204, 130, 84), eye=(150, 240, 130))),
     "sea_serpent": dict(sunlit=dict(main=(58, 160, 178), alt=(242, 232, 190), mark=(32, 104, 140), web=(250, 150, 96), eye=(255, 214, 80)),
                         storm=dict(main=(62, 78, 108), alt=(190, 202, 214), mark=(38, 46, 74), web=(120, 92, 178), eye=(120, 250, 220))),
+    "dire_wolf": dict(frost=dict(main=(176, 200, 224), alt=(244, 250, 255), mark=(84, 112, 150), mane=(236, 244, 252), eye=(80, 200, 255)),
+                      ember=dict(main=(84, 62, 62), alt=(206, 128, 84), mark=(46, 32, 36), mane=(236, 104, 44), eye=(255, 214, 70)),
+                      shade=dict(main=(74, 78, 98), alt=(176, 178, 196), mark=(38, 40, 56), mane=(46, 48, 66), eye=(250, 210, 90))),
+    "giant_scorpion": dict(sand=dict(main=(206, 160, 92), alt=(244, 218, 158), mark=(178, 124, 62), eye=(240, 70, 50)),
+                           red=dict(main=(166, 62, 48), alt=(232, 146, 96), mark=(138, 44, 42), eye=(250, 220, 80))),
+    "horned_toad": dict(green=dict(main=(98, 152, 74), alt=(236, 222, 156), mark=(58, 104, 58), eye=(250, 176, 50)),
+                        violet=dict(main=(128, 92, 164), alt=(232, 200, 226), mark=(78, 54, 116), eye=(140, 240, 160))),
+    "reef_crab": dict(coral=dict(main=(228, 104, 78), alt=(255, 176, 190), mark=(212, 82, 66), eye=(60, 60, 80)),
+                      storm=dict(main=(72, 96, 138), alt=(130, 226, 226), mark=(58, 78, 122), eye=(250, 220, 90))),
+    "mandragora": dict(rose=dict(main=(150, 116, 78), alt=(240, 116, 160), mark=(96, 66, 46), leaf=(96, 160, 72), eye=(255, 214, 80)),
+                       ghost=dict(main=(110, 104, 124), alt=(170, 214, 255), mark=(66, 60, 84), leaf=(72, 122, 126), eye=(130, 240, 255)),
+                       ember=dict(main=(122, 78, 58), alt=(255, 172, 62), mark=(72, 42, 36), leaf=(150, 142, 54), eye=(255, 90, 60))),
+    "iron_boar": dict(bristle=dict(main=(124, 86, 62), alt=(206, 160, 130), mark=(148, 150, 160), mane=(66, 44, 38), eye=(240, 80, 50)),
+                      frost=dict(main=(150, 156, 170), alt=(222, 214, 214), mark=(104, 134, 170), mane=(232, 238, 246), eye=(90, 180, 250))),
+    "crystal_beetle": dict(amethyst=dict(main=(84, 66, 120), alt=(196, 124, 242), mark=(74, 58, 112), eye=(255, 220, 90)),
+                           azure=dict(main=(52, 90, 118), alt=(110, 222, 250), mark=(44, 80, 110), eye=(255, 150, 90))),
+    "ogre": dict(moss=dict(main=(122, 148, 86), alt=(198, 204, 142), mark=(74, 92, 58), mane=(56, 46, 40), cloth=(110, 72, 48), eye=(250, 210, 70)),
+                 clay=dict(main=(190, 122, 92), alt=(234, 186, 148), mark=(128, 74, 62), mane=(224, 214, 196), cloth=(70, 78, 102), eye=(110, 210, 250))),
 }
 
 
@@ -302,7 +412,7 @@ def painters(kind, q):
             for x in range(0, f[2], 3): t.at(f, x, 0, 3, 4 + (x * 5) % 6, q["plume"], 4)
             for k in ("right", "left"): t.line(fs[k], 6, 18, 14, 18, mark), t.line(fs[k], 6, 21, 12, 21, mark)
             return
-        hairy = kind in ("goblin", "weretiger", "sand_beast")
+        hairy = kind in ("goblin", "weretiger", "sand_beast", "dire_wolf", "iron_boar")
         fs = furry(main, "dots" if kind == "goblin" else "rings" if kind == "weretiger" else None)(t, b) if hairy else scaly(main)(t, b)
         f = fs["front"]
         if kind == "goblin":
@@ -311,6 +421,22 @@ def painters(kind, q):
             t.disc(f, f[2] / 2, 20, 10, alt, ry=8), eyes(f, t, 11, 6, 5, 3)
             for x in (3, 8, 18, 23): t.line(f, x, 1, x + (2 if x < 14 else -2), 6, mark, 2)
         elif kind == "sand_beast": eyes(f, t, 12, 7, 5, 4)
+        elif kind == "dire_wolf":
+            t.disc(f, f[2] / 2, 22, 9, alt, ry=6), eyes(f, t, 9, 6, 5, 3)
+        elif kind == "iron_boar": eyes(f, t, 10, 6, 5, 7)
+        elif kind == "ogre":
+            t.disc(f, f[2] / 2, 30, 14, alt, ry=8), eyes(f, t, 14, 8, 6, 3)
+        elif kind == "mandragora":
+            eyes(f, t, 12, 8, 8, 2, brow=False)
+            t.at(f, f[2] // 2 - 6, 23, 12, 5, INK)
+            for x in range(f[2] // 2 - 5, f[2] // 2 + 5, 4): t.at(f, x, 23, 2, 2, BONE)
+        elif kind in ("giant_scorpion", "crystal_beetle"):
+            for s in (-1, 1):
+                for i, (dx, w) in enumerate(((3, 5), (10, 3))): t.at(f, f[2] // 2 + (dx if s > 0 else -dx - w), 4 + i, w + 1, w + 1, INK), t.at(f, f[2] // 2 + (dx if s > 0 else -dx - w), 4 + i, w, w, q["eye"]), t.at(f, f[2] // 2 + (dx if s > 0 else -dx - w), 4 + i, 2, 2, (255, 255, 240))
+        elif kind == "reef_crab":
+            t.at(f, 6, 7, f[2] - 12, 4, INK)
+            for x in range(7, f[2] - 8, 4): t.at(f, x, 7, 2, 2, BONE)
+        elif kind == "horned_toad": t.at(f, f[2] // 2 - 6, 6, 3, 3, INK), t.at(f, f[2] // 2 + 3, 6, 3, 3, INK)
         else:
             for k in ("right", "left"):                                                                              # a beast's eyes sit on the sides
                 g = fs[k]
@@ -320,10 +446,13 @@ def painters(kind, q):
             if kind == "lizardman": eyes(f, t, 8, 5, 4, 4)
 
     def snout(t, b):
-        fs = (furry if kind in ("goblin", "weretiger", "sand_beast") else scaly)(alt if kind in ("goblin", "weretiger", "sand_beast") else main)(t, b)
+        hairy = kind in ("goblin", "weretiger", "sand_beast", "dire_wolf", "iron_boar")
+        fs = (furry if hairy else scaly)(alt if hairy else main)(t, b)
         f = fs["front"]
         m = f[2] // 2
-        if kind in ("goblin", "weretiger"): t.at(f, m - 3, 0, 6, 4, mark), t.at(f, m, 4, 1, 4, INK), t.line(f, m - 6, 8, m, 7, INK), t.line(f, m, 7, m + 6, 8, INK), t.at(f, m - 4, 8, 2, 3, BONE), t.at(f, m + 2, 8, 2, 3, BONE)
+        if kind == "iron_boar": t.at(f, 2, 2, f[2] - 4, f[3] - 6, (226, 150, 146), 3), t.at(f, m - 6, 5, 4, 6, INK), t.at(f, m + 2, 5, 4, 6, INK)
+        elif kind == "dire_wolf": t.at(f, m - 3, 0, 6, 4, INK), t.line(f, m, 4, m, 8, INK)
+        elif kind in ("goblin", "weretiger"): t.at(f, m - 3, 0, 6, 4, mark), t.at(f, m, 4, 1, 4, INK), t.line(f, m - 6, 8, m, 7, INK), t.line(f, m, 7, m + 6, 8, INK), t.at(f, m - 4, 8, 2, 3, BONE), t.at(f, m + 2, 8, 2, 3, BONE)
         elif kind == "sand_beast":
             t.at(f, m - 6, 3, 4, 3, INK), t.at(f, m + 2, 3, 4, 3, INK), t.at(f, 3, 9, f[2] - 6, 6, (74, 26, 28))
             for x in range(4, f[2] - 5, 5): t.at(f, x, 9, 3, 3, BONE), t.at(f, x + 1, 13, 3, 2, BONE)
@@ -439,13 +568,44 @@ def painters(kind, q):
         for k in SIDES:
             for x in range(2, fs[k][2], 4): t.at(fs[k], x, 1, 1, 99, (92, 60, 38))
 
+    def eyeball(t, b):
+        fs = t.box(b, main, 3)
+        for k in SIDES if kind == "reef_crab" else ("front", "right", "left"):
+            f = fs[k]
+            x, y = f[2] / 2, f[3] / 2
+            t.disc(f, x, y, min(x, y) - .5, INK), t.disc(f, x, y, min(x, y) - 1.5, (252, 246, 230) if kind == "reef_crab" else q["eye"]), t.at(f, int(x) - 1, int(y - min(x, y) * .6), 3, int(min(x, y) * 1.2), INK), t.at(f, int(x) - 3, int(y) - 3, 2, 2, (255, 255, 250))
+
+    def petal(t, b):
+        fs = t.box(b, alt, 4)
+        for k in ("top", "bottom"):
+            f = fs[k]
+            for y in range(f[3]): t.at(f, 0, y, f[2], 1, shade(alt, .72 + .5 * (y / f[3] if k == "top" else 1 - y / f[3])))
+            t.line(f, f[2] // 2, 0, f[2] // 2, f[3], shade(alt, .66), 2)
+            for x in range(f[2]):
+                n = int(abs(x - f[2] / 2) ** 2 / f[2] * 1.9)
+                t.hole(f, x, f[3] - n if k == "top" else 0, 1, n)
+
+    def leaf(t, b):
+        c = q.get("leaf", mark)
+        fs = t.box(b, c, 4)
+        for f in fs.values():
+            for x in range(2, f[2], 5): t.line(f, x, 0, x + 3, f[3], shade(c, .66)), t.line(f, x + 1, 0, x + 4, f[3], shade(c, 1.25))
+
+    def bark(t, b):
+        fs = t.box(b, main, 5)
+        for k in SIDES:
+            f = fs[k]
+            for x in range(1, f[2], 4): t.line(f, x, 0, x + (x * 3) % 3 - 1, f[3], shade(main, .62)), t.at(f, x + 1, (x * 5) % max(1, f[3] - 5), 1, 5, shade(main, 1.3))
+            if f[2] > 10: t.disc(f, f[2] * .65, f[3] * .5, 2.4, shade(main, .5))
+
     fur = furry(main, {"goblin": "dots", "weretiger": "rings"}.get(kind))
     spine = q.get("spine", mark)
     return dict(face=face, muzzle=snout, snout=snout, jaw=jaw, teeth=teeth, tuft=furry(alt), ear=ear, horn=plain(HORN, 5), fur=fur, pants=rag, rag=rag, cloth=rag, collar=collar, paw=digits(alt), wood=wood, bone=plain(BONE),
                 plate=plain(shade(mark, 1.25), 6), mane=furry(q.get("mane", (226, 212, 176))), scales=scaly(main), chest=chest, belt=belt, claw=digits(shade(main, .8)), steel=steel, hoof=hoof, shag=furry(mark), belly=belly,
                 hide=(furry if kind == "sand_beast" else scaly)(main if kind == "sand_beast" else alt), fist=rocky(mark) if kind == "golem" else digits(shade(main, .75)), shell=shell, dome=dome, hull=scaly(main, alt), rock=rocky(main),
                 moss=furry(alt), gem=gem, feather=feathers(main), plume=feathers(q.get("plume", mark)), crest=feathers(alt), skin=plain(q.get("skin", alt)), ruff=feathers(alt), vane=vane, talon=digits((70, 64, 74) if kind == "wyvern" and spine[0] < 90 else (232, 206, 130) if kind == "harpy" else (232, 232, 226)),
-                spine=plain(spine, 4), web=web, fin=fin)
+                spine=plain(spine, 4), web=web, fin=fin, eyeball=eyeball, wart=plain(alt if kind != "horned_toad" else shade(main, 1.35), 5), petal=petal, leaf=leaf, bark=bark, root=bark, bud=plain((250, 214, 96), 6), snout2=plain(alt, 5), hide2=plain(main, 7),
+                strap=rag)
 
 
 # ---------------------------------------------------------------- what they leave behind: (item, least, most, chance when a player did it, 1 = always)
@@ -463,6 +623,14 @@ LOOT = {
     "golem": [("cobblestone", 2, 6, 1), ("lacrima_shard", 1, 3, .6), ("raw_iron", 1, 3, .6), ("amethyst_shard", 1, 3, .4), ("diamond", 1, 1, .04)],
     "harpy": [("feather", 1, 4, 1), ("chicken", 0, 2, 1), ("egg", 0, 1, 1), ("wind_charge", 1, 2, .3)],
     "wyvern": [("leather", 2, 5, 1), ("beef", 1, 4, 1), ("bone", 1, 3, 1), ("phantom_membrane", 1, 2, .5), ("lacrima_shard", 1, 2, .3)],
+    "dire_wolf": [("leather", 0, 2, 1), ("bone", 0, 2, 1), ("mutton", 0, 2, 1), ("lacrima_shard", 1, 1, .08)],
+    "giant_scorpion": [("string", 0, 3, 1), ("spider_eye", 1, 2, 1), ("gold_nugget", 1, 5, .5), ("lacrima_shard", 1, 1, .15)],
+    "horned_toad": [("slime_ball", 1, 3, 1), ("leather", 0, 2, 1), ("lily_pad", 1, 2, .4)],
+    "reef_crab": [("cod", 1, 3, 1), ("prismarine_shard", 1, 3, 1), ("nautilus_shell", 1, 1, .12), ("lacrima_shard", 1, 2, .2)],
+    "mandragora": [("stick", 0, 3, 1), ("bone_meal", 1, 4, 1), ("glow_berries", 1, 4, .6), ("golden_carrot", 1, 1, .12)],
+    "iron_boar": [("porkchop", 2, 5, 1), ("leather", 1, 3, 1), ("iron_nugget", 2, 7, .6)],
+    "crystal_beetle": [("amethyst_shard", 1, 4, 1), ("lacrima_shard", 1, 3, .5), ("glowstone_dust", 0, 3, 1)],
+    "ogre": [("beef", 2, 5, 1), ("bone", 2, 4, 1), ("emerald", 1, 3, .6), ("lacrima_shard", 1, 3, .4), ("treasure_map", 1, 1, .06)],
     "sea_serpent": [("cod", 1, 4, 1), ("salmon", 0, 3, 1), ("prismarine_crystals", 1, 3, .5), ("lacrima_shard", 1, 2, .3), ("nautilus_shell", 1, 1, .1)],
 }
 
@@ -489,7 +657,15 @@ SHAPES = {"goblin": (goblin, "A goblin: a big round head on a small spotted body
           "golem": (golem, "A golem: boulders held together by a glowing core; mossy, or grown over with crystals."),
           "harpy": (harpy, "A harpy: feathered, with wings for arms and talons for feet."),
           "sea_serpent": (sea_serpent, "A sea serpent: a finned head and a long body of five coils."),
-          "wyvern": (wyvern, "A Wyvern: jointed torn wings, spikes down the spine and a broken collar.")}
+          "wyvern": (wyvern, "A Wyvern: jointed torn wings, spikes down the spine and a broken collar."),
+          "dire_wolf": (dire_wolf, "A dire wolf: a great maned wolf of the snow, the ash or the night."),
+          "giant_scorpion": (giant_scorpion, "A giant scorpion: plated, with two great claws and the sting held over its back."),
+          "horned_toad": (horned_toad, "A horned toad as big as a cart, all mouth, with a horn over each eye."),
+          "reef_crab": (reef_crab, "A reef crab: a broad shell with crystals grown on it and claws like doors."),
+          "mandragora": (mandragora, "A mandragora: a root that walks, with a face and a flower on its head."),
+          "iron_boar": (iron_boar, "An iron boar: a bristled boar with plates over its shoulders and curled tusks."),
+          "crystal_beetle": (crystal_beetle, "A crystal beetle: a horned beetle with lacrima growing out of its back."),
+          "ogre": (ogre, "An ogre: a pot-bellied giant with tusks and a banded club.")}
 #: What each coat leaves off (BeastRenderers hides the same parts).
 HIDDEN = {"goblin": {"field": {"horns"}}, "lizardman": {"spiked": {"croc"}, "crocodile": {"visor", "spikes"}}, "rollidillo": {None: {"ball"}},
           "golem": {"stone": {"crown", "gems"}, "lacrima": {"sprout", "moss"}, "ash": {"sprout", "moss"}, "frost": {"sprout", "moss"}}}
@@ -515,7 +691,8 @@ def main():
         import preview
         from PIL import Image
         W, views = 420, ((0.35, -0.25), (0.8, -0.25), (2.5, -0.3))
-        looks = [(k, c) for k in COATS for c in COATS[k]]
+        only = sys.argv[sys.argv.index("--preview") + 1:]                                                         # some kinds, or all
+        looks = [(k, c) for k in only or COATS for c in COATS[k]]
         cols = 3
         img = Image.new("RGB", (W * 3 * cols, W * -(-len(looks) // cols)))
         for n, (kind, coat) in enumerate(looks):

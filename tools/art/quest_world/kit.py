@@ -40,6 +40,7 @@ class Site:
     def __init__(self, name, title, half, top, seed=1, depth=None):
         self.name, self.title = name, title
         hx, hz = half if isinstance(half, tuple) else (half, half)
+        self.lit = False                                             # whether light() has run
         self.hx, self.hz, self.y0, self.top = hx, hz, SEABED if depth is None else depth, top
         self.a = np.zeros((top - self.y0 + 1, 2 * hz + 1, 2 * hx + 1), np.uint8)
         self.pal = ["", "minecraft:air"]
@@ -731,6 +732,7 @@ class Site:
         return n
 
     def save(self, folder):
+        if not self.lit: self.light()
         off, cut = self.data()
         root = {"size": [cut.shape[2], cut.shape[0], cut.shape[1]], "origin": off, "palette": self.pal, "blocks": cut.tobytes()}
         (folder / f"{self.name}.nbt").write_bytes(gzip.compress(b"\x0a\0\0" + nbt(root)[1], 9, mtime=0))

@@ -103,6 +103,7 @@ public final class Quests {
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
         FindChests.init();
+        Waysides.init();
         WildLords.init();
         TownLife.init();
         Arena.init();

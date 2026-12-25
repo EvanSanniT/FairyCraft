@@ -5,6 +5,8 @@ import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
 import com.arcaneguilds.world.edolas.lacrima.MagicReserves;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,12 +16,15 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -32,6 +37,8 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -270,13 +277,17 @@ public class LacrimaVehicle extends Entity {
         double target = !powered ? 0 : forward > 0 ? top : forward < 0 ? -top * FuelMath.REVERSE : 0;
         if (medium == VehicleFrame.Medium.WATER && wet <= 0) target = Mth.clamp(target, -0.04, 0.06);
         if (medium == VehicleFrame.Medium.LAND && wet > 0.4) target *= 0.3;
+        if (medium == VehicleFrame.Medium.DEEP) target = wet <= 0 ? Mth.clamp(target, -0.04, 0.06) : target * 0.8;
+        boolean slick = medium == VehicleFrame.Medium.GLIDE && onSlick();
+        if (medium == VehicleFrame.Medium.GLIDE)
+            target = wet > 0.4 ? target * 0.3 : slick ? Math.min(GLIDE_CAP, target * GLIDE_FAST) : onGround() ? target * GLIDE_SLOW : Math.max(target * GLIDE_SLOW, speed);
         double accel = medium == VehicleFrame.Medium.AIR ? 0.015 : 0.02;
         if (powered && forward != 0) speed += Mth.clamp(target - speed, -accel * 2, accel);
-        else speed *= medium == VehicleFrame.Medium.LAND ? (onGround() ? 0.9 : 0.99) : 0.95;
+        else speed *= medium == VehicleFrame.Medium.LAND ? (onGround() ? 0.9 : 0.99) : slick || medium == VehicleFrame.Medium.GLIDE && !onGround() ? 0.985 : 0.95;
         if (Math.abs(speed) < 0.01) speed = 0;
 
         // Steering: land vehicles need to be rolling to turn; boats and skiffs can turn in place a little.
-        float grip = medium == VehicleFrame.Medium.LAND ? (float) Math.min(1, Math.abs(speed) / 0.12) : 0.35f + (float) Math.min(0.65, Math.abs(speed) / 0.2);
+        float grip = medium == VehicleFrame.Medium.LAND || medium == VehicleFrame.Medium.GLIDE ? (float) Math.min(1, Math.abs(speed) / 0.12) : 0.35f + (float) Math.min(0.65, Math.abs(speed) / 0.2);
         deltaYaw = -strafe * frame.turnRate * grip * (speed < 0 ? -1 : 1);
         setYRot(getYRot() + deltaYaw);
 
@@ -288,6 +299,15 @@ public class LacrimaVehicle extends Entity {
             case AIR -> vy = powered
                     ? -Math.sin(Math.toRadians(Mth.clamp(pitch, -45, 45))) * Math.abs(speed) * 0.9
                     : (onGround() ? 0 : -0.06);  // dry tank: a slow glide down
+            case DEEP -> {
+                // Level with the water it floats with its dome out; below, it holds its depth. Empty or dry, it comes up.
+                boolean under = wet > getBbHeight() * 0.75;
+                double steer = powered && isVehicle() ? -Math.sin(Math.toRadians(Mth.clamp(pitch, -60, 60))) * Math.abs(speed) : under ? 0.08 : 0;
+                if (wet <= 0) vy = (vy - 0.08) * 0.98;
+                else if (steer < -0.04 || under) vy = vy * 0.5 + (Math.abs(steer) < 0.04 ? 0 : steer) * 0.5;
+                else vy = vy * 0.6 + (wet - getBbHeight() * 0.6) * 0.12;
+            }
+            case GLIDE -> vy = onGround() ? 0 : Math.max(-0.35, (vy - 0.04) * 0.98);
         }
         float yaw = getYRot() * Mth.DEG_TO_RAD;
         var motion = new Vec3(-Mth.sin(yaw) * speed, vy, Mth.cos(yaw) * speed);
@@ -296,15 +316,47 @@ public class LacrimaVehicle extends Entity {
         if (horizontalCollision) speed *= 0.5;
     }
 
+    /** What the Dune Glider makes of its engine: on sand, snow and ice, and on any other ground; and its best speed. */
+    static final double GLIDE_FAST = 1.7, GLIDE_SLOW = 0.7, GLIDE_CAP = 1.1;
+
+    /** On sand, snow or ice, with or without a thin layer of snow on top. */
+    private boolean onSlick() {
+        if (!onGround()) return false;
+        var in = level().getBlockState(BlockPos.containing(getX(), getY() + 0.05, getZ()));
+        var under = level().getBlockState(BlockPos.containing(getX(), getY() - 0.2, getZ()));
+        return slick(in) || slick(under);
+    }
+
+    private static boolean slick(BlockState state) {
+        return state.is(BlockTags.SAND) || state.is(BlockTags.SNOW) || state.is(BlockTags.ICE)
+                || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE);
+    }
+
+    /** Below the surface the submarine's riders breathe and see as if a conduit were near. */
+    private void airForRiders() {
+        if (frame.medium != VehicleFrame.Medium.DEEP || tickCount % 20 != 0 || getFluidHeight(FluidTags.WATER) <= 0) return;
+        for (Entity e : getPassengers())
+            if (e instanceof LivingEntity rider) rider.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 60, 0, true, false, true));
+    }
+
+    /** Whoever leaves the Party Airship in mid-air floats down. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (frame == VehicleFrame.PARTY_AIRSHIP && !level().isClientSide && !onGround() && passenger instanceof Player rider && rider.isAlive())
+            rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0, true, false, true));
+    }
+
     private void serverTick() {
         Vec3 pos = position();
+        airForRiders();
         var driver = getControllingPassenger();
         long now = level().getGameTime();
         if (driver != lastDriver) boostUntil = 0;
         boolean boost = driver != null && now < boostUntil && powered();
         entityData.set(BOOSTING, boost);
         if (lastPos != null && driver != null && driver == lastDriver) {
-            double d = frame.medium == VehicleFrame.Medium.AIR ? pos.distanceTo(lastPos)
+            double d = frame.medium == VehicleFrame.Medium.AIR || frame.medium == VehicleFrame.Medium.DEEP ? pos.distanceTo(lastPos)
                     : Math.sqrt(Mth.square(pos.x - lastPos.x) + Mth.square(pos.z - lastPos.z));
             EngineTier tier = engineTier();
             if (tier != null) {
@@ -408,6 +460,33 @@ public class LacrimaVehicle extends Entity {
                     lvl.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, -0.02, 0);
                 }
             }
+            case PARTY_AIRSHIP -> {
+                if (moved > 0.1 && r.nextInt(2) == 0)
+                    for (int side = -1; side <= 1; side += 2) {
+                        Vec3 at = local(side * 33, 12, 8);
+                        lvl.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, 0, 0, 0);
+                    }
+                if (r.nextInt(6) == 0) {
+                    Vec3 at = local(0, 5, 48);
+                    lvl.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, -0.02, 0);
+                }
+            }
+            case SUBMARINE -> {
+                if (!isInWater()) return;
+                for (int i = 0; i < (moved > 0.08 ? 3 : r.nextInt(8) == 0 ? 1 : 0); i++) {
+                    Vec3 at = local((r.nextDouble() - 0.5) * 10, 13 + r.nextDouble() * 4, 38);
+                    lvl.addParticle(ParticleTypes.BUBBLE, at.x, at.y, at.z, 0, 0.04, 0);
+                }
+            }
+            case DUNE_GLIDER -> {
+                if (moved > 0.15 && onGround())
+                    for (int side = -1; side <= 1; side += 2) {
+                        Vec3 at = local(side * 8.25, 23.5, 20);
+                        var under = lvl.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
+                        if (!under.isAir()) lvl.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y, at.z, 0, 0.12, 0);
+                        if (moved > 0.5) lvl.addParticle(under.is(BlockTags.SAND) ? ParticleTypes.WHITE_SMOKE : ParticleTypes.SNOWFLAKE, at.x, at.y + 0.1, at.z, 0, 0.05, 0);
+                    }
+            }
             case SKY_SKIFF -> {
                 if (moved > 0.12 && r.nextInt(2) == 0)
                     for (int side = -1; side <= 1; side += 2) {
@@ -429,6 +508,8 @@ public class LacrimaVehicle extends Entity {
         return switch (frame) {
             case SKY_SKIFF -> box.inflate(1.5, 0, 1.5).expandTowards(0, 3.4, 0);
             case ROYAL_AIRSHIP -> box.inflate(2.0, 0, 2.5).expandTowards(0, 5.2, 0);
+            case PARTY_AIRSHIP -> box.inflate(2.0, 0, 2.5).expandTowards(0, 4.6, 0);
+            case SUBMARINE, DUNE_GLIDER -> box.inflate(1.5, 1, 1.5);
             default -> box.inflate(0.75, 0.5, 0.75);
         };
     }
@@ -631,8 +712,8 @@ public class LacrimaVehicle extends Entity {
     @Override
     public float maxUpStep() {
         return switch (frame.medium) {
-            case LAND -> 1.0f;
-            case WATER -> 0f;
+            case LAND, GLIDE -> 1.0f;
+            case WATER, DEEP -> 0f;
             case AIR -> 0.6f;
         };
     }

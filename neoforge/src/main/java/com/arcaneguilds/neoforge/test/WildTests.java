@@ -123,6 +123,46 @@ public class WildTests {
         beast(h, WildBeast.Kind.ROLLIDILLO, 11);
     }
 
+    @GameTest(template = "empty", batch = "wild_beasts_more", timeoutTicks = 600)
+    public static void aDireWolfPounces(GameTestHelper h) {
+        beast(h, WildBeast.Kind.DIRE_WOLF, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_more", timeoutTicks = 600)
+    public static void aGiantScorpionStings(GameTestHelper h) {
+        beast(h, WildBeast.Kind.GIANT_SCORPION, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_more", timeoutTicks = 600)
+    public static void aHornedToadLeaps(GameTestHelper h) {
+        beast(h, WildBeast.Kind.HORNED_TOAD, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_more", timeoutTicks = 600)
+    public static void aReefCrabSlams(GameTestHelper h) {
+        beast(h, WildBeast.Kind.REEF_CRAB, 8);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_last", timeoutTicks = 600)
+    public static void aMandragoraCallsUpRoots(GameTestHelper h) {
+        beast(h, WildBeast.Kind.MANDRAGORA, 9);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_last", timeoutTicks = 600)
+    public static void anIronBoarCharges(GameTestHelper h) {
+        beast(h, WildBeast.Kind.IRON_BOAR, 11);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_last", timeoutTicks = 600)
+    public static void aCrystalBeetleCharges(GameTestHelper h) {
+        beast(h, WildBeast.Kind.CRYSTAL_BEETLE, 11);
+    }
+
+    @GameTest(template = "empty", batch = "wild_beasts_last", timeoutTicks = 600)
+    public static void anOgreSwingsItsClub(GameTestHelper h) {
+        beast(h, WildBeast.Kind.OGRE, 8);
+    }
+
     @GameTest(template = "empty", batch = "wild_beasts_big", timeoutTicks = 600)
     public static void aDoscadonRams(GameTestHelper h) {
         beast(h, WildBeast.Kind.DOSCADON, 11);
@@ -344,7 +384,7 @@ public class WildTests {
             h.assertTrue(QuestWorld.inFiore(level, out), "a province lies in Fiore");
             h.assertTrue(WildLands.province(level, out, 0), "and counts as new land");
             h.assertTrue(QuestWorld.inFiore(level, new BlockPos(0, 100, 600)), "so does the country round the city");
-            h.assertTrue(!QuestWorld.inFiore(level, new BlockPos(3100, 100, 0)), "the wilds begin beyond the provinces");
+            h.assertTrue(!QuestWorld.inFiore(level, new BlockPos(4700, 100, 0)), "the wilds begin beyond the provinces");
         } finally {
             QuestWorld.hub(false);
         }

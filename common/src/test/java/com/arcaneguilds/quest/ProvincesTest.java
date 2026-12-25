@@ -33,6 +33,18 @@ class ProvincesTest {
     }
 
     @Test
+    void theMarchesRepeatTheCountriesBesideOtherNeighbours() {
+        for (int i = 0; i < Provinces.MARCHES.length; i++) {
+            var p = Provinces.MARCHES[i];
+            double far = Math.hypot(p.x(), p.z());
+            assertTrue(far > 3000 && far < Provinces.OUTER - 400, p.biome() + " lies in the outer ring");
+            assertSame(p, Provinces.at(p.x() + 150, p.z() - 150));
+            assertTrue(Provinces.top(p.x(), p.z(), OPEN_SEA, 0, .6, FAR) > 64, p.biome() + " would rise from the sea");
+            assertNotEquals(p.biome(), Provinces.MARCHES[(i + 1) % Provinces.MARCHES.length].biome());
+        }
+    }
+
+    @Test
     void newLandStaysAwayFromOldLandAndFromTheSouthernSea() {
         assertEquals(0, Provinces.top(2350, -300, OPEN_SEA, 0, 0, 0), "nothing rises against older land");
         assertTrue(Provinces.top(2350, -300, OPEN_SEA, 0, 0, 40) < 63, "the ground sinks below the water before it reaches older land");

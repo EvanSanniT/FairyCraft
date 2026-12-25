@@ -29,8 +29,9 @@ public final class QuestSite {
     static final List<String> REALM_SPOTS = List.of("spirit_gate_plaza", "spirit_king_hall", "spirit_world_training_ground",
             QuestPlaces.NPC + "spirit_world_herald", "edolas_royal_city", "edolas_forest_hideout");
 
-    /** A landmark's entry in {@code quest_world/sites.json}. Offsets are from its middle, y 0 being the sea's surface. */
-    record Site(String name, String title, int[] size, int[] origin, Map<String, int[]> places, Map<String, int[]> people) {
+    /** A landmark's entry in {@code quest_world/sites.json}. Offsets are from its middle, y 0 being the sea's surface.
+     * {@code revision}: goes up when it was built anew, so the next setup replaces the one that stands. */
+    record Site(String name, String title, int[] size, int[] origin, Map<String, int[]> places, Map<String, int[]> people, int revision) {
         /** Low and high corner, both included: x, y, z, x, y, z. */
         int[] box() {
             return new int[]{origin[0], origin[1], origin[2],
@@ -60,7 +61,8 @@ public final class QuestSite {
         json.entrySet().forEach(e -> {
             var o = e.getValue().getAsJsonObject();
             out.put(e.getKey(), new Site(e.getKey(), o.get("title").getAsString(), ints(o.getAsJsonArray("size")),
-                    ints(o.getAsJsonArray("origin")), spots(o, "places"), spots(o, "people")));
+                    ints(o.getAsJsonArray("origin")), spots(o, "places"), spots(o, "people"),
+                    o.has("revision") ? o.get("revision").getAsInt() : 0));
         });
         return out;
     }

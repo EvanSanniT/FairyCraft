@@ -275,6 +275,9 @@ public final class ClientEvents {
                 com.arcaneguilds.core.registry.ModRegistry.TOWNSPERSON,
                 com.arcaneguilds.quest.client.TownspersonRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.WAYFARER,
+                com.arcaneguilds.quest.client.TownspersonRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.STORY_WARP,
                 com.arcaneguilds.quest.client.StoryWarpRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
