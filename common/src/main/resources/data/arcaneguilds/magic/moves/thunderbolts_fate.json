@@ -1,5 +1,5 @@
 {
-  "title": "Thunderbolt\u2019s Fate",
+  "title": "Thunderbolt’s Fate",
   "school": "arcaneguilds:card_magic",
   "slot": 2,
   "role": "aoe",
@@ -14,12 +14,14 @@
   "range": 18,
   "radius": 1.1,
   "max_targets": 6,
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "behavior": {
     "type": "arcaneguilds:burst",
     "aimed_lane_spot": true,
     "lock_width": 1.1,
-    "area_radius": 2.6
+    "area_radius": 2.6,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:thunderbolts_fate",
@@ -29,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona"
-  }
+  },
+  "form": "arcaneguilds:card_spark"
 }

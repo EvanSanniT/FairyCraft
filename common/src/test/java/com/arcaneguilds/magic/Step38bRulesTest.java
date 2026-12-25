@@ -51,12 +51,15 @@ class Step38bRulesTest {
         }
     }
 
-    /** Holder items: every spell of the magic sits on an item, so the items hold more. Two Uncommon guns hold a 4th. */
+    /** Holder items: every spell of the magic sits on an item, so the items hold more. A few differ from their rarity: Heaven's
+     * Wheel Armor keeps all five of its own spells, and the elemental armours have three. */
     static int linkedSpells(ArsenalEntry entry) {
+        String id = entry.id().substring(entry.id().indexOf(':') + 1);
         return switch (entry.rarity()) {
             case COMMON -> 3;
-            case UNCOMMON -> List.of("arcaneguilds:gun_alzack_revolvers", "arcaneguilds:gun_hunter_rifle").contains(entry.id()) ? 4 : 3;
-            case RARE, EPIC -> 4;
+            case UNCOMMON -> List.of("gun_alzack_revolvers", "gun_hunter_rifle", "card_squall", "card_rain").contains(id) ? 4 : 3;
+            case RARE -> id.equals("armor_heavens_wheel") ? 5 : id.startsWith("armor_") ? 3 : 4;
+            case EPIC -> 4;
             case LEGENDARY -> 5;
         };
     }

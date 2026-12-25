@@ -21,7 +21,9 @@
     "self_effects": "speed:65:0",
     "scroll_chest": "deep_chest",
     "step412": true,
-    "ladder_rank": "S"
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "seal": "sword_magic",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:weapon_iron_crusher"
 }

@@ -60,7 +60,7 @@ public final class CelestialRequipTests {
         var target = h.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 2, 5));
         target.setNoGravity(true);
         mage.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
-        var spell = MagicKits.def("arcaneguilds:armor_black_wing_moon_flash");
+        var spell = MagicKits.def("arcaneguilds:black_wing_moon_flash");
         Casting.castPoolForTest(mage, spell);
         h.assertTrue("arcaneguilds:armor_black_wing".equals(Armour.look(mage)),
                 "Casting Black Wing spell flashes Black Wing on: " + Armour.look(mage));

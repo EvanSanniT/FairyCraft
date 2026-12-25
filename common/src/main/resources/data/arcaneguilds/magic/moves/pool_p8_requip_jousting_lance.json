@@ -8,7 +8,10 @@
     "rush_speed": 1.4,
     "scroll_chest": "common_chest",
     "type": "arcaneguilds:dash",
-    "technique": "stride"
+    "technique": "stride",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -18,7 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "slot": 1,
   "cost": 8,
   "damage": 15,
@@ -31,5 +33,6 @@
   "role": "single_target",
   "range": 14,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_piercing"
 }

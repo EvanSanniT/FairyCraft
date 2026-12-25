@@ -155,7 +155,7 @@
       "arcaneguilds:sky_dragon_slayer": 1.064,
       "arcaneguilds:sky_god_slayer": 1.095,
       "arcaneguilds:solid_script": 1.194,
-      "arcaneguilds:sword_magic": 1.03,
+      "arcaneguilds:sword_magic": 1.06,
       "arcaneguilds:teleport": 1.19,
       "arcaneguilds:titan": 0.831,
       "arcaneguilds:water": 1.17,
@@ -414,7 +414,7 @@
       "arcaneguilds:water": 0.973,
       "arcaneguilds:white_dragon_slayer": 0.981,
       "arcaneguilds:wind": 1.001,
-      "arcaneguilds:sword_magic": 1.016
+      "arcaneguilds:sword_magic": 1.055
     },
     "pvp_dials_high_level_prestige": {
       "arcaneguilds:animal_soul": 1.011,
@@ -448,7 +448,7 @@
       "arcaneguilds:sky_dragon_slayer": 1.003,
       "arcaneguilds:sky_god_slayer": 0.959,
       "arcaneguilds:solid_script": 1.033,
-      "arcaneguilds:sword_magic": 0.957,
+      "arcaneguilds:sword_magic": 0.985,
       "arcaneguilds:teleport": 1.011,
       "arcaneguilds:titan": 1.047,
       "arcaneguilds:water": 1.027,

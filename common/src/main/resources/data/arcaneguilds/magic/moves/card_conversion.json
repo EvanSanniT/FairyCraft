@@ -21,7 +21,8 @@
     "self_effects": "speed:60:1",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.32
+    "damage_reduction": 0.32,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_conversion",

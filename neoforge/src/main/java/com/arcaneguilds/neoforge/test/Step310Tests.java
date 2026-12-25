@@ -105,34 +105,38 @@ public class Step310Tests {
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void requipCommonAndUncommonItems(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.SWORD_MAGIC,
-                "arcaneguilds:armor_heart_kreuz", "arcaneguilds:heart_kreuz_cross_cut",
-                "arcaneguilds:armor_seduction", "arcaneguilds:seduction_sonic_slash", "arcaneguilds:seduction_swift_step");
+        itemsCarryEverySpell(h, School.SWORD_MAGIC, "arcaneguilds:armor_heart_kreuz", "arcaneguilds:heart_kreuz_cross_cut",
+                "arcaneguilds:weapon_knight_halberd", "arcaneguilds:knight_halberd_cleave", "arcaneguilds:armor_seduction");
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void gunsCommonAndUncommonItems(GameTestHelper h) {
-        // Holder items: every gun spell sits on a gun, so empty hands hold no bar at all.
-        String iron = "arcaneguilds:gun_iron_pistol", brass = "arcaneguilds:gun_brass_revolver", spark = "arcaneguilds:gun_spark_revolver";
-        var p = mage(h, School.GUNS_MAGIC, 63, 0);
+        itemsCarryEverySpell(h, School.GUNS_MAGIC, "arcaneguilds:gun_iron_pistol", "arcaneguilds:homing_shot",
+                "arcaneguilds:gun_brass_revolver", "arcaneguilds:tornado_shot", "arcaneguilds:gun_spark_revolver");
+    }
+
+    /** Holder items: every spell sits on an item, so empty hands hold no bar and the bar changes with the item in hand. */
+    private static void itemsCarryEverySpell(GameTestHelper h, School school, String first, String firstSpell,
+                                             String second, String secondSpell, String found) {
+        var p = mage(h, school, 63, 0);
         var d = PlayerStore.INSTANCE.magic(p);
-        h.assertTrue(d.collection().arsenal().containsAll(java.util.List.of(iron, brass)), "A gun mage starts with two guns");
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, spark), "Grant Uncommon " + spark);
+        h.assertTrue(d.collection().arsenal().equals(java.util.List.of(first, second)), "A new mage starts with two items");
+        h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, found), "Grant " + found);
         h.assertTrue(Casting.slotDef(p, d, 1) == null, "Empty hands cast nothing");
         var target = spawnTarget(h, p);
         float hp = target.getHealth();
         Casting.input(p, "start1");
-        h.assertTrue(Casting.drawnItem(p).equals(iron), "The cast key draws the first gun");
-        h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:homing_shot"), "Its first spell is on slot 1");
+        h.assertTrue(Casting.drawnItem(p).equals(first), "The cast key draws the first item");
+        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(firstSpell), "Its first spell is on slot 1");
         Casting.input(p, "start1");
-        h.runAfterDelay(castWait("arcaneguilds:homing_shot"), () -> {
-            h.assertTrue(target.getHealth() < hp, "The first gun's spell hit");
+        h.runAfterDelay(castWait(firstSpell), () -> {
+            h.assertTrue(target.getHealth() < hp, firstSpell + " hit");
             Casting.input(p, "item");
-            h.assertTrue(Casting.drawnItem(p).equals(brass), "Next gun");
-            h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:tornado_shot"), "The bar changes with the gun");
+            h.assertTrue(Casting.drawnItem(p).equals(second), "Next item");
+            h.assertTrue(Casting.slotDef(p, d, 1).id().equals(secondSpell), "The bar changes with the item");
             h.runAfterDelay(20, () -> {
                 Casting.input(p, "item");
-                h.assertTrue(Casting.drawnItem(p).equals(spark), "The new gun was carried along");
+                h.assertTrue(Casting.drawnItem(p).equals(found), "The new item was carried along");
                 Casting.clear(p);
                 h.succeed();
             });
@@ -141,9 +145,8 @@ public class Step310Tests {
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void cardsCommonAndUncommonItems(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.CARD_MAGIC,
-                "arcaneguilds:card_ember", "arcaneguilds:card_ember_flick",
-                "arcaneguilds:card_cinder", "arcaneguilds:card_cinder_burst", "arcaneguilds:card_flare_deal");
+        itemsCarryEverySpell(h, School.CARD_MAGIC, "arcaneguilds:card_ember", "arcaneguilds:explosion_cards",
+                "arcaneguilds:card_spark", "arcaneguilds:thunderbolts_fate", "arcaneguilds:card_cinder");
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)

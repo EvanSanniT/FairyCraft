@@ -72,6 +72,7 @@ public class Step23Tests {
     @GameTest(template = "empty", batch = "step23", timeoutTicks = 120)
     public static void clashWinAndBreakFreeGiveXp(GameTestHelper h) {
         var strong = mage(h, School.CARD_MAGIC, 1, 1);
+        com.arcaneguilds.magic.SpellPlaytest.equipFocus(strong, com.arcaneguilds.magic.MagicKits.def("arcaneguilds:explosion_cards"));
         var weak = mage(h, School.LIGHTNING, 1, 6);
         var water = mage(h, School.WATER, 3, 1);
         var trapped = mage(h, School.FIRE, 3, 5);

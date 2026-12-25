@@ -22,7 +22,8 @@
     "self_effects": "absorption:100:1",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.14
+    "damage_reduction": 0.14,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_wish_card",

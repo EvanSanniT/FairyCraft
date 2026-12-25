@@ -20,7 +20,10 @@
     "area_radius": 2.6,
     "vertical_push": 0.8,
     "fx_height": 6.0,
-    "duration_ticks": 18
+    "duration_ticks": 18,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:random_throwing",
@@ -32,5 +35,5 @@
     "character": "Cana Alberona",
     "canon": true
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_mist"
 }

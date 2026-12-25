@@ -9,7 +9,10 @@
     "scroll_chest": "deep_chest",
     "self_effects": "speed:25:0",
     "type": "arcaneguilds:aura",
-    "technique": "catch_shot"
+    "technique": "catch_shot",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "sword_magic",
@@ -19,7 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "slot": 2,
   "cost": 6,
   "damage": 0,
@@ -32,5 +34,6 @@
   "role": "defensive",
   "range": 0,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:clothing_clear_heart"
 }

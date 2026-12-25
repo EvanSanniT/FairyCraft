@@ -22,7 +22,8 @@
     "reset_immunity": true,
     "fx_height": 7,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:card_rain_scatter",

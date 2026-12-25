@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "damage_reduction": 0.53,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:giants_titan_brace",

@@ -128,7 +128,7 @@ public class Step47Tests {
         var data = Casting.state(p);
         h.assertTrue(data.bind(School.CARD_MAGIC, 0), "Bind Card Magic");
         String id = "arcaneguilds:card_ember";
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, id), "Collect Ember Card");
+        h.assertTrue(data.collection().arsenal().contains(id), "A new card mage has the Ember Card");
         Casting.swapItem(p, data);
         var item = WeaponArts.drawn(p);
         h.assertTrue(item != null && id.equals(item.id()), "G draws a card as a weapon");

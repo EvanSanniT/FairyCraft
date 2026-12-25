@@ -22,7 +22,9 @@ class Step214RulesTest {
             TRINITY = "arcaneguilds:trinity_sword", STORM = "arcaneguilds:heavens_wheel_sword_storm",
             PHOTON = "arcaneguilds:photon_slicer", MOON = "arcaneguilds:black_wing_moon_flash",
             BLUMEN = "arcaneguilds:heavens_wheel_blumenblatt", LEO = "arcaneguilds:key_leo",
-            REGULUS = "arcaneguilds:regulus_impact";
+            REGULUS = "arcaneguilds:regulus_impact", CIRCLE = "arcaneguilds:heavens_wheel_circle_sword",
+            PENTAGRAM = "arcaneguilds:heavens_wheel_pentagram_sword", KREUZ = "arcaneguilds:armor_heart_kreuz",
+            HALBERD = "arcaneguilds:weapon_knight_halberd", CROSS = "arcaneguilds:heart_kreuz_cross_cut";
 
     private static MagicData mage(School s, int level) {
         var d = new MagicData();
@@ -51,24 +53,23 @@ class Step214RulesTest {
         }
         for (var m : c.moves().values())
             if (ItemKits.isItemSpell(m)) assertNotNull(ItemKits.owner(c, m), m.id() + " names a real Arsenal item");
-        assertEquals(List.of(TRINITY, STORM), ids(ItemKits.spells(c, c.schools().get(School.SWORD_MAGIC.id).arsenalEntry(HW))));
+        assertEquals(List.of(BLUMEN, TRINITY, CIRCLE, PENTAGRAM, STORM), ids(ItemKits.spells(c, c.schools().get(School.SWORD_MAGIC.id).arsenalEntry(HW))));
     }
 
     @Test
-    void itemSpellsComeWithTheItemAndStayOutOfTheNormalBar() {
+    void itemSpellsComeWithTheItem() {
         var c = MagicKits.active();
         var d = mage(School.SWORD_MAGIC, 63);
         assertFalse(LoadoutRules.known(c, d).contains(c.move(TRINITY)), "Not known without the armour");
-        assertTrue(ItemKits.items(c, d).isEmpty());
-        assertEquals("", ItemKits.next(c, d, ""), "Nothing to draw");
+        assertEquals(List.of(KREUZ, HALBERD), ItemKits.items(c, d).stream().map(e -> e.id()).toList(), "Start gear");
         assertTrue(ArsenalRules.grant(c, d, HW));
         assertTrue(ArsenalRules.grant(c, d, MS));
         assertTrue(LoadoutRules.known(c, d).contains(c.move(TRINITY)), "Known once the armour is on the shelf");
-        assertNull(LoadoutRules.problem(c, d, List.of(TRINITY, MOON)), "Dec 24: an owned armour's spell calls it mid-fight");
-        assertNotNull(LoadoutRules.problem(c, mage(School.SWORD_MAGIC, 63), List.of(TRINITY, MOON)), "Not without the armour");
-        assertEquals(List.of(MOON, BLUMEN), ids(LoadoutRules.active(c, d)), "Normal bar unchanged");
-        // Swap order: Heaven's Wheel, Morning Star, then empty hands.
-        assertEquals(HW, ItemKits.next(c, d, ""));
+        assertEquals(List.of(), LoadoutRules.active(c, d), "Empty hands cast nothing (Holder items)");
+        // Swap order: the start gear, Heaven's Wheel, Morning Star, then empty hands.
+        assertEquals(KREUZ, ItemKits.next(c, d, ""));
+        assertEquals(HALBERD, ItemKits.next(c, d, KREUZ));
+        assertEquals(HW, ItemKits.next(c, d, HALBERD));
         assertEquals(MS, ItemKits.next(c, d, HW));
         assertEquals("", ItemKits.next(c, d, MS));
     }
@@ -80,15 +81,16 @@ class Step214RulesTest {
         ArsenalRules.grant(c, d, HW);
         ArsenalRules.grant(c, d, MS);
         var hw = ItemKits.item(c, d, HW);
-        assertEquals(List.of(TRINITY, STORM, MOON, BLUMEN), ids(ItemKits.active(c, d, hw)),
-                "Unsaved: the item's spells first, then the normal moves");
+        assertEquals(List.of(BLUMEN, TRINITY, CROSS), ids(ItemKits.active(c, d, hw)),
+                "Unsaved: the armour's open spells, then one quick draw");
         assertTrue(ItemKits.choices(c, d, hw).contains(c.move(PHOTON)), "Dec 24: another owned item's spell calls that item");
         assertNull(ItemKits.problem(c, d, hw, List.of(PHOTON)));
-        assertNull(ItemKits.problem(c, d, hw, List.of(STORM, MOON)));
-        assertTrue(ItemKits.set(c, d, hw, List.of(STORM, MOON)));
-        assertEquals(List.of(STORM, MOON), ids(ItemKits.active(c, d, hw)), "Saved item loadout");
+        assertNull(ItemKits.problem(c, d, hw, List.of(TRINITY, PHOTON)));
+        assertNotNull(ItemKits.problem(c, d, hw, List.of(PHOTON, CROSS)), "One quick draw at a time");
+        assertNotNull(ItemKits.problem(c, d, hw, List.of(STORM)), "Not open yet");
+        assertTrue(ItemKits.set(c, d, hw, List.of(TRINITY, PHOTON)));
+        assertEquals(List.of(TRINITY, PHOTON), ids(ItemKits.active(c, d, hw)).subList(0, 2), "Saved item loadout");
         assertEquals(PHOTON, ItemKits.active(c, d, ItemKits.item(c, d, MS)).getFirst().id(), "Morning Star keeps its own");
-        assertEquals(List.of(MOON, BLUMEN), ids(LoadoutRules.active(c, d)), "Normal loadout untouched");
     }
 
     @Test

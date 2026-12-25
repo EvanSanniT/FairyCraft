@@ -55,7 +55,7 @@ public final class SpellEquipmentTests {
     @GameTest(template = "empty", batch = "spell-equipment", timeoutTicks = 160)
     public static void requipRequiresRightArmourThroughRelease(GameTestHelper h) {
         var mage = mage(h, School.SWORD_MAGIC);
-        var spell = move("armor_black_wing_moon_flash");
+        var spell = move("black_wing_moon_flash");
         var data = Casting.state(mage);
         // Unowned armour cannot be cast even while wearing another owned armour.
         grant(h, mage, "armor_adamantine");

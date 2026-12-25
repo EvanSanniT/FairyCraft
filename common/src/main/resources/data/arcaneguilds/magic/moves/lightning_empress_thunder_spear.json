@@ -21,7 +21,8 @@
     "pierce": true,
     "stun_ticks": 8,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:lightning_empress_thunder_spear",

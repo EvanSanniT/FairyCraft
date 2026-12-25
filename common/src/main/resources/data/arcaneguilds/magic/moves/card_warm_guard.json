@@ -21,7 +21,8 @@
     "self_effects": "fire_resistance:80:0",
     "damage_reduction": 0.38,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_warm_guard",

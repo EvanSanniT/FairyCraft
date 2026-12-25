@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 8,
-  "cooldown_ticks": 30,
+  "cooldown_ticks": 20,
   "damage": 11,
   "range": 0,
   "radius": 3.5,
@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:knight_halberd_cleave",

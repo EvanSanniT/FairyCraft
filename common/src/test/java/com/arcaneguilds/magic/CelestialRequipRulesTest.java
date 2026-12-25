@@ -73,7 +73,7 @@ class CelestialRequipRulesTest {
     void quickDrawAllowsOwnedNonSoulsAndBlocksUnownedOrSouls() {
         var c = MagicKits.active();
         var requip = mage(School.SWORD_MAGIC, 100);
-        var moon = c.move("arcaneguilds:armor_black_wing_moon_flash");
+        var moon = c.move("arcaneguilds:black_wing_moon_flash");
         assertNotNull(moon);
         assertFalse(ItemKits.quickDraw(c, requip, moon), "Unowned armour cannot quick-draw");
         assertTrue(ArsenalRules.grant(c, requip, "arcaneguilds:armor_black_wing"));

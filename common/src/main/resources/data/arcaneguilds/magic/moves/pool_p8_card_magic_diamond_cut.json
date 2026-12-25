@@ -8,7 +8,10 @@
     "scroll_chest": "common_chest",
     "speed": 1.3,
     "type": "arcaneguilds:projectile",
-    "technique": "split_shot"
+    "technique": "split_shot",
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "seal": "card_magic",
@@ -18,7 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 1,
   "cost": 6,
   "damage": 13,
@@ -31,5 +33,6 @@
   "role": "single_target",
   "range": 20,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:card_mist"
 }

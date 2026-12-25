@@ -22,7 +22,8 @@
     "self_effects": "speed:80:0",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.35
+    "damage_reduction": 0.35,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:clear_heart_focus",

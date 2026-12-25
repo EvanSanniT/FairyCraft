@@ -21,7 +21,8 @@
     "duration_ticks": 24,
     "effects": "slowness:50:1",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_frost_deal",

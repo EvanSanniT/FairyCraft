@@ -9,7 +9,10 @@
     "scroll_chest": "temple_chest",
     "self_effects": "invisibility:16:0",
     "type": "arcaneguilds:dash",
-    "technique": "switch"
+    "technique": "switch",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "card_magic",
@@ -19,7 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 2,
   "cost": 4,
   "damage": 0,
@@ -32,5 +34,6 @@
   "role": "defensive",
   "range": 9,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:card_breeze"
 }

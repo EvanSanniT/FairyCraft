@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class Step214Tests {
     static final String HW = "arcaneguilds:armor_heavens_wheel", TRINITY = "arcaneguilds:trinity_sword",
-            MOON = "arcaneguilds:black_wing_moon_flash";
+            BLUMEN = "arcaneguilds:heavens_wheel_blumenblatt";
 
     @GameTest(template = "empty", batch = "step214", timeoutTicks = 120)
     public static void drawingAnItemSwapsTheBarAndCasts(GameTestHelper h) {
@@ -37,20 +37,19 @@ public class Step214Tests {
         d.setProgress(63, XpCurve.xpForLevel(63, 0, MagicKits.progression()), 0);
         Power.syncAttributes(p);
         ModNetwork.claim(p);
-        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(MOON), "Empty hands: the normal bar");
-        Casting.input(p, "item");
-        h.assertTrue(Casting.drawnItem(p).isEmpty(), "Nothing to draw without an item");
+        h.assertTrue(Casting.slotDef(p, d, 1) == null, "Empty hands cast nothing");
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, HW), "Heaven's Wheel Armor on the shelf");
+        d.setCollection(d.collection().withCarried(java.util.List.of(HW)));
         Casting.input(p, "item");
         h.assertTrue(Casting.drawnItem(p).equals(HW), "G drew Heaven's Wheel Armor");
-        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(TRINITY), "Its own spell leads the bar");
+        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(BLUMEN), "Its own spell leads the bar");
         // Like LedgerTests.attack: a floating creeper 5 blocks ahead on a stone block, cast right away.
         var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 2, 6));
         target.setNoGravity(true);
         h.getLevel().setBlockAndUpdate(target.blockPosition().below(), Blocks.STONE.defaultBlockState());
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         float hp = p.getHealth(), targetHp = target.getHealth();
-        Casting.input(p, "start1");
+        Casting.input(p, "start2");
         h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 13, () -> {
             h.assertTrue(target.getHealth() < targetHp, "Trinity Sword hit; mana " + d.mana()
                     + ", source " + p.position() + ", target " + target.position());
@@ -59,7 +58,7 @@ public class Step214Tests {
         h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 13 + Casting.ITEM_SWAP_TICKS, () -> {
             Casting.input(p, "item");
             h.assertTrue(Casting.drawnItem(p).isEmpty(), "G again puts the last item away");
-            h.assertTrue(Casting.slotDef(p, d, 1).id().equals(MOON), "Back to the normal bar");
+            h.assertTrue(Casting.slotDef(p, d, 1) == null, "Back to empty hands");
             Casting.clear(p);
             h.succeed();
         });

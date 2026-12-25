@@ -14,11 +14,13 @@
   "range": 12,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "behavior": {
     "type": "arcaneguilds:dash",
     "width": 0.6,
-    "stop_offset": 1.3
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:black_wing_moon_flash",
@@ -28,5 +30,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Erza Scarlet"
-  }
+  },
+  "form": "arcaneguilds:armor_black_wing"
 }

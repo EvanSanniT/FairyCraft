@@ -20,7 +20,10 @@
     "width": 0.9,
     "stop_offset": 1.0,
     "duration_ticks": 10,
-    "self_effects": "speed:60:1"
+    "self_effects": "speed:60:1",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:suns_strength",
@@ -32,5 +35,5 @@
     "character": "Cana Alberona",
     "canon": true
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_the_sun"
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Robe of Y\u016ben: Silk Snare",
+  "title": "Robe of Yūen: Silk Snare",
   "school": "arcaneguilds:sword_magic",
   "slot": 3,
   "role": "single_target",
@@ -23,7 +23,8 @@
     "pin": true,
     "reset_immunity": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:robe_of_yuen_silk_snare",
