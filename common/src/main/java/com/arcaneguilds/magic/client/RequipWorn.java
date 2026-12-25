@@ -117,6 +117,11 @@ public final class RequipWorn {
     }
 
     private static void preview(GuiGraphics g, int x0, int y0, int x1, int y1, VoxelModel model, float size) {
+        preview(g, x0, y0, x1, y1, model, size, null);
+    }
+
+    /** {@code also} draws something more in the model's own space (a mage's face). */
+    static void preview(GuiGraphics g, int x0, int y0, int x1, int y1, VoxelModel model, float size, Runnable also) {
         float scale = Math.max(11f, (y1 - y0) * .42f) * size;
         float angle = AutoBench.running() ? 205f : (System.currentTimeMillis() % 7200L) * .05f;
         g.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
@@ -130,6 +135,7 @@ public final class RequipWorn {
         stack.mulPose(Axis.YP.rotationDegrees(angle));
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         model.draw(stack, buffers.getBuffer(model.type(1)), LightTexture.FULL_BRIGHT, -1, false);
+        if (also != null) also.run();
         buffers.endBatch();
         stack.popPose();
         Lighting.setupFor3DItems();

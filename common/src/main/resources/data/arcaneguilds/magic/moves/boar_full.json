@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_boar",
-    "already_hint": "Already in Boar Soul. Press V to let it go."
+    "already_hint": "Already in Boar Soul. Press V to let it go.",
+    "strike": "toss",
+    "swift": 0.12,
+    "steady": 0.3,
+    "scale": 1.08
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

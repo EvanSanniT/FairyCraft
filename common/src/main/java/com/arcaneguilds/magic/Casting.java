@@ -1449,6 +1449,12 @@ public final class Casting {
         Armour.syncAttributes(p);
     }
 
+    /** The form the player holds, full or partial, or null. */
+    static MoveDef anyForm(ServerPlayer p) {
+        var f = forms.get(p);
+        return f == null ? null : f.move;
+    }
+
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
     public static MoveDef heldForm(ServerPlayer p) {
         var f = forms.get(p);
@@ -2817,6 +2823,7 @@ public final class Casting {
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
+        if (f != null) TakeOver.tick(p, f.move);
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
             var d = state(p);
@@ -3115,6 +3122,9 @@ public final class Casting {
                         formOverride ? formBonus : scaled.fistMonsterBonus(), !formOverride);
             }
             com.arcaneguilds.magic.progress.PersonalBests.onHit(attacker, amount);
+            var form = forms.get(attacker);
+            if (form != null && attacker.getMainHandItem().isEmpty() && enemy(attacker, entity))
+                TakeOver.strike(attacker, form.move, entity, amount);
         }
         return amount;
     }

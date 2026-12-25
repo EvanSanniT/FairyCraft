@@ -399,6 +399,8 @@ final class LookScenes {
     private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[8];
     /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
     static boolean formCrowd;
+    /** What the crowd wears: the forms above, or a page of FC_BENCH_TAKE_OVER. */
+    static String[] crowd = CROWD_MOVES;
     /** Step 3.12b: Dark Écriture: Darkness & Astral Body front and back. */
     private static final String[] FORMS_312B = {
         "arcaneguilds:dark_ecriture_darkness_full", "arcaneguilds:astral_body_full"
@@ -428,6 +430,8 @@ final class LookScenes {
         formAge = -1;
         formBeat = -2;
         formCrowd = false;
+        crowd = CROWD_MOVES;
+        TakeOverWorn.benchRun = false;
         forms312b = false;
         armourPage = -1;
         wardrobeBench = "";
@@ -799,7 +803,7 @@ final class LookScenes {
             handForm();
             return;
         }
-        int wearers = (soulPage >= 0 || forms312b) ? SOULS_PER_PAGE : formCrowd ? CROWD_MOVES.length : 2;
+        int wearers = (soulPage >= 0 || forms312b) ? SOULS_PER_PAGE : formCrowd ? crowd.length : 2;
         formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
         for (int k = 0; k < wearers; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
@@ -839,7 +843,7 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            var formDef = def(soulPage >= 0 ? soulMove(k) : forms312b ? FORMS_312B[k % 2] : formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
+            var formDef = def(soulPage >= 0 ? soulMove(k) : forms312b ? FORMS_312B[k % 2] : formCrowd ? crowd[k] : FORM_MOVES[k % 2]);
             var scale = c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
             if (scale != null) scale.setBaseValue(formDef == null ? 1.0 : formDef.behavior().num("scale", 1.0));
             LedgerEffects.benchReceive(fx(formDef, "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);

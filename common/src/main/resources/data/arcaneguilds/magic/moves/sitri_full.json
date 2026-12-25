@@ -28,7 +28,10 @@
     "look": "soul_sitri",
     "already_hint": "Already in Satan Soul: Sitri. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "burn",
+    "fireproof": true,
+    "scale": 1.08
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

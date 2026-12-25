@@ -236,7 +236,11 @@ public final class TakeOverWorn {
         if (b != null) b.part.copyFrom(part);
     }
 
+    /** Bench: everyone runs. */
+    static boolean benchRun;
+
     private static double run(LivingEntity e, double speed, boolean swims) {
+        if (benchRun) return 1;
         double want = !swims && e.onGround() && !e.isCrouching() && !e.isPassenger() ? Math.clamp((speed - .17) / .08, 0, 1) : 0;
         if (!e.onGround() && !swims && RUNS.containsKey(e.getId())) want = RUNS.get(e.getId())[0] > .5 ? 1 : 0;   // mid-leap
         if (want == 0 && !RUNS.containsKey(e.getId())) return 0;
@@ -301,6 +305,40 @@ public final class TakeOverWorn {
         double bite = swing > 0 ? Math.sin(Math.PI * swing) : 0;
         m.turn("jaw", .5 * bite + .03 * Math.sin(age * .1), 0, 0);
     }
+
+    /** The creature of a form's card in the Forms tab, or null. */
+    static Look card(MoveDef form) {
+        String look = form.behavior().text("look", "");
+        return ofForm(form, look.isEmpty() ? FxPresets.presetId(form) : "arcaneguilds:" + look);
+    }
+
+    /** A turning picture of a creature in a menu box, with the mage's own face where it keeps one. */
+    static void preview(net.minecraft.client.gui.GuiGraphics g, int x0, int y0, int x1, int y1, Look look, float size) {
+        var model = look.model().reset();
+        swim(model, false, 0, 0);
+        if (look.part == Part.ARM)
+            for (var b : model.roots) b.visible = b.name.equals("right_arm");
+        sway(model, System.currentTimeMillis() % 3_600_000L / 50.0, 0, false, 0);
+        var player = Minecraft.getInstance().player;
+        Runnable face = null;
+        if (look.part == Part.FULL && model.flags.contains("face") && player != null) {
+            var skin = player.getSkin().texture();
+            var faces = net.minecraft.client.model.geom.builders.LayerDefinition.create(HEAD.get(), 64, 64).bakeRoot().getChild("head");
+            face = () -> {
+                var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+                faces.render(g.pose(), buffers.getBuffer(RenderType.entityTranslucent(skin)),
+                        net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            };
+        }
+        RequipWorn.preview(g, x0, y0, x1, y1, model, size, face);
+    }
+
+    private static final java.util.function.Supplier<net.minecraft.client.model.geom.builders.MeshDefinition> HEAD = () -> {
+        var mesh = new net.minecraft.client.model.geom.builders.MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("head", net.minecraft.client.model.geom.builders.CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8), net.minecraft.client.model.geom.PartPose.ZERO);
+        return mesh;
+    };
 
     /** The creature's arm in first person. Returns true when it stands in for the mage's own. */
     static boolean firstPersonArm(PoseStack stack, MultiBufferSource buffers, int light, LivingEntity player,

@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_frog",
-    "already_hint": "Already in Animal Soul: Frog. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Frog. Press V to let it go.",
+    "strike": "venom",
+    "leap": 0.2,
+    "swims": true,
+    "scale": 0.95
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

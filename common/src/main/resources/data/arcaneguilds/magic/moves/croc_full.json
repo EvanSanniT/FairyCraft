@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_croc",
-    "already_hint": "Already in Crocodile Soul. Press V to let it go."
+    "already_hint": "Already in Crocodile Soul. Press V to let it go.",
+    "strike": "bleed",
+    "swims": true,
+    "steady": 0.3,
+    "scale": 1.12
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

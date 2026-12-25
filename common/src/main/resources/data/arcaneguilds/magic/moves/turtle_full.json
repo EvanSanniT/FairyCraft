@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_turtle",
-    "already_hint": "Already in Animal Soul: Turtle. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Turtle. Press V to let it go.",
+    "strike": "crush",
+    "steady": 0.6,
+    "swims": true
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

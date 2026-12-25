@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_goblin",
-    "already_hint": "Already in Goblin Soul. Press V to let it go."
+    "already_hint": "Already in Goblin Soul. Press V to let it go.",
+    "strike": "bleed",
+    "swift": 0.15,
+    "night": true,
+    "scale": 0.9
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

@@ -164,6 +164,7 @@ public final class Power {
         }
         Armour.syncAttributes(player);
         Casting.syncScale(player);
+        TakeOver.syncAttributes(player, chosen ? Casting.anyForm(player) : null);
     }
 
     public static void syncAll(MinecraftServer server) {

@@ -22,7 +22,8 @@
     "melee_damage": 10.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
     "look": "soul_turtle_partial",
-    "melee_cut": 0.6
+    "melee_cut": 0.6,
+    "strike": "crush"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

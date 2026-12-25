@@ -28,7 +28,10 @@
     "look": "soul_gremlin",
     "already_hint": "Already in Gremlin Soul. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "shock",
+    "night": true,
+    "scale": 0.9
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",
