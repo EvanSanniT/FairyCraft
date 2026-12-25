@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -217,22 +218,53 @@ public final class HeldItems {
         stir(m, player.tickCount + partial);
         var arm = m.bones.get("right_arm");
         arm.part.copyFrom(drawnArm);
-        var aim = m.bones.get("aim_r");
-        if (left) {
-            var hand = aim != null ? aim : m.bones.get("fix_r");
-            hand.part.x = -hand.part.x;
-        }
-        float s = left ? -1 : 1;
-        if (aim != null) switch (hold(m)) {
-            case "pistol", "rifle" -> aim.part.setRotation(1.35f, .1f * s, 0);
-            case "key" -> aim.part.setRotation(1.2f, .1f * s, 1.1f * s);
-            default -> aim.part.setRotation(.55f, 0, 0);
-        }
+        var hand = m.bones.get("aim_r");
+        if (hand == null) hand = m.bones.get("fix_r");
+        if (left) hand.part.x = -hand.part.x;
+        // Turned to the eye instead of the arm: undo the arm's and the camera's whole turn, then stand upright and look ahead.
+        new Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix()).mul(stack.last().pose())
+                .rotateZYX(drawnArm.zRot, drawnArm.yRot, drawnArm.xRot).getNormalizedRotation(TURN);
+        TURN.invert().rotateZ((float) Math.PI);
+        float in = left ? 1 : -1, swing = (float) Math.sin(player.getAttackAnim(partial) * Math.PI), size = 1;
+        double kick = 0;
         var shot = SHOTS.get(player.getId());
-        if (shot != null && aim != null) {
-            double t = now() + partial - shot;
-            if (t < 5) aim.part.xRot -= (float) (.3 * (1 - t / 5));
+        if (shot != null) kick = Math.max(0, 1 - Math.max(0, now() + partial - shot) / 5);
+        switch (hold(m)) {
+            case "pistol", "rifle" -> {
+                TURN.rotateY(-.12f * in).rotateX((float) (-.05 - .35 * kick));
+                size = .8f;
+            }
+            case "card" -> {        // the picture to the mage's own eyes
+                TURN.rotateY((float) Math.PI - .35f * in).rotateX(.15f);
+                size = .6f;
+            }
+            case "key" -> {         // the sign on the bow to the eye, the wards up and ahead
+                TURN.rotateZ(-.35f * in).rotateY(1.05f * in).rotateX(-.75f);
+                size = .5f;
+            }
+            case "totem" -> {
+                TURN.rotateY((float) Math.PI - .5f * in);
+                size = .6f;
+            }
+            case "staff" -> {
+                TURN.rotateZ(-.12f * in).rotateX(.25f + .8f * swing);
+                size = .6f;
+            }
+            default -> {
+                TURN.rotateY(-.35f * in).rotateX(-.45f + 1.1f * swing);
+                size = .7f;
+            }
         }
-        arm.draw(stack, buffers.getBuffer(m.type(1)), light, OverlayTexture.NO_OVERLAY, -1, true);
+        // Turned here and not through the joint's three angles, which lose their way when the item stands across the arm.
+        stack.pushPose();
+        arm.part.translateAndRotate(stack);
+        stack.translate(hand.part.x / 16, hand.part.y / 16, hand.part.z / 16);
+        stack.mulPose(TURN);
+        stack.scale(size, size, size);
+        if (hold(m).equals("key")) stack.translate(0, 0, -3 / 16f);
+        hand.part.setPos(0, 0, 0);
+        hand.part.setRotation(0, 0, 0);
+        hand.draw(stack, buffers.getBuffer(m.type(1)), light, OverlayTexture.NO_OVERLAY, -1, true);
+        stack.popPose();
     }
 }

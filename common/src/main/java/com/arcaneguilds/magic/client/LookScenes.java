@@ -1058,8 +1058,12 @@ final class LookScenes {
         spellBeat = beat;
         LedgerEffects.clear();
         poseStamp++;
-        for (int k = 0; k < spells.size(); k++)
-            spell(spellsByPlayer ? net.minecraft.client.Minecraft.getInstance().player : FORMERS[k], def(spells.get(k)), beat);
+        for (int k = 0; k < spells.size(); k++) {
+            var mage = spellsByPlayer ? net.minecraft.client.Minecraft.getInstance().player : FORMERS[k];
+            var item = com.arcaneguilds.magic.ItemKits.owner(com.arcaneguilds.magic.MagicKits.active(), def(spells.get(k)));
+            benchHeld(mage.getId(), item == null ? "" : item.id());
+            spell(mage, def(spells.get(k)), beat);
+        }
         LookBench.redrawAfter(2);
     }
 
