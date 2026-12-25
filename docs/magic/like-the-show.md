@@ -20,7 +20,7 @@ Slayers are different: their spells and bodies are made of packed flames and par
 
 | Magic | In the show | What was wrong | Now |
 |---|---|---|---|
-| Fire (Macao, Totomaru) | Coloured fires that each do something: purple can't be blown or washed out, blue is cold, yellow stinks | Every fire was drawn orange | Fires have their own colours. Hands and forearms burn while casting. Rain and water can't put out the fires you light. |
+| Fire (Macao, Totomaru) | Coloured fires that each do something: purple can't be blown or washed out, blue is cold, yellow stinks | Every fire was drawn orange | Violet, blue and yellow fires burn in their own colours (Purple Net stays orange: Evan, Dec 11). Hands and forearms burn while casting. Rain and water can't put out the fires you light. |
 | Water (Juvia) | Her body IS water; blows pass through | Water shapes were good, the mage stayed dry | Water arms while casting; Water Body, Sierra and the dodges turn you to water for a moment. You breathe and swim in water and get Mana back faster when wet. |
 | Wind (Erigor) | A scythe, a coat of storm (Storm Mail), flying on the wind | No scythe; auras were rings on the ground | The scythe is swung, thrown and brought down. Storm Mail and Tailwind Veil are worn. Falls never hurt. |
 | Earth (Jura) | Pillars, walls and fists of iron rock from the ground; Rumbling Mt. Fuji; beads | Loose orange cubes | Rock fists, pillars, walls, domes, tablets, bead rings and the mountain. Arms of stone while casting. Hard to push. |

@@ -51,10 +51,16 @@ class LikeTheShowTest {
     }
 
     @Test
-    void everyGiftBelongsToASchoolAndFitsTheMenu() {
-        for (String school : Nature.schools()) {
-            assertTrue(Files.exists(RES.resolve("data/arcaneguilds/magic/schools/" + school + ".json")), school);
-            assertTrue(Nature.text("arcaneguilds:" + school).length() < 90, school);
+    void everyGiftBelongsToASchoolAndFitsTheMenu() throws IOException {
+        // Read as text: the class itself needs a running game for its attributes.
+        String code = Files.readString(Path.of("src/main/java/com/arcaneguilds/magic/Nature.java"));
+        var gifts = Pattern.compile("Map\\.entry\\(\"(\\w+)\", of\\(\"([^\"]+)\"").matcher(code);
+        int n = 0;
+        while (gifts.find()) {
+            assertTrue(Files.exists(RES.resolve("data/arcaneguilds/magic/schools/" + gifts.group(1) + ".json")), gifts.group(1));
+            assertTrue(gifts.group(2).length() < 90, gifts.group(1));
+            n++;
         }
+        assertTrue(n >= 17);
     }
 }
