@@ -1036,7 +1036,7 @@ final class AutoBench {
 
     /**
      * FC_BENCH_HELD: Holder items in the hand, by name ({@code gun_royal_fiore,key_leo}) or by the start of it ({@code gun_}).
-     * Three mages a page from the front and the side; with FC_BENCH_FIRST=1 each in the player's own hand instead.
+     * Three mages a page from the front and the side; with FC_BENCH_ARMOUR=1 in armour, with FC_BENCH_FIRST=1 each in the player's own hand instead.
      */
     private static void heldJobs(Path root, String wanted) {
         var ids = new java.util.LinkedHashSet<String>();

@@ -701,6 +701,7 @@ final class LookScenes {
         if (wardrobeBench.startsWith("held-")) {
             int k = Integer.parseInt(wardrobeBench.substring("held-".length())) * 3 + idx;
             benchHeld(entityId, k < heldBench.size() ? heldBench.get(k) : "");
+            if (System.getenv("FC_BENCH_ARMOUR") != null) GearLook.benchLook(entityId, k * 5 % ArmourModels.SETS.length);
             if (beat == 3) HeldItems.shot(entityId);    // the last pictures show guns aimed
             return;
         }

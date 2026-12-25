@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -167,6 +168,7 @@ public final class HeldItems {
         follow(m, "left_leg", parent.leftLeg);
         follow(m, "right_arm", parent.rightArm);
         follow(m, "left_arm", parent.leftArm);
+        if (worn(m)) overArmour(m, e.getId());
         stir(m, e.tickCount + partial);
         // Pitch of the look, softened: a rifle at rest does not stare at the ceiling.
         float pitch = parent.head.xRot * .35f;
@@ -186,6 +188,27 @@ public final class HeldItems {
             }
             b.draw(stack, out, light, OverlayTexture.NO_OVERLAY, -1, true);
         }
+    }
+
+    /** What is worn goes on top of the armour the mage shows, not inside it. */
+    private static void overArmour(VoxelModel m, int id) {
+        if (!GearLook.look(id, Slot.HEAD).isEmpty()) grow(m, "head", 1.12f, 1.12f);
+        if (!GearLook.look(id, Slot.CHEST).isEmpty()) {
+            grow(m, "body", 1.12f, 1.4f);
+            grow(m, "right_arm", 1.22f, 1.22f);
+            grow(m, "left_arm", 1.22f, 1.22f);
+        }
+        if (!GearLook.look(id, Slot.FEET).isEmpty()) {
+            grow(m, "right_leg", 1.25f, 1.25f);
+            grow(m, "left_leg", 1.25f, 1.25f);
+        }
+    }
+
+    private static void grow(VoxelModel m, String bone, float x, float z) {
+        var b = m.bones.get(bone);
+        if (b == null) return;
+        b.part.xScale *= x;
+        b.part.zScale *= z;
     }
 
     private static final Quaternionf TURN = new Quaternionf();
