@@ -98,7 +98,7 @@ final class CouncilDeeds {
                 steps = w -> w.escort(wanted.name).crooks(few, "Beat the friends who come too late");
             }
             case WITNESS -> {
-                title = word(r, "Bring the ", "Keep the ", "Safe Passage for the ") + witness + word(r, " to Court", " Alive", " Home");
+                title = word(r, "Bring the " + witness + " to Court", "Keep the " + witness + " Alive", "Safe Passage for the " + witness, "The " + witness + " Must Speak");
                 tale = "The " + witness + " will tell the court everything about " + gang + ". If they get there. Clear the road, then walk beside them.";
                 done = word(r, "They talked for six hours. We ran out of paper.", "The court was silent. Then everybody spoke at once.", "They asked for you as a bodyguard. For life.");
                 steps = w -> w.crooks(few, "Clear the road").escort(witness);
