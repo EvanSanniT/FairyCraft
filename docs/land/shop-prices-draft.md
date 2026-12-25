@@ -2,6 +2,8 @@
 
 **Brad approved this draft on Dec 25 2026. It is waiting for Evan.**
 
+**These numbers are expected to change.** They are a starting point, to be adjusted as Brad and Evan see how players earn and spend.
+
 Nothing in this file is in the game yet. It lists goods that have no price, and prices from before quests paid more.
 One quest pays 20,000 to 50,000 J, so call it 35,000.
 
