@@ -215,8 +215,17 @@ public final class RoyalCity {
             }
     }
 
+    /** The layout gives every block its final state (joined fences, turned stairs), so nothing re-shapes or pops off half-built. */
+    private static final int PLACE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {
-        if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+        if (level.getBlockState(pos) != state) level.setBlock(pos, state, PLACE);
+    }
+
+    /** The whole city at once, without marking it as the server's city: for tests, never on a live server. */
+    public static void raiseNow(ServerLevel level, BlockPos origin, RoyalCityRules.Layout l) {
+        for (int i = 0; i < l.slices(); i++) slice(level, l, origin, i);
+        for (int i = l.slices(); i < l.steps(); i++) for (var b : l.boxStep(i - l.slices())) place(level, origin, b);
     }
 
     /** Phase B: one blockout box, at the city's origin. */
