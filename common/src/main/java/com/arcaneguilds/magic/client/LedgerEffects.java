@@ -994,6 +994,7 @@ public final class LedgerEffects {
                     frame(basis(canvas, feet.subtract(camera), Vec3.directionFromRotation(0, yaw), t.move), 0, 0, 0), look,
                     level.getGameTime() - t.start + partial, moving, partialForm(look), low());
         }
+        SlayerLimbs.render(canvas, partial, low());
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);

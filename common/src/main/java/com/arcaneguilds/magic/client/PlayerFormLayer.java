@@ -55,6 +55,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         inWorld = true;
     }
 
+    static boolean inWorld() { return inWorld; }
+
     public static void endWorld() {
         inWorld = false;
     }

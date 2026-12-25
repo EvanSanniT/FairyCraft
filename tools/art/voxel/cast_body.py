@@ -252,4 +252,114 @@ def thunder_mantle():
     return m
 
 
-ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle]
+def scaled(m, b, a, c, y0=0, rows=5):
+    """Rows of overlapping dragon scales down the outside of an arm or leg."""
+    s = side(b) if "arm" in b else 0
+    for r in range(rows):
+        for k in range(3):
+            z = -1.75 + k * 1.75 + (r % 2) * .5 - .25
+            for d in ((-1, 1) if not s else (s,)):
+                m.box(b, (s * 1 + d * 2.1) - .35, y0 + r * 2, z - .9, .7, 2.5, 1.7, a if (r + k) % 2 else c, rot=(0, 0, d * -9), key=f"sc{(r + k) % 2}{d}")
+
+
+def poison_arms():
+    """Cobra's arm: dark red dragon scales to the elbow, a pale palm and long claws."""
+    m = flags(worn("poison"))
+    a, c, claw = Mat("#7B2338", "metal"), Mat("#5A1830", "metal"), Mat("#F4EBD6", "plain")
+    sleeves(m, Mat("#6A1E34", "metal"), 2, 8, .35)
+    for b in ARMS:
+        s = side(b)
+        scaled(m, b, a, c, 1.5, 4)
+        m.box(b, -2.6 + s, 8.5, -2.6, 5.2, 3, 5.2, c, key="hand")
+        for i in range(4):
+            m.box(b, -2.5 + s + i * 1.35, 11, -2.9, .9, 3.4, 1.1, claw, rot=(14, 0, 0), key="claw")
+        m.box(b, s * -1.8 + s - .5, 9.5, -.6, 1, 3, 1.1, claw, rot=(0, 0, s * 18), key="thumb")
+        shards(m, b, [(s * 2.6, 2 + i * 2.6, 0, 3.4, 1.4, 0, s * 128) for i in range(3)], "#8E2C44", "#C9A24A", "metal")
+    return m
+
+
+def iron_arms():
+    """Gajeel's arms: steel scales with rivets, square iron knuckles."""
+    m = flags(worn("iron"))
+    a, c, d = Mat("#A9B2BE", "metal"), Mat("#7E8894", "metal"), Mat("#4C545F", "metal")
+    sleeves(m, Mat("#8C96A3", "metal"), 0, 8, .35)
+    for b in ARMS:
+        s = side(b)
+        scaled(m, b, a, c, .5, 4)
+        m.box(b, -2.75 + s, 8, -2.75, 5.5, 1, 5.5, d, key="cuff")
+        m.box(b, -2.6 + s, 9, -2.6, 5.2, 3.2, 5.2, a, key="fist")
+        for i in range(4):
+            m.box(b, -2.5 + s + i * 1.3, 11.6, -2.6, 1.1, 1.1, 5.2, c if i % 2 else d, key=f"kn{i % 2}")
+        for i in range(2):
+            m.box(b, s + s * 2.7 - .4, 2.2 + i * 4, -.4, .8, .8, .8, d, key="rivet")
+    return m
+
+
+def iron_scales():
+    """Iron Dragon's Scales: the whole body turned to steel plate."""
+    m = iron_arms()
+    m.name = "iron_scales"
+    a, c, d = Mat("#A9B2BE", "metal"), Mat("#7E8894", "metal"), Mat("#4C545F", "metal")
+    m.box("body", -4, 0, -2, 8, 12, 4, c, .3, key="chest")
+    for r in range(5):
+        for k in range(4):
+            for z in (-1, 1):
+                m.box("body", -4.2 + k * 2.1 + (r % 2) * .4 - .2, .3 + r * 2.3, z * 2.35 - .35, 2, 2.8, .7, a if (r + k) % 2 else d, rot=(z * -8, 0, 0), key=f"bs{(r + k) % 2}{z}")
+    leggings(m, Mat("#8C96A3", "metal"), 0, 12, .3)
+    for b in ("right_leg", "left_leg"):
+        scaled(m, b, a, c, .5, 5)
+    m.box("head", -4, -8, -4, 8, 8, 8, Mat("#8C96A3", "metal"), .3, key="hd", fn=lambda f, x, y, w, h, c: None if f == "front" and 2 < y < 8 and 0 < x < w - 1 else c)
+    for i in range(3):
+        for x in (-1, 1):
+            m.box("head", x * 4.4 - .4, -7 + i * 2.2, -2.5, .8, 2.6, 5, a if i % 2 else d, rot=(0, 0, x * -8), key=f"hs{i % 2}{x}")
+    return m
+
+
+def shadow_body():
+    """Someone who melted into their own shadow: a black shape with frayed edges and two eyes."""
+    m = flags(worn("shadow_body"), "body", "clear")
+    k = Mat("#17111F", "plain")
+    body_of(m, k, .02)
+    for x in (-2.6, .85):
+        m.box("head", x, -4.6, -4.4, 1.75, 1.1, .5, Mat("#D84A5E", "glow"), glow=True, key="eye")
+    for i in range(12):
+        a = math.radians(i * 30)
+        m.bone(f"flick_w{i}", (math.sin(a) * 4.2, 12 - (i % 3) * 5, math.cos(a) * 2.6), (-math.cos(a) * 26, 0, math.sin(a) * 26), "body")
+        for j, (t, h) in enumerate(((2.5, 3), (1.5, 3), (.75, 2.5))):
+            m.box(f"flick_w{i}", -t / 2, -sum((3, 3, 2.5)[:j]) - h, -t / 2, t, h, t, Mat(("#17111F", "#2B1D3D", "#4A2F6B")[j], "plain"), key=f"wi{j}")
+    for i in range(6):
+        a = math.radians(i * 60)
+        m.bone(f"flick_h{i}", (math.sin(a) * 3, -7, math.cos(a) * 3), (-math.cos(a) * 18, 0, math.sin(a) * 18), "head")
+        m.box(f"flick_h{i}", -1, -4, -1, 2, 4, 2, Mat("#2B1D3D", "plain"), key="wh")
+    return m
+
+
+def light_body():
+    """A mage moving as holy light: pure white with a gold halo and rays off the back."""
+    m = flags(worn("light_body"), "body")
+    for b, box in (("body", (-4, 0, -2, 8, 12, 4)), ("head", (-4, -8, -4, 8, 8, 8)), ("right_arm", (-3, -2, -2, 4, 12, 4)), ("left_arm", (-1, -2, -2, 4, 12, 4)),
+                   ("right_leg", (-2, 0, -2, 4, 12, 4)), ("left_leg", (-2, 0, -2, 4, 12, 4))):
+        m.box(b, *box, Mat("#FFFDF4", "glow"), .02, glow=True)
+    ring(m, "head", "spin_halo", -10, 5, Mat("#FFD35A", "glow"), 12, 1, 0, 0, glow=True)
+    for i in range(7):
+        a = -72 + i * 24
+        m.bone(f"flick_r{i}", (0, 4, 2.5), (0, 0, a), "body", True)
+        m.box(f"flick_r{i}", -.6, -13, 0, 1.2, 10 + (i % 2) * 3, .75, Mat("#FFE9A6" if i % 2 else "#FFFFFF", "glow"), key=f"ry{i % 2}")
+    return m
+
+
+def devil_arms():
+    """The mark of Ice Devil Slayer Magic: black lines climb the arm and frost covers the hand."""
+    m = flags(worn("ice_devil"))
+    k, f = Mat("#14131C", "plain"), Mat("#CFEFFF", "ice")
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -1.5 + s - .5, 8.6, -2, 4, 3.4, 4, f, .35, key="frost")
+        for i, (y, h) in enumerate(((-1.6, 2.2), (2.2, 1.1), (4.6, 2), (7.6, .8))):
+            m.box(b, -2 + s, y, -2, 4, h, 4, k, .3, key=f"bd{i}", fn=lambda f_, x, y_, w, h_, c, i=i: None if (x + i) % 4 == 3 else c)
+        m.box(b, s * 1 + s * 2.05 - .2, -1, -.6, .4, 9.5, 1.2, k, key="line")
+        shards(m, b, [(s * 3, 8 + i, i * 1.4 - 1.4, 4, 1.4, 0, s * 60) for i in range(3)])
+    return m
+
+
+ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle, poison_arms, iron_arms, iron_scales, shadow_body, light_body, devil_arms]

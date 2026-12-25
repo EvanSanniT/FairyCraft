@@ -23,7 +23,8 @@ import java.util.WeakHashMap;
 /**
  * Evan (Dec 24): every magic should work like it does in the show. Mages live with their magic all day, so each school
  * has one small gift of its own outside its spells: Juvia is at home in water, the cold does nothing to Gray, Jura
- * can't be pushed over. Slayers (their meals) and the Take Over magics (their forms) already have theirs.
+ * can't be pushed over, Rogue melts into the dark. Slayers have theirs on top of their meals and senses; the Take Over
+ * magics have their forms.
  *
  * <p>The gifts help with getting about, not with winning: none of them adds spell damage or takes any off.
  */
@@ -60,7 +61,18 @@ public final class Nature {
             Map.entry("sensory_link", of("You feel what hunts you: monsters that want you are marked.")),
             Map.entry("solid_script", of("You write yourself a light: you see in the dark under a roof.")),
             Map.entry("teleport", of("Ender pearls are ready again at once, and falls hurt half as much.", add(Attributes.FALL_DAMAGE_MULTIPLIER, -.5))),
-            Map.entry("titan", of("A giant's stride and arms: you step over blocks and reach further.", add(Attributes.STEP_HEIGHT, .5), add(Attributes.BLOCK_INTERACTION_RANGE, 1))));
+            Map.entry("titan", of("A giant's stride and arms: you step over blocks and reach further.", add(Attributes.STEP_HEIGHT, .5), add(Attributes.BLOCK_INTERACTION_RANGE, 1))),
+            Map.entry("fire_dragon_slayer", of("The fire in your belly: cold can't touch you, and rain can't put out your flames.")),
+            Map.entry("lightning_dragon_slayer", of("Current in your legs: you run a little faster.", times(Attributes.MOVEMENT_SPEED, .05))),
+            Map.entry("iron_dragon_slayer", of("Bones of iron: you are hard to push.", add(Attributes.KNOCKBACK_RESISTANCE, .3))),
+            Map.entry("sky_dragon_slayer", of("The sky holds you: falls never hurt.", add(Attributes.FALL_DAMAGE_MULTIPLIER, -1))),
+            Map.entry("shadow_dragon_slayer", of("Sneak in the dark without casting and you melt into it, unseen.")),
+            Map.entry("white_dragon_slayer", of("You are light: Blindness and Darkness can't hold you.")),
+            Map.entry("poison_dragon_slayer", of("You hear everything: your dragon senses reach twice as far.")),
+            Map.entry("fire_god_slayer", of("Black fire: rain and water can't put out the flames you light.")),
+            Map.entry("lightning_god_slayer", of("Storms feed you: Mana comes back faster in a thunderstorm.")),
+            Map.entry("sky_god_slayer", of("The air carries you: falls never hurt.", add(Attributes.FALL_DAMAGE_MULTIPLIER, -1))),
+            Map.entry("ice_devil_slayer", of("A devil's cold: freezing can't touch you, and Mana comes back faster in snow lands.")));
 
     private static final ResourceLocation ID = ArcaneGuilds.id("nature");
     private static final List<Holder<Attribute>> USED = TRAITS.values().stream().flatMap(t -> t.gifts.stream()).map(Gift::attribute).distinct().toList();
@@ -98,9 +110,14 @@ public final class Nature {
     public static void tick(ServerPlayer p) {
         if (!TRAITS.containsKey(slug(PlayerStore.INSTANCE.magic(p).schoolId()))) return;
         if (is(p, "water") && p.isUnderWater()) p.setAirSupply(p.getMaxAirSupply());
-        if (is(p, "ice_make") && p.getTicksFrozen() > 0) p.setTicksFrozen(0);
+        if (warm(p) && p.getTicksFrozen() > 0) p.setTicksFrozen(0);
         if (is(p, "teleport") && p.getCooldowns().isOnCooldown(Items.ENDER_PEARL)) p.getCooldowns().removeCooldown(Items.ENDER_PEARL);
+        if (is(p, "shadow_dragon_slayer") && p.tickCount % 5 == 0) melt(p);
         if (p.tickCount % 20 != 0) return;
+        if (is(p, "white_dragon_slayer")) {
+            p.removeEffect(MobEffects.BLINDNESS);
+            p.removeEffect(MobEffects.DARKNESS);
+        }
         if (is(p, "arc_of_time") && p.tickCount % 200 == 0) {
             var tool = p.getMainHandItem();
             if (tool.isDamaged()) tool.setDamageValue(tool.getDamageValue() - 1);
@@ -123,6 +140,17 @@ public final class Nature {
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, true, false));
     }
 
+    private static boolean warm(ServerPlayer p) { return is(p, "ice_make") || is(p, "ice_devil_slayer") || is(p, "fire_dragon_slayer"); }
+
+    /** Rogue's trick: still and quiet in a dark place, a Shadow Dragon Slayer can't be seen. Casting or a blow ends it. */
+    private static void melt(ServerPlayer p) {
+        long quiet = p.server.overworld().getGameTime() - PlayerStore.INSTANCE.magic(p).lastCast();
+        boolean fought = p.tickCount - p.getLastHurtMobTimestamp() < 60 && p.getLastHurtMobTimestamp() > 0
+                || p.tickCount - p.getLastHurtByMobTimestamp() < 60 && p.getLastHurtByMobTimestamp() > 0;
+        if (p.isCrouching() && p.level().getMaxLocalRawBrightness(p.blockPosition()) <= 7 && quiet > 60 && !fought)
+            p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 10, 0, true, false));
+    }
+
     /** Keeps Fire mages' fires alight in rain and water. Once a tick for the whole server. */
     public static void tickFires(net.minecraft.server.MinecraftServer server) {
         if (LIT.isEmpty()) return;
@@ -137,7 +165,7 @@ public final class Nature {
 
     /** A spell set {@code foe} alight for {@code ticks}. */
     static void lit(ServerPlayer p, MoveDef m, LivingEntity foe, int ticks) {
-        if (m.school().equals("arcaneguilds:fire")) LIT.put(foe, foe.level().getGameTime() + ticks);
+        if (Set.of("arcaneguilds:fire", "arcaneguilds:fire_dragon_slayer", "arcaneguilds:fire_god_slayer").contains(m.school())) LIT.put(foe, foe.level().getGameTime() + ticks);
     }
 
     /** Harm the world does that this mage's magic takes instead. */
@@ -148,13 +176,15 @@ public final class Nature {
             d.regen(d.maxMana());
             return true;
         }
-        return source.is(net.minecraft.tags.DamageTypeTags.IS_FREEZING) && is(p, "ice_make");
+        return source.is(net.minecraft.tags.DamageTypeTags.IS_FREEZING) && warm(p);
     }
 
     /** How much faster Mana comes back here and now. */
     static float regen(ServerPlayer p) {
         if (is(p, "water") && p.isInWaterRainOrBubble()) return 1.15f;
         if (is(p, "heavenly_body") && p.serverLevel().isNight() && p.serverLevel().canSeeSky(p.blockPosition())) return 1.15f;
+        if (is(p, "lightning_god_slayer") && p.serverLevel().isThundering()) return 1.15f;
+        if (is(p, "ice_devil_slayer") && p.serverLevel().getBiome(p.blockPosition()).value().coldEnoughToSnow(p.blockPosition())) return 1.15f;
         return 1;
     }
 
