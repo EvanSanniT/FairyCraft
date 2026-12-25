@@ -995,11 +995,14 @@ final class LookScenes {
      * Casts every spell of the page the way the server announces it: the wind-up, then the strike, guard, aura or form
      * its behaviour sends. Mages look along -x, so each spell is seen from the side.
      */
+    /** The player casts them, seen through their own eyes. */
+    static boolean spellsByPlayer;
+
     private static void spells(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         int beat = LookBench.beat();
         if (level == null || beat < 0) return;
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < 4 && !spellsByPlayer; k++) {
             if (k >= spells.size()) {
                 if (FORMERS[k] != null) level.removeEntity(FORMERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                 FORMERS[k] = null;
@@ -1022,11 +1025,12 @@ final class LookScenes {
         spellBeat = beat;
         LedgerEffects.clear();
         poseStamp++;
-        for (int k = 0; k < spells.size(); k++) spell(FORMERS[k], def(spells.get(k)), beat);
+        for (int k = 0; k < spells.size(); k++)
+            spell(spellsByPlayer ? net.minecraft.client.Minecraft.getInstance().player : FORMERS[k], def(spells.get(k)), beat);
         LookBench.redrawAfter(2);
     }
 
-    private static void spell(net.minecraft.client.player.RemotePlayer p, com.arcaneguilds.magic.kit.MoveDef m, int beat) {
+    private static void spell(net.minecraft.client.player.AbstractClientPlayer p, com.arcaneguilds.magic.kit.MoveDef m, int beat) {
         String kind = m.behavior().type().substring(m.behavior().type().indexOf(':') + 1);
         Vec3 eye = p.getEyePosition(), feet = p.position(), look = p.getLookAngle();
         int windup = Math.max(2, m.windupTicks());
