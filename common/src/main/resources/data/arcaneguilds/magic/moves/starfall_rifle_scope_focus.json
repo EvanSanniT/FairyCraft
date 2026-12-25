@@ -21,7 +21,8 @@
     "self_effects": "night_vision:200:0",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.38
+    "damage_reduction": 0.38,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:starfall_rifle_scope_focus",

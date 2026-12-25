@@ -25,7 +25,8 @@
     "width": 0.3,
     "duration_ticks": 12,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:revolvers_quick_draw",

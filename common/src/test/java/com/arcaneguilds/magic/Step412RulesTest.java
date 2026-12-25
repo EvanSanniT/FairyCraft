@@ -22,7 +22,8 @@ class Step412RulesTest {
         assertEquals(1859 + 18, catalog.moves().size());
 
         for (var school : catalog.schools().values()) {
-            var pool = PoolLadder.laddered(school);
+            boolean items = school.itemsOnly();   // Holder items: no ladder, the item opens its spells
+            var pool = items ? school.poolMoves() : PoolLadder.laddered(school);
             var wave = pool.stream().map(catalog::move).filter(move -> move.behavior().flag("step412", false)).toList();
             assertEquals(8, wave.size(), school.id());
             int original = switch (school.id()) {
@@ -51,12 +52,13 @@ class Step412RulesTest {
                 assertTrue(titles.add(move.title()), move.title());
                 assertEquals(id, move.fx().preset());
                 assertTrue(KnownFxPresets.isKnown(PoolLooks412.BASE.get(id)), id + " borrows a known look");
-                assertFalse(move.behavior().flag("item", false));
-                assertFalse(move.behavior().flag("form_only", false));
+                assertEquals(items, move.behavior().flag("item", false));
+                assertEquals(items, move.behavior().flag("form_only", false));
                 assertTrue(foci.containsAll(move.focusPaths()), id + " can use its school's registered focus");
 
                 var step = PoolLadder.stepFor(school, id);
-                if (step.prestige() > 0) prestigeMoves++;
+                if (items) assertEquals(null, step, id);
+                else if (step.prestige() > 0) prestigeMoves++;
                 else if (step.rank() == MageRank.S) sMoves++;
                 else assertTrue(Set.of(MageRank.B, MageRank.A).contains(step.rank()), id);
 
@@ -73,8 +75,8 @@ class Step412RulesTest {
                     routes.add(kind == QuestCatalog.Kind.STORY ? "story" : "other");
                 }
             }
-            assertEquals(1, prestigeMoves, school.id());
-            assertEquals(2, sMoves, school.id());
+            assertEquals(items ? 0 : 1, prestigeMoves, school.id());
+            assertEquals(items ? 0 : 2, sMoves, school.id());
             assertEquals(Set.of("story", "other", "world"), routes, school.id());
         }
         assertEquals(304, ids.size());

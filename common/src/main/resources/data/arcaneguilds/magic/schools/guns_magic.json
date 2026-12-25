@@ -39,10 +39,6 @@
     "arcaneguilds:pool_p8_skipping_bullet",
     "arcaneguilds:pool_p8_six_at_sundown"
   ],
-  "grows": {
-    "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",
-    "arcaneguilds:spark_shot": "arcaneguilds:tornado_shot"
-  },
   "stat_weights": {
     "strength": 0.06,
     "health": 0.08,
@@ -313,5 +309,9 @@
   "movement_moves": [
     "arcaneguilds:tactical_roll",
     "arcaneguilds:blast_backstep"
+  ],
+  "start_items": [
+    "arcaneguilds:gun_iron_pistol",
+    "arcaneguilds:gun_brass_revolver"
   ]
 }

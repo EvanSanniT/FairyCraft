@@ -23,7 +23,8 @@
     "slow_amp": 6,
     "form_only": true,
     "item": true,
-    "stun_ticks": 20
+    "stun_ticks": 20,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:frost_repeater_ice_lock_round",

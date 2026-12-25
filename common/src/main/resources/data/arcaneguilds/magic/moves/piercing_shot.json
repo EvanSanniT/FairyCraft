@@ -18,7 +18,10 @@
     "pierce": true,
     "type": "arcaneguilds:lane",
     "width": 0.45,
-    "technique": "pierce"
+    "technique": "pierce",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:piercing_shot",
@@ -30,8 +33,5 @@
     "character": "Bisca Connell",
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_bisca_rifle"
 }

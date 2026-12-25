@@ -20,7 +20,8 @@
     "width": 0.5,
     "pierce": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:rifle_pierce_shot",

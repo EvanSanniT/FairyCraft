@@ -1053,8 +1053,8 @@ public final class Casting {
             WeaponArts.cycleAmmo(p);
             return;
         }
-        if (action.equals("item")) {
-            swapItem(p, d);
+        if (action.equals("item") || action.equals("item_back")) {
+            swapItem(p, d, action.equals("item_back"));
             return;
         }
         // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
@@ -1095,6 +1095,10 @@ public final class Casting {
             return;
         }
         MoveDef m = slotDef(p, d, slot);
+        if (m == null && drawnItem(p).isEmpty() && HolderItems.linked(MagicKits.active(), d)) {
+            swapItem(p, d);   // every spell sits on an item: the cast key draws the first one
+            return;
+        }
         if (m == null) {
             hint(p, MagicKits.active().isEnabled(d.schoolId()) || MagicKits.active().schools().isEmpty()
                     ? "Nothing is bound to that slot yet."
@@ -1388,6 +1392,11 @@ public final class Casting {
      * away. Instant, like a Requip, with a short gap between swaps; a cast being charged is cancelled.
      */
     public static void swapItem(ServerPlayer p, MagicData d) {
+        swapItem(p, d, false);
+    }
+
+    /** {@code back} draws the item before instead of the next one (Shift with the swap key). */
+    public static void swapItem(ServerPlayer p, MagicData d, boolean back) {
         if (!d.hasChosen()) return;
         var catalog = MagicKits.active();
         if (ItemKits.items(catalog, d).isEmpty()) {
@@ -1400,7 +1409,7 @@ public final class Casting {
         pending.remove(p);
         if (forms.get(p) != null) endForm(p);
         var previous = ItemKits.item(catalog, d, drawnItem(p));
-        String next = ItemKits.next(catalog, d, drawnItem(p));
+        String next = back ? ItemKits.previous(catalog, d, drawnItem(p)) : ItemKits.next(catalog, d, drawnItem(p));
         setDrawnItem(p, next);
         var item = ItemKits.item(catalog, d, next);
         WeaponArts.swapped(p, previous, item);
@@ -1409,9 +1418,29 @@ public final class Casting {
             MoveDef partial = catalog.move(item.form());
             if (partial != null) enterDrawnSoulPartial(p, partial);
         }
-        p.displayClientMessage(Component.literal(item == null ? "Hands empty: your own loadout"
+        p.displayClientMessage(Component.literal(item == null
+                ? HolderItems.linked(catalog, d) ? "Hands empty" : "Hands empty: your own loadout"
                 : "Drew " + item.title()), true);
         ModNetwork.sync(p);
+    }
+
+    /** Puts the item in hand away, as the last press of the swap key does. */
+    static void putAway(ServerPlayer p) {
+        var previous = ItemKits.item(MagicKits.active(), state(p), drawnItem(p));
+        setDrawnItem(p, "");
+        WeaponArts.swapped(p, previous, null);
+        SpiritCompanions.drawn(p, null);
+    }
+
+    /** Draws {@code entryId} at once, as the swap key does (practice, tests). */
+    public static void draw(ServerPlayer p, String entryId) {
+        var catalog = MagicKits.active();
+        var previous = ItemKits.item(catalog, state(p), drawnItem(p));
+        var item = ItemKits.item(catalog, state(p), entryId);
+        if (item == null) return;
+        setDrawnItem(p, entryId);
+        WeaponArts.swapped(p, previous, item);
+        SpiritCompanions.drawn(p, item);
     }
 
     /** Step 3.10: the drawn Take Over soul entry, or null when holding a weapon, key, card or empty hands. */

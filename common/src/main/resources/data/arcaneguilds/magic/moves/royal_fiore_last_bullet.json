@@ -20,7 +20,8 @@
     "speed": 2.6,
     "width": 0.35,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:royal_fiore_last_bullet",

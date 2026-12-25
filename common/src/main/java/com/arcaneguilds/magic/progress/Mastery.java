@@ -212,6 +212,8 @@ public final class Mastery {
         int after = (int) Math.min(Integer.MAX_VALUE, (long) before + Math.max(0, count));
         d.setCollection(d.collection().withUse(m.id(), after));
         int was = level(before), now = level(after);
+        var item = p == null ? null : com.arcaneguilds.magic.ItemKits.owner(com.arcaneguilds.magic.MagicKits.active(), m);
+        if (item != null) com.arcaneguilds.magic.HolderItems.used(p, d, item, Math.max(0, count));
         if (now <= was || p == null) return;
         com.arcaneguilds.guild.MagicRequests.onMasteryLevel(p, now);
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();

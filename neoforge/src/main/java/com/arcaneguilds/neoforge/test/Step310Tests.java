@@ -112,9 +112,31 @@ public class Step310Tests {
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void gunsCommonAndUncommonItems(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.GUNS_MAGIC,
-                "arcaneguilds:gun_iron_pistol", "arcaneguilds:iron_pistol_snap_shot",
-                "arcaneguilds:gun_spark_revolver", "arcaneguilds:spark_revolver_spark_shot", "arcaneguilds:spark_revolver_static_burst");
+        // Holder items: every gun spell sits on a gun, so empty hands hold no bar at all.
+        String iron = "arcaneguilds:gun_iron_pistol", brass = "arcaneguilds:gun_brass_revolver", spark = "arcaneguilds:gun_spark_revolver";
+        var p = mage(h, School.GUNS_MAGIC, 63, 0);
+        var d = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(d.collection().arsenal().containsAll(java.util.List.of(iron, brass)), "A gun mage starts with two guns");
+        h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, spark), "Grant Uncommon " + spark);
+        h.assertTrue(Casting.slotDef(p, d, 1) == null, "Empty hands cast nothing");
+        var target = spawnTarget(h, p);
+        float hp = target.getHealth();
+        Casting.input(p, "start1");
+        h.assertTrue(Casting.drawnItem(p).equals(iron), "The cast key draws the first gun");
+        h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:homing_shot"), "Its first spell is on slot 1");
+        Casting.input(p, "start1");
+        h.runAfterDelay(castWait("arcaneguilds:homing_shot"), () -> {
+            h.assertTrue(target.getHealth() < hp, "The first gun's spell hit");
+            Casting.input(p, "item");
+            h.assertTrue(Casting.drawnItem(p).equals(brass), "Next gun");
+            h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:tornado_shot"), "The bar changes with the gun");
+            h.runAfterDelay(20, () -> {
+                Casting.input(p, "item");
+                h.assertTrue(Casting.drawnItem(p).equals(spark), "The new gun was carried along");
+                Casting.clear(p);
+                h.succeed();
+            });
+        });
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)

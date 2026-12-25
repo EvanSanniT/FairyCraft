@@ -21,7 +21,8 @@
     "width": 0.35,
     "knockback": 0.7,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:oak_musket_heavy_slug",

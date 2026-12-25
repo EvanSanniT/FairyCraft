@@ -65,6 +65,7 @@ class Step310RulesTest {
                     case EPIC -> entry.getKey() == School.CELESTIAL_SPIRIT || school.path() == SchoolDef.Path.TRANSFORMATION ? 2 : 3;
                     case LEGENDARY -> entry.getKey() == School.CELESTIAL_SPIRIT || school.path() == SchoolDef.Path.TRANSFORMATION ? 2 : 4;
                 };
+                if (school.itemsOnly()) expectedSpells = Step38bRulesTest.linkedSpells(item);
                 assertEquals(expectedSpells, ItemKits.spells(catalog, item).size(),
                         item.id() + " (" + item.rarity() + ") own item/partial spells");
                 if (item.isSoul()) {

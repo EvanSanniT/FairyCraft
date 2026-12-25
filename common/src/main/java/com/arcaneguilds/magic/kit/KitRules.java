@@ -76,7 +76,7 @@ public final class KitRules {
                 problems.add(m.id() + " rookie_damage_mult must be between 0.5 and 1");
             double turn = m.behavior().num("rookie_turn", 1.0);
             if (turn < 0 || turn > 1) problems.add(m.id() + " rookie_turn must be between 0 and 1");
-            if (school.path() == SchoolDef.Path.HOLDER && !m.needsItem())
+            if (school.path() == SchoolDef.Path.HOLDER && !m.needsItem() && !school.itemsOnly())
                 problems.add(m.id() + " is a Holder move and must name requires_item");
             if (school.path() == SchoolDef.Path.CASTER && m.needsItem())
                 problems.add(m.id() + " is a Caster move and must not need an item");
@@ -161,10 +161,11 @@ public final class KitRules {
                     problems.add(m.id() + " is an item spell but " + m.form() + " is not an Arsenal item of " + school.id());
             } else if (m.form() == null || !fullKeys.contains(m.form()))
                 problems.add(m.id() + " is a full-form spell but " + m.form() + " is not a full transformation of " + school.id());
-            if (school.starterMoves().contains(m.id()))
+            if (school.starterMoves().contains(m.id()) && !school.itemsOnly())
                 problems.add(m.id() + " is a full-form spell; it can't be a starter");
             validateEngineFields(m, problems);
         }
+        if (school.itemsOnly()) itemsOnly(school, moves, problems);
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
         if (!school.arsenalTarget().isEmpty()) {
@@ -190,6 +191,23 @@ public final class KitRules {
             }
         }
         return problems;
+    }
+
+    /** Holder items: every spell but the dodges sits on an item of the school, and the first items are on its list. */
+    private static void itemsOnly(SchoolDef school, Map<String, MoveDef> moves, List<String> problems) {
+        for (String id : school.startItems())
+            if (school.arsenalEntry(id) == null) problems.add("start item " + id + " is not an Arsenal item of " + school.id());
+        for (String id : school.starterMoves()) {
+            MoveDef m = moves.get(id);
+            if (m != null && !school.startItems().contains(m.form()))
+                problems.add(id + " is a starter, so it must belong to a start item");
+        }
+        for (MoveDef m : moves.values()) {
+            if (!school.id().equals(m.school()) || school.movementMoves().contains(m.id())
+                    || m.behavior().flag("weapon_art", false)) continue;
+            if (!m.behavior().flag("item", false)) problems.add(m.id() + " belongs to no item");
+            else if (m.needsItem()) problems.add(m.id() + " casts from its own item and must not name requires_item");
+        }
     }
 
     private static boolean weaponSpell(MoveDef move, SchoolDef school, ArsenalEntry entry, boolean art) {

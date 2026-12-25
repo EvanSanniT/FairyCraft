@@ -19,7 +19,10 @@
     "speed": 2.0,
     "width": 0.45,
     "slow_ticks": 60,
-    "slow_amp": 1
+    "slow_amp": 1,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:sniper_shot",
@@ -31,8 +34,5 @@
     "character": "Bisca Connell",
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_bisca_rifle"
 }

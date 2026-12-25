@@ -302,20 +302,20 @@ public class LedgerTests {
         var p = MagicTrainingTests.survivalPlayer(h);
         var d = PlayerStore.INSTANCE.magic(p);
         for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
-        d.bind(School.GUNS_MAGIC, 0);
+        d.bind(School.CELESTIAL_SPIRIT, 0);
         ModNetwork.claim(p);
         h.assertTrue(d.pending == 3, "Full inventory retains both claims");
         p.getInventory().setItem(0, ItemStack.EMPTY);
         ModNetwork.claim(p);
         var old = p.getInventory().getItem(0).copy();
         h.assertTrue(
-                d.pending == 2 && ModNetwork.owns(p, def("arcaneguilds:tornado_shot")),
+                d.pending == 2 && ModNetwork.owns(p, def("arcaneguilds:open_gate_leo")),
                 "Issue exactly the first free piece");
         p.getInventory().setItem(1, ItemStack.EMPTY);
         ModNetwork.claim(p);
         ModNetwork.claim(p);
-        // Tornado Shot is slot 2. Either Guns focus fires it, so swap to a plain stack mid-tell.
-        Casting.input(p, "start2");
+        // Swap to a plain stack mid-tell.
+        Casting.input(p, "start1");
         p.getInventory().selected = 2;
         h.runAfterDelay(
                 10,
@@ -326,7 +326,7 @@ public class LedgerTests {
                     ModNetwork.recover(p);
                     p.setItemInHand(InteractionHand.MAIN_HAND, old);
                     h.assertFalse(
-                            ModNetwork.owns(p, def("arcaneguilds:tornado_shot")),
+                            ModNetwork.owns(p, def("arcaneguilds:open_gate_leo")),
                             "Recovery invalidates previous generation");
                     h.succeed();
                 });

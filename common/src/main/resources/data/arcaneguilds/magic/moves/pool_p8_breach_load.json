@@ -8,7 +8,10 @@
     "half_angle_deg": 32,
     "knockback": 0.95,
     "scroll_chest": "temple_chest",
-    "type": "arcaneguilds:cone"
+    "type": "arcaneguilds:cone",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "guns_magic",
@@ -18,10 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "slot": 2,
   "cost": 4,
   "damage": 12,
@@ -34,5 +33,6 @@
   "role": "aoe",
   "range": 5,
   "radius": 2,
-  "max_targets": 5
+  "max_targets": 5,
+  "form": "arcaneguilds:gun_oak_musket"
 }

@@ -24,7 +24,8 @@
     "duration_ticks": 10,
     "form_only": true,
     "item": true,
-    "chain_lightning": true
+    "chain_lightning": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:thunderclap_chain_bolt_round",

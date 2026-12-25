@@ -23,6 +23,8 @@ public final class ClientEvents {
             LEDGER = key("ledger", 75),
             // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X by default.
             ITEM = key("swap_item", 88),
+            // Holder items (Evan, Dec 24): X draws the next item, Shift + X the one before; the gun's ammo moved to G.
+            AMMO = key("change_ammo", 71),
             // Evan (Dec 20, 23:05 UTC): H uses the movement form and calls or lands the Exceed.
             TRAVEL = key("movement_form", 72),
             // Hold C to charge Mana (new id so old saved G bindings go).
@@ -112,7 +114,7 @@ public final class ClientEvents {
 
     /** Every FairyCraft key, for the one-time clash check (KeyClash). */
     static final java.util.List<KeyMapping> ALL_KEYS =
-            java.util.List.of(CAST, EXIT, LEDGER, ITEM, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
 
     public static void tick(Minecraft mc) {
         KeyClash.tick(mc, ALL_KEYS);
@@ -164,8 +166,8 @@ public final class ClientEvents {
         // Evan (Dec 19): one key, V, for every transformation: Slayer power-ups (Dragon Force, dual modes...),
         // Take Over and other forms, and leaving any of them.
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
-        while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
-                ? "weapon_ammo" : "item", "");
+        while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() ? "item_back" : "item", "");
+        while (AMMO.consumeClick()) if (mc.screen == null) ClientPayloads.intent("weapon_ammo", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         // Hold C to charge Mana; letting go (or opening a screen) stops it.
         boolean chargeDown = CHARGE.isDown() && mc.screen == null;
@@ -316,6 +318,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
+        KeyMappingRegistry.register(AMMO);
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
@@ -467,6 +470,10 @@ public final class ClientEvents {
             if (!exceedCarrying && line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
+            // Holder items: empty hands cast nothing, so the bar says how to get a gun in hand.
+            var kit = MagicKits.active().schools().get(school.id);
+            if (line.length() == 0 && kit != null && kit.itemsOnly() && s.getString("in_form").isEmpty())
+                line.append("Draw an item [").append(glyph(ITEM)).append("]");
             if (line.length() > 0) action = line.toString();
         }
         int cd = Math.max(cds[0], cds[1]);

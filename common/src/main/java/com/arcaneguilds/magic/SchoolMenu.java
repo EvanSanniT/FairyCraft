@@ -26,7 +26,7 @@ public final class SchoolMenu {
             case BEAST, ANIMAL_SOUL, DEMON -> new Arsenal("Soul Collection", "Souls of the creatures you defeat.",
                     "New Take Over forms, each placed at a Prestige.", "2.7");
             case CARD_MAGIC -> new Arsenal("Deck", "Cards for a 20-card deck.", "Each card is a spell: build your deck.", "2.7");
-            case GUNS_MAGIC -> new Arsenal("Bullet Case", "Magic bullet types, found and crafted.", "New elemental shots.", "2.7");
+            case GUNS_MAGIC -> new Arsenal("Gun Rack", "Guns, found, won and bought.", "Each gun has its own spells.", "2.7");
             case SOLID_SCRIPT -> new Arsenal("Lexicon", "Lost letters and words.", "Each word becomes a spell.", "2.7");
             case SCRIPT_MAGIC -> new Arsenal("Rune Book", "Dark runes copied from forbidden texts.",
                     "New runes to write: traps, barriers and self-enchantments.", "2.7");

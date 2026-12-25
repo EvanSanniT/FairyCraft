@@ -188,20 +188,25 @@ public final class MagicData {
      * shelf (entry ids; rarity and owner magic come from data). Kept across an op rebind.
      */
     public record Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal,
-                             java.util.Map<String, Integer> weaponHits) {
+                             java.util.Map<String, Integer> weaponHits, java.util.List<String> carried,
+                             java.util.List<String> linked) {
         public Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal) {
-            this(uses, arsenal, Map.of());
+            this(uses, arsenal, Map.of(), java.util.List.of(), java.util.List.of());
         }
         public static final Collection EMPTY = new Collection(java.util.Map.of(), java.util.List.of());
         public static final Codec<Collection> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("uses", java.util.Map.of()).forGetter(Collection::uses),
                 Codec.STRING.listOf().optionalFieldOf("arsenal", java.util.List.of()).forGetter(Collection::arsenal),
-                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("weapon_hits", Map.of()).forGetter(Collection::weaponHits))
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("weapon_hits", Map.of()).forGetter(Collection::weaponHits),
+                Codec.STRING.listOf().optionalFieldOf("carried", java.util.List.of()).forGetter(Collection::carried),
+                Codec.STRING.listOf().optionalFieldOf("linked", java.util.List.of()).forGetter(Collection::linked))
                 .apply(b, Collection::new));
 
         public Collection {
             uses = uses == null ? java.util.Map.of() : java.util.Map.copyOf(uses);
             weaponHits = Map.copyOf(weaponHits);
+            carried = java.util.List.copyOf(carried);
+            linked = java.util.List.copyOf(linked);
             arsenal = arsenal == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(arsenal));
         }
 
@@ -212,17 +217,29 @@ public final class MagicData {
         public Collection withUse(String moveId, int count) {
             var next = new java.util.HashMap<>(uses);
             next.put(moveId, Math.max(0, count));
-            return new Collection(next, arsenal, weaponHits);
+            return new Collection(next, arsenal, weaponHits, carried, linked);
         }
 
         public Collection withWeaponHit(String id) {
             var next = new java.util.HashMap<>(weaponHits);
             next.put(id, Math.clamp((long) next.getOrDefault(id, 0) + 1, 0, 2000));
-            return new Collection(uses, arsenal, next);
+            return new Collection(uses, arsenal, next, carried, linked);
         }
 
         public Collection withArsenal(java.util.List<String> next) {
-            return new Collection(uses, next, weaponHits);
+            return new Collection(uses, next, weaponHits, carried, linked);
+        }
+
+        /** Holder items: the shelf items this mage carries, the first in hand first. */
+        public Collection withCarried(java.util.List<String> next) {
+            return new Collection(uses, arsenal, weaponHits, next, linked);
+        }
+
+        /** Holder items: schools whose first items (or the items of an older save) were handed over. */
+        public Collection withLinked(String school) {
+            var next = new java.util.ArrayList<>(linked);
+            if (!next.contains(school)) next.add(school);
+            return new Collection(uses, arsenal, weaponHits, carried, next);
         }
     }
 
@@ -502,6 +519,13 @@ public final class MagicData {
         return school != null;
     }
 
+    /** What a mage gets on joining a school: its bound foci, or its first items when every spell sits on one. */
+    private void startItems() {
+        var catalog = MagicKits.active();
+        pending = HolderItems.linked(catalog, this) ? 0 : focusMask();
+        HolderItems.start(catalog, this);
+    }
+
     public boolean bind(School choice, int expected) {
         if (school != null || choice == null || choice.lostMagic || revision != expected) return false;
         lostManaOffset = 0;
@@ -509,7 +533,7 @@ public final class MagicData {
         revision++;
         forms = new Forms("", forms.unlocked());
         loadout = Loadout.EMPTY;
-        pending = focusMask();
+        startItems();
         if (!manualStats) {
             setStats(Stats.allocateFor(this.level, choice, MagicKits.stats()), false, 0);
         }
@@ -659,7 +683,7 @@ public final class MagicData {
         revision++;
         forms = new Forms("", forms.unlocked());
         loadout = Loadout.EMPTY;
-        pending = focusMask();
+        startItems();
         moveReady.clear();
         ready = 0;
         if (!manualStats) setStats(Stats.allocateFor(level, choice, MagicKits.stats()), false, 0);

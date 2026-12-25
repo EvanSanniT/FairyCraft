@@ -10,7 +10,10 @@
     "self_effects": "slow_falling:20:0",
     "type": "arcaneguilds:burst",
     "vertical_push": 0.16,
-    "technique": "jump"
+    "technique": "jump",
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "seal": "guns_magic",
@@ -20,10 +23,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "slot": 2,
   "cost": 4,
   "damage": 13,
@@ -36,5 +35,6 @@
   "role": "aoe",
   "range": 0,
   "radius": 3,
-  "max_targets": 6
+  "max_targets": 6,
+  "form": "arcaneguilds:gun_iron_pistol"
 }

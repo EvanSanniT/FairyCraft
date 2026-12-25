@@ -21,7 +21,8 @@
     "width": 0.35,
     "knockback": 0.5,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:thunderclap_thunderclap",

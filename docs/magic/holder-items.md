@@ -1,0 +1,25 @@
+# Holder items
+
+In Holder magic every spell belongs to an item (Evan, Dec 24 2026). Guns Magic is the first school that works this way. A school joins when its file has `start_items`; the rules are in `HolderItems` and `ItemKits`.
+
+## How it plays
+
+- A new gun mage has the Iron Flintlock and the Brass Revolver, and carries up to four guns. They pick the four in the mage menu, out of a fight.
+- X draws the next gun, Shift + X the one before. With empty hands the cast key draws the first one. G changes ammo.
+- The bar is the spells of the gun in hand plus one quick draw, a spell of another carried gun. Empty hands have only the dodges.
+- A gun opens with two spells. The third, fourth and fifth open at weapon levels 2, 3 and 4. Hits with the gun and casts of its spells both raise it. A Spell Scroll opens the next spell at once, and pays 10,000 Jewel when none is left.
+- New guns join the four on their own while there is room. The two starting guns have shelf room of their own, so a new mage can still collect three more.
+
+## Where guns come from
+
+Kagura's weapons shop sells the player's own school: every Common (20,000 Jewel) and Uncommon (60,000) and one Rare a day (200,000). Epic and Legendary guns are never sold. They come from Magic Item Satchels, bosses and rare quests. The server checks the price, the school and that Kagura is near (`HolderShop`).
+
+## Mages from before
+
+On their first login they get their two starting guns and every gun that now holds a spell they had on a bar or in a saved loadout, whatever its rarity. Those spells are open and first on that gun's bar. Spells they had learned but didn't use stay learned, so they are open when that gun is found. It runs once for each school.
+
+## Changing it
+
+- Which spell sits on which gun: the table in `tools/data/holder_items.py`. Run it to write the move files.
+- Strength: the `guns_magic` numbers in `balance.json`, checked by the balance table. It plays each gun on its own and never swaps mid-fight.
+- `HolderItemsTest` holds the rules, and the player text is in the Guidebook page "Magic that lives on items".

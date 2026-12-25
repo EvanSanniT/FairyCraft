@@ -22,7 +22,9 @@
     "per_tick_fx": true,
     "scroll_chest": "common_chest",
     "step412": true,
-    "ladder_rank": "B"
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "guns_magic",
@@ -34,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_glacier_lance"
 }
