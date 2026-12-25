@@ -40,7 +40,7 @@ public final class HolderItems {
     /** Jewel paid instead of a quest's Spell Scroll when no spell is left to open. */
     public static final int SCROLL_WORTH = 10_000;
     /** Weapon level that opens an item's 1st, 2nd, 3rd... spell. */
-    private static final int[] OPENS_AT = {1, 1, 2, 3, 4};
+    private static final int[] OPENS_AT = {1, 1, 2, 3, 4, 4, 5};
 
     private static SchoolDef school(KitCatalog catalog, MagicData d) {
         return d == null || d.school == null ? null : catalog.schools().get(d.school.id);

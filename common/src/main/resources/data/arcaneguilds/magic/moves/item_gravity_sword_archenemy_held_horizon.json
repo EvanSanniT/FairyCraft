@@ -24,7 +24,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "brace"
+    "technique": "brace",
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_archenemy_held_horizon",
@@ -36,8 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_archenemy"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_archenemy"
 }

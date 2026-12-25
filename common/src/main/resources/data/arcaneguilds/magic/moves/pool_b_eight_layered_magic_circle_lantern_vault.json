@@ -20,8 +20,10 @@
     "fx_height": 6.0,
     "duration_ticks": 16,
     "step412": true,
-    "ladder_prestige": 5,
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "form_only": true,
+    "item": true,
+    "item_order": 7
   },
   "fx": {
     "seal": "edolas_staves",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
 }

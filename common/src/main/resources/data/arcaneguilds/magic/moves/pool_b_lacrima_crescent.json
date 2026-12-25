@@ -20,9 +20,11 @@
     "pierce": true,
     "slow_ticks": 30,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "technique": "turn"
+    "technique": "turn",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "edolas_staves",
@@ -34,5 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_reed_staff"
 }

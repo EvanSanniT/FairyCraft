@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_falling_edge",
@@ -35,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
 }

@@ -20,7 +20,10 @@
     "area_radius": 3.5,
     "duration_ticks": 20,
     "effects": "blindness:80:0",
-    "self_effects": "invisibility:80:0"
+    "self_effects": "invisibility:80:0",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:mist_veil",
@@ -29,8 +32,8 @@
   },
   "element": "arcane",
   "damage_type": "magic",
-  "requires_item": "arcaneguilds:edolas_staff_bundle",
   "source": {
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_reed_staff"
 }

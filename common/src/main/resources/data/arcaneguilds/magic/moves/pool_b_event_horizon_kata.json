@@ -20,8 +20,10 @@
     "duration_ticks": 34,
     "fx_height": 7.0,
     "step412": true,
-    "ladder_prestige": 4,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "form_only": true,
+    "item": true,
+    "item_order": 7
   },
   "fx": {
     "seal": "gravity_sword",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
 }

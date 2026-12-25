@@ -14,7 +14,6 @@
   "range": 0,
   "radius": 4.5,
   "max_targets": 6,
-  "requires_item": "arcaneguilds:archenemy_sword",
   "behavior": {
     "type": "arcaneguilds:burst",
     "centered_on_caster": true,
@@ -23,7 +22,10 @@
     "heavy_gravity": true,
     "vertical_push": -0.45,
     "slow_ticks": 40,
-    "slow_amp": 1
+    "slow_amp": 1,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:gravity_change",
@@ -33,5 +35,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Kagura Mikazuchi"
-  }
+  },
+  "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
 }

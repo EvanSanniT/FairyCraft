@@ -21,9 +21,11 @@
     "knockback": 0.6,
     "duration_ticks": 10,
     "step412": true,
-    "ladder_rank": "S",
     "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "technique": "slam"
+    "technique": "slam",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "gravity_sword",
@@ -35,5 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
 }

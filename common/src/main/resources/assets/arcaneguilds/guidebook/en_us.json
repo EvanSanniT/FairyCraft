@@ -296,7 +296,7 @@
             "Every school has about 30 moves. You start with two and find the rest.",
             "- Spell Scrolls teach one move of one magic. Quests give them, and chests in dungeons, temples and strongholds can hold them. Right-click to read one.",
             "- Some moves grow out of others: use the first one enough and the next one is yours. The Techniques tab shows which.",
-            "- Souls, keys, weapons and Requip armour bring their own spells. For some Holders every spell sits on an item, see Armour and gear.",
+            "- Souls, keys, weapons and Requip armour bring their own spells. For Holders every spell sits on an item, see Armour and gear.",
             "A scroll for another magic is no use to you, but someone will buy it. See Jewels and trading."
           ]
         },
@@ -706,7 +706,7 @@
         {
           "title": "Magic that lives on items",
           "lines": [
-            "In Guns Magic, Card Magic, Requip and Celestial Spirit every spell belongs to a gun, a card, an armour or a key. You start with two, and the one in use decides what you can cast.",
+            "In every Holder magic each spell belongs to an item: a gun, a card, an armour, a key, a sword, a doll or a staff. You start with two, and the one in use decides what you can cast.",
             "- Pick up to {fact:carry_items} to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
             "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry. A small silver key has fewer spells and leaves room for more quick draws.",
             "- A new item opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",

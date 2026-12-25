@@ -951,7 +951,7 @@ public final class PlayerMenuScreen extends Screen {
         var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), entry);
         var known = list(loadoutTag(), "known");
         for (int i = 0; i < spells.size(); i++) if (!known.contains(spells.get(i).id()))
-            return name(spells.get(i)) + " opens at weapon level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
+            return name(spells.get(i)) + " opens at item level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
                     + ", or sooner with a Spell Scroll.";
         return "Every spell of this item is open.";
     }
@@ -1690,8 +1690,8 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
                 var icon = shelfIcon(e);
-                if (RequipModels.has(e.id()))
-                    g.blit(RequipWorn.guiIcon(e.id()), sx + 2, sy + 2, size - 4, size - 4, 0, 0, 24, 24, 24, 24);
+                var picture = ItemPictures.of(e.id());
+                if (picture != null) g.blit(picture, sx + 2, sy + 2, size - 4, size - 4, 0, 0, 24, 24, 24, 24);
                 else if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
                 else {
                     String initials = initials(e.title());
@@ -1711,7 +1711,7 @@ public final class PlayerMenuScreen extends Screen {
                 if (e.weapon() != null || !spells.isEmpty() && !e.isSoul())
                     clicks.add(new Click(sx, sy, size, size, () -> openItem = e.id()));
                 String weaponLevel = "";
-                if (e.weapon() != null) {
+                if (e.weapon() != null || !spells.isEmpty() && itemsOnly()) {
                     int lv = com.arcaneguilds.magic.progress.Mastery.level(state().getCompound("weapon_hits").getInt(e.id()));
                     String badge = Integer.toString(lv);
                     g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
@@ -1840,7 +1840,10 @@ public final class PlayerMenuScreen extends Screen {
             g.fill(sx, sy, sx + cw, sy + rh - 2, e.rarity().color);
             g.fill(sx + 2, sy + 1, sx + cw - 1, sy + rh - 3, ROW);
             var icon = shelfIcon(e);
-            if (!icon.isEmpty()) {
+            var picture = ItemPictures.of(e.id());
+            int side = Math.min(18, rh - 4);
+            if (picture != null) g.blit(picture, sx + 2, sy + (rh - 2 - side) / 2, side, side, 0, 0, 24, 24, 24, 24);
+            else if (!icon.isEmpty()) {
                 g.pose().pushPose();
                 g.pose().translate(sx + 4, sy + (rh - 2 - 14) / 2f, 0);
                 g.pose().scale(.875f, .875f, 1);
@@ -1900,7 +1903,9 @@ public final class PlayerMenuScreen extends Screen {
             TakeOverWorn.preview(g, left, cy, left + picW, cy + picH, TakeOverWorn.card(MagicKits.def(e.fullForm())), .85f);
         else {
             var icon = shelfIcon(e);
-            if (!icon.isEmpty()) {
+            var picture = ItemPictures.of(e.id());
+            if (picture != null) g.blit(picture, left + picW / 2 - 24, cy + picH / 2 - 24, 48, 48, 0, 0, 24, 24, 24, 24);
+            else if (!icon.isEmpty()) {
                 g.pose().pushPose();
                 g.pose().translate(left + picW / 2f - 24, cy + picH / 2f - 24, 0);
                 g.pose().scale(3, 3, 1);
@@ -1928,7 +1933,7 @@ public final class PlayerMenuScreen extends Screen {
             if (cy + 9 > bottom - 58) break;
             var m = spells.get(i);
             boolean closed = !carried.isEmpty() && !known.contains(m.id());
-            String text = closed ? name(m) + ": opens at weapon level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
+            String text = closed ? name(m) + ": opens at item level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
                     : name(m) + ": " + meta(m);
             g.drawString(font, MenuLayout.fit(text, tw, font::width), tx, cy, closed ? MUTED : INK, false);
             if (closed && inside(mx, my, tx, cy, tw, 10)) tip = Component.literal(meta(m) + "\nOpens as you use this item, or sooner with a Spell Scroll.");

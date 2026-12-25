@@ -14,11 +14,13 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": "arcaneguilds:seith_dolls",
   "behavior": {
     "type": "arcaneguilds:projectile",
     "speed": 2.0,
-    "width": 0.45
+    "width": 0.45,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:line_formation",
@@ -28,5 +30,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Bickslow"
-  }
+  },
+  "form": "arcaneguilds:gear_seith_magic_threaded_wood_totem"
 }

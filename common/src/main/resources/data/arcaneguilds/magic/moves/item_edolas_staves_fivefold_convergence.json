@@ -14,9 +14,6 @@
   "range": 14,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_five_magic_staves"
-  ],
   "behavior": {
     "type": "arcaneguilds:strike",
     "kind": "spot_pillar",
@@ -25,7 +22,8 @@
     "knockback": 0.4,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_fivefold_convergence",

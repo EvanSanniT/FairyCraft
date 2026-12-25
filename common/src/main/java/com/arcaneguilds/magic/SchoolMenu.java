@@ -30,17 +30,17 @@ public final class SchoolMenu {
             case SOLID_SCRIPT -> new Arsenal("Lexicon", "Lost letters and words.", "Each word becomes a spell.", "2.7");
             case SCRIPT_MAGIC -> new Arsenal("Rune Book", "Dark runes copied from forbidden texts.",
                     "New runes to write: traps, barriers and self-enchantments.", "2.7");
-            case SEITH_MAGIC -> new Arsenal("Doll Shelf", "Souls bound into dolls.", "More dolls and stronger possessions.", "2.7");
+            case SEITH_MAGIC -> new Arsenal("Doll Shelf", "Souls bound into totems and dolls.", "Each one has its own spells: carry four.", "2.7");
             case ICE_MAKE -> new Arsenal("Creature Studies", "Creatures you study or defeat.",
                     "Ice-Make that creature, as Lyon does.", "2.7");
             case HEAVENLY_BODY -> new Arsenal("Star Chart", "Constellations seen from high places at night.",
                     "New star spells.", "2.7");
-            case EDOLAS_STAVES -> new Arsenal("Staff Rack", "Mystogan's staves.", "A new staff with its own spells.", "2.7");
+            case EDOLAS_STAVES -> new Arsenal("Staff Rack", "Mystogan's staves.", "Each staff has its own spells: carry four.", "2.7");
             case TELEPORT -> new Arsenal("Waypoints", "Marks of places you've been.", "Direct Line jumps to them.", "2.7");
             case FIRE, WATER, WIND, LIGHTNING, EARTH -> new Arsenal("Places of Power",
                     "Trials at a volcano, ocean, storm and mountain.", "New spells and stronger passives.", "2.7");
-            case GRAVITY_SWORD -> new Arsenal("Sword Arts", "Sword forms learned from masters you beat.",
-                    "New sword techniques for your blade.", "2.7");
+            case GRAVITY_SWORD -> new Arsenal("Sword Rack", "Swords, found, won and bought.",
+                    "Each sword has its own spells: carry four.", "2.7");
             case HIGH_SPEED -> new Arsenal("Speed Trials", "Courses you have run against the clock.",
                     "Faster rushes and new dash moves.", "2.7");
             case TITAN -> new Arsenal("Giant's Trophies", "Trophies from the giant foes you fell.",

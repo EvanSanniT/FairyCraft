@@ -22,9 +22,11 @@
     "vertical_push": 0.3,
     "duration_ticks": 14,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_quest": "battle_of_fairy_tail/lightning_heir",
-    "technique": "ground"
+    "technique": "ground",
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "seal": "gravity_sword",
@@ -36,5 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
 }

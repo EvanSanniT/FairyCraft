@@ -22,7 +22,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "finish"
+    "technique": "finish",
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_array_overload",
@@ -34,8 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_five_magic_staves"
-  ],
   "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
 }

@@ -20,7 +20,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "pull"
+    "technique": "pull",
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_drawn_weight",
@@ -32,8 +33,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
 }

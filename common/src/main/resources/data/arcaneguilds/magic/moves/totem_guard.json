@@ -17,7 +17,10 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 120,
-    "self_effects": "slow_falling:120:0,jump_boost:120:1"
+    "self_effects": "slow_falling:120:0,jump_boost:120:1",
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:totem_guard",
@@ -29,5 +32,5 @@
     "character": "Bickslow",
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_threaded_wood_totem"
 }

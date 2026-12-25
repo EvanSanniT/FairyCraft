@@ -20,20 +20,18 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "bash"
+    "technique": "bash",
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_totem_tap",
     "seal": "seith_magic",
     "tint": "#AE86EA"
   },
-  "element": "dark",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_seith_magic_threaded_wood_totem"
-  ],
   "form": "arcaneguilds:gear_seith_magic_threaded_wood_totem"
 }

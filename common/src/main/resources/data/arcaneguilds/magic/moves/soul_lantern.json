@@ -18,7 +18,10 @@
     "type": "arcaneguilds:lane",
     "width": 0.7,
     "pierce": true,
-    "slow_ticks": 30
+    "slow_ticks": 30,
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "preset": "arcaneguilds:soul_lantern",
@@ -30,5 +33,5 @@
     "character": "Bickslow",
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_carved_soul_spools"
 }

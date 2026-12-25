@@ -22,9 +22,11 @@
     "duration_ticks": 20,
     "effects": "blindness:60:0,nausea:100:0",
     "step412": true,
-    "ladder_rank": "S",
     "scroll_quest": "loke/spirits_trial",
-    "technique": "surge"
+    "technique": "surge",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "edolas_staves",
@@ -36,5 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
 }

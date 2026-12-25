@@ -20,9 +20,11 @@
     "behind_offset": 1.2,
     "width": 0.7,
     "step412": true,
-    "ladder_rank": "S",
     "scroll_quest": "daybreak/the_dukes_guard",
-    "technique": "pierce"
+    "technique": "pierce",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "gravity_sword",
@@ -34,5 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_archenemy"
 }

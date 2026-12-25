@@ -23,8 +23,10 @@
     "max_hits_per_target": 2,
     "reset_immunity": true,
     "step412": true,
-    "ladder_prestige": 2,
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "form_only": true,
+    "item": true,
+    "item_order": 7
   },
   "fx": {
     "seal": "seith_magic",
@@ -36,5 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_soul_dolls"
 }

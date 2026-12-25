@@ -20,7 +20,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "launch"
+    "technique": "launch",
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_archenemy_severed_gravity",
@@ -32,8 +33,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_archenemy"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_archenemy"
 }

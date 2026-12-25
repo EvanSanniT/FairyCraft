@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Holder items (Evan, Dec 24 2026): in Holder magic every spell belongs to an item.
 
-`GUNS`, `CARDS`, `REQUIP` and `KEYS` say which item holds which spell, in the order they open. `main()` patches the shipped JSON in place and is
+`GUNS`, `CARDS`, `REQUIP`, `KEYS`, `SWORDS`, `DOLLS` and `STAVES` say which item holds which spell, in the order they open. `main()` patches the shipped JSON in place and is
 safe to run twice; `--table` prints the table for docs/magic/holder-items.md.
 """
 from __future__ import annotations
@@ -121,6 +121,80 @@ REQUIP = {
     "armor_armadura_fairy": ["armadura_fairy_glow_charge", "armadura_fairy_shield", "armadura_fairy_twin_swords",
                              "pool_p8_requip_banner_of_the_knight", "armadura_fairy_blade_rain"],
 }
+# Kagura's Gravity Sword has only five items, so each holds six or seven spells; so do the dolls and the staves.
+SWORDS = {
+    "gear_gravity_sword_weighted_practice_blade": [
+        "undrawn_slice_kata", "strength_kata", "item_gravity_sword_weighted_draw", "rise_kata", "bind_kata",
+        "weightless_step",
+    ],
+    "gear_gravity_sword_stone_weighted_scabbard": [
+        "gravity_change", "item_gravity_sword_scabbard_check", "item_gravity_sword_falling_edge",
+        "undrawn_long_sword_style_crawl_kata", "pool_b_sink_kata", "heavy_draw",
+    ],
+    "gear_gravity_sword_lodestone_sword": [
+        "item_gravity_sword_lodestone_sweep", "gravity_well", "item_gravity_sword_anchored_point", "crush_kata",
+        "pool_b_orbit_kata", "anchor_kata",
+    ],
+    "gear_gravity_sword_sealed_gravity_blade": [
+        "item_gravity_sword_sealed_draw", "item_gravity_sword_downforce_guard", "item_gravity_sword_drawn_weight",
+        "flight_kata", "pool_b_feather_kata", "pool_b_fall_kata", "pool_b_event_horizon_kata",
+    ],
+    "gear_gravity_sword_archenemy": [
+        "item_gravity_sword_archenemy_severed_gravity", "item_gravity_sword_archenemy_falling_crescent",
+        "item_gravity_sword_archenemy_held_horizon", "pool_b_spiral_kata", "item_gravity_sword_archenemy_deep_draw",
+        "pool_b_cleave_kata", "pool_b_pivot_kata",
+    ],
+}
+# Bickslow's Seith
+DOLLS = {
+    "gear_seith_magic_threaded_wood_totem": [
+        "line_formation", "totem_guard", "item_seith_magic_totem_tap", "pool_c_splinter_volley", "spirit_lance",
+        "pool_b_totem_pincer", "pool_b_totem_pinwheel",
+    ],
+    "gear_seith_magic_carved_soul_spools": [
+        "doll_volley", "x_formation", "item_seith_magic_spool_lash", "puppet_chain",
+        "item_seith_magic_twin_spool_guard", "soul_lantern", "crumble",
+    ],
+    "gear_seith_magic_masked_orbit_totems": [
+        "item_seith_magic_orbit_crossfire", "item_seith_magic_mask_phalanx", "victory_formation", "figure_eyes",
+        "pool_b_orbiting_ward", "human_possession", "pool_b_spirit_crossbeam",
+    ],
+    "gear_seith_magic_soul_totem_ring": [
+        "item_seith_magic_ring_formation", "item_seith_magic_orbit_reversal", "pool_c_totem_crash",
+        "item_seith_magic_totem_interpose", "pool_b_star_formation", "pool_b_chevron_formation",
+        "pool_b_pivot_formation",
+    ],
+    "gear_seith_magic_soul_dolls": [
+        "item_seith_magic_fivefold_volley", "item_seith_magic_pinwheel_formation", "pool_c_doll_pile_up",
+        "item_seith_magic_marionette_screen", "item_seith_magic_doll_encirclement", "baryon_formation",
+        "pool_b_grand_convergence_formation",
+    ],
+}
+# Mystogan's staves
+STAVES = {
+    "gear_edolas_staves_lacrima_reed_staff": [
+        "ground_shattering_wave", "staff_sweep", "item_edolas_staves_reed_pulse", "mist_veil", "staff_volley",
+        "pool_b_lacrima_crescent",
+    ],
+    "gear_edolas_staves_lacrima_fork_staff": [
+        "five_layered_sacred_song", "item_edolas_staves_fork_pulse", "item_edolas_staves_twin_resonance",
+        "three_layered_magic_circle_mist_lance", "pool_b_two_layered_magic_circle_prism_screen", "sleep_magic",
+    ],
+    "gear_edolas_staves_illusion_lacrima_staff": [
+        "item_edolas_staves_mirage_pulse", "illusion_magic", "item_edolas_staves_false_horizon", "skyscraper",
+        "pool_b_staff_counterspin", "pool_b_mirage_needle",
+    ],
+    "gear_edolas_staves_layered_circle_staves": [
+        "item_edolas_staves_spiral_array", "item_edolas_staves_resonant_chord",
+        "item_edolas_staves_circle_intercept", "purple_fog", "pool_b_four_layered_magic_circle_split_wave",
+        "pool_b_six_layered_magic_circle_crown_array", "seven_layered_seal",
+    ],
+    "gear_edolas_staves_five_magic_staves": [
+        "item_edolas_staves_fivefold_convergence", "item_edolas_staves_array_overload",
+        "item_edolas_staves_lacrima_choir", "item_edolas_staves_linked_circles", "sky_pillar", "pool_b_staffstorm",
+        "pool_b_eight_layered_magic_circle_lantern_vault",
+    ],
+}
 # Spells the mage casts with a key in hand. The spirit itself, when it walks beside the mage, keeps to its own moves.
 MAGES_OWN = {
     "open_gate_taurus", "lucy_kick", "wool_shield", "pool_p8_celestial_magic_dawn_gate",
@@ -190,6 +264,9 @@ SCHOOLS = {
     "card_magic": (CARDS, ["card_ember", "card_spark"]),
     "sword_magic": (REQUIP, ["armor_heart_kreuz", "weapon_knight_halberd"]),
     "celestial_spirit": (KEYS, ["key_taurus", "key_canis_minor"]),
+    "gravity_sword": (SWORDS, ["gear_gravity_sword_weighted_practice_blade", "gear_gravity_sword_stone_weighted_scabbard"]),
+    "seith_magic": (DOLLS, ["gear_seith_magic_threaded_wood_totem", "gear_seith_magic_carved_soul_spools"]),
+    "edolas_staves": (STAVES, ["gear_edolas_staves_lacrima_reed_staff", "gear_edolas_staves_lacrima_fork_staff"]),
 }
 
 
@@ -203,6 +280,21 @@ STARTERS = {
 STARTER_STATS = {
     "heart_kreuz_cross_cut": {"slot": 1, "cost": 9, "cooldown_ticks": 20, "damage": 13, "windup_ticks": 7, "max_targets": 1, "pierce": False},
     "open_gate_taurus": {"cost": 10, "radius": 1.2},
+    # Wood that hits: the Shadow Dragon Slayer eats Seith's dark souls, not the dolls and totems themselves.
+    "doll_volley": {"element": "physical"},
+    "puppet_chain": {"element": "physical"},
+    "pool_b_totem_pincer": {"element": "physical"},
+    "pool_b_totem_pinwheel": {"element": "physical"},
+    "item_seith_magic_doll_encirclement": {"element": "physical"},
+    "item_seith_magic_totem_tap": {"element": "physical"},
+    "item_seith_magic_orbit_crossfire": {"element": "physical"},
+    "item_seith_magic_totem_interpose": {"element": "physical"},
+    "pool_b_spirit_crossbeam": {"element": "physical"},
+    "item_seith_magic_fivefold_volley": {"element": "physical"},
+    "item_seith_magic_spool_lash": {"element": "physical"},
+    "item_seith_magic_mask_phalanx": {"element": "physical"},
+    "item_seith_magic_orbit_reversal": {"element": "physical"},
+    "item_seith_magic_pinwheel_formation": {"element": "physical"},
     "knight_halberd_cleave": {"cost": 10, "cooldown_ticks": 20, "damage": 11},
 }
 
@@ -260,6 +352,9 @@ def main() -> None:
                 link(name, item, order)
         if items is KEYS:
             mark_mages_own()
+        for entry in school["arsenal"]:
+            entry.pop("moves", None)   # the spells name their item, not the other way round
+        school["pool_moves"] = [m for m in school["pool_moves"] if not m.startswith(NS + "item_")]
         school["start_items"] = [NS + s for s in start]
         starters = [NS + s for s in STARTERS.get(school_id, [])]
         if starters and school["starter_moves"] != starters:

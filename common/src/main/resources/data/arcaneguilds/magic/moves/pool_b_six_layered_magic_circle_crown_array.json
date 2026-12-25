@@ -23,9 +23,11 @@
     "vertical_push": 0.2,
     "per_tick_fx": true,
     "step412": true,
-    "ladder_rank": "S",
     "scroll_chest": "temple_chest",
-    "technique": "rally"
+    "technique": "rally",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "edolas_staves",
@@ -37,5 +39,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
 }

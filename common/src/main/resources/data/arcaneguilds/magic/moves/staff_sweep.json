@@ -21,7 +21,10 @@
     "fx_height": 7.0,
     "duration_ticks": 20,
     "effects": "blindness:60:0,nausea:100:0",
-    "technique": "repel"
+    "technique": "repel",
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:staff_sweep",
@@ -33,5 +36,5 @@
     "character": "Mystogan",
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_reed_staff"
 }

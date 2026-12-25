@@ -20,7 +20,8 @@
     "melee_cut": 0.55,
     "step49": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_downforce_guard",
@@ -32,8 +33,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
 }

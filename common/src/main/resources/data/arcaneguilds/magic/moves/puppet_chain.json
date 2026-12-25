@@ -22,17 +22,20 @@
     "pin": true,
     "reset_immunity": true,
     "slow_ticks": 20,
-    "technique": "reel"
+    "technique": "reel",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:puppet_chain",
     "seal": "seith_magic"
   },
-  "element": "dark",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Bickslow",
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_carved_soul_spools"
 }

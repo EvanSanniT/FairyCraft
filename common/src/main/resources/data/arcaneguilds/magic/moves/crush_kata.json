@@ -19,7 +19,10 @@
     "delay_ticks": 12,
     "duration_ticks": 34,
     "fx_height": 7.0,
-    "technique": "crush"
+    "technique": "crush",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:crush_kata",
@@ -31,5 +34,5 @@
     "character": "Kagura Mikazuchi",
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_lodestone_sword"
 }

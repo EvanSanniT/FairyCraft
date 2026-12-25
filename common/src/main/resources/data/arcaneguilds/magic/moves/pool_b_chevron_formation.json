@@ -18,11 +18,13 @@
     "duration_ticks": 42,
     "heal_ally": true,
     "heal_hp": 4,
-    "ladder_rank": "B",
     "scroll_chest": "common_chest",
     "self_effects": "absorption:40:0",
     "step412": true,
-    "type": "arcaneguilds:aura"
+    "type": "arcaneguilds:aura",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "seith_magic",
@@ -34,5 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_soul_totem_ring"
 }

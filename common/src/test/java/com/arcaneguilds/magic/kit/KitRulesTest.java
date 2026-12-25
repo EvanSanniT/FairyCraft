@@ -149,7 +149,7 @@ class KitRulesTest {
         int soulFullSpells = souls.stream().mapToInt(e -> e.fullMoves().size()).sum();
         assertEquals(4 * 48, soulFullSpells, "every soul's full form holds 4 spells (Evan, Dec 14)");
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum() - soulSpells - soulFullSpells;
-        assertEquals(18 * schools.size() + 360 + 60 + 18, pool, "step 2.7: every school has two pool moves (Evan, Dec 11: Fire has three since Purple Rain moved later, Demon one since its partial Satan Soul spell went), plus 8 each from pool waves A and B and 360 Step 4.9 item spells 60 Part 8 spells and 18 step B4 spells");
+        assertEquals(18 * schools.size() + 324 + 60 + 18, pool, "step 2.7: every school has two pool moves (Evan, Dec 11: Fire has three since Purple Rain moved later, Demon one since its partial Satan Soul spell went), plus 8 each from pool waves A and B and 324 Step 4.9 item spells (the other 36 are on the swords, dolls and staves) 60 Part 8 spells and 18 step B4 spells");
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
         assertEquals(5, full, "Satan Soul, Beast Soul, Harpy, Dark Écriture: Darkness, and Astral Body");
         int movement = schools.values().stream().mapToInt(s -> s.movementMoves().size()).sum();
@@ -162,7 +162,7 @@ class KitRulesTest {
         long onItems = schools.values().stream().filter(SchoolDef::itemsOnly)
                 .flatMap(s -> java.util.stream.Stream.concat(s.starterMoves().stream(), s.poolMoves().stream()))
                 .filter(id -> moves.get(id).behavior().flag("item", false)).count();
-        assertEquals(4 * 32, onItems, "Guns, Cards, Requip and Celestial: 2 starters and 30 pool spells each");
+        assertEquals(4 * 32 + 63, onItems, "Guns, Cards, Requip and Celestial: 2 starters and 30 pool spells each; swords 20, dolls 23, staves 20");
         assertEquals(15 + 77 + 36 + 36 + 112 + 360 + onItems, itemSpells - arts, "the spells above, step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) 3.10 Common/Uncommon item + soul partial spells (112), and Step 4.9 item spells (360)");
         assertEquals(16 + itemSpells + soulFullSpells, formOnly, "step 2.13 + 3.12b: 16 school full-form spells + 192 soul full-form spells + item/soul-partial spells + weapon arts");
         long published = schools.values().stream().filter(s -> !s.wip()).count();

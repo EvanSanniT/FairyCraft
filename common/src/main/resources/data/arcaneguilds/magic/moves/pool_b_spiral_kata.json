@@ -17,11 +17,13 @@
   "behavior": {
     "half_angle_deg": 70,
     "knockback": 0.55,
-    "ladder_rank": "A",
     "scroll_quest": "job_board/band_88_storm_lacrima",
     "step412": true,
     "type": "arcaneguilds:cone",
-    "technique": "pull"
+    "technique": "pull",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "gravity_sword",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_archenemy"
 }
