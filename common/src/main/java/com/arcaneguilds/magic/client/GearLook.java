@@ -27,6 +27,7 @@ public final class GearLook {
 
     static void receive(CompoundTag t) {
         int owner = t.getInt("owner");
+        HeldItems.receive(t);
         var worn = MagicItemWorn.find(t.getString("school"), t.getString("magic_item"));
         if (worn == null) ITEMS.remove(owner);
         else ITEMS.put(owner, worn);
@@ -93,6 +94,7 @@ public final class GearLook {
         LOOKS.clear();
         REQUIPS.clear();
         ITEMS.clear();
+        HeldItems.clear();
     }
 
     /** Client hooks: hide the gear slots in the creative inventory, forget looks on logout. */

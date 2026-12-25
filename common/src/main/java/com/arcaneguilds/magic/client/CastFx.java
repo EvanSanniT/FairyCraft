@@ -254,10 +254,11 @@ public final class CastFx {
 
     /** Called at the end of {@code HumanoidModel.setupAnim} on both loaders. */
     public static void apply(HumanoidModel<?> model, LivingEntity e, float ageInTicks) {
+        float partial = ageInTicks - (float) Math.floor(ageInTicks);
+        HeldItems.pose(model, e, partial);
         if (STATES.isEmpty()) return;
         var s = STATES.get(e.getId());
         if (s == null) return;
-        float partial = ageInTicks - (float) Math.floor(ageInTicks);
         double w = Poses.angles(s.pose, ImpactFx.now(partial), s.windup, s.release,
                 s.move == null ? 0 : s.move.windupTicks(), OUT);
         if (w <= 0) return;

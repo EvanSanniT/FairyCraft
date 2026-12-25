@@ -94,8 +94,9 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         // The creature's body shows in the inventory too: the mage's own is hidden there as well.
         boolean creature = TakeOverWorn.render(stack, buffers, light, player, model, player.getSkin().texture(), partial);
         if (!creature) creature = CastWorn.render(stack, buffers, light, player, model, partial);
+        if (!creature) HeldItems.render(stack, buffers, light, player, model, partial);
         if (!inWorld) return;
-        var item = creature ? null : GearLook.magicItem(player.getId());
+        var item = creature || HeldItems.shows(player.getId()) ? null : GearLook.magicItem(player.getId());
         if (item != null) item.draw(stack, buffers, light, model);
         if (!creature && !RequipWorn.render(stack, buffers, light, player, model)) {
             ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
@@ -437,6 +438,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (drawnArm != (left ? model.leftArm : model.rightArm)) return;
         CastWorn.firstPersonArm(stack, buffers, light, player, drawnArm, left);
         RequipWorn.renderFirstPersonArm(stack, buffers, light, player, drawnArm, left);
+        HeldItems.firstPersonArm(stack, buffers, light, player, drawnArm, left);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         if (attachment == null || TakeOverWorn.ofForm(attachment.move, attachment.preset) != null) return;
         attachment.left = left;

@@ -38,6 +38,20 @@ class LikeTheShowTest {
         }
     }
 
+    /** Evan (Dec 25): every Holder item looks like itself in the hand; Requip armours bring their own weapon. */
+    @Test
+    void everyHolderItemHasAHandModel() throws IOException {
+        int n = 0;
+        for (String school : new String[] {"guns_magic", "card_magic", "celestial_spirit", "gravity_sword", "seith_magic", "edolas_staves"}) {
+            var def = JsonParser.parseString(Files.readString(RES.resolve("data/arcaneguilds/magic/schools/" + school + ".json"))).getAsJsonObject();
+            for (var item : def.getAsJsonArray("arsenal")) {
+                model("held", item.getAsJsonObject().get("id").getAsString().replace("arcaneguilds:", ""));
+                n++;
+            }
+        }
+        assertTrue(n >= 97, "items: " + n);
+    }
+
     @Test
     void everyCastingBodyExists() throws IOException {
         String code = Files.readString(CLIENT.resolve("CastWorn.java"));

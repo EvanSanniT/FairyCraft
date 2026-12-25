@@ -24,6 +24,16 @@ Kagura's weapons shop sells the player's own school: every Common (20,000 Jewel)
 
 On their first login they get their two starting guns and every gun that now holds a spell they had on a bar or in a saved loadout, whatever its rarity. Those spells are open and first on that gun's bar. Spells they had learned but didn't use stay learned, so they are open when that gun is found. It runs once for each school.
 
+## In the hand
+
+Evan (Dec 25 2026) asked how the items look when held. Each of the 97 guns, cards, keys, swords, dolls and staffs has its own 3D model that matches its menu picture. Everyone sees it, in first and third person.
+
+- Models: `tools/art/voxel/held.py` (colours come from `tools/art/item_icons.py`). Run `tools/art/voxel/build.py` to write them.
+- Drawing and arm poses: `HeldItems`. Guns, keys, cards, dolls and staves stay level; swords follow the arm. Guns come up to aim when they fire.
+- The item is hidden while a real item is in the main hand, a Requip armour is worn, or a spell swings the weapon itself.
+- The legendary dolls float beside the mage, and Mystogan's spare staves hang on the back.
+- Pictures: `FC_BENCH_HELD=gun_,key_leo`, with `FC_BENCH_FIRST=1` for the player's own hand.
+
 ## Changing it
 
 - Which spell sits on which item: the table in `tools/data/holder_items.py`. Run it to write the move files.
