@@ -4,6 +4,7 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.gear.GearSlots;
 import com.arcaneguilds.magic.progress.MageRank;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,8 +23,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Step 4.13 (Part 1): Wardrobe cosmetics — Guild Mark placements/motifs/colours, 12 chunky 3D Capes,
- * 12 chunky 3D Outfits, 8 Second-Origin / Power-Up Aura colours, and 6 gentle Spell Trail tints.
+ * Step 4.13 (Part 1): what a mage looks like (the My Look page) — guild marks ({@link GuildMark}), 3D capes,
+ * 3D outfits, accessories, 8 Second-Origin / Power-Up Aura colours, and 6 gentle Spell Trail tints.
  *
  * <p>Every cosmetic is earned (never sold) and grants zero stats or hitbox changes.
  */
@@ -94,10 +95,35 @@ public final class Wardrobe {
             String accessory,
             String auraColour,
             String spellTint,
-            int guildColourArgb
+            int guildColourArgb,
+            String markArt,
+            int markSize,
+            int markDx,
+            int markDy
     ) {
         public static final Look DEFAULT = new Look(
-                "right_shoulder", "crest_guild", "mark_crimson", "", "", "", "aura_default", "tint_natural", 0);
+                "right_shoulder", "crest_guild", "mark_guild", "", "", "", "aura_default", "tint_natural", 0);
+
+        /** Someone the server hasn't told us about yet. */
+        public static final Look UNKNOWN = new Look(
+                "hidden", "crest_guild", "mark_guild", "", "", "", "aura_default", "tint_natural", 0);
+
+        /** A mark of the usual size, in the middle of its spot, with a ready-made crest. */
+        public Look(String markSpot, String markMotif, String markColour, String cape, String outfit, String accessory,
+                    String auraColour, String spellTint, int guildColourArgb) {
+            this(markSpot, markMotif, markColour, cape, outfit, accessory, auraColour, spellTint, guildColourArgb, "", 1, 0, 0);
+        }
+
+        /** The same picks with this drawing as the guild's mark. */
+        public Look withArt(String art) {
+            return new Look(markSpot, markMotif, markColour, cape, outfit, accessory, auraColour, spellTint,
+                    guildColourArgb, art, markSize, markDx, markDy);
+        }
+
+        /** The guild's own drawing, when that is the mark worn. */
+        public String drawing() {
+            return "crest_guild".equals(markMotif) ? markArt : "";
+        }
 
         public CompoundTag toTag() {
             var t = new CompoundTag();
@@ -110,6 +136,10 @@ public final class Wardrobe {
             t.putString("aura", auraColour);
             t.putString("tint", spellTint);
             if (guildColourArgb != 0) t.putInt("guild_colour", guildColourArgb);
+            if (!markArt.isEmpty()) t.putString("mark_art", markArt);
+            t.putInt("mark_size", markSize);
+            t.putInt("mark_dx", markDx);
+            t.putInt("mark_dy", markDy);
             return t;
         }
 
@@ -124,7 +154,11 @@ public final class Wardrobe {
                     t.getString("accessory"),
                     orDefault(t.getString("aura"), DEFAULT.auraColour),
                     orDefault(t.getString("tint"), DEFAULT.spellTint),
-                    t.getInt("guild_colour")
+                    t.getInt("guild_colour"),
+                    GuildMark.clean(t.getString("mark_art")),
+                    t.contains("mark_size") ? Math.clamp(t.getInt("mark_size"), 0, 2) : 1,
+                    GuildMark.clampNudge(t.getInt("mark_dx")),
+                    GuildMark.clampNudge(t.getInt("mark_dy"))
             );
         }
 
@@ -137,30 +171,41 @@ public final class Wardrobe {
     private static final List<Entry> ALL = new ArrayList<>();
 
     static {
-        // 1. Guild Mark placements (canon placements + hidden, all unlocked from start)
-        reg("right_shoulder", Category.MARK_SPOT, "Right Shoulder", "Canonical shoulder placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
-        reg("left_hand", Category.MARK_SPOT, "Left Hand", "Back of left hand placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
-        reg("back", Category.MARK_SPOT, "Back", "Upper back placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
-        reg("chest", Category.MARK_SPOT, "Chest", "Over left chest placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
-        reg("neck", Category.MARK_SPOT, "Neck", "Collar bone placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
-        reg("thigh", Category.MARK_SPOT, "Thigh", "Outer thigh placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
-        reg("hidden", Category.MARK_SPOT, "Hidden", "Conceal guild mark", 0xFF7B7780, 0xFF444148, true, 0);
+        // 1. Where a guild mark goes ("hidden" is only kept for old saves; the page has a switch), free for everyone
+        reg("right_shoulder", Category.MARK_SPOT, "Right Shoulder", "Outside of the right shoulder", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("left_shoulder", Category.MARK_SPOT, "Left Shoulder", "Outside of the left shoulder", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("right_forearm", Category.MARK_SPOT, "Right Forearm", "Outside of the right forearm", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("left_forearm", Category.MARK_SPOT, "Left Forearm", "Outside of the left forearm", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("right_hand", Category.MARK_SPOT, "Right Hand", "Back of the right hand", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("left_hand", Category.MARK_SPOT, "Left Hand", "Back of the left hand", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("chest", Category.MARK_SPOT, "Chest", "Over the heart", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("neck", Category.MARK_SPOT, "Collarbone", "Under the right side of the neck", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("stomach", Category.MARK_SPOT, "Stomach", "Middle of the stomach", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("back", Category.MARK_SPOT, "Back", "Upper back", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("lower_back", Category.MARK_SPOT, "Lower Back", "Small of the back", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("cheek", Category.MARK_SPOT, "Cheek", "On the left cheek", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("thigh", Category.MARK_SPOT, "Right Thigh", "Outside of the right thigh", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("left_thigh", Category.MARK_SPOT, "Left Thigh", "Outside of the left thigh", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("right_calf", Category.MARK_SPOT, "Right Calf", "Outside of the right calf", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("left_calf", Category.MARK_SPOT, "Left Calf", "Outside of the left calf", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("hidden", Category.MARK_SPOT, "Hidden", "No guild mark on show", 0xFFC83232, 0xFF8C1E1E, true, 0);
 
-        // 1b. Guild Mark motifs (original crests + live guild badge tinting)
-        reg("crest_guild", Category.MARK_MOTIF, "Guild Banner Crest", "Uses your guild's colour when in a guild", 0xFFD84B4B, 0xFFF3CE6B, true, 0);
-        reg("crest_winged", Category.MARK_MOTIF, "Winged Star Crest", "Default original winged fairy-star crest", 0xFFE87846, 0xFFF4E4BA, true, 0);
-        reg("crest_scales", Category.MARK_MOTIF, "Twin Scales Crest", "Earned by joining a guild", 0xFF4CA49B, 0xFFDCEEF2, false, 0);
-        reg("crest_spark", Category.MARK_MOTIF, "Lightning Crest", "Earned at Rank C or higher", 0xFFE8B838, 0xFF3E6BC4, false, 0);
+        // 1b. What it shows, free for everyone
+        reg("crest_guild", Category.MARK_MOTIF, "Our Guild's Mark", "What your guild's leader drew, or a plain banner crest", 0xFFD84B4B, 0xFFF3CE6B, true, 0);
+        reg("crest_winged", Category.MARK_MOTIF, "Winged Star Crest", "A winged star", 0xFFE87846, 0xFFF4E4BA, true, 0);
+        reg("crest_scales", Category.MARK_MOTIF, "Twin Scales Crest", "A pair of scales", 0xFF4CA49B, 0xFFDCEEF2, true, 0);
+        reg("crest_spark", Category.MARK_MOTIF, "Lightning Crest", "A bolt of lightning", 0xFFE8B838, 0xFF3E6BC4, true, 0);
 
-        // 1c. Guild Mark ink colours (8)
-        reg("mark_crimson", Category.MARK_COLOUR, "Crimson Ink", "Starter mark ink", 0xFFC83232, 0xFF7A1818, true, 0);
-        reg("mark_cobalt", Category.MARK_COLOUR, "Cobalt Blue", "Earned by finishing a guild daily job", 0xFF3A72D8, 0xFF1C3B78, false, 0);
-        reg("mark_gold", Category.MARK_COLOUR, "Sunlit Gold", "Earned by reaching Rank C", 0xFFE8B838, 0xFF8F6A14, false, 0);
-        reg("mark_emerald", Category.MARK_COLOUR, "Verdant Green", "Earned from Tenrou or Hakobe quests", 0xFF3CA05A, 0xFF1B572E, false, 0);
-        reg("mark_violet", Category.MARK_COLOUR, "Twilight Violet", "Earned from Phantom Lord chapter clear", 0xFF8A44C8, 0xFF471B70, false, 0);
-        reg("mark_silver", Category.MARK_COLOUR, "Astral Silver", "Earned at Prestige I", 0xFFDCE4F0, 0xFF7B8AA4, false, 0);
-        reg("mark_obsidian", Category.MARK_COLOUR, "Ink Black", "Earned by defeating a quest boss", 0xFF22202A, 0xFF0E0D14, false, 0);
-        reg("mark_rose", Category.MARK_COLOUR, "Blossom Pink", "Earned from Daybreak or Loke quests", 0xFFE86EA0, 0xFF8E2B57, false, 0);
+        // 1c. Its ink, free for everyone
+        reg("mark_guild", Category.MARK_COLOUR, "Guild Colour", "The colour your guild's leader set", 0xFFB46AD8, 0xFF5E2F7A, true, 0);
+        reg("mark_crimson", Category.MARK_COLOUR, "Crimson Ink", "An ink for your guild mark", 0xFFC83232, 0xFF7A1818, true, 0);
+        reg("mark_cobalt", Category.MARK_COLOUR, "Cobalt Blue", "An ink for your guild mark", 0xFF3A72D8, 0xFF1C3B78, true, 0);
+        reg("mark_gold", Category.MARK_COLOUR, "Sunlit Gold", "An ink for your guild mark", 0xFFE8B838, 0xFF8F6A14, true, 0);
+        reg("mark_emerald", Category.MARK_COLOUR, "Verdant Green", "An ink for your guild mark", 0xFF3CA05A, 0xFF1B572E, true, 0);
+        reg("mark_violet", Category.MARK_COLOUR, "Twilight Violet", "An ink for your guild mark", 0xFF8A44C8, 0xFF471B70, true, 0);
+        reg("mark_silver", Category.MARK_COLOUR, "Astral Silver", "An ink for your guild mark", 0xFFDCE4F0, 0xFF7B8AA4, true, 0);
+        reg("mark_obsidian", Category.MARK_COLOUR, "Ink Black", "An ink for your guild mark", 0xFF22202A, 0xFF0E0D14, true, 0);
+        reg("mark_rose", Category.MARK_COLOUR, "Blossom Pink", "An ink for your guild mark", 0xFFE86EA0, 0xFF8E2B57, true, 0);
 
         // 2. 12 Original Chunky 3D Capes
         reg("cape_travellers_drape", Category.CAPE, "Traveller's Drape", "Early quest: The Quest Book", 0xFF8C6B4A, 0xFFC8A679, false, 0);
@@ -297,6 +342,8 @@ public final class Wardrobe {
     }
 
     private static boolean grantSingle(ServerPlayer player, String id, boolean sync) {
+        Entry free = get(id);
+        if (free == null || free.defaultUnlocked()) return false;
         CompoundTag tag = savedTag(player);
         ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {
@@ -317,61 +364,177 @@ public final class Wardrobe {
         return true;
     }
 
-    public static Look look(ServerPlayer player) {
-        CompoundTag tag = savedTag(player);
-        int guildColour = 0;
-        if (player.server != null) {
-            var guild = GuildData.get(player.server).of(player.getUUID());
-            if (guild != null && guild.color.getColor() != null) {
-                guildColour = 0xFF000000 | guild.color.getColor();
-            }
+    /** The parts of a look a player can hide without losing what they picked. */
+    public enum Part {
+        MARK, CAPE, OUTFIT, ACCESSORY, ARMOUR;
+
+        public int bit() {
+            return 1 << ordinal();
         }
-        Look raw = Look.fromTag(tag.getCompound("equipped"));
-        return new Look(raw.markSpot(), raw.markMotif(), raw.markColour(),
-                raw.cape(), raw.outfit(), raw.accessory(), raw.auraColour(), raw.spellTint(), guildColour);
+
+        public static Part byName(String name) {
+            for (Part p : values()) if (p.name().equalsIgnoreCase(name)) return p;
+            return null;
+        }
+
+        static Part of(Category c) {
+            return switch (c) {
+                case MARK_SPOT, MARK_MOTIF, MARK_COLOUR -> MARK;
+                case CAPE -> CAPE;
+                case OUTFIT -> OUTFIT;
+                case ACCESSORY -> ACCESSORY;
+                default -> null;
+            };
+        }
     }
 
-    /** Equips or unequips a cosmetic entry. Always returns false for locked/invalid entries; never changes attributes. */
-    public static boolean equip(ServerPlayer player, String rawId) {
-        if (player == null || rawId == null) return false;
-        CompoundTag tag = savedTag(player);
-        CompoundTag eq = tag.getCompound("equipped").copy();
+    public static final int ALL_HIDDEN = (1 << Part.values().length) - 1;
+    private static final String HIDDEN = "hidden";
 
-        if (rawId.startsWith("clear:")) {
-            String catName = rawId.substring("clear:".length()).toUpperCase(Locale.ROOT);
-            if ("CAPE".equals(catName)) eq.putString("cape", "");
-            else if ("OUTFIT".equals(catName)) eq.putString("outfit", "");
-            else if ("ACCESSORY".equals(catName)) eq.putString("accessory", "");
-            else if ("AURA_COLOUR".equals(catName)) eq.putString("aura", "aura_default");
-            else if ("SPELL_TINT".equals(catName)) eq.putString("tint", "tint_natural");
-            else return false;
-            tag.put("equipped", eq);
-            writeTag(player, tag);
-            ModNetwork.sync(player);
-            ModNetwork.broadcastRank(player, false);
+    /** Which parts are hidden, one bit for each {@link Part}. */
+    public static int hidden(ServerPlayer player) {
+        CompoundTag tag = PlayerStore.INSTANCE.extra(player).getCompound(SAVE_KEY);
+        int bits = tag.getInt(HIDDEN) & ALL_HIDDEN;
+        // Before the switches, a mark was hidden by picking the place "hidden".
+        return "hidden".equals(tag.getCompound("equipped").getString("mark_spot")) ? bits | Part.MARK.bit() : bits;
+    }
+
+    public static boolean hides(ServerPlayer player, Part part) {
+        return (hidden(player) & part.bit()) != 0;
+    }
+
+    /** What the player picked, hidden or not. Only their own My Look page shows this. */
+    public static Look picks(ServerPlayer player) {
+        CompoundTag eq = savedTag(player).getCompound("equipped");
+        if ("hidden".equals(eq.getString("mark_spot"))) eq.remove("mark_spot");
+        var guild = player.server == null ? null : GuildData.get(player.server).of(player.getUUID());
+        eq.remove("guild_colour");
+        if (guild != null && guild.color.getColor() != null) eq.putInt("guild_colour", 0xFF000000 | guild.color.getColor());
+        eq.putString("mark_art", guild == null ? "" : guild.mark);
+        return Look.fromTag(eq);
+    }
+
+    /** What everyone sees: the picks without the hidden parts. A mage without a guild has no guild mark. */
+    public static Look look(ServerPlayer player) {
+        Look p = picks(player);
+        boolean mark = !hides(player, Part.MARK)
+                && player.server != null && GuildData.get(player.server).of(player.getUUID()) != null;
+        return new Look(mark ? p.markSpot() : "hidden", p.markMotif(), p.markColour(),
+                hides(player, Part.CAPE) ? "" : p.cape(), hides(player, Part.OUTFIT) ? "" : p.outfit(),
+                hides(player, Part.ACCESSORY) ? "" : p.accessory(), p.auraColour(), p.spellTint(),
+                p.guildColourArgb(), p.markArt(), p.markSize(), p.markDx(), p.markDy());
+    }
+
+    /** Hides or shows one part ("cape"), or everything ("all": shows it all when nothing is on show). */
+    public static boolean toggleHidden(ServerPlayer player, String what) {
+        int bits = hidden(player);
+        if ("all".equals(what)) {
+            setHidden(player, bits == ALL_HIDDEN ? 0 : ALL_HIDDEN);
             return true;
         }
+        Part part = Part.byName(what);
+        if (part == null) return false;
+        if (part == Part.ARMOUR && (bits & part.bit()) == 0 && !GearSlots.showing(player)) {
+            GearSlots.showAll(player);     // nothing was on show although it wasn't hidden: show what is worn
+            changed(player);
+            return true;
+        }
+        setHidden(player, bits ^ part.bit());
+        if (part == Part.ARMOUR && !hides(player, part) && !GearSlots.showing(player)) {
+            GearSlots.showAll(player);
+            changed(player);
+        }
+        return true;
+    }
 
+    private static void setHidden(ServerPlayer player, int bits) {
+        CompoundTag tag = savedTag(player);
+        writeHidden(tag, bits);
+        writeTag(player, tag);
+        changed(player);
+    }
+
+    private static void writeHidden(CompoundTag tag, int bits) {
+        tag.putInt(HIDDEN, bits);
+        CompoundTag eq = tag.getCompound("equipped");
+        if ("hidden".equals(eq.getString("mark_spot"))) eq.remove("mark_spot");
+    }
+
+    /** Lets an armour piece be seen again (used by the Armour page's own switches). */
+    public static void showArmour(ServerPlayer player) {
+        setHidden(player, hidden(player) & ~Part.ARMOUR.bit());
+    }
+
+    private static void changed(ServerPlayer player) {
+        ModNetwork.sync(player);
+        ModNetwork.broadcastRank(player, false);
+    }
+
+    /** The mark's size 0 to 2 and its nudge in half pixels: "size,right,down". */
+    public static boolean placeMark(ServerPlayer player, String raw) {
+        String[] parts = raw.split(",");
+        if (parts.length != 3) return false;
+        try {
+            CompoundTag tag = savedTag(player);
+            CompoundTag eq = tag.getCompound("equipped").copy();
+            eq.putInt("mark_size", Math.clamp(Integer.parseInt(parts[0]), 0, 2));
+            eq.putInt("mark_dx", GuildMark.clampNudge(Integer.parseInt(parts[1])));
+            eq.putInt("mark_dy", GuildMark.clampNudge(Integer.parseInt(parts[2])));
+            tag.put("equipped", eq);
+            writeHidden(tag, hidden(player) & ~Part.MARK.bit());
+            writeTag(player, tag);
+            changed(player);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Puts a cosmetic on; doing it again takes it off. Something picked while its part is hidden is shown. Always
+     * returns false for locked/invalid entries; never changes attributes.
+     */
+    public static boolean equip(ServerPlayer player, String rawId) {
+        if (player == null || rawId == null) return false;
         Entry e = get(rawId);
         if (e == null || !hasUnlocked(player, e.id())) return false;
         MagicData d = PlayerStore.INSTANCE.magic(player);
         if (e.minPrestige() > d.prestige() && !hasCommandBypass(player, e.id())) return false;
+        if (e.id().equals("hidden")) {
+            if (!hides(player, Part.MARK)) toggleHidden(player, "mark");
+            return true;
+        }
 
+        CompoundTag tag = savedTag(player);
+        CompoundTag eq = tag.getCompound("equipped").copy();
+        Part part = Part.of(e.category());
+        boolean wasHidden = part != null && hides(player, part);
         switch (e.category()) {
-            case MARK_SPOT -> eq.putString("mark_spot", e.id());
+            case MARK_SPOT -> {
+                if (!e.id().equals(eq.getString("mark_spot"))) {
+                    eq.putInt("mark_dx", 0);
+                    eq.putInt("mark_dy", 0);
+                }
+                eq.putString("mark_spot", e.id());
+            }
             case MARK_MOTIF -> eq.putString("mark_motif", e.id());
             case MARK_COLOUR -> eq.putString("mark_colour", e.id());
-            case CAPE -> eq.putString("cape", e.id().equals(eq.getString("cape")) ? "" : e.id());
-            case OUTFIT -> eq.putString("outfit", e.id().equals(eq.getString("outfit")) ? "" : e.id());
-            case ACCESSORY -> eq.putString("accessory", e.id().equals(eq.getString("accessory")) ? "" : e.id());
-            case AURA_COLOUR -> eq.putString("aura", e.id());
-            case SPELL_TINT -> eq.putString("tint", e.id());
+            case CAPE -> wear(eq, "cape", e.id(), "", wasHidden);
+            case OUTFIT -> wear(eq, "outfit", e.id(), "", wasHidden);
+            case ACCESSORY -> wear(eq, "accessory", e.id(), "", wasHidden);
+            case AURA_COLOUR -> wear(eq, "aura", e.id(), "aura_default", false);
+            case SPELL_TINT -> wear(eq, "tint", e.id(), "tint_natural", false);
         }
+        int bits = hidden(player);
         tag.put("equipped", eq);
+        if (wasHidden) writeHidden(tag, bits & ~part.bit());
         writeTag(player, tag);
-        ModNetwork.sync(player);
-        ModNetwork.broadcastRank(player, false);
+        changed(player);
         return true;
+    }
+
+    private static void wear(CompoundTag eq, String key, String id, String none, boolean wasHidden) {
+        eq.putString(key, id.equals(eq.getString(key)) && !wasHidden ? none : id);
     }
 
     private static boolean hasCommandBypass(ServerPlayer player, String id) {
@@ -385,6 +548,15 @@ public final class Wardrobe {
         for (String id : unlockedIds(player)) unlocked.add(StringTag.valueOf(id));
         wt.put("unlocked", unlocked);
         wt.put("equipped", look(player).toTag());
+        wt.put("picks", picks(player).toTag());
+        wt.putInt("hidden", hidden(player));
+        wt.putBoolean("armour_showing", GearSlots.showing(player));
+        var guild = GuildData.get(player.server).of(player.getUUID());
+        if (guild != null) {
+            wt.putString("guild", guild.name);
+            wt.putBoolean("leader", guild.leader.equals(player.getUUID()));
+            wt.putBoolean("mark_blocked", guild.markBlocked);
+        }
         out.put("wardrobe", wt);
     }
 
@@ -398,7 +570,6 @@ public final class Wardrobe {
     public static void onPrestige(ServerPlayer player, int prestige) {
         if (player == null) return;
         if (prestige >= 1) {
-            grant(player, "mark_silver");
             grant(player, "aura_sunflare");
         }
         if (prestige >= 2) {
@@ -411,10 +582,6 @@ public final class Wardrobe {
 
     public static void onRank(ServerPlayer player, MageRank rank) {
         if (player == null || rank == null) return;
-        if (rank.ordinal() >= MageRank.C.ordinal()) {
-            grant(player, "crest_spark");
-            grant(player, "mark_gold");
-        }
         if (rank.ordinal() >= MageRank.B.ordinal()) {
             grant(player, "cape_tenrou_breeze");
         }
@@ -425,13 +592,11 @@ public final class Wardrobe {
 
     public static void onGuildJoin(ServerPlayer player) {
         if (player == null) return;
-        grant(player, "crest_scales");
         grant(player, "outfit_guild_tunic");
     }
 
     public static void onBossKill(ServerPlayer player, int totalBosses) {
         if (player == null) return;
-        if (totalBosses >= 1) grant(player, "mark_obsidian");
         if (totalBosses >= 3) grant(player, "aura_crimson_ember");
         if (totalBosses >= 5) grant(player, "cape_drakewing_cape");
         if (totalBosses >= 8) grant(player, "aura_abyss_plum");
@@ -449,7 +614,6 @@ public final class Wardrobe {
         tag.putInt("board_jobs", jobs);
         writeTag(player, tag);
         if (jobs >= 1) {
-            grant(player, "mark_cobalt");
             grant(player, "tint_rose_spark");
         }
         if (jobs >= 3) {
@@ -510,12 +674,10 @@ public final class Wardrobe {
         return e.primary();
     }
 
-    /** Resolves effective guild mark colour: live guild colour when using Crest of Guild inside a guild, else chosen ink. */
+    /** The mark's ink: the guild's live colour, or the ink the member picked. */
     public static int resolveMarkColour(Look look) {
         if (look == null) return 0xFFC83232;
-        if ("crest_guild".equals(look.markMotif()) && look.guildColourArgb() != 0) {
-            return look.guildColourArgb();
-        }
+        if ("mark_guild".equals(look.markColour()) && look.guildColourArgb() != 0) return look.guildColourArgb();
         Entry e = get(look.markColour());
         return e != null ? e.primary() : 0xFFC83232;
     }

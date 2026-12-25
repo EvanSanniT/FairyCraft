@@ -140,6 +140,7 @@ public class Step413Tests {
 
         Wardrobe.grantFromCommand(target, "cape_starlight_shroud");
         Wardrobe.grantFromCommand(target, "aura_breeze_jade");
+        var guild = GuildMarkTests.guild(target);          // only guild members have a mark
         Wardrobe.equip(target, "chest");
         Wardrobe.equip(target, "cape_starlight_shroud");
         Wardrobe.equip(target, Wardrobe.SAINT_VESTMENTS_ID);
@@ -153,6 +154,7 @@ public class Step413Tests {
             ModNetwork.sendRankTo(viewer, target);
         } finally {
             ModNetwork.setRankSinkForTest(null);
+            com.arcaneguilds.guild.GuildData.get(target.server).disband(guild);
         }
         h.assertFalse(sent.isEmpty(), "Rank sync packet sent to viewer");
         CompoundTag synced = sent.getLast();

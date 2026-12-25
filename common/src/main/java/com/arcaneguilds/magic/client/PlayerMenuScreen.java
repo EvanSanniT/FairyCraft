@@ -38,7 +38,7 @@ public final class PlayerMenuScreen extends Screen {
         FORMS("Forms"),
         ARSENAL("Arsenal"),
         ARMOUR("Armour"),
-        WARDROBE("Wardrobe"),
+        LOOK("My Look"),
         QUESTS("Quests"),
         RECORDS("Records"),
         GUIDE("Guide");
@@ -67,6 +67,8 @@ public final class PlayerMenuScreen extends Screen {
     private int formsScroll, formsMaxScroll;
     private int recordsScroll, recordsMaxScroll;
     private int chipOffset;
+    /** Dragging on the My Look page turns the character. */
+    private boolean turning;
 
     private final List<Click> clicks = new ArrayList<>();
     private int x, y, w, h;
@@ -79,6 +81,14 @@ public final class PlayerMenuScreen extends Screen {
     static PlayerMenuScreen openArmour(Screen previousScreen) {
         var screen = new PlayerMenuScreen();
         screen.tab = Tab.ARMOUR;
+        screen.previousScreen = previousScreen;
+        return screen;
+    }
+
+    /** The My Look page, from the button in the inventory. */
+    public static PlayerMenuScreen openLook(Screen previousScreen) {
+        var screen = new PlayerMenuScreen();
+        screen.tab = Tab.LOOK;
         screen.previousScreen = previousScreen;
         return screen;
     }
@@ -129,7 +139,7 @@ public final class PlayerMenuScreen extends Screen {
         accent = accentFor(school());
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
-        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE, Tab.GUIDE} : Tab.values();
+        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.LOOK, Tab.GUIDE} : Tab.values();
         // Step 4.3: the Quest Book asks for fresh pages each time it opens.
         if (tab == Tab.QUESTS && !AutoBench.running()) ClientPayloads.intent("quest_book", "");
         if (tab == Tab.GUIDE && !AutoBench.running()) ClientPayloads.intent("guide_goals", "");
@@ -228,10 +238,9 @@ public final class PlayerMenuScreen extends Screen {
             drawOffer(g, offered, top, bottom);
         } else if (tab == Tab.ARMOUR) {
             tooltip = armour(g, top, bottom - 3, mx, my);
-        } else if (tab == Tab.WARDROBE) {
-            int top2 = panel(g, x + 8, top, x + w - 8, bottom - 3, "Wardrobe · Cosmetics");
-            tooltip = WardrobeTab.draw(g, font, x + 8, top2, x + w - 8, bottom - 3, mx, my, accent,
-                    state().getInt("prestige"), (wx, wy, ww, wh, wa) -> clicks.add(new Click(wx, wy, ww, wh, wa)));
+        } else if (tab == Tab.LOOK) {
+            tooltip = LookTab.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
+                    state().getInt("prestige"), () -> minecraft.setScreen(new GuildMarkScreen(this)), (wx, wy, ww, wh, wa) -> clicks.add(new Click(wx, wy, ww, wh, wa)));
         } else if (tab == Tab.QUESTS) {
             questTip = QuestBook.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
                     (qx, qy, qw, qh, qa) -> clicks.add(new Click(qx, qy, qw, qh, qa)));
@@ -247,7 +256,7 @@ public final class PlayerMenuScreen extends Screen {
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
-                case ARMOUR, WARDROBE, QUESTS, GUIDE -> null;
+                case ARMOUR, LOOK, QUESTS, GUIDE -> null;
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
@@ -255,7 +264,7 @@ public final class PlayerMenuScreen extends Screen {
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
         if (questTip != null) g.renderComponentTooltip(font, questTip, mx, my);
         if (tooltip != null) {
-            if (tab == Tab.ARMOUR || tab == Tab.WARDROBE || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
+            if (tab == Tab.ARMOUR || tab == Tab.LOOK || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
                 g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
             else g.renderTooltip(font, tooltip, mx, my);
         }
@@ -951,8 +960,8 @@ public final class PlayerMenuScreen extends Screen {
             armourScroll = Math.clamp(armourScroll - (int) Math.signum(sy), 0, armourMaxScroll);
             return true;
         }
-        if (tab == Tab.WARDROBE && WardrobeTab.maxScroll > 0) {
-            WardrobeTab.scroll = Math.clamp(WardrobeTab.scroll - (int) Math.signum(sy) * 20, 0, WardrobeTab.maxScroll);
+        if (tab == Tab.LOOK && LookTab.maxScroll > 0) {
+            LookTab.scroll = Math.clamp(LookTab.scroll - (int) Math.signum(sy) * 20, 0, LookTab.maxScroll);
             return true;
         }
         if (tab == Tab.QUESTS) {
@@ -1926,7 +1935,21 @@ public final class PlayerMenuScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mx, my, button);
+        turning = button == 0 && tab == Tab.LOOK && LookTab.overModel(mx, my);
+        return turning || super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (!turning) return super.mouseDragged(mx, my, button, dx, dy);
+        LookTab.turn += (float) dx * 1.6f;
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        turning = false;
+        return super.mouseReleased(mx, my, button);
     }
 
     private void playClick() {

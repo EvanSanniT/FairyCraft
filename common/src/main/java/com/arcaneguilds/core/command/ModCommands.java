@@ -617,7 +617,6 @@ public final class ModCommands {
       } else {
          GuildData.Guild g = data.create(name, p.getUUID());
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
-         ModNetwork.broadcastRank(p, false);
          refresh(p);
          broadcast(p.server, Component.translatable("message.arcaneguilds.guild.founded", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
          com.arcaneguilds.core.launch.Firsts.guildFounded(p.server, g.name);
@@ -669,7 +668,6 @@ public final class ModCommands {
       } else {
          data.addMember(g, p.getUUID());
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
-         ModNetwork.broadcastRank(p, false);
          refresh(p);
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.joined", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GREEN));
          return 1;
@@ -876,6 +874,8 @@ public final class ModCommands {
 
    private static void refresh(ServerPlayer p) {
       PlayerStore.INSTANCE.refreshName(p);
+      ModNetwork.sync(p);
+      ModNetwork.broadcastRank(p, false);   // the guild mark follows the guild
    }
 
    private static void broadcast(MinecraftServer server, Component msg) {

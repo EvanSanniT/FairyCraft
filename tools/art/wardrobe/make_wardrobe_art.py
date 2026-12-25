@@ -241,31 +241,42 @@ def outfit_cubes_for_style(style: str, head_feat: str) -> list[tuple[int, int, i
 
 
 MARK_SPOTS = [
-    ("right_shoulder", "Right Shoulder", "Canonical shoulder placement"),
-    ("left_hand", "Left Hand", "Back of left hand placement"),
-    ("back", "Back", "Upper back placement"),
-    ("chest", "Chest", "Over left chest placement"),
-    ("neck", "Neck", "Collar bone placement"),
-    ("thigh", "Thigh", "Outer thigh placement"),
-    ("hidden", "Hidden", "Conceal guild mark"),
+    ("right_shoulder", "Right Shoulder", "Outside of the right shoulder"),
+    ("left_shoulder", "Left Shoulder", "Outside of the left shoulder"),
+    ("right_forearm", "Right Forearm", "Outside of the right forearm"),
+    ("left_forearm", "Left Forearm", "Outside of the left forearm"),
+    ("right_hand", "Right Hand", "Back of the right hand"),
+    ("left_hand", "Left Hand", "Back of the left hand"),
+    ("chest", "Chest", "Over the heart"),
+    ("neck", "Collarbone", "Under the right side of the neck"),
+    ("stomach", "Stomach", "Middle of the stomach"),
+    ("back", "Back", "Upper back"),
+    ("lower_back", "Lower Back", "Small of the back"),
+    ("cheek", "Cheek", "On the left cheek"),
+    ("thigh", "Right Thigh", "Outside of the right thigh"),
+    ("left_thigh", "Left Thigh", "Outside of the left thigh"),
+    ("right_calf", "Right Calf", "Outside of the right calf"),
+    ("left_calf", "Left Calf", "Outside of the left calf"),
+    ("hidden", "Hidden", "No guild mark on show"),
 ]
 
 MARK_MOTIFS = [
-    ("crest_guild", "Guild Banner Crest", "Uses your guild's colour when in a guild", "#D84B4B", "#F3CE6B"),
-    ("crest_winged", "Winged Star Crest", "Default original winged fairy-star crest", "#E87846", "#F4E4BA"),
-    ("crest_scales", "Twin Scales Crest", "Earned by joining a guild", "#4CA49B", "#DCEEF2"),
-    ("crest_spark", "Lightning Crest", "Earned at Rank C or higher", "#E8B838", "#3E6BC4"),
+    ("crest_guild", "Our Guild's Mark", "What your guild's leader drew, or a plain banner crest", "#D84B4B", "#F3CE6B"),
+    ("crest_winged", "Winged Star Crest", "A winged star", "#E87846", "#F4E4BA"),
+    ("crest_scales", "Twin Scales Crest", "A pair of scales", "#4CA49B", "#DCEEF2"),
+    ("crest_spark", "Lightning Crest", "A bolt of lightning", "#E8B838", "#3E6BC4"),
 ]
 
 MARK_COLOURS = [
-    ("mark_crimson", "Crimson Ink", "Starter mark ink", "#C83232", "#7A1818"),
-    ("mark_cobalt", "Cobalt Blue", "Earned by finishing a guild daily job", "#3A72D8", "#1C3B78"),
-    ("mark_gold", "Sunlit Gold", "Earned by reaching Rank C", "#E8B838", "#8F6A14"),
-    ("mark_emerald", "Verdant Green", "Earned from Tenrou or Hakobe quests", "#3CA05A", "#1B572E"),
-    ("mark_violet", "Twilight Violet", "Earned from Phantom Lord chapter clear", "#8A44C8", "#471B70"),
-    ("mark_silver", "Astral Silver", "Earned at Prestige I", "#DCE4F0", "#7B8AA4"),
-    ("mark_obsidian", "Ink Black", "Earned by defeating a quest boss", "#22202A", "#0E0D14"),
-    ("mark_rose", "Blossom Pink", "Earned from Daybreak or Loke quests", "#E86EA0", "#8E2B57"),
+    ("mark_guild", "Guild Colour", "The colour your guild's leader set", "#B46AD8", "#5E2F7A"),
+    ("mark_crimson", "Crimson Ink", "An ink for your guild mark", "#C83232", "#7A1818"),
+    ("mark_cobalt", "Cobalt Blue", "An ink for your guild mark", "#3A72D8", "#1C3B78"),
+    ("mark_gold", "Sunlit Gold", "An ink for your guild mark", "#E8B838", "#8F6A14"),
+    ("mark_emerald", "Verdant Green", "An ink for your guild mark", "#3CA05A", "#1B572E"),
+    ("mark_violet", "Twilight Violet", "An ink for your guild mark", "#8A44C8", "#471B70"),
+    ("mark_silver", "Astral Silver", "An ink for your guild mark", "#DCE4F0", "#7B8AA4"),
+    ("mark_obsidian", "Ink Black", "An ink for your guild mark", "#22202A", "#0E0D14"),
+    ("mark_rose", "Blossom Pink", "An ink for your guild mark", "#E86EA0", "#8E2B57"),
 ]
 
 AURAS = [
@@ -381,19 +392,20 @@ def draw_spot_icon(path: Path, spot_id: str) -> None:
     d.rectangle([8, 17, 11, 22], fill=body, outline=INK)
     d.rectangle([12, 17, 15, 22], fill=body, outline=INK)
     mark = (216, 52, 56, 255)
-    if spot_id == "right_shoulder":
-        d.rectangle([4, 9, 6, 11], fill=mark)
-    elif spot_id == "left_hand":
-        d.rectangle([17, 14, 19, 16], fill=mark)
-    elif spot_id == "back":
-        d.rectangle([10, 10, 13, 14], fill=mark)
-    elif spot_id == "chest":
-        d.rectangle([12, 10, 15, 12], fill=mark)
-    elif spot_id == "neck":
-        d.rectangle([11, 8, 13, 9], fill=mark)
-    elif spot_id == "thigh":
-        d.rectangle([8, 18, 10, 20], fill=mark)
-    elif spot_id == "hidden":
+    boxes = {
+        "right_shoulder": (4, 9, 6, 11), "left_shoulder": (17, 9, 19, 11),
+        "right_forearm": (4, 12, 6, 14), "left_forearm": (17, 12, 19, 14),
+        "right_hand": (4, 14, 6, 16), "left_hand": (17, 14, 19, 16),
+        "back": (10, 10, 13, 14), "lower_back": (10, 13, 13, 16),
+        "chest": (12, 10, 15, 12), "neck": (8, 9, 10, 10), "stomach": (10, 13, 13, 15), "cheek": (13, 5, 14, 6),
+        "thigh": (8, 17, 10, 19), "left_thigh": (13, 17, 15, 19),
+        "right_calf": (8, 20, 10, 22), "left_calf": (13, 20, 15, 22),
+    }
+    if spot_id in ("back", "lower_back"):
+        d.rectangle([9, 4, 14, 7], fill=(120, 84, 58, 255))  # hair: seen from behind
+    if spot_id in boxes:
+        d.rectangle(boxes[spot_id], fill=mark)
+    if spot_id == "hidden":
         d.line([4, 20, 20, 4], fill=(195, 50, 50, 255), width=2)
     img.save(path)
 
@@ -525,22 +537,7 @@ def emit_wardrobe_models_java(cape_entries: dict, outfit_entries: dict) -> None:
 
 def update_lang_preserving_existing(entries: list[tuple[str, str, str]]) -> None:
     """Appends Wardrobe lang keys cleanly without altering any existing en_us.json escape sequences."""
-    new_keys: dict[str, str] = {
-        "tab.arcaneguilds.wardrobe": "Wardrobe",
-        "wardrobe.arcaneguilds.subtitle": "Cosmetic looks — earned in-world, zero stats",
-        "wardrobe.arcaneguilds.section.mark": "Guild Mark",
-        "wardrobe.arcaneguilds.section.capes": "Capes",
-        "wardrobe.arcaneguilds.section.outfits": "Outfits",
-        "wardrobe.arcaneguilds.section.auras": "Second Origin & Power-Up Aura",
-        "wardrobe.arcaneguilds.section.tints": "Spell Trail Tint",
-        "wardrobe.arcaneguilds.guild_badge": "Guild: %s",
-        "wardrobe.arcaneguilds.guild_solo": "Unbound Mage (original crest)",
-        "wardrobe.arcaneguilds.clear": "None",
-        "wardrobe.arcaneguilds.locked": "Locked",
-        "wardrobe.arcaneguilds.equipped": "Equipped",
-        "wardrobe.arcaneguilds.unlocked": "Wardrobe unlocked: %s!",
-        "wardrobe.arcaneguilds.part2_teaser": "Titles & Vehicle Paints arrive next (step 4.13 Part 2)",
-    }
+    new_keys: dict[str, str] = {}
     for cid, title, hint in entries:
         new_keys[f"cosmetic.arcaneguilds.{cid}"] = title
         new_keys[f"cosmetic.arcaneguilds.{cid}.hint"] = hint

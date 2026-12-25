@@ -259,6 +259,9 @@ public final class ModNetwork {
                                                 send(p, false, false);
                                             }
                                         }
+                                        case "look_hide" -> com.arcaneguilds.magic.cosmetic.Wardrobe.toggleHidden(p, m.school);
+                                        case "mark_place" -> com.arcaneguilds.magic.cosmetic.Wardrobe.placeMark(p, m.school);
+                                        case "mark_draw" -> com.arcaneguilds.magic.cosmetic.GuildMark.save(p, m.school);
                                         case "spirit_call" -> {           // step 4.8b
                                             if (m.revision == d.revision) {
                                                 com.arcaneguilds.magic.SpiritCompanions.toggle(p);

@@ -251,12 +251,12 @@
       "rewards": {
         "jewel": 28500,
         "title": "Truth Seeker",
+        "item_satchel": "uncommon",
         "flags": [
           "arc_daybreak_done"
         ],
         "cosmetics": [
-          "outfit_sandstorm_wrap",
-          "mark_rose"
+          "outfit_sandstorm_wrap"
         ]
       }
     }
