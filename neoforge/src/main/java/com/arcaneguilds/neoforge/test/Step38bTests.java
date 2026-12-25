@@ -53,9 +53,11 @@ public class Step38bTests {
                     var shelf = json.getAsJsonArray("arsenal");
                     var have = new java.util.HashSet<String>();
                     shelf.forEach(e -> have.add(e.getAsJsonObject().get("id").getAsString()));
-                    com.google.gson.JsonParser.parseReader(real).getAsJsonObject().getAsJsonArray("arsenal").forEach(e -> {
+                    var shipped = com.google.gson.JsonParser.parseReader(real).getAsJsonObject();
+                    shipped.getAsJsonArray("arsenal").forEach(e -> {
                         if (have.add(e.getAsJsonObject().get("id").getAsString())) shelf.add(e);
                     });
+                    if (shipped.has("start_items")) json.add("start_items", shipped.get("start_items"));
                     schools.put(id, com.arcaneguilds.magic.kit.KitJson.school(id, json));
                 }
             }
