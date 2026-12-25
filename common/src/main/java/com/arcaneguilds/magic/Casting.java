@@ -341,7 +341,7 @@ public final class Casting {
                 && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         float pulse = com.arcaneguilds.quest.FaceCountdown.regenShare(p);      // step 4.15: a Face went off
-        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse;
+        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p);
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
@@ -2174,7 +2174,10 @@ public final class Casting {
                         && !m.behavior().flag("centered_on_caster", false)) breakGuard(p, guard);
             }
             int burn = m.behavior().integer("burn_ticks", 0);
-            if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
+            if (burn > 0 && e.isAlive()) {
+                e.igniteForTicks(burn);
+                Nature.lit(p, m, e, burn);
+            }
             int stun = m.behavior().integer("stun_ticks", 0);
             if (stun > 0 && e.isAlive()) pin(e, time + stun, false, m);
             int stigma = m.behavior().integer("stigma_ticks", 0);

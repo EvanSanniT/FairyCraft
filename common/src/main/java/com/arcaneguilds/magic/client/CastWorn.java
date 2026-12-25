@@ -1,0 +1,192 @@
+package com.arcaneguilds.magic.client;
+
+import com.arcaneguilds.magic.client.fx.Materials;
+import com.arcaneguilds.magic.kit.MoveDef;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Evan (Dec 24): magic should come from the mage, as in the show. While a spell is cast its element wraps the casting
+ * arms (burning fists, water sleeves, rock gauntlets, rimed hands), and spells that turn the mage into the element or
+ * dress them in it (Water Body, Lightning Body, Storm Mail) change the whole body. Models: {@code tools/art/voxel/cast_body.py}.
+ */
+public final class CastWorn {
+    private CastWorn() {}
+
+    /** The arms each magic gives its caster. */
+    private static final Map<String, String> ARMS = Map.of(
+            "fire", "fire", "water", "water", "earth", "earth", "ice_make", "ice_make", "wind", "wind", "lightning", "lightning");
+
+    private record Body(String model, int ticks) {}
+
+    /** Spells that change the whole body: for a moment (ticks), or for as long as their aura lasts (0). */
+    private static final Map<String, Body> BODIES = Map.ofEntries(
+            Map.entry("water_body", new Body("water_body", 18)), Map.entry("water_slip", new Body("water_body", 14)),
+            Map.entry("sierra", new Body("water_body", 16)), Map.entry("water_ray", new Body("water_body", 14)),
+            Map.entry("lightning_body", new Body("lightning_body", 16)), Map.entry("volt_blink", new Body("lightning_body", 10)),
+            Map.entry("pool_b_forked_flash", new Body("lightning_body", 12)), Map.entry("spark_lance", new Body("lightning_body", 10)),
+            Map.entry("pool_b_conductor_line", new Body("lightning_body", 12)),
+            Map.entry("pool_b_thunderhead_mantle", new Body("thunder_mantle", 40)),
+            Map.entry("storm_mail", new Body("storm_mail", 0)), Map.entry("tailwind_veil", new Body("wind_veil", 0)),
+            Map.entry("pool_b_water_mantle", new Body("water_mantle", 0)),
+            Map.entry("pool_p8_ice_make_hedgehog", new Body("ice_hedgehog", 0)));
+
+    private record Flash(Body body, MoveDef move, long until) {}
+
+    private static final Map<Integer, Flash> FLASHES = new HashMap<>();
+
+    /** Whether this aura is worn on the body, so that nothing needs to stand round it. */
+    static boolean dresses(String move) {
+        var body = BODIES.get(slug(move));
+        return body != null && body.ticks == 0;
+    }
+
+    static java.util.Set<String> spells() { return BODIES.keySet(); }
+
+    /** A spell left {@code owner}'s hands {@code aged} ticks ago. */
+    static void cast(int owner, MoveDef m, long now) {
+        var body = BODIES.get(slug(m.id()));
+        if (body != null && body.ticks > 0) FLASHES.put(owner, new Flash(body, m, now + body.ticks));
+    }
+
+    static void clear() { FLASHES.clear(); }
+
+    private static String slug(String id) { return id.substring(id.indexOf(':') + 1); }
+
+    private static Flash body(int id) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return null;
+        var f = FLASHES.get(id);
+        if (f != null) {
+            long left = f.until - level.getGameTime();
+            if (left > 0 && left <= f.body.ticks) return f;
+            FLASHES.remove(id);
+        }
+        var aura = LedgerEffects.aura(id);
+        var body = aura == null ? null : BODIES.get(slug(aura.id()));
+        return body == null || body.ticks > 0 ? null : new Flash(body, aura, Long.MAX_VALUE);
+    }
+
+    private static VoxelModel model(String name) { return VoxelModel.get("cast", name); }
+
+    /** True while the element stands in for the mage's whole body. */
+    static boolean replaces(int id) {
+        var f = body(id);
+        if (f == null) return false;
+        var m = model(f.body.model);
+        return m != null && m.flags.contains("body");
+    }
+
+    /** Draws what the mage's body wears. Returns true when it stood in for the body. */
+    static boolean render(PoseStack stack, MultiBufferSource buffers, int light, LivingEntity e, PlayerModel<?> parent, float partial) {
+        double age = e.tickCount + partial;
+        var f = body(e.getId());
+        boolean whole = false;
+        if (f != null) {
+            var m = model(f.body.model);
+            if (m != null) {
+                whole = m.flags.contains("body");
+                m.reset();
+                for (String bone : new String[] {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"}) follow(m, bone, parent);
+                stir(m, age);
+                draw(m, stack, buffers, light, e, f.move, 1, m.roots);
+            }
+        }
+        if (whole) return true;
+        double w = CastFx.weight(e.getId(), partial);
+        var move = CastFx.casting(e.getId());
+        if (w <= .02 || move == null) return false;
+        String arms = ARMS.get(slug(move.school()));
+        var m = arms == null ? null : model(arms);
+        if (m == null) return false;
+        m.reset();
+        stir(m, age);
+        boolean left = e.getMainArm() == HumanoidArm.LEFT, both = CastFx.bothHands(e.getId());
+        for (String bone : new String[] {"right_arm", "left_arm"}) {
+            follow(m, bone, parent);
+            var b = m.bones.get(bone);
+            b.visible = both || bone.startsWith(left ? "left" : "right");
+            swell(b.part, w);
+        }
+        draw(m, stack, buffers, light, e, move, w, java.util.List.of(m.bones.get("right_arm"), m.bones.get("left_arm")));
+        return false;
+    }
+
+    /** The same arm in the mage's own view, over the drawn hand. */
+    static void firstPersonArm(PoseStack stack, MultiBufferSource buffers, int light, LivingEntity player, ModelPart drawnArm, boolean left) {
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        double w = CastFx.weight(player.getId(), partial);
+        var move = CastFx.casting(player.getId());
+        if (w <= .02 || move == null) return;
+        String arms = ARMS.get(slug(move.school()));
+        var m = arms == null ? null : model(arms);
+        if (m == null) return;
+        m.reset();
+        stir(m, player.tickCount + partial);
+        var b = m.bones.get(left ? "left_arm" : "right_arm");
+        b.part.copyFrom(drawnArm);
+        swell(b.part, w);
+        draw(m, stack, buffers, light, player, move, w, java.util.List.of(b));
+    }
+
+    private static void swell(ModelPart part, double w) {
+        part.xScale = part.zScale = (float) (.75 + .25 * w);
+    }
+
+    private static void draw(VoxelModel m, PoseStack stack, MultiBufferSource buffers, int light, LivingEntity e, MoveDef move,
+                             double w, Iterable<VoxelModel.Bone> bones) {
+        float alpha = (float) ((m.flags.contains("clear") ? .82 : 1) * Math.min(1, w * 1.6));
+        int rgb = m.flags.contains("tint") ? Materials.lighten(MagicFx.tint(move, e.tickCount, e.getId()), .12f) & 0xFFFFFF : 0xFFFFFF;
+        int argb = (int) (alpha * 255) << 24 | rgb;
+        var out = buffers.getBuffer(m.type(alpha));
+        for (var b : bones) b.draw(stack, out, light, overlay(e), argb, true);
+    }
+
+    private static int overlay(LivingEntity e) {
+        return e.hurtTime > 0 ? LivingEntityRenderer.getOverlayCoords(e, 0) : OverlayTexture.NO_OVERLAY;
+    }
+
+    private static void follow(VoxelModel m, String bone, PlayerModel<?> p) {
+        var b = m.bones.get(bone);
+        if (b != null) b.part.copyFrom(switch (bone) {
+            case "head" -> p.head;
+            case "body" -> p.body;
+            case "right_arm" -> p.rightArm;
+            case "left_arm" -> p.leftArm;
+            case "right_leg" -> p.rightLeg;
+            default -> p.leftLeg;
+        });
+    }
+
+    /** Hoops spin, flames and bolts jump, cloaks and locks sway. */
+    static void stir(VoxelModel m, double age) {
+        int i = 0;
+        for (var b : m.bones.values()) {
+            if (!b.own) continue;
+            if (b.name.startsWith("spin_")) {
+                b.part.yRot += (float) (age * (i % 2 == 0 ? .42 : -.34) + i);
+                i++;
+            } else if (b.name.startsWith("flick_")) {
+                double n = Math.sin(age * 1.7 + i * 2.3) + Math.sin(age * 2.9 + i * 1.1);
+                b.part.yScale = (float) (1 + .16 * n);
+                b.part.yRot += (float) (.12 * Math.sin(age * .9 + i));
+                if (b.name.endsWith("hot") && (int) (age * .7 + i * 1.7) % 4 == 0) b.visible = false;
+                i++;
+            } else if (b.name.startsWith("drift_")) {
+                b.part.xRot += (float) (.07 * Math.sin(age * .13 + i));
+                b.part.zRot += (float) (.05 * Math.sin(age * .1 + i * 1.7));
+                i++;
+            }
+        }
+    }
+}

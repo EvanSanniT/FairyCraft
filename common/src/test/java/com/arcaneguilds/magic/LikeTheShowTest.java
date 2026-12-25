@@ -1,0 +1,66 @@
+package com.arcaneguilds.magic;
+
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The tables that give spells their conjured objects and mages their casting bodies name only things that exist. */
+class LikeTheShowTest {
+    private static final Path RES = Path.of("src/main/resources");
+    private static final Path CLIENT = Path.of("src/main/java/com/arcaneguilds/magic/client");
+
+    private static void move(String name) {
+        assertTrue(Files.exists(RES.resolve("data/arcaneguilds/magic/moves/" + name + ".json")), "no such spell: " + name);
+    }
+
+    private static void model(String group, String name) throws IOException {
+        Path json = RES.resolve("assets/arcaneguilds/voxel/" + group + "/" + name + ".json");
+        assertTrue(Files.exists(json), "no such model: " + group + "/" + name);
+        assertTrue(Files.exists(RES.resolve("assets/arcaneguilds/textures/entity/voxel/" + group + "/" + name + ".png")), name);
+        assertTrue(!JsonParser.parseString(Files.readString(json)).getAsJsonObject().getAsJsonArray("bones").isEmpty(), name);
+    }
+
+    @Test
+    void everyConjuredObjectExists() throws IOException {
+        String table = Files.readString(CLIENT.resolve("ConjureFx.java")).split("LINES = \"\"\"")[1].split("\"\"\"")[0];
+        for (String line : table.lines().map(String::trim).filter(l -> !l.isEmpty()).toList()) {
+            var f = line.split("\\s+");
+            move(f[0]);
+            model("conjure", f[1]);
+            if (f.length > 5) model("conjure", f[5]);
+        }
+    }
+
+    @Test
+    void everyCastingBodyExists() throws IOException {
+        String code = Files.readString(CLIENT.resolve("CastWorn.java"));
+        var bodies = Pattern.compile("Map\\.entry\\(\"(\\w+)\", new Body\\(\"(\\w+)\"").matcher(code);
+        int n = 0;
+        while (bodies.find()) {
+            move(bodies.group(1));
+            model("cast", bodies.group(2));
+            n++;
+        }
+        assertTrue(n >= 14);
+    }
+
+    @Test
+    void everyGiftBelongsToASchoolAndFitsTheMenu() throws IOException {
+        // Read as text: the class itself needs a running game for its attributes.
+        String code = Files.readString(Path.of("src/main/java/com/arcaneguilds/magic/Nature.java"));
+        var gifts = Pattern.compile("Map\\.entry\\(\"(\\w+)\", of\\(\"([^\"]+)\"").matcher(code);
+        int n = 0;
+        while (gifts.find()) {
+            assertTrue(Files.exists(RES.resolve("data/arcaneguilds/magic/schools/" + gifts.group(1) + ".json")), gifts.group(1));
+            assertTrue(gifts.group(2).length() < 90, gifts.group(1));
+            n++;
+        }
+        assertTrue(n >= 17);
+    }
+}

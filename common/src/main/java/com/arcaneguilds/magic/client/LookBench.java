@@ -216,6 +216,9 @@ final class LookBench {
                 });
     }
 
+    /** Bench only: skip the night half of each scene. */
+    static boolean dayOnly;
+
     private static void advance() {
         if (move != null || scene != null) age = (age + 1) % length();
     }
@@ -322,7 +325,7 @@ final class LookBench {
             reset();
             return;
         }
-        if (++shot == 10) {
+        if (++shot == (dayOnly ? 5 : 10)) {
             if (scene != null || !all || catalogIndex + 1 >= catalogMoves.size()) {
                 stopCapture();
                 paused = false;

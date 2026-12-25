@@ -1016,4 +1016,24 @@ public class LedgerTests {
                     h.succeed();
                 });
     }
+
+    @GameTest(template = "empty", batch = "like_the_show_gifts")
+    public static void everyMagesMagicHelpsOutsideOfSpells(GameTestHelper h) {
+        var attr = net.minecraft.world.entity.ai.attributes.Attributes.FALL_DAMAGE_MULTIPLIER;
+        var wind = mage(h, School.WIND);
+        com.arcaneguilds.magic.Power.syncAttributes(wind);
+        h.assertTrue(wind.getAttributeValue(attr) == 0, "Falls never hurt a Wind mage");
+        var fire = mage(h, School.FIRE);
+        com.arcaneguilds.magic.Power.syncAttributes(fire);
+        h.assertTrue(fire.getAttributeValue(attr) == 1, "Other mages fall as before");
+        var bolt = mage(h, School.LIGHTNING);
+        var d = PlayerStore.INSTANCE.magic(bolt);
+        d.bleed(d.mana());
+        h.assertTrue(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(bolt, bolt.damageSources().lightningBolt()) && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
+        var ice = mage(h, School.ICE_MAKE);
+        ice.setTicksFrozen(100);
+        com.arcaneguilds.magic.Nature.tick(ice);
+        h.assertTrue(ice.getTicksFrozen() == 0, "The cold can't touch an Ice-Make mage");
+        h.succeed();
+    }
 }

@@ -125,7 +125,7 @@ public final class SpellMotions {
                 default -> Materials.Tile.PORCELAIN;
             };
             String puff = switch (id) {
-                case "ember" -> "fire";
+                case "ember" -> "tinted_fire";    // a coloured fire: its flames take the spell's colour
                 case "gloom" -> "dark";
                 case "spark" -> "lightning";
                 default -> "wind";  // shaded from the tint

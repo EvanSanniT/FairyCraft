@@ -46,7 +46,7 @@ public final class TakeOver {
         set(p, Attributes.SAFE_FALL_DISTANCE, leap * 40, AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.KNOCKBACK_RESISTANCE, num(b, "steady"), AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.WATER_MOVEMENT_EFFICIENCY, flag(b, "swims") ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
-        if (!flag(b, "night")) endSight(p);
+        if (!flag(b, "night") && !Nature.lights(p)) endSight(p);
     }
 
     private static double num(BehaviorDef b, String key) { return b == null ? 0 : b.num(key, 0); }
@@ -61,7 +61,7 @@ public final class TakeOver {
     }
 
     /** A hidden, unlimited Night Vision is always ours: potions and beacons run out. */
-    private static void endSight(ServerPlayer p) {
+    static void endSight(ServerPlayer p) {
         var sight = p.getEffect(MobEffects.NIGHT_VISION);
         if (sight != null && sight.isInfiniteDuration() && !sight.isVisible()) p.removeEffect(MobEffects.NIGHT_VISION);
     }

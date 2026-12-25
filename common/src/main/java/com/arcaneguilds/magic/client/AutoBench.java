@@ -526,6 +526,10 @@ final class AutoBench {
             takeOverJobs(root);
             return;
         }
+        if (System.getenv("FC_BENCH_SPELLS") != null) {
+            spellJobs(root, System.getenv("FC_BENCH_SPELLS"));
+            return;
+        }
 
         // Phase 4 Part 7 review mode: Beast Soul (beast) contact sheets (release + impact).
         if ("1".equals(System.getenv("FC_BENCH_LOOKS_BEAST"))) {
@@ -1030,6 +1034,29 @@ final class AutoBench {
                 handForm = move;
                 LookBench.keepHud = true;
                 LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+            }));
+        }
+    }
+
+    /**
+     * FC_BENCH_SPELLS: every spell of the listed schools (or single move names), four mages to a page, seen from the
+     * side. The pictures' folder names list the spells.
+     */
+    private static void spellJobs(Path root, String wanted) {
+        var ids = new java.util.LinkedHashSet<String>();
+        for (String want : wanted.split(","))
+            for (var m : com.arcaneguilds.magic.MagicKits.active().moves().values())
+                if (m.id().equals("arcaneguilds:" + want) || m.school().equals("arcaneguilds:" + want)) ids.add(m.id());
+        var all = new java.util.ArrayList<>(ids);
+        for (int page = 0; page * 4 < all.size(); page++) {
+            var four = java.util.List.copyOf(all.subList(page * 4, Math.min(all.size(), page * 4 + 4)));
+            String name = String.format(java.util.Locale.ROOT, "spells-%02d", page);
+            log(name + " " + String.join(" ", four));
+            jobs.add(new Job(name, "spells", () -> {
+                LedgerEffects.setLow(false);
+                LookBench.dayOnly = true;
+                LookBench.show(LookScenes.Scene.SPELLS, root.resolve(name));
+                LookScenes.spells = four;
             }));
         }
     }
@@ -2807,6 +2834,7 @@ final class AutoBench {
                     }
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
+                    case "spells" -> tp(o.add(.4, 4.4, -5.2), o.add(.4, -.6, 3.6));
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
                     case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
                     case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
