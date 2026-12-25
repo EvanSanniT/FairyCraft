@@ -22,7 +22,7 @@ public final class CouncilMissions {
     static final int EACH = 2;
     /** How often a place gets a new one, in minutes. */
     static final int PERIOD = 90;
-    static final int PLACES = TIERS * EACH * QuestGen.BANDS.length;
+    static final int PLACES = TIERS * EACH * QuestGen.BAND_COUNT;
 
     static int tierOf(int place) {
         return place / QuestGen.BANDS.length / EACH;

@@ -16,11 +16,12 @@ class DarkRulesTest {
         assertTrue(DarkRules.infamy(2, false) > DarkRules.infamy(0, true));
     }
 
+    /** Evan, Dec 25 2026: dark jobs don't hurt a mage's own reputation; being seen still brings the Knights. */
     @Test
-    void stayingUnseenIsWorthIt() {
-        assertTrue(DarkRules.RUMOUR * 5 < LawRules.Crime.DARK_JOB.price);
-        assertEquals(0, LawRules.stars(DarkRules.RUMOUR * 2));
-        assertEquals(1, LawRules.stars(DarkRules.RUMOUR * 3), "but the third job in a row brings the Knights");
+    void jobsBringABountyButNoShame() {
+        assertEquals(0, LawRules.shame(LawRules.Crime.DARK_JOB));
+        assertEquals(1, LawRules.stars(LawRules.Crime.DARK_JOB.price));
+        assertTrue(DarkRules.infamy(com.arcaneguilds.quest.DarkJobs.SRANK, false) >= DarkRules.infamy(2, false) * 2);
     }
 
     @Test

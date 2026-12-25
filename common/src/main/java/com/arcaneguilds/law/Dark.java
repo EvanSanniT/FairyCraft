@@ -79,16 +79,7 @@ public final class Dark {
         int points = DarkRules.infamy(tier, clean);
         p.sendSystemMessage(purple("[" + g.name + "] " + (clean ? "Nobody saw your face." : "They saw your face.") + " Infamy +" + points + "."));
         Law.guild(p.server, g, points);
-        if (!clean) {
-            Law.crime(p, Crime.DARK_JOB, "");
-            return;
-        }
-        var data = LawData.get(p.server);
-        var f = Law.file(p);
-        f.bounty += DarkRules.RUMOUR;
-        data.deed(f, "Dark guild work", DarkRules.WHISPER, System.currentTimeMillis());
-        p.sendSystemMessage(Component.literal("People still talk. Bounty +" + Jewels.amount(DarkRules.RUMOUR) + ", now " + Jewels.amount(f.bounty) + ".").withStyle(ChatFormatting.GRAY));
-        Law.changed(p);
+        if (!clean) Law.crime(p, Crime.DARK_JOB, "");                          // Evan: the jobs themselves don't touch a mage's reputation
     }
 
     /** Whoever left a dark guild leaves its jobs. */
@@ -167,7 +158,7 @@ public final class Dark {
                             }
                             p.sendSystemMessage(purple("Make your guild a dark guild?").withStyle(ChatFormatting.BOLD));
                             for (String s : List.of("You get dark jobs on your board and the black market.", "Your guild starts with no infamy. Its reputation waits until you come back.",
-                                    "Members leave the Magic Council, and its officers may attack any of you.", "Jobs put a bounty on whoever does them: a little if nobody sees you, a lot if somebody does.",
+                                    "Members leave the Magic Council, and its officers may attack any of you.", "Your board only has jobs for villains. They don't hurt your reputation, but whoever is seen at one gets a bounty.",
                                     "There is a way back, but it is a hard fight."))
                                 p.sendSystemMessage(Component.literal(" - " + s).withStyle(ChatFormatting.GRAY));
                             p.sendSystemMessage(Council.click("/guild dark confirm"));

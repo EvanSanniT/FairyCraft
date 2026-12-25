@@ -13,7 +13,7 @@ public final class LawRules {
         TOWNSFOLK(30_000, "Attack on townspeople", "attacking townspeople"),
         KILLING(150_000, "Murder", "killing somebody who didn't fight back"),
         KNIGHT(20_000, "Fought off the Knights", "beating the Rune Knights sent for you"),
-        DARK_JOB(75_000, "Seen at a dark job", "being seen at a dark guild's work"),
+        DARK_JOB(25_000, "Seen at a dark job", "being seen at a dark guild's work"),
         OFFICER(250_000, "Murder of a Council officer", "killing an officer of the Magic Council"),
         NEWCOMER(400_000, "Murder of a new mage", "killing a new mage");
 
@@ -105,13 +105,13 @@ public final class LawRules {
         return out;
     }
 
-    /** What a crime costs in reputation. */
+    /** What a crime costs in reputation. Dark jobs only bring a bounty: being a villain is hard enough (Evan, Dec 25 2026). */
     public static int shame(Crime c) {
         return switch (c) {
             case ASSAULT -> -3;
             case TOWNSFOLK -> -15;
             case KNIGHT -> -10;
-            case DARK_JOB -> -20;
+            case DARK_JOB -> 0;
             case KILLING -> -75;
             case OFFICER -> -120;
             case NEWCOMER -> -200;

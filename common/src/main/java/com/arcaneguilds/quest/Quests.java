@@ -847,17 +847,16 @@ public final class Quests {
             var officer = com.arcaneguilds.law.Council.rank(p);
             if (officer != null) for (var q : fresh) if (CouncilMissions.shown(q.id(), officer.ordinal(), rating(p)))
                 p.sendSystemMessage(com.arcaneguilds.law.Council.blue("[Magic Council] New mission: " + q.title().substring(q.title().indexOf(": ") + 2) + ". /council"));
-            if (guild != null && guild.dark) for (var q : fresh) if (DarkJobs.tier(q.id()) != DarkJobs.REDEMPTION && com.arcaneguilds.law.Dark.offered(p, q.id()))
-                p.sendSystemMessage(com.arcaneguilds.law.Dark.purple("[" + guild.name + "] New dark job on our board: " + q.title().substring(q.title().indexOf(": ") + 2) + "."));
-            for (var q : fresh) if (QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0 && QuestGen.shown(q.id(), rating(p)))
+            for (var q : fresh) if ((QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0)
+                    && (guild != null && guild.dark ? com.arcaneguilds.law.Dark.offered(p, q.id()) : QuestGen.shown(q.id(), rating(p))))
                 p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));
         }
     }
 
     /** What chat says about a rare request, for a member of {@code guild} or, with null, for somebody without one. */
     static Component rareNews(Quest q, @org.jetbrains.annotations.Nullable String guild) {
-        boolean s = QuestGen.sRank(q.id()) >= 0;
-        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal((s ? "An S-rank quest" : "A rare request") + " just went up"
+        boolean s = QuestGen.sRank(q.id()) >= 0, dark = DarkJobs.tier(q.id()) >= 0;
+        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal((s ? dark ? "An S-rank dark job" : "An S-rank quest" : dark ? "A rare dark job" : "A rare request") + " just went up"
                 + (guild == null ? "" : " on our board") + " (rating " + q.rating() + "): " + q.title() + (s ? ". It comes down in " + QuestGen.S_UP + " minutes." : ". It won't stay for long."))
                 .withStyle(s ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW));
     }
@@ -1432,7 +1431,10 @@ public final class Quests {
      * their title, so the road ahead is visible without spoiling it.
      */
     public static CompoundTag book(ServerPlayer p) {
-        return book(QuestCatalog.active(), log(p), rating(p), BossRematches.bestMap(p));
+        int rating = rating(p);
+        boolean dark = com.arcaneguilds.law.Dark.member(p);                     // villains see their own jobs, not other people's requests
+        return book(QuestCatalog.active(), log(p), rating, BossRematches.bestMap(p),
+                id -> dark && id.startsWith(QuestGen.CHAPTER + "/") ? com.arcaneguilds.law.Dark.offered(p, id) : QuestGen.shown(id, rating));
     }
 
     /** The book for a saved log; the look bench builds one from a sample log. */
@@ -1441,6 +1443,11 @@ public final class Quests {
     }
 
     public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating, CompoundTag rematchBest) {
+        return book(catalog, log, rating, rematchBest, id -> QuestGen.shown(id, rating));
+    }
+
+    /** {@code shown}: which quests of the open chapters this mage gets to see. */
+    private static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating, CompoundTag rematchBest, java.util.function.Predicate<String> shown) {
         var out = new CompoundTag();
         out.putString("phase", "quest_book");
         out.putInt("rating", rating);
@@ -1463,7 +1470,7 @@ public final class Quests {
             }
             ct.putString("summary", c.summary());
             var nodes = new ListTag();
-            for (var q : catalog.quests(c, log)) if (QuestGen.shown(q.id(), rating) || log.getCompound("active").contains(q.id())) nodes.add(node(catalog, log, q, rematchBest));
+            for (var q : catalog.quests(c, log)) if (shown.test(q.id()) || log.getCompound("active").contains(q.id())) nodes.add(node(catalog, log, q, rematchBest));
             ct.put("nodes", nodes);
             chapters.add(ct);
         }

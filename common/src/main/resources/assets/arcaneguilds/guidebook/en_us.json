@@ -43,8 +43,7 @@
     "knight_fine": 75,
     "hunter_share": 50,
     "crime_officer": "250,000",
-    "crime_dark": "75,000",
-    "dark_rumour": "10,000",
+    "crime_dark": "25,000",
     "dark_serious": 150,
     "dark_grand": 600,
     "dark_misled": 30,
@@ -932,11 +931,12 @@
         {
           "title": "Dark guilds",
           "lines": [
-            "A Guild Master can turn the guild away from the law with `/guild dark`. It asks before it does. From then on the guild goes by its infamy, and its quest board has dark jobs under \"☠ Jobs\".",
+            "A Guild Master can turn the guild away from the law with `/guild dark`. It asks before it does. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
             "- Crack a vault: right-click when the needle is in the green. Three slips wake the guards.",
             "- Smuggle cargo: patrols only look at whoever carries it. Go round them, sneak, don't run, use no magic.",
             "- Free a friend, rob a camp, or take on the Rune Knights. Bigger jobs come at {fact:dark_serious} and {fact:dark_grand} infamy.",
-            "- Stay unseen and a job adds only {fact:dark_rumour} J to your bounty. Be seen and it is a crime.",
+            "- They never run out: new ones go up at random times, now and then a rare one, and about once an hour an S-rank job for S-Class mages.",
+            "- Dark jobs don't hurt your own reputation. Be seen at one, though, and it puts {fact:crime_dark} J on your head.",
             "- Members can't serve the Magic Council, and its officers may attack them.",
             "- The Black Market Broker sells forged papers that halve a bounty, a false trail that keeps the Rune Knights away for {fact:dark_misled} minutes, and stolen goods. `/guild market` tells you where.",
             "- The way back to the law is on the board too, for the Guild Master, without a bounty or debt. It is a hard fight."

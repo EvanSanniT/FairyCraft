@@ -29,7 +29,7 @@ public final class GuildBoardScreen extends Screen {
     private static final int CARD_W = 104, CARD_H = 58, GAP = 8;
 
     private enum Filter {
-        ALL("All", ""), DARK("☠ Jobs", "dark"), CONTRACTS("Fresh", "contract"), JOBS("Jobs", "job"), SIDE("Side quests", "side"), GUILD("Guild", "guild"), PLAYERS("Players", "player");
+        ALL("All", ""), DARK("☠ Dark jobs", "dark"), CONTRACTS("Fresh", "contract"), JOBS("Jobs", "job"), SIDE("Side quests", "side"), GUILD("Guild", "guild"), PLAYERS("Players", "player");
 
         final String label, kind;
 
@@ -66,6 +66,16 @@ public final class GuildBoardScreen extends Screen {
         return data.getBoolean("council");
     }
 
+    /** A dark guild's board: black wood, dusky paper, and no tabs for what villains are never asked to do. */
+    private boolean dark() {
+        return data.getBoolean("dark");
+    }
+
+    private boolean has(Filter f) {
+        for (var t : data.getList("notes", Tag.TAG_COMPOUND)) if (((CompoundTag) t).getString("kind").equals(f.kind)) return true;
+        return false;
+    }
+
     private static String name(CompoundTag n) {
         return n.getString("key") + "/" + n.getString("title");
     }
@@ -88,8 +98,8 @@ public final class GuildBoardScreen extends Screen {
         }
         if (note == null) {
             addRenderableWidget(new Plank(x + w - 86, y + 2, 78, 15, "Reputation", false, () -> ClientPayloads.intent("reputation", "open")));
-            var filters = java.util.Arrays.stream(Filter.values()).filter(f -> f != Filter.DARK || data.getBoolean("dark")).toArray(Filter[]::new);
-            if (filter == Filter.DARK && !data.getBoolean("dark")) {
+            var filters = java.util.Arrays.stream(Filter.values()).filter(f -> f == Filter.ALL || (dark() ? has(f) : f != Filter.DARK)).toArray(Filter[]::new);
+            if (!java.util.Arrays.asList(filters).contains(filter)) {
                 filter = Filter.ALL;
                 pin();
             }
@@ -150,7 +160,7 @@ public final class GuildBoardScreen extends Screen {
 
     private String action(CompoundTag n) {
         return switch (n.getInt("state")) {
-            case FREE -> n.getInt("rating") > data.getInt("rating") ? "Take it anyway" : council() ? "Take this mission" : "Take this request";
+            case FREE -> n.getInt("rating") > data.getInt("rating") ? "Take it anyway" : council() ? "Take this mission" : n.getString("kind").equals("dark") ? "Take this job" : "Take this request";
             case READY -> "Hand it in";
             case TAKEN -> quest(n) ? "Follow this quest" : "";
             default -> "";
@@ -179,17 +189,24 @@ public final class GuildBoardScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
         super.renderBackground(g, mx, my, partial);
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, WOOD_DARK);
-        g.fill(x, y, x + w, y + h, WOOD);
-        g.fill(x, y, x + w, y + 1, WOOD_LIGHT);
-        g.fill(x + 6, y + 18, x + w - 6, y + h - 6, WOOD_DARK);
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, dark() ? 0xff0c0810 : WOOD_DARK);
+        g.fill(x, y, x + w, y + h, dark() ? 0xff2a2030 : WOOD);
+        g.fill(x, y, x + w, y + 1, dark() ? 0xff5a3a78 : WOOD_LIGHT);
+        g.fill(x + 6, y + 18, x + w - 6, y + h - 6, dark() ? 0xff0c0810 : WOOD_DARK);
         for (int cx = x + 7; cx < x + w - 7; cx += 64)
             for (int cy = y + 19; cy < y + h - 7; cy += 64)
                 g.blit(CORK, cx, cy, 0, 0, Math.min(64, x + w - 7 - cx), Math.min(64, y + h - 7 - cy), 64, 64);
-        String title = data.getString("guild").isEmpty() ? getTitle().getString() : data.getString("guild") + (council() ? " · Missions" : data.getBoolean("dark") ? " · Dark Board" : " · Quest Board");
+        if (dark()) {                                                    // scorched cork in violet light
+            g.fillGradient(x + 7, y + 19, x + w - 7, y + h - 7, 0xb0180c24, 0xd0301040);
+            for (int i = 0; i < 9; i++) {                                // claw marks
+                int cx = x + 20 + Math.floorMod(i * 97, w - 60), cy = y + 60 + Math.floorMod(i * 53, h - 100);
+                for (int k = 0; k < 14; k++) g.fill(cx + k / 2 + i % 3 * 5, cy + k, cx + k / 2 + i % 3 * 5 + 1, cy + k + 2, 0x60a060d0);
+            }
+        }
+        String title = data.getString("guild").isEmpty() ? getTitle().getString() : data.getString("guild") + (council() ? " · Missions" : dark() ? " · Dark Jobs ☠" : " · Quest Board");
         int tw = font.width(title) + 20;
         g.fill(x + (w - tw) / 2 - 1, y + 2, x + (w + tw) / 2 + 1, y + 17, WOOD_DARK);
-        g.fill(x + (w - tw) / 2, y + 3, x + (w + tw) / 2, y + 16, 0xffe8be5c);
+        g.fill(x + (w - tw) / 2, y + 3, x + (w + tw) / 2, y + 16, dark() ? 0xffb488e0 : 0xffe8be5c);
         g.drawString(font, title, x + (w - font.width(title)) / 2, y + 6, INK, false);
         if (council() && open() == null) {
             String rank = data.getString("rank");
@@ -204,7 +221,7 @@ public final class GuildBoardScreen extends Screen {
         g.enableScissor(x + 7, top, x + w - 7, bottom);
         if (shown.isEmpty()) {
             String none = "Nothing pinned here right now.";
-            g.drawString(font, none, x + (w - font.width(none)) / 2, (top + bottom) / 2 - 4, INK, false);
+            g.drawString(font, none, x + (w - font.width(none)) / 2, (top + bottom) / 2 - 4, dark() ? 0xffd8b8f0 : INK, false);
         }
         for (int i = 0; i < shown.size(); i++) {
             int cx = cardX(i), cy = cardY(i);

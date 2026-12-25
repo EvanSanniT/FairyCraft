@@ -47,12 +47,12 @@ public final class QuestProbe {
 
     /** The same with a dark guild's job. */
     public static Quest dark(net.minecraft.server.level.ServerPlayer p, String kind) {
-        return scene(p, kind, QuestGen.DARK, QuestGen.DARK + DarkJobs.REDEMPTION * DarkJobs.EACH * QuestGen.BANDS.length);
+        return scene(p, kind, QuestGen.DARK, QuestGen.DARK + DarkJobs.first(DarkJobs.REDEMPTION));
     }
 
     /** The job that is up at a dark guild's board: its size, in the weakest strength. */
     public static String job(int tier) {
-        int slot = QuestGen.DARK + tier * DarkJobs.EACH * QuestGen.BANDS.length;
+        int slot = QuestGen.DARK + DarkJobs.first(tier);
         return QuestGen.CHAPTER + "/" + QuestGen.id(slot, QuestGen.current(slot, QuestGen.now()));
     }
 

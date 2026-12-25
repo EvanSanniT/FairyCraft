@@ -14,7 +14,7 @@ Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRu
 | Attacking somebody who isn't fighting (the first stray blow is only a warning) | 5,000 J |
 | Beating the Rune Knights sent for you | 20,000 J |
 | Attacking townspeople (not while their town is attacked; the first blow is a warning) | 30,000 J |
-| Being seen at a [dark guild's job](#dark-guilds) | 75,000 J |
+| Being seen at a [dark guild's job](#dark-guilds) | 25,000 J |
 | Killing somebody who didn't fight back | 150,000 J |
 | Killing an officer of the Magic Council. For somebody wanted it is a crime even in self-defence | 250,000 J |
 | Killing a new mage (below level 20, no prestige) | 400,000 J |
@@ -66,8 +66,9 @@ A mistake never fails the mission, it only costs the extra trust. Captains and C
 A Guild Master can take the guild over to the dark side with `/guild dark` (it asks first). Numbers are in `DarkRules`.
 - The guild shows as `[☠ Name]` and goes by its **infamy** instead of its reputation, which waits until it comes back. The six ranks and what they give are the same, with other names: Dark, Wicked, Feared, Dreaded, Infamous, Terror of Fiore. Good deeds don't count for a dark guild, crimes do.
 - Nobody serves both: its members leave the Magic Council and can't join. Officers and members of other dark guilds may fight them without breaking the law.
-- **Dark jobs** hang on the guild's own quest board, under "☠ Jobs". Sixteen stories (`DarkJobs`): small ones for every dark guild, serious ones from 150 infamy, grand ones from 600, two of each at a time, new ones every 90 minutes. Pay 20,000 to 50,000 J, and Rare or Epic satchels for the bigger ones.
-- A job nobody saw you at: 15, 30 or 60 infamy, and people talk (bounty +10,000 J). A job that went wrong: 10, 20 or 40 infamy, and the crime above.
+- **Its quest board only has jobs for villains** (Evan, Dec 25 2026), on a black board of its own: nobody asks a dark guild for help or supplies. The jobs work like other guilds' requests. They never run out (`DarkDeeds` draws the victim, the loot, the place, the enemies and what goes wrong; one in four is one of 25 written stories from `DarkJobs`), and each of the board's places gets a new one every 90 minutes at a random minute. One in 14 is a **rare job**, announced to the guild: 60% more pay and a better satchel. **S-rank jobs** go up with the S-rank quests about once an hour, for S-Class mages, three stories for each prestige.
+- Small jobs are there for every dark guild, serious ones from 150 infamy, grand ones from 600; each in a mage's own strength, one easier and one harder. Pay 20,000 to 50,000 J.
+- **Jobs don't touch a mage's own reputation.** They raise the guild's infamy: 15, 30 or 60 by size, 120 for an S-rank job, a third less when somebody was seen. Being seen is a crime and puts 25,000 J on the mage's head.
 - They use the scenes of the Council's missions from the other side (Rune Knights guard the camp, chase your friend, or come for the loot), and two of their own:
 
 | Scene | What you do | What goes wrong |

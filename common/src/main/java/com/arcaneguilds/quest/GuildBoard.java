@@ -74,7 +74,8 @@ public final class GuildBoard {
         out.putBoolean("dark", guild != null && guild.dark);
         var notes = new ListTag();
         quests(p, notes);
-        if (guild != null) requests(p, guilds, notes);
+        if (guild != null && guild.dark) defend(p, notes, "Rivals of the underworld are on their way to rob this very board. Gather up to four guildmates and make them regret it.");
+        else if (guild != null) requests(p, guilds, notes);
         PlayerRequests.notes(p, notes);
         out.put("notes", notes);
         return out;
@@ -176,6 +177,8 @@ public final class GuildBoard {
         var log = Quests.log(p);
         int rating = Quests.rating(p);
         var friends = friends(p, rating);
+        boolean dark = Dark.member(p);
+        var told = new java.util.HashSet<String>();                             // the same story isn't up twice, not even in two strengths
         for (var c : catalog.ordered()) {
             if (!onBoard(c) || !Quests.chapterOpen(log, catalog, c)) continue;
             for (var q : catalog.quests(c, log)) {
@@ -184,9 +187,10 @@ public final class GuildBoard {
                 if (!active && giver != null && giver.hidden()) continue;       // found only by exploring
                 if (CouncilMissions.tier(q.id()) >= 0) continue;
                 int job = DarkJobs.tier(q.id());
-                if (job >= 0 ? !active && !Dark.offered(p, q.id()) : !active && !QuestGen.shown(q.id(), rating) && !friends.contains(q.id())) continue;
+                if (job >= 0 ? !active && !Dark.offered(p, q.id()) : !active && (dark || !QuestGen.shown(q.id(), rating) && !friends.contains(q.id()))) continue;   // nobody asks villains for help
                 boolean done = Quests.isDone(log, catalog, q);
                 if (done ? !c.repeats() : !active && !Quests.available(log, catalog, q)) continue;
+                if (job >= 0 && !told.add(q.title()) && !active) continue;
                 int state = done ? DONE : !active ? FREE : ready(p, c, q, log.getCompound("active").getIntArray(q.id())) ? READY : TAKEN;
                 var n = pinned(catalog, log, c, q, giver, state);
                 if (active && !c.repeats()) {
@@ -255,14 +259,16 @@ public final class GuildBoard {
             task(n, job.description(), have, job.goal());
             notes.add(n);
         }
-        if (!QuestWorld.calm(p.serverLevel(), p.blockPosition())) {
-            var n = note("defend", "guild", "Defend the Guild Hall", "Raiders are on their way to this very board. Gather up to four guildmates and hold them off.",
-                    DefenseRequests.done(p) ? DONE : FREE);
-            n.putString("reward", Jewels.amount(DefenseRequests.REWARD));
-            n.putInt("jewel", DefenseRequests.REWARD);
-            notes.add(n);
-        }
+        defend(p, notes, "Raiders are on their way to this very board. Gather up to four guildmates and hold them off.");
         var n = note("", "guild", "Weekly Bounty", WeeklyBounty.line(p).getString(), WeeklyBounty.isDoneThisWeek(p) ? DONE : TAKEN);
+        notes.add(n);
+    }
+
+    private static void defend(ServerPlayer p, ListTag notes, String text) {
+        if (QuestWorld.calm(p.serverLevel(), p.blockPosition())) return;
+        var n = note("defend", "guild", "Defend the Guild Hall", text, DefenseRequests.done(p) ? DONE : FREE);
+        n.putString("reward", Jewels.amount(DefenseRequests.REWARD));
+        n.putInt("jewel", DefenseRequests.REWARD);
         notes.add(n);
     }
 

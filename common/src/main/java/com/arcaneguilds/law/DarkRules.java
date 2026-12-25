@@ -6,16 +6,12 @@ import com.arcaneguilds.law.LawRules.GuildRank;
 public final class DarkRules {
     private DarkRules() {}
 
-    /** What people whisper after a job nobody was seen at is worth on a mage's head. */
-    public static final long RUMOUR = 10_000;
-    /** What a job costs a mage's own reputation when nobody saw them. */
-    static final int WHISPER = -5;
     /** A guild that came back to the law stays there at least this long. */
     public static final long BACK = 7 * LawRules.DAY;
 
-    /** What a job adds to the guild's infamy, by its size. Being seen at it is the smaller part of fame. */
+    /** What a job adds to the guild's infamy, by its size, an S-rank one the most. Being seen at it is the smaller part of fame. */
     public static int infamy(int tier, boolean clean) {
-        return (clean ? 15 : 10) << Math.clamp(tier, 0, 2);
+        return (clean ? 15 : 10) << Math.clamp(tier == com.arcaneguilds.quest.DarkJobs.SRANK ? 3 : tier, 0, 3);
     }
 
     /** The biggest jobs a guild of this infamy is trusted with: small ones for any, then serious and grand ones. */

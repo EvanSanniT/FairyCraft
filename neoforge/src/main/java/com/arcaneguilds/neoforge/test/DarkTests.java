@@ -46,10 +46,11 @@ public class DarkTests {
         Law.good(p, "Helped", 50);
         h.assertTrue(g.infamy == 0 && g.reputation == 700, "good deeds don't make it feared");
 
+        int name = Law.file(p).reputation;
         Dark.done(p, 0, true);
-        h.assertTrue(g.infamy == DarkRules.infamy(0, true) && Law.file(p).bounty == DarkRules.RUMOUR && Law.file(p).crimesOf(Crime.DARK_JOB) == 0, "unseen");
+        h.assertTrue(g.infamy == DarkRules.infamy(0, true) && Law.file(p).bounty == 0 && Law.file(p).crimesOf(Crime.DARK_JOB) == 0, "unseen");
         Dark.done(p, 0, false);
-        h.assertTrue(Law.file(p).crimesOf(Crime.DARK_JOB) == 1 && Law.file(p).bounty == DarkRules.RUMOUR + Crime.DARK_JOB.price, "seen: " + Law.file(p).bounty);
+        h.assertTrue(Law.file(p).crimesOf(Crime.DARK_JOB) == 1 && Law.file(p).bounty == Crime.DARK_JOB.price && Law.file(p).reputation == name, "seen: " + Law.file(p).bounty);
 
         String back = QuestProbe.job(DarkJobs.REDEMPTION);
         h.assertTrue(Dark.refusal(p, back) != null, "not with a bounty");
@@ -82,10 +83,12 @@ public class DarkTests {
         long before = GuildBoard.notes(p).stream().filter(DarkTests::dark).count();
         Dark.turn(p);
         long after = GuildBoard.notes(p).stream().filter(DarkTests::dark).count();
+        long honest = GuildBoard.notes(p).stream().filter(n -> !dark(n) && (n.contains("quest|") || n.contains("request|") || n.contains("magic|"))).count();
         g.infamy = DarkRules.from(2);
         long feared = GuildBoard.notes(p).stream().filter(DarkTests::dark).count();
         GuildData.get(p.server).disband(g);
-        h.assertTrue(before == 0 && after == 4 && feared == 8, "two of a size and the way back: " + before + ", " + after + ", " + feared);
+        h.assertTrue(before == 0 && after > 5 && after <= 10 && feared > 15 && feared <= 25, "nine small ones and the way back, then more: " + before + ", " + after + ", " + feared);
+        h.assertTrue(honest == 0, "and nothing for honest mages: " + honest);
         h.succeed();
     }
 

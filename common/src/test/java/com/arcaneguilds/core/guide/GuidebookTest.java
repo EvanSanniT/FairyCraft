@@ -109,7 +109,6 @@ class GuidebookTest {
         code.put("knight_fine", "" + Math.round(LawRules.KNIGHT_FINE * 100));
         code.put("hunter_share", "" + Math.round(LawRules.HUNTER_SHARE * 100));
         code.put("crime_dark", number(LawRules.Crime.DARK_JOB.price));
-        code.put("dark_rumour", number(com.arcaneguilds.law.DarkRules.RUMOUR));
         code.put("dark_serious", "" + com.arcaneguilds.law.DarkRules.from(1));
         code.put("dark_grand", "" + com.arcaneguilds.law.DarkRules.from(2));
         code.put("dark_misled", "" + com.arcaneguilds.law.DarkRules.MISLED / 1200);

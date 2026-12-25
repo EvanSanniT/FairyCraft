@@ -28,7 +28,8 @@ public final class QuestGen {
 
     /** The ratings requests are posted at (D, C, B, A, S, Prestige I to V). */
     static final int[] BANDS = {5, 52, 62, 75, 90, 150, 250, 350, 450, 560};
-    static final int SLOTS = BANDS.length * 3, PERIOD = 240;
+    /** Constants, so that it doesn't matter which class of the boards is loaded first. */
+    static final int BAND_COUNT = 10, SLOTS = BAND_COUNT * 3, PERIOD = 240;
     /** One in this many is a rare one: a special reward, better pay, and the whole server hears of it. */
     static final int RARE = 14;
     /** S-rank quests: the places of {@link SRankQuests} after the other places. A new one every so many minutes, and how long it stays up. */
@@ -36,8 +37,8 @@ public final class QuestGen {
 
     /** Missions of the Magic Council: the places of {@link CouncilMissions} after those. */
     static final int COUNCIL = SLOTS + S_SLOTS;
-    /** Jobs of dark guilds: the places of {@link DarkJobs} after those. They come and go like the Council's missions. */
-    static final int DARK = COUNCIL + CouncilMissions.PLACES, ALL = DARK + DarkJobs.PLACES;
+    /** Jobs of dark guilds: the places of {@link DarkJobs} after those. Each comes at its own time, the S-rank ones with the other S-rank quests. */
+    static final int DARK = COUNCIL + CouncilMissions.PLACES, DARK_S = DARK + DarkJobs.PLACES, ALL = DARK + DarkJobs.ALL;
 
     static final List<String> CLIENTS = List.of("Magnolia Baker", "Hargeon Fisher", "Onibus Theatre Owner",
             "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith",
@@ -58,14 +59,15 @@ public final class QuestGen {
 
     /** The minute (since 1970) a place's request number {@code count} goes up. */
     static long posted(int slot, long count) {
-        if (slot >= COUNCIL) return count * CouncilMissions.PERIOD + random(COUNCIL + CouncilMissions.spot(slot - COUNCIL), count, 1).nextInt(CouncilMissions.PERIOD);
+        if (slot >= DARK && slot < DARK_S) return count * CouncilMissions.PERIOD + random(slot, count, 1).nextInt(CouncilMissions.PERIOD);
+        if (slot >= COUNCIL && slot < DARK) return count * CouncilMissions.PERIOD + random(COUNCIL + CouncilMissions.spot(slot - COUNCIL), count, 1).nextInt(CouncilMissions.PERIOD);
         return slot < SLOTS ? count * PERIOD + random(slot, count, 1).nextInt(PERIOD)
                 : count * S_PERIOD + random(SLOTS, count, 1).nextInt(S_PERIOD);              // every tier at the same time
     }
 
     /** The number of the request that is up in a place at a minute. */
     static long current(int slot, long minute) {
-        long n = Math.floorDiv(minute, slot < SLOTS ? PERIOD : slot < COUNCIL ? S_PERIOD : CouncilMissions.PERIOD);
+        long n = Math.floorDiv(minute, slot < SLOTS ? PERIOD : slot < COUNCIL || slot >= DARK_S ? S_PERIOD : CouncilMissions.PERIOD);
         return posted(slot, n) <= minute ? n : n - 1;
     }
 
@@ -77,7 +79,8 @@ public final class QuestGen {
     /** The tier of an S-rank quest by its full id, or -1 for every other quest. */
     static int sRank(String id) {
         long[] at = parse(id);
-        return at == null || at[0] < SLOTS || at[0] >= COUNCIL ? -1 : SRankQuests.tierOf((int) at[0] - SLOTS);
+        if (at == null || at[0] < SLOTS || at[0] >= COUNCIL && at[0] < DARK_S) return -1;
+        return SRankQuests.tierOf((int) at[0] - (at[0] < COUNCIL ? SLOTS : DARK_S));
     }
 
     /** The place of a Magic Council mission by its full id, or -1 for every other quest. */
@@ -95,7 +98,7 @@ public final class QuestGen {
     /** Whether a quest is a rare request, by its full id. */
     static boolean rare(String id) {
         long[] at = parse(id);
-        return at != null && at[0] < SLOTS && rare((int) at[0], at[1]);
+        return at != null && rare((int) at[0], at[1]);
     }
 
     /** Whether a mage of this rating is shown a quest: everything but the S-rank quests that aren't theirs, the Council's missions and dark jobs. */
@@ -112,7 +115,8 @@ public final class QuestGen {
     static long state(long minute) {
         long s = left(minute) > 0 ? current(SLOTS, minute) : 0;
         for (int i = 0; i < SLOTS; i++) s = s * 31 + current(i, minute);
-        for (int i = COUNCIL; i < ALL; i += BANDS.length) s = s * 31 + current(i, minute);
+        for (int i = COUNCIL; i < DARK; i += BANDS.length) s = s * 31 + current(i, minute);
+        for (int i = DARK; i < DARK_S; i++) s = s * 31 + current(i, minute);
         return s;
     }
 
@@ -139,6 +143,7 @@ public final class QuestGen {
     }
 
     static boolean rare(int slot, long count) {
+        if (slot >= SLOTS && (slot < DARK || slot >= DARK_S || DarkJobs.tierOf(slot - DARK) == DarkJobs.REDEMPTION)) return false;
         return random(slot, count, 3).nextInt(RARE) == 0;
     }
 
@@ -153,7 +158,7 @@ public final class QuestGen {
         var quests = new JsonArray();
         for (int i = 0; i < SLOTS; i++) quests.add(request(i, current(i, minute)));
         if (left(minute) > 0) for (int i = SLOTS; i < COUNCIL; i++) quests.add(make(i, current(i, minute)));
-        for (int i = COUNCIL; i < ALL; i++) quests.add(make(i, current(i, minute)));
+        for (int i = COUNCIL; i < (left(minute) > 0 ? ALL : DARK_S); i++) quests.add(make(i, current(i, minute)));
         c.add("quests", quests);
         return c;
     }
@@ -163,7 +168,7 @@ public final class QuestGen {
         int place = slot - (slot < COUNCIL ? SLOTS : slot < DARK ? COUNCIL : DARK);
         var q = slot < COUNCIL ? SRankQuests.request(random(SLOTS + SRankQuests.tierOf(place), count, 2), place, count)
                 : slot < DARK ? CouncilMissions.request(random(COUNCIL + CouncilMissions.spot(place), count, 2), place, count)
-                : DarkJobs.request(random(DARK + CouncilMissions.spot(place), count, 2), place, count);
+                : DarkJobs.request(random(slot, count, 2), place, count, rare(slot, count));
         q.addProperty("id", id(slot, count));
         q.addProperty("x", 0);
         q.addProperty("y", SLOTS / BANDS.length);
