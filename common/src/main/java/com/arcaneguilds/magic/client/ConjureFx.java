@@ -488,11 +488,14 @@ final class ConjureFx {
                 put(model, 0);
             }
             case "sweep" -> {
-                double swing = ease(Math.min(1, u / .5));
+                boolean own = LedgerEffects.ownFirstPerson(owner);
+                double swing = ease(Math.min(1, u / (own ? .8 : .5)));
                 boolean whirl = t.move().shape().equals("burst");    // all the way round the mage, not just across
-                Vec3 mage = owner == null ? m.origin() : owner.position().subtract(camera).add(0, 1.05, 0);
+                Vec3 mage = owner == null ? m.origin() : owner.position().subtract(camera).add(0, own ? 1.2 : 1.05, 0);
                 begin(whirl ? mage : m.origin().add(flat.scale(.25)).add(0, -.35, 0), flat, k);
-                STACK.mulPose(Axis.YP.rotationDegrees((float) (-115 + (whirl ? 480 : 230) * swing)));
+                // Through the mage's own eyes the swing stays where they look, instead of starting behind them.
+                double from = own ? -62 : -115;
+                STACK.mulPose(Axis.YP.rotationDegrees((float) (from + (whirl ? 480 : -2 * from) * swing)));
                 STACK.mulPose(Axis.XP.rotationDegrees(88));
                 put(model, 0);
             }
