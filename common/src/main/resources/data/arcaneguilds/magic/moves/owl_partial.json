@@ -22,7 +22,8 @@
     "melee_damage": 14.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
     "look": "soul_owl_partial",
-    "self_effects": "night_vision:200:0"
+    "self_effects": "night_vision:200:0",
+    "strike": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

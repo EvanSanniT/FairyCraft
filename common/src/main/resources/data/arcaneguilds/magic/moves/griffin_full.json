@@ -28,7 +28,9 @@
     "look": "soul_griffin",
     "already_hint": "Already in Animal Soul: Griffin. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "toss",
+    "scale": 1.08
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

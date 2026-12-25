@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_badger",
-    "already_hint": "Already in Badger Soul. Press V to let it go."
+    "already_hint": "Already in Badger Soul. Press V to let it go.",
+    "strike": "bleed",
+    "steady": 0.4,
+    "night": true
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

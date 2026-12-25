@@ -28,7 +28,10 @@
     "look": "soul_duck",
     "already_hint": "Already in Animal Soul: Duck. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "crush",
+    "swims": true,
+    "scale": 0.92
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

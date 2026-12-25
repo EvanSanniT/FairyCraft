@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_forest_vulcan",
-    "already_hint": "Already in Forest Vulcan Soul. Press V to let it go."
+    "already_hint": "Already in Forest Vulcan Soul. Press V to let it go.",
+    "strike": "crush",
+    "leap": 0.14,
+    "steady": 0.2,
+    "scale": 1.18
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

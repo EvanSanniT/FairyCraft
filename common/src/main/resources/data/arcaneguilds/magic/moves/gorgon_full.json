@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_gorgon",
-    "already_hint": "Already in Gorgon Soul. Press V to let it go."
+    "already_hint": "Already in Gorgon Soul. Press V to let it go.",
+    "strike": "chill",
+    "night": true,
+    "scale": 1.05
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

@@ -71,6 +71,8 @@ final class VoxelModel {
 
     final ResourceLocation texture;
     final float scale, hover;
+    /** What the model can do, for the code that poses it (see tools/art/voxel/take_over.py). */
+    final java.util.Set<String> flags = new java.util.HashSet<>();
     final Map<String, Bone> bones = new LinkedHashMap<>();
     final List<Bone> roots = new ArrayList<>();
 
@@ -95,6 +97,7 @@ final class VoxelModel {
             JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
             var model = new VoxelModel(ArcaneGuilds.id("textures/entity/voxel/" + path + ".png"),
                     o.get("scale").getAsFloat(), o.get("hover").getAsFloat());
+            if (o.has("flags")) for (var flag : o.getAsJsonArray("flags")) model.flags.add(flag.getAsString());
             float size = o.get("size").getAsFloat();
             for (var e : o.getAsJsonArray("bones")) {
                 JsonObject b = e.getAsJsonObject();
@@ -152,6 +155,10 @@ final class VoxelModel {
     }
 
     void draw(PoseStack stack, VertexConsumer out, int light, int argb, boolean striking) {
-        for (var b : roots) b.draw(stack, out, light, OverlayTexture.NO_OVERLAY, argb, striking);
+        draw(stack, out, light, OverlayTexture.NO_OVERLAY, argb, striking);
+    }
+
+    void draw(PoseStack stack, VertexConsumer out, int light, int overlay, int argb, boolean striking) {
+        for (var b : roots) b.draw(stack, out, light, overlay, argb, striking);
     }
 }

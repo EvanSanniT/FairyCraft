@@ -28,7 +28,10 @@
     "look": "soul_gargoyle",
     "already_hint": "Already in Gargoyle Soul. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "crush",
+    "steady": 0.5,
+    "scale": 1.08
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

@@ -27,7 +27,8 @@
     "wings": true,
     "fly": true,
     "look": "harpy",
-    "already_hint": "Already in Animal Soul: Harpy. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Harpy. Press V to let it go.",
+    "strike": "bleed"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

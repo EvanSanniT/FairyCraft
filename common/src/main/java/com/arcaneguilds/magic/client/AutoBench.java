@@ -520,6 +520,13 @@ final class AutoBench {
             return;
         }
 
+        // Every Take Over body, six at a time: front, back and running (the four-legged ones), then first person.
+        if ("1".equals(System.getenv("FC_BENCH_TAKE_OVER"))) {
+            jobs.add(new Job("warm-up", "hero", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("warm-up"))));
+            takeOverJobs(root);
+            return;
+        }
+
         // Phase 4 Part 7 review mode: Beast Soul (beast) contact sheets (release + impact).
         if ("1".equals(System.getenv("FC_BENCH_LOOKS_BEAST"))) {
             Predicate<MoveDef> beast = move -> com.arcaneguilds.magic.kit.BeastLookTable.LOOKS.containsKey(move.id());
@@ -997,12 +1004,17 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
         // Step 3.9c: a few souls' own forearms in first person, too.
-        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor",
-                "arcaneguilds:sitri_full", "arcaneguilds:gargoyle_full", "arcaneguilds:frog_full",
-                "arcaneguilds:dolphin_full", "arcaneguilds:weretiger_partial",
-                "arcaneguilds:goblin_partial", "arcaneguilds:crab_full"}) {
-            var move = com.arcaneguilds.magic.MagicKits.def(moveId);
-            String slug = moveId.substring(moveId.indexOf(':') + 1);
+        handJobs(root, "beast_arm_iron_bull", "soul_extinctor", "sitri_full", "gargoyle_full", "frog_full", "dolphin_full",
+                "weretiger_partial", "goblin_partial", "crab_full");
+        // Focused local runs use the same scenes and hooks as the full CI catalog.
+        if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
+            jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
+    }
+
+    /** The local player's own hands in each of these forms. */
+    private static void handJobs(Path root, String... slugs) {
+        for (String slug : slugs) {
+            var move = com.arcaneguilds.magic.MagicKits.def("arcaneguilds:" + slug);
             String name = "hand-" + slug;
             jobs.add(new Job(name, "caster", () -> {
                 var mc = Minecraft.getInstance();
@@ -1020,9 +1032,38 @@ final class AutoBench {
                 LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
             }));
         }
-        // Focused local runs use the same scenes and hooks as the full CI catalog.
-        if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
-            jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
+    }
+
+    private static void takeOverJobs(Path root) {
+        var all = new java.util.ArrayList<String>(java.util.List.of("beast_arm_iron_bull", "beast_soul_lizardman",
+                "beast_soul_full", "satan_soul_full", "animal_soul_harpy", "animal_soul_cat"));
+        for (String soul : com.arcaneguilds.magic.client.fx.SoulShapes.SLUGS) all.add(soul + "_full");
+        for (String soul : new String[] {"weretiger", "wolf", "sitri", "gargoyle", "fox", "rhino"}) all.add(soul + "_partial");
+        String only = System.getenv("FC_BENCH_TAKE_OVER_PAGES");
+        if ("hands".equals(only)) {
+            handJobs(root, "beast_arm_iron_bull", "weretiger_partial", "satan_soul_full", "wolf_full", "fox_full", "gorilla_full");
+            var cast = java.util.Set.of("beast_arm_black_bull", "beast_arm_bear", "animal_soul_rabbit_kick", "animal_soul_bird_dive",
+                    "evil_spark", "weretiger_pounce", "animal_soul_cat_claw", "beast_arm_tail_sweep");
+            jobs.add(new Job("take-over-spells", "hero", () -> LookBench.catalog(root.resolve("take-over-spells"),
+                    move -> cast.contains(move.id().substring(move.id().indexOf(':') + 1)))));
+            return;
+        }
+        for (int page = 0; page * 6 < all.size(); page++) {
+            if (only != null && !java.util.List.of(only.split(",")).contains("" + page)) continue;
+            var six = all.subList(page * 6, Math.min(all.size(), page * 6 + 6)).stream()
+                    .map(s -> "arcaneguilds:" + s).toArray(String[]::new);
+            for (String view : new String[] {"front", "back", "run"}) {
+                String name = "take-over-" + page + "-" + view;
+                jobs.add(new Job(name, view.equals("back") ? "forms-crowd-back" : "forms-crowd", () -> {
+                    LedgerEffects.setLow(false);
+                    LookScenes.removeFormers();
+                    LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+                    LookScenes.formCrowd = true;
+                    LookScenes.crowd = six;
+                    TakeOverWorn.benchRun = view.equals("run");
+                }));
+            }
+        }
     }
 
     private static void addWardrobeJob(java.util.Collection<Job> list, Path root, String jobName, String cam, String mode) {
@@ -1126,6 +1167,7 @@ final class AutoBench {
                         && !LAG_ONLY
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !"1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))
+                        && !"1".equals(System.getenv("FC_BENCH_TAKE_OVER"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {

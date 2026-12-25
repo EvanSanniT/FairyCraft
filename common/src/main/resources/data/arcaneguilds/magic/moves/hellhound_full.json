@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_hellhound",
-    "already_hint": "Already in Hellhound Soul. Press V to let it go."
+    "already_hint": "Already in Hellhound Soul. Press V to let it go.",
+    "strike": "burn",
+    "swift": 0.18,
+    "fireproof": true,
+    "scale": 1.05
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

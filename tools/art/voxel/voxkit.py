@@ -236,6 +236,8 @@ class Model:
                 e["c"] = [[f(v) for v in (*x.o, *x.s, *x.uv, x.grow)] for x in b.boxes]
             bones.append(e)
         out = {"size": self.size, "scale": self.scale, "hover": self.hover, "bones": bones}
+        if getattr(self, "flags", None):
+            out["flags"] = self.flags
         (geo / f"{self.name}.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
         Image.fromarray(self.img).save(tex / f"{self.name}.png")
 

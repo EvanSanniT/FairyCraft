@@ -97,4 +97,23 @@ public class Step211Tests {
             });
         });
     }
+
+    /** Evan (Dec 24): each soul's body can do what the creature could, and lets go of it with the form. */
+    @GameTest(template = "empty", batch = "step211", timeoutTicks = 120)
+    public static void theBeastSoulsBodyIsHeavyAndItsBlowsPush(GameTestHelper h) {
+        var p = mage(h, School.BEAST, 20, 1);
+        double steady = p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        Casting.input(p, "exit"); // V
+        h.runAfterDelay(MagicKits.def(BEAST_FULL).windupTicks() + 2, () -> {
+            h.assertTrue(Casting.inForm(p, BEAST_FULL), "V took Beast Soul");
+            h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) > steady + .3, "The Beast stands firm");
+            var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 2));
+            Casting.punch(zombie, p.damageSources().playerAttack(p), 1f);
+            h.assertTrue(zombie.getDeltaMovement().horizontalDistance() > .2, "A blow sends the zombie back");
+            Casting.input(p, "exit");
+            h.assertTrue(Math.abs(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - steady) < 1e-6,
+                    "Gone with the form");
+            h.succeed();
+        });
+    }
 }
