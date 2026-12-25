@@ -78,13 +78,13 @@ final class DarkDeeds {
         Steps steps;
         switch (Deed.values()[r.nextInt(Deed.values().length)]) {
             case BURGLARY -> {
-                title = word(r, "A Night Visit to ", "Knock, Knock, ", "Empty the Safe of ", "Good Night, ") + victim.name;
+                title = word(r, "A Night Visit to ", "Knock, Knock, ", "Empty the Safe of ", "Good Night, ") + who;
                 tale = cap(who) + " " + victim.why + ", and keeps " + what + " in a safe. Bring gloves.";
                 done = loot.said;
                 steps = w -> w.steal("Take the night guard's timetable unseen").vault("Open the safe and take " + what);
             }
             case COACH -> {
-                title = word(r, "Stop the Coach of ", "Highway Robbery: ", "A Bump in the Road for ") + victim.name;
+                title = word(r, "Stop the Coach of ", "Highway Robbery: ", "A Bump in the Road for ") + who;
                 tale = "A coach carries " + what + " to " + who + " tonight. Its guards were told that there is no danger. Correct them.";
                 done = word(r, "They walked home. In the rain. ", "The horses liked you. ", "Right on time. ") + loot.said;
                 steps = w -> w.knights(many, "Beat the guards of the coach").vault("Open the strongbox");
@@ -102,13 +102,13 @@ final class DarkDeeds {
                 steps = w -> w.knights(few, "Beat the prison guards").free(friend);
             }
             case SPY -> {
-                title = word(r, "Secrets of ", "The Private Letters of ", "Borrow the Plans of ") + victim.name;
+                title = word(r, "Secrets of ", "The Private Letters of ", "Borrow the Plans of ") + who;
                 tale = cap(who) + " " + victim.why + ". I want to know everything else about them as well. Their papers are in " + hideout + ".";
                 done = word(r, "Oh, this is juicy. Oh, this is going to be expensive for them.", "Half of it is recipes. The other half is worth a castle.", "Now they work for us. They just don't know yet.");
                 steps = w -> w.steal("Take the papers unseen");
             }
             case WAREHOUSE -> {
-                title = word(r, "Clear Out ", "Everything Must Go: ", "Moving Day for ") + victim.name;
+                title = word(r, "Clear Out ", "Everything Must Go: ", "Moving Day for ") + who;
                 tale = "The storehouse of " + who + " is full to the roof, and the alarm calls help within a minute. So take a minute.";
                 done = word(r, "They even left the door open for you. No? Well, it is open now.", "We'll sell it back to them next week.", "Did you have to take the doormat?");
                 steps = w -> w.knights(few, "Beat the guards at the storehouse").crates("Grab the goods before help comes");
@@ -126,7 +126,7 @@ final class DarkDeeds {
                 steps = w -> w.knights(few, "Beat the knights around the hero").mage(foe, hero, false);
             }
             case SABOTAGE -> {
-                title = word(r, "Something Wrong with ", "An Accident at ", "Lights Out for ") + victim.name;
+                title = word(r, "Something Wrong with ", "An Accident at ", "Lights Out for ") + who;
                 tale = cap(who) + " " + victim.why + ". Take the plans of the building first, then take the building apart.";
                 done = word(r, "They blame the weather.", "I could hear it from here!", "The insurance won't pay. I asked.");
                 steps = w -> w.steal("Take the plans unseen").crates("Take the place apart before help comes");
@@ -144,7 +144,7 @@ final class DarkDeeds {
                 steps = w -> w.vault("Open the case and swap " + what).smuggle(loot.name, loot.item);
             }
             case SWINDLE -> {
-                title = word(r, "The Bill for ", "Unpaid Debts of ", "Last Reminder for ") + victim.name;
+                title = word(r, "The Bill for ", "Unpaid Debts of ", "Last Reminder for ") + who;
                 tale = cap(who) + " borrowed money from us and " + victim.why + ". No more letters. This time we collect.";
                 done = word(r, "Paid in full, with interest, and a lamp.", "See? Everybody can pay when they are asked nicely by you.", "I have framed their face.");
                 steps = w -> w.knights(few, "Beat the bodyguards").crates("Take what they owe, and a little more");
@@ -153,7 +153,7 @@ final class DarkDeeds {
                 var f = QuestGen.BEASTS.get(beast);
                 String beastName = word(r, "Prize ", "Guard ", "Circus ", "Hungry ") + f.mob().substring(f.mob().indexOf(':') + 1).replace('_', ' ');
                 title = word(r, "Never Feed the Guard", "It Bites", "The Pet of ") ;
-                if (title.endsWith(" ")) title += victim.name;
+                if (title.endsWith(" ")) title += who;
                 tale = cap(who) + " trusts no guards, only a beast that hasn't eaten since Tuesday. It sleeps on top of " + what + ".";
                 done = word(r, "You smell of beast. Payment is on the table, stay over there.", "Did you bring its collar? I'd have liked the collar.", "Good. I was running out of burglars.") + " " + loot.said;
                 steps = w -> w.steal("Take the keeper's keys unseen").giant(beast, cap(beastName), "8A4AC0");

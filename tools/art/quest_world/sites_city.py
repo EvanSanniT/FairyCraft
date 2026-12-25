@@ -20,7 +20,50 @@ STONE = ("stone_bricks", "stone_bricks", "polished_andesite", "andesite", "stone
 WHITE = ("smooth_quartz", "smooth_quartz", "calcite", "quartz_block")
 ROOF = ("waxed_oxidized_cut_copper", "waxed_oxidized_cut_copper", "waxed_oxidized_copper", "waxed_weathered_cut_copper")
 #: how high the hill is round the middle (146, -62), read from the map: a letter a column, a = the street
+# What the city's own map has in the way: a path, a corner of the farm, a few stones. It stays.
+BUILT = [(x, 1, -45) for x in (-31, -30, -29)] + [(-31, 1, z) for z in range(21, 26)] + [(-33, 1, 26), (-32, 2, 27), (-31, 2, 27), (-31, 3, 27), (22, 5, -46), (20, 5, -44)]
 HILL = Path(__file__).with_name("council_hill.txt").read_text().split()
+
+
+LAMPS = dict(lantern=15, soul_lantern=10, sea_lantern=15, glowstone=15, shroomlight=15, ochre_froglight=15, verdant_froglight=15, pearlescent_froglight=15,
+             end_rod=14, torch=14, wall_torch=14, soul_torch=10, light=14)
+
+
+def brighten(s, least=9):
+    """Puts light nobody sees wherever somebody could stand in the dark, so no monster ever appears in here."""
+    names = [n.split("[")[0].replace("minecraft:", "") for n in s.pal]
+    thin = ("air", "light", "lantern", "glass", "pane", "chain", "stairs", "slab", "wall", "carpet", "rod", "torch", "fence", "bars", "sign", "banner", "water", "lever")
+    clear = np.array([i > 0 and any(t in n for t in thin) and not n.startswith("light_blue_c") for i, n in enumerate(names)])[s.a]
+    air = s.a == s.id("air")
+    floor = np.array([i > 0 and n not in ("air", "water", "light", "chain") for i, n in enumerate(names)])[s.a]
+    feet = np.zeros_like(air)
+    feet[1:-1] = air[1:-1] & air[2:] & floor[:-2]
+    light = np.array([LAMPS.get(n, 0) for n in names], np.int8)[s.a]
+    def spread():
+        for _ in range(15):
+            best = light.copy()
+            for ax in range(3):
+                for d in (1, -1):
+                    near = np.roll(light, d, ax) - 1
+                    np.moveaxis(near, ax, 0)[0 if d > 0 else -1] = 0
+                    np.maximum(best, np.where(clear, near, 0), out=best)
+            if (best == light).all(): return
+            light[:] = best
+    spread()
+    n = 0
+    while (dark := np.argwhere(feet & (light < least))).size:
+        y, z, x = dark[np.lexsort((dark[:, 2] // 7, dark[:, 1] // 7, dark[:, 0]))[0]]
+        for dz, dx in ((3, 3), (2, 2), (1, 1), (0, 0)):                          # rather in the open than in the corner
+            c = (y + 1, min(z + dz, s.a.shape[1] - 1), min(x + dx, s.a.shape[2] - 1))
+            if air[c]: break
+        else: c = (y, z, x)
+        if light[c] >= 14: c = (y, z, x)
+        s.a[c] = s.id("light[level=14]")
+        air[c] = False
+        light[c] = 14
+        n += 1
+        spread()
+    return n
 
 
 def site(f):
@@ -336,4 +379,6 @@ def council_hall():
     for x in (-4, -14): s.set(x, F + 1, 28, "chiseled_stone_bricks"), s.set(x, F + 2, 28, "lantern")
     for z in range(21, 31):
         for x in range(-33, -30): s.set(x, 1, z, ("stone_bricks", "polished_andesite", "andesite")), s.box(x, 2, z, x, 5, z, "air")
+    for x, y, z in BUILT: s.a[y, z + s.hz, x + s.hx] = 0                        # else the server takes it for somebody's house and won't build
+    brighten(s)
     return s
