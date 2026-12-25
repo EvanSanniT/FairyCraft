@@ -54,7 +54,7 @@ final class LookTab {
     static Section section = Section.MARK;
     static int scroll, maxScroll;
     /** How far the character has been turned, in degrees. */
-    static float turn = 20;
+    static float turn = -30;
     private static int modelX0, modelY0, modelX1, modelY1;
 
     // What one frame of drawing needs.
@@ -63,6 +63,16 @@ final class LookTab {
     private static ClickSink clicks;
     private static int mx, my, accent, clipTop, clipBottom;
     private static Component tip;
+
+    /** Turns the character so that this place on the body can be seen. */
+    static void face(String spot) {
+        turn = facing(spot);
+    }
+
+    static float facing(String spot) {
+        var side = GuildMark.face(spot);
+        return side == GuildMark.Face.RIGHT ? -70 : side == GuildMark.Face.LEFT ? 70 : side == GuildMark.Face.BACK ? 170 : -15;
+    }
 
     static boolean overModel(double x, double y) {
         return x >= modelX0 && x < modelX1 && y >= modelY0 && y < modelY1;
@@ -107,6 +117,8 @@ final class LookTab {
             button(bx, top + 4, widths[s.ordinal()] - 2, 15, s.label, s == section ? 0xffe0b96d : ROW, null, () -> {
                 section = s;
                 scroll = 0;
+                if (s == Section.MARK) face(WardrobeClient.picks().markSpot());
+                else turn = s == Section.CAPES ? 150 : -25;
             });
             if (s == section) g.fill(bx + 1, top + 17, bx + widths[s.ordinal()] - 3, top + 18, accent);
             bx += widths[s.ordinal()];
@@ -183,7 +195,10 @@ final class LookTab {
         for (Entry e : Wardrobe.byCategory(Category.MARK_SPOT)) {
             if (e.id().equals("hidden")) continue;
             tile(left + i % cols * 31, y + i / cols * 31, e, e.id().equals(picks.markSpot()), ArcaneGuilds.id(e.iconTexture()), 24,
-                    -1, () -> WardrobeClient.equip(e.id()));
+                    -1, () -> {
+                        WardrobeClient.equip(e.id());
+                        face(e.id());
+                    });
             i++;
         }
         y = heading(left, y + (i + cols - 1) / cols * 31 + 1, "Size and place");
@@ -231,7 +246,8 @@ final class LookTab {
             var lines = MenuLayout.wrap(name(e), w - 34, font::width);
             int shown = Math.min(2, lines.size());
             for (int l = 0; l < shown; l++)
-                g.drawString(font, MenuLayout.fit(lines.get(l), w - 34, font::width), cx + 30,
+                g.drawString(font, MenuLayout.fit(l == 0 ? lines.get(0) : String.join(" ", lines.subList(1, lines.size())),
+                                w - 34, font::width), cx + 30,
                         cy + (shown == 1 ? 10 : 5 + l * 10), locked ? MUTED : INK, false);
             if (hover) tip = tooltip(e, locked, on);
             if (!locked) click(cx, cy, w - 3, 28, () -> WardrobeClient.equip(e.id()));

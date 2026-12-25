@@ -81,11 +81,11 @@ public final class GuildMark {
         arm("left_forearm", Part.LEFT_ARM, 4.6);
         arm("right_hand", Part.RIGHT_ARM, 8.3);
         arm("left_hand", Part.LEFT_ARM, 8.3);
-        body("chest", Face.FRONT, 1.9, 3, 3.1);
+        body("chest", Face.FRONT, 1.9, 3, 3.6);
         body("neck", Face.FRONT, -1.95, 1.3, 2.4);
-        body("stomach", Face.FRONT, 0, 8.3, 4);
-        body("back", Face.BACK, 0, 3.6, 4.2);
-        body("lower_back", Face.BACK, 0, 9.2, 4);
+        body("stomach", Face.FRONT, 0, 8.3, 5);
+        body("back", Face.BACK, 0, 3.8, 5.6);
+        body("lower_back", Face.BACK, 0, 9, 4.6);
         SPOTS.put("cheek", new Spot(Part.HEAD, Face.FRONT, 2.6, -1.9, 2.2, 4, -4, 4, -8, 0));
         leg("thigh", Part.RIGHT_LEG, 3);
         leg("left_thigh", Part.LEFT_LEG, 3);
@@ -94,7 +94,7 @@ public final class GuildMark {
     }
 
     private static void arm(String id, Part part, double v) {
-        SPOTS.put(id, new Spot(part, part == Part.RIGHT_ARM ? Face.RIGHT : Face.LEFT, 0, v, 3.2, 3, -2, 2, -2, 10));
+        SPOTS.put(id, new Spot(part, part == Part.RIGHT_ARM ? Face.RIGHT : Face.LEFT, 0, v, 3.5, 3, -2, 2, -2, 10));
     }
 
     private static void body(String id, Face face, double u, double v, double size) {
@@ -102,7 +102,7 @@ public final class GuildMark {
     }
 
     private static void leg(String id, Part part, double v) {
-        SPOTS.put(id, new Spot(part, part == Part.RIGHT_LEG ? Face.RIGHT : Face.LEFT, 0, v, 3.2, 2, -2, 2, 0, 12));
+        SPOTS.put(id, new Spot(part, part == Part.RIGHT_LEG ? Face.RIGHT : Face.LEFT, 0, v, 3.5, 2, -2, 2, 0, 12));
     }
 
     /** The mark's four corners in model pixels, seen upright from outside: top left, top right, bottom right, bottom left. */
@@ -110,6 +110,12 @@ public final class GuildMark {
 
     /** Skin has a second layer a quarter pixel out; the mark lies just above it. */
     private static final double SKIN = .3;
+
+    /** The side of the body {@code id} is on, or null. */
+    public static Face face(String id) {
+        Spot s = SPOTS.get(id);
+        return s == null ? null : s.face;
+    }
 
     /** Null when {@code id} is not a place on the body. Never larger than, or hanging over, the side it sits on. */
     public static Quad place(String id, boolean slim, int size, int dx, int dy) {

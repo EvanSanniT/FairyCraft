@@ -146,7 +146,8 @@
             "- Techniques: the moves you know and the ones you carry.",
             "- Forms: transformations and power-ups.",
             "- Arsenal: weapons, cards, keys, souls and Requip armour your magic can draw.",
-            "- Armour and Wardrobe: what protects you, and what you look like.",
+            "- Armour: what protects you.",
+            "- My Look: capes, outfits, your guild mark and everything else others see on you.",
             "- Quests: the Quest Book.",
             "- Records: your best hits and streaks.",
             "- Guide: this book."
@@ -704,9 +705,19 @@
           ]
         },
         {
-          "title": "Wardrobe",
+          "title": "My Look",
           "lines": [
-            "Capes, auras and other looks from quests, trials and seasons. They change nothing about how strong you are."
+            "Press E and click My Look under the extra slots. Click a picture to wear it, click it again to take it off. Drag your character to turn it.",
+            "- Each part has a Shown/Hidden switch, and Hide all hides everything. What you picked is kept.",
+            "- Grey looks are still locked. Point at one to read how to get it.",
+            "Capes, outfits, extras and auras come from quests, trials and seasons. They change nothing about how strong you are."
+          ]
+        },
+        {
+          "title": "Guild marks",
+          "lines": [
+            "Every guild member wears the guild's mark. In My Look, pick where it goes, how big it is and its ink. All of that is free.",
+            "The guild's leader draws the mark: My Look, Mark, Draw our mark. Every member wears the new drawing at once."
           ]
         },
         {

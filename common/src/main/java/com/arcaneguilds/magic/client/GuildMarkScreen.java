@@ -23,7 +23,7 @@ final class GuildMarkScreen extends Screen {
     /** The button being held over the grid, or -1, and the last cell it touched. */
     private int held = -1, lastX, lastY;
     private boolean turning;
-    private float turn = 20;
+    private float turn = LookTab.facing(WardrobeClient.picks().markSpot());
 
     GuildMarkScreen(Screen back) {
         super(Component.literal("Draw our mark"));
@@ -44,7 +44,7 @@ final class GuildMarkScreen extends Screen {
         gridY = y + 28;
         sideX = gridX + cell * N + 10;
         int bx = sideX, by = gridY, bw = 58;
-        button(bx, by, bw, mirror ? "Mirror: on" : "Mirror: off", mirror, () -> {
+        button(bx, by, bw, mirror ? "\u2714 Mirror" : "Mirror", mirror, () -> {
             mirror = !mirror;
             rebuildWidgets();
         });

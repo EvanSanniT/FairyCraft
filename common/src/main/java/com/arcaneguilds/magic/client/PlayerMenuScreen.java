@@ -89,6 +89,7 @@ public final class PlayerMenuScreen extends Screen {
     public static PlayerMenuScreen openLook(Screen previousScreen) {
         var screen = new PlayerMenuScreen();
         screen.tab = Tab.LOOK;
+        if (LookTab.section == LookTab.Section.MARK) LookTab.face(WardrobeClient.picks().markSpot());
         screen.previousScreen = previousScreen;
         return screen;
     }
