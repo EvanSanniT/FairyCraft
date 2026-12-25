@@ -260,7 +260,31 @@ part of it. This section replaces "The Spire Climb" and the "3 checkpoints" abov
 - **`/parkour leave`** ends the run and puts you beside the start pad, with no time recorded (`/parkour quit` is kept as
   another name for it).
 - Times already on the boards are kept; `/edolas parkour reset all` clears them if they came from the placeholder course.
-- Not done: a real run in game.
+- Brad tried it on Dec 25 and couldn't get past the opening jump, so section 1 was eased (next section).
+
+## The detail rebuild (Dec 25, Brad: "Exterior and interiors need to be redone, adding [more] detail and depth to everything")
+
+Every building, inside and out, was drawn again. The footprints, spots, arenas, avenues, palace stairs and the Spire Climb
+stay where they were. Layout version 7: a city that already stands is re-placed at the same spot within a minute.
+
+- **`tools/art/edolas/city_kit.py`** is the building kit: walls with a plinth, posts, sills, hoods, shutters and corbels
+  that stand a block proud of the wall; gable, hipped, spired and conical roofs with dormers, verges and chimneys; 13
+  trades and their furniture; lamps, trees, planters. **`make_royal_city.py`** is the plan of the city, by district.
+- **Outside:** city walls with buttresses, battlements and round towers; a gatehouse with a raised portcullis; palace fronts
+  with pillars, arched windows, terraces, turrets and a porch; a barrel-vaulted hangar; a saw-tooth roof and three
+  stacks on the Works; timber, limestone, sandstone and brick houses; ten roofed stalls; a star-paved plaza; a pond park.
+- **Inside:** throne hall with galleries and a canopied throne; library; war room with a model of the city; royal
+  apartments, treasury, armoury and guest rooms in the wings; cells and a warden's floor; bunks, armoury, mess and officers'
+  rooms; lacrima tanks, catwalk, charging garage and laboratory; an airship on the stocks; shops and homes with stairs up.
+- **Light:** `light_up()` floods block light through the finished city and hangs a lantern (or sets a lacrima light in the
+  paving) wherever a monster could spawn.
+- **The climb's airspace:** `clear_course()` takes away decoration within about 3 blocks of the course, then the course is laid.
+  Section 1 is now a warm-up: the first jump is a 2 gap (it was 3 up 1), and gold and sea lanterns on the pad point west to it.
+- **Placing:** the layout names every block's final state, so blocks are placed without neighbour updates (nothing pops off
+  half-built) and water goes last. The file lists its blocks once in `palette`; the old box format still loads.
+- **`SpireClimbTests`** (game test) raises the whole city, has a player run all 45 jumps with Minecraft's own movement, and
+  checks every block stands as drawn with nothing unsupported. After changing the course, write its lines again
+  (see `SpireClimbTest`).
 
 ## 4. Decisions for Brad and Evan
 

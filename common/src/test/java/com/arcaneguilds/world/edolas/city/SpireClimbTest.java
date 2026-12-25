@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The Spire Climb, played jump by jump in {@link JumpSim}: hard, but every jump can be made. */
+/** The Spire Climb, played jump by jump in {@link JumpSim}: hard, but every jump can be made. Section 1 is the warm-up. */
 class SpireClimbTest {
     /** A jump a practised player lands less often than this is a hard one. */
     private static final double HARD = 0.65;
@@ -23,7 +23,7 @@ class SpireClimbTest {
     }
 
     @Test
-    void everyJumpCanBeMadeAndEverySectionHasAHardOne() throws Exception {
+    void everyJumpCanBeMadeAndEverySectionAfterTheWarmUpHasAHardOne() throws Exception {
         var sim = new JumpSim(RoyalCityRulesTest.layout(), 48, 2, 112, 50);
         var rated = new ConcurrentHashMap<JumpSim.Jump, JumpSim.Rating>();
         var course = course();
@@ -36,10 +36,36 @@ class SpireClimbTest {
             assertTrue(rated.get(j).possible(), "stage " + j.stage() + ", " + j.name() + " can't be made");
             assertTrue(rated.get(j).practised() >= 0.15, "stage " + j.stage() + ", " + j.name() + " is down to luck: " + rated.get(j));
         }
-        for (int s = 1; s <= 9; s++) {
+        for (int s = 2; s <= 9; s++) {
             int stage = s;
             assertTrue(course.stream().anyMatch(j -> j.stage() == stage && rated.get(j).practised() < HARD), "stage " + s + " has no hard jump");
         }
+    }
+
+    /**
+     * The best line of every jump, for the game test that has a real player run them (SpireClimbTests in neoforge). After
+     * changing the course: ./gradlew :common:test --tests '*SpireClimbTest' with SPIRE_LINES set to the file to write.
+     */
+    @Test
+    void theLinesTheGameTestRunsMatchTheCourse() throws Exception {
+        String out = System.getenv("SPIRE_LINES");
+        var course = course();
+        if (out != null) {
+            var sim = new JumpSim(RoyalCityRulesTest.layout(), 48, 2, 112, 50);
+            var rows = course.parallelStream().map(j -> {
+                var r = sim.rate(j, 400_000, 600, 11);
+                var b = new StringBuilder("  {\"name\": \"" + j.stage() + " " + j.name() + "\", \"line\": [");
+                for (double d : r.line()) b.append(String.format(java.util.Locale.ROOT, b.charAt(b.length() - 1) == '[' ? "%.4f" : ", %.4f", d));
+                return b.append("]}").toString();
+            }).toList();
+            Files.writeString(Path.of(out), "[\n" + String.join(",\n", rows) + "\n]\n");
+        }
+        Path p = Path.of("neoforge/src/main/resources/data/arcaneguilds/edolas/spire_lines.json");
+        if (!Files.exists(p)) p = Path.of("..").resolve(p);
+        var lines = JsonParser.parseString(Files.readString(p)).getAsJsonArray();
+        assertEquals(course.size(), lines.size());
+        for (int i = 0; i < course.size(); i++)
+            assertEquals(course.get(i).stage() + " " + course.get(i).name(), lines.get(i).getAsJsonObject().get("name").getAsString());
     }
 
     @Test

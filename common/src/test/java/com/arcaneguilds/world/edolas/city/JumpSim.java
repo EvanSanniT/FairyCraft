@@ -19,8 +19,9 @@ final class JumpSim {
     /** A jump from {@code from} to {@code to}, or onto the ladder cell {x, z, y0, y1} when {@code to} is null. */
     record Jump(int stage, String name, Area from, Area to, int[] ladder) {}
 
-    /** @param possible some attempt lands; @param practised the best attempt's success rate when repeated with human-sized errors */
-    record Rating(boolean possible, double practised) {}
+    /** @param possible some attempt lands; @param practised the best attempt's success rate when repeated with human-sized errors;
+     *  @param line that attempt */
+    record Rating(boolean possible, double practised, double[] line) {}
 
     private static final double HALF = 0.3, TALL = 1.8, EPS = 1e-7;
     private final Map<Long, String> blocks = new HashMap<>();
@@ -172,6 +173,7 @@ final class JumpSim {
         }
         Collections.shuffle(good, r);
         double best = 0;
+        double[] line = good.isEmpty() ? null : good.get(0);
         for (double[] a : good.subList(0, Math.min(refine, good.size()))) {
             int hit = 0, n = 100;
             for (int i = 0; i < n; i++) {
@@ -180,9 +182,12 @@ final class JumpSim {
                         a[4] * (1 + r.nextGaussian() * .12), a[5] + Math.round(r.nextGaussian() * 1.2), a[6], a[7] * (1 + r.nextGaussian() * .05)};
                 if (attempt(j, b)) hit++;
             }
-            best = Math.max(best, hit / (double) n);
+            if (hit / (double) n > best) {
+                best = hit / (double) n;
+                line = a;
+            }
         }
-        return new Rating(!good.isEmpty(), best);
+        return new Rating(!good.isEmpty(), best, line);
     }
 
     static List<Jump> course(com.google.gson.JsonArray json) {

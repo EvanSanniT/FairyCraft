@@ -106,10 +106,19 @@ public final class RoyalCityRules {
             JsonArray a = e.getValue().getAsJsonArray();
             districts.put(e.getKey(), new Area(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt()));
         }
+        // A box is two corners and then either a palette index (filled; air clears) or a block id and a mode.
+        var palette = new ArrayList<String>();
+        if (root.has("palette")) for (var e : root.getAsJsonArray("palette")) palette.add(e.getAsString());
         var boxes = new ArrayList<Box>();
         if (root.has("boxes"))
             for (var e : root.getAsJsonArray("boxes")) {
                 JsonArray a = e.getAsJsonArray();
+                if (a.size() == 7) {
+                    String block = palette.get(a.get(6).getAsInt());
+                    boxes.add(new Box(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(),
+                            a.get(4).getAsInt(), a.get(5).getAsInt(), block, block.equals("minecraft:air") ? Mode.AIR : Mode.FILL));
+                    continue;
+                }
                 boxes.add(new Box(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(),
                         a.get(4).getAsInt(), a.get(5).getAsInt(), a.get(6).getAsString(),
                         Mode.valueOf(a.get(7).getAsString().toUpperCase(java.util.Locale.ROOT))));
