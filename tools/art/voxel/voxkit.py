@@ -185,6 +185,9 @@ class Model:
         return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h),
                 "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
 
+    def _cut(self, b):
+        return any((self.img[y:y + h, x:x + w, 3] == 0).any() for x, y, w, h in self._regions(b).values() if w and h)
+
     def pack(self):
         boxes, seen = [], {}
         for bone in self.bones.values():
@@ -256,7 +259,8 @@ class Model:
             if b.name in self.glow:
                 e["g"] = 1
             if b.boxes:
-                e["c"] = [[f(v) for v in (*x.o, *x.s, *x.uv, x.grow)] for x in b.boxes]
+                # A tenth number marks a box with see-through pixels: the game must not draw an ink line round its box shape.
+                e["c"] = [[f(v) for v in (*x.o, *x.s, *x.uv, x.grow)] + ([1] if self._cut(x) else []) for x in b.boxes]
             bones.append(e)
         out = {"size": self.size, "scale": self.scale, "hover": self.hover, "bones": bones}
         if getattr(self, "flags", None):

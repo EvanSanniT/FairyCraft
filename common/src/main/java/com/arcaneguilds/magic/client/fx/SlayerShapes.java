@@ -52,7 +52,7 @@ public final class SlayerShapes {
         int rgb = tint == 0 ? spec.defaultTint : tint;
         int core = Materials.lighten(rgb, .6f);
         double u = Math.clamp(age / Math.max(1, duration), 0, 1);
-        float fade = tell ? (float) (.5 + .5 * u) : (float) Math.clamp(1.35 - u * 1.2, 0, 1);
+        float fade = tell ? (float) (.5 + .5 * u) : (float) Math.clamp((1 - u) * 5, 0, 1);
         if (fade <= .02f) return;
         double reach = Math.max(2.0, len);
 

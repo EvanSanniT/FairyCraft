@@ -438,7 +438,8 @@ def ice_floor():
 
 # ---------------------------------------------------------------- Earth
 
-IRON, IRON2, DIRT = "#A08466", "#75593F", "#C07A3E"
+# Sunlit rock, not grey (Evan, Dec 25: the earlier look felt warmer).
+IRON, IRON2, DIRT = "#CC9058", "#9A6334", "#D0803A"
 
 
 def rock(c=IRON):
@@ -448,14 +449,14 @@ def rock(c=IRON):
 def earth_boulder():
     m = thing("earth_boulder", "")
     for i, (w, h, d) in enumerate(((16, 14, 14), (14, 16, 13), (13, 13, 17), (15, 12, 15))):
-        m.box("root", -w / 2, -h / 2, -d / 2, w, h, d, rock((IRON, IRON2, "#B0916E", IRON)[i]), rot=(i * 24, i * 38, i * 17))
+        m.box("root", -w / 2, -h / 2, -d / 2, w, h, d, rock((IRON, IRON2, "#E2AA68", IRON)[i]), rot=(i * 24, i * 38, i * 17))
     return m
 
 
 def earth_fist():
     """Iron Rock Fist: a stone forearm with banded iron plates and heavy knuckles, pointing along -z."""
     m = thing("earth_fist", "", scale=1.15)
-    a, b, c = rock(), rock(IRON2), Mat("#5B5148", "metal")
+    a, b, c = rock(), rock(IRON2), Mat("#6E4A34", "metal")
     m.box("root", -6, -5.5, -7, 12, 11, 10, a)
     for i in range(4):
         m.box("root", -6.25 + i * 3.15, -6, -10.5, 2.9, 7, 5, b if i % 2 else a, key=f"kn{i % 2}")
@@ -471,14 +472,14 @@ def earth_fist():
 def earth_knuckle():
     """A fist of rock punching up out of the ground."""
     m = thing("earth_knuckle", "feet", scale=1.2)
-    a, b, c = rock(), rock(IRON2), Mat("#5B5148", "metal")
+    a, b, c = rock(), rock(IRON2), Mat("#6E4A34", "metal")
     m.box("root", -4.5, 6, -4.5, 9, 18, 9, b)
     m.box("root", -5, 13, -5, 10, 2, 10, c)
     m.box("root", -6, -3, -5.5, 12, 10, 11, a)
     for i in range(4):
         m.box("root", -6.25 + i * 3.15, -6, -6, 2.9, 6, 11.5, b if i % 2 else a, key=f"kn{i % 2}")
     m.box("root", -8, -1, -6.5, 3.5, 7, 6, b)
-    shards(m, "root", [(-7, 24, 3, 8, 6, 0, -30), (7, 24, -3, 9, 6, 0, 30), (0, 24, 7, 8, 6, -30, 0)], IRON, "#D9BC8E", "rock")
+    shards(m, "root", [(-7, 24, 3, 8, 6, 0, -30), (7, 24, -3, 9, 6, 0, 30), (0, 24, 7, 8, 6, -30, 0)], IRON, "#F8D490", "rock")
     return m
 
 
@@ -486,7 +487,7 @@ def earth_wall():
     """Iron Rock Wall: three carved slabs shoulder to shoulder, with a rubble foot."""
     m = thing("earth_wall", "feet")
     for i, (x, h, y) in enumerate(((-15, 32, 0), (0, 38, -1), (15, 33, .5))):
-        m.box("root", x - 7.5, 24 - h, -3 + y, 15, h, 6, rock((IRON, "#B0916E", IRON)[i]))
+        m.box("root", x - 7.5, 24 - h, -3 + y, 15, h, 6, rock((IRON, "#E2AA68", IRON)[i]))
         m.box("root", x - 8, 24 - h - 1, -3.5 + y, 16, 4, 7, rock(IRON2), key="cap")
         m.box("root", x - 4, 24 - h + 9, -3.75 + y, 8, 8, 1, Mat(IRON2, "metal"), key="seal",
               decals=[("front", 2, 2, ["GGGGGGGGGGGG", "G..........G", "G.GGGGGGGG.G", "G.G......G.G", "G.G.GGGG.G.G", "G.G.G..G.G.G", "G.G.GGGG.G.G", "G.G......G.G", "G.GGGGGGGG.G", "G..........G", "GGGGGGGGGGGG"], {"G": "#D8A24C"})])
@@ -498,14 +499,14 @@ def earth_wall():
 def earth_spikes():
     m = thing("earth_spikes", "feet")
     shards(m, "root", [(0, 24, 0, 32, 11, 0, 0), (-7, 24, 1, 22, 9, 4, -16), (7, 24, -1, 24, 9, -6, 15), (1, 24, -7, 18, 8, 18, 4),
-                       (-1, 24, 7, 18, 8, -18, -5), (-11, 24, -3, 12, 7, 8, -32), (11, 24, 4, 12, 7, -8, 32)], IRON, "#D9BC8E", "rock")
+                       (-1, 24, 7, 18, 8, -18, -5), (-11, 24, -3, 12, 7, 8, -32), (11, 24, 4, 12, 7, -8, 32)], IRON, "#F8D490", "rock")
     return m
 
 
 def earth_pillar():
     m = thing("earth_pillar", "feet")
     m.box("root", -7, -10, -7, 14, 34, 14, rock())
-    m.box("root", -7, -10, -7, 14, 34, 14, rock("#B0916E"), -.25, rot=(0, 45, 0))
+    m.box("root", -7, -10, -7, 14, 34, 14, rock("#E2AA68"), -.25, rot=(0, 45, 0))
     for y in (-13, 4, 20):
         m.box("root", -8.5, y, -8.5, 17, 4, 17, rock(IRON2), key="cap")
     return m
@@ -514,7 +515,7 @@ def earth_pillar():
 def earth_slab():
     m = thing("earth_slab", "")
     m.box("root", -12, -3, -9, 24, 6, 18, rock())
-    m.box("root", -10, -4.5, -7, 20, 9, 14, rock("#B0916E"))
+    m.box("root", -10, -4.5, -7, 20, 9, 14, rock("#E2AA68"))
     m.box("root", -9, -3.5, -11, 14, 6, 6, rock(IRON2), rot=(0, 20, 8))
     return m
 
@@ -523,8 +524,8 @@ def earth_tablet():
     """A standing slate carved with prayers."""
     m = thing("earth_tablet", "feet")
     lines = ["GG.GGG.G.GG.GGGG", "................", "G.GGGG.GG.G.GG.G", "................"]
-    m.box("root", -10, -10, -2, 20, 34, 4, rock("#8C7A64"), decals=[("front", 12, 10 + i * 8, lines, {"G": "#E3B25C"}) for i in range(6)])
-    m.box("root", -8, -14, -2, 16, 5, 4, rock("#8C7A64"))
+    m.box("root", -10, -10, -2, 20, 34, 4, rock("#C28D56"), decals=[("front", 12, 10 + i * 8, lines, {"G": "#E3B25C"}) for i in range(6)])
+    m.box("root", -8, -14, -2, 16, 5, 4, rock("#C28D56"))
     m.box("root", -12, 20, -4, 24, 4, 8, rock(IRON2))
     return m
 
@@ -554,7 +555,7 @@ def earth_fuji():
     for i in range(9):
         w = 40 - i * 4.4
         y = 24 - (i + 1) * 4.5
-        c = "#EDF3F6" if i > 6 else ("#8E8F96", "#6D6760", IRON2, "#7D6A58")[(0 if i > 5 else 1 + i % 3)]
+        c = "#EDF3F6" if i > 6 else ("#A98A70", "#8A6446", IRON2, "#A87246")[(0 if i > 5 else 1 + i % 3)]
         for k in range(2):
             m.box("root", -w / 2, y, -w / 2, w, 5, w, rock(c), rot=(0, k * 45 + i * 7, 0), key=f"f{i}")
     shards(m, "root", [(math.sin(a) * 12, 0, math.cos(a) * 12, 10, 5, 0, 0) for a in (0.3, 2.2, 4.4)], "#EDF3F6", "#FFFFFF", "rock")
@@ -566,7 +567,7 @@ def earth_dome():
     for r, (y, rad, tilt, h) in enumerate(((15, 20, 0, 18), (2, 18, 24, 14), (-7, 11, 52, 14))):
         for i in range(10):
             t = math.radians(i * 36 + r * 18)
-            m.box("root", -6.5, -h / 2, -2, 13, h, 4, rock((IRON, "#B0916E", IRON2)[(i + r) % 3]), rot=(-tilt, math.degrees(t), (i * 7 % 5) - 2),
+            m.box("root", -6.5, -h / 2, -2, 13, h, 4, rock((IRON, "#E2AA68", IRON2)[(i + r) % 3]), rot=(-tilt, math.degrees(t), (i * 7 % 5) - 2),
                   pivot=(math.sin(t) * rad, y, math.cos(t) * rad), key=f"d{r}{(i + r) % 3}")
     m.box("root", -7, -14, -7, 14, 4, 14, rock(IRON2))
     return m
