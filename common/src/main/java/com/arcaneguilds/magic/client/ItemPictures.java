@@ -1,6 +1,6 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.ArcaneGuilds;
+import com.arcaneguilds.core.ArcaneGuilds;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
