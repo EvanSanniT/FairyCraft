@@ -324,7 +324,8 @@ def bronze_chariot():
     for s in (-1, 1):
         m.box("root", s * 7 - 1, 7, -6, 2, 8, 11, a, key="wl")
         n = "wheel_r" if s < 0 else "wheel_l"
-        m.bone(n, (s * 10, 17, 1), (0, 90, 0), "root")
+        m.bone(n + "_axle", (s * 10, 17, 1), (0, 90, 0), "root")
+        m.bone(n, (0, 0, 0), (0, 0, 0), n + "_axle")    # so that the wheel rolls about its own axle
         hoop(m, n, 6.2, 1.8, 2, d, 14)
         for i in range(4):
             m.box(n, -.6, -6, -.6, 1.2, 12, 1.2, a, rot=(0, 0, i * 45), key="sp")

@@ -4,6 +4,7 @@ import com.arcaneguilds.magic.client.LedgerEffects.Mesh;
 import com.arcaneguilds.magic.client.LedgerEffects.Track;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.arcaneguilds.magic.client.fx.Impacts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -206,6 +207,13 @@ final class ConjureFx {
             giant_palm                          own_palm         reach    3.6    1
             giant_pebble_flick                  earth_boulder    fly      .6     1
             giant_stomp                         own_foot         drop     3.8    1
+            giant_body_wall                     own_guard        stand    1.6    1
+            giant_clap                          own_palm         reach    2.6    2
+            giant_shadow                        own_shadow       rise     2.6    1
+            giant_shoulder_charge               own_body         run      2.0    1
+            item_titan_colossus_hold            own_up           rise     2.2    4
+            pool_b_giant_knee_guard             own_foot         stand    1.8    1
+            pool_b_giant_shoulder_drop          own_body         drop     2.2    1
             item_titan_colossus_uppercut        own_up           rise     3.0    1
             item_titan_full_weight_stomp        own_foot         drop     3.6    1
             item_titan_heel_quake               own_foot         drop     2.8    1
@@ -218,16 +226,16 @@ final class ConjureFx {
             pool_b_giant_basin_slam             own_fist         slam     3.4    1
             pool_b_giant_double_stomp           own_foot         drop     2.8    2
             pool_b_giant_hammer_sweep           own_club         sweep    3.6    1
-            pool_b_giant_heel_tap               own_foot         drop     1.8    1
+            pool_b_giant_heel_tap               own_up           around   1.2    3
             pool_b_giant_overhead_clap          own_fist         slam     3.0    1
             pool_b_giant_wide_palm              own_up           rise     2.4    5
 
             heavenly_body_comet_rain            star_meteor      drop     .8     9
-            heavenly_body_sema                  star_meteor      drop     3.2    1
+            heavenly_body_sema                  star_meteor      drop     4.4    1
             heavenly_body_orbit                 star_orb         around   .9     6
             item_heavenly_body_comet_trail      star_meteor      fly      .8     1
             item_heavenly_body_orrery_orbit     star_orb         spin     .8     4
-            pool_b_heavenly_body_sema           star_meteor      drop     2.6    1
+            pool_b_heavenly_body_sema           star_meteor      drop     3.4    1
 
             high_speed_blur_guard               speed_ghost      around   1.0    4
             item_high_speed_lead_change         speed_ghost      run      1.0    2
@@ -293,7 +301,8 @@ final class ConjureFx {
         var level = Minecraft.getInstance().level;
         Entity owner = level == null ? null : level.getEntity(t.owner());
         caster = owner;
-        boolean vertical = Math.abs(m.forward().y) > .85;
+        // Straight down, or a strike whose effect already starts where it lands.
+        boolean vertical = Math.abs(m.forward().y) > .85 || t.phase().equals("strike") && FxPresets.get(t.move()).strikeOriginZ;
         Vec3 fwd = m.forward();
         if (vertical && owner != null) fwd = Vec3.directionFromRotation(0, owner.getYRot());
         float base = line.model.startsWith("ice_") ? .93f : 1;
@@ -382,9 +391,14 @@ final class ConjureFx {
                 }
             }
             case "drop" -> {
+                // One great thing comes down for as long as the spell waits before it hits, over the ring where it will land.
+                int delay = line.count == 1 ? t.move().behavior().integer("delay_ticks", 0) : 0;
+                double wait = delay > 0 ? Math.clamp((double) delay / t.duration(), .1, .7) : .3;
+                if (line.model.equals("star_meteor") && line.count == 1)
+                    Impacts.ring(spot.x, floor(spot, floor, vertical) + .06, spot.z, spread * (.4 + .6 * Math.min(1, u / wait)), .16, 0xFFD452, (float) (.75 * out), m.canvas().glow());
                 for (int i = 0; i < line.count; i++) {
                     Vec3 at = scatter(spot, flat, side, spread, i, line.count);
-                    double born = line.count == 1 ? 0 : i * .45 / line.count, fall = Math.clamp((u - born) / .3, 0, 1);
+                    double born = line.count == 1 ? 0 : i * .45 / line.count, fall = Math.clamp((u - born) / wait, 0, 1);
                     if (u < born) continue;
                     double high = 9 * (1 - fall * fall), rest = model.flags.contains("feet") ? 0 : .35 * line.scale;
                     begin(new Vec3(at.x, floor(at, floor, vertical) + high + rest, at.z), turned(flat, model.flags.contains("feet") ? 0 : i * 67), k);
@@ -432,8 +446,11 @@ final class ConjureFx {
                     double off = i - (line.count - 1) / 2.0 + (line.count == 1 ? .25 : 0);
                     // The fist swells as it goes; the arm behind it is only as long as it must be.
                     double thick = line.scale * (.45 + .55 * go);
-                    begin(m.origin().add(side.scale(off * (line.count == 1 ? 1 : line.scale * .32))).add(0, -.2, 0), m.forward(), 1);
-                    STACK.scale((float) thick, (float) thick, (float) (far * 16 / 11));
+                    // In first person a giant arm would fill the screen: it comes in from below, further out.
+                    boolean own = LedgerEffects.ownFirstPerson(owner);
+                    double aside = off * (line.count == 1 ? own ? 1 + line.scale * .7 : 1 : line.scale * (own ? .5 : .32));
+                    begin(m.origin().add(side.scale(aside)).add(0, own ? -.25 - .16 * line.scale : -.2, 0), m.forward(), 1);
+                    STACK.scale((float) thick, (float) thick, (float) (far * 16 / 12));
                     put(model, i);
                 }
             }
@@ -516,7 +533,7 @@ final class ConjureFx {
         if (ownLimb != null) {
             STACK.pushPose();
             if (OwnLimb.stands(ownLimb)) STACK.translate(0, -24 / 16.0, 0);
-            OwnLimb.draw(STACK, ownLimb, caster, mesh.canvas().light(), alpha);
+            OwnLimb.draw(STACK, ownLimb, caster, mesh.canvas().light(), alpha, age);
             STACK.popPose();
             return;
         }
