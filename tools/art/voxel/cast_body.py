@@ -12,7 +12,7 @@ import math
 from conjure import shards
 from requip import leggings, sleeves, worn
 from take_over import flags
-from voxkit import Mat, shift
+from voxkit import Mat, shift, rgb
 
 ARMS = ("right_arm", "left_arm")
 
@@ -541,4 +541,88 @@ def path_arms():
     return m
 
 
-ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle, poison_arms, iron_arms, iron_scales, shadow_body, light_body, devil_arms, time_arms, embodied_arms, memory_look, crash_arms, star_arms, meteor_body, speed_legs, after_image, rune_arms, link_arms, script_arms, path_body, path_arms]
+def seith_look():
+    """Bickslow's Figure Eyes: the visor is up, both eyes burn green, and loose souls circle the hands."""
+    m = flags(worn("seith_magic"))
+    k, g = Mat("#3A3550", "metal"), Mat("#5CF5A8", "glow")
+    m.box("head", -4.4, -8.6, -4.4, 8.8, 3.4, 8.8, k, key="helm")
+    m.box("head", -4.8, -6.4, -5, 9.6, 1.2, 1.6, Mat("#C9A04A", "gold"), key="brow")
+    shards(m, "head", [(0, -8, -4, 5, 1.8, -20, 0)], "#C9A04A", "#FFE9A6", "gold")
+    for s in (-1, 1):
+        m.box("head", s * 2 - 1, -4.6, -4.5, 2, 1.4, .6, g, glow=True, key="eye")
+        m.bone(f"flick_e{s}", (s * 3, -4.4, -4.3), (0, 0, s * 62), "head", True)
+        m.box(f"flick_e{s}", -.5, -3.5, -.2, 1, 3.5, .5, g, key="wisp", glow=True)
+    for b in ARMS:
+        s = side(b)
+        m.bone(f"spin_{b[0]}", (s, 10, 0), (14, 0, 0), b, True)
+        for q in range(3):
+            a = math.radians(q * 120)
+            m.box(f"spin_{b[0]}", -1, -1.4, -1, 2, 2.8, 2, g, rot=(0, q * 120, 0), pivot=(math.sin(a) * 4.6, q - 1, math.cos(a) * 4.6), key="soulx", glow=True)
+    return m
+
+
+def card_arms():
+    """Card Magic: the next hand of cards circles the wrist, pictures outward."""
+    m = flags(worn("card_magic"))
+    paint = ("#D8342E", "#2A2030", "#F2B53A", "#4E9BE8", "#3FA463")
+    for b in ARMS:
+        s = side(b)
+        m.bone(f"spin_{b[0]}", (s, 9, 0), (10, 0, 0), b, True)
+        for q in range(5):
+            a = math.radians(q * 72)
+
+            def face(f, x, y, w, h, c, q=q):
+                if x in (0, w - 1) or y in (0, h - 1):
+                    return rgb("#241A22")
+                return rgb(paint[q]) if f in ("front", "back") and abs(x - (w - 1) / 2) * 1.4 + abs(y - (h - 1) / 2) < 3.4 else c
+            m.box(f"spin_{b[0]}", -1.75, -2.5, -.25, 3.5, 5, .5, Mat("#FFF6DE", "cloth"), rot=(0, q * 72, 0), pivot=(math.sin(a) * 5.4, (q % 2) * .8, math.cos(a) * 5.4), key=f"cd{q}", fn=face)
+    return m
+
+
+def gravity_arms():
+    """Gravity: a dark hoop round the wrist, and pebbles that have stopped falling."""
+    m = flags(worn("gravity_sword"))
+    for b in ARMS:
+        s = side(b)
+        ring(m, b, f"spin_{b[0]}", 8, 4.2, Mat("#7A46C8", "glow"), 12, 1, 0, 12, s, glow=True, d=.7)
+        m.bone(f"spin_{b[0]}2", (s, 10.5, 0), (-10, 0, 0), b, True)
+        for q in range(4):
+            a = math.radians(q * 90 + 20)
+            z = 1.2 + q % 2 * .8
+            m.box(f"spin_{b[0]}2", -z / 2, -z / 2, -z / 2, z, z, z, Mat("#6E6478", "rock"), rot=(q * 30, q * 90, 20), pivot=(math.sin(a) * 5, q % 3 - 1, math.cos(a) * 5), key=f"pb{q % 2}")
+    return m
+
+
+def staves_look():
+    """Mystogan: five staves across the back and small circles stacked on the casting hand."""
+    m = flags(worn("edolas_staves"))
+    w, g = Mat("#6B4A34", "wood"), Mat("#C9A04A", "gold")
+    for q in range(5):
+        n = f"st{q}"
+        m.bone(n, (0, 6, 3.2 + q % 2 * .9), (0, 0, (q - 2) * 17), "body")
+        m.box(n, -.5, -15, -.5, 1, 27, 1, w, key="pole")
+        m.box(n, -1.4, -1.4, -1, 2.8, 2.8, 2, g, rot=(0, 0, 45), pivot=(0, -16.3, 0), key="head")
+        m.box(n, -.7, -17, -.9, 1.4, 1.4, 1.8, Mat(("#8FD0FF", "#C98CFF", "#7FF0C0", "#FFD35A", "#FF9AB0")[q], "glow"), key=f"lac{q}", glow=True)
+    m.box("body", -4.4, 5, -2.4, 8.8, 1.6, 6.2, Mat("#4A3A5A", "cloth"), rot=(0, 0, 0), key="strap")
+    for b in ARMS:
+        s = side(b)
+        for q in range(3):
+            ring(m, b, f"spin_{b[0]}{q}", 7 + q * 2.6, 3.6 + q * .9, Mat(("#C98CFF", "#E6D0FF", "#9B59B6")[q], "glow"), 10, .5, 0, 0, s, glow=True, d=.6)
+    return m
+
+
+def gun_arms():
+    """Guns Magic: the rounds are made of magic; six of them turn round the hand like a cylinder."""
+    m = flags(worn("guns_magic"))
+    for b in ARMS:
+        s = side(b)
+        m.bone(f"spin_{b[0]}", (s, 8, 0), (0, 0, 0), b, True)
+        for q in range(6):
+            a = math.radians(q * 60)
+            m.box(f"spin_{b[0]}", -.7, -1.6, -.7, 1.4, 2.4, 1.4, Mat("#D9A441", "gold"), rot=(0, q * 60, 0), pivot=(math.sin(a) * 4.4, 0, math.cos(a) * 4.4), key="case")
+            m.box(f"spin_{b[0]}", -.5, .8, -.5, 1, 1.3, 1, Mat("#FFF0B8", "glow"), rot=(0, q * 60, 0), pivot=(math.sin(a) * 4.4, 0, math.cos(a) * 4.4), key="tipx", glow=True)
+        ring(m, b, f"spin_{b[0]}2", 11.5, 4.4, Mat("#F5B041", "glow"), 12, .6, 0, 0, s, glow=True, d=.6)
+    return m
+
+
+ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle, poison_arms, iron_arms, iron_scales, shadow_body, light_body, devil_arms, time_arms, embodied_arms, memory_look, crash_arms, star_arms, meteor_body, speed_legs, after_image, rune_arms, link_arms, script_arms, path_body, path_arms, seith_look, card_arms, gravity_arms, staves_look, gun_arms]

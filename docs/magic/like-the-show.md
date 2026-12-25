@@ -71,6 +71,19 @@ dragon's body, but the mage's own body never changed.
 | Teleport (Doranbolt) | Direct Line: gone, and there | The body breaks into slices while it travels. Doors and waystones are real. Ender pearls are ready at once. |
 | Titan (Makarov) | His own arm shoots out, huge | The fist, palm and foot are your own arm and leg in your own skin and clothes, blown up (`client/OwnLimb.java`). You step over blocks and reach 1 block further. |
 
+## Holder schools
+
+Only what their spells look like, and a small gift outside of spells. Which item casts which spell is separate
+work; spells keep their ids, so the two don't get in each other's way.
+
+| Magic | In the show | Now |
+|---|---|---|
+| Card Magic (Cana) | Pictured cards with names: The Prayer's Fountain, Sexy Lady, Lovers, Thunderbolt's Fate | Eighteen painted cards (sun, moon, star, fountain, lovers, tower, world, mirror, shield, woman, joker, crown, the suits). A named spell throws, deals or stands up its own card. The next hand circles the wrists. Element cards looked right and stayed. You are luckier with loot and fishing. |
+| Seith Magic (Bickslow) | Five wooden dolls he calls his babies, who fly in formation and fire together; Figure Eyes | The five dolls, each with its own face. They fly out, take up the formation the spell is named after (line, X, victory V, star, ring) and fire green beams. Totems are the dolls stood on each other. The visor goes on, the eyes burn green. Mana comes back faster in the dark. |
+| Edolas Staves (Mystogan) | Five staves on his back, planted round him; magic circles on top of each other | The circles looked right and stayed, now with the staves planted round you. Staves fly, spin and rain down. All five are on your back while you cast. You sneak faster. |
+| Gravity Sword (Kagura) | Fights with Archenemy in its scabbard; draws it once; makes people heavy or weightless | The scabbard does the work; only the Archenemy spells draw the blade. Weight is a slab of dark air coming down, no weight is ground floating up, and the well is a black hole. You can fall further unhurt. |
+| Guns Magic (Alzack, Bisca) | Magic rounds of every kind | The rounds looked right and stayed. Six of them turn round the hand like a cylinder. Blasts push you half as far. |
+
 ## Pictures
 
 `FC_BENCH_SPELLS=ice_make,earth` with `:neoforge:runBenchClient` casts every spell of those schools, side by side and seen

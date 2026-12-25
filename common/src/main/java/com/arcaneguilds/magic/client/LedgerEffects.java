@@ -1399,7 +1399,7 @@ public final class LedgerEffects {
         boolean tell = t.phase.equals("tell");
         double z = tell ? 0 : len * u;
         if (t.phase.equals("aura") && CastWorn.dresses(t.move.id())) return;    // worn on the body instead
-        if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration)) return;
+        if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration) && !ConjureFx.also(t.move.id())) return;
         FxPresets.get(t.move).world.draw(m, t, t.move, u, len, tell, low(), z, drawCamera, P1, P2, HR, HU, HF);
     }
 }

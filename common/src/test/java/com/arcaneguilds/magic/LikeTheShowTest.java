@@ -33,7 +33,8 @@ class LikeTheShowTest {
             var f = line.split("\\s+");
             move(f[0]);
             if (!f[1].startsWith("own_")) model("conjure", f[1]);
-            if (f.length > 5) model("conjure", f[5]);
+            if (f[2].equals("form")) assertTrue(java.util.Set.of("line", "vee", "cross", "star", "ring").contains(f[5]), line);
+            else if (f.length > 5) model("conjure", f[5]);
         }
     }
 
