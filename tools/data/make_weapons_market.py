@@ -33,12 +33,11 @@ def main():
     entries = [plain("iron_sword", 1, 2000), plain("iron_axe", 1, 2000), plain("bow", 1, 1000), plain("arrow", 16, 600),
                plain("crossbow", 1, 2000), plain("spectral_arrow", 8, 900), plain("diamond_sword", 1, 8000),
                plain("diamond_axe", 1, 8000), plain("trident", 1, 10000)]
-    archenemy = plain("diamond_sword", 1, 20000)
-    archenemy["item"]["components"] = {
-        "minecraft:custom_name": '{"text":"Archenemy","color":"dark_purple","italic":false}',
-        "minecraft:lore": ['{"text":"Kagura keeps it sheathed","color":"gray","italic":false}'],
+    # Not called Archenemy any more: the real one is a Legendary Gravity Sword item, which is never sold.
+    enchanted = plain("diamond_sword", 1, 20000)
+    enchanted["item"]["components"] = {
         "minecraft:enchantments": {"levels": {"minecraft:sharpness": 3, "minecraft:unbreaking": 2}}}
-    entries.append(archenemy)
+    entries.append(enchanted)
 
     path = DATA / "magic/armour.json"
     text = path.read_text()
@@ -56,7 +55,7 @@ def main():
                             "price": price(s) * share // 100})
     out = DATA / "jewel_shops/weapons_market.json"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps({"title": "Weapons Market", "entries": entries}, indent=2) + "\n")
+    out.write_text(json.dumps({"title": "Weapons Market", "holder_items": "any", "entries": entries}, indent=2) + "\n")
     print(len(entries), "offers")
 
 

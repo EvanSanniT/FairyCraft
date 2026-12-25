@@ -31,7 +31,7 @@ import java.util.UUID;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class AuctionTests {
-    private static final int SORT = 8, FIRST = 9, MINE = 49, YES = 20, ITEM = 22;
+    private static final int SORT = 8, FIRST = 9, MINE = 49, YES = 46, ITEM = 22;
 
     private static void run(ServerPlayer p, String cmd) {
         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), cmd);
@@ -272,6 +272,50 @@ public class AuctionTests {
         server.getPlayerList().placeNewPlayer(connection, back, cookie);
         h.assertTrue(money(back) == before + 250, "the money was waiting for the seller: " + money(back) + ", had " + before);
         h.assertTrue(data.takeSales(offline) == null, "and they were told, once");
+        h.succeed();
+    }
+
+    /** Brad (Dec 25): the twelfth listing used to sit where "Buy" appears, so a double click bought it. */
+    @GameTest(template = "empty", batch = "auction_9", timeoutTicks = 100)
+    public static void aDoubleClickNeverBuys(GameTestHelper h) {
+        var data = AuctionData.get(h.getLevel().getServer());
+        var one = seller(h, Items.DIRT, 64);
+        var two = seller(h, Items.DIRT, 64);
+        for (var s : List.of(one, two)) for (int i = 0; i < 10; i++) AuctionHouse.sell(s, "50", 1);
+        var b = buyer(h, 100_000);
+        for (int slot = FIRST; slot < FIRST + 20; slot++) {
+            menu(h, b, "/ah search dirt");
+            click(b, slot);
+            click(b, slot);
+        }
+        h.assertTrue(money(b) == 100_000 && b.getInventory().countItem(Items.DIRT) == 0, "no double click bought anything");
+        clear(data, one, two);
+        h.succeed();
+    }
+
+    /** Goods can't be hidden in the auction house in the middle of a fight, nor traded by a staff test character. */
+    @GameTest(template = "empty", batch = "auction_10", timeoutTicks = 100)
+    public static void closedInAFightAndToTestCharacters(GameTestHelper h) {
+        var data = AuctionData.get(h.getLevel().getServer());
+        var p = seller(h, Items.NETHERITE_INGOT, 5);
+        var foe = seller(h, Items.DIAMOND, 1);
+        h.assertTrue(AuctionHouse.sell(p, "500", 1), "open while it is quiet");
+        int id = data.of(p.getUUID()).get(0).id();
+        // a player who just joined can't be hurt for three seconds, so report the hit itself
+        com.arcaneguilds.world.edolas.EdolasSpawn.hurt(p, h.getLevel().damageSources().playerAttack(foe));
+        h.assertFalse(AuctionHouse.sell(p, "500", 1), "nothing goes in during a fight");
+        h.assertFalse(AuctionHouse.takeBack(p, id), "or comes out");
+        h.assertFalse(AuctionHouse.sell(foe, "500", 0), "for the attacker too");
+        h.assertTrue(p.getMainHandItem().getCount() == 4 && data.get(id) != null, "and nothing moved");
+
+        var staff = seller(h, Items.EMERALD, 2);
+        com.arcaneguilds.staff.StaffSetups.apply(staff, com.arcaneguilds.staff.StaffSetups.Setup.MAX);
+        staff.getInventory().clearContent();
+        staff.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.EMERALD, 2));
+        h.assertFalse(AuctionHouse.sell(staff, "500", 0), "a test character sells nothing");
+        com.arcaneguilds.staff.StaffSetups.restore(staff);
+        h.assertTrue(AuctionHouse.sell(staff, "500", 0), "the real one does");
+        clear(data, p, staff);
         h.succeed();
     }
 }

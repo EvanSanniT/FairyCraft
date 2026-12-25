@@ -55,11 +55,13 @@ public final class HolderShop {
         return System.currentTimeMillis() / 86_400_000L;
     }
 
-    /** True beside the hub's weapon seller, or anyone staff gave her shop to. */
+    /** True beside a shopkeeper who sells this player's Holder items: Kagura for every school, Yukino for Celestial keys. */
     public static boolean open(ServerPlayer p) {
+        String school = PlayerStore.INSTANCE.magic(p).schoolId();
         return !p.level().getEntitiesOfClass(AbstractVillager.class, p.getBoundingBox().inflate(RANGE), v ->
                 v.isAlive() && (v.getTags().contains(WeaponsMarket.SHOP_TAG) || v.getTags().contains(WeaponsMarket.HUB_SHOP)
-                        && v.hasCustomName() && WeaponsMarket.KEEPER.equals(v.getCustomName().getString()))).isEmpty();
+                        && v.hasCustomName() && WeaponsMarket.KEEPER.equals(v.getCustomName().getString())
+                        || TradeShops.sellsMagic(v, school))).isEmpty();
     }
 
     /** Buys {@code entryId} for the shelf; tells the player why not when it can't. */

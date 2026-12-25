@@ -31,7 +31,7 @@ public final class Jewels {
     }
 
     private static boolean looked;
-    private static Method getM, takeM, giveM;
+    private static Method getM, takeM, giveM, billsM, takeBillsM;
     private static Object bankW, purseW;
 
     private static synchronized boolean economy() {
@@ -49,6 +49,9 @@ public final class Jewels {
                     getM = eco.getMethod("get", MinecraftServer.class, UUID.class, where);
                     takeM = eco.getMethod("take", MinecraftServer.class, UUID.class, where, long.class, String.class);
                     giveM = eco.getMethod("give", MinecraftServer.class, UUID.class, where, long.class, String.class);
+                    Class<?> cash = Class.forName("dev.jeweleconomy.cash.Cash", true, Jewels.class.getClassLoader());
+                    billsM = cash.getMethod("countBills", net.minecraft.world.entity.player.Inventory.class);
+                    takeBillsM = cash.getMethod("takeAllBills", net.minecraft.world.entity.player.Inventory.class);
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 com.mojang.logging.LogUtils.getLogger().warn("Jewel Economy is installed but its money API wasn't found; using FairyCraft's Jewel wallet", e);
@@ -82,6 +85,27 @@ public final class Jewels {
     /** "50,000 Jewel", for reward lines. */
     public static String amount(long n) {
         return String.format(java.util.Locale.ROOT, "%,d Jewel", n);
+    }
+
+    /** What the Jewel bills in a player's bag are worth. */
+    public static long bills(ServerPlayer p) {
+        if (!economy() || billsM == null) return 0;
+        try {
+            return (long) billsM.invoke(null, p.getInventory());
+        } catch (ReflectiveOperationException e) {
+            return 0;
+        }
+    }
+
+    /** Puts every bill a player carries into their purse. */
+    public static void depositBills(ServerPlayer p, String reason) {
+        if (bills(p) <= 0) return;
+        try {
+            long value = (long) takeBillsM.invoke(null, p.getInventory());
+            call(giveM, p.server, p.getUUID(), purseW, value, "bills: " + reason);
+        } catch (ReflectiveOperationException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Couldn't pay in the bills of {}", p.getGameProfile().getName(), e);
+        }
     }
 
     /** {@link #balance(MinecraftServer, UUID)} for a player who is here. */

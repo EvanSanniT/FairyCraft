@@ -1,5 +1,6 @@
 {
   "title": "Weapons Market",
+  "holder_items": "any",
   "entries": [
     {
       "item": {
@@ -69,10 +70,6 @@
         "id": "minecraft:diamond_sword",
         "count": 1,
         "components": {
-          "minecraft:custom_name": "{\"text\":\"Archenemy\",\"color\":\"dark_purple\",\"italic\":false}",
-          "minecraft:lore": [
-            "{\"text\":\"Kagura keeps it sheathed\",\"color\":\"gray\",\"italic\":false}"
-          ],
           "minecraft:enchantments": {
             "levels": {
               "minecraft:sharpness": 3,

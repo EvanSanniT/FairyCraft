@@ -10,8 +10,24 @@ public final class AuctionRules {
     private AuctionRules() {}
 
     public static final long MIN_PRICE = 1, MAX_PRICE = 1_000_000_000L;
-    /** Listings one player can have up at once, expired ones they haven't taken back included. */
+    /** Listings a D-Class mage can have up at once, expired ones they haven't taken back included. */
     public static final int MAX_LISTINGS = 10;
+    /** What an S-Class mage, or anyone with a Prestige, can have. */
+    public static final int TOP_LISTINGS = 20;
+    /** Ticks after a fight before the auction house opens again, as for warps. */
+    public static final int FIGHT_TICKS = 15 * 20;
+
+    /** Listings grow with mage rank and stay grown after a Prestige (the crates design, Dec 25 2026). */
+    public static int maxListings(int level, int prestige) {
+        if (prestige > 0) return TOP_LISTINGS;
+        return switch (com.arcaneguilds.magic.progress.MageRank.forLevel(level)) {
+            case D -> MAX_LISTINGS;
+            case C -> 12;
+            case B -> 14;
+            case A -> 17;
+            case S -> TOP_LISTINGS;
+        };
+    }
     public static final long HOUR = 3_600_000L, DURATION = 48 * HOUR;
     /** Listings on one page of the menu: four rows. */
     public static final int PAGE = 36;

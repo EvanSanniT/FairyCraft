@@ -34,7 +34,9 @@ import java.util.List;
 public final class AuctionMenu extends ChestMenu {
     static final int ROWS = 6, SORT = 8, FIRST = 9;
     static final int PREV = 45, MONEY = 47, SEARCH = 48, MINE = 49, HELP = 51, NEXT = 53;
-    static final int ITEM = 22, YES = 20, NO = 24;
+    static final int ITEM = 22;
+    /** Both answers sit on the bottom row, where the list is empty: a double click on a listing can't buy it. */
+    static final int YES = 46, NO = 52;
 
     private static final Item[] TABS = {Items.CHEST, Items.DIAMOND_SWORD, Items.IRON_PICKAXE, Items.DIAMOND_CHESTPLATE,
             Items.ENCHANTED_BOOK, Items.GRASS_BLOCK, Items.GOLDEN_APPLE, Items.LAPIS_LAZULI};
@@ -185,7 +187,7 @@ public final class AuctionMenu extends ChestMenu {
         if (page < pages - 1) box.setItem(NEXT, button(Items.ARROW, "Next page", "Page " + (page + 1) + " of " + pages));
         box.setItem(MONEY, money());
         box.setItem(MINE, mine ? button(Items.CHEST, "Back to the auction house", "See what everyone is selling.")
-                : button(Items.ENDER_CHEST, "My listings", data.of(viewer.getUUID()).size() + " of " + AuctionRules.MAX_LISTINGS
+                : button(Items.ENDER_CHEST, "My listings", data.of(viewer.getUUID()).size() + " of " + AuctionHouse.maxListings(viewer)
                         + " in use", "Click to see them or take one back."));
         box.setItem(HELP, button(Items.BOOK, "How to sell", "Hold an item and type /ah sell <price>.",
                 "The price is for the whole stack.", "/ah sell <price> <count> sells part of it."));
@@ -198,7 +200,7 @@ public final class AuctionMenu extends ChestMenu {
         box.setItem(YES, button(enough ? Items.LIME_CONCRETE : Items.GRAY_CONCRETE,
                 enough ? "Buy for " + LandRules.jewels(l.price()) : "You can't afford this", "From " + l.sellerName()));
         box.setItem(NO, button(Items.RED_CONCRETE, "Cancel", "Back to the listings"));
-        box.setItem(MONEY, money());
+        box.setItem(MINE, money());
     }
 
     private ItemStack money() {

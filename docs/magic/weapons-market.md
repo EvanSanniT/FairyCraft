@@ -1,6 +1,8 @@
 # Weapons market
 
-Kagura Mikazuchi's counter at Mermaid Heel in Fiore Hub sells armour as well as weapons. Every armour set is there, piece by piece: the 32 sets you otherwise find in the world and the 10 the towns already sold. Jewel Economy runs the shop, so it takes Jewel from the purse (and bills you carry), not from the bank. Without that mod nothing changes.
+Kagura Mikazuchi's counter at Mermaid Heel in Fiore Hub sells armour as well as weapons. Every armour set is there, piece by piece: the 32 sets you otherwise find in the world and the 10 the towns already sold. FairyCraft runs the shop (`TradeShops`): the trades open like a villager's, and the price comes from the bank first, then the purse, then any bills you carry. It works without Jewel Economy too, with FairyCraft's own wallet.
+
+Holder mages also see the items of their own magic here, at the prices in `HolderShop`.
 
 Buying a piece doesn't skip levels: each still needs its power rating before it protects you.
 

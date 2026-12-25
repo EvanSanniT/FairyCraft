@@ -1,9 +1,12 @@
 package com.arcaneguilds.auction;
 
 import com.arcaneguilds.land.Duels;
+import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.land.LandRules;
 import com.arcaneguilds.magic.PracticeArena;
+import com.arcaneguilds.staff.StaffSetups;
+import com.arcaneguilds.world.edolas.EdolasSpawn;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -68,7 +71,7 @@ public final class AuctionHouse {
                         /ah listings: your own listings; click one to take it back""")
                         .withStyle(s -> s.withColor(ChatFormatting.WHITE).withBold(false)))
                 .append(Component.literal("\nListings last " + AuctionRules.DURATION / AuctionRules.HOUR + " hours, up to "
-                        + AuctionRules.MAX_LISTINGS + " at a time.").withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false)));
+                        + AuctionRules.MAX_LISTINGS + " at a time, and up to " + AuctionRules.TOP_LISTINGS + " as your mage rank grows.").withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false)));
     }
 
     /** Why this player can't trade right now, or null. */
@@ -76,7 +79,15 @@ public final class AuctionHouse {
         if (!p.isAlive() || p.isSpectator()) return "You can't use the auction house right now.";
         if (PracticeArena.active(p)) return "Leave the practice arena first: /ledger leave.";
         if (Duels.inDuel(p)) return "Finish your duel first.";
+        if (EdolasSpawn.foughtWithin(p, AuctionRules.FIGHT_TICKS)) return "You're in a fight. Try again when it has been quiet for 15 seconds.";
+        if (StaffSetups.testing(p)) return "Test characters can't trade. Bring your own character back first.";
         return null;
+    }
+
+    /** How many listings this player may have up. */
+    static int maxListings(ServerPlayer p) {
+        var magic = PlayerStore.INSTANCE.magic(p);
+        return AuctionRules.maxListings(magic.level(), magic.prestige());
     }
 
     private static int open(ServerPlayer p, String search, boolean mine) {
@@ -101,8 +112,8 @@ public final class AuctionHouse {
                 + LandRules.jewels(AuctionRules.MIN_PRICE) + " to " + LandRules.jewels(AuctionRules.MAX_PRICE) + ", like 500, 10k or 1.5m.";
         if (no == null) no = AuctionItems.refusal(held, p.registryAccess());
         if (no == null && count > held.getCount()) no = "You are only holding " + held.getCount() + ".";
-        if (no == null && data.of(p.getUUID()).size() >= AuctionRules.MAX_LISTINGS)
-            no = "You already have " + AuctionRules.MAX_LISTINGS + " listings. Take one back with /ah listings first.";
+        if (no == null && data.of(p.getUUID()).size() >= maxListings(p))
+            no = "You already have " + maxListings(p) + " listings. Take one back with /ah listings first.";
         if (no != null) {
             refuse(p, no);
             return false;

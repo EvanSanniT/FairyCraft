@@ -86,6 +86,7 @@ class GuidebookTest {
         code.put("land_step", number(LandRules.STEP_PRICE));
         code.put("tartaros_level", "" + TartarosRules.MIN_LEVEL);
         code.put("auction_listings", "" + AuctionRules.MAX_LISTINGS);
+        code.put("auction_top", "" + AuctionRules.TOP_LISTINGS);
         code.put("auction_hours", "" + AuctionRules.DURATION / AuctionRules.HOUR);
         code.put("request_days", "" + PlayerRequests.DAYS);
         code.put("saint_seats", "" + SaintRules.SEATS);

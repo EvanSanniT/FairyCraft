@@ -35,6 +35,12 @@ public final class ModRegistry {
     public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_PIECE);
 
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
+            DeferredRegister.create("arcaneguilds", Registries.MENU);
+    /** A city shopkeeper's trades. */
+    public static final dev.architectury.registry.registries.RegistrySupplier<net.minecraft.world.inventory.MenuType<com.arcaneguilds.land.TradeMenu>>
+            TRADE_MENU = MENUS.register("trades", () -> dev.architectury.registry.menu.MenuRegistry.ofExtended(com.arcaneguilds.land.TradeMenu::read));
+
     /** The quest landmarks that turn up in the wild. */
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> STRUCTURE_PLACEMENTS =
             DeferredRegister.create("arcaneguilds", Registries.STRUCTURE_PLACEMENT);
@@ -448,6 +454,7 @@ public final class ModRegistry {
         STRUCTURE_PIECES.register();
         STRUCTURE_PLACEMENTS.register();
         MOB_EFFECTS.register();
+        MENUS.register();
         TABS.register();
     }
 }
