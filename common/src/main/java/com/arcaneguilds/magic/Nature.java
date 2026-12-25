@@ -60,7 +60,7 @@ public final class Nature {
             Map.entry("sensory_link", of("You feel what hunts you: monsters that want you are marked.")),
             Map.entry("solid_script", of("You write yourself a light: you see in the dark under a roof.")),
             Map.entry("teleport", of("Ender pearls are ready again at once, and falls hurt half as much.", add(Attributes.FALL_DAMAGE_MULTIPLIER, -.5))),
-            Map.entry("titan", of("Too heavy to push, with a giant's stride.", add(Attributes.KNOCKBACK_RESISTANCE, .25), add(Attributes.STEP_HEIGHT, .5))));
+            Map.entry("titan", of("A giant's stride and arms: you step over blocks and reach further.", add(Attributes.STEP_HEIGHT, .5), add(Attributes.BLOCK_INTERACTION_RANGE, 1))));
 
     private static final ResourceLocation ID = ArcaneGuilds.id("nature");
     private static final List<Holder<Attribute>> USED = TRAITS.values().stream().flatMap(t -> t.gifts.stream()).map(Gift::attribute).distinct().toList();
