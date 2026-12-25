@@ -887,7 +887,7 @@ public final class QuestWorld {
                             if (blocks.state(i) == null) continue;
                             var s = level.getBlockState(blocks.pos(p, at, i));
                             if (sunken(level, p, s)) continue;                       // stays, untouched
-                            if (!wild && !natural(s) && !(fiore && (Mainland.earth(level, p, s) || Mainland.grown(level, p, s))) && ++built > BUILT) {
+                            if (!wild && !natural(s) && !(fiore && (Mainland.earth(level, p, s) || Mainland.grown(level, p, s))) && !yard(site.name(), p) && ++built > BUILT) {
                                 if (first != null && tries == 1 && (work == null || !work.once())) tell("Something is built where " + site.title() + " should go (" + BuiltInRegistries.BLOCK.getKey(s.getBlock()) + " at " + p.toShortString() + "), so it moves a little.");
                                 LOG.debug("{}, try {}: something is built there, {} at {}", site.name(), tries, s, p);
                                 phase = 0;
@@ -951,6 +951,7 @@ public final class QuestWorld {
                         var stand = new Stand(at, new int[]{at.getX() + b[0], at.getY() + b[1], at.getZ() + b[2],
                                 at.getX() + b[3], at.getY() + b[4], at.getZ() + b[5]});
                         data.stands.put(site.name(), stand);
+                        if (hub && site.name().equals(COUNCIL_HALL)) signpost(level, "Training", "Magic Council");
                         data.building = "";
                         data.setDirty();
                         site.places().forEach((id, q) -> {
@@ -994,7 +995,7 @@ public final class QuestWorld {
                 return first;
             }
             if (site.name().equals(COUNCIL_HALL))
-                throw new Stuck("Something is built on the hill in the northeast of the city, so " + site.title() + " isn't built.");
+                throw new Stuck("Something new is built round the old training yard near the city's plaza, so " + site.title() + " isn't built.");
             if (tries >= TRIES) {
                 tries++;
                 return null;
@@ -1300,6 +1301,7 @@ public final class QuestWorld {
                 if (level.getBlockState(p) != palette[cells[i]]) level.setBlock(p, palette[cells[i]], PLACE_FLAGS);
             }
             data.stands.remove(name);
+            if (hub && name.equals(COUNCIL_HALL)) signpost(level, "Magic Council", "Training");
             if (data.building.equals(name)) data.building = "";
             data.setDirty();
             chunks.relight();
@@ -1462,7 +1464,25 @@ public final class QuestWorld {
         return biome != null && biome.location().getNamespace().equals("arcaneguilds") ? Component.translatable(biome.location().toLanguageKey("biome")) : null;
     }
 
-    /** The only landmark inside the city: on its hill or nowhere. */
+    /** The walled training yard near the city's plaza, empty since the Training Grounds opened. The Council's hall takes its place (Evan, Dec 25 2026). */
+    private static boolean yard(String site, BlockPos p) {
+        return hub && site.equals(COUNCIL_HALL) && p.getX() >= 31 && p.getX() <= 81 && p.getZ() >= (Math.abs(p.getX() - 57) < 12 ? 26 : 32) && p.getZ() <= 79;
+    }
+
+    /** The welcome board on the plaza pointed to the yard. */
+    private static void signpost(ServerLevel level, String from, String to) {
+        for (var p : BlockPos.betweenClosed(-3, 64, -24, 3, 69, -18)) {
+            if (!(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) continue;
+            var text = sign.getFrontText();
+            for (int i = 0; i < 4; i++)
+                if (text.getMessage(i, false).getString().equals(from)) {
+                    sign.setText(text.setMessage(i, Component.literal(to).withStyle(text.getMessage(i, false).getStyle())), true);
+                    level.sendBlockUpdated(p, sign.getBlockState(), sign.getBlockState(), 3);
+                }
+        }
+    }
+
+    /** The only landmark inside the city: near its plaza or nowhere. */
     static final String COUNCIL_HALL = "council_hall";
     private static final Map<String, String> TITLES = new HashMap<>();
 

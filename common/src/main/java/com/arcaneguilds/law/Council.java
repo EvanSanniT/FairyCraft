@@ -148,7 +148,7 @@ public final class Council {
         d.register(Commands.literal("council").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (member(p)) GuildBoard.openCouncil(p);
-                    else p.sendSystemMessage(blue("You don't serve the Magic Council. Its hall crowns the hill in the northeast of the city. ").append(click("/join")));
+                    else p.sendSystemMessage(blue("You don't serve the Magic Council. Its hall is a street southeast of the plaza where everybody starts. ").append(click("/join")));
                     return 1;
                 })
                 .then(Commands.literal("join").executes(c -> say(c.getSource(), join(c.getSource().getPlayerOrException()))))
