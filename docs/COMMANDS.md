@@ -328,7 +328,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
-| `/parkour quit` | Leaves the Capital Parkour run you are on. |
+| `/parkour leave` | Leaves the Capital Parkour run you are on and takes you back beside its start. No time is recorded. (`/parkour quit` does the same.) |
 | `/parkour top` | The parkour leaderboard: this week's best times. |
 | `/rep` | Your reputation with each Edolas faction. |
 | `/wanted` | Your Wanted level with the Royal Army. |
