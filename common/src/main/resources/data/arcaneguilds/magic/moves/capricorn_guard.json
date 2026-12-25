@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "damage_reduction": 0.44,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:capricorn_guard",

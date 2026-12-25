@@ -612,7 +612,9 @@ public final class PlayerMenuScreen extends Screen {
             if (m != null && editForm.isEmpty() && formOf(m) != null && !quickDraw(m))
                 return name(m) + " only works in " + formOf(m) + ". Put it in that form's loadout.";
         }
-        if (others > com.arcaneguilds.magic.HolderItems.QUICK_DRAWS) return "Only one spell of another item fits on this bar.";
+        var item = others == 0 ? null : MagicKits.active().schools().get(state().getString("school")).arsenalEntry(editForm);
+        int draws = item == null ? others : com.arcaneguilds.magic.HolderItems.quickDrawRoom(MagicKits.active(), item);
+        if (others > draws) return com.arcaneguilds.magic.HolderItems.tooManyQuickDraws(draws);
         return sig > 1 ? "Only one signature move at a time." : null;
     }
 
@@ -763,7 +765,7 @@ public final class PlayerMenuScreen extends Screen {
         if (editing != null) {
             g.drawString(font, MenuLayout.fit(editingItem()
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
-                            + (itemsOnly() ? " swaps items). One spell of another item fits too."
+                            + (itemsOnly() ? " swaps items). Spells of other items fit too."
                                     : " swaps items). Spells of your other items call them for the cast.")
                     : "Casts while you are in " + editing
                             + " (" + ClientEvents.glyph(ClientEvents.EXIT) + " transforms or lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);

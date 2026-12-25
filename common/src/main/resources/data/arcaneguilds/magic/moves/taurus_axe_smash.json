@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "stun_ticks": 12,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:taurus_axe_smash",

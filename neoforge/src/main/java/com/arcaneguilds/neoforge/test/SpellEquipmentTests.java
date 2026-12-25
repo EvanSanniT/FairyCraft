@@ -115,22 +115,4 @@ public final class SpellEquipmentTests {
             finish(h, mage, spell);
         });
     }
-
-    @GameTest(template = "empty", batch = "spell-equipment", timeoutTicks = 140)
-    public static void legacyCelestialFocusMustBeInHandOrDrawn(GameTestHelper h) {
-        var mage = mage(h, School.CELESTIAL_SPIRIT);
-        var spell = move("open_gate_aquarius");
-        var data = Casting.state(mage);
-        SpellPlaytest.equipFocus(mage, spell);
-        ItemStack aquarius = mage.getMainHandItem().copy();
-        mage.getInventory().setItem(10, aquarius);
-        mage.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        SpellPlaytest.equipFocus(mage, move("open_gate_leo"));
-        Casting.input(mage, "start2");
-        h.runAfterDelay(spell.windupTicks() + 8, () -> {
-            h.assertTrue(data.readyAt(spell) == 0, "Aquarius in inventory and Leo in hand cannot open Aquarius's gate");
-            SpellPlaytest.cast(mage, spell);
-            finish(h, mage, spell);
-        });
-    }
 }

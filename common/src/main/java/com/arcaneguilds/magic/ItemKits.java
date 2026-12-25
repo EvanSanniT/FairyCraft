@@ -117,21 +117,22 @@ public final class ItemKits {
         if (d == null || d.school == null || item == null) return out;
         int room = LoadoutRules.slots(d);
         boolean linked = HolderItems.linked(catalog, d);
+        int draws = HolderItems.quickDrawRoom(catalog, item);
         var choices = choices(catalog, d, item);
         var saved = d.loadout().formSlots(item.id());
         for (String id : saved) {
             if (out.size() >= room) break;
             MoveDef m = catalog.move(id);
             if (m == null || !choices.contains(m) || out.contains(m)) continue;
-            if (linked && !belongsTo(m, item.id()) && HolderItems.quickDraws(out, item) >= HolderItems.QUICK_DRAWS) continue;
+            if (linked && !belongsTo(m, item.id()) && HolderItems.quickDraws(out, item) >= draws) continue;
             out.add(m);
         }
         if (linked) {
-            // Spells that opened since the bar was saved fill its empty places, then one quick draw.
+            // Spells that opened since the bar was saved fill its empty places, then quick draws.
             for (MoveDef m : choices) {
                 if (out.size() >= room) break;
                 if (!out.contains(m) && (belongsTo(m, item.id())
-                        || HolderItems.quickDraws(out, item) < HolderItems.QUICK_DRAWS)) out.add(m);
+                        || HolderItems.quickDraws(out, item) < draws)) out.add(m);
             }
         } else if (saved.isEmpty()) {
             for (MoveDef m : choices) {
@@ -156,13 +157,14 @@ public final class ItemKits {
         var choices = choices(catalog, d, item);
         var known = LoadoutRules.known(catalog, d);
         boolean linked = HolderItems.linked(catalog, d);
+        int draws = HolderItems.quickDrawRoom(catalog, item);
         Set<String> seen = new HashSet<>();
         int signatures = 0, quickDraws = 0;
         for (String id : ids) {
             MoveDef m = catalog.move(id);
             if (m == null || !known.contains(m)) return "You haven't learned that move.";
-            if (linked && !belongsTo(m, item.id()) && ++quickDraws > HolderItems.QUICK_DRAWS)
-                return "Only one spell of another item fits on this bar.";
+            if (linked && !belongsTo(m, item.id()) && ++quickDraws > draws)
+                return HolderItems.tooManyQuickDraws(draws);
             if (!choices.contains(m)) return isItemSpell(m)
                     ? linked ? "Carry that spell's item first." : "That spell belongs to another item."
                     : LoadoutRules.slotless(m) ? "Full transformations have their own key, not a slot."

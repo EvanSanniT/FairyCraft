@@ -21,7 +21,8 @@
     "duration_ticks": 20,
     "effects": "slowness:80:2",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:wool_bomb",

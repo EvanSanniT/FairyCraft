@@ -22,7 +22,8 @@
     "max_hits_per_target": 2,
     "reset_immunity": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:gemini_twin_strike",

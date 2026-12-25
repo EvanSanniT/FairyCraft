@@ -23,10 +23,12 @@
     "reset_immunity": true,
     "slow_ticks": 20,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
-    "drawn_key": "arcaneguilds:key_virgo",
-    "technique": "pull"
+    "technique": "pull",
+    "form_only": true,
+    "item": true,
+    "item_order": 3,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -37,5 +39,6 @@
   "damage_type": "magic",
   "source": {
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:key_virgo"
 }

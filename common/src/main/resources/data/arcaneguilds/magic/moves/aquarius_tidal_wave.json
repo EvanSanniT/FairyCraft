@@ -22,7 +22,8 @@
     "vertical_push": 0.3,
     "duration_ticks": 22,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:aquarius_tidal_wave",

@@ -22,7 +22,7 @@ class Step214RulesTest {
             TRINITY = "arcaneguilds:trinity_sword", STORM = "arcaneguilds:heavens_wheel_sword_storm",
             PHOTON = "arcaneguilds:photon_slicer", MOON = "arcaneguilds:black_wing_moon_flash",
             BLUMEN = "arcaneguilds:heavens_wheel_blumenblatt", LEO = "arcaneguilds:key_leo",
-            REGULUS = "arcaneguilds:regulus_impact", CIRCLE = "arcaneguilds:heavens_wheel_circle_sword",
+            CIRCLE = "arcaneguilds:heavens_wheel_circle_sword",
             PENTAGRAM = "arcaneguilds:heavens_wheel_pentagram_sword", KREUZ = "arcaneguilds:armor_heart_kreuz",
             HALBERD = "arcaneguilds:weapon_knight_halberd", CROSS = "arcaneguilds:heart_kreuz_cross_cut";
 
@@ -100,7 +100,7 @@ class Step214RulesTest {
         assertFalse(ArsenalRules.grant(c, fire, LEO), "Fire can't hold Leo's key");
         var celestial = mage(School.CELESTIAL_SPIRIT, 63);
         assertTrue(ArsenalRules.grant(c, celestial, LEO));
-        assertEquals(REGULUS, ItemKits.active(c, celestial, ItemKits.item(c, celestial, LEO)).getFirst().id());
+        assertEquals("arcaneguilds:open_gate_leo", ItemKits.active(c, celestial, ItemKits.item(c, celestial, LEO)).getFirst().id());
         assertNull(ItemKits.item(c, celestial, HW), "Not another magic's item");
     }
 }

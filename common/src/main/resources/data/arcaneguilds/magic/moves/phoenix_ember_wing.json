@@ -24,7 +24,8 @@
     "duration_ticks": 12,
     "burn_ticks": 30,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:phoenix_ember_wing",

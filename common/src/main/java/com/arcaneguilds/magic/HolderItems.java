@@ -22,8 +22,8 @@ import java.util.List;
  * <ul>
  * <li>A new mage starts with the school's start items and finds or buys the others.</li>
  * <li>They carry {@link #CARRY} items of their shelf. The item key draws the next one, with Shift the one before.</li>
- * <li>The bar holds spells of the item in hand, plus at most one spell of another carried item (it is drawn for the
- * cast). Empty hands cast nothing but the dodge.</li>
+ * <li>The bar holds spells of the item in hand, plus one spell of another carried item (it is drawn for the cast), or
+ * enough to fill the bar beside a small key with one or two spells. Empty hands cast nothing but the dodge.</li>
  * <li>An item opens with its first two spells. The others open as its weapon level grows, or early with a Spell Scroll
  * (a spell opened that way is kept in the loadout's learned moves).</li>
  * </ul>
@@ -35,8 +35,8 @@ public final class HolderItems {
     public static final int CARRY = 4;
     /** How long after a hit a fight still counts. */
     private static final int FIGHT_TICKS = 200;
-    /** Spells of other carried items that fit on the bar of the item in hand. */
-    public static final int QUICK_DRAWS = 1;
+    /** A bar has room for this many spells whatever the item holds: a small key leaves more room for quick draws. */
+    private static final int FULL_BAR = 4;
     /** Jewel paid instead of a quest's Spell Scroll when no spell is left to open. */
     public static final int SCROLL_WORTH = 10_000;
     /** Weapon level that opens an item's 1st, 2nd, 3rd... spell. */
@@ -124,6 +124,20 @@ public final class HolderItems {
         d.setCollection(d.collection().withCarried(LoadoutRules.place(now, Math.min(index, now.size()), entryId)
                 .stream().limit(CARRY).toList()));
         return true;
+    }
+
+    /** How many spells of other carried items fit beside {@code own} spells of the item in hand. */
+    public static int quickDrawRoom(int own) {
+        return Math.max(1, FULL_BAR - own);
+    }
+
+    public static String tooManyQuickDraws(int room) {
+        return "Only " + (room == 1 ? "one spell" : room + " spells") + " of another item fit" + (room == 1 ? "s" : "") + " on this bar.";
+    }
+
+    /** The same for {@code item}, by the spells it holds (not only the open ones, so opening one takes nothing away). */
+    public static int quickDrawRoom(KitCatalog catalog, ArsenalEntry item) {
+        return quickDrawRoom(ItemKits.spells(catalog, item).size());
     }
 
     /** Spells of items other than {@code item} among {@code moves}. */

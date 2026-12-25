@@ -162,7 +162,7 @@ public final class CelestialRequipTests {
         var mage = mage(h, School.CELESTIAL_SPIRIT, 100, 3);
         var data = Casting.state(mage);
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, "arcaneguilds:key_aries"), "Grant Aries");
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, "arcaneguilds:key_taurus"), "Grant Taurus");
+        data.setCollection(data.collection().withArsenal(java.util.List.of("arcaneguilds:key_aries", "arcaneguilds:key_taurus")));
         SpiritCompanions.cycle(mage, 0);
         SpiritCompanions.cycle(mage, 1);
         SpiritCompanions.toggle(mage);

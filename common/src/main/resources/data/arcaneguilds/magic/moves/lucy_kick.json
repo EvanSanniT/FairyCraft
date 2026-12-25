@@ -19,7 +19,11 @@
     "width": 0.7,
     "stop_offset": 1.2,
     "knockback": 0.6,
-    "duration_ticks": 10
+    "duration_ticks": 10,
+    "form_only": true,
+    "item": true,
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:lucy_kick",
@@ -28,13 +32,9 @@
   },
   "element": "physical",
   "damage_type": "physical",
-  "requires_item": [
-    "arcaneguilds:celestial_key_leo",
-    "arcaneguilds:celestial_key_aquarius"
-  ],
-  "inventory_focus": true,
   "source": {
     "character": "Lucy Heartfilia",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:key_taurus"
 }

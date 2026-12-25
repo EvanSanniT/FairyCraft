@@ -95,6 +95,8 @@ public class Step48Tests {
         h.assertTrue(Casting.state(p).bind(School.CELESTIAL_SPIRIT, 0), "Bind Celestial Spirit Magic");
         Progression.setPrestige(p, prestige);
         var d = PlayerStore.INSTANCE.magic(p);
+        // Only the asked keys on the ring, in this order: Taurus and Plue come with the magic.
+        d.setCollection(d.collection().withArsenal(java.util.List.of()));
         for (String k : keys)
             h.assertTrue(com.arcaneguilds.magic.ArsenalRules.grant(com.arcaneguilds.magic.MagicKits.active(), d, k),
                     "Grant " + k + ": " + com.arcaneguilds.magic.ArsenalRules.problem(com.arcaneguilds.magic.MagicKits.active(), d, k));

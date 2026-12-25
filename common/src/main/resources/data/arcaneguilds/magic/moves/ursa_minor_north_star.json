@@ -24,7 +24,8 @@
     "max_homing_ticks": 14,
     "per_tick_fx": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:ursa_minor_north_star",

@@ -7,7 +7,11 @@
     "scroll_chest": "common_chest",
     "type": "arcaneguilds:lane",
     "width": 1.6,
-    "technique": "unison"
+    "technique": "unison",
+    "form_only": true,
+    "item": true,
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -17,8 +21,6 @@
   "source": {
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true,
   "slot": 2,
   "cost": 5,
   "damage": 18,
@@ -32,5 +34,6 @@
   "range": 24,
   "radius": 1.6,
   "max_targets": 6,
-  "windup_ticks": 4
+  "windup_ticks": 4,
+  "form": "arcaneguilds:key_triangulum"
 }

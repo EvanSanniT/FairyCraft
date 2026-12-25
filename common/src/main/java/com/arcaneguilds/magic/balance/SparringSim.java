@@ -235,6 +235,12 @@ public final class SparringSim {
             var others = all.stream().filter(m -> !item.id().equals(m.form())
                     && (guarded ? isAreaOrControl(m) : isDefense(m) || isMovement(m))).toList();
             if (!others.isEmpty()) picked.add(others.get(rng.nextInt(others.size())));
+            // A small item leaves room for more quick draws: attacks fill the bar.
+            var attacks = all.stream().filter(m -> !item.id().equals(m.form()) && isAttack(m)).toList();
+            while (picked.size() < 4 && picked.size() < own.size() + com.arcaneguilds.magic.HolderItems.quickDrawRoom(own.size())) {
+                var m = attacks.get(rng.nextInt(attacks.size()));
+                if (!picked.contains(m)) picked.add(m);
+            }
             result.add(picked);
         }
         return result;

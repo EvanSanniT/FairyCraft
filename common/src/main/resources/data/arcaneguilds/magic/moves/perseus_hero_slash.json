@@ -20,7 +20,8 @@
     "width": 0.7,
     "stop_offset": 1.3,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:perseus_hero_slash",

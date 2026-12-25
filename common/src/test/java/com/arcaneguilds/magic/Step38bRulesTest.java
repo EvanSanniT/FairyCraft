@@ -55,6 +55,10 @@ class Step38bRulesTest {
      * Wheel Armor keeps all five of its own spells, and the elemental armours have three. */
     static int linkedSpells(ArsenalEntry entry) {
         String id = entry.id().substring(entry.id().indexOf(':') + 1);
+        if (id.startsWith("key_")) return switch (entry.rarity()) {   // gold keys four, silver keys two, four small ones one
+            case EPIC, LEGENDARY -> 4;
+            default -> List.of("key_delphinus", "key_lacerta", "key_tucana", "key_apus").contains(id) ? 1 : 2;
+        };
         return switch (entry.rarity()) {
             case COMMON -> 3;
             case UNCOMMON -> List.of("gun_alzack_revolvers", "gun_hunter_rifle", "card_squall", "card_rain").contains(id) ? 4 : 3;

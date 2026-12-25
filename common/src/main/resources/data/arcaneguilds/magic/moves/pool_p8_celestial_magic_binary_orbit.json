@@ -8,7 +8,11 @@
     "effects": "weakness:38:0",
     "scroll_chest": "common_chest",
     "type": "arcaneguilds:burst",
-    "technique": "orbit"
+    "technique": "orbit",
+    "form_only": true,
+    "item": true,
+    "item_order": 3,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -18,8 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true,
   "slot": 2,
   "cost": 5,
   "damage": 14,
@@ -32,5 +34,6 @@
   "role": "aoe",
   "range": 14,
   "radius": 3,
-  "max_targets": 5
+  "max_targets": 5,
+  "form": "arcaneguilds:key_gemini"
 }

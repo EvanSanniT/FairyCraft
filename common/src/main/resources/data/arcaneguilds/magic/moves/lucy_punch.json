@@ -16,7 +16,11 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 0.5
+    "width": 0.5,
+    "form_only": true,
+    "item": true,
+    "item_order": 3,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:lucy_punch",
@@ -28,5 +32,5 @@
     "character": "Lucy Heartfilia",
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo"
+  "form": "arcaneguilds:key_capricorn"
 }

@@ -30,7 +30,6 @@
   },
   "element": "physical",
   "damage_type": "magic",
-  "inventory_focus": true,
   "source": {
     "character": "Bisca Connell",
     "canon": false

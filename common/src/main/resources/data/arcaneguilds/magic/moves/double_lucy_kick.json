@@ -21,7 +21,11 @@
     "width": 0.3,
     "duration_ticks": 10,
     "max_hits_per_target": 3,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:double_lucy_kick",
@@ -33,5 +37,5 @@
     "character": "Lucy Heartfilia",
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo"
+  "form": "arcaneguilds:key_lepus"
 }

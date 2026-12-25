@@ -21,7 +21,11 @@
     "width": 0.6,
     "pin": true,
     "reset_immunity": true,
-    "slow_ticks": 20
+    "slow_ticks": 20,
+    "form_only": true,
+    "item": true,
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:fleuve_detoiles",
@@ -33,5 +37,5 @@
     "character": "Lucy Heartfilia",
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo"
+  "form": "arcaneguilds:key_pisces"
 }

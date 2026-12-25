@@ -22,7 +22,8 @@
     "self_effects": "regeneration:80:0",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.5
+    "damage_reduction": 0.5,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:plue_cheer",

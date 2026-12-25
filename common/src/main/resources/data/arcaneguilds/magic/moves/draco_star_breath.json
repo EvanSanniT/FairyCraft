@@ -21,7 +21,8 @@
     "pierce": true,
     "burn_ticks": 30,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:draco_star_breath",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Holder items (Evan, Dec 24 2026): in Holder magic every spell belongs to an item.
 
-`GUNS`, `CARDS` and `REQUIP` say which item holds which spell, in the order they open. `main()` patches the shipped JSON in place and is
+`GUNS`, `CARDS`, `REQUIP` and `KEYS` say which item holds which spell, in the order they open. `main()` patches the shipped JSON in place and is
 safe to run twice; `--table` prints the table for docs/magic/holder-items.md.
 """
 from __future__ import annotations
@@ -121,19 +121,88 @@ REQUIP = {
     "armor_armadura_fairy": ["armadura_fairy_glow_charge", "armadura_fairy_shield", "armadura_fairy_twin_swords",
                              "pool_p8_requip_banner_of_the_knight", "armadura_fairy_blade_rain"],
 }
+# Spells the mage casts with a key in hand. The spirit itself, when it walks beside the mage, keeps to its own moves.
+MAGES_OWN = {
+    "open_gate_taurus", "lucy_kick", "wool_shield", "pool_p8_celestial_magic_dawn_gate",
+    "pool_p8_celestial_magic_eclipse_glass", "pool_p8_celestial_magic_moonrise", "pool_b_spica_hole", "earth_wave",
+    "pool_p8_celestial_magic_star_chart", "pool_b_celestial_magic_astral_lifeline", "star_shot",
+    "pool_p8_celestial_magic_comet_tail", "pool_p8_celestial_magic_hunters_belt",
+    "pool_b_celestial_magic_guiding_thread", "fleuve_detoiles", "pool_p8_celestial_magic_tidal_star",
+    "open_gate_leo", "pool_b_lion_maiden", "open_gate_aquarius", "pool_b_aqua_metria",
+    "pool_p8_celestial_magic_binary_orbit", "urano_metria", "lucy_punch", "pool_b_celestial_magic_silver_parry",
+    "double_lucy_kick", "pool_p8_celestial_magic_last_light", "pool_p8_celestial_magic_homeward_star",
+    "pool_b_celestial_magic_gate_of_falling_starlight", "pool_b_celestial_magic_lantern_constellation",
+    "pool_p8_celestial_magic_evening_wish", "pool_p8_gottfried", "celestial_guard",
+}
+KEYS = {
+    # Start keys: the first gate Lucy opens in a fight, and Plue.
+    "key_taurus": ["open_gate_taurus", "lucy_kick", "taurus_axe_smash", "taurus_rampage"],
+    "key_canis_minor": ["plue_cheer", "plue_shiver"],
+    # Gold keys, four spells each
+    "key_aries": ["wool_bomb", "wool_shield", "wool_wall", "pool_p8_celestial_magic_dawn_gate"],
+    "key_cancer": ["cancer_scissor_cut", "pool_p8_celestial_magic_eclipse_glass", "cancer_hair_spin",
+                   "pool_p8_celestial_magic_moonrise"],
+    "key_virgo": ["virgo_chain_bind", "virgo_dig", "pool_b_spica_hole", "earth_wave"],
+    "key_libra": ["libra_gravity_change", "libra_balance", "pool_p8_celestial_magic_star_chart",
+                  "pool_b_celestial_magic_astral_lifeline"],
+    "key_scorpio": ["scorpio_sand_buster", "scorpio_tail_sting", "star_shot", "pool_p8_celestial_magic_comet_tail"],
+    "key_sagittarius": ["sagittarius_bullseye", "sagittarius_arrow_barrage", "pool_p8_celestial_magic_hunters_belt",
+                        "pool_b_celestial_magic_guiding_thread"],
+    "key_pisces": ["pisces_twin_fish", "fleuve_detoiles", "pisces_whirlpool", "pool_p8_celestial_magic_tidal_star"],
+    "key_leo": ["open_gate_leo", "lion_brilliance", "regulus_impact", "pool_b_lion_maiden"],
+    "key_aquarius": ["open_gate_aquarius", "aquarius_water_spiral", "aquarius_tidal_wave", "pool_b_aqua_metria"],
+    # Gemini turns into Lucy to cast Urano Metria with her, as in the show.
+    "key_gemini": ["gemini_twin_strike", "gemini_copy", "pool_p8_celestial_magic_binary_orbit", "urano_metria"],
+    "key_capricorn": ["capricorn_goat_kick", "capricorn_guard", "lucy_punch", "pool_b_celestial_magic_silver_parry"],
+    # Silver keys, two spells each; four small ones have one and leave more room for quick draws.
+    "key_lyra": ["lyra_lullaby", "lyra_song"],
+    "key_horologium": ["horologium_chime", "horologium_shelter"],
+    "key_crux": ["crux_southern_cross", "crux_search"],
+    "key_pyxis": ["pyxis_compass", "pyxis_needle"],
+    "key_caelum": ["caelum_beam", "caelum_blade"],
+    "key_ophiuchus": ["ophiuchus_snake_strike", "ophiuchus_coil"],
+    "key_corvus": ["corvus_feather_storm", "corvus_dark_wing"],
+    "key_cygnus": ["cygnus_swan_wing", "cygnus_feather_shield"],
+    "key_draco": ["draco_star_breath", "draco_scale_guard"],
+    "key_pegasus": ["pegasus_sky_gallop", "pegasus_gust_hoof"],
+    "key_orion": ["orion_hunters_spear", "orion_belt_volley"],
+    "key_perseus": ["perseus_hero_slash", "perseus_mirror_shield"],
+    "key_cassiopeia": ["cassiopeia_starlight_rain", "cassiopeia_crown_aura"],
+    "key_andromeda": ["andromeda_star_chains", "andromeda_nebula_ward"],
+    "key_phoenix": ["phoenix_ember_wing", "phoenix_ash_mend"],
+    "key_ursa_minor": ["ursa_minor_north_star", "ursa_minor_cub_charge"],
+    "key_hydra": ["hydra_fang_snap", "hydra_venom_spray"],
+    "key_lepus": ["lepus_swift_hop", "double_lucy_kick"],
+    "key_columba": ["pool_p8_celestial_magic_last_light", "columba_gentle_ward"],
+    "key_grus": ["grus_wing_slice", "pool_p8_celestial_magic_homeward_star"],
+    "key_sculptor": ["pool_b_celestial_magic_gate_of_falling_starlight", "sculptor_stone_guard"],
+    "key_fornax": ["fornax_hearth_spark", "pool_b_celestial_magic_lantern_constellation"],
+    "key_sagitta": ["sagitta_star_arrow", "pool_p8_celestial_magic_evening_wish"],
+    "key_triangulum": ["triangulum_prism_beam", "pool_p8_gottfried"],
+    "key_norma": ["norma_true_line", "celestial_guard"],
+    "key_delphinus": ["delphinus_wave_leap"],
+    "key_lacerta": ["lacerta_quick_dart"],
+    "key_tucana": ["tucana_beak_strike"],
+    "key_apus": ["apus_breeze_spin"],
+}
 SCHOOLS = {
     "guns_magic": (GUNS, ["gun_iron_pistol", "gun_brass_revolver"]),
     "card_magic": (CARDS, ["card_ember", "card_spark"]),
     "sword_magic": (REQUIP, ["armor_heart_kreuz", "weapon_knight_halberd"]),
+    "celestial_spirit": (KEYS, ["key_taurus", "key_canis_minor"]),
 }
 
 
-# Requip's old starters sit on the armour they are named after, so the start gear has starters of its own.
-STARTERS = {"sword_magic": ["heart_kreuz_cross_cut", "knight_halberd_cleave"]}
+# Old starters sit on the armour or key they are named after, so the start gear has starters of its own.
+STARTERS = {
+    "sword_magic": ["heart_kreuz_cross_cut", "knight_halberd_cleave"],
+    "celestial_spirit": ["lucy_kick", "open_gate_taurus"],
+}
 
 # As first spells they follow the starter rules: a quick single hit, then a quick one for crowds.
 STARTER_STATS = {
     "heart_kreuz_cross_cut": {"slot": 1, "cost": 9, "cooldown_ticks": 20, "damage": 13, "windup_ticks": 7, "max_targets": 1, "pierce": False},
+    "open_gate_taurus": {"cost": 10, "radius": 1.2},
     "knight_halberd_cleave": {"cost": 10, "cooldown_ticks": 20, "damage": 11},
 }
 
@@ -151,9 +220,10 @@ def link(name: str, item: str, order: int) -> None:
     path = DATA / "moves" / f"{name}.json"
     move = load(path)
     move.pop("requires_item", None)
+    move.pop("inventory_focus", None)
     move["form"] = NS + item
     behavior = move["behavior"]
-    for key in ("ladder_rank", "ladder_prestige", "ladder_extra"):
+    for key in ("ladder_rank", "ladder_prestige", "ladder_extra", "drawn_key"):
         behavior.pop(key, None)
     behavior.update(form_only=True, item=True, item_order=order)
     for key, value in STARTER_STATS.get(name, {}).items():
@@ -170,6 +240,14 @@ def table(items: dict[str, list[str]], school: dict) -> str:
     return "\n".join(rows)
 
 
+def mark_mages_own() -> None:
+    for name in MAGES_OWN:
+        path = DATA / "moves" / f"{name}.json"
+        move = load(path)
+        move["behavior"]["mages_own"] = True
+        save(path, move)
+
+
 def main() -> None:
     for school_id, (items, start) in SCHOOLS.items():
         path = DATA / "schools" / f"{school_id}.json"
@@ -180,9 +258,14 @@ def main() -> None:
         for item, spells in items.items():
             for order, name in enumerate(spells, 1):
                 link(name, item, order)
+        if items is KEYS:
+            mark_mages_own()
         school["start_items"] = [NS + s for s in start]
         starters = [NS + s for s in STARTERS.get(school_id, [])]
-        if starters:
+        if starters and school["starter_moves"] != starters:
+            # A starter that came from the pool trades places with an old one, so nothing is listed twice or lost.
+            old = [m for m in school["starter_moves"]]
+            school["pool_moves"] = [old.pop(0) if m in starters else m for m in school["pool_moves"]]
             school["starter_moves"] = starters
         school.pop("grows", None)   # a spell opens with its item now, not from another spell
         save(path, school)
