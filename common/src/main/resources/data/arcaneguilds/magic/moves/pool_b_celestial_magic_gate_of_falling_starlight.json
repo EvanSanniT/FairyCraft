@@ -23,7 +23,8 @@
     "scroll_quest": "daybreak/the_dukes_guard",
     "form_only": true,
     "item": true,
-    "item_order": 1
+    "item_order": 1,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",

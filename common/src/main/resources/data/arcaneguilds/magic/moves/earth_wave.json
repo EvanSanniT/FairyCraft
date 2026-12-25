@@ -21,7 +21,8 @@
     "fx_height": 7.0,
     "form_only": true,
     "item": true,
-    "item_order": 4
+    "item_order": 4,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:earth_wave",

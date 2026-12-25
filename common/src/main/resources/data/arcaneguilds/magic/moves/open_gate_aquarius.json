@@ -23,7 +23,8 @@
     "duration_ticks": 22,
     "form_only": true,
     "item": true,
-    "item_order": 1
+    "item_order": 1,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:open_gate_aquarius",

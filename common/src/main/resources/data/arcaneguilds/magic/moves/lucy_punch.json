@@ -19,7 +19,8 @@
     "width": 0.5,
     "form_only": true,
     "item": true,
-    "item_order": 3
+    "item_order": 3,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:lucy_punch",

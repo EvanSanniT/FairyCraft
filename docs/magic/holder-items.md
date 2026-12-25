@@ -1,6 +1,6 @@
 # Holder items
 
-In Holder magic every spell belongs to an item (Evan, Dec 24 2026). Guns Magic, Card Magic and Requip work this way. A school joins when its file has `start_items`; the rules are in `HolderItems` and `ItemKits`.
+In Holder magic every spell belongs to an item (Evan, Dec 24 2026). Guns Magic, Card Magic, Requip and Celestial Spirit work this way. A school joins when its file has `start_items`; the rules are in `HolderItems` and `ItemKits`.
 
 ## How it plays
 
@@ -11,6 +11,7 @@ Written for guns; cards and Requip armour follow the same rules.
 - The bar is the spells of the gun in hand plus one quick draw, a spell of another carried gun. Empty hands have only the dodges.
 - A gun opens with two spells. The third, fourth and fifth open at weapon levels 2, 3 and 4. Hits with the gun and casts of its spells both raise it. A Spell Scroll opens the next spell at once, and pays 10,000 Jewel when none is left.
 - Card mages start with the Ember and Spark Cards. Requip mages start with Heart Kreuz Armor and Knight's Halberd; Moon Flash and Blumenblatt now belong to Black Wing Armor and Heaven's Wheel Armor.
+- Celestial mages start with Taurus and Plue (Canis Minor). Gold keys have four spells, silver keys two, and four small silver keys one. A key with fewer than three spells leaves its empty places for more quick draws (`HolderItems.quickDrawRoom`), so a small key never means an empty bar. Gold keys are never sold: they come from story, rare and S-rank quests (`ItemFinds.goldKey`).
 - New items join the four on their own while there is room. The two starting items have shelf room of their own, so a new mage can still collect three more.
 
 ## Where guns come from

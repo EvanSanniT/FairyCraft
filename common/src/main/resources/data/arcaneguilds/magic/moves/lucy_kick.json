@@ -22,7 +22,8 @@
     "duration_ticks": 10,
     "form_only": true,
     "item": true,
-    "item_order": 2
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:lucy_kick",

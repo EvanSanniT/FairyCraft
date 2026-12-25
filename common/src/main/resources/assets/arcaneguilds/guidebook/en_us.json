@@ -705,11 +705,11 @@
         {
           "title": "Magic that lives on items",
           "lines": [
-            "In Guns Magic, Card Magic and Requip every spell belongs to a gun, a card or an armour. You start with two, and the one you hold or wear decides what you can cast.",
+            "In Guns Magic, Card Magic, Requip and Celestial Spirit every spell belongs to a gun, a card, an armour or a key. You start with two, and the one in use decides what you can cast.",
             "- Pick up to {fact:carry_items} to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
-            "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry.",
+            "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry. A small silver key has fewer spells and leaves room for more quick draws.",
             "- A new item opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",
-            "- Kagura's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests.",
+            "- Kagura's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests. Gold Zodiac keys come only from story, rare and S-rank quests.",
             "- A scroll with nothing left to open pays {fact:scroll_worth} Jewels."
           ]
         },

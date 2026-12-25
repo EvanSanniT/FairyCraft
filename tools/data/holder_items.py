@@ -121,6 +121,19 @@ REQUIP = {
     "armor_armadura_fairy": ["armadura_fairy_glow_charge", "armadura_fairy_shield", "armadura_fairy_twin_swords",
                              "pool_p8_requip_banner_of_the_knight", "armadura_fairy_blade_rain"],
 }
+# Spells the mage casts with a key in hand. The spirit itself, when it walks beside the mage, keeps to its own moves.
+MAGES_OWN = {
+    "open_gate_taurus", "lucy_kick", "wool_shield", "pool_p8_celestial_magic_dawn_gate",
+    "pool_p8_celestial_magic_eclipse_glass", "pool_p8_celestial_magic_moonrise", "pool_b_spica_hole", "earth_wave",
+    "pool_p8_celestial_magic_star_chart", "pool_b_celestial_magic_astral_lifeline", "star_shot",
+    "pool_p8_celestial_magic_comet_tail", "pool_p8_celestial_magic_hunters_belt",
+    "pool_b_celestial_magic_guiding_thread", "fleuve_detoiles", "pool_p8_celestial_magic_tidal_star",
+    "open_gate_leo", "pool_b_lion_maiden", "open_gate_aquarius", "pool_b_aqua_metria",
+    "pool_p8_celestial_magic_binary_orbit", "urano_metria", "lucy_punch", "pool_b_celestial_magic_silver_parry",
+    "double_lucy_kick", "pool_p8_celestial_magic_last_light", "pool_p8_celestial_magic_homeward_star",
+    "pool_b_celestial_magic_gate_of_falling_starlight", "pool_b_celestial_magic_lantern_constellation",
+    "pool_p8_celestial_magic_evening_wish", "pool_p8_gottfried", "celestial_guard",
+}
 KEYS = {
     # Start keys: the first gate Lucy opens in a fight, and Plue.
     "key_taurus": ["open_gate_taurus", "lucy_kick", "taurus_axe_smash", "taurus_rampage"],
@@ -227,6 +240,14 @@ def table(items: dict[str, list[str]], school: dict) -> str:
     return "\n".join(rows)
 
 
+def mark_mages_own() -> None:
+    for name in MAGES_OWN:
+        path = DATA / "moves" / f"{name}.json"
+        move = load(path)
+        move["behavior"]["mages_own"] = True
+        save(path, move)
+
+
 def main() -> None:
     for school_id, (items, start) in SCHOOLS.items():
         path = DATA / "schools" / f"{school_id}.json"
@@ -237,6 +258,8 @@ def main() -> None:
         for item, spells in items.items():
             for order, name in enumerate(spells, 1):
                 link(name, item, order)
+        if items is KEYS:
+            mark_mages_own()
         school["start_items"] = [NS + s for s in start]
         starters = [NS + s for s in STARTERS.get(school_id, [])]
         if starters and school["starter_moves"] != starters:

@@ -20,7 +20,7 @@ public final class SchoolMenu {
     public static Arsenal arsenal(School s) {
         return switch (s) {
             case CELESTIAL_SPIRIT -> new Arsenal("Key Ring", "Silver keys first, then the twelve gold Zodiac keys.",
-                    "A spirit to summon for each key, and its Star Dress at Prestige III.", "2.8");
+                    "Each key has its own spells and spirit: carry four.", "2.8");
             case SWORD_MAGIC -> new Arsenal("Armory", "Weapons and armour, Common to Legendary.",
                     "Each armour and weapon has its own spells: carry four.", "2.8");
             case BEAST, ANIMAL_SOUL, DEMON -> new Arsenal("Soul Collection", "Souls of the creatures you defeat.",

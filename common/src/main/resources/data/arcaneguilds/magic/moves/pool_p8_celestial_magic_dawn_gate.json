@@ -12,7 +12,8 @@
     "technique": "dawn",
     "form_only": true,
     "item": true,
-    "item_order": 4
+    "item_order": 4,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",

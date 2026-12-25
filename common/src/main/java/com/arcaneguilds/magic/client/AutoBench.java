@@ -239,6 +239,8 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.CARD_MAGIC, "card"},
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.CARD_MAGIC, "card"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.CELESTIAL_SPIRIT, "key"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.CELESTIAL_SPIRIT, "key"},
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.SWORD_MAGIC, "requip"},
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.SWORD_MAGIC, "requip"},
         {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "gear:2"},
@@ -2611,6 +2613,8 @@ final class AutoBench {
                     "arcaneguilds:gun_oak_musket", "arcaneguilds:gun_starfall_rifle"),
             "card", java.util.List.of("arcaneguilds:card_the_lovers", "arcaneguilds:card_fountain",
                     "arcaneguilds:card_breeze", "arcaneguilds:card_the_world"),
+            "key", java.util.List.of("arcaneguilds:key_sagittarius", "arcaneguilds:key_lyra",
+                    "arcaneguilds:key_delphinus", "arcaneguilds:key_aquarius"),
             "requip", java.util.List.of("arcaneguilds:armor_heavens_wheel", "arcaneguilds:armor_black_wing",
                     "arcaneguilds:armor_seduction", "arcaneguilds:armor_nakagami"));
 

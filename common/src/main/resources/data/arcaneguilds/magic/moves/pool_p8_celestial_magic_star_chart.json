@@ -11,7 +11,8 @@
     "technique": "chart",
     "form_only": true,
     "item": true,
-    "item_order": 3
+    "item_order": 3,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",

@@ -20,7 +20,8 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1",
     "form_only": true,
     "item": true,
-    "item_order": 2
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:celestial_guard",
