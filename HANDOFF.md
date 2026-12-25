@@ -13,7 +13,7 @@ chest, they sell the real magic items, and the `/ah` problems from the shops rev
 - `/ah`: Buy is off the listing slots, closed in fights and to staff test characters, 10 to 20 listings by mage rank.
 
 ## Next
-- Brad and Evan decide on the price draft. No pull request until Brad says so.
+- Brad approved the price draft on Dec 25. Evan has not seen it yet, and nothing from it goes in the game before Evan answers. No pull request until Brad says so.
 - Draft prices for goods that have none: `docs/land/shop-prices-draft.md`.
 - Delete this file in the last commit before the merge.
 

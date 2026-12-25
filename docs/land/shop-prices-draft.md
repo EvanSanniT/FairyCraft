@@ -1,5 +1,7 @@
 # Shop prices: draft for Brad and Evan
 
+**Brad approved this draft on Dec 25 2026. It is waiting for Evan.**
+
 Nothing in this file is in the game yet. It lists goods that have no price, and prices from before quests paid more.
 One quest pays 20,000 to 50,000 J, so call it 35,000.
 
