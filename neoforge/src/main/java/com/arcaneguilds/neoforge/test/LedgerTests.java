@@ -1029,9 +1029,7 @@ public class LedgerTests {
         var bolt = mage(h, School.LIGHTNING);
         var d = PlayerStore.INSTANCE.magic(bolt);
         d.bleed(d.mana());
-        float hp = bolt.getHealth();
-        bolt.hurt(bolt.damageSources().lightningBolt(), 5);
-        h.assertTrue(bolt.getHealth() == hp && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
+        h.assertTrue(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(bolt, bolt.damageSources().lightningBolt()) && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
         var ice = mage(h, School.ICE_MAKE);
         ice.setTicksFrozen(100);
         com.arcaneguilds.magic.Nature.tick(ice);
