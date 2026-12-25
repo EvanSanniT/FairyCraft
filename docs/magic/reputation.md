@@ -41,7 +41,7 @@ Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRu
 ## The Magic Council
 There is one, and players rise in it (Evan). Its page of missions is [below](#council-missions).
 - `/join`, or talk to the clerk in its hall: no guild (see [one side only](#one-side-only)), level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
-- Trust from missions (3 to 6, 2 more without a mistake) and arrests (4 to 12) makes a Recruit into a Rune Knight (15), a Captain (60) and a Council Member (160). The rank shows over the head, in chat and in the player list.
+- Trust from missions (3 to 6, 10 for an S-rank one, 2 more without a mistake) and arrests (4 to 12) makes a Recruit into a Rune Knight (15), a Captain (60) and a Council Member (160). The rank shows over the head, in chat and in the player list.
 - Officers keep 75% of the bounty on whoever they bring in, others 50%, and hear when somebody gets their first star.
 - **The hall** stands a street southeast of the plaza where everybody starts, on the old walled PvP yard (Evan: very close to spawn, and not in front of Fairy Tail). It is the only landmark in the city, 51 x 54 blocks and 73 high. Below is the great hall with the clerk's desk, the archive in the east wing, and the Rune Knights' quarters and cells in the west wing. Stairs in both wings lead to the terrace on the roof and into the rotunda: the assembly, rings of seats under a copper dome with nine seats for the Council. Two bell towers and two round towers stand at the corners. Lights nobody sees keep it bright, so no monster appears in it. `/fc quest setup` builds it in place of the yard and changes the welcome board on the plaza; `/fc quest setup undo council_hall` brings the yard back. On other maps only the clerk is missing: `/join` works everywhere.
 
@@ -57,7 +57,14 @@ Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept`
 - What was broken or taken stays so. Code: `guild/Wars` (saved per world), `guild/WarRules` (numbers).
 
 ## Council missions
-Eighteen stories for four ranks (`CouncilMissions`), two of each rank up at a time, new ones every 90 minutes, each in ten strengths. Pay 20,000 to 50,000 J, by strength, length and rank. They are made of scenes (`QuestScenes`) that stand wherever the officer is in the wild, never in the city or on somebody's land, belong to them and their party, build nothing and go away with them:
+They work like the guilds' requests (Evan, Dec 25 2026) and never run out. `CouncilDeeds` draws who asks, who did it, the relic, the gang, the place and what goes wrong for sixteen kinds of mission; one in four is one of eighteen written stories from `CouncilMissions`.
+
+- Two of each rank are up at a time in every strength, each replaced every 90 minutes at a random minute. An officer sees those of their rank and below, in their own strength, one easier and one harder: 6 for a Recruit, up to 24 for a Council Member. Chat tells of new ones in their own strength.
+- One in 14 is a **rare mission**: 60% more pay and a better satchel.
+- **S-rank missions** go up with the S-rank quests about once an hour and stay for half an hour, for S-Class officers of any rank, three stories for each prestige. They earn the most trust (10, or 12 without a mistake).
+- Pay 20,000 to 50,000 J, by strength, length and rank.
+
+They are made of scenes (`QuestScenes`) that stand wherever the officer is in the wild, never in the city or on somebody's land, belong to them and their party, build nothing and go away with them:
 
 | Scene | What you do | What goes wrong |
 | --- | --- | --- |

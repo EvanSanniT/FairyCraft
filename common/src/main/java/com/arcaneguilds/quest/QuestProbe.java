@@ -57,7 +57,7 @@ public final class QuestProbe {
     }
 
     private static Quest scene(net.minecraft.server.level.ServerPlayer p, String kind, int from, int to) {
-        for (long back = 0; back < 8; back++) for (int slot = from; slot < to; slot += QuestGen.BANDS.length) {
+        for (long back = 0; back < 24; back++) for (int slot = from; slot < to; slot += QuestGen.BANDS.length) {
             var q = QuestCatalog.active().quest(QuestGen.CHAPTER + "/" + QuestGen.id(slot, QuestGen.current(slot, QuestGen.now()) - back));
             for (int i = 0; i < q.tasks().size(); i++) {
                 if (q.tasks().get(i).type() != QuestCatalog.TaskType.SCENE || !q.tasks().get(i).target().equals(kind)) continue;

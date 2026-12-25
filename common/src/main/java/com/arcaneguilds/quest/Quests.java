@@ -845,8 +845,11 @@ public final class Quests {
             changed(p);
             var guild = guilds.of(p.getUUID());
             var officer = com.arcaneguilds.law.Council.rank(p);
-            if (officer != null) for (var q : fresh) if (CouncilMissions.shown(q.id(), officer.ordinal(), rating(p)))
-                p.sendSystemMessage(com.arcaneguilds.law.Council.blue("[Magic Council] New mission: " + q.title().substring(q.title().indexOf(": ") + 2) + ". /council"));
+            if (officer != null) for (var q : fresh) if (CouncilMissions.news(q.id(), officer.ordinal(), rating(p))) {
+                boolean s = QuestGen.sRank(q.id()) >= 0;
+                p.sendSystemMessage(com.arcaneguilds.law.Council.blue("[Magic Council] " + (s ? "An S-rank mission" : QuestGen.rare(q.id()) ? "A rare mission" : "New mission") + ": " + q.title().substring(q.title().indexOf(": ") + 2)
+                        + (s ? ". It comes down in " + QuestGen.S_UP + " minutes. /council" : ". /council")));
+            }
             for (var q : fresh) if ((QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0)
                     && (guild != null && guild.dark ? com.arcaneguilds.law.Dark.offered(p, q.id()) : QuestGen.shown(q.id(), rating(p))))
                 p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));

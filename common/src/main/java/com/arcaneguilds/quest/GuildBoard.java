@@ -128,13 +128,15 @@ public final class GuildBoard {
         var catalog = QuestCatalog.active();
         var log = Quests.log(p);
         var c = catalog.chapter(QuestGen.CHAPTER);
+        var told = new java.util.HashSet<String>();                             // the same story isn't up in two strengths
         if (rank != null && c != null) for (var q : catalog.quests(c, log)) {
             int tier = CouncilMissions.tier(q.id());
             if (tier < 0) continue;
             boolean active = log.getCompound("active").contains(q.id()), done = Quests.isDone(log, catalog, q);
             if (!active && (!CouncilMissions.shown(q.id(), rank.ordinal(), Quests.rating(p)) || !done && !Quests.available(log, catalog, q))) continue;
+            if (!told.add(q.title()) && !active) continue;
             var n = pinned(catalog, log, c, q, null, done ? DONE : active ? TAKEN : FREE);
-            n.putString("rank", CouncilRules.Rank.values()[tier].title);
+            n.putString("rank", tier == CouncilMissions.SRANK ? "S-Class officer" : CouncilRules.Rank.values()[tier].title);
             n.putString("reward", n.getString("reward") + ", Trust " + CouncilRules.mission(tier, false) + " to " + CouncilRules.mission(tier, true));
             notes.add(n);
         }

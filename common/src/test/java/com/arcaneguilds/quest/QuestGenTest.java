@@ -115,7 +115,7 @@ class QuestGenTest {
             if (on) up++;
             if (QuestGen.posted(QuestGen.SLOTS, QuestGen.current(QuestGen.SLOTS, m)) == m) posted++;
             if (c == null) continue;
-            var s = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) >= 0 && DarkJobs.tier(q.id()) < 0).toList();
+            var s = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) >= 0 && DarkJobs.tier(q.id()) < 0 && CouncilMissions.tier(q.id()) < 0).toList();
             assertEquals(on ? QuestGen.S_SLOTS : 0, s.size(), "one for every tier while they are up");
             assertTrue(!on || QuestGen.state(m) != QuestGen.state(m + QuestGen.S_UP), "the board changes when they come down");
         }

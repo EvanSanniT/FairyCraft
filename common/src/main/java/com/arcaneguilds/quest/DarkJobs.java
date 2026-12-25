@@ -175,7 +175,7 @@ public final class DarkJobs {
     /** Fills in one job; {@link QuestGen} adds its id. A rare one pays better and hides a better satchel. */
     static JsonObject request(Random r, int place, long count, boolean rare) {
         int tier = tierOf(place);
-        if (tier == SRANK) return great(r, place - PLACES, count);
+        if (tier == SRANK) return SceneWork.great(GREAT.get(SRankQuests.tierOf(place - PLACES)), "S-RANK JOB. ", r, place - PLACES, count);
         boolean back = tier == REDEMPTION;
         // one in four is a written story, the others are made up from scratch and never end
         if (!back && r.nextInt(4) > 0) return paper(DarkDeeds.make(r, tier), r, place, rare);
@@ -194,15 +194,5 @@ public final class DarkJobs {
         boolean back = tier == REDEMPTION;
         return SceneWork.request(tale, (rare ? "RARE JOB. " : "") + MARKS.get(tier), r, CouncilMissions.band(place),
                 tier >= 2 ? 3 : 2, back ? 1 : rare ? 1.6 : 1.2 + .1 * tier, back ? "" : SATCHELS.get(tier + (rare ? 1 : 0)));
-    }
-
-    /** An S-rank job: {@code at} is its place among the S-rank quests, with their ratings and rewards. */
-    private static JsonObject great(Random r, int at, long count) {
-        var tales = GREAT.get(SRankQuests.tierOf(at));
-        int rating = SRankQuests.rating(at);
-        var q = SceneWork.request(tales.get(Math.floorMod(count, tales.size())), "S-RANK JOB. ", r, CouncilMissions.bandFor(rating), 3, 1, "");
-        q.addProperty("rating", rating);
-        q.add("rewards", SRankQuests.rewards(at));
-        return q;
     }
 }

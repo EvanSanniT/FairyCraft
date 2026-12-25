@@ -34,9 +34,9 @@ public final class CouncilRules {
         return out;
     }
 
-    /** Trust for a mission of a rank: more for one without a hitch. */
+    /** Trust for a mission of a rank: more for one without a hitch, and most for an S-rank one. */
     public static int mission(int tier, boolean clean) {
-        return 3 + tier + (clean ? 2 : 0);
+        return (tier > Rank.MEMBER.ordinal() ? 10 : 3 + tier) + (clean ? 2 : 0);
     }
 
     /** Trust for bringing in somebody with this many stars. */

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /** The steps of a Council mission ({@link CouncilMissions}) or a dark guild's job ({@link DarkJobs}) while it is put together. */
@@ -172,6 +173,15 @@ final class SceneWork {
         rewards.addProperty("jewel", (int) Math.min(QuestRating.PAY_MAX, Math.round(QuestPay.jewel(rating, QuestPay.effort(effort, 1)) * extra / 500) * 500));
         if (!satchel.isEmpty()) rewards.addProperty("item_satchel", satchel);
         q.add("rewards", rewards);
+        return q;
+    }
+
+    /** An S-rank one of these stories: {@code at} is its place among the S-rank quests, with their ratings and rewards. */
+    static JsonObject great(List<Tale> tales, String mark, Random r, int at, long count) {
+        int rating = SRankQuests.rating(at);
+        var q = request(tales.get(Math.floorMod(count, tales.size())), mark, r, CouncilMissions.bandFor(rating), 3, 1, "");
+        q.addProperty("rating", rating);
+        q.add("rewards", SRankQuests.rewards(at));
         return q;
     }
 }

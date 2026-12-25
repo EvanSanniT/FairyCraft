@@ -11,53 +11,98 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CouncilMissionsTest {
+    private static void playable(com.google.gson.JsonObject q) {
+        boolean special = false;
+        for (var e : q.getAsJsonArray("tasks")) {
+            var t = e.getAsJsonObject();
+            if (TaskType.of(t.get("type").getAsString()) != TaskType.SCENE) continue;
+            special = true;
+            assertTrue(QuestScenes.KINDS.contains(t.get("target").getAsString()), t.toString());
+        }
+        assertTrue(special || q.getAsJsonArray("tasks").size() > 2, "more than one plain fight: " + q);
+        int jewel = q.getAsJsonObject("rewards").get("jewel").getAsInt();
+        assertTrue(jewel >= QuestRating.PAY_MIN && jewel <= QuestRating.PAY_MAX, "pays " + jewel);
+    }
+
     @Test
-    void everyMissionOfEveryRankAndStrengthCanBePlayed() {
+    void everyWrittenMissionOfEveryRankAndStrengthCanBePlayed() {
         assertEquals(CouncilMissions.TIERS, Rank.values().length, "every rank has missions");
         for (int place = 0; place < CouncilMissions.PLACES; place++) {
             var seen = new HashSet<String>();
-            int stories = CouncilMissions.stories(CouncilMissions.tierOf(place));
+            int tier = CouncilMissions.tierOf(place), stories = CouncilMissions.stories(tier);
             for (int n = 0; n < stories; n++) {
-                var q = CouncilMissions.request(new Random(n), place, n);
+                var q = CouncilMissions.paper(CouncilMissions.story(tier, n), new Random(n), place, n % 2 == 0);
                 seen.add(q.get("title").getAsString());
-                boolean special = false;
-                for (var e : q.getAsJsonArray("tasks")) {
-                    var t = e.getAsJsonObject();
-                    if (TaskType.of(t.get("type").getAsString()) != TaskType.SCENE) continue;
-                    special = true;
-                    assertTrue(QuestScenes.KINDS.contains(t.get("target").getAsString()), t.toString());
-                }
-                assertTrue(special || q.getAsJsonArray("tasks").size() > 2, "more than one plain fight: " + q);
-                int jewel = q.getAsJsonObject("rewards").get("jewel").getAsInt();
-                assertTrue(jewel >= QuestRating.PAY_MIN && jewel <= QuestRating.PAY_MAX, "pays " + jewel);
+                playable(q);
             }
             assertEquals(stories, seen.size(), "each story gets its turn");
         }
     }
 
+    /** As endless as the boards of the guilds (Evan, Dec 25 2026), with a rare one now and then. */
+    @Test
+    void theyNeverRunOut() {
+        for (int tier = 0; tier < CouncilMissions.TIERS; tier++) {
+            var tales = new HashSet<String>();
+            var titles = new HashSet<String>();
+            int rare = 0, first = tier * CouncilMissions.EACH * QuestGen.BANDS.length;
+            for (int n = 0; n < 3000; n++) {
+                boolean special = QuestGen.rare(QuestGen.COUNCIL + first + n % 10, n);
+                if (special) rare++;
+                var q = CouncilMissions.request(new Random(n * 7919L), first + n % 10, n, special);
+                playable(q);
+                assertEquals(special, q.get("summary").getAsString().startsWith("RARE MISSION"));
+                tales.add(q.get("summary").getAsString());
+                titles.add(q.get("title").getAsString());
+            }
+            assertTrue(tales.size() > 1500 && titles.size() > 1500, tales.size() + " tales, " + titles.size() + " titles");
+            assertTrue(rare > 100 && rare < 400, "now and then a rare one: " + rare);
+        }
+    }
+
+    @Test
+    void sRankMissionsAreForTheSameMagesAsSRankQuests() {
+        var titles = new HashSet<String>();
+        for (int at = 0; at < SRankQuests.PLACES; at++) for (int n = 0; n < 3; n++) {
+            var q = CouncilMissions.request(new Random(n), CouncilMissions.PLACES + at, n, false);
+            playable(q);
+            titles.add(q.get("title").getAsString());
+            String id = QuestGen.CHAPTER + "/" + QuestGen.id(QuestGen.COUNCIL_S + at, n);
+            int rating = q.get("rating").getAsInt();
+            assertEquals(CouncilMissions.SRANK, CouncilMissions.tier(id));
+            assertEquals(-1, DarkJobs.tier(id));
+            assertEquals(SRankQuests.tierOf(at), QuestGen.sRank(id));
+            assertTrue(CouncilMissions.shown(id, 0, rating) && CouncilMissions.news(id, 0, rating), "whatever the officer's rank");
+            assertFalse(CouncilMissions.shown(id, 3, 60) || QuestGen.shown(id, rating) || DarkJobs.offered(id, 2, true, rating));
+        }
+        assertEquals(3 * SRankQuests.TIERS, titles.size(), "three of their own for every prestige");
+    }
+
     @Test
     void onlyOfficersSeeThemAndOnlyUpToTheirRank() {
-        long now = 29_700_000;
-        var chapter = QuestGen.chapter(now).getAsJsonArray("quests");
-        int[] up = new int[4];
+        var chapter = QuestGen.chapter(29_700_000).getAsJsonArray("quests");
+        int[] up = new int[4], told = new int[4];
         for (var e : chapter) {
             String id = QuestGen.CHAPTER + "/" + e.getAsJsonObject().get("id").getAsString();
             if (CouncilMissions.tier(id) < 0) continue;
             assertFalse(QuestGen.shown(id, 100), "not on a guild's board");
-            assertEquals(-1, QuestGen.sRank(id));
-            assertFalse(QuestGen.rare(id));
-            for (int rank = 0; rank < 4; rank++) if (CouncilMissions.shown(id, rank, 80)) up[rank]++;
+            assertEquals(CouncilMissions.tier(id) == CouncilMissions.SRANK, QuestGen.sRank(id) >= 0);
+            for (int rank = 0; rank < 4; rank++) {
+                if (CouncilMissions.shown(id, rank, 80)) up[rank]++;
+                if (CouncilMissions.news(id, rank, 80)) told[rank]++;
+            }
         }
-        assertArrayEquals(new int[]{2, 4, 6, 8}, up, "two of each rank at a time, in the officer's own strength");
+        assertArrayEquals(new int[]{6, 12, 18, 24}, up, "two of each rank, in one's own strength, one easier and one harder");
+        assertTrue(told[3] >= 8 && told[3] < 16, "chat doesn't tell of every one: " + told[3]);
     }
 
+    /** New ones go up all the time, and nobody can say when. */
     @Test
-    void theTwoOfARankAreNeverTheSame() {
-        for (int tier = 0; tier < CouncilMissions.TIERS; tier++)
-            for (int n = 0; n < 10; n++) {
-                int a = tier * CouncilMissions.EACH * QuestGen.BANDS.length, b = a + QuestGen.BANDS.length;
-                assertNotEquals(CouncilMissions.request(new Random(1), a, n).get("title"), CouncilMissions.request(new Random(1), b, n).get("title"));
-            }
+    void theyComeAtRandomTimes() {
+        var minutes = new HashSet<Long>();
+        long from = 29_700_000;
+        for (int slot = QuestGen.COUNCIL; slot < QuestGen.DARK; slot++) minutes.add(QuestGen.posted(slot, QuestGen.current(slot, from) + 1) - from);
+        assertTrue(minutes.size() > 40, "spread over " + minutes.size() + " minutes");
     }
 
     @Test
@@ -88,6 +133,7 @@ class CouncilMissionsTest {
         assertEquals(Rank.KNIGHT, CouncilRules.rank(Rank.KNIGHT.trust));
         assertEquals(Rank.MEMBER, CouncilRules.rank(100_000));
         assertTrue(CouncilRules.mission(0, true) > CouncilRules.mission(0, false));
+        assertTrue(CouncilRules.mission(CouncilMissions.SRANK, false) > CouncilRules.mission(3, true));
         assertTrue(CouncilRules.arrest(5) > CouncilRules.arrest(1));
     }
 }

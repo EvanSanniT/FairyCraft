@@ -930,9 +930,10 @@
         {
           "title": "Serving the Magic Council",
           "lines": [
-            "The Council's great citadel with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
-            "Type `/council` anywhere to see your missions. New ones come every hour and a half: solve a case and accuse the right suspect, bring a prisoner to the wagon, sneak into a dark guild's camp, seal a cursed relic, save evidence from a fire, arrest people alive. All of them happen outside the city.",
+            "The Council's great hall with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
+            "Type `/council` anywhere to see your missions. They never run out, and new ones go up at any time: solve a case and accuse the right suspect, bring a prisoner to the wagon, sneak into a dark guild's camp, seal a cursed relic, save evidence from a fire, arrest people alive. All of them happen outside the city.",
             "- Missions and arrests earn trust. Trust makes you a Rune Knight, a Captain and at last a Council Member, with harder and better paid missions. Doing a mission without a mistake earns more.",
+            "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
             "- Captains and Council Members bring two Rune Knights along.",
             "- Beat somebody who is wanted and you keep {fact:officer_share}% of the bounty instead of {fact:hunter_share}%.",
             "- Commit a crime and you are thrown out for three days."
