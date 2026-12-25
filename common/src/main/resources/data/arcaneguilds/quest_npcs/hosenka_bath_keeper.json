@@ -1,0 +1,9 @@
+{
+  "title": "Bath Keeper",
+  "look": "hosenka_bath_keeper",
+  "colour": "78C8D8",
+  "idle": [
+    "Shoes off, please. Yes, magic shoes too.",
+    "The big spring is hottest at dusk."
+  ]
+}

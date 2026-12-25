@@ -245,6 +245,8 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ROCK_WALL,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.RAIL_CAR, com.arcaneguilds.quest.client.RailCarRenderer::new);
         // Step 3.2: Lost Magic teachers are drawn by the fx pass (TeacherFx), like the walls.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.MIRROR_DEMON, MirrorDemonRenderer::new);

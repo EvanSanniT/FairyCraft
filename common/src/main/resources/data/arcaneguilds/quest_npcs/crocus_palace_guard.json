@@ -1,0 +1,9 @@
+{
+  "title": "Palace Guard",
+  "look": "crocus_palace_guard",
+  "colour": "F0C040",
+  "idle": [
+    "The palace is closed to visitors. You may admire it from here.",
+    "I've stood here for nine years. The ducks know me."
+  ]
+}

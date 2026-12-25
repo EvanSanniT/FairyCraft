@@ -1,0 +1,126 @@
+{
+  "title": "Footprints on the Ice",
+  "kind": "side",
+  "order": 32,
+  "rating": 85,
+  "summary": "Every morning there are footprints on Shirotsume's pond. They begin in the middle and end in the middle.",
+  "quests": [
+    {
+      "id": "one_way_steps",
+      "title": "One-Way Steps",
+      "giver": "shirotsume_skater",
+      "turn_in": "shirotsume_innkeeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the innkeeper about the footprints.",
+      "start": "They're as long as my sledge! And they don't come from anywhere! The innkeeper knows all the old stories. Ask.",
+      "done": "In the middle and gone again. That's how my grandfather told it. The Winter Walker, looking for its shield.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "shirotsume_innkeeper",
+          "text": "Ask the Snow Inn Keeper"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
+    },
+    {
+      "id": "old_shield",
+      "title": "What the Snow Keeps",
+      "giver": "shirotsume_innkeeper",
+      "turn_in": "shirotsume_innkeeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring what is needed to mend the old shield.",
+      "start": "The shield hangs over my bar! Has for a hundred years. It's broken, though. Iron and blue ice will mend it, and then maybe the thing will take it and go.",
+      "done": "There. Good as new. It hums, do you hear that?",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:iron_ingot",
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:blue_ice",
+          "count": 4
+        }
+      ],
+      "rewards": {
+        "jewel": 23500
+      },
+      "requires": [
+        "one_way_steps"
+      ]
+    },
+    {
+      "id": "snow_wolves",
+      "title": "The Walker's Wolves",
+      "giver": "shirotsume_innkeeper",
+      "turn_in": "shirotsume_skater",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Its wolves came down first. Keep them off the pond.",
+      "start": "They smelled the shield. Wolves first, then their master. Get the skater off that pond!",
+      "done": "I wasn't scared. I was going home anyway. Fast.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:wolf",
+          "name": "Winter Wolf",
+          "role": "minion",
+          "count": 8,
+          "scale": 1.4,
+          "tint": "D8F0FF"
+        },
+        {
+          "type": "talk",
+          "target": "shirotsume_skater",
+          "text": "See that the Pond Skater is safe"
+        }
+      ],
+      "rewards": {
+        "jewel": 27000
+      },
+      "requires": [
+        "old_shield"
+      ]
+    },
+    {
+      "id": "winter_walker",
+      "title": "The Winter Walker",
+      "giver": "shirotsume_skater",
+      "turn_in": "shirotsume_innkeeper",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Prove that you are worth its shield.",
+      "start": "It's here. It's looking at the shield, and it's looking at YOU.",
+      "done": "It bowed to you and walked into the ice. The shield is yours to guard now, it seems. Soup is on the house.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:iron_golem",
+          "name": "The Winter Walker",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.5,
+          "tint": "9CD4F0"
+        }
+      ],
+      "rewards": {
+        "jewel": 36500,
+        "cache": "epic",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "snow_wolves"
+      ]
+    }
+  ]
+}

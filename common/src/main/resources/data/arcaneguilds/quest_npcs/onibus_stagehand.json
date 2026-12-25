@@ -1,0 +1,9 @@
+{
+  "title": "Stagehand",
+  "look": "onibus_stagehand",
+  "colour": "A0785A",
+  "idle": [
+    "If you can see me during the show, something's on fire.",
+    "Trapdoor. Trapdoor. Trapdoor. Not a trapdoor."
+  ]
+}

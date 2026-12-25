@@ -284,6 +284,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MONSTER)
                     .sized(1.4f, 2.8f).clientTrackingRange(12).build("story_beast"));
 
+    /** The engine and the carriages of the Fiore Railway's trains. */
+    public static final dev.architectury.registry.registries.RegistrySupplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.RailCar>>
+            RAIL_CAR = ENTITIES.register("rail_car", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.RailCar>of(com.arcaneguilds.quest.RailCar::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(4.5f, 4.5f).noSave().fireImmune().clientTrackingRange(12).updateInterval(1).build("rail_car"));
+
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
         return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder

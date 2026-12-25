@@ -112,6 +112,9 @@ public final class TownLife {
 
     static void init() {
         TickEvent.SERVER_POST.register(TownLife::tick);
+        EntityEvent.LIVING_CHECK_SPAWN.register((e, level, x, y, z, type, spawner) -> type == net.minecraft.world.entity.MobSpawnType.NATURAL
+                && e instanceof net.minecraft.world.entity.monster.Enemy && level instanceof ServerLevel l && in(l, BlockPos.containing(x, y, z), 8)
+                ? EventResult.interruptFalse() : EventResult.pass());
         EntityEvent.LIVING_HURT.register((victim, source, amount) -> {
             TownAttack.hurt(victim, source, amount);
             return Festival.hit(victim, source) ? EventResult.interruptFalse() : EventResult.pass();
@@ -168,6 +171,16 @@ public final class TownLife {
 
     static @Nullable QuestWorld.Stand stand(MinecraftServer server, String town) {
         return QuestWorld.Data.get(server).stands.get(town);
+    }
+
+    /** Whether a spot is in a town or within {@code margin} blocks of one: no wild monsters turn up there. */
+    static boolean in(ServerLevel level, BlockPos p, int margin) {
+        if (level.dimension() != Level.OVERWORLD) return false;
+        for (String town : towns()) {
+            var s = stand(level.getServer(), town);
+            if (s != null && s.near(p.getX(), p.getZ(), p.getX(), p.getZ(), margin)) return true;
+        }
+        return false;
     }
 
     private static final TicketType<ChunkPos> TICKET = TicketType.create("arcaneguilds_town", Comparator.comparingLong(ChunkPos::toLong));

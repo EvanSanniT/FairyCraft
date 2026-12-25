@@ -1,0 +1,125 @@
+{
+  "title": "A Play With a Real Dragon",
+  "kind": "side",
+  "order": 33,
+  "rating": 105,
+  "summary": "The playwright of Onibus wants the most real battle ever shown on a stage. The script has other ideas.",
+  "quests": [
+    {
+      "id": "cast_wanted",
+      "title": "Cast Wanted",
+      "giver": "onibus_playwright",
+      "turn_in": "onibus_stagehand",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Join the company and see the stagehand for your costume.",
+      "start": "You! That stance! That scowl! You're my hero. Tell the stagehand to find you a cape.",
+      "done": "Another hero. That's the fifth this week. The other four ran out of the back door. Didn't say why.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "onibus_stagehand",
+          "text": "Ask the Stagehand for a costume"
+        }
+      ],
+      "rewards": {
+        "jewel": 21500
+      }
+    },
+    {
+      "id": "props",
+      "title": "Paint and Thunder",
+      "giver": "onibus_stagehand",
+      "turn_in": "onibus_stagehand",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring what the big scene needs.",
+      "start": "The script asks for thunder, smoke and a red sky. Every night it asks for a bit more. I don't remember anyone writing that.",
+      "done": "That'll do. Funny, the script just turned a page. By itself.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:gunpowder",
+          "count": 12
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:red_dye",
+          "count": 8
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:glowstone_dust",
+          "count": 12
+        }
+      ],
+      "rewards": {
+        "jewel": 24500
+      },
+      "requires": [
+        "cast_wanted"
+      ]
+    },
+    {
+      "id": "rehearsal",
+      "title": "Dress Rehearsal",
+      "giver": "onibus_stagehand",
+      "turn_in": "onibus_playwright",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "The villains step out of the script. Send them back.",
+      "start": "Those aren't actors. I hire the actors. HIT THEM!",
+      "done": "Bravo! What passion! What do you mean, they were made of ink?",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vex",
+          "name": "Ink Villain",
+          "role": "minion",
+          "count": 9,
+          "tint": "201830"
+        }
+      ],
+      "rewards": {
+        "jewel": 27500
+      },
+      "requires": [
+        "props"
+      ]
+    },
+    {
+      "id": "last_act",
+      "title": "The Last Act",
+      "giver": "onibus_playwright",
+      "turn_in": "onibus_playwright",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Beat the dragon that the living script wrote for itself.",
+      "start": "I never wrote a dragon! The script did! It says here the hero falls in the last act. Do something about that!",
+      "done": "The final page is blank now. 'And then the hero won.' There. I wrote it by hand. Take your bow!",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:ravager",
+          "name": "The Paper Dragon",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.6,
+          "tint": "F0E0B0"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000,
+        "cache": "epic",
+        "item_satchel": "epic"
+      },
+      "requires": [
+        "rehearsal"
+      ]
+    }
+  ]
+}

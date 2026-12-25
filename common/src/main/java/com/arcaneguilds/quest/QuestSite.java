@@ -22,7 +22,7 @@ import java.util.TreeMap;
  * The quest world's data ({@link QuestWorld}): the landmarks built by {@code tools/art/quest_world/make_sites.py} and
  * the two layouts that say where everything stands. All of it is plain data, so it is checked without a running game.
  */
-final class QuestSite {
+public final class QuestSite {
     private QuestSite() {}
 
     /** The spots in the Spirit World and Edolas. */
@@ -49,7 +49,7 @@ final class QuestSite {
     record Layout(List<int[]> lodestones, Map<String, int[]> sites, Map<String, int[]> places, Map<String, int[]> people) {}
 
     /** The blocks: index 0 leaves the world alone. Ordered y, z, x like the file. */
-    record Blocks(int[] size, int[] origin, List<String> palette, byte[] cells) {
+    public record Blocks(int[] size, int[] origin, List<String> palette, byte[] cells) {
         int at(int i) {
             return cells[i] & 255;
         }
@@ -83,7 +83,7 @@ final class QuestSite {
         return out;
     }
 
-    static Blocks blocks(InputStream in) throws IOException {
+    public static Blocks blocks(InputStream in) throws IOException {
         var tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
         var palette = tag.getList("palette", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
         var out = new Blocks(list(tag, "size"), list(tag, "origin"), palette, tag.getByteArray("blocks"));

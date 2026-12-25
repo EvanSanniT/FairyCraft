@@ -36,6 +36,31 @@
       "name": "Akane Resort", "title": "Akane Resort", "folk": 11, "raid": "naked_mummy", "festival": "Beach Fireworks Night",
       "looks": ["town_guest", "town_guest", "town_student", "town_florist", "sailor", "town_merchant", "town_islander_2"],
       "lines": ["Best beach in Fiore! Have you tried the casino?", "On a clear day you can see a tower far out at sea. Nobody goes there.", "I only came for a weekend. That was a month ago.", "Sun, sand and no quests. Well, maybe one."]
+    },
+    "crocus": {
+      "name": "Crocus", "title": "Crocus", "folk": 13, "raid": "tartaros", "festival": "Festival of Ten Thousand Flowers",
+      "looks": ["town_florist", "town_merchant", "town_student", "town_guest", "town_baker", "town_grandmother", "townsfolk"],
+      "lines": ["Welcome to the capital! Try not to step on the flowers.", "The Grand Magic Games fill every inn in town.", "The palace lights up at night. Bring somebody you like.", "Follow the rails south and you end up here. Everybody does."]
+    },
+    "hosenka": {
+      "name": "Hosenka", "title": "Hosenka", "folk": 10, "raid": "naked_mummy", "festival": "Lantern Festival",
+      "looks": ["festival_blue", "festival_plum", "town_guest", "town_grandmother", "town_merchant", "town_guest"],
+      "lines": ["Bath first, then dinner, then bath.", "The hills steam all night. It's only the springs.", "Mages come here to rest. Then they fight over the pillows.", "The train crosses the hills just behind the big inn."]
+    },
+    "shirotsume": {
+      "name": "Shirotsume", "title": "Shirotsume", "folk": 9, "raid": "eisenwald", "festival": "Snow Lantern Night",
+      "looks": ["town_smith", "town_student", "town_grandmother", "town_fisher", "town_farmer", "townsfolk"],
+      "lines": ["Shut the door! You're letting the winter in.", "The pond is safe to skate on. Ask anybody but the skater.", "There was a grand house in the hills once. A duke lived there. We don't talk about him.", "Up here the train is the only thing that comes on time."]
+    },
+    "onibus": {
+      "name": "Onibus", "title": "Onibus", "folk": 11, "raid": "grimoire_heart", "festival": "Opening Night",
+      "looks": ["town_guest", "town_student", "town_merchant", "town_florist", "conductor", "town_baker"],
+      "lines": ["Have you got tickets? There are never any tickets.", "A guild helped out in a play here once. They had to rebuild the theatre.", "The harbour is that way, the station is this way, and the stage is everywhere.", "I clapped so hard last night that my gloves caught fire."]
+    },
+    "acalypha": {
+      "name": "Acalypha", "title": "Acalypha", "folk": 13, "raid": "naked_mummy", "festival": "Market Week",
+      "looks": ["town_merchant", "town_merchant", "town_baker", "town_farmer", "town_student", "town_smith", "townsfolk"],
+      "lines": ["Whatever you need, somebody here sells it. Whatever you don't need, too.", "The clock tower is two minutes fast, so nobody misses the train.", "Every guild in the east shops here.", "Three coins? For THAT? ... Fine, two for five."]
     }
   },
   "titles": {
