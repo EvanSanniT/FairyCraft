@@ -23,6 +23,7 @@
     "WeaponClickMixin",
     "SlayerSensesMixin",
     "FormArmMixin",
+    "FormBodyMixin",
     "FormGripMixin",
     "CastPoseMixin",
     "EdolasSkyMixin",

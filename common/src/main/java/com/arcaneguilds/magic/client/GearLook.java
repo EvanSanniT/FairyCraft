@@ -51,7 +51,7 @@ public final class GearLook {
     /** The stack the armour layer should draw for {@code slot}: hidden if Requip active or no cosmetic, else cosmetic. Mobs keep worn. */
     public static ItemStack drawn(LivingEntity entity, EquipmentSlot slot, ItemStack worn) {
         if (!(entity instanceof Player)) return worn;
-        if (!requip(entity.getId()).isEmpty()) return ItemStack.EMPTY;
+        if (!requip(entity.getId()).isEmpty() || TakeOverWorn.replacesBody(entity.getId())) return ItemStack.EMPTY;
         Slot gear = GearSlots.slotFor(slot);
         if (gear == null) return worn;
         var looks = LOOKS.get(entity.getId());

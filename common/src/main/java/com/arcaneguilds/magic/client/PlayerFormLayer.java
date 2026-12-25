@@ -62,11 +62,14 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     @Override
     public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
-        if (!inWorld || player.isInvisible() || player.isSpectator()) return;
+        if (player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
-        var item = GearLook.magicItem(player.getId());
+        // The creature's body shows in the inventory too: the mage's own is hidden there as well.
+        boolean creature = TakeOverWorn.render(stack, buffers, light, player, model, player.getSkin().texture(), partial);
+        if (!inWorld) return;
+        var item = creature ? null : GearLook.magicItem(player.getId());
         if (item != null) item.draw(stack, buffers, light, model);
-        if (!RequipWorn.render(stack, buffers, light, player, model)) {
+        if (!creature && !RequipWorn.render(stack, buffers, light, player, model)) {
             ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
             WardrobeWorn.render(stack, buffers, light, player, model);  // Step 4.13: Wardrobe outfits, capes & marks
         }
@@ -162,8 +165,10 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
      * Evan (Dec 12): the Mirror Demon wears your full form too. Its renderer captures the same body frames a player
      * layer does, so the form track keyed to the demon draws on it.
      */
-    static void captureMob(PoseStack stack, net.minecraft.world.entity.LivingEntity mob, PlayerModel<?> model) {
+    static void captureMob(PoseStack stack, MultiBufferSource buffers, int light, net.minecraft.world.entity.LivingEntity mob,
+                           PlayerModel<?> model, net.minecraft.resources.ResourceLocation skin, float partial) {
         if (!inWorld || mob.isInvisible()) return;
+        TakeOverWorn.render(stack, buffers, light, mob, model, skin, partial);
         Attachment attachment = LedgerEffects.attachment(mob.getId());
         if (attachment == null) return;
         attachment.left = mob.getMainArm() == HumanoidArm.LEFT;
@@ -264,6 +269,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                         move.fx().resolvedTint((long) age, MagicFx.school(move).primary), LedgerEffects.low());
                 return;
             }
+            if (TakeOverWorn.ofForm(move, preset) != null) return;    // the creature's own body is drawn with the player
             // Step 3.9c (Evan, Dec 14): every soul has a body of its own; its partial form wears the arm and head.
             if (com.arcaneguilds.magic.client.fx.SoulShapes.is(preset)) {
                 drawArm(canvas, age);
@@ -361,7 +367,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 : net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
         if (context != handContext) return;
         Attachment attachment = LedgerEffects.attachment(player.getId());
-        if (attachment == null) return;
+        if (attachment == null || TakeOverWorn.ofForm(attachment.move, attachment.preset) != null) return;
         FxCanvas canvas = FxCanvas.begin(stack.last()).light(FxCanvas.magicLight(light));
         if (com.arcaneguilds.magic.client.fx.SoulShapes.is(attachment.preset)) {
             com.arcaneguilds.magic.client.fx.SoulShapes.arm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, attachment.preset,
@@ -398,10 +404,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                                    AbstractClientPlayer player, ModelPart drawnArm, int light) {
         var model = renderer.getModel();
         boolean left = player.getMainArm() == HumanoidArm.LEFT;
-        if (drawnArm != (left ? model.leftArm : model.rightArm) || player.isInvisible()) return;
+        if (player.isInvisible()) return;
+        if (TakeOverWorn.firstPersonArm(stack, buffers, light, player, drawnArm, drawnArm == model.leftArm)) return;
+        if (drawnArm != (left ? model.leftArm : model.rightArm)) return;
         RequipWorn.renderFirstPersonArm(stack, buffers, light, player, drawnArm, left);
         Attachment attachment = LedgerEffects.attachment(player.getId());
-        if (attachment == null) return;
+        if (attachment == null || TakeOverWorn.ofForm(attachment.move, attachment.preset) != null) return;
         attachment.left = left;
         attachment.captureArm(model);
         copyFrame(stack, attachment.root);

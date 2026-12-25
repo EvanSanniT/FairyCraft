@@ -32,7 +32,7 @@ public class MirrorDemonRenderer extends MobRenderer<LostTeacher, PlayerModel<Lo
         @Override
         public void render(PoseStack stack, MultiBufferSource buffers, int light, LostTeacher demon, float stride,
                            float speed, float partial, float age, float yaw, float pitch) {
-            PlayerFormLayer.captureMob(stack, demon, getParentModel());
+            PlayerFormLayer.captureMob(stack, buffers, light, demon, getParentModel(), getTextureLocation(demon), partial);
         }
     }
 
@@ -44,6 +44,8 @@ public class MirrorDemonRenderer extends MobRenderer<LostTeacher, PlayerModel<Lo
 
     @Override
     public void render(LostTeacher demon, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        model.setAllVisible(true);
+        TakeOverWorn.hideBody(model, demon);
         // Shadowed: a dim block/sky light keeps the skin readable but dark, like a silhouette of you.
         super.render(demon, yaw, partial, pose, buffers, net.minecraft.client.renderer.LightTexture.pack(2, 3));
     }

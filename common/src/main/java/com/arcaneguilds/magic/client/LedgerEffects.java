@@ -263,6 +263,7 @@ public final class LedgerEffects {
         EXCEED_CARRIES.clear();
         BENCH_EXCEEDS.clear();
         PlayerFormLayer.clearExceedPoses();
+        TakeOverWorn.clear();
         TravelFx.clear();
     }
 
@@ -578,6 +579,7 @@ public final class LedgerEffects {
             MagicFx.release(m, owner, t.stamp, a, b.subtract(a));
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
+            TakeOverWorn.cast(owner, m, level.getGameTime());
         }
         if (phase.equals("tell")) {
             SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
@@ -586,7 +588,10 @@ public final class LedgerEffects {
         if (phase.equals("guard") || phase.equals("form") || phase.equals("aura")) {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
-            if (phase.equals("guard") || phase.equals("aura")) guardHits.remove(owner);
+            if (phase.equals("guard") || phase.equals("aura")) {
+                guardHits.remove(owner);
+                TakeOverWorn.cast(owner, m, level.getGameTime());
+            }
         }
         if (phase.equals("strike") && "arcaneguilds:soul_extinctor".equals(preset)) ImpactFx.dome(m, b, aged);
         if (tracks.size() >= 256) tracks.remove(0);
