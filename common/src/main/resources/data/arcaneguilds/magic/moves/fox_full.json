@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_fox",
-    "already_hint": "Already in Animal Soul: Fox. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Fox. Press V to let it go.",
+    "strike": "burn",
+    "swift": 0.18,
+    "night": true
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

@@ -1016,4 +1016,52 @@ public class LedgerTests {
                     h.succeed();
                 });
     }
+
+    @GameTest(template = "empty", batch = "like_the_show_gifts")
+    public static void everyMagesMagicHelpsOutsideOfSpells(GameTestHelper h) {
+        var attr = net.minecraft.world.entity.ai.attributes.Attributes.FALL_DAMAGE_MULTIPLIER;
+        var wind = mage(h, School.WIND);
+        com.arcaneguilds.magic.Power.syncAttributes(wind);
+        h.assertTrue(wind.getAttributeValue(attr) == 0, "Falls never hurt a Wind mage");
+        var fire = mage(h, School.FIRE);
+        com.arcaneguilds.magic.Power.syncAttributes(fire);
+        h.assertTrue(fire.getAttributeValue(attr) == 1, "Other mages fall as before");
+        var bolt = mage(h, School.LIGHTNING);
+        var d = PlayerStore.INSTANCE.magic(bolt);
+        d.bleed(d.mana());
+        h.assertTrue(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(bolt, bolt.damageSources().lightningBolt()) && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
+        var ice = mage(h, School.ICE_MAKE);
+        ice.setTicksFrozen(100);
+        com.arcaneguilds.magic.Nature.tick(ice);
+        h.assertTrue(ice.getTicksFrozen() == 0, "The cold can't touch an Ice-Make mage");
+        var fall = net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE;
+        var kagura = mage(h, School.GRAVITY_SWORD);
+        com.arcaneguilds.magic.Power.syncAttributes(kagura);
+        h.assertTrue(kagura.getAttributeValue(fall) == fire.getAttributeValue(fall) + 7, "A Gravity mage can fall further");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 60)
+    public static void aShadowDragonSlayerMeltsIntoTheDarkUntilTheyFight(GameTestHelper h) {
+        for (int x = 0; x < 3; x++) for (int y = 1; y < 6; y++) for (int z = 0; z < 3; z++)
+            if (x != 1 || z != 1 || y == 1 || y == 5) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+        h.runAfterDelay(20, () -> { // the room has gone dark
+            var p = mage(h, School.FIRE);
+            com.arcaneguilds.magic.LostMagic.switchSchool(PlayerStore.INSTANCE.magic(p), School.SHADOW_DRAGON_SLAYER);
+            var invisible = net.minecraft.world.effect.MobEffects.INVISIBILITY;
+            p.tickCount = 200;
+            com.arcaneguilds.magic.Nature.tick(p);
+            h.assertTrue(!p.hasEffect(invisible), "Standing up, everyone sees them");
+            p.setShiftKeyDown(true);
+            p.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            com.arcaneguilds.magic.Nature.tick(p);
+            h.assertTrue(p.hasEffect(invisible), "Sneaking in the dark hides them");
+            p.removeEffect(invisible);
+            var foe = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 6, 5));
+            p.setLastHurtMob(foe);
+            com.arcaneguilds.magic.Nature.tick(p);
+            h.assertTrue(!p.hasEffect(invisible), "A blow gives them away");
+            h.succeed();
+        });
+    }
 }

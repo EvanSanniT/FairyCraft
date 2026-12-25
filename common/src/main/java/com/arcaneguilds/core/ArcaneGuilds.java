@@ -178,9 +178,11 @@ public final class ArcaneGuilds {
                     if (p instanceof ServerPlayer mage) {
                         CommonEvents.tick(mage);
                         com.arcaneguilds.magic.SlayerPassives.tick(mage);
+                        com.arcaneguilds.magic.Nature.tick(mage);
                     }
                 });
         TickEvent.SERVER_POST.register(Casting::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.magic.Nature::tickFires);
         TickEvent.SERVER_POST.register(com.arcaneguilds.magic.UnisonRaids::tick);
         TickEvent.SERVER_POST.register(PracticeArena::tick);
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
@@ -350,6 +352,7 @@ public final class ArcaneGuilds {
                 || DefenseRequests.blocksDamage(source.getEntity(), target)
                 || WardenWard.blocksDamage(target, source)
                 || com.arcaneguilds.magic.SlayerPassives.vanilla(target, source)
+                || com.arcaneguilds.magic.Nature.shrugsOff(target, source)
                 || com.arcaneguilds.magic.SpiritCompanions.blocksDamage(target, source);
     }
 }

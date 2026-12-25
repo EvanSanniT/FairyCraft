@@ -28,6 +28,7 @@
     "WeaponClickMixin",
     "SlayerSensesMixin",
     "FormArmMixin",
+    "FormBodyMixin",
     "FormGripMixin",
     "HandMixin",
     "HudHeartInvoker",

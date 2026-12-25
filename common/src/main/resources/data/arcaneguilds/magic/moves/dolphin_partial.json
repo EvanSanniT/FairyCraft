@@ -22,7 +22,8 @@
     "melee_damage": 14.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
     "look": "soul_dolphin_partial",
-    "self_effects": "dolphins_grace:200:0"
+    "self_effects": "dolphins_grace:200:0",
+    "strike": "shock"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

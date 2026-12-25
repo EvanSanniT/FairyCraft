@@ -29,7 +29,9 @@
     "look": "satan_soul_full",
     "scale": 1.15,
     "already_hint": "Already in Satan Soul. Press V to let it go.",
-    "melee_bonus": 1.3
+    "melee_bonus": 1.3,
+    "strike": "shock",
+    "night": true
   },
   "fx": {
     "preset": "arcaneguilds:satan_soul",

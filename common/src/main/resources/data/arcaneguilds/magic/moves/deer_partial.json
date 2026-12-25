@@ -21,7 +21,8 @@
     "drain_per_sec": 4.0,
     "melee_damage": 9.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
-    "look": "soul_deer_partial"
+    "look": "soul_deer_partial",
+    "strike": "toss"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_bison",
-    "already_hint": "Already in Bison Soul. Press V to let it go."
+    "already_hint": "Already in Bison Soul. Press V to let it go.",
+    "strike": "crush",
+    "swift": 0.08,
+    "steady": 0.5,
+    "scale": 1.18
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

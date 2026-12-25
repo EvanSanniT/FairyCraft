@@ -21,7 +21,8 @@
     "drain_per_sec": 4.0,
     "melee_damage": 7.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
-    "look": "soul_hyena_partial"
+    "look": "soul_hyena_partial",
+    "strike": "leech"
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

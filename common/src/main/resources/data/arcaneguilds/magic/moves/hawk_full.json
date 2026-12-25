@@ -28,7 +28,8 @@
     "look": "soul_hawk",
     "already_hint": "Already in Animal Soul: Hawk. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

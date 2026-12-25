@@ -26,7 +26,9 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_jackal",
-    "already_hint": "Already in Jackal Soul. Press V to let it go."
+    "already_hint": "Already in Jackal Soul. Press V to let it go.",
+    "strike": "bleed",
+    "swift": 0.2
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

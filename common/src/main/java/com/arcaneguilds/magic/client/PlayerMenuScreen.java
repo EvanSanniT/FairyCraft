@@ -410,6 +410,14 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
+        // Dec 25: what this magic does for its mage outside of spells.
+        String nature = com.arcaneguilds.magic.Nature.text(school.id);
+        if (!nature.isEmpty())
+            for (var part : font.split(Component.literal(nature), statRoom)) {
+                if (y2 + 9 > bottom - 4) break;
+                g.drawString(font, part, left, y2, INK, false);
+                y2 += 10;
+            }
         String points = s.getBoolean("manual_stats")
                 ? (unspent > 0 ? unspent + " stat point" + (unspent == 1 ? "" : "s") + " to place: press +" : "")
                 : prestige < 3 ? "You place your own stat points from Prestige III" : "";
@@ -1435,8 +1443,14 @@ public final class PlayerMenuScreen extends Screen {
                 : held ? "Partial form · drains " + com.arcaneguilds.magic.Power.shown(drain) + " Mana/s"
                 : "Attack form · a strike, not a held form";
         int bw = font.width(button) + 14, bx = left + room - bw - 4, by = cy + 4;
-        g.drawString(font, MenuLayout.fit(name, bx - left - 12, font::width), left + 8, cy + 3, INK, false);
-        g.drawString(font, MenuLayout.fit(kind, bx - left - 12, font::width), left + 8, cy + 13, MUTED, false);
+        // Evan (Dec 24): every Take Over shows its creature, and what it does that the others don't.
+        var creature = TakeOverWorn.card(m);
+        var traits = com.arcaneguilds.magic.TakeOver.traits(m);
+        if (creature != null && !traits.isEmpty()) kind = String.join(", ", traits);
+        int textX = left + (creature == null ? 8 : 32);
+        if (creature != null) TakeOverWorn.preview(g, left + 5, cy + 1, left + 29, cy + 23, creature, .88f);
+        g.drawString(font, MenuLayout.fit(name, bx - textX - 4, font::width), textX, cy + 3, INK, false);
+        g.drawString(font, MenuLayout.fit(kind, bx - textX - 4, font::width), textX, cy + 13, MUTED, false);
         if (action == null && !selected) {
             g.drawString(font, button, left + room - 6 - font.width(button), cy + 8, MUTED, false);
             return;
@@ -1758,6 +1772,8 @@ public final class PlayerMenuScreen extends Screen {
         if (slug.startsWith("key_")) RequipWorn.renderSpiritPreview(g, left, cy, left + picW, cy + picH,
                 com.arcaneguilds.magic.SpiritCompanion.spirit(e.id()));
         else if (RequipModels.has(e.id())) RequipWorn.renderGuiPreview(g, left, cy, left + picW, cy + picH, e.id());
+        else if (e.fullForm() != null && MagicKits.def(e.fullForm()) != null && TakeOverWorn.card(MagicKits.def(e.fullForm())) != null)
+            TakeOverWorn.preview(g, left, cy, left + picW, cy + picH, TakeOverWorn.card(MagicKits.def(e.fullForm())), .85f);
         else {
             var icon = shelfIcon(e);
             if (!icon.isEmpty()) {

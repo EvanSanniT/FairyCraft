@@ -341,7 +341,7 @@ public final class Casting {
                 && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         float pulse = com.arcaneguilds.quest.FaceCountdown.regenShare(p);      // step 4.15: a Face went off
-        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse;
+        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p);
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
@@ -1449,6 +1449,12 @@ public final class Casting {
         Armour.syncAttributes(p);
     }
 
+    /** The form the player holds, full or partial, or null. */
+    static MoveDef anyForm(ServerPlayer p) {
+        var f = forms.get(p);
+        return f == null ? null : f.move;
+    }
+
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
     public static MoveDef heldForm(ServerPlayer p) {
         var f = forms.get(p);
@@ -2168,7 +2174,10 @@ public final class Casting {
                         && !m.behavior().flag("centered_on_caster", false)) breakGuard(p, guard);
             }
             int burn = m.behavior().integer("burn_ticks", 0);
-            if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
+            if (burn > 0 && e.isAlive()) {
+                e.igniteForTicks(burn);
+                Nature.lit(p, m, e, burn);
+            }
             int stun = m.behavior().integer("stun_ticks", 0);
             if (stun > 0 && e.isAlive()) pin(e, time + stun, false, m);
             int stigma = m.behavior().integer("stigma_ticks", 0);
@@ -2817,6 +2826,7 @@ public final class Casting {
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
+        if (f != null) TakeOver.tick(p, f.move);
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
             var d = state(p);
@@ -3115,6 +3125,9 @@ public final class Casting {
                         formOverride ? formBonus : scaled.fistMonsterBonus(), !formOverride);
             }
             com.arcaneguilds.magic.progress.PersonalBests.onHit(attacker, amount);
+            var form = forms.get(attacker);
+            if (form != null && attacker.getMainHandItem().isEmpty() && enemy(attacker, entity))
+                TakeOver.strike(attacker, form.move, entity, amount);
         }
         return amount;
     }

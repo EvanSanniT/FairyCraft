@@ -38,8 +38,12 @@ final class VoxelModel {
         final String name;
         final ModelPart part = new ModelPart(List.of(), Map.of());
         final float x, y, z, xRot, yRot, zRot;
-        final boolean glow, attack, weapon;
+        final boolean glow, attack, weapon, hot;
+        /** A joint with a name of its own, not one the drawing kit made for a single turned box. */
+        boolean own = true;
         final List<ModelPart.Cube> cubes = new ArrayList<>();
+        /** The boxes an ink line may follow: x, y, z, width, height, depth. Boxes with see-through pixels are left out. */
+        final List<float[]> solid = new ArrayList<>();
         final List<Bone> children = new ArrayList<>();
         boolean visible = true;
 
@@ -48,6 +52,7 @@ final class VoxelModel {
             this.glow = glow;
             attack = name.startsWith("atk_");
             weapon = name.startsWith("wpn_");
+            hot = name.endsWith("hot");
             x = at.get(0).getAsFloat();
             y = at.get(1).getAsFloat();
             z = at.get(2).getAsFloat();
@@ -62,6 +67,7 @@ final class VoxelModel {
             if (!visible || attack && !striking) return;
             stack.pushPose();
             part.translateAndRotate(stack);
+            if (hot) argb = paler(argb);
             int lit = glow ? LightTexture.FULL_BRIGHT : light;
             for (var cube : cubes) cube.compile(stack.last(), out, lit, overlay, argb);
             for (var child : children) child.draw(stack, out, light, overlay, argb, striking);
@@ -69,8 +75,70 @@ final class VoxelModel {
         }
     }
 
+    /** Six faces as corner numbers: bit 1 is x, bit 2 is y, bit 4 is z. */
+    private static final int[][] FACES = {{0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3}};
+    private static final org.joml.Vector3f[] CORNER = new org.joml.Vector3f[8];
+    private static final org.joml.Matrix4f PLACE = new org.joml.Matrix4f();
+
+    static {
+        for (int i = 0; i < 8; i++) CORNER[i] = new org.joml.Vector3f();
+    }
+
+    /**
+     * The bold ink line of the drawn spells, round the posed model: a slightly larger shell of every box, seen from inside.
+     *
+     * @param view undoes the camera's own turn, because the spell canvas adds it again
+     */
+    void ink(PoseStack stack, org.joml.Matrix4f view, com.arcaneguilds.magic.client.fx.FxTarget out, float width) {
+        for (var b : roots) ink(b, stack, view, out, width);
+    }
+
+    private static void ink(Bone b, PoseStack stack, org.joml.Matrix4f view, com.arcaneguilds.magic.client.fx.FxTarget out, float width) {
+        if (!b.visible || b.attack) return;
+        stack.pushPose();
+        b.part.translateAndRotate(stack);
+        if (!b.glow && !b.solid.isEmpty()) {
+            view.mul(stack.last().pose(), PLACE);
+            float wx = width * 16 / Math.max(.01f, PLACE.getScale(CORNER[0]).x), wy = width * 16 / Math.max(.01f, CORNER[0].y),
+                    wz = width * 16 / Math.max(.01f, CORNER[0].z);
+            for (float[] s : b.solid) {
+                // Small and thin pieces get a finer line, or a staff or a heap of cubes would read as black.
+                float longest = Math.max(s[3], Math.max(s[4], s[5])), shortest = Math.min(s[3], Math.min(s[4], s[5]));
+                float middle = s[3] + s[4] + s[5] - longest - shortest;
+                float fine = Math.clamp(Math.min(longest / 9, middle / 4), .3f, 1);
+                for (int i = 0; i < 8; i++) {
+                    CORNER[i].set((s[0] + ((i & 1) == 0 ? -wx * fine : s[3] + wx * fine)) / 16, (s[1] + ((i & 2) == 0 ? -wy * fine : s[4] + wy * fine)) / 16,
+                            (s[2] + ((i & 4) == 0 ? -wz * fine : s[5] + wz * fine)) / 16);
+                    PLACE.transformPosition(CORNER[i]);
+                }
+                for (int[] f : FACES) {
+                    var p = CORNER[f[0]];
+                    var q = CORNER[f[1]];
+                    var r = CORNER[f[2]];
+                    var o = CORNER[7 - f[0]];  // the far corner: the shell has to face it
+                    float ax = q.x - p.x, ay = q.y - p.y, az = q.z - p.z, bx = r.x - p.x, by = r.y - p.y, bz = r.z - p.z;
+                    boolean in = (ay * bz - az * by) * (o.x - p.x) + (az * bx - ax * bz) * (o.y - p.y) + (ax * by - ay * bx) * (o.z - p.z) > 0;
+                    for (int i = 0; i < 4; i++) {
+                        var c = CORNER[f[in ? i : 3 - i]];
+                        com.arcaneguilds.magic.client.fx.Warmth.ink(out, c.x, c.y, c.z);
+                    }
+                }
+            }
+        }
+        for (var child : b.children) ink(child, stack, view, out, width);
+        stack.popPose();
+    }
+
+    /** The hot heart of a tinted flame or bolt: two thirds of the way to white. */
+    private static int paler(int argb) {
+        int r = argb >> 16 & 255, g = argb >> 8 & 255, b = argb & 255;
+        return argb & 0xFF000000 | r + (255 - r) * 2 / 3 << 16 | g + (255 - g) * 2 / 3 << 8 | b + (255 - b) * 2 / 3;
+    }
+
     final ResourceLocation texture;
     final float scale, hover;
+    /** What the model can do, for the code that poses it (see tools/art/voxel/take_over.py). */
+    final java.util.Set<String> flags = new java.util.HashSet<>();
     final Map<String, Bone> bones = new LinkedHashMap<>();
     final List<Bone> roots = new ArrayList<>();
 
@@ -95,6 +163,7 @@ final class VoxelModel {
             JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
             var model = new VoxelModel(ArcaneGuilds.id("textures/entity/voxel/" + path + ".png"),
                     o.get("scale").getAsFloat(), o.get("hover").getAsFloat());
+            if (o.has("flags")) for (var flag : o.getAsJsonArray("flags")) model.flags.add(flag.getAsString());
             float size = o.get("size").getAsFloat();
             for (var e : o.getAsJsonArray("bones")) {
                 JsonObject b = e.getAsJsonObject();
@@ -106,7 +175,10 @@ final class VoxelModel {
                             v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat(),
                             v.get(3).getAsFloat(), v.get(4).getAsFloat(), v.get(5).getAsFloat(),
                             grow, grow, grow, false, size, size, EnumSet.allOf(Direction.class)));
+                    if (v.size() < 10) bone.solid.add(new float[]{v.get(0).getAsFloat() - grow, v.get(1).getAsFloat() - grow, v.get(2).getAsFloat() - grow,
+                            v.get(3).getAsFloat() + 2 * grow, v.get(4).getAsFloat() + 2 * grow, v.get(5).getAsFloat() + 2 * grow});
                 }
+                bone.own = !b.has("p") || !bone.name.startsWith(b.get("p").getAsString() + "_");
                 model.bones.put(bone.name, bone);
                 (b.has("p") ? model.bones.get(b.get("p").getAsString()).children : model.roots).add(bone);
             }
@@ -125,6 +197,7 @@ final class VoxelModel {
     VoxelModel reset() {
         for (var b : bones.values()) {
             b.part.resetPose();
+            b.part.xScale = b.part.yScale = b.part.zScale = 1;
             b.visible = true;
         }
         return this;
@@ -152,6 +225,10 @@ final class VoxelModel {
     }
 
     void draw(PoseStack stack, VertexConsumer out, int light, int argb, boolean striking) {
-        for (var b : roots) b.draw(stack, out, light, OverlayTexture.NO_OVERLAY, argb, striking);
+        draw(stack, out, light, OverlayTexture.NO_OVERLAY, argb, striking);
+    }
+
+    void draw(PoseStack stack, VertexConsumer out, int light, int overlay, int argb, boolean striking) {
+        for (var b : roots) b.draw(stack, out, light, overlay, argb, striking);
     }
 }

@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_deer",
-    "already_hint": "Already in Animal Soul: Deer. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Deer. Press V to let it go.",
+    "strike": "toss",
+    "swift": 0.2,
+    "leap": 0.12
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

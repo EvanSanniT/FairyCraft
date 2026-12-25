@@ -41,14 +41,15 @@ public final class Seals {
      */
     public static void draw(SchoolFx school, double cx, double cy, double cz, double[] normal, double[] up,
                             double radius, double age, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
-        draw(school, cx, cy, cz, normal, up, radius, age, 0, mode, seal, glow);
+        draw(school.ordinal(), cx, cy, cz, normal, up, radius, age, 0, mode, seal, glow);
     }
 
     /**
      * Wind-up-aware seal rendering: fast spells (&lt;= 4t) spin in before release; long spells (&gt;= 10t)
-     * keep building scale pulse and inner glow until {@code windupTicks} completes.
+     * keep building scale pulse and inner glow until {@code windupTicks} completes. {@code row} is
+     * the circle's row on the sheet, see {@link SchoolFx#seal}.
      */
-    public static void draw(SchoolFx school, double cx, double cy, double cz, double[] normal, double[] up,
+    public static void draw(int row, double cx, double cy, double cz, double[] normal, double[] up,
                             double radius, double age, int windupTicks, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
         basis(normal, up);
         double scale, alpha, spin, chargeGlow = 0;
@@ -78,7 +79,7 @@ public final class Seals {
         double[] angles = {spin + age * 0.06, -spin - age * 0.09, 0};
         float glowBoost = (float) Math.min(0.85, alpha * (.35 + chargeGlow));
         for (int layer = 0; layer < 3; layer++) {
-            int tile = school.sealLayer(layer);
+            int tile = row * 3 + layer;
             int a = Materials.argb((float) alpha, 0xFFFFFF);
             quad(seal, cx, cy, cz, r, angles[layer], tile, a);
             if (layer != 1) quad(glow, cx, cy, cz, r * 1.02, angles[layer], tile, Materials.argb(glowBoost, 0xFFFFFF));

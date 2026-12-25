@@ -25,7 +25,7 @@
   "fx": {
     "preset": "arcaneguilds:yellow_fire",
     "seal": "fire",
-    "tint": "#FF7A1E"
+    "tint": "#FFE02E"
   },
   "element": "fire",
   "damage_type": "magic",

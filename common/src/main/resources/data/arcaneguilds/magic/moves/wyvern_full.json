@@ -28,7 +28,9 @@
     "look": "soul_wyvern",
     "already_hint": "Already in Wyvern Soul. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "venom",
+    "scale": 1.12
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

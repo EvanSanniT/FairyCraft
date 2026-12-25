@@ -21,7 +21,8 @@
     "drain_per_sec": 4.0,
     "melee_damage": 15.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
-    "look": "soul_weretiger_partial"
+    "look": "soul_weretiger_partial",
+    "strike": "bleed"
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

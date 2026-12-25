@@ -208,7 +208,7 @@ final class UnisonFx {
                 ? null : kit.move(definition.starterMoves().getFirst());
     }
 
-    /** Lost schools borrow a seal, but pair the actual authored starter colours in a generic raid. */
+    /** Lost schools borrow a palette, but pair the actual authored starter colours in a generic raid. */
     private static int schoolTint(String school) {
         var dedicated = SchoolFx.of(school);
         if (dedicated != null) return dedicated.primary;
@@ -218,8 +218,8 @@ final class UnisonFx {
 
     private static void seal(FxCanvas out, String school, Vec3 at, double age, double radius) {
         var dedicated = SchoolFx.of(school);
-        var palette = dedicated == null ? MagicFx.school(firstMove(school)) : dedicated;
-        Seals.draw(palette, at.x, at.y, at.z, NORMAL, UP, radius, age,
+        int row = dedicated == null ? MagicFx.seal(firstMove(school)) : dedicated.ordinal();
+        Seals.draw(row, at.x, at.y, at.z, NORMAL, UP, radius, age, 0,
                 Seals.Mode.CAST, out.seal(), out.sealGlow());
     }
 

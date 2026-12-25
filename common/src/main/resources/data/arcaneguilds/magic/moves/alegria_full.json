@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_alegria",
-    "already_hint": "Already in Satan Soul: Alegria. Press V to let it go."
+    "already_hint": "Already in Satan Soul: Alegria. Press V to let it go.",
+    "strike": "leech",
+    "steady": 0.4,
+    "scale": 1.08
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

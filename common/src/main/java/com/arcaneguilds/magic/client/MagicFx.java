@@ -52,6 +52,12 @@ public final class MagicFx {
         return SchoolFx.ICE_MAKE;
     }
 
+    /** The magic circle this spell is cast from, as a row of the seal sheet. */
+    static int seal(MoveDef m) {
+        SchoolFx look = school(m);
+        return m == null ? look.ordinal() : SchoolFx.seal(m.school(), m.fx().resolvedTint(0, look.primary), look);
+    }
+
     static SchoolFx school(String schoolId) {
         SchoolFx fx = schoolId == null ? null : SchoolFx.of(schoolId);
         return fx == null ? SchoolFx.ICE_MAKE : fx;
