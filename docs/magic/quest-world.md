@@ -36,6 +36,30 @@ On the hub map Fiore goes on past the mainland, to 3,000 blocks from the city: t
 - `/rtp` belongs to FTB Essentials. Set its smallest distance to 3,200 or more (`rtp` in `serverconfig/ftbessentials.snbt`), so it lands where players may build.
 - `quest/Provinces.java` is the drawing, `WildLands.raise` makes the land.
 
+## The outer towns and the Fiore Railway
+
+Evan's wish (Dec 24 2026): towns from the show in the outer provinces, linked by trains you can ride. `/fc quest setup` builds them after the landmarks and only on land nobody has explored, so nothing players know changes.
+
+![Shirotsume, Hosenka, Onibus and Acalypha](media/railway/towns.jpg)
+
+![A train at Crocus station](media/railway/train.jpg)
+
+| Town | Where (x, z) | What it is |
+| --- | --- | --- |
+| Crocus | -240, 2256 | the flower capital: the palace in its round lake, ring streets, flower beds |
+| Hosenka | -2160, -48 | the hot spring town in the hills: bath houses, bamboo, lanterns |
+| Shirotsume | -160, -1792 | the snow town: log inns round a frozen pond |
+| Onibus | 880, -1760 | the theatre town |
+| Acalypha | 1360, 1536 | the merchants' town: market halls and a clock tower |
+
+- **Towns** (`tools/art/quest_world/sites_outer.py`) are fitted to the ground by `Groundwork.Town`: 26 blocks of hillside round each are blended up or down to its streets. Each has two people with a side story, a job board clerk and town life like the older towns.
+- **The line** (`Railway`, `RailRoute`) is one round trip: Acalypha, Crocus, over the sea to Hosenka, Shirotsume, Onibus, then the old viaduct through Eisenwald and Oshibana. It follows where the towns really stand. The bed keeps near the ground, never climbs more than 1 in 9, and is laid in pieces of about 48 blocks (`Groundwork.Track`): banks, viaducts, cuttings and lit tunnels. On the hub map that is about 11,000 blocks and takes four to five minutes.
+- **Dark stretches:** a piece on land that is claimed or was explored before is left out. Stone gates (`Groundwork.Mouth`) close the ends, and the train takes its riders from one to the next in five seconds of darkness. That is also how it gets from Onibus to the viaduct and from Oshibana to Acalypha, so no track is laid near the city.
+- **Trains** (`Trains`, `RailCar`): an engine and two carriages of ten seats. Where each one is follows from the world's time alone, so nothing runs where nobody is; its three entities exist only near players and are never saved. A train comes to each station about every two minutes and waits 15 seconds. Riders can't be hurt, can't fight and can't get off between stations. Whoever logs out comes back on the next platform.
+- The train is drawn from blocks at half size (`tools/art/quest_world/make_train.py`, `RailCarRenderer`).
+- **Undo:** `/fc quest setup undo railway` takes the track away. Undoing one of the towns takes the track along; run setup again to lay it anew.
+- On other worlds the five towns stand a third as far from the spawn, without a railway.
+
 ## Fiore is locked
 
 On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, the mainland and its islands, and the outer provinces (except land that was explored before they came). That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
@@ -96,9 +120,9 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 
 ## Life in the towns
 
-Six landmarks are towns where people live: the Quest Village, Clover Valley, Oshibana, Galuna Village, Sun Village and Akane Resort (`data/arcaneguilds/town_life/towns.json` holds who lives there, what they say and who attacks them). The city everybody joins in is none of them and stays clear.
+Eleven landmarks are towns where people live: the Quest Village, Clover Valley, Oshibana, Galuna Village, Sun Village, Akane Resort and the five outer towns (`data/arcaneguilds/town_life/towns.json` holds who lives there, what they say and who attacks them). The city everybody joins in is none of them and stays clear.
 
-- **People** (`Townsperson`, `TownLife`): 8 to 11 in each town by day, fewer at night and in the rain. They stroll through the streets, talk to each other, and answer a right-click with the talk of the town or with news. They exist only while a player is near and nothing hurts them.
+- **People** (`Townsperson`, `TownLife`): 8 to 13 in each town by day, fewer at night and in the rain. They stroll through the streets, talk to each other, and answer a right-click with the talk of the town or with news. They exist only while a player is near and nothing hurts them.
 - **Festivals** (`Festival`): 15 minutes, with a drum tower, dancers, lanterns, fireworks and four stalls that each give a player food once. Finding all eight wish lanterns pays, and so does hitting ten straw ogres with spells. Everything is made of display entities, so no block changes.
 - **Attacks by a dark guild** (`TownAttack`): the server hears of it, and it begins when the first mage arrives. Four waves come from the edge of the town, the last with the captain. Raiders nobody fights walk to the square and stand there until the town gives up. Pay goes by share of the damage, half of it when the town falls. Those who save it are called "Defender of" the town. The Quest Village is never attacked.
 - On a server one or the other starts every 35 to 55 minutes, in turn. Chat has a button, and `/town` does the same.
@@ -107,7 +131,7 @@ Six landmarks are towns where people live: the Quest Village, Clover Valley, Osh
 
 ## The landmarks
 
-`python3 tools/art/quest_world/make_sites.py` builds all 35 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py`, `sites_wild.py`, `sites_training.py` and `sites_village.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
+`python3 tools/art/quest_world/make_sites.py` builds all 40 (about 30 seconds). The builds are in `sites_story.py`, `sites_towns.py`, `sites_wild.py`, `sites_training.py`, `sites_village.py` and `sites_outer.py`, and the shapes they share (islands, cliffs, trees, cottages, towers) are in `kit.py`. Add names to rebuild only those and draw them, or `--draw` to draw all, in `build/quest-sites/`. The script fails if a spot has no floor or headroom, or can't be walked to from the water. Most landmarks are 120 to 220 blocks wide. They are the outsides in the shared world; private story battle arenas are separate.
 
 The canon ones follow what the Fairy Tail wiki says about each place, built from original designs:
 

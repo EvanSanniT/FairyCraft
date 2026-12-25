@@ -982,7 +982,7 @@ public final class Casting {
     }
 
     public static void input(ServerPlayer p, String action, String payload) {
-        if (!p.isAlive() || p.isSpectator()) return;
+        if (!p.isAlive() || p.isSpectator() || com.arcaneguilds.quest.Trains.aboard(p)) return;
         if (SpiritCompanions.interceptInput(p, action)) return;
         var d = state(p);
         var hold = pending.get(p);

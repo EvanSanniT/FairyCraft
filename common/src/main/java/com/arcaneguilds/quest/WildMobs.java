@@ -181,7 +181,7 @@ public final class WildMobs {
         var level = server.overworld();
         if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
         for (var p : level.players()) {
-            if (p.isSpectator() || p.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 24) continue;
+            if (p.isSpectator() || Trains.aboard(p) || TownLife.in(level, p.blockPosition(), 8) || p.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 24) continue;
             var r = level.getRandom();
             double turn = r.nextDouble() * Math.PI * 2, far = CLOSE + 4 + r.nextDouble() * 52;
             come(level, p.blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far)), r);

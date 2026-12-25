@@ -1,0 +1,9 @@
+{
+  "title": "Snow Inn Keeper",
+  "look": "shirotsume_innkeeper",
+  "colour": "C8E0F8",
+  "idle": [
+    "Soup's hot, beds are warm, wind's free of charge.",
+    "On clear nights you can see the whole railway from the ridge."
+  ]
+}

@@ -415,7 +415,8 @@ public final class WildLands {
 
     private static List<Stand> choose(World w, ChunkPos c, Random r) {
         int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
-        if (Math.hypot(x, z) < NEAREST || w.old.any(x - 150, z - 150, x + 150, z + 150) || villageNear(w, c)) return List.of();
+        if (Math.hypot(x, z) < NEAREST || w.old.any(x - 150, z - 150, x + 150, z + 150) || villageNear(w, c)
+                || w.outer() > 0 && Railway.keepsClear(x, z)) return List.of();
         var country = country(w, x, z);
         if (!country.ours()) return List.of();
         double guess = guess(w, x, z);

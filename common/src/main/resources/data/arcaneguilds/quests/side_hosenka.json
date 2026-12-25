@@ -1,0 +1,120 @@
+{
+  "title": "The Spring Gone Cold",
+  "kind": "side",
+  "order": 31,
+  "rating": 60,
+  "summary": "Hosenka lives from its hot springs, and this morning the biggest one had ice on it.",
+  "quests": [
+    {
+      "id": "cold_water",
+      "title": "Cold Water",
+      "giver": "hosenka_bath_keeper",
+      "turn_in": "hosenka_bath_keeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Keep the baths warm the old way.",
+      "start": "Ice! In a HOT spring! Bring me coal and magma, or forty guests will catch a cold and it'll be your fault for being slow.",
+      "done": "Warm enough for today. But hot springs don't freeze by themselves.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:coal",
+          "count": 24
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:magma_block",
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "jewel": 23000
+      }
+    },
+    {
+      "id": "four_hundred_thirteen",
+      "title": "Lantern 413",
+      "giver": "hosenka_bath_keeper",
+      "turn_in": "hosenka_lantern_maker",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "The lantern maker saw a light in the hills that isn't one of theirs.",
+      "start": "Go and see the lantern maker. They count every light in town and last night they counted one too many.",
+      "done": "Yes! Number 413. Blue, up in the hills, and it walked. My lanterns don't walk.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "hosenka_lantern_maker",
+          "text": "Ask the Lantern Maker about the light"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      },
+      "requires": [
+        "cold_water"
+      ]
+    },
+    {
+      "id": "blue_light",
+      "title": "The Blue Light",
+      "giver": "hosenka_lantern_maker",
+      "turn_in": "hosenka_lantern_maker",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Follow the blue light and beat the ghosts round it.",
+      "start": "Bamboo rustles when they pass. Hit whatever rustles.",
+      "done": "Snow ghosts? Here? Then something drove them down from the mountain, and it's sitting in our spring.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:stray",
+          "name": "Lantern Ghost",
+          "role": "minion",
+          "count": 7,
+          "tint": "7CC8FF"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000
+      },
+      "requires": [
+        "four_hundred_thirteen"
+      ]
+    },
+    {
+      "id": "spring_spirit",
+      "title": "The Uninvited Guest",
+      "giver": "hosenka_lantern_maker",
+      "turn_in": "hosenka_bath_keeper",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Throw the frost spirit out of the spring.",
+      "start": "It's as big as a bathhouse and it didn't pay. The keeper is furious about the second part.",
+      "done": "Steam! Beautiful steam! You bathe here for free from now on. Shoes off.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:polar_bear",
+          "name": "Frost Spirit of the Spring",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.9,
+          "tint": "A8E8FF"
+        }
+      ],
+      "rewards": {
+        "jewel": 36000,
+        "cache": "rare",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "blue_light"
+      ]
+    }
+  ]
+}

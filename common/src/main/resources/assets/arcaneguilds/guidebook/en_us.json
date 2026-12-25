@@ -547,7 +547,7 @@
         {
           "title": "Towns",
           "lines": [
-            "People live in six towns. Right-click them for the talk of the town and for news. Every {fact:town_least} to {fact:town_most} minutes one of the towns has a festival or is attacked. Chat says so, and `/town` takes you there.",
+            "People live in eleven towns. Right-click them for the talk of the town and for news. Every {fact:town_least} to {fact:town_most} minutes one of the towns has a festival or is attacked. Chat says so, and `/town` takes you there.",
             "- A festival lasts {fact:festival_minutes} minutes. Each food stall gives you something once. Finding all {fact:festival_wishes} wish lanterns pays, and so does hitting {fact:festival_ogres} straw ogres with spells.",
             "- An attack comes in {fact:town_waves} waves, the last one with the captain. Everyone is paid by their share of the fight, or half of that if the town falls. Save the town and you're its Defender: that's a title.",
             "- The Quest Village is never attacked."
@@ -560,11 +560,27 @@
               ["Oshibana", "Lantern Night", "Eisenwald"],
               ["Galuna", "Full Moon Dance", "Grimoire Heart"],
               ["Sun Village", "Eternal Flame Festival", "Tartaros"],
-              ["Akane Resort", "Beach Fireworks Night", "Naked Mummy"]
+              ["Akane Resort", "Beach Fireworks Night", "Naked Mummy"],
+              ["Crocus", "Festival of Ten Thousand Flowers", "Tartaros"],
+              ["Hosenka", "Lantern Festival", "Naked Mummy"],
+              ["Shirotsume", "Snow Lantern Night", "Eisenwald"],
+              ["Onibus", "Opening Night", "Grimoire Heart"],
+              ["Acalypha", "Market Week", "Naked Mummy"]
             ]
           },
           "commands": [
             {"label": "Go to the town", "command": "/town"}
+          ]
+        },
+        {
+          "title": "The Fiore Railway",
+          "lines": [
+            "Steam trains run round Fiore all day and night, and riding is free. The line goes Acalypha, Crocus, Hosenka, Shirotsume, Onibus, Eisenwald, Oshibana and back to Acalypha.",
+            "- Right-click a train while it stands at a station. The board on the platform shows when the next one comes and how long every ride takes.",
+            "- Sneak at a station to get off. Nobody can get off while it moves.",
+            "- Nothing can hurt you on a train, and you can't fight from it. Dragon Slayers get sick, as they do on everything that moves.",
+            "- If you leave the game on a train, you come back at its next station.",
+            "- Each of the five towns in the outer provinces has people with a story and a clerk with jobs."
           ]
         }
       ]

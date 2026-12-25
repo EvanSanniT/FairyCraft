@@ -1,0 +1,9 @@
+{
+  "title": "Caravan Trader",
+  "look": "acalypha_trader",
+  "colour": "E0A040",
+  "idle": [
+    "Everything in Fiore passes through Acalypha once. Most of it twice.",
+    "The train is quicker than a caravan, but a train never stopped to haggle."
+  ]
+}

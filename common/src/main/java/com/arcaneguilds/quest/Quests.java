@@ -107,6 +107,7 @@ public final class Quests {
         TownLife.init();
         Arena.init();
         QuestWorld.init();
+        Trains.init();
         WildLands.init();
         MagicCup.init();
         PlayerRequests.init();

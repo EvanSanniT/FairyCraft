@@ -1,0 +1,9 @@
+{
+  "title": "Lantern Maker",
+  "look": "hosenka_lantern_maker",
+  "colour": "F08048",
+  "idle": [
+    "Every lantern in Hosenka is mine. Four hundred and twelve.",
+    "Paper, bamboo and a little fire. Anything more is showing off."
+  ]
+}

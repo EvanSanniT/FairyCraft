@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import kit  # noqa: E402
+import sites_outer  # noqa: E402
 import sites_story  # noqa: E402
 import sites_towns  # noqa: E402
 import sites_training  # noqa: E402
@@ -25,13 +26,15 @@ import sites_wild  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "common/src/main/resources/data/arcaneguilds"
-BUILDS = {**sites_story.SITES, **sites_towns.SITES, **sites_wild.SITES, **sites_training.SITES, **sites_village.SITES}
+BUILDS = {**sites_story.SITES, **sites_towns.SITES, **sites_wild.SITES, **sites_training.SITES, **sites_village.SITES,
+          **sites_outer.SITES}
 ORDER = """
 hakobe daybreak eisenwald_station oshibana_line oshibana_station clover_canyon clover_valley galuna_village phantom_lord
 spirit_grave akane_resort tower_of_heaven eclipse_gate worth_woodsea nirvana windmill_hall twilight_ogre sky_labyrinth
 sun_village councillor_house face_canyon cube_shadow tenrou_airship old_guild_ruins lacrima_mine dragon_grave rune_tower
 exceed_lookout dark_guild_hideout moonlit_shrine wizards_crater east_bridge training_grounds west_road
 quest_village
+crocus shirotsume hosenka acalypha onibus
 """                                                                     # as the story visits them
 SITES = {name: BUILDS[name] for name in ORDER.split()}
 #: The landmarks that also turn up in the wild on dry land, built without their shores. The rest of ORDER turns up at sea
@@ -44,7 +47,7 @@ lacrima_mine dragon_grave rune_tower exceed_lookout moonlit_shrine wizards_crate
 
 
 def build(name, land, draw_it, out):
-    kit.LAND = land
+    kit.LAND = land or name in sites_outer.SITES
     s = SITES[name]()
     row = s.save(out)
     if draw_it:

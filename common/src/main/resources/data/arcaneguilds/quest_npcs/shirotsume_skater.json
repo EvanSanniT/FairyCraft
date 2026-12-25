@@ -1,0 +1,9 @@
+{
+  "title": "Pond Skater",
+  "look": "shirotsume_skater",
+  "colour": "68A8E8",
+  "idle": [
+    "Watch this! ... Watch it again, I slipped.",
+    "The ice holds. It always holds. Mostly."
+  ]
+}
