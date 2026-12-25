@@ -464,6 +464,8 @@ final class LookScenes {
     static int armourPage = -1;
     /** Step 4.13 bench: showcase guild marks, capes, outfits, or aura colours along the power-up line. */
     static String wardrobeBench = "";
+    /** Bench: the Holder items shown in the hand, three mages a page. */
+    static java.util.List<String> heldBench = java.util.List.of();
     /** Part 8 gear bench: one item per accessory shape, three mages a page. */
     static final String[] GEAR_SAMPLES = {
             "water/rainwater_vial", "water/tideglass_bracelet", "water/cloudburst_pendant",
@@ -696,6 +698,12 @@ final class LookScenes {
 
     private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
         if (wardrobeBench.equals("lingers")) return;
+        if (wardrobeBench.startsWith("held-")) {
+            int k = Integer.parseInt(wardrobeBench.substring("held-".length())) * 3 + idx;
+            benchHeld(entityId, k < heldBench.size() ? heldBench.get(k) : "");
+            if (beat == 3) HeldItems.shot(entityId);    // the last pictures show guns aimed
+            return;
+        }
         if (wardrobeBench.startsWith("gear-")) {
             String[] entry = GEAR_SAMPLES[Integer.parseInt(wardrobeBench.substring("gear-".length())) * 3 + idx].split("/");
             var tag = new net.minecraft.nbt.CompoundTag();
@@ -803,6 +811,10 @@ final class LookScenes {
     private static void forms(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
+        if (handItem != null) {
+            handItem();
+            return;
+        }
         if (AutoBench.handForm != null) {
             handForm();
             return;
@@ -860,6 +872,27 @@ final class LookScenes {
     private static String soulMove(int k) {
         var slugs = com.arcaneguilds.magic.client.fx.SoulShapes.SLUGS;
         return "arcaneguilds:" + slugs[Math.min(slugs.length - 1, soulPage * SOULS_PER_PAGE + k)] + "_full";
+    }
+
+    /** Bench: the Holder item in the player's own hand, or null. */
+    static String handItem;
+
+    private static void handItem() {
+        int beat = LookBench.beat();
+        if (beat < 0) return;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        benchHeld(player.getId(), handItem);
+        player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.oAttackAnim = player.attackAnim = beat == 2 ? .4f : 0;
+        if (formBeat != beat) LookBench.redrawAfter(4);
+        formBeat = beat;
+    }
+
+    private static void benchHeld(int id, String item) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("owner", id);
+        tag.putString("held", item);
+        HeldItems.receive(tag);
     }
 
     // The last two jobs run on the actual local player in the disposable AutoBench world.

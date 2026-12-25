@@ -458,6 +458,10 @@ final class AutoBench {
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
+        if (System.getenv("FC_BENCH_HELD") != null) {
+            heldJobs(root, System.getenv("FC_BENCH_HELD"));
+            return;
+        }
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
             // What the decoy, dagger, orbit and star chart spells leave in the world.
             addWardrobeJob(jobs, root, "lingers", "hero", "lingers");
@@ -1028,6 +1032,39 @@ final class AutoBench {
         // Focused local runs use the same scenes and hooks as the full CI catalog.
         if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
             jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
+    }
+
+    /**
+     * FC_BENCH_HELD: Holder items in the hand, by name ({@code gun_royal_fiore,key_leo}) or by the start of it ({@code gun_}).
+     * Three mages a page from the front and the side; with FC_BENCH_FIRST=1 each in the player's own hand instead.
+     */
+    private static void heldJobs(Path root, String wanted) {
+        var ids = new java.util.LinkedHashSet<String>();
+        for (String want : wanted.split(","))
+            for (var school : com.arcaneguilds.magic.MagicKits.active().schools().values())
+                for (var item : school.arsenal())
+                    if (item.id().startsWith("arcaneguilds:" + want) && HeldItems.model(item.id()) != null) ids.add(item.id());
+        LookScenes.heldBench = java.util.List.copyOf(ids);
+        log("held " + String.join(" ", ids));
+        if (System.getenv("FC_BENCH_FIRST") == null) {
+            jobs.add(new Job("held-clear", "show-front", () -> server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]")));
+            for (int page = 0; page * 3 < ids.size(); page++)
+                for (String view : new String[] {"front", "3q"})
+                    addWardrobeJob(jobs, root, "held-" + page + "-" + view, "wardrobe-close-" + view, "held-" + page);
+            return;
+        }
+        for (String id : ids) {
+            String name = "held-hand-" + id.substring(id.indexOf(':') + 1);
+            jobs.add(new Job(name, "caster", () -> {
+                var mc = Minecraft.getInstance();
+                server(mc, "gamemode survival @a");
+                server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                LookScenes.handItem = id;
+                LookBench.keepHud = true;
+                LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+            }));
+        }
     }
 
     /** The local player's own hands in each of these forms. */

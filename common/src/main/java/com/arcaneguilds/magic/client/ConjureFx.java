@@ -447,6 +447,8 @@ final class ConjureFx {
         var level = Minecraft.getInstance().level;
         Entity owner = level == null ? null : level.getEntity(t.owner());
         caster = owner;
+        // A spell that swings or throws the item in hand takes it out of the hand.
+        if (owner != null && (line.model.endsWith("_sword") || line.model.equals("edolas_staff") && line.motion.equals("sweep"))) HeldItems.away(owner.getId());
         // Straight down, or a strike whose effect already starts where it lands.
         boolean vertical = Math.abs(m.forward().y) > .85 || t.phase().equals("strike") && FxPresets.get(t.move()).strikeOriginZ;
         Vec3 fwd = m.forward();
