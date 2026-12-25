@@ -125,6 +125,29 @@ public class ParkourTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "parkour-leave", timeoutTicks = 40)
+    public static void leavingEndsTheRunBesideTheStart(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var restore = keep(h, p);
+        for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        var start = pad(h, ParkourRegistry.START.get(), 1, 3, 3);
+        h.assertFalse(Parkour.leave(p), "nothing to leave before a run");
+        step(h, p, start);
+        p.teleportTo(p.getX(), p.getY() + 20, p.getZ());
+        p.fallDistance = 5;
+        h.assertTrue(Parkour.leave(p), "a runner can leave");
+        h.assertFalse(Parkour.running(p), "the run is over");
+        h.assertTrue(p.fallDistance == 0, "the fall is forgotten");
+        double d = Math.sqrt(p.blockPosition().distSqr(start));
+        h.assertTrue(d >= 2 && d < 6, "they stand beside the start pad (" + d + " blocks off)");
+        h.runAfterDelay(5, () -> {
+            h.assertFalse(Parkour.running(p), "and the pad doesn't start another run");
+            h.assertTrue(ParkourData.get(h.getLevel().getServer()).allTime.best(p.getUUID()) == null, "no time is recorded");
+            restore.run();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "parkour-foot", timeoutTicks = 40)
     public static void theCourseIsRunOnFoot(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);

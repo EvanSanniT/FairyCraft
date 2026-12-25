@@ -189,10 +189,12 @@ class RoyalCityRulesTest {
     void spireClimbClimbsAboveTheWholeCity() throws Exception {
         var l = layout();
         int last = -1;
-        for (String name : new String[]{"spire_start", "spire_cp1", "spire_cp2", "spire_cp3", "spire_finish"}) {
+        for (String name : new String[]{"spire_start", "spire_cp1", "spire_cp2", "spire_cp3", "spire_cp4", "spire_cp5", "spire_cp6",
+                "spire_cp7", "spire_cp8", "spire_finish"}) {
             int[] p = l.spot(name);
             assertNotNull(p, name);
-            assertTrue(p[1] > last, name + " should be higher than the checkpoint before it");
+            // Checkpoint 5 is the one step down: from high over the wing back to the third tier.
+            assertTrue(p[1] > last || name.equals("spire_cp5") && p[1] == last - 1, name + " should be higher than the checkpoint before it");
             last = p[1];
         }
         int top = l.boxes().stream().filter(b -> b.mode() != RoyalCityRules.Mode.AIR).mapToInt(RoyalCityRules.Box::y1).max().orElse(0);
@@ -225,7 +227,7 @@ class RoyalCityRulesTest {
         int[] s = l.spot("spire_start"), f = l.spot("spire_finish");
         assertEquals("arcaneguilds:parkour_start", at(l, s[0], s[1], s[2]));
         assertEquals("arcaneguilds:parkour_finish", at(l, f[0], f[1], f[2]));
-        for (int k = 1; k <= 3; k++) {
+        for (int k = 1; k <= 8; k++) {
             int[] c = l.spot("spire_cp" + k);
             assertEquals("arcaneguilds:parkour_checkpoint[stage=" + k + "]", at(l, c[0], c[1], c[2]));
         }

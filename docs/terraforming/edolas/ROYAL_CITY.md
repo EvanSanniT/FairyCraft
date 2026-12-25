@@ -241,6 +241,27 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
 - **Still to do:** run it in game on both loaders and take in-game screenshots (gate, plaza, palace, Works,
   undercity, rooftops).
 
+## The Spire Climb reworked (Dec 25, Brad: "fix and harden it, also add checkpoints", "leave by /parkour leave")
+
+Played in a simulation of vanilla movement, the first course couldn't be finished (the neo wall stuck out a block too
+far), 25 of its 34 jumps were easy, its start stood inside the Chief of Staff's wake range, and the wing's roof led round
+part of it. This section replaces "The Spire Climb" and the "3 checkpoints" above. Layout version 6.
+
+- **Nine sections, eight checkpoints** (`spire_cp1`..`8`), each section one to five jumps and a climb or two:
+  1. the street to a pillar by the forecourt; 2. the forecourt's edge; 3. across the palace front to the second tier;
+  4. out over the west wing, with the neo (the hardest jump); 5. back to the third tier; 6. the spire's west face;
+  7. its north face and the glass rim; 8. round to the lacrima core; 9. off the core to the gold finish (y 48).
+- **Harder:** 45 jumps. Three gaps off or onto fence posts and iron bars, head hitters, 3 gaps up one, 4 gaps. Every
+  section has at least one hard jump. The blocks keep clear of roofs you can walk on, so no roof skips a section's jumps.
+- **`SpireClimbTest`** plays every jump in `royal_city.json`'s `course` list with vanilla movement (`JumpSim`): it fails if
+  one can't be made, is down to luck, or a section has no hard jump. The generator's own check was only distances.
+- **The Chief of Staff:** the start pad (62, 0, 42) is out of his wake range, and bosses neither wake for, target nor
+  countermand someone on a run (hit one and it still fights back).
+- **`/parkour leave`** ends the run and puts you beside the start pad, with no time recorded (`/parkour quit` is kept as
+  another name for it).
+- Times already on the boards are kept; `/edolas parkour reset all` clears them if they came from the placeholder course.
+- Not done: a real run in game.
+
 ## 4. Decisions for Brad and Evan
 
 Brad, Dec 21: "Start Phase A" with the proposals: 192 x 192, automatic site near the arrival (with `build here` as

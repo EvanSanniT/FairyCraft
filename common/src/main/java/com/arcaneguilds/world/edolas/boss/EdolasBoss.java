@@ -130,7 +130,8 @@ public class EdolasBoss extends RoyalSoldier {
         super.registerGoals();
         // The captains fight anyone in their arena; the Fairy Hunter (E4.1) only the Wanted and whoever strikes it.
         if (BossRegistry.bossOf(getType()) != Boss.FAIRY_HUNTER)
-            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                    e -> !(e instanceof ServerPlayer p) || !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)));
     }
 
     /** Sets where it guards and its health for {@code players} challengers, then heals it full. */
@@ -340,7 +341,8 @@ public class EdolasBoss extends RoyalSoldier {
     private void countermand(ServerLevel level) {
         double r2 = BossRules.COUNTERMAND_RADIUS * BossRules.COUNTERMAND_RADIUS;
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.isCreative() || p.distanceToSqr(this) > r2) continue;
+            if (p.isSpectator() || p.isCreative() || p.distanceToSqr(this) > r2
+                    || com.arcaneguilds.world.edolas.parkour.Parkour.running(p)) continue;
             var boons = p.getActiveEffects().stream()
                     .filter(e -> e.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL)
                     .map(e -> e.getEffect()).toList();

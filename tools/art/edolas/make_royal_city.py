@@ -16,7 +16,7 @@ import math
 import os
 
 PATH = "common/src/main/resources/data/arcaneguilds/edolas/royal_city.json"
-VERSION = 5          # raise to re-place the city on live servers
+VERSION = 6          # raise to re-place the city on live servers
 
 boxes = []
 
@@ -496,53 +496,79 @@ box(107, 0, 160, 107, 0, 169, "minecraft:polished_blackstone_wall")
 box(104, 0, 169, 106, 0, 169, "minecraft:polished_blackstone_wall")
 box(105, -6, 170, 105, -6, 170, LACRIMA)
 
-# ---- The Spire Climb (Brad, Dec 21: "parkour going above everything ... ladder jumps and other challenging moves") ----
-# An original hard course: from the forecourt up the keep's west side, out over the west wing high above every roof,
-# back onto the third tier and up the spire to a gold finish at y 48. It uses the standard hard moves: ladder jumps
-# (onto, off and ladder to ladder), a 3-block neo round a wall, head hitters, landings on a fence post, a trapdoor and
-# a lone iron bar, and sprint gaps of 3 and 4. A move is (kind, x, y, z, ...); y is the block you stand ON.
-# check_course() below measures every jump and checks headroom against the whole city when the script runs.
+# ---- The Spire Climb (Brad, Dec 21: "parkour going above everything"; Dec 25: "fix and harden it, also add checkpoints") ----
+# An original hard course in nine short sections with a checkpoint after each of the first eight: up beside the
+# forecourt, across the palace front, out over the west wing, back to the third tier, round the spire and off its top to
+# a gold finish at y 48. A move is (kind, x, y, z, ...); y is the block you stand ON.
+# - The start pad is more than 32 blocks from the forecourt's centre, so reaching it doesn't wake the Chief of Staff.
+# - The course keeps clear of the roofs you can walk on (the wing's ridge, the tiers), so they don't bypass a jump.
+# - check_course() only measures. The real check is SpireClimbTest: it plays every jump with Minecraft's movement and
+#   fails on one that can't be made. Run it after any change here.
 PK_STEP, PK_PAD, PK_MID, PK_CEIL = "minecraft:smooth_quartz", "minecraft:calcite", "minecraft:gold_block", "minecraft:waxed_cut_copper"
 COURSE = [
-    # Stage 1: forecourt to the keep's first roof (y 11)
-    ("pad", 74, 0, 40, "spire_start"),
-    ("step", 70, 1, 40), ("step", 67, 2, 39),
-    ("fence", 64, 2, 38), ("trap", 61, 3, 37),
-    ("ladder", 58, 4, 37, 9, "east", 0),      # ladder jump onto a free-standing pillar from the street
-    ("top", 57, 9, 37),
-    ("step", 57, 10, 34), ("ceil", 57, 13, 34),  # head hitter...
-    ("step", 61, 10, 34),                    # ...3 gap
-    ("step", 65, 10, 34),                    # 3 gap
-    ("step", 67, 11, 31),
-    ("roof", 70, 11, 30),                    # onto the first roof, and along it to the checkpoint
-    ("pad", 73, 11, 28, "spire_cp1"),
-    # Stage 2: up the second tier's west wall (y 20)
-    ("bars", 73, 12, 24), ("step", 73, 13, 21), ("step", 75, 14, 18),
-    ("ladder", 77, 15, 16, 19, "west", None),  # ladder jump onto the wall
-    ("pad", 81, 20, 17, "spire_cp2"),
-    # Stage 3: out over the west wing, 4 to 19 blocks above its roof, and back to the third tier (y 28)
-    ("step", 77, 21, 17), ("trap", 74, 21, 17), ("fence", 71, 20, 16),
-    ("step", 67, 21, 16),
-    ("wall", 65, 22, 12, 25, 17),            # the neo wall: x 65, y 22..25, z 12..17 (go round its end at z 18)
-    ("step", 63, 21, 16),                    # 3-block neo
-    ("ladder", 60, 23, 16, 30, "east", 22),  # ladder jump onto a floating pillar...
-    ("ladder", 59, 29, 13, 35, "south", 24),  # ...and ladder to ladder
-    ("top", 59, 36, 12),
-    ("step", 63, 35, 12),                    # 3 gap, down 1
-    ("step", 68, 34, 12),                    # 4 gap, down 1
-    ("trap", 72, 33, 12), ("fence", 76, 32, 13), ("bars", 80, 31, 13),
-    ("step", 83, 30, 14), ("band", 86, 28, 14),
-    ("pad", 89, 29, 15, "spire_cp3"),
-    # Stage 4: the spire
-    ("ladder", 93, 30, 18, 34, "west", None),  # ladder jump onto the glass...
-    ("step", 90, 34, 18), ("ceil", 90, 37, 18),  # ...jump back off it, under a head hitter...
-    ("step", 90, 34, 14),                    # ...3 gap
-    ("step", 93, 35, 13),
-    ("ladder", 96, 36, 15, 40, "north", None),  # ladder jump onto the spire's north face
-    ("rim", 94, 40, 17),                     # along the glass rim to the core
-    ("ladder", 94, 41, 18, 46, "west", None),  # up the lacrima core
-    ("core", 97, 46, 19),
-    ("finish", 102, 47, 18, "spire_finish"),  # 3 gap, up 1, to the gold finish over the city
+    # 1: up from the street, by the west side of the forecourt
+    ("pad", 62, 0, 42, "spire_start"),
+    ("step", 57, 1, 42),                      # 3 gap, up 1
+    ("fence", 54, 1, 40),
+    ("bars", 54, 2, 37),                      # post to bar, 3 gap
+    ("ladder", 57, 4, 36, 9, "west", 0),
+    ("top", 58, 9, 36),
+    ("pad", 62, 10, 38, "spire_cp1"),
+    # 2: along the forecourt's edge, too far out to cut across the roofs
+    ("step", 67, 10, 38), ("ceil", 67, 13, 38),
+    ("step", 71, 10, 38),                     # head hitter, 3 gap
+    ("step", 71, 11, 42),                     # 3 gap, up 1
+    ("bars", 74, 12, 40),
+    ("pad", 76, 13, 37, "spire_cp2"),
+    # 3: across the palace front, up to the second tier
+    ("trap", 82, 13, 37),                     # 4 gap
+    ("fence", 86, 12, 37),                    # 3 gap onto a post
+    ("step", 86, 13, 33),                     # 3 gap off it, up
+    ("ladder", 89, 15, 32, 21, "west", 14),
+    ("top", 90, 21, 32),
+    ("roof", 90, 20, 27, 86, 25, 94, 27),     # 4 gap, down 1
+    ("pad", 81, 20, 17, "spire_cp3"),
+    # 4: out over the west wing
+    ("step", 74, 21, 17),                     # 3 gap, up 1
+    ("fence", 70, 21, 17),                    # 3 gap onto a post
+    ("step", 67, 22, 17),
+    ("wall", 65, 23, 12, 26, 17),             # the neo wall: x 65, z 12..17; bow out round its end at z 18
+    ("step", 63, 22, 17),                     # the hardest jump here; a longer wall makes it impossible
+    ("ladder", 60, 24, 17, 30, "east", 23),
+    ("top", 59, 30, 17),
+    ("pad", 60, 30, 12, "spire_cp4"),
+    # 5: back to the third tier, high over the wing
+    ("step", 66, 30, 12), ("ceil", 66, 33, 12),   # 4 gap
+    ("step", 70, 30, 12),                     # head hitter, 3 gap
+    ("trap", 74, 30, 12),
+    ("fence", 78, 29, 12),                    # 3 gap onto a post
+    ("bars", 81, 30, 14),
+    ("roof", 86, 28, 14, 86, 13, 86, 23),     # 4 gap down onto the brass edge
+    ("pad", 89, 29, 15, "spire_cp5"),
+    # 6: the spire's west face
+    ("ladder", 93, 31, 18, 34, "west", None),
+    ("step", 90, 34, 18), ("ceil", 90, 37, 18),   # jump back off the ladder's top, under a head hitter
+    ("step", 86, 34, 18),                     # 3 gap
+    ("step", 86, 35, 14),                     # 3 gap, up 1
+    ("pad", 86, 35, 9, "spire_cp6"),
+    # 7: back to the spire's north face and up onto the glass rim
+    ("fence", 91, 35, 9),                     # 3 gap onto a post
+    ("step", 91, 36, 13),                     # 3 gap off it, up
+    ("ladder", 95, 37, 15, 40, "north", None),
+    ("rim", 95, 40, 16, 94, 20, 98, 20),
+    ("pad", 98, 40, 24, "spire_cp7"),
+    # 8: back round to the core
+    ("step", 93, 41, 24), ("ceil", 93, 44, 24),   # 3 gap, up 1
+    ("step", 89, 41, 24),                     # head hitter, 3 gap
+    ("fence", 89, 41, 20),                    # 3 gap onto a post
+    ("step", 91, 42, 18),
+    ("ladder", 94, 44, 18, 46, "west", None),
+    ("core", 95, 46, 18, 95, 17, 97, 19),
+    ("pad", 96, 46, 13, "spire_cp8"),
+    # 9: off the top of the city
+    ("step", 102, 46, 13),                    # 4 gap
+    ("fence", 102, 46, 17),                   # 3 gap onto a post
+    ("finish", 107, 47, 17, "spire_finish"),  # 2 gap off it onto the gold
 ]
 PK_SPOTS = {}
 PK_PADS = []
@@ -582,9 +608,13 @@ for x, y, z, name in PK_PADS:
         box(x, y, z, x, y, z, "arcaneguilds:parkour_finish")
     else:
         box(x, y, z, x, y, z, f"arcaneguilds:parkour_checkpoint[stage={name[-1]}]")
-PK_SPOTS["spire_board"] = [71, 0, 43]                                  # the leaderboard, by the start
-box(100, 48, 16, 104, 48, 20, "minecraft:polished_blackstone_wall", "walls")   # a rail round the finish...
-air(100, 48, 18, 100, 48, 18)                                                  # ...open towards the spire
+PK_SPOTS["spire_board"] = [62, 0, 45]                                  # the leaderboard, by the start
+FX, FY, FZ = next(m[1:4] for m in COURSE if m[0] == "finish")            # the finish: a railed gold deck, open to the west
+box(FX - 1, FY, FZ - 2, FX + 2, FY, FZ + 2, GOLD)
+box(FX, FY, FZ, FX, FY, FZ, LACRIMA)
+box(FX - 1, FY + 1, FZ - 2, FX + 2, FY + 1, FZ - 2, "minecraft:polished_blackstone_wall")
+box(FX - 1, FY + 1, FZ + 2, FX + 2, FY + 1, FZ + 2, "minecraft:polished_blackstone_wall")
+box(FX + 2, FY + 1, FZ - 1, FX + 2, FY + 1, FZ + 1, "minecraft:polished_blackstone_wall")
 
 
 def solid_at(x, y, z):
@@ -598,34 +628,58 @@ def solid_at(x, y, z):
     return None
 
 
-TOP = {"fence": 1.5, "trap": 0.1875}
+def stand(m):
+    """Where a runner can stand after move `m`: [x0, z0, x1, z1, feet y]."""
+    k, x, y, z = m[:4]
+    if k in ("pad", "finish"):
+        return [x - 1, z - 1, x + 2, z + 2, y + 1]
+    if k == "fence":
+        return [x + .375, z + .375, x + .625, z + .625, y + 1.5]
+    if k == "bars":
+        return [x + .4375, z + .4375, x + .5625, z + .5625, y + 1]
+    if k == "trap":
+        return [x, z, x + 1, z + 1, y + .1875]
+    if k in ("roof", "rim", "core"):
+        return [m[4], m[5], m[6] + 1, m[7] + 1, y + 1]
+    if k == "ladder":                          # on top of the ladder, against its wall
+        dx, dz = LADDER_BACK[m[5]]
+        thin = 3 / 16
+        return [x + (1 - thin if dx > 0 else 0), z + (1 - thin if dz > 0 else 0),
+                x + (thin if dx < 0 else 1), z + (thin if dz < 0 else 1), m[4] + 1]
+    return [x, z, x + 1, z + 1, y + 1]
+
+
+def course_jumps():
+    """The jumps for SpireClimbTest: stage, name, where from, where to (or the ladder to catch: x, z, y0, y1)."""
+    jumps, stage, prev = [], 1, None
+    for m in COURSE:
+        if m[0] in ("ceil", "wall"):
+            continue
+        k = m[0]
+        climb = prev and prev[0] == "ladder" and k in ("top", "rim", "core")
+        walk = prev and prev[0] == "roof" and k == "pad"
+        if prev and not climb and not walk:
+            j = {"stage": stage, "name": f"{prev[0]} to {k} at {m[1]},{m[2]},{m[3]}", "from": stand(prev)}
+            if k == "ladder":
+                j["ladder"] = [m[1], m[3], m[2], m[4]]
+            else:
+                j["to"] = stand(m)
+            jumps.append(j)
+        if k == "pad" and prev:
+            stage += 1
+        prev = m
+    return jumps
 
 
 def check_course():
-    """Prints each jump (gap in blocks, height change) and fails if a landing has no headroom."""
-    stands = [m for m in COURSE if m[0] not in ("ceil", "wall")]
-    prev = None
-    for m in stands:
-        k, x, y, z = m[0], m[1], m[2], m[3]
-        if k == "ladder":
-            here = (x, (m[2] + m[4]) / 2 + 1, z)
-        else:
-            here = (x, y + TOP.get(k, 1.0), z)
-            for dy in (1, 2):                      # two blocks of air to stand in
-                got = solid_at(x, y + dy, z)
-                if got and "ladder" not in got and "parkour_" not in got:
-                    raise SystemExit(f"Spire Climb: {k} at {x},{y},{z} has {got} at y {y + dy}")
-        if prev:
-            gap = math.hypot(here[0] - prev[0], here[2] - prev[2]) - 1
-            if k in ("pad", "finish") or prev_k in ("pad", "finish"):
-                gap -= 1                           # a pad is 3 wide: measure to its edge
-            if k in ("roof", "band", "rim", "core") or prev_k in ("roof", "band", "rim", "core"):
-                gap = max(gap - 1, 0)                  # a roof or rim runs on: allow a step along it
-            print(f"  {prev_k:>6} -> {k:<6} gap {gap:.1f}  up {here[1] - prev[1]:+.1f}")
-            if gap > 4.3 or (here[1] - prev[1] > 1.3 and k != "ladder" and prev_k != "ladder"):
-                raise SystemExit(f"Spire Climb: impossible jump to {k} at {x},{y},{z} (gap {gap:.1f})")
-        prev, prev_k = here, k
-    print(f"Spire Climb: {len(stands)} stands checked")
+    """Fails if a landing has no headroom. Whether each jump can be made is SpireClimbTest's job."""
+    stands = [m for m in COURSE if m[0] not in ("ceil", "wall", "ladder")]
+    for k, x, y, z, *_ in stands:
+        for dy in (1, 2):                          # two blocks of air to stand in
+            got = solid_at(x, y + dy, z)
+            if got and "ladder" not in got and "parkour_" not in got:
+                raise SystemExit(f"Spire Climb: {k} at {x},{y},{z} has {got} at y {y + dy}")
+    print(f"Spire Climb: {len(stands)} stands, {len(course_jumps())} jumps")
 
 
 # ---- Infill (Brad, Dec 21: "Denser city"): rows of smaller buildings with lanes between them ----
@@ -664,7 +718,7 @@ mark(12, 86, 62, 106)                                                # the drill
 mark_circle(48, 152, 16)                                             # the market ring
 mark_circle(144, 152, 12)                                            # the fountain park
 mark(66, 174, 126, N - 1)                                            # the gate square (gate and parkour start)
-mark(52, 27, 70, 44)                                                 # the Spire Climb's first stage
+mark(52, 27, 70, 46)                                                 # the Spire Climb's first stage
 mark(100, 157, 108, 172)                                             # the undercity stairwell
 
 WALLS = [WHITE_T, WHITE_T, CALCITE, "minecraft:smooth_sandstone", "minecraft:light_gray_terracotta"]
@@ -735,6 +789,7 @@ layout["spots"]["undercity_stairs"] = [105, 0, 158]
 layout["spots"]["park"] = [144, 1, 152]                                # Phase D: sound sources
 layout["spots"]["works_hall"] = [156, 0, 78]
 layout["spots"].update(PK_SPOTS)
+layout["course"] = course_jumps()
 layout["boxes"] = boxes
 with open(PATH, "w") as f:
     json.dump(layout, f, indent=2)

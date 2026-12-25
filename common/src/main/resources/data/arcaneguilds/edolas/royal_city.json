@@ -1,6 +1,6 @@
 {
   "_comment": "Edolas Royal City, step E2.1 (docs/terraforming/edolas/ROYAL_CITY.md). Positions are local: x and z from the north-west inner corner of the walls, y from street level. Phase A places the plinth, walls, gate, avenues and conduits from code and marks every street-level spot with a ring of lacrima lights; the district buildings come in Phase B. Raise version to re-place the city on live servers.",
-  "version": 5,
+  "version": 6,
   "size": 192,
   "margin": 8,
   "depth": 12,
@@ -78,29 +78,29 @@
       143
     ],
     "spire_start": [
-      74,
+      62,
       1,
-      40
+      42
     ],
     "spire_cp1": [
-      73,
-      12,
-      28
+      62,
+      11,
+      38
     ],
     "spire_cp2": [
+      76,
+      14,
+      37
+    ],
+    "spire_cp3": [
       81,
       21,
       17
     ],
-    "spire_cp3": [
-      89,
-      30,
-      15
-    ],
     "spire_finish": [
-      102,
+      107,
       48,
-      18
+      17
     ],
     "undercity_stairs": [
       105,
@@ -108,9 +108,9 @@
       158
     ],
     "spire_board": [
-      71,
+      62,
       0,
-      43
+      45
     ],
     "park": [
       144,
@@ -121,6 +121,31 @@
       156,
       0,
       78
+    ],
+    "spire_cp4": [
+      60,
+      31,
+      12
+    ],
+    "spire_cp5": [
+      89,
+      30,
+      15
+    ],
+    "spire_cp6": [
+      86,
+      36,
+      9
+    ],
+    "spire_cp7": [
+      98,
+      41,
+      24
+    ],
+    "spire_cp8": [
+      96,
+      47,
+      13
     ]
   },
   "districts": {
@@ -33099,203 +33124,233 @@
       "fill"
     ],
     [
-      73,
-      0,
-      39,
-      75,
+      61,
       0,
       41,
+      63,
+      0,
+      43,
       "minecraft:calcite",
       "fill"
     ],
     [
-      74,
+      62,
       0,
-      40,
-      74,
+      42,
+      62,
       0,
-      40,
+      42,
       "minecraft:gold_block",
       "fill"
     ],
     [
-      70,
+      57,
       1,
-      40,
-      70,
+      42,
+      57,
       1,
-      40,
+      42,
       "minecraft:smooth_quartz",
       "fill"
     ],
     [
-      67,
-      2,
-      39,
-      67,
-      2,
-      39,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      64,
-      2,
-      38,
-      64,
-      2,
-      38,
+      54,
+      1,
+      40,
+      54,
+      1,
+      40,
       "minecraft:spruce_fence",
       "fill"
     ],
     [
-      61,
-      3,
+      54,
+      2,
       37,
+      54,
+      2,
+      37,
+      "minecraft:iron_bars",
+      "fill"
+    ],
+    [
+      58,
+      0,
+      36,
+      58,
+      9,
+      36,
+      "minecraft:quartz_pillar",
+      "fill"
+    ],
+    [
+      57,
+      4,
+      36,
+      57,
+      9,
+      36,
+      "minecraft:ladder[facing=west]",
+      "fill"
+    ],
+    [
+      58,
+      9,
+      36,
+      58,
+      9,
+      36,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
       61,
-      3,
+      10,
+      37,
+      63,
+      10,
+      39,
+      "minecraft:calcite",
+      "fill"
+    ],
+    [
+      62,
+      10,
+      38,
+      62,
+      10,
+      38,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      67,
+      10,
+      38,
+      67,
+      10,
+      38,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      67,
+      13,
+      38,
+      67,
+      13,
+      38,
+      "minecraft:waxed_cut_copper",
+      "fill"
+    ],
+    [
+      71,
+      10,
+      38,
+      71,
+      10,
+      38,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      71,
+      11,
+      42,
+      71,
+      11,
+      42,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      74,
+      12,
+      40,
+      74,
+      12,
+      40,
+      "minecraft:iron_bars",
+      "fill"
+    ],
+    [
+      75,
+      13,
+      36,
+      77,
+      13,
+      38,
+      "minecraft:calcite",
+      "fill"
+    ],
+    [
+      76,
+      13,
+      37,
+      76,
+      13,
+      37,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      82,
+      13,
+      37,
+      82,
+      13,
       37,
       "minecraft:spruce_trapdoor",
       "fill"
     ],
     [
-      57,
-      0,
+      86,
+      12,
       37,
-      57,
-      9,
+      86,
+      12,
       37,
+      "minecraft:spruce_fence",
+      "fill"
+    ],
+    [
+      86,
+      13,
+      33,
+      86,
+      13,
+      33,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      90,
+      14,
+      32,
+      90,
+      21,
+      32,
       "minecraft:quartz_pillar",
       "fill"
     ],
     [
-      58,
-      4,
-      37,
-      58,
-      9,
-      37,
-      "minecraft:ladder[facing=east]",
-      "fill"
-    ],
-    [
-      57,
-      9,
-      37,
-      57,
-      9,
-      37,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      57,
-      10,
-      34,
-      57,
-      10,
-      34,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      57,
-      13,
-      34,
-      57,
-      13,
-      34,
-      "minecraft:waxed_cut_copper",
-      "fill"
-    ],
-    [
-      61,
-      10,
-      34,
-      61,
-      10,
-      34,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      65,
-      10,
-      34,
-      65,
-      10,
-      34,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      67,
-      11,
-      31,
-      67,
-      11,
-      31,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      72,
-      11,
-      27,
-      74,
-      11,
-      29,
-      "minecraft:calcite",
-      "fill"
-    ],
-    [
-      73,
-      11,
-      28,
-      73,
-      11,
-      28,
-      "minecraft:gold_block",
-      "fill"
-    ],
-    [
-      73,
-      12,
-      24,
-      73,
-      12,
-      24,
-      "minecraft:iron_bars",
-      "fill"
-    ],
-    [
-      73,
-      13,
-      21,
-      73,
-      13,
-      21,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      75,
-      14,
-      18,
-      75,
-      14,
-      18,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      77,
+      89,
       15,
-      16,
-      77,
-      19,
-      16,
+      32,
+      89,
+      21,
+      32,
       "minecraft:ladder[facing=west]",
+      "fill"
+    ],
+    [
+      90,
+      21,
+      32,
+      90,
+      21,
+      32,
+      "minecraft:smooth_quartz",
       "fill"
     ],
     [
@@ -33319,183 +33374,173 @@
       "fill"
     ],
     [
-      77,
+      74,
       21,
       17,
-      77,
+      74,
       21,
       17,
       "minecraft:smooth_quartz",
       "fill"
     ],
     [
-      74,
+      70,
       21,
       17,
-      74,
+      70,
       21,
       17,
-      "minecraft:spruce_trapdoor",
-      "fill"
-    ],
-    [
-      71,
-      20,
-      16,
-      71,
-      20,
-      16,
       "minecraft:spruce_fence",
       "fill"
     ],
     [
       67,
-      21,
-      16,
+      22,
+      17,
       67,
-      21,
-      16,
+      22,
+      17,
       "minecraft:smooth_quartz",
       "fill"
     ],
     [
       65,
-      22,
+      23,
       12,
       65,
-      25,
+      26,
       17,
       "minecraft:calcite",
       "fill"
     ],
     [
       65,
-      26,
+      27,
       12,
       65,
-      26,
+      27,
       17,
       "minecraft:gold_block",
       "fill"
     ],
     [
       63,
-      21,
-      16,
+      22,
+      17,
       63,
-      21,
-      16,
+      22,
+      17,
       "minecraft:smooth_quartz",
       "fill"
     ],
     [
       59,
-      22,
-      16,
+      23,
+      17,
       59,
       30,
-      16,
+      17,
       "minecraft:quartz_pillar",
       "fill"
     ],
     [
       60,
-      23,
-      16,
+      24,
+      17,
       60,
       30,
-      16,
+      17,
       "minecraft:ladder[facing=east]",
       "fill"
     ],
     [
       59,
-      24,
-      12,
+      30,
+      17,
       59,
-      35,
-      12,
-      "minecraft:quartz_pillar",
+      30,
+      17,
+      "minecraft:smooth_quartz",
       "fill"
     ],
     [
       59,
-      29,
+      30,
+      11,
+      61,
+      30,
       13,
-      59,
-      35,
-      13,
-      "minecraft:ladder[facing=south]",
+      "minecraft:calcite",
       "fill"
     ],
     [
-      59,
-      36,
+      60,
+      30,
       12,
-      59,
-      36,
+      60,
+      30,
+      12,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      66,
+      30,
+      12,
+      66,
+      30,
       12,
       "minecraft:smooth_quartz",
       "fill"
     ],
     [
-      63,
-      35,
-      12,
-      63,
-      35,
-      12,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      68,
-      34,
-      12,
-      68,
-      34,
-      12,
-      "minecraft:smooth_quartz",
-      "fill"
-    ],
-    [
-      72,
+      66,
       33,
       12,
-      72,
+      66,
       33,
+      12,
+      "minecraft:waxed_cut_copper",
+      "fill"
+    ],
+    [
+      70,
+      30,
+      12,
+      70,
+      30,
+      12,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      74,
+      30,
+      12,
+      74,
+      30,
       12,
       "minecraft:spruce_trapdoor",
       "fill"
     ],
     [
-      76,
-      32,
-      13,
-      76,
-      32,
-      13,
+      78,
+      29,
+      12,
+      78,
+      29,
+      12,
       "minecraft:spruce_fence",
       "fill"
     ],
     [
-      80,
-      31,
-      13,
-      80,
-      31,
-      13,
+      81,
+      30,
+      14,
+      81,
+      30,
+      14,
       "minecraft:iron_bars",
-      "fill"
-    ],
-    [
-      83,
-      30,
-      14,
-      83,
-      30,
-      14,
-      "minecraft:smooth_quartz",
       "fill"
     ],
     [
@@ -33520,7 +33565,7 @@
     ],
     [
       93,
-      30,
+      31,
       18,
       93,
       34,
@@ -33549,38 +33594,148 @@
       "fill"
     ],
     [
-      90,
+      86,
       34,
+      18,
+      86,
+      34,
+      18,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      86,
+      35,
       14,
-      90,
-      34,
+      86,
+      35,
       14,
       "minecraft:smooth_quartz",
       "fill"
     ],
     [
-      93,
+      85,
       35,
-      13,
-      93,
+      8,
+      87,
       35,
-      13,
-      "minecraft:smooth_quartz",
+      10,
+      "minecraft:calcite",
       "fill"
     ],
     [
-      96,
+      86,
+      35,
+      9,
+      86,
+      35,
+      9,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      91,
+      35,
+      9,
+      91,
+      35,
+      9,
+      "minecraft:spruce_fence",
+      "fill"
+    ],
+    [
+      91,
       36,
+      13,
+      91,
+      36,
+      13,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      95,
+      37,
       15,
-      96,
+      95,
       40,
       15,
       "minecraft:ladder[facing=north]",
       "fill"
     ],
     [
-      94,
+      97,
+      40,
+      23,
+      99,
+      40,
+      25,
+      "minecraft:calcite",
+      "fill"
+    ],
+    [
+      98,
+      40,
+      24,
+      98,
+      40,
+      24,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      93,
       41,
+      24,
+      93,
+      41,
+      24,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      93,
+      44,
+      24,
+      93,
+      44,
+      24,
+      "minecraft:waxed_cut_copper",
+      "fill"
+    ],
+    [
+      89,
+      41,
+      24,
+      89,
+      41,
+      24,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      89,
+      41,
+      20,
+      89,
+      41,
+      20,
+      "minecraft:spruce_fence",
+      "fill"
+    ],
+    [
+      91,
+      42,
+      18,
+      91,
+      42,
+      18,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      94,
+      44,
       18,
       94,
       46,
@@ -33589,94 +33744,214 @@
       "fill"
     ],
     [
-      101,
+      95,
+      46,
+      12,
+      97,
+      46,
+      14,
+      "minecraft:calcite",
+      "fill"
+    ],
+    [
+      96,
+      46,
+      13,
+      96,
+      46,
+      13,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      102,
+      46,
+      13,
+      102,
+      46,
+      13,
+      "minecraft:smooth_quartz",
+      "fill"
+    ],
+    [
+      102,
+      46,
+      17,
+      102,
+      46,
+      17,
+      "minecraft:spruce_fence",
+      "fill"
+    ],
+    [
+      106,
+      47,
+      16,
+      108,
+      47,
+      18,
+      "minecraft:gold_block",
+      "fill"
+    ],
+    [
+      107,
       47,
       17,
-      103,
+      107,
+      47,
+      17,
+      "minecraft:sea_lantern",
+      "fill"
+    ],
+    [
+      62,
+      1,
+      42,
+      62,
+      1,
+      42,
+      "arcaneguilds:parkour_start",
+      "fill"
+    ],
+    [
+      62,
+      11,
+      38,
+      62,
+      11,
+      38,
+      "arcaneguilds:parkour_checkpoint[stage=1]",
+      "fill"
+    ],
+    [
+      76,
+      14,
+      37,
+      76,
+      14,
+      37,
+      "arcaneguilds:parkour_checkpoint[stage=2]",
+      "fill"
+    ],
+    [
+      81,
+      21,
+      17,
+      81,
+      21,
+      17,
+      "arcaneguilds:parkour_checkpoint[stage=3]",
+      "fill"
+    ],
+    [
+      60,
+      31,
+      12,
+      60,
+      31,
+      12,
+      "arcaneguilds:parkour_checkpoint[stage=4]",
+      "fill"
+    ],
+    [
+      89,
+      30,
+      15,
+      89,
+      30,
+      15,
+      "arcaneguilds:parkour_checkpoint[stage=5]",
+      "fill"
+    ],
+    [
+      86,
+      36,
+      9,
+      86,
+      36,
+      9,
+      "arcaneguilds:parkour_checkpoint[stage=6]",
+      "fill"
+    ],
+    [
+      98,
+      41,
+      24,
+      98,
+      41,
+      24,
+      "arcaneguilds:parkour_checkpoint[stage=7]",
+      "fill"
+    ],
+    [
+      96,
+      47,
+      13,
+      96,
+      47,
+      13,
+      "arcaneguilds:parkour_checkpoint[stage=8]",
+      "fill"
+    ],
+    [
+      107,
+      48,
+      17,
+      107,
+      48,
+      17,
+      "arcaneguilds:parkour_finish",
+      "fill"
+    ],
+    [
+      106,
+      47,
+      15,
+      109,
       47,
       19,
       "minecraft:gold_block",
       "fill"
     ],
     [
-      102,
+      107,
       47,
-      18,
-      102,
+      17,
+      107,
       47,
-      18,
+      17,
       "minecraft:sea_lantern",
       "fill"
     ],
     [
-      74,
-      1,
-      40,
-      74,
-      1,
-      40,
-      "arcaneguilds:parkour_start",
-      "fill"
-    ],
-    [
-      73,
-      12,
-      28,
-      73,
-      12,
-      28,
-      "arcaneguilds:parkour_checkpoint[stage=1]",
-      "fill"
-    ],
-    [
-      81,
-      21,
-      17,
-      81,
-      21,
-      17,
-      "arcaneguilds:parkour_checkpoint[stage=2]",
-      "fill"
-    ],
-    [
-      89,
-      30,
-      15,
-      89,
-      30,
-      15,
-      "arcaneguilds:parkour_checkpoint[stage=3]",
-      "fill"
-    ],
-    [
-      102,
+      106,
       48,
-      18,
-      102,
+      15,
+      109,
       48,
-      18,
-      "arcaneguilds:parkour_finish",
+      15,
+      "minecraft:polished_blackstone_wall",
       "fill"
     ],
     [
-      100,
+      106,
+      48,
+      19,
+      109,
+      48,
+      19,
+      "minecraft:polished_blackstone_wall",
+      "fill"
+    ],
+    [
+      109,
       48,
       16,
-      104,
+      109,
       48,
-      20,
+      18,
       "minecraft:polished_blackstone_wall",
-      "walls"
-    ],
-    [
-      100,
-      48,
-      18,
-      100,
-      48,
-      18,
-      "minecraft:air",
-      "air"
+      "fill"
     ],
     [
       41,
@@ -50958,5 +51233,811 @@
       "minecraft:polished_andesite",
       "fill"
     ]
+  ],
+  "course": [
+    {
+      "stage": 1,
+      "name": "pad to step at 57,1,42",
+      "from": [
+        61,
+        41,
+        64,
+        44,
+        1
+      ],
+      "to": [
+        57,
+        42,
+        58,
+        43,
+        2
+      ]
+    },
+    {
+      "stage": 1,
+      "name": "step to fence at 54,1,40",
+      "from": [
+        57,
+        42,
+        58,
+        43,
+        2
+      ],
+      "to": [
+        54.375,
+        40.375,
+        54.625,
+        40.625,
+        2.5
+      ]
+    },
+    {
+      "stage": 1,
+      "name": "fence to bars at 54,2,37",
+      "from": [
+        54.375,
+        40.375,
+        54.625,
+        40.625,
+        2.5
+      ],
+      "to": [
+        54.4375,
+        37.4375,
+        54.5625,
+        37.5625,
+        3
+      ]
+    },
+    {
+      "stage": 1,
+      "name": "bars to ladder at 57,4,36",
+      "from": [
+        54.4375,
+        37.4375,
+        54.5625,
+        37.5625,
+        3
+      ],
+      "ladder": [
+        57,
+        36,
+        4,
+        9
+      ]
+    },
+    {
+      "stage": 1,
+      "name": "top to pad at 62,10,38",
+      "from": [
+        58,
+        36,
+        59,
+        37,
+        10
+      ],
+      "to": [
+        61,
+        37,
+        64,
+        40,
+        11
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "pad to step at 67,10,38",
+      "from": [
+        61,
+        37,
+        64,
+        40,
+        11
+      ],
+      "to": [
+        67,
+        38,
+        68,
+        39,
+        11
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "step to step at 71,10,38",
+      "from": [
+        67,
+        38,
+        68,
+        39,
+        11
+      ],
+      "to": [
+        71,
+        38,
+        72,
+        39,
+        11
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "step to step at 71,11,42",
+      "from": [
+        71,
+        38,
+        72,
+        39,
+        11
+      ],
+      "to": [
+        71,
+        42,
+        72,
+        43,
+        12
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "step to bars at 74,12,40",
+      "from": [
+        71,
+        42,
+        72,
+        43,
+        12
+      ],
+      "to": [
+        74.4375,
+        40.4375,
+        74.5625,
+        40.5625,
+        13
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "bars to pad at 76,13,37",
+      "from": [
+        74.4375,
+        40.4375,
+        74.5625,
+        40.5625,
+        13
+      ],
+      "to": [
+        75,
+        36,
+        78,
+        39,
+        14
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "pad to trap at 82,13,37",
+      "from": [
+        75,
+        36,
+        78,
+        39,
+        14
+      ],
+      "to": [
+        82,
+        37,
+        83,
+        38,
+        13.1875
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "trap to fence at 86,12,37",
+      "from": [
+        82,
+        37,
+        83,
+        38,
+        13.1875
+      ],
+      "to": [
+        86.375,
+        37.375,
+        86.625,
+        37.625,
+        13.5
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "fence to step at 86,13,33",
+      "from": [
+        86.375,
+        37.375,
+        86.625,
+        37.625,
+        13.5
+      ],
+      "to": [
+        86,
+        33,
+        87,
+        34,
+        14
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "step to ladder at 89,15,32",
+      "from": [
+        86,
+        33,
+        87,
+        34,
+        14
+      ],
+      "ladder": [
+        89,
+        32,
+        15,
+        21
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "top to roof at 90,20,27",
+      "from": [
+        90,
+        32,
+        91,
+        33,
+        22
+      ],
+      "to": [
+        86,
+        25,
+        95,
+        28,
+        21
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "pad to step at 74,21,17",
+      "from": [
+        80,
+        16,
+        83,
+        19,
+        21
+      ],
+      "to": [
+        74,
+        17,
+        75,
+        18,
+        22
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "step to fence at 70,21,17",
+      "from": [
+        74,
+        17,
+        75,
+        18,
+        22
+      ],
+      "to": [
+        70.375,
+        17.375,
+        70.625,
+        17.625,
+        22.5
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "fence to step at 67,22,17",
+      "from": [
+        70.375,
+        17.375,
+        70.625,
+        17.625,
+        22.5
+      ],
+      "to": [
+        67,
+        17,
+        68,
+        18,
+        23
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "step to step at 63,22,17",
+      "from": [
+        67,
+        17,
+        68,
+        18,
+        23
+      ],
+      "to": [
+        63,
+        17,
+        64,
+        18,
+        23
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "step to ladder at 60,24,17",
+      "from": [
+        63,
+        17,
+        64,
+        18,
+        23
+      ],
+      "ladder": [
+        60,
+        17,
+        24,
+        30
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "top to pad at 60,30,12",
+      "from": [
+        59,
+        17,
+        60,
+        18,
+        31
+      ],
+      "to": [
+        59,
+        11,
+        62,
+        14,
+        31
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "pad to step at 66,30,12",
+      "from": [
+        59,
+        11,
+        62,
+        14,
+        31
+      ],
+      "to": [
+        66,
+        12,
+        67,
+        13,
+        31
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "step to step at 70,30,12",
+      "from": [
+        66,
+        12,
+        67,
+        13,
+        31
+      ],
+      "to": [
+        70,
+        12,
+        71,
+        13,
+        31
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "step to trap at 74,30,12",
+      "from": [
+        70,
+        12,
+        71,
+        13,
+        31
+      ],
+      "to": [
+        74,
+        12,
+        75,
+        13,
+        30.1875
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "trap to fence at 78,29,12",
+      "from": [
+        74,
+        12,
+        75,
+        13,
+        30.1875
+      ],
+      "to": [
+        78.375,
+        12.375,
+        78.625,
+        12.625,
+        30.5
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "fence to bars at 81,30,14",
+      "from": [
+        78.375,
+        12.375,
+        78.625,
+        12.625,
+        30.5
+      ],
+      "to": [
+        81.4375,
+        14.4375,
+        81.5625,
+        14.5625,
+        31
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "bars to roof at 86,28,14",
+      "from": [
+        81.4375,
+        14.4375,
+        81.5625,
+        14.5625,
+        31
+      ],
+      "to": [
+        86,
+        13,
+        87,
+        24,
+        29
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "pad to ladder at 93,31,18",
+      "from": [
+        88,
+        14,
+        91,
+        17,
+        30
+      ],
+      "ladder": [
+        93,
+        18,
+        31,
+        34
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "ladder to step at 90,34,18",
+      "from": [
+        93.8125,
+        18,
+        94,
+        19,
+        35
+      ],
+      "to": [
+        90,
+        18,
+        91,
+        19,
+        35
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "step to step at 86,34,18",
+      "from": [
+        90,
+        18,
+        91,
+        19,
+        35
+      ],
+      "to": [
+        86,
+        18,
+        87,
+        19,
+        35
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "step to step at 86,35,14",
+      "from": [
+        86,
+        18,
+        87,
+        19,
+        35
+      ],
+      "to": [
+        86,
+        14,
+        87,
+        15,
+        36
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "step to pad at 86,35,9",
+      "from": [
+        86,
+        14,
+        87,
+        15,
+        36
+      ],
+      "to": [
+        85,
+        8,
+        88,
+        11,
+        36
+      ]
+    },
+    {
+      "stage": 7,
+      "name": "pad to fence at 91,35,9",
+      "from": [
+        85,
+        8,
+        88,
+        11,
+        36
+      ],
+      "to": [
+        91.375,
+        9.375,
+        91.625,
+        9.625,
+        36.5
+      ]
+    },
+    {
+      "stage": 7,
+      "name": "fence to step at 91,36,13",
+      "from": [
+        91.375,
+        9.375,
+        91.625,
+        9.625,
+        36.5
+      ],
+      "to": [
+        91,
+        13,
+        92,
+        14,
+        37
+      ]
+    },
+    {
+      "stage": 7,
+      "name": "step to ladder at 95,37,15",
+      "from": [
+        91,
+        13,
+        92,
+        14,
+        37
+      ],
+      "ladder": [
+        95,
+        15,
+        37,
+        40
+      ]
+    },
+    {
+      "stage": 7,
+      "name": "rim to pad at 98,40,24",
+      "from": [
+        94,
+        20,
+        99,
+        21,
+        41
+      ],
+      "to": [
+        97,
+        23,
+        100,
+        26,
+        41
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "pad to step at 93,41,24",
+      "from": [
+        97,
+        23,
+        100,
+        26,
+        41
+      ],
+      "to": [
+        93,
+        24,
+        94,
+        25,
+        42
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "step to step at 89,41,24",
+      "from": [
+        93,
+        24,
+        94,
+        25,
+        42
+      ],
+      "to": [
+        89,
+        24,
+        90,
+        25,
+        42
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "step to fence at 89,41,20",
+      "from": [
+        89,
+        24,
+        90,
+        25,
+        42
+      ],
+      "to": [
+        89.375,
+        20.375,
+        89.625,
+        20.625,
+        42.5
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "fence to step at 91,42,18",
+      "from": [
+        89.375,
+        20.375,
+        89.625,
+        20.625,
+        42.5
+      ],
+      "to": [
+        91,
+        18,
+        92,
+        19,
+        43
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "step to ladder at 94,44,18",
+      "from": [
+        91,
+        18,
+        92,
+        19,
+        43
+      ],
+      "ladder": [
+        94,
+        18,
+        44,
+        46
+      ]
+    },
+    {
+      "stage": 8,
+      "name": "core to pad at 96,46,13",
+      "from": [
+        95,
+        17,
+        98,
+        20,
+        47
+      ],
+      "to": [
+        95,
+        12,
+        98,
+        15,
+        47
+      ]
+    },
+    {
+      "stage": 9,
+      "name": "pad to step at 102,46,13",
+      "from": [
+        95,
+        12,
+        98,
+        15,
+        47
+      ],
+      "to": [
+        102,
+        13,
+        103,
+        14,
+        47
+      ]
+    },
+    {
+      "stage": 9,
+      "name": "step to fence at 102,46,17",
+      "from": [
+        102,
+        13,
+        103,
+        14,
+        47
+      ],
+      "to": [
+        102.375,
+        17.375,
+        102.625,
+        17.625,
+        47.5
+      ]
+    },
+    {
+      "stage": 9,
+      "name": "fence to finish at 107,47,17",
+      "from": [
+        102.375,
+        17.375,
+        102.625,
+        17.625,
+        47.5
+      ],
+      "to": [
+        106,
+        16,
+        109,
+        19,
+        48
+      ]
+    }
   ]
 }
