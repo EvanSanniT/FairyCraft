@@ -20,7 +20,8 @@
     "width": 0.45,
     "pierce": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:pyxis_needle",

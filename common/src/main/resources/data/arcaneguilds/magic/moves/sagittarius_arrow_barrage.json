@@ -22,7 +22,8 @@
     "reset_immunity": true,
     "fx_height": 7,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:sagittarius_arrow_barrage",

@@ -7,7 +7,10 @@
     "effects": "slowness:18:1",
     "pierce": true,
     "scroll_chest": "common_chest",
-    "type": "arcaneguilds:dash"
+    "type": "arcaneguilds:dash",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -17,8 +20,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true,
   "slot": 2,
   "cost": 4,
   "damage": 11,
@@ -31,5 +32,6 @@
   "role": "aoe",
   "range": 10,
   "radius": 1,
-  "max_targets": 4
+  "max_targets": 4,
+  "form": "arcaneguilds:key_scorpio"
 }

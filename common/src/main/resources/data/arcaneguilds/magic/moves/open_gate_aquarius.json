@@ -14,14 +14,16 @@
   "range": 12,
   "radius": 4.5,
   "max_targets": 6,
-  "requires_item": "arcaneguilds:celestial_key_aquarius",
   "behavior": {
     "type": "arcaneguilds:summon",
     "kind": "wave",
     "knockback": 0.65,
     "vertical_push": 0.25,
     "self_damage": 1.0,
-    "duration_ticks": 22
+    "duration_ticks": 22,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:open_gate_aquarius",
@@ -29,8 +31,8 @@
   },
   "element": "water",
   "damage_type": "magic",
-  "inventory_focus": true,
   "source": {
     "character": "Lucy Heartfilia"
-  }
+  },
+  "form": "arcaneguilds:key_aquarius"
 }

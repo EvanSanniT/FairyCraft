@@ -9,7 +9,10 @@
     "scroll_chest": "deep_chest",
     "self_effects": "speed:35:0",
     "type": "arcaneguilds:aura",
-    "technique": "dawn"
+    "technique": "dawn",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -19,8 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true,
   "slot": 2,
   "cost": 3,
   "damage": 0,
@@ -33,5 +34,6 @@
   "role": "defensive",
   "range": 0,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:key_aries"
 }

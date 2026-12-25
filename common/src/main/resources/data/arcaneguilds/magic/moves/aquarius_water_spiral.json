@@ -21,7 +21,8 @@
     "pierce": true,
     "knockback": 0.5,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:aquarius_water_spiral",

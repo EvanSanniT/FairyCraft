@@ -17,12 +17,14 @@
   "behavior": {
     "ally_radius": 5,
     "duration_ticks": 70,
-    "ladder_rank": "S",
     "scroll_quest": "weeklies/weekly_outlaw_chief",
     "self_effects": "resistance:24:0",
     "step412": true,
     "type": "arcaneguilds:aura",
-    "technique": "well"
+    "technique": "well",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -34,6 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true
+  "form": "arcaneguilds:key_libra"
 }

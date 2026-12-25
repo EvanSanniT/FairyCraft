@@ -21,8 +21,10 @@
     "fx_height": 5.0,
     "duration_ticks": 16,
     "step412": true,
-    "ladder_rank": "B",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -34,6 +36,5 @@
   "source": {
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_aquarius",
-  "inventory_focus": true
+  "form": "arcaneguilds:key_aquarius"
 }

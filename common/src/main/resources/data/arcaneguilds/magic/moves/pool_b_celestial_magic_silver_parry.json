@@ -22,8 +22,10 @@
     "effects": "blindness:80:0",
     "self_effects": "invisibility:80:0",
     "step412": true,
-    "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -35,6 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true
+  "form": "arcaneguilds:key_capricorn"
 }

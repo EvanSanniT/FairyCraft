@@ -18,7 +18,9 @@
     "type": "arcaneguilds:shield",
     "hits": 2,
     "reflect": false,
-    "drawn_key": "arcaneguilds:key_aries"
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:wool_shield",
@@ -29,5 +31,6 @@
   "source": {
     "character": "Lucy Heartfilia",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:key_aries"
 }

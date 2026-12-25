@@ -20,7 +20,10 @@
     "spread_rad": 0.22,
     "speed": 2.0,
     "width": 0.35,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:star_shot",
@@ -32,5 +35,5 @@
     "character": "Lucy Heartfilia",
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo"
+  "form": "arcaneguilds:key_scorpio"
 }

@@ -19,7 +19,8 @@
     "type": "arcaneguilds:shield",
     "hits": 2,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:columba_gentle_ward",

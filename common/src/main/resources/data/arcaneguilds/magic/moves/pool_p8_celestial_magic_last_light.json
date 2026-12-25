@@ -10,7 +10,10 @@
     "scroll_chest": "deep_chest",
     "speed": 1.7,
     "type": "arcaneguilds:projectile",
-    "technique": "last_light"
+    "technique": "last_light",
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -20,8 +23,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true,
   "slot": 1,
   "cost": 6,
   "damage": 14,
@@ -35,5 +36,6 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "windup_ticks": 4
+  "windup_ticks": 4,
+  "form": "arcaneguilds:key_columba"
 }

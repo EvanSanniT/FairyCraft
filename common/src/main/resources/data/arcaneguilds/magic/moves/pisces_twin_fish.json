@@ -25,7 +25,8 @@
     "homing": true,
     "max_homing_ticks": 10,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:pisces_twin_fish",

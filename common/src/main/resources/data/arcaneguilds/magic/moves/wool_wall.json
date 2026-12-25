@@ -20,7 +20,8 @@
     "kind": "rock_wall",
     "hits": 0,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:wool_wall",

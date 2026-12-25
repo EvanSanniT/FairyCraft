@@ -21,7 +21,8 @@
     "duration_ticks": 24,
     "effects": "slowness:60:3",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:libra_gravity_change",

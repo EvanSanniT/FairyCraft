@@ -16,14 +16,16 @@
   "max_targets": 1,
   "behavior": {
     "homing": true,
-    "ladder_rank": "A",
     "max_homing_ticks": 14,
     "per_tick_fx": true,
     "scroll_quest": "battle_of_fairy_tail/lightning_heir",
     "speed": 1.8,
     "step412": true,
     "type": "arcaneguilds:projectile",
-    "technique": "relay"
+    "technique": "relay",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -35,6 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true
+  "form": "arcaneguilds:key_sagittarius"
 }

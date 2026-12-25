@@ -255,10 +255,7 @@ class MagicPersistenceTest {
                 "Closed roster");
         assertTrue(School.find("arcaneguilds:dynamic_ice_make") == School.ICE_MAKE, "Old Dynamic Ice-Make saves load as Ice-Make");
         assertTrue(
-                catalog.move("arcaneguilds:open_gate_leo").inventoryFocus()
-                        && catalog.move("arcaneguilds:open_gate_aquarius").inventoryFocus()
-                        && !catalog.move("arcaneguilds:line_formation").inventoryFocus()
-                        && School.CELESTIAL_SPIRIT.foci().size() == 2,
-                "Celestial Spirit uses both keys from inventory");
+                !catalog.move("arcaneguilds:open_gate_leo").inventoryFocus() && School.CELESTIAL_SPIRIT.foci().isEmpty(),
+                "Holder items: a key on the shelf opens its gate, no key item is needed");
     }
 }
