@@ -30,7 +30,9 @@ public final class CastWorn {
             Map.entry("iron_dragon_slayer", "iron"), Map.entry("ice_devil_slayer", "ice_devil"), Map.entry("arc_of_time", "arc_of_time"),
             Map.entry("arc_of_embodiment", "arc_of_embodiment"), Map.entry("memory_make", "memory_make"), Map.entry("crash", "crash"),
             Map.entry("heavenly_body", "heavenly_body"), Map.entry("high_speed", "high_speed"), Map.entry("script_magic", "script_magic"),
-            Map.entry("sensory_link", "sensory_link"), Map.entry("solid_script", "solid_script"), Map.entry("teleport", "teleport"));
+            Map.entry("sensory_link", "sensory_link"), Map.entry("solid_script", "solid_script"), Map.entry("teleport", "teleport"),
+            Map.entry("seith_magic", "seith_magic"), Map.entry("card_magic", "card_magic"), Map.entry("gravity_sword", "gravity_sword"),
+            Map.entry("edolas_staves", "edolas_staves"), Map.entry("guns_magic", "guns_magic"));
 
     private record Body(String model, int ticks) {}
 

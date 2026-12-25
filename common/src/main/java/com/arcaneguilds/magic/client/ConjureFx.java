@@ -43,6 +43,7 @@ final class ConjureFx {
     record Line(String model, String motion, double scale, int count, String shot) {}
 
     private static final Map<String, Line> TABLE = new HashMap<>();
+    private static final java.util.Set<String> ALSO = new java.util.HashSet<>();
 
     // spell                               model            motion   scale  n  shot
     private static final String LINES = """
@@ -265,13 +266,130 @@ final class ConjureFx {
             pool_b_direct_line_backtrack        path_door        around   1.0    4
             pool_b_direct_line_false_exit       path_door        around   .9     3
             pool_b_direct_line_jump_cut         rapier           sweep    1.4    1
+
+            anchor_kata                                     gravity_press    drop     1.0    1
+            crush_kata                                      gravity_press    drop     1.4    1
+            strength_kata                                   gravity_press    drop     1.2    1
+            pool_b_sink_kata                                gravity_press    drop     1.5    1
+            pool_b_fall_kata                                gravity_press    drop     .9     1
+            item_gravity_sword_anchored_point               gravity_press    drop     1.0    1
+            rise_kata                                       gravity_rock     rise     1.1    6
+            pool_b_feather_kata                             gravity_rock     rise     .8     5
+            gravity_well                                    gravity_hole     fly      1.0    1
+            pool_b_event_horizon_kata                       gravity_hole     face     1.6    1
+            pool_b_orbit_kata                               gravity_rock     spin     .9     4
+            heavy_draw                                      sheathed_sword   sweep    1.7    1
+            undrawn_slice_kata                              sheathed_sword   sweep    1.5    1
+            undrawn_long_sword_style_crawl_kata             sheathed_sword   sweep    1.4    1
+            item_gravity_sword_lodestone_sweep              sheathed_sword   sweep    1.7    1
+            item_gravity_sword_scabbard_check               sheathed_sword   thrust   1.3    1
+            item_gravity_sword_sealed_draw                  sheathed_sword   chop     1.6    1
+            pool_b_cleave_kata                              sheathed_sword   chop     1.6    1
+            pool_b_pivot_kata                               sheathed_sword   sweep    1.3    1
+            pool_b_spiral_kata                              sheathed_sword   sweep    1.9    1
+            item_gravity_sword_archenemy_deep_draw          drawn_sword      sweep    2.0    1
+            item_gravity_sword_archenemy_falling_crescent   drawn_sword      chop     2.4    1
+            item_gravity_sword_archenemy_held_horizon       drawn_sword      sweep    2.2    1
+            item_gravity_sword_falling_edge                 sheathed_sword   chop     1.8    1
+            baryon_formation                                seith_doll       form     1.0    5 ring
+            item_seith_magic_ring_formation                 seith_doll       form     .9     5 ring
+            item_seith_magic_doll_encirclement              seith_doll       around   1.0    5
+            item_seith_magic_fivefold_volley                seith_doll       fly      1.0    5
+            doll_volley                                     seith_doll       fly      .9     5
+            doll_switch                                     seith_doll       around   .9     2
+            item_seith_magic_orbit_crossfire                seith_doll       form     1.0    5 star
+            item_seith_magic_orbit_reversal                 seith_doll       spin     1.0    4
+            item_seith_magic_pinwheel_formation             seith_doll       form     1.0    5 cross
+            item_seith_magic_twin_spool_guard               seith_doll       around   1.0    2
+            item_seith_magic_mask_phalanx                   seith_doll       form     1.0    5 line
+            item_seith_magic_marionette_screen              seith_totem      stand    .8     3
+            item_seith_magic_totem_interpose                seith_totem      rise     1.0    2
+            item_seith_magic_totem_tap                      seith_totem      slam     1.1    1
+            line_formation                                  seith_doll       form     1.0    5 line
+            pool_b_chevron_formation                        seith_doll       around   .9     3
+            pool_b_grand_convergence_formation              seith_doll       form     1.1    8 ring
+            pool_b_orbiting_ward                            seith_doll       around   .9     5
+            pool_b_pivot_formation                          seith_doll       form     1.0    5 cross
+            pool_b_spirit_crossbeam                         seith_doll       form     1.0    4 cross
+            pool_b_star_formation                           seith_doll       form     1.0    5 star
+            pool_b_totem_pincer                             seith_totem      rise     .9     2
+            pool_b_totem_pinwheel                           seith_totem      rise     .8     4
+            pool_c_doll_pile_up                             seith_doll       drop     1.1    9
+            pool_c_totem_crash                              seith_totem      drop     1.7    1
+            totem_guard                                     seith_totem      around   .8     3
+            victory_formation                               seith_doll       form     1.0    5 vee
+            x_formation                                     seith_doll       form     1.0    5 cross
+            five_layered_sacred_song                        staff_planted    +around  1.0    5
+            pool_b_eight_layered_magic_circle_lantern_vault staff_planted    +around  1.0    8
+            pool_b_four_layered_magic_circle_split_wave     staff_planted    +around  1.0    4
+            pool_b_two_layered_magic_circle_prism_screen    staff_planted    +around  1.0    2
+            pool_b_six_layered_magic_circle_crown_array     staff_planted    +around  1.0    6
+            item_edolas_staves_circle_intercept             staff_planted    +around  .9     3
+            item_edolas_staves_spiral_array                 staff_planted    +around  1.0    5
+            item_edolas_staves_fivefold_convergence         edolas_staff     fly      1.0    5
+            item_edolas_staves_twin_resonance               edolas_staff     spin     1.0    2
+            pool_b_staffstorm                               staff_planted    drop     1.1    9
+            pool_b_staff_counterspin                        edolas_staff     spin     1.2    1
+            skyscraper                                      staff_planted    +rise    1.0    5
+            staff_sweep                                     edolas_staff     sweep    1.4    1
+            staff_volley                                    edolas_staff     fly      1.0    5
+            staff_pivot                                     edolas_staff     spin     .9     1
+            card_call_card                                  card_deck        around   .8     5
+            card_conversion                                 card_deck        around   .8     4
+            card_full_house                                 card_deck        fly      .9     5
+            card_grand_arcana                               card_deck        drop     1.3    12
+            card_gust_shuffle                               card_wind        around   .9     8
+            card_healing_spring                             card_fountain    around   .9     4
+            card_lovers                                     card_lovers      face     1.7    1
+            card_lucky_draw                                 card_deck        around   .9     3
+            card_magic_mirror_card                          card_mirror      face     2.0    1
+            card_magic_shield_card                          card_shield      stand    1.0    1
+            card_moonlit_mirage                             card_moon        around   .9     5
+            card_prayers_fountain                           card_fountain    around   1.2    6
+            card_rain_scatter                               card_water       drop     .9     12
+            card_random_throwing                            card_deck        fly      .9     7
+            card_royal_flush                                card_deck        fly      1.0    5
+            card_sleep                                      card_moon        face     1.7    1
+            card_star_scatter                               card_star        fly      .9     7
+            card_starlight_hand                             card_star        fly      .9     5
+            card_storm                                      card_deck        spin     .8     9
+            card_sunflare                                   card_sun         around   1.2    8
+            card_suns_strength                              card_sun         around   .9     4
+            card_tidal_pull                                 card_water       around   1.1    8
+            card_tower_fall                                 card_tower       drop     2.6    1
+            card_wish_card                                  card_star        around   .9     3
+            card_woman_wall                                 card_woman       stand    1.0    3
+            card_world_deal                                 card_world       around   1.3    10
+            pool_b_call_cards                               card_deck        around   1.0    8
+            pool_b_card_magic_crown_draw                    card_crown       fly      1.4    1
+            pool_b_card_magic_falling_court                 card_crown       drop     1.1    9
+            pool_b_card_magic_final_hand                    card_deck        around   1.3    7
+            pool_b_card_magic_fourfold_deal                 card_deck        fly      1.0    4
+            pool_p8_card_magic_ace_of_spades                card_spade       fly      1.6    1
+            pool_p8_card_magic_bottom_deal                  card_deck        fly      .9     3
+            pool_p8_card_magic_cut_the_deck                 card_deck        around   .8     6
+            pool_p8_card_magic_diamond_cut                  card_diamond     spin     1.4    1
+            pool_p8_card_magic_double_down                  card_deck        fly      1.2    2
+            pool_p8_card_magic_fold                         card_deck        around   .7     4
+            pool_p8_card_magic_jokers_switch                card_joker       fly      1.5    1
+            pool_p8_card_magic_pair_of_hearts               card_heart       around   1.1    2
+            pool_p8_card_magic_straight_flush               card_deck        fly      .9     5
+            pool_p8_card_magic_three_of_clubs               card_club        fly      1.0    3
+            pool_p8_card_magic_wild_suit                    card_deck        fly      .9     6
+            random_throwing                                 card_deck        drop     .9     9
+            sleep_card                                      card_moon        face     1.8    1
+            suns_strength                                   card_sun         fly      1.3    1
+            the_prayers_fountain                            card_fountain    around   1.3    8
+            thunderbolts_fate                               card_bolt        +drop    1.4    3
+            card_thunderbolts_fate                          card_bolt        +around  1.0    4
             """;
 
     static {
         for (String line : LINES.split("\n")) {
             if (line.isBlank()) continue;
             String[] c = line.trim().split("\\s+");
-            TABLE.put("arcaneguilds:" + c[0], new Line(c[1], c[2], Double.parseDouble(c[3]), Integer.parseInt(c[4]), c.length > 5 ? c[5] : ""));
+            TABLE.put("arcaneguilds:" + c[0], new Line(c[1], c[2].replace("+", ""), Double.parseDouble(c[3]), Integer.parseInt(c[4]), c.length > 5 ? c[5] : ""));
+            if (c[2].startsWith("+")) ALSO.add("arcaneguilds:" + c[0]);
         }
     }
 
@@ -279,6 +397,9 @@ final class ConjureFx {
     static Map<String, Line> table() { return TABLE; }
 
     static Line of(String move) { return TABLE.get(move); }
+
+    /** The spells ("+" in the table) whose own look is drawn as well. */
+    static boolean also(String move) { return ALSO.contains(move); }
 
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final PoseStack STACK = new PoseStack();
@@ -339,6 +460,7 @@ final class ConjureFx {
                     begin(at, m.forward(), k * grow);
                     if (line.motion.equals("spin")) STACK.mulPose(Axis.YP.rotationDegrees((float) (age * 46 + i * 90)));
                     if (model.flags.contains("up")) STACK.mulPose(Axis.XP.rotationDegrees(90));
+                    else if (line.model.startsWith("card_")) STACK.mulPose(Axis.YP.rotationDegrees((float) (age * 27 + 60 + i * 50)));
                     else if (line.model.equals("earth_boulder")) STACK.mulPose(Axis.XP.rotationDegrees((float) (-age * 24 + i * 50)));
                     put(model, i);
                 }
@@ -356,6 +478,7 @@ final class ConjureFx {
             case "thrust" -> {
                 double go = u < .35 ? ease(u / .35) : 1 - .25 * ease((u - .35) / .65);
                 begin(m.origin().add(m.forward().scale(Math.max(.4, (len - .6) * go))), m.forward(), k);
+                if (model.flags.contains("up")) STACK.mulPose(Axis.XP.rotationDegrees(90));
                 put(model, 0);
             }
             case "chop" -> {
@@ -391,7 +514,8 @@ final class ConjureFx {
                     if (up <= 0) continue;
                     double pop = up < 1 ? 1.12 * ease(up) : 1 + .12 * Math.max(0, 1 - (u - born - .2) * 8);
                     double fit = line.count == 1 && spread > 2.4 ? line.scale * spread / 3.2 : line.scale;
-                    begin(new Vec3(at.x, floor(at, floor, vertical), at.z), turned(flat, i * 70), fit * (.4 + .6 * out) * (line.count == 1 ? 1 : .8 + .1 * (i * 7 % 5)));
+                    double lift = line.model.equals("gravity_rock") ? (.9 + .3 * (i % 3)) * ease(up) + .9 * u : 0;     // these keep going up
+                    begin(new Vec3(at.x, floor(at, floor, vertical) + lift, at.z), turned(flat, i * 70), fit * (.4 + .6 * out) * (line.count == 1 ? 1 : .8 + .1 * (i * 7 % 5)));
                     STACK.scale(1, (float) Math.max(.02, pop), 1);
                     put(model, i);
                 }
@@ -436,6 +560,25 @@ final class ConjureFx {
                     if (wall) STACK.scale(1, (float) Math.max(.02, in), 1);
                     if (ring) STACK.mulPose(Axis.YP.rotationDegrees((float) (age * 9)));
                     put(model, i);
+                }
+            }
+            case "form" -> {
+                // Bickslow's dolls: they fly out, take up the formation the spell is named after, and fire all at once.
+                double go = ease(Math.min(1, u / .3)), far = Math.min(2.4, Math.max(1.1, len * .35)), fire = Math.clamp((u - .34) / .12, 0, 1);
+                Vec3 mid = m.origin().add(m.forward().scale(far * go)).add(0, .25 * go, 0), aim = vertical ? spot : end;
+                double wide = 1.05 + .06 * line.count;
+                for (int i = 0; i < line.count; i++) {
+                    double[] p = formation(line.shot, i, line.count, age);
+                    Vec3 at = mid.add(side.scale(p[0] * wide * go)).add(0, p[1] * wide * go, 0);
+                    begin(at, m.forward(), k * (.5 + .5 * go));
+                    put(model, i);
+                    if (fire > 0 && out > .3) {
+                        Vec3 to = at.add(aim.subtract(at).scale(fire)), from = at.add(m.forward().scale(.3));
+                        double thick = .13 * line.scale * out * (1 + .25 * Math.sin(age * 2.2 + i));
+                        var glow = m.canvas().glow();
+                        com.arcaneguilds.magic.client.fx.Trails.beam(from.x, from.y, from.z, to.x, to.y, to.z, thick * 2.4, 0x6635E08A, glow);
+                        com.arcaneguilds.magic.client.fx.Trails.beam(from.x, from.y, from.z, to.x, to.y, to.z, thick, 0xFFD8FFE8, glow);
+                    }
                 }
             }
             case "enclose" -> {
@@ -503,6 +646,18 @@ final class ConjureFx {
         return v.yRot((float) Math.toRadians(degrees));
     }
 
+    /** Where doll {@code i} of {@code n} stands in a formation: sideways and up, about -1 to 1. */
+    static double[] formation(String shape, int i, int n, double age) {
+        double t = n == 1 ? 0 : 2.0 * i / (n - 1) - 1, a = Math.PI * 2 * i / n;
+        return switch (shape) {
+            case "line" -> new double[]{t * 1.5, 0};
+            case "vee" -> new double[]{t * 1.2, 1.5 * Math.abs(t) - .6};
+            case "cross" -> n % 2 == 1 && i == n - 1 ? new double[]{0, 0} : new double[]{Math.sin(a = Math.PI / 4 + Math.PI / 2 * i) * 1.2, Math.cos(a)};
+            case "star" -> new double[]{Math.sin(a * 2 + age * .03) * 1.15, Math.cos(a * 2 + age * .03) * 1.15};
+            default -> new double[]{Math.sin(a + age * .12), Math.cos(a + age * .12)};
+        };
+    }
+
     private static double ease(double x) {
         x = Math.clamp(x, 0, 1);
         return x * x * (3 - 2 * x);
@@ -548,6 +703,10 @@ final class ConjureFx {
         STACK.scale(model.scale, model.scale, model.scale);
         if (model.flags.contains("feet")) STACK.translate(0, -24 / 16.0, 0);
         move(model, age + i * 3.7);
+        // Bones named kind0, kind1, ... are different things of one sort (five dolls, a deck): each copy shows one.
+        int kinds = 0;
+        while (model.bones.containsKey("kind" + kinds)) kinds++;
+        for (int j = 0; j < kinds; j++) model.bones.get("kind" + j).visible = j == Math.floorMod(i, kinds);
         SpiritFx.draw(model, STACK, mesh.canvas().light(), 0xFFFFFF, alpha, true);
         STACK.popPose();
     }

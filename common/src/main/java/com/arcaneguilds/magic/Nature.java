@@ -72,7 +72,12 @@ public final class Nature {
             Map.entry("fire_god_slayer", of("Black fire: rain and water can't put out the flames you light.")),
             Map.entry("lightning_god_slayer", of("Storms feed you: Mana comes back faster in a thunderstorm.")),
             Map.entry("sky_god_slayer", of("The air carries you: falls never hurt.", add(Attributes.FALL_DAMAGE_MULTIPLIER, -1))),
-            Map.entry("ice_devil_slayer", of("A devil's cold: freezing can't touch you, and Mana comes back faster in snow lands.")));
+            Map.entry("ice_devil_slayer", of("A devil's cold: freezing can't touch you, and Mana comes back faster in snow lands.")),
+            Map.entry("card_magic", of("The cards like you: better luck with loot and fishing.", add(Attributes.LUCK, 1))),
+            Map.entry("seith_magic", of("Lost souls gather in the dark: Mana comes back faster there.")),
+            Map.entry("edolas_staves", of("You come and go unnoticed: you sneak much faster.", add(Attributes.SNEAKING_SPEED, .3))),
+            Map.entry("gravity_sword", of("Your own weight obeys you: you can fall 7 blocks further unhurt.", add(Attributes.SAFE_FALL_DISTANCE, 7))),
+            Map.entry("guns_magic", of("Used to the kick: explosions push you half as far.", add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, .5))));
 
     private static final ResourceLocation ID = ArcaneGuilds.id("nature");
     private static final List<Holder<Attribute>> USED = TRAITS.values().stream().flatMap(t -> t.gifts.stream()).map(Gift::attribute).distinct().toList();
@@ -185,6 +190,7 @@ public final class Nature {
         if (is(p, "heavenly_body") && p.serverLevel().isNight() && p.serverLevel().canSeeSky(p.blockPosition())) return 1.15f;
         if (is(p, "lightning_god_slayer") && p.serverLevel().isThundering()) return 1.15f;
         if (is(p, "ice_devil_slayer") && p.serverLevel().getBiome(p.blockPosition()).value().coldEnoughToSnow(p.blockPosition())) return 1.15f;
+        if (is(p, "seith_magic") && p.level().getMaxLocalRawBrightness(p.blockPosition()) <= 7) return 1.15f;
         return 1;
     }
 

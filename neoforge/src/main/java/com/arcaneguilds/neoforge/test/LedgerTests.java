@@ -1034,6 +1034,10 @@ public class LedgerTests {
         ice.setTicksFrozen(100);
         com.arcaneguilds.magic.Nature.tick(ice);
         h.assertTrue(ice.getTicksFrozen() == 0, "The cold can't touch an Ice-Make mage");
+        var fall = net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE;
+        var kagura = mage(h, School.GRAVITY_SWORD);
+        com.arcaneguilds.magic.Power.syncAttributes(kagura);
+        h.assertTrue(kagura.getAttributeValue(fall) == fire.getAttributeValue(fall) + 7, "A Gravity mage can fall further");
         h.succeed();
     }
 
