@@ -29,6 +29,32 @@ Slayers are different: their spells and bodies are made of packed flames and par
 
 Ice-Make Lance, Shield and Snow Dragon keep the looks Evan reviewed in the pilot.
 
+## The Slayers
+
+Their spells were already packed flames that work like the show (Dec 22). What was missing: a Slayer fights with a
+dragon's body, but the mage's own body never changed.
+
+* **The element burns on the limb a spell uses** (`client/SlayerLimbs.java`): the fist for an Iron Fist, the kicking feet
+  for a Claw, both arms for a Wing Attack, the mouth for a Roar, everything from the head down for a Sword Horn. Pixel
+  flames only, in the school's own colour; two colours in the dual modes; black flames for the God Slayers.
+* **Bodies that change**: Cobra's red scaled arms and claws (Poison), Gajeel's steel fists and, for Iron Dragon's Scales
+  and the other iron guards, a whole body of steel. Shadow dashes melt into a black shape with two eyes, lightning dashes
+  travel as lightning, White dashes as light with a halo. Ice Devil casts with the black mark climbing the arm.
+* **Gifts**, on top of the meals, senses and motion sickness they already had:
+
+| Slayer | Gift |
+|---|---|
+| Fire Dragon | Can't freeze; rain can't put out the fires he lights |
+| Lightning Dragon | Runs 5% faster |
+| Iron Dragon | Hard to push |
+| Sky Dragon, Sky God | Falls never hurt |
+| Shadow Dragon | Sneaking in the dark (light 7 or less) without casting or fighting makes you unseen |
+| White Dragon | Blindness and Darkness don't stick |
+| Poison Dragon | Dragon senses reach 32 blocks instead of 16 (Cobra hears everything) |
+| Fire God | Rain and water can't put out the fires lit |
+| Lightning God | Mana comes back 15% faster in a thunderstorm |
+| Ice Devil | Can't freeze; Mana comes back 15% faster in snow lands |
+
 ## Pictures
 
 `FC_BENCH_SPELLS=ice_make,earth` with `:neoforge:runBenchClient` casts every spell of those schools, side by side and seen

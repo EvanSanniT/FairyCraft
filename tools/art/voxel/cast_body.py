@@ -337,7 +337,9 @@ def shadow_body():
 def light_body():
     """A mage moving as holy light: pure white with a gold halo and rays off the back."""
     m = flags(worn("light_body"), "body")
-    body_of(m, Mat("#FFF8E2", "glow"), .02)
+    for b, box in (("body", (-4, 0, -2, 8, 12, 4)), ("head", (-4, -8, -4, 8, 8, 8)), ("right_arm", (-3, -2, -2, 4, 12, 4)), ("left_arm", (-1, -2, -2, 4, 12, 4)),
+                   ("right_leg", (-2, 0, -2, 4, 12, 4)), ("left_leg", (-2, 0, -2, 4, 12, 4))):
+        m.box(b, *box, Mat("#FFFDF4", "glow"), .02, glow=True)
     ring(m, "head", "spin_halo", -10, 5, Mat("#FFD35A", "glow"), 12, 1, 0, 0, glow=True)
     for i in range(7):
         a = -72 + i * 24
