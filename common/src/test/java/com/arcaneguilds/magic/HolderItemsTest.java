@@ -189,4 +189,32 @@ class HolderItemsTest {
         assertEquals(List.of(20_000, 60_000, 200_000, 0, 0), java.util.Arrays.stream(Rarity.values()).map(HolderShop::price).toList());
         assertTrue(HolderShop.stock(catalog.schools().get(School.FIRE.id), 1).isEmpty());
     }
+
+    /** Cards and Requip follow the same rules as guns: one item for every spell, and start items that can fight. */
+    @Test
+    void everyItemSchoolStartsReadyToFight() {
+        for (var school : catalog.schools().values()) {
+            if (!school.itemsOnly()) continue;
+            assertEquals(2, school.startItems().size(), school.id());
+            for (String id : school.startItems()) {
+                var item = school.arsenalEntry(id);
+                assertEquals(ArsenalEntry.Rarity.COMMON, item.rarity(), id);
+                var spells = ItemKits.spells(catalog, item);
+                assertTrue(spells.getFirst().damage() > 0, id + " opens with an attack");
+            }
+        }
+    }
+
+    @Test
+    void oldRequipMagesKeepTheirBar() {
+        String moon = NS + "black_wing_moon_flash", storm = NS + "requip_sword_storm";
+        var d = new MagicData();
+        assertTrue(d.bind(School.SWORD_MAGIC, 0));
+        d.setProgress(90, XpCurve.xpForLevel(90, 0, MagicKits.progression()), 0);
+        d.setCollection(MagicData.Collection.EMPTY);   // a save from before items
+        d.setLoadout(new MagicData.Loadout(List.of(moon, storm), List.of(), List.of(storm)));
+        HolderItems.start(catalog, d);
+        assertEquals(moon, bar(d, NS + "armor_black_wing").getFirst());
+        assertEquals(storm, bar(d, NS + "armor_nakagami").getFirst(), "Even a Legendary armour comes with its spell");
+    }
 }

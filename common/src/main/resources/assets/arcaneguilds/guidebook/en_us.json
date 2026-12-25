@@ -295,7 +295,7 @@
             "Every school has about 30 moves. You start with two and find the rest.",
             "- Spell Scrolls teach one move of one magic. Quests give them, and chests in dungeons, temples and strongholds can hold them. Right-click to read one.",
             "- Some moves grow out of others: use the first one enough and the next one is yours. The Techniques tab shows which.",
-            "- Souls, keys, weapons and Requip armour bring their own spells. In Guns Magic every spell sits on a gun, see Armour and gear.",
+            "- Souls, keys, weapons and Requip armour bring their own spells. For some Holders every spell sits on an item, see Armour and gear.",
             "A scroll for another magic is no use to you, but someone will buy it. See Jewels and trading."
           ]
         },
@@ -705,11 +705,11 @@
         {
           "title": "Magic that lives on items",
           "lines": [
-            "In Guns Magic every spell belongs to a gun. You start with two guns, and the gun in your hand decides what you can cast.",
-            "- Pick up to {fact:carry_items} guns to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
-            "- Your bar is the spells of the gun in hand, plus one quick draw: a spell from another gun you carry.",
-            "- A new gun opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",
-            "- Kagura's weapons shop in the city sells Common guns for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary guns are only found, in the wild and in rare quests.",
+            "In Guns Magic, Card Magic and Requip every spell belongs to a gun, a card or an armour. You start with two, and the one you hold or wear decides what you can cast.",
+            "- Pick up to {fact:carry_items} to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
+            "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry.",
+            "- A new item opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",
+            "- Kagura's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests.",
             "- A scroll with nothing left to open pays {fact:scroll_worth} Jewels."
           ]
         },
