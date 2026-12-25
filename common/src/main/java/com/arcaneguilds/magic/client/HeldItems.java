@@ -283,7 +283,7 @@ public final class HeldItems {
                 TURN.rotateY((float) Math.PI - .5f * in);
                 size = .6f;
             }
-            case "lantern" -> {     // held up, so that it hangs in sight
+            case "lantern" -> {     // its front to the eye
                 TURN.rotateY((float) Math.PI - .4f * in);
                 size = .5f;
             }
@@ -303,6 +303,7 @@ public final class HeldItems {
         stack.mulPose(TURN);
         stack.scale(size, size, size);
         if (hold(m).equals("key")) stack.translate(0, 0, -3 / 16f);
+        if (hold(m).equals("lantern")) stack.translate(5.5 * in / 16, -4 / 16f, 0);    // beside the fist, not behind it
         hand.part.setPos(0, 0, 0);
         hand.part.setRotation(0, 0, 0);
         hand.draw(stack, buffers.getBuffer(m.type(1)), light, OverlayTexture.NO_OVERLAY, -1, true);
