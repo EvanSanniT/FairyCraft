@@ -421,6 +421,38 @@ def mato_head():
     ]
 
 
+def master_coat():
+    """The coat of a Guild Master: white, open in front, gold hem and shoulders, a thick fur collar."""
+    white, gold = "#f1ece0", solid(GOLD)
+    trimmed = cloth(white, .06, trim=GOLD, rows=2)
+    front = rows(*["wwg"] * 11, "ggg", w=white, g=GOLD, rest=cloth(white, .06))
+    front2 = rows(*["gww"] * 11, "ggg", w=white, g=GOLD, rest=cloth(white, .06))
+    return [
+        (BODY, -6, -2, -3, 12, 3, 6, .75, fur("#fbf8f0")),
+        (SWING, -6, 0, 0, 12, 21, 1, .5, rows(
+            *["wwwwwwwwwwww"] * 5, "wwwwwggwwwww", "wwwwggggwwww", "wwwggwwggwww", "wwggwwwwggww", "wwwggwwggwww",
+            "wwwwggggwwww", "wwwwwggwwwww", *["wwwwwwwwwwww"] * 6, "gggggggggggg", "wwwwwwwwwwww", "gggggggggggg",
+            on=("front", "back"), w=white, g=GOLD, rest=trimmed)),
+        (BODY, -6, 1, -3, 3, 12, 1, .3, front),
+        (BODY, 3, 1, -3, 3, 12, 1, .3, front2),
+        (RARM, -4, -3, -3, 5, 2, 6, .35, gold),
+        (LARM, -1, -3, -3, 5, 2, 6, .35, gold),
+        (RARM, -4, -1, -3, 5, 1, 6, .2, rows("g.g.g.", "g.g.g.", g=GOLD, on=("front", "back", "left", "right"))),
+        (LARM, -1, -1, -3, 5, 1, 6, .2, rows("g.g.g.", "g.g.g.", g=GOLD, on=("front", "back", "left", "right"))),
+        (BODY, -2, 0, -4, 4, 1, 1, .1, gold),
+    ]
+
+
+def master_crown():
+    """A light golden circlet with five points and a ruby."""
+    band = ("front", "back", "left", "right")
+    return [
+        (HEAD, -4, -9, -4, 8, 2, 8, .7, rows("dggggggd", "gddddddg", g=GOLD, d="#b98a24", on=band)),
+        (HEAD, -4, -12, -4, 8, 3, 8, .7, rows("g..gg..g", "gg.gg.gg", "gggggggg", g=GOLD, on=band)),
+        (HEAD, -1, -10, -6, 2, 2, 1, .1, solid("#d8344a")),
+    ]
+
+
 # id: (title, how to get it, what it does, model, icon rows/palette)
 HINT = "Found in the Cosmetic Crate"
 
@@ -455,6 +487,14 @@ PIECES = {
                           "Snow drifts round you and frost grows under your feet", gray_necklace),
     "acc_mato_head": ("Mato's Pumpkin Head", HINT,
                       "Confetti pops out of the hat when you jump", mato_head),
+}
+
+MASTER_HINT = "Lead a guild. It is yours for as long as you are its Guild Master"
+
+# Only for whoever leads a guild (Wardrobe.MASTER_ONLY): same models, no effect of their own.
+MASTER = {
+    "cape_guild_master": ("Guild Master's Coat", MASTER_HINT, "", master_coat),
+    "acc_guild_crown": ("Guild Master's Crown", MASTER_HINT, "", master_crown),
 }
 
 TRICKS = {
@@ -577,7 +617,8 @@ def main():
            "     */",
            "    static final Map<String, int[][]> PIECES = Map.ofEntries("]
     entries = {}
-    for n, (pid, (title, hint, effect, build)) in enumerate(PIECES.items()):
+    models = PIECES | MASTER
+    for n, (pid, (title, hint, effect, build)) in enumerate(models.items()):
         cubes = build()
         spots = pack(cubes)
         tex = texture(cubes, spots)
@@ -586,11 +627,12 @@ def main():
         out.append(f'            Map.entry("{pid}", new int[][] {{')
         for (part, x, y, z, w, h, d, grow, _), (u, v) in zip(cubes, spots):
             out.append(f"                    {{{part}, {x}, {y}, {z}, {w}, {h}, {d}, {u}, {v}, {round(grow * 100)}}},")
-        out.append("            })" + ("," if n < len(PIECES) - 1 else ""))
+        out.append("            })" + ("," if n < len(models) - 1 else ""))
         key = f"cosmetic.arcaneguilds.{pid}"
         entries[key] = title
         entries[key + ".hint"] = hint
-        entries[key + ".effect"] = f"{effect}. Sneak twice: {TRICKS[pid]}."
+        if pid in PIECES:
+            entries[key + ".effect"] = f"{effect}. Sneak twice: {TRICKS[pid]}."
     out += ["    );", "}", ""]
     JAVA.write_text("\n".join(out), encoding="utf-8")
     lang(entries)

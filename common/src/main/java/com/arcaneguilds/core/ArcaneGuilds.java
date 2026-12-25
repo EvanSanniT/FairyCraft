@@ -51,6 +51,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.PoolScrolls.init();
         com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
         com.arcaneguilds.quest.Quests.init();
+        com.arcaneguilds.law.Law.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.quest.WildMobs.attributes();
@@ -115,6 +116,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.bank.SkyBank.reset();
             com.arcaneguilds.world.SlowBuild.reset();
             com.arcaneguilds.core.network.Handshake.clear();
+            com.arcaneguilds.quest.QuestScenes.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();
             com.arcaneguilds.world.edolas.sky.SkyIslands.reset();
@@ -278,6 +280,7 @@ public final class ArcaneGuilds {
                         com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
                     com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
                     com.arcaneguilds.core.launch.WeeklyBounty.died(entity, source);
+                    com.arcaneguilds.law.Law.died(entity, source);                  // before the bounties: they make a kill lawful
                     com.arcaneguilds.bounty.Bounties.died(entity, source);           // player bounties
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);

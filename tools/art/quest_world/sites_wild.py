@@ -808,6 +808,7 @@ def dark_guild_hideout():
     keep = [(0, 22, 22), (0, 50, 8), (bx, bz, 26)]
     s.grove(15, lambda x, z: s.bigtree(x, z, "dead", s.r.randint(8, 13), 5, .9), 8, keep, r=1, on=("gravel", "coarse_dirt", "grass_block", "stone")), s.boulders(14, ("stone", "calcite", "tuff"), keep=keep), s.garden(("dead_bush",), .4)
     s.place("dark_guild_hideout", 0, 5, 26, 12)
+    s.person("black_market_broker", 0, 5, -22)
     s.dock(wood="dark_oak")
     return s
 

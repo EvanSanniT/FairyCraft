@@ -344,9 +344,16 @@ public final class PlayerMenuScreen extends Screen {
         g.fill(left + 1, top + 7, left + 11, top + 17, rank.color);
         g.drawString(font, rank.letter, left + 6 - font.width(rank.letter) / 2, top + 8, INK, false);
         String label = MageRank.formatLabel(lv, prestige) + "   " + rank.title;
-        g.drawString(font, MenuLayout.fit(label, room - 16, font::width), left + 16, top + 8, INK, false);
+        String fame = "Reputation";
+        int fw = font.width(fame) + 10, fx = left + room - fw;
+        boolean overFame = mx >= fx && mx < fx + fw && my >= top + 4 && my < top + 18;
+        g.fill(fx, top + 4, fx + fw, top + 18, FRAME);
+        g.fill(fx + 1, top + 5, fx + fw - 1, top + 17, overFame ? 0xffe8c66a : ROW);
+        g.drawString(font, fame, fx + 5, top + 7, INK, false);
+        clicks.add(new Click(fx, top + 4, fw, 14, () -> ClientPayloads.intent("reputation", "open")));
+        g.drawString(font, MenuLayout.fit(label, room - 20 - fw, font::width), left + 16, top + 8, INK, false);
         // Evan (Dec 13): prestige makes spells hit harder; hovering the rank line says by how much.
-        boolean overLabel = prestige > 0 && mx >= left && mx < left + room && my >= top + 5 && my < top + 19;
+        boolean overLabel = prestige > 0 && mx >= left && mx < fx && my >= top + 5 && my < top + 19;
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         g.fill(left, top + 21, left + room, top + 24, 0xffc9ad7c);
         g.fill(left, top + 21, left + (int) (room * xpFrac), top + 24, rank.color);
@@ -1340,7 +1347,7 @@ public final class PlayerMenuScreen extends Screen {
                 if (my >= viewTop && my < viewBottom) {
                     clicks.add(new Click(bx, by, bw, 16, () -> ClientPayloads.intent("exceed_toggle", "")));
                 }
-                String title = exceed.name() + (exceedOpen ? " · Ready" : " · Prestige II");
+                String title = ExceedClient.own().nameOr(exceed.name()) + (exceedOpen ? " · Ready" : " · Prestige II");
                 String detail = "Tap (" + ClientEvents.glyph(ClientEvents.DODGE) + "): " + exceed.tapName()
                         + (hidden ? " · Companion hidden" : "");
                 g.drawString(font, MenuLayout.fit(title, bx - left - 10, font::width), left + 7, cy + 3,

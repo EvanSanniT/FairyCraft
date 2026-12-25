@@ -2,6 +2,7 @@ package com.arcaneguilds.core.guide;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.arcaneguilds.law.LawRules;
 import com.arcaneguilds.auction.AuctionRules;
 import com.arcaneguilds.core.launch.LaunchRules;
 import com.arcaneguilds.land.LandRules;
@@ -98,6 +99,24 @@ class GuidebookTest {
         code.put("scroll_worth", number(com.arcaneguilds.magic.HolderItems.SCROLL_WORTH));
         code.put("cup_min", "" + CupRules.MIN);
         code.put("cup_max", "" + CupRules.MAX);
+        code.put("star_first", number(LawRules.STARS[0]));
+        code.put("crime_hit", number(LawRules.Crime.ASSAULT.price));
+        code.put("crime_town", number(LawRules.Crime.TOWNSFOLK.price));
+        code.put("crime_kill", number(LawRules.Crime.KILLING.price));
+        code.put("crime_new", number(LawRules.Crime.NEWCOMER.price));
+        code.put("crime_hired", number(LawRules.HIRED));
+        code.put("new_level", "" + LawRules.NEW_LEVEL);
+        code.put("knight_fine", "" + Math.round(LawRules.KNIGHT_FINE * 100));
+        code.put("hunter_share", "" + Math.round(LawRules.HUNTER_SHARE * 100));
+        code.put("crime_dark", number(LawRules.Crime.DARK_JOB.price));
+        code.put("dark_rumour", number(com.arcaneguilds.law.DarkRules.RUMOUR));
+        code.put("dark_serious", "" + com.arcaneguilds.law.DarkRules.from(1));
+        code.put("dark_grand", "" + com.arcaneguilds.law.DarkRules.from(2));
+        code.put("dark_misled", "" + com.arcaneguilds.law.DarkRules.MISLED / 1200);
+        code.put("crime_officer", number(LawRules.Crime.OFFICER.price));
+        code.put("officer_share", "" + Math.round(com.arcaneguilds.law.CouncilRules.OFFICER_SHARE * 100));
+        code.put("master_boost", "" + Math.round((LawRules.MASTER_BOOST - 1) * 100));
+        code.put("master_reach", "" + (int) LawRules.MASTER_REACH);
         code.putAll(WorldGuideTest.facts());
         assertEquals(new java.util.TreeMap<>(code), new java.util.TreeMap<>(BOOK.facts()),
                 "guidebook/en_us.json 'facts' must match the code");

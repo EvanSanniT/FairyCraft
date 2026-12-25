@@ -1,0 +1,86 @@
+# Reputation, crimes and the Rune Knights
+
+Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRules`.
+
+## Reputation
+- Every mage and every guild has one. Quests, saving a town and bringing down outlaws raise it, crimes lower it. A member's deeds count for the guild too.
+- A mage's goes from Public Enemy to Living Legend. A guild's rank goes from Unknown to Legendary: each step gives its members 2% more XP from quests (not the story) and the guild 4 more chunks of land.
+- Shown on the Reputation page (Character page of the mage menu, or any quest board, or `/reputation`), with the top guilds and the most wanted.
+
+## Crimes
+
+| Crime | First time |
+| --- | --- |
+| Attacking somebody who isn't fighting (the first stray blow is only a warning) | 5,000 J |
+| Beating the Rune Knights sent for you | 20,000 J |
+| Attacking townspeople (not while their town is attacked; the first blow is a warning) | 30,000 J |
+| Being seen at a [dark guild's job](#dark-guilds) | 75,000 J |
+| Killing somebody who didn't fight back | 150,000 J |
+| Killing an officer of the Magic Council. For somebody wanted it is a crime even in self-defence | 250,000 J |
+| Killing a new mage (below level 20, no prestige) | 400,000 J |
+
+- Each repeat adds half the first price again. A day without a crime makes the Council forget one of each kind.
+- Never a crime: hitting back within a minute, duels, protected land and PvP zones, hunting somebody with stars, or somebody on whom players put 200,000 J or more.
+- Stealing from chests is no crime because it can't happen: guild land is locked, and chests on unclaimed land are anybody's.
+
+## Rune Knights
+- One to five stars from 25,000, 100,000, 300,000, 750,000 and 1,500,000 J. More stars send more and stronger Knights, up to a squad with a Captain.
+- They step out of runes near the outlaw a minute or two after they were last seen, follow through warps, and wait outside the land of the outlaw's guild.
+- Never in the city, the Quest Village or the Training Grounds, in quests, boss battles, duels or town events, or on a train. This keeps the hub rule: nobody spawns into a fight.
+- Only the outlaw, their party and their guild can fight them.
+
+## Getting rid of a bounty
+- Lose to the Knights: 75% of it. Lose to a player: all of it, half for the winner and half for the Council, so friends can't clear each other for free. Pay it on the Reputation page in the city: all of it.
+- What somebody can't pay is a debt. The Council takes whatever they earn until it is settled, and it shows as a minus on their page.
+
+## Guild Master
+- Whoever founds a guild, or gets it with `/guild master <player>`. "Guild Master" stands before the name in chat, in the player list and over the head.
+- Coat, Crown and golden aura on My Look, only while they lead (`Wardrobe.MASTER_ONLY`; made by `tools/art/wardrobe/make_show_pieces.py`).
+- 5% more spell damage for the Guild Master and guildmates within 24 blocks, never in a duel (`Law.masterBoost`).
+
+## The Magic Council
+There is one, and players rise in it (Evan). Its page of missions is [below](#council-missions).
+- Join at the clerk in its hall: level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
+- Trust from missions (3 to 6, 2 more without a mistake) and arrests (4 to 12) makes a Recruit into a Rune Knight (15), a Captain (60) and a Council Member (160). The rank shows over the head, in chat and in the player list.
+- Officers keep 75% of the bounty on whoever they bring in, others 50%, and hear when somebody gets their first star.
+- **The hall** crowns the hill over the Northeast Mine, inside the city walls, and is the only landmark in the city. `/fc quest setup` builds it. Nothing is set below the hill's surface, so the mine and its mouth stay as they were. On other maps only the clerk appears, near the spawn. Plan: `tools/art/quest_world/sites_city.py`.
+
+## Council missions
+Eighteen stories for four ranks (`CouncilMissions`), two of each rank up at a time, new ones every 90 minutes, each in ten strengths. Pay 20,000 to 50,000 J, by strength, length and rank. They are made of scenes (`QuestScenes`) that stand wherever the officer is in the wild, never in the city or on somebody's land, belong to them and their party, build nothing and go away with them:
+
+| Scene | What you do | What goes wrong |
+| --- | --- | --- |
+| Clues | Find three glowing traces | |
+| Suspects | Hear three people out, sneak and right-click the one the clues fit | Accuse the wrong one |
+| Prisoner | Walk them to the wagon, through two ambushes; catch them when they run | They get away |
+| Disguise | Take three papers from a dark guild's camp. Guards notice whoever runs, casts or stands in front of them | The alarm |
+| Relic | Stand in the circle for 40 seconds, whatever comes | |
+| Arrest | Beat people until they give up, then right-click. Some run | |
+| Fire | Save five crates in 45 seconds | What burns is lost |
+
+A mistake never fails the mission, it only costs the extra trust. Captains and Council Members get two Rune Knights along for the fights. Only the mission you follow plays its scene.
+
+![The hall of the Magic Council, its missions, and officers at work](media/reputation/council.jpg)
+
+## Dark guilds
+A Guild Master can take the guild over to the dark side with `/guild dark` (it asks first). Numbers are in `DarkRules`.
+- The guild shows as `[☠ Name]` and goes by its **infamy** instead of its reputation, which waits until it comes back. The six ranks and what they give are the same, with other names: Dark, Wicked, Feared, Dreaded, Infamous, Terror of Fiore. Good deeds don't count for a dark guild, crimes do.
+- Nobody serves both: its members leave the Magic Council and can't join. Officers and members of other dark guilds may fight them without breaking the law.
+- **Dark jobs** hang on the guild's own quest board, under "☠ Jobs". Sixteen stories (`DarkJobs`): small ones for every dark guild, serious ones from 150 infamy, grand ones from 600, two of each at a time, new ones every 90 minutes. Pay 20,000 to 50,000 J, and Rare or Epic satchels for the bigger ones.
+- A job nobody saw you at: 15, 30 or 60 infamy, and people talk (bounty +10,000 J). A job that went wrong: 10, 20 or 40 infamy, and the crime above.
+- They use the scenes of the Council's missions from the other side (Rune Knights guard the camp, chase your friend, or come for the loot), and two of their own:
+
+| Scene | What you do | What goes wrong |
+| --- | --- | --- |
+| Vault | A needle runs along the lock. Right-click while it is in the green, three times; each time the green gets narrower | Three slips wake the guards |
+| Smuggling | Pick up the cargo and carry it to the boat past five patrols. They only look at whoever carries it | The alarm |
+
+- **The Black Market Broker** stands in the smugglers' hideout (`/guild market` says where) and trades with dark guilds and mages called Outlaw or worse, never with officers. Forged papers take half a bounty off for a fifth of it, once a day. A false trail keeps the Rune Knights away for 30 minutes (15,000 J for each star). Five stolen goods out of ten, new ones every 6 hours, one of each for everybody.
+- **The way back** is a job for the Guild Master alone, without a bounty or debt: a hard one, for the Council, against the guild's old friends. Then the guild is lawful, has its old reputation and can't go dark again for 7 days.
+
+![A dark guild's board, a vault, a smuggler and the Broker](media/reputation/dark.jpg)
+
+## In the code
+`com.arcaneguilds.law`: `LawRules` (numbers), `LawData` (saved per world), `Law` (what happens), `Hunters` and `RuneKnight` (the squads), `LawPage` and `client/ReputationScreen` (the page), `client/LawClient` (stars). `Council`, `CouncilRules` (ranks). `Dark`, `DarkRules`, `Broker` (dark guilds). Tests: `LawRulesTest`, `LawTests`, `CouncilMissionsTest`, `CouncilTests`, `DarkRulesTest`, `DarkJobsTest`, `DarkTests`.
+
+![A Rune Knight, a Guild Master, and the page](media/reputation/reputation.jpg)

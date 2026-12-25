@@ -124,7 +124,10 @@ public class Townsperson extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        // A blow by hand is meant; stray spells aren't, and nobody is to blame while a town is under attack.
+        if (source.getDirectEntity() instanceof net.minecraft.server.level.ServerPlayer p && !town.equals(TownAttack.town())) com.arcaneguilds.law.Law.townsfolk(p);
+        return false;
     }
 
     @Override

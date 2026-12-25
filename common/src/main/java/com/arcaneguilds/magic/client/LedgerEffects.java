@@ -1007,6 +1007,7 @@ public final class LedgerEffects {
             if (!FxBudget.inRange(feet.distanceTo(camera))) continue;
             canvas.light(light(level, feet.add(0, 1.2, 0)));
             entry.getValue().draw(canvas, level.getGameTime() + partial, canvas.light());
+            ExceedClient.shown(owner, entry.getValue());
             canvas.pose(pose.last());
         }
         TeacherFx.render(canvas, camera, partial);
@@ -1026,6 +1027,7 @@ public final class LedgerEffects {
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx
+        ExceedClient.renderNames(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
         if (crowd != null) crowd.rendered(crowdShapesDrawn, crowdShapesDone - crowdStart, crowdBuilt - crowdShapesDone,
                 System.nanoTime() - crowdBuilt);

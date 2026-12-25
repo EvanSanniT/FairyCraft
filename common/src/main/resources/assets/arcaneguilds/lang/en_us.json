@@ -17,6 +17,9 @@
   "lost.arcaneguilds.meal": "+%s Mana",
   "lost.arcaneguilds.full": "Full!",
   "lost.arcaneguilds.senses": "Slayer senses",
+  "entity.arcaneguilds.rune_knight": "Rune Knight",
+  "entity.arcaneguilds.scene_mage": "Mage",
+  "entity.arcaneguilds.scene_prop": "Evidence",
   "entity.arcaneguilds.ice_wall": "Ice-Make Wall",
   "entity.arcaneguilds.rock_wall": "Iron Rock Wall",
   "entity.arcaneguilds.spirit_companion": "Celestial Spirit",
@@ -43,6 +46,7 @@
   "message.arcaneguilds.guild.already_in": "You are already in a guild. Use /guild leave first.",
   "message.arcaneguilds.guild.taken": "A guild with that name already exists.",
   "message.arcaneguilds.guild.founded": "%s founded the guild %s!",
+  "message.arcaneguilds.guild.new_master": "%s is the new Guild Master of %s!",
   "message.arcaneguilds.guild.not_in": "You are not in a guild.",
   "message.arcaneguilds.guild.target_in_guild": "That player is already in a guild.",
   "message.arcaneguilds.guild.click_join": "[Join]",
@@ -2399,5 +2403,11 @@
   "cosmetic.arcaneguilds.acc_gray_necklace.effect": "Snow drifts round you and frost grows under your feet. Sneak twice: a snow flurry, and your cape and outfit vanish for a moment.",
   "cosmetic.arcaneguilds.acc_mato_head": "Mato's Pumpkin Head",
   "cosmetic.arcaneguilds.acc_mato_head.hint": "Found in the Cosmetic Crate",
-  "cosmetic.arcaneguilds.acc_mato_head.effect": "Confetti pops out of the hat when you jump. Sneak twice: confetti and a random Magic Power Finder score up to 9999."
+  "cosmetic.arcaneguilds.acc_mato_head.effect": "Confetti pops out of the hat when you jump. Sneak twice: confetti and a random Magic Power Finder score up to 9999.",
+  "cosmetic.arcaneguilds.cape_guild_master": "Guild Master's Coat",
+  "cosmetic.arcaneguilds.cape_guild_master.hint": "Lead a guild. It is yours for as long as you are its Guild Master",
+  "cosmetic.arcaneguilds.acc_guild_crown": "Guild Master's Crown",
+  "cosmetic.arcaneguilds.acc_guild_crown.hint": "Lead a guild. It is yours for as long as you are its Guild Master",
+  "cosmetic.arcaneguilds.aura_guild_master": "Guild Master's Gold",
+  "cosmetic.arcaneguilds.aura_guild_master.hint": "Lead a guild. It is yours for as long as you are its Guild Master"
 }

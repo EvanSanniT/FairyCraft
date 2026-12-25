@@ -92,8 +92,19 @@ public class GuildData extends SavedData {
       this.setDirty();
    }
 
+   /** What a point of fame, earned with guild jobs, is worth in reputation. */
+   private static final int FAME = 5;
+
+   /** Changes the name the guild goes by: its reputation, or how feared it is while it is a dark guild. */
+   public void addReputation(GuildData.Guild g, int points) {
+      if (g.dark) g.infamy = Math.clamp((long) g.infamy + points, 0, 1_000_000);
+      else g.reputation = Math.clamp((long) g.reputation + points, -20_000, 1_000_000);
+      this.setDirty();
+   }
+
    public void addFame(GuildData.Guild g, int amount) {
       g.fame += amount;
+      addReputation(g, amount * FAME);
       this.setDirty();
    }
 
@@ -134,7 +145,11 @@ public class GuildData extends SavedData {
          gt.putString("color", g.color.getName());
          gt.putInt("fame", g.fame);
          gt.putLong("guild_xp", g.guildXp);
+         gt.putInt("reputation", g.reputation);
          gt.putBoolean("board_given", g.boardGiven);
+         gt.putBoolean("dark", g.dark);
+         gt.putInt("infamy", g.infamy);
+         gt.putLong("lawful_since", g.lawfulSince);
          gt.putString("mark", g.mark);
          gt.putBoolean("mark_blocked", g.markBlocked);
          ListTag members = new ListTag();
@@ -176,7 +191,11 @@ public class GuildData extends SavedData {
 
          g.fame = gt.getInt("fame");
          g.guildXp = gt.getLong("guild_xp");
+         g.reputation = gt.contains("reputation") ? gt.getInt("reputation") : g.fame * FAME;   // guilds from before start with what they earned
          g.boardGiven = gt.getBoolean("board_given");
+         g.dark = gt.getBoolean("dark");
+         g.infamy = gt.getInt("infamy");
+         g.lawfulSince = gt.getLong("lawful_since");
          g.mark = com.arcaneguilds.magic.cosmetic.GuildMark.clean(gt.getString("mark"));
          g.markBlocked = gt.getBoolean("mark_blocked");
          g.portId = gt.getInt("port_id");
@@ -215,6 +234,13 @@ public class GuildData extends SavedData {
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
       public int fame;
       public long guildXp;
+      /** What people think of the guild: its members' deeds and crimes added up (see LawRules.GuildRank). */
+      public int reputation;
+      /** A dark guild: outside the law, with jobs and an {@link #infamy} of its own (see com.arcaneguilds.law.Dark). */
+      public boolean dark;
+      public int infamy;
+      /** When it found its way back to the law, in milliseconds, or 0. */
+      public long lawfulSince;
       /** Whether the leader got the Quest Board that comes with a guild. */
       public boolean boardGiven;
       /** The leader's drawing (see GuildMark), or "" for the plain crest. */
@@ -229,6 +255,11 @@ public class GuildData extends SavedData {
          this.name = name;
          this.leader = leader;
          this.members.add(leader);
+      }
+
+      /** What its rank goes by: its reputation, or for a dark guild its infamy. */
+      public int standing() {
+         return dark ? infamy : reputation;
       }
    }
 }

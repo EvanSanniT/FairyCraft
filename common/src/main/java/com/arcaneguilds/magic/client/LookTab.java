@@ -1,6 +1,9 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.magic.Exceeds;
+import com.arcaneguilds.magic.TravelModes;
+import com.arcaneguilds.magic.cosmetic.ExceedLook;
 import com.arcaneguilds.magic.cosmetic.GuildMark;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.arcaneguilds.magic.cosmetic.Wardrobe.Category;
@@ -40,7 +43,8 @@ final class LookTab {
         OUTFITS("Outfits", Part.OUTFIT),
         ACCESSORIES("Extras", Part.ACCESSORY),
         ARMOUR("Armour", Part.ARMOUR),
-        AURAS("Auras", null);
+        AURAS("Auras", null),
+        EXCEED("Exceed", null);
 
         final String label;
         final Part part;
@@ -52,6 +56,13 @@ final class LookTab {
     }
 
     static Section section = Section.MARK;
+    private static ExceedLook.Tint tint = ExceedLook.Tint.COAT;
+    private static ExceedLook.Slot slot = ExceedLook.Slot.HAT;
+
+    /** The Exceed of the player's magic, or null: only Dragon Slayers have one. */
+    private static Exceeds.ExceedDef exceed() {
+        return Exceeds.forSchool(ClientPayloads.state.getString("school"));
+    }
     static int scroll, maxScroll;
     /** How far the character has been turned, in degrees. */
     static float turn = -30;
@@ -90,6 +101,10 @@ final class LookTab {
         clipTop = Integer.MIN_VALUE;
         clipBottom = Integer.MAX_VALUE;
 
+        var exceed = exceed();
+        if (exceed == null && section == Section.EXCEED) section = Section.MARK;
+        boolean companion = section == Section.EXCEED;
+
         // Left: the character, and one button for everything.
         int modelW = Math.clamp((x1 - x0) / 4, 64, 112);
         modelX0 = x0;
@@ -98,10 +113,14 @@ final class LookTab {
         modelY1 = bottom - 19;
         g.fill(modelX0, modelY0, modelX1, modelY1, FRAME);
         g.fill(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 1, SHEET);
-        character(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, WardrobeClient.localLook());
+        if (companion) ExceedClient.portrait(g, modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, exceed.slug(), ExceedClient.own());
+        else character(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, WardrobeClient.localLook());
         centred("Drag to turn", modelX0, modelX1, modelY1 - 11, MUTED);
         boolean none = WardrobeClient.allHidden();
-        button(x0, bottom - 16, modelW, 16, none ? "Show all" : "Hide all", none ? OFF : ROW,
+        boolean away = ClientPayloads.state.getBoolean("exceed_hidden");
+        if (companion) button(x0, bottom - 16, modelW, 16, away ? "Show Exceed" : "Hide Exceed", away ? OFF : ROW,
+                away ? "Let it hover beside you again." : "It still carries you when you fly.", () -> ClientPayloads.intent("exceed_toggle", ""));
+        else button(x0, bottom - 16, modelW, 16, none ? "Show all" : "Hide all", none ? OFF : ROW,
                 none ? "Show everything you picked again." : "Hide every part of your look. Your picks are kept.",
                 () -> ClientPayloads.intent("look_hide", "all"));
 
@@ -111,9 +130,10 @@ final class LookTab {
         g.fill(left - 1, top + 1, x1 - 1, bottom - 1, SHEET);
         left += 4;
         room -= 10;
-        int[] widths = MenuLayout.tabWidths(room, Section.values().length);
+        int[] widths = MenuLayout.tabWidths(room, Section.values().length - (exceed == null ? 1 : 0));
         int bx = left;
         for (Section s : Section.values()) {
+            if (s == Section.EXCEED && exceed == null) continue;
             button(bx, top + 4, widths[s.ordinal()] - 2, 15, s.label, s == section ? 0xffe0b96d : ROW, null, () -> {
                 section = s;
                 scroll = 0;
@@ -150,6 +170,7 @@ final class LookTab {
                 next = heading(left, next + 2, "Spell tint");
                 yield cards(left, next, room, Category.SPELL_TINT, picks.spellTint(), prestige);
             }
+            case EXCEED -> exceed(left, start, room, exceed, prestige);
         };
         g.disableScissor();
         maxScroll = Math.max(0, end + scroll - clipBottom);
@@ -167,6 +188,7 @@ final class LookTab {
         return switch (section) {
             case MARK -> WardrobeClient.guild().isEmpty() ? "Join a guild to wear its mark." : WardrobeClient.guild();
             case ARMOUR -> "What others see you wear.";
+            case EXCEED -> "Changes how it looks, not what it can do.";
             default -> "Click to wear, click again to take off.";
         };
     }
@@ -249,6 +271,67 @@ final class LookTab {
             if (!locked) click(cx, cy, w - 3, 28, () -> WardrobeClient.equip(e.id()));
         }
         return y + (entries.size() + cols - 1) / cols * 31;
+    }
+
+    /** Name, colours and clothes of a Dragon Slayer's Exceed (Evan, Dec 25). */
+    private static int exceed(int left, int y, int room, Exceeds.ExceedDef exceed, int prestige) {
+        ExceedLook look = ExceedClient.own();
+        boolean open = prestige >= TravelModes.UNLOCK_PRESTIGE;
+        g.drawString(font, MenuLayout.fit(look.nameOr(exceed.name()), room - 130, font::width), left, y + 5, INK, false);
+        var mc = Minecraft.getInstance();
+        button(left + room - 124, y + 1, 60, 15, "Rename", open ? ON : LOCKED, "Everyone near you can read its name.",
+                open ? () -> mc.setScreen(new ExceedNameScreen(mc.screen, exceed.name())) : () -> {});
+        button(left + room - 60, y + 1, 58, 15, "As it came", ROW, "Gives it back its own colours and clothes. It keeps its name.",
+                () -> wish("reset", "all"));
+        y += 20;
+        if (!open) {
+            for (String line : MenuLayout.wrap(exceed.name() + " joins you at Prestige II. You can change how it looks from then on.", room - 6, font::width)) {
+                g.drawString(font, line, left, y, MUTED, false);
+                y += 10;
+            }
+            return y + 4;
+        }
+
+        int[] widths = MenuLayout.tabWidths(room - 2, ExceedLook.Tint.values().length);
+        int bx = left;
+        for (var t : ExceedLook.Tint.values()) {
+            button(bx, y, widths[t.ordinal()] - 2, 15, t.title, t == tint ? 0xffe0b96d : ROW, null, () -> tint = t);
+            bx += widths[t.ordinal()];
+        }
+        y += 19;
+        int cols = Math.max(1, (room - 2) / 16);
+        for (int i = 0; i < ExceedLook.COLOURS.size(); i++) {
+            var c = ExceedLook.COLOURS.get(i);
+            int cx = left + i % cols * 16, cy = y + i / cols * 16, pick = i;
+            box(cx, cy, 14, 14, i == 0 ? SHEET : 0xff000000 | c.rgb(), look.tint(tint) == i);
+            if (i == 0) g.drawString(font, "x", cx + 4, cy + 3, INK, false);
+            if (hover(cx, cy, 14, 14)) tip = Component.literal(c.title());
+            click(cx, cy, 14, 14, () -> wish(tint.key(), String.valueOf(pick)));
+        }
+        y += (ExceedLook.COLOURS.size() + cols - 1) / cols * 16 + 6;
+
+        widths = MenuLayout.tabWidths(room - 2, 3);
+        for (var s : ExceedLook.Slot.values()) {
+            int col = s.ordinal() % 3, bw = widths[col], sx = left + (col > 0 ? widths[0] : 0) + (col > 1 ? widths[1] : 0);
+            button(sx, y + s.ordinal() / 3 * 17, bw - 2, 15, s.title, s == slot ? 0xffe0b96d : ROW, null, () -> slot = s);
+        }
+        y += 38;
+        cols = Math.max(1, room / 104);
+        int w = room / cols, i = 0;
+        for (var c : slot.choices) {
+            int cx = left + i % cols * w, cy = y + i / cols * 19;
+            boolean locked = prestige < c.prestige(), on = look.pick(slot).equals(c.id());
+            box(cx, cy, w - 3, 16, on ? WORN : locked ? LOCKED : hover(cx, cy, w - 3, 16) ? HOVER : ROW, on);
+            g.drawString(font, MenuLayout.fit(c.title(), w - 13, font::width), cx + 5, cy + 4, locked ? MUTED : INK, false);
+            if (locked && hover(cx, cy, w - 3, 16)) tip = Component.literal("Opens at Prestige " + com.arcaneguilds.magic.progress.MageRank.prestigeRoman(c.prestige()));
+            if (!locked) click(cx, cy, w - 3, 16, () -> wish(slot.key(), c.id()));
+            i++;
+        }
+        return y + (i + cols - 1) / cols * 19;
+    }
+
+    private static void wish(String key, String value) {
+        ClientPayloads.intent("exceed_look", key + "=" + value);
     }
 
     private static int armour(int left, int y, int room) {

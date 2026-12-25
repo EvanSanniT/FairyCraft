@@ -581,7 +581,7 @@ public final class QuestWorld {
         return best;
     }
 
-    static boolean standable(ServerLevel level, BlockPos p) {
+    public static boolean standable(ServerLevel level, BlockPos p) {
         var under = level.getBlockState(p.below());
         return !under.getCollisionShape(level, p.below()).isEmpty() && under.getFluidState().isEmpty() && free(level, p) && free(level, p.above());
     }
@@ -993,6 +993,8 @@ public final class QuestWorld {
                 tries++;
                 return first;
             }
+            if (site.name().equals(COUNCIL_HALL))
+                throw new Stuck("Something is built on the hill in the northeast of the city, so " + site.title() + " isn't built.");
             if (tries >= TRIES) {
                 tries++;
                 return null;
@@ -1081,6 +1083,7 @@ public final class QuestWorld {
                 if (hub() && WildLands.OldLand.of(server).any(x0, z0, x1, z1)) return true;      // whoever explored it finds it as it was
                 if (work.once()) return claimed(x0, z0, x1, z1);
             }
+            if (site.name().equals(COUNCIL_HALL)) return false;                      // staff's own zones cover the city it belongs in
             int gap = first != null && tries == 1 ? -12 : GAP;                      // the hub's railway and bridges meet end to end
             for (var s : Data.get(server).stands.values()) if (s.near(x0, z0, x1, z1, gap)) return true;
             if (fiore) {
@@ -1402,6 +1405,11 @@ public final class QuestWorld {
         return hub;
     }
 
+    /** Whether this server runs the Fiore map with its city. */
+    public static boolean fiore() {
+        return hub;
+    }
+
     /** For tests: has this world count as the hub map until it stops, or not. */
     public static void hub(boolean on) {
         hub = on;
@@ -1454,6 +1462,8 @@ public final class QuestWorld {
         return biome != null && biome.location().getNamespace().equals("arcaneguilds") ? Component.translatable(biome.location().toLanguageKey("biome")) : null;
     }
 
+    /** The only landmark inside the city: on its hill or nowhere. */
+    static final String COUNCIL_HALL = "council_hall";
     private static final Map<String, String> TITLES = new HashMap<>();
 
     // ---- staff commands ----
