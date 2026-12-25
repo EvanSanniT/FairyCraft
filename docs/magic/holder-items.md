@@ -32,6 +32,7 @@ Evan (Dec 25 2026) asked how the items look when held. Each of the 97 guns, card
 - Drawing and arm poses: `HeldItems`. Guns, keys, cards, dolls and staves stay level; swords follow the arm. Guns come up to aim when they fire.
 - The item is hidden while a real item is in the main hand, a Requip armour is worn, or a spell swings the weapon itself.
 - The legendary dolls float beside the mage, and Mystogan's spare staves hang on the back.
+- The 135 magic items of the other schools have models too (`tools/art/voxel/magic_items.py`). Lanterns, tomes, staves and blades are held; gauntlets, rings, pendants, belts, glasses and shoes are worn (flag `worn`) and stay on while the hands are busy. Their menu pictures are drawn from the models by `tools/art/item_icons.py`.
 - Pictures: `FC_BENCH_HELD=gun_,key_leo`, with `FC_BENCH_FIRST=1` for the player's own hand.
 
 ## Changing it

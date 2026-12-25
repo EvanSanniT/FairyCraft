@@ -111,7 +111,7 @@ public class Step49Tests {
         ItemFinds.open(player, Rarity.COMMON, player.getRandom());
         var seen = new java.util.ArrayList<String>();
         ModNetwork.setRankSinkForTest((target, tag) -> {
-            if (target == viewer && tag.getInt("owner") == player.getId()) seen.add(tag.getString("magic_item"));
+            if (target == viewer && tag.getInt("owner") == player.getId()) seen.add(tag.getString("held"));
         });
         try {
             Casting.swapItem(player, data);
