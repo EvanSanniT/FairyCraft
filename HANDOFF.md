@@ -15,7 +15,7 @@ possible? ... Exterior and interiors need to be redone, adding [more] detail and
 
 ## Next
 - Brad's own look and run.
-- No pull request yet: Brad wants to open them all together. Delete this file before the merge.
+- Pull request opened Dec 25 at Brad's word; Evan reviews and merges. Delete this file before the merge.
 - Known, not part of this: `/edolas city build` (automatic site) froze Brad's test world about 27 s and found no site; `build here`
   on Royal Plains works.
 
