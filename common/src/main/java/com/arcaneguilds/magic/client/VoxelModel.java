@@ -42,6 +42,8 @@ final class VoxelModel {
         /** A joint with a name of its own, not one the drawing kit made for a single turned box. */
         boolean own = true;
         final List<ModelPart.Cube> cubes = new ArrayList<>();
+        /** The boxes an ink line may follow: x, y, z, width, height, depth. Boxes with see-through pixels are left out. */
+        final List<float[]> solid = new ArrayList<>();
         final List<Bone> children = new ArrayList<>();
         boolean visible = true;
 
@@ -71,6 +73,58 @@ final class VoxelModel {
             for (var child : children) child.draw(stack, out, light, overlay, argb, striking);
             stack.popPose();
         }
+    }
+
+    /** Six faces as corner numbers: bit 1 is x, bit 2 is y, bit 4 is z. */
+    private static final int[][] FACES = {{0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3}};
+    private static final org.joml.Vector3f[] CORNER = new org.joml.Vector3f[8];
+    private static final org.joml.Matrix4f PLACE = new org.joml.Matrix4f();
+
+    static {
+        for (int i = 0; i < 8; i++) CORNER[i] = new org.joml.Vector3f();
+    }
+
+    /**
+     * The bold ink line of the drawn spells, round the posed model: a slightly larger shell of every box, seen from inside.
+     *
+     * @param view undoes the camera's own turn, because the spell canvas adds it again
+     */
+    void ink(PoseStack stack, org.joml.Matrix4f view, com.arcaneguilds.magic.client.fx.FxTarget out, float width) {
+        for (var b : roots) ink(b, stack, view, out, width);
+    }
+
+    private static void ink(Bone b, PoseStack stack, org.joml.Matrix4f view, com.arcaneguilds.magic.client.fx.FxTarget out, float width) {
+        if (!b.visible || b.attack) return;
+        stack.pushPose();
+        b.part.translateAndRotate(stack);
+        if (!b.glow && !b.solid.isEmpty()) {
+            view.mul(stack.last().pose(), PLACE);
+            float wx = width * 16 / Math.max(.01f, PLACE.getScale(CORNER[0]).x), wy = width * 16 / Math.max(.01f, CORNER[0].y),
+                    wz = width * 16 / Math.max(.01f, CORNER[0].z);
+            for (float[] s : b.solid) {
+                // Small pieces get a finer line, or a heap of them would read as black.
+                float fine = Math.clamp(Math.max(s[3], Math.max(s[4], s[5])) / 9, .3f, 1);
+                for (int i = 0; i < 8; i++) {
+                    CORNER[i].set((s[0] + ((i & 1) == 0 ? -wx * fine : s[3] + wx * fine)) / 16, (s[1] + ((i & 2) == 0 ? -wy * fine : s[4] + wy * fine)) / 16,
+                            (s[2] + ((i & 4) == 0 ? -wz * fine : s[5] + wz * fine)) / 16);
+                    PLACE.transformPosition(CORNER[i]);
+                }
+                for (int[] f : FACES) {
+                    var p = CORNER[f[0]];
+                    var q = CORNER[f[1]];
+                    var r = CORNER[f[2]];
+                    var o = CORNER[7 - f[0]];  // the far corner: the shell has to face it
+                    float ax = q.x - p.x, ay = q.y - p.y, az = q.z - p.z, bx = r.x - p.x, by = r.y - p.y, bz = r.z - p.z;
+                    boolean in = (ay * bz - az * by) * (o.x - p.x) + (az * bx - ax * bz) * (o.y - p.y) + (ax * by - ay * bx) * (o.z - p.z) > 0;
+                    for (int i = 0; i < 4; i++) {
+                        var c = CORNER[f[in ? i : 3 - i]];
+                        com.arcaneguilds.magic.client.fx.Warmth.ink(out, c.x, c.y, c.z);
+                    }
+                }
+            }
+        }
+        for (var child : b.children) ink(child, stack, view, out, width);
+        stack.popPose();
     }
 
     /** The hot heart of a tinted flame or bolt: two thirds of the way to white. */
@@ -119,6 +173,8 @@ final class VoxelModel {
                             v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat(),
                             v.get(3).getAsFloat(), v.get(4).getAsFloat(), v.get(5).getAsFloat(),
                             grow, grow, grow, false, size, size, EnumSet.allOf(Direction.class)));
+                    if (v.size() < 10) bone.solid.add(new float[]{v.get(0).getAsFloat() - grow, v.get(1).getAsFloat() - grow, v.get(2).getAsFloat() - grow,
+                            v.get(3).getAsFloat() + 2 * grow, v.get(4).getAsFloat() + 2 * grow, v.get(5).getAsFloat() + 2 * grow});
                 }
                 bone.own = !b.has("p") || !bone.name.startsWith(b.get("p").getAsString() + "_");
                 model.bones.put(bone.name, bone);

@@ -328,6 +328,8 @@ public final class Step33Shapes {
 
     private static void drawPuff(MeshFx.Sink sink, Frame cast, PixelRun[] sprite, int[] palette, int tint,
                                  double size, double aspect, double tilt, float alpha, int light) {
+        size *= Swell.place(PUFF_CENTER);
+        alpha *= Swell.fade();
         double px = PUFF_CENTER[0], py = PUFF_CENTER[1], pz = PUFF_CENTER[2];
         double horizontal = Math.hypot(px, pz), distance = Math.hypot(horizontal, py);
         if (distance < .06) return;

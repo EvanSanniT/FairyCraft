@@ -248,7 +248,7 @@ def card_deck():
 # ---------------------------------------------------------------- Gravity Sword
 
 def scabbard(m, top):
-    k, w, g = Mat("#2A2436", "metal"), Mat("#EDE6DA", "bandage"), Mat("#C9A04A", "gold")
+    k, w, g = Mat("#4A3490", "metal"), Mat("#EDE6DA", "bandage"), Mat("#C9A04A", "gold")
     m.box("root", -1.5, -4, -1, 3, 12, 2, w, key="grip")                         # the hilt, bound in white
     m.box("root", -1.8, 7.5, -1.3, 3.6, 1.5, 2.6, g, key="cap")
     m.box("root", -4, -5.5, -2, 8, 1.5, 4, g, key="guard")
@@ -270,7 +270,7 @@ def sheathed_sword():
 def drawn_sword():
     m = thing("drawn_sword", "up", scale=.85)
     scabbard(m, False)
-    edge(m, Mat("#D8D2EA", "metal"), 3, 38, 1, -5.5, both=False, line="#8E5BE0")
+    edge(m, Mat("#E9DEFF", "metal"), 3, 38, 1, -5.5, both=False, line="#8E5BE0")
     aura(m, -46, 40)
     return m
 
@@ -282,13 +282,13 @@ def aura(m, y, h):
 def gravity_press():
     """Weight you can see: a slab of dark air coming down, arrows burnt into its sides."""
     m = thing("gravity_press", "feet")
-    a, g = Mat("#2A1840", "stone"), Mat("#B98CFF", "glow")
+    a, g = Mat("#6A38C0", "stone"), Mat("#E0BCFF", "glow")
 
     def arrows(face, x, y, w, h, c):
         if face in ("top", "bottom"):
-            return c if (x // 3 + y // 3) % 2 else rgb("#3C2458")
+            return c if (x // 3 + y // 3) % 2 else rgb("#8A54E0")
         k = abs((x % 12) - 5.5)
-        return rgb("#C9A2FF") if 4 <= y - k * .8 + 2 <= 7 or 9 <= y - k * .8 + 2 <= 12 else c
+        return rgb("#F0D8FF") if 4 <= y - k * .8 + 2 <= 7 or 9 <= y - k * .8 + 2 <= 12 else c
     m.box("root", -12, 15, -12, 24, 9, 24, a, fn=arrows)
     m.box("root", -12.6, 22.8, -12.6, 25.2, 1.4, 25.2, g, glow=True, key="rim", fn=lambda f, x, y, w, h, c: c)
     for i in range(8):
@@ -300,7 +300,7 @@ def gravity_press():
 def gravity_rock():
     """A piece of ground that has forgotten which way is down."""
     m = thing("gravity_rock")
-    a, b, g = Mat("#6E6478", "rock"), Mat("#57802F", "stone"), Mat("#B98CFF", "glow")
+    a, b, g = Mat("#A8744A", "rock"), Mat("#6FA23A", "stone"), Mat("#B98CFF", "glow")
     m.box("root", -4, -2, -4, 8, 4, 8, a)
     m.box("root", -4.2, -3, -4.2, 8.4, 1.5, 8.4, b)
     m.box("root", -2.5, 2, -2.5, 5, 3, 5, a)

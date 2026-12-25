@@ -62,6 +62,7 @@ public final class MeshFx {
             world[v * 3 + 1] = tmp[1];
             world[v * 3 + 2] = tmp[2];
         }
+        Swell.solid(world, n, p.ox, p.oy, p.oz);
         return world;
     }
 
@@ -99,6 +100,7 @@ public final class MeshFx {
 
     /** Full-bright glow part, for additive drawing (no tone, no outline). */
     public static void glow(FxMesh m, FxPose p, int argb, Sink out) {
+        argb = Swell.light(argb);
         double[] w = transform(m, p);
         boolean flip = p.mirrored();
         for (int f = 0; f < m.faces.length; f++)

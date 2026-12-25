@@ -12,6 +12,7 @@ import com.arcaneguilds.magic.client.fx.KitShapes;
 import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.Materials.Material;
 import com.arcaneguilds.magic.client.fx.MeshFx;
+import com.arcaneguilds.magic.client.fx.Swell;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
@@ -1157,7 +1158,12 @@ public final class LedgerEffects {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
             if (preset.bench == null) return;
         }
-        if (!tell && preset.bench != null && preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2)) return;
+        if (!tell && preset.bench != null) {
+            boolean big = swell(basis(canvas, (area(move) ? feet.add(0, 0, Math.min(7, move.range())) : eye).subtract(camera), forward, move), move, elapsed / (double) Math.max(1, duration));
+            boolean drawn = preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2);
+            if (big) Swell.end();
+            if (drawn) return;
+        }
         if (preset.targetGroundSeal) origin = feet.add(0, .04, 3);
         if (!tell && "arcaneguilds:blumenblatt".equals(preset.id)) {
             origin = eye.add(0, -.45, 3);
@@ -1395,11 +1401,30 @@ public final class LedgerEffects {
         m.quad(m.at(r - e, -h, .01), m.at(r, -h, .01), m.at(r, h, .01), m.at(r - e, h, .01), edge);
     }
 
+    /** Slayer attacks are drawn big (see {@link Swell}); their guards, heals and dodges keep their size. */
+    private static boolean swell(Mesh m, MoveDef move, double u) {
+        if (!SlayerLimbs.slayer(move) || move.fx().preset().contains("dodge_")) return false;
+        String type = move.behavior().type();
+        type = type.substring(type.indexOf(':') + 1);
+        if (type.equals("aura") || type.equals("shield") || type.equals("blink")) return false;
+        boolean area = area(move);
+        Vec3 o = m.origin(), f = m.forward();
+        Swell.begin(o.x, o.y, o.z, f.x, f.y, f.z, area, area ? Swell.AREA : type.equals("cone") ? Swell.CONE : Swell.LINE, u);
+        return true;
+    }
+
+    private static boolean area(MoveDef move) {
+        String type = move.behavior().type();
+        return type.endsWith("burst") || type.endsWith(":rain") || type.equals("rain");
+    }
+
     private static void draw(Mesh m, Track t, double u, double len) {
         boolean tell = t.phase.equals("tell");
         double z = tell ? 0 : len * u;
         if (t.phase.equals("aura") && CastWorn.dresses(t.move.id())) return;    // worn on the body instead
         if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration) && !ConjureFx.also(t.move.id())) return;
+        boolean big = !tell && swell(m, t.move, u);
         FxPresets.get(t.move).world.draw(m, t, t.move, u, len, tell, low(), z, drawCamera, P1, P2, HR, HU, HF);
+        if (big) Swell.end();
     }
 }

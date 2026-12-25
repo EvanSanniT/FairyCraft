@@ -5,6 +5,7 @@ import com.arcaneguilds.magic.client.LedgerEffects.Track;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.arcaneguilds.magic.client.fx.Impacts;
+import com.arcaneguilds.magic.client.fx.Warmth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -404,6 +405,11 @@ final class ConjureFx {
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final PoseStack STACK = new PoseStack();
     private static Mesh mesh;
+    private static int tint;
+    /** Where the stack stands, camera-relative, and how large the thing on it is. */
+    private static Vec3 stands = Vec3.ZERO;
+    private static double size;
+    private static final org.joml.Matrix4f VIEW = new org.joml.Matrix4f();
     private static double age;
     private static float alpha;
     private static String ownLimb;
@@ -414,6 +420,24 @@ final class ConjureFx {
     static boolean draw(Mesh m, Track t, double u, double len, boolean tell, Vec3 camera, double partialAge) {
         var line = TABLE.get(t.move().id());
         if (line == null) return false;
+        double time = Math.max(0, u * t.duration());
+        tint = MagicFx.tint(t.move(), Math.round(t.stamp() + time), t.owner());
+        Warmth.begin(t.move().school(), stuff(line.model));
+        boolean drawn = drawThing(line, m, t, u, len, tell, camera, partialAge);
+        if (drawn) Warmth.end(m.canvas(), tint, time, tell ? u : Math.min(1, (1 - u) * 4), LedgerEffects.low());
+        return drawn;
+    }
+
+    /** What a thing is made of, for the loose bits round it; empty goes by the school. */
+    private static String stuff(String model) {
+        if (model.startsWith("ice_")) return "ice";
+        if (model.startsWith("earth_") || model.equals("gravity_rock")) return "stone";
+        if (model.startsWith("bolt_") || model.startsWith("thunder_") || model.equals("card_bolt")) return "lightning";
+        if (model.startsWith("wind_")) return "wind";
+        return model.equals("star_meteor") || model.equals("card_sun") ? "fire" : "";
+    }
+
+    private static boolean drawThing(Line line, Mesh m, Track t, double u, double len, boolean tell, Vec3 camera, double partialAge) {
         // A Titan's own limb is drawn from the mage's skin; a rock of the same kind stands in for its flags.
         ownLimb = OwnLimb.is(line.model) ? line.model : null;
         var model = VoxelModel.get("conjure", ownLimb == null ? line.model : OwnLimb.stands(ownLimb) ? "earth_knuckle" : OwnLimb.swung(ownLimb) ? "ice_hammer" : "earth_fist");
@@ -463,6 +487,8 @@ final class ConjureFx {
                     else if (line.model.startsWith("card_")) STACK.mulPose(Axis.YP.rotationDegrees((float) (age * 27 + 60 + i * 50)));
                     else if (line.model.equals("earth_boulder")) STACK.mulPose(Axis.XP.rotationDegrees((float) (-age * 24 + i * 50)));
                     put(model, i);
+                    if (i < 5) Warmth.trail(m.canvas(), tint, at.x, at.y, at.z, m.forward().x, m.forward().y, m.forward().z,
+                            Math.min(1.1, .55 + .3 * line.scale) * out, len * go, age, i * 5, LedgerEffects.low());
                 }
             }
             case "run" -> {
@@ -473,6 +499,7 @@ final class ConjureFx {
                             .add(side.scale(off * 1.35));
                     begin(at, flat, k * Math.min(1, .4 + age * .3));
                     put(model, i);
+                    Warmth.trail(m.canvas(), tint, at.x, at.y + .3, at.z, flat.x, 0, flat.z, .7 * out, len * go, age, i * 5, LedgerEffects.low());
                 }
             }
             case "thrust" -> {
@@ -620,7 +647,7 @@ final class ConjureFx {
                 var arrow = model.bones.get("arrow");
                 model.reset();
                 if (arrow != null) arrow.visible = false;
-                SpiritFx.draw(model, STACK, m.canvas().light(), 0xFFFFFF, alpha, true);
+                SpiritFx.draw(model, STACK, light(), 0xFFFFFF, alpha, true);
                 var shot = VoxelModel.get("conjure", line.shot);
                 if (shot != null) {
                     begin(m.origin().add(m.forward().scale(.8 + (len - .8) * Math.min(1, u * 1.15))), m.forward(), k * 1.25);
@@ -684,6 +711,9 @@ final class ConjureFx {
     private static void begin(Vec3 at, Vec3 fwd, double scale) {
         while (!STACK.clear()) STACK.popPose();
         mesh.canvas().copyPose(STACK);
+        STACK.last().pose().invert(VIEW);
+        stands = at;
+        size = scale;
         STACK.pushPose();
         STACK.translate(at.x, at.y, at.z);
         double flat = Math.hypot(fwd.x, fwd.z);
@@ -710,8 +740,17 @@ final class ConjureFx {
         int kinds = 0;
         while (model.bones.containsKey("kind" + kinds)) kinds++;
         for (int j = 0; j < kinds; j++) model.bones.get("kind" + j).visible = j == Math.floorMod(i, kinds);
-        SpiritFx.draw(model, STACK, mesh.canvas().light(), 0xFFFFFF, alpha, true);
+        // Conjured things give off light of their own, so they never go grey in the shade or at night.
+        SpiritFx.draw(model, STACK, light(), 0xFFFFFF, alpha, true);
+        double reach = Math.clamp(size * model.scale * .62, .15, 2.6);
+        if (Warmth.inked() && !LedgerEffects.low() && alpha > .55f)
+            model.ink(STACK, VIEW, mesh.canvas(), (float) (Math.clamp(reach * .05, .012, .04) * Math.max(1, stands.length() / 6)));
+        Warmth.thing(mesh.canvas(), tint, stands.x, stands.y + (model.flags.contains("feet") ? reach : 0), stands.z, reach, alpha, !model.flags.contains("up"));
         STACK.popPose();
+    }
+
+    private static int light() {
+        return net.minecraft.client.renderer.LightTexture.pack(15, net.minecraft.client.renderer.LightTexture.sky(mesh.canvas().light()));
     }
 
     /** Wings beat, legs gallop, tails stream. */
