@@ -57,8 +57,10 @@ public class Step38bTests {
                     shipped.getAsJsonArray("arsenal").forEach(e -> {
                         if (have.add(e.getAsJsonObject().get("id").getAsString())) shelf.add(e);
                     });
-                    if (shipped.has("start_items"))
+                    if (shipped.has("start_items")) {
+                        json.remove("grows");
                         for (String key : List.of("start_items", "starter_moves", "movement_moves")) json.add(key, shipped.get(key));
+                    }
                     schools.put(id, com.arcaneguilds.magic.kit.KitJson.school(id, json));
                 }
             }
