@@ -474,8 +474,8 @@ If Modded Votifier disappoints, [Votifier for Neoforge](https://www.curseforge.c
 | 5 | Reward tables, drop chances and fragment rewards as above, tuned after two weeks of play | **Decided** (Brad, Dec 25) |
 | 6 | Start with the gem shop; patron ranks come after it | **Decided** (Brad, Dec 25) |
 | 7 | Patron ranks include convenience commands and an XP and Jewel boost for the buyer and their guild | **Decided** (Brad, Dec 25) |
-| 7a | The names Emberborn, Stormborn and Starborn; three ranks instead of four | Proposed |
-| 7b | Boost sizes, times and limits in section 4 | Proposed |
+| 7a | The names Emberborn, Stormborn and Starborn; three ranks instead of four | **Decided** (Brad, Dec 25) |
+| 7b | Boost sizes, times and limits in section 4 | **Decided** (Brad, Dec 25) |
 | 7c | Level kits, and perks and weekly kits by mage rank, in section 3 | Proposed |
 
 **For Evan**
