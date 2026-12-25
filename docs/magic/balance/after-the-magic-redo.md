@@ -30,7 +30,7 @@ Before the redo, 141 of 703 were that one-sided at Prestige III (`transformation
 | Celestial Spirit | 47% | 54% | 58% | 56% |
 | Lightning Dragon Slayer | 51% | 55% | 53% | 55% |
 | Fire Dragon Slayer | 56% | 57% | 51% | 50% |
-| Lightning God Slayer | 50% | 51% | 58% | 53% |
+| Lightning God Slayer | 50% | 51% | 59% | 53% |
 | Fire God Slayer | 53% | 54% | 48% | 56% |
 | Wind | 47% | 52% | 56% | 48% |
 | Seith Magic | 46% | 50% | 52% | 51% |
