@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The 24 by 24 Arsenal pictures of the Holder items: every card, gun, key, sword, doll and staff has its own.
+"""The 24 by 24 Arsenal pictures of the Holder items: every card, gun, key, sword, doll and staff has its own,
+and so has every magic item of the other schools (drawn from its model in tools/art/voxel/magic_items.py).
 
     python3 tools/art/item_icons.py [sheet.png]
 
@@ -374,6 +375,40 @@ def keys():
     return out
 
 
+# ------------------------------------------------------------------ the other schools' magic items, cut from their models
+def magic_items():
+    sys.path.insert(0, str(ROOT / "tools/art/voxel"))
+    import magic_items as items
+    import numpy as np
+    from voxkit import render
+    out = {}
+    for make in items.ALL:
+        model = make()
+        hold = model.flags[0]
+
+        def limb(b):
+            return limb(model.bones[b.parent]) if b.parent else b.name
+        filled = {limb(b) for b in model.bones.values() if b.boxes}
+        for b in model.bones.values():                 # of a pair, one is enough
+            if limb(b) == "left_arm" and "right_arm" in filled or limb(b) == "left_leg":
+                b.boxes = []
+        yaw = -48 if hold == "worn" and "right_arm" in filled and "body" not in filled or "right_leg" in filled else 24
+        pose = {"blade": {"sw": (-72, 0, 42)}, "staff": {"aim_r": (0, 0, 40)}, "rifle": {"aim_r": (0, 50, 0)}}.get(hold, {})
+        shot = render([model], yaw=yaw, w=800, h=1000, px=11, floor=26, bg=(1, 2, 3), poses={0: pose})
+        alpha = np.where((shot == (1, 2, 3)).all(axis=2), 0, 255).astype("uint8")
+        img = Image.fromarray(np.dstack([shot, alpha]))
+        img = img.crop(img.getbbox())
+        if hold == "staff":                            # the head of a staff says which one it is
+            img = img.crop((round(img.width * .36), 0, img.width, round(img.height * .64)))
+            img = img.crop(img.getbbox())
+        img.thumbnail((22, 22), Image.LANCZOS)
+        img.putalpha(img.getchannel("A").point(lambda a: 255 if a > 100 else 0))
+        base, _ = new()
+        base.paste(img, ((24 - img.width) // 2, (24 - img.height) // 2), img)
+        out[model.name] = outlined(base)
+    return out
+
+
 def main():
     icons = {"card_" + k: card(*v) for k, v in CARDS.items()}
     icons |= {"gun_" + k: gun(*v) for k, v in GUNS.items()}
@@ -381,6 +416,7 @@ def main():
     icons |= {"gear_seith_magic_" + k: v for k, v in doll_icons().items()}
     icons |= {"gear_edolas_staves_" + k: v for k, v in staff_icons().items()}
     icons |= keys()
+    icons |= magic_items()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, img in icons.items():
         img.save(OUT / (name + ".png"))
