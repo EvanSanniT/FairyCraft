@@ -151,12 +151,14 @@ public final class TakeOverWorn {
 
     /** True when the creature's body stands in for the whole mage (armour and outfits stay off). */
     static boolean replacesBody(int id) {
+        if (PlayerFormLayer.previewing()) return false;
         var look = worn(id);
         return look != null && look.part == Part.FULL || CastWorn.replaces(id);
     }
 
     /** Hides the parts of the mage the creature replaces; called while the player model gets its visible parts. */
     public static void hideBody(PlayerModel<?> model, LivingEntity entity) {
+        if (PlayerFormLayer.previewing()) return;                               // the My Look page shows the mage
         if (CastWorn.replaces(entity.getId()) && !entity.isInvisible() && !entity.isSpectator()) {
             model.setAllVisible(false);
             return;

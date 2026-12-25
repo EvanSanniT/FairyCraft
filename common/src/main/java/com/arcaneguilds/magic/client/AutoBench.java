@@ -2696,7 +2696,7 @@ final class AutoBench {
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 var targetTab = MENU_TABS[menuStep % MENU_TABS.length];
-                WardrobeClient.setBenchOverride(targetTab == PlayerMenuScreen.Tab.WARDROBE
+                WardrobeClient.setBenchOverride(targetTab == PlayerMenuScreen.Tab.LOOK
                         ? new com.arcaneguilds.magic.cosmetic.Wardrobe.Look("right_shoulder", "crest_winged",
                                 "mark_gold", "cape_scarlet_mantle", "outfit_astronomer_coat", "",
                                 "aura_sunflare", "tint_warm_amber", 0)

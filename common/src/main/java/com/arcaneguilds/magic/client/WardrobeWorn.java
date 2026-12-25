@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.magic.cosmetic.GuildMark;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -15,15 +16,15 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
  * Step 4.13 (Part 1): Renders a player's equipped Wardrobe cosmetics onto their posed body:
- * original chunky 3D outfits, flowing chunky 3D capes, and Guild Marks in any of the 6 canon spots.
+ * original chunky 3D outfits, flowing chunky 3D capes, and guild marks ({@link GuildMark}).
  *
  * <p>Drawn after {@link ArmourWorn} so outfits/capes and guild marks sit cleanly on the character silhouette
  * with ink outlines matching the FairyCraft style guide.
@@ -97,8 +98,7 @@ public final class WardrobeWorn {
         }
 
         // 2. Cape (chunky 3D shoulder cloak & tail flaps)
-        boolean wearingCape = !undressed && look.cape() != null && !look.cape().isBlank();
-        if (wearingCape) {
+        if (!undressed && look.cape() != null && !look.cape().isBlank()) {
             int[][] cubes = WardrobeModels.CAPES.get(look.cape());
             if (cubes != null) {
                 ModelPart root = CAPE_MODELS.computeIfAbsent(look.cape(), k -> buildModel(cubes));
@@ -116,103 +116,40 @@ public final class WardrobeWorn {
         // Items from the show: their own models, and the accessories
         ShowPieceWorn.render(stack, buffers, light, player, parent, look);
 
-        // 3. Guild Mark (tinted original crest quad on the selected body zone)
-        renderMark(stack, buffers, light, parent, look, wearingCape);
+        // 3. Guild Mark
+        renderMark(stack, buffers, light, player.getSkin().model() == PlayerSkin.Model.SLIM, parent, look);
     }
 
-    private static void renderMark(PoseStack stack, MultiBufferSource buffers, int light,
-                                   PlayerModel<AbstractClientPlayer> parent, Wardrobe.Look look, boolean wearingCape) {
-        String spot = look.markSpot();
-        if (spot == null || spot.isBlank() || "hidden".equals(spot)) return;
-        String motif = look.markMotif() == null || look.markMotif().isBlank() ? "crest_winged" : look.markMotif();
-        int colour = Wardrobe.resolveMarkColour(look);
-        int r = (colour >> 16) & 0xff;
-        int g = (colour >> 8) & 0xff;
-        int b = colour & 0xff;
-
-        ResourceLocation crestTex = tex("textures/cosmetic/" + motif + ".png");
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(crestTex));
-
+    /**
+     * The mark lies right on the skin, under coats and capes.
+     */
+    private static void renderMark(PoseStack stack, MultiBufferSource buffers, int light, boolean slim,
+                                   PlayerModel<AbstractClientPlayer> parent, Wardrobe.Look look) {
+        var quad = GuildMark.place(look.markSpot(), slim, look.markSize(), look.markDx(), look.markDy());
+        if (quad == null) return;
+        int ink = 0xFF000000 | Wardrobe.resolveMarkColour(look);
+        VertexConsumer vc = buffers.getBuffer(GuildMarkArt.of(look).worn());
         stack.pushPose();
-        switch (spot) {
-            case "right_shoulder" -> {
-                parent.rightArm.translateAndRotate(stack);
-                // Outer shoulder face (-X side of right arm, raised slightly above skin/sleeve)
-                float x = -3.45f / 16f;
-                quadX(stack, vc, x, -1.6f / 16f, -1.6f / 16f, 3.2f / 16f, 3.2f / 16f, -1f, r, g, b, light);
-            }
-            case "left_hand" -> {
-                parent.leftArm.translateAndRotate(stack);
-                // Back/outer wrist-hand on left arm (+X face near fingers)
-                float x = 3.45f / 16f;
-                quadX(stack, vc, x, 6.2f / 16f, -1.5f / 16f, 3.0f / 16f, 3.0f / 16f, 1f, r, g, b, light);
-            }
-            case "back" -> {
-                parent.body.translateAndRotate(stack);
-                float z = (wearingCape ? 4.35f : 2.38f) / 16f;
-                quadZ(stack, vc, -2.1f / 16f, 1.3f / 16f, z, 4.2f / 16f, 4.2f / 16f, 1f, r, g, b, light);
-            }
-            case "chest" -> {
-                parent.body.translateAndRotate(stack);
-                float z = -2.42f / 16f;
-                quadZ(stack, vc, 0.35f / 16f, 1.4f / 16f, z, 3.1f / 16f, 3.1f / 16f, -1f, r, g, b, light);
-            }
-            case "neck" -> {
-                parent.body.translateAndRotate(stack);
-                float z = -2.40f / 16f;
-                quadZ(stack, vc, -3.2f / 16f, -0.35f / 16f, z, 2.5f / 16f, 2.5f / 16f, -1f, r, g, b, light);
-            }
-            case "thigh" -> {
-                parent.rightLeg.translateAndRotate(stack);
-                float x = -2.45f / 16f;
-                quadX(stack, vc, x, 1.6f / 16f, -1.6f / 16f, 3.2f / 16f, 3.2f / 16f, -1f, r, g, b, light);
-            }
-            default -> {}
+        (switch (quad.part()) {
+            case HEAD -> parent.head;
+            case BODY -> parent.body;
+            case RIGHT_ARM -> parent.rightArm;
+            case LEFT_ARM -> parent.leftArm;
+            case RIGHT_LEG -> parent.rightLeg;
+            case LEFT_LEG -> parent.leftLeg;
+        }).translateAndRotate(stack);
+        var pose = stack.last();
+        float nx = quad.face() == GuildMark.Face.RIGHT ? -1 : quad.face() == GuildMark.Face.LEFT ? 1 : 0;
+        float nz = quad.face() == GuildMark.Face.FRONT ? -1 : quad.face() == GuildMark.Face.BACK ? 1 : 0;
+        for (int i = 0; i < 4; i++) {
+            float[] c = quad.corner()[i];
+            vc.addVertex(pose, c[0] / 16f, c[1] / 16f, c[2] / 16f)
+                    .setColor(ink)
+                    .setUv(i == 1 || i == 2 ? 1 : 0, i >= 2 ? 1 : 0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light)
+                    .setNormal(pose, nx, 0, nz);
         }
         stack.popPose();
-    }
-
-    private static void quadX(PoseStack stack, VertexConsumer vc, float x, float y, float z,
-                              float h, float d, float nx, int r, int g, int b, int light) {
-        Matrix4f m = stack.last().pose();
-        var n = stack.last();
-        if (nx < 0) {
-            v(vc, m, n, x, y, z, 0, 0, nx, 0, r, g, b, light);
-            v(vc, m, n, x, y, z + d, 1, 0, nx, 0, r, g, b, light);
-            v(vc, m, n, x, y + h, z + d, 1, 1, nx, 0, r, g, b, light);
-            v(vc, m, n, x, y + h, z, 0, 1, nx, 0, r, g, b, light);
-        } else {
-            v(vc, m, n, x, y, z + d, 0, 0, nx, 0, r, g, b, light);
-            v(vc, m, n, x, y, z, 1, 0, nx, 0, r, g, b, light);
-            v(vc, m, n, x, y + h, z, 1, 1, nx, 0, r, g, b, light);
-            v(vc, m, n, x, y + h, z + d, 0, 1, nx, 0, r, g, b, light);
-        }
-    }
-
-    private static void quadZ(PoseStack stack, VertexConsumer vc, float x, float y, float z,
-                              float w, float h, float nz, int r, int g, int b, int light) {
-        Matrix4f m = stack.last().pose();
-        var n = stack.last();
-        if (nz > 0) {
-            v(vc, m, n, x, y, z, 0, 0, 0, nz, r, g, b, light);
-            v(vc, m, n, x + w, y, z, 1, 0, 0, nz, r, g, b, light);
-            v(vc, m, n, x + w, y + h, z, 1, 1, 0, nz, r, g, b, light);
-            v(vc, m, n, x, y + h, z, 0, 1, 0, nz, r, g, b, light);
-        } else {
-            v(vc, m, n, x + w, y, z, 0, 0, 0, nz, r, g, b, light);
-            v(vc, m, n, x, y, z, 1, 0, 0, nz, r, g, b, light);
-            v(vc, m, n, x, y + h, z, 1, 1, 0, nz, r, g, b, light);
-            v(vc, m, n, x + w, y + h, z, 0, 1, 0, nz, r, g, b, light);
-        }
-    }
-
-    private static void v(VertexConsumer vc, Matrix4f m, PoseStack.Pose n, float x, float y, float z,
-                          float u, float v, float nx, float nz, int r, int g, int b, int light) {
-        vc.addVertex(m, x, y, z)
-                .setColor(r, g, b, 240)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(n, nx, 0f, nz);
     }
 }

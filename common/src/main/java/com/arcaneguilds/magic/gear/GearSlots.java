@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.gear;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
@@ -79,13 +80,35 @@ public final class GearSlots {
     }
 
     public static void toggleShown(ServerPlayer player, Slot slot) {
+        if (Wardrobe.hides(player, Wardrobe.Part.ARMOUR)) {
+            // All armour was hidden on the My Look page: this piece is wanted back.
+            Wardrobe.showArmour(player);
+            if (shown(player, slot)) return;
+        }
         var extra = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(player);
         extra.putInt(SHOWN_KEY, extra.getInt(SHOWN_KEY) ^ (1 << slot.ordinal()));
         onChange.accept(player);
     }
 
-    /** What viewers see for {@code slot}: the cosmetic, else the FairyCraft piece if it is shown, else nothing. */
+    /** Shows every FairyCraft piece that is worn. */
+    public static void showAll(ServerPlayer player) {
+        com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(player).putInt(SHOWN_KEY, (1 << COSMETIC) - 1);
+    }
+
+    /** Whether others see any armour on the player. Someone who wears none and hides none counts as showing it. */
+    public static boolean showing(ServerPlayer player) {
+        if (Wardrobe.hides(player, Wardrobe.Part.ARMOUR)) return false;
+        boolean any = false;
+        for (Slot slot : Slot.values()) {
+            if (!look(player, slot).isEmpty()) return true;
+            any |= !armour(player, slot).isEmpty();
+        }
+        return !any;
+    }
+
+    /** What viewers see for {@code slot}: nothing if armour is hidden, the cosmetic, else the FairyCraft piece if it is shown, else nothing. */
     public static ItemStack look(Player player, Slot slot) {
+        if (player instanceof ServerPlayer sp && Wardrobe.hides(sp, Wardrobe.Part.ARMOUR)) return ItemStack.EMPTY;
         var cosmetic = cosmetic(player, slot);
         if (!cosmetic.isEmpty()) return cosmetic;
         var armour = armour(player, slot);

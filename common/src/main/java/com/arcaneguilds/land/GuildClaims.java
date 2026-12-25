@@ -40,6 +40,8 @@ import java.util.UUID;
 public final class GuildClaims {
     private GuildClaims() {}
 
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+
     private record Pending(long chunk, long until) {}
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
@@ -287,6 +289,13 @@ public final class GuildClaims {
                                 .then(Commands.argument("guild", StringArgumentType.greedyString())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(LandData.get(c.getSource().getServer()).holders(), b))
                                         .executes(c -> adminRelease(c.getSource(), StringArgumentType.getString(c, "guild")))))
+                        .then(Commands.literal("mark")
+                                .then(Commands.argument("guild", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                                GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b))
+                                        .then(Commands.literal("clear").executes(c -> adminMark(c, "clear")))
+                                        .then(Commands.literal("block").executes(c -> adminMark(c, "block")))
+                                        .then(Commands.literal("allow").executes(c -> adminMark(c, "allow")))))
                         .then(Commands.literal("review").executes(c -> review(c.getSource())))
                         .then(Commands.literal("range")
                                 .executes(c -> range(c.getSource()))
@@ -311,6 +320,25 @@ public final class GuildClaims {
         String name = d.displayName(o);
         d.unclaim(k);
         src.sendSuccess(() -> Component.literal("Released this chunk from " + name + " (no refund)."), true);
+        return 1;
+    }
+
+    /** Staff take a guild's drawing away, for good or until the leader draws a better one. The server log keeps who did it. */
+    private static int adminMark(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String how) {
+        CommandSourceStack src = c.getSource();
+        String name = StringArgumentType.getString(c, "guild");
+        GuildData.Guild g = GuildData.get(src.getServer()).byName(name);
+        if (g == null) {
+            src.sendFailure(Component.literal("No guild named " + name + "."));
+            return 0;
+        }
+        com.arcaneguilds.magic.cosmetic.GuildMark.moderate(src.getServer(), g, how);
+        LOG.info("Guild mark {} for {} by {}", how, g.name, src.getTextName());
+        src.sendSuccess(() -> Component.literal(switch (how) {
+            case "allow" -> g.name + " may draw its own guild mark again.";
+            case "block" -> "Removed the guild mark " + g.name + " drew, and its leader can't save a new one.";
+            default -> "Removed the guild mark " + g.name + " drew. Its leader can draw a new one.";
+        }), true);
         return 1;
     }
 

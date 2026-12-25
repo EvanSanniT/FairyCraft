@@ -1,6 +1,6 @@
 # Items from the show
 
-Fifteen Wardrobe pieces worn by people in the show, each with effects that fit whoever wore it. They change looks only: no stats, no damage, and no block is ever touched.
+Fifteen pieces for the My Look page, worn by people in the show, each with effects that fit whoever wore it. They change looks only: no stats, no damage, and no block is ever touched.
 
 - **Everyday effect:** it answers to what you do, such as walking, landing, standing still or getting rained on.
 - **Trick:** sneak twice quickly. The outcome is random, and everyone near you sees the same one. If you wear several pieces, one of them is picked. Wait five seconds between tricks.

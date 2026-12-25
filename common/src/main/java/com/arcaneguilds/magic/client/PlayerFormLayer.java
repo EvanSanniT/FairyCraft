@@ -20,6 +20,19 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             new double[]{-1, 0, 0}, new double[]{0, 1, 0}, new double[]{0, 0, 1});
     private static final double[] ELBOW = new double[3], FIST = new double[3], FRONT = new double[3];
 
+    /** Set while a menu draws the player: the look to show. */
+    private static com.arcaneguilds.magic.cosmetic.Wardrobe.Look preview;
+
+    /** Draws the player into a menu wearing {@code look}. */
+    static void preview(com.arcaneguilds.magic.cosmetic.Wardrobe.Look look, Runnable draw) {
+        preview = look;
+        try {
+            draw.run();
+        } finally {
+            preview = null;
+        }
+    }
+
     static final class ExceedPose {
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         String slug = "";
@@ -57,6 +70,9 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
     static boolean inWorld() { return inWorld; }
 
+    /** The My Look page is drawing its picture of the mage. */
+    static boolean previewing() { return preview != null; }
+
     public static void endWorld() {
         inWorld = false;
     }
@@ -64,6 +80,15 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     @Override
     public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
+        if (preview != null) {
+            // The My Look page: the player as others see them, without the magic around them.
+            WardrobeClient.previewing(player.getId(), preview, () -> {
+                if (RequipWorn.render(stack, buffers, light, player, getParentModel())) return;
+                ArmourWorn.render(stack, buffers, light, player, getParentModel());
+                WardrobeWorn.render(stack, buffers, light, player, getParentModel());
+            });
+            return;
+        }
         if (player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
         // The creature's body shows in the inventory too: the mage's own is hidden there as well.

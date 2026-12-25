@@ -24,6 +24,27 @@ public final class FxRenderTypes extends RenderStateShard {
 
     private static final int BUFFER = 1 << 18;
 
+    /** Guild marks: smooth, see-through at the edges, lit like the body they lie on and pulled a hair off it so they don't flicker. */
+    public static RenderType tattoo(ResourceLocation texture) {
+        return RenderType.create(
+                "arcaneguilds_tattoo",
+                DefaultVertexFormat.NEW_ENTITY,
+                VertexFormat.Mode.QUADS,
+                1536,
+                false,
+                true,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                        .setTextureState(new TextureStateShard(texture, true, true))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .setLightmapState(LIGHTMAP)
+                        .setOverlayState(OVERLAY)
+                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+    }
+
     /** Opaque cel bodies: culled, depth-writing, lit by the world. */
     public static final RenderType CEL =
             RenderType.create(

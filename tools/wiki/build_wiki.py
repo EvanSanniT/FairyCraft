@@ -391,7 +391,7 @@ def rewards(r):
     if r.get("title"):
         out.append(f"the title {r['title']}")
     if r.get("cosmetics"):
-        out.append("a Wardrobe look" if len(r["cosmetics"]) == 1 else f"{len(r['cosmetics'])} Wardrobe looks")
+        out.append("a look for My Look" if len(r["cosmetics"]) == 1 else f"{len(r['cosmetics'])} looks for My Look")
     return esc(", ".join(out)) or "None"
 
 
