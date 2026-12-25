@@ -748,7 +748,7 @@ public final class PlayerMenuScreen extends Screen {
         if (editing != null) {
             g.drawString(font, MenuLayout.fit(editingItem()
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
-                            + (itemsOnly() ? " swaps items). One spell of another item you carry fits too."
+                            + (itemsOnly() ? " swaps items). One spell of another item fits too."
                                     : " swaps items). Spells of your other items call them for the cast.")
                     : "Casts while you are in " + editing
                             + " (" + ClientEvents.glyph(ClientEvents.EXIT) + " transforms or lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
@@ -1685,11 +1685,11 @@ public final class PlayerMenuScreen extends Screen {
                 var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
                 var up = com.arcaneguilds.magic.ItemUpgrades.read(state(), e.id());
-                if (up.level() > 0) g.drawString(font, "+" + up.level(), sx + 3, sy + 3, 0xffb8860b, false);
+                if (up.level() > 0) g.drawString(font, "+" + up.level(), sx + (carried.contains(e.id()) ? 11 : 3), sy + 3, 0xffb8860b, false);
                 int place = carried.indexOf(e.id());
                 if (place >= 0) {
-                    g.fill(sx + 1, sy + size - 10, sx + 9, sy + size - 1, accent);
-                    g.drawString(font, Integer.toString(place + 1), sx + 2, sy + size - 9, 0xfffff4dc, false);
+                    g.fill(sx + 1, sy + 1, sx + 9, sy + 11, accent);
+                    g.drawString(font, Integer.toString(place + 1), sx + 2, sy + 2, 0xfffff4dc, false);
                 }
                 if (e.weapon() != null || !spells.isEmpty() && !e.isSoul())
                     clicks.add(new Click(sx, sy, size, size, () -> openItem = e.id()));

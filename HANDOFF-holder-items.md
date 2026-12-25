@@ -10,5 +10,4 @@ Done: `HolderItems`, `HolderShop`, `ItemKits`, `LoadoutRules`, the menu, old-sav
 
 Unit tests, wiki and balance are done (guns dials in `balance.json`).
 
-To do: GameTests that start a gun mage with loose spells, guidebook, docs, pictures, pull request. Then Cards and
-Requip, Celestial, and last Gravity Sword, Seith and Staves.
+Guns are finished (all tests, pictures). Next, on their own branches: Cards and Requip, Celestial, and last Gravity Sword, Seith and Staves.
