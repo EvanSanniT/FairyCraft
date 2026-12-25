@@ -32,7 +32,7 @@ class LikeTheShowTest {
         for (String line : table.lines().map(String::trim).filter(l -> !l.isEmpty()).toList()) {
             var f = line.split("\\s+");
             move(f[0]);
-            model("conjure", f[1]);
+            if (!f[1].startsWith("own_")) model("conjure", f[1]);
             if (f.length > 5) model("conjure", f[5]);
         }
     }

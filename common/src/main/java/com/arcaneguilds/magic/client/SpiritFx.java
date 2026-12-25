@@ -84,6 +84,9 @@ final class SpiritFx {
         model.draw(stack, out, light, a << 24 | rgb & 0xFFFFFF, striking);
     }
 
+    /** Remembers a buffer something else drew a body with. */
+    static void used(net.minecraft.client.renderer.RenderType type) { USED.add(type); }
+
     /** Sends the frame's bodies to the screen, before the glowing parts of the spells are drawn over them. */
     static void flush() {
         if (USED.isEmpty()) return;

@@ -197,6 +197,66 @@ final class ConjureFx {
             pool_b_crash_shard_screen           crash_wall       around   .6     5
             pool_b_crash_thousand_splinters     crash_cube       drop     .6     16
             shatter_line                        crash_cubes      rise     1.0    2
+
+            giant_fist                          own_arm          reach    3.2    1
+            giant_grip                          own_palm         reach    3.0    1
+            giant_ground_pound                  own_fist         slam     3.4    1
+            giant_hammer_fist                   own_fist         slam     3.8    1
+            giant_knuckle_rain                  own_fist         drop     2.0    8
+            giant_palm                          own_palm         reach    3.6    1
+            giant_pebble_flick                  earth_boulder    fly      .6     1
+            giant_stomp                         own_foot         drop     3.8    1
+            item_titan_colossus_uppercut        own_up           rise     3.0    1
+            item_titan_full_weight_stomp        own_foot         drop     3.6    1
+            item_titan_heel_quake               own_foot         drop     2.8    1
+            item_titan_oversized_hook           own_arm          reach    2.8    1
+            item_titan_titan_knuckle            own_arm          reach    3.6    1
+            item_titan_titans_double_fist       own_arm          reach    2.4    2
+            item_titan_titans_falling_palm      own_fist         slam     3.2    1
+            item_titan_vambrace_hammer          own_fist         slam     2.6    1
+            item_titan_wristband_punch          own_arm          reach    2.4    1
+            pool_b_giant_basin_slam             own_fist         slam     3.4    1
+            pool_b_giant_double_stomp           own_foot         drop     2.8    2
+            pool_b_giant_hammer_sweep           own_club         sweep    3.6    1
+            pool_b_giant_heel_tap               own_foot         drop     1.8    1
+            pool_b_giant_overhead_clap          own_fist         slam     3.0    1
+            pool_b_giant_wide_palm              own_up           rise     2.4    5
+
+            heavenly_body_comet_rain            star_meteor      drop     .8     9
+            heavenly_body_sema                  star_meteor      drop     3.2    1
+            heavenly_body_orbit                 star_orb         around   .9     6
+            item_heavenly_body_comet_trail      star_meteor      fly      .8     1
+            item_heavenly_body_orrery_orbit     star_orb         spin     .8     4
+            pool_b_heavenly_body_sema           star_meteor      drop     2.6    1
+
+            high_speed_blur_guard               speed_ghost      around   1.0    4
+            item_high_speed_lead_change         speed_ghost      run      1.0    2
+            item_high_speed_photo_finish        speed_ghost      run      1.0    4
+            item_high_speed_pursuit_lap         speed_ghost      run      1.0    1
+            item_high_speed_relay_feint         speed_ghost      run      1.0    3
+            pool_b_high_speed_vanishing_lap     speed_ghost      run      1.0    3
+
+            item_script_magic_dark_ecriture_etched_lunge  rapier  thrust  1.4    1
+            item_script_magic_dark_ecriture_steel_margin  rapier  sweep   1.4    1
+            item_script_magic_jutsu_shiki_boundary_seal   rune_box  enclose  1.1  1
+            item_script_magic_jutsu_shiki_closed_clause   rune_box  enclose  1.3  1
+            item_script_magic_jutsu_shiki_final_clause    rune_box  enclose  1.5  1
+            jutsu_shiki                         rune_box         enclose  1.3    1
+            pool_b_jutsu_shiki_binding_clause   rune_box         enclose  1.0    1
+            pool_b_jutsu_shiki_closed_circle    rune_box         rise     1.7    1
+            pool_c_jutsu_shiki_weight           rune_box         rise     1.5    1
+            pool_c_rapier_lunge                 rapier           thrust   1.6    1
+            rune_trap                           rune_box         rise     1.1    1
+
+            direct_line_doorway                 path_door        enclose  1.1    1
+            direct_line_return_blade            rapier           spin     1.2    1
+            direct_line_swap                    path_door        around   .9     2
+            item_teleport_crossing_cut          path_door        fly      .8     1
+            item_teleport_waystone_intercept    way_stone        slam     1.3    1
+            item_teleport_waystone_relay        way_stone        drop     .9     3
+            pool_b_direct_line_backtrack        path_door        around   1.0    4
+            pool_b_direct_line_false_exit       path_door        around   .9     3
+            pool_b_direct_line_jump_cut         rapier           sweep    1.4    1
             """;
 
     static {
@@ -217,17 +277,22 @@ final class ConjureFx {
     private static Mesh mesh;
     private static double age;
     private static float alpha;
+    private static String ownLimb;
+    private static Entity caster;
 
     /** Draws the spell's thing. False when the spell has none, so that its usual look is drawn. */
     static boolean draw(Mesh m, Track t, double u, double len, boolean tell, Vec3 camera, double partialAge) {
         var line = TABLE.get(t.move().id());
         if (line == null) return false;
-        var model = VoxelModel.get("conjure", line.model);
+        // A Titan's own limb is drawn from the mage's skin; a rock of the same kind stands in for its flags.
+        ownLimb = OwnLimb.is(line.model) ? line.model : null;
+        var model = VoxelModel.get("conjure", ownLimb == null ? line.model : OwnLimb.stands(ownLimb) ? "earth_knuckle" : OwnLimb.swung(ownLimb) ? "ice_hammer" : "earth_fist");
         if (model == null) return false;
         mesh = m;
         age = partialAge;
         var level = Minecraft.getInstance().level;
         Entity owner = level == null ? null : level.getEntity(t.owner());
+        caster = owner;
         boolean vertical = Math.abs(m.forward().y) > .85;
         Vec3 fwd = m.forward();
         if (vertical && owner != null) fwd = Vec3.directionFromRotation(0, owner.getYRot());
@@ -360,6 +425,18 @@ final class ConjureFx {
                 STACK.scale((float) (1.7 - .7 * shut), (float) Math.max(.05, shut), (float) (1.7 - .7 * shut));
                 put(model, 0);
             }
+            case "reach" -> {
+                double go = u < .3 ? ease(u / .3) : 1 - .85 * ease((u - .55) / .4);
+                double far = Math.max(1.2, len * go);
+                for (int i = 0; i < line.count; i++) {
+                    double off = i - (line.count - 1) / 2.0 + (line.count == 1 ? .25 : 0);
+                    // The fist swells as it goes; the arm behind it is only as long as it must be.
+                    double thick = line.scale * (.45 + .55 * go);
+                    begin(m.origin().add(side.scale(off * (line.count == 1 ? 1 : line.scale * .32))).add(0, -.2, 0), m.forward(), 1);
+                    STACK.scale((float) thick, (float) thick, (float) (far * 16 / 11));
+                    put(model, i);
+                }
+            }
             case "face" -> {
                 double in = ease(Math.min(1, age / 4));
                 Vec3 at = vertical ? m.origin().add(0, 1.4, 0) : new Vec3(end.x, Math.max(floor + .85 * line.scale, end.y), end.z);
@@ -409,7 +486,7 @@ final class ConjureFx {
 
     /** The thing takes shape in the mage's hands. Things that come out of the ground or sky keep the usual wind-up. */
     private static boolean windup(Line line, VoxelModel model, Vec3 hand, Vec3 fwd, double u, float base) {
-        if (switch (line.motion) { case "rise", "drop", "stand", "around", "enclose", "slam" -> true; default -> false; }) return false;
+        if (switch (line.motion) { case "rise", "drop", "stand", "around", "enclose", "slam", "face", "reach" -> true; default -> false; }) return false;
         double size = Math.min(1, line.scale) * (model.flags.contains("up") ? .45 : .4) * (.25 + .75 * ease(u));
         if (line.motion.equals("shoot")) size *= 2;
         alpha = (float) (base * (.35 + .6 * u));
@@ -436,6 +513,13 @@ final class ConjureFx {
 
     /** Poses and draws the model at the stack: creatures and buildings by their feet, everything else by its middle or grip. */
     private static void put(VoxelModel model, int i) {
+        if (ownLimb != null) {
+            STACK.pushPose();
+            if (OwnLimb.stands(ownLimb)) STACK.translate(0, -24 / 16.0, 0);
+            OwnLimb.draw(STACK, ownLimb, caster, mesh.canvas().light(), alpha);
+            STACK.popPose();
+            return;
+        }
         STACK.pushPose();
         STACK.scale(model.scale, model.scale, model.scale);
         if (model.flags.contains("feet")) STACK.translate(0, -24 / 16.0, 0);

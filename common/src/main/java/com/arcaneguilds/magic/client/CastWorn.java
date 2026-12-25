@@ -28,7 +28,9 @@ public final class CastWorn {
             Map.entry("fire", "fire"), Map.entry("water", "water"), Map.entry("earth", "earth"), Map.entry("ice_make", "ice_make"),
             Map.entry("wind", "wind"), Map.entry("lightning", "lightning"), Map.entry("poison_dragon_slayer", "poison"),
             Map.entry("iron_dragon_slayer", "iron"), Map.entry("ice_devil_slayer", "ice_devil"), Map.entry("arc_of_time", "arc_of_time"),
-            Map.entry("arc_of_embodiment", "arc_of_embodiment"), Map.entry("memory_make", "memory_make"), Map.entry("crash", "crash"));
+            Map.entry("arc_of_embodiment", "arc_of_embodiment"), Map.entry("memory_make", "memory_make"), Map.entry("crash", "crash"),
+            Map.entry("heavenly_body", "heavenly_body"), Map.entry("high_speed", "high_speed"), Map.entry("script_magic", "script_magic"),
+            Map.entry("sensory_link", "sensory_link"), Map.entry("solid_script", "solid_script"), Map.entry("teleport", "teleport"));
 
     private record Body(String model, int ticks) {}
 
@@ -58,6 +60,24 @@ public final class CastWorn {
             Map.entry("pool_b_white_dragons_gleam_step", new Body("light_body", 12)),
             Map.entry("item_white_dragon_slayer_white_afterimage", new Body("light_body", 12)),
             Map.entry("white_dragons_dawn_dive", new Body("light_body", 14)),
+            // Jellal's Meteor, Jet's afterimage, and Doranbolt half way down a Direct Line.
+            Map.entry("meteor", new Body("meteor_body", 0)), Map.entry("starlight_skim", new Body("meteor_body", 14)),
+            Map.entry("comet_veil", new Body("meteor_body", 14)),
+            Map.entry("quickstep", new Body("after_image", 8)), Map.entry("mirage_blitz", new Body("after_image", 12)),
+            Map.entry("pool_b_high_speed_vanishing_lap", new Body("after_image", 10)),
+            Map.entry("item_high_speed_relay_feint", new Body("after_image", 8)),
+            Map.entry("high_speed_cross_dash", new Body("after_image", 8)), Map.entry("high_speed_rush", new Body("after_image", 8)),
+            Map.entry("item_high_speed_photo_finish", new Body("after_image", 10)),
+            Map.entry("direct_line", new Body("path_body", 9)), Map.entry("direct_line_ambush", new Body("path_body", 9)),
+            Map.entry("direct_line_blink_strike", new Body("path_body", 9)), Map.entry("direct_line_drop", new Body("path_body", 9)),
+            Map.entry("direct_line_escape", new Body("path_body", 9)), Map.entry("direct_line_recall", new Body("path_body", 9)),
+            Map.entry("direct_line_swap", new Body("path_body", 9)), Map.entry("item_teleport_marker_step", new Body("path_body", 9)),
+            Map.entry("item_teleport_short_detour", new Body("path_body", 9)), Map.entry("item_teleport_waystone_recall", new Body("path_body", 9)),
+            Map.entry("item_teleport_waystone_flank", new Body("path_body", 9)), Map.entry("phase_step", new Body("path_body", 9)),
+            Map.entry("spatial_swap", new Body("path_body", 9)), Map.entry("pool_b_direct_line_blink", new Body("path_body", 9)),
+            Map.entry("pool_b_direct_line_false_exit", new Body("path_body", 9)), Map.entry("pool_b_direct_line_far_side", new Body("path_body", 9)),
+            Map.entry("pool_b_direct_line_intercept", new Body("path_body", 9)), Map.entry("pool_b_direct_line_jump_cut", new Body("path_body", 9)),
+            Map.entry("second_skip", new Body("after_image", 10)), Map.entry("temporal_slip", new Body("after_image", 10)),
             Map.entry("iron_dragons_scales", new Body("iron_scales", 0)),
             Map.entry("pool_b_iron_dragons_ironclad_guard", new Body("iron_scales", 0)),
             Map.entry("item_iron_dragon_slayer_rivet_guard", new Body("iron_scales", 0)));

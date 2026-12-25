@@ -519,13 +519,21 @@ def star_orb():
     return m
 
 
-def star_sun():
-    m = thing("star_sun")
-    ball(m, "root", 8, Mat("#FF7A3A", "glow"), glow=True)
-    m.bone("spin_c", (0, 0, 0), parent="root")
-    for i in range(8):
-        m.box("spin_c", -1.5, -12, -1.5, 3, 4, 3, Mat("#FFC24A", "glow"), rot=(0, 0, i * 45), key="fl", glow=True)
-        m.box("spin_c", -1.5, -12, -1.5, 3, 4, 3, Mat("#FFE39A", "glow"), rot=(i * 45 + 20, 0, 0), key="f2", glow=True)
+def speed_ghost():
+    """An afterimage: someone running so fast that they are in several places."""
+    m = thing("speed_ghost", "feet")
+    a = Mat("#CFF5E4", "gust")
+    m.bone("body", (0, 0, 0), (16, 0, 0))
+    m.box("body", -4, 0, -2, 8, 12, 4, a)
+    m.box("body", -4, -8, -4, 8, 8, 8, a, key="hd")
+    for n, s, r in (("arm_r", -1, 58), ("arm_l", 1, -66)):
+        m.bone(n, (s * 5.8, 1.5, 0), (r, 0, 0), "body")
+        m.box(n, -2, -1, -2, 4, 11, 4, a, key="arm")
+    for n, s in (("right_leg", -1), ("left_leg", 1)):
+        m.bone(n, (s * 1.9, 12, 3))
+        m.box(n, -2, 0, -2, 4, 12, 4, a, key="leg")
+    for i in range(7):
+        m.box("root", (i * 5 % 9) - 4.5, -6 + i * 3.6, 5, .6, .6, 10 + i % 3 * 5, Mat("#FFFFFF", "glow"), key=f"sk{i % 3}", glow=True)
     return m
 
 
@@ -583,5 +591,5 @@ def way_stone():
 
 ALL = [time_orb, time_clock, time_glass, time_hand, time_pendulum, time_bell, gold_arm, gold_shield, black_sword, iron_maiden, dingir_tower,
        brittia_ghost, chain_beast, glass_hound, paper_drake, brass_sentinel, bronze_chariot, mind_citadel, clay_colossus, glass_colossus, memory_sword, memory_mirror,
-       memory_swordsman, memory_shrine, memory_tome, crash_cubes, crash_cube, crash_wall, star_meteor, star_orb, star_sun, rune_box, rapier,
+       memory_swordsman, memory_shrine, memory_tome, crash_cubes, crash_cube, crash_wall, star_meteor, star_orb, speed_ghost, rune_box, rapier,
        path_door, way_stone]
