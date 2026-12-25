@@ -25,7 +25,8 @@ public final class CastWorn {
 
     /** The arms each magic gives its caster. */
     private static final Map<String, String> ARMS = Map.of(
-            "fire", "fire", "water", "water", "earth", "earth", "ice_make", "ice_make", "wind", "wind", "lightning", "lightning");
+            "fire", "fire", "water", "water", "earth", "earth", "ice_make", "ice_make", "wind", "wind", "lightning", "lightning",
+            "poison_dragon_slayer", "poison", "iron_dragon_slayer", "iron", "ice_devil_slayer", "ice_devil");
 
     private record Body(String model, int ticks) {}
 
@@ -39,7 +40,25 @@ public final class CastWorn {
             Map.entry("pool_b_thunderhead_mantle", new Body("thunder_mantle", 40)),
             Map.entry("storm_mail", new Body("storm_mail", 0)), Map.entry("tailwind_veil", new Body("wind_veil", 0)),
             Map.entry("pool_b_water_mantle", new Body("water_mantle", 0)),
-            Map.entry("pool_p8_ice_make_hedgehog", new Body("ice_hedgehog", 0)));
+            Map.entry("pool_p8_ice_make_hedgehog", new Body("ice_hedgehog", 0)),
+            // Rogue melts into his own shadow, Laxus travels as lightning, Sting as light, Gajeel's skin turns to steel.
+            Map.entry("shadow_sink", new Body("shadow_body", 16)), Map.entry("shadow_slip", new Body("shadow_body", 14)),
+            Map.entry("shadow_step", new Body("shadow_body", 12)), Map.entry("waxwing_flash", new Body("shadow_body", 12)),
+            Map.entry("shadow_dragons_umbra_dive", new Body("shadow_body", 16)),
+            Map.entry("item_shadow_dragon_slayer_eclipse_step", new Body("shadow_body", 14)),
+            Map.entry("item_shadow_dragon_slayer_fade_step", new Body("shadow_body", 14)),
+            Map.entry("pool_b_shadow_dragons_veiled_strike", new Body("shadow_body", 12)),
+            Map.entry("pool_b_shadow_dragons_double_silhouette", new Body("shadow_body", 12)),
+            Map.entry("pool_b_shadow_dragons_blackout_mantle", new Body("shadow_body", 24)),
+            Map.entry("thunder_flicker", new Body("lightning_body", 12)), Map.entry("tempest_arc", new Body("lightning_body", 12)),
+            Map.entry("pool_b_lightning_dragons_arc_step", new Body("lightning_body", 12)),
+            Map.entry("gleam_step", new Body("light_body", 12)), Map.entry("white_beam_shift", new Body("light_body", 12)),
+            Map.entry("pool_b_white_dragons_gleam_step", new Body("light_body", 12)),
+            Map.entry("item_white_dragon_slayer_white_afterimage", new Body("light_body", 12)),
+            Map.entry("white_dragons_dawn_dive", new Body("light_body", 14)),
+            Map.entry("iron_dragons_scales", new Body("iron_scales", 0)),
+            Map.entry("pool_b_iron_dragons_ironclad_guard", new Body("iron_scales", 0)),
+            Map.entry("item_iron_dragon_slayer_rivet_guard", new Body("iron_scales", 0)));
 
     private record Flash(Body body, MoveDef move, long until) {}
 
@@ -100,12 +119,15 @@ public final class CastWorn {
                 for (String bone : new String[] {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"}) follow(m, bone, parent);
                 stir(m, age);
                 draw(m, stack, buffers, light, e, f.move, 1, m.roots);
+                if (whole && SlayerLimbs.slayer(f.move) && PlayerFormLayer.inWorld()) SlayerLimbs.captureAll(stack, e, parent, f.move, .8);
             }
         }
         if (whole) return true;
         double w = CastFx.weight(e.getId(), partial);
         var move = CastFx.casting(e.getId());
         if (w <= .02 || move == null) return false;
+        if (SlayerLimbs.slayer(move) && PlayerFormLayer.inWorld())
+            SlayerLimbs.capture(stack, e, parent, move, w, CastFx.bothHands(e.getId()), e.getMainArm() == HumanoidArm.LEFT);
         String arms = ARMS.get(slug(move.school()));
         var m = arms == null ? null : model(arms);
         if (m == null) return false;
@@ -128,6 +150,7 @@ public final class CastWorn {
         double w = CastFx.weight(player.getId(), partial);
         var move = CastFx.casting(player.getId());
         if (w <= .02 || move == null) return;
+        if (SlayerLimbs.slayer(move)) SlayerLimbs.firstPerson(stack, drawnArm, move, w, player.tickCount + partial, left, light);
         String arms = ARMS.get(slug(move.school()));
         var m = arms == null ? null : model(arms);
         if (m == null) return;

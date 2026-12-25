@@ -26,8 +26,10 @@ public final class SlayerSenses {
         if (cooldown > 0) cooldown--;
         if (!p.isCrouching()) { crouch = 0; return; }
         if (++crouch != 20 || cooldown > 0) return;
-        for (var mob : mc.level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16),
-                mob -> mob.isAlive() && p.distanceToSqr(mob) <= 256)) seen.add(mob.getUUID());
+        // Cobra hears everything: a Poison Dragon Slayer's senses reach twice as far.
+        double reach = school.id.equals("arcaneguilds:poison_dragon_slayer") ? 32 : 16;
+        for (var mob : mc.level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(reach),
+                mob -> mob.isAlive() && p.distanceToSqr(mob) <= reach * reach)) seen.add(mob.getUUID());
         remaining = 40;
         cooldown = 400;
     }
