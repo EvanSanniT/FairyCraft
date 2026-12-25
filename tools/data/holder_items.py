@@ -133,8 +133,8 @@ STARTERS = {"sword_magic": ["heart_kreuz_cross_cut", "knight_halberd_cleave"]}
 
 # As first spells they follow the starter rules: a quick single hit, then a quick one for crowds.
 STARTER_STATS = {
-    "heart_kreuz_cross_cut": {"slot": 1, "cooldown_ticks": 20, "damage": 13, "max_targets": 1, "pierce": False},
-    "knight_halberd_cleave": {"cooldown_ticks": 20, "damage": 11},
+    "heart_kreuz_cross_cut": {"slot": 1, "cost": 10, "cooldown_ticks": 20, "damage": 13, "max_targets": 1, "pierce": False},
+    "knight_halberd_cleave": {"cost": 10, "cooldown_ticks": 20, "damage": 11},
 }
 
 

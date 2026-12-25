@@ -59,6 +59,14 @@ class HolderItemsTest {
     }
 
     @Test
+    void startingGunsLeaveTheShelfItsNormalRoom() {
+        var d = gunner(1);
+        assertEquals(ArsenalRules.capacity(1, 0) + 2, ArsenalRules.capacity(d));
+        for (String id : List.of(OAK, SCOUT, BISCA)) assertTrue(ArsenalRules.grant(catalog, d, id), id);
+        assertFalse(ArsenalRules.grant(catalog, d, VIPERS), "Full at Rank D");
+    }
+
+    @Test
     void everyGunSpellSitsOnOneGun() {
         var guns = catalog.schools().get(School.GUNS_MAGIC.id);
         assertTrue(guns.itemsOnly());

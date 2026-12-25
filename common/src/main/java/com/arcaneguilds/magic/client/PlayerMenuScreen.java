@@ -474,6 +474,11 @@ public final class PlayerMenuScreen extends Screen {
     }
 
     /** Holder items: every spell of this magic sits on an item, so there is no normal loadout. */
+    /** Shelf room that comes with the starting items (Holder items). */
+    private int startRoom() {
+        return com.arcaneguilds.magic.ArsenalRules.startRoom(MagicKits.active(), state().getString("school"));
+    }
+
     private boolean itemsOnly() {
         var def = MagicKits.active().schools().get(state().getString("school"));
         return def != null && def.itemsOnly();
@@ -1617,7 +1622,7 @@ public final class PlayerMenuScreen extends Screen {
     private Component arsenal(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
         var a = SchoolMenu.arsenal(school);
         var tag = state().getCompound("arsenal");
-        int capacity = Math.clamp(tag.getInt("capacity"), 0, com.arcaneguilds.magic.ArsenalRules.MAX);
+        int capacity = Math.clamp(tag.getInt("capacity"), 0, com.arcaneguilds.magic.ArsenalRules.MAX + startRoom());
         var ids = list(tag, "entries");
         int top2 = panel(g, x + 8, top, x + w - 8, bottom, a.name() + " · " + ids.size() + " / " + capacity);
         int left = x + 16, room = w - 32, cy = top2;
@@ -1658,7 +1663,7 @@ public final class PlayerMenuScreen extends Screen {
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::title));
         Component tip = null;
         String hoverKey = "";
-        int max = Math.max(com.arcaneguilds.magic.ArsenalRules.MAX, entries.size());
+        int max = Math.max(com.arcaneguilds.magic.ArsenalRules.MAX + startRoom(), entries.size());
         int size = compact ? 18 : 22, gap = 4;
         int perRow = Math.max(1, Math.min(8, (room + gap) / (size + gap)));
         int rowsNeeded = (max + perRow - 1) / perRow;
@@ -1730,7 +1735,7 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(sx, sy, sx + size, sy + size, 0xffb8a07a);
                 g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, 0xffd9c49c);
                 lockIcon(g, sx + size / 2 - 4, sy + 2, false);
-                String r = com.arcaneguilds.magic.ArsenalRules.rankFor(i + 1);
+                String r = com.arcaneguilds.magic.ArsenalRules.rankFor(i + 1 - startRoom());
                 g.drawString(font, r, sx + (size - font.width(r)) / 2, sy + size - 9, MUTED, false);
                 if (hover) tip = Component.literal("Opens at rank " + r);
             }

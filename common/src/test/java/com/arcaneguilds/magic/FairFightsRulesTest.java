@@ -131,7 +131,7 @@ class FairFightsRulesTest {
         for (var report : java.util.List.of(ends.get(0), r, ends.get(1))) {
             assertTrue(report.overSeventyFive().size() <= 60, "lopsided matchups: " + report.overSeventyFive().size());
             for (var sc : report.schools())
-                assertTrue(sc.avgWinRate() > 0.35 && sc.avgWinRate() < 0.68, sc.school() + " wins " + sc.avgWinRate());
+                assertTrue(sc.avgWinRate() > 0.35 && sc.avgWinRate() < 0.68, sc.school() + (report == r ? "" : report == ends.get(0) ? " at Level 1" : " at Level 100") + " wins " + sc.avgWinRate());
             assertEquals(0.60, slayersAgainstOthers(catalog, report), 0.05, "Slayers win about 60% of even fights");
         }
         sb.append("SCHOOL_RATES:\n");

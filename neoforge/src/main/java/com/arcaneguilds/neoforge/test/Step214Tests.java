@@ -57,8 +57,8 @@ public class Step214Tests {
         });
         h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 13 + Casting.ITEM_SWAP_TICKS, () -> {
             Casting.input(p, "item");
-            h.assertTrue(Casting.drawnItem(p).isEmpty(), "G again puts the last item away");
-            h.assertTrue(Casting.slotDef(p, d, 1) == null, "Back to empty hands");
+            h.assertTrue(Casting.drawnItem(p).equals("arcaneguilds:armor_heart_kreuz"), "X again draws the next one, the start armour");
+            h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:heart_kreuz_cross_cut"), "The bar changed with it");
             Casting.clear(p);
             h.succeed();
         });

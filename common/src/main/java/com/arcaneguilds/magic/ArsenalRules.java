@@ -30,7 +30,13 @@ public final class ArsenalRules {
     }
 
     public static int capacity(MagicData d) {
-        return capacity(d.level(), d.prestige());
+        return capacity(d.level(), d.prestige()) + startRoom(MagicKits.active(), d.schoolId());
+    }
+
+    /** Holder items: what a magic starts with has shelf room of its own, so the first finds still fit at Rank D. */
+    public static int startRoom(KitCatalog catalog, String schoolId) {
+        var school = catalog.schools().get(schoolId);
+        return school == null ? 0 : school.startItems().size();
     }
 
     /** The rank letter that opens shelf slot {@code n} (1-based) for an unprestiged mage. */

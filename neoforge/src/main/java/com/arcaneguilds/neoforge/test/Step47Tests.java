@@ -69,7 +69,7 @@ public class Step47Tests {
         h.assertTrue(Armour.equip(p, Slot.CHEST, UNIFORM), "Equip personal armour");
         var personal = Armour.totals(p);
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, BLACK_WING), "Collect Black Wing");
-        Casting.swapItem(p, data);
+        Casting.draw(p, BLACK_WING);
         var active = Armour.totals(p);
         h.assertTrue(active.bonus() == Bonus.BLACK_WING && active.defense() > personal.defense(), "Set stats and bonus");
         var state = new CompoundTag();

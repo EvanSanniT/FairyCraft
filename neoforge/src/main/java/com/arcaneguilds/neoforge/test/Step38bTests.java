@@ -103,8 +103,13 @@ public class Step38bTests {
         var d = Casting.state(p);
         var catalog = MagicKits.active();
         h.assertTrue(ArsenalRules.grant(catalog, d, id), "Grant " + id);
-        // A gun mage also carries the guns they started with; these tests swap to the fixture alone.
-        if (HolderItems.linked(catalog, d)) d.setCollection(d.collection().withCarried(List.of(id)));
+        // A mage also carries the items they started with; these tests swap to the fixtures first.
+        if (HolderItems.linked(catalog, d)) {
+            var fixtures = new java.util.ArrayList<>(d.collection().carried());
+            fixtures.removeIf(e -> !e.contains("fixture_"));
+            fixtures.add(id);
+            d.setCollection(d.collection().withCarried(fixtures));
+        }
         return ItemKits.item(catalog, d, id);
     }
 
