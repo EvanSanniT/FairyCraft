@@ -20,7 +20,8 @@ possible? ... Exterior and interiors need to be redone, adding [more] detail and
   on Royal Plains works.
 
 ## Tests
-City, course and jump tests pass; the full build was still running at this checkpoint.
+2026-12-25: `./gradlew build` passes (both loaders); all 738 GameTests pass. A saved world re-placed the city in 9 s (178 steps, 7 over
+50 ms, slowest 77 ms); looked over in game from 18 camera spots.
 
 ## How to run
 - `py tools/art/edolas/make_royal_city.py` (writes the layout), `./gradlew build`, `./gradlew :neoforge:runGameTestServer`
