@@ -21,16 +21,10 @@ public final class GearLook {
 
     private static final Map<Integer, ItemStack[]> LOOKS = new HashMap<>();
     private static final Map<Integer, String> REQUIPS = new HashMap<>();
-    private static final Map<Integer, MagicItemWorn> ITEMS = new HashMap<>();
-
-    static MagicItemWorn magicItem(int owner) { return ITEMS.get(owner); }
 
     static void receive(CompoundTag t) {
         int owner = t.getInt("owner");
         HeldItems.receive(t);
-        var worn = MagicItemWorn.find(t.getString("school"), t.getString("magic_item"));
-        if (worn == null) ITEMS.remove(owner);
-        else ITEMS.put(owner, worn);
         String req = t.getString("requip");
         if (req.isEmpty()) REQUIPS.remove(owner);
         else REQUIPS.put(owner, req);
@@ -93,7 +87,6 @@ public final class GearLook {
     static void clear() {
         LOOKS.clear();
         REQUIPS.clear();
-        ITEMS.clear();
         HeldItems.clear();
     }
 

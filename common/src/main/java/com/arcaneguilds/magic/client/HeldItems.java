@@ -23,6 +23,9 @@ import java.util.Map;
  *
  * <p>The server names the drawn item with the rank sync; a quick draw names another one for the length of its spell. Guns,
  * staves, keys, cards and dolls are kept level whatever the arm does; swords follow the arm.
+ *
+ * <p>The magic items of the other schools ({@code tools/art/voxel/magic_items.py}) are held too, or worn: a gauntlet, a
+ * pendant or a pair of glasses (flag {@code worn}) stays on whatever the hands do.
  */
 public final class HeldItems {
     private HeldItems() {}
@@ -82,9 +85,11 @@ public final class HeldItems {
     /** The item now in the hand; nothing while a real item, an armour or a changed body takes its place. */
     private static VoxelModel inHand(LivingEntity e) {
         var m = of(e.getId());
-        if (m == null || !e.getMainHandItem().isEmpty() || RequipWorn.hasBody(e.getId())) return null;
+        if (m == null || RequipWorn.hasBody(e.getId()) || !e.getMainHandItem().isEmpty() && !worn(m)) return null;
         return m;
     }
+
+    private static boolean worn(VoxelModel m) { return m.flags.contains("worn"); }
 
     private static boolean gone(int id) {
         var until = AWAY.get(id);
@@ -95,7 +100,7 @@ public final class HeldItems {
     }
 
     private static String hold(VoxelModel m) {
-        for (String h : new String[] {"pistol", "rifle", "card", "key", "totem", "staff"}) if (m.flags.contains(h)) return h;
+        for (String h : new String[] {"pistol", "rifle", "card", "key", "totem", "staff", "lantern"}) if (m.flags.contains(h)) return h;
         return "blade";
     }
 
@@ -109,6 +114,7 @@ public final class HeldItems {
             case "key" -> new float[] {-1.05f, -.1f, 0, n, n, n};
             case "totem" -> new float[] {-.95f, 0, 0, n, n, n};
             case "staff" -> new float[] {-.78f, .08f, 0, n, n, n};
+            case "lantern" -> new float[] {-1.22f, 0, 0, n, n, n};
             default -> new float[] {-.31f, 0, 0, n, n, n};
         };
     }
@@ -117,7 +123,7 @@ public final class HeldItems {
     static void pose(HumanoidModel<?> model, LivingEntity e, float partial) {
         if (DRAWN.isEmpty() && QUICK.isEmpty()) return;
         var held = inHand(e);
-        if (held == null || gone(e.getId()) || e.isSwimming() || e.isFallFlying()) return;
+        if (held == null || worn(held) || gone(e.getId()) || e.isSwimming() || e.isFallFlying()) return;
         String hold = hold(held);
         float[] to = rest(hold);
         boolean left = e.getMainArm() == HumanoidArm.LEFT, both = held.flags.contains("left");
@@ -154,8 +160,11 @@ public final class HeldItems {
         var m = inHand(e);
         if (m == null) return;
         m.reset();
-        boolean left = e.getMainArm() == HumanoidArm.LEFT, gone = gone(e.getId());
+        boolean left = e.getMainArm() == HumanoidArm.LEFT, gone = gone(e.getId()) && !worn(m);
+        follow(m, "head", parent.head);
         follow(m, "body", parent.body);
+        follow(m, "right_leg", parent.rightLeg);
+        follow(m, "left_leg", parent.leftLeg);
         follow(m, "right_arm", parent.rightArm);
         follow(m, "left_arm", parent.leftArm);
         stir(m, e.tickCount + partial);
@@ -167,7 +176,7 @@ public final class HeldItems {
         for (var b : m.roots) {
             if (gone && !b.name.equals("body")) continue;
             boolean arm = b.name.equals("right_arm");
-            if (left && arm && !m.flags.contains("left")) {
+            if (left && arm && !m.flags.contains("left") && !worn(m)) {
                 // Left-handed: the item changes hands.
                 b.part.copyFrom(parent.leftArm);
                 level(m, "aim_r", parent.leftArm, pitch);
@@ -212,12 +221,17 @@ public final class HeldItems {
     /** The same item in the mage's own view, in the drawn hand. */
     static void firstPersonArm(PoseStack stack, MultiBufferSource buffers, int light, LivingEntity player, ModelPart drawnArm, boolean left) {
         var m = inHand(player);
-        if (m == null || gone(player.getId())) return;
+        if (m == null || gone(player.getId()) && !worn(m)) return;
         m.reset();
         float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         stir(m, player.tickCount + partial);
-        var arm = m.bones.get("right_arm");
+        var arm = m.bones.get(left && worn(m) ? "left_arm" : "right_arm");
+        if (arm == null) return;
         arm.part.copyFrom(drawnArm);
+        if (worn(m)) {
+            arm.draw(stack, buffers.getBuffer(m.type(1)), light, OverlayTexture.NO_OVERLAY, -1, true);
+            return;
+        }
         var hand = m.bones.get("aim_r");
         if (hand == null) hand = m.bones.get("fix_r");
         if (left) hand.part.x = -hand.part.x;
@@ -245,6 +259,10 @@ public final class HeldItems {
             case "totem" -> {
                 TURN.rotateY((float) Math.PI - .5f * in);
                 size = .6f;
+            }
+            case "lantern" -> {     // held up, so that it hangs in sight
+                TURN.rotateY((float) Math.PI - .4f * in);
+                size = .5f;
             }
             case "staff" -> {
                 TURN.rotateZ(-.12f * in).rotateX(.25f + .8f * swing);

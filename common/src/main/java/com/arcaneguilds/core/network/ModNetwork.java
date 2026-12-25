@@ -617,7 +617,6 @@ public final class ModNetwork {
         t.putString("requip", com.arcaneguilds.magic.Armour.look(target));
         var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
         if (item != null) t.putString("held", item.id());   // what viewers draw in this player's hand
-        if (item != null && "magic_item".equals(item.kind())) t.putString("magic_item", item.id());
         return t;
     }
 

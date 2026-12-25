@@ -12,6 +12,7 @@ import conjure_holder
 import conjure_lost
 import creatures
 import held
+import magic_items
 import requip
 import star_dress
 import spirits
@@ -48,7 +49,7 @@ def all_spirits():
 if __name__ == "__main__":
     groups = {"spirit": all_spirits(), "requip": [f() for f in requip.ALL], "star_dress": [f() for f in star_dress.ALL],
               "take_over": [f() for f in take_over.ALL], "conjure": [f() for f in conjure.ALL + conjure_lost.ALL + conjure_holder.ALL], "cast": [f() for f in cast_body.ALL],
-              "held": [f() for f in held.ALL]}
+              "held": [f() for f in held.ALL + magic_items.ALL]}
     for folder, ms in groups.items():
         for m in ms:
             m.export(folder)

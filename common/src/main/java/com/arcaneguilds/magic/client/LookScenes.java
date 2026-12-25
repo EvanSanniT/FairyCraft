@@ -709,7 +709,7 @@ final class LookScenes {
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putInt("owner", entityId);
             tag.putString("school", "arcaneguilds:" + entry[0]);
-            tag.putString("magic_item", "arcaneguilds:gear_" + entry[0] + "_" + entry[1]);
+            tag.putString("held", "arcaneguilds:gear_" + entry[0] + "_" + entry[1]);
             GearLook.receive(tag);
             return;
         }
