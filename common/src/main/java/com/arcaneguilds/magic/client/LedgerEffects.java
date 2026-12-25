@@ -1159,7 +1159,7 @@ public final class LedgerEffects {
             if (preset.bench == null) return;
         }
         if (!tell && preset.bench != null) {
-            boolean big = swell(basis(canvas, (area(move) ? feet.add(0, 0, Math.min(7, move.range())) : eye).subtract(camera), forward, move), move, elapsed / (double) Math.max(1, duration));
+            boolean big = swell(basis(canvas, (area(move) ? feet.add(0, 0, Math.min(7, move.range())) : eye).subtract(camera), forward, move), move, elapsed / (double) Math.max(1, duration), false);
             boolean drawn = preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2);
             if (big) Swell.end();
             if (drawn) return;
@@ -1402,15 +1402,21 @@ public final class LedgerEffects {
     }
 
     /** Slayer attacks are drawn big (see {@link Swell}); their guards, heals and dodges keep their size. */
-    private static boolean swell(Mesh m, MoveDef move, double u) {
+    private static boolean swell(Mesh m, MoveDef move, double u, boolean own) {
         if (!SlayerLimbs.slayer(move) || move.fx().preset().contains("dodge_")) return false;
         String type = move.behavior().type();
         type = type.substring(type.indexOf(':') + 1);
         if (type.equals("aura") || type.equals("shield") || type.equals("blink")) return false;
         boolean area = area(move);
         Vec3 o = m.origin(), f = m.forward();
-        Swell.begin(o.x, o.y, o.z, f.x, f.y, f.z, area, area ? Swell.AREA : type.equals("cone") ? Swell.CONE : Swell.LINE, u);
+        double grow = area ? Swell.AREA : type.equals("cone") ? Swell.CONE : Swell.LINE;
+        Swell.begin(o.x, o.y, o.z, f.x, f.y, f.z, area, grow, u, own);
         return true;
+    }
+
+    private static boolean own(Track t) {
+        var level = Minecraft.getInstance().level;
+        return level != null && ownFirstPerson(level.getEntity(t.owner));
     }
 
     private static boolean area(MoveDef move) {
@@ -1423,7 +1429,7 @@ public final class LedgerEffects {
         double z = tell ? 0 : len * u;
         if (t.phase.equals("aura") && CastWorn.dresses(t.move.id())) return;    // worn on the body instead
         if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration) && !ConjureFx.also(t.move.id())) return;
-        boolean big = !tell && swell(m, t.move, u);
+        boolean big = !tell && swell(m, t.move, u, own(t));
         FxPresets.get(t.move).world.draw(m, t, t.move, u, len, tell, low(), z, drawCamera, P1, P2, HR, HU, HF);
         if (big) Swell.end();
     }

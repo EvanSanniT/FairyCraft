@@ -102,8 +102,10 @@ final class VoxelModel {
             float wx = width * 16 / Math.max(.01f, PLACE.getScale(CORNER[0]).x), wy = width * 16 / Math.max(.01f, CORNER[0].y),
                     wz = width * 16 / Math.max(.01f, CORNER[0].z);
             for (float[] s : b.solid) {
-                // Small pieces get a finer line, or a heap of them would read as black.
-                float fine = Math.clamp(Math.max(s[3], Math.max(s[4], s[5])) / 9, .3f, 1);
+                // Small and thin pieces get a finer line, or a staff or a heap of cubes would read as black.
+                float longest = Math.max(s[3], Math.max(s[4], s[5])), shortest = Math.min(s[3], Math.min(s[4], s[5]));
+                float middle = s[3] + s[4] + s[5] - longest - shortest;
+                float fine = Math.clamp(Math.min(longest / 9, middle / 4), .3f, 1);
                 for (int i = 0; i < 8; i++) {
                     CORNER[i].set((s[0] + ((i & 1) == 0 ? -wx * fine : s[3] + wx * fine)) / 16, (s[1] + ((i & 2) == 0 ? -wy * fine : s[4] + wy * fine)) / 16,
                             (s[2] + ((i & 4) == 0 ? -wz * fine : s[5] + wz * fine)) / 16);

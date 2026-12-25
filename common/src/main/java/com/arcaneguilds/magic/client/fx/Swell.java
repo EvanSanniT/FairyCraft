@@ -19,15 +19,17 @@ public final class Swell {
     private static final double NEAR = 1.2, FAR = 3.6;
     private static final double BURN_OUT = .22;
 
-    private static boolean on;
+    private static boolean on, own;
     private static double ox, oy, oz, ax, ay, az, out, along, size, last;
 
     /**
      * @param area true when the spell covers ground round a spot, false when it travels along the axis
+     * @param ownView true for the mage's own spell seen through their own eyes: it grows less, and what is right in
+     *     front of them is drawn smaller, because the foe has to stay in view
      * @param u how far the spell is through its time, 0 to 1
      */
     public static void begin(double x, double y, double z, double dx, double dy, double dz, boolean area, double grow,
-                             double u) {
+                             double u, boolean ownView) {
         double l = Math.max(1e-6, Math.sqrt(dx * dx + dy * dy + dz * dz));
         double open = Math.min(1, u * 1.6), swell = .8 + .3 * open * (2 - open);
         on = true;
@@ -37,6 +39,8 @@ public final class Swell {
         ax = area ? 0 : dx / l;
         ay = area ? 1 : dy / l;
         az = area ? 0 : dz / l;
+        own = ownView;
+        if (own) grow = 1 + (grow - 1) * .4;
         size = Math.max(1, grow * swell);
         out = area ? AREA_EDGE : size;
         along = area ? size : 1;
@@ -71,7 +75,7 @@ public final class Swell {
         // What lies below the line stays above the floor it was drawn on.
         p[1] = oy + t * ay * up + (sy > 0 ? sy * side : sy);
         p[2] = oz + t * az * up + sz * side;
-        return 1 + (size - 1) * k;
+        return (1 + (size - 1) * k) * (own ? Math.clamp(far / 4, .5, 1) : 1);
     }
 
     private static final double[] AT = new double[3];
@@ -83,6 +87,7 @@ public final class Swell {
         AT[1] = y;
         AT[2] = z;
         double k = place(AT) * (.15 + .85 * last);
+        if (own) k *= Math.clamp(Math.sqrt(x * x + y * y + z * z) / 6, .4, 1);
         for (int v = 0; v < corners; v++) {
             world[v * 3] = AT[0] + (world[v * 3] - x) * k;
             world[v * 3 + 1] = AT[1] + (world[v * 3 + 1] - y) * k;

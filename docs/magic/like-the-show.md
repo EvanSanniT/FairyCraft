@@ -52,7 +52,7 @@ dragon's body, but the mage's own body never changed.
   and solid part stands further off the line it travels along and is drawn about 1.8 times as large. It swells until it
   burns out, where it used to shrink away. Reach, hit areas and damage are the same: spells still end where the hit ends,
   rings on the ground stay within an eighth of the true radius, and a Roar is still narrower than the cone it hits. Close to the
-  mage's own eye the flames keep their old size. Guards, heals and dodges are left alone.
+  mage's own eyes the caster sees a smaller version of it, so the foe stays in view. Guards, heals and dodges are left alone.
 * **Gifts**, on top of the meals, senses and motion sickness they already had:
 
 | Slayer | Gift |

@@ -20,7 +20,7 @@ class SwellTest {
     }
 
     @Test void flamesSpreadToTheSidesAndReachNoFurther() {
-        Swell.begin(0, 0, 4, 0, 0, 1, false, Swell.LINE, .6);
+        Swell.begin(0, 0, 4, 0, 0, 1, false, Swell.LINE, .6, false);
         double[] p = at(1, 1, 10);
         double size = Swell.place(p);
         assertTrue(size > 1.6, "size " + size);
@@ -29,14 +29,14 @@ class SwellTest {
     }
 
     @Test void nothingIsPushedIntoTheFloor() {
-        Swell.begin(0, 0, 4, 0, 0, 1, false, Swell.LINE, .6);
+        Swell.begin(0, 0, 4, 0, 0, 1, false, Swell.LINE, .6, false);
         double[] p = at(0, -1.2, 10);
         Swell.place(p);
         assertEquals(-1.2, p[1], 1e-9);
     }
 
     @Test void anAreaKeepsNearItsTrueEdgeButStandsTaller() {
-        Swell.begin(0, 0, 8, 0, 0, 1, true, Swell.AREA, .6);
+        Swell.begin(0, 0, 8, 0, 0, 1, true, Swell.AREA, .6, false);
         double[] p = at(4, 1, 8);
         Swell.place(p);
         assertTrue(p[0] < 4.6 && p[1] > 1.4);
@@ -45,7 +45,7 @@ class SwellTest {
     @Test void itKeepsGrowingAndOnlyFadesAtTheEnd() {
         double before = 0;
         for (double u = 0; u <= 1; u += .1) {
-            Swell.begin(0, 0, 4, 0, 0, 1, false, Swell.LINE, u);
+            Swell.begin(0, 0, 4, 0, 0, 1, false, Swell.LINE, u, false);
             double size = Swell.place(at(0, 0, 10));
             assertTrue(size >= before - 1e-9, "shrank at " + u);
             before = size;
@@ -54,7 +54,9 @@ class SwellTest {
     }
 
     @Test void aMagesOwnFlamesDoNotHideTheirView() {
-        Swell.begin(0, 0, 0, 0, 0, 1, false, Swell.CONE, .8);
+        Swell.begin(0, 0, 0, 0, 0, 1, false, Swell.CONE, .8, false);
         assertEquals(1, Swell.place(at(.1, 0, 1)), 1e-9);
+        Swell.begin(0, 0, 0, 0, 0, 1, false, Swell.CONE, .8, true);
+        assertTrue(Swell.place(at(.1, 0, 1.5)) < 1 && Swell.place(at(0, 0, 9)) < 1.5);
     }
 }

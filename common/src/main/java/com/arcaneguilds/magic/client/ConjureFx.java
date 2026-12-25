@@ -504,7 +504,10 @@ final class ConjureFx {
             }
             case "thrust" -> {
                 double go = u < .35 ? ease(u / .35) : 1 - .25 * ease((u - .35) / .65);
-                begin(m.origin().add(m.forward().scale(Math.max(.4, (len - .6) * go))), m.forward(), k);
+                // Through the mage's own eyes it starts small and low, or the first moments are a wall of rock.
+                boolean own = LedgerEffects.ownFirstPerson(owner);
+                double clear = own ? Math.clamp((len - .6) * go / 5, .3, 1) : 1;
+                begin(m.origin().add(m.forward().scale(Math.max(own ? 1.4 : .4, (len - .6) * go))).add(0, own ? -.55 * (1 - clear) : 0, 0), m.forward(), k * clear);
                 if (model.flags.contains("up")) STACK.mulPose(Axis.XP.rotationDegrees(90));
                 put(model, 0);
             }
