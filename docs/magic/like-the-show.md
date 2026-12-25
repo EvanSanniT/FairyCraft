@@ -29,6 +29,14 @@ Slayers are different: their spells and bodies are made of packed flames and par
 
 Ice-Make Lance, Shield and Snow Dragon keep the looks Evan reviewed in the pilot.
 
+## Warmth
+
+Evan (Dec 25): the conjured things look right but the older look felt warmer. So every conjured thing (`client/fx/Warmth.java`)
+has the bold ink line of the drawn spells, a soft glow in the spell's colour, loose bits of its element round it (dust, snow,
+sparks, card suits, clockwork), a trail when it flies, and light of its own at night. Rock is sunlit orange-brown, Crash breaks
+things into violet light, High Speed's afterimages are gold and Kagura's gravity is bright violet. `/fc effects minimal` and
+the low setting leave the ink line out. A model box with see-through pixels gets no ink line (`voxkit.py` marks it).
+
 ## The Slayers
 
 Their spells were already packed flames that work like the show (Dec 22). What was missing: a Slayer fights with a
@@ -40,6 +48,11 @@ dragon's body, but the mage's own body never changed.
 * **Bodies that change**: Cobra's red scaled arms and claws (Poison), Gajeel's steel fists and, for Iron Dragon's Scales
   and the other iron guards, a whole body of steel. Shadow dashes melt into a black shape with two eyes, lightning dashes
   travel as lightning, White dashes as light with a halo. Ice Devil casts with the black mark climbing the arm.
+* **Attacks are big and stay big** (Evan, Dec 25; `client/fx/Swell.java`): while a Slayer's attack is drawn, every flame
+  and solid part stands further off the line it travels along and is drawn about 1.8 times as large. It swells until it
+  burns out, where it used to shrink away. Reach, hit areas and damage are the same: spells still end where the hit ends,
+  rings on the ground stay within an eighth of the true radius, and a Roar is still narrower than the cone it hits. Close to the
+  mage's own eyes the caster sees a smaller version of it, so the foe stays in view. Guards, heals and dodges are left alone.
 * **Gifts**, on top of the meals, senses and motion sickness they already had:
 
 | Slayer | Gift |

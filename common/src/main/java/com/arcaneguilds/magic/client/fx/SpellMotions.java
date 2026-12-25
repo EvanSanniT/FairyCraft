@@ -822,7 +822,7 @@ public final class SpellMotions {
         int n = look.count(), v = look.variant();
         double tilt = Math.toRadians(look.angle());
         double go = Math.min(1, u * 1.7);           // flight, done by about 60%
-        double left = Math.min(1, (1 - u) * 4);      // everything shrinks away at the end
+        double left = slayer ? 1 : Math.min(1, (1 - u) * 4); // everything shrinks away at the end; a Slayer's burns out (Swell)
         double land = (u - .55) / .45;               // the landing, 0 to 1
         switch (look.kind()) {
             case "fist" -> {
@@ -1796,7 +1796,7 @@ public final class SpellMotions {
 
     private static void ground(Look look, double u, double r, double hold) {
         int n = low ? Math.min(look.count(), Math.max(3, look.count() / 2)) : look.count(), v = look.variant();
-        double s = look.scale(), left = Math.min(1, (1 - u) * 4), in = Math.min(1, u * 4);
+        double s = look.scale(), left = slayer ? 1 : Math.min(1, (1 - u) * 4), in = Math.min(1, u * 4);
         switch (look.kind()) {
             case "swift" -> {
                 // Speed at the feet: arcs of the element curling behind the runner (v 1: springs up in rings, v 2: little wings).

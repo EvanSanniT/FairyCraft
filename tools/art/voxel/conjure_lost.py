@@ -469,6 +469,13 @@ def memory_tome():
 
 # ---------------------------------------------------------------- Crash, Heavenly Body, Script Magic, Teleport
 
+def cut_block(face, px, py, w, h, c):
+    """A piece of what Crash broke: violet light, brighter toward one corner, with white-hot cut lines."""
+    if px in (0, w - 1) or py in (0, h - 1):
+        return (255, 236, 255, 255)
+    return (*shift("#D9A0FF" if (px + py) < (w + h) * .38 else "#A95CF2", 1), 255)
+
+
 def crash_cubes():
     """What Crash leaves: a man-sized block cut into cubes along a glowing net of lines, coming apart."""
     m = thing("crash_cubes", "feet")
@@ -481,13 +488,13 @@ def crash_cubes():
                 g = 1.25
                 m.bone(n, ((x - 1) * 5 * g, 21 - y * 5.6 * 1.1, (z - 1) * 5 * g), ((x * 5 + y * 3) % 5 * 5 - 10, (y * 7 + z) % 5 * 6 - 12, (x + z * 3) % 5 * 5 - 10), "root")
                 s = 4 - (x + y + z) % 3 * .5
-                m.box(n, -s / 2, -s / 2, -s / 2, s, s, s, Mat("#E8EDF6", "glow"), key=f"cu{s}", fn=lambda f, px, py, w, h, c: (120, 180, 255, 255) if px in (0, w - 1) or py in (0, h - 1) else (*shift("#F4F7FD", 1), 255))
+                m.box(n, -s / 2, -s / 2, -s / 2, s, s, s, Mat("#A95CF2", "glow"), key=f"cu{s}", fn=cut_block)
     return m
 
 
 def crash_cube():
     m = thing("crash_cube")
-    m.box("root", -3, -3, -3, 6, 6, 6, Mat("#E8EDF6", "glow"), fn=lambda f, px, py, w, h, c: (120, 180, 255, 255) if px in (0, w - 1) or py in (0, h - 1) else (*shift("#F4F7FD", 1), 255))
+    m.box("root", -3, -3, -3, 6, 6, 6, Mat("#A95CF2", "glow"), fn=cut_block)
     return m
 
 
@@ -496,14 +503,14 @@ def crash_wall():
     for x in range(7):
         for y in range(6):
             s = 4.6 - (x * 3 + y) % 3 * .4
-            m.box("root", -17.5 + x * 5 + (5 - s) / 2, 19 - y * 5, -s / 2 + (x * 5 + y * 3) % 4 * .7 - 1, s, s, s, Mat("#E8EDF6", "glow"), key=f"cw{s}", fn=lambda f, px, py, w, h, c: (120, 180, 255, 255) if px in (0, w - 1) or py in (0, h - 1) else (*shift("#F4F7FD", 1), 255))
+            m.box("root", -17.5 + x * 5 + (5 - s) / 2, 19 - y * 5, -s / 2 + (x * 5 + y * 3) % 4 * .7 - 1, s, s, s, Mat("#A95CF2", "glow"), key=f"cw{s}", fn=cut_block)
     return m
 
 
 def star_meteor():
     """The rock Sema calls down: black stone cracked with fire, a burning face."""
     m = thing("star_meteor")
-    a, h = Mat("#4A3A3A", "rock"), Mat("#FF8A2A", "glow")
+    a, h = Mat("#7A4030", "rock"), Mat("#FFA23A", "glow")
     for r in ((0, 0, 0), (45, 20, 0), (20, 50, 45)):
         m.box("root", -6, -6, -6, 12, 12, 12, a, rot=r, key="rk")
     for r in ((12, 30, 20), (50, 10, 60)):
@@ -523,7 +530,7 @@ def star_orb():
 def speed_ghost():
     """An afterimage: someone running so fast that they are in several places."""
     m = thing("speed_ghost", "feet")
-    a = Mat("#CFF5E4", "gust")
+    a = Mat("#FFE48A", "gust")
     m.bone("body", (0, 0, 0), (16, 0, 0))
     m.box("body", -4, 0, -2, 8, 12, 4, a)
     m.box("body", -4, -8, -4, 8, 8, 8, a, key="hd")
@@ -582,7 +589,7 @@ def path_door():
 
 def way_stone():
     m = thing("way_stone", "feet", scale=.9)
-    a, g = Mat("#7E8BA6", "rock"), Mat("#8FD0FF", "glow")
+    a, g = Mat("#8C8FD0", "rock"), Mat("#8FD0FF", "glow")
     for i, (w, h) in enumerate(((14, 4), (10, 22), (12, 3))):
         m.box("root", -w / 2, 24 - (4, 26, 29)[i], -w / 2 * .7, w, h, w * .7, a, key=f"ws{i}")
     m.box("root", -2.5, 6, -4, 5, 5, 1.5, g, glow=True, rot=(0, 0, 45), about=(0, 8.5, 0))
