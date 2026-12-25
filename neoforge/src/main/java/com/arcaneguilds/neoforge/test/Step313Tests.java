@@ -8,6 +8,7 @@ import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.SpellPlaytest;
 import com.arcaneguilds.magic.TravelModes;
 import com.arcaneguilds.magic.progress.XpCurve;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -115,10 +116,10 @@ public class Step313Tests {
         float gHp = gunner.getHealth();
         var gd = PlayerStore.INSTANCE.magic(gunner);
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), gd, "arcaneguilds:gun_alzack_revolvers"), "Grant Alzack's Revolvers");
-        Casting.input(gunner, "item");
+        SpellPlaytest.equipFocus(gunner, MagicKits.def("arcaneguilds:revolvers_ricochet"));
         gunner.lookAt(EntityAnchorArgument.Anchor.EYES,
                 left.getBoundingBox().getCenter().add(right.getBoundingBox().getCenter()).scale(0.5));
-        Casting.input(gunner, "start2"); // revolvers_ricochet
+        Casting.input(gunner, "start1"); // revolvers_ricochet
         h.runAfterDelay(MagicKits.def("arcaneguilds:revolvers_ricochet").windupTicks() + 12, () -> {
             h.assertTrue(left.getHealth() < 200f || right.getHealth() < 200f, "Ricochet fan hits target(s)");
             h.assertTrue(gunner.getHealth() >= gHp, "Gunner unhurt");

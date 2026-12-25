@@ -64,7 +64,7 @@ public class Step216Tests {
     public static void rookieHomingShotCanBeSidestepped(GameTestHelper h) {
         MoveDef m = MagicKits.def("arcaneguilds:homing_shot");
         var p = mage(h, School.GUNS_MAGIC);
-        equip(p, m);
+        com.arcaneguilds.magic.SpellPlaytest.equipFocus(p, m);
         var foe = target(h, 1, 6);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
         float hp = foe.getHealth();
