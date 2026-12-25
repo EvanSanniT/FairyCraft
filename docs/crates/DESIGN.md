@@ -10,8 +10,8 @@ Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). 
 - **Keys are never sold directly** (Brad, Dec 25). Paid gems don't buy keys or fragments either; section 5 says why.
 - **A gem shop** sells town festivals, pets, extra homes, guild hall upgrades and one gem-only charm (section 4b).
 - **Evan has already made the cosmetic crate's prizes.** The 15 show pieces are finished and say "Found in the Cosmetic Crate". Only the crate is missing.
-- **Kits:** small free ones for everyone, one for each mage rank, and decoration-only ones for patrons.
-- **Paid ranks** sell a badge, a name colour, inks and furniture. No capes, Jewel, keys, gear, food or XP.
+- **Kits:** free ones from the start to Prestige, a small weekly one that grows with mage rank, and decoration-only ones for patrons.
+- **Paid ranks** (Emberborn, Stormborn, Starborn) give looks, commands, homes, furniture and a timed XP and Jewel boost for the buyer and their guild (section 4). The boost probably breaks Mojang's rules. No capes, keys, gear or food.
 - **Build it in FairyCraft**, plus one small server-only mod that listens for votes.
 
 ## What exists today
@@ -233,6 +233,15 @@ You will need to register on each site, paste in the server's vote token, and ha
 
 The free Guild Uniform already covers starting armour, and Jewel Economy already has daily chests, so these kits add neither.
 
+**Level kits, free, once each.** D rank lasts until level 50, so these give new players something sooner.
+
+| Kit | Level | Contents |
+|---|---|---|
+| **Apprentice** | 10 | `arcaneguilds:armour_cache_common`, 8 `minecraft:cooked_beef` |
+| **Gate** | 20 (Edolas opens) | `arcaneguilds:treasure_map`, 3 `arcaneguilds:key_fragment_rare` |
+| **Job Board** | 30 | `arcaneguilds:item_satchel_common`, 3 `arcaneguilds:key_fragment_rare` |
+| **Cube** | 40 (Tartaros opens) | `arcaneguilds:armour_cache_uncommon`, 4 `minecraft:golden_apple` |
+
 **Mage rank kits, free, once each.** They reward reaching a rank and can't be bought.
 
 | Kit | Level | Contents |
@@ -243,14 +252,25 @@ The free Guild Uniform already covers starting armour, and Jewel Economy already
 | **S-Class** | 85 | `arcaneguilds:item_satchel_rare`, `arcaneguilds:crate_key_epic` |
 | **Prestige** | First Prestige | `arcaneguilds:crate_key_legendary`, `arcaneguilds:crate_key_cosmetic` |
 
+**Perks that grow with mage rank, free.** They stay after a Prestige. The Jewel is small on purpose: one quest pays 20,000 to 50,000.
+
+| Rank | Homes | Auction listings | New command | Weekly kit |
+|---|---|---|---|---|
+| D | 2 | 10 (as now) | None | 5,000 Jewel |
+| C | 3 | 12 | `/craft` | 10,000 Jewel, 1 Galuna Moon fragment |
+| B | 3 | 14 | `/trash` | 15,000 Jewel, 1 fragment |
+| A | 4 | 17 | `/ec` | 20,000 Jewel, 2 fragments |
+| S | 5 | 20 | `/hat` | 30,000 Jewel, 3 fragments |
+
+`/fly`, `/feed` and `/back` are left out: they would spoil fights and parkour. `/ec` is blocked in fights, duels and parkour.
+
 **Patron kits: decoration only.** Anyone can craft every item in them.
 
 | Kit | Rank | How often | Contents |
 |---|---|---|---|
-| **Harbour** | Hargeon Traveller | Every 7 days | 2 `fioreliving:stool`, 1 `fioreliving:keg`, 2 `fioreliving:candle_holder` |
-| **Hearth** | Magnolia Patron | Every 7 days | 1 `fioreliving:fireplace_mantel`, 1 `fioreliving:bookshelf`, 1 `fioreliving:fairy_tail_flag_3` |
-| **Palace** | Crocus Noble | Every 7 days | 1 `fioreliving:guildmaster_chair`, 1 `fioreliving:banquet_table`, 2 `fioreliving:crystal_lamp` |
-| **Photo Shoot** | Sorcerer Weekly Star | Every 7 days | 1 `fioreliving:trophy_case`, 1 `fioreliving:clock_3`, 1 `fioreliving:fountain_base`, 1 `fioreliving:fountain_spout` |
+| **Ember** | Emberborn | Every 7 days | 2 `fioreliving:stool`, 1 `fioreliving:keg`, 2 `fioreliving:candle_holder` |
+| **Storm** | Stormborn | Every 7 days | 1 `fioreliving:fireplace_mantel`, 1 `fioreliving:bookshelf`, 1 `fioreliving:clock_3` |
+| **Star** | Starborn | Every 7 days | 1 `fioreliving:guildmaster_chair`, 1 `fioreliving:banquet_table`, 2 `fioreliving:crystal_lamp`, 1 `fioreliving:trophy_case` |
 
 A higher rank also gets the kits below it. Patron items can't be sold in `/ah`. Food is left out on purpose: most Fiore Living dishes give Strength, extra hearts, Mana or XP. So are fireworks, which boost an elytra.
 
@@ -258,16 +278,44 @@ A higher rank also gets the kits below it. Patron items can't be sold in `/ah`. 
 
 They are called **patrons**, not ranks, in the game. "Rank", "S-Class", "Wizard Saint" and "Guild Master" stay things you earn. The badge sits after the name, so it never looks like a mage rank.
 
-| Order | Patron | Theme | Price idea (one time) | Adds |
-|---|---|---|---|---|
-| 1 | **Hargeon Traveller** | The port town | $5 | Anchor badge, sea-blue name, Harbour kit |
-| 2 | **Magnolia Patron** | The guild's home town | $12 | Flower badge, warm red name, two new guild mark inks, Hearth kit |
-| 3 | **Crocus Noble** | The royal capital | $25 | Crown-flower badge, gold name, a greeting line when you join, one new accessory, Palace kit |
-| 4 | **Sorcerer Weekly Star** | The mages' magazine | $40 | Camera badge, soft two-colour name, a small camera-flash effect at spawn, one new outfit, Photo Shoot kit |
+The names are our own, with no Fairy Tail words, because they are sold for money.
 
-Each includes everything below it, and an upgrade costs the difference. One-time prices are kinder to young players than a subscription. The new inks, accessory and outfit would be original designs: no capes and no show pieces.
+| | **Emberborn** | **Stormborn** | **Starborn** |
+|---|---|---|---|
+| Price idea (one time) | $5 | $12 | $25 |
+| Badge and name | Flame, ember red | Lightning, electric blue | Star, gold to violet |
+| Commands | `/craft`, `/trash`, `/hat` | `/ec`, `/stonecutter`, `/condense` | `/nick`, `/ptime`, `/pweather` |
+| Extra homes | +1 | +2 | +3 |
+| Extra auction listings | +3 | +6 | +10 |
+| Looks | Spell circle at spawn and after a warp | Chat colours, two guild mark inks | Join message, one accessory |
+| Furniture kit | Ember | Storm | Star |
+| Guild boost | See below | See below | See below |
 
-**Left out on purpose:** Jewel, any key or fragment, satchels, caches, armour, scrolls, XP, Mana, shorter cooldowns, extra auction slots, cheaper guild land, faster warps, and a reserved place on a full server.
+Each rank includes the looks, commands and kits below it; homes, listings and boosts are totals, not added up. An upgrade costs the difference. One-time prices are kinder to young players than a subscription. The inks and accessory would be original designs: no capes and no show pieces. `/nick` always shows staff the real name and never allows another player's name.
+
+### Guild boosts
+
+A patron types `/boost` to start one. It covers **the buyer and their guild** (Brad, Dec 25).
+
+| | Emberborn | Stormborn | Starborn |
+|---|---|---|---|
+| XP | +5% | +10% | +10% |
+| Jewel | None | +5% | +10% |
+| Lasts | 30 minutes | 45 minutes | 60 minutes |
+| Boosts a month | 1 | 2 | 3 |
+| Total a month | 30 minutes | 1 hour 30 minutes | 3 hours |
+
+- The clock runs in real time and doesn't pause when someone logs out. Members who log in partway get the time that is left.
+- One boost at a time per guild, and they never add up. A second one waits until the first ends.
+- **At most 2 hours of boosts per guild per day.** A guild holds 15 members, so 15 Starborn could otherwise run 45 hours a month.
+- A member must have been in the guild for 24 hours, so nobody hops between guilds for boosts. A patron with no guild boosts only themselves.
+- Unused boosts carry over for one month, then expire.
+- **XP** means level XP from spells, kills and quests. **Jewel** means Jewel paid by quests, monsters and bosses. Never auction sales, the bank, crates, kits, parkour, Season Marks, spell mastery or anything from a duel or the Cup.
+- A bar at the top of the screen shows the boost and the time left. The guild gets a message when it starts and 5 minutes before it ends.
+
+**Known risk.** Buyers and their guildmates level and earn faster than everyone else, and that reaches `/fc top` and `/firsts`. This is probably a paid advantage under Mojang's rules. A boost shared by everyone online would be the safer version, with the same times.
+
+**Left out on purpose:** Jewel itself, any key or fragment, satchels, caches, armour, scrolls, Mana, shorter spell cooldowns, cheaper guild land, faster warps, `/fly`, `/feed`, `/back`, and a reserved place on a full server.
 
 Staff set a patron with `/patron set <player> <rank>`, which also works from the console so a web store can run it.
 
@@ -281,7 +329,7 @@ Gems are a balance on the account, not an item. They can't be traded, sold in `/
 |---|---|---|---|
 | **Town festival** | 500 | Starts a 15-minute festival for the whole server, in a town the buyer picks, with their name in the announcement | One at a time, and one bought festival every 2 hours. Free food, dancing and games as usual, but **the games pay no Jewel, XP, Season Marks or keys.** Otherwise gems would buy all of those |
 | **Pet** | 500 to 800 | A small companion that follows you. Eight original designs, below | Looks only: no fighting, carrying, picking up or blocking hits. Hidden in duels and PvP zones |
-| **Extra home** | 300 each | One more `/home` | Everyone gets 2 free, 5 at most. A 3-second warm-up, and blocked for 15 seconds after a fight, like `/warp`. Not in Tartaros, story battles or land you can't build on |
+| **Extra home** | 300 each | One more `/home` | Up to 3 bought, on top of the 2 to 5 earned by mage rank and up to 3 from a patron rank. A 3-second warm-up, and blocked for 15 seconds after a fight, like `/warp`. Not in Tartaros, story battles or land you can't build on |
 | **Guild hall upgrade** | 500 to 1,000 | A hall theme (furniture set), hall music, a trophy room or a welcome message | Belongs to the guild. No stats, land, fame or extra members |
 | **Wayfarer's Lacrima** | 1,000 | The gem-only magic item, below | One per player, locked to its owner |
 
@@ -372,6 +420,8 @@ Read on Dec 25 2026: [Minecraft Usage Guidelines](https://www.minecraft.net/en-u
 | Faster health recovery between fights | **Borderline** | It shortens waiting and doesn't help in a fight |
 | Faster Mana recovery during monster fights, gem-only | **Probably not allowed** | More spells means more loot. Chosen anyway; see the known risk in section 4b |
 | A gem-only item with combat buffs, even PvE only | **Don't** | Faster kills bring gear, Jewel and leaderboard places |
+| A paid XP and Jewel boost for the buyer and their guild | **Probably not allowed** | Faster levels and Jewel for people who paid, and their friends. Chosen anyway; see the known risk in section 4 |
+| The same boost for everyone online | **Probably fine** | Nobody gains on anyone else. This is my judgement; check the page again before selling it |
 | Selling capes | **Not allowed** | Cosmetics may be sold "except for capes" or anything acting like one |
 | Selling Jewel | **Don't** | Selling in-game currency is allowed, but Jewel buys the best armour, and advantages may not be sold |
 | Selling gear, satchels, scrolls, XP | **Not allowed** | A competitive advantage |
@@ -389,7 +439,7 @@ A player short of fragments buys them from other players in `/ah` for Jewel, whi
 
 You must also show all content and prices before people join, give buyers a payment history, name who runs the server with a contact that isn't only chat or a forum, state that it isn't an official Minecraft service, and keep everything suitable for all ages.
 
-**Fairy Tail itself is a separate problem.** Mojang can't give permission for it. Names such as Magnolia and Sorcerer Weekly belong to its rights holders, and charging money for them carries more risk than a free fan server does. The safest way to raise money is whole-server donation goals. The next safest is patron ranks with plain names (Traveller, Patron, Noble, Star). Get proper advice before selling anything with Fairy Tail names.
+**Fairy Tail itself is a separate problem.** Mojang can't give permission for it. Names such as Magnolia and Sorcerer Weekly belong to its rights holders, and charging money for them carries more risk than a free fan server does. The safest way to raise money is whole-server donation goals. The next safest is patron ranks with names of our own, as in section 4. Get proper advice before selling anything with Fairy Tail names.
 
 ## 6. Build it or use a mod?
 
@@ -422,9 +472,14 @@ If Modded Votifier disappoints, [Votifier for Neoforge](https://www.curseforge.c
 | 3 | Keys are locked to whoever made or earned them | **Decided** (Brad, Dec 25) |
 | 4 | Crate names and looks as above | **Decided** (Brad, Dec 25) |
 | 5 | Reward tables, drop chances and fragment rewards as above, tuned after two weeks of play | **Decided** (Brad, Dec 25) |
-| 6 | Start with the gem shop; decide on patron ranks later | **Decided** (Brad, Dec 25) |
+| 6 | Start with the gem shop; patron ranks come after it | **Decided** (Brad, Dec 25) |
+| 7 | Patron ranks include convenience commands and an XP and Jewel boost for the buyer and their guild | **Decided** (Brad, Dec 25) |
+| 7a | The names Emberborn, Stormborn and Starborn; three ranks instead of four | Proposed |
+| 7b | Boost sizes, times and limits in section 4 | Proposed |
+| 7c | Level kits, and perks and weekly kits by mage rank, in section 3 | Proposed |
 
 **For Evan**
+- **Guild boosts for patrons.** They probably break Mojang's rule on paid advantages (section 4). Is he willing to run the server with that risk, or should a boost cover everyone online?
 - The rarity split of his 15 show pieces.
 - Whether anything may be sold for real money, looks included. His code says cosmetics are "earned (never sold)".
 - **The Wayfarer's Lacrima.** Its gem-only Mana buff works during monster fights and probably breaks Mojang's rule on paid advantages (section 4b). Is he willing to run the server with that risk?
