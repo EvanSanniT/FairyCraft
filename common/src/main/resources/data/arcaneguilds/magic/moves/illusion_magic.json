@@ -21,7 +21,10 @@
     "width": 0.6,
     "pin": true,
     "reset_immunity": true,
-    "slow_ticks": 20
+    "slow_ticks": 20,
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:illusion_magic",
@@ -33,5 +36,5 @@
     "character": "Mystogan",
     "canon": true
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff"
 }

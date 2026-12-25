@@ -18,7 +18,10 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 34,
-    "fx_height": 7.0
+    "fx_height": 7.0,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:purple_fog",
@@ -30,5 +33,5 @@
     "character": "Mystogan",
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
 }

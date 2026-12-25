@@ -24,7 +24,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "dive"
+    "technique": "dive",
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_archenemy_falling_crescent",
@@ -36,8 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_archenemy"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_archenemy"
 }

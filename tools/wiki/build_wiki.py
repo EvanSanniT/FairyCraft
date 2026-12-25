@@ -179,7 +179,7 @@ def ladder(school):
 
 
 # The weapon level that opens an item's spells, first to last (HolderItems.OPENS_AT).
-OPENS_AT = [1, 1, 2, 3, 4]
+OPENS_AT = [1, 1, 2, 3, 4, 4, 5]
 
 
 def spells(school_id):
@@ -216,9 +216,9 @@ def spells(school_id):
         if ident in source:
             order, text = source[ident]
         elif m.get("form") in items and start:
-            level = OPENS_AT[min(behaviour.get("item_order", 0), len(OPENS_AT) - 1)]
+            level = OPENS_AT[min(behaviour.get("item_order", 1), len(OPENS_AT)) - 1]
             order = 2 + list(items).index(m["form"])
-            text = items[m["form"]] + (f", weapon level {level}" if level > 1 else "")
+            text = items[m["form"]] + (f", item level {level}" if level > 1 else "")
         elif m.get("form") in items:
             order, text = 30, items[m["form"]]
         elif behaviour.get("item"):

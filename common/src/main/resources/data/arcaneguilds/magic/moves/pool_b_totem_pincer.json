@@ -23,19 +23,21 @@
     "reset_immunity": true,
     "slow_ticks": 20,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_chest": "temple_chest",
-    "technique": "pull"
+    "technique": "pull",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "seith_magic",
     "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_totem_pincer"
   },
-  "element": "dark",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_threaded_wood_totem"
 }

@@ -21,7 +21,10 @@
     "width": 0.55,
     "pin": false,
     "reset_immunity": true,
-    "effects": "weakness:100:0,slowness:100:1"
+    "effects": "weakness:100:0,slowness:100:1",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "preset": "arcaneguilds:anchor_kata",
@@ -33,5 +36,5 @@
     "character": "Kagura Mikazuchi",
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_lodestone_sword"
 }

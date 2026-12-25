@@ -689,7 +689,7 @@
   "move.arcaneguilds.poison_mist": "Poison Mist",
   "lost.arcaneguilds.move.poison_mist": "Poison Mist",
   "lost.arcaneguilds.move.poison_mist.desc": "An outward burst of poison slows foes for 3 seconds.",
-  "weapon.arcaneguilds.level": "Weapon Lv %s",
+  "weapon.arcaneguilds.level": "Item Lv %s",
   "weapon.arcaneguilds.requip_strike": "Requip Strike",
   "weapon.arcaneguilds.ammo": "Round: %s",
   "weapon.arcaneguilds.ammo.none": "Plain",

@@ -21,7 +21,10 @@
     "pierce": true,
     "knockback": 0.45,
     "vertical_push": 0.2,
-    "per_tick_fx": true
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:sky_pillar",
@@ -33,5 +36,5 @@
     "character": "Mystogan",
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
 }

@@ -199,7 +199,8 @@ class HolderItemsTest {
             for (String id : school.startItems()) {
                 var item = school.arsenalEntry(id);
                 assertEquals(id.equals(NS + "key_taurus") ? ArsenalEntry.Rarity.EPIC : id.equals(NS + "key_canis_minor")
-                        ? ArsenalEntry.Rarity.RARE : ArsenalEntry.Rarity.COMMON, item.rarity(), id);
+                        ? ArsenalEntry.Rarity.RARE : school.arsenal().size() == 5 && id.equals(school.startItems().getLast())
+                        ? ArsenalEntry.Rarity.UNCOMMON : ArsenalEntry.Rarity.COMMON, item.rarity(), id);
                 var spells = ItemKits.spells(catalog, item);
                 assertTrue(spells.subList(0, 2).stream().anyMatch(m -> m.damage() > 0), id + " opens with an attack");
             }

@@ -132,11 +132,11 @@
       "arcaneguilds:crash": 0.956,
       "arcaneguilds:demon": 1.12,
       "arcaneguilds:earth": 0.78,
-      "arcaneguilds:edolas_staves": 1.235,
+      "arcaneguilds:edolas_staves": 1.205,
       "arcaneguilds:fire": 1.008,
       "arcaneguilds:fire_dragon_slayer": 1.001,
       "arcaneguilds:fire_god_slayer": 0.971,
-      "arcaneguilds:gravity_sword": 1.175,
+      "arcaneguilds:gravity_sword": 1.19,
       "arcaneguilds:guns_magic": 1.042,
       "arcaneguilds:heavenly_body": 1.075,
       "arcaneguilds:high_speed": 1.149,
@@ -149,7 +149,7 @@
       "arcaneguilds:memory_make": 1.022,
       "arcaneguilds:poison_dragon_slayer": 1.041,
       "arcaneguilds:script_magic": 1.204,
-      "arcaneguilds:seith_magic": 1.07,
+      "arcaneguilds:seith_magic": 1.125,
       "arcaneguilds:sensory_link": 1.001,
       "arcaneguilds:shadow_dragon_slayer": 1.042,
       "arcaneguilds:sky_dragon_slayer": 1.064,
@@ -172,7 +172,7 @@
       "arcaneguilds:crash": 1.051,
       "arcaneguilds:demon": 1.165,
       "arcaneguilds:earth": 0.807,
-      "arcaneguilds:edolas_staves": 1.218,
+      "arcaneguilds:edolas_staves": 1.19,
       "arcaneguilds:fire": 1.055,
       "arcaneguilds:fire_dragon_slayer": 1.07,
       "arcaneguilds:fire_god_slayer": 1.071,
@@ -188,7 +188,7 @@
       "arcaneguilds:memory_make": 1.019,
       "arcaneguilds:poison_dragon_slayer": 1.018,
       "arcaneguilds:script_magic": 1.28,
-      "arcaneguilds:seith_magic": 1.054,
+      "arcaneguilds:seith_magic": 1.095,
       "arcaneguilds:sensory_link": 0.98,
       "arcaneguilds:shadow_dragon_slayer": 1.104,
       "arcaneguilds:sky_dragon_slayer": 0.97,
@@ -250,7 +250,7 @@
       "arcaneguilds:shadow_dragon_slayer": {
         "arcaneguilds:demon": 1.03,
         "arcaneguilds:script_magic": 1.11,
-        "arcaneguilds:seith_magic": 1.092
+        "arcaneguilds:seith_magic": 1.0
       },
       "arcaneguilds:sky_dragon_slayer": {
         "arcaneguilds:wind": 1.095,
@@ -287,7 +287,7 @@
         "arcaneguilds:celestial_spirit": 1.08
       },
       "arcaneguilds:shadow_dragon_slayer": {
-        "arcaneguilds:seith_magic": 1.126,
+        "arcaneguilds:seith_magic": 1.0,
         "arcaneguilds:script_magic": 1.153,
         "arcaneguilds:demon": 1.021
       },

@@ -21,7 +21,10 @@
     "width": 0.6,
     "pin": true,
     "reset_immunity": true,
-    "slow_ticks": 20
+    "slow_ticks": 20,
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:bind_kata",
@@ -33,5 +36,5 @@
     "character": "Kagura Mikazuchi",
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
 }

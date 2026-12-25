@@ -23,9 +23,11 @@
     "max_hits_per_target": 2,
     "reset_immunity": true,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_quest": "battle_of_fairy_tail/lightning_heir",
-    "technique": "turn"
+    "technique": "turn",
+    "form_only": true,
+    "item": true,
+    "item_order": 7
   },
   "fx": {
     "seal": "seith_magic",
@@ -37,5 +39,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_soul_totem_ring"
 }

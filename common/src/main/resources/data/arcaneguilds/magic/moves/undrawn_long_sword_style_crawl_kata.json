@@ -18,7 +18,10 @@
     "type": "arcaneguilds:blink",
     "kind": "behind",
     "behind_offset": 1.2,
-    "width": 0.7
+    "width": 0.7,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:undrawn_long_sword_style_crawl_kata",
@@ -30,5 +33,5 @@
     "character": "Kagura Mikazuchi",
     "canon": true
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
 }

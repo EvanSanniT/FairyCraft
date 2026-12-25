@@ -3037,8 +3037,9 @@ final class AutoBench {
         var school = com.arcaneguilds.magic.MagicKits.active().schools().get(move.school());
         if (school == null) return "";
         for (var e : school.arsenal())
-            if (e.rarity() == com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.LEGENDARY && !e.moves().isEmpty())
-                return e.moves().get(0);
+            if (e.rarity() == com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.LEGENDARY)
+                for (var spell : com.arcaneguilds.magic.ItemKits.spells(com.arcaneguilds.magic.MagicKits.active(), e))
+                    return spell.id();
         return "";
     }
 }

@@ -13,7 +13,10 @@ class Part8RulesTest {
         var titles = new HashSet<String>();
         int added = 0;
         for (var school : catalog.schools().values()) {
-            assertTrue(new HashSet<>(school.poolMoves()).size() >= 30, school.id());
+            long spells = school.itemsOnly()
+                    ? school.arsenal().stream().mapToLong(e -> ItemKits.spells(catalog, e).size()).sum()
+                    : school.poolMoves().stream().distinct().count();
+            assertTrue(spells >= 30, school.id());
             // A magic whose spells sit on its items has no ladder: weapon levels and scrolls open them (HolderItemsTest).
             boolean items = school.itemsOnly();
             var ladder = items ? school.poolMoves() : PoolLadder.laddered(school);

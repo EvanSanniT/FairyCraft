@@ -23,7 +23,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "pierce"
+    "technique": "pierce",
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_fork_pulse",
@@ -35,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_lacrima_fork_staff"
-  ],
   "form": "arcaneguilds:gear_edolas_staves_lacrima_fork_staff"
 }

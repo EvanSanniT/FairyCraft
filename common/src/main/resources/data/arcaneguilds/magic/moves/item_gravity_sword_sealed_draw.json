@@ -14,9 +14,6 @@
   "range": 18,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
-  ],
   "behavior": {
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
@@ -26,7 +23,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "finish"
+    "technique": "finish",
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_sealed_draw",

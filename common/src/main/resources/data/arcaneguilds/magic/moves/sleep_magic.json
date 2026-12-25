@@ -21,7 +21,10 @@
     "width": 0.55,
     "pin": false,
     "reset_immunity": true,
-    "effects": "weakness:100:0,slowness:100:1"
+    "effects": "weakness:100:0,slowness:100:1",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "preset": "arcaneguilds:sleep_magic",
@@ -33,5 +36,5 @@
     "character": "Mystogan",
     "canon": true
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_fork_staff"
 }

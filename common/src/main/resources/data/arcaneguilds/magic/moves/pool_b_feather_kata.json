@@ -18,9 +18,11 @@
     "type": "arcaneguilds:lane",
     "width": 0.6,
     "step412": true,
-    "ladder_rank": "B",
     "scroll_quest": "job_board/band_75_high_hunt",
-    "technique": "float"
+    "technique": "float",
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "seal": "gravity_sword",
@@ -32,5 +34,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
 }

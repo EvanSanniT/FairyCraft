@@ -941,7 +941,7 @@ public final class PlayerMenuScreen extends Screen {
         var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), entry);
         var known = list(loadoutTag(), "known");
         for (int i = 0; i < spells.size(); i++) if (!known.contains(spells.get(i).id()))
-            return name(spells.get(i)) + " opens at weapon level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
+            return name(spells.get(i)) + " opens at item level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
                     + ", or sooner with a Spell Scroll.";
         return "Every spell of this item is open.";
     }
@@ -1701,7 +1701,7 @@ public final class PlayerMenuScreen extends Screen {
                 if (e.weapon() != null || !spells.isEmpty() && !e.isSoul())
                     clicks.add(new Click(sx, sy, size, size, () -> openItem = e.id()));
                 String weaponLevel = "";
-                if (e.weapon() != null) {
+                if (e.weapon() != null || !spells.isEmpty() && itemsOnly()) {
                     int lv = com.arcaneguilds.magic.progress.Mastery.level(state().getCompound("weapon_hits").getInt(e.id()));
                     String badge = Integer.toString(lv);
                     g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
@@ -1918,7 +1918,7 @@ public final class PlayerMenuScreen extends Screen {
             if (cy + 9 > bottom - 58) break;
             var m = spells.get(i);
             boolean closed = !carried.isEmpty() && !known.contains(m.id());
-            String text = closed ? name(m) + ": opens at weapon level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
+            String text = closed ? name(m) + ": opens at item level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
                     : name(m) + ": " + meta(m);
             g.drawString(font, MenuLayout.fit(text, tw, font::width), tx, cy, closed ? MUTED : INK, false);
             if (closed && inside(mx, my, tx, cy, tw, 10)) tip = Component.literal(meta(m) + "\nOpens as you use this item, or sooner with a Spell Scroll.");

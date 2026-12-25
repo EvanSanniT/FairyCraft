@@ -22,7 +22,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "echo"
+    "technique": "echo",
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_resonant_chord",
@@ -34,8 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_layered_circle_staves"
-  ],
   "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
 }

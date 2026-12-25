@@ -20,7 +20,10 @@
     "width": 0.9,
     "knockback": 0.6,
     "vertical_push": 0.2,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:rise_kata",
@@ -32,5 +35,5 @@
     "character": "Kagura Mikazuchi",
     "canon": false
   },
-  "requires_item": "arcaneguilds:archenemy_sword"
+  "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
 }
