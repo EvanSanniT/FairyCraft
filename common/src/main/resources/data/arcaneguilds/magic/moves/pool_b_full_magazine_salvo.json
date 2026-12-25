@@ -23,8 +23,10 @@
     "vertical_push": 0.14,
     "per_tick_fx": true,
     "step412": true,
-    "ladder_prestige": 5,
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "guns_magic",
@@ -36,8 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_thunderclap"
 }

@@ -348,7 +348,7 @@ public final class SpiritCompanions {
     public static boolean interceptInput(ServerPlayer p, String action) {
         SpiritCompanion clock = activeHorologiumShelter(p);
         if (clock == null) return false;
-        boolean cancelable = "item".equals(action) || action.startsWith("start") || "weapon_art".equals(action)
+        boolean cancelable = "item".equals(action) || "item_back".equals(action) || action.startsWith("start") || "weapon_art".equals(action)
                 || action.startsWith("dodge") || "travel".equals(action) || "transform_key".equals(action)
                 || "exit".equals(action);
         if (!cancelable) return false;

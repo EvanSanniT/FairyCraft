@@ -21,7 +21,8 @@
     "width": 0.35,
     "burn_ticks": 40,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:cinder_pistol_cinder_round",

@@ -21,7 +21,8 @@
     "width": 0.35,
     "burn_ticks": 60,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:ember_carbine_ember_round",

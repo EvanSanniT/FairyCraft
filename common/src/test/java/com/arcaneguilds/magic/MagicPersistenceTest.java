@@ -45,7 +45,7 @@ class MagicPersistenceTest {
                 !d.hasChosen() && d.jewel() == 319 && d.hasCompletedDefense() && d.level() == 1,
                 "Legacy migration");
         assertTrue(
-                d.bind(School.GUNS_MAGIC, 0) && d.pending == 3 && !d.bind(School.FIRE, 0),
+                d.bind(School.CARD_MAGIC, 0) && d.pending == School.CARD_MAGIC.foci().size() && !d.bind(School.FIRE, 0),
                 "Atomic enrollment");
         d.pending = 2;
         var tornado = MagicKits.def("arcaneguilds:tornado_shot");

@@ -34,6 +34,7 @@ class Step38bRulesTest {
                 };
                 if (school == School.CELESTIAL_SPIRIT)
                     spells = entry.rarity() == ArsenalEntry.Rarity.COMMON ? 1 : 2;
+                if (kit.itemsOnly()) spells = linkedSpells(entry);
                 assertEquals(spells, ItemKits.spells(catalog, entry).size(), entry.id());
                 assertEquals(school != School.CELESTIAL_SPIRIT, entry.weapon() != null);
             }
@@ -48,6 +49,16 @@ class Step38bRulesTest {
             assertEquals(120, move.cooldownTicks());
             assertTrue(move.behavior().flag("item", false));
         }
+    }
+
+    /** Holder items: every spell of the magic sits on an item, so the items hold more. Two Uncommon guns hold a 4th. */
+    static int linkedSpells(ArsenalEntry entry) {
+        return switch (entry.rarity()) {
+            case COMMON -> 3;
+            case UNCOMMON -> List.of("arcaneguilds:gun_alzack_revolvers", "arcaneguilds:gun_hunter_rifle").contains(entry.id()) ? 4 : 3;
+            case RARE, EPIC -> 4;
+            case LEGENDARY -> 5;
+        };
     }
 
     @Test

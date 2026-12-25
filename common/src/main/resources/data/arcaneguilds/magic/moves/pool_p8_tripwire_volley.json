@@ -8,7 +8,10 @@
     "scroll_chest": "common_chest",
     "stun_ticks": 14,
     "type": "arcaneguilds:lane",
-    "width": 0.55
+    "width": 0.55,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "guns_magic",
@@ -18,10 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "slot": 2,
   "cost": 4,
   "damage": 22,
@@ -35,5 +34,6 @@
   "range": 16,
   "radius": 0.55,
   "max_targets": 3,
-  "windup_ticks": 2
+  "windup_ticks": 2,
+  "form": "arcaneguilds:gun_hunter_rifle"
 }

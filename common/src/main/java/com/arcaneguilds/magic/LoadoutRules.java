@@ -52,12 +52,14 @@ public final class LoadoutRules {
         return false;
     }
 
-    /** True when {@code moveId} belongs to {@code school}: one of its starters or its pool. */
+    /** True when {@code moveId} belongs to {@code school}: one of its starters, its pool, or (Holder items) its items. */
     public static boolean ofSchool(KitCatalog catalog, School school, String moveId) {
         if (school == null || moveId == null) return false;
         var def = catalog.schools().get(school.id);
-        return def != null && (def.starterMoves().contains(moveId) || def.poolMoves().contains(moveId))
-                && catalog.move(moveId) != null;
+        MoveDef m = catalog.move(moveId);
+        if (def == null || m == null) return false;
+        return def.starterMoves().contains(moveId) || def.poolMoves().contains(moveId)
+                || def.itemsOnly() && def.id().equals(m.school()) && ItemKits.owner(catalog, m) != null;
     }
 
     /** Starters first, then learned moves of the mage's own magic, each once. */
@@ -66,11 +68,12 @@ public final class LoadoutRules {
         if (d == null || d.school == null) return out;
         var def = catalog.schools().get(d.school.id);
         if (def == null) return out;
-        for (String id : def.starterMoves()) {
+        // Where every spell belongs to an item, the shelf below says what this mage can cast.
+        for (String id : def.itemsOnly() ? List.<String>of() : def.starterMoves()) {
             MoveDef m = catalog.move(id);
             if (m != null && !out.contains(m)) out.add(m);
         }
-        for (String id : d.loadout().learned()) {
+        for (String id : def.itemsOnly() ? List.<String>of() : d.loadout().learned()) {
             if (!ofSchool(catalog, d.school, id)) continue;
             MoveDef m = catalog.move(id);
             if (!out.contains(m)) out.add(m);
@@ -90,7 +93,7 @@ public final class LoadoutRules {
                 if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
         // Step 2.14: each item on the shelf brings its own spells; they only go in that item's loadout.
         for (var item : ArsenalRules.shelf(catalog, d))
-            for (MoveDef m : ItemKits.spells(catalog, item))
+            for (MoveDef m : HolderItems.opened(catalog, d, item))
                 if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
         return out;
     }
@@ -211,7 +214,7 @@ public final class LoadoutRules {
     /** The moves that cast, in slot order: the saved loadout cut to the rank's slots, or the starters. */
     public static List<MoveDef> active(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<MoveDef>();
-        if (d == null || d.school == null) return out;
+        if (d == null || d.school == null || HolderItems.linked(catalog, d)) return out;   // empty hands cast nothing
         var known = known(catalog, d);
         int max = slots(d);
         for (String id : d.loadout().slots()) {
@@ -236,6 +239,7 @@ public final class LoadoutRules {
     /** Why {@code ids} can't be this mage's loadout, or null when it can. */
     public static String problem(KitCatalog catalog, MagicData d, List<String> ids) {
         if (d == null || d.school == null) return "Pick your magic first.";
+        if (HolderItems.linked(catalog, d)) return "Your spells sit on your items. Pick an item to change its loadout.";
         if (ids == null || ids.isEmpty()) return "Keep at least one move.";
         int max = slots(d);
         if (ids.size() > max) return "Your rank carries " + max + " moves.";
@@ -263,7 +267,7 @@ public final class LoadoutRules {
 
     /** Saves the current loadout (as it casts) into preset {@code index} (0-2). */
     public static boolean savePreset(KitCatalog catalog, MagicData d, int index) {
-        if (index < 0 || index >= MagicData.Loadout.PRESETS || d.school == null) return false;
+        if (index < 0 || index >= MagicData.Loadout.PRESETS || d.school == null || HolderItems.linked(catalog, d)) return false;
         var ids = active(catalog, d).stream().map(MoveDef::id).toList();
         d.setLoadout(d.loadout().withPreset(index, ids));
         return true;
@@ -286,7 +290,7 @@ public final class LoadoutRules {
     public static boolean keepCarriedMoves(KitCatalog catalog, MagicData d) {
         if (d == null || d.school == null) return false;
         var def = catalog.schools().get(d.school.id);
-        if (def == null) return false;
+        if (def == null || def.itemsOnly()) return false;   // HolderItems.start looks after those
         boolean changed = false;
         for (String id : d.loadout().slots())
             if (id != null && def.poolMoves().contains(id) && !d.loadout().learned().contains(id))
@@ -324,6 +328,11 @@ public final class LoadoutRules {
         if (d == null || !d.hasChosen() || !m.school().equals(d.schoolId()))
             return "Written in " + magic + ". Only its mages can read it.";
         if (known(catalog, d).contains(m)) return "You already know this move.";
+        if (HolderItems.linked(catalog, d)) {
+            var item = ItemKits.owner(catalog, m);
+            if (item == null) return "This scroll teaches nothing you can learn.";
+            return ItemKits.item(catalog, d, item.id()) == null ? "This spell belongs to " + item.title() + ". Find it first." : null;
+        }
         if (!ofSchool(catalog, d.school, m.id()) || m.behavior().flag("item", false) || isFormOnly(m))
             return "This scroll teaches nothing you can learn.";
         // Step 4.5: the rank (or prestige) says when a pool move's scroll can be read.

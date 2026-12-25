@@ -21,12 +21,28 @@ import java.util.List;
  *                     V, each with its own loadout; never in a spell slot
  * @param chainName    step 3.11 callout text shown when a 3-move chain lands (defaults to {@code "Chain!"})
  * @param movementMoves step 3.12b per-school movement spells outside the 4 loadout slots (Level 1 + Rank C)
+ * @param startItems   Holder items (Evan, Dec 24): the Arsenal entries a new mage of this school starts with. When it
+ *                     isn't empty, EVERY spell of the school belongs to an item; the rules are in
+ *                     {@code com.arcaneguilds.magic.HolderItems}
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                         List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                         List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
                         java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget, String chainName,
-                        List<String> movementMoves) {
+                        List<String> movementMoves, List<String> startItems) {
+    /** True when every spell of this school belongs to an item, so empty hands cast nothing but the dodge. */
+    public boolean itemsOnly() {
+        return !startItems.isEmpty();
+    }
+
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                     List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
+                     java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget, String chainName,
+                     List<String> movementMoves) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, fullForms,
+                wip, lost, arsenalTarget, chainName, movementMoves, List.of());
+    }
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                      List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
@@ -105,5 +121,6 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
         arsenalTarget = arsenalTarget == null ? java.util.Map.of() : java.util.Map.copyOf(arsenalTarget);
         chainName = chainName == null || chainName.isBlank() ? "Chain!" : chainName;
         movementMoves = movementMoves == null ? List.of() : List.copyOf(movementMoves);
+        startItems = startItems == null ? List.of() : List.copyOf(startItems);
     }
 }

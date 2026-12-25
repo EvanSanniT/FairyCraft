@@ -187,7 +187,7 @@ public final class PlayerMenuScreen extends Screen {
             for (int i = 0; i < labels.length; i++) {
                 int bw = Math.min(font.width(labels[i]) + 16, (w - 100) / 3);
                 var b = new ParchmentButton(bx, y + h - 23, bw, 18, labels[i], false, accent, actions[i]);
-                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty() || practising;
+                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty() || itemsOnly() || practising;
                 addRenderableWidget(b);
                 bx += bw + 4;
             }
@@ -464,9 +464,19 @@ public final class PlayerMenuScreen extends Screen {
     private List<String> loadoutForms() {
         var out = new ArrayList<String>();
         var per = loadoutTag().getCompound("forms");
+        if (itemsOnly()) {
+            for (String id : list(state().getCompound("arsenal"), "carried")) if (per.contains(id)) out.add(id);
+            return out;
+        }
         for (String id : list(state().getCompound("forms"), "options")) if (per.contains(id)) out.add(id);
         for (String id : per.getAllKeys()) if (!out.contains(id)) out.add(id);
         return out;
+    }
+
+    /** Holder items: every spell of this magic sits on an item, so there is no normal loadout. */
+    private boolean itemsOnly() {
+        var def = MagicKits.active().schools().get(state().getString("school"));
+        return def != null && def.itemsOnly();
     }
 
     /** Step 2.14: true when the tab edits an Arsenal item's loadout rather than a form's. */
@@ -549,6 +559,12 @@ public final class PlayerMenuScreen extends Screen {
     /** Reloads the draft from what the server says the mage carries, unless the player is mid-edit. */
     private void syncDraft() {
         if (!editForm.isEmpty() && !loadoutTag().getCompound("forms").contains(editForm)) editForm = "";
+        if (itemsOnly() && !loadoutForms().contains(editForm)) {
+            var carried = loadoutForms();
+            String inHand = state().getString("item");
+            editForm = carried.contains(inHand) ? inHand : carried.isEmpty() ? "" : carried.getFirst();
+            draftDirty = false;
+        }
         if (draftDirty) return;
         if (!editForm.isEmpty()) {
             var inForm = list(formLoadout(), "active");
@@ -573,13 +589,15 @@ public final class PlayerMenuScreen extends Screen {
     /** Client-side check before sending (the server checks again). */
     private String draftProblem() {
         var ids = draftIds();
-        int sig = 0;
+        int sig = 0, others = 0;
         for (String id : ids) {
             MoveDef m = MagicKits.def(id);
             if (m != null && m.signature()) sig++;
+            if (m != null && itemsOnly() && !com.arcaneguilds.magic.ItemKits.belongsTo(m, editForm)) others++;
             if (m != null && editForm.isEmpty() && formOf(m) != null && !quickDraw(m))
                 return name(m) + " only works in " + formOf(m) + ". Put it in that form's loadout.";
         }
+        if (others > com.arcaneguilds.magic.HolderItems.QUICK_DRAWS) return "Only one spell of another item fits on this bar.";
         return sig > 1 ? "Only one signature move at a time." : null;
     }
 
@@ -599,8 +617,8 @@ public final class PlayerMenuScreen extends Screen {
     }
 
     private void practiceLoadout() {
-        if (!editForm.isEmpty() || draftProblem() != null) return;
-        ClientPayloads.intent("practice_loadout", String.join(",", draftIds()));
+        if (!editForm.isEmpty() && !itemsOnly() || draftProblem() != null) return;
+        ClientPayloads.intent("practice_loadout", (itemsOnly() ? editForm + "|" : "") + String.join(",", draftIds()));
         onClose();
     }
 
@@ -624,7 +642,7 @@ public final class PlayerMenuScreen extends Screen {
         var formIds = loadoutForms();
         var chips = new ArrayList<String>();
         if (!formIds.isEmpty()) {
-            chips.add("");
+            if (!itemsOnly()) chips.add("");
             chips.addAll(formIds);
         }
         int chipsW = 0;
@@ -730,7 +748,8 @@ public final class PlayerMenuScreen extends Screen {
         if (editing != null) {
             g.drawString(font, MenuLayout.fit(editingItem()
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
-                            + " swaps items). Spells of your other items call them for the cast."
+                            + (itemsOnly() ? " swaps items). One spell of another item you carry fits too."
+                                    : " swaps items). Spells of your other items call them for the cast.")
                     : "Casts while you are in " + editing
                             + " (" + ClientEvents.glyph(ClientEvents.EXIT) + " transforms or lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
@@ -763,7 +782,7 @@ public final class PlayerMenuScreen extends Screen {
             px += 8;
         }
         cy += 15;
-        if (editing == null) {
+        if (editing == null || itemsOnly()) {
             var dodgeMoves = com.arcaneguilds.magic.MovementSpells.forSchool(MagicKits.active(), school.id);
             if (!dodgeMoves.isEmpty()) {
                 int lv = Math.max(1, state().getInt("level"));
@@ -900,11 +919,24 @@ public final class PlayerMenuScreen extends Screen {
                 : pickedSlot >= 0 ? "Click a move for slot " + (pickedSlot + 1) + ", or Clear slot."
                 : draftDirty ? "Not saved yet: press Save loadout."
                 // Never name the future pool (Evan, Dec 6): only how many moves are left to learn.
-                : learnLine(pool - learnedPool);
+                : itemsOnly() ? nextOpening(editForm) : learnLine(pool - learnedPool);
         int room2 = cardRowsTotal > rowsRoom ? room - font.width("Scroll for more (9/9)") - 8 : room;
         g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
                 problem != null ? 0xffa02a2a : MUTED, false);
         return tip;
+    }
+
+    /** Holder items: what the item in the tab opens next, and how. */
+    private String nextOpening(String item) {
+        var def = MagicKits.active().schools().get(state().getString("school"));
+        var entry = def == null ? null : def.arsenalEntry(item);
+        if (entry == null) return "Draw an item to cast: every spell of this magic sits on one.";
+        var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), entry);
+        var known = list(loadoutTag(), "known");
+        for (int i = 0; i < spells.size(); i++) if (!known.contains(spells.get(i).id()))
+            return name(spells.get(i)) + " opens at weapon level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
+                    + ", or sooner with a Spell Scroll.";
+        return "Every spell of this item is open.";
     }
 
     private void drawChipArrow(GuiGraphics g, int ax, int ay, int aw, String glyph, boolean enabled, int mx, int my, Runnable action) {
@@ -1611,13 +1643,22 @@ public final class PlayerMenuScreen extends Screen {
             if (e != null) entries.add(e);
         }
         for (var e : entries) if (e.id().equals(openItem)) return itemPage(g, e, top, bottom, mx, my);
+        boolean itemsOnly = def != null && def.itemsOnly();
+        var carried = list(tag, "carried");
+        if (itemsOnly) {
+            if (shopPage) return shop(g, def, tag, ids, capacity, top, bottom, mx, my);
+            smallButton(g, x + w - 8 - 44, top + 2, 38, "Shop", true, mx, my, () -> {
+                shopPage = true;
+                ClientPayloads.intent("state", "");   // are we beside Kagura right now?
+            });
+        }
         entries.sort(java.util.Comparator
                 .comparingInt((com.arcaneguilds.magic.kit.ArsenalEntry e) -> -e.rarity().ordinal())
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::kind)
                 .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::title));
         Component tip = null;
         String hoverKey = "";
-        int max = com.arcaneguilds.magic.ArsenalRules.MAX;
+        int max = Math.max(com.arcaneguilds.magic.ArsenalRules.MAX, entries.size());
         int size = compact ? 18 : 22, gap = 4;
         int perRow = Math.max(1, Math.min(8, (room + gap) / (size + gap)));
         int rowsNeeded = (max + perRow - 1) / perRow;
@@ -1645,6 +1686,11 @@ public final class PlayerMenuScreen extends Screen {
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
                 var up = com.arcaneguilds.magic.ItemUpgrades.read(state(), e.id());
                 if (up.level() > 0) g.drawString(font, "+" + up.level(), sx + 3, sy + 3, 0xffb8860b, false);
+                int place = carried.indexOf(e.id());
+                if (place >= 0) {
+                    g.fill(sx + 1, sy + size - 10, sx + 9, sy + size - 1, accent);
+                    g.drawString(font, Integer.toString(place + 1), sx + 2, sy + size - 9, 0xfffff4dc, false);
+                }
                 if (e.weapon() != null || !spells.isEmpty() && !e.isSoul())
                     clicks.add(new Click(sx, sy, size, size, () -> openItem = e.id()));
                 String weaponLevel = "";
@@ -1671,7 +1717,9 @@ public final class PlayerMenuScreen extends Screen {
                             spells.stream().map(PlayerMenuScreen::name).toList()));
                     detail.append("\n").append(Component.translatable("weapon.arcaneguilds.draw",
                             ClientEvents.glyph(ClientEvents.ITEM)));
-                    if (!e.isSoul()) detail.append("\nClick to look at it and upgrade it.");
+                    if (itemsOnly) detail.append(place >= 0 ? "\nYou carry it, place " + (place + 1) + "." : "\nNot carried.");
+                    if (!e.isSoul()) detail.append(itemsOnly ? "\nClick to look at it, carry it or upgrade it."
+                            : "\nClick to look at it and upgrade it.");
                     tip = detail;
                 }
             } else if (i < capacity) {
@@ -1705,6 +1753,8 @@ public final class PlayerMenuScreen extends Screen {
             if (e != null && !com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e).isEmpty()) anyItem = true;
         }
         String when = ids.isEmpty() ? "Nothing collected yet. Where entries come from arrives with the content phase."
+                : itemsOnly ? "You carry the numbered items: " + ClientEvents.glyph(ClientEvents.ITEM) + " draws the next one, Shift + "
+                        + ClientEvents.glyph(ClientEvents.ITEM) + " the one before. Find more by exploring and in quests, or buy them from Kagura."
                 : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
                         + " to draw one, and set its loadout in Techniques."
                 : "Entries are collected for now; what each one does in a fight comes in a later step.";
@@ -1743,6 +1793,58 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
+    /** Holder items: the Arsenal tab shows Kagura's stock instead of the shelf. */
+    private boolean shopPage;
+
+    /** Evan (Dec 24): Common and Uncommon items of the player's own magic, and one Rare a day, at the weapons market. */
+    private Component shop(GuiGraphics g, com.arcaneguilds.magic.kit.SchoolDef def, CompoundTag tag, List<String> owned,
+                           int capacity, int top, int bottom, int mx, int my) {
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Kagura's weapons market");
+        smallButton(g, x + w - 8 - 44, top + 2, 38, "Back", true, mx, my, () -> shopPage = false);
+        int left = x + 16, room = w - 32, cy = top2;
+        boolean open = tag.getBoolean("shop_open"), full = owned.size() >= capacity;
+        long jewel = state().getLong("jewel");
+        String line = !open ? "Buy these from Kagura at the weapons market in the city. You have " + com.arcaneguilds.land.Jewels.amount(jewel) + "."
+                : full ? "Your Arsenal is full. It grows with your rank."
+                : "You have " + com.arcaneguilds.land.Jewels.amount(jewel) + ". The Rare one changes every day.";
+        g.drawString(font, MenuLayout.fit(line, room, font::width), left, cy, open && full ? 0xffa02a2a : MUTED, false);
+        cy += 13;
+        Component tip = null;
+        var stock = list(tag, "stock").stream().map(def::arsenalEntry).filter(java.util.Objects::nonNull).toList();
+        int cols = compact ? 1 : 2, gap = 6, cw = (room - gap * (cols - 1)) / cols;
+        int rows = (stock.size() + cols - 1) / cols;
+        int rh = Math.clamp((bottom - 4 - cy) / Math.max(1, rows), 16, 25);
+        for (int i = 0; i < stock.size(); i++) {
+            var e = stock.get(i);
+            int sx = left + i % cols * (cw + gap), sy = cy + i / cols * rh;
+            if (sy + rh - 2 > bottom - 3) break;
+            int price = com.arcaneguilds.land.HolderShop.price(e.rarity());
+            boolean mine = owned.contains(e.id()), can = open && !mine && !full && jewel >= price;
+            g.fill(sx, sy, sx + cw, sy + rh - 2, e.rarity().color);
+            g.fill(sx + 2, sy + 1, sx + cw - 1, sy + rh - 3, ROW);
+            var icon = shelfIcon(e);
+            if (!icon.isEmpty()) {
+                g.pose().pushPose();
+                g.pose().translate(sx + 4, sy + (rh - 2 - 14) / 2f, 0);
+                g.pose().scale(.875f, .875f, 1);
+                g.renderItem(icon, 0, 0);
+                g.pose().popPose();
+            }
+            int bw = 34, tx = sx + 21, tw = cw - 21 - bw - 8;
+            String cost = mine ? "On your shelf" : com.arcaneguilds.land.Jewels.amount(price);
+            if (rh >= 22) {
+                g.drawString(font, MenuLayout.fit(e.title(), tw, font::width), tx, sy + 3, INK, false);
+                g.drawString(font, MenuLayout.fit(e.rarity().label + " · " + cost, tw, font::width), tx, sy + 13, MUTED, false);
+            } else g.drawString(font, MenuLayout.fit(e.title() + " · " + cost, tw, font::width), tx, sy + (rh - 10) / 2, INK, false);
+            smallButton(g, sx + cw - bw - 4, sy + (rh - 2 - 13) / 2, bw, mine ? "Yours" : "Buy", can, mx, my,
+                    () -> ClientPayloads.intent("item_buy", e.id()));
+            if (inside(mx, my, sx, sy, cw - bw - 6, rh - 2)) tip = Component.literal(e.title() + " · " + e.rarity().label
+                    + (e.source().isEmpty() ? "" : "\n" + e.source()) + "\n" + String.join(", ",
+                    com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e).stream().map(PlayerMenuScreen::name).toList()));
+        }
+        return tip;
+    }
+
     /** The item whose page is open in the Arsenal tab ("" = the shelf). */
     private String openItem = "";
 
@@ -1755,7 +1857,22 @@ public final class PlayerMenuScreen extends Screen {
         int left = x + 16, room = w - 32, cy = top2;
         Component tip = null;
         smallButton(g, x + w - 8 - 44, top + 2, 38, "Back", true, mx, my, () -> openItem = "");
-        int picW = Math.min(92, room / 3), picH = Math.max(40, Math.min(128, bottom - cy - 6));
+        var carried = list(state().getCompound("arsenal"), "carried");
+        int picW = Math.min(92, room / 3), picH = Math.max(40, Math.min(128, bottom - cy - (carried.isEmpty() ? 6 : 32)));
+        if (!carried.isEmpty()) {
+            // Holder items: which of the four carried places it takes; an item already there trades places.
+            int by = cy + picH + 3, n = com.arcaneguilds.magic.HolderItems.CARRY, bw = (picW - (n - 1) * 2) / n;
+            int at = carried.indexOf(e.id());
+            g.drawString(font, MenuLayout.fit(at < 0 ? "Carry it as" : "Carried as", picW, font::width), left, by, MUTED, false);
+            for (int i = 0; i < n; i++) {
+                final int place = i;
+                int bx = left + i * (bw + 2);
+                smallButton(g, bx, by + 10, bw, Integer.toString(i + 1), i != at && i <= carried.size() - (at < 0 ? 0 : 1), mx, my,
+                        () -> ClientPayloads.intent("item_carry", place + "|" + e.id()));
+                if (inside(mx, my, bx, by + 10, bw, 13)) tip = Component.literal(i == at ? "It is here now."
+                        : i < carried.size() ? "Takes the place of " + itemTitle(carried.get(i)) + "." : "An empty place.");
+            }
+        }
         g.fill(left, cy, left + picW, cy + picH, e.rarity().color);
         g.fill(left + 1, cy + 1, left + picW - 1, cy + picH - 1, ROW);
         String slug = e.id().substring(e.id().indexOf(':') + 1);
@@ -1788,9 +1905,16 @@ public final class PlayerMenuScreen extends Screen {
                     PersonalBests.format(weapon.getDouble("reach"))).getString(), tw, font::width), tx, cy, INK, false);
             cy += 11;
         }
-        for (var m : com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e)) {
+        var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
+        var known = list(loadoutTag(), "known");
+        for (int i = 0; i < spells.size(); i++) {
             if (cy + 9 > bottom - 58) break;
-            g.drawString(font, MenuLayout.fit(name(m) + ": " + meta(m), tw, font::width), tx, cy, INK, false);
+            var m = spells.get(i);
+            boolean closed = !carried.isEmpty() && !known.contains(m.id());
+            String text = closed ? name(m) + ": opens at weapon level " + com.arcaneguilds.magic.HolderItems.opensAt(i)
+                    : name(m) + ": " + meta(m);
+            g.drawString(font, MenuLayout.fit(text, tw, font::width), tx, cy, closed ? MUTED : INK, false);
+            if (closed && inside(mx, my, tx, cy, tw, 10)) tip = Component.literal(meta(m) + "\nOpens as you use this item, or sooner with a Spell Scroll.");
             cy += 10;
         }
         cy += 3;
@@ -1827,6 +1951,12 @@ public final class PlayerMenuScreen extends Screen {
         g.drawString(font, MenuLayout.fit(cost, tw - bw - 6, font::width), tx + bw + 6, cy + 3, can ? INK : MUTED, false);
         if (mx >= tx + bw && mx < tx + tw && my >= cy && my < cy + 13) tip = Component.literal(cost);
         return tip;
+    }
+
+    private String itemTitle(String id) {
+        var def = MagicKits.active().schools().get(state().getString("school"));
+        var e = def == null ? null : def.arsenalEntry(id);
+        return e == null ? id : e.title();
     }
 
     private void smallButton(GuiGraphics g, int bx, int by, int bw, String label, boolean enabled, int mx, int my, Runnable action) {

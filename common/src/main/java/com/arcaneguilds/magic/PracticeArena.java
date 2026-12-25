@@ -182,6 +182,7 @@ public final class PracticeArena {
         MagicData trial = new MagicData();
         trial.school = school;
         trial.revision = persistent.revision;
+        HolderItems.start(MagicKits.active(), trial);
         open(p, school, trial);
     }
 
@@ -190,11 +191,18 @@ public final class PracticeArena {
      * The trial is a copy of the mage (magic, level, stats, learned moves) carrying the drafted moves.
      */
     public static void enterLoadout(ServerPlayer p, java.util.List<String> moves) {
+        enterLoadout(p, "", moves);
+    }
+
+    /** {@code item}: the Arsenal item whose bar this is, in a magic whose spells all sit on items; "" for the normal bar. */
+    public static void enterLoadout(ServerPlayer p, String item, java.util.List<String> moves) {
         if (p.isSpectator() || !p.isAlive()) return;
         MagicData persistent = PlayerStore.INSTANCE.magic(p);
         if (!persistent.hasChosen()) return;
         var catalog = MagicKits.active();
-        String why = LoadoutRules.problem(catalog, persistent, moves);
+        var held = HolderItems.linked(catalog, persistent) ? ItemKits.item(catalog, persistent, item) : null;
+        String why = held != null ? ItemKits.problem(catalog, persistent, held, moves)
+                : LoadoutRules.problem(catalog, persistent, moves);
         if (why != null) {
             p.displayClientMessage(Component.literal(why), true);
             return;
@@ -207,10 +215,14 @@ public final class PracticeArena {
         stats.putAll(persistent.statsView());
         trial.setStats(stats, persistent.isManualStats(), persistent.unspentPoints());
         trial.setForms(persistent.forms());
-        trial.setLoadout(persistent.loadout().withSlots(moves));
+        trial.setLoadout(held != null ? persistent.loadout().withFormSlots(item, moves) : persistent.loadout().withSlots(moves));
         trial.setCollection(persistent.collection());
         trial.regen(trial.maxMana());
         open(p, persistent.school, trial);
+        if (held != null) {
+            Casting.draw(p, item);
+            ModNetwork.sync(p);
+        }
     }
 
     private static void open(ServerPlayer p, School school, MagicData trial) {
@@ -405,7 +417,8 @@ public final class PracticeArena {
     }
 
     private static void giveTrialFoci(ServerPlayer p, School school, int revision) {
-        if (school.foci().isEmpty()) return;
+        var kit = MagicKits.active().schools().get(school.id);
+        if (school.foci().isEmpty() || kit != null && kit.itemsOnly()) return;
         var inv = p.getInventory();
         for (int i = 0; i < school.foci().size(); i++) {
             String focusId = school.foci().get(i);

@@ -24,7 +24,8 @@
     "duration_ticks": 10,
     "effects": "poison:40:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:twin_vipers_venom_spray",

@@ -139,6 +139,7 @@ public final class KitCatalogNbt {
             st.putString("chain_name", s.chainName());
             st.put("full_forms", writeStrings(s.fullForms()));
             st.put("movement_moves", writeStrings(s.movementMoves()));
+            st.put("start_items", writeStrings(s.startItems()));
             CompoundTag wt = new CompoundTag();
             for (Stat stat : Stat.values()) wt.putDouble(stat.id, s.statWeights().get(stat));
             st.put("stat_weights", wt);
@@ -265,7 +266,8 @@ public final class KitCatalogNbt {
                     readStrings(st.getList("full_forms", Tag.TAG_STRING)), st.getBoolean("wip"), null,
                     readArsenalTarget(st.getCompound("arsenal_target")),
                     st.contains("chain_name") ? st.getString("chain_name") : "Chain!",
-                    readStrings(st.getList("movement_moves", Tag.TAG_STRING))));
+                    readStrings(st.getList("movement_moves", Tag.TAG_STRING)),
+                    readStrings(st.getList("start_items", Tag.TAG_STRING))));
         }
         Map<String, PowerUpDef> powerUps = new LinkedHashMap<>();
         var definitions = in.getCompound("powerups");

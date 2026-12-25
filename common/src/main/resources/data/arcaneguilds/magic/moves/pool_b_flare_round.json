@@ -16,13 +16,15 @@
   "max_targets": 1,
   "behavior": {
     "burn_ticks": 32,
-    "ladder_rank": "A",
     "per_tick_fx": true,
     "scroll_quest": "eisenwald/the_lullaby_awakens",
     "speed": 1.6,
     "step412": true,
     "type": "arcaneguilds:projectile",
-    "technique": "mark"
+    "technique": "mark",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "guns_magic",
@@ -34,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_cinder_pistol"
 }

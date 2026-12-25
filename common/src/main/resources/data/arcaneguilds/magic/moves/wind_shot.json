@@ -21,7 +21,10 @@
     "width": 0.23,
     "duration_ticks": 11,
     "max_hits_per_target": 3,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:wind_shot",
@@ -33,8 +36,5 @@
     "character": "Bisca Connell",
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_gale_rifle"
 }

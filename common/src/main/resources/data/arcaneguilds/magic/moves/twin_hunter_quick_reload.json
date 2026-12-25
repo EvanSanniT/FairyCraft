@@ -21,7 +21,8 @@
     "self_effects": "speed:60:1",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.38
+    "damage_reduction": 0.38,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:twin_hunter_quick_reload",

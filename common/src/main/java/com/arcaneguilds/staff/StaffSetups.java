@@ -112,6 +112,8 @@ public final class StaffSetups {
         int rating = setup.prestige * 100 + setup.level;
         if (def != null) {
             boolean all = setup == Setup.MAX;
+            if (def.itemsOnly()) for (var m : catalog.moves().values())
+                if (all && com.arcaneguilds.magic.ItemKits.owner(catalog, m) != null) LoadoutRules.learn(catalog, d, m.id());
             for (String id : def.poolMoves())
                 if (all || LoadoutRules.scrollProblem(catalog, d, MagicKits.def(id)) == null) LoadoutRules.learn(catalog, d, id);
             fillArsenal(d);

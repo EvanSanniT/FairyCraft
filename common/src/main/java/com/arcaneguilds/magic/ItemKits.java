@@ -32,8 +32,10 @@ public final class ItemKits {
      */
     public static boolean quickDraw(KitCatalog catalog, MagicData d, MoveDef m) {
         var owner = owner(catalog, m);
-        return owner != null && !owner.isSoul() && item(catalog, d, owner.id()) != null
-                && spells(catalog, owner).contains(m);
+        if (owner == null || owner.isSoul() || item(catalog, d, owner.id()) == null) return false;
+        return HolderItems.linked(catalog, d)
+                ? HolderItems.carries(catalog, d, owner.id()) && HolderItems.opened(catalog, d, owner).contains(m)
+                : spells(catalog, owner).contains(m);
     }
 
     /** Step 3.10: true when this Arsenal entry is a Take Over soul with partial and full forms. */
@@ -46,7 +48,7 @@ public final class ItemKits {
         return isItemSpell(m) && entryId != null && m.form().equals(entryId);
     }
 
-    /** An item's own spells, in a steady order (slot, then id). */
+    /** An item's own spells, in a steady order (its {@code item_order}, or else its slot, then id). */
     public static List<MoveDef> spells(KitCatalog catalog, ArsenalEntry item) {
         if (item == null) return List.of();
         return catalog.moves().values().stream()
@@ -54,11 +56,12 @@ public final class ItemKits {
                 .filter(m -> item.weapon() == null || !m.id().equals(item.weapon().art()))
                 .filter(m -> item.weapon() == null || !m.id().equals(item.weapon().signature())
                         || item.rarity() == ArsenalEntry.Rarity.LEGENDARY)
-                .sorted(java.util.Comparator.comparingInt(MoveDef::slot).thenComparing(MoveDef::id))
+                .sorted(java.util.Comparator.comparingInt((MoveDef m) -> m.behavior().integer("item_order", m.slot()))
+                        .thenComparing(MoveDef::id))
                 .toList();
     }
 
-    /** The items on this mage's shelf that carry spells, in shelf order: what the swap key cycles through. */
+    /** The items on this mage's shelf that carry spells, in shelf order. */
     public static List<ArsenalEntry> items(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<ArsenalEntry>();
         for (var e : ArsenalRules.shelf(catalog, d)) if (e.weapon() != null || !spells(catalog, e).isEmpty()) out.add(e);
@@ -72,16 +75,28 @@ public final class ItemKits {
         return null;
     }
 
-    /** The item after {@code current} in the swap order, or "" (empty hands) after the last one. */
-    public static String next(KitCatalog catalog, MagicData d, String current) {
-        var list = items(catalog, d);
-        if (list.isEmpty()) return "";
-        int at = -1;
-        for (int i = 0; i < list.size(); i++) if (list.get(i).id().equals(current)) at = i;
-        return at + 1 >= list.size() ? "" : list.get(at + 1).id();
+    /** What the swap key cycles through: the whole shelf, or the four items a mage carries when items hold every spell. */
+    public static List<ArsenalEntry> cycle(KitCatalog catalog, MagicData d) {
+        return HolderItems.linked(catalog, d) ? HolderItems.carried(catalog, d) : items(catalog, d);
     }
 
-    /** What can go in an item's loadout: its own spells, then the mage's normal spells. */
+    /** The item after {@code current} in the swap order, or "" (empty hands) after the last one. */
+    public static String next(KitCatalog catalog, MagicData d, String current) {
+        return step(catalog, d, current, 1);
+    }
+
+    /** The item before {@code current} in the swap order, or "" (empty hands) before the first one. */
+    public static String previous(KitCatalog catalog, MagicData d, String current) {
+        return step(catalog, d, current, -1);
+    }
+
+    private static String step(KitCatalog catalog, MagicData d, String current, int by) {
+        var order = new ArrayList<String>(List.of(""));
+        for (var e : cycle(catalog, d)) order.add(e.id());
+        return order.get(Math.floorMod(Math.max(0, order.indexOf(current)) + by, order.size()));
+    }
+
+    /** What can go in an item's loadout: its own spells, the mage's normal spells, then other items' spells. */
     public static List<MoveDef> choices(KitCatalog catalog, MagicData d, ArsenalEntry item) {
         var out = new ArrayList<MoveDef>();
         if (item == null) return out;
@@ -101,14 +116,24 @@ public final class ItemKits {
         var out = new ArrayList<MoveDef>();
         if (d == null || d.school == null || item == null) return out;
         int room = LoadoutRules.slots(d);
+        boolean linked = HolderItems.linked(catalog, d);
         var choices = choices(catalog, d, item);
         var saved = d.loadout().formSlots(item.id());
         for (String id : saved) {
             if (out.size() >= room) break;
             MoveDef m = catalog.move(id);
-            if (m != null && choices.contains(m) && !out.contains(m)) out.add(m);
+            if (m == null || !choices.contains(m) || out.contains(m)) continue;
+            if (linked && !belongsTo(m, item.id()) && HolderItems.quickDraws(out, item) >= HolderItems.QUICK_DRAWS) continue;
+            out.add(m);
         }
-        if (saved.isEmpty()) {
+        if (linked) {
+            // Spells that opened since the bar was saved fill its empty places, then one quick draw.
+            for (MoveDef m : choices) {
+                if (out.size() >= room) break;
+                if (!out.contains(m) && (belongsTo(m, item.id())
+                        || HolderItems.quickDraws(out, item) < HolderItems.QUICK_DRAWS)) out.add(m);
+            }
+        } else if (saved.isEmpty()) {
             for (MoveDef m : choices) {
                 if (out.size() >= room) break;
                 if (belongsTo(m, item.id())) out.add(m);
@@ -130,12 +155,16 @@ public final class ItemKits {
         if (ids.size() > room) return "Your rank carries " + room + " moves.";
         var choices = choices(catalog, d, item);
         var known = LoadoutRules.known(catalog, d);
+        boolean linked = HolderItems.linked(catalog, d);
         Set<String> seen = new HashSet<>();
-        int signatures = 0;
+        int signatures = 0, quickDraws = 0;
         for (String id : ids) {
             MoveDef m = catalog.move(id);
             if (m == null || !known.contains(m)) return "You haven't learned that move.";
-            if (!choices.contains(m)) return isItemSpell(m) ? "That spell belongs to another item."
+            if (linked && !belongsTo(m, item.id()) && ++quickDraws > HolderItems.QUICK_DRAWS)
+                return "Only one spell of another item fits on this bar.";
+            if (!choices.contains(m)) return isItemSpell(m)
+                    ? linked ? "Carry that spell's item first." : "That spell belongs to another item."
                     : LoadoutRules.slotless(m) ? "Full transformations have their own key, not a slot."
                     : "That move only works in its transformation.";
             if (!seen.add(id)) return "Each move goes in one slot.";

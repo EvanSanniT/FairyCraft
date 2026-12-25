@@ -14,7 +14,9 @@ class Part8RulesTest {
         int added = 0;
         for (var school : catalog.schools().values()) {
             assertTrue(new HashSet<>(school.poolMoves()).size() >= 30, school.id());
-            var ladder = PoolLadder.laddered(school);
+            // A magic whose spells sit on its items has no ladder: weapon levels and scrolls open them (HolderItemsTest).
+            boolean items = school.itemsOnly();
+            var ladder = items ? school.poolMoves() : PoolLadder.laddered(school);
             int count = 0;
             var jobs = new HashSet<String>();
             for (String id : school.poolMoves()) {
@@ -36,7 +38,7 @@ class Part8RulesTest {
                 if (!id.startsWith("arcaneguilds:pool_p8_")) continue;
                 assertTrue(move.cooldownTicks() >= FairFights.roleCooldownFloor(move), id);
                 assertTrue(move.cooldownTicks() >= FairFights.holdTicks(move) * 3, id);
-                assertNotNull(PoolLadder.stepFor(school, id));
+                if (!items) assertNotNull(PoolLadder.stepFor(school, id));
                 assertTrue(ItemFinds.groups().containsKey(move.behavior().text("scroll_chest", "")), id);
                 count++;
             }

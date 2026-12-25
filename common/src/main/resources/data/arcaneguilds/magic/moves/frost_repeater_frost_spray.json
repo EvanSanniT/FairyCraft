@@ -24,7 +24,8 @@
     "duration_ticks": 10,
     "effects": "slowness:30:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:frost_repeater_frost_spray",

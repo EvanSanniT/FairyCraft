@@ -14,10 +14,6 @@
   "range": 24,
   "radius": 0.6,
   "max_targets": 4,
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "behavior": {
     "type": "arcaneguilds:projectile",
     "speed": 2.0,
@@ -25,7 +21,10 @@
     "pierce": true,
     "knockback": 0.4,
     "vertical_push": 0.14,
-    "per_tick_fx": true
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:tornado_shot",
@@ -35,5 +34,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Alzack Connell"
-  }
+  },
+  "form": "arcaneguilds:gun_brass_revolver"
 }

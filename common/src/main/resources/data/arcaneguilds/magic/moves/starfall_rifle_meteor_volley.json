@@ -22,7 +22,8 @@
     "reset_immunity": true,
     "fx_height": 7,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:starfall_rifle_meteor_volley",

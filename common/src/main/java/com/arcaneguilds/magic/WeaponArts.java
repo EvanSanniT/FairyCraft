@@ -269,8 +269,11 @@ public final class WeaponArts {
 
     private static void landed(ServerPlayer p, ArsenalEntry entry, LivingEntity target, float damage, String element) {
         var d = Casting.state(p);
-        if (d.collection().arsenal().contains(entry.id()))
+        if (d.collection().arsenal().contains(entry.id())) {
+            int before = level(d, entry.id());
             d.setCollection(d.collection().withWeaponHit(entry.id()));
+            HolderItems.announce(p, d, entry, before);
+        }
         var at = target.getBoundingBox().getCenter();
         effect(p, entry, "weapon_hit", at, at, element);
         if (atLeast(entry, Rarity.RARE) && damage > 0 && target.isAlive() && !MARKS.containsKey(target)) {

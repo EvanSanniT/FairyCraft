@@ -257,6 +257,6 @@ class FairFightsRulesTest {
     private static com.arcaneguilds.magic.kit.SchoolDef withWeights(com.arcaneguilds.magic.kit.SchoolDef s, double[] w) {
         return new com.arcaneguilds.magic.kit.SchoolDef(s.id(), s.path(), s.lostMagic(), s.starterMoves(), s.legacyKit(),
                 s.poolMoves(), new com.arcaneguilds.magic.progress.StatWeights(w), s.grows(), s.arsenal(), s.role(),
-                s.fullForms(), s.wip(), s.lost(), s.arsenalTarget(), s.chainName(), s.movementMoves());
+                s.fullForms(), s.wip(), s.lost(), s.arsenalTarget(), s.chainName(), s.movementMoves(), s.startItems());
     }
 }

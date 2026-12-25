@@ -21,7 +21,8 @@
     "width": 0.35,
     "effects": "poison:60:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:twin_vipers_viper_fang",

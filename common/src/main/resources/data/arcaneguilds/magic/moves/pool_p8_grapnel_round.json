@@ -9,7 +9,10 @@
     "speed": 2.5,
     "type": "arcaneguilds:projectile",
     "width": 0.4,
-    "technique": "grapnel"
+    "technique": "grapnel",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "guns_magic",
@@ -19,10 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "slot": 1,
   "cost": 4,
   "damage": 9,
@@ -35,5 +34,6 @@
   "role": "single_target",
   "range": 16,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_scout_carbine"
 }

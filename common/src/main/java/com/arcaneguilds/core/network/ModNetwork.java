@@ -215,9 +215,11 @@ public final class ModNetwork {
                                         case "claim" -> claim(p);
                                         case "loadout_set", "preset_save", "preset_load", "form_loadout_set" -> loadoutIntent(p, m.action, m.school);
                                         case "practice_loadout" -> {
-                                            var ids = java.util.Arrays.stream(m.school.split(","))
+                                            // "<item id>|<move ids>" tries an item's bar.
+                                            int bar = m.school.indexOf('|');
+                                            var ids = java.util.Arrays.stream(m.school.substring(bar + 1).split(","))
                                                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
-                                            PracticeArena.enterLoadout(p, ids);
+                                            PracticeArena.enterLoadout(p, bar < 0 ? "" : m.school.substring(0, bar), ids);
                                         }
                                         case "hold_form" -> {
                                             // Step 4.2: which transformation H takes (a partial form or the full form).
@@ -266,6 +268,12 @@ public final class ModNetwork {
                                             }
                                         }
                                         case "item_upgrade" -> com.arcaneguilds.magic.ItemUpgrades.upgrade(p, m.school);
+                                        case "item_carry" -> {
+                                            // "<place 0-3>|<item id>"
+                                            if (m.school.length() > 2 && m.school.charAt(1) == '|')
+                                                com.arcaneguilds.magic.HolderItems.carry(p, m.school.charAt(0) - '0', m.school.substring(2));
+                                        }
+                                        case "item_buy" -> com.arcaneguilds.land.HolderShop.buy(p, m.school);
                                         case "item_lean" -> com.arcaneguilds.magic.ItemUpgrades.lean(p, m.school);
                                         case "spirit_pick" -> {
                                             if (m.revision == d.revision) {
@@ -289,7 +297,7 @@ public final class ModNetwork {
                                         }
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {
+                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -466,7 +474,7 @@ public final class ModNetwork {
 
     public static void recover(ServerPlayer p) {
         var d = PlayerStore.INSTANCE.magic(p);
-        if (d.focusMask() == 0) return;
+        if (d.focusMask() == 0 || com.arcaneguilds.magic.HolderItems.linked(MagicKits.active(), d)) return;
         d.revision++;
         d.pending = d.focusMask();
         claim(p);
@@ -784,6 +792,11 @@ public final class ModNetwork {
         arsenalTag.putInt("capacity", com.arcaneguilds.magic.ArsenalRules.capacity(persistent));
         arsenalTag.put("entries", ids(com.arcaneguilds.magic.ArsenalRules.shelf(catalog, persistent).stream()
                 .map(com.arcaneguilds.magic.kit.ArsenalEntry::id).toList()));
+        if (com.arcaneguilds.magic.HolderItems.linked(catalog, persistent)) {
+            arsenalTag.put("carried", ids(com.arcaneguilds.magic.HolderItems.carried(catalog, persistent).stream()
+                    .map(com.arcaneguilds.magic.kit.ArsenalEntry::id).toList()));
+            com.arcaneguilds.land.HolderShop.writeState(p, catalog.schools().get(persistent.schoolId()), arsenalTag);
+        }
         t.put("arsenal", arsenalTag);
         t.putInt(
                 "cooldown",

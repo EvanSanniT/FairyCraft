@@ -8,7 +8,10 @@
     "per_tick_fx": true,
     "scroll_chest": "temple_chest",
     "speed": 2.75,
-    "type": "arcaneguilds:projectile"
+    "type": "arcaneguilds:projectile",
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "seal": "guns_magic",
@@ -18,10 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "slot": 1,
   "cost": 4,
   "damage": 8,
@@ -34,5 +33,6 @@
   "role": "single_target",
   "range": 28,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_scout_carbine"
 }
