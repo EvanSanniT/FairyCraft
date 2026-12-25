@@ -264,6 +264,7 @@ public final class LedgerEffects {
         BENCH_EXCEEDS.clear();
         PlayerFormLayer.clearExceedPoses();
         TakeOverWorn.clear();
+        CastWorn.clear();
         TravelFx.clear();
     }
 
@@ -389,6 +390,12 @@ public final class LedgerEffects {
         tracks.removeIf(t -> t.owner == owner && t.phase.equals("form")
                 && com.arcaneguilds.magic.FormSlots.isFullForm(t.move)
                 && !t.move.id().equals(active));
+    }
+
+    /** The aura this mage holds up right now, or null. */
+    static MoveDef aura(int owner) {
+        for (var t : tracks) if (t.owner == owner && t.phase.equals("aura")) return t.move;
+        return null;
     }
 
     static boolean hasForm(int owner, String moveId) {
@@ -580,6 +587,7 @@ public final class LedgerEffects {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
             TakeOverWorn.cast(owner, m, level.getGameTime());
+            CastWorn.cast(owner, m, level.getGameTime() - aged);
         }
         if (phase.equals("tell")) {
             SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
@@ -591,6 +599,7 @@ public final class LedgerEffects {
             if (phase.equals("guard") || phase.equals("aura")) {
                 guardHits.remove(owner);
                 TakeOverWorn.cast(owner, m, level.getGameTime());
+                CastWorn.cast(owner, m, level.getGameTime() - aged);
             }
         }
         if (phase.equals("strike") && "arcaneguilds:soul_extinctor".equals(preset)) ImpactFx.dome(m, b, aged);
@@ -1388,6 +1397,8 @@ public final class LedgerEffects {
     private static void draw(Mesh m, Track t, double u, double len) {
         boolean tell = t.phase.equals("tell");
         double z = tell ? 0 : len * u;
+        if (t.phase.equals("aura") && CastWorn.dresses(t.move.id())) return;    // worn on the body instead
+        if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration)) return;
         FxPresets.get(t.move).world.draw(m, t, t.move, u, len, tell, low(), z, drawCamera, P1, P2, HR, HU, HF);
     }
 }

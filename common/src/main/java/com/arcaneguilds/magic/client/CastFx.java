@@ -210,6 +210,22 @@ public final class CastFx {
                 Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == owner, false);
     }
 
+    /** How far into its casting pose this mage is, 0 (not casting) to 1. */
+    static double weight(int id, float partial) {
+        var s = STATES.get(id);
+        return s == null ? 0 : Poses.angles(s.pose, ImpactFx.now(partial), s.windup, s.release, s.move == null ? 0 : s.move.windupTicks(), OUT);
+    }
+
+    static MoveDef casting(int id) {
+        var s = STATES.get(id);
+        return s == null ? null : s.move;
+    }
+
+    static boolean bothHands(int id) {
+        var s = STATES.get(id);
+        return s != null && s.pose != Poses.Pose.PALM_THRUST && s.pose != Poses.Pose.SWORD_SLASH;
+    }
+
     static void tick() {
         double now = ImpactFx.now(0);
         STATES.values().removeIf(s -> !Double.isNaN(s.release) && now - s.release > Poses.HOLD + Poses.EASE_OUT

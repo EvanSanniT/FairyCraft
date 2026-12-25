@@ -38,7 +38,9 @@ final class VoxelModel {
         final String name;
         final ModelPart part = new ModelPart(List.of(), Map.of());
         final float x, y, z, xRot, yRot, zRot;
-        final boolean glow, attack, weapon;
+        final boolean glow, attack, weapon, hot;
+        /** A joint with a name of its own, not one the drawing kit made for a single turned box. */
+        boolean own = true;
         final List<ModelPart.Cube> cubes = new ArrayList<>();
         final List<Bone> children = new ArrayList<>();
         boolean visible = true;
@@ -48,6 +50,7 @@ final class VoxelModel {
             this.glow = glow;
             attack = name.startsWith("atk_");
             weapon = name.startsWith("wpn_");
+            hot = name.endsWith("hot");
             x = at.get(0).getAsFloat();
             y = at.get(1).getAsFloat();
             z = at.get(2).getAsFloat();
@@ -62,11 +65,18 @@ final class VoxelModel {
             if (!visible || attack && !striking) return;
             stack.pushPose();
             part.translateAndRotate(stack);
+            if (hot) argb = paler(argb);
             int lit = glow ? LightTexture.FULL_BRIGHT : light;
             for (var cube : cubes) cube.compile(stack.last(), out, lit, overlay, argb);
             for (var child : children) child.draw(stack, out, light, overlay, argb, striking);
             stack.popPose();
         }
+    }
+
+    /** The hot heart of a tinted flame or bolt: two thirds of the way to white. */
+    private static int paler(int argb) {
+        int r = argb >> 16 & 255, g = argb >> 8 & 255, b = argb & 255;
+        return argb & 0xFF000000 | r + (255 - r) * 2 / 3 << 16 | g + (255 - g) * 2 / 3 << 8 | b + (255 - b) * 2 / 3;
     }
 
     final ResourceLocation texture;
@@ -110,6 +120,7 @@ final class VoxelModel {
                             v.get(3).getAsFloat(), v.get(4).getAsFloat(), v.get(5).getAsFloat(),
                             grow, grow, grow, false, size, size, EnumSet.allOf(Direction.class)));
                 }
+                bone.own = !b.has("p") || !bone.name.startsWith(b.get("p").getAsString() + "_");
                 model.bones.put(bone.name, bone);
                 (b.has("p") ? model.bones.get(b.get("p").getAsString()).children : model.roots).add(bone);
             }
@@ -128,6 +139,7 @@ final class VoxelModel {
     VoxelModel reset() {
         for (var b : bones.values()) {
             b.part.resetPose();
+            b.part.xScale = b.part.yScale = b.part.zScale = 1;
             b.visible = true;
         }
         return this;

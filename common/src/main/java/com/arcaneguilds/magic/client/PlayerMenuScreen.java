@@ -400,6 +400,14 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
+        // Dec 25: what this magic does for its mage outside of spells.
+        String nature = com.arcaneguilds.magic.Nature.text(school.id);
+        if (!nature.isEmpty())
+            for (var part : font.split(Component.literal(nature), statRoom)) {
+                if (y2 + 9 > bottom - 4) break;
+                g.drawString(font, part, left, y2, INK, false);
+                y2 += 10;
+            }
         String points = s.getBoolean("manual_stats")
                 ? (unspent > 0 ? unspent + " stat point" + (unspent == 1 ? "" : "s") + " to place: press +" : "")
                 : prestige < 3 ? "You place your own stat points from Prestige III" : "";

@@ -30,7 +30,7 @@
   },
   "fx": {
     "seal": "fire",
-    "tint": "#FF7A1E",
+    "tint": "#B04BFF",
     "preset": "arcaneguilds:pool_b_violet_wake"
   },
   "element": "fire",

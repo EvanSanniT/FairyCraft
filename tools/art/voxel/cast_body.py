@@ -1,0 +1,255 @@
+"""What a mage's own body wears while casting: the element round the arms, and whole bodies for spells that become it.
+
+Read by CastWorn.java, at the joints of a player. Pale models (fire, water, wind, lightning) are tinted with the
+colour of the spell, so every rainbow fire burns in its own colour. Bones named spin_* turn round the limb, flick_* jump
+about, drift_* sway, and those with "hot" in their name take a paler shade of the colour.
+"""
+
+from __future__ import annotations
+
+import math
+
+from conjure import shards
+from requip import leggings, sleeves, worn
+from take_over import flags
+from voxkit import Mat, shift
+
+ARMS = ("right_arm", "left_arm")
+
+
+def side(b):
+    return -1 if b[0] == "r" else 1
+
+
+def ring(m, bone, name, y, r, mat, n=8, h=1.0, gap=0, tilt=0, x=0, w=None, glow=False, d=.75):
+    """A hoop round a limb or the waist, on a bone of its own so that it can spin."""
+    m.bone(name, (x, y, 0), (tilt, 0, 0), bone, glow)
+    w = w or 2 * r * math.tan(math.pi / n) * 1.05
+    for i in range(n - gap):
+        a = math.radians(i * 360 / n)
+        m.box(name, -w / 2, -h / 2, -d / 2, w, h, d, mat, rot=(0, math.degrees(a), 0), pivot=(math.sin(a) * r, 0, math.cos(a) * r), key=f"{name[:6]}{r}{h}", glow=glow)
+
+
+def tongue(m, bone, name, x, y, z, ln, t, rx, rz, col, tip):
+    m.bone(name, (x, y, z), (rx, 0, rz), bone, True)
+    a = .0
+    for i, (tw, tl) in enumerate(((1, .4), (.7, .34), (.38, .3))):
+        w, h = max(.5, round(t * tw * 2) / 2), max(.5, round(ln * tl * 2) / 2)
+        m.box(name, -w / 2, -a - h, -w / 2, w, h, w, Mat((col, col, tip)[i], "glow"), key=f"tg{t}{ln}{i}{col}")
+        a += h
+    m.bone(name + "hot", (0, 0, 0), (0, 0, 0), name, True)
+    m.box(name + "hot", -t / 4, -ln * .55, -t / 2 - .25, t / 2, round(ln) / 2, t + .5, Mat("#FFFFFF", "glow"), key=f"th{t}{ln}")
+
+
+def fire_arms():
+    """Fists wrapped in fire: a hot heart and tongues licking back up the forearm."""
+    m = flags(worn("fire"), "tint")
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 5.5, -2, 4, 5, 4, Mat("#FFFFFF", "glow"), .45, glow=True, key="heart")
+        m.bone(f"{b}hot", (0, 0, 0), (0, 0, 0), b, True)
+        m.box(f"{b}hot", -2 + s, 8, -2, 4, 4, 4, Mat("#FFFFFF", "glow"), .7, key="palm")
+        m.box(b, -2 + s, 6.5, -2, 4, 4, 4, Mat("#D8D8D8", "glow"), .95, glow=True, key="hot", fn=lambda f, x, y, w, h, c: None if (x * 3 + y * 5) % 7 < 3 or f in ("top", "bottom") else c)
+        for i in range(10):
+            a = math.radians(i * 36 + 10)
+            tongue(m, b, f"flick_{b[0]}{i}", s + math.sin(a) * 2.4, 10 - (i % 3) * 1.8, math.cos(a) * 2.4, 5 + (i * 7 % 4), 2 if i % 2 else 2.5,
+                   -math.cos(a) * 16, math.sin(a) * 16, "#E2E2E2" if i % 2 else "#BDBDBD", "#FFFFFF")
+    return m
+
+
+def water_arms():
+    """Water wound round both arms, ending in a cupped wave over each hand."""
+    m = flags(worn("water"), "tint", "clear")
+    w, p = Mat("#D8E6F2", "water"), Mat("#FFFFFF", "water")
+    sleeves(m, w, 1, 10, .55)
+    for b in ARMS:
+        s = side(b)
+        for i in range(3):
+            ring(m, b, f"spin_{b[0]}{i}", 2.5 + i * 3, 3.7, p, 8, 1.25, 2, 14, s, d=1)
+        m.box(b, -2.5 + s, 9, -2.5, 5, 3, 5, p, .4, key="cup")
+    return m
+
+
+def earth_arms():
+    """Rock gauntlets: slabs down the forearm and a boulder of a fist."""
+    m = flags(worn("earth"))
+    a, b2, c = Mat("#A08466", "rock"), Mat("#75593F", "rock"), Mat("#C07A3E", "rock")
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -3 + s, 7.5, -3, 6, 5.5, 6, a, key="fist")
+        m.box(b, -2.75 + s, 2.5, -2.75, 5.5, 6, 5.5, b2, key="fore")
+        m.box(b, -3.5 + s, 4, -3.5, 7, 1.5, 7, c, key="band")
+        for i in range(3):
+            m.box(b, -3.25 + s + i * 2.25, 11, -3.6, 2, 2.5, 2, b2 if i % 2 else a, key=f"kn{i % 2}")
+        shards(m, b, [(s * 2.5, 4, 1, 4, 2.5, 20, s * 50), (s * 1, 3, 2.5, 4, 2.5, -40, 0)], "#A08466", "#D9BC8E", "rock")
+    return m
+
+
+def ice_arms():
+    """Hands rimed over, crystals standing off the wrists."""
+    m = flags(worn("ice_make"))
+    f, a = Mat("#E4F8FF", "ice"), Mat("#8FDCFB", "ice")
+    sleeves(m, a, 5, 5.5, .35)
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 8.5, -2, 4, 3.5, 4, f, .5, key="hand", fn=lambda q, x, y, w, h, c: None if y < 2 and (x * 5) % 3 == 0 else c)
+        shards(m, b, [(s * 2.6, 7, 0, 5, 2, 0, s * 38), (s * 2.4, 5, 1, 4, 1.5, -20, s * 24), (s * 1, 7, 2.4, 4.5, 2, -40, 0), (s, 6, -2.4, 3.5, 1.5, 34, 0), (-s * .6, 8, 2, 3, 1.5, -30, -s * 30)])
+    return m
+
+
+def wind_arms():
+    """Spinning hoops of air round each forearm, wider towards the hand."""
+    m = flags(worn("wind"), "tint", "clear")
+    for b in ARMS:
+        s = side(b)
+        for i in range(4):
+            ring(m, b, f"spin_{b[0]}{i}", 2 + i * 2.9, 2.9 + i * .55, Mat("#FFFFFF" if i % 2 else "#D5E5DC", "gust"), 10, 1.25, 3 + i % 2, 12 - i * 8, s, d=.5)
+    return m
+
+
+def zigzag(m, bone, name, pts, t, col):
+    """A jagged stroke through the points, as flat boxes."""
+    if col == "#FFFFFF":
+        name += "hot"
+    m.bone(name, (0, 0, 0), (0, 0, 0), bone, True)
+    for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+        dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        yaw, pitch = math.degrees(math.atan2(dx, dz)), math.degrees(math.asin(max(-1, min(1, -dy / ln))))
+        m.box(name, -t / 2, -t / 2, -.1, t, t, round(ln * 2) / 2 + .5, Mat(col, "glow"), rot=(pitch, yaw, 0), pivot=(x0, y0, z0), glow=True, key=f"z{t}{round(ln)}{col}")
+
+
+def coil(s, r, y0, y1, turns, n, phase=0, jag=.9):
+    out = []
+    for i in range(n + 1):
+        a = phase + i / n * turns * math.tau
+        k = r + (jag if i % 2 else -jag * .3)
+        out.append((s + math.sin(a) * k, y0 + (y1 - y0) * i / n + (.6 if i % 2 else -.6), math.cos(a) * k))
+    return out
+
+
+def lightning_arms():
+    m = flags(worn("lightning"), "tint")
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 8, -2, 4, 4, 4, Mat("#FFFFFF", "glow"), .35, glow=True, key="palm", fn=lambda q, x, y, w, h, c: None if (x * 5 + y * 3) % 5 < 3 else c)
+        for i in range(3):
+            zigzag(m, b, f"flick_{b[0]}{i}", coil(s, 2.8, 0, 11.5, .8, 6, i * 2.1), .75, ("#FFFFFF", "#CFCFCF", "#FFFFFF")[i])
+        for i in range(3):
+            a = i * 2.1 + .6
+            zigzag(m, b, f"flick_{b[0]}x{i}", [(s + math.sin(a) * 2, 11, math.cos(a) * 2), (s + math.sin(a) * 4, 12.5, math.cos(a) * 4), (s + math.sin(a + .5) * 5, 11.5, math.cos(a + .5) * 5), (s + math.sin(a + .2) * 7, 14, math.cos(a + .2) * 7)], .5, "#FFFFFF")
+    return m
+
+
+# ---------------------------------------------------------------- whole bodies
+
+def body_of(m, mat, grow=.02, head=True):
+    m.box("body", -4, 0, -2, 8, 12, 4, mat, grow)
+    sleeves(m, mat, -2, 12, grow)
+    leggings(m, mat, 0, 12, grow)
+    if head:
+        m.box("head", -4, -8, -4, 8, 8, 8, mat, grow)
+
+
+def water_body():
+    """A body made of water, like Juvia's: a flowing skirt of waves, a lock of falling water, calm eyes."""
+    m = flags(worn("water_body"), "tint", "clear", "body")
+    w, p = Mat("#D8E6F2", "water"), Mat("#FFFFFF", "water")
+    m.box("body", -4, 0, -2, 8, 12, 4, w)
+    sleeves(m, w, -2, 12, 0)
+    m.box("head", -4, -8, -4, 8, 8, 8, w, decals=[("front", 3, 8, ["KKK....KKK", "KWK....KWK"], {"K": "#1E3E70", "W": "#FFFFFF"})])
+    m.box("head", -4, -8, -4, 8, 8, 8, p, .5, fn=lambda f, x, y, W, h, c: None if f in ("front", "bottom") and y > 4 + (x * 5 % 3) or y > 11 + (x * 3 % 4) else c)
+    for i in range(8):
+        a = math.radians(i * 45)
+        m.bone(f"drift_h{i}", (math.sin(a) * 3.6, -2 + (1 if abs(math.sin(a)) < .3 else 0), math.cos(a) * 3.6), (math.cos(a) * 8, 0, -math.sin(a) * 8), "head")
+        if math.cos(a) > -.6:
+            m.box(f"drift_h{i}", -1.5, 0, -.75, 3, 7, 1.5, p, key="lk")
+    for r, (y, rad, h, n) in enumerate(((10, 3.4, 6, 8), (14.5, 5, 6, 10), (19, 6.6, 5, 12))):
+        ring(m, "body", f"spin_s{r}", y + 2, rad, w if r % 2 else p, n, h, d=1)
+    for i in range(3):
+        ring(m, "body", f"spin_o{i}", 4 + i * 6, 7.5 + i, p, 12, .75, 7, 16 - i * 14)
+    return m
+
+
+def lightning_body():
+    """A body of light: no face, only a white core with bolts running off it."""
+    m = flags(worn("lightning_body"), "tint", "body")
+    core = Mat("#FFFFFF", "bolt")
+    for b, box in (("body", (-3.5, 0, -1.75, 7, 12, 3.5)), ("head", (-3.5, -7.5, -3.5, 7, 7, 7)), ("right_arm", (-2.5, -2, -1.5, 3, 12, 3)), ("left_arm", (-.5, -2, -1.5, 3, 12, 3)),
+                   ("right_leg", (-1.5, 0, -1.5, 3, 12, 3)), ("left_leg", (-1.5, 0, -1.5, 3, 12, 3))):
+        m.box(b, *box, core, glow=True)
+    m.box("head", -2.6, -4.5, -3.8, 1.75, 1, .5, Mat("#5A5A5A", "glow"), glow=True)
+    m.box("head", .85, -4.5, -3.8, 1.75, 1, .5, Mat("#5A5A5A", "glow"), glow=True)
+    for i in range(6):
+        zigzag(m, "body", f"flick_b{i}", coil(0, 5.2, -2, 13, .5, 6, i * 1.05, 1.4), .75, "#FFFFFF" if i % 2 else "#CFCFCF")
+    for i in range(7):
+        a = i * .9
+        zigzag(m, "head", f"flick_h{i}", [(math.sin(a) * 2.5, -7, math.cos(a) * 2.5), (math.sin(a) * 3.4, -10, math.cos(a) * 3.4), (math.sin(a) * 2.8, -11, math.cos(a) * 3), (math.sin(a) * 5, -14.5, math.cos(a) * 5)], .75, "#FFFFFF")
+    for b in ("right_arm", "left_arm", "right_leg", "left_leg"):
+        for i in range(2):
+            zigzag(m, b, f"flick_{b}{i}", coil(side(b) * (.8 if "arm" in b else 0), 2.6, 0, 11, .6, 5, i * 3), .5, "#FFFFFF")
+    return m
+
+
+def storm_mail():
+    """Storm Mail: the wearer stands inside a turning wall of wind, blades of air flying round it."""
+    m = flags(worn("storm_mail"), "tint", "clear")
+    for i in range(8):
+        r = 7.5 + abs(3.5 - i) * -.5 + (i % 2) * .8 + i * .35
+        ring(m, "body", f"spin_{i}", 23 - i * 4, r, Mat("#FFFFFF" if i % 2 else "#D5E5DC", "gust"), 14, 2 if i % 2 else 1.25, 4 + i % 3, (6 if i % 2 else -6), d=.5)
+    for i in range(6):
+        m.bone(f"spin_b{i}", (0, 20 - i * 4.2, 0), (0, i * 60, 0), "body", True)
+        for k in range(4):
+            m.box(f"spin_b{i}", -1.5, -.25, -1.5 + k * .4, 3, .5, 3 - k * .7, Mat("#FFFFFF", "glow"), rot=(0, k * 14, 0), pivot=(math.sin(k * .25) * 11, 0, math.cos(k * .25) * 11), glow=True, key=f"bl{k}")
+    return m
+
+
+def wind_veil():
+    m = flags(worn("wind_veil"), "tint", "clear")
+    for i in range(4):
+        ring(m, "body", f"spin_{i}", 20 - i * 6, 6 + (i % 2), Mat("#FFFFFF", "gust"), 12, 1, 6, (10 if i % 2 else -10), d=.5)
+    return m
+
+
+def water_mantle():
+    """A cloak of water from the shoulders, with a hood of spray."""
+    m = flags(worn("water_mantle"), "tint", "clear")
+    w, p = Mat("#D8E6F2", "water"), Mat("#FFFFFF", "water")
+    for i in range(9):
+        a = math.radians(-120 + i * 30)
+        m.bone(f"drift_c{i}", (math.sin(a) * 4.6, -.5, math.cos(a) * 3), (math.cos(a) * 11, 0, -math.sin(a) * 11), "body")
+        m.box(f"drift_c{i}", -2, 0, -.75, 4, 18, 1.5, p if i % 2 else w, rot=(0, math.degrees(a), 0), key=f"cl{i % 2}")
+    ring(m, "body", "spin_0", 0, 5, p, 10, 2)
+    ring(m, "body", "spin_1", 9, 6.5, p, 12, 1, 5, 12)
+    return m
+
+
+def ice_hedgehog():
+    """Hedgehog: ice plates on the back and arms with a coat of long spikes."""
+    m = flags(worn("ice_hedgehog"))
+    a = Mat("#8FDCFB", "ice")
+    m.box("body", -4, 0, -2, 8, 11, 4, a, .5)
+    sleeves(m, a, -2, 8, .45)
+    m.box("head", -4, -8, -4, 8, 4, 8, a, .5)
+    shards(m, "body", [(x * 2.4, 1.5 + y * 3, 2.4, 8 + (x * x + y) % 3, 2.5, -68 + y * 6, x * 24) for x in (-1, 0, 1) for y in range(4)])
+    shards(m, "body", [(x * 2.6, 2 + y * 4, -2.4, 4, 2, 74, x * 20) for x in (-1, 1) for y in range(2)])
+    for b in ARMS:
+        s = side(b)
+        shards(m, b, [(s * 2.8, -1 + i * 3, 0, 6, 2, 0, s * (54 + i * 14)) for i in range(3)] + [(s, i * 3, 2.4, 5, 2, -70, 0) for i in range(2)])
+    shards(m, "head", [(x * 2, -7, z * 2 + 1, 6, 2, -14 - z * 14, x * 22) for x in (-1, 0, 1) for z in (0, 1)])
+    return m
+
+
+def thunder_mantle():
+    """A thunderhead on the shoulders: dark cloud with bolts hanging from it."""
+    m = flags(worn("thunder_mantle"))
+    for i in range(10):
+        a = math.radians(i * 36)
+        m.bone(f"drift_c{i}", (math.sin(a) * 6, -1 + (i % 2), math.cos(a) * 4.5), parent="body")
+        m.box(f"drift_c{i}", -2.75, -2, -2.25, 5.5, 4, 4.5, Mat("#4A4660" if i % 2 else "#625C7E", "wool"), key=f"cl{i % 2}")
+        if i % 2:
+            zigzag(m, "body", f"flick_m{i}", [(math.sin(a) * 6.5, 1, math.cos(a) * 5), (math.sin(a) * 7.5, 5, math.cos(a) * 6), (math.sin(a) * 6, 6.5, math.cos(a) * 5.5), (math.sin(a) * 7.5, 13, math.cos(a) * 6.5)], .75, "#FFE27A")
+    return m
+
+
+ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle]

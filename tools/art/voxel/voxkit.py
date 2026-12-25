@@ -101,6 +101,29 @@ class Mat:
             light += -.12 if (y % 3 == 2 and k in (1, 2)) or (y % 3 == 1 and k == 3) else (.06 if y % 3 == 0 and k == 1 else 0)
         elif p == "stone":
             light += (n - .5) * .16 - (.10 if (x + y * 3) % 11 == 0 else 0)
+        elif p == "ice":                                  # clear ice: bright rims, two slanting gleams, a deep heart
+            k = (x + y) % max(9, int((w + h) * .55))
+            light = 1.10 - .22 * t + (.26 if k in (0, 1) else .14 if k == 3 else 0) + (n - .5) * .03
+            if x in (0, w - 1) or y in (0, h - 1):
+                light += .20
+            elif w > 8 and h > 8 and .3 < x / w < .7 and .3 < y / h < .75:
+                light -= .13
+        elif p == "rock":                                 # layered rock: bands, cracks and grit
+            band = (y + int(2 * math.sin(x * .55))) // 4
+            light = 1.06 - .16 * t + (.07 if band % 2 else -.05) + (n - .5) * .12
+            if (y + int(2 * math.sin(x * .55))) % 4 == 0:
+                light -= .13
+            if (x * 5 + y * 3) % 23 == 0:
+                light -= .16
+        elif p == "water":                                # running water: bright crests over a deep body
+            c = math.sin(x * .8 + y * .45) + math.sin(y * .9 - x * .3)
+            light = 1.04 - .12 * t + (.30 if c > 1.35 else .12 if c > .7 else -.12 if c < -1.1 else 0)
+        elif p == "bolt":                                 # charged skin: veins of light
+            c = (x * 3 + int(3 * math.sin(y * .7)) + y) % 11
+            light = .92 + (.45 if c == 0 else .2 if c in (1, 10) else 0) + (n - .5) * .05
+        elif p == "gust":                                 # wound air: long pale streaks
+            c = (y * 2 + int(2 * math.sin(x * .5))) % 9
+            light = .96 + (.24 if c in (0, 1) else -.12 if c == 5 else 0)
         elif p == "leather":
             light += (n - .5) * .10
             if x in (0, w - 1):

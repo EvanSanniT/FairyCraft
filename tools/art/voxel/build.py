@@ -6,6 +6,8 @@ import sys
 import numpy as np
 from PIL import Image
 
+import cast_body
+import conjure
 import creatures
 import requip
 import star_dress
@@ -42,7 +44,7 @@ def all_spirits():
 
 if __name__ == "__main__":
     groups = {"spirit": all_spirits(), "requip": [f() for f in requip.ALL], "star_dress": [f() for f in star_dress.ALL],
-              "take_over": [f() for f in take_over.ALL]}
+              "take_over": [f() for f in take_over.ALL], "conjure": [f() for f in conjure.ALL], "cast": [f() for f in cast_body.ALL]}
     for folder, ms in groups.items():
         for m in ms:
             m.export(folder)
@@ -55,6 +57,6 @@ if __name__ == "__main__":
         for folder, ms in groups.items():
             for m in ms:
                 if m.name in only or folder in only:
-                    figure = [m] if folder == "spirit" or folder == "take_over" and "face" not in m.flags else [requip.dummy("#F2C95A" if folder == "star_dress" else "#B3262B"), m]
+                    figure = [m] if folder in ("spirit", "conjure") or folder == "take_over" and "face" not in m.flags else [requip.dummy("#F2C95A" if folder == "star_dress" else "#B3262B"), m]
                     cells += [(m.name, render(figure, yaw=28, w=W, h=H, px=P)), (m.name + " (back)", render(figure, yaw=205, w=W, h=H, px=P))]
         sheet(cells, int(sys.argv[4]) if len(sys.argv) > 4 else 8, sys.argv[1])

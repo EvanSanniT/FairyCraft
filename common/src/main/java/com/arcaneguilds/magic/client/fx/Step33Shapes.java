@@ -428,7 +428,7 @@ public final class Step33Shapes {
             case "god_fire" -> GOD_FIRE;
             case "god_lightning" -> GOD_LIGHTNING;
             case "god_wind" -> GOD_WIND;
-            case "wind", "water" -> null;
+            case "wind", "water", "tinted_fire" -> null;
             default -> FIRE;
         };
     }
