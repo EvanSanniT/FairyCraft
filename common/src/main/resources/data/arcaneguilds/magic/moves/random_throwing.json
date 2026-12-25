@@ -29,7 +29,7 @@
     "preset": "arcaneguilds:random_throwing",
     "seal": "card_magic"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona",

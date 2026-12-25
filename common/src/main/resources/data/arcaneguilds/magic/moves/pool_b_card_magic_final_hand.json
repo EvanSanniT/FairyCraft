@@ -32,7 +32,7 @@
     "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_final_hand"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false

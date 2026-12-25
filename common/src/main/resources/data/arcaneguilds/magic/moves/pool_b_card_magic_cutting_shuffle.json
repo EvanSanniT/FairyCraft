@@ -30,7 +30,7 @@
     "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_cutting_shuffle"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false

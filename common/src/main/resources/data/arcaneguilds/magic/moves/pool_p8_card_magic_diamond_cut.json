@@ -1,7 +1,7 @@
 {
   "title": "Card Magic: Diamond Cut",
   "school": "arcaneguilds:card_magic",
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "behavior": {
     "per_tick_fx": true,

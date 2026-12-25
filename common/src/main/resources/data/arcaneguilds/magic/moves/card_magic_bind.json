@@ -30,7 +30,7 @@
     "preset": "arcaneguilds:card_magic_bind",
     "seal": "card_magic"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona",

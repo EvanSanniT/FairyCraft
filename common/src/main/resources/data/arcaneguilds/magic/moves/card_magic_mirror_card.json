@@ -27,7 +27,7 @@
     "preset": "arcaneguilds:card_magic_mirror_card",
     "seal": "card_magic"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona",

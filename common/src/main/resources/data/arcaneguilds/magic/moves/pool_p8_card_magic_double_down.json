@@ -1,7 +1,7 @@
 {
   "title": "Card Magic: Double Down",
   "school": "arcaneguilds:card_magic",
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "behavior": {
     "follow_up_damage": 5,

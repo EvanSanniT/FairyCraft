@@ -1,4 +1,3 @@
-# Handoff: Holder items, part 4 (Gravity Sword, Seith, Staves)
-Branch `magic/holder-items-4-swords-dolls-staves`, on top of PR 248 (Celestial). Rules: `docs/magic/holder-items.md`.
-Done: spell tables, starting items, strength, tests, Guidebook, a picture for every item. To do: pull request.
-Then the power balance check of every school against every other (Evan, Dec 25). Delete this file before the merge.
+# Handoff: Holder items and the final power balance
+Branch `magic/final-power-balance`, on top of PR 249. Rules: `docs/magic/holder-items.md`, results: `docs/magic/balance/after-the-magic-redo.md`.
+Done: everything, also the balance check of every school. Waits for a yes to merge PRs 246 to 249 and this one, in order.
