@@ -233,6 +233,11 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.ICE_MAKE, "armour-personal"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.SWORD_MAGIC, "armour-requip"},
+        // Holder items (Evan, Dec 24): a gun mage's shelf, the bar of the gun in hand, and the HUD.
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
+        {null, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "gear:2"},
         // The Guidebook: "chapter:page".
         {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "controls:0"},
         {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "ranks:0"},
@@ -2574,6 +2579,30 @@ final class AutoBench {
         return l;
     }
 
+    /** A real gun mage from the server: starting guns, four bought ones, four carried and the Spark Revolver in hand. */
+    private static void setupHolderMenu(Minecraft mc, com.arcaneguilds.magic.School school) {
+        var host = mc.getSingleplayerServer();
+        if (host == null || mc.player == null) return;
+        var id = mc.player.getUUID();
+        host.execute(() -> {
+            var player = host.getPlayerList().getPlayer(id);
+            if (player == null) return;
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var catalog = com.arcaneguilds.magic.MagicKits.active();
+            var data = com.arcaneguilds.magic.Casting.state(player);
+            com.arcaneguilds.magic.Casting.clear(player);
+            data.school = school;
+            data.setProgress(65, 0, 0);
+            com.arcaneguilds.magic.HolderItems.start(catalog, data);
+            for (String item : HOLDER_SHELF) com.arcaneguilds.magic.ArsenalRules.grant(catalog, data, item);
+            com.arcaneguilds.magic.Casting.setDrawnItem(player, HOLDER_SHELF.getFirst());
+            com.arcaneguilds.core.network.ModNetwork.sync(player);
+        });
+    }
+
+    private static final java.util.List<String> HOLDER_SHELF = java.util.List.of("arcaneguilds:gun_spark_revolver",
+            "arcaneguilds:gun_bisca_rifle", "arcaneguilds:gun_oak_musket", "arcaneguilds:gun_starfall_rifle");
+
     private static void setupArmourMenu(Minecraft mc, com.arcaneguilds.magic.School school, boolean requip) {
         var host = mc.getSingleplayerServer();
         if (host == null || mc.player == null) return;
@@ -2627,6 +2656,8 @@ final class AutoBench {
             benchLoadout = row != null && row.length > 2 ? (String) row[2] : "";
             if (benchLoadout.startsWith("armour-")) {
                 setupArmourMenu(mc, benchSchool, benchLoadout.equals("armour-requip"));
+            } else if (benchLoadout.equals("gun")) {
+                setupHolderMenu(mc, benchSchool);
             } else if (benchLoadout.equals("dev")) {
                 if (row[0] != null) {
                     // The magic set command takes one player; @a was refused, so the dev shots had no mage to score.
@@ -2692,6 +2723,7 @@ final class AutoBench {
                 mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0],
                         benchLoadout.equals("fs") ? "arcaneguilds:satan_soul_full"
                                 : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel"
+                                : benchLoadout.equals("gun") ? HOLDER_SHELF.getFirst()
                                 : row[0] == PlayerMenuScreen.Tab.GUIDE ? benchLoadout : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
@@ -2715,7 +2747,7 @@ final class AutoBench {
                 log("capturing " + menuFile(menuStep));
             }
             ledgerSetup = true;
-            ledgerWait = benchLoadout.equals("dev") || benchLoadout.startsWith("armour-") ? 30 : 6;
+            ledgerWait = benchLoadout.equals("dev") || benchLoadout.equals("gun") || benchLoadout.startsWith("armour-") ? 30 : 6;
             return;
         }
         if (--ledgerWait > 0) return;
