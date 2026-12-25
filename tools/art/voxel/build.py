@@ -8,6 +8,7 @@ from PIL import Image
 
 import cast_body
 import conjure
+import conjure_lost
 import creatures
 import requip
 import star_dress
@@ -44,7 +45,7 @@ def all_spirits():
 
 if __name__ == "__main__":
     groups = {"spirit": all_spirits(), "requip": [f() for f in requip.ALL], "star_dress": [f() for f in star_dress.ALL],
-              "take_over": [f() for f in take_over.ALL], "conjure": [f() for f in conjure.ALL], "cast": [f() for f in cast_body.ALL]}
+              "take_over": [f() for f in take_over.ALL], "conjure": [f() for f in conjure.ALL + conjure_lost.ALL], "cast": [f() for f in cast_body.ALL]}
     for folder, ms in groups.items():
         for m in ms:
             m.export(folder)

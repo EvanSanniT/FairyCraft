@@ -1040,7 +1040,8 @@ final class AutoBench {
 
     /**
      * FC_BENCH_SPELLS: every spell of the listed schools (or single move names), four mages to a page, seen from the
-     * side. The pictures' folder names list the spells.
+     * side. The pictures' folder names list the spells. With FC_BENCH_FIRST=1 the player casts them, one to a page, in
+     * first person.
      */
     private static void spellJobs(Path root, String wanted) {
         var ids = new java.util.LinkedHashSet<String>();
@@ -1048,15 +1049,25 @@ final class AutoBench {
             for (var m : com.arcaneguilds.magic.MagicKits.active().moves().values())
                 if (m.id().equals("arcaneguilds:" + want) || m.school().equals("arcaneguilds:" + want)) ids.add(m.id());
         var all = new java.util.ArrayList<>(ids);
-        for (int page = 0; page * 4 < all.size(); page++) {
-            var four = java.util.List.copyOf(all.subList(page * 4, Math.min(all.size(), page * 4 + 4)));
+        boolean first = System.getenv("FC_BENCH_FIRST") != null;
+        int size = first ? 1 : 4;
+        for (int page = 0; page * size < all.size(); page++) {
+            var four = java.util.List.copyOf(all.subList(page * size, Math.min(all.size(), page * size + size)));
             String name = String.format(java.util.Locale.ROOT, "spells-%02d", page);
             log(name + " " + String.join(" ", four));
-            jobs.add(new Job(name, "spells", () -> {
+            jobs.add(new Job(name, first ? "caster" : "spells", () -> {
                 LedgerEffects.setLow(false);
                 LookBench.dayOnly = true;
                 LookBench.show(LookScenes.Scene.SPELLS, root.resolve(name));
                 LookScenes.spells = four;
+                LookScenes.spellsByPlayer = first;
+                if (first) {    // hands only show in survival, with nothing in them
+                    var mc = Minecraft.getInstance();
+                    server(mc, "gamemode survival @a");
+                    server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                    mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                    LookBench.keepHud = true;
+                }
             }));
         }
     }

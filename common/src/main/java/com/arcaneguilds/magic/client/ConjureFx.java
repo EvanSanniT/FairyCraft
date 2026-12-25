@@ -4,6 +4,7 @@ import com.arcaneguilds.magic.client.LedgerEffects.Mesh;
 import com.arcaneguilds.magic.client.LedgerEffects.Track;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.arcaneguilds.magic.client.fx.Impacts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +30,8 @@ import java.util.Map;
  * stand    a wall in front of the mage
  * around   a ring of them turning round the mage or the spot
  * enclose  closes round the target
+ * face     stands upright at the target, looking back at the mage
+ * reach    grows out of the mage's shoulder to the target (Titan's own arms)
  * shoot    held at the shoulder, fires what its last column names
  * </pre>
  *
@@ -112,6 +115,156 @@ final class ConjureFx {
             bolt_spear                          bolt_spear       fly      1.4    1
             thunder_palace                      thunder_lacrima  around   1.3    8
             pool_c_thunder_drum                 thunder_drum     around   1.2    4
+
+            arc_of_time_age                     time_glass       enclose  1.0    1
+            arc_of_time_decay                   time_hand        rise     1.4    3
+            arc_of_time_rewind_strike           time_hand        spin     1.0    2
+            arc_of_time_slow_field              time_clock       fly      1.2    3
+            arc_of_time_stop                    time_clock       face     1.7    1
+            flash_forward                       time_orb         drop     1.0    9
+            infinite_sphere                     time_orb         fly      .9     11
+            item_arc_of_time_backward_hand      time_clock       around   .7     4
+            item_arc_of_time_borrowed_beat      time_pendulum    sweep    1.5    1
+            item_arc_of_time_closing_epoch      time_clock       around   1.5    8
+            item_arc_of_time_counterclockwise   time_hand        sweep    1.7    1
+            item_arc_of_time_dial_reset         time_clock       face     1.2    1
+            item_arc_of_time_frozen_chime       time_bell        slam     1.3    1
+            item_arc_of_time_lost_hour          time_clock       spin     .9     3
+            item_arc_of_time_pendulum_snare     time_pendulum    chop     1.7    1
+            item_arc_of_time_repeating_moment   time_orb         fly      1.1    3
+            item_arc_of_time_stolen_tick        time_hand        fly      .9     2
+            item_arc_of_time_timekeepers_mark   time_hand        rise     1.5    12
+            last_ages                           time_clock       around   2.0    6
+            parallel_worlds                     time_orb         around   1.6    6
+            pool_b_arc_of_time_clockfall        time_clock       drop     1.1    5
+            pool_b_arc_of_time_deferred_strike  time_hand        chop     1.7    1
+            pool_b_arc_of_time_sandglass_snare  time_glass       enclose  1.2    1
+
+            arc_of_embodiment_chain_beast       chain_beast      run      1.3    1
+            arc_of_embodiment_gate_of_spears    ice_gungnir      rise     1.0    7
+            arc_of_embodiment_golem_fist        earth_fist       thrust   1.8    1
+            arc_of_embodiment_labyrinth         mind_citadel     around   .8     5
+            belcusas_the_golden_arm             gold_arm         thrust   2.2    1
+            ghosts_of_brittia                   brittia_ghost    fly      1.0    5
+            golden_shield                       gold_shield      stand    1.0    1
+            iron_maiden                         iron_maiden      enclose  1.1    1
+            item_arc_of_embodiment_architects_grasp  gold_arm    thrust   1.6    1
+            item_arc_of_embodiment_brass_sentinels   brass_sentinel  run  1.0    4
+            item_arc_of_embodiment_engraved_bastion  gold_shield around   1.1    6
+            item_arc_of_embodiment_figure_charge     brass_sentinel  run  .8     3
+            item_arc_of_embodiment_imagined_citadel  mind_citadel    drop 1.5    1
+            item_arc_of_embodiment_seal_bound_beast  chain_beast run      1.0    2
+            item_arc_of_embodiment_sketched_fist     gold_arm    thrust   1.2    1
+            item_arc_of_embodiment_unwritten_colossus  clay_colossus  rise 1.5   1
+            jet_black_sword                     black_sword      sweep    1.8    1
+            pool_b_arc_of_embodiment_bronze_chariot  bronze_chariot   run 1.2    1
+            pool_b_arc_of_embodiment_colossus_of_glass  glass_colossus   run  1.4  1
+            pool_b_arc_of_embodiment_glass_hound     glass_hound run      1.2    1
+            pool_b_arc_of_embodiment_marionette_blade  black_sword  drop  .8     6
+            pool_b_arc_of_embodiment_paper_drake     paper_drake fly      1.8    1
+            pool_b_arc_of_embodiment_phantom_keep    mind_citadel  stand  1.2    1
+            tower_of_dingir                     dingir_tower     stand    1.1    1
+
+            item_memory_make_memory_make_layered_echo       memory_tome       fly     .9    3
+            item_memory_make_memory_make_mirror_recall      memory_mirror     around  .9    6
+            item_memory_make_memory_make_palimpsest_wave    memory_tome       fly     1.2   5
+            item_memory_make_memory_make_reflected_thought  memory_mirror     fly     .8    1
+            item_memory_make_memory_make_rewritten_guard    memory_tome       around  1.0   4
+            item_memory_make_memory_make_last_recollection  memory_swordsman  run     1.4   1
+            memory_make_line_of_ancient_master_swordsmen    memory_swordsman  run     1.1   5
+            memory_make_mirror_shield                       memory_mirror     stand   1.1   1
+            memory_make_shrine_of_turbulent_fang            memory_shrine     enclose 1.3   1
+            memory_make_sword_of_frozen_black_lightning     memory_sword      chop    2.0   1
+            pool_b_memory_make_echo_of_the_first_blade      memory_sword      sweep   1.6   1
+            pool_b_memory_make_footsteps_recalled           memory_swordsman  run     .9    2
+            pool_b_memory_make_lessons_in_lightning         bolt_spear        fly     1.0   3
+            pool_b_memory_make_mirror_of_yesterday          memory_mirror     fly     1.1   1
+            pool_b_memory_make_the_frozen_archive           memory_tome       slam    2.6   1
+            pool_b_memory_make_vault_of_a_thousand_echoes   memory_sword      drop    .8    10
+
+            crash                               crash_cubes      enclose  1.0    1
+            crash_breaker                       crash_cubes      rise     1.1    5
+            crash_collapse                      crash_wall       fly      1.0    1
+            crash_fracture_field                crash_cube       drop     1.2    12
+            crash_rupture                       crash_cubes      rise     1.2    3
+            crash_shatter_shot                  crash_cube       fly      .8     7
+            crash_shockwall                     crash_wall       stand    1.1    1
+            crash_splinter                      crash_cube       fly      .55    9
+            crash_wave                          crash_cubes      rise     .9     7
+            item_crash_complete_fracture        crash_cubes      enclose  1.4    1
+            item_crash_wardbreaker_crash        crash_cube       around   .9     8
+            pool_b_crash_chip_shot              crash_cube       fly      .5     3
+            pool_b_crash_rebound_fracture       crash_cube       fly      1.2    2
+            pool_b_crash_shard_screen           crash_wall       around   .6     5
+            pool_b_crash_thousand_splinters     crash_cube       drop     .6     16
+            shatter_line                        crash_cubes      rise     1.0    2
+
+            giant_fist                          own_arm          reach    3.2    1
+            giant_grip                          own_palm         reach    3.0    1
+            giant_ground_pound                  own_fist         slam     3.4    1
+            giant_hammer_fist                   own_fist         slam     3.8    1
+            giant_knuckle_rain                  own_fist         drop     2.0    8
+            giant_palm                          own_palm         reach    3.6    1
+            giant_pebble_flick                  earth_boulder    fly      .6     1
+            giant_stomp                         own_foot         drop     3.8    1
+            giant_body_wall                     own_guard        stand    1.6    1
+            giant_clap                          own_palm         reach    2.6    2
+            giant_shadow                        own_shadow       rise     2.6    1
+            giant_shoulder_charge               own_body         run      2.0    1
+            item_titan_colossus_hold            own_up           rise     2.2    4
+            pool_b_giant_knee_guard             own_foot         stand    1.8    1
+            pool_b_giant_shoulder_drop          own_body         drop     2.2    1
+            item_titan_colossus_uppercut        own_up           rise     3.0    1
+            item_titan_full_weight_stomp        own_foot         drop     3.6    1
+            item_titan_heel_quake               own_foot         drop     2.8    1
+            item_titan_oversized_hook           own_arm          reach    2.8    1
+            item_titan_titan_knuckle            own_arm          reach    3.6    1
+            item_titan_titans_double_fist       own_arm          reach    2.4    2
+            item_titan_titans_falling_palm      own_fist         slam     3.2    1
+            item_titan_vambrace_hammer          own_fist         slam     2.6    1
+            item_titan_wristband_punch          own_arm          reach    2.4    1
+            pool_b_giant_basin_slam             own_fist         slam     3.4    1
+            pool_b_giant_double_stomp           own_foot         drop     2.8    2
+            pool_b_giant_hammer_sweep           own_club         sweep    3.6    1
+            pool_b_giant_heel_tap               own_up           around   1.2    3
+            pool_b_giant_overhead_clap          own_fist         slam     3.0    1
+            pool_b_giant_wide_palm              own_up           rise     2.4    5
+
+            heavenly_body_comet_rain            star_meteor      drop     .8     9
+            heavenly_body_sema                  star_meteor      drop     4.4    1
+            heavenly_body_orbit                 star_orb         around   .9     6
+            item_heavenly_body_comet_trail      star_meteor      fly      .8     1
+            item_heavenly_body_orrery_orbit     star_orb         spin     .8     4
+            pool_b_heavenly_body_sema           star_meteor      drop     3.4    1
+
+            high_speed_blur_guard               speed_ghost      around   1.0    4
+            item_high_speed_lead_change         speed_ghost      run      1.0    2
+            item_high_speed_photo_finish        speed_ghost      run      1.0    4
+            item_high_speed_pursuit_lap         speed_ghost      run      1.0    1
+            item_high_speed_relay_feint         speed_ghost      run      1.0    3
+            pool_b_high_speed_vanishing_lap     speed_ghost      run      1.0    3
+
+            item_script_magic_dark_ecriture_etched_lunge  rapier  thrust  1.4    1
+            item_script_magic_dark_ecriture_steel_margin  rapier  sweep   1.4    1
+            item_script_magic_jutsu_shiki_boundary_seal   rune_box  enclose  1.1  1
+            item_script_magic_jutsu_shiki_closed_clause   rune_box  enclose  1.3  1
+            item_script_magic_jutsu_shiki_final_clause    rune_box  enclose  1.5  1
+            jutsu_shiki                         rune_box         enclose  1.3    1
+            pool_b_jutsu_shiki_binding_clause   rune_box         enclose  1.0    1
+            pool_b_jutsu_shiki_closed_circle    rune_box         rise     1.7    1
+            pool_c_jutsu_shiki_weight           rune_box         rise     1.5    1
+            pool_c_rapier_lunge                 rapier           thrust   1.6    1
+            rune_trap                           rune_box         rise     1.1    1
+
+            direct_line_doorway                 path_door        enclose  1.1    1
+            direct_line_return_blade            rapier           spin     1.2    1
+            direct_line_swap                    path_door        around   .9     2
+            item_teleport_crossing_cut          path_door        fly      .8     1
+            item_teleport_waystone_intercept    way_stone        slam     1.3    1
+            item_teleport_waystone_relay        way_stone        drop     .9     3
+            pool_b_direct_line_backtrack        path_door        around   1.0    4
+            pool_b_direct_line_false_exit       path_door        around   .9     3
+            pool_b_direct_line_jump_cut         rapier           sweep    1.4    1
             """;
 
     static {
@@ -132,18 +285,25 @@ final class ConjureFx {
     private static Mesh mesh;
     private static double age;
     private static float alpha;
+    private static String ownLimb;
+    private static Entity caster;
+    private static boolean atSelf;
 
     /** Draws the spell's thing. False when the spell has none, so that its usual look is drawn. */
     static boolean draw(Mesh m, Track t, double u, double len, boolean tell, Vec3 camera, double partialAge) {
         var line = TABLE.get(t.move().id());
         if (line == null) return false;
-        var model = VoxelModel.get("conjure", line.model);
+        // A Titan's own limb is drawn from the mage's skin; a rock of the same kind stands in for its flags.
+        ownLimb = OwnLimb.is(line.model) ? line.model : null;
+        var model = VoxelModel.get("conjure", ownLimb == null ? line.model : OwnLimb.stands(ownLimb) ? "earth_knuckle" : OwnLimb.swung(ownLimb) ? "ice_hammer" : "earth_fist");
         if (model == null) return false;
         mesh = m;
         age = partialAge;
         var level = Minecraft.getInstance().level;
         Entity owner = level == null ? null : level.getEntity(t.owner());
-        boolean vertical = Math.abs(m.forward().y) > .85;
+        caster = owner;
+        // Straight down, or a strike whose effect already starts where it lands.
+        boolean vertical = Math.abs(m.forward().y) > .85 || t.phase().equals("strike") && FxPresets.get(t.move()).strikeOriginZ;
         Vec3 fwd = m.forward();
         if (vertical && owner != null) fwd = Vec3.directionFromRotation(0, owner.getYRot());
         float base = line.model.startsWith("ice_") ? .93f : 1;
@@ -162,6 +322,11 @@ final class ConjureFx {
         Vec3 spot = vertical ? m.origin() : reached ? new Vec3(end.x, Math.max(floor, end.y - 1.1), end.z) : m.origin();
         if (reached && Math.abs(spot.y - floor) < 1.2) spot = new Vec3(spot.x, floor, spot.z);
         double spread = Math.max(1.2, vertical || !reached ? t.size() : 1.6);
+        // A burst round the mage leaves room for the mage: nothing comes up or down on their own head.
+        Vec3 mageAt = owner == null ? null : owner.getPosition(1).subtract(camera);
+        atSelf = mageAt != null && Math.hypot(spot.x - mageAt.x, spot.z - mageAt.z) < 1.2;
+        if (atSelf && line.count == 1 && switch (line.motion) { case "slam", "drop", "rise" -> true; default -> false; })
+            spot = spot.add(flat.scale(1.1 + .35 * line.scale));
         switch (line.motion) {
             case "fly", "spin" -> {
                 double go = Math.min(1, u * 1.12);
@@ -232,9 +397,14 @@ final class ConjureFx {
                 }
             }
             case "drop" -> {
+                // One great thing comes down for as long as the spell waits before it hits, over the ring where it will land.
+                int delay = line.count == 1 ? t.move().behavior().integer("delay_ticks", 0) : 0;
+                double wait = delay > 0 ? Math.clamp((double) delay / t.duration(), .1, .7) : .3;
+                if (line.model.equals("star_meteor") && line.count == 1)
+                    Impacts.ring(spot.x, floor(spot, floor, vertical) + .06, spot.z, spread * (.4 + .6 * Math.min(1, u / wait)), .16, 0xFFD452, (float) (.75 * out), m.canvas().glow());
                 for (int i = 0; i < line.count; i++) {
                     Vec3 at = scatter(spot, flat, side, spread, i, line.count);
-                    double born = line.count == 1 ? 0 : i * .45 / line.count, fall = Math.clamp((u - born) / .3, 0, 1);
+                    double born = line.count == 1 ? 0 : i * .45 / line.count, fall = Math.clamp((u - born) / wait, 0, 1);
                     if (u < born) continue;
                     double high = 9 * (1 - fall * fall), rest = model.flags.contains("feet") ? 0 : .35 * line.scale;
                     begin(new Vec3(at.x, floor(at, floor, vertical) + high + rest, at.z), turned(flat, model.flags.contains("feet") ? 0 : i * 67), k);
@@ -275,6 +445,27 @@ final class ConjureFx {
                 STACK.scale((float) (1.7 - .7 * shut), (float) Math.max(.05, shut), (float) (1.7 - .7 * shut));
                 put(model, 0);
             }
+            case "reach" -> {
+                double go = u < .3 ? ease(u / .3) : 1 - .85 * ease((u - .55) / .4);
+                double far = Math.max(1.2, len * go);
+                for (int i = 0; i < line.count; i++) {
+                    double off = i - (line.count - 1) / 2.0 + (line.count == 1 ? .25 : 0);
+                    // The fist swells as it goes; the arm behind it is only as long as it must be.
+                    double thick = line.scale * (.45 + .55 * go);
+                    // In first person a giant arm would fill the screen: it comes in from below, further out.
+                    boolean own = LedgerEffects.ownFirstPerson(owner);
+                    double aside = off * (line.count == 1 ? own ? 1 + line.scale * .7 : 1 : line.scale * (own ? .5 : .32));
+                    begin(m.origin().add(side.scale(aside)).add(0, own ? -.25 - .16 * line.scale : -.2, 0), m.forward(), 1);
+                    STACK.scale((float) thick, (float) thick, (float) (far * 16 / 12));
+                    put(model, i);
+                }
+            }
+            case "face" -> {
+                double in = ease(Math.min(1, age / 4));
+                Vec3 at = vertical ? m.origin().add(0, 1.4, 0) : new Vec3(end.x, Math.max(floor + .85 * line.scale, end.y), end.z);
+                begin(at.subtract(flat.scale(-.5)), flat, k * (.5 + .5 * in));
+                put(model, 0);
+            }
             case "shoot" -> {
                 double kick = Math.max(0, 1 - age / 5);
                 Vec3 hold = m.origin().add(side.scale(.28)).add(0, -.12, 0).add(flat.scale(.55 - .35 * kick));
@@ -302,8 +493,9 @@ final class ConjureFx {
     }
 
     private static Vec3 scatter(Vec3 spot, Vec3 flat, Vec3 side, double r, int i, int n) {
-        if (n == 1 || i == 0) return spot;
+        if (n == 1 || i == 0 && !atSelf) return spot;
         double a = i * 2.39996, q = r * Math.sqrt((double) i / n) * .95;
+        if (atSelf) q = 1.6 + Math.max(.3, r * .95 - 1.6) * Math.sqrt((i + .5) / n);
         return spot.add(flat.scale(Math.cos(a) * q)).add(side.scale(Math.sin(a) * q));
     }
 
@@ -318,7 +510,7 @@ final class ConjureFx {
 
     /** The thing takes shape in the mage's hands. Things that come out of the ground or sky keep the usual wind-up. */
     private static boolean windup(Line line, VoxelModel model, Vec3 hand, Vec3 fwd, double u, float base) {
-        if (switch (line.motion) { case "rise", "drop", "stand", "around", "enclose", "slam" -> true; default -> false; }) return false;
+        if (switch (line.motion) { case "rise", "drop", "stand", "around", "enclose", "slam", "face", "reach" -> true; default -> false; }) return false;
         double size = Math.min(1, line.scale) * (model.flags.contains("up") ? .45 : .4) * (.25 + .75 * ease(u));
         if (line.motion.equals("shoot")) size *= 2;
         alpha = (float) (base * (.35 + .6 * u));
@@ -345,6 +537,13 @@ final class ConjureFx {
 
     /** Poses and draws the model at the stack: creatures and buildings by their feet, everything else by its middle or grip. */
     private static void put(VoxelModel model, int i) {
+        if (ownLimb != null) {
+            STACK.pushPose();
+            if (OwnLimb.stands(ownLimb)) STACK.translate(0, -24 / 16.0, 0);
+            OwnLimb.draw(STACK, ownLimb, caster, mesh.canvas().light(), alpha, age);
+            STACK.popPose();
+            return;
+        }
         STACK.pushPose();
         STACK.scale(model.scale, model.scale, model.scale);
         if (model.flags.contains("feet")) STACK.translate(0, -24 / 16.0, 0);
@@ -370,6 +569,11 @@ final class ConjureFx {
             m.turn("tail" + i, .1 * Math.sin(t * .5 - i * .7), .1 * Math.sin(t * .4 - i * .8), 0);
             m.turn("tl" + i, .12 * Math.sin(t * .6 - i * .7), .1 * Math.sin(t * .4 - i), 0);
         }
+        m.turn("turn_minute", 0, 0, -t * .5);
+        m.turn("turn_hour", 0, 0, -t * .09);
+        m.turn("wheel_r", 0, 0, t * .6);
+        m.turn("wheel_l", 0, 0, t * .6);
+        CastWorn.stir(m, t);
         m.turn("jaw", .25 + .2 * Math.sin(t * .4), 0, 0);
     }
 }

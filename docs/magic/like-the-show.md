@@ -55,6 +55,22 @@ dragon's body, but the mage's own body never changed.
 | Lightning God | Mana comes back 15% faster in a thunderstorm |
 | Ice Devil | Can't freeze; Mana comes back 15% faster in snow lands |
 
+## Lost Magic and the others
+
+| Magic | In the show | Now |
+|---|---|---|
+| Arc of Time (Ultear) | A crystal orb, multiplied; things made old or new again | The orb flies as one, as many, or falls from the sky. Clock faces, clock hands as blades, an hourglass to be shut in, a bell, a pendulum. Clockwork turns round the wrists. The tool in your hand mends itself. |
+| Arc of Embodiment (Rustyrose) | What he pictures becomes real: black sword, golden shield, Belcusas the Golden Arm, ghosts of Brittia, Tower of Dingir | Every one of them is that thing, and so are the maiden, the chariot, the hound, the paper drake, the sentinels and the citadel. The arm turns to gold. You build and dig from 2 blocks further. |
+| Memory-Make (Rufus) | Remembers a spell, mixes it, makes it; fingers at his temple | Letters of light circle the head. The black frozen lightning sword, the mirror, the line of old swordsmen, the shrine gate, books. Monsters after you are marked: you never forget a face. |
+| Crash (Gildarts) | Whatever he touches falls into cubes along a net of lines | The net runs up the arm, and what is hit comes apart in cubes. You dig faster. |
+| Heavenly Body (Jellal) | Meteor wraps him in gold; Sema calls a meteor; seven stars | Meteor is worn, with the Great Bear's stars behind you. Sema is a burning rock. Stars circle the wrists. The seven-star spells looked right and stayed. |
+| High Speed (Jet, Racer) | Too fast to see, copies of him left behind | Afterimages run with you, wind circles the ankles. You run faster and step over blocks. |
+| Script Magic (Freed) | Dark Ecriture written on bodies, rune boxes nobody can leave, a rapier | Runes run down the arms, one eye burns. Every Jutsu Shiki is a box of rune walls. The lunges use the rapier. Curses wear off twice as fast. |
+| Sensory Link | Two people joined by a mark | A snake of light round the wrist. Monsters after you are marked. |
+| Solid Script (Levy) | Words that are the thing they say | The words looked right and stayed. Letters circle the writing hand. You see in the dark under a roof. |
+| Teleport (Doranbolt) | Direct Line: gone, and there | The body breaks into slices while it travels. Doors and waystones are real. Ender pearls are ready at once. |
+| Titan (Makarov) | His own arm shoots out, huge | The fist, palm and foot are your own arm and leg in your own skin and clothes, blown up (`client/OwnLimb.java`). You step over blocks and reach 1 block further. |
+
 ## Pictures
 
 `FC_BENCH_SPELLS=ice_make,earth` with `:neoforge:runBenchClient` casts every spell of those schools, side by side and seen
