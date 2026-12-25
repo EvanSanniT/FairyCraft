@@ -21,7 +21,8 @@
     "drain_per_sec": 4.0,
     "melee_damage": 7.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
-    "look": "soul_pig_partial"
+    "look": "soul_pig_partial",
+    "strike": "toss"
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

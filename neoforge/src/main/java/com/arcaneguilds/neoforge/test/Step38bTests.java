@@ -2,6 +2,7 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.magic.ArsenalRules;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.HolderItems;
 import com.arcaneguilds.magic.ItemKits;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicKits;
@@ -52,9 +53,14 @@ public class Step38bTests {
                     var shelf = json.getAsJsonArray("arsenal");
                     var have = new java.util.HashSet<String>();
                     shelf.forEach(e -> have.add(e.getAsJsonObject().get("id").getAsString()));
-                    com.google.gson.JsonParser.parseReader(real).getAsJsonObject().getAsJsonArray("arsenal").forEach(e -> {
+                    var shipped = com.google.gson.JsonParser.parseReader(real).getAsJsonObject();
+                    shipped.getAsJsonArray("arsenal").forEach(e -> {
                         if (have.add(e.getAsJsonObject().get("id").getAsString())) shelf.add(e);
                     });
+                    if (shipped.has("start_items")) {
+                        json.remove("grows");
+                        for (String key : List.of("start_items", "starter_moves", "movement_moves")) json.add(key, shipped.get(key));
+                    }
                     schools.put(id, com.arcaneguilds.magic.kit.KitJson.school(id, json));
                 }
             }
@@ -97,6 +103,13 @@ public class Step38bTests {
         var d = Casting.state(p);
         var catalog = MagicKits.active();
         h.assertTrue(ArsenalRules.grant(catalog, d, id), "Grant " + id);
+        // A mage also carries the items they started with; these tests swap to the fixtures first.
+        if (HolderItems.linked(catalog, d)) {
+            var fixtures = new java.util.ArrayList<>(d.collection().carried());
+            fixtures.removeIf(e -> !e.contains("fixture_"));
+            fixtures.add(id);
+            d.setCollection(d.collection().withCarried(fixtures));
+        }
         return ItemKits.item(catalog, d, id);
     }
 
@@ -132,7 +145,8 @@ public class Step38bTests {
         aim(p, target);
         var d = Casting.state(p);
         float health = p.getHealth(), mana = d.mana();
-        d.setCollection(new MagicData.Collection(d.collection().uses(), d.collection().arsenal(), Map.of(entry.id(), 127)));
+        d.setCollection(new MagicData.Collection(d.collection().uses(), d.collection().arsenal(), Map.of(entry.id(), 127),
+                d.collection().carried(), d.collection().linked()));
         h.assertTrue(WeaponArts.swing(p, entry), "Left click starts the weapon attack");
         h.assertTrue(d.mana() == mana - MagicKits.weapons().kinds().get(kind).mana(), "Basic attack exact Mana cost");
         h.assertFalse(WeaponArts.swing(p, entry), "The weapon observes its attack interval");

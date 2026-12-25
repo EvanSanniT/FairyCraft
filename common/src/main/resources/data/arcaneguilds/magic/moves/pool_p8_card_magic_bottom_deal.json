@@ -8,7 +8,10 @@
     "scroll_chest": "temple_chest",
     "type": "arcaneguilds:lane",
     "width": 0.65,
-    "technique": "bottom"
+    "technique": "bottom",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "card_magic",
@@ -18,7 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 2,
   "cost": 4,
   "damage": 14,
@@ -31,5 +33,6 @@
   "role": "aoe",
   "range": 16,
   "radius": 0.65,
-  "max_targets": 4
+  "max_targets": 4,
+  "form": "arcaneguilds:card_flare"
 }

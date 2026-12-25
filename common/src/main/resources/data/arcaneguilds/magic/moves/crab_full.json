@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_crab",
-    "already_hint": "Already in Animal Soul: Crab. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Crab. Press V to let it go.",
+    "strike": "bleed",
+    "steady": 0.5,
+    "swims": true
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

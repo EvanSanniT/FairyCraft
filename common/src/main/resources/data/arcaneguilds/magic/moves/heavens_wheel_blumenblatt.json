@@ -14,12 +14,14 @@
   "range": 14,
   "radius": 0.9,
   "max_targets": 6,
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "behavior": {
     "type": "arcaneguilds:lane",
     "kind": "sweep",
     "width": 0.9,
-    "sweep_ticks": 6
+    "sweep_ticks": 6,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:heavens_wheel_blumenblatt",
@@ -29,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Erza Scarlet"
-  }
+  },
+  "form": "arcaneguilds:armor_heavens_wheel"
 }

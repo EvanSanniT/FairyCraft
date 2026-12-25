@@ -16,13 +16,15 @@
   "max_targets": 1,
   "behavior": {
     "duration_ticks": 45,
-    "ladder_rank": "A",
     "plates": 1,
     "scroll_quest": "job_board/band_88_storm_lacrima",
     "shock_melee": 3,
     "step412": true,
     "type": "arcaneguilds:aura",
-    "technique": "brace"
+    "technique": "brace",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "card_magic",
@@ -34,5 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_ice"
 }

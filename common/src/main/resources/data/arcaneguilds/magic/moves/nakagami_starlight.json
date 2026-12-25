@@ -20,7 +20,8 @@
     "width": 1.6,
     "pierce": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:nakagami_starlight",

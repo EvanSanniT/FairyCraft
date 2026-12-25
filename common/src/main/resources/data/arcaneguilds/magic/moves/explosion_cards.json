@@ -14,11 +14,13 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "behavior": {
     "type": "arcaneguilds:projectile",
     "speed": 2.0,
-    "width": 0.45
+    "width": 0.45,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:explosion_cards",
@@ -28,5 +30,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona"
-  }
+  },
+  "form": "arcaneguilds:card_ember"
 }

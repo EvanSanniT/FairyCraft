@@ -18,7 +18,11 @@
     "type": "arcaneguilds:rain",
     "wave_interval_ticks": 4,
     "waves": 6,
-    "technique": "finish"
+    "technique": "finish",
+    "form_only": true,
+    "item": true,
+    "item_order": 4,
+    "mages_own": true
   },
   "fx": {
     "preset": "arcaneguilds:urano_metria",
@@ -26,11 +30,10 @@
   },
   "element": "light",
   "damage_type": "magic",
-  "inventory_focus": true,
   "source": {
     "character": "Lucy Heartfilia",
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "windup_ticks": 4
+  "windup_ticks": 4,
+  "form": "arcaneguilds:key_gemini"
 }

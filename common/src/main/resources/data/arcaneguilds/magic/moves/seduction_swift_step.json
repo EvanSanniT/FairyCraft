@@ -21,7 +21,8 @@
     "self_effects": "speed:80:1",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.26
+    "damage_reduction": 0.26,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:seduction_swift_step",

@@ -16,7 +16,10 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 0.5
+    "width": 0.5,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:rapid_fire",
@@ -28,8 +31,5 @@
     "character": "Bisca Connell",
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_twin_hunter"
 }

@@ -27,7 +27,9 @@
     "other_cut": 0.8,
     "look": "beast_soul",
     "scale": 1.2,
-    "already_hint": "Already in Beast Soul. Press V to let it go."
+    "already_hint": "Already in Beast Soul. Press V to let it go.",
+    "strike": "crush",
+    "steady": 0.5
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

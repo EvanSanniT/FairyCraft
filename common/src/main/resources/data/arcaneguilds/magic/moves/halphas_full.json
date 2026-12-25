@@ -28,7 +28,9 @@
     "look": "soul_halphas",
     "already_hint": "Already in Satan Soul: Halphas. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "shock",
+    "scale": 1.1
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

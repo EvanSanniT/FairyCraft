@@ -19,7 +19,10 @@
     "knockback": 0.6,
     "type": "arcaneguilds:cone",
     "vertical_push": 0.2,
-    "technique": "lift"
+    "technique": "lift",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:wind_edge",
@@ -28,9 +31,9 @@
   },
   "element": "wind",
   "damage_type": "magic",
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "source": {
     "character": "Cana Alberona",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:card_wind"
 }

@@ -24,7 +24,8 @@
     "duration_ticks": 12,
     "effects": "poison:30:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:hydra_venom_spray",

@@ -17,11 +17,14 @@
   "behavior": {
     "aimed_ground": true,
     "effects": "glowing:60:0",
-    "ladder_rank": "S",
     "scroll_chest": "deep_chest",
     "step412": true,
     "type": "arcaneguilds:burst",
-    "technique": "dazzle"
+    "technique": "dazzle",
+    "form_only": true,
+    "item": true,
+    "item_order": 2,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -33,6 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true
+  "form": "arcaneguilds:key_fornax"
 }

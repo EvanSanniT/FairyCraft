@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Evan (Dec 21 2026): "I can't use my Exceed ... too much overlap". FairyCraft's keys (R V K X B H G U C Z) share
+ * Evan (Dec 21 2026): "I can't use my Exceed ... too much overlap". FairyCraft's keys (R V K X G H C Z) share
  * default letters with other keys in the pack (Xaero's minimap waypoint keys, vanilla's creative toolbar
  * save/load on C and X). When two keys in the same context share a letter, both fire, and a mod screen that
  * opens on the same press swallows the FairyCraft action.
@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class KeyClash {
     /** Bump to run the check again after FairyCraft's defaults change. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
     private static boolean done;
     private static List<String> moved = List.of();
     private static boolean told;

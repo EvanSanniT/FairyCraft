@@ -15,13 +15,16 @@
   "radius": 1,
   "max_targets": 4,
   "behavior": {
-    "ladder_rank": "A",
     "pierce": true,
     "rush_speed": 1.55,
     "scroll_quest": "job_board/band_88_storm_lacrima",
     "step412": true,
     "type": "arcaneguilds:dash",
-    "technique": "chase"
+    "technique": "chase",
+    "form_only": true,
+    "item": true,
+    "item_order": 4,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -33,6 +36,5 @@
   "source": {
     "canon": true
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true
+  "form": "arcaneguilds:key_leo"
 }

@@ -106,7 +106,7 @@ public final class PowerScore {
         }
         double cooldown = Math.max(cooldownTicks / 20.0, 0.5);
         double windup = 1 + Math.max(move.windupTicks(), 0) / 40.0;
-        double utility = utility(move);
+        double utility = utility(move) + (schoolSpell(move, school) ? 0.1 : 0);   // no "only in this form" discount
         double value = switch (kind(move)) {
             case ATTACK, WEAPON -> attackValue(move, school);
             case DEFENSE -> protect(move) * PROTECT_SCALE;
@@ -282,11 +282,18 @@ public final class PowerScore {
         return best;
     }
 
+    /** Holder items: one of the magic's own spells, which kept its power when it moved onto an item. */
+    private static boolean schoolSpell(MoveDef move, SchoolDef school) {
+        return school != null && school.itemsOnly() && move.behavior().flag("form_only", false)
+                && (school.starterMoves().contains(move.id()) || school.poolMoves().contains(move.id()));
+    }
+
     public static String tier(MoveDef move, SchoolDef school, ArsenalEntry item) {
-        if (item != null) return "item_" + item.rarity().name().toLowerCase(Locale.ROOT);
-        if (move.behavior().flag("form_only", false) || move.behavior().flag("full", false)) return "form";
         boolean starter = school != null && school.starterMoves().contains(move.id());
         String tier = starter ? "starter" : "pool";
+        if (schoolSpell(move, school)) return tier;
+        if (item != null) return "item_" + item.rarity().name().toLowerCase(Locale.ROOT);
+        if (move.behavior().flag("form_only", false) || move.behavior().flag("full", false)) return "form";
         return school != null && school.lostMagic() ? "lost_" + tier : tier;
     }
 }

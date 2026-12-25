@@ -34,7 +34,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff item all`, `/staff item all <player>` | Fills their Arsenal, the rarest items first. |
 | `/staff item give <item>`, `/staff item give <item> <player>` | Gives one magic item of their magic. |
 | `/staff armour <set>`, `/staff armour <set> <player>` | Gives a full FairyCraft armour set. |
-| `/staff cosmetic <look>`, `/staff cosmetic <look> <player>` | Unlocks a wardrobe look, or `all`. |
+| `/staff cosmetic <look>`, `/staff cosmetic <look> <player>` | Unlocks a look for the My Look page, or `all`. |
 | `/staff loadout`, `/staff loadout <player>` | Turns changing spells anywhere on or off (no Loadout Lacrima needed). |
 | `/staff goto <spot>`, `/staff goto <spot> <player>` | Teleports to `spawn`, `edolas`, `spirit_world`, `tartaros`, `sky_bank` or any placed quest spot. |
 | `/staff test new`, `/staff test new <player>` | Test character: a new mage with nothing. The real character is saved first. |
@@ -252,6 +252,9 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/guild admin unclaim` | Frees the chunk you stand in from any guild (no refund). |
 | `/guild admin release <guild>` | Frees all of a guild's land, or a disbanded guild's held land (no refund). |
 | `/guild admin review` | Land held by disbanded guilds, and guilds nobody has played in for 90 days. |
+| `/guild admin mark <guild> clear` | Removes the mark a guild's leader drew. The leader can draw a new one. |
+| `/guild admin mark <guild> block` | Removes it and stops the leader from saving a new one. |
+| `/guild admin mark <guild> allow` | Lets a blocked guild draw again. |
 | `/guild admin range` | Shows where guild land may be claimed. |
 | `/guild admin range <min> <max>` | Guild land only between these distances from spawn (0 = no limit). |
 | `/guild admin buffer <chunks>` | Chunks kept clear between guild estates (default 1). |
@@ -486,8 +489,8 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc mastery add <player> <uses> <move>` | Adds mastery uses to a move. |
 | `/fc powerup unlock <player> <id>` | Unlocks a power-up. |
 | `/fc cosmetic give <player> <cosmetic>` | Unlocks a cosmetic (`all` for every cosmetic) for testing. |
-| `/fc cosmetic list` | Lists your unlocked Wardrobe cosmetics. |
-| `/fc cosmetic list <player>` | Lists a player's unlocked Wardrobe cosmetics. |
+| `/fc cosmetic list` | Lists your unlocked looks. |
+| `/fc cosmetic list <player>` | Lists a player's unlocked looks. |
 | `/fc stats <player>` | Shows a player's school, level, prestige, Second Origin, mastery stars, top 4 spells, and duel record. |
 | `/fc stats get <player>` | A player's stat points. |
 | `/fc stats set <player> <stat> <points>` | Sets a stat. |

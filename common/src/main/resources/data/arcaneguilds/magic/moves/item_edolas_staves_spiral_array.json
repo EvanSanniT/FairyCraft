@@ -14,9 +14,6 @@
   "range": 14,
   "radius": 4.0,
   "max_targets": 6,
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_layered_circle_staves"
-  ],
   "behavior": {
     "type": "arcaneguilds:burst",
     "aimed_ground": true,
@@ -25,7 +22,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "vortex"
+    "technique": "vortex",
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_spiral_array",

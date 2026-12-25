@@ -297,41 +297,6 @@ public class LedgerTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "ledger")
-    public static void pendingGearAndRecovery(GameTestHelper h) {
-        var p = MagicTrainingTests.survivalPlayer(h);
-        var d = PlayerStore.INSTANCE.magic(p);
-        for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
-        d.bind(School.GUNS_MAGIC, 0);
-        ModNetwork.claim(p);
-        h.assertTrue(d.pending == 3, "Full inventory retains both claims");
-        p.getInventory().setItem(0, ItemStack.EMPTY);
-        ModNetwork.claim(p);
-        var old = p.getInventory().getItem(0).copy();
-        h.assertTrue(
-                d.pending == 2 && ModNetwork.owns(p, def("arcaneguilds:tornado_shot")),
-                "Issue exactly the first free piece");
-        p.getInventory().setItem(1, ItemStack.EMPTY);
-        ModNetwork.claim(p);
-        ModNetwork.claim(p);
-        // Tornado Shot is slot 2. Either Guns focus fires it, so swap to a plain stack mid-tell.
-        Casting.input(p, "start2");
-        p.getInventory().selected = 2;
-        h.runAfterDelay(
-                10,
-                () -> {
-                    h.assertTrue(
-                            d.pending == 0 && d.mana() == 100,
-                            "Mid-tell equipment swap cancels without cost");
-                    ModNetwork.recover(p);
-                    p.setItemInHand(InteractionHand.MAIN_HAND, old);
-                    h.assertFalse(
-                            ModNetwork.owns(p, def("arcaneguilds:tornado_shot")),
-                            "Recovery invalidates previous generation");
-                    h.succeed();
-                });
-    }
-
     /** Raises a wide ice wall in front of an Ice-Make mage standing mid-floor, facing +z. */
     private static ServerPlayer wallUp(GameTestHelper h, Runnable then) {
         var p = mage(h, School.ICE_MAKE);
@@ -887,7 +852,7 @@ public class LedgerTests {
         centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
-        Casting.input(p, "start2");
+        Casting.input(p, "start1");
         h.runAfterDelay(
                 def("arcaneguilds:x_formation").windupTicks() + 2,
                 () -> {
@@ -919,7 +884,7 @@ public class LedgerTests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         h.runAfterDelay(62, () -> {
             float selfHp = p.getHealth();
-            Casting.input(p, "start2");
+            Casting.input(p, "start1");
             h.runAfterDelay(
                     def("arcaneguilds:open_gate_aquarius").windupTicks() + 4,
                     () -> {
@@ -973,11 +938,8 @@ public class LedgerTests {
         h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
         h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
         h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
-        boolean hasTrialKey = false;
-        for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
-            if (PracticeArena.isPracticeItem(p.getInventory().getItem(s))) hasTrialKey = true;
-        }
-        h.assertTrue(hasTrialKey, "Trial granted temporary Celestial keys");
+        h.assertTrue(Casting.state(p).collection().arsenal().contains("arcaneguilds:key_taurus"),
+                "The trial comes with the starting keys");
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(
                         PracticeArena.dummy(p) instanceof net.minecraft.world.entity.animal.IronGolem g && g.isAlive(),
@@ -1015,5 +977,53 @@ public class LedgerTests {
                     PracticeArena.clearAll();
                     h.succeed();
                 });
+    }
+
+    @GameTest(template = "empty", batch = "like_the_show_gifts")
+    public static void everyMagesMagicHelpsOutsideOfSpells(GameTestHelper h) {
+        var attr = net.minecraft.world.entity.ai.attributes.Attributes.FALL_DAMAGE_MULTIPLIER;
+        var wind = mage(h, School.WIND);
+        com.arcaneguilds.magic.Power.syncAttributes(wind);
+        h.assertTrue(wind.getAttributeValue(attr) == 0, "Falls never hurt a Wind mage");
+        var fire = mage(h, School.FIRE);
+        com.arcaneguilds.magic.Power.syncAttributes(fire);
+        h.assertTrue(fire.getAttributeValue(attr) == 1, "Other mages fall as before");
+        var bolt = mage(h, School.LIGHTNING);
+        var d = PlayerStore.INSTANCE.magic(bolt);
+        d.bleed(d.mana());
+        h.assertTrue(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(bolt, bolt.damageSources().lightningBolt()) && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
+        var ice = mage(h, School.ICE_MAKE);
+        ice.setTicksFrozen(100);
+        com.arcaneguilds.magic.Nature.tick(ice);
+        h.assertTrue(ice.getTicksFrozen() == 0, "The cold can't touch an Ice-Make mage");
+        var fall = net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE;
+        var kagura = mage(h, School.GRAVITY_SWORD);
+        com.arcaneguilds.magic.Power.syncAttributes(kagura);
+        h.assertTrue(kagura.getAttributeValue(fall) == fire.getAttributeValue(fall) + 7, "A Gravity mage can fall further");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 60)
+    public static void aShadowDragonSlayerMeltsIntoTheDarkUntilTheyFight(GameTestHelper h) {
+        for (int x = 0; x < 3; x++) for (int y = 1; y < 6; y++) for (int z = 0; z < 3; z++)
+            if (x != 1 || z != 1 || y == 1 || y == 5) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
+        h.runAfterDelay(20, () -> { // the room has gone dark
+            var p = mage(h, School.FIRE);
+            com.arcaneguilds.magic.LostMagic.switchSchool(PlayerStore.INSTANCE.magic(p), School.SHADOW_DRAGON_SLAYER);
+            var invisible = net.minecraft.world.effect.MobEffects.INVISIBILITY;
+            p.tickCount = 200;
+            com.arcaneguilds.magic.Nature.tick(p);
+            h.assertTrue(!p.hasEffect(invisible), "Standing up, everyone sees them");
+            p.setShiftKeyDown(true);
+            p.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            com.arcaneguilds.magic.Nature.tick(p);
+            h.assertTrue(p.hasEffect(invisible), "Sneaking in the dark hides them");
+            p.removeEffect(invisible);
+            var foe = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 6, 5));
+            p.setLastHurtMob(foe);
+            com.arcaneguilds.magic.Nature.tick(p);
+            h.assertTrue(!p.hasEffect(invisible), "A blow gives them away");
+            h.succeed();
+        });
     }
 }

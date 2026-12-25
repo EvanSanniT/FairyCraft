@@ -25,7 +25,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "mark"
+    "technique": "mark",
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_anchored_point",
@@ -37,8 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_lodestone_sword"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_lodestone_sword"
 }

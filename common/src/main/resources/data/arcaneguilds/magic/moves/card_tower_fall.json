@@ -21,7 +21,8 @@
     "duration_ticks": 24,
     "stun_ticks": 10,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:card_tower_fall",

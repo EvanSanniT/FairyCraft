@@ -24,7 +24,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "bash"
+    "technique": "bash",
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_scabbard_check",
@@ -36,8 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
 }

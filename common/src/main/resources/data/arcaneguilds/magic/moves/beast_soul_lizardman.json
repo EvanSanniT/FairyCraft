@@ -22,7 +22,9 @@
     "melee_cut": 0.5,
     "other_cut": 0.75,
     "thorns": 2.0,
-    "already_hint": "Already in Lizardman. Let the form go with {key:exit_form}."
+    "already_hint": "Already in Lizardman. Let the form go with {key:exit_form}.",
+    "strike": "bleed",
+    "swims": true
   },
   "fx": {
     "preset": "arcaneguilds:lizardman",

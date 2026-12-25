@@ -8,7 +8,10 @@
     "scroll_chest": "common_chest",
     "speed": 3.1,
     "type": "arcaneguilds:projectile",
-    "width": 0.13
+    "width": 0.13,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "guns_magic",
@@ -18,10 +21,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "slot": 1,
   "cost": 4,
   "damage": 9,
@@ -34,5 +33,6 @@
   "role": "single_target",
   "range": 22,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_frost_repeater"
 }

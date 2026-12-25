@@ -17,8 +17,12 @@ public final class WardrobeClient {
     private static final Map<Integer, Wardrobe.Look> LOOKS = new HashMap<>();
     private static final Map<Integer, Wardrobe.Look> BENCH_LOOKS = new HashMap<>();
     private static final Set<String> UNLOCKED = new LinkedHashSet<>();
-    private static Wardrobe.Look localLook = Wardrobe.Look.DEFAULT;
+    private static Wardrobe.Look localLook = Wardrobe.Look.UNKNOWN;
     private static Wardrobe.Look benchOverride;
+    private static Wardrobe.Look picks = Wardrobe.Look.DEFAULT;
+    private static int hidden;
+    private static boolean armourShowing, leader, markBlocked;
+    private static String guild = "";
 
     public static void receiveState(CompoundTag state) {
         if (state == null || !state.contains("wardrobe", Tag.TAG_COMPOUND)) return;
@@ -31,6 +35,12 @@ public final class WardrobeClient {
         for (int i = 0; i < list.size(); i++) {
             UNLOCKED.add(list.getString(i));
         }
+        picks = Wardrobe.Look.fromTag(wt.getCompound("picks"));
+        hidden = wt.getInt("hidden");
+        armourShowing = wt.getBoolean("armour_showing");
+        guild = wt.getString("guild");
+        leader = wt.getBoolean("leader");
+        markBlocked = wt.getBoolean("mark_blocked");
         if (wt.contains("equipped", Tag.TAG_COMPOUND)) {
             localLook = Wardrobe.Look.fromTag(wt.getCompound("equipped"));
             var mc = Minecraft.getInstance();
@@ -54,11 +64,52 @@ public final class WardrobeClient {
         if (benchOverride != null) return benchOverride;
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getId() == entityId) return localLook;
-        return LOOKS.getOrDefault(entityId, Wardrobe.Look.DEFAULT);
+        return LOOKS.getOrDefault(entityId, Wardrobe.Look.UNKNOWN);
     }
 
     public static Wardrobe.Look localLook() {
         return benchOverride != null ? benchOverride : localLook;
+    }
+
+    /** Runs {@code draw} with entity {@code id} wearing {@code look}. */
+    static void previewing(int id, Wardrobe.Look look, Runnable draw) {
+        Wardrobe.Look before = BENCH_LOOKS.put(id, look);
+        try {
+            draw.run();
+        } finally {
+            if (before == null) BENCH_LOOKS.remove(id);
+            else BENCH_LOOKS.put(id, before);
+        }
+    }
+
+    /** What the player picked, hidden parts too. */
+    static Wardrobe.Look picks() {
+        return benchOverride != null ? benchOverride : picks;
+    }
+
+    static boolean hides(Wardrobe.Part part) {
+        return (hidden & part.bit()) != 0;
+    }
+
+    static boolean allHidden() {
+        return hidden == Wardrobe.ALL_HIDDEN;
+    }
+
+    static boolean armourShowing() {
+        return armourShowing;
+    }
+
+    /** The player's guild, or "". */
+    static String guild() {
+        return guild;
+    }
+
+    static boolean leader() {
+        return leader;
+    }
+
+    static boolean markBlocked() {
+        return markBlocked;
     }
 
     public static boolean hasUnlocked(String id) {
@@ -78,8 +129,8 @@ public final class WardrobeClient {
         BENCH_LOOKS.clear();
     }
 
-    public static void equip(String idOrClear) {
-        ClientPayloads.intent("wardrobe_equip", idOrClear);
+    public static void equip(String id) {
+        ClientPayloads.intent("wardrobe_equip", id);
     }
 
     public static int auraTint(int ownerEntityId, int schoolPrimary) {

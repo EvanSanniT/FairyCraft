@@ -3,6 +3,8 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.HolderItems;
+import com.arcaneguilds.magic.ItemKits;
 import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
@@ -217,10 +219,15 @@ public final class StoryFightPlaytest {
         com.arcaneguilds.core.network.ModNetwork.recover(p);              // the blade, cards or keys a Holder mage gets
         d.setProgress(level, XpCurve.xpForLevel(level, prestige, ProgressionConfig.DEFAULT), prestige);
         d.setStats(Stats.allocateFor(level, f.school, Stats.config()), true, 0);
-        var deck = deck(f.school, LoadoutRules.slots(d));
-        d.setLoadout(d.loadout().withLearned(deck.stream().map(MoveDef::id).toList()));
-        h.assertTrue(LoadoutRules.set(MagicKits.active(), d, deck.stream().map(MoveDef::id).toList()),
-                "A deck for " + f.school + ": " + LoadoutRules.problem(MagicKits.active(), d, deck.stream().map(MoveDef::id).toList()));
+        List<MoveDef> deck;
+        if (HolderItems.linked(MagicKits.active(), d)) {
+            deck = itemDeck(p, d);
+        } else {
+            deck = deck(f.school, LoadoutRules.slots(d));
+            d.setLoadout(d.loadout().withLearned(deck.stream().map(MoveDef::id).toList()));
+            h.assertTrue(LoadoutRules.set(MagicKits.active(), d, deck.stream().map(MoveDef::id).toList()),
+                    "A deck for " + f.school + ": " + LoadoutRules.problem(MagicKits.active(), d, deck.stream().map(MoveDef::id).toList()));
+        }
         Power.syncAttributes(p);
         p.setHealth(p.getMaxHealth());
         d.regen(d.maxMana());
@@ -228,6 +235,18 @@ public final class StoryFightPlaytest {
         var bot = new Bot(p, deck, 31L * f.quest.id().hashCode() + 7 * f.school.ordinal() + index);
         bot.last = p.getHealth();
         return bot;
+    }
+
+    /** A mage whose spells sit on items draws the shop item that hits hardest and fights with its bar. */
+    private static List<MoveDef> itemDeck(ServerPlayer p, MagicData d) {
+        var catalog = MagicKits.active();
+        var kit = catalog.schools().get(d.schoolId());
+        var item = kit.arsenal().stream().filter(e -> com.arcaneguilds.land.HolderShop.price(e.rarity()) > 0)
+                .max(java.util.Comparator.comparingDouble(e -> ItemKits.spells(catalog, e).stream().mapToDouble(MoveDef::damage).sum())).orElseThrow();
+        d.setCollection(d.collection().withArsenal(List.of(item.id())));
+        d.setLoadout(d.loadout().withLearned(ItemKits.spells(catalog, item).stream().map(MoveDef::id).toList()));
+        Casting.draw(p, item.id());
+        return ItemKits.active(catalog, d, item);
     }
 
     /** What a sensible player carries: the starters, then the next attacks the magic teaches, and one guard if it has one. */

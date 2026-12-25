@@ -22,7 +22,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "sweep"
+    "technique": "sweep",
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_lodestone_sweep",
@@ -34,8 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_lodestone_sword"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_lodestone_sword"
 }

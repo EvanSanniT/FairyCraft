@@ -23,7 +23,8 @@
     "pin": true,
     "reset_immunity": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:storm_musket_static_snare",

@@ -21,9 +21,11 @@
     "slow_ticks": 40,
     "slow_amp": 0,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_chest": "common_chest",
-    "technique": "mark"
+    "technique": "mark",
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "seal": "edolas_staves",
@@ -35,5 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff"
 }

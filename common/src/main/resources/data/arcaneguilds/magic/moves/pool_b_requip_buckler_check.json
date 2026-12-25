@@ -18,11 +18,13 @@
     "break_guard": true,
     "kind": "lane_cut",
     "knockback": 0.7,
-    "ladder_rank": "B",
     "scroll_chest": "common_chest",
     "step412": true,
     "type": "arcaneguilds:strike",
-    "technique": "bash"
+    "technique": "bash",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -34,5 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:armor_adamantine"
 }

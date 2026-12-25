@@ -47,7 +47,7 @@ class SealsTrailsTest {
         double[] n = {0, 0, -1}, up = {0, 1, 0};
         for (SchoolFx school : SchoolFx.values()) {
             var quads = capture(s -> Seals.draw(school, 0, 0, 5, n, up, .6, 30, Seals.Mode.CAST, s, s));
-            int tile = school.sealLayer(0);
+            int tile = school.ordinal() * 3;
             float u0 = (tile % Seals.COLUMNS) / (float) Seals.COLUMNS, v0 = (tile / Seals.COLUMNS) / (float) Seals.ROWS;
             float[] first = quads.getFirst();
             assertTrue(first[4] >= u0 && first[4] <= u0 + 1f / Seals.COLUMNS

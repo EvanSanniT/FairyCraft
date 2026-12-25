@@ -25,7 +25,8 @@
     "max_hits_per_target": 2,
     "reset_immunity": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:armadura_fairy_twin_swords",

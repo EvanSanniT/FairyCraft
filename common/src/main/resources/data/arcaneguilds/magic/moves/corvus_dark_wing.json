@@ -21,7 +21,8 @@
     "self_effects": "speed:60:1,slow_falling:60:0",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.23
+    "damage_reduction": 0.23,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:corvus_dark_wing",

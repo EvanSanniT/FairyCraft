@@ -114,10 +114,22 @@ class FxBudgetTest {
         assertEquals(24, SchoolFx.values().length);
         for (SchoolFx s : SchoolFx.values()) {
             assertTrue(s.spriteCount() > 0);
-            assertTrue(s.sealLayer(2) < 128, "seal layers fit the 8x16 sheet");
         }
+        assertTrue(SchoolFx.seals() * 3 <= Seals.COLUMNS * Seals.ROWS, "seal layers fit the 8x16 sheet");
         assertEquals(SchoolFx.ICE_MAKE, SchoolFx.of("arcaneguilds:ice_make"));
         assertEquals(SchoolFx.HIGH_SPEED, SchoolFx.of("arcaneguilds:high_speed"));
         assertNull(SchoolFx.of("arcaneguilds:dragon_slayer"));
+    }
+
+    @Test
+    void borrowedPalettesKeepTheirOwnCircle() {
+        assertEquals(24, SchoolFx.seal("arcaneguilds:fire_dragon_slayer", 0xFF7544, SchoolFx.FIRE));
+        assertEquals(38, SchoolFx.seal("arcaneguilds:crash", 0xB465E8, SchoolFx.SCRIPT_MAGIC));
+        assertEquals(SchoolFx.WATER.ordinal(), SchoolFx.seal("arcaneguilds:water", 0x53C8F4, SchoolFx.WATER));
+        assertEquals(SchoolFx.FIRE.ordinal(), SchoolFx.seal("arcaneguilds:fire", 0xFF7A1E, SchoolFx.FIRE));
+        assertEquals(39, SchoolFx.seal("arcaneguilds:fire", 0xB04BFF, SchoolFx.FIRE), "purple fire");
+        assertEquals(40, SchoolFx.seal("arcaneguilds:fire", 0x4FA8FF, SchoolFx.FIRE), "blue fire");
+        assertEquals(41, SchoolFx.seal("arcaneguilds:fire", 0xFFE02E, SchoolFx.FIRE), "yellow fire");
+        assertEquals(41, SchoolFx.seal("arcaneguilds:fire", 0xE8D23A, SchoolFx.FIRE), "stink flame");
     }
 }

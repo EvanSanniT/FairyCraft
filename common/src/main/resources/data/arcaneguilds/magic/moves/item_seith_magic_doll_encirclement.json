@@ -25,18 +25,16 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "vortex"
+    "technique": "vortex",
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_doll_encirclement",
     "seal": "seith_magic",
     "tint": "#AE86EA"
   },
-  "element": "dark",
+  "element": "physical",
   "damage_type": "magic",
-  "requires_item": [
-    "arcaneguilds:gear_seith_magic_soul_dolls"
-  ],
   "source": {
     "canon": false
   },

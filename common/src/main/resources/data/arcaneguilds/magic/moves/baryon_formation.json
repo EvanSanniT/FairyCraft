@@ -21,7 +21,10 @@
     "width": 0.35,
     "duration_ticks": 12,
     "max_hits_per_target": 2,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 6
   },
   "fx": {
     "preset": "arcaneguilds:baryon_formation",
@@ -33,5 +36,5 @@
     "character": "Bickslow",
     "canon": true
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_soul_dolls"
 }

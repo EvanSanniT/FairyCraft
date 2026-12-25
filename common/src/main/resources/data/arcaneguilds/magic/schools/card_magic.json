@@ -39,10 +39,6 @@
     "arcaneguilds:pool_p8_card_magic_cut_the_deck",
     "arcaneguilds:pool_p8_card_magic_straight_flush"
   ],
-  "grows": {
-    "arcaneguilds:wind_edge": "arcaneguilds:explosion_cards",
-    "arcaneguilds:the_prayers_fountain": "arcaneguilds:thunderbolts_fate"
-  },
   "stat_weights": {
     "strength": 0.05,
     "health": 0.12,
@@ -274,5 +270,9 @@
   "movement_moves": [
     "arcaneguilds:shuffle_step",
     "arcaneguilds:trump_card_slip"
+  ],
+  "start_items": [
+    "arcaneguilds:card_ember",
+    "arcaneguilds:card_spark"
   ]
 }

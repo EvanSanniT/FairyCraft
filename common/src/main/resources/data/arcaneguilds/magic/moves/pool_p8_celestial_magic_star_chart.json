@@ -8,7 +8,11 @@
     "scroll_chest": "temple_chest",
     "type": "arcaneguilds:lane",
     "width": 1,
-    "technique": "chart"
+    "technique": "chart",
+    "form_only": true,
+    "item": true,
+    "item_order": 3,
+    "mages_own": true
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -18,8 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true,
   "slot": 2,
   "cost": 4,
   "damage": 16,
@@ -32,5 +34,6 @@
   "role": "aoe",
   "range": 19,
   "radius": 1,
-  "max_targets": 3
+  "max_targets": 3,
+  "form": "arcaneguilds:key_libra"
 }

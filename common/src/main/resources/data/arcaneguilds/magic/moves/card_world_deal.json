@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_world_deal",

@@ -26,7 +26,12 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_wisp",
-    "already_hint": "Already in Wisp Soul. Press V to let it go."
+    "already_hint": "Already in Wisp Soul. Press V to let it go.",
+    "strike": "burn",
+    "leap": 0.1,
+    "night": true,
+    "fireproof": true,
+    "scale": 0.95
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

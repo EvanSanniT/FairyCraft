@@ -21,7 +21,8 @@
     "pierce": true,
     "effects": "slowness:40:1",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:glacier_lance_glacier_lance",

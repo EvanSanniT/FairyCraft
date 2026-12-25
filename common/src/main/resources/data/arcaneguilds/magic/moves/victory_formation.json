@@ -22,7 +22,10 @@
     "duration_ticks": 12,
     "max_hits_per_target": 2,
     "reset_immunity": true,
-    "technique": "rally"
+    "technique": "rally",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:victory_formation",
@@ -31,9 +34,9 @@
   },
   "element": "dark",
   "damage_type": "magic",
-  "requires_item": "arcaneguilds:seith_dolls",
   "source": {
     "character": "Bickslow",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:gear_seith_magic_masked_orbit_totems"
 }

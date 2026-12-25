@@ -14,13 +14,15 @@
   "range": 18,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": "arcaneguilds:archenemy_sword",
   "behavior": {
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
     "width": 0.6,
     "vertical_push": -0.35,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:slice_kata",
@@ -30,5 +32,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Kagura Mikazuchi"
-  }
+  },
+  "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
 }

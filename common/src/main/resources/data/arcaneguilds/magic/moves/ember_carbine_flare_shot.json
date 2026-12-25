@@ -22,7 +22,8 @@
     "burn_ticks": 45,
     "projectile_blast_radius": 2.0,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:ember_carbine_flare_shot",

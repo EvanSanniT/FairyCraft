@@ -6,7 +6,10 @@
   "behavior": {
     "hits": 3,
     "scroll_chest": "temple_chest",
-    "type": "arcaneguilds:shield"
+    "type": "arcaneguilds:shield",
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "seal": "sword_magic",
@@ -16,7 +19,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "slot": 2,
   "cost": 11,
   "damage": 0,
@@ -29,5 +31,6 @@
   "role": "defensive",
   "range": 2,
   "radius": 1.6,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_piercing"
 }

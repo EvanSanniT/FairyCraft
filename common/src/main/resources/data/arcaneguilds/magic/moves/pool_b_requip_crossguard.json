@@ -17,12 +17,14 @@
   "behavior": {
     "kind": "lane_cut",
     "knockback": 0.7,
-    "ladder_rank": "A",
     "pin_ticks": 12,
     "scroll_chest": "temple_chest",
     "step412": true,
     "type": "arcaneguilds:strike",
-    "technique": "turn"
+    "technique": "turn",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -34,6 +36,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
-  "windup_ticks": 2
+  "windup_ticks": 2,
+  "form": "arcaneguilds:armor_sea_empress"
 }

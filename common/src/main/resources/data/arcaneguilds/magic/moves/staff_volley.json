@@ -20,7 +20,10 @@
     "width": 1.8,
     "knockback": 1.0,
     "vertical_push": 0.25,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:staff_volley",
@@ -32,5 +35,5 @@
     "character": "Mystogan",
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_reed_staff"
 }

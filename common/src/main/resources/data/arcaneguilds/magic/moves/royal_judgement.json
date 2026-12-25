@@ -20,7 +20,8 @@
     "width": 1.2,
     "pierce": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:royal_judgement",

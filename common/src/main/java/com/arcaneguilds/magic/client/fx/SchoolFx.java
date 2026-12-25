@@ -60,9 +60,33 @@ public enum SchoolFx {
         return k % 4 == 3 ? edge : primary;
     }
 
-    /** The seal's three layers on the sheet: outer ring, middle polygon, emblem. */
-    public int sealLayer(int layer) {
-        return ordinal() * 3 + layer;
+    /**
+     * Schools whose particles and palette are borrowed but whose magic circle is their own, then the
+     * Fire mages' coloured fires: the rows after this enum's on the sheet, in make_seals.py's order.
+     */
+    private static final java.util.List<String> OWN_SEALS = java.util.List.of(
+            "fire_dragon_slayer", "iron_dragon_slayer", "sky_dragon_slayer", "lightning_dragon_slayer",
+            "shadow_dragon_slayer", "white_dragon_slayer", "poison_dragon_slayer", "fire_god_slayer",
+            "lightning_god_slayer", "sky_god_slayer", "ice_devil_slayer", "arc_of_time", "arc_of_embodiment",
+            "memory_make", "crash", "purple_fire", "blue_fire", "yellow_fire");
+
+    /** Rows of seals on the sheet. */
+    public static int seals() {
+        return values().length + OWN_SEALS.size();
+    }
+
+    /** The sheet row of a spell's magic circle: the school's own if it has one, else {@code look}'s. */
+    public static int seal(String school, int tint, SchoolFx look) {
+        String key = school == null ? "" : school.substring(school.indexOf(':') + 1);
+        int own = OWN_SEALS.indexOf(key.equals("fire") ? colouredFire(tint) : key);
+        return own < 0 ? look.ordinal() : values().length + own;
+    }
+
+    /** Purple, blue and yellow fires are cast from circles of that colour, every other fire from an orange one. */
+    private static String colouredFire(int tint) {
+        int r = tint >> 16 & 255, g = tint >> 8 & 255, b = tint & 255;
+        if (b > 200 && b > g + 60) return r > g ? "purple_fire" : "blue_fire";
+        return r > 200 && g > 190 && b < 100 ? "yellow_fire" : "fire";
     }
 
     /** By school id such as {@code arcaneguilds:ice_make} or {@code ice_make}; null if unknown. */

@@ -34,6 +34,7 @@ class Step38bRulesTest {
                 };
                 if (school == School.CELESTIAL_SPIRIT)
                     spells = entry.rarity() == ArsenalEntry.Rarity.COMMON ? 1 : 2;
+                if (kit.itemsOnly()) spells = linkedSpells(entry);
                 assertEquals(spells, ItemKits.spells(catalog, entry).size(), entry.id());
                 assertEquals(school != School.CELESTIAL_SPIRIT, entry.weapon() != null);
             }
@@ -48,6 +49,23 @@ class Step38bRulesTest {
             assertEquals(120, move.cooldownTicks());
             assertTrue(move.behavior().flag("item", false));
         }
+    }
+
+    /** Holder items: every spell of the magic sits on an item, so the items hold more. A few differ from their rarity: Heaven's
+     * Wheel Armor keeps all five of its own spells, and the elemental armours have three. */
+    static int linkedSpells(ArsenalEntry entry) {
+        String id = entry.id().substring(entry.id().indexOf(':') + 1);
+        if (id.startsWith("key_")) return switch (entry.rarity()) {   // gold keys four, silver keys two, four small ones one
+            case EPIC, LEGENDARY -> 4;
+            default -> List.of("key_delphinus", "key_lacerta", "key_tucana", "key_apus").contains(id) ? 1 : 2;
+        };
+        return switch (entry.rarity()) {
+            case COMMON -> 3;
+            case UNCOMMON -> List.of("gun_alzack_revolvers", "gun_hunter_rifle", "card_squall", "card_rain").contains(id) ? 4 : 3;
+            case RARE -> id.equals("armor_heavens_wheel") ? 5 : id.startsWith("armor_") ? 3 : 4;
+            case EPIC -> 4;
+            case LEGENDARY -> 5;
+        };
     }
 
     @Test

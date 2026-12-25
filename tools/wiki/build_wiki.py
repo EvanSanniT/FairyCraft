@@ -140,7 +140,9 @@ def damage(move):
 
 
 def ladder(school):
-    """The rank that opens each scroll: the rule in PoolLadder.java."""
+    """The rank that opens each scroll: the rule in PoolLadder.java. Magic that lives on items has no ladder."""
+    if school.get("start_items"):
+        return {}
     ranks = ["Rank D", "Rank C", "Rank B", "Rank A", "Rank S"]
     roman = ["", "I", "II", "III", "IV", "V"]
     steps = ["Rank D"] + [r for r in ranks[1:] for _ in range(5)] + [f"Prestige {roman[p]}" for p in (1, 2, 3, 4)]
@@ -176,13 +178,19 @@ def ladder(school):
     return out
 
 
+# The weapon level that opens an item's spells, first to last (HolderItems.OPENS_AT).
+OPENS_AT = [1, 1, 2, 3, 4, 4, 5]
+
+
 def spells(school_id):
     """Every spell of a school with where it comes from, in the order a mage meets them."""
     school = SCHOOLS[school_id]
     scroll = ladder(school)
     source = {}
+    start = school.get("start_items", [])
     for i in school["starter_moves"]:
-        source[i] = (0, "You start with it")
+        if not start:
+            source[i] = (0, "You start with it")
     for n, i in enumerate(school.get("movement_moves", [])):
         source[i] = (1, "Dodge, from Rank C" if n else "Dodge, from the start")
     rungs = ["Rank D", "Rank C", "Rank B", "Rank A", "Rank S", "Prestige I", "Prestige II", "Prestige III",
@@ -207,6 +215,10 @@ def spells(school_id):
         behaviour = m["behavior"]
         if ident in source:
             order, text = source[ident]
+        elif m.get("form") in items and start:
+            level = OPENS_AT[min(behaviour.get("item_order", 1), len(OPENS_AT)) - 1]
+            order = 2 + list(items).index(m["form"])
+            text = items[m["form"]] + (f", item level {level}" if level > 1 else "")
         elif m.get("form") in items:
             order, text = 30, items[m["form"]]
         elif behaviour.get("item"):
@@ -347,7 +359,7 @@ def school_pages(site):
                     "heading to sort.</p>" + rows)
         if s.get("arsenal"):
             order = sorted(s["arsenal"], key=lambda a: (RARITIES.index(a["rarity"]), a["title"]))
-            note = "<p>Owned weapon, armour, card and key spells can sit on any bar and be called mid-fight. Click an item on the Arsenal shelf to upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels; upgrades are off in fair duels.</p>"
+            note = "<p>Click an item on the Arsenal shelf to upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels; upgrades are off in fair duels.</p>"
             if i == "celestial_spirit":
                 note += "<p>From Prestige III, holding a Zodiac gold key together with its Zodiac Isle star mark unlocks that sign's Star Dress on V. Two spirits out together also perform team attacks (such as Wool Typhoon and Sandstorm Axe Aldebaran).</p>"
             body.append("<h2>Arsenal</h2>" + note + table(["Item", "Rarity"], [
@@ -391,7 +403,7 @@ def rewards(r):
     if r.get("title"):
         out.append(f"the title {r['title']}")
     if r.get("cosmetics"):
-        out.append("a Wardrobe look" if len(r["cosmetics"]) == 1 else f"{len(r['cosmetics'])} Wardrobe looks")
+        out.append("a look for My Look" if len(r["cosmetics"]) == 1 else f"{len(r['cosmetics'])} looks for My Look")
     return esc(", ".join(out)) or "None"
 
 

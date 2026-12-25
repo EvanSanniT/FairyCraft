@@ -55,7 +55,7 @@ public final class SpellEquipmentTests {
     @GameTest(template = "empty", batch = "spell-equipment", timeoutTicks = 160)
     public static void requipRequiresRightArmourThroughRelease(GameTestHelper h) {
         var mage = mage(h, School.SWORD_MAGIC);
-        var spell = move("armor_black_wing_moon_flash");
+        var spell = move("black_wing_moon_flash");
         var data = Casting.state(mage);
         // Unowned armour cannot be cast even while wearing another owned armour.
         grant(h, mage, "armor_adamantine");
@@ -111,24 +111,6 @@ public final class SpellEquipmentTests {
             h.assertTrue(data.readyAt(spell) == 0, "Without Sagittarius's key, Leo cannot cast Sagittarius's barrage");
             grant(h, mage, "key_sagittarius");
             // Dec 24 rule: once owned, Sagittarius's key can quick-draw even while Leo is drawn.
-            SpellPlaytest.cast(mage, spell);
-            finish(h, mage, spell);
-        });
-    }
-
-    @GameTest(template = "empty", batch = "spell-equipment", timeoutTicks = 140)
-    public static void legacyCelestialFocusMustBeInHandOrDrawn(GameTestHelper h) {
-        var mage = mage(h, School.CELESTIAL_SPIRIT);
-        var spell = move("open_gate_aquarius");
-        var data = Casting.state(mage);
-        SpellPlaytest.equipFocus(mage, spell);
-        ItemStack aquarius = mage.getMainHandItem().copy();
-        mage.getInventory().setItem(10, aquarius);
-        mage.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        SpellPlaytest.equipFocus(mage, move("open_gate_leo"));
-        Casting.input(mage, "start2");
-        h.runAfterDelay(spell.windupTicks() + 8, () -> {
-            h.assertTrue(data.readyAt(spell) == 0, "Aquarius in inventory and Leo in hand cannot open Aquarius's gate");
             SpellPlaytest.cast(mage, spell);
             finish(h, mage, spell);
         });

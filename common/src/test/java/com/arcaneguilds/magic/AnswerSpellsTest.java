@@ -32,6 +32,13 @@ class AnswerSpellsTest {
         var catalog = MagicKits.bundled();
         EATEN_BY.forEach((name, slayers) -> {
             var school = catalog.schools().get("arcaneguilds:" + name);
+            if (school.itemsOnly()) {   // the answers sit on the items: every one of them has some, open by item level 3
+                for (var item : school.arsenal())
+                    assertTrue(com.arcaneguilds.magic.ItemKits.spells(catalog, item).subList(0, 4).stream().anyMatch(m -> m.damage() > 0
+                            && slayers.stream().noneMatch(s -> catalog.schools().get("arcaneguilds:" + s).lost().elements()
+                                    .contains(m.element()))), item.id());
+                return;
+            }
             var answers = school.poolMoves().stream().map(catalog::move)
                     .filter(m -> m.behavior().flag("ladder_extra", false)).toList();
             assertEquals(3, answers.size(), name);
@@ -79,7 +86,7 @@ class AnswerSpellsTest {
                 }
             }
         }
-        assertTrue(pairs >= 13, "only " + pairs + " pairs");
+        assertTrue(pairs >= 11, "only " + pairs + " pairs");   // Card Magic left: its plain cards cut, only its fire cards burn
     }
 
     @Test

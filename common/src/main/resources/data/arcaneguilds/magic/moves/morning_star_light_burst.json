@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "effects": "blindness:40:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:morning_star_light_burst",

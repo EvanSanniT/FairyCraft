@@ -22,8 +22,10 @@
     "push_on_impact": true,
     "projectile_blast_radius": 1.7,
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "guns_magic",
@@ -35,8 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_storm_musket"
 }

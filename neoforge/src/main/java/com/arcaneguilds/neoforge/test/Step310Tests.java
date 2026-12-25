@@ -55,48 +55,40 @@ public class Step310Tests {
         return m.windupTicks() + m.behavior().integer("delay_ticks", 0) + 16;
     }
 
-    private static void verifyCommonAndUncommonItem(GameTestHelper h, School school, String commonId, String commonSpell,
-                                                   String uncommonId, String uncommonSpell1, String uncommonSpell2) {
+    @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
+    public static void requipCommonAndUncommonItems(GameTestHelper h) {
+        itemsCarryEverySpell(h, School.SWORD_MAGIC, "arcaneguilds:armor_heart_kreuz", "arcaneguilds:heart_kreuz_cross_cut",
+                "arcaneguilds:weapon_knight_halberd", "arcaneguilds:knight_halberd_cleave", "arcaneguilds:armor_seduction");
+    }
+
+    @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
+    public static void gunsCommonAndUncommonItems(GameTestHelper h) {
+        itemsCarryEverySpell(h, School.GUNS_MAGIC, "arcaneguilds:gun_iron_pistol", "arcaneguilds:homing_shot",
+                "arcaneguilds:gun_brass_revolver", "arcaneguilds:tornado_shot", "arcaneguilds:gun_spark_revolver");
+    }
+
+    /** Holder items: every spell sits on an item, so empty hands hold no bar and the bar changes with the item in hand. */
+    private static void itemsCarryEverySpell(GameTestHelper h, School school, String first, String firstSpell,
+                                             String second, String secondSpell, String found) {
         var p = mage(h, school, 63, 0);
         var d = PlayerStore.INSTANCE.magic(p);
-        String starter1 = Casting.slotDef(p, d, 1).id();
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, commonId), "Grant Common " + commonId);
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, uncommonId), "Grant Uncommon " + uncommonId);
-
-        // Before drawing: normal bar stays, item spells are not on the bar.
-        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(starter1), "Normal bar before G");
-        h.assertFalse(Casting.slotDef(p, d, 2).id().equals(commonSpell), "Item spell stays off normal bar");
-        var t1 = spawnTarget(h, p);
-        float casterHp = p.getHealth();
-
-        // G draws Common item (1 own spell).
-        Casting.input(p, "item");
-        h.assertTrue(Casting.drawnItem(p).equals(commonId), "Drew Common " + commonId);
-        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(commonSpell), "Common spell in slot 1");
-        h.assertTrue(Casting.slotDef(p, d, 2).id().equals(starter1), "Common item has 1 own spell then normal");
-        float hp1 = t1.getHealth();
+        h.assertTrue(d.collection().arsenal().equals(java.util.List.of(first, second)), "A new mage starts with two items");
+        h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, found), "Grant " + found);
+        h.assertTrue(Casting.slotDef(p, d, 1) == null, "Empty hands cast nothing");
+        var target = spawnTarget(h, p);
+        float hp = target.getHealth();
         Casting.input(p, "start1");
-
-        h.runAfterDelay(castWait(commonSpell), () -> {
-            h.assertTrue(t1.getHealth() < hp1, commonSpell + " hit target");
-            h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt after " + commonSpell);
-            t1.discard();
-            // G cycles to Uncommon item (2 own spells).
+        h.assertTrue(Casting.drawnItem(p).equals(first), "The cast key draws the first item");
+        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(firstSpell), "Its first spell is on slot 1");
+        Casting.input(p, "start1");
+        h.runAfterDelay(castWait(firstSpell), () -> {
+            h.assertTrue(target.getHealth() < hp, firstSpell + " hit");
             Casting.input(p, "item");
-            h.assertTrue(Casting.drawnItem(p).equals(uncommonId), "Cycled to Uncommon " + uncommonId);
-            h.assertTrue(Casting.slotDef(p, d, 1).id().equals(uncommonSpell1), "Uncommon spell 1 in slot 1");
-            h.assertTrue(Casting.slotDef(p, d, 2).id().equals(uncommonSpell2), "Uncommon spell 2 in slot 2");
-            var t2 = spawnTarget(h, p);
-            float hp2 = t2.getHealth();
-            Casting.input(p, "start1");
-
-            h.runAfterDelay(castWait(uncommonSpell1), () -> {
-                h.assertTrue(t2.getHealth() < hp2, uncommonSpell1 + " hit target");
-                h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt after " + uncommonSpell1);
-                // G again puts items away and restores the normal bar.
+            h.assertTrue(Casting.drawnItem(p).equals(second), "Next item");
+            h.assertTrue(Casting.slotDef(p, d, 1).id().equals(secondSpell), "The bar changes with the item");
+            h.runAfterDelay(20, () -> {
                 Casting.input(p, "item");
-                h.assertTrue(Casting.drawnItem(p).isEmpty(), "Sheathed item");
-                h.assertTrue(Casting.slotDef(p, d, 1).id().equals(starter1), "Returned to normal bar");
+                h.assertTrue(Casting.drawnItem(p).equals(found), "The new item was carried along");
                 Casting.clear(p);
                 h.succeed();
             });
@@ -104,31 +96,15 @@ public class Step310Tests {
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
-    public static void requipCommonAndUncommonItems(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.SWORD_MAGIC,
-                "arcaneguilds:armor_heart_kreuz", "arcaneguilds:heart_kreuz_cross_cut",
-                "arcaneguilds:armor_seduction", "arcaneguilds:seduction_sonic_slash", "arcaneguilds:seduction_swift_step");
-    }
-
-    @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
-    public static void gunsCommonAndUncommonItems(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.GUNS_MAGIC,
-                "arcaneguilds:gun_iron_pistol", "arcaneguilds:iron_pistol_snap_shot",
-                "arcaneguilds:gun_spark_revolver", "arcaneguilds:spark_revolver_spark_shot", "arcaneguilds:spark_revolver_static_burst");
-    }
-
-    @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void cardsCommonAndUncommonItems(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.CARD_MAGIC,
-                "arcaneguilds:card_ember", "arcaneguilds:card_ember_flick",
-                "arcaneguilds:card_cinder", "arcaneguilds:card_cinder_burst", "arcaneguilds:card_flare_deal");
+        itemsCarryEverySpell(h, School.CARD_MAGIC, "arcaneguilds:card_ember", "arcaneguilds:explosion_cards",
+                "arcaneguilds:card_spark", "arcaneguilds:thunderbolts_fate", "arcaneguilds:card_cinder");
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void celestialCommonAndUncommonKeys(GameTestHelper h) {
-        verifyCommonAndUncommonItem(h, School.CELESTIAL_SPIRIT,
-                "arcaneguilds:key_lepus", "arcaneguilds:lepus_swift_hop",
-                "arcaneguilds:key_orion", "arcaneguilds:orion_belt_volley", "arcaneguilds:orion_hunters_spear");
+        itemsCarryEverySpell(h, School.CELESTIAL_SPIRIT, "arcaneguilds:key_taurus", "arcaneguilds:open_gate_taurus",
+                "arcaneguilds:key_canis_minor", "arcaneguilds:plue_cheer", "arcaneguilds:key_orion");
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 260)

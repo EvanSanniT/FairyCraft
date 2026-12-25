@@ -19,7 +19,8 @@
     "width": 0.6,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_weighted_draw",
@@ -31,8 +32,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
-  ],
   "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
 }

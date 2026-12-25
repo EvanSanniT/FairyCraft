@@ -20,9 +20,11 @@
     "duration_ticks": 34,
     "fx_height": 7.0,
     "step412": true,
-    "ladder_rank": "A",
     "scroll_quest": "job_board/band_75_high_hunt",
-    "technique": "split"
+    "technique": "split",
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "seal": "edolas_staves",
@@ -34,5 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
 }

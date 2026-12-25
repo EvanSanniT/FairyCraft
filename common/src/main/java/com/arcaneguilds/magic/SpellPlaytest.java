@@ -97,6 +97,13 @@ public final class SpellPlaytest {
     }
 
     public static void equipFocus(ServerPlayer mage, MoveDef move) {
+        var catalog = MagicKits.active();
+        var data = Casting.state(mage);
+        var owner = HolderItems.linked(catalog, data) ? ItemKits.owner(catalog, move) : null;
+        if (owner != null) {
+            holdItem(mage, data, owner, move);
+            return;
+        }
         var inventory = mage.getInventory();
         for (String path : move.focusPaths()) {
             var item = ModRegistry.FOCI.get(path);
@@ -109,6 +116,17 @@ public final class SpellPlaytest {
                 return;
             }
         }
+    }
+
+    /** Puts {@code move} first on the bar of the item it lives on, and that item in hand. */
+    private static void holdItem(ServerPlayer mage, MagicData data, ArsenalEntry item, MoveDef move) {
+        var shelf = new java.util.ArrayList<>(data.collection().arsenal());
+        if (!shelf.contains(item.id())) shelf.add(item.id());
+        data.setCollection(data.collection().withArsenal(shelf));
+        var learned = new java.util.ArrayList<>(data.loadout().learned());
+        if (!learned.contains(move.id())) learned.add(move.id());
+        data.setLoadout(data.loadout().withLearned(learned).withFormSlots(item.id(), java.util.List.of(move.id())));
+        if (!item.id().equals(Casting.drawnItem(mage))) Casting.draw(mage, item.id());
     }
 
     public static int observeTicks(MoveDef move) {

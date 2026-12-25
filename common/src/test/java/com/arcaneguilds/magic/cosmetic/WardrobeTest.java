@@ -33,9 +33,9 @@ class WardrobeTest {
                 assertNotNull(WardrobeTest.class.getResource(entRes), "missing entity texture: " + entRes);
             }
         }
-        assertEquals(7, Wardrobe.byCategory(Wardrobe.Category.MARK_SPOT).size());
+        assertEquals(17, Wardrobe.byCategory(Wardrobe.Category.MARK_SPOT).size());
         assertEquals(4, Wardrobe.byCategory(Wardrobe.Category.MARK_MOTIF).size());
-        assertEquals(8, Wardrobe.byCategory(Wardrobe.Category.MARK_COLOUR).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.MARK_COLOUR).size());
         assertEquals(16, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
         assertEquals(14, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
         assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());

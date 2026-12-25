@@ -21,7 +21,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "fortify"
+    "technique": "fortify",
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_twin_spool_guard",
@@ -33,8 +34,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_seith_magic_carved_soul_spools"
-  ],
   "form": "arcaneguilds:gear_seith_magic_carved_soul_spools"
 }

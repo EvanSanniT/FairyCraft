@@ -1,0 +1,379 @@
+package com.arcaneguilds.magic.client;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.magic.cosmetic.GuildMark;
+import com.arcaneguilds.magic.cosmetic.Wardrobe;
+import com.arcaneguilds.magic.cosmetic.Wardrobe.Category;
+import com.arcaneguilds.magic.cosmetic.Wardrobe.Entry;
+import com.arcaneguilds.magic.cosmetic.Wardrobe.Part;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * The My Look page of the player menu (Evan, Dec 24: putting on cosmetics was "too complicated"). Your character on
+ * the left, turned by dragging, and pictures on the right: one click wears a thing, a second click takes it off.
+ * Every part has a Show/Hide switch that keeps what you picked, and one button hides or shows everything.
+ */
+final class LookTab {
+    private LookTab() {}
+
+    interface ClickSink {
+        void add(int x, int y, int w, int h, Runnable action);
+    }
+
+    private static final int INK = PlayerMenuScreen.INK, MUTED = PlayerMenuScreen.MUTED, FRAME = PlayerMenuScreen.FRAME,
+            STRIP = PlayerMenuScreen.STRIP, ROW = PlayerMenuScreen.ROW, SHEET = PlayerMenuScreen.SHEET,
+            HOVER = 0xffffebbc, WORN = 0xfffce4ac, LOCKED = 0xffd7c6a4, ON = 0xffb8d8a8, OFF = 0xffd9b3a0;
+
+    enum Section {
+        MARK("Mark", Part.MARK),
+        CAPES("Capes", Part.CAPE),
+        OUTFITS("Outfits", Part.OUTFIT),
+        ACCESSORIES("Extras", Part.ACCESSORY),
+        ARMOUR("Armour", Part.ARMOUR),
+        AURAS("Auras", null);
+
+        final String label;
+        final Part part;
+
+        Section(String label, Part part) {
+            this.label = label;
+            this.part = part;
+        }
+    }
+
+    static Section section = Section.MARK;
+    static int scroll, maxScroll;
+    /** How far the character has been turned, in degrees. */
+    static float turn = -30;
+    private static int modelX0, modelY0, modelX1, modelY1;
+
+    // What one frame of drawing needs.
+    private static GuiGraphics g;
+    private static Font font;
+    private static ClickSink clicks;
+    private static int mx, my, accent, clipTop, clipBottom;
+    private static Component tip;
+
+    /** Turns the character so that this place on the body can be seen. */
+    static void face(String spot) {
+        turn = facing(spot);
+    }
+
+    static float facing(String spot) {
+        var side = GuildMark.face(spot);
+        return side == GuildMark.Face.RIGHT ? -70 : side == GuildMark.Face.LEFT ? 70 : side == GuildMark.Face.BACK ? 170 : -15;
+    }
+
+    static boolean overModel(double x, double y) {
+        return x >= modelX0 && x < modelX1 && y >= modelY0 && y < modelY1;
+    }
+
+    static Component draw(GuiGraphics graphics, Font f, int x0, int top, int x1, int bottom, int mouseX, int mouseY,
+                          int accentColour, int prestige, Runnable openDrawing, ClickSink sink) {
+        g = graphics;
+        font = f;
+        clicks = sink;
+        mx = mouseX;
+        my = mouseY;
+        accent = accentColour;
+        tip = null;
+        clipTop = Integer.MIN_VALUE;
+        clipBottom = Integer.MAX_VALUE;
+
+        // Left: the character, and one button for everything.
+        int modelW = Math.clamp((x1 - x0) / 4, 64, 112);
+        modelX0 = x0;
+        modelY0 = top;
+        modelX1 = x0 + modelW;
+        modelY1 = bottom - 19;
+        g.fill(modelX0, modelY0, modelX1, modelY1, FRAME);
+        g.fill(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 1, SHEET);
+        character(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, WardrobeClient.localLook());
+        centred("Drag to turn", modelX0, modelX1, modelY1 - 11, MUTED);
+        boolean none = WardrobeClient.allHidden();
+        button(x0, bottom - 16, modelW, 16, none ? "Show all" : "Hide all", none ? OFF : ROW,
+                none ? "Show everything you picked again." : "Hide every part of your look. Your picks are kept.",
+                () -> ClientPayloads.intent("look_hide", "all"));
+
+        // Right: the parts, as tabs.
+        int left = x0 + modelW + 6, room = x1 - left;
+        g.fill(left - 2, top, x1, bottom, FRAME);
+        g.fill(left - 1, top + 1, x1 - 1, bottom - 1, SHEET);
+        left += 4;
+        room -= 10;
+        int[] widths = MenuLayout.tabWidths(room, Section.values().length);
+        int bx = left;
+        for (Section s : Section.values()) {
+            button(bx, top + 4, widths[s.ordinal()] - 2, 15, s.label, s == section ? 0xffe0b96d : ROW, null, () -> {
+                section = s;
+                scroll = 0;
+                if (s == Section.MARK) face(WardrobeClient.picks().markSpot());
+                else turn = s == Section.CAPES ? 150 : -25;
+            });
+            if (s == section) g.fill(bx + 1, top + 17, bx + widths[s.ordinal()] - 3, top + 18, accent);
+            bx += widths[s.ordinal()];
+        }
+
+        int y = top + 23;
+        g.drawString(font, MenuLayout.fit(hint(), room - 62, font::width), left, y + 3, MUTED, false);
+        if (section.part != null) {
+            boolean shown = section == Section.ARMOUR ? WardrobeClient.armourShowing() : !WardrobeClient.hides(section.part);
+            button(left + room - 56, y, 54, 13, shown ? "Shown" : "Hidden", shown ? ON : OFF,
+                    shown ? "Click to hide it. Your pick is kept." : "Click to show it again.",
+                    () -> ClientPayloads.intent("look_hide", section.part.name().toLowerCase(java.util.Locale.ROOT)));
+        }
+
+        clipTop = y + 16;
+        clipBottom = bottom - 3;
+        g.enableScissor(left - 2, clipTop, x1 - 2, clipBottom);
+        int start = clipTop - scroll, end;
+        var picks = WardrobeClient.picks();
+        end = switch (section) {
+            case MARK -> mark(left, start, room, picks, openDrawing);
+            case CAPES -> cards(left, start, room, Category.CAPE, picks.cape(), prestige);
+            case OUTFITS -> cards(left, start, room, Category.OUTFIT, picks.outfit(), prestige);
+            case ACCESSORIES -> cards(left, start, room, Category.ACCESSORY, picks.accessory(), prestige);
+            case ARMOUR -> armour(left, start, room);
+            case AURAS -> {
+                int next = heading(left, start, "Power-up aura");
+                next = cards(left, next, room, Category.AURA_COLOUR, picks.auraColour(), prestige);
+                next = heading(left, next + 2, "Spell tint");
+                yield cards(left, next, room, Category.SPELL_TINT, picks.spellTint(), prestige);
+            }
+        };
+        g.disableScissor();
+        maxScroll = Math.max(0, end + scroll - clipBottom);
+        scroll = Math.clamp(scroll, 0, maxScroll);
+        if (maxScroll > 0) {
+            int track = clipBottom - clipTop, bar = Math.max(12, track * track / (track + maxScroll));
+            int by = clipTop + (track - bar) * scroll / maxScroll;
+            g.fill(x1 - 4, clipTop, x1 - 2, clipBottom, STRIP);
+            g.fill(x1 - 4, by, x1 - 2, by + bar, FRAME);
+        }
+        return tip;
+    }
+
+    private static String hint() {
+        return switch (section) {
+            case MARK -> WardrobeClient.guild().isEmpty() ? "Join a guild to wear its mark." : WardrobeClient.guild();
+            case ARMOUR -> "What others see you wear.";
+            default -> "Click to wear, click again to take off.";
+        };
+    }
+
+    // ---------------------------------------------------------------- the pages
+
+    private static int mark(int left, int y, int room, Wardrobe.Look picks, Runnable openDrawing) {
+        y = heading(left, y, "Our mark");
+        int ink = Wardrobe.resolveMarkColour(picks);
+        box(left, y, 38, 38, pale(ink) ? 0xff614732 : SHEET, false);
+        icon(GuildMarkArt.of(picks).texture(), left + 3, y + 3, 32, 32, ink);
+        if (WardrobeClient.leader()) {
+            boolean blocked = WardrobeClient.markBlocked();
+            button(left + 45, y + 11, Math.min(120, room - 47), 16, blocked ? "Mark blocked" : "Change our mark", blocked ? LOCKED : ON,
+                    blocked ? "Staff took your guild's mark away. Ask them before making a new one."
+                            : "You lead the guild, so you pick or draw the mark that every member wears.",
+                    blocked ? () -> {} : openDrawing);
+        } else g.drawString(font, MenuLayout.fit(WardrobeClient.guild().isEmpty() ? "You wear it once you join a guild." : "Your guild's leader picks it.",
+                room - 47, font::width), left + 45, y + 15, MUTED, false);
+        y = heading(left, y + 42, "Where it goes");
+        int cols = Math.max(1, room / 31), i = 0;
+        for (Entry e : Wardrobe.byCategory(Category.MARK_SPOT)) {
+            if (e.id().equals("hidden")) continue;
+            tile(left + i % cols * 31, y + i / cols * 31, e, e.id().equals(picks.markSpot()), ArcaneGuilds.id(e.iconTexture()), 24,
+                    -1, () -> {
+                        WardrobeClient.equip(e.id());
+                        face(e.id());
+                    });
+            i++;
+        }
+        y = heading(left, y + (i + cols - 1) / cols * 31 + 1, "Size and place");
+        String[] sizes = {"S", "M", "L"};
+        for (int s = 0; s < 3; s++) {
+            int size = s;
+            button(left + s * 21, y, 19, 16, sizes[s], picks.markSize() == s ? 0xffe0b96d : ROW, null,
+                    () -> place(size, picks.markDx(), picks.markDy()));
+        }
+        String[] arrows = {"\u2190", "\u2192", "\u2191", "\u2193"};
+        int[][] by = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int a = 0; a < 4; a++) {
+            int dx = picks.markDx() + by[a][0], dy = picks.markDy() + by[a][1];
+            button(left + 72 + a * 21, y, 19, 16, arrows[a], ROW, "Move the mark a little, as someone looking at you sees it.",
+                    () -> place(picks.markSize(), dx, dy));
+        }
+        button(left + 162, y, 50, 16, "Middle", ROW, "Put the mark back in the middle of its place.",
+                () -> place(picks.markSize(), 0, 0));
+        y = heading(left, y + 20, "Ink");
+        i = 0;
+        for (Entry e : Wardrobe.byCategory(Category.MARK_COLOUR)) {
+            tile(left + i % cols * 31, y + i / cols * 31, e, e.id().equals(picks.markColour()), ArcaneGuilds.id(e.iconTexture()), 24,
+                    e.id().equals("mark_guild") && picks.guildColourArgb() != 0 ? picks.guildColourArgb() : -1,
+                    () -> WardrobeClient.equip(e.id()));
+            i++;
+        }
+        return y + (i + cols - 1) / cols * 31 + 2;
+    }
+
+    private static void place(int size, int dx, int dy) {
+        ClientPayloads.intent("mark_place", size + "," + GuildMark.clampNudge(dx) + "," + GuildMark.clampNudge(dy));
+    }
+
+    /** Pictures with names, two or three in a row. */
+    private static int cards(int left, int y, int room, Category category, String worn, int prestige) {
+        List<Entry> entries = Wardrobe.byCategory(category);
+        int cols = Math.max(1, room / 108), w = room / cols;
+        for (int i = 0; i < entries.size(); i++) {
+            Entry e = entries.get(i);
+            int cx = left + i % cols * w, cy = y + i / cols * 31;
+            boolean locked = !WardrobeClient.hasUnlocked(e.id()) || prestige < e.minPrestige();
+            boolean on = e.id().equals(worn), hover = hover(cx, cy, w - 3, 28);
+            box(cx, cy, w - 3, 28, on ? WORN : locked ? LOCKED : hover ? HOVER : ROW, on);
+            icon(ArcaneGuilds.id(e.iconTexture()), cx + 3, cy + 2, 24, 24, locked ? 0x70FFFFFF : -1);
+            var lines = MenuLayout.wrap(name(e), w - 34, font::width);
+            int shown = Math.min(2, lines.size());
+            for (int l = 0; l < shown; l++)
+                g.drawString(font, MenuLayout.fit(l == 0 ? lines.get(0) : String.join(" ", lines.subList(1, lines.size())),
+                                w - 34, font::width), cx + 30,
+                        cy + (shown == 1 ? 10 : 5 + l * 10), locked ? MUTED : INK, false);
+            if (hover) tip = tooltip(e, locked, on);
+            if (!locked) click(cx, cy, w - 3, 28, () -> WardrobeClient.equip(e.id()));
+        }
+        return y + (entries.size() + cols - 1) / cols * 31;
+    }
+
+    private static int armour(int left, int y, int room) {
+        var state = ClientPayloads.state.getCompound("armour");
+        var player = Minecraft.getInstance().player;
+        for (Slot slot : Slot.values()) {
+            var seen = player == null ? net.minecraft.world.item.ItemStack.EMPTY : GearLook.look(player.getId(), slot);
+            boolean worn = !state.getCompound(slot.id()).getString("equipped").isEmpty();
+            boolean shown = state.getCompound(slot.id()).getBoolean("shown");
+            box(left, y, room - 3, 24, ROW, false);
+            if (!seen.isEmpty()) g.renderItem(seen, left + 4, y + 4);
+            String text = Component.translatable("gear.arcaneguilds.slot." + slot.id()).getString() + ": "
+                    + (seen.isEmpty() ? "nothing on show" : seen.getHoverName().getString());
+            g.drawString(font, MenuLayout.fit(text, room - 100, font::width), left + 26, y + 8, INK, false);
+            if (worn) button(left + room - 70, y + 4, 62, 16, shown ? "Shown" : "Hidden", shown ? ON : OFF,
+                    "Whether your FairyCraft armour shows here. A cosmetic piece goes over it.",
+                    () -> ClientPayloads.intent("gear_show", slot.id()));
+            y += 27;
+        }
+        for (String line : MenuLayout.wrap("To look like you wear another piece, put it in the gold slots next to your "
+                + "inventory (E). It changes nothing about how strong you are.", room - 6, font::width)) {
+            g.drawString(font, line, left, y + 3, MUTED, false);
+            y += 10;
+        }
+        return y + 6;
+    }
+
+    // ---------------------------------------------------------------- pieces
+
+    static String name(Entry e) {
+        return Component.translatableWithFallback(e.translationKey(), e.title()).getString();
+    }
+
+    private static Component tooltip(Entry e, boolean locked, boolean on) {
+        String effect = Component.translatableWithFallback(e.translationKey() + ".effect", "").getString();
+        String hint = Component.translatableWithFallback(e.hintKey(), e.sourceHint()).getString();
+        boolean free = e.id().endsWith("_default") || e.id().equals("tint_natural");
+        return Component.literal(name(e) + "\n" + (effect.isEmpty() ? "" : effect + "\n")
+                + (locked ? "Locked. How to get it: " + hint : free ? hint : on ? "Click to take it off." : "Click to wear it."));
+    }
+
+    private static int heading(int left, int y, String text) {
+        g.drawString(font, text, left, y + 1, INK, false);
+        return y + 12;
+    }
+
+    private static void tile(int x, int y, Entry e, boolean on, ResourceLocation icon, int size, int colour, Runnable action) {
+        boolean hover = hover(x, y, 28, 28);
+        box(x, y, 28, 28, on ? WORN : hover ? HOVER : ROW, on);
+        icon(icon, x + 2, y + 2, 24, size, colour);
+        if (hover) tip = Component.literal(name(e) + "\n" + Component.translatable(e.hintKey()).getString());
+        click(x, y, 28, 28, action);
+    }
+
+    private static void box(int x, int y, int w, int h, int fill, boolean on) {
+        g.fill(x, y, x + w, y + h, on ? accent : FRAME);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, on ? accent : fill);
+        g.fill(x + (on ? 2 : 1), y + (on ? 2 : 1), x + w - (on ? 2 : 1), y + h - (on ? 2 : 1), fill);
+    }
+
+    private static void icon(ResourceLocation id, int x, int y, int drawn, int size, int argb) {
+        icon(g, id, x, y, drawn, size, argb);
+    }
+
+    /** Whether an ink is too light to see on the parchment, so its picture needs a dark sheet. */
+    static boolean pale(int argb) {
+        return (argb >> 16 & 255) * 3 + (argb >> 8 & 255) * 6 + (argb & 255) > 1650;
+    }
+
+    static void icon(GuiGraphics g, ResourceLocation id, int x, int y, int drawn, int size, int argb) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        g.setColor((argb >> 16 & 255) / 255f, (argb >> 8 & 255) / 255f, (argb & 255) / 255f, (argb >>> 24) / 255f);
+        g.blit(id, x, y, drawn, drawn, 0, 0, size, size, size, size);
+        g.setColor(1, 1, 1, 1);
+    }
+
+    private static void button(int x, int y, int w, int h, String label, int fill, String about, Runnable action) {
+        boolean hover = hover(x, y, w, h);
+        g.fill(x, y, x + w, y + h, FRAME);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, hover ? HOVER : fill);
+        String text = MenuLayout.fit(label, w - 4, font::width);
+        g.drawString(font, text, x + (w - font.width(text) + 1) / 2, y + (h - 8) / 2 + (h % 2), INK, false);
+        if (hover && about != null) tip = Component.literal(about);
+        click(x, y, w, h, action);
+    }
+
+    private static void centred(String text, int x0, int x1, int y, int colour) {
+        String fitted = MenuLayout.fit(text, x1 - x0 - 6, font::width);
+        g.drawString(font, fitted, (x0 + x1 - font.width(fitted)) / 2, y, colour, false);
+    }
+
+    private static boolean hover(int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= Math.max(y, clipTop) && my < Math.min(y + h, clipBottom);
+    }
+
+    private static void click(int x, int y, int w, int h, Runnable action) {
+        int y0 = Math.max(y, clipTop), y1 = Math.min(y + h, clipBottom);
+        if (y1 > y0) clicks.add(x, y0, w, y1 - y0, action);
+    }
+
+    /** The player standing still, turned by {@code turn} degrees, wearing {@code look}. */
+    static void character(GuiGraphics g, int x0, int y0, int x1, int y1, float turn, Wardrobe.Look look) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null) return;
+        float body = p.yBodyRot, bodyO = p.yBodyRotO, yaw = p.getYRot(), pitch = p.getXRot(), pitchO = p.xRotO, head = p.yHeadRot, headO = p.yHeadRotO;
+        float facing = 180 + turn;
+        p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = facing;
+        p.setYRot(facing);
+        p.setXRot(0);
+        p.xRotO = 0;
+        float scale = Math.min((y1 - y0) / 2.35f, (x1 - x0) / 1.25f);
+        g.enableScissor(x0, y0, x1, y1);
+        PlayerFormLayer.preview(look, () -> InventoryScreen.renderEntityInInventory(g, (x0 + x1) / 2f, (y0 + y1) / 2f, scale,
+                new Vector3f(0, p.getBbHeight() / 2 + .06f, 0), new Quaternionf().rotateZ((float) Math.PI).rotateX(.09f), null, p));
+        g.disableScissor();
+        p.yBodyRot = body;
+        p.yBodyRotO = bodyO;
+        p.setYRot(yaw);
+        p.setXRot(pitch);
+        p.xRotO = pitchO;
+        p.yHeadRot = head;
+        p.yHeadRotO = headO;
+    }
+
+    private static void character(int x0, int y0, int x1, int y1, float turn, Wardrobe.Look look) {
+        character(g, x0, y0, x1, y1, turn, look);
+    }
+}

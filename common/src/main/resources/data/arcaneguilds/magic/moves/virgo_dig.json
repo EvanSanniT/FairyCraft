@@ -21,7 +21,8 @@
     "duration_ticks": 24,
     "vertical_push": 0.6,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:virgo_dig",

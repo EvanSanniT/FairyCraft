@@ -45,9 +45,9 @@ class MagicPersistenceTest {
                 !d.hasChosen() && d.jewel() == 319 && d.hasCompletedDefense() && d.level() == 1,
                 "Legacy migration");
         assertTrue(
-                d.bind(School.GUNS_MAGIC, 0) && d.pending == 3 && !d.bind(School.FIRE, 0),
+                d.bind(School.CARD_MAGIC, 0) && d.pending == School.CARD_MAGIC.foci().size() && !d.bind(School.FIRE, 0),
                 "Atomic enrollment");
-        d.pending = 2;
+        int pending = d.pending;
         var tornado = MagicKits.def("arcaneguilds:tornado_shot");
         d.commit(tornado, 1000);
         d.study();
@@ -59,7 +59,7 @@ class MagicPersistenceTest {
                         .getOrThrow();
         assertTrue(
                 copy.school == d.school
-                        && copy.pending == 2
+                        && copy.pending == pending
                         && copy.mana() == copy.maxMana() - tornado.cost()
                         && copy.ready == 1000 + tornado.scaledCooldown()
                         && copy.jewel() == 319,
@@ -255,10 +255,7 @@ class MagicPersistenceTest {
                 "Closed roster");
         assertTrue(School.find("arcaneguilds:dynamic_ice_make") == School.ICE_MAKE, "Old Dynamic Ice-Make saves load as Ice-Make");
         assertTrue(
-                catalog.move("arcaneguilds:open_gate_leo").inventoryFocus()
-                        && catalog.move("arcaneguilds:open_gate_aquarius").inventoryFocus()
-                        && !catalog.move("arcaneguilds:line_formation").inventoryFocus()
-                        && School.CELESTIAL_SPIRIT.foci().size() == 2,
-                "Celestial Spirit uses both keys from inventory");
+                !catalog.move("arcaneguilds:open_gate_leo").inventoryFocus() && School.CELESTIAL_SPIRIT.foci().isEmpty(),
+                "Holder items: a key on the shelf opens its gate, no key item is needed");
     }
 }

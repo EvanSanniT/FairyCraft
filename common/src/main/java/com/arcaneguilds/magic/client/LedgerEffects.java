@@ -12,6 +12,7 @@ import com.arcaneguilds.magic.client.fx.KitShapes;
 import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.Materials.Material;
 import com.arcaneguilds.magic.client.fx.MeshFx;
+import com.arcaneguilds.magic.client.fx.Swell;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
@@ -263,6 +264,8 @@ public final class LedgerEffects {
         EXCEED_CARRIES.clear();
         BENCH_EXCEEDS.clear();
         PlayerFormLayer.clearExceedPoses();
+        TakeOverWorn.clear();
+        CastWorn.clear();
         TravelFx.clear();
     }
 
@@ -388,6 +391,12 @@ public final class LedgerEffects {
         tracks.removeIf(t -> t.owner == owner && t.phase.equals("form")
                 && com.arcaneguilds.magic.FormSlots.isFullForm(t.move)
                 && !t.move.id().equals(active));
+    }
+
+    /** The aura this mage holds up right now, or null. */
+    static MoveDef aura(int owner) {
+        for (var t : tracks) if (t.owner == owner && t.phase.equals("aura")) return t.move;
+        return null;
     }
 
     static boolean hasForm(int owner, String moveId) {
@@ -578,6 +587,8 @@ public final class LedgerEffects {
             MagicFx.release(m, owner, t.stamp, a, b.subtract(a));
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
+            TakeOverWorn.cast(owner, m, level.getGameTime());
+            CastWorn.cast(owner, m, level.getGameTime() - aged);
         }
         if (phase.equals("tell")) {
             SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
@@ -586,7 +597,11 @@ public final class LedgerEffects {
         if (phase.equals("guard") || phase.equals("form") || phase.equals("aura")) {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
-            if (phase.equals("guard") || phase.equals("aura")) guardHits.remove(owner);
+            if (phase.equals("guard") || phase.equals("aura")) {
+                guardHits.remove(owner);
+                TakeOverWorn.cast(owner, m, level.getGameTime());
+                CastWorn.cast(owner, m, level.getGameTime() - aged);
+            }
         }
         if (phase.equals("strike") && "arcaneguilds:soul_extinctor".equals(preset)) ImpactFx.dome(m, b, aged);
         if (tracks.size() >= 256) tracks.remove(0);
@@ -851,7 +866,7 @@ public final class LedgerEffects {
                 MeshFx.glow(STRUGGLE_SPHERE, STRUGGLE_POSE, Materials.argb(.8f, rgb), canvas.glow());
                 set(N, flat);
                 set(UPV, new Vec3(0, 1, 0));
-                Seals.draw(MagicFx.school(t.move), hand.x, hand.y, hand.z, N, UPV, HAND_SEAL * .45, age,
+                Seals.draw(MagicFx.seal(t.move), hand.x, hand.y, hand.z, N, UPV, HAND_SEAL * .45, age, 0,
                         Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
                 continue;
             }
@@ -886,7 +901,7 @@ public final class LedgerEffects {
                             .add(aim.scale(0.65)).subtract(camera);
                     set(N, aim);
                     set(UPV, new Vec3(0, 1, 0));
-                    Seals.draw(MagicFx.school(t.move), hPos.x, hPos.y, hPos.z, N, UPV, HAND_SEAL * 1.15, age + 5,
+                    Seals.draw(MagicFx.seal(t.move), hPos.x, hPos.y, hPos.z, N, UPV, HAND_SEAL * 1.15, age + 5, 0,
                             Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
                 }
                 continue;
@@ -980,6 +995,7 @@ public final class LedgerEffects {
                     frame(basis(canvas, feet.subtract(camera), Vec3.directionFromRotation(0, yaw), t.move), 0, 0, 0), look,
                     level.getGameTime() - t.start + partial, moving, partialForm(look), low());
         }
+        SlayerLimbs.render(canvas, partial, low());
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
@@ -1040,14 +1056,14 @@ public final class LedgerEffects {
     }
 
     private static void drawSeals(FxCanvas canvas, Track t, Entity owner, Vec3 hand, Vec3 dir, Vec3 camera, double age) {
-        SchoolFx school = MagicFx.school(t.move);
+        int seal = MagicFx.seal(t.move);
         Seals.Mode mode = t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST;
         Vec3 aim = dir.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : dir.normalize();
         if (!ownFirstPerson(owner)) {
             Vec3 c = hand.add(aim.scale(0.15)).subtract(camera);
             set(N, aim);
             set(UPV, new Vec3(0, 1, 0));
-            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
+            Seals.draw(seal, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
                     canvas.seal(), canvas.sealGlow());
         }
         var preset = FxPresets.get(t.move);
@@ -1056,7 +1072,7 @@ public final class LedgerEffects {
         Vec3 g = ground.add(0, .04, 0).subtract(camera);
         set(N, new Vec3(0, 1, 0));
         set(UPV, new Vec3(aim.x, 0, aim.z).lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize());
-        Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
+        Seals.draw(seal, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
                 canvas.seal(), canvas.sealGlow());
     }
 
@@ -1080,12 +1096,12 @@ public final class LedgerEffects {
             set(N, new Vec3(0, 0, 1));
             set(UPV, new Vec3(0, 1, 0));
             Vec3 c = eye.add(0, -.18, .85).subtract(camera);
-            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
+            Seals.draw(MagicFx.seal(move), c.x, c.y, c.z, N, UPV, HAND_SEAL, elapsed, 0, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             if (preset.groundSeal || preset.targetGroundSeal) {
                 Vec3 g = (preset.targetGroundSeal ? feet.add(0, 0, 3) : feet).add(0, .04, 0).subtract(camera);
                 set(N, new Vec3(0, 1, 0));
                 set(UPV, new Vec3(0, 0, 1));
-                Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
+                Seals.draw(MagicFx.seal(move), g.x, g.y, g.z, N, UPV, GROUND_SEAL, elapsed, 0, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         }
         double range = preset.benchRange > 0 ? preset.benchRange : move.range();
@@ -1142,7 +1158,12 @@ public final class LedgerEffects {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
             if (preset.bench == null) return;
         }
-        if (!tell && preset.bench != null && preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2)) return;
+        if (!tell && preset.bench != null) {
+            boolean big = swell(basis(canvas, (area(move) ? feet.add(0, 0, Math.min(7, move.range())) : eye).subtract(camera), forward, move), move, elapsed / (double) Math.max(1, duration), false);
+            boolean drawn = preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2);
+            if (big) Swell.end();
+            if (drawn) return;
+        }
         if (preset.targetGroundSeal) origin = feet.add(0, .04, 3);
         if (!tell && "arcaneguilds:blumenblatt".equals(preset.id)) {
             origin = eye.add(0, -.45, 3);
@@ -1195,7 +1216,7 @@ public final class LedgerEffects {
                 FP_N[2] = 1;
                 double smoothAge = Math.max(0, now - t.start + partial);
                 int wu = t.phase.equals("tell") ? t.duration : 0;
-                Seals.draw(MagicFx.school(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, smoothAge, wu,
+                Seals.draw(MagicFx.seal(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, smoothAge, wu,
                         t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         if (canvas != null) canvas.end();
@@ -1380,9 +1401,36 @@ public final class LedgerEffects {
         m.quad(m.at(r - e, -h, .01), m.at(r, -h, .01), m.at(r, h, .01), m.at(r - e, h, .01), edge);
     }
 
+    /** Slayer attacks are drawn big (see {@link Swell}); their guards, heals and dodges keep their size. */
+    private static boolean swell(Mesh m, MoveDef move, double u, boolean own) {
+        if (!SlayerLimbs.slayer(move) || move.fx().preset().contains("dodge_")) return false;
+        String type = move.behavior().type();
+        type = type.substring(type.indexOf(':') + 1);
+        if (type.equals("aura") || type.equals("shield") || type.equals("blink")) return false;
+        boolean area = area(move);
+        Vec3 o = m.origin(), f = m.forward();
+        double grow = area ? Swell.AREA : type.equals("cone") ? Swell.CONE : Swell.LINE;
+        Swell.begin(o.x, o.y, o.z, f.x, f.y, f.z, area, grow, u, own);
+        return true;
+    }
+
+    private static boolean own(Track t) {
+        var level = Minecraft.getInstance().level;
+        return level != null && ownFirstPerson(level.getEntity(t.owner));
+    }
+
+    private static boolean area(MoveDef move) {
+        String type = move.behavior().type();
+        return type.endsWith("burst") || type.endsWith(":rain") || type.equals("rain");
+    }
+
     private static void draw(Mesh m, Track t, double u, double len) {
         boolean tell = t.phase.equals("tell");
         double z = tell ? 0 : len * u;
+        if (t.phase.equals("aura") && CastWorn.dresses(t.move.id())) return;    // worn on the body instead
+        if (ConjureFx.draw(m, t, u, len, tell, drawCamera, u * t.duration) && !ConjureFx.also(t.move.id())) return;
+        boolean big = !tell && swell(m, t.move, u, own(t));
         FxPresets.get(t.move).world.draw(m, t, t.move, u, len, tell, low(), z, drawCamera, P1, P2, HR, HU, HF);
+        if (big) Swell.end();
     }
 }

@@ -26,7 +26,10 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_snake",
-    "already_hint": "Already in Animal Soul: Snake. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Snake. Press V to let it go.",
+    "strike": "venom",
+    "swift": 0.1,
+    "night": true
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

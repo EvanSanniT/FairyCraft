@@ -19,7 +19,10 @@
     "knockback": 0.7,
     "type": "arcaneguilds:burst",
     "vertical_push": 0.25,
-    "technique": "douse"
+    "technique": "douse",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:the_prayers_fountain",
@@ -28,9 +31,9 @@
   },
   "element": "water",
   "damage_type": "magic",
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "source": {
     "character": "Cana Alberona",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:card_fountain"
 }

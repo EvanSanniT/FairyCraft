@@ -28,7 +28,7 @@
   },
   "fx": {
     "seal": "fire",
-    "tint": "#FF7A1E",
+    "tint": "#4FA8FF",
     "preset": "arcaneguilds:pool_b_blue_ember_rake"
   },
   "element": "fire",

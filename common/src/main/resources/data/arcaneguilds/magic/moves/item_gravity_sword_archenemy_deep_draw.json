@@ -14,9 +14,6 @@
   "range": 18,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": [
-    "arcaneguilds:gear_gravity_sword_archenemy"
-  ],
   "behavior": {
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
@@ -25,7 +22,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_archenemy_deep_draw",

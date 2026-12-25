@@ -19,7 +19,10 @@
     "speed": 2.6,
     "width": 0.35,
     "stun_ticks": 5,
-    "projectile_blast_radius": 2.2
+    "projectile_blast_radius": 2.2,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:spark_shot",
@@ -28,12 +31,9 @@
   },
   "element": "lightning",
   "damage_type": "magic",
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ],
   "source": {
     "character": "Alzack Connell",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:gun_alzack_revolvers"
 }

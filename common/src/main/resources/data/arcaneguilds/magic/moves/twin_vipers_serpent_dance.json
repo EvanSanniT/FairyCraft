@@ -22,7 +22,8 @@
     "self_effects": "speed:40:2",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.29
+    "damage_reduction": 0.29,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:twin_vipers_serpent_dance",

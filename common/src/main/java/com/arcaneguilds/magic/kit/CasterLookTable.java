@@ -173,21 +173,21 @@ public final class CasterLookTable {
             item_fire_iridescent_firewheel                   wheel      7  1.1    0 0 prism
             item_fire_lantern_flare                          halo       9  1.1    0 0
             item_fire_prismflare                             nova      12  1.1    0 1 prism
-            item_fire_violet_emberfall                       toss       4  1.1    0 0
-            item_fire_violet_furnace                         breath    13  1.0   18 1
+            item_fire_violet_emberfall                       toss       4  1.1    0 0 ember
+            item_fire_violet_furnace                         breath    13  1.0   18 1 ember
             item_fire_wicklash                               chain      9  1.0    0 1
-            orange_fire                                      breath    12  1.0   20 0
-            pool_b_blue_ember_rake                           rake       4  1.1   30 0
+            orange_fire                                      breath    12  1.0   20 0 ember
+            pool_b_blue_ember_rake                           rake       4  1.1   30 0 ember
             pool_b_cinder_crest                              bloom      9  1.2    0 0
             pool_b_crimson_firestorm                         tornado    7  1.3    0 0 crimson
             pool_b_firebreak_guard                           shield     7  1.2    0 0
             pool_b_furnace_punch                             palm       1  1.2    0 0
             pool_b_incandescent_halo                         wheel     10  1.0    0 1
-            pool_b_violet_wake                               comet      3  1.1    0 1
+            pool_b_violet_wake                               comet      3  1.1    0 1 ember
             pool_b_wickline                                  needles    5  1.0    6 0
             rainbow_fire_stink_flame                         cloud     15  1.2    0 1 poison
             searing_brand                                    seal       4  1.1    0 0
-            yellow_fire                                      helix      3  1.1    0 0
+            yellow_fire                                      helix      3  1.1    0 0 ember
             @gravity_sword gloom
             anchor_kata                                      cage       8  1.0    0 0
             bind_kata                                        chain      9  1.0    0 0

@@ -41,6 +41,7 @@ final class ElementFeel {
 
     /** The stuff a spell is made of decides first, then its school. Slayers have their own flames and get none of this. */
     static Feel of(String school, String style) {
+        ownColour = style.equals("ember");
         if (school.endsWith("_slayer")) return Feel.NONE;
         String id = school.substring(school.indexOf(':') + 1);
         if (id.equals("high_speed")) return Feel.SPEED;
@@ -212,6 +213,9 @@ final class ElementFeel {
 
     private static final int[] TONES = new int[5];
 
+    /** Set while a coloured fire (style "ember": violet, blue, yellow) draws: its flames take the spell's colour. */
+    private static boolean ownColour;
+
     /** Deep to foam-white shades of the spell's colour. */
     private static int[] tones(Feel feel, int tint) {
         if (feel == Feel.ICE) {
@@ -220,7 +224,7 @@ final class ElementFeel {
             TONES[2] = 0x9FD8F6;
             TONES[3] = 0xCFF0FF;
             TONES[4] = 0xFFFFFF;
-        } else if (feel == Feel.FIRE) {
+        } else if (feel == Feel.FIRE && !ownColour) {
             TONES[0] = 0xB52A16;
             TONES[1] = 0xE64A1C;
             TONES[2] = 0xFF7F24;

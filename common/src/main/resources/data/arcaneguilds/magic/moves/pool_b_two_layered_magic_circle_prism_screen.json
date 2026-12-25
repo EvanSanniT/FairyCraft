@@ -22,9 +22,11 @@
     "effects": "blindness:80:0",
     "self_effects": "invisibility:80:0",
     "step412": true,
-    "ladder_rank": "A",
     "scroll_quest": "phantom_lord/phantom_lord_master",
-    "technique": "foresight"
+    "technique": "foresight",
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "seal": "edolas_staves",
@@ -36,5 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_fork_staff"
 }

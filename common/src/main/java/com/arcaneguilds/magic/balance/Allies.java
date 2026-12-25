@@ -69,7 +69,7 @@ public final class Allies {
                 out.add(new Draw(e.id(), catalog.move(e.form()), full,
                         full == null ? List.of() : LoadoutRules.formSpells(catalog, full), List.of()));
             } else if (e.id().contains(":key_") && !own.isEmpty()) {
-                var moves = own.stream().sorted(java.util.Comparator.comparing(MoveDef::id)).toList();
+                var moves = own.stream().filter(m -> !m.behavior().flag("mages_own", false)).sorted(java.util.Comparator.comparing(MoveDef::id)).toList();
                 var spirit = new Spirit(e.id(), moves, SpiritCompanions.drain(e.rarity(), e.id()) / 20.0,
                         setup.prestige());
                 spirits.add(new Draw(e.id(), null, null, List.of(), open ? List.of(spirit) : List.of()));

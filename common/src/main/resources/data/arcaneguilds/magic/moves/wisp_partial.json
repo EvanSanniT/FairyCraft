@@ -21,7 +21,8 @@
     "drain_per_sec": 4.0,
     "melee_damage": 7.0,
     "already_hint": "Already transformed. Let the form go with {key:exit_form}.",
-    "look": "soul_wisp_partial"
+    "look": "soul_wisp_partial",
+    "strike": "burn"
   },
   "fx": {
     "preset": "arcaneguilds:demon_takeover",

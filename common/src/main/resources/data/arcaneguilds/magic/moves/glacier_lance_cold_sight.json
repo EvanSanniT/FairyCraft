@@ -26,7 +26,8 @@
     "slow_ticks": 40,
     "slow_amp": 2,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:glacier_lance_cold_sight",

@@ -18,7 +18,10 @@
     "type": "arcaneguilds:burst",
     "aimed_lane_spot": true,
     "lock_width": 1.0,
-    "area_radius": 2.2
+    "area_radius": 2.2,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:requip_whip_lash",
@@ -30,5 +33,5 @@
     "character": "Erza Scarlet",
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:armor_robe_of_yuen"
 }

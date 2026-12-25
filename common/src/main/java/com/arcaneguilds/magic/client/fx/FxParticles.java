@@ -242,6 +242,9 @@ public final class FxParticles {
         priority[i] = priority[last];
     }
 
+    /** How big (half its width, per block of distance) a sprite may look: a spark at your nose must not hide the spell. */
+    private static final double NEAR = .045;
+
     /**
      * Writes camera-facing quads. Positions are world positions; {@code cx, cy, cz} is the camera,
      * {@code right} and {@code up} its unit screen axes. Glowing sprites go to {@code glow}.
@@ -250,14 +253,15 @@ public final class FxParticles {
                      MeshFx.Sink sprites, MeshFx.Sink glow) {
         for (int i = 0; i < live; i++) {
             double px = x[i] + vx[i] * partial - cx, py = y[i] + vy[i] * partial - cy, pz = z[i] + vz[i] * partial - cz;
-            if (px * px + py * py + pz * pz > FxBudget.RANGE * FxBudget.RANGE) continue;
+            double away = Math.sqrt(px * px + py * py + pz * pz);
+            if (away > FxBudget.RANGE) continue;
             Sprite s = Sprite.values()[sprite[i]];
             float t = (age[i] + partial) / life[i];
             int frame = s.frames == 1 ? 0 : s == Sprite.FLAME || s == Sprite.WISP
                     ? (age[i] / 2) % s.frames : Math.min(s.frames - 1, (int) (t * s.frames));
             float alpha = t < 0.7f ? 1f : Math.max(0f, (1 - t) / 0.3f);
             int argb = Materials.argb(alpha, color[i]);
-            double h = size[i] / 2;
+            double h = Math.min(size[i] / 2, away * NEAR);
             double ax = (right[0] + up[0]) * h, ay = (right[1] + up[1]) * h, az = (right[2] + up[2]) * h;
             double bx = (right[0] - up[0]) * h, by = (right[1] - up[1]) * h, bz = (right[2] - up[2]) * h;
             MeshFx.Sink out = s.glow ? glow : sprites;

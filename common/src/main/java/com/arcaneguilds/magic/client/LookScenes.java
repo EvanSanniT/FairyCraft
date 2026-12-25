@@ -76,6 +76,8 @@ final class LookScenes {
         DODGES,
         /** Step 3.12c: all 7 Dragon Slayer Exceed companions, idle on shoulder and carrying in Aera flight. */
         EXCEEDS,
+        /** Dec 25: up to four mages casting real spells side by side, seen from the side: the page in {@link #spells}. */
+        SPELLS,
         RAIDS
     }
 
@@ -89,7 +91,7 @@ final class LookScenes {
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
                 : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
                 || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS
-                || scene == Scene.REACTIONS || scene == Scene.DODGES || scene == Scene.EXCEEDS
+                || scene == Scene.REACTIONS || scene == Scene.DODGES || scene == Scene.EXCEEDS || scene == Scene.SPELLS
                 ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
@@ -108,6 +110,7 @@ final class LookScenes {
         removeRankers();
         removeTravelers();
         removeExceeders();
+        spellBeat = -2;
         UnisonFx.clearStandIns();
         removeTeachers();
         ReactionFx.clear();
@@ -137,6 +140,7 @@ final class LookScenes {
         if (scene == Scene.REACTIONS) reactions(origin);
         if (scene == Scene.DODGES) dodges(origin);
         if (scene == Scene.EXCEEDS) exceeds(origin);
+        if (scene == Scene.SPELLS) spells(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -399,6 +403,8 @@ final class LookScenes {
     private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[8];
     /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
     static boolean formCrowd;
+    /** What the crowd wears: the forms above, or a page of FC_BENCH_TAKE_OVER. */
+    static String[] crowd = CROWD_MOVES;
     /** Step 3.12b: Dark Écriture: Darkness & Astral Body front and back. */
     private static final String[] FORMS_312B = {
         "arcaneguilds:dark_ecriture_darkness_full", "arcaneguilds:astral_body_full"
@@ -428,6 +434,8 @@ final class LookScenes {
         formAge = -1;
         formBeat = -2;
         formCrowd = false;
+        crowd = CROWD_MOVES;
+        TakeOverWorn.benchRun = false;
         forms312b = false;
         armourPage = -1;
         wardrobeBench = "";
@@ -799,7 +807,7 @@ final class LookScenes {
             handForm();
             return;
         }
-        int wearers = (soulPage >= 0 || forms312b) ? SOULS_PER_PAGE : formCrowd ? CROWD_MOVES.length : 2;
+        int wearers = (soulPage >= 0 || forms312b) ? SOULS_PER_PAGE : formCrowd ? crowd.length : 2;
         formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
         for (int k = 0; k < wearers; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
@@ -839,7 +847,7 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            var formDef = def(soulPage >= 0 ? soulMove(k) : forms312b ? FORMS_312B[k % 2] : formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
+            var formDef = def(soulPage >= 0 ? soulMove(k) : forms312b ? FORMS_312B[k % 2] : formCrowd ? crowd[k] : FORM_MOVES[k % 2]);
             var scale = c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
             if (scale != null) scale.setBaseValue(formDef == null ? 1.0 : formDef.behavior().num("scale", 1.0));
             LedgerEffects.benchReceive(fx(formDef, "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
@@ -969,12 +977,108 @@ final class LookScenes {
             case CROWD -> crowd(canvas, origin, age);
             case WEAPONS -> drawWeapons(canvas, origin, age);
             case RAIDS -> { if (raid != null) UnisonFx.bench(canvas, raid, origin, age); }
-            case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS, REACTIONS -> {}
+            case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS, REACTIONS, SPELLS -> {}
         }
     }
 
     private static final net.minecraft.client.player.RemotePlayer[] RANKERS = new net.minecraft.client.player.RemotePlayer[2];
     private static int rankBeat = -2;
+
+    // ---- SPELLS ----
+
+    /** The spells on the page (move ids). */
+    static java.util.List<String> spells = java.util.List.of();
+    private static int spellBeat = -2;
+    private static final double[][] SPELL_AT = {{6.6, 1.5}, {-1.2, 1.5}, {7.6, 7.5}, {-1.2, 7.5}};
+
+    /**
+     * Casts every spell of the page the way the server announces it: the wind-up, then the strike, guard, aura or form
+     * its behaviour sends. Mages look along -x, so each spell is seen from the side.
+     */
+    /** The player casts them, seen through their own eyes. */
+    static boolean spellsByPlayer;
+
+    private static void spells(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        int beat = LookBench.beat();
+        if (level == null || beat < 0) return;
+        for (int k = 0; k < 4 && !spellsByPlayer; k++) {
+            if (k >= spells.size()) {
+                if (FORMERS[k] != null) level.removeEntity(FORMERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                FORMERS[k] = null;
+                continue;
+            }
+            var p = FORMERS[k];
+            if (p == null || p.level() != level || p.isRemoved()) {
+                var profile = new com.mojang.authlib.GameProfile(
+                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-spell-" + k).getBytes()), "Mage" + (k + 1));
+                p = new net.minecraft.client.player.RemotePlayer(level, profile);
+                FORMERS[k] = p;
+                Vec3 at = origin.add(SPELL_AT[k][0], 0, SPELL_AT[k][1]);
+                p.moveTo(at.x, at.y, at.z, 90, 0);
+                p.setYHeadRot(90);
+                p.yBodyRot = p.yBodyRotO = p.yHeadRotO = 90;
+                level.addEntity(p);
+            }
+        }
+        if (beat == spellBeat) return;
+        spellBeat = beat;
+        LedgerEffects.clear();
+        poseStamp++;
+        for (int k = 0; k < spells.size(); k++)
+            spell(spellsByPlayer ? net.minecraft.client.Minecraft.getInstance().player : FORMERS[k], def(spells.get(k)), beat);
+        LookBench.redrawAfter(2);
+    }
+
+    private static void spell(net.minecraft.client.player.AbstractClientPlayer p, com.arcaneguilds.magic.kit.MoveDef m, int beat) {
+        String kind = m.behavior().type().substring(m.behavior().type().indexOf(':') + 1);
+        Vec3 eye = p.getEyePosition(), feet = p.position(), look = p.getLookAngle();
+        int windup = Math.max(2, m.windupTicks());
+        double reach = Math.min(5.5, m.range());
+        Vec3 spot = feet.add(look.scale(Math.min(4, reach)));
+        double radius = Math.max(1, m.radius());
+        if (beat < 2) {
+            LedgerEffects.benchReceive(fx(m, "tell", p.getId(), eye, FxPresets.get(m).aimTellAtB ? spot : eye.add(look.scale(reach)), windup + 4, 1,
+                    poseStamp), beat == 0 ? Math.max(1, windup / 2) : windup - 1);
+            return;
+        }
+        String phase = "strike";
+        Vec3 a = eye, b = eye.add(look.scale(reach));
+        double size = 1;
+        int ticks = Math.max(8, FxPresets.get(m).duration());
+        switch (kind) {
+            case "wall", "shield" -> {
+                phase = "guard";
+                a = feet.add(look.scale(1.6)).add(0, kind.equals("wall") ? 1.2 : 1, 0);
+                b = a.add(look);
+                size = 1.4;
+                ticks = 40;
+            }
+            case "aura" -> {
+                phase = "aura";
+                a = feet;
+                b = feet.add(look);
+                ticks = 60;
+            }
+            case "form", "finisher" -> {
+                phase = "form";
+                ticks = 60;
+            }
+            case "burst", "rain", "delayed_burst", "summon" -> {
+                boolean aimed = m.behavior().flag("aimed_ground", false) || !kind.equals("burst");
+                a = aimed ? spot : feet;
+                b = aimed ? spot.add(0, 6, 0) : feet.add(look);
+                size = radius;
+            }
+            case "strike", "bind" -> size = 1;
+            case "lane", "cone" -> size = kind.equals("cone") ? 45 : 1;
+            default -> { }
+        }
+        int aged = switch (beat) { case 2 -> 1; case 3 -> Math.max(2, ticks * 9 / 20); default -> Math.max(4, ticks * 16 / 20); };
+        if (phase.equals("aura") || phase.equals("guard") || phase.equals("form")) aged = beat * 6 - 8;
+        LedgerEffects.benchReceive(fx(m, "tell", p.getId(), eye, b, windup, 1, poseStamp), windup + aged - 1);
+        LedgerEffects.benchReceive(fx(m, phase, p.getId(), a, b, ticks, size, poseStamp), aged);
+    }
 
     // ---- TRAVEL (step 2.19) ----
 

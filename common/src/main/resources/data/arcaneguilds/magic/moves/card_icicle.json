@@ -21,7 +21,8 @@
     "width": 0.35,
     "effects": "slowness:30:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:card_icicle",

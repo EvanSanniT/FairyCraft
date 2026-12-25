@@ -91,6 +91,11 @@ class GuidebookTest {
         code.put("saint_seats", "" + SaintRules.SEATS);
         code.put("lacrima_range", "" + LoadoutRules.LACRIMA_RANGE);
         code.put("powerup_wait", "" + PowerUps.COOLDOWN / 20);
+        code.put("carry_items", "" + com.arcaneguilds.magic.HolderItems.CARRY);
+        code.put("item_common", number(com.arcaneguilds.land.HolderShop.price(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON)));
+        code.put("item_uncommon", number(com.arcaneguilds.land.HolderShop.price(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.UNCOMMON)));
+        code.put("item_rare", number(com.arcaneguilds.land.HolderShop.price(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE)));
+        code.put("scroll_worth", number(com.arcaneguilds.magic.HolderItems.SCROLL_WORTH));
         code.put("cup_min", "" + CupRules.MIN);
         code.put("cup_max", "" + CupRules.MAX);
         code.putAll(WorldGuideTest.facts());

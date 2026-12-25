@@ -18,7 +18,10 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 34,
-    "fx_height": 7.0
+    "fx_height": 7.0,
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:strength_kata",
@@ -27,9 +30,9 @@
   },
   "element": "gravity",
   "damage_type": "magic",
-  "requires_item": "arcaneguilds:archenemy_sword",
   "source": {
     "character": "Kagura Mikazuchi",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
 }

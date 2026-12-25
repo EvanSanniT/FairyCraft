@@ -20,7 +20,8 @@
     "hits": 2,
     "reflect": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:perseus_mirror_shield",

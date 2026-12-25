@@ -201,11 +201,11 @@ public final class SpiritCompanions {
         return false;
     }
 
-    /** The key's own moves (the moves whose form is the key), in id order. */
+    /** What the spirit itself does: its key's moves, without the ones only the mage casts ({@code mages_own}), in id order. */
     public static List<MoveDef> moves(String key) {
         var out = new ArrayList<MoveDef>();
         for (var m : MagicKits.active().moves().values())
-            if (key.equals(m.form())) out.add(m);
+            if (key.equals(m.form()) && !m.behavior().flag("mages_own", false)) out.add(m);
         out.sort(java.util.Comparator.comparing(MoveDef::id));
         return out;
     }
@@ -348,7 +348,7 @@ public final class SpiritCompanions {
     public static boolean interceptInput(ServerPlayer p, String action) {
         SpiritCompanion clock = activeHorologiumShelter(p);
         if (clock == null) return false;
-        boolean cancelable = "item".equals(action) || action.startsWith("start") || "weapon_art".equals(action)
+        boolean cancelable = "item".equals(action) || "item_back".equals(action) || action.startsWith("start") || "weapon_art".equals(action)
                 || action.startsWith("dodge") || "travel".equals(action) || "transform_key".equals(action)
                 || "exit".equals(action);
         if (!cancelable) return false;

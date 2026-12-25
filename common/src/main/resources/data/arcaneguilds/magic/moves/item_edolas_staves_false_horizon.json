@@ -23,7 +23,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "veil"
+    "technique": "veil",
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_false_horizon",
@@ -35,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff"
-  ],
   "form": "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff"
 }

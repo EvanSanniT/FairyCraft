@@ -25,7 +25,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "relay"
+    "technique": "relay",
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_linked_circles",
@@ -37,8 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_five_magic_staves"
-  ],
   "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
 }

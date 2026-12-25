@@ -20,17 +20,19 @@
     "pierce": true,
     "scroll_quest": "job_board/band_88_storm_lacrima",
     "step412": true,
-    "ladder_rank": "A"
+    "form_only": true,
+    "item": true,
+    "item_order": 7
   },
   "fx": {
     "seal": "seith_magic",
     "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_spirit_crossbeam"
   },
-  "element": "dark",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls"
+  "form": "arcaneguilds:gear_seith_magic_masked_orbit_totems"
 }

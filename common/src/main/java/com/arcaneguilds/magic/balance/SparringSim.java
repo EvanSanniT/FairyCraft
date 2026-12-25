@@ -1,9 +1,11 @@
 package com.arcaneguilds.magic.balance;
 
+import com.arcaneguilds.magic.ItemKits;
 import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.MovementSpells;
 import com.arcaneguilds.magic.SpiritCompanions;
+import com.arcaneguilds.magic.kit.ArsenalEntry;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.MoveDef;
@@ -102,6 +104,7 @@ public final class SparringSim {
     static boolean isEligible(MoveDef m, SchoolDef school) {
         if (!m.school().equals(school.id()) || school.movementMoves().contains(m.id())) return false;
         if (m.behavior().type().endsWith(":form")) return false;
+        if (school.itemsOnly()) return school.arsenalEntry(m.form()) != null;   // every spell sits on an item
         if (LoadoutRules.isFormOnly(m) || m.behavior().flag("item", false)) return false;
         return true;
     }
@@ -165,6 +168,7 @@ public final class SparringSim {
 
     /** Samples {@value #LOADOUTS_PER_SCHOOL} distinct role-balanced 4-spell loadouts from the school's pool. */
     public static List<List<MoveDef>> sampleLoadouts(KitCatalog catalog, SchoolDef school, Random rng) {
+        if (school.itemsOnly()) return itemLoadouts(catalog, school, school.arsenal(), rng);
         var all = new ArrayList<MoveDef>();
         for (var m : catalog.moves().values()) {
             if (isEligible(m, school)) all.add(m);
@@ -215,11 +219,40 @@ public final class SparringSim {
     }
 
     /**
+     * Bars of a magic whose spells all sit on items: spells of the item in hand and one of another item, which fills
+     * what the first can't do (a guard or an escape, else a hold). {@code hands}: the items to hold.
+     */
+    static List<List<MoveDef>> itemLoadouts(KitCatalog catalog, SchoolDef school, List<ArsenalEntry> hands, Random rng) {
+        var all = new ArrayList<MoveDef>();
+        for (var e : school.arsenal()) all.addAll(ItemKits.spells(catalog, e));
+        var result = new ArrayList<List<MoveDef>>();
+        for (int k = 0; k < LOADOUTS_PER_SCHOOL; k++) {
+            var item = hands.get(k % hands.size());
+            var own = new ArrayList<>(ItemKits.spells(catalog, item));
+            java.util.Collections.shuffle(own, rng);
+            var picked = new ArrayList<>(own.subList(0, Math.min(3, own.size())));
+            boolean guarded = picked.stream().anyMatch(m -> isDefense(m) || isMovement(m));
+            var others = all.stream().filter(m -> !item.id().equals(m.form())
+                    && (guarded ? isAreaOrControl(m) : isDefense(m) || isMovement(m))).toList();
+            if (!others.isEmpty()) picked.add(others.get(rng.nextInt(others.size())));
+            // A small item leaves room for more quick draws: attacks fill the bar.
+            var attacks = all.stream().filter(m -> !item.id().equals(m.form()) && isAttack(m)).toList();
+            while (picked.size() < 4 && picked.size() < own.size() + com.arcaneguilds.magic.HolderItems.quickDrawRoom(own.size())) {
+                var m = attacks.get(rng.nextInt(attacks.size()));
+                if (!picked.contains(m)) picked.add(m);
+            }
+            result.add(picked);
+        }
+        return result;
+    }
+
+    /**
      * What a mage brings when they know a Slayer that eats their element is coming: every attack it would eat is swapped
      * for one it can't, as far as the school has any (power balance step B4). Others keep their loadout.
      */
     private static List<MoveDef> prepared(KitCatalog catalog, SchoolDef school, List<MoveDef> loadout, Fighter foe) {
         if (foe.lost() == null || foe.lost().notFrom().contains(school.id())) return loadout;
+        if (school.itemsOnly()) return preparedItems(catalog, school, loadout, foe.lost().elements());
         var eaten = foe.lost().elements();
         if (loadout.stream().noneMatch(m -> isOffense(m) && eaten.contains(m.element()))) return loadout;
         var spare = catalog.moves().values().stream()
@@ -233,6 +266,24 @@ public final class SparringSim {
             if (isOffense(m) && !isDefense(m) && !isMovement(m) && eaten.contains(m.element())) out.set(i, spare.next());
         }
         return out;
+    }
+
+    /** The same with items: another item goes in hand when it brings more attacks the Slayer can't eat. */
+    private static List<MoveDef> preparedItems(KitCatalog catalog, SchoolDef school, List<MoveDef> loadout, java.util.Collection<String> eaten) {
+        java.util.function.ToLongFunction<List<MoveDef>> safe = l -> l.stream().filter(m -> isAttack(m) && !eaten.contains(m.element())).count();
+        if (loadout.stream().noneMatch(m -> isOffense(m) && eaten.contains(m.element()))) return loadout;
+        var quick = loadout.getLast();
+        var rarity = school.arsenalEntry(loadout.getFirst().form()).rarity();
+        var best = loadout;
+        for (var item : school.arsenal()) {
+            if (item.rarity() != rarity) continue;
+            var own = new ArrayList<>(ItemKits.spells(catalog, item));
+            own.removeIf(m -> isOffense(m) && eaten.contains(m.element()) || m.equals(quick));
+            var bar = new ArrayList<>(own.subList(0, Math.min(3, own.size())));
+            bar.add(quick);
+            if (safe.applyAsLong(bar) > safe.applyAsLong(best)) best = bar;
+        }
+        return best;
     }
 
     private static List<List<MoveDef>> prepareAll(KitCatalog catalog, SchoolDef school, List<List<MoveDef>> loadouts, Fighter foe) {

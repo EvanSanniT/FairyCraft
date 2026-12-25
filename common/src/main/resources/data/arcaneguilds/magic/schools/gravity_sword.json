@@ -18,18 +18,6 @@
     "arcaneguilds:gravity_well",
     "arcaneguilds:weightless_step",
     "arcaneguilds:anchor_kata",
-    "arcaneguilds:item_gravity_sword_weighted_draw",
-    "arcaneguilds:item_gravity_sword_falling_edge",
-    "arcaneguilds:item_gravity_sword_scabbard_check",
-    "arcaneguilds:item_gravity_sword_lodestone_sweep",
-    "arcaneguilds:item_gravity_sword_anchored_point",
-    "arcaneguilds:item_gravity_sword_sealed_draw",
-    "arcaneguilds:item_gravity_sword_downforce_guard",
-    "arcaneguilds:item_gravity_sword_drawn_weight",
-    "arcaneguilds:item_gravity_sword_archenemy_falling_crescent",
-    "arcaneguilds:item_gravity_sword_archenemy_held_horizon",
-    "arcaneguilds:item_gravity_sword_archenemy_deep_draw",
-    "arcaneguilds:item_gravity_sword_archenemy_severed_gravity",
     "arcaneguilds:pool_b_feather_kata",
     "arcaneguilds:pool_b_pivot_kata",
     "arcaneguilds:pool_b_sink_kata",
@@ -39,10 +27,6 @@
     "arcaneguilds:pool_b_fall_kata",
     "arcaneguilds:pool_b_event_horizon_kata"
   ],
-  "grows": {
-    "arcaneguilds:strength_kata": "arcaneguilds:undrawn_slice_kata",
-    "arcaneguilds:flight_kata": "arcaneguilds:gravity_change"
-  },
   "stat_weights": {
     "strength": 0.35,
     "health": 0.12,
@@ -63,10 +47,7 @@
       "rarity": "common",
       "kind": "magic_item",
       "source": "Bosses, loot caches and quest rewards",
-      "icon": "minecraft:iron_sword",
-      "moves": [
-        "arcaneguilds:item_gravity_sword_weighted_draw"
-      ]
+      "icon": "minecraft:iron_sword"
     },
     {
       "id": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard",
@@ -74,11 +55,7 @@
       "rarity": "uncommon",
       "kind": "magic_item",
       "source": "Bosses, loot caches and quest rewards",
-      "icon": "minecraft:quartz",
-      "moves": [
-        "arcaneguilds:item_gravity_sword_falling_edge",
-        "arcaneguilds:item_gravity_sword_scabbard_check"
-      ]
+      "icon": "minecraft:quartz"
     },
     {
       "id": "arcaneguilds:gear_gravity_sword_lodestone_sword",
@@ -86,11 +63,7 @@
       "rarity": "rare",
       "kind": "magic_item",
       "source": "Bosses, loot caches and quest rewards",
-      "icon": "minecraft:iron_sword",
-      "moves": [
-        "arcaneguilds:item_gravity_sword_lodestone_sweep",
-        "arcaneguilds:item_gravity_sword_anchored_point"
-      ]
+      "icon": "minecraft:iron_sword"
     },
     {
       "id": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade",
@@ -98,12 +71,7 @@
       "rarity": "epic",
       "kind": "magic_item",
       "source": "Bosses, loot caches and quest rewards",
-      "icon": "minecraft:iron_sword",
-      "moves": [
-        "arcaneguilds:item_gravity_sword_sealed_draw",
-        "arcaneguilds:item_gravity_sword_downforce_guard",
-        "arcaneguilds:item_gravity_sword_drawn_weight"
-      ]
+      "icon": "minecraft:iron_sword"
     },
     {
       "id": "arcaneguilds:gear_gravity_sword_archenemy",
@@ -111,13 +79,7 @@
       "rarity": "legendary",
       "kind": "magic_item",
       "source": "Bosses, loot caches and quest rewards",
-      "icon": "arcaneguilds:archenemy_sword",
-      "moves": [
-        "arcaneguilds:item_gravity_sword_archenemy_falling_crescent",
-        "arcaneguilds:item_gravity_sword_archenemy_held_horizon",
-        "arcaneguilds:item_gravity_sword_archenemy_deep_draw",
-        "arcaneguilds:item_gravity_sword_archenemy_severed_gravity"
-      ]
+      "icon": "arcaneguilds:archenemy_sword"
     }
   ],
   "arsenal_target": {
@@ -126,5 +88,9 @@
     "rare": 1,
     "epic": 1,
     "legendary": 1
-  }
+  },
+  "start_items": [
+    "arcaneguilds:gear_gravity_sword_weighted_practice_blade",
+    "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
+  ]
 }

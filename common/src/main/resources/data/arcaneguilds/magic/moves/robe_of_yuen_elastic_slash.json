@@ -1,5 +1,5 @@
 {
-  "title": "Robe of Y\u016ben: Elastic Slash",
+  "title": "Robe of Yūen: Elastic Slash",
   "school": "arcaneguilds:sword_magic",
   "slot": 4,
   "role": "single_target",
@@ -20,7 +20,8 @@
     "width": 0.7,
     "stop_offset": 1.3,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:robe_of_yuen_elastic_slash",

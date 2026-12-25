@@ -233,6 +233,21 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.ICE_MAKE, "armour-personal"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.SWORD_MAGIC, "armour-requip"},
+        // Holder items (Evan, Dec 24): a gun mage's shelf, the bar of the gun in hand, and the HUD.
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
+        {null, com.arcaneguilds.magic.School.GUNS_MAGIC, "gun"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.CARD_MAGIC, "card"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.CARD_MAGIC, "card"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.GRAVITY_SWORD, "sword"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.GRAVITY_SWORD, "sword"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.SEITH_MAGIC, "doll"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.EDOLAS_STAVES, "staff"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.CELESTIAL_SPIRIT, "key"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.CELESTIAL_SPIRIT, "key"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.SWORD_MAGIC, "requip"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.SWORD_MAGIC, "requip"},
+        {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "gear:2"},
         // The Guidebook: "chapter:page".
         {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "controls:0"},
         {PlayerMenuScreen.Tab.GUIDE, com.arcaneguilds.magic.School.FIRE, "ranks:0"},
@@ -517,6 +532,17 @@ final class AutoBench {
             // The first scene of a run resets the page it was asked for, so a plain one goes first.
             jobs.add(new Job("warm-up", "hero", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("warm-up"))));
             spiritJobs(root);
+            return;
+        }
+
+        // Every Take Over body, six at a time: front, back and running (the four-legged ones), then first person.
+        if ("1".equals(System.getenv("FC_BENCH_TAKE_OVER"))) {
+            jobs.add(new Job("warm-up", "hero", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("warm-up"))));
+            takeOverJobs(root);
+            return;
+        }
+        if (System.getenv("FC_BENCH_SPELLS") != null) {
+            spellJobs(root, System.getenv("FC_BENCH_SPELLS"));
             return;
         }
 
@@ -997,12 +1023,17 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
         // Step 3.9c: a few souls' own forearms in first person, too.
-        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor",
-                "arcaneguilds:sitri_full", "arcaneguilds:gargoyle_full", "arcaneguilds:frog_full",
-                "arcaneguilds:dolphin_full", "arcaneguilds:weretiger_partial",
-                "arcaneguilds:goblin_partial", "arcaneguilds:crab_full"}) {
-            var move = com.arcaneguilds.magic.MagicKits.def(moveId);
-            String slug = moveId.substring(moveId.indexOf(':') + 1);
+        handJobs(root, "beast_arm_iron_bull", "soul_extinctor", "sitri_full", "gargoyle_full", "frog_full", "dolphin_full",
+                "weretiger_partial", "goblin_partial", "crab_full");
+        // Focused local runs use the same scenes and hooks as the full CI catalog.
+        if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
+            jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
+    }
+
+    /** The local player's own hands in each of these forms. */
+    private static void handJobs(Path root, String... slugs) {
+        for (String slug : slugs) {
+            var move = com.arcaneguilds.magic.MagicKits.def("arcaneguilds:" + slug);
             String name = "hand-" + slug;
             jobs.add(new Job(name, "caster", () -> {
                 var mc = Minecraft.getInstance();
@@ -1020,9 +1051,72 @@ final class AutoBench {
                 LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
             }));
         }
-        // Focused local runs use the same scenes and hooks as the full CI catalog.
-        if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
-            jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
+    }
+
+    /**
+     * FC_BENCH_SPELLS: every spell of the listed schools (or single move names), four mages to a page, seen from the
+     * side. The pictures' folder names list the spells. With FC_BENCH_FIRST=1 the player casts them, one to a page, in
+     * first person.
+     */
+    private static void spellJobs(Path root, String wanted) {
+        var ids = new java.util.LinkedHashSet<String>();
+        for (String want : wanted.split(","))
+            for (var m : com.arcaneguilds.magic.MagicKits.active().moves().values())
+                if (m.id().equals("arcaneguilds:" + want) || m.school().equals("arcaneguilds:" + want)) ids.add(m.id());
+        var all = new java.util.ArrayList<>(ids);
+        boolean first = System.getenv("FC_BENCH_FIRST") != null;
+        int size = first ? 1 : 4;
+        for (int page = 0; page * size < all.size(); page++) {
+            var four = java.util.List.copyOf(all.subList(page * size, Math.min(all.size(), page * size + size)));
+            String name = String.format(java.util.Locale.ROOT, "spells-%02d", page);
+            log(name + " " + String.join(" ", four));
+            jobs.add(new Job(name, first ? "caster" : "spells", () -> {
+                LedgerEffects.setLow(false);
+                LookBench.dayOnly = true;
+                LookBench.show(LookScenes.Scene.SPELLS, root.resolve(name));
+                LookScenes.spells = four;
+                LookScenes.spellsByPlayer = first;
+                if (first) {    // hands only show in survival, with nothing in them
+                    var mc = Minecraft.getInstance();
+                    server(mc, "gamemode survival @a");
+                    server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                    mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                    LookBench.keepHud = true;
+                }
+            }));
+        }
+    }
+
+    private static void takeOverJobs(Path root) {
+        var all = new java.util.ArrayList<String>(java.util.List.of("beast_arm_iron_bull", "beast_soul_lizardman",
+                "beast_soul_full", "satan_soul_full", "animal_soul_harpy", "animal_soul_cat"));
+        for (String soul : com.arcaneguilds.magic.client.fx.SoulShapes.SLUGS) all.add(soul + "_full");
+        for (String soul : new String[] {"weretiger", "wolf", "sitri", "gargoyle", "fox", "rhino"}) all.add(soul + "_partial");
+        String only = System.getenv("FC_BENCH_TAKE_OVER_PAGES");
+        if ("hands".equals(only)) {
+            handJobs(root, "beast_arm_iron_bull", "weretiger_partial", "satan_soul_full", "wolf_full", "fox_full", "gorilla_full");
+            var cast = java.util.Set.of("beast_arm_black_bull", "beast_arm_bear", "animal_soul_rabbit_kick", "animal_soul_bird_dive",
+                    "evil_spark", "weretiger_pounce", "animal_soul_cat_claw", "beast_arm_tail_sweep");
+            jobs.add(new Job("take-over-spells", "hero", () -> LookBench.catalog(root.resolve("take-over-spells"),
+                    move -> cast.contains(move.id().substring(move.id().indexOf(':') + 1)))));
+            return;
+        }
+        for (int page = 0; page * 6 < all.size(); page++) {
+            if (only != null && !java.util.List.of(only.split(",")).contains("" + page)) continue;
+            var six = all.subList(page * 6, Math.min(all.size(), page * 6 + 6)).stream()
+                    .map(s -> "arcaneguilds:" + s).toArray(String[]::new);
+            for (String view : new String[] {"front", "back", "run"}) {
+                String name = "take-over-" + page + "-" + view;
+                jobs.add(new Job(name, view.equals("back") ? "forms-crowd-back" : "forms-crowd", () -> {
+                    LedgerEffects.setLow(false);
+                    LookScenes.removeFormers();
+                    LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+                    LookScenes.formCrowd = true;
+                    LookScenes.crowd = six;
+                    TakeOverWorn.benchRun = view.equals("run");
+                }));
+            }
+        }
     }
 
     private static void addWardrobeJob(java.util.Collection<Job> list, Path root, String jobName, String cam, String mode) {
@@ -1126,6 +1220,7 @@ final class AutoBench {
                         && !LAG_ONLY
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !"1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))
+                        && !"1".equals(System.getenv("FC_BENCH_TAKE_OVER"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
@@ -2494,6 +2589,45 @@ final class AutoBench {
         return l;
     }
 
+    /** A real Holder mage from the server: the starting items, four found ones, four carried and one in hand. */
+    private static void setupHolderMenu(Minecraft mc, com.arcaneguilds.magic.School school) {
+        var host = mc.getSingleplayerServer();
+        if (host == null || mc.player == null) return;
+        var id = mc.player.getUUID();
+        var shelf = HOLDER_SHELF.get(benchLoadout);
+        host.execute(() -> {
+            var player = host.getPlayerList().getPlayer(id);
+            if (player == null) return;
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var catalog = com.arcaneguilds.magic.MagicKits.active();
+            var data = com.arcaneguilds.magic.Casting.state(player);
+            com.arcaneguilds.magic.Casting.clear(player);
+            data.school = school;
+            data.setProgress(65, 0, 0);
+            com.arcaneguilds.magic.HolderItems.start(catalog, data);
+            for (String item : shelf) com.arcaneguilds.magic.ArsenalRules.grant(catalog, data, item);
+            com.arcaneguilds.magic.Casting.setDrawnItem(player, shelf.getFirst());
+            com.arcaneguilds.core.network.ModNetwork.sync(player);
+        });
+    }
+
+    /** The four items a bench Holder mage bought or found, by picture name; the first is in hand. */
+    private static final java.util.Map<String, java.util.List<String>> HOLDER_SHELF = java.util.Map.of(
+            "gun", java.util.List.of("arcaneguilds:gun_spark_revolver", "arcaneguilds:gun_bisca_rifle",
+                    "arcaneguilds:gun_oak_musket", "arcaneguilds:gun_starfall_rifle"),
+            "card", java.util.List.of("arcaneguilds:card_the_lovers", "arcaneguilds:card_fountain",
+                    "arcaneguilds:card_breeze", "arcaneguilds:card_the_world"),
+            "sword", java.util.List.of("arcaneguilds:gear_gravity_sword_archenemy", "arcaneguilds:gear_gravity_sword_lodestone_sword",
+                    "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"),
+            "doll", java.util.List.of("arcaneguilds:gear_seith_magic_soul_dolls", "arcaneguilds:gear_seith_magic_masked_orbit_totems",
+                    "arcaneguilds:gear_seith_magic_soul_totem_ring"),
+            "staff", java.util.List.of("arcaneguilds:gear_edolas_staves_five_magic_staves",
+                    "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff", "arcaneguilds:gear_edolas_staves_layered_circle_staves"),
+            "key", java.util.List.of("arcaneguilds:key_sagittarius", "arcaneguilds:key_lyra",
+                    "arcaneguilds:key_delphinus", "arcaneguilds:key_aquarius"),
+            "requip", java.util.List.of("arcaneguilds:armor_heavens_wheel", "arcaneguilds:armor_black_wing",
+                    "arcaneguilds:armor_seduction", "arcaneguilds:armor_nakagami"));
+
     private static void setupArmourMenu(Minecraft mc, com.arcaneguilds.magic.School school, boolean requip) {
         var host = mc.getSingleplayerServer();
         if (host == null || mc.player == null) return;
@@ -2547,6 +2681,8 @@ final class AutoBench {
             benchLoadout = row != null && row.length > 2 ? (String) row[2] : "";
             if (benchLoadout.startsWith("armour-")) {
                 setupArmourMenu(mc, benchSchool, benchLoadout.equals("armour-requip"));
+            } else if (HOLDER_SHELF.containsKey(benchLoadout)) {
+                setupHolderMenu(mc, benchSchool);
             } else if (benchLoadout.equals("dev")) {
                 if (row[0] != null) {
                     // The magic set command takes one player; @a was refused, so the dev shots had no mage to score.
@@ -2612,11 +2748,12 @@ final class AutoBench {
                 mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0],
                         benchLoadout.equals("fs") ? "arcaneguilds:satan_soul_full"
                                 : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel"
+                                : HOLDER_SHELF.containsKey(benchLoadout) ? HOLDER_SHELF.get(benchLoadout).getFirst()
                                 : row[0] == PlayerMenuScreen.Tab.GUIDE ? benchLoadout : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 var targetTab = MENU_TABS[menuStep % MENU_TABS.length];
-                WardrobeClient.setBenchOverride(targetTab == PlayerMenuScreen.Tab.WARDROBE
+                WardrobeClient.setBenchOverride(targetTab == PlayerMenuScreen.Tab.LOOK
                         ? new com.arcaneguilds.magic.cosmetic.Wardrobe.Look("right_shoulder", "crest_winged",
                                 "mark_gold", "cape_scarlet_mantle", "outfit_astronomer_coat", "",
                                 "aura_sunflare", "tint_warm_amber", 0)
@@ -2635,7 +2772,7 @@ final class AutoBench {
                 log("capturing " + menuFile(menuStep));
             }
             ledgerSetup = true;
-            ledgerWait = benchLoadout.equals("dev") || benchLoadout.startsWith("armour-") ? 30 : 6;
+            ledgerWait = benchLoadout.equals("dev") || HOLDER_SHELF.containsKey(benchLoadout) || benchLoadout.startsWith("armour-") ? 30 : 6;
             return;
         }
         if (--ledgerWait > 0) return;
@@ -2765,6 +2902,7 @@ final class AutoBench {
                     }
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
+                    case "spells" -> tp(o.add(.4, 4.4, -5.2), o.add(.4, -.6, 3.6));
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
                     case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
                     case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
@@ -2909,8 +3047,9 @@ final class AutoBench {
         var school = com.arcaneguilds.magic.MagicKits.active().schools().get(move.school());
         if (school == null) return "";
         for (var e : school.arsenal())
-            if (e.rarity() == com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.LEGENDARY && !e.moves().isEmpty())
-                return e.moves().get(0);
+            if (e.rarity() == com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.LEGENDARY)
+                for (var spell : com.arcaneguilds.magic.ItemKits.spells(com.arcaneguilds.magic.MagicKits.active(), e))
+                    return spell.id();
         return "";
     }
 }

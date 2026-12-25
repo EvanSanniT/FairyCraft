@@ -16,23 +16,25 @@
   "max_targets": 1,
   "behavior": {
     "homing": true,
-    "ladder_rank": "S",
     "per_tick_fx": true,
     "scroll_quest": "weeklies/weekly_outlaw_chief",
     "speed": 2.5,
     "step412": true,
     "type": "arcaneguilds:projectile",
-    "technique": "mark"
+    "technique": "mark",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "card_magic",
     "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_crown_draw"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_the_star"
 }

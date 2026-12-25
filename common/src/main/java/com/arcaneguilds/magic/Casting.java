@@ -341,7 +341,7 @@ public final class Casting {
                 && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         float pulse = com.arcaneguilds.quest.FaceCountdown.regenShare(p);      // step 4.15: a Face went off
-        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse;
+        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p);
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
@@ -1053,8 +1053,8 @@ public final class Casting {
             WeaponArts.cycleAmmo(p);
             return;
         }
-        if (action.equals("item")) {
-            swapItem(p, d);
+        if (action.equals("item") || action.equals("item_back")) {
+            swapItem(p, d, action.equals("item_back"));
             return;
         }
         // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
@@ -1095,6 +1095,10 @@ public final class Casting {
             return;
         }
         MoveDef m = slotDef(p, d, slot);
+        if (m == null && drawnItem(p).isEmpty() && HolderItems.linked(MagicKits.active(), d)) {
+            swapItem(p, d);   // every spell sits on an item: the cast key draws the first one
+            return;
+        }
         if (m == null) {
             hint(p, MagicKits.active().isEnabled(d.schoolId()) || MagicKits.active().schools().isEmpty()
                     ? "Nothing is bound to that slot yet."
@@ -1388,6 +1392,11 @@ public final class Casting {
      * away. Instant, like a Requip, with a short gap between swaps; a cast being charged is cancelled.
      */
     public static void swapItem(ServerPlayer p, MagicData d) {
+        swapItem(p, d, false);
+    }
+
+    /** {@code back} draws the item before instead of the next one (Shift with the swap key). */
+    public static void swapItem(ServerPlayer p, MagicData d, boolean back) {
         if (!d.hasChosen()) return;
         var catalog = MagicKits.active();
         if (ItemKits.items(catalog, d).isEmpty()) {
@@ -1400,7 +1409,7 @@ public final class Casting {
         pending.remove(p);
         if (forms.get(p) != null) endForm(p);
         var previous = ItemKits.item(catalog, d, drawnItem(p));
-        String next = ItemKits.next(catalog, d, drawnItem(p));
+        String next = back ? ItemKits.previous(catalog, d, drawnItem(p)) : ItemKits.next(catalog, d, drawnItem(p));
         setDrawnItem(p, next);
         var item = ItemKits.item(catalog, d, next);
         WeaponArts.swapped(p, previous, item);
@@ -1409,9 +1418,29 @@ public final class Casting {
             MoveDef partial = catalog.move(item.form());
             if (partial != null) enterDrawnSoulPartial(p, partial);
         }
-        p.displayClientMessage(Component.literal(item == null ? "Hands empty: your own loadout"
+        p.displayClientMessage(Component.literal(item == null
+                ? HolderItems.linked(catalog, d) ? "Hands empty" : "Hands empty: your own loadout"
                 : "Drew " + item.title()), true);
         ModNetwork.sync(p);
+    }
+
+    /** Puts the item in hand away, as the last press of the swap key does. */
+    static void putAway(ServerPlayer p) {
+        var previous = ItemKits.item(MagicKits.active(), state(p), drawnItem(p));
+        setDrawnItem(p, "");
+        WeaponArts.swapped(p, previous, null);
+        SpiritCompanions.drawn(p, null);
+    }
+
+    /** Draws {@code entryId} at once, as the swap key does (practice, tests). */
+    public static void draw(ServerPlayer p, String entryId) {
+        var catalog = MagicKits.active();
+        var previous = ItemKits.item(catalog, state(p), drawnItem(p));
+        var item = ItemKits.item(catalog, state(p), entryId);
+        if (item == null) return;
+        setDrawnItem(p, entryId);
+        WeaponArts.swapped(p, previous, item);
+        SpiritCompanions.drawn(p, item);
     }
 
     /** Step 3.10: the drawn Take Over soul entry, or null when holding a weapon, key, card or empty hands. */
@@ -1447,6 +1476,12 @@ public final class Casting {
         if (!previous.equals(drawnItem(p)) && (previous.startsWith("arcaneguilds:gear_")
                 || drawnItem(p).startsWith("arcaneguilds:gear_"))) ModNetwork.broadcastRank(p, false);
         Armour.syncAttributes(p);
+    }
+
+    /** The form the player holds, full or partial, or null. */
+    static MoveDef anyForm(ServerPlayer p) {
+        var f = forms.get(p);
+        return f == null ? null : f.move;
     }
 
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
@@ -2168,7 +2203,10 @@ public final class Casting {
                         && !m.behavior().flag("centered_on_caster", false)) breakGuard(p, guard);
             }
             int burn = m.behavior().integer("burn_ticks", 0);
-            if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
+            if (burn > 0 && e.isAlive()) {
+                e.igniteForTicks(burn);
+                Nature.lit(p, m, e, burn);
+            }
             int stun = m.behavior().integer("stun_ticks", 0);
             if (stun > 0 && e.isAlive()) pin(e, time + stun, false, m);
             int stigma = m.behavior().integer("stigma_ticks", 0);
@@ -2817,6 +2855,7 @@ public final class Casting {
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
+        if (f != null) TakeOver.tick(p, f.move);
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
             var d = state(p);
@@ -3115,6 +3154,9 @@ public final class Casting {
                         formOverride ? formBonus : scaled.fistMonsterBonus(), !formOverride);
             }
             com.arcaneguilds.magic.progress.PersonalBests.onHit(attacker, amount);
+            var form = forms.get(attacker);
+            if (form != null && attacker.getMainHandItem().isEmpty() && enemy(attacker, entity))
+                TakeOver.strike(attacker, form.move, entity, amount);
         }
         return amount;
     }

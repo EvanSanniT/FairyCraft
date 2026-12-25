@@ -19,7 +19,10 @@
     "speed": 2.0,
     "width": 0.45,
     "slow_ticks": 40,
-    "slow_amp": 0
+    "slow_amp": 0,
+    "form_only": true,
+    "item": true,
+    "item_order": 7
   },
   "fx": {
     "preset": "arcaneguilds:seven_layered_seal",
@@ -31,5 +34,5 @@
     "character": "Mystogan",
     "canon": false
   },
-  "requires_item": "arcaneguilds:edolas_staff_bundle"
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
 }

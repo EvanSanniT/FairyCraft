@@ -66,7 +66,8 @@ public class SpellScrollItem extends Item {
         com.arcaneguilds.magic.cosmetic.Wardrobe.onLearnMove(p, d);
         if (!p.getAbilities().instabuild) stack.shrink(1);
         Mastery.banner(p, "Learned " + Component.translatableWithFallback(m.translationKey(), m.title()).getString()
-                + "! Add it at a Loadout Lacrima.");
+                + (com.arcaneguilds.magic.HolderItems.linked(MagicKits.active(), d) ? "! It is open on its item."
+                        : "! Add it at a Loadout Lacrima."));
         ModNetwork.sync(p);
         return InteractionResultHolder.consume(stack);
     }

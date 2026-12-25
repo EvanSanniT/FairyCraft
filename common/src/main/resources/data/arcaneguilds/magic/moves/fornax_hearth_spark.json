@@ -21,7 +21,8 @@
     "width": 0.35,
     "burn_ticks": 30,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:fornax_hearth_spark",

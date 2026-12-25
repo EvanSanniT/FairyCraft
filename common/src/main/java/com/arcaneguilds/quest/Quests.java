@@ -582,6 +582,9 @@ public final class Quests {
             for (String id : PoolLadder.laddered(school)) {
                 if (q.id().equals(MagicKits.def(id).behavior().text("scroll_quest", ""))) scroll(p, id);
             }
+            // A magic whose spells sit on items has no fixed scrolls: its quest scroll opens one on an item they own.
+            if (school != null && school.itemsOnly() && school.poolMoves().stream().map(MagicKits::def)
+                    .anyMatch(m -> m != null && q.id().equals(m.behavior().text("scroll_quest", "")))) scroll(p, "pool");
             for (String bp : r.blueprints())
                 com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, bp);
             for (String cos : r.cosmetics())
@@ -614,6 +617,18 @@ public final class Quests {
         if ("pool".equals(spec)) {
             var d = PlayerStore.INSTANCE.magic(p);
             var school = MagicKits.active().schools().get(d.schoolId());
+            if (school != null && school.itemsOnly()) {
+                var closed = com.arcaneguilds.magic.HolderItems.closed(MagicKits.active(), d).stream()
+                        .filter(m -> !p.getInventory().contains(s -> m.id().equals(com.arcaneguilds.magic.item.SpellScrollItem.moveId(s)))).toList();
+                if (closed.isEmpty()) {
+                    com.arcaneguilds.land.Jewels.pay(p, com.arcaneguilds.magic.HolderItems.SCROLL_WORTH, "Quest reward");
+                    p.sendSystemMessage(Component.literal("Every spell on your items is open, so your Spell Scroll was paid out: +"
+                            + com.arcaneguilds.land.Jewels.amount(com.arcaneguilds.magic.HolderItems.SCROLL_WORTH)).withStyle(ChatFormatting.GRAY));
+                    return;
+                }
+                scroll(p, closed.getFirst().id());
+                return;
+            }
             var legacy = PoolLadder.laddered(school).stream()
                     .filter(move -> !MagicKits.def(move).behavior().flag("step412", false)).toList();
             if (legacy.isEmpty()) return;

@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_wolf",
-    "already_hint": "Already in Wolf Soul. Press V to let it go."
+    "already_hint": "Already in Wolf Soul. Press V to let it go.",
+    "strike": "bleed",
+    "swift": 0.18,
+    "night": true,
+    "scale": 1.05
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

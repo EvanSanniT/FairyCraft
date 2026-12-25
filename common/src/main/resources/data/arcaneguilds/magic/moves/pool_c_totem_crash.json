@@ -7,8 +7,9 @@
     "delay_ticks": 12,
     "scroll_chest": "common_chest",
     "type": "arcaneguilds:delayed_burst",
-    "ladder_rank": "C",
-    "ladder_extra": true
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "seith_magic",
@@ -18,7 +19,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:seith_dolls",
   "slot": 2,
   "cost": 4,
   "damage": 13,
@@ -31,5 +31,6 @@
   "role": "aoe",
   "range": 14,
   "radius": 3,
-  "max_targets": 5
+  "max_targets": 5,
+  "form": "arcaneguilds:gear_seith_magic_soul_totem_ring"
 }

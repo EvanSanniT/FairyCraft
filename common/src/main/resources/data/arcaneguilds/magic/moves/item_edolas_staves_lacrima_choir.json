@@ -23,7 +23,8 @@
     "item": true,
     "form_only": true,
     "step49": true,
-    "technique": "soothe"
+    "technique": "soothe",
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_lacrima_choir",
@@ -35,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:gear_edolas_staves_five_magic_staves"
-  ],
   "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
 }

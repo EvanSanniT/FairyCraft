@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "effects": "slowness:40:1",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:purgatory_thorn_ring",

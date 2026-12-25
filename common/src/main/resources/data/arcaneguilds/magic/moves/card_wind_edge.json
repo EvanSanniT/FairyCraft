@@ -23,7 +23,8 @@
     "width": 0.4,
     "duration_ticks": 12,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:card_wind_edge",

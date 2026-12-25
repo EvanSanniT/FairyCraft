@@ -323,12 +323,12 @@
       "rewards": {
         "jewel": 22500,
         "title": "Guild Defender",
+        "item_satchel": "uncommon",
         "flags": [
           "arc_phantom_lord_done"
         ],
         "cosmetics": [
           "cape_stormguard_cape",
-          "mark_violet",
           "aura_royal_violet"
         ]
       }

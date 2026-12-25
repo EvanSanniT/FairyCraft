@@ -22,8 +22,10 @@
     "width": 0.35,
     "duration_ticks": 12,
     "step412": true,
-    "ladder_prestige": 3,
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -35,5 +37,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:armor_thousand_arms"
 }

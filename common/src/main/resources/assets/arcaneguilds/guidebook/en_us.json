@@ -54,7 +54,12 @@
     "requests_up": 30,
     "request_minutes": 8,
     "cup_min": 4,
-    "cup_max": 16
+    "cup_max": 16,
+    "carry_items": 4,
+    "item_common": "20,000",
+    "item_uncommon": "60,000",
+    "item_rare": "200,000",
+    "scroll_worth": "10,000"
   },
   "chapters": [
     {
@@ -134,7 +139,7 @@
             ["{key:dodge_key}", "Dodge"],
             ["{key:ledger}", "Mage menu"],
             ["{key:exit_form}", "Transform, or stop"],
-            ["{key:swap_item}", "Draw your next Arsenal item, or put it away"],
+            ["{key:swap_item}", "Draw your next Arsenal item, or put it away. With {key:sneak}, the one before"],
             ["{key:movement_form}", "Movement form, or your Exceed"],
             ["{key:unison_raid}", "Unison Raid with a partner"],
             ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
@@ -148,7 +153,8 @@
             "- Techniques: the moves you know and the ones you carry.",
             "- Forms: transformations and power-ups.",
             "- Arsenal: weapons, cards, keys, souls and Requip armour your magic can draw.",
-            "- Armour and Wardrobe: what protects you, and what you look like.",
+            "- Armour: what protects you.",
+            "- My Look: capes, outfits, your guild mark and everything else others see on you.",
             "- Quests: the Quest Book.",
             "- Records: your best hits and streaks.",
             "- Guide: this book."
@@ -292,7 +298,7 @@
             "Every school has about 30 moves. You start with two and find the rest.",
             "- Spell Scrolls teach one move of one magic. Quests give them, and chests in dungeons, temples and strongholds can hold them. Right-click to read one.",
             "- Some moves grow out of others: use the first one enough and the next one is yours. The Techniques tab shows which.",
-            "- Souls, keys, weapons and Requip armour bring their own spells.",
+            "- Souls, keys, weapons and Requip armour bring their own spells. For Holders every spell sits on an item, see Armour and gear.",
             "A scroll for another magic is no use to you, but someone will buy it. See Jewels and trading."
           ]
         },
@@ -306,7 +312,7 @@
         {
           "title": "Your loadout",
           "lines": [
-            "You carry 2 moves at Rank D, 3 at Rank C and 4 from Rank B. After your first Prestige you always keep 4.",
+            "You carry 2 moves at Rank D, 3 at Rank C and 4 from Rank B. After your first Prestige you always keep 4. Holders carry items instead: see Armour and gear.",
             "Change them within {fact:lacrima_range} blocks of a Loadout Lacrima, the glowing blue block at the guild hall: mage menu, Techniques tab, then Save loadout.",
             "Carry at least two attacks, so every opening has a hit to follow it. One movement spell or one that holds a foe pays off, and so does a shield.",
             "Practice in the same tab lets you try a set on a dummy from anywhere."
@@ -707,9 +713,19 @@
           "lines": [
             "Holders draw magic weapons, cards, keys and Requip armour. Take Over mages collect souls. {key:swap_item} draws the next one.",
             "With a weapon in hand, {key:attack} attacks, {key:use} uses its Weapon Art and {key:cast} casts its spell.",
-            "Any owned armour, weapon, card or key spell can sit on your bar and be called mid-fight: Requip armours flash on for the cast and return after, and guns or cards appear in hand.",
             "Click an item on the Arsenal shelf to inspect it and upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels. Switch paths any time; your levels stay. Upgrades are off in fair duels.",
-            "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it. Gold Zodiac keys only come in satchels from story, rare and S-rank quests."
+            "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it. {key:change_ammo} changes a gun's ammo."
+          ]
+        },
+        {
+          "title": "Magic that lives on items",
+          "lines": [
+            "In every Holder magic each spell belongs to an item: a gun, a card, an armour, a key, a sword, a doll or a staff. You start with two, and the one in use decides what you can cast.",
+            "- Pick up to {fact:carry_items} to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
+            "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry. A small silver key has fewer spells and leaves room for more quick draws.",
+            "- A new item opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",
+            "- Kagura's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests. Gold Zodiac keys come only from story, rare and S-rank quests.",
+            "- A scroll with nothing left to open pays {fact:scroll_worth} Jewels."
           ]
         },
         {
@@ -719,9 +735,19 @@
           ]
         },
         {
-          "title": "Wardrobe",
+          "title": "My Look",
           "lines": [
-            "Capes, auras and other looks from quests, trials and seasons. They change nothing about how strong you are."
+            "Press E and click My Look under the extra slots. Click a picture to wear it, click it again to take it off. Drag your character to turn it.",
+            "- Each part has a Shown/Hidden switch, and Hide all hides everything. What you picked is kept.",
+            "- Grey looks are still locked. Point at one to read how to get it.",
+            "Capes, outfits, extras and auras come from quests, trials and seasons. They change nothing about how strong you are."
+          ]
+        },
+        {
+          "title": "Guild marks",
+          "lines": [
+            "Every guild member wears the guild's mark. In My Look, pick where it goes, how big it is and its ink. All of that is free.",
+            "The guild's leader chooses it: My Look, Mark, Change our mark. Pick one of eleven emblems or draw your own. Every member wears it at once."
           ]
         },
         {

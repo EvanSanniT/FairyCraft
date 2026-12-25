@@ -21,7 +21,8 @@
     "duration_ticks": 24,
     "effects": "blindness:30:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:cinder_pistol_flash_powder",

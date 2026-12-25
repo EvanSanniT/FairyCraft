@@ -20,7 +20,8 @@
     "speed": 2.4,
     "width": 0.35,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:card_static_draw",

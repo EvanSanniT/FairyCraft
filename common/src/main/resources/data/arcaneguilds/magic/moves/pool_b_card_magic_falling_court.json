@@ -15,13 +15,15 @@
   "radius": 3,
   "max_targets": 4,
   "behavior": {
-    "ladder_rank": "S",
     "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
     "step412": true,
     "type": "arcaneguilds:rain",
     "wave_interval_ticks": 8,
     "waves": 3,
-    "technique": "slam"
+    "technique": "slam",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "card_magic",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_cinder"
 }

@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_otter",
-    "already_hint": "Already in Animal Soul: Otter. Press V to let it go."
+    "already_hint": "Already in Animal Soul: Otter. Press V to let it go.",
+    "strike": "chill",
+    "swift": 0.1,
+    "swims": true,
+    "scale": 0.95
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

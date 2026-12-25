@@ -20,7 +20,8 @@
     "width": 0.5,
     "pierce": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:royal_fiore_regal_pierce",

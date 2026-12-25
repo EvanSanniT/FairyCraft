@@ -90,7 +90,7 @@ public final class KitJson {
                 o.has("lost") ? lost(o.getAsJsonObject("lost")) : null,
                 arsenalTarget(o.get("arsenal_target")),
                 text(o, "chain_name", "Chain!"),
-                strings(o.get("movement_moves")));
+                strings(o.get("movement_moves")), strings(o.get("start_items")));
     }
 
     private static java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget(JsonElement e) {

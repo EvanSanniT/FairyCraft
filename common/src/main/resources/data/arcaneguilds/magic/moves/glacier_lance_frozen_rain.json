@@ -23,7 +23,8 @@
     "fx_height": 7,
     "effects": "slowness:30:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:glacier_lance_frozen_rain",

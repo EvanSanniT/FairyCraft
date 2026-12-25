@@ -135,6 +135,8 @@ public class GuildData extends SavedData {
          gt.putInt("fame", g.fame);
          gt.putLong("guild_xp", g.guildXp);
          gt.putBoolean("board_given", g.boardGiven);
+         gt.putString("mark", g.mark);
+         gt.putBoolean("mark_blocked", g.markBlocked);
          ListTag members = new ListTag();
 
          for (UUID m : g.members) {
@@ -175,6 +177,8 @@ public class GuildData extends SavedData {
          g.fame = gt.getInt("fame");
          g.guildXp = gt.getLong("guild_xp");
          g.boardGiven = gt.getBoolean("board_given");
+         g.mark = com.arcaneguilds.magic.cosmetic.GuildMark.clean(gt.getString("mark"));
+         g.markBlocked = gt.getBoolean("mark_blocked");
          g.portId = gt.getInt("port_id");
          g.port = gt.getCompound("port");
 
@@ -213,6 +217,10 @@ public class GuildData extends SavedData {
       public long guildXp;
       /** Whether the leader got the Quest Board that comes with a guild. */
       public boolean boardGiven;
+      /** The leader's drawing (see GuildMark), or "" for the plain crest. */
+      public String mark = "";
+      /** Staff took the drawing away and the leader can't save a new one. */
+      public boolean markBlocked;
       public int portId;
       public CompoundTag port = new CompoundTag();
       public final Set<UUID> invites = new HashSet<>();

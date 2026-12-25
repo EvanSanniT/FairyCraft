@@ -14,12 +14,14 @@
   "range": 14,
   "radius": 4.0,
   "max_targets": 6,
-  "requires_item": "arcaneguilds:edolas_staff_bundle",
   "behavior": {
     "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "fx_height": 6.0,
-    "duration_ticks": 16
+    "duration_ticks": 16,
+    "form_only": true,
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:sacred_song",
@@ -29,5 +31,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Mystogan"
-  }
+  },
+  "form": "arcaneguilds:gear_edolas_staves_lacrima_fork_staff"
 }

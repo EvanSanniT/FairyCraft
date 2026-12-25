@@ -21,17 +21,20 @@
     "width": 0.6,
     "pin": true,
     "reset_immunity": true,
-    "slow_ticks": 20
+    "slow_ticks": 20,
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_magic_bind",
     "seal": "card_magic"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "character": "Cana Alberona",
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_spark"
 }

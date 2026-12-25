@@ -16,13 +16,15 @@
   "max_targets": 1,
   "behavior": {
     "effects": "glowing:50:0",
-    "ladder_rank": "S",
     "per_tick_fx": true,
     "scroll_quest": "weeklies/weekly_outlaw_chief",
     "speed": 2.4,
     "step412": true,
     "type": "arcaneguilds:projectile",
-    "technique": "keg"
+    "technique": "keg",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "guns_magic",
@@ -34,8 +36,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": [
-    "arcaneguilds:alzack_focus",
-    "arcaneguilds:bisca_focus"
-  ]
+  "form": "arcaneguilds:gun_ember_carbine"
 }

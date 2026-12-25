@@ -23,7 +23,8 @@
     "width": 0.3,
     "duration_ticks": 12,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:revolvers_ricochet",

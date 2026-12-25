@@ -25,7 +25,8 @@
     "max_hits_per_target": 3,
     "reset_immunity": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:clear_heart_crimson_sakura",

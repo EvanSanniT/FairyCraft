@@ -23,7 +23,8 @@
     "width": 0.3,
     "duration_ticks": 10,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:brass_revolver_quick_six",

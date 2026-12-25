@@ -60,7 +60,7 @@ public final class CelestialRequipTests {
         var target = h.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 2, 5));
         target.setNoGravity(true);
         mage.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
-        var spell = MagicKits.def("arcaneguilds:armor_black_wing_moon_flash");
+        var spell = MagicKits.def("arcaneguilds:black_wing_moon_flash");
         Casting.castPoolForTest(mage, spell);
         h.assertTrue("arcaneguilds:armor_black_wing".equals(Armour.look(mage)),
                 "Casting Black Wing spell flashes Black Wing on: " + Armour.look(mage));
@@ -162,7 +162,7 @@ public final class CelestialRequipTests {
         var mage = mage(h, School.CELESTIAL_SPIRIT, 100, 3);
         var data = Casting.state(mage);
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, "arcaneguilds:key_aries"), "Grant Aries");
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, "arcaneguilds:key_taurus"), "Grant Taurus");
+        data.setCollection(data.collection().withArsenal(java.util.List.of("arcaneguilds:key_aries", "arcaneguilds:key_taurus")));
         SpiritCompanions.cycle(mage, 0);
         SpiritCompanions.cycle(mage, 1);
         SpiritCompanions.toggle(mage);

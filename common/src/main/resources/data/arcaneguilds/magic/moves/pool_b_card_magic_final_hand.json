@@ -22,18 +22,20 @@
     "fx_height": 6.0,
     "duration_ticks": 18,
     "step412": true,
-    "ladder_prestige": 5,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "card_magic",
     "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_final_hand"
   },
-  "element": "fire",
+  "element": "physical",
   "damage_type": "magic",
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_the_world"
 }

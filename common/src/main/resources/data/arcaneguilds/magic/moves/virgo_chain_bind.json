@@ -23,7 +23,8 @@
     "pin": true,
     "reset_immunity": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:virgo_chain_bind",

@@ -1,9 +1,12 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.magic.gear.GearSlots;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
 
 /**
@@ -13,9 +16,10 @@ import net.minecraft.world.inventory.Slot;
 public final class GearPanel {
     private GearPanel() {}
 
-    static final int X0 = GearSlots.COLUMN_X - 6, Y0 = 2, X1 = GearSlots.COLUMN_X + 36 + 4, Y1 = GearSlots.COLUMN_Y + 72 + 6;
+    static final int X0 = GearSlots.COLUMN_X - 6, Y0 = 2, X1 = GearSlots.COLUMN_X + 36 + 4, Y1 = GearSlots.COLUMN_Y + 72 + 6, B0 = Y1 + 2, B1 = B0 + 16;
 
-    public static void draw(GuiGraphics g, int left, int top) {
+    public static void draw(GuiGraphics g, int left, int top, int mouseX, int mouseY) {
+        button(g, left, top, mouseX, mouseY);
         int x0 = left + X0, y0 = top + Y0, x1 = left + X1, y1 = top + Y1;
         g.fill(x0, y0, x1, y1, 0xFF000000);
         g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xFFC6C6C6);
@@ -38,7 +42,32 @@ public final class GearPanel {
     }
 
     public static boolean inside(double mouseX, double mouseY, int left, int top) {
-        return mouseX >= left + X0 && mouseX < left + X1 && mouseY >= top + Y0 && mouseY < top + Y1;
+        return mouseX >= left + X0 && mouseX < left + X1 && mouseY >= top + Y0 && mouseY < top + B1;
+    }
+
+    /** The My Look button under the slots. */
+    private static boolean overButton(double mouseX, double mouseY, int left, int top) {
+        return mouseX >= left + X0 && mouseX < left + X1 && mouseY >= top + B0 && mouseY < top + B1;
+    }
+
+    /** Opens the My Look page if its button was clicked. */
+    public static boolean clicked(double mouseX, double mouseY, int button, int left, int top) {
+        if (button != 0 || !overButton(mouseX, mouseY, left, top)) return false;
+        var mc = Minecraft.getInstance();
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+        mc.setScreen(PlayerMenuScreen.openLook(mc.screen));
+        return true;
+    }
+
+    private static void button(GuiGraphics g, int left, int top, int mouseX, int mouseY) {
+        int x0 = left + X0, x1 = left + X1, y0 = top + B0, y1 = top + B1;
+        var font = Minecraft.getInstance().font;
+        g.fill(x0, y0, x1, y1, overButton(mouseX, mouseY, left, top) ? 0xFFFFFFFF : 0xFF000000);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xFF6B5BA8);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, 0xFF9A8CD6);
+        g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0xFF463A78);
+        String text = Component.translatable("gear.arcaneguilds.my_look").getString();
+        g.drawCenteredString(font, text, (x0 + x1) / 2, y0 + 4, 0xFFFFFFFF);
     }
 
     /** Names an empty gear slot on hover, so players can tell the two columns apart. */

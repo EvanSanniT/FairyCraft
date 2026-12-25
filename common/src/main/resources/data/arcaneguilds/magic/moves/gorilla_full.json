@@ -26,7 +26,11 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_gorilla",
-    "already_hint": "Already in Gorilla Soul. Press V to let it go."
+    "already_hint": "Already in Gorilla Soul. Press V to let it go.",
+    "strike": "crush",
+    "leap": 0.08,
+    "steady": 0.4,
+    "scale": 1.15
   },
   "fx": {
     "preset": "arcaneguilds:beast_takeover",

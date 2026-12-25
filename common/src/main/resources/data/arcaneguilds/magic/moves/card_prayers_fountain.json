@@ -22,7 +22,8 @@
     "vertical_push": 0.4,
     "duration_ticks": 14,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:card_prayers_fountain",

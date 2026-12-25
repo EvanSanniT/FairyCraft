@@ -18,7 +18,10 @@
     "type": "arcaneguilds:blink",
     "kind": "behind",
     "behind_offset": 1.2,
-    "width": 0.7
+    "width": 0.7,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:flight_kata",
@@ -27,9 +30,9 @@
   },
   "element": "physical",
   "damage_type": "physical",
-  "requires_item": "arcaneguilds:archenemy_sword",
   "source": {
     "character": "Kagura Mikazuchi",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
 }

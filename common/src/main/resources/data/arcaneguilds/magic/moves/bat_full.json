@@ -28,7 +28,10 @@
     "look": "soul_bat",
     "already_hint": "Already in Animal Soul: Bat. Press V to let it go.",
     "wings": true,
-    "fly": true
+    "fly": true,
+    "strike": "leech",
+    "night": true,
+    "scale": 0.95
   },
   "fx": {
     "preset": "arcaneguilds:animal_soul_takeover",

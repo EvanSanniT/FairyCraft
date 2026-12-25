@@ -325,8 +325,9 @@ final class SpellHud {
         g.fill(x + size - 1, y, x + size, y + size, border);
         RenderSystem.enableBlend();
         if (!active) RenderSystem.setShaderColor(.55f, .55f, .6f, 1);
-        blitSeal(g, fx.sealLayer(0), x + 2, y + 2, size - 4);
-        blitSeal(g, fx.sealLayer(2), x + 3, y + 3, size - 6);
+        int seal = MagicFx.seal(m) * 3;
+        blitSeal(g, seal, x + 2, y + 2, size - 4);
+        blitSeal(g, seal + 2, x + 3, y + 3, size - 6);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         double f = sweep(cooldown, total > 0 ? total : m.cooldownTicks());
@@ -391,7 +392,7 @@ final class SpellHud {
         g.fill(x + SLOT - 1, y, x + SLOT, y + SLOT, border);
         RenderSystem.enableBlend();
         if (!active) RenderSystem.setShaderColor(.55f, .55f, .6f, 1);
-        int base = fx.sealLayer(0), emblem = fx.sealLayer(2);
+        int base = MagicFx.seal(m) * 3, emblem = base + 2;
         blitSeal(g, base, x + 2, y + 2, SLOT - 4);
         blitSeal(g, emblem, x + 4, y + 4, SLOT - 8);
         if (active) {

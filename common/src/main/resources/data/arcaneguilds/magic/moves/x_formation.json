@@ -14,11 +14,13 @@
   "range": 0,
   "radius": 1.6,
   "max_targets": 1,
-  "requires_item": "arcaneguilds:seith_dolls",
   "behavior": {
     "type": "arcaneguilds:shield",
     "hits": 3,
-    "reflect": false
+    "reflect": false,
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:x_formation",
@@ -28,5 +30,6 @@
   "damage_type": "magic",
   "source": {
     "character": "Bickslow"
-  }
+  },
+  "form": "arcaneguilds:gear_seith_magic_carved_soul_spools"
 }

@@ -74,7 +74,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
 | `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
-| `cosmetics` | Wardrobe cosmetic ids unlocked via `Wardrobe.grant` (e.g. `["outfit_festival_haori"]`). |
+| `cosmetics` | Ids of looks for the My Look page, unlocked via `Wardrobe.grant` (e.g. `["outfit_festival_haori"]`). |
 | `flags` | Story flags other systems read (`Quests.flag`). |
 | `title` | A title the player earns. Original titles need Evan's approval. |
 
