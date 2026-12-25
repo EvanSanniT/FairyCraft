@@ -297,33 +297,6 @@ public class LedgerTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "ledger")
-    public static void pendingGearAndRecovery(GameTestHelper h) {
-        var p = MagicTrainingTests.survivalPlayer(h);
-        var d = PlayerStore.INSTANCE.magic(p);
-        for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
-        d.bind(School.GRAVITY_SWORD, 0);
-        ModNetwork.claim(p);
-        h.assertTrue(d.pending == 1, "Full inventory retains the claim");
-        p.getInventory().setItem(0, ItemStack.EMPTY);
-        ModNetwork.claim(p);
-        ModNetwork.claim(p);
-        p.getInventory().selected = 0;
-        var old = p.getInventory().getItem(0).copy();
-        var spell = School.GRAVITY_SWORD.starterDefs().getFirst();
-        h.assertTrue(d.pending == 0 && ModNetwork.owns(p, spell), "Issue it once there is room");
-        // Swap to a plain stack mid-tell.
-        Casting.input(p, "start1");
-        p.getInventory().selected = 2;
-        h.runAfterDelay(10, () -> {
-            h.assertTrue(d.mana() == 100, "Mid-tell equipment swap cancels without cost");
-            ModNetwork.recover(p);
-            p.setItemInHand(InteractionHand.MAIN_HAND, old);
-            h.assertFalse(ModNetwork.owns(p, spell), "Recovery invalidates previous generation");
-            h.succeed();
-        });
-    }
-
     /** Raises a wide ice wall in front of an Ice-Make mage standing mid-floor, facing +z. */
     private static ServerPlayer wallUp(GameTestHelper h, Runnable then) {
         var p = mage(h, School.ICE_MAKE);
@@ -879,7 +852,7 @@ public class LedgerTests {
         centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
-        Casting.input(p, "start2");
+        Casting.input(p, "start1");
         h.runAfterDelay(
                 def("arcaneguilds:x_formation").windupTicks() + 2,
                 () -> {

@@ -1680,8 +1680,8 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
                 var icon = shelfIcon(e);
-                if (RequipModels.has(e.id()))
-                    g.blit(RequipWorn.guiIcon(e.id()), sx + 2, sy + 2, size - 4, size - 4, 0, 0, 24, 24, 24, 24);
+                var picture = ItemPictures.of(e.id());
+                if (picture != null) g.blit(picture, sx + 2, sy + 2, size - 4, size - 4, 0, 0, 24, 24, 24, 24);
                 else if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
                 else {
                     String initials = initials(e.title());
@@ -1830,7 +1830,10 @@ public final class PlayerMenuScreen extends Screen {
             g.fill(sx, sy, sx + cw, sy + rh - 2, e.rarity().color);
             g.fill(sx + 2, sy + 1, sx + cw - 1, sy + rh - 3, ROW);
             var icon = shelfIcon(e);
-            if (!icon.isEmpty()) {
+            var picture = ItemPictures.of(e.id());
+            int side = Math.min(18, rh - 4);
+            if (picture != null) g.blit(picture, sx + 2, sy + (rh - 2 - side) / 2, side, side, 0, 0, 24, 24, 24, 24);
+            else if (!icon.isEmpty()) {
                 g.pose().pushPose();
                 g.pose().translate(sx + 4, sy + (rh - 2 - 14) / 2f, 0);
                 g.pose().scale(.875f, .875f, 1);
@@ -1890,7 +1893,9 @@ public final class PlayerMenuScreen extends Screen {
             TakeOverWorn.preview(g, left, cy, left + picW, cy + picH, TakeOverWorn.card(MagicKits.def(e.fullForm())), .85f);
         else {
             var icon = shelfIcon(e);
-            if (!icon.isEmpty()) {
+            var picture = ItemPictures.of(e.id());
+            if (picture != null) g.blit(picture, left + picW / 2 - 24, cy + picH / 2 - 24, 48, 48, 0, 0, 24, 24, 24, 24);
+            else if (!icon.isEmpty()) {
                 g.pose().pushPose();
                 g.pose().translate(left + picW / 2f - 24, cy + picH / 2f - 24, 0);
                 g.pose().scale(3, 3, 1);
