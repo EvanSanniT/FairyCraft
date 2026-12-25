@@ -15,7 +15,8 @@
 - No pull request yet: Brad wants to open them all together. Delete this file before the merge.
 
 ## Tests
-Not run yet on this checkpoint.
+2026-12-25: `./gradlew build` passes (both loaders); all 737 GameTests pass. `WikiTest` needs a `python3` on the PATH (Windows installs
+often lack one).
 
 ## How to run
 - `py tools/art/edolas/make_royal_city.py` (writes the layout), `./gradlew build`, `./gradlew :neoforge:runGameTestServer`
