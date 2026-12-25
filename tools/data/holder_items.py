@@ -133,7 +133,7 @@ STARTERS = {"sword_magic": ["heart_kreuz_cross_cut", "knight_halberd_cleave"]}
 
 # As first spells they follow the starter rules: a quick single hit, then a quick one for crowds.
 STARTER_STATS = {
-    "heart_kreuz_cross_cut": {"slot": 1, "cost": 10, "cooldown_ticks": 20, "damage": 13, "max_targets": 1, "pierce": False},
+    "heart_kreuz_cross_cut": {"slot": 1, "cost": 9, "cooldown_ticks": 20, "damage": 13, "windup_ticks": 7, "max_targets": 1, "pierce": False},
     "knight_halberd_cleave": {"cost": 10, "cooldown_ticks": 20, "damage": 11},
 }
 
@@ -157,7 +157,7 @@ def link(name: str, item: str, order: int) -> None:
         behavior.pop(key, None)
     behavior.update(form_only=True, item=True, item_order=order)
     for key, value in STARTER_STATS.get(name, {}).items():
-        (behavior if key == "pierce" else move)[key] = value
+        {"pierce": behavior, "windup_ticks": move["cast"]}.get(key, move)[key] = value
     save(path, move)
 
 
