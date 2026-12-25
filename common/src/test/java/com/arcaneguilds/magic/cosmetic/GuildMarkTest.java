@@ -13,7 +13,7 @@ class GuildMarkTest {
         var r = new Random(4);
         for (int i = 0; i < cells.length; i++) cells[i] = r.nextBoolean();
         String art = GuildMark.encode(cells);
-        assertEquals(144, art.length());
+        assertEquals(256, art.length());
         assertTrue(GuildMark.valid(art));
         assertArrayEquals(cells, GuildMark.decode(art));
         assertEquals(art, GuildMark.clean(art.toUpperCase(java.util.Locale.ROOT)));
@@ -21,7 +21,23 @@ class GuildMarkTest {
             assertFalse(GuildMark.valid(bad), bad);
             assertEquals("", GuildMark.clean(bad));
         }
-        assertEquals("", GuildMark.clean("0".repeat(144)), "an empty drawing is the plain crest");
+        assertEquals("", GuildMark.clean("0".repeat(256)), "an empty drawing is the plain crest");
+    }
+
+    @Test
+    void emblemsHaveAPictureAndNothingElsePassesAsOne() {
+        for (String e : GuildMark.EMBLEMS) {
+            assertEquals("@" + e, GuildMark.clean("@" + e));
+            assertNotNull(GuildMark.class.getResource("/assets/arcaneguilds/textures/cosmetic/crest_" + e + ".png"), e);
+        }
+        for (String bad : new String[] {"@", "@guild2", "@../x", "@Wolf"}) assertEquals("", GuildMark.clean(bad), bad);
+    }
+
+    @Test
+    void inkIsDeeperThanChatColoursAndSilverStaysPale() {
+        int pink = Wardrobe.ink(0xFFFF55FF), silver = Wardrobe.ink(0xFFDCE4F0);
+        assertTrue((pink >> 16 & 255) < 205 && (pink & 255) < 205, Integer.toHexString(pink));
+        assertTrue((silver >> 8 & 255) > 205, Integer.toHexString(silver));
     }
 
     @Test

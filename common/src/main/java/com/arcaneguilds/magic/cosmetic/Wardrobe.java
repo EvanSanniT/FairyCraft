@@ -120,9 +120,9 @@ public final class Wardrobe {
                     guildColourArgb, art, markSize, markDx, markDy);
         }
 
-        /** The guild's own drawing, when that is the mark worn. */
+        /** What the guild's leader drew or picked, or "" for the plain crest. */
         public String drawing() {
-            return "crest_guild".equals(markMotif) ? markArt : "";
+            return markArt;
         }
 
         public CompoundTag toTag() {
@@ -419,7 +419,7 @@ public final class Wardrobe {
         Look p = picks(player);
         boolean mark = !hides(player, Part.MARK)
                 && player.server != null && GuildData.get(player.server).of(player.getUUID()) != null;
-        return new Look(mark ? p.markSpot() : "hidden", p.markMotif(), p.markColour(),
+        return new Look(mark ? p.markSpot() : "hidden", Look.DEFAULT.markMotif(), p.markColour(),
                 hides(player, Part.CAPE) ? "" : p.cape(), hides(player, Part.OUTFIT) ? "" : p.outfit(),
                 hides(player, Part.ACCESSORY) ? "" : p.accessory(), p.auraColour(), p.spellTint(),
                 p.guildColourArgb(), p.markArt(), p.markSize(), p.markDx(), p.markDy());
@@ -676,10 +676,24 @@ public final class Wardrobe {
 
     /** The mark's ink: the guild's live colour, or the ink the member picked. */
     public static int resolveMarkColour(Look look) {
-        if (look == null) return 0xFFC83232;
-        if ("mark_guild".equals(look.markColour()) && look.guildColourArgb() != 0) return look.guildColourArgb();
-        Entry e = get(look.markColour());
-        return e != null ? e.primary() : 0xFFC83232;
+        int c = 0xFFC83232;
+        if (look != null) {
+            Entry e = get(look.markColour());
+            if ("mark_guild".equals(look.markColour()) && look.guildColourArgb() != 0) c = look.guildColourArgb();
+            else if (e != null) c = e.primary();
+        }
+        return ink(c);
+    }
+
+    /** A colour as ink in skin: bright ones (guild colours are chat colours) get deeper and less glaring, pale ones stay. */
+    static int ink(int argb) {
+        float r = argb >> 16 & 255, g = argb >> 8 & 255, b = argb & 255, top = Math.max(r, Math.max(g, b)), low = Math.min(r, Math.min(g, b));
+        float full = top == 0 ? 0 : 1 - low / top, dim = 1 - .34f * full * (top / 255) * (top / 255), grey = (r + g + b) / 3;
+        return 0xFF000000 | tone(r, grey, dim) << 16 | tone(g, grey, dim) << 8 | tone(b, grey, dim);
+    }
+
+    private static int tone(float v, float grey, float dim) {
+        return Math.clamp(Math.round((v + (grey - v) * .12f) * dim), 0, 255);
     }
 
     /** Verifies every Wardrobe cosmetic is purely visual (zero attribute or damage modifiers). */

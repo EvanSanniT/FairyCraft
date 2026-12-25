@@ -19,7 +19,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class GuildMarkTests {
-    private static final String ART = "f0".repeat(72), OTHER = "0f".repeat(72);
+    private static final String ART = "f0".repeat(128), OTHER = "0f".repeat(128);
 
     static GuildData.Guild guild(ServerPlayer leader) {
         return GuildData.get(leader.server).create("Mark" + UUID.randomUUID().toString().substring(0, 8), leader.getUUID());

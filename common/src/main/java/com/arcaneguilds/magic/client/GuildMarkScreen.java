@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Where a guild's leader draws the mark all members wear (Evan, Dec 24). Left button draws, right button erases. */
+/** Where a guild's leader picks an emblem or draws the mark all members wear (Evan, Dec 24). Left button draws, right button erases. */
 final class GuildMarkScreen extends Screen {
     private static final int N = GuildMark.SIZE, UNDO = 60;
 
@@ -26,10 +26,11 @@ final class GuildMarkScreen extends Screen {
     private float turn = LookTab.facing(WardrobeClient.picks().markSpot());
 
     GuildMarkScreen(Screen back) {
-        super(Component.literal("Draw our mark"));
+        super(Component.literal("Our guild's mark"));
         this.back = back;
-        cells = GuildMark.decode(WardrobeClient.picks().markArt());
-        art = GuildMark.encode(cells);
+        art = WardrobeClient.picks().markArt();
+        String emblem = GuildMark.emblem(art);
+        cells = emblem == null ? GuildMark.decode(art) : GuildMarkArt.cells(emblem);
     }
 
     @Override
@@ -50,11 +51,6 @@ final class GuildMarkScreen extends Screen {
         });
         button(bx, by + 18, bw, "Undo", false, this::undo);
         button(bx, by + 36, bw, "Clear", false, () -> replace(new boolean[N * N]));
-        var shapes = MarkShapes.values();
-        for (int i = 0; i < shapes.length; i++) {
-            var s = shapes[i];
-            button(bx, by + 58 + i * 16, bw, s.label, false, () -> replace(s.cells()));
-        }
         addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Cancel", false, this::onClose));
         addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 176, y + h - 23, 102, 18, "Save for the guild", true, this::save));
     }
@@ -78,6 +74,18 @@ final class GuildMarkScreen extends Screen {
         remember();
         System.arraycopy(with, 0, cells, 0, cells.length);
         art = GuildMark.encode(cells);
+    }
+
+    /** Wears an emblem as it is; the first stroke on it makes it a drawing. */
+    private void pick(String emblem) {
+        replace(GuildMarkArt.cells(emblem));
+        art = "@" + emblem;
+    }
+
+    /** The emblem under the mouse, or null. They stand three in a row under the buttons. */
+    private String emblemAt(double mx, double my) {
+        int col = Math.floorDiv((int) mx - sideX, 20), row = Math.floorDiv((int) my - gridY - 57, 20), i = row * 3 + col;
+        return col < 0 || col > 2 || row < 0 || i >= GuildMark.EMBLEMS.size() ? null : GuildMark.EMBLEMS.get(i);
     }
 
     private void undo() {
@@ -114,6 +122,11 @@ final class GuildMarkScreen extends Screen {
             lastX = cx;
             lastY = cy;
             stroke(cx, cy);
+            return true;
+        }
+        String emblem = emblemAt(mx, my);
+        if (button == 0 && emblem != null) {
+            pick(emblem);
             return true;
         }
         if (super.mouseClicked(mx, my, button)) return true;
@@ -166,18 +179,30 @@ final class GuildMarkScreen extends Screen {
         g.drawString(font, MenuLayout.fit("Guild mark · " + WardrobeClient.guild(), w - 24, font::width), x + 12, y + 9, 0xffffe3ac, true);
         var picks = WardrobeClient.picks();
         int ink = 0xFF000000 | Wardrobe.resolveMarkColour(picks);
+        boolean pale = LookTab.pale(ink);
         int size = cell * N;
+        String emblem = GuildMark.emblem(art);
         g.fill(gridX - 1, gridY - 1, gridX + size + 1, gridY + size + 1, PlayerMenuScreen.FRAME);
         for (int i = 0; i < cells.length; i++) {
             int cx = gridX + i % N * cell, cy = gridY + i / N * cell;
-            g.fill(cx, cy, cx + cell, cy + cell, cells[i] ? ink : (i % N / 4 + i / N / 4) % 2 == 0 ? 0xfff4e4c2 : 0xffecd8b0);
+            g.fill(cx, cy, cx + cell, cy + cell, cells[i] && emblem == null ? ink : (i % N / 4 + i / N / 4) % 2 == 0 ? pale ? 0xff6b5038 : 0xfff4e4c2 : pale ? 0xff614732 : 0xffecd8b0);
         }
         g.fill(gridX + size / 2, gridY, gridX + size / 2 + 1, gridY + size, 0x40603a20);
+        if (emblem != null) LookTab.icon(g, GuildMarkArt.of(art).texture(), gridX, gridY, size, size, ink);
         int hx = Math.floorDiv(mx - gridX, cell), hy = Math.floorDiv(my - gridY, cell);
         if (hx >= 0 && hy >= 0 && hx < N && hy < N)
-            g.renderOutline(gridX + hx * cell, gridY + hy * cell, cell, cell, 0xff2a1d15);
+            g.renderOutline(gridX + hx * cell, gridY + hy * cell, cell, cell, pale ? 0xfffff4dc : 0xff2a1d15);
 
-        // The drawing on your own body, where you wear it.
+        for (int i = 0; i < GuildMark.EMBLEMS.size(); i++) {
+            String e = GuildMark.EMBLEMS.get(i);
+            int ex = sideX + i % 3 * 20, ey = gridY + 57 + i / 3 * 20;
+            boolean on = art.equals("@" + e), over = e.equals(emblemAt(mx, my));
+            g.fill(ex, ey, ex + 18, ey + 18, on ? 0xff7a1f1f : PlayerMenuScreen.FRAME);
+            g.fill(ex + 1, ey + 1, ex + 17, ey + 17, pale ? on || over ? 0xff8a6a4a : 0xff614732 : on || over ? 0xffffe9b8 : PlayerMenuScreen.SHEET);
+            LookTab.icon(g, GuildMarkArt.of("@" + e).texture(), ex + 1, ey + 1, 16, 16, ink);
+        }
+
+        // The mark on your own body, where you wear it.
         int px0 = sideX + 64, px1 = x + w - 12, py1 = y + h - 32;
         if (px1 - px0 > 40) {
             g.fill(px0, gridY, px1, py1, PlayerMenuScreen.FRAME);
@@ -186,7 +211,7 @@ final class GuildMarkScreen extends Screen {
                     "tint_natural", picks.guildColourArgb(), GuildMark.clean(art), picks.markSize(), picks.markDx(), picks.markDy());
             LookTab.character(g, px0 + 1, gridY + 1, px1 - 1, py1 - 1, turn, look);
         }
-        g.drawString(font, MenuLayout.fit("Left button draws, right button erases.", w - 200, font::width), x + 12, y + h - 18,
+        g.drawString(font, MenuLayout.fit("Pick an emblem or draw: left button draws, right erases.", w - 200, font::width), x + 12, y + h - 25,
                 PlayerMenuScreen.INK, false);
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
     }

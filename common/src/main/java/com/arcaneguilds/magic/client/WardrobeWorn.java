@@ -121,15 +121,14 @@ public final class WardrobeWorn {
     }
 
     /**
-     * The mark lies right on the skin, under coats and capes. {@code armorCutoutNoCull} pulls it a hair towards the
-     * viewer, so it doesn't flicker against the skin from afar.
+     * The mark lies right on the skin, under coats and capes.
      */
     private static void renderMark(PoseStack stack, MultiBufferSource buffers, int light, boolean slim,
                                    PlayerModel<AbstractClientPlayer> parent, Wardrobe.Look look) {
         var quad = GuildMark.place(look.markSpot(), slim, look.markSize(), look.markDx(), look.markDy());
         if (quad == null) return;
         int ink = 0xFF000000 | Wardrobe.resolveMarkColour(look);
-        VertexConsumer vc = buffers.getBuffer(RenderType.armorCutoutNoCull(GuildMarkArt.texture(look)));
+        VertexConsumer vc = buffers.getBuffer(GuildMarkArt.of(look).worn());
         stack.pushPose();
         (switch (quad.part()) {
             case HEAD -> parent.head;

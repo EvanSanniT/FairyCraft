@@ -300,87 +300,6 @@ TINTS = [
 ]
 
 
-def make_crest(path: Path, kind: str) -> None:
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    px = img.load()
-    white = (255, 255, 255, 255)
-    soft = (232, 232, 238, 255)
-
-    def dot(x: int, y: int, c=white) -> None:
-        if 1 <= x < 31 and 1 <= y < 31:
-            px[x, y] = c
-
-    if kind in ("crest_winged", "crest_guild"):
-        for y in range(6, 25):
-            dot(15, y)
-            dot(16, y)
-        for dx, dy in [(0, -2), (-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)]:
-            dot(15 + dx, 8 + dy, soft)
-            dot(16 + dx, 8 + dy, soft)
-        for i in range(9):
-            dot(14 - i, 12 - i // 2)
-            dot(17 + i, 12 - i // 2)
-            dot(14 - i, 13 - i // 2, soft)
-            dot(17 + i, 13 - i // 2, soft)
-        for i in range(7):
-            dot(14 - i, 15 - i // 3)
-            dot(17 + i, 15 - i // 3)
-        for i in range(5):
-            dot(14 - i, 18)
-            dot(17 + i, 18)
-        for t in range(5):
-            dot(16 + t, 24 + (1 if t in (1, 2) else 0))
-        if kind == "crest_guild":
-            for y in range(4, 21):
-                dot(6, y, soft)
-                dot(25, y, soft)
-            for x in range(6, 26):
-                dot(x, 4, soft)
-            for i in range(10):
-                dot(6 + i, 21 + i // 2, soft)
-                dot(25 - i, 21 + i // 2, soft)
-    elif kind == "crest_scales":
-        for y in range(4, 27):
-            dot(15, y)
-            dot(16, y)
-        for x in range(6, 26):
-            dot(x, 9)
-        for bx in (7, 24):
-            for k in range(5):
-                dot(bx - k, 10 + k, soft)
-                dot(bx + k, 10 + k, soft)
-            for x in range(bx - 4, bx + 5):
-                dot(x, 15)
-                dot(x, 16, soft)
-        for y in range(19, 24):
-            w = 3 - abs(y - 21)
-            for x in range(15 - w, 17 + w):
-                dot(x, y, soft)
-    else:
-        pts = [
-            (18, 4), (17, 5), (16, 6), (15, 7), (14, 8), (13, 9), (12, 10), (11, 11),
-            (10, 12), (11, 12), (12, 12), (13, 12), (14, 12), (15, 12), (16, 12),
-            (17, 12), (18, 12), (19, 12), (20, 12), (21, 12),
-            (19, 13), (18, 14), (17, 15), (16, 16), (15, 17), (14, 18), (13, 19), (12, 20), (11, 21),
-            (13, 21), (15, 21), (17, 21), (19, 21), (16, 22), (15, 23), (14, 24), (13, 25), (12, 26),
-        ]
-        for x, y in pts:
-            for dx in (0, 1):
-                for dy in (0, 1):
-                    dot(x + dx, y + dy)
-
-    copy = img.copy().load()
-    for y in range(32):
-        for x in range(32):
-            if copy[x, y][3] == 0:
-                for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    nx, ny = x + ox, y + oy
-                    if 0 <= nx < 32 and 0 <= ny < 32 and copy[nx, ny][3] > 0:
-                        px[x, y] = (24, 20, 32, 220)
-                        break
-    img.save(path)
-
-
 def draw_spot_icon(path: Path, spot_id: str) -> None:
     img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -578,12 +497,11 @@ def main() -> None:
         lang_entries.append((sid, title, hint))
 
     for mid, title, hint, prim, sec in MARK_MOTIFS:
-        make_crest(COSMETIC_DIR / f"{mid}.png", mid)
-        crest = Image.open(COSMETIC_DIR / f"{mid}.png").resize((24, 24), Image.NEAREST)
+        crest = Image.open(COSMETIC_DIR / f"{mid}.png").resize((20, 20), Image.LANCZOS)        # make_marks.py draws them
         badge = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
         bd = ImageDraw.Draw(badge)
         bd.rounded_rectangle([1, 1, 22, 22], radius=4, fill=hex_rgba(sec, 70), outline=hex_rgba(prim))
-        badge.alpha_composite(crest)
+        badge.alpha_composite(crest, (2, 2))
         badge.save(GUI_DIR / f"{mid}.png")
         lang_entries.append((mid, title, hint))
 

@@ -13,13 +13,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Guild marks (Evan, Dec 24): the leader draws one mark for the guild on a 24 x 24 grid, and each member picks where
- * on the body it sits, how big it is and its ink. A drawing travels as 144 hex characters, four cells each, row by row.
+ * Guild marks (Evan, Dec 24): the leader picks an emblem or draws one mark for the guild on a 32 x 32 grid, and each
+ * member picks where on the body it sits, how big it is and its ink. A drawing travels as 256 hex characters, four cells
+ * each, row by row; an emblem as {@code @} and its name.
  */
 public final class GuildMark {
     private GuildMark() {}
 
-    public static final int SIZE = 24, HEX = SIZE * SIZE / 4;
+    public static final int SIZE = 32, HEX = SIZE * SIZE / 4;
     /** Half pixels a member may push the mark from the middle of its spot. */
     public static final int NUDGE = 4;
     private static final int SAVE_WAIT_TICKS = 60;
@@ -27,13 +28,23 @@ public final class GuildMark {
 
     // ---- the drawing ----
 
+    /** The emblems a leader can pick ({@code tools/art/wardrobe/make_marks.py}). The shield is what a guild starts with. */
+    public static final List<String> EMBLEMS = List.of("phoenix", "dragon", "wolf", "winged", "moon", "flame", "rose", "swords",
+            "crown", "scales", "spark");
+
+    /** The emblem {@code art} stands for, or null when it is a drawing or nothing. */
+    public static String emblem(String art) {
+        return art != null && art.startsWith("@") && EMBLEMS.contains(art.substring(1)) ? art.substring(1) : null;
+    }
+
     public static boolean valid(String art) {
+        if (emblem(art) != null) return true;
         if (art == null || art.length() != HEX) return false;
         for (int i = 0; i < HEX; i++) if (Character.digit(art.charAt(i), 16) < 0 || art.charAt(i) > 'f') return false;
         return true;
     }
 
-    /** What is kept for {@code art}: lower case, or "" for a drawing that is broken or has no ink on it. */
+    /** What is kept for {@code art}: lower case, or "" for one that is broken or has no ink on it. */
     public static String clean(String art) {
         if (!valid(art)) return "";
         String s = art.toLowerCase(java.util.Locale.ROOT);
@@ -42,7 +53,7 @@ public final class GuildMark {
 
     public static boolean[] decode(String art) {
         var cells = new boolean[SIZE * SIZE];
-        if (!valid(art)) return cells;
+        if (!valid(art) || emblem(art) != null) return cells;
         for (int i = 0; i < cells.length; i++)
             cells[i] = (Character.digit(art.charAt(i / 4), 16) & (8 >> (i % 4))) != 0;
         return cells;
@@ -81,7 +92,7 @@ public final class GuildMark {
         arm("left_forearm", Part.LEFT_ARM, 4.6);
         arm("right_hand", Part.RIGHT_ARM, 8.3);
         arm("left_hand", Part.LEFT_ARM, 8.3);
-        body("chest", Face.FRONT, 1.9, 3, 3.6);
+        body("chest", Face.FRONT, 1.9, 3, 4.2);
         body("neck", Face.FRONT, -1.95, 1.3, 2.4);
         body("stomach", Face.FRONT, 0, 8.3, 5);
         body("back", Face.BACK, 0, 3.8, 5.6);

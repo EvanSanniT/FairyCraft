@@ -174,23 +174,19 @@ final class LookTab {
     // ---------------------------------------------------------------- the pages
 
     private static int mark(int left, int y, int room, Wardrobe.Look picks, Runnable openDrawing) {
-        y = heading(left, y, "What it shows");
-        int x = left;
-        for (Entry e : Wardrobe.byCategory(Category.MARK_MOTIF)) {
-            boolean ours = e.id().equals("crest_guild") && !picks.markArt().isEmpty();
-            var icon = ours ? GuildMarkArt.drawn(picks.markArt()) : ArcaneGuilds.id("textures/cosmetic/" + e.id() + ".png");
-            tile(x, y, e, e.id().equals(picks.markMotif()), icon, ours ? GuildMark.SIZE : 32,
-                    Wardrobe.resolveMarkColour(picks), () -> WardrobeClient.equip(e.id()));
-            x += 31;
-        }
+        y = heading(left, y, "Our mark");
+        int ink = Wardrobe.resolveMarkColour(picks);
+        box(left, y, 38, 38, pale(ink) ? 0xff614732 : SHEET, false);
+        icon(GuildMarkArt.of(picks).texture(), left + 3, y + 3, 32, 32, ink);
         if (WardrobeClient.leader()) {
             boolean blocked = WardrobeClient.markBlocked();
-            button(x + 4, y + 6, Math.min(110, left + room - x - 6), 16, blocked ? "Drawing blocked" : "Draw our mark", blocked ? LOCKED : ON,
-                    blocked ? "Staff took your guild's mark away. Ask them before drawing a new one."
-                            : "You lead the guild, so you draw the mark that every member wears.",
+            button(left + 45, y + 11, Math.min(120, room - 47), 16, blocked ? "Mark blocked" : "Change our mark", blocked ? LOCKED : ON,
+                    blocked ? "Staff took your guild's mark away. Ask them before making a new one."
+                            : "You lead the guild, so you pick or draw the mark that every member wears.",
                     blocked ? () -> {} : openDrawing);
-        }
-        y = heading(left, y + 32, "Where it goes");
+        } else g.drawString(font, MenuLayout.fit(WardrobeClient.guild().isEmpty() ? "You wear it once you join a guild." : "Your guild's leader picks it.",
+                room - 47, font::width), left + 45, y + 15, MUTED, false);
+        y = heading(left, y + 42, "Where it goes");
         int cols = Math.max(1, room / 31), i = 0;
         for (Entry e : Wardrobe.byCategory(Category.MARK_SPOT)) {
             if (e.id().equals("hidden")) continue;
@@ -314,6 +310,15 @@ final class LookTab {
     }
 
     private static void icon(ResourceLocation id, int x, int y, int drawn, int size, int argb) {
+        icon(g, id, x, y, drawn, size, argb);
+    }
+
+    /** Whether an ink is too light to see on the parchment, so its picture needs a dark sheet. */
+    static boolean pale(int argb) {
+        return (argb >> 16 & 255) * 3 + (argb >> 8 & 255) * 6 + (argb & 255) > 1650;
+    }
+
+    static void icon(GuiGraphics g, ResourceLocation id, int x, int y, int drawn, int size, int argb) {
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         g.setColor((argb >> 16 & 255) / 255f, (argb >> 8 & 255) / 255f, (argb & 255) / 255f, (argb >>> 24) / 255f);
         g.blit(id, x, y, drawn, drawn, 0, 0, size, size, size, size);
