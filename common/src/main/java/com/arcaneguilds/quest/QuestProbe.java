@@ -91,7 +91,9 @@ public final class QuestProbe {
                 case "accuse" -> {
                     if (e instanceof SceneMage m && m.part == CaseFile.of(q.id()).culprit()) QuestScenes.click(p, e);
                 }
-                case "seal" -> p.teleportTo(e.getX(), e.getY(), e.getZ());
+                case "seal" -> {                                            // not to the knights who came along
+                    if (e instanceof SceneProp) p.teleportTo(e.getX(), e.getY(), e.getZ());
+                }
                 case "vault" -> {
                     if (QuestScenes.ripe(p)) QuestScenes.click(p, e);
                 }

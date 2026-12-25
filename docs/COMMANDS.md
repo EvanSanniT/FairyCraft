@@ -110,7 +110,6 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
 | `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
 | `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
-| `/guild war ...` | The same as `/war`. |
 | `/guild create <name>` | Same as `/create`. |
 | `/guild invite <player>` | Invites a player (leader). |
 | `/guild join <name>` | Joins a guild that invited you. |

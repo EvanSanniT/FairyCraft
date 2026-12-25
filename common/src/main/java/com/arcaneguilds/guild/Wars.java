@@ -385,8 +385,8 @@ public final class Wars extends SavedData {
         return no == null ? 1 : 0;
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> tree(String word) {
-        return Commands.literal(word)
+    private static LiteralArgumentBuilder<CommandSourceStack> tree() {
+        return Commands.literal("war")
                 .executes(c -> {
                     show(c.getSource());
                     return 1;
@@ -415,8 +415,7 @@ public final class Wars extends SavedData {
     }
 
     public static void commands(CommandDispatcher<CommandSourceStack> d) {
-        d.register(tree("war"));
-        d.register(Commands.literal("guild").then(tree("war")));
+        d.register(tree());
     }
 
     // ---- saving ----
