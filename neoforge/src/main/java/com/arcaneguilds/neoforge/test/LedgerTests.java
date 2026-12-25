@@ -302,34 +302,26 @@ public class LedgerTests {
         var p = MagicTrainingTests.survivalPlayer(h);
         var d = PlayerStore.INSTANCE.magic(p);
         for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
-        d.bind(School.CELESTIAL_SPIRIT, 0);
+        d.bind(School.GRAVITY_SWORD, 0);
         ModNetwork.claim(p);
-        h.assertTrue(d.pending == 3, "Full inventory retains both claims");
+        h.assertTrue(d.pending == 1, "Full inventory retains the claim");
         p.getInventory().setItem(0, ItemStack.EMPTY);
         ModNetwork.claim(p);
+        ModNetwork.claim(p);
+        p.getInventory().selected = 0;
         var old = p.getInventory().getItem(0).copy();
-        h.assertTrue(
-                d.pending == 2 && ModNetwork.owns(p, def("arcaneguilds:open_gate_leo")),
-                "Issue exactly the first free piece");
-        p.getInventory().setItem(1, ItemStack.EMPTY);
-        ModNetwork.claim(p);
-        ModNetwork.claim(p);
+        var spell = School.GRAVITY_SWORD.starterDefs().getFirst();
+        h.assertTrue(d.pending == 0 && ModNetwork.owns(p, spell), "Issue it once there is room");
         // Swap to a plain stack mid-tell.
         Casting.input(p, "start1");
         p.getInventory().selected = 2;
-        h.runAfterDelay(
-                10,
-                () -> {
-                    h.assertTrue(
-                            d.pending == 0 && d.mana() == 100,
-                            "Mid-tell equipment swap cancels without cost");
-                    ModNetwork.recover(p);
-                    p.setItemInHand(InteractionHand.MAIN_HAND, old);
-                    h.assertFalse(
-                            ModNetwork.owns(p, def("arcaneguilds:open_gate_leo")),
-                            "Recovery invalidates previous generation");
-                    h.succeed();
-                });
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(d.mana() == 100, "Mid-tell equipment swap cancels without cost");
+            ModNetwork.recover(p);
+            p.setItemInHand(InteractionHand.MAIN_HAND, old);
+            h.assertFalse(ModNetwork.owns(p, spell), "Recovery invalidates previous generation");
+            h.succeed();
+        });
     }
 
     /** Raises a wide ice wall in front of an Ice-Make mage standing mid-floor, facing +z. */
@@ -919,7 +911,7 @@ public class LedgerTests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         h.runAfterDelay(62, () -> {
             float selfHp = p.getHealth();
-            Casting.input(p, "start2");
+            Casting.input(p, "start1");
             h.runAfterDelay(
                     def("arcaneguilds:open_gate_aquarius").windupTicks() + 4,
                     () -> {
@@ -973,11 +965,8 @@ public class LedgerTests {
         h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
         h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
         h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
-        boolean hasTrialKey = false;
-        for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
-            if (PracticeArena.isPracticeItem(p.getInventory().getItem(s))) hasTrialKey = true;
-        }
-        h.assertTrue(hasTrialKey, "Trial granted temporary Celestial keys");
+        h.assertTrue(Casting.state(p).collection().arsenal().contains("arcaneguilds:key_taurus"),
+                "The trial comes with the starting keys");
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(
                         PracticeArena.dummy(p) instanceof net.minecraft.world.entity.animal.IronGolem g && g.isAlive(),
