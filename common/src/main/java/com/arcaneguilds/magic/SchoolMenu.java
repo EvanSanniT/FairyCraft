@@ -22,7 +22,7 @@ public final class SchoolMenu {
             case CELESTIAL_SPIRIT -> new Arsenal("Key Ring", "Silver keys first, then the twelve gold Zodiac keys.",
                     "A spirit to summon for each key, and its Star Dress at Prestige III.", "2.8");
             case SWORD_MAGIC -> new Arsenal("Armory", "Weapons and armour, Common to Legendary.",
-                    "Weapons and single pieces from the start; full armour sets become forms by Prestige.", "2.8");
+                    "Each armour and weapon has its own spells: carry four.", "2.8");
             case BEAST, ANIMAL_SOUL, DEMON -> new Arsenal("Soul Collection", "Souls of the creatures you defeat.",
                     "New Take Over forms, each placed at a Prestige.", "2.7");
             case CARD_MAGIC -> new Arsenal("Deck", "Magic cards, found, won and bought.", "Each card has its own spells: carry four.", "2.7");
