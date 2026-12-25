@@ -11,7 +11,7 @@ Written for guns; cards and Requip armour follow the same rules.
 - The bar is the spells of the gun in hand plus one quick draw, a spell of another carried gun. Empty hands have only the dodges.
 - A gun opens with two spells. The third, fourth and fifth open at weapon levels 2, 3 and 4. Hits with the gun and casts of its spells both raise it. A Spell Scroll opens the next spell at once, and pays 10,000 Jewel when none is left.
 - Card mages start with the Ember and Spark Cards. Requip mages start with Heart Kreuz Armor and Knight's Halberd; Moon Flash and Blumenblatt now belong to Black Wing Armor and Heaven's Wheel Armor.
-- New guns join the four on their own while there is room.
+- New items join the four on their own while there is room. The two starting items have shelf room of their own, so a new mage can still collect three more.
 
 ## Where guns come from
 

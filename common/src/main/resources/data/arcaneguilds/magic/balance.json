@@ -253,11 +253,11 @@
         "arcaneguilds:seith_magic": 1.092
       },
       "arcaneguilds:sky_dragon_slayer": {
-        "arcaneguilds:wind": 1.075,
+        "arcaneguilds:wind": 1.095,
         "arcaneguilds:sky_god_slayer": 1.26
       },
       "arcaneguilds:sky_god_slayer": {
-        "arcaneguilds:wind": 1.095
+        "arcaneguilds:wind": 1.115
       },
       "arcaneguilds:ice_devil_slayer": {
         "arcaneguilds:ice_make": 1.06
@@ -281,7 +281,7 @@
         "arcaneguilds:lightning": 1.075
       },
       "arcaneguilds:sky_god_slayer": {
-        "arcaneguilds:wind": 1.115
+        "arcaneguilds:wind": 1.114
       },
       "arcaneguilds:white_dragon_slayer": {
         "arcaneguilds:celestial_spirit": 1.08
@@ -292,7 +292,7 @@
         "arcaneguilds:demon": 1.021
       },
       "arcaneguilds:sky_dragon_slayer": {
-        "arcaneguilds:wind": 1.053,
+        "arcaneguilds:wind": 1.073,
         "arcaneguilds:sky_god_slayer": 1.18
       },
       "arcaneguilds:fire_dragon_slayer": {
@@ -315,7 +315,7 @@
       },
       "arcaneguilds:sword_magic": {
         "arcaneguilds:gravity_sword": 1.06,
-        "arcaneguilds:wind": 1.05
+        "arcaneguilds:wind": 1.06
       },
       "arcaneguilds:gravity_sword": {
         "arcaneguilds:celestial_spirit": 1.12
