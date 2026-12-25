@@ -158,10 +158,15 @@ class KitRulesTest {
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
         long arts = moves.values().stream().filter(m -> m.behavior().flag("weapon_art", false)).count();
         assertEquals(6, arts, "step 3.8b adds a default Weapon Art per kind");
-        assertEquals(15 + 77 + 36 + 36 + 112 + 360, itemSpells - arts, "step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) 3.10 Common/Uncommon item + soul partial spells (112), and Step 4.9 item spells (360)");
+        // Holder items: a school that lives on its items has its starters and pool spells on them, so they count twice.
+        long onItems = schools.values().stream().filter(SchoolDef::itemsOnly)
+                .flatMap(s -> java.util.stream.Stream.concat(s.starterMoves().stream(), s.poolMoves().stream()))
+                .filter(id -> moves.get(id).behavior().flag("item", false)).count();
+        assertEquals(32, onItems, "guns: 2 starters and 30 pool spells moved onto the guns");
+        assertEquals(15 + 77 + 36 + 36 + 112 + 360 + onItems, itemSpells - arts, "the spells above, step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) 3.10 Common/Uncommon item + soul partial spells (112), and Step 4.9 item spells (360)");
         assertEquals(16 + itemSpells + soulFullSpells, formOnly, "step 2.13 + 3.12b: 16 school full-form spells + 192 soul full-form spells + item/soul-partial spells + weapon arts");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
-        assertEquals(4 * published + 16 * published + full + formOnly + movement + 2 * souls.size() + soulSpells + 12 + 60 + 18, moves.size(),
+        assertEquals(4 * published + 16 * published + full + formOnly - onItems + movement + 2 * souls.size() + soulSpells + 12 + 60 + 18, moves.size(),
                 "two starters per school plus pool moves, full forms, full-form spells, movement spells and the 12 dual-mode spells (step 4.2), 60 Part 8 spells, 16 Wave A and B moves per school, no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");

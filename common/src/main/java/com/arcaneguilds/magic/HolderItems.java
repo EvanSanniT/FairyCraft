@@ -196,6 +196,13 @@ public final class HolderItems {
         var next = d.collection().withArsenal(shelf).withLinked(def.id());
         d.setCollection(bar.isEmpty() || !next.carried().isEmpty() ? next
                 : next.withCarried(bar.stream().limit(CARRY).toList()));
+        // What was on their bar comes first on its item, before the item's own first spells.
+        for (String id : bar) {
+            var item = def.arsenalEntry(id);
+            var mine = ItemKits.spells(catalog, item).stream().map(MoveDef::id).filter(used::contains)
+                    .limit(LoadoutRules.slots(d)).toList();
+            ItemKits.set(catalog, d, item, mine);
+        }
         return added;
     }
 }

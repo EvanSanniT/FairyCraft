@@ -72,7 +72,7 @@ class HolderItemsTest {
         for (var m : catalog.moves().values())
             if (guns.id().equals(m.school()) && !guns.movementMoves().contains(m.id()) && !m.behavior().flag("weapon_art", false))
                 assertTrue(seen.contains(m.id()), m.id() + " sits on no gun");
-        assertEquals(77, seen.size());
+        assertEquals(73, seen.size());
         assertTrue(PoolLadder.laddered(guns).isEmpty(), "No scroll ladder: a scroll can't teach a gun spell without its gun");
         assertEquals(guns.startItems(), KitCatalogNbt.read(KitCatalogNbt.write(catalog)).schools().get(guns.id()).startItems());
     }

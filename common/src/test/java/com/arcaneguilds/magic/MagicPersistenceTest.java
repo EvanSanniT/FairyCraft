@@ -47,7 +47,7 @@ class MagicPersistenceTest {
         assertTrue(
                 d.bind(School.CARD_MAGIC, 0) && d.pending == School.CARD_MAGIC.foci().size() && !d.bind(School.FIRE, 0),
                 "Atomic enrollment");
-        d.pending = 2;
+        int pending = d.pending;
         var tornado = MagicKits.def("arcaneguilds:tornado_shot");
         d.commit(tornado, 1000);
         d.study();
@@ -59,7 +59,7 @@ class MagicPersistenceTest {
                         .getOrThrow();
         assertTrue(
                 copy.school == d.school
-                        && copy.pending == 2
+                        && copy.pending == pending
                         && copy.mana() == copy.maxMana() - tornado.cost()
                         && copy.ready == 1000 + tornado.scaledCooldown()
                         && copy.jewel() == 319,
