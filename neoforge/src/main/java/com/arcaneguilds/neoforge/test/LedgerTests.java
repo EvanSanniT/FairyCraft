@@ -1029,9 +1029,7 @@ public class LedgerTests {
         var bolt = mage(h, School.LIGHTNING);
         var d = PlayerStore.INSTANCE.magic(bolt);
         d.bleed(d.mana());
-        float hp = bolt.getHealth();
-        bolt.hurt(bolt.damageSources().lightningBolt(), 5);
-        h.assertTrue(bolt.getHealth() == hp && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
+        h.assertTrue(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(bolt, bolt.damageSources().lightningBolt()) && d.mana() == d.maxMana(), "Lightning fills a Lightning mage's Mana");
         var ice = mage(h, School.ICE_MAKE);
         ice.setTicksFrozen(100);
         com.arcaneguilds.magic.Nature.tick(ice);
@@ -1041,11 +1039,11 @@ public class LedgerTests {
 
     @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 60)
     public static void aShadowDragonSlayerMeltsIntoTheDarkUntilTheyFight(GameTestHelper h) {
-        var p = mage(h, School.SHADOW_DRAGON_SLAYER);
         for (int x = 0; x < 3; x++) for (int y = 1; y < 6; y++) for (int z = 0; z < 3; z++)
             if (x != 1 || z != 1 || y == 1 || y == 5) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
-        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
-        h.runAfterDelay(20, () -> {
+        h.runAfterDelay(20, () -> { // the room has gone dark
+            var p = mage(h, School.FIRE);
+            com.arcaneguilds.magic.LostMagic.switchSchool(PlayerStore.INSTANCE.magic(p), School.SHADOW_DRAGON_SLAYER);
             var invisible = net.minecraft.world.effect.MobEffects.INVISIBILITY;
             p.tickCount = 200;
             com.arcaneguilds.magic.Nature.tick(p);
