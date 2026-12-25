@@ -21,7 +21,8 @@
     "self_effects": "luck:100:0,speed:100:0,regeneration:60:0",
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.26
+    "damage_reduction": 0.26,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:card_lucky_draw",

@@ -9,7 +9,10 @@
     "speed": 2.35,
     "type": "arcaneguilds:projectile",
     "width": 0.18,
-    "technique": "tip"
+    "technique": "tip",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "card_magic",
@@ -19,7 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 1,
   "cost": 4,
   "damage": 8,
@@ -32,5 +34,6 @@
   "role": "single_target",
   "range": 24,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:card_rain"
 }

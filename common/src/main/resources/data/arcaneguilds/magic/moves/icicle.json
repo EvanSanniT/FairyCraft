@@ -21,7 +21,10 @@
     "width": 0.3,
     "duration_ticks": 10,
     "max_hits_per_target": 3,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:icicle",
@@ -33,5 +36,5 @@
     "character": "Cana Alberona",
     "canon": true
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_ice"
 }

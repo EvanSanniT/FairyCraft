@@ -22,7 +22,8 @@
     "spell_cut": 0.7,
     "form_only": true,
     "item": true,
-    "damage_reduction": 0.17
+    "damage_reduction": 0.17,
+    "item_order": 2
   },
   "fx": {
     "preset": "arcaneguilds:armadura_fairy_shield",

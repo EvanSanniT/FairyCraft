@@ -9,7 +9,10 @@
     "scroll_chest": "temple_chest",
     "stun_ticks": 6,
     "type": "arcaneguilds:burst",
-    "technique": "outer_edge"
+    "technique": "outer_edge",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -19,7 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "slot": 2,
   "cost": 4,
   "damage": 22,
@@ -33,5 +35,6 @@
   "range": 0,
   "radius": 5,
   "max_targets": 6,
-  "windup_ticks": 2
+  "windup_ticks": 2,
+  "form": "arcaneguilds:armor_lightning_empress"
 }

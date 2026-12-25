@@ -162,7 +162,7 @@ class KitRulesTest {
         long onItems = schools.values().stream().filter(SchoolDef::itemsOnly)
                 .flatMap(s -> java.util.stream.Stream.concat(s.starterMoves().stream(), s.poolMoves().stream()))
                 .filter(id -> moves.get(id).behavior().flag("item", false)).count();
-        assertEquals(32, onItems, "guns: 2 starters and 30 pool spells moved onto the guns");
+        assertEquals(3 * 32, onItems, "Guns, Cards and Requip: 2 starters and 30 pool spells each");
         assertEquals(15 + 77 + 36 + 36 + 112 + 360 + onItems, itemSpells - arts, "the spells above, step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) 3.10 Common/Uncommon item + soul partial spells (112), and Step 4.9 item spells (360)");
         assertEquals(16 + itemSpells + soulFullSpells, formOnly, "step 2.13 + 3.12b: 16 school full-form spells + 192 soul full-form spells + item/soul-partial spells + weapon arts");
         long published = schools.values().stream().filter(s -> !s.wip()).count();

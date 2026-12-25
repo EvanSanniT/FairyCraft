@@ -23,8 +23,10 @@
     "reset_immunity": true,
     "slow_ticks": 20,
     "step412": true,
-    "ladder_rank": "A",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "sword_magic",
@@ -36,5 +38,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:armor_ataraxia"
 }

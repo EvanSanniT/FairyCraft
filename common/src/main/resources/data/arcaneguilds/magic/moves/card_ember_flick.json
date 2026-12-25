@@ -21,7 +21,8 @@
     "width": 0.35,
     "burn_ticks": 30,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:card_ember_flick",

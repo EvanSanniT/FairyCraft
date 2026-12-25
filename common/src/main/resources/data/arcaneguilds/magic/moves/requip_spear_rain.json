@@ -19,7 +19,10 @@
     "waves": 4,
     "wave_interval_ticks": 4,
     "reset_immunity": true,
-    "armor_piercing": true
+    "armor_piercing": true,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:requip_spear_rain",
@@ -31,5 +34,5 @@
     "character": "Erza Scarlet",
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:armor_giants"
 }

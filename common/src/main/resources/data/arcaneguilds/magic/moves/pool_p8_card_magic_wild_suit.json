@@ -9,7 +9,10 @@
     "scroll_chest": "deep_chest",
     "slow_ticks": 16,
     "type": "arcaneguilds:cone",
-    "technique": "wild"
+    "technique": "wild",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "card_magic",
@@ -19,7 +22,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 2,
   "cost": 4,
   "damage": 12,
@@ -32,5 +34,6 @@
   "role": "aoe",
   "range": 9,
   "radius": 2,
-  "max_targets": 5
+  "max_targets": 5,
+  "form": "arcaneguilds:card_squall"
 }

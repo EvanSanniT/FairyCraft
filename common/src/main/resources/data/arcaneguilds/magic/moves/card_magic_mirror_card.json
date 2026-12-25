@@ -18,7 +18,10 @@
     "type": "arcaneguilds:lane",
     "width": 0.7,
     "pierce": true,
-    "slow_ticks": 30
+    "slow_ticks": 30,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:card_magic_mirror_card",
@@ -30,5 +33,5 @@
     "character": "Cana Alberona",
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_the_moon"
 }

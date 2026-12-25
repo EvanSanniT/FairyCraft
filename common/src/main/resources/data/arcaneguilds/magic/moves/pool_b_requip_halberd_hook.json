@@ -16,12 +16,14 @@
   "max_targets": 1,
   "behavior": {
     "kind": "lane_cut",
-    "ladder_rank": "A",
     "scroll_quest": "job_board/band_88_storm_lacrima",
     "step412": true,
     "type": "arcaneguilds:strike",
     "width": 0.9,
-    "technique": "pull"
+    "technique": "pull",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:weapon_knight_halberd"
 }

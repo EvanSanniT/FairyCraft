@@ -18,7 +18,10 @@
     "type": "arcaneguilds:rain",
     "wave_interval_ticks": 4,
     "waves": 5,
-    "technique": "split"
+    "technique": "split",
+    "form_only": true,
+    "item": true,
+    "item_order": 5
   },
   "fx": {
     "preset": "arcaneguilds:requip_sword_storm",
@@ -30,5 +33,5 @@
     "character": "Erza Scarlet",
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:armor_nakagami"
 }

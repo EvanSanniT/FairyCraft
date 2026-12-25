@@ -18,7 +18,10 @@
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
     "width": 0.7,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
@@ -27,9 +30,9 @@
   },
   "element": "physical",
   "damage_type": "physical",
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
   "source": {
     "character": "Erza Scarlet",
     "canon": true
-  }
+  },
+  "form": "arcaneguilds:armor_heavens_wheel"
 }

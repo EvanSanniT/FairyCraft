@@ -201,6 +201,7 @@ public class Step22Tests {
     @GameTest(template = "empty", batch = "step22", timeoutTicks = 120)
     public static void clashWinIncrementsWinnerClashesWonCounter(GameTestHelper h) {
         var strong = mage(h, School.CARD_MAGIC, 1, 1); // Explosion Cards: 12 dmg
+        com.arcaneguilds.magic.SpellPlaytest.equipFocus(strong, com.arcaneguilds.magic.MagicKits.def("arcaneguilds:explosion_cards"));
         var weak = mage(h, School.LIGHTNING, 1, 6);    // Yuri Lightning Magic: 10 dmg
         h.runAfterDelay(SPAWN_SAFE, () -> {
             strong.lookAt(EntityAnchorArgument.Anchor.EYES, weak.getBoundingBox().getCenter());

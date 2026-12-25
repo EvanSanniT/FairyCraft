@@ -10,7 +10,10 @@
     "speed": 2.3,
     "type": "arcaneguilds:projectile",
     "width": 0.42,
-    "technique": "double_down"
+    "technique": "double_down",
+    "form_only": true,
+    "item": true,
+    "item_order": 2
   },
   "fx": {
     "seal": "card_magic",
@@ -20,7 +23,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 1,
   "cost": 5,
   "damage": 7,
@@ -33,5 +35,6 @@
   "role": "single_target",
   "range": 15,
   "radius": 0,
-  "max_targets": 1
+  "max_targets": 1,
+  "form": "arcaneguilds:card_breeze"
 }

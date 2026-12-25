@@ -21,7 +21,8 @@
     "duration_ticks": 24,
     "effects": "blindness:60:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:card_night_veil",

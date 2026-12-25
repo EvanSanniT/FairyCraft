@@ -20,7 +20,8 @@
     "width": 0.8,
     "pierce": true,
     "form_only": true,
-    "item": true
+    "item": true,
+    "item_order": 1
   },
   "fx": {
     "preset": "arcaneguilds:card_squall_cut",

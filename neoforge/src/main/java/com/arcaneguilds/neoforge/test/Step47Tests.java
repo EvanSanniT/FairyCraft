@@ -69,7 +69,7 @@ public class Step47Tests {
         h.assertTrue(Armour.equip(p, Slot.CHEST, UNIFORM), "Equip personal armour");
         var personal = Armour.totals(p);
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, BLACK_WING), "Collect Black Wing");
-        Casting.swapItem(p, data);
+        Casting.draw(p, BLACK_WING);
         var active = Armour.totals(p);
         h.assertTrue(active.bonus() == Bonus.BLACK_WING && active.defense() > personal.defense(), "Set stats and bonus");
         var state = new CompoundTag();
@@ -128,7 +128,7 @@ public class Step47Tests {
         var data = Casting.state(p);
         h.assertTrue(data.bind(School.CARD_MAGIC, 0), "Bind Card Magic");
         String id = "arcaneguilds:card_ember";
-        h.assertTrue(ArsenalRules.grant(MagicKits.active(), data, id), "Collect Ember Card");
+        h.assertTrue(data.collection().arsenal().contains(id), "A new card mage has the Ember Card");
         Casting.swapItem(p, data);
         var item = WeaponArts.drawn(p);
         h.assertTrue(item != null && id.equals(item.id()), "G draws a card as a weapon");

@@ -2,7 +2,6 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
-import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
@@ -46,25 +45,14 @@ public class Step216Tests {
 
     /** Puts the move's focus item in hand (Guns needs a gun focus to cast). */
     private static void equip(ServerPlayer p, MoveDef m) {
-        if (m.focusPaths().isEmpty() || m.inventoryFocus()) return;
-        var item = ModRegistry.FOCI.get(m.focusPaths().getFirst()).get();
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            var stack = p.getInventory().getItem(i);
-            if (stack.is(item)) {
-                int slot = p.getInventory().selected;
-                var old = p.getInventory().getItem(slot);
-                p.getInventory().setItem(slot, stack);
-                p.getInventory().setItem(i, old);
-                return;
-            }
-        }
+        com.arcaneguilds.magic.SpellPlaytest.equipFocus(p, m);
     }
 
     @GameTest(template = "empty", batch = "step216", timeoutTicks = 100)
     public static void rookieHomingShotCanBeSidestepped(GameTestHelper h) {
         MoveDef m = MagicKits.def("arcaneguilds:homing_shot");
         var p = mage(h, School.GUNS_MAGIC);
-        com.arcaneguilds.magic.SpellPlaytest.equipFocus(p, m);
+        equip(p, m);
         var foe = target(h, 1, 6);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
         float hp = foe.getHealth();

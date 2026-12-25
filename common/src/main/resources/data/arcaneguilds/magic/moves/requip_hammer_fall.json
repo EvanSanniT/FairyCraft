@@ -19,7 +19,10 @@
     "speed": 2.0,
     "width": 0.45,
     "slow_ticks": 40,
-    "slow_amp": 0
+    "slow_amp": 0,
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "preset": "arcaneguilds:requip_hammer_fall",
@@ -31,5 +34,5 @@
     "character": "Erza Scarlet",
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:weapon_iron_crusher"
 }

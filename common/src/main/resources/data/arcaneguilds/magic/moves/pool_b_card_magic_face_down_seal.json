@@ -16,12 +16,14 @@
   "max_targets": 1,
   "behavior": {
     "effects": "glowing:80:0,weakness:30:0",
-    "ladder_rank": "A",
     "per_tick_fx": true,
     "scroll_chest": "common_chest",
     "speed": 1.8,
     "step412": true,
-    "type": "arcaneguilds:projectile"
+    "type": "arcaneguilds:projectile",
+    "form_only": true,
+    "item": true,
+    "item_order": 4
   },
   "fx": {
     "seal": "card_magic",
@@ -33,5 +35,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:cana_magic_deck"
+  "form": "arcaneguilds:card_the_tower"
 }

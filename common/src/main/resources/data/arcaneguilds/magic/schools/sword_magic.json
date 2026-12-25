@@ -4,8 +4,8 @@
   "lost_magic": false,
   "role": "attacker",
   "starter_moves": [
-    "arcaneguilds:black_wing_moon_flash",
-    "arcaneguilds:heavens_wheel_blumenblatt"
+    "arcaneguilds:heart_kreuz_cross_cut",
+    "arcaneguilds:knight_halberd_cleave"
   ],
   "pool_moves": [
     "arcaneguilds:heavens_wheel_circle_sword",
@@ -39,10 +39,6 @@
     "arcaneguilds:pool_p8_requip_twin_scabbards",
     "arcaneguilds:pool_p8_requip_executioners_sword"
   ],
-  "grows": {
-    "arcaneguilds:heavens_wheel_circle_sword": "arcaneguilds:black_wing_moon_flash",
-    "arcaneguilds:heavens_wheel_pentagram_sword": "arcaneguilds:heavens_wheel_blumenblatt"
-  },
   "stat_weights": {
     "strength": 0.36,
     "health": 0.12,
@@ -364,5 +360,9 @@
   "movement_moves": [
     "arcaneguilds:parry_step",
     "arcaneguilds:speed_armor_evade"
+  ],
+  "start_items": [
+    "arcaneguilds:armor_heart_kreuz",
+    "arcaneguilds:weapon_knight_halberd"
   ]
 }

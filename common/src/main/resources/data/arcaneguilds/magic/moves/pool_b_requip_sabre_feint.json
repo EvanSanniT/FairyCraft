@@ -15,12 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "ladder_rank": "A",
     "scroll_quest": "loke/spirits_trial",
     "step412": true,
     "stop_offset": 0.7,
     "type": "arcaneguilds:dash",
-    "technique": "feint"
+    "technique": "feint",
+    "form_only": true,
+    "item": true,
+    "item_order": 3
   },
   "fx": {
     "seal": "sword_magic",
@@ -32,5 +34,5 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:heavens_wheel_blade"
+  "form": "arcaneguilds:blade_benizakura"
 }
