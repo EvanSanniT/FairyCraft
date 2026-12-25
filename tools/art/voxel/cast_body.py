@@ -362,4 +362,183 @@ def devil_arms():
     return m
 
 
-ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle, poison_arms, iron_arms, iron_scales, shadow_body, light_body, devil_arms]
+def time_arms():
+    """Hoops of clockwork turning backward round the wrists."""
+    m = flags(worn("arc_of_time"))
+    g = Mat("#F2C14E", "metal")
+    for b in ARMS:
+        s = side(b)
+        for i, (y, r) in enumerate(((8.5, 4.2), (5.5, 3.7))):
+            ring(m, b, f"spin_{b[0]}{i}", y, r, g, 12, 1, 0, 8, s, d=1)
+            for k in range(6):
+                a = math.radians(k * 60 + 15)
+                m.box(f"spin_{b[0]}{i}", -.6, -.6, -.8, 1.2, 1.2, 1.6, Mat("#C9B7FF", "glow"), rot=(0, math.degrees(a), 0), pivot=(math.sin(a) * (r + .6), 0, math.cos(a) * (r + .6)), key="tick", glow=True)
+        m.box(b, -2 + s, 8, -2, 4, 4, 4, Mat("#C9B7FF", "glow"), .3, glow=True, key="palm", fn=lambda f, x, y, w, h, c: c if (x + y) % 4 == 0 else None)
+    return m
+
+
+def embodied_arms():
+    """Rustyrose's right arm: whatever he pictures, here a golden claw; the left one wears the shield's rim."""
+    m = flags(worn("arc_of_embodiment"))
+    g, d = Mat("#F2C14E", "metal"), Mat("#A8762A", "metal")
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 2, -2, 4, 6, 4, d, .45, key="sl")
+        m.box(b, -2.75 + s, 1, -2.75, 5.5, 1.5, 5.5, g, key="rim")
+        m.box(b, -2.75 + s, 7.5, -2.75, 5.5, 3.5, 5.5, g, key="hand")
+        for i in range(4):
+            shards(m, b, [(-2 + s + i * 1.35, 11, -1.6, 4, 1.4, 172, 0)], "#F2C14E", "#FFF3C4", "metal")
+        shards(m, b, [(s * 3, 3 + i * 2.4, 0, 4, 1.8, 0, s * 52) for i in range(2)], "#F2C14E", "#FFF3C4", "metal")
+    return m
+
+
+def memory_look():
+    """Rufus' habit: fingers to the temple, and letters of light circling the head."""
+    m = flags(worn("memory_make"))
+    for i in range(10):
+        a = math.radians(i * 36)
+        n = f"spin_{'ab'[i % 2]}"
+        if n not in m.bones:
+            m.bone(n, (0, -5 + (i % 2) * 3, 0), (10 if i % 2 else -10, 0, 0), "head", True)
+        m.box(n, -.75, -1, -.25, 1.5, 2, .5, Mat("#D7C6FF" if i % 3 else "#FFE9A6", "glow"), rot=(0, math.degrees(a), 0), pivot=(math.sin(a) * 6.5, 0, math.cos(a) * 6.5), key=f"gl{i % 3}", glow=True, fn=lambda f, x, y, w, h, c, i=i: c)
+    for b in ARMS:
+        m.box(b, -2 + side(b), 7.5, -2, 4, 4.5, 4, Mat("#B79BFF", "glow"), .3, glow=True, key="palm", fn=lambda f, x, y, w, h, c: c if (x * 3 + y * 2) % 5 == 0 else None)
+    return m
+
+
+def crash_arms():
+    """Gildarts' arm: a white net of lines over it, cubes already lifting off."""
+    m = flags(worn("crash"))
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 1, -2, 4, 11, 4, Mat("#F4F7FD", "glow"), .35, glow=True, key="net", fn=lambda f, x, y, w, h, c: (120, 180, 255, 255) if x % 4 == 0 or y % 4 == 0 else None)
+        for i in range(7):
+            a = i * 2.4
+            m.bone(f"flick_{b[0]}{i}", (s + math.sin(a) * 3.6, 11 - i * 1.4, math.cos(a) * 3.6), (i * 20, i * 33, 0), b, True)
+            z = 1.6 - i % 3 * .3
+            m.box(f"flick_{b[0]}{i}", -z / 2, -z / 2, -z / 2, z, z, z, Mat("#F4F7FD", "glow"), key=f"cb{i % 3}")
+    return m
+
+
+def star_arms():
+    """Heavenly Body: starlight over the hands and small stars circling the wrist."""
+    m = flags(worn("heavenly_body"))
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 6.5, -2, 4, 5.5, 4, Mat("#FFE9A6", "glow"), .35, glow=True, key="palm", fn=lambda f, x, y, w, h, c: c if (x * 5 + y * 3) % 7 < 2 else None)
+        for i in range(2):
+            n = f"spin_{b[0]}{i}"
+            m.bone(n, (s, 9 - i * 4, 0), (12 - i * 24, 0, 0), b, True)
+            for k in range(4):
+                a = math.radians(k * 90 + i * 45)
+                for r in (0, 45):
+                    m.box(n, -.9, -.9, -.4, 1.8, 1.8, .8, Mat("#FFFFFF" if k % 2 else "#FFE39A", "glow"), rot=(0, math.degrees(a), r), pivot=(math.sin(a) * 4.6, 0, math.cos(a) * 4.6), key=f"st{k % 2}{r}", glow=True)
+    return m
+
+
+def meteor_body():
+    """Meteor: Jellal wrapped in golden light, seven stars of the Great Bear trailing him."""
+    m = flags(worn("meteor_body"), "clear")
+    for b, box in (("body", (-4, 0, -2, 8, 12, 4)), ("right_arm", (-3, -2, -2, 4, 12, 4)), ("left_arm", (-1, -2, -2, 4, 12, 4)), ("right_leg", (-2, 0, -2, 4, 12, 4)), ("left_leg", (-2, 0, -2, 4, 12, 4))):
+        m.box(b, *box, Mat("#FFE39A", "glow"), .5, glow=True, fn=lambda f, x, y, w, h, c: c if (x * 3 + y * 5) % 8 < 3 else None)
+    for i, (x, y) in enumerate(((-9, -6), (-6, 0), (-2, 3), (3, 4), (8, 1), (11, 7), (4, 10))):
+        m.bone(f"flick_s{i}", (x, y, 7 + i % 3 * 2), (0, 0, i * 20), "body", True)
+        for r in (0, 45):
+            m.box(f"flick_s{i}", -1.2, -1.2, -.4, 2.4, 2.4, .8, Mat("#FFFFFF" if i % 2 else "#FFD35A", "glow"), rot=(0, 0, r), key=f"bs{i % 2}")
+    for i in range(6):
+        m.bone(f"flick_t{i}", ((i - 2.5) * 1.8, 2 + i % 3 * 4, 2.5), (78, 0, 0), "body", True)
+        m.box(f"flick_t{i}", -.5, 0, -.5, 1, 12 + i % 2 * 5, 1, Mat("#FFD35A", "glow"), key=f"tr{i % 2}")
+    return m
+
+
+def speed_legs():
+    """High Speed: rings of wind and dust at the ankles, streaks behind the shoulders."""
+    m = flags(worn("high_speed"), "tint", "clear")
+    for b in ("right_leg", "left_leg"):
+        for i in range(3):
+            ring(m, b, f"spin_{b[0]}{i}", 11 - i * 2.8, 4.4 - i * .5, Mat("#FFFFFF", "gust"), 10, 1, 4 + i, 8, 0, d=.75)
+    for i in range(6):
+        m.bone(f"flick_s{i}", ((i - 2.5) * 1.9, 1 + (i * 5) % 9, 2.5), (84, 0, 0), "body", True)
+        m.box(f"flick_s{i}", -.3, 0, -.3, .6, 9 + i % 3 * 4, .6, Mat("#FFFFFF", "glow"), key=f"sk{i % 3}")
+    return m
+
+
+def after_image():
+    """What stays where a High Speed mage was: a pale, see-through runner."""
+    m = flags(worn("after_image"), "tint", "clear", "body")
+    body_of(m, Mat("#FFFFFF", "gust"), .02)
+    for i in range(8):
+        m.bone(f"flick_s{i}", ((i - 3.5) * 1.1, -6 + i * 3.4, 2.5), (88, 0, 0), "body", True)
+        m.box(f"flick_s{i}", -.4, 0, -.4, .8, 10 + i % 3 * 5, .8, Mat("#FFFFFF", "glow"), key=f"sk{i % 3}")
+    return m
+
+
+def rune_arms():
+    """Freed's Dark Ecriture: violet runes written down both arms, one eye burning."""
+    m = flags(worn("script_magic"))
+    glyph = ("KK.K", "K.KK", ".KK.", "KK..", "K.K.", ".K.K", "KKK.")
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, -1.5, -2, 4, 13, 4, Mat("#C77BFF", "glow"), .32, glow=True, key="run", fn=lambda f, x, y, w, h, c: c if f in ("front", "back", "left", "right") and y % 5 < 4 and glyph[(y + len(f)) % 7][x % 4] == "K" else None)
+        ring(m, b, f"spin_{b[0]}", 9.5, 4.4, Mat("#8E44AD", "glow"), 10, .75, 0, 8, s, glow=True, d=.6)
+    m.box("head", -3, -4.6, -4.5, 2, 1.2, .6, Mat("#E9A6FF", "glow"), glow=True)
+    shards(m, "head", [(-2, -5, -4.4, 3, .8, 0, -24)], "#C77BFF", "#F0D7FF", "glow")
+    return m
+
+
+def link_arms():
+    """Sensory Link: a snake of light round the wrist, its other end on whoever is linked."""
+    m = flags(worn("sensory_link"))
+    for b in ARMS:
+        s = side(b)
+        pts = coil(s, 3.2, 1, 11.5, 2.2, 14)
+        for i, p in enumerate(pts[:-1]):
+            q = pts[i + 1]
+            m.box(b, -.7, -.7, -.7, 1.4, 1.4, 2.2, Mat("#2FE0C0" if i % 2 else "#8E44AD", "glow"), rot=(0, math.degrees(math.atan2(q[0] - p[0], q[2] - p[2])), 0), pivot=p, key=f"lk{i % 2}", glow=True)
+        ring(m, b, f"spin_{b[0]}", 11.5, 4, Mat("#E8FFFF", "glow"), 10, .6, 3, 0, s, glow=True, d=.6)
+    return m
+
+
+def script_arms():
+    """Solid Script: letters hop off the writing hand."""
+    m = flags(worn("solid_script"))
+    glyphs = (("KKK", "K..", "KK.", "K.."), ("KKK", ".K.", ".K.", ".K."), ("K.K", "KKK", "K.K", "K.K"), ("KKK", "K.K", "K.K", "KKK"), ("K..", "K..", "K..", "KKK"))
+    for b in ARMS:
+        s = side(b)
+        m.box(b, -2 + s, 8, -2, 4, 4, 4, Mat("#5DADE2", "glow"), .3, glow=True, key="ink", fn=lambda f, x, y, w, h, c: c if (x + y * 2) % 5 == 0 else None)
+        n = f"spin_{b[0]}"
+        m.bone(n, (s, 8, 0), (12, 0, 0), b, True)
+        for k in range(5):
+            a = math.radians(k * 72)
+            for r, row in enumerate(glyphs[k]):
+                for x, ch in enumerate(row):
+                    if ch == "K":
+                        m.box(n, -1.2 + x * .8, -1.6 + r * .8, -.3, .8, .8, .6, Mat("#FFFFFF" if k % 2 else "#8FD0FF", "glow"), rot=(0, k * 72, 0), pivot=(math.sin(a) * 5, 0, math.cos(a) * 5), key=f"g{k % 2}", glow=True)
+    return m
+
+
+def path_body():
+    """Someone half way down a Direct Line: the body cut into slices that no longer sit on each other."""
+    m = flags(worn("path_body"), "body", "clear")
+    for b, (x, y, z, w, h, d) in (("body", (-4, 0, -2, 8, 12, 4)), ("head", (-4, -8, -4, 8, 8, 8)), ("right_arm", (-3, -2, -2, 4, 12, 4)), ("left_arm", (-1, -2, -2, 4, 12, 4)),
+                                  ("right_leg", (-2, 0, -2, 4, 12, 4)), ("left_leg", (-2, 0, -2, 4, 12, 4))):
+        n = h // 2
+        for i in range(n):
+            off = ((i * 7 + len(b)) % 5 - 2) * .9
+            m.box(b, x + off, y + i * 2, z, w, 1.4, d, Mat(("#5FA8EE", "#2C5FA8", "#BFE6FF")[i % 3], "glow"), key=f"{w}{d}{i % 3}", glow=True)
+    return m
+
+
+def path_arms():
+    """Direct Line: slit doors opening round the hands."""
+    m = flags(worn("teleport"))
+    for b in ARMS:
+        s = side(b)
+        for i in range(2):
+            ring(m, b, f"spin_{b[0]}{i}", 9.5 - i * 4, 4.4 - i * .6, Mat("#8FD0FF" if i else "#3498DB", "glow"), 8, .75, 2 + i, 10 - i * 20, s, glow=True, d=.6)
+        for i in range(5):
+            m.box(b, -2.4 + s + (i % 2) * .8, 3 + i * 1.8, -2.4, 4, .8, 4.8, Mat("#BFE6FF", "glow"), glow=True, key=f"sl{i % 2}")
+    return m
+
+
+ALL = [fire_arms, water_arms, earth_arms, ice_arms, wind_arms, lightning_arms, water_body, lightning_body, storm_mail, wind_veil, water_mantle, ice_hedgehog, thunder_mantle, poison_arms, iron_arms, iron_scales, shadow_body, light_body, devil_arms, time_arms, embodied_arms, memory_look, crash_arms, star_arms, meteor_body, speed_legs, after_image, rune_arms, link_arms, script_arms, path_body, path_arms]

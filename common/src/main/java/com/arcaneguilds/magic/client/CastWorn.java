@@ -24,9 +24,11 @@ public final class CastWorn {
     private CastWorn() {}
 
     /** The arms each magic gives its caster. */
-    private static final Map<String, String> ARMS = Map.of(
-            "fire", "fire", "water", "water", "earth", "earth", "ice_make", "ice_make", "wind", "wind", "lightning", "lightning",
-            "poison_dragon_slayer", "poison", "iron_dragon_slayer", "iron", "ice_devil_slayer", "ice_devil");
+    private static final Map<String, String> ARMS = Map.ofEntries(
+            Map.entry("fire", "fire"), Map.entry("water", "water"), Map.entry("earth", "earth"), Map.entry("ice_make", "ice_make"),
+            Map.entry("wind", "wind"), Map.entry("lightning", "lightning"), Map.entry("poison_dragon_slayer", "poison"),
+            Map.entry("iron_dragon_slayer", "iron"), Map.entry("ice_devil_slayer", "ice_devil"), Map.entry("arc_of_time", "arc_of_time"),
+            Map.entry("arc_of_embodiment", "arc_of_embodiment"), Map.entry("memory_make", "memory_make"), Map.entry("crash", "crash"));
 
     private record Body(String model, int ticks) {}
 
@@ -140,7 +142,8 @@ public final class CastWorn {
             b.visible = both || bone.startsWith(left ? "left" : "right");
             swell(b.part, w);
         }
-        draw(m, stack, buffers, light, e, move, w, java.util.List.of(m.bones.get("right_arm"), m.bones.get("left_arm")));
+        for (String bone : new String[] {"head", "body", "right_leg", "left_leg"}) follow(m, bone, parent);
+        draw(m, stack, buffers, light, e, move, w, m.roots);
         return false;
     }
 

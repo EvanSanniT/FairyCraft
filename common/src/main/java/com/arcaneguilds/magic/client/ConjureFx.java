@@ -29,6 +29,8 @@ import java.util.Map;
  * stand    a wall in front of the mage
  * around   a ring of them turning round the mage or the spot
  * enclose  closes round the target
+ * face     stands upright at the target, looking back at the mage
+ * reach    grows out of the mage's shoulder to the target (Titan's own arms)
  * shoot    held at the shoulder, fires what its last column names
  * </pre>
  *
@@ -112,6 +114,89 @@ final class ConjureFx {
             bolt_spear                          bolt_spear       fly      1.4    1
             thunder_palace                      thunder_lacrima  around   1.3    8
             pool_c_thunder_drum                 thunder_drum     around   1.2    4
+
+            arc_of_time_age                     time_glass       enclose  1.0    1
+            arc_of_time_decay                   time_hand        rise     1.4    3
+            arc_of_time_rewind_strike           time_hand        spin     1.0    2
+            arc_of_time_slow_field              time_clock       fly      1.2    3
+            arc_of_time_stop                    time_clock       face     1.7    1
+            flash_forward                       time_orb         drop     1.0    9
+            infinite_sphere                     time_orb         fly      .9     11
+            item_arc_of_time_backward_hand      time_clock       around   .7     4
+            item_arc_of_time_borrowed_beat      time_pendulum    sweep    1.5    1
+            item_arc_of_time_closing_epoch      time_clock       around   1.5    8
+            item_arc_of_time_counterclockwise   time_hand        sweep    1.7    1
+            item_arc_of_time_dial_reset         time_clock       face     1.2    1
+            item_arc_of_time_frozen_chime       time_bell        slam     1.3    1
+            item_arc_of_time_lost_hour          time_clock       spin     .9     3
+            item_arc_of_time_pendulum_snare     time_pendulum    chop     1.7    1
+            item_arc_of_time_repeating_moment   time_orb         fly      1.1    3
+            item_arc_of_time_stolen_tick        time_hand        fly      .9     2
+            item_arc_of_time_timekeepers_mark   time_hand        rise     1.5    12
+            last_ages                           time_clock       around   2.0    6
+            parallel_worlds                     time_orb         around   1.6    6
+            pool_b_arc_of_time_clockfall        time_clock       drop     1.1    5
+            pool_b_arc_of_time_deferred_strike  time_hand        chop     1.7    1
+            pool_b_arc_of_time_sandglass_snare  time_glass       enclose  1.2    1
+
+            arc_of_embodiment_chain_beast       chain_beast      run      1.3    1
+            arc_of_embodiment_gate_of_spears    ice_gungnir      rise     1.0    7
+            arc_of_embodiment_golem_fist        earth_fist       thrust   1.8    1
+            arc_of_embodiment_labyrinth         mind_citadel     around   .8     5
+            belcusas_the_golden_arm             gold_arm         thrust   2.2    1
+            ghosts_of_brittia                   brittia_ghost    fly      1.0    5
+            golden_shield                       gold_shield      stand    1.0    1
+            iron_maiden                         iron_maiden      enclose  1.1    1
+            item_arc_of_embodiment_architects_grasp  gold_arm    thrust   1.6    1
+            item_arc_of_embodiment_brass_sentinels   brass_sentinel  run  1.0    4
+            item_arc_of_embodiment_engraved_bastion  gold_shield around   1.1    6
+            item_arc_of_embodiment_figure_charge     brass_sentinel  run  .8     3
+            item_arc_of_embodiment_imagined_citadel  mind_citadel    drop 1.5    1
+            item_arc_of_embodiment_seal_bound_beast  chain_beast run      1.0    2
+            item_arc_of_embodiment_sketched_fist     gold_arm    thrust   1.2    1
+            item_arc_of_embodiment_unwritten_colossus  clay_colossus  rise 1.5   1
+            jet_black_sword                     black_sword      sweep    1.8    1
+            pool_b_arc_of_embodiment_bronze_chariot  bronze_chariot   run 1.2    1
+            pool_b_arc_of_embodiment_colossus_of_glass  glass_colossus   run  1.4  1
+            pool_b_arc_of_embodiment_glass_hound     glass_hound run      1.2    1
+            pool_b_arc_of_embodiment_marionette_blade  black_sword  drop  .8     6
+            pool_b_arc_of_embodiment_paper_drake     paper_drake fly      1.8    1
+            pool_b_arc_of_embodiment_phantom_keep    mind_citadel  stand  1.2    1
+            tower_of_dingir                     dingir_tower     stand    1.1    1
+
+            item_memory_make_memory_make_layered_echo       memory_tome       fly     .9    3
+            item_memory_make_memory_make_mirror_recall      memory_mirror     around  .9    6
+            item_memory_make_memory_make_palimpsest_wave    memory_tome       fly     1.2   5
+            item_memory_make_memory_make_reflected_thought  memory_mirror     fly     .8    1
+            item_memory_make_memory_make_rewritten_guard    memory_tome       around  1.0   4
+            item_memory_make_memory_make_last_recollection  memory_swordsman  run     1.4   1
+            memory_make_line_of_ancient_master_swordsmen    memory_swordsman  run     1.1   5
+            memory_make_mirror_shield                       memory_mirror     stand   1.1   1
+            memory_make_shrine_of_turbulent_fang            memory_shrine     enclose 1.3   1
+            memory_make_sword_of_frozen_black_lightning     memory_sword      chop    2.0   1
+            pool_b_memory_make_echo_of_the_first_blade      memory_sword      sweep   1.6   1
+            pool_b_memory_make_footsteps_recalled           memory_swordsman  run     .9    2
+            pool_b_memory_make_lessons_in_lightning         bolt_spear        fly     1.0   3
+            pool_b_memory_make_mirror_of_yesterday          memory_mirror     fly     1.1   1
+            pool_b_memory_make_the_frozen_archive           memory_tome       slam    2.6   1
+            pool_b_memory_make_vault_of_a_thousand_echoes   memory_sword      drop    .8    10
+
+            crash                               crash_cubes      enclose  1.0    1
+            crash_breaker                       crash_cubes      rise     1.1    5
+            crash_collapse                      crash_wall       fly      1.0    1
+            crash_fracture_field                crash_cube       drop     1.2    12
+            crash_rupture                       crash_cubes      rise     1.2    3
+            crash_shatter_shot                  crash_cube       fly      .8     7
+            crash_shockwall                     crash_wall       stand    1.1    1
+            crash_splinter                      crash_cube       fly      .55    9
+            crash_wave                          crash_cubes      rise     .9     7
+            item_crash_complete_fracture        crash_cubes      enclose  1.4    1
+            item_crash_wardbreaker_crash        crash_cube       around   .9     8
+            pool_b_crash_chip_shot              crash_cube       fly      .5     3
+            pool_b_crash_rebound_fracture       crash_cube       fly      1.2    2
+            pool_b_crash_shard_screen           crash_wall       around   .6     5
+            pool_b_crash_thousand_splinters     crash_cube       drop     .6     16
+            shatter_line                        crash_cubes      rise     1.0    2
             """;
 
     static {
@@ -275,6 +360,12 @@ final class ConjureFx {
                 STACK.scale((float) (1.7 - .7 * shut), (float) Math.max(.05, shut), (float) (1.7 - .7 * shut));
                 put(model, 0);
             }
+            case "face" -> {
+                double in = ease(Math.min(1, age / 4));
+                Vec3 at = vertical ? m.origin().add(0, 1.4, 0) : new Vec3(end.x, Math.max(floor + .85 * line.scale, end.y), end.z);
+                begin(at.subtract(flat.scale(-.5)), flat, k * (.5 + .5 * in));
+                put(model, 0);
+            }
             case "shoot" -> {
                 double kick = Math.max(0, 1 - age / 5);
                 Vec3 hold = m.origin().add(side.scale(.28)).add(0, -.12, 0).add(flat.scale(.55 - .35 * kick));
@@ -370,6 +461,11 @@ final class ConjureFx {
             m.turn("tail" + i, .1 * Math.sin(t * .5 - i * .7), .1 * Math.sin(t * .4 - i * .8), 0);
             m.turn("tl" + i, .12 * Math.sin(t * .6 - i * .7), .1 * Math.sin(t * .4 - i), 0);
         }
+        m.turn("turn_minute", 0, 0, -t * .5);
+        m.turn("turn_hour", 0, 0, -t * .09);
+        m.turn("wheel_r", 0, 0, t * .6);
+        m.turn("wheel_l", 0, 0, t * .6);
+        CastWorn.stir(m, t);
         m.turn("jaw", .25 + .2 * Math.sin(t * .4), 0, 0);
     }
 }
