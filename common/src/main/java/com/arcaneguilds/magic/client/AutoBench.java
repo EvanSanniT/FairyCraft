@@ -1061,6 +1061,13 @@ final class AutoBench {
                 LookBench.show(LookScenes.Scene.SPELLS, root.resolve(name));
                 LookScenes.spells = four;
                 LookScenes.spellsByPlayer = first;
+                if (first) {    // hands only show in survival, with nothing in them
+                    var mc = Minecraft.getInstance();
+                    server(mc, "gamemode survival @a");
+                    server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                    mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                    LookBench.keepHud = true;
+                }
             }));
         }
     }

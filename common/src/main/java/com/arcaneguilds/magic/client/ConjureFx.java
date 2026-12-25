@@ -287,6 +287,7 @@ final class ConjureFx {
     private static float alpha;
     private static String ownLimb;
     private static Entity caster;
+    private static boolean atSelf;
 
     /** Draws the spell's thing. False when the spell has none, so that its usual look is drawn. */
     static boolean draw(Mesh m, Track t, double u, double len, boolean tell, Vec3 camera, double partialAge) {
@@ -321,6 +322,11 @@ final class ConjureFx {
         Vec3 spot = vertical ? m.origin() : reached ? new Vec3(end.x, Math.max(floor, end.y - 1.1), end.z) : m.origin();
         if (reached && Math.abs(spot.y - floor) < 1.2) spot = new Vec3(spot.x, floor, spot.z);
         double spread = Math.max(1.2, vertical || !reached ? t.size() : 1.6);
+        // A burst round the mage leaves room for the mage: nothing comes up or down on their own head.
+        Vec3 mageAt = owner == null ? null : owner.getPosition(1).subtract(camera);
+        atSelf = mageAt != null && Math.hypot(spot.x - mageAt.x, spot.z - mageAt.z) < 1.2;
+        if (atSelf && line.count == 1 && switch (line.motion) { case "slam", "drop", "rise" -> true; default -> false; })
+            spot = spot.add(flat.scale(1.1 + .35 * line.scale));
         switch (line.motion) {
             case "fly", "spin" -> {
                 double go = Math.min(1, u * 1.12);
@@ -487,8 +493,9 @@ final class ConjureFx {
     }
 
     private static Vec3 scatter(Vec3 spot, Vec3 flat, Vec3 side, double r, int i, int n) {
-        if (n == 1 || i == 0) return spot;
+        if (n == 1 || i == 0 && !atSelf) return spot;
         double a = i * 2.39996, q = r * Math.sqrt((double) i / n) * .95;
+        if (atSelf) q = 1.6 + Math.max(.3, r * .95 - 1.6) * Math.sqrt((i + .5) / n);
         return spot.add(flat.scale(Math.cos(a) * q)).add(side.scale(Math.sin(a) * q));
     }
 
