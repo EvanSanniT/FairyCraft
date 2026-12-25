@@ -10,6 +10,7 @@ chest, they sell the real magic items, and the `/ah` problems from the shops rev
   `jewelshop.<namespace>.<file>` tag with a file. Bank first, then purse, then carried bills. Works without Jewel Economy.
 - Kagura lists the Holder items of the player's own magic, Yukino the silver keys, at the prices in `HolderShop`.
 - Yukino's stand-ins (gate key, lacrima, tonic) and the fake Archenemy name are gone: `jewel_shops/yukino.json`.
+- Network protocol 29, because the trade window is new to both sides.
 - `/ah`: Buy is off the listing slots, closed in fights and to staff test characters, 10 to 20 listings by mage rank.
 
 ## Next
