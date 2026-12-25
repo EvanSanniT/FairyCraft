@@ -229,9 +229,9 @@ def council_hall():
     s.box(-11, F + 14, P1, 11, F + 14, P0, "smooth_quartz"), s.box(-11, F + 15, P1, 11, F + 15, P0, "smooth_quartz"), s.box(-11, F + 15, P1, 11, F + 15, P1, "gold_block")
     for k in range(12):
         w = 11 - k
-        s.box(-w, F + 16 + k, P1 + 1, w, F + 16 + k, P0, WHITE)
-        for q in (-1, 1): s.box(q * (w + 1), F + 16 + k, P1, q * (w + 1), F + 16 + k, P0 + 1 if F + 16 + k > U else P0, ROOF)
-    s.box(0, F + 28, P1, 0, F + 28, P0 + 1, "gold_block"), s.box(0, F + 29, P1, 0, F + 30, P1, "gold_block")
+        s.box(-w, F + 16 + k, P1 + 1, w, F + 16 + k, P0 - 2, WHITE)     # it leaves the terrace in front of the rotunda's door free
+        for q in (-1, 1): s.box(q * (w + 1), F + 16 + k, P1, q * (w + 1), F + 16 + k, P0 - 2, ROOF)
+    s.box(0, F + 28, P1, 0, F + 28, P0 - 2, "gold_block"), s.box(0, F + 29, P1, 0, F + 30, P1, "gold_block")
     emblem(lambda u, h, b: s.set(u, F + 15 + h, P1, b) if abs(u) <= 11 - max(0, h - 1) else None)
     s.box(-3, F + 1, P0 - 1, 3, F + 8, P0 + 1, "air"), s.box(-2, F + 9, P0 - 1, 2, F + 9, P0 + 1, "air")
     for q in (-1, 1):

@@ -951,7 +951,7 @@ public final class QuestWorld {
                         var stand = new Stand(at, new int[]{at.getX() + b[0], at.getY() + b[1], at.getZ() + b[2],
                                 at.getX() + b[3], at.getY() + b[4], at.getZ() + b[5]});
                         data.stands.put(site.name(), stand);
-                        if (hub && site.name().equals(COUNCIL_HALL)) signpost(level, "Training", "Magic Council");
+                        if (QuestWorld.hub && site.name().equals(COUNCIL_HALL)) signpost(level, "Training", "Magic Council");
                         data.building = "";
                         data.setDirty();
                         site.places().forEach((id, q) -> {
@@ -1301,7 +1301,7 @@ public final class QuestWorld {
                 if (level.getBlockState(p) != palette[cells[i]]) level.setBlock(p, palette[cells[i]], PLACE_FLAGS);
             }
             data.stands.remove(name);
-            if (hub && name.equals(COUNCIL_HALL)) signpost(level, "Magic Council", "Training");
+            if (QuestWorld.hub && name.equals(COUNCIL_HALL)) signpost(level, "Magic Council", "Training");
             if (data.building.equals(name)) data.building = "";
             data.setDirty();
             chunks.relight();
