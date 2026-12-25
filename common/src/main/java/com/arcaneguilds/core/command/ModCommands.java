@@ -229,6 +229,31 @@ public final class ModCommands {
             .then(Commands.literal("defend").executes(c ->
                requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
       );
+      // The short ones (Evan, Dec 25 2026): a light guild, a dark guild or the Magic Council, and only one of them.
+      d.register(Commands.literal("create")
+            .then(Commands.literal("dark").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
+               if (create(c) == 0) return 0;
+               var no = com.arcaneguilds.law.Dark.turn(c.getSource().getPlayerOrException());
+               if (no != null) c.getSource().sendFailure(no);
+               return no == null ? 1 : 0;
+            })))
+            .then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)));
+      d.register(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::invite)));
+      d.register(Commands.literal("join")
+            .executes(c -> {
+               var no = com.arcaneguilds.law.Council.join(c.getSource().getPlayerOrException());
+               if (no != null) c.getSource().sendFailure(no);
+               return no == null ? 1 : 0;
+            })
+            .then(Commands.argument("name", StringArgumentType.word())
+                  .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || g.invites.contains(c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
+                  .executes(ModCommands::join)));
+      d.register(Commands.literal("leave").executes(c -> {
+         var p = c.getSource().getPlayerOrException();
+         if (!com.arcaneguilds.law.Council.member(p)) return leave(c);
+         return com.arcaneguilds.law.Council.resign(p) == null ? 1 : 0;
+      }));
+      com.arcaneguilds.guild.Wars.commands(d);
       d.register(
          Commands.literal("ledger")
             .executes(c -> { ModNetwork.openChoiceScreen(c.getSource().getPlayerOrException()); return 1; })
@@ -615,6 +640,9 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.already_in");
       } else if (data.byName(name) != null) {
          return fail(c, "message.arcaneguilds.guild.taken");
+      } else if (com.arcaneguilds.law.Council.noGuild(p) != null) {
+         c.getSource().sendFailure(com.arcaneguilds.law.Council.noGuild(p));
+         return 0;
       } else {
          GuildData.Guild g = data.create(name, p.getUUID());
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
@@ -645,8 +673,8 @@ public final class ModCommands {
             .withStyle(
                s -> s.withColor(ChatFormatting.GREEN)
                   .withUnderlined(true)
-                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/guild join " + g.name))
-                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/guild join " + g.name)))
+                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/join " + g.name))
+                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/join " + g.name)))
             );
          target.sendSystemMessage(Component.translatable("message.arcaneguilds.guild.invited", p.getDisplayName(), tag(g)).append(" ").append(join));
          c.getSource().sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.invite_sent", target.getDisplayName()), false);
@@ -667,8 +695,8 @@ public final class ModCommands {
       } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
          c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
          return 0;
-      } else if (g.dark && com.arcaneguilds.law.Council.member(p)) {
-         c.getSource().sendFailure(Component.literal("That is a dark guild. Officers of the Magic Council can't join it; /council leave first."));
+      } else if (com.arcaneguilds.law.Council.noGuild(p) != null) {
+         c.getSource().sendFailure(com.arcaneguilds.law.Council.noGuild(p));
          return 0;
       } else {
          data.addMember(g, p.getUUID());

@@ -43,8 +43,8 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 
 ## Your first guild
 
-- **Join one:** `/guild list` shows them all. Ask a guild's leader for an invite, then type `/guild join <name>`.
-- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/guild invite <player>`; a guild holds up to 15.
+- **Join one:** `/guild list` shows them all. Ask a guild's leader for an invite, then type `/join <name>`.
+- **Start one:** `/create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/invite <player>`; a guild holds up to 15.
 - **Work together:** a new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it: requests go up on it at any time of the day, from chores to giants, duels, ruins and treasure hunts, next to the guild's own deliveries. S-Class mages (level 85, or any prestige) also find an **S-rank quest** there about once an hour. It stays up for 30 minutes, every prestige has its own, and it pays an Epic or Legendary item of your magic. Lost it? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
 - **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look**. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon Slayers also name their Exceed there and pick its colours, coat pattern, wings and clothes.
 - **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.

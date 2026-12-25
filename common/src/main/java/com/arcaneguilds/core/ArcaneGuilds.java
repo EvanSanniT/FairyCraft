@@ -52,6 +52,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.law.Law.init();
+        com.arcaneguilds.guild.Wars.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.quest.WildMobs.attributes();

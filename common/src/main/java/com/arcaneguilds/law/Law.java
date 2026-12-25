@@ -182,7 +182,7 @@ public final class Law {
     /** Whether the law has nothing to say about {@code a} fighting {@code v} here. */
     static boolean lawful(ServerPlayer a, ServerPlayer v) {
         return a == v || a.isCreative() || v.isCreative() || Duels.inDuel(a) || Duels.inDuel(v) || Land.zoneType(v) == ZoneType.PVP
-                || stars(v) > 0 || Dark.fair(a, v) || BountyData.get(v.server).total(v.getUUID()) >= LawRules.HIRED;
+                || stars(v) > 0 || Dark.fair(a, v) || com.arcaneguilds.guild.Wars.enemies(a, v) || BountyData.get(v.server).total(v.getUUID()) >= LawRules.HIRED;
     }
 
     private static void hurt(LivingEntity victim, DamageSource source, float amount) {

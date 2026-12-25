@@ -86,7 +86,7 @@ public final class Bellwake {
 
     public static int enter(ServerPlayer p) {
         var g = guild(p);
-        if (g == null) return tell(p, "Create a guild with /guild create <name> or join a friend's guild first.");
+        if (g == null) return tell(p, "Create a guild with /create <name> or join a friend's guild first.");
         var sea = p.server.getLevel(SEA);
         if (sea == null) return tell(p, "Bellwake is unavailable. Restart the server with the matching FairyCraft pack.");
         GuildData.get(p.server).allocatePort(g);

@@ -40,10 +40,21 @@ Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRu
 
 ## The Magic Council
 There is one, and players rise in it (Evan). Its page of missions is [below](#council-missions).
-- Join at the clerk in its hall: level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
+- `/join`, or talk to the clerk in its hall: no guild (see [one side only](#one-side-only)), level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
 - Trust from missions (3 to 6, 2 more without a mistake) and arrests (4 to 12) makes a Recruit into a Rune Knight (15), a Captain (60) and a Council Member (160). The rank shows over the head, in chat and in the player list.
 - Officers keep 75% of the bounty on whoever they bring in, others 50%, and hear when somebody gets their first star.
-- **The hall** crowns the hill over the Northeast Mine, inside the city walls, and is the only landmark in the city. `/fc quest setup` builds it. Nothing is set below the hill's surface, so the mine and its mouth stay as they were. On other maps only the clerk appears, near the spawn. Plan: `tools/art/quest_world/sites_city.py`.
+- **The hall** is a citadel on the hill over the Northeast Mine, inside the city walls, and the only landmark in the city: a rotunda under a great dome, two front towers and two bell towers with clocks, an assembly hall with about a hundred seats below the nine of the Council, an archive, and the Rune Knights' quarters with their cells. It is 67 x 80 blocks and 79 high. High arches carry its terrace over the meadow, so the mine, its mouth, the farm and the city's quest board stay as they were. `/fc quest setup` builds it. On other maps only the clerk is missing: `/join` works everywhere.
+
+## One side only
+A player is in a guild, in a dark guild or in the Magic Council (Evan). `/create`, `/create dark`, `/invite`, `/join <guild>`, `/join` (the Council) and `/leave`; whoever wants to change sides leaves first.
+
+## Guild wars
+Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept` within 10 minutes. One war at a time. Until one side claims defeat (`/war surrender`) or both type `/war peace`:
+- The two guilds may fight each other everywhere but in safe zones, even where PvP is off. Nothing in it is a crime.
+- They may break, build, open chests and set off TNT on each other's land. Everybody else's land, zones, the city and Fiore stay protected, and magic still never changes terrain.
+- A guild's land is only open while one of its members is online and for 10 minutes after the last one left, so nobody wakes up to a ruin (Claude's rule). A guild that stays away for 3 days, or disbands, has lost.
+- The winner's reputation (or infamy) grows by 100, and 5 for each kill up to 40; the loser loses 50. Only for a war of 15 minutes or more, and once a day against the same guild.
+- What was broken or taken stays so. Code: `guild/Wars` (saved per world), `guild/WarRules` (numbers).
 
 ## Council missions
 Eighteen stories for four ranks (`CouncilMissions`), two of each rank up at a time, new ones every 90 minutes, each in ten strengths. Pay 20,000 to 50,000 J, by strength, length and rank. They are made of scenes (`QuestScenes`) that stand wherever the officer is in the wild, never in the city or on somebody's land, belong to them and their party, build nothing and go away with them:

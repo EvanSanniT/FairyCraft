@@ -47,6 +47,7 @@
     "dark_serious": 150,
     "dark_grand": 600,
     "dark_misled": 30,
+    "war_grace": 10,
     "officer_share": 75,
     "master_boost": 5,
     "master_reach": 24,
@@ -616,13 +617,26 @@
         {
           "title": "Join or found one",
           "lines": [
-            "- Join: `/guild list` shows them all. Ask a leader for an invite, then type `/guild join <name>`.",
-            "- Found: `/guild create <name>` is free. The name is 3 to 16 letters or numbers with no spaces. Add people with `/guild invite <player>`.",
+            "- Join: `/guild list` shows them all. Ask a leader for an invite, then type `/join <name>`.",
+            "- Found: `/create <name>` is free, `/create dark <name>` founds a dark guild. The name is 3 to 16 letters or numbers with no spaces. Add people with `/invite <player>`.",
+            "- You are on one side only: a guild, a dark guild or the Magic Council (`/join`). `/leave` first to change sides.",
             "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
           ],
           "commands": [
             {"label": "All guilds", "command": "/guild list"},
             {"label": "My guild", "command": "/guild info"}
+          ]
+        },
+        {
+          "title": "Guild wars",
+          "lines": [
+            "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts.",
+            "- Then both guilds may fight each other anywhere but in safe zones, and break, rob and blow up each other's land. None of it is a crime.",
+            "- Your land can only be raided while one of you is online, and for {fact:war_grace} minutes after the last one leaves.",
+            "- It ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. What was broken stays broken."
+          ],
+          "commands": [
+            {"label": "Our war", "command": "/war"}
           ]
         },
         {
@@ -916,7 +930,7 @@
         {
           "title": "Serving the Magic Council",
           "lines": [
-            "The Council's white hall with the green dome stands on the hill in the northeast of the city. Talk to the Council Clerk under the big seat to join. You need a clean record and level {fact:new_level}.",
+            "The Council's great citadel with its dome and bell towers crowns the hill in the northeast of the city. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
             "Type `/council` anywhere to see your missions. New ones come every hour and a half: solve a case and accuse the right suspect, bring a prisoner to the wagon, sneak into a dark guild's camp, seal a cursed relic, save evidence from a fire, arrest people alive. All of them happen outside the city.",
             "- Missions and arrests earn trust. Trust makes you a Rune Knight, a Captain and at last a Council Member, with harder and better paid missions. Doing a mission without a mistake earns more.",
             "- Captains and Council Members bring two Rune Knights along.",
@@ -937,7 +951,7 @@
             "- Free a friend, rob a camp, or take on the Rune Knights. Bigger jobs come at {fact:dark_serious} and {fact:dark_grand} infamy.",
             "- They never run out: new ones go up at random times, now and then a rare one, and about once an hour an S-rank job for S-Class mages.",
             "- Dark jobs don't hurt your own reputation. Be seen at one, though, and it puts {fact:crime_dark} J on your head.",
-            "- Members can't serve the Magic Council, and its officers may attack them.",
+            "- Officers of the Magic Council may attack its members.",
             "- The Black Market Broker sells forged papers that halve a bounty, a false trail that keeps the Rune Knights away for {fact:dark_misled} minutes, and stolen goods. `/guild market` tells you where.",
             "- The way back to the law is on the board too, for the Guild Master, without a bounty or debt. It is a hard fight."
           ],

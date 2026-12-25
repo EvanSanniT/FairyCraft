@@ -4,7 +4,6 @@ import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.law.CouncilRules.Rank;
 import com.arcaneguilds.law.LawRules.Crime;
 import com.arcaneguilds.quest.GuildBoard;
-import com.arcaneguilds.quest.QuestPlaces;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -65,19 +64,13 @@ public final class Council {
         return rank == null ? "" : rank.title + " · Trust " + trust + (rank.next() == null ? "" : "/" + rank.next().trust);
     }
 
-    /** Whether somebody stands before the Council's clerk. Where no hall was built, anywhere will do. */
-    static boolean atHall(ServerPlayer p) {
-        var clerk = QuestPlaces.of(p.server).nearest(CLERK, p);
-        return clerk == null || clerk.dimension() == p.level().dimension() && clerk.pos().closerThan(p.blockPosition(), 24);
-    }
-
     /** Null when it is done, else what is in the way. */
     public static @Nullable Component join(ServerPlayer p) {
         if (member(p)) return Component.literal("You already serve the Magic Council.");
-        if (!atHall(p)) return Component.literal("The Council takes its oaths in its own hall, in the city.");
         String no = refusal(p);
         if (no != null) return Component.literal(no);
-        if (Dark.member(p)) return Component.literal("Nobody from a dark guild takes this oath.");
+        var g = com.arcaneguilds.guild.GuildData.get(p.server).of(p.getUUID());      // one side only (Evan, Dec 25 2026)
+        if (g != null) return Component.literal(g.dark ? "Nobody from a dark guild takes this oath." : "You are in " + g.name + ". It is a guild or the Magic Council, not both: /leave your guild first.");
         Law.file(p).trust = 0;
         LawData.get(p.server).setDirty();
         Law.changed(p);
@@ -87,9 +80,22 @@ public final class Council {
         return null;
     }
 
+    /** Why an officer can't found or join a guild, or null: it is one side or the other. */
+    public static @Nullable Component noGuild(ServerPlayer p) {
+        return member(p) ? Component.literal("You serve the Magic Council. It is a guild or the Council, not both: /leave the Council first.") : null;
+    }
+
     static MutableComponent click(String command) {
         return Component.literal("[" + command + "]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to run " + command))));
+    }
+
+    /** {@code /leave}: null when somebody gave their office back. */
+    public static @Nullable Component resign(ServerPlayer p) {
+        if (!member(p)) return Component.literal("You don't serve the Magic Council.");
+        leave(p, false);
+        p.sendSystemMessage(blue("You hand back your lacrima. The Council thanks you for your service."));
+        return null;
     }
 
     static void leave(ServerPlayer p, boolean thrown) {
@@ -133,26 +139,20 @@ public final class Council {
             GuildBoard.openCouncil(p);
             return;
         }
-        String no = Dark.member(p) ? "I know that mark. Leave before I ring the bell." : refusal(p);
+        String no = Dark.member(p) ? "I know that mark. Leave before I ring the bell." : com.arcaneguilds.guild.GuildData.get(p.server).of(p.getUUID()) != null ? "Members of guilds can't serve the Council. Leave your guild first, then come back." : refusal(p);
         p.sendSystemMessage(blue("Council Clerk: ").append(Component.literal(no != null ? "\"" + no + "\"" : "\"The Magic Council needs good people: you solve cases, bring in the wanted and rise through the ranks. Break the law, and you are out.\" ").withStyle(ChatFormatting.WHITE))
-                .append(no != null ? Component.empty() : click("/council join")));
+                .append(no != null ? Component.empty() : click("/join")));
     }
 
     static void commands(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("council").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (member(p)) GuildBoard.openCouncil(p);
-                    else p.sendSystemMessage(blue("You don't serve the Magic Council. Talk to the Council Clerk in its hall in the city. ").append(atHall(p) ? click("/council join") : Component.empty()));
+                    else p.sendSystemMessage(blue("You don't serve the Magic Council. Its hall crowns the hill in the northeast of the city. ").append(click("/join")));
                     return 1;
                 })
                 .then(Commands.literal("join").executes(c -> say(c.getSource(), join(c.getSource().getPlayerOrException()))))
-                .then(Commands.literal("leave").executes(c -> {
-                    var p = c.getSource().getPlayerOrException();
-                    if (!member(p)) return say(c.getSource(), Component.literal("You don't serve the Magic Council."));
-                    leave(p, false);
-                    c.getSource().sendSuccess(() -> blue("You hand back your lacrima. The Council thanks you for your service."), false);
-                    return 1;
-                }))
+                .then(Commands.literal("leave").executes(c -> say(c.getSource(), resign(c.getSource().getPlayerOrException()))))
                 .then(Commands.literal("list").executes(c -> list(c.getSource())))
                 .then(Commands.literal("staff").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("trust").then(Commands.argument("player", EntityArgument.player())

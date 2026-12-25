@@ -98,7 +98,20 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger` | Opens the Ledger: choose your magic. |
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
-| `/guild create <name>` | Founds a guild. |
+| `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. |
+| `/create dark <name>` | Founds a dark guild. |
+| `/invite <player>` | Invites a player to your guild. |
+| `/join <name>` | Joins a guild that invited you. |
+| `/join` | Joins the Magic Council (clean record, level 20, no guild). |
+| `/leave` | Leaves your guild, or the Magic Council. |
+| `/war` | How your guild's war stands, and every other one. |
+| `/war declare <guild>` | Guild Master: challenges another guild. The war starts when its Guild Master accepts within 10 minutes. |
+| `/war accept`, `/war decline` | Guild Master: answers a challenge. |
+| `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
+| `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
+| `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
+| `/guild war ...` | The same as `/war`. |
+| `/guild create <name>` | Same as `/create`. |
 | `/guild invite <player>` | Invites a player (leader). |
 | `/guild join <name>` | Joins a guild that invited you. |
 | `/guild leave` | Leaves your guild. |
@@ -164,7 +177,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/reputation <name>` | The same in one line for another mage or guild. |
 | `/reputation pay` | Pays your whole bounty to the Magic Council, in the city. |
 | `/council` | Officers: the Magic Council's missions for your rank, anywhere. |
-| `/council join`, `/council leave` | Join (at the clerk in the Council's hall, clean record, level 20) or leave the Magic Council. |
+| `/council join`, `/council leave` | Same as `/join` and `/leave`: join (clean record, level 20, no guild) or leave the Magic Council. |
 | `/council list` | Who serves the Council, highest rank first. |
 | `/council staff trust <player> <amount>` | Staff: sets an officer's trust and so their rank (0, 15, 60, 160). -1 takes them out. |
 | `/guild dark` | Guild Master: makes the guild a dark guild, after asking once more (`/guild dark confirm`). |
