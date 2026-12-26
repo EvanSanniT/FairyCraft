@@ -15,7 +15,7 @@ New here? This page takes you from download to your first guild. In the game, `/
 2. **Learn to cast.** Click **Go to the Training Grounds** in chat, or type `/warp training`. Your first quest, First Spells, starts there and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target. On a server without the Training Grounds it starts by itself, right where you stand.
 3. **Finish the tutorial.** The Training Grounds have a stop for each lesson. If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
 4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
-5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, everyone with a **!**, and six gates that lead to story battles. A gold diamond on your screen shows the way. When a quest leads far away, `/drive` takes you there for free.
+5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, people with a **!**, and six gates that lead to story battles. Or open the menu (K), Quests tab, and click a gold quest: it leads you to the person who starts it, who lives where that story happened. A gold diamond on your screen shows the way, and `/drive` (or **Take me there** in the Quest Book) takes you there for free from anywhere. A quest never happens where you take it.
 6. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
 ## Where you can build
@@ -40,6 +40,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 | **V** | Transforms, if your magic can; again to stop |
 | **X** | Draws your next Arsenal item, or puts it away |
 | **H** | Movement form (from Prestige II), or your Exceed |
+| **B** | Your Exceed rushes: two seconds at full speed, every 5 seconds |
 | Not set | Unison Raid with a partner, and the spell wheel |
 
 ## Your first guild
@@ -56,8 +57,8 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 - **Your name:** quests, saving towns and beating outlaws raise your reputation and your guild's. See both on the Character page (K, then Reputation), on every quest board, or with `/reputation`.
 - **The Magic Council:** with a clean record and level 20 you can join it at the clerk in its hall, a street southeast of the plaza. `/council` shows your missions: cases to solve, prisoners to escort, dark guilds to walk into in disguise. Trust makes you a Rune Knight, a Captain and a Council Member. A crime gets you thrown out.
 - **Dark guilds:** a Guild Master can turn the guild with `/guild dark`. The quest board then has dark jobs: crack safes, smuggle cargo past patrols, free friends. Do them unseen, or the bounty is big. The Black Market Broker sells forged papers and stolen goods (`/guild market`). One hard last job leads back to the law.
-- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 5,000 J for a blow to 400,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
-- **Rune Knights** hunt the wanted out in the wild, never in the city, in quests or in duels. Only your party and your guild can help. Lose to them and you pay 75% of the bounty; pay it all yourself in the city; or have a player bring you down for it. If you can't pay, you owe it.
+- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 4,000 J for a blow to 320,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
+- **Rune Knights** hunt the wanted out in the wild, never in the city, in quests or in duels. Only your party and your guild can help. Lose to them and you pay a quarter of the bounty as a fine, but it stays on you. It goes when another player brings you down and collects all of it, or when you pay it yourself in the city. If you can't pay, you owe it.
 - **The Guild Master** has the title in chat and over their head, their own coat, crown and aura, and 5% more spell damage for themselves and guildmates close by. `/guild master <player>` passes it on.
 
 ## Earning Jewels
