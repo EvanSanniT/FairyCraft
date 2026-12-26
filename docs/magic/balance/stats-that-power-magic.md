@@ -40,4 +40,21 @@ Attacks reach further along the same curve as the shorter waits, up to 25% furth
 
 Longer range and faster casts help some magics more than others, so every school's player-versus-player dial was set again until its average was back where it was.
 
-RESULTS
+## Checked with bots
+
+All 703 pairs of schools, 240 duels a pair, at eight stages, against the same table from before the change.
+
+| | Level 1 | Level 50 | Level 50, Prestige I | Level 100 | Level 100, Prestige I | Level 1, Prestige III | Level 50, Prestige III | Level 100, Prestige III |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pairs one side wins more than 75% of the time, before | 13 | 10 | 17 | 24 | 41 | 12 | 19 | 33 |
+| after | 11 | 11 | 12 | 23 | 33 | 9 | 26 | 43 |
+| School averages, before | 43-59% | 41-59% | 41-59% | 42-60% | 43-59% | 37-60% | 42-59% | 43-57% |
+| after | 43-59% | 39-58% | 43-60% | 40-59% | 43-58% | 38-61% | 43-61% | 43-58% |
+
+- Every school's average stays within about 6 points of where it was. Script Magic had gained 9 at Level 100; its dial there went down 3% afterwards.
+- Every Slayer still wins more than half of its fights with mages of the element it eats, at Level 1, 50 and 100 and Prestige 0 to III (`AnswerSpellsTest`). Two pairs needed new knobs: `slayer_edge_fade_early` lets an edge shrink on the way to Level 100 before Prestige III, and `slayer_edges_origin` adds one from Prestige I, when Second Origin gives the prey more Mana.
+- Leaning on one stat is a choice, not a win: with half of all points in the main stat, no magic wins 75% of even duels, and most lose (`FairFightsRulesTest`). Health and Defense still matter.
+
+## Quests
+
+Quest foes get their health from what a mage of the quest's rating deals (`QuestRating.offense`), and that counts every stat now. So a story boss at your rating lasts as long as before (bots in the Grand Magic Games: 27 s before, 25 s now for the same fight), and easier foes, wild monsters and animals fall faster than before.
