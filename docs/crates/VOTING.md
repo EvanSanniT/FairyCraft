@@ -14,11 +14,13 @@ FairyCraft counts the votes and gives the rewards. A small server mod, [Modded V
    "commands": ["crate vote {player}"]
    ```
 
-4. Open the vote port (8192 unless you change it) at your host. Some hosts only give extra ports on request.
+4. Open the vote port (8192 unless you change it) at your host. Some hosts only give extra ports on request. [Apex](https://apexminecrafthosting.com/guides/minecraft/plugins/nuvotifier-rewards-plugin/) advises picking a random 4-digit port and going up by 2 or 3 until one works. If none does, open a ticket and ask for a second TCP port for votes.
 
 ## 2. Sign up on the vote sites
 
 Register the server on each site you want. Each asks for the server's address, the vote port, and either the **token** from `config/votifier/config.json` or the **public key** in `config/votifier/public.pem`. Use the token where the site takes one. Never post either of them in public: somebody who has them can send made-up votes.
+
+[Minecraft-MP](https://minecraft-mp.com/votifier/) is a good first one: it takes the port and public key, and its "Test Vote" button sends a vote without anybody voting. Add others once that works. The lists check that a server is online, so sign up when players can join.
 
 Read each site's own rules on rewarding votes first.
 

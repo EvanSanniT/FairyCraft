@@ -29,7 +29,7 @@ import java.util.List;
 public final class GemShopScreen extends Screen {
     private static final int PAPER = 0xfff4e6c6, CARD = 0xffecdab4, INK = 0xff2a1d15, MUTED = 0xff6b4a2e, GREEN = 0xff2f6f2a,
             FRAME = 0xff16121f, NIGHT = 0xff1d3a5c, SKY = 0xff2f6d94, EDGE = 0xff7fd8f0, GOLD = 0xffe8be5c, GOLD_HOVER = 0xffffebbc, OFF = 0xffb8a888, SURE = 0xff8fd18a;
-    private static final int HEAD = 24, FOOT = 24, ROW = 34, TITLE = 16;
+    private static final int HEAD = 24, FOOT = 24, ROW = 40, TITLE = 16;
     private static final ResourceLocation GEM = ArcaneGuilds.id("textures/gui/gem.png");
     private static final List<String> SECTIONS = List.of("everyone", "pets", "you", "guild");
     /** Kept while the server sends the page again after a purchase. */
@@ -160,7 +160,7 @@ public final class GemShopScreen extends Screen {
 
     private void row(GuiGraphics g, GemGood good, CompoundTag t, int left, int right, int py, int mx, int my) {
         g.fill(left, py, right, py + ROW - 3, CARD);
-        icon(g, good, left + 4, py + 4);
+        icon(g, good, left + 4, py + 6);
         boolean owned = t.getBoolean("owned"), poor = gems() < good.price;
         Component no = t.contains("no") ? Component.Serializer.fromJson(t.getString("no"), Minecraft.getInstance().level.registryAccess()) : null;
         int bw = 74, bx = right - bw - 4, tx = left + 33, room = bx - 6 - tx;
@@ -168,15 +168,17 @@ public final class GemShopScreen extends Screen {
         g.drawString(font, MenuLayout.fit(name, room, font::width), tx, py + 4, INK, false);
         String about = Component.translatable(good.key() + ".about").getString();
         var lines = MenuLayout.wrap(about, room, font::width);
-        String line = lines.isEmpty() ? "" : lines.size() > 1 ? MenuLayout.fit(about, room, font::width) : lines.getFirst();
-        g.drawString(font, line, tx, py + 16, MUTED, false);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            String line = i == 1 && lines.size() > 2 ? MenuLayout.fit(String.join(" ", lines.subList(1, lines.size())), room, font::width) : lines.get(i);
+            g.drawString(font, line, tx, py + 15 + i * 10, MUTED, false);
+        }
 
         boolean asked = sure.equals(good.id()) && System.currentTimeMillis() - sureAt < 4000;
-        boolean lost = good == GemGood.LACRIMA && owned;
+        boolean lost = t.getBoolean("lost");
         Component label = lost ? text("again") : owned ? text("owned") : asked ? text("sure") : Component.literal(number(good.price));
         boolean can = lost || !owned && no == null && !poor;
         boolean inside = my >= top && my < bottom;
-        button(g, bx, py + 7, bw, 17, label, asked ? SURE : GOLD, mx, inside ? my : -1, can, () -> {
+        button(g, bx, py + 10, bw, 17, label, asked ? SURE : GOLD, mx, inside ? my : -1, can, () -> {
             if (lost) ClientPayloads.intent("gems", "lacrima");
             else if (!asked) {
                 sure = good.id();
@@ -186,7 +188,7 @@ public final class GemShopScreen extends Screen {
                 ClientPayloads.intent("gems", "buy|" + good.id() + "|" + gems());
             }
         });
-        if (!owned && !asked) g.blit(GEM, bx + 5, py + 10, 11, 11, 0, 0, 16, 16, 16, 16);
+        if (!owned && !asked) g.blit(GEM, bx + 5, py + 13, 11, 11, 0, 0, 16, 16, 16, 16);
         if (inside && mx >= left && mx < right && my >= py && my < py + ROW - 3) {
             var out = Component.literal(name + "\n").append(Component.translatable(good.key() + ".about").withStyle(net.minecraft.ChatFormatting.GRAY));
             if (lost) out.append("\n").append(text("again.about"));

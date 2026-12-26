@@ -111,6 +111,7 @@ public final class Gems {
             g.putBoolean("owned", owned);
             var no = owned ? null : refusal(p, good);
             if (no != null) g.putString("no", Component.Serializer.toJson(no, p.registryAccess()));
+            if (good == GemGood.LACRIMA) g.putBoolean("lost", owned && !Wayfarer.carries(p));
             if (good == GemGood.HOME) {
                 g.putInt("have", GemData.get(p.server).of(p.getUUID()).homesBought);
                 g.putInt("most", GemRules.EXTRA_HOMES);
@@ -225,7 +226,10 @@ public final class Gems {
         switch (w[0]) {
             case "open" -> show(p);
             case "lacrima" -> {
-                if (Wayfarer.owner(p) && !Wayfarer.carries(p)) Wayfarer.hand(p);
+                if (Wayfarer.owner(p) && !Wayfarer.carries(p) && !StaffSetups.testing(p)) {
+                    Wayfarer.hand(p);
+                    show(p);
+                }
             }
             case "buy" -> {
                 var good = w.length == 3 ? GemGood.of(w[1]) : null;

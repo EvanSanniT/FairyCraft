@@ -235,8 +235,8 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/gems take <player> <gems>`, `/gems refund <order>` | Console or level 4: takes gems away, or takes back exactly what an order gave. The balance can go below zero. |
 | `/gems log <player>` | Console or level 4: a player's balance and history. |
 | `/gems reload` | Console or level 4: reads the store address from `config/arcaneguilds-store.json` again. |
-| `/home`, `/home <name>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after. |
-| `/sethome`, `/sethome <name>`, `/delhome <name>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
+| `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after. |
+| `/sethome`, `/sethome <home>`, `/delhome <home>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
 | `/guildhall` | What your guild bought in the gem shop. |
 | `/guildhall welcome <text>`, `/guildhall music <song>` | Guild leader: the greeting and the music on your guild's land (`off` for none). |
 | `/guildhall clear <guild>` | Staff: removes a guild's welcome message. |
