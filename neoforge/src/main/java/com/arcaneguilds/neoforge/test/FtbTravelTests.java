@@ -152,11 +152,20 @@ public class FtbTravelTests {
     private static void rtp(ServerPlayer p) {
         var border = p.server.overworld().getWorldBorder();
         double size = border.getSize();
+        // It only takes ground above y 0, and the test world is flat at -60: give the land it looks at some height.
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.ChunkEvent.Load> hill = e -> {
+            var c = e.getChunk();
+            if (e.getLevel() != p.server.overworld() || Math.abs(c.getPos().x) > 501 || Math.abs(c.getPos().z) > 501) return;
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
+                c.setBlockState(c.getPos().getBlockAt(x, 70, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), false);
+        };
         com.arcaneguilds.quest.QuestWorld.hub(true);
         border.setSize(16000);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, hill);
         try {
             run(p, "rtp", 0);
         } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(hill);
             com.arcaneguilds.quest.QuestWorld.hub(false);
             border.setSize(size);
         }
