@@ -126,10 +126,10 @@ public final class QuestRating {
 
     // ------------------------------------------------------------------ quest foes
 
-    /** What a mage of this rating deals, relative to Prestige 0 level 1 (Magic Power from auto stats, prestige bonus). */
+    /** What a mage of this rating deals, relative to Prestige 0 level 1 (every stat's share of spell damage, prestige bonus). */
     public static double offense(int rating) {
         var pts = Stats.allocateFor(level(rating), (com.arcaneguilds.magic.School) null, StatsConfig.DEFAULT);
-        return Stats.spellMultiplier(s -> pts.getOrDefault(s, 0), 0, prestige(rating), StatsConfig.DEFAULT)
+        return com.arcaneguilds.magic.progress.StatPower.spell(s -> pts.getOrDefault(s, 0), 0, null, StatsConfig.DEFAULT)
                 * MageRank.prestigeDamage(prestige(rating));
     }
 

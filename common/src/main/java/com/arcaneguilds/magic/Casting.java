@@ -345,7 +345,12 @@ public final class Casting {
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
-        return m.behavior().flag("item", false) && m.equals(WeaponArts.art(WeaponArts.drawn(p)));
+        return m.behavior().flag("item", false) && m.id().equals(artId(p));
+    }
+
+    private static String artId(ServerPlayer p) {
+        MoveDef art = WeaponArts.art(WeaponArts.drawn(p));
+        return art == null ? null : art.id();
     }
 
     private static void commitCost(ServerPlayer p, MagicData d, MoveDef m, long now, int cost) {
@@ -355,7 +360,8 @@ public final class Casting {
             // The further a mage is, the shorter the wait; a fair duel counts both at its even level.
             var fair = com.arcaneguilds.land.Duels.fairTerms(p);
             cooldown = com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, cooldown,
-                    fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level());
+                    fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level(),
+                    com.arcaneguilds.magic.progress.StatPower.haste(FairDuel.speed(p, d), d.schoolId()));
         }
         d.commit(m.id(), cost, ItemUpgrades.cooldown(p, m, cooldown), now);
     }
@@ -393,15 +399,32 @@ public final class Casting {
 
     private static MoveDef copiedAttack(CasterState st, long time) {
         if (time >= st.memoryUntil || time >= st.enemyMoveUntil || st.enemyMove == null) return null;
-        MoveDef original = MagicKits.active().move(st.enemyMove);
-        if (original == null || original.damage() <= 0 || original.behavior().flag("form_only", false)) return null;
+        return copyOf(MagicKits.active().move(st.enemyMove));
+    }
+
+    static boolean copies(MoveDef move) {
+        return copyOf(move) != null;
+    }
+
+    /** Test helper: this Memory Make mage was just hit by {@code move} and fires their copy of it now. */
+    static void copyForTest(ServerPlayer p, MoveDef move) {
+        long time = now(p);
+        rememberEnemyMove(p, move, time);
+        casters.get(p.getUUID()).memoryUntil = time + 200;
+        castPoolForTest(p, MagicKits.active().move("arcaneguilds:memory_copy"));
+    }
+
+    /** The weaker copy Memory Copy throws back, or null for what can't be copied (forms, self-hurting spells...). */
+    private static MoveDef copyOf(MoveDef original) {
+        if (original == null || original.damage() <= 0 || original.behavior().flag("form_only", false)
+                && !ItemKits.isItemSpell(original)) return null;   // a gun's or key's spell can be copied, a beast form's can't
         BehaviorDef b = original.behavior();
         if (b.num("self_damage", 0) > 0 || b.integer("form_ticks", 0) > 0
                 || !b.text("required_form", "").isBlank()) return null;
         switch (b.type()) {
             case KnownBehaviors.STRIKE, KnownBehaviors.CONE, KnownBehaviors.BURST, KnownBehaviors.BIND,
                     KnownBehaviors.RAIN, KnownBehaviors.LANE, KnownBehaviors.PROJECTILE, KnownBehaviors.HITSCAN,
-                    KnownBehaviors.DELAYED_BURST, KnownBehaviors.SUMMON, KnownBehaviors.DASH -> { }
+                    KnownBehaviors.DELAYED_BURST, KnownBehaviors.SUMMON, KnownBehaviors.DASH, KnownBehaviors.BLINK -> { }
             default -> { return null; }
         }
         var tuning = new HashMap<>(b.params());
@@ -415,14 +438,22 @@ public final class Casting {
                 original.damageType(), original.signature());
     }
 
-    private static boolean replay(ServerPlayer p, MagicData d, MoveDef copy, long time) {
+    private static boolean replay(ServerPlayer p, MagicData d, MoveDef copied, long time) {
+        MoveDef copy = FairDuel.grown(p, d, copied);
         var behavior = BehaviorRegistry.get(copy.behavior().type());
         if (behavior == null) return false;
         LivingEntity target = copy.behavior().flag("require_target", false) ? lock(p, copy.range()) : null;
         Vec3 floor = copy.behavior().flag("require_ground", false) ? ground(p, copy.range()) : null;
         var pre = behavior.preCast(p, copy, copy.behavior(), target, floor, null, false);
-        if (!pre.allowed()) return false;
-        return behavior.execute(new Context(p, d, copy, new Tell(copy, time, 0, d.revision, pre.target(), pre.floor()), time));
+        if (!pre.allowed()) {
+            if (pre.hint() != null) hint(p, copy.title() + ": " + pre.hint());
+            return false;
+        }
+        // The copy goes the same way as the real spell, techniques included, or some of them would only look like it.
+        var ctx = new Context(p, d, copy, new Tell(copy, time, 0, d.revision, pre.target(), pre.floor()), time);
+        if (!Part8Combat.direct(ctx) && !behavior.execute(ctx)) return false;
+        Part8Combat.cast(ctx);
+        return true;
     }
 
     private static final Map<UUID, CasterState> casters = new HashMap<>();
@@ -557,6 +588,8 @@ public final class Casting {
     }
     public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
     public static final int SHIELD_HIT_LIMIT = 2;
+    /** Defense can make a wall stand at most this share of its own wait, so nobody stands behind one for good. */
+    private static final double GUARD_SHARE = .6;
     public static final double SHOT_SPEED = 2.0;
     /** Grounded walls (Iron Rock Wall, Solid Script: Guard) share Ice-Make: Shield's reach and height. */
     public static final double ROCK_REACH = IceGuard.REACH, ROCK_HALF_HEIGHT = IceGuard.HEIGHT;
@@ -668,7 +701,9 @@ public final class Casting {
     public static int displayCooldown(MagicData d, MoveDef m) {
         int base = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
         int scaled = (int) Math.round(base * ServerSettings.cooldownMultiplier());
-        return com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, scaled, d.prestige(), d.level());
+        return com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, scaled, d.prestige(), d.level(),
+                com.arcaneguilds.magic.progress.StatPower.haste(
+                        d.stat(com.arcaneguilds.magic.progress.Stat.SPEED), d.schoolId()));
     }
 
     /** Test helper to apply a timed hold through the exact same free-window rules. */
@@ -1274,7 +1309,9 @@ public final class Casting {
         return !LoadoutRules.isFormOnly(move) || inFormKey(p, move.form());
     }
 
-    private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+    private static void startCast(ServerPlayer p, MagicData d, MoveDef learned) {
+        // Evan (Dec 26): attacks reach further as the mage grows. Everything after this casts the grown spell.
+        MoveDef m = isWeaponArt(p, learned) ? learned : FairDuel.grown(p, d, learned);
         if (!castEquipmentReady(p, m)) {
             p.displayClientMessage(Component.translatable("magic.arcaneguilds.cast_equipment"), true);
             return;
@@ -1340,7 +1377,9 @@ public final class Casting {
         // is its own loadout, so everything cast from it belongs to it.
         var held = forms.get(p);
         if (held != null && !isDrawnSoulPartial(p, d, held.move) && FormSlots.leavesForm(held.move, m)) endForm(p);
-        int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
+        int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(m.windupTicks(),
+                d.stat(com.arcaneguilds.magic.progress.Stat.FOCUS), FairDuel.speed(p, d), d.schoolId(),
+                com.arcaneguilds.magic.progress.Stats.config());
         Vec3 eye = p.getEyePosition();
         LivingEntity target = pre.target();
         // Evan (Dec 12): a tethered heal (God Slayer Heal) picks its ally at the start of the wind-up and shows
@@ -1385,6 +1424,25 @@ public final class Casting {
             list = ItemKits.active(catalog, d, item);
         }
         return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
+    }
+
+    /**
+     * The spell the bar shows in {@code slot}. Evan (Dec 26, playtest 0.9.7: "the spell loadout symbols are gone"):
+     * empty hands cast nothing in Holder magic, but the bar stays filled with the item the cast key draws first.
+     */
+    public static MoveDef shownSlot(ServerPlayer p, MagicData d, int slot) {
+        MoveDef m = slotDef(p, d, slot);
+        if (m != null || !handsEmpty(p, d)) return m;
+        var catalog = MagicKits.active();
+        var item = ItemKits.item(catalog, d, ItemKits.next(catalog, d, ""));
+        var list = item == null ? List.<MoveDef>of() : ItemKits.active(catalog, d, item);
+        return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
+    }
+
+    /** True when this mage's spells all sit on items and none is in hand (nor a form or Star Dress in its place). */
+    public static boolean handsEmpty(ServerPlayer p, MagicData d) {
+        return d.hasChosen() && drawnItem(p).isEmpty() && HolderItems.linked(MagicKits.active(), d)
+                && slotDef(p, d, 1) == null;
     }
 
     /** Step 2.14: the id of the Arsenal item this player has drawn, or "" for empty hands. */
@@ -1487,6 +1545,8 @@ public final class Casting {
         var f = forms.get(p);
         return f == null ? null : f.move;
     }
+
+    public static MoveDef heldAnyFormForTest(ServerPlayer p) { return anyForm(p); }
 
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
     public static MoveDef heldForm(ServerPlayer p) {
@@ -1851,8 +1911,27 @@ public final class Casting {
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
 
         @Override public void heal(LivingEntity target, double amount) {
-            target.heal((float) amount);
+            target.heal((float) (amount * healing()));
             if (target instanceof ServerPlayer patient) MotionSickness.healingSpell(patient, m.id());
+        }
+
+        /** Health points make healing spells stronger. */
+        private double healing() {
+            return com.arcaneguilds.magic.progress.StatPower.heal(d.stat(com.arcaneguilds.magic.progress.Stat.HEALTH));
+        }
+
+        /** Defense points make walls and shields stand longer, though never most of the way to the next one. */
+        private int standing(int ticks) {
+            if (ticks <= 0) return ticks;
+            double more = ticks * com.arcaneguilds.magic.progress.StatPower.shield(
+                    d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE));
+            return (int) Math.max(ticks, Math.min(more, displayCooldown(d, m) * GUARD_SHARE));
+        }
+
+        /** And they take more hits before they break; 0 stays "any number". */
+        private int sturdy(int hits) {
+            return (int) (hits * com.arcaneguilds.magic.progress.StatPower.shield(
+                    d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE)));
         }
 
         @Override public void buffAllies(double radius, String effects) {
@@ -1908,9 +1987,9 @@ public final class Casting {
             var center = surface.center();
             var front = surface.normal();
             double radius = surface.radius();
-            int maxHits = m.behavior().integer("hits", SHIELD_HIT_LIMIT);
+            int maxHits = sturdy(m.behavior().integer("hits", SHIELD_HIT_LIMIT));
             // Lasts 1/2/3 s by the size it got (Evan, 2026-12-11), or until a 2nd hit or another cast.
-            int life = IceGuard.lifeTicks(IceGuard.sizeOf(radius));
+            int life = standing(IceGuard.lifeTicks(IceGuard.sizeOf(radius)));
             guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, time + life, maxHits,
                     IceWallPart.raise(p.serverLevel(), surface)));
             fx("guard", center, center.add(front), life, radius);
@@ -1932,6 +2011,8 @@ public final class Casting {
             if (surface == null) return false;
             // A cramped spot makes a smaller wall, and a smaller wall stands for less time.
             untilTick = Math.min(untilTick, time + IceGuard.lifeTicks(IceGuard.sizeOf(surface.radius())));
+            untilTick = time + standing((int) (untilTick - time));
+            hits = sturdy(hits);
             Vec3 center = surface.center(), front = surface.normal();
             var parts = IceWallPart.raise(p.serverLevel(), type, surface);
             guards.put(p, new Guard(p, m, center, front, surface.radius(), IceGuard.HEIGHT, untilTick, hits, parts));
@@ -1940,7 +2021,7 @@ public final class Casting {
         }
 
         @Override public boolean placePillarRing(int count, int size) {
-            int ticks = IceGuard.lifeTicks(size);
+            int ticks = standing(IceGuard.lifeTicks(size));
             Vec3 center = p.position().add(0, IceGuard.HEIGHT, 0);
             List<IceWallPart> parts = new ArrayList<>();
             double radius = IceGuard.halfWidth(size);
@@ -2143,6 +2224,31 @@ public final class Casting {
         }
     }
 
+    /** The last spell that hurt each creature: whose it was and which. */
+    private record SpellHurt(UUID owner, String move, long tick) {}
+    private static final Map<LivingEntity, SpellHurt> spellHurts = new java.util.WeakHashMap<>();
+
+    /**
+     * Evan (Dec 26, playtest 0.9.7: "tornado shot isn't doing damage"): Minecraft lets a creature that was just hurt
+     * ignore every weaker hit for half a second, so a spell cast right after a gunshot, a spirit's punch or a
+     * friend's spell did nothing at all. Each spell now counts by itself; only that same spell's own next hit still
+     * has to wait, so spells of many hits keep their strength. Between two mages one mage's own hits still share that
+     * half second, whatever they are: every duel was balanced with it (SparringSim), and without it Slayers no longer
+     * beat the element they eat. A third party's hit never swallows a spell there either.
+     */
+    private static void clearOtherHits(ServerPlayer p, MoveDef m, LivingEntity e, long time) {
+        if (e.invulnerableTime <= 10) return;
+        if (e instanceof ServerPlayer) {
+            var by = e.getLastDamageSource() == null ? null : e.getLastDamageSource().getEntity();
+            boolean own = by == p || by instanceof SpiritCompanion spirit && p.getUUID().equals(spirit.ownerId);
+            if (!own) e.invulnerableTime = 0;
+            return;
+        }
+        var last = spellHurts.get(e);
+        if (last == null || time - last.tick > 10 || !last.owner.equals(p.getUUID()) || !last.move.equals(m.id()))
+            e.invulnerableTime = 0;
+    }
+
     private static boolean resolveHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         // Step 4.6: Iced Shell replaces the hit; the caster's life seals the target (IcedShell).
         if (IcedShell.is(m)) return IcedShell.seal(p, m, e);
@@ -2172,6 +2278,7 @@ public final class Casting {
         float hpBefore = e.getHealth();
         boolean respectArmor = m.behavior().flag("armored_contact", false)
                 && !m.behavior().flag("armor_piercing", false);
+        if (finalDamage > 0) clearOtherHits(p, m, e, time);
         boolean accepted = finalDamage > 0 && e.hurt(respectArmor
                 ? new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAYER_CONTACT), p, p)
                 : p.damageSources().indirectMagic(p, p), finalDamage);
@@ -2187,6 +2294,7 @@ public final class Casting {
         }
         float reactionDamage = finalDamage;
         if (accepted) {
+            spellHurts.put(e, new SpellHurt(p.getUUID(), m.id(), time));
             Part8Combat.contact(p, e, m);
             String technique = m.behavior().text("technique", "");
             if (technique.equals("keg") || technique.equals("toll")) {
@@ -2220,7 +2328,7 @@ public final class Casting {
             hitFx(p, m, body(e), com.arcaneguilds.quest.StoryFights.shown(e, dealt), bonus, false);
             MobWeight.react(p, m, e);  // Part 5: small mobs fly, bosses barely move, big hits stagger
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
-            if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, e, dealt);
+            if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, m, e, dealt);
             PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
@@ -2334,7 +2442,7 @@ public final class Casting {
         ModNetwork.broadcastEffect(secondCaster.serverLevel(), at, tag);
     }
 
-    private static void chainLightning(ServerPlayer p, LivingEntity primary, float damage) {
+    private static void chainLightning(ServerPlayer p, MoveDef m, LivingEntity primary, float damage) {
         Vec3 from = body(primary);
         double rangeSq = 6 * 6;
         var nearby = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(6),
@@ -2343,7 +2451,7 @@ public final class Casting {
                 .min(Comparator.comparingDouble(e -> body(e).distanceToSqr(from))).orElse(null);
         if (next == null) return;
         Vec3 to = body(next);
-        if (!SlayerPassives.spell(p, next, "lightning", ""))
+        if (!SlayerPassives.spell(p, next, "lightning", "", m.school()))
             next.hurt(p.damageSources().indirectMagic(p, p), damage * .4f);
         PowerUps.actionFx(p, "powerup_chain", from, to);
     }
@@ -3512,6 +3620,7 @@ public final class Casting {
         t.putLong("stamp", p instanceof ServerPlayer player ? now(player) : p.level().getGameTime());
         t.putInt("ticks", ticks);
         t.putDouble("size", size);
+        t.putDouble("reach", m.range());
         t.putDouble("x", a.x);
         t.putDouble("y", a.y);
         t.putDouble("z", a.z);

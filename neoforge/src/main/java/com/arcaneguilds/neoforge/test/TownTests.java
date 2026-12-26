@@ -130,6 +130,40 @@ public class TownTests {
         });
     }
 
+    /** One bought in the gem shop: its games pay nothing, and the gems come back if it is cut short. */
+    @GameTest(template = "empty", batch = "town_bought_festival", timeoutTicks = 400)
+    public static void aBoughtFestivalPaysNothingAndIsRefundedIfCutShort(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var at = town(h, "akane_resort", 43600);
+        var p = mage(h, at.offset(6, 0, 0));
+        com.arcaneguilds.gem.Gems.give(server, p.getUUID(), 1200, "", "test");
+        com.arcaneguilds.gem.Gems.act(p, "buy|festival|1200");
+        h.assertTrue(com.arcaneguilds.gem.Gems.balance(server, p.getUUID()) == 700, "paid once it starts");
+        com.arcaneguilds.gem.Gems.act(p, "buy|festival|700");
+        h.assertTrue(com.arcaneguilds.gem.Gems.balance(server, p.getUUID()) == 700, "not a second one now");
+        long[] jewel = {0};
+        h.runAfterDelay(60, () -> {
+            jewel[0] = Jewels.balance(p);
+            h.assertTrue(Festival.wishesLeft(p).size() == 8, "a whole festival: " + Festival.wishesLeft(p).size());
+        });
+        for (int i = 0; i < 8; i++) h.runAfterDelay(62 + 12 * i, () -> {
+            var next = Festival.wishesLeft(p).getFirst();
+            p.teleportTo(level, next.getX() + .5, next.getY(), next.getZ() + .5, 0, 0);
+        });
+        h.runAfterDelay(165, () -> {
+            h.assertTrue(Festival.wishesLeft(p).isEmpty() && Jewels.balance(p) == jewel[0], "all found, for fun");
+            TownLife.stop(server);
+            h.assertTrue(com.arcaneguilds.gem.Gems.balance(server, p.getUUID()) == 1200, "cut short: the gems are back");
+            com.arcaneguilds.gem.Gems.act(p, "buy|festival|1200");
+            h.assertTrue(com.arcaneguilds.gem.Gems.balance(server, p.getUUID()) == 700, "and so is the turn");
+            TownLife.stop(server);
+            TownLife.forget(server, "akane_resort");
+            p.discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "town_attack", timeoutTicks = 900)
     public static void aTownIsSavedByThoseWhoFight(GameTestHelper h) {
         var level = h.getLevel();

@@ -797,6 +797,7 @@ public final class SpiritCompanions {
                 if (qPos != null) lookAtPos(s, Vec3.atCenterOf(qPos));
             }
             if (toOwner > FOLLOW) s.getNavigation().moveTo(owner, 1.15);
+            else if (inTheWay(owner, s)) aside(owner, s);
             else s.getNavigation().stop();
             if (s.tickCount % 5 == 0) s.getLookControl().setLookAt(owner);
             return;
@@ -924,6 +925,7 @@ public final class SpiritCompanions {
                               LivingEntity target, double toOwner, double gap, double want, double chaseSpeed) {
         if (role == Role.GUARD || ("caelum".equals(spirit) && "arcaneguilds:caelum_beam".equals(exec.id()))) {
             if (toOwner > 2.5) s.getNavigation().moveTo(owner, 1.25);
+            else if (inTheWay(owner, s)) aside(owner, s);
             else s.getNavigation().stop();
         } else if (role == Role.RANGED && gap < 4.0) {
             Vec3 away = s.position().subtract(target.position()).multiply(1, 0, 1);
@@ -936,6 +938,18 @@ public final class SpiritCompanions {
         } else {
             s.getNavigation().stop();
         }
+    }
+
+    /** Playtest 0.9.7: a spirit close before its mage blocked their view of the fight. */
+    static boolean inTheWay(ServerPlayer owner, SpiritCompanion s) {
+        Vec3 look = owner.getLookAngle(), to = s.position().subtract(owner.position());
+        double flat = Math.sqrt(look.x * look.x + look.z * look.z), away = to.horizontalDistance();
+        return away < 4 && flat > 1e-3 && away > 1e-3 && (look.x * to.x + look.z * to.z) / (flat * away) > .5;
+    }
+
+    private static void aside(ServerPlayer owner, SpiritCompanion s) {
+        var at = beside(owner, out(owner).indexOf(s));
+        s.getNavigation().moveTo(at.x, at.y, at.z, 1.25);
     }
 
     private static MoveDef pickMove(ServerPlayer owner, SpiritCompanion s, String spirit, Role role,

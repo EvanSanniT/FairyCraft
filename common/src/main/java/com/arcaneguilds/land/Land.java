@@ -152,6 +152,15 @@ public final class Land {
         return owner != null && !member(sp, owner) && !com.arcaneguilds.guild.Wars.raids(sp, owner);
     }
 
+    /** Whether this player may not build here: a zone, Fiore, a landmark or another guild's land. */
+    public static boolean closedTo(ServerPlayer p, BlockPos pos) {
+        return closedTo(p, p.level(), pos);
+    }
+
+    public static boolean closedTo(ServerPlayer p, LevelAccessor level, BlockPos pos) {
+        return lockedBlocks(level, pos) || outsider(p, level, pos);
+    }
+
     static boolean lockedBlocks(LevelAccessor level, BlockPos pos) {
         return zoneType(level, pos) != null || com.arcaneguilds.quest.QuestWorld.protects(level, pos);
     }

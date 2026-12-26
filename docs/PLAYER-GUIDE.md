@@ -79,6 +79,40 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 
 People with a **!** over their head have quests.
 
+## Crates and keys
+
+Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key.
+
+- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and Tartaros give some too. Hold 12 of one kind and right-click to make a key.
+- **Voting:** `/vote` lists the sites. Each vote gives a Vote Key, and voting 7 or 14 days in a row gives fragments too.
+- **Keys** only work for whoever earned them. Fragments can be traded or sold in `/ah`.
+- **The Cosmetic Trunk** never gives you a look you already own.
+- `/crate` shows what you have and how to earn more. `/crate claim` collects prizes that didn't fit in your bags.
+- Sneak to skip the opening. The prize is already yours.
+
+## Pets
+
+Eight small companions that follow you. They only look nice: they don't fight, carry things or get hurt.
+
+- **Call one** on the My Look page (Pets) or with `/pet`. One can be out at a time.
+- **Name it** with Rename on that page or `/pet name <name>`.
+- **Its trick:** sneak twice quickly while looking at a pet, yours or somebody else's.
+- When you stand still it settles down with an animation of its own.
+- It hides from everyone during a duel and in PvP zones, and comes back three seconds after.
+- To see only your own pet, press **Others: shown** on the Pets page.
+
+## Gems and homes
+
+Gems are bought on the server's web store and spent in `/shop`. Your balance shows above the box with your name and health. Gems can't be traded or turned back into money, and nothing you buy with them helps in fights with players. `/gems history` lists everything you bought.
+
+- **Town festival:** 15 minutes in one of Fiore's towns, for everyone. Its games pay no prizes.
+- **Pets:** each of the eight.
+- **Extra homes:** up to 3, on top of the 2 to 5 your mage rank gives.
+- **For your guild:** a welcome message and music on its land. The leader sets them with `/guildhall`.
+- **Wayfarer's Lacrima:** carry it to see in the dark, get hungry more slowly, fall softer, hold your breath longer, get Mana back 25% faster, and heal 50% faster between fights. It goes dark in duels, PvP zones and for 15 seconds after a fight with a player. If you lose it, `/shop` gives it back for free.
+
+**Homes are free:** `/sethome <name>` on land you may build on, then `/home <name>` and stand still for 3 seconds. Not during a fight.
+
 ## What to do at each rank
 
 Spell hits, kills and quests give XP. Your attack and defense spells also come back faster with every level and Prestige; your Guidebook has the numbers.

@@ -224,8 +224,10 @@ public final class GateBosses {
             if (first && kind != GateBossRules.KING && GateBossRules.kingAwaits(seals | 1 << kind) && !GateBossRules.kingAwaits(seals))
                 p.sendSystemMessage(Component.literal("The seals of the first five gates burn in your hand. Something waits on the Crown.")
                         .withStyle(s -> s.withColor(0xD2452B)));
-            if (kind == GateBossRules.KING)
+            if (kind == GateBossRules.KING) {
                 com.arcaneguilds.magic.Armour.rewardBoss(p, "underworld_king");
+                com.arcaneguilds.crate.Crates.weekly(p, "underworld_king", com.arcaneguilds.crate.CrateKind.LEGENDARY, 3);
+            }
             paid.add(p);
             com.arcaneguilds.quest.Quests.onGateBroken(p, kind == GateBossRules.KING);   // step 4.15
         }

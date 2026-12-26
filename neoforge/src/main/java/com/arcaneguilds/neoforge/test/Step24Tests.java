@@ -175,10 +175,12 @@ public class Step24Tests {
         h.assertTrue(Math.abs(data.maxMana() - 600f) < 0.05f, "Ethernano capped at 600");
 
         Stats.setStat(m, Stat.FOCUS, 100);
+        Stats.setStat(m, Stat.SPEED, 0);  // Speed makes casts quicker too, see StatPower
         var bull = MagicKits.def("arcaneguilds:beast_arm_iron_bull");
         h.assertTrue(Math.abs(Stats.regenMultiplier(data) - 2.5f) < 0.01f, "Focus 100 gives 2.5x regen");
         h.assertTrue(bull.windupTicks() == 10 && Stats.windupTicks(data, bull) == 7,
                 "Focus 100 reduces 10-tick windup by the 30% cap to 7: got " + Stats.windupTicks(data, bull));
+        Stats.setStat(m, Stat.SPEED, 500);
 
         // Simulate relog save/load persistence + attribute sync on rejoin.
         CompoundTag saved = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();

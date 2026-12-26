@@ -1,6 +1,8 @@
 # Crates, keys, kits and patron ranks: design
 
-Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Nothing here is built. Every number is a starting point.
+Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Every number is a starting point.
+
+**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Step 2, votes, is on branch `server/votes`; how to switch it on: [VOTING.md](VOTING.md). Step 3, pets, is on branch `server/pets`. Step 4, the gem shop, is on branch `server/gems`; how to connect a web store: [STORE.md](STORE.md). Not built: kits, patron ranks, and two of the four guild hall upgrades (the furniture themes and the trophy room).
 
 **See it:** open [preview.html](preview.html) in a browser (it needs the internet for its 3D library). It shows every crate, key and pet at block scale, with openings, idle animations, tricks and the PvP rule. The models in it are the reference for the real ones.
 
@@ -9,7 +11,7 @@ Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). 
 - **Keys are built from fragments.** Twelve matching fragments make one key. Fragments are a rare drop and a reward for playing (Brad, Dec 25).
 - **Keys are never sold directly** (Brad, Dec 25). Paid gems don't buy keys or fragments either; section 5 says why.
 - **A gem shop** sells town festivals, pets, extra homes, guild hall upgrades and one gem-only charm (section 4b).
-- **Evan has already made the cosmetic crate's prizes.** The 15 show pieces are finished and say "Found in the Cosmetic Crate". Only the crate is missing.
+- **Evan has already made the cosmetic crate's prizes.** The 15 show pieces are finished and say "Found in the Cosmetic Trunk".
 - **Kits:** free ones from the start to Prestige, a small weekly one that grows with mage rank, and decoration-only ones for patrons.
 - **Paid ranks** (Emberborn, Stormborn, Starborn) give looks, commands, homes, furniture and a timed XP and Jewel boost for the buyer and their guild (section 4). The boost probably breaks Mojang's rules. No capes, keys, gear or food.
 - **Build it in FairyCraft**, plus one small server-only mod that listens for votes.
@@ -214,6 +216,7 @@ Each one goes into `docs/COMMANDS.md`, because a GameTest fails if a command is 
 1. The player clicks a link in `/vote` and votes on the site with their Minecraft name.
 2. The site sends a signed message to the server's vote port.
 3. The listener checks the signature and runs `/crate vote <player> <site>`.
+   Modded Votifier turned out not to say which site a vote came from, so `<site>` can be left out. Votes without one count up to the number of listed sites a day.
 4. FairyCraft counts one vote per site per day, adds to the streak, and gives the key and any streak fragments. If they are offline, the key waits in their claim list.
 5. Chat thanks them, at most once a minute, so votes don't flood it.
 
@@ -321,7 +324,7 @@ Staff set a patron with `/patron set <player> <rank>`, which also works from the
 
 ## 4b. The gem shop
 
-Gems are bought with real money. `/gems` opens the shop, where every item has a fixed price and shows exactly what you get. Nothing is random. Prices are ideas, at 100 gems = $1.
+Gems are bought with real money. `/shop` or `/gems` opens the shop, where every item has a fixed price and shows exactly what you get. Nothing is random. Prices are ideas, at 100 gems = $1.
 
 Gems are a balance on the account, not an item. They can't be traded, sold in `/ah`, turned into Jewel or cashed out.
 
@@ -333,7 +336,7 @@ Gems are a balance on the account, not an item. They can't be traded, sold in `/
 | **Guild hall upgrade** | 500 to 1,000 | A hall theme (furniture set), hall music, a trophy room or a welcome message | Belongs to the guild. No stats, land, fame or extra members |
 | **Wayfarer's Lacrima** | 1,000 | The gem-only magic item, below | One per player, locked to its owner |
 
-Festivals already exist (`/fc town festival`). Homes, pets, hall upgrades and the lacrima would be new.
+**As built, different from the table:** the town of a bought festival is drawn at random, not picked. A welcome message costs 500 and hall music 750. Themes and the trophy room are not built.
 
 **Commands:** `/gems`, `/gems history`, `/home`, `/sethome` and `/delhome` for players. `/gems give`, `/gems take` and `/gems log` for staff and the web store's console.
 

@@ -57,15 +57,17 @@ public final class SlayerPassives {
     }
 
     public static boolean spell(ServerPlayer caster, LivingEntity victim, MoveDef move) {
-        return spell(caster, victim, move.element(), PowerUps.extraElement(caster, move));
+        return spell(caster, victim, move.element(), PowerUps.extraElement(caster, move), move.school());
     }
 
-    static boolean spell(ServerPlayer caster, LivingEntity victim, String element, String extra) {
+    static boolean spell(ServerPlayer caster, LivingEntity victim, String element, String extra, String school) {
         if (!(victim instanceof ServerPlayer p) || caster == p) return false;
         School from = PlayerStore.INSTANCE.magic(caster).school, to = PlayerStore.INSTANCE.magic(p).school;
         var attacker = LostMagic.rules(from);
         var target = LostMagic.rules(to);
         var fromId = from == null ? "" : from.id;
+        // Nobody eats their own flames, so a Slayer's spell that Memory Make throws back at them still hurts.
+        if (target != null && to != null && to != from && to.id.equals(school)) return false;
         boolean slayer = attacker != null && attacker.slayer();
         boolean powered = PowerUps.active(caster) || PowerUps.active(p);
         return (immune(target, element, fromId, slayer, powered, false)

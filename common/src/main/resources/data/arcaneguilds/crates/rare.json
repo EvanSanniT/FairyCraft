@@ -1,0 +1,16 @@
+{
+  "prizes": [
+    {"item": "jewel", "count": 15000, "chance": 20, "rarity": "common"},
+    {"item": "jewel", "count": 30000, "chance": 10, "rarity": "uncommon"},
+    {"item": "minecraft:diamond", "count": 3, "chance": 14, "rarity": "uncommon"},
+    {"item": "arcaneguilds:armour_cache_uncommon", "chance": 12, "rarity": "uncommon"},
+    {"item": "arcaneguilds:lacrima_shard", "count": 10, "chance": 10, "rarity": "common"},
+    {"item": "arcaneguilds:treasure_map", "count": 2, "chance": 10, "rarity": "uncommon"},
+    {"item": "arcaneguilds:item_satchel_uncommon", "chance": 9, "rarity": "uncommon"},
+    {"item": "arcaneguilds:armour_cache_rare", "chance": 5, "rarity": "rare"},
+    {"item": "fioreliving:galuna_moonlit_sushi", "count": 2, "chance": 4, "rarity": "common", "or_jewel": 5000},
+    {"item": "arcaneguilds:item_satchel_rare", "chance": 3, "rarity": "rare"},
+    {"item": "arcaneguilds:crate_key_epic", "chance": 2, "rarity": "epic"},
+    {"item": "arcaneguilds:crate_key_cosmetic", "chance": 1, "rarity": "epic"}
+  ]
+}

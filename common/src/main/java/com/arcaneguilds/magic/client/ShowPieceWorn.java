@@ -57,6 +57,35 @@ public final class ShowPieceWorn {
         return ArcaneGuilds.id("textures/entity/wardrobe/" + id + ".png");
     }
 
+    /** Where each part of a standing body starts, in {@link #PARTS} order. */
+    private static final float[][] STAND = {{0, 0, 0}, {0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9f, 12, 0}, {1.9f, 12, 0}};
+
+    /** A piece on its own, as big as fits in one block round the origin: for prizes and lists. Drawn y down, like a body. */
+    public static void alone(PoseStack stack, MultiBufferSource buffers, int light, String id) {
+        Model m = model(id);
+        if (m == null) return;
+        float[] lo = {99, 99, 99}, hi = {-99, -99, -99};
+        for (int[] c : ShowPieceModels.PIECES.get(id)) {
+            float[] at = STAND[Math.min(c[0], 6) == 6 || c[0] == BACK ? 1 : c[0]];
+            for (int i = 0; i < 3; i++) {
+                lo[i] = Math.min(lo[i], at[i] + c[1 + i]);
+                hi[i] = Math.max(hi[i], at[i] + c[1 + i] + c[4 + i]);
+            }
+        }
+        for (int i = 0; i < PARTS.length; i++) {
+            var part = m.root.getChild(PARTS[i]);
+            part.resetPose();
+            part.setPos(STAND[i][0], STAND[i][1], STAND[i][2]);
+        }
+        m.swing.resetPose();
+        float size = 16 / Math.max(hi[1] - lo[1], hi[0] - lo[0]);
+        stack.pushPose();
+        stack.scale(size, size, size);
+        stack.translate(-(lo[0] + hi[0]) / 32, -(lo[1] + hi[1]) / 32, -(lo[2] + hi[2]) / 32);
+        m.root.render(stack, buffers.getBuffer(m.type), light, OverlayTexture.NO_OVERLAY);
+        stack.popPose();
+    }
+
     static void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        PlayerModel<AbstractClientPlayer> parent, Wardrobe.Look look) {
         if (!ShowPieceFx.undressed(player.getId())) {

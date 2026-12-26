@@ -314,7 +314,8 @@ final class MirrorDuel {
             var move = moves.get(slot);
             if (move.cost() > mana || now < readyAt.getOrDefault(move.id(), 0L)
                     || !canCast(demon, student, move)) continue;
-            int windup = Stats.windupTicks(move.windupTicks(), points.get(Stat.FOCUS), Stats.config());
+            int windup = Stats.windupTicks(move.windupTicks(), points.get(Stat.FOCUS), points.get(Stat.SPEED),
+                    school == null ? null : school.id, Stats.config());
             if (cracked) windup = (int) Math.round(windup * CRACKED_WINDUP);
             nextSlot = (slot + 1) % moves.size();
             Vec3 eye = demon.getEyePosition();
@@ -423,7 +424,8 @@ final class MirrorDuel {
         var b = move.behavior();
         float role = school != null && MagicKits.role(school.id) == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1f;
         float damage = SlayerPassives.mirrorDamage(school, student, (float) move.damage()
-                * Stats.spellMultiplier(points::get, 0, prestige, Stats.config()) * role);
+                * com.arcaneguilds.magic.progress.StatPower.spell(points::get, 0,
+                        school == null ? null : school.id, Stats.config()) * role);
         if (damage > 0) {
             if (!student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
             PowerUps.ateSpell(demon, school, student, move);

@@ -143,6 +143,7 @@ public final class TreasureMap extends Item {
         level.playSound(null, at, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1, .7f);
         level.playSound(null, at, SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 1, .9f);
         FindChests.give(p, at, FindChests.TREASURE, 3500 + 100 * level.getRandom().nextInt(36));
+        com.arcaneguilds.crate.Crates.reward(p, com.arcaneguilds.crate.CrateKind.RARE, 1);
         if (level.getRandom().nextInt(3) > 0 || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
         p.sendSystemMessage(Component.literal("Someone was watching this spot!").withStyle(ChatFormatting.RED));
         for (int i = 0; i < 3; i++) {

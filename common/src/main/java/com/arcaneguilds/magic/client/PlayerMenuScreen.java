@@ -265,7 +265,7 @@ public final class PlayerMenuScreen extends Screen {
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
         if (questTip != null) g.renderComponentTooltip(font, questTip, mx, my);
         if (tooltip != null) {
-            if (tab == Tab.ARMOUR || tab == Tab.LOOK || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
+            if (tab == Tab.CHARACTER || tab == Tab.ARMOUR || tab == Tab.LOOK || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
                 g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
             else g.renderTooltip(font, tooltip, mx, my);
         }
@@ -377,7 +377,8 @@ public final class PlayerMenuScreen extends Screen {
             boolean hover = mx >= sx && mx < sx + colW && my >= sy - 1 && my < sy + 10;
             if (hover) {
                 g.fill(sx - 1, sy - 1, sx + colW, sy + 10, 0x40ffffff);
-                tip = Component.literal(Stats.describe(all[i], val, prestige));
+                tip = Component.literal(Stats.describe(all[i], val, prestige, school.id) + "\nNext point: "
+                        + com.arcaneguilds.magic.progress.StatPower.next(all[i], val, school.id, Stats.config()));
             }
             statDot(g, sx, sy + 1, all[i].color);
             String num = Integer.toString(val);
@@ -1333,6 +1334,28 @@ public final class PlayerMenuScreen extends Screen {
             }
         }
         var exceed = com.arcaneguilds.magic.Exceeds.forSchool(school.id);
+        // Playtest 0.9.7: "Lightning doesn't have a movement form", "we can't get into Meteor". It has a line here now,
+        // with a lock until it opens.
+        var travel = exceed != null ? null : com.arcaneguilds.magic.TravelModes.modeFor(school.id);
+        if (travel != null) {
+            boolean open = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
+            String key = ClientEvents.glyph(ClientEvents.TRAVEL);
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Movement form · " + key + (travel.kind().held()
+                        ? " starts it, " + key + " again stops" : " uses it"), room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            if (cy + 10 > viewTop && cy < viewBottom) {
+                String req = open ? "Ready" : "Prestige " + MageRank.prestigeRoman(com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE);
+                int chipW = font.width(req) + 6;
+                g.fill(left, cy - 1, left + room, cy + 10, open ? 0x40dcbd84 : 0x26000000);
+                lockIcon(g, left + 1, cy, open);
+                g.drawString(font, MenuLayout.fit(travel.title(), room - chipW - 14, font::width), left + 10, cy + 1,
+                        open ? INK : MUTED, false);
+                g.fill(left + room - chipW, cy - 1, left + room, cy + 10, open ? accent : 0xffb8a07a);
+                g.drawString(font, req, left + room - chipW + 3, cy + 1, open ? 0xfffff3d6 : INK, false);
+            }
+            cy += 14;
+        }
         if (exceed != null) {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
             boolean hidden = state().getBoolean("exceed_hidden");
@@ -2095,7 +2118,9 @@ public final class PlayerMenuScreen extends Screen {
         // The real wait, with the spell's category and your own progress counted in.
         int cd = com.arcaneguilds.magic.balance.FairFights.grownCooldown(m,
                 com.arcaneguilds.magic.progress.Mastery.cooldownTicks(m, level),
-                ClientPayloads.state.getInt("prestige"), Math.max(1, ClientPayloads.state.getInt("level")));
+                ClientPayloads.state.getInt("prestige"), Math.max(1, ClientPayloads.state.getInt("level")),
+                com.arcaneguilds.magic.progress.StatPower.haste(
+                        ClientPayloads.syncedStat(com.arcaneguilds.magic.progress.Stat.SPEED), m.school()));
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
         return head + " · " + com.arcaneguilds.magic.Power.shown(cost) + " Mana · " + tail;
     }
