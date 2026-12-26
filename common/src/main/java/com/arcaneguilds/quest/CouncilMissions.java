@@ -101,7 +101,7 @@ public final class CouncilMissions {
                     new Tale("The Trial of the Dark Master", "Chair of the Magic Council", "A dark guild's master wants a trial, because no judge has dared to hold one. Bring them in, and bring them all the way.", "Guilty of everything. The judge held your gaze, not theirs.",
                             w -> w.travel("ashen_wastes").alive(7, "Dark Master").escort("Dark Master in Chains").crooks(5, "Beat back the last rescue")),
                     new Tale("The Weapon Under the Sand", "Chair of the Magic Council", "Four hundred years ago the Council buried a weapon and burned the map. Someone drew a new one.", "Buried deeper. This time nobody drew anything. Right?",
-                            w -> w.travel("desierto").find("deep", "Go deep underground, below height -20").seal("Weapon of the Old War", "minecraft:netherite_scrap").giant(7, "Guardian of the Old War", "E0B030")),
+                            w -> w.travel("desierto").find("deep", "Go down into the Abandoned Lacrima Mine, or below height -20 in the wilds").seal("Weapon of the Old War", "minecraft:netherite_scrap").giant(7, "Guardian of the Old War", "E0B030")),
                     new Tale("A Traitor at the Table", "Chair of the Magic Council", "Nine chairs, eight friends. Someone at our own table sells us, and only you were away when it happened.", "Eight chairs, eight friends. Sit down, please.",
                             w -> w.solve("the traitor at the table").mage(9, "Traitor's Bodyguard", false).alive(12, "Traitor of the Council")),
                     new Tale("One Night, Three Guilds", "Chair of the Magic Council", "Three dark guilds meet to become one. They must not wake up tomorrow as an army.", "Three guilds, one night. The history books will not believe it.",
@@ -133,7 +133,7 @@ public final class CouncilMissions {
                     new Tale("Nine Empty Chairs", "Night Clerk of the Council", "All nine members of the Council vanished on the same evening. I only came to water the plants. Please find them.", "All nine are back. Nobody has thanked me for the plants.",
                             w -> w.travel("lacrima_vale").solve("the nine empty chairs").crooks(7, "Storm the hideout").escort("Oldest of the Nine").mage(9, "Collector of Judges", true)),
                     new Tale("The Beast Under the Rails", "Railway Police", "Three trains went into the tunnel and none came out. The tunnel has grown teeth.", "All trains on time. All passengers a little pale.",
-                            w -> w.travel("clover_canyonlands").find("deep", "Go deep underground, below height -20").crooks(6, "Beat the ones who feed it").giant(4, "Tunnel with Teeth", "8A4AC0"))),
+                            w -> w.travel("clover_canyonlands").find("deep", "Go down into the Abandoned Lacrima Mine, or below height -20 in the wilds").crooks(6, "Beat the ones who feed it").giant(4, "Tunnel with Teeth", "8A4AC0"))),
             List.of(
                     new Tale("The Alliance Breaks Tonight", "Chair of the Magic Council", "The great dark guilds have signed a treaty for the first time in history. Take the treaty, then take the ones who signed.", "The first alliance in history, and the shortest.",
                             w -> w.travel("moonlit_glade").sneak("Take the treaty unseen").alive(1, "First Who Signed").alive(0, "Second Who Signed").mage(11, "Third Who Signed", true)),

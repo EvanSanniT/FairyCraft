@@ -21,6 +21,8 @@ import java.util.UUID;
 public final class LawData extends SavedData {
     private static final String FILE = "arcaneguilds_law";
     private static final Factory<LawData> FACTORY = new Factory<>(LawData::new, LawData::load, null);
+    /** 1: crimes cost a fifth less than they did at first (Dec 26 2026). */
+    private static final int PRICES = 1;
     /** How many of the latest deeds are kept. */
     static final int DEEDS = 8;
 
@@ -34,6 +36,8 @@ public final class LawData extends SavedData {
         public int reputation;
         /** The law's bounty on them, and what they still owe the Council. */
         public long bounty, debt;
+        /** The part of the debt that belongs to those who brought them down: they are paid first. */
+        final Map<UUID, Long> owed = new java.util.LinkedHashMap<>();
         /** What the Magic Council thinks of one of its officers, or -1 for everybody else; and until when it won't have them. */
         public int trust = -1;
         long barred;
@@ -118,6 +122,9 @@ public final class LawData extends SavedData {
             t.putInt("reputation", f.reputation);
             t.putLong("bounty", f.bounty);
             t.putLong("debt", f.debt);
+            var owed = new CompoundTag();
+            f.owed.forEach((who, much) -> owed.putLong(who.toString(), much));
+            t.put("owed", owed);
             t.putInt("trust", f.trust);
             t.putLong("barred", f.barred);
             t.putLong("papers", f.papers);
@@ -139,6 +146,7 @@ public final class LawData extends SavedData {
             list.add(t);
         }
         tag.put("files", list);
+        tag.putInt("prices", PRICES);
         return tag;
     }
 
@@ -156,6 +164,11 @@ public final class LawData extends SavedData {
             if (!t.getString("bought").isEmpty()) f.bought.addAll(java.util.List.of(t.getString("bought").split(",")));
             f.bounty = t.getLong("bounty");
             f.debt = t.getLong("debt");
+            if (tag.getInt("prices") < PRICES) {                                    // what was set at the old prices comes down with them
+                f.bounty = f.bounty * 4 / 5;
+                f.debt = f.debt * 4 / 5;
+            }
+            for (String who : t.getCompound("owed").getAllKeys()) f.owed.put(UUID.fromString(who), t.getCompound("owed").getLong(who));
             f.lastCrime = t.getLong("last_crime");
             var crimes = t.getCompound("crimes");
             for (var c : Crime.values()) if (crimes.contains(c.name())) f.crimes.put(c, crimes.getInt(c.name()));

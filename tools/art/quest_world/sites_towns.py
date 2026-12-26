@@ -224,7 +224,7 @@ def daybreak():
         for z in range(8, 28):
             if x in (-46, -29) or z in (8, 27) or (x % 4 == 0 and z % 12 != 9) or (x % 8 == 2 and z % 6 == 0): s.box(x, 5, z, x, 7, z, "oak_leaves[persistent=true]")
     s.box(-29, 5, 16, -29, 8, 18, "air")
-    s.place("daybreak_mansion_gate", 0, 5, 56, 8), s.person("mansion_maid", 5, 5, 54, 0)
+    s.place("daybreak_mansion_gate", 0, 5, 56, 8), s.person("mansion_maid", 5, 5, 54, 0), s.person("author_son", -5, 5, 55, 0)
     s.place("daybreak_hall", 0, 5, -36, 10), s.place("daybreak_library", 38, 5, -40, 8), s.place("daybreak_courtyard", 0, 5, 6, 12)
     s.box(-2, 5, 54, 7, 8, 58, "air"), s.pad(0, 56, 4, 4, "polished_diorite", "dirt", 4), s.box(-2, 5, 50, 2, 9, 54, "air")
     keep = [(0, 60, 10), (0, 72, 8)]
@@ -264,7 +264,7 @@ def eisenwald_station():
     stall(s, -44, 2, 2, "orange", ("pumpkin", "melon", "hay_block")), stall(s, -44, 10, 2, "brown", ("barrel", "hay_block", "pumpkin"))
     keep = [(0, 0, 0)]
     s.grove(26, lambda x, z: autumn(s, x, z), 9, keep, lambda x, z: abs(x - .5) > 9), s.garden(("orange_tulip", "dandelion"), .4), s.boulders(8)
-    s.place("eisenwald_station", -8, 5, 0, 12), s.person("station_conductor", -8, 5, 6, -90)
+    s.place("eisenwald_station", -8, 5, 0, 12), s.person("station_conductor", -8, 5, 6, -90), s.person("guild_master_envoy", -8, 5, -6, -90)
     s.dock(x=-46)
     return s
 
@@ -369,7 +369,7 @@ def clover_canyon():
     s.grove(10, lambda x, z: s.bigtree(x, z, "acacia", s.r.randint(7, 10), 6, .9), 11, [], lambda x, z: s.g(x, z) > 12 and abs(x) > 12), s.grove(14, lambda x, z: s.fir(x, z, s.r.randint(9, 14)), 8, [], lambda x, z: s.g(x, z) > 12 and abs(x) > 12)
     s.garden(("dead_bush", "orange_tulip"), .3), s.boulders(12, ("terracotta", "red_sandstone", "orange_terracotta"))
     for z in (-83, 83): s.sea_ladder(9, z, level(z), 1), [s.set(9, y, z - 1, "stone_bricks") for y in range(-2, level(z) + 1)], s.box(8, level(z) + 1, z - 1, 9, level(z) + 3, z, "air"), s.set(8, level(z), z, "stone_bricks")
-    s.place("clover_canyon", 3, level(0) + 1, 0, 14)
+    s.place("clover_canyon", 3, level(0) + 1, 0, 14), s.person("wyvern_ranch_keeper", 3, level(4) + 1, 4, 180)
     return s
 
 
@@ -404,7 +404,7 @@ def clover_valley():
     keep = [(24, 24, 24), (-24, -25, 26), (-14, 10, 5), (-5, 38, 5), (0, 68, 8), (-6, -30, 14)]
     s.grove(20, lambda x, z: s.bigtree(x, z, "oak", s.r.randint(13, 18), 8, 1.6), 13, keep), s.grove(22, lambda x, z: s.bigtree(x, z, "birch", s.r.randint(10, 14), 4, .7), 8, keep), s.boulders(14, keep=keep)
     s.garden(("oxeye_daisy", "poppy", "cornflower", "dandelion", "allium"), .8)
-    s.place("clover_valley", 24, 5, 24, 14)
+    s.place("clover_valley", 24, 5, 24, 14), s.person("carnival_barker", 27, 5, 27, 135)
     s.dock()
     return s
 
@@ -483,7 +483,7 @@ def spirit_grave():
     keep = [(0, -22, 13), (fx, fz + 4, 12), (0, 50, 8)] + [(p[0], p[2], 4) for p in P[::60]]
     s.grove(8, lambda x, z: s.bigtree(x, z, "cherry", s.r.randint(8, 12), 5, .9), 10, keep), s.grove(9, lambda x, z: s.bigtree(x, z, "birch", s.r.randint(10, 13), 4, .7), 8, keep), s.boulders(9, keep=keep)
     s.garden(("white_tulip", "azure_bluet", "lily_of_the_valley", "oxeye_daisy"), .7)
-    s.place("spirit_grave_hill", 0, 27, -20, 9)
+    s.place("spirit_grave_hill", 0, 27, -20, 9), s.person("celestial_mage_ally", 3, 27, -17, 45)
     s.dock()
     return s
 

@@ -338,11 +338,9 @@ def quest_village():
     P = lambda who, x, z, yaw: s.person(who, x, s.g(x, z) + 1, z, yaw)
     P("job_board_clerk", 3, -21, 180), P("guild_bounty_warden", -3, -21, 180)                               # the board, first thing in sight
     P("guild_master", -14, -14, -90), P("guild_barkeep", -14, -9, -90), P("worried_boy", -14, -19, -90)      # in front of the inn
-    P("s_class_trial_proctor", 15, -14, 90), P("guild_alliance_envoy", 15, -20, 90), P("guild_master_envoy", 15, -8, 90)      # and of the envoys' hall
-    P("guild_quartermaster", 12, -27, 135), P("guild_scout", -11, -27, -135)
-    P("guild_trainer", -16, -44, 0), P("trial_master", -24, -44, 0), P("forest_saint", -33, -40, -90)
-    P("lacrima_smith", 28, -44, 0), P("celestial_mage_ally", 32, -36, 90)
-    P("theatre_owner", -21, 5, -90), P("author_son", 23, 7, 90), P("worried_archivist", 23, 3, 90)
-    P("town_festival_steward", 6, 9, 90), P("magnolia_town_planner", -6, 9, -90), P("anima_survivor", 14, 18, 180)
-    P("carnival_barker", -30, 23, -90), P("wyvern_ranch_keeper", 33, 22, 90), P("games_herald", 24, 34, 90)
+    P("guild_quartermaster", 15, -14, 90)                                                                    # and of the envoys' hall
+    P("guild_trainer", -16, -44, 0), P("trial_master", -24, -44, 0)
+    P("lacrima_smith", 28, -44, 0)
+    P("town_festival_steward", 6, 9, 90), P("magnolia_town_planner", -6, 9, -90)
+    P("games_herald", 24, 34, 90)
     return s
