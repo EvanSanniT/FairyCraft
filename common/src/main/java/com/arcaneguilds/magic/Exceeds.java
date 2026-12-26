@@ -454,7 +454,8 @@ public final class Exceeds {
         }
         p.resetFallDistance();
         if (rushing(p) > 0) rushTrail(p, c.def, time);
-        if (time % 10 == 0 || time == rushUntil.getOrDefault(p.getUUID(), 0L)) ModNetwork.sync(p);
+        if (time == rushUntil.getOrDefault(p.getUUID(), 0L)) ModNetwork.sync(p);
+        else if (time % 10 == 0) ModNetwork.syncMana(p);
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, c.def.lookId());
     }
 

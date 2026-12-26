@@ -2877,7 +2877,7 @@ public final class Casting {
                         if (partial != null) enterDrawnSoulPartial(p, partial);
                     } else hint(p, "Out of Mana: the transformation fades.");
                     ModNetwork.sync(p);
-                } else if (time % 10 == 0) ModNetwork.sync(p);
+                } else if (time % 10 == 0) ModNetwork.syncMana(p);
             }
         }
         var g = guards.get(p);
@@ -2890,7 +2890,7 @@ public final class Casting {
                     endGuard(p, g);
                     hint(p, "Out of Mana: the ice wall melts.");
                     ModNetwork.sync(p);
-                } else if (time % 10 == 0 && forms.get(p) == null) ModNetwork.sync(p);
+                } else if (time % 10 == 0 && forms.get(p) == null) ModNetwork.syncMana(p);
             }
         }
         var t = pending.get(p);
