@@ -34,22 +34,20 @@
     "auction_hours": 48,
     "request_days": 7,
     "saint_seats": 10,
-    "crime_hit": "5,000",
-    "crime_knight": "20,000",
-    "crime_town": "30,000",
-    "crime_kill": "150,000",
-    "crime_new": "400,000",
-    "crime_hired": "200,000",
+    "crime_hit": "1,000",
+    "crime_knight": "5,000",
+    "crime_town": "8,000",
+    "crime_kill": "40,000",
+    "crime_new": "100,000",
+    "crime_hired": "50,000",
     "new_level": 20,
-    "knight_fine": 75,
-    "hunter_share": 50,
-    "crime_officer": "250,000",
-    "crime_dark": "25,000",
+    "knight_fine": 25,
+    "crime_officer": "60,000",
+    "crime_dark": "6,000",
     "dark_serious": 150,
     "dark_grand": 600,
     "dark_misled": 30,
     "war_grace": 10,
-    "officer_share": 75,
     "master_boost": 5,
     "master_reach": 24,
     "lacrima_range": 6,
@@ -109,7 +107,7 @@
             "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
             "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Hakobe.",
-            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from the Quest Village or any quest landmark.",
+            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from anywhere.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
@@ -141,7 +139,7 @@
               ["The Training Grounds", "`/warp training`"],
               ["The Sky Bank", "`/warp bank`"],
               ["Your guild's harbour, Bellwake", "`/port`"],
-              ["Where your quest leads", "`/drive`, from the Quest Village or any quest landmark"],
+              ["Where your quest leads", "`/drive`, from anywhere, or Take me there in the Quests tab"],
               ["A town with a festival or an attack", "`/town`"],
               ["The towns round Fiore", "The Fiore Railway, free, from any station"],
               ["Anywhere else", "Your own bike, boat, glider, submarine or airship. See Vehicles in Armour and gear"]
@@ -153,7 +151,7 @@
           "lines": [
             "- Look for the marks. A ! over someone's head means a new quest, a ? means they are waiting for you.",
             "- Follow the arrow. The quest line on your screen points to the next place when it has one. Quests tab, Pin on map, puts it on your map.",
-            "- Click a coloured quest in the Quests tab to follow that one instead.",
+            "- Click any quest in the Quests tab to follow it. A gold one leads you to whoever starts it, and Take me there drives you.",
             "- With no quest on the go, the Next panel shows where your next one waits. `/guide hints` turns it off or on.",
             "- Too hard? Bring friends. A party of up to {fact:party_quest} shares a quest and everyone gets the full reward.",
             "- Want to look something up? `/wiki` links to the player wiki, with every spell, quest, town and recipe.",
@@ -443,7 +441,8 @@
         {
           "title": "How quests work",
           "lines": [
-            "Talk to people with a ! over their head. Most of them live in the Quest Village: `/warp quests`. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
+            "To start a quest, open the mage menu, Quests tab, and click a gold one. The gold diamond and Take me there (or `/drive`) bring you to the person who starts it: talk to whoever has a ! over their head. People stand where their story happened, and some live in the Quest Village: `/warp quests`.",
+            "Every quest leads somewhere else, so nothing attacks you where you took it. In the Quests tab gold is on offer, coloured is one you are on, green is done. New quests show up as you finish others and get stronger.",
             "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first.",
             "After the first story chapter, bosses are a little stronger than a mage at the quest's rating. If one beats you, gain some levels, upgrade your gear or bring friends, and try again."
           ],
@@ -1067,19 +1066,19 @@
             "- They wait outside your guild's land and follow you when you warp, but never into the city, a quest, a duel or a train. A car or a boat doesn't stop them.",
             "- Only you, your party and your guild can fight them.",
             "How a bounty goes away:",
-            "- Lose to the Knights and you pay {fact:knight_fine}% of it.",
-            "- Lose to a player and you pay all of it. They get {fact:hunter_share}%, the Council keeps the rest.",
+            "- Lose to the Knights and you pay a fine of {fact:knight_fine}% of it. They leave you alone for half an hour, but the bounty stays.",
+            "- Lose to another player and they collect all of it from you. Then it is gone.",
             "- Or pay all of it yourself in the city, on your Reputation page.",
-            "Can't pay? Then you owe the Council, and it takes what you earn until you are even."
+            "Can't pay? Then you owe it, and what you earn goes there first until you are even."
           ],
           "table": {
             "head": ["Stars", "Bounty"],
             "rows": [
-              ["1", "25,000"],
-              ["2", "100,000"],
-              ["3", "300,000"],
-              ["4", "750,000"],
-              ["5", "1,500,000"]
+              ["1", "6,000"],
+              ["2", "25,000"],
+              ["3", "75,000"],
+              ["4", "200,000"],
+              ["5", "400,000"]
             ]
           },
           "commands": [
@@ -1099,7 +1098,7 @@
             "- Missions and arrests earn trust, and trust makes you rise. Each rank opens harder and better paid missions.",
             "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
             "- Captains and Council Members bring two Rune Knights along.",
-            "- Beat somebody who is wanted and you keep {fact:officer_share}% of the bounty instead of {fact:hunter_share}%.",
+            "- Beat somebody who is wanted and you collect the whole bounty, and trust with it.",
             "- Commit a crime and you are thrown out for three days."
           ],
           "table": {

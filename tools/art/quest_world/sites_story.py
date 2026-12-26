@@ -201,7 +201,7 @@ def phantom_lord():
         if i % 8 == 0: s.box(px - 2, y + 1, pz, px - 2, y + 2, pz, "dark_oak_fence"), s.set(px - 2, y + 3, pz, "lantern"), s.curve([(px + 2, y, pz), (-20, F - 6, pz)], "chain", .4) if y < F - 8 else None
     s.box(-32, F, 19, -24, F, 23, "dark_oak_planks"), s.box(-32, F + 1, 19, -24, F + 4, 23, "air"), s.box(-28, F, 18, -22, F, 23, "dark_oak_planks"), s.box(-28, F + 1, 20, -22, F + 4, 23, "air")
     s.sea_ladder(-28, 67, 1)
-    s.place("phantom_approach", -22, 2, 60, 12), s.place("phantom_hall_interior", 0, F + 1, 6, 12), s.place("phantom_jupiter_room", 0, F + 1, -18, 9)
+    s.place("phantom_approach", -22, 2, 60, 12), s.place("phantom_hall_interior", 0, F + 1, 6, 12), s.place("phantom_jupiter_room", 0, F + 1, -18, 9), s.person("guild_scout", -24, 2, 63, 180)
     return s
 
 
@@ -647,7 +647,7 @@ def sun_village():
     for x, z in ((-40, 28), (40, 30), (-22, -26), (24, -24), (-12, 26), (14, 28)): s.curve([(x, 4, z), (x + 2, 11, z - 1), (x - 1, 18 + abs(x) % 7, z)], ICE, 2.6, .5), s.set(x, 5, z, "sea_lantern")
     keep = [(0, 56, 30), (0, -46, 32), (-54, -6, 25), (54, -10, 25), (0, 8, 46), (-30, 96, 9)]
     s.grove(40, lambda x, z: s.fir(x, z, r.randint(22, 34), snow=True), 9, keep), s.boulders(14, ("stone", "packed_ice", "snow_block"), (2, 5), keep)
-    s.place("sun_village_hall", 0, 5, -38, 12), s.place("sun_village_square", 0, 5, 4, 14), s.place("eternal_flame_altar", 0, 13, 45, 9)
+    s.place("sun_village_hall", 0, 5, -38, 12), s.place("sun_village_square", 0, 5, 4, 14), s.place("eternal_flame_altar", 0, 13, 45, 9), s.person("forest_saint", 4, 5, 8, 180)
     s.dock(x=-30)
     return s
 

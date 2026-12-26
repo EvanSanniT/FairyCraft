@@ -9,6 +9,7 @@
     "galuna_temple": [-220, 180, 16]
   },
   "people": {
+    "s_class_trial_proctor": [-186, -146, 0],
     "road_warden": [-60, 0, -90],
     "island_boatman": [60, -110, 0],
     "harbour_lamplighter": [66, -120, 0],

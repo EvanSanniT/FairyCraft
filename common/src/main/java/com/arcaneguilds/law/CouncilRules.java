@@ -25,8 +25,6 @@ public final class CouncilRules {
 
     /** Whoever was thrown out can't come back for this long, in milliseconds. */
     static final long OUT = 3 * LawRules.DAY;
-    /** What an officer gets of the bounty of somebody they bring in; others get {@link LawRules#HUNTER_SHARE}. */
-    public static final double OFFICER_SHARE = .75;
 
     public static Rank rank(int trust) {
         var out = Rank.RECRUIT;

@@ -86,14 +86,14 @@ public class LawTests {
             bank.put(a.getUUID(), 60_000L);
             Law.crime(a, Crime.KILLING, "");
             Law.crime(a, Crime.KILLING, "");
-            h.assertTrue(Law.file(a).bounty == 375_000, "the second time costs half as much again: " + Law.file(a).bounty);
+            h.assertTrue(Law.file(a).bounty == 100_000, "the second time costs half as much again: " + Law.file(a).bounty);
             a.die(a.damageSources().playerAttack(hunter));
-            h.assertTrue(bank.get(a.getUUID()) == 0 && Law.file(a).debt == 315_000, "what the bank didn't hold is owed: " + Law.file(a).debt);
-            h.assertTrue(bank.get(hunter.getUUID()) == 30_000, "the hunter gets half of what was really there: " + bank.get(hunter.getUUID()));
+            h.assertTrue(bank.get(a.getUUID()) == 0 && Law.file(a).debt == 40_000, "what the bank didn't hold is owed: " + Law.file(a).debt);
+            h.assertTrue(bank.get(hunter.getUUID()) == 60_000, "the hunter gets what was there: " + bank.get(hunter.getUUID()));
             h.assertTrue(Law.stars(a) == 0 && Law.file(a).crimesOf(Crime.KILLING) == 2, "the bounty is gone, the record isn't");
             bank.put(a.getUUID(), 100_000L);
             Law.settle(a);
-            h.assertTrue(Law.file(a).debt == 215_000 && bank.get(a.getUUID()) == 0, "earnings go to the Council first");
+            h.assertTrue(Law.file(a).debt == 0 && bank.get(a.getUUID()) == 60_000 && bank.get(hunter.getUUID()) == 100_000, "and the rest as soon as it is earned: " + bank);
         } finally {
             Jewels.useTestBank(null);
         }
@@ -124,7 +124,7 @@ public class LawTests {
         h.assertTrue(Hunters.after(a.getUUID()).isEmpty() && Law.file(a).bounty > bounty, "beating them all raises the bounty");
         h.assertTrue(Hunters.hurry(a), "and more will come");
         a.die(a.damageSources().mobAttack(Hunters.after(a.getUUID()).getFirst()));
-        h.assertTrue(Law.stars(a) == 0 && Hunters.after(a.getUUID()).isEmpty(), "losing to them settles it");
+        h.assertTrue(Law.stars(a) > 0 && Hunters.after(a.getUUID()).isEmpty(), "losing to them costs a fine; the bounty waits for another player");
         h.succeed();
     }
 

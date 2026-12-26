@@ -20,23 +20,19 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The magic four-wheeler ({@code /drive}): a free lift to where the tracked quest leads. It stops wherever quests happen
- * (the Quest Village, every landmark), so nobody has to walk two thousand blocks for the first job of the story, while
- * the wild between the landmarks still has to be crossed on foot. Chat offers it once for each step that is far away.
+ * The magic four-wheeler ({@code /drive}): a free lift to where the tracked quest leads. It comes wherever a
+ * mage is in Earth Land, so every quest is one click away (Evan, Dec 26 2026). Chat offers it once for each step that is far away.
  */
 public final class Rides {
     private Rides() {}
 
     /** Nearer than this it isn't worth getting in. */
     static final int FAR = 160;
-    /** How near a quest spot counts as a stop. */
-    private static final int STOP = 72;
 
-    public static final String NO_QUEST = "Track a quest first: the ride goes where it leads.";
+    public static final String NO_QUEST = "Pick a quest first: open your Quest Book and click one.";
     public static final String NO_PLACE = "This step can happen anywhere, so there's nowhere to ride to.";
     public static final String OTHER_WORLD = "Your quest leads to another world. The ride only crosses Earth Land.";
     public static final String NEAR = "It's close by. Follow the arrow.";
-    public static final String NO_STOP = "The ride stops at the Quest Village and at quest landmarks. /warp quests takes you to one.";
 
     /** The step each player was last offered a ride for. */
     private static final Map<UUID, String> OFFERED = new HashMap<>();
@@ -50,24 +46,32 @@ public final class Rides {
         if (to == null) return NO_PLACE;
         if (p.level().dimension() != Level.OVERWORLD || to.dimension() != Level.OVERWORLD) return OTHER_WORLD;
         if (flat(p.blockPosition(), to.pos()) < FAR) return NEAR;
-        return atStop(p) ? null : NO_STOP;
+        return null;
     }
 
     private static double flat(BlockPos a, BlockPos b) {
         return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
     }
 
-    private static boolean atStop(ServerPlayer p) {
-        if (WildLands.standing(p.serverLevel(), p.blockPosition()) != null) return true;
-        for (var place : QuestPlaces.of(p.server).all().values())
-            if (place.dimension() == p.level().dimension() && flat(place.pos(), p.blockPosition()) < STOP) return true;
-        return false;
-    }
-
     /** The name of what the tracked quest leads to: the landmark round it, or "your quest". */
     public static String title(ServerPlayer p) {
-        String id = Quests.trackedSpot(p);
-        return id == null ? "your quest" : titles(p.server).getOrDefault(id, "your quest");
+        String id = Quests.trackedSpot(p), name = id == null ? "" : name(p.server, id);
+        if (name.isEmpty()) name = Quests.trackedField(p);
+        return name.isEmpty() ? "your quest" : name;
+    }
+
+    /** What the landmark round a spot is called, or "" when it has no name. */
+    static String name(MinecraftServer server, String spot) {
+        return titles(server).getOrDefault(spot, "");
+    }
+
+    /** A landmark's own name by its id, or "". */
+    static String site(MinecraftServer server, String id) {
+        return titles(server).getOrDefault("site:" + id, "");
+    }
+
+    public static net.minecraft.network.chat.MutableComponent button() {
+        return Welcome.button(Component.literal("Take me there"), "/drive").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
     }
 
     private static Map<String, String> titles(MinecraftServer server) {
@@ -75,8 +79,11 @@ public final class Rides {
         if (known != null) return known;
         var out = new HashMap<String, String>();
         try {
-            for (var site : QuestSite.sites(QuestSite.json(server.getResourceManager(), "sites")).values())
+            for (var e : QuestSite.sites(QuestSite.json(server.getResourceManager(), "sites")).entrySet()) {
+                var site = e.getValue();
+                out.put("site:" + e.getKey(), site.title());
                 for (String spot : site.spots()) if (!spot.contains(QuestPlaces.COPY)) out.put(spot, site.title());
+            }
         } catch (IOException | RuntimeException e) {
             com.mojang.logging.LogUtils.getLogger().error("The landmarks' names can't be read, so rides don't name them", e);
         }
@@ -127,19 +134,19 @@ public final class Rides {
         return best;
     }
 
-    /** Once a second: offers the ride to a mage at a stop whose next step is far away, once a step. */
+    /** Once a second: offers the ride to a mage whose next step is far away, once a step. Nobody without a quest is bothered. */
     static void tick(MinecraftServer server) {
         OFFERED.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         for (var p : server.getPlayerList().getPlayers()) {
             String step = Quests.trackedStep(p);
-            if (step == null || step.equals(OFFERED.get(p.getUUID())) || refusal(p) != null) continue;
+            if (step == null || step.endsWith("#" + Quests.TO_GIVER) || step.equals(OFFERED.get(p.getUUID())) || refusal(p) != null) continue;
             OFFERED.put(p.getUUID(), step);
             var to = Quests.trackedPlace(p);
             String title = title(p);
             int blocks = (int) Math.round(flat(p.blockPosition(), to.pos()) / 50) * 50;
             p.sendSystemMessage(Component.literal(("your quest".equals(title) ? "Your quest leads" : title + " is") + " " + blocks
                             + " blocks away. Follow the arrow, or ").withStyle(ChatFormatting.AQUA)
-                    .append(Welcome.button(Component.literal("Take the magic four-wheeler"), "/drive").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+                    .append(button()));
         }
     }
 }

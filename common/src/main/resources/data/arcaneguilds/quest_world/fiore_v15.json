@@ -61,6 +61,7 @@
   "people": {
     "island_boatman": [-13, 67, -210, 0],
     "harbour_lamplighter": [44, 67, -225, 0],
+    "s_class_trial_proctor": [-926, 68, -437, 0],
     "road_warden": [-229, 64, -31, -90],
     "council_clerk": [57, 68, 70, 180]
   }

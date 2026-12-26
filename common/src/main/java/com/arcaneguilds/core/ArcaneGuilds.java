@@ -50,6 +50,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.ArmourFinds.init();
         com.arcaneguilds.magic.PoolScrolls.init();
         com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
+        NightSight.init();
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();
