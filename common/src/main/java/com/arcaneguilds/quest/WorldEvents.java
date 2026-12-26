@@ -292,6 +292,7 @@ public final class WorldEvents {
             Jewels.pay(p, jewel, "FairyCraft: " + e.kind.title);
             Progression.addXp(p, xp);
             if (won) Seasons.add(p, SeasonRules.EVENT_MARKS);
+            if (won) com.arcaneguilds.law.Law.good(p, "Helped against the " + e.kind.title, 15);
             p.sendSystemMessage(Component.literal("[World Event] " + e.kind.title + (won ? " cleared" : " ended")
                     + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
         }

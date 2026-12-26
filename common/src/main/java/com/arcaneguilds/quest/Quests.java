@@ -103,10 +103,12 @@ public final class Quests {
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
         FindChests.init();
+        Waysides.init();
         WildLords.init();
         TownLife.init();
         Arena.init();
         QuestWorld.init();
+        Trains.init();
         WildLands.init();
         MagicCup.init();
         PlayerRequests.init();
@@ -560,7 +562,7 @@ public final class Quests {
         double falloff = repeats ? QuestRating.falloff(rating(p), q.rating()) : 1;
         boolean themed = repeats && Seasons.theme().covers(q);        // step 4.14: this week's theme pays more
         long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult * falloff * catchUp
-                * (themed ? SeasonRules.THEME_XP : 1));
+                * (themed ? SeasonRules.THEME_XP : 1) * (kind == Kind.STORY || kind == Kind.TUTORIAL ? 1 : guildXp(p)));
         int jewel = q.reward().jewel();
         if (themed) jewel = Math.max(jewel, (int) Math.min(QuestRating.PAY_MAX, Math.round(jewel * SeasonRules.THEME_JEWEL)));
         int gained = Progression.addXp(p, xp);
@@ -604,11 +606,40 @@ public final class Quests {
         if (!paid.isEmpty()) line.append(Component.literal(paid.toString()).withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(line);
         if (kind != Kind.TUTORIAL) Seasons.add(p, SeasonRules.marksFor(repeats, first, q.size(), falloff, themed));
+        int job = DarkJobs.tier(q.id());
+        if ((first || repeats) && job < 0) com.arcaneguilds.law.Law.good(p, kind == Kind.STORY ? "Took part in the story of Fiore" : "Finished quests", fame(kind, q.id(), q.boss()));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
         ModNetwork.sync(p);
         changed(p);
         if (kind == Kind.TUTORIAL) Lessons.finished(p, q, first);
+        int mission = CouncilMissions.tier(q.id());
+        if (mission >= 0) com.arcaneguilds.law.Council.done(p, mission, !QuestScenes.sloppy(p, q.id()));
+        if (job >= 0) com.arcaneguilds.law.Dark.done(p, job, !QuestScenes.sloppy(p, q.id()));
         return true;
+    }
+
+    /** Members of a guild with a name learn more from quests. */
+    private static double guildXp(ServerPlayer p) {
+        var g = com.arcaneguilds.guild.GuildData.get(p.server).of(p.getUUID());
+        return g == null ? 1 : 1 + com.arcaneguilds.law.LawRules.guildRank(g.standing()).xpPercent() / 100.0;
+    }
+
+    /** What a finished quest does for a mage's name. */
+    private static int fame(Kind kind, String id, boolean boss) {
+        if (kind == Kind.TUTORIAL) return 0;
+        return (QuestGen.sRank(id) >= 0 ? 20 : kind == Kind.STORY ? 10 : QuestGen.rare(id) ? 8 : 4) + (boss ? 3 : 0);
+    }
+
+    /** Whether somebody is busy with a fight of their own: quest foes, a town attack, a festival or a world event nearby. */
+    public static boolean occupied(ServerPlayer p) {
+        if (StoryBattles.contains(p)) return true;
+        var level = p.serverLevel();
+        for (var town : java.util.Arrays.asList(TownAttack.town(), Festival.town())) if (town != null) {
+            var s = TownLife.stand(p.server, town);
+            if (s != null && s.near(p.getBlockX(), p.getBlockZ(), p.getBlockX(), p.getBlockZ(), 48)) return true;
+        }
+        return !level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(48), m -> m.isAlive()
+                && !PlayerStore.INSTANCE.extra(m).getString(FOE_QUEST).isEmpty() && QuestFoes.mayFight(p, m)).isEmpty();
     }
 
     /** "pool" rolls an older school scroll. Fixed-source moves are granted only at their assigned quest or chest. */
@@ -790,6 +821,7 @@ public final class Quests {
     static void tick(MinecraftServer server) {
         tickTintedFoes(server);
         QuestFoeAi.tick(server);
+        QuestScenes.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         Lessons.tick(server);
         Rides.tick(server);
@@ -813,21 +845,28 @@ public final class Quests {
         for (var p : server.getPlayerList().getPlayers()) {
             changed(p);
             var guild = guilds.of(p.getUUID());
-            for (var q : fresh) if (QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0 && QuestGen.shown(q.id(), rating(p)))
+            var officer = com.arcaneguilds.law.Council.rank(p);
+            if (officer != null) for (var q : fresh) if (CouncilMissions.news(q.id(), officer.ordinal(), rating(p))) {
+                boolean s = QuestGen.sRank(q.id()) >= 0;
+                p.sendSystemMessage(com.arcaneguilds.law.Council.blue("[Magic Council] " + (s ? "An S-rank mission" : QuestGen.rare(q.id()) ? "A rare mission" : "New mission") + ": " + q.title().substring(q.title().indexOf(": ") + 2)
+                        + (s ? ". It comes down in " + QuestGen.S_UP + " minutes. /council" : ". /council")));
+            }
+            for (var q : fresh) if ((QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0)
+                    && (guild != null && guild.dark ? com.arcaneguilds.law.Dark.offered(p, q.id()) : QuestGen.shown(q.id(), rating(p))))
                 p.sendSystemMessage(rareNews(q, guild == null ? null : guild.name));
         }
     }
 
     /** What chat says about a rare request, for a member of {@code guild} or, with null, for somebody without one. */
     static Component rareNews(Quest q, @org.jetbrains.annotations.Nullable String guild) {
-        boolean s = QuestGen.sRank(q.id()) >= 0;
-        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal((s ? "An S-rank quest" : "A rare request") + " just went up"
+        boolean s = QuestGen.sRank(q.id()) >= 0, dark = DarkJobs.tier(q.id()) >= 0;
+        return Component.literal("[" + (guild == null ? "Quest Board" : guild) + "] ").withStyle(ChatFormatting.GOLD).append(Component.literal((s ? dark ? "An S-rank dark job" : "An S-rank quest" : dark ? "A rare dark job" : "A rare request") + " just went up"
                 + (guild == null ? "" : " on our board") + " (rating " + q.rating() + "): " + q.title() + (s ? ". It comes down in " + QuestGen.S_UP + " minutes." : ". It won't stay for long."))
                 .withStyle(s ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW));
     }
 
     /** Gives a request from the board back. Nothing is lost but the progress. */
-    static boolean drop(ServerPlayer p, String quest) {
+    public static boolean drop(ServerPlayer p, String quest) {
         var log = log(p);
         var active = log.getCompound("active");
         if (!quest.startsWith(QuestGen.CHAPTER + "/") || !active.contains(quest)) return false;
@@ -911,6 +950,7 @@ public final class Quests {
             case ACTION -> {
                 if (Lessons.alreadyDone(p, t)) advance(p, q, at, t.need());
             }
+            case SCENE -> QuestScenes.check(p, q, at, t, at < prog.length ? prog[at] : 0);
             case DEFEAT -> raise(p, q, t, t.need() - (at < prog.length ? prog[at] : 0));
             default -> {}
         }
@@ -1169,7 +1209,7 @@ public final class Quests {
                     .getDescription().getString();
             case CRAFT -> "Craft " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
                     .getDescription().getString();
-            case FIND -> "Find " + t.target();
+            case FIND, SCENE -> "Find " + t.target();
             case REACH -> "Go to " + t.target().replace('_', ' ');
             case HIT -> "Land " + t.need() + " spells";
             case ACTION -> switch (t.target()) {
@@ -1340,6 +1380,7 @@ public final class Quests {
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;
+        if (at >= 0 && q.tasks().get(at).type() == TaskType.SCENE) return QuestScenes.goal(p, q, at);
         return QuestPlaces.near(p, targetPlace(q, at));
     }
 
@@ -1394,7 +1435,10 @@ public final class Quests {
      * their title, so the road ahead is visible without spoiling it.
      */
     public static CompoundTag book(ServerPlayer p) {
-        return book(QuestCatalog.active(), log(p), rating(p), BossRematches.bestMap(p));
+        int rating = rating(p);
+        boolean dark = com.arcaneguilds.law.Dark.member(p);                     // villains see their own jobs, not other people's requests
+        return book(QuestCatalog.active(), log(p), rating, BossRematches.bestMap(p),
+                id -> dark && id.startsWith(QuestGen.CHAPTER + "/") ? com.arcaneguilds.law.Dark.offered(p, id) : QuestGen.shown(id, rating));
     }
 
     /** The book for a saved log; the look bench builds one from a sample log. */
@@ -1403,6 +1447,11 @@ public final class Quests {
     }
 
     public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating, CompoundTag rematchBest) {
+        return book(catalog, log, rating, rematchBest, id -> QuestGen.shown(id, rating));
+    }
+
+    /** {@code shown}: which quests of the open chapters this mage gets to see. */
+    private static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating, CompoundTag rematchBest, java.util.function.Predicate<String> shown) {
         var out = new CompoundTag();
         out.putString("phase", "quest_book");
         out.putInt("rating", rating);
@@ -1425,7 +1474,7 @@ public final class Quests {
             }
             ct.putString("summary", c.summary());
             var nodes = new ListTag();
-            for (var q : catalog.quests(c, log)) if (QuestGen.shown(q.id(), rating) || log.getCompound("active").contains(q.id())) nodes.add(node(catalog, log, q, rematchBest));
+            for (var q : catalog.quests(c, log)) if (shown.test(q.id()) || log.getCompound("active").contains(q.id())) nodes.add(node(catalog, log, q, rematchBest));
             ct.put("nodes", nodes);
             chapters.add(ct);
         }

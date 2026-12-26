@@ -31,6 +31,8 @@ public class WorldGuideTest {
         out.put("lord_stay", "" + WildLords.STAY / minute);
         out.put("map_near", "" + TreasureMap.NEAR);
         out.put("map_far", "" + TreasureMap.FAR);
+        out.put("cart_least", String.format(Locale.ROOT, "%,d", Wayfarer.LEAST));
+        out.put("cart_most", String.format(Locale.ROOT, "%,d", Wayfarer.MOST));
         out.put("town_least", "" + TownLife.LEAST / minute);
         out.put("town_most", "" + (TownLife.LEAST + TownLife.MORE) / minute);
         out.put("town_waves", "" + TownAttack.WAVES);

@@ -45,7 +45,8 @@ final class AutoBench {
     static final boolean EDOLAS_ONLY = Boolean.getBoolean("fairycraft.benchEdolasOnly");
     private static final boolean VEHICLES_ONLY = "1".equals(System.getenv("FAIRYCRAFT_BENCH_VEHICLES"));
     private static final VehicleFrame[] ENGINEERING_FRAMES = {
-            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT
+            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT,
+            VehicleFrame.PARTY_AIRSHIP, VehicleFrame.SUBMARINE, VehicleFrame.DUNE_GLIDER
     };
     private static int engineeringStep = -1, engineeringWait;
     private static final String[][] SKY_TIMES = {{"day", "6000"}, {"afternoon", "8000"}, {"golden", "12100"}, {"sunset", "12800"}, {"dusk", "13300"}, {"night", "18000"}};
@@ -458,6 +459,10 @@ final class AutoBench {
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
+        if (System.getenv("FC_BENCH_HELD") != null) {
+            heldJobs(root, System.getenv("FC_BENCH_HELD"));
+            return;
+        }
         if ("1".equals(System.getenv("FC_BENCH_P8_GEAR"))) {
             // What the decoy, dagger, orbit and star chart spells leave in the world.
             addWardrobeJob(jobs, root, "lingers", "hero", "lingers");
@@ -467,6 +472,10 @@ final class AutoBench {
                 addWardrobeJob(jobs, root, mode, back ? "wardrobe-close-back" : "wardrobe-close-front", mode);
                 addWardrobeJob(jobs, root, mode + "-3q", "wardrobe-close-3q", mode);
             }
+            return;
+        }
+        if ("1".equals(System.getenv("FC_BENCH_EXCEEDS"))) {
+            exceedLooks(root);
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {
@@ -881,6 +890,7 @@ final class AutoBench {
             LookScenes.exceedCarry = true;
             LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-flight-back"));
         }));
+        exceedLooks(root);
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         // A step review can limit the catalog pages while keeping the other scenes and budget checks.
         boolean slayerReview = "1".equals(System.getenv("FC_BENCH_SLAYER_REVIEW"));
@@ -1030,6 +1040,39 @@ final class AutoBench {
             jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
     }
 
+    /**
+     * FC_BENCH_HELD: Holder items in the hand, by name ({@code gun_royal_fiore,key_leo}) or by the start of it ({@code gun_}).
+     * Three mages a page from the front and the side; with FC_BENCH_ARMOUR=1 in armour, with FC_BENCH_FIRST=1 each in the player's own hand instead.
+     */
+    private static void heldJobs(Path root, String wanted) {
+        var ids = new java.util.LinkedHashSet<String>();
+        for (String want : wanted.split(","))
+            for (var school : com.arcaneguilds.magic.MagicKits.active().schools().values())
+                for (var item : school.arsenal())
+                    if (item.id().startsWith("arcaneguilds:" + want) && HeldItems.model(item.id()) != null) ids.add(item.id());
+        LookScenes.heldBench = java.util.List.copyOf(ids);
+        log("held " + String.join(" ", ids));
+        if (System.getenv("FC_BENCH_FIRST") == null) {
+            jobs.add(new Job("held-clear", "show-front", () -> server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]")));
+            for (int page = 0; page * 3 < ids.size(); page++)
+                for (String view : new String[] {"front", "3q"})
+                    addWardrobeJob(jobs, root, "held-" + page + "-" + view, "wardrobe-close-" + view, "held-" + page);
+            return;
+        }
+        for (String id : ids) {
+            String name = "held-hand-" + id.substring(id.indexOf(':') + 1);
+            jobs.add(new Job(name, "caster", () -> {
+                var mc = Minecraft.getInstance();
+                server(mc, "gamemode survival @a");
+                server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                LookScenes.handItem = id;
+                LookBench.keepHud = true;
+                LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+            }));
+        }
+    }
+
     /** The local player's own hands in each of these forms. */
     private static void handJobs(Path root, String... slugs) {
         for (String slug : slugs) {
@@ -1050,6 +1093,22 @@ final class AutoBench {
                 LookBench.keepHud = true;
                 LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
             }));
+        }
+    }
+
+    /** Evan (Dec 25): Exceeds in clothes and colours their Slayers can pick, from the front, the back and in the air. */
+    private static void exceedLooks(Path root) {
+        for (int i = 1; i <= 2; i++) {
+            int set = i;
+            for (String view : new String[] {"", "-back", "-flight-back"}) {
+                String id = "exceeds-dressed-" + set + view;
+                jobs.add(new Job(id, "exceeds" + view, () -> {
+                    LookScenes.removeExceeders();
+                    LookScenes.exceedSet = set;
+                    LookScenes.exceedCarry = view.startsWith("-flight");
+                    LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve(id));
+                }));
+            }
         }
     }
 
@@ -1221,6 +1280,7 @@ final class AutoBench {
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !"1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))
                         && !"1".equals(System.getenv("FC_BENCH_TAKE_OVER"))
+                        && !"1".equals(System.getenv("FC_BENCH_EXCEEDS"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
@@ -2821,11 +2881,11 @@ final class AutoBench {
             server(mc, "time set 5500");
             server(mc, "weather clear");
             if (engineeringStep > 0) server(mc, "kill @e[tag=bench_engineering_vehicle]");
-            String floor = frame == VehicleFrame.RIVER_BOAT ? "water" : "polished_andesite";
+            String floor = frame == VehicleFrame.RIVER_BOAT || frame == VehicleFrame.SUBMARINE ? "water" : frame == VehicleFrame.DUNE_GLIDER ? "sand" : "polished_andesite";
             server(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:%s",
                     (int) Math.floor(at.x) - 4, (int) at.y - 1, (int) Math.floor(at.z) - 4,
                     (int) Math.floor(at.x) + 4, (int) at.y - 1, (int) Math.floor(at.z) + 4, floor));
-            if (frame != VehicleFrame.RIVER_BOAT)
+            if (frame != VehicleFrame.RIVER_BOAT && frame != VehicleFrame.SUBMARINE)
                 server(mc, String.format(Locale.ROOT, "setblock %d %d %d arcaneguilds:engineering_bench",
                         (int) Math.floor(at.x) - 3, (int) at.y, (int) Math.floor(at.z) - 2));
             int equipment = VehiclePart.SE_PLUG.bit;
@@ -2833,7 +2893,8 @@ final class AutoBench {
             server(mc, String.format(Locale.ROOT,
                     "summon arcaneguilds:%s %.3f %.3f %.3f {Tags:[\"bench_engineering_vehicle\"],equipment:%d,engine:{id:\"arcaneguilds:%s_engine\",count:1}}",
                     frame.id, at.x, at.y, at.z, equipment, frame.minTier.name().toLowerCase(Locale.ROOT)));
-            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6 : 3.2;
+            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6
+                    : frame == VehicleFrame.PARTY_AIRSHIP ? 6.5 : frame == VehicleFrame.SUBMARINE ? 3.8 : 3.2;
             Vec3 camera = at.add(back, 1.0, back);
             lockedYaw = 135;
             lockedPitch = (float) Math.toDegrees(Math.atan2(1.0 + mc.player.getEyeHeight() - .65, Math.hypot(back, back)));

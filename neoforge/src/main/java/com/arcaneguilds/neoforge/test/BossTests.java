@@ -199,6 +199,13 @@ public class BossTests {
             Bosses.wake(level);
             h.assertTrue(data.slot(Boss.CONDUCTOR).alive == null, "on its cooldown it keeps waiting");
             data.slot(Boss.CONDUCTOR).readyAt = 0;
+            // On a parkour run they aren't a challenger (the Spire Climb passes over the Chief of Staff).
+            var pad = new BlockPos(6, 1, 2);
+            h.setBlock(pad, com.arcaneguilds.world.edolas.parkour.ParkourRegistry.START.get());
+            ParkourTests.step(h, p, h.absolutePos(pad));
+            Bosses.wake(level);
+            h.assertTrue(data.slot(Boss.CONDUCTOR).alive == null, "someone on a parkour run doesn't wake it");
+            com.arcaneguilds.world.edolas.parkour.Parkour.cancel(p, null);
             Bosses.wake(level);
             var id = data.slot(Boss.CONDUCTOR).alive;
             h.assertTrue(id != null && level.getEntity(id) instanceof EdolasBoss b && b.boss() == Boss.CONDUCTOR, "a challenger near wakes it");

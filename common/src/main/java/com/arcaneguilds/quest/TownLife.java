@@ -58,7 +58,7 @@ public final class TownLife {
     /** People are out while a player is this near, and go in again beyond {@link #GONE}. */
     static final int NEAR = 72, GONE = 110;
     /** At most this many people in the streets of all towns together. */
-    static final int MOST = 60;
+    static final int MOST = 110;
     private static final int STREETS = 7000, STREETS_LEAST = 60, EDGE = 5;
 
     // ---- the data ----
@@ -98,7 +98,10 @@ public final class TownLife {
     // ---- the state ----
 
     /** Where a town's people can walk: every spot under the sky that the middle of the town leads to on foot. */
-    record Streets(BlockPos middle, List<BlockPos> all, java.util.Set<BlockPos> set) {}
+    record Streets(BlockPos middle, List<BlockPos> all, java.util.Set<BlockPos> set, List<BlockPos> heart) {}
+
+    /** How far from the middle of a town its market reaches, where most people spend their day. */
+    private static final int HEART = 20;
 
     private static final Map<String, Streets> STREETS_OF = new HashMap<>();
     private static final Map<String, List<Townsperson>> PEOPLE = new HashMap<>();
@@ -112,6 +115,9 @@ public final class TownLife {
 
     static void init() {
         TickEvent.SERVER_POST.register(TownLife::tick);
+        EntityEvent.LIVING_CHECK_SPAWN.register((e, level, x, y, z, type, spawner) -> type == net.minecraft.world.entity.MobSpawnType.NATURAL
+                && e instanceof net.minecraft.world.entity.monster.Enemy && level instanceof ServerLevel l && in(l, BlockPos.containing(x, y, z), 8)
+                ? EventResult.interruptFalse() : EventResult.pass());
         EntityEvent.LIVING_HURT.register((victim, source, amount) -> {
             TownAttack.hurt(victim, source, amount);
             return Festival.hit(victim, source) ? EventResult.interruptFalse() : EventResult.pass();
@@ -168,6 +174,16 @@ public final class TownLife {
 
     static @Nullable QuestWorld.Stand stand(MinecraftServer server, String town) {
         return QuestWorld.Data.get(server).stands.get(town);
+    }
+
+    /** Whether a spot is in a town or within {@code margin} blocks of one: no wild monsters turn up there. */
+    static boolean in(ServerLevel level, BlockPos p, int margin) {
+        if (level.dimension() != Level.OVERWORLD) return false;
+        for (String town : towns()) {
+            var s = stand(level.getServer(), town);
+            if (s != null && s.near(p.getX(), p.getZ(), p.getX(), p.getZ(), margin)) return true;
+        }
+        return false;
     }
 
     private static final TicketType<ChunkPos> TICKET = TicketType.create("arcaneguilds_town", Comparator.comparingLong(ChunkPos::toLong));
@@ -242,7 +258,9 @@ public final class TownLife {
         double mx = sx / best.size(), mz = sz / best.size();
         var set = new LinkedHashSet<>(best);
         var square = best.stream().max(Comparator.comparingDouble(p -> room(set, p, 3) * 40 - Math.hypot(p.getX() - mx, p.getZ() - mz))).orElseThrow();
-        return new Streets(square, List.copyOf(best), set);
+        var heart = best.stream().filter(p -> p.closerThan(middle.atY(p.getY()), HEART)).toList();
+        if (heart.size() < 80) heart = best.stream().filter(p -> p.closerThan(square, HEART)).toList();
+        return new Streets(square, List.copyOf(best), set, heart);
     }
 
     private static boolean street(ServerLevel level, BlockPos p, int[] box) {
@@ -292,11 +310,7 @@ public final class TownLife {
         var strollers = out.stream().filter(f -> f.job.isEmpty()).toList();
         if (strollers.size() > want && level.getRandom().nextInt(4) == 0) strollers.getLast().discard();
         for (int n = strollers.size(); n < want && PEOPLE.values().stream().mapToInt(List::size).sum() < MOST; n++) {
-            var at = pick(level.getRandom(), streets.all);                       // more of them near the square than at the edge
-            for (int i = 0; i < 2; i++) {
-                var other = pick(level.getRandom(), streets.all);
-                if (other.distSqr(streets.middle) < at.distSqr(streets.middle)) at = other;
-            }
+            var at = pick(level.getRandom(), level.getRandom().nextInt(5) < 3 ? streets.heart : streets.all);   // most of them at the market
             if (level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), 9, false) != null) continue;
             bringOut(level, id, at, look(level.getRandom(), town, party), "");
         }
@@ -337,6 +351,14 @@ public final class TownLife {
         var streets = STREETS_OF.get(f.town);
         if (streets == null) return null;
         BlockPos best = null;
+        if (!flee && f.getRandom().nextInt(5) < 3) {                         // back to the market, or as far that way as one walk goes
+            var to = pick(f.getRandom(), streets.heart);
+            for (int i = 0; i < 40 && !to.closerThan(f.blockPosition(), 22); i++) {
+                var p = pick(f.getRandom(), streets.all);
+                if (p.closerThan(f.blockPosition(), 22) && (best == null || p.distSqr(to) < best.distSqr(to))) best = p;
+            }
+            return best == null ? to : best;
+        }
         for (int i = 0; i < 12; i++) {
             var p = streets.all.get(f.getRandom().nextInt(streets.all.size()));
             if (flee) {
@@ -486,7 +508,7 @@ public final class TownLife {
         var found = walk(level, middle, box);
         if (found == null) return 0;
         STREETS_OF.put(town, found);
-        QuestWorld.Data.get(level.getServer()).stands.put(town, new QuestWorld.Stand(middle, box));
+        QuestWorld.Data.get(level.getServer()).stands.put(town, new QuestWorld.Stand(middle, box, 0));
         return found.all.size();
     }
 

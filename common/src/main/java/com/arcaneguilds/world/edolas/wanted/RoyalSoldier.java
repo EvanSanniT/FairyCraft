@@ -168,7 +168,8 @@ public class RoyalSoldier extends PathfinderMob {
             }
             if (getTarget() == null || !getTarget().isAlive())
                 setTarget(level().getNearestPlayer(getX(), getY(), getZ(), 24,
-                        e -> e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator()));
+                        e -> e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator()
+                                && !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)));
             return;
         }
         // Nobody Wanted to chase: drop the target.

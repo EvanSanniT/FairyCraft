@@ -37,6 +37,12 @@ final class WeaponFx {
             DRAWN.remove(owner);
             return;
         }
+        if (phase.equals("weapon_draw") && HeldItems.model(tag.getString("item")) != null) {
+            HeldItems.quickDraw(owner, tag.getString("item"), time + Math.max(1, tag.getInt("ticks")));
+            return;
+        }
+        if (tag.getString("kind").isEmpty()) return;
+        if (phase.equals("weapon_shot")) HeldItems.shot(owner);
         var kind = Kind.parse(tag.getString("kind"));
         int tint = tag.getInt("tint") & 0xFFFFFF;
         if (phase.equals("weapon_draw")) {
@@ -78,6 +84,7 @@ final class WeaponFx {
             var actor = level.getEntity(e.getKey());
             if (actor == null || actor.isInvisible() || actor.isSpectator() || actor.position().distanceToSqr(camera) > 48 * 48
                     || RequipWorn.hasBody(actor.getId())    // the armour brings its own weapon
+                    || HeldItems.shows(actor.getId())
                     || EFFECTS.stream().anyMatch(t -> t.owner == e.getKey() && (t.phase.equals("weapon_swing") || t.phase.equals("weapon_shot"))))
                 continue;
             if (++count > FxBudget.SHAPES) break;
@@ -120,12 +127,12 @@ final class WeaponFx {
                 case "weapon_swing" -> Step38bShapes.swing(canvas, t.kind, a, dir, u, t.tint);
                 case "weapon_shot" -> {
                     if (t.kind == Kind.CARD) Step38bShapes.cardRelease(canvas, a, dir, u, t.tint);
-                    else Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint);
+                    else Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint, !HeldItems.shows(t.owner));
                 }
                 case "weapon_art_fx" -> {
                     // Evan's pick 6 (Dec 14): Arts swing bigger; Dash-Slash and Lunge leave afterimages along the
                     // dash, and Slam sends a shockwave ring over the ground (visual only).
-                    if (t.kind.gun()) Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint);
+                    if (t.kind.gun()) Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint, !HeldItems.shows(t.owner));
                     else Step38bShapes.swing(canvas, t.kind, a, dir, Math.min(1, u * 1.6), t.tint,
                             t.kind == Kind.AXE ? 1.5 : 1.35);
                     if (t.kind == Kind.SWORD || t.kind == Kind.SPEAR) {

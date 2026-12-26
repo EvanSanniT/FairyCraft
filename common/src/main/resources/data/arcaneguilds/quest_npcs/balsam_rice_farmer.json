@@ -1,0 +1,9 @@
+{
+  "title": "Rice Farmer",
+  "look": "balsam_rice_farmer",
+  "colour": "B0C860",
+  "idle": [
+    "Mind the plants. Mind the frogs, too.",
+    "My grandmother built these pools. The frogs are older."
+  ]
+}

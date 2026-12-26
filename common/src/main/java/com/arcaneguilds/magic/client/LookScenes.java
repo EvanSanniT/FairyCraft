@@ -464,6 +464,8 @@ final class LookScenes {
     static int armourPage = -1;
     /** Step 4.13 bench: showcase guild marks, capes, outfits, or aura colours along the power-up line. */
     static String wardrobeBench = "";
+    /** Bench: the Holder items shown in the hand, three mages a page. */
+    static java.util.List<String> heldBench = java.util.List.of();
     /** Part 8 gear bench: one item per accessory shape, three mages a page. */
     static final String[] GEAR_SAMPLES = {
             "water/rainwater_vial", "water/tideglass_bracelet", "water/cloudburst_pendant",
@@ -696,12 +698,19 @@ final class LookScenes {
 
     private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
         if (wardrobeBench.equals("lingers")) return;
+        if (wardrobeBench.startsWith("held-")) {
+            int k = Integer.parseInt(wardrobeBench.substring("held-".length())) * 3 + idx;
+            benchHeld(entityId, k < heldBench.size() ? heldBench.get(k) : "");
+            if (System.getenv("FC_BENCH_ARMOUR") != null) GearLook.benchLook(entityId, k * 5 % ArmourModels.SETS.length);
+            if (beat == 3) HeldItems.shot(entityId);    // the last pictures show guns aimed
+            return;
+        }
         if (wardrobeBench.startsWith("gear-")) {
             String[] entry = GEAR_SAMPLES[Integer.parseInt(wardrobeBench.substring("gear-".length())) * 3 + idx].split("/");
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putInt("owner", entityId);
             tag.putString("school", "arcaneguilds:" + entry[0]);
-            tag.putString("magic_item", "arcaneguilds:gear_" + entry[0] + "_" + entry[1]);
+            tag.putString("held", "arcaneguilds:gear_" + entry[0] + "_" + entry[1]);
             GearLook.receive(tag);
             return;
         }
@@ -803,6 +812,10 @@ final class LookScenes {
     private static void forms(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
+        if (handItem != null) {
+            handItem();
+            return;
+        }
         if (AutoBench.handForm != null) {
             handForm();
             return;
@@ -860,6 +873,27 @@ final class LookScenes {
     private static String soulMove(int k) {
         var slugs = com.arcaneguilds.magic.client.fx.SoulShapes.SLUGS;
         return "arcaneguilds:" + slugs[Math.min(slugs.length - 1, soulPage * SOULS_PER_PAGE + k)] + "_full";
+    }
+
+    /** Bench: the Holder item in the player's own hand, or null. */
+    static String handItem;
+
+    private static void handItem() {
+        int beat = LookBench.beat();
+        if (beat < 0) return;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        benchHeld(player.getId(), handItem);
+        player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.oAttackAnim = player.attackAnim = beat == 2 ? .4f : 0;
+        if (formBeat != beat) LookBench.redrawAfter(4);
+        formBeat = beat;
+    }
+
+    private static void benchHeld(int id, String item) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("owner", id);
+        tag.putString("held", item);
+        HeldItems.receive(tag);
     }
 
     // The last two jobs run on the actual local player in the disposable AutoBench world.
@@ -1025,8 +1059,12 @@ final class LookScenes {
         spellBeat = beat;
         LedgerEffects.clear();
         poseStamp++;
-        for (int k = 0; k < spells.size(); k++)
-            spell(spellsByPlayer ? net.minecraft.client.Minecraft.getInstance().player : FORMERS[k], def(spells.get(k)), beat);
+        for (int k = 0; k < spells.size(); k++) {
+            var mage = spellsByPlayer ? net.minecraft.client.Minecraft.getInstance().player : FORMERS[k];
+            var item = com.arcaneguilds.magic.ItemKits.owner(com.arcaneguilds.magic.MagicKits.active(), def(spells.get(k)));
+            benchHeld(mage.getId(), item == null ? "" : item.id());
+            spell(mage, def(spells.get(k)), beat);
+        }
         LookBench.redrawAfter(2);
     }
 
@@ -1436,6 +1474,25 @@ final class LookScenes {
     }
 
     static boolean exceedCarry;
+    /** 0: every Exceed as it came. Otherwise one of the sets of picks below (Evan, Dec 25). */
+    static int exceedSet;
+    private static final String[][] EXCEED_SETS = {
+            {"", "", "", "", "", "", ""},
+            {"tint_coat=8 pattern=stripes hat=straw neck=scarf", "tint_coat=2 pattern=mask hat=flowers wings=butterfly tint_wings=17",
+                    "tint_coat=4 pattern=socks outfit=armour hat=horns wings=dragon", "tint_coat=1 pattern=patches tint_marking=8 hat=bow neck=bell outfit=none",
+                    "tint_coat=12 pattern=spots hat=wizard outfit=none face=glasses", "tint_coat=15 pattern=star tint_marking=9 hat=top_hat neck=bow_tie face=monocle",
+                    "tint_coat=5 pattern=half tint_marking=1 hat=crown outfit=mantle wings=grand tint_wings=20"},
+            {"tint_coat=17 hat=halo outfit=none wings=dragonfly", "tint_coat=7 pattern=blaze tint_marking=1 hat=beanie face=shades outfit=none",
+                    "hat=none outfit=sword face=eye_patch", "outfit=pack hat=goggles pattern=stripes",
+                    "tint_coat=2 outfit=none hat=none pattern=patches neck=medal", "outfit=fish pattern=spots wings=butterfly tint_wings=13",
+                    "outfit=frog tint_clothes=16 tint_coat=1 wings=dragon tint_wings=14"}};
+
+    private static com.arcaneguilds.magic.cosmetic.ExceedLook exceedLook(int k) {
+        var look = com.arcaneguilds.magic.cosmetic.ExceedLook.DEFAULT;
+        for (String wish : EXCEED_SETS[exceedSet][k].split(" ")) if (!wish.isEmpty()) look = java.util.Objects.requireNonNull(look.wish(wish, 5), wish);
+        return look;
+    }
+
     private static final net.minecraft.client.player.RemotePlayer[] EXCEEDERS =
             new net.minecraft.client.player.RemotePlayer[com.arcaneguilds.magic.client.fx.ExceedShapes.SLUGS.length];
 
@@ -1450,6 +1507,7 @@ final class LookScenes {
             EXCEEDERS[k] = null;
         }
         exceedCarry = false;
+        exceedSet = 0;
     }
 
     private static void exceeds(Vec3 origin) {
@@ -1478,6 +1536,7 @@ final class LookScenes {
             var p = EXCEEDERS[k];
             p.setPose(exceedCarry ? net.minecraft.world.entity.Pose.FALL_FLYING : net.minecraft.world.entity.Pose.STANDING);
             LedgerEffects.benchExceed(p.getId(), slugs[k], exceedCarry);
+            ExceedClient.put(p.getId(), exceedLook(k));
         }
         if (LookBench.beat() != travelBeat) {
             travelBeat = LookBench.beat();

@@ -33,6 +33,7 @@ public final class QuestPay {
             case TALK, REACH, RATING, ACTION -> LEAST;
             case COLLECT, CRAFT, HIT -> 1.5;
             case FIND -> 2.5;
+            case SCENE -> role == Role.MINION ? 3.5 : 5;
             case KILL -> hunt(count);
             case BOUNTY -> 5;
             case GATE, FACE -> 6;

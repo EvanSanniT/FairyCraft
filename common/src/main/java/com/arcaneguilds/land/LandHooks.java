@@ -25,6 +25,7 @@ public final class LandHooks {
                 Duels.intercept(entity, source) ? EventResult.interruptFalse() : EventResult.pass());
 
         CommandRegistrationEvent.EVENT.register((d, context, selection) -> {
+            com.arcaneguilds.magic.cosmetic.ExceedLooks.register(d);
             Land.commands(d);
             GuildClaims.commands(d);
             Parties.commands(d);

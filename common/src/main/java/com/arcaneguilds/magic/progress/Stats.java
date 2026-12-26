@@ -279,7 +279,8 @@ public final class Stats {
     public static float magicPowerMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? spellMultiplier(d::stat, Armour.magicPower(player), d.prestige(), config()) : 1.0f;
+        return d != null && d.hasChosen() ? spellMultiplier(d::stat, Armour.magicPower(player), d.prestige(), config())
+                * com.arcaneguilds.law.Law.masterBoost(player) : 1.0f;
     }
 
     /** Ethernano recovery rate multiplier from Focus ({@code 1 + pts * 0.01}). */

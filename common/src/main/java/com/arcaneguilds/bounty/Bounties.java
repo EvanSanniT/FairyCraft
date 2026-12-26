@@ -74,8 +74,7 @@ public final class Bounties {
     }
 
     private static int list(CommandSourceStack src) {
-        BountyData data = BountyData.get(src.getServer());
-        var wanted = data.wanted();
+        var wanted = com.arcaneguilds.law.LawPage.mostWanted(src.getServer(), Integer.MAX_VALUE);
         if (wanted.isEmpty()) {
             src.sendSuccess(() -> Component.literal("Nobody is wanted right now. /bounty set <player> <amount> puts "
                     + "Jewel from your bank on someone's head."), false);
@@ -83,8 +82,8 @@ public final class Bounties {
         }
         StringBuilder sb = new StringBuilder("Wanted:");
         for (int i = 0; i < Math.min(LIST, wanted.size()); i++)
-            sb.append("\n ").append(i + 1).append(". ").append(data.name(wanted.get(i))).append(": ")
-                    .append(BountyRules.jewels(data.total(wanted.get(i))));
+            sb.append("\n ").append(i + 1).append(". ").append(wanted.get(i).name()).append(": ")
+                    .append(BountyRules.jewels(wanted.get(i).law() + wanted.get(i).placed()));
         if (wanted.size() > LIST) sb.append("\n ...and ").append(wanted.size() - LIST).append(" more.");
         src.sendSuccess(() -> Component.literal(sb.toString()).withStyle(s -> s.withColor(RED)), false);
         return wanted.size();
@@ -92,10 +91,11 @@ public final class Bounties {
 
     private static int check(CommandSourceStack src, ServerPlayer target) {
         long total = BountyData.get(src.getServer()).total(target.getUUID());
+        long law = com.arcaneguilds.law.Law.file(target).bounty;
         String name = target.getGameProfile().getName();
-        src.sendSuccess(() -> Component.literal(total == 0 ? "There is no bounty on " + name + "."
-                : "The bounty on " + name + " is " + BountyRules.jewels(total) + ".").withStyle(s -> s.withColor(RED)), false);
-        return total > 0 ? 1 : 0;
+        src.sendSuccess(() -> Component.literal(total + law == 0 ? "There is no bounty on " + name + "."
+                : "The bounty on " + name + " is " + BountyRules.jewels(total + law) + (law == 0 ? "" : total == 0 ? ", all of it from the Magic Council" : ", " + BountyRules.jewels(law) + " of it from the Magic Council") + ".").withStyle(s -> s.withColor(RED)), false);
+        return total + law > 0 ? 1 : 0;
     }
 
     /** A line for plain {@code /bounty}, under the weekly hunt. */

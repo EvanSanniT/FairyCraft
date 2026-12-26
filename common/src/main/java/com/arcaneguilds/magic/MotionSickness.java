@@ -46,7 +46,7 @@ public final class MotionSickness {
         long now = p.server.overworld().getGameTime();
         if (TravelModes.activeMode(p) != null || (p.isFallFlying() && Wings.active(p))
                 || !(vehicle instanceof Boat || vehicle instanceof AbstractMinecart || vehicle instanceof AbstractHorse
-                || vehicle instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle)) {
+                || vehicle instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle || vehicle instanceof com.arcaneguilds.quest.RailCar)) {
             if (ride != null) {
                 ride.riding = false;
                 if (ride.curedUntil <= now && !p.hasEffect(MobEffects.CONFUSION)) rides.remove(p);

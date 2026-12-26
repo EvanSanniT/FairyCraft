@@ -122,7 +122,9 @@ public final class Bosses {
                 wakeHunter(level, a);
                 continue;
             }
+            // Someone on a parkour run isn't a challenger: the Spire Climb passes over the Chief of Staff's forecourt.
             var near = level.getPlayers(p -> !p.isSpectator() && !p.isCreative()
+                    && !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)
                     && p.distanceToSqr(a.getX() + 0.5, p.getY(), a.getZ() + 0.5) < BossRules.WAKE * BossRules.WAKE);
             if (near.isEmpty()) continue;
             // A staff anchor is where they stood; a default one is brought to the ground.

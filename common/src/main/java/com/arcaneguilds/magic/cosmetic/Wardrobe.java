@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.cosmetic;
 
+import com.arcaneguilds.law.Law;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.guild.GuildData;
@@ -170,6 +171,10 @@ public final class Wardrobe {
     private static final Map<String, Entry> BY_ID = new LinkedHashMap<>();
     private static final List<Entry> ALL = new ArrayList<>();
 
+    /** What only the leader of a guild can wear: it comes and goes with the title. */
+    public static final Set<String> MASTER_ONLY = Set.of("cape_guild_master", "acc_guild_crown", "aura_guild_master");
+    private static final String MASTER_HINT = "Lead a guild. It is yours for as long as you are its Guild Master";
+
     static {
         // 1. Where a guild mark goes ("hidden" is only kept for old saves; the page has a switch), free for everyone
         reg("right_shoulder", Category.MARK_SPOT, "Right Shoulder", "Outside of the right shoulder", 0xFFC83232, 0xFF8C1E1E, true, 0);
@@ -240,6 +245,10 @@ public final class Wardrobe {
         for (var piece : ShowPieces.ALL.values())
             reg(piece.id(), piece.category(), piece.title(), ShowPieces.HINT, piece.primary(), piece.secondary(), false, 0);
 
+        // 3c. Only for whoever leads a guild
+        reg("cape_guild_master", Category.CAPE, "Guild Master's Coat", MASTER_HINT, 0xFFF1ECE0, 0xFFE8BD45, false, 0);
+        reg("acc_guild_crown", Category.ACCESSORY, "Guild Master's Crown", MASTER_HINT, 0xFFE8BD45, 0xFFD8344A, false, 0);
+
         // 4. 8 Aura Colours (Second Origin + Power-Up aura; zero stat/hitbox changes)
         reg("aura_default", Category.AURA_COLOUR, "School True Colour", "Uses your school's palette", 0xFF8EC8F8, 0xFF4E86D8, true, 0);
         reg("aura_sunflare", Category.AURA_COLOUR, "Sunflare Gold", "Prestige I Second Origin awakening", 0xFFFFE880, 0xFFF0A830, false, 0);
@@ -249,6 +258,8 @@ public final class Wardrobe {
         reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Clear 10 mastery trials", 0xFFE8FFE8, 0xFF52D088, false, 0);
         reg("aura_starlight_ivory", Category.AURA_COLOUR, "Ivory Halo", "Reach Prestige II", 0xFFFFFFFF, 0xFFE6DCC0, false, 0);
         reg("aura_abyss_plum", Category.AURA_COLOUR, "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
+
+        reg("aura_guild_master", Category.AURA_COLOUR, "Guild Master's Gold", MASTER_HINT, 0xFFFFF3C4, 0xFFE8A317, false, 0);
 
         // 5. 6 Spell Trail Tints (gentle shift keeping school readable)
         reg("tint_natural", Category.SPELL_TINT, "School Native", "Natural school colour", 0xFFD8DCE6, 0xFF94A0B8, true, 0);
@@ -300,6 +311,8 @@ public final class Wardrobe {
             Entry e = get(list.getString(i));
             if (e != null) out.add(e.id());
         }
+        if (Law.master(player)) out.addAll(MASTER_ONLY);
+        else out.removeAll(MASTER_ONLY);
         return out;
     }
 
@@ -324,7 +337,7 @@ public final class Wardrobe {
         if (id.equalsIgnoreCase("all")) {
             boolean any = false;
             for (Entry e : ALL) {
-                if (e.defaultUnlocked()) continue;
+                if (e.defaultUnlocked() || MASTER_ONLY.contains(e.id())) continue;
                 if (!commandOverride && e.minPrestige() > PlayerStore.INSTANCE.magic(player).prestige()) continue;
                 if (grantSingle(player, e.id(), false)) any = true;
             }
@@ -343,7 +356,7 @@ public final class Wardrobe {
 
     private static boolean grantSingle(ServerPlayer player, String id, boolean sync) {
         Entry free = get(id);
-        if (free == null || free.defaultUnlocked()) return false;
+        if (free == null || free.defaultUnlocked() || MASTER_ONLY.contains(free.id())) return false;
         CompoundTag tag = savedTag(player);
         ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {
@@ -408,6 +421,9 @@ public final class Wardrobe {
         CompoundTag eq = savedTag(player).getCompound("equipped");
         if ("hidden".equals(eq.getString("mark_spot"))) eq.remove("mark_spot");
         var guild = player.server == null ? null : GuildData.get(player.server).of(player.getUUID());
+        if (guild == null || !guild.leader.equals(player.getUUID()))
+            for (String key : List.copyOf(eq.getAllKeys()))
+                if (MASTER_ONLY.contains(eq.getString(key))) eq.remove(key);
         eq.remove("guild_colour");
         if (guild != null && guild.color.getColor() != null) eq.putInt("guild_colour", 0xFF000000 | guild.color.getColor());
         eq.putString("mark_art", guild == null ? "" : guild.mark);

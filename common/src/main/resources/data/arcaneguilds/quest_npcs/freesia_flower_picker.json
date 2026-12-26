@@ -1,0 +1,9 @@
+{
+  "title": "Flower Picker",
+  "look": "freesia_flower_picker",
+  "colour": "F8A0C0",
+  "idle": [
+    "Two thousand petals make one drop. My back has counted them.",
+    "Pick them before sunrise, or they sulk."
+  ]
+}

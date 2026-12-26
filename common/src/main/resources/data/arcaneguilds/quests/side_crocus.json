@@ -1,0 +1,99 @@
+{
+  "title": "Thorns in the Capital",
+  "kind": "side",
+  "order": 30,
+  "rating": 45,
+  "summary": "Black thorns grow overnight in the flower capital, and every morning they're nearer to the palace.",
+  "quests": [
+    {
+      "id": "black_thorns",
+      "title": "Black Thorns",
+      "giver": "crocus_gardener",
+      "turn_in": "crocus_gardener",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring the gardener what the thorns can't stand.",
+      "start": "Look at this! Black thorns, right through my roses. My grandmother burned them with blaze powder and bone meal. Bring me some.",
+      "done": "It works, but they grow back towards the palace. Somebody is steering them.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:bone_meal",
+          "count": 16
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:blaze_powder",
+          "count": 4
+        }
+      ],
+      "rewards": {
+        "jewel": 23000
+      }
+    },
+    {
+      "id": "night_watch",
+      "title": "Night Watch",
+      "giver": "crocus_gardener",
+      "turn_in": "crocus_palace_guard",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Tell the palace guard, and clear what crawls out of the thorns.",
+      "start": "Things crawl out of them at night. Clear them away, and warn the guard at the bridge. That one never listens to me.",
+      "done": "Things with thorns, near MY bridge? I should have listened about the ducks, too. They left yesterday.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:cave_spider",
+          "name": "Thorn Crawler",
+          "role": "minion",
+          "count": 8
+        },
+        {
+          "type": "talk",
+          "target": "crocus_palace_guard",
+          "text": "Warn the Palace Guard"
+        }
+      ],
+      "rewards": {
+        "jewel": 26500
+      },
+      "requires": [
+        "black_thorns"
+      ]
+    },
+    {
+      "id": "thorn_witch",
+      "title": "The Queen of Thorns",
+      "giver": "crocus_palace_guard",
+      "turn_in": "crocus_gardener",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Stop the mage who grows the thorns.",
+      "start": "A mage in a black dress stands in the fields and calls herself queen. We have a queen's palace. We don't need another queen.",
+      "done": "The thorns are crumbling. And look, under them the roses kept growing all the time. Take the first one.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Queen of Thorns",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.15,
+          "tint": "5A1E5A"
+        }
+      ],
+      "rewards": {
+        "jewel": 35000,
+        "cache": "rare",
+        "item_satchel": "uncommon"
+      },
+      "requires": [
+        "night_watch"
+      ]
+    }
+  ]
+}

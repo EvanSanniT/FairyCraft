@@ -1,0 +1,9 @@
+{
+  "title": "Gondolier",
+  "look": "margaret_gondolier",
+  "colour": "4898E0",
+  "idle": [
+    "I sing for free. Stopping costs extra.",
+    "Every canal here leads to the serpent. That's either romantic or worrying."
+  ]
+}

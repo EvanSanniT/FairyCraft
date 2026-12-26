@@ -7,7 +7,7 @@ The public launch comes after Phase 4 (Evan, Dec 18 2026). This page is the chec
 - **The pack:** FairyCraft plus the helper mods in [`pack/mods.json`](../pack/mods.json): JEI (with its library MezzConfig), Jade, spark, ModernFix, FerriteCore, Chunky, Controlling, Xaero's Minimap and World Map, AppleSkin, Mouse Tweaks. Client-only mods are marked `clientOnly`.
 - **Join line and `/guide`:** every join says "Type /guide to get started". The line also switches Xaero's maps to fair-play mode (no entity radar, no cave mode), so rare Lost Magic teachers can't be found from a map.
 - **Hall of Firsts (`/firsts`):** the first player to reach rank S, awaken Lost Magic (and each Lost Magic school), earn a Star Mark, carry all twelve, break a Tartaros gate, down the Underworld King or the Dorma Anim is announced to the whole server and kept for good. Creative and spectator players never claim one; `/firsts reset <key>` clears a mistake.
-- **Founding Guilds:** the first 4 guilds founded with `/guild create` are announced and listed in `/firsts`.
+- **Founding Guilds:** the first 4 guilds founded with `/create` are announced and listed in `/firsts`.
 - **Weekly bounty (`/bounty`):** always on. Each week (Monday to Sunday, UTC) one hunt for everyone, shown on the request board too; finishing it pays Jewel and XP once a week.
 
 ## Week before launch
@@ -17,7 +17,7 @@ The public launch comes after Phase 4 (Evan, Dec 18 2026). This page is the chec
 3. Real join test on the host: one Mac and one Windows player import the CurseForge ZIP, join, cast, enter each realm, rejoin. Check `latest.log` on both sides for errors.
 4. Upgrade test: open a copy of the current world with the new build; levels, Arsenal, loadouts and realm progress survive.
 5. Realm setup on the real world, in the order in COMMANDS.md (Spirit World, Tartaros with `/tartaros runs prepare` at a quiet time, then Edolas).
-6. Pre-generate: `/chunky radius 3000`, `/chunky start`, then `/worldborder set 6000` around spawn.
+6. Pre-generate: `/chunky radius 4500`, `/chunky start`, then `/worldborder set 9000` around spawn.
 7. Backups: run `server/backup.sh` hourly from cron plus before each restart. Restore one to a copy once to prove it works.
 8. Whitelist on (`white-list=true`) for the first week; add players from sign-ups.
 9. Staff: `/op` only for trusted staff.

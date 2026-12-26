@@ -95,6 +95,8 @@ public class QuestNpc extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer sp) {
             if (Trials.NPC_ID.equals(person())) Trials.showList(sp);
+            else if (person().equals(com.arcaneguilds.law.Council.CLERK)) com.arcaneguilds.law.Council.clerk(sp);
+            else if (person().equals(com.arcaneguilds.law.Broker.NPC)) com.arcaneguilds.law.Broker.open(sp);
             else Quests.talk(sp, person());
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

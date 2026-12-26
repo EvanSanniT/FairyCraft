@@ -1,0 +1,9 @@
+{
+  "title": "Tea Master",
+  "look": "balsam_tea_master",
+  "colour": "68B070",
+  "idle": [
+    "You're standing too loudly. Sit. Drink.",
+    "The water makes the tea. The hill makes the water. Something in the hill is in a bad mood."
+  ]
+}

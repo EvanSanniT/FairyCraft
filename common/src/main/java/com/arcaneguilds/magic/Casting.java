@@ -982,7 +982,7 @@ public final class Casting {
     }
 
     public static void input(ServerPlayer p, String action, String payload) {
-        if (!p.isAlive() || p.isSpectator()) return;
+        if (!p.isAlive() || p.isSpectator() || com.arcaneguilds.quest.Trains.aboard(p)) return;
         if (SpiritCompanions.interceptInput(p, action)) return;
         var d = state(p);
         var hold = pending.get(p);
@@ -1473,8 +1473,7 @@ public final class Casting {
         Armour.endFlash(p);
         if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
         else drawnItems.put(p.getUUID(), entryId);
-        if (!previous.equals(drawnItem(p)) && (previous.startsWith("arcaneguilds:gear_")
-                || drawnItem(p).startsWith("arcaneguilds:gear_"))) ModNetwork.broadcastRank(p, false);
+        if (!previous.equals(drawnItem(p))) ModNetwork.broadcastRank(p, false);   // everyone sees the item in hand
         Armour.syncAttributes(p);
     }
 

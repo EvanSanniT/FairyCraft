@@ -175,9 +175,14 @@ public final class Step38bShapes {
 
     /** A gun shot: the weapon kicks, a white star flashes at the muzzle with a small seal and one pixel puff. */
     public static void muzzle(FxCanvas canvas, Kind kind, Vec3 hand, Vec3 direction, double progress, int tint) {
+        muzzle(canvas, kind, hand, direction, progress, tint, true);
+    }
+
+    /** {@code gun} false draws only the flash, for a gun that is already in the hand. */
+    public static void muzzle(FxCanvas canvas, Kind kind, Vec3 hand, Vec3 direction, double progress, int tint, boolean gun) {
         Vec3 aim = direction.normalize();
         Vec3 origin = hand.add(aim.z * .25, -.25, -aim.x * .25);
-        weapon(canvas, kind, origin, aim.add(0, .07 * (1 - progress), 0), tint, 1);
+        if (gun) weapon(canvas, kind, origin, aim.add(0, .07 * (1 - progress), 0), tint, 1);
         Vec3 point = origin.add(aim.scale(kind == Kind.RIFLE ? 1.0 : .62));
         float fade = (float) Math.clamp(1 - progress * 1.6, 0, 1);
         if (fade > 0) star(canvas, point, aim, (.28 + .12 * (kind == Kind.RIFLE ? 1 : 0)) * (1 + progress), fade,

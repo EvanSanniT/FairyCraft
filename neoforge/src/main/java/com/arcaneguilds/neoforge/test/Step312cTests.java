@@ -9,6 +9,7 @@ import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.TravelModes;
 import com.arcaneguilds.magic.Wings;
+import com.arcaneguilds.magic.cosmetic.ExceedLooks;
 import com.arcaneguilds.magic.progress.XpCurve;
 
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -67,6 +68,30 @@ public class Step312cTests {
         h.assertTrue(Exceeds.climb(p), "Carried Slayer can climb in flight");
         h.assertTrue(p.getY() > liftY, "Climbing moves Slayer higher in flight");
         Casting.clear(p);
+        h.succeed();
+    }
+
+    /** Evan (Dec 25): a Dragon Slayer names and dresses their Exceed; nobody else has one. */
+    @GameTest(template = "empty", batch = "step312c")
+    public static void aSlayerDressesTheirExceed(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 2, 2), 20, 2, true);
+        var fire = Exceeds.forSchool(School.FIRE_DRAGON_SLAYER.id);
+        h.assertTrue(ExceedLooks.set(p, "name=Momo") && ExceedLooks.set(p, "tint_coat=5") && ExceedLooks.set(p, "hat=straw"), "Picks are kept");
+        h.assertFalse(ExceedLooks.set(p, "hat=halo"), "A halo waits for Prestige V");
+        h.assertTrue("Momo".equals(ExceedLooks.name(p, fire)), "It answers to its new name");
+
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.rebind(School.SKY_DRAGON_SLAYER);
+        d.setProgress(20, XpCurve.xpForLevel(20, 2, MagicKits.progression()), 2);
+        h.assertTrue("Carla".equals(ExceedLooks.name(p, Exceeds.forSchool(d.schoolId()))), "Another Exceed has its own look");
+        h.assertTrue(ExceedLooks.of(p, fire).hat().equals("straw"), "The first one keeps its hat");
+
+        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "exceed name " + p.getScoreboardName() + " block");
+        h.assertTrue("Happy".equals(ExceedLooks.name(p, fire)) && ExceedLooks.of(p, fire).hat().equals("straw"), "Staff take only the name");
+        h.assertFalse(ExceedLooks.set(p, "name=Again"), "A blocked player gives no names");
+
+        var ice = mage(h, School.ICE_MAKE, new BlockPos(3, 2, 3), 20, 5, true);
+        h.assertFalse(ExceedLooks.set(ice, "hat=straw"), "Only Dragon Slayers have an Exceed");
         h.succeed();
     }
 

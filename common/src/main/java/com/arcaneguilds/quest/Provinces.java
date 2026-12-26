@@ -4,7 +4,7 @@ import net.minecraft.util.Mth;
 
 /**
  * Fiore's outer provinces: twelve great biomes in a ring round the hub map's country, each some 1,500 blocks across and set
- * where the show's Fiore has its like, so the kingdom reaches 3,000 blocks from the city. They lie on the land the world makes by itself;
+ * where the show's Fiore has its like, and thirteen marches in a wider ring beyond them, so the kingdom reaches 4,500 blocks from the city. They lie on the land the world makes by itself;
  * where that would be open sea, new land rises, so Fiore stays one mainland. The south-west stays sea, as in the show.
  *
  * <p>Only land that nobody has seen yet is shaped, while it is being made: near older land the new ground sinks to a shore.
@@ -14,7 +14,7 @@ final class Provinces {
     private Provinces() {}
 
     /** Blocks from the middle of the world to where Fiore ends and the wilds begin. */
-    static final int OUTER = 3000;
+    static final int OUTER = 4500;
     /** Within this many blocks of older land the new ground goes down to the shore. */
     static final int SHORE = 150;
 
@@ -28,11 +28,22 @@ final class Provinces {
             new Province("tenrou_jungle", 700, 2250), new Province("crocus_fields", -350, 2300), new Province("oshibana_woods", -2100, 1230),
             new Province("worth_woodsea", -2250, 250), new Province("east_forest", -2100, -950), new Province("moonlit_glade", -1250, -1950)};
 
+    /**
+     * The marches: the same countries once more in a ring round the provinces, clockwise from the north, in another
+     * order; only the desert goes straight on. The six towns of the outer ring lie in the marches that suit them.
+     */
+    static final Province[] MARCHES = {
+            new Province("moonlit_glade", 150, -3750), new Province("ashen_wastes", 1500, -3500), new Province("hakobe_snowfields", 2750, -2650),
+            new Province("desierto", 3700, -900), new Province("clover_hills", 3700, 950), new Province("lacrima_vale", 3000, 2350),
+            new Province("clover_canyonlands", 1900, 3300), new Province("crocus_fields", 100, 3750), new Province("tenrou_jungle", -3300, 1900),
+            new Province("oshibana_woods", -3800, 450), new Province("lacrima_vale", -3650, -1250), new Province("worth_woodsea", -2700, -2700),
+            new Province("east_forest", -1250, -3600)};
+
     /** The province whose middle is nearest. The caller wanders the spot a little first, so borders aren't straight. */
     static Province at(double x, double z) {
         Province best = ALL[0];
         double least = Double.MAX_VALUE;
-        for (var p : ALL) {
+        for (var ring : new Province[][]{ALL, MARCHES}) for (var p : ring) {
             double d = Mth.square(p.x - x) + Mth.square(p.z - z);
             if (d < least) {
                 least = d;

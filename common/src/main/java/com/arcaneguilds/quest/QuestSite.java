@@ -22,15 +22,16 @@ import java.util.TreeMap;
  * The quest world's data ({@link QuestWorld}): the landmarks built by {@code tools/art/quest_world/make_sites.py} and
  * the two layouts that say where everything stands. All of it is plain data, so it is checked without a running game.
  */
-final class QuestSite {
+public final class QuestSite {
     private QuestSite() {}
 
     /** The spots in the Spirit World and Edolas. */
     static final List<String> REALM_SPOTS = List.of("spirit_gate_plaza", "spirit_king_hall", "spirit_world_training_ground",
             QuestPlaces.NPC + "spirit_world_herald", "edolas_royal_city", "edolas_forest_hideout");
 
-    /** A landmark's entry in {@code quest_world/sites.json}. Offsets are from its middle, y 0 being the sea's surface. */
-    record Site(String name, String title, int[] size, int[] origin, Map<String, int[]> places, Map<String, int[]> people) {
+    /** A landmark's entry in {@code quest_world/sites.json}. Offsets are from its middle, y 0 being the sea's surface.
+     * {@code revision}: goes up when it was built anew, so the next setup replaces the one that stands. */
+    record Site(String name, String title, int[] size, int[] origin, Map<String, int[]> places, Map<String, int[]> people, int revision) {
         /** Low and high corner, both included: x, y, z, x, y, z. */
         int[] box() {
             return new int[]{origin[0], origin[1], origin[2],
@@ -49,7 +50,7 @@ final class QuestSite {
     record Layout(List<int[]> lodestones, Map<String, int[]> sites, Map<String, int[]> places, Map<String, int[]> people) {}
 
     /** The blocks: index 0 leaves the world alone. Ordered y, z, x like the file. */
-    record Blocks(int[] size, int[] origin, List<String> palette, byte[] cells) {
+    public record Blocks(int[] size, int[] origin, List<String> palette, byte[] cells) {
         int at(int i) {
             return cells[i] & 255;
         }
@@ -60,7 +61,8 @@ final class QuestSite {
         json.entrySet().forEach(e -> {
             var o = e.getValue().getAsJsonObject();
             out.put(e.getKey(), new Site(e.getKey(), o.get("title").getAsString(), ints(o.getAsJsonArray("size")),
-                    ints(o.getAsJsonArray("origin")), spots(o, "places"), spots(o, "people")));
+                    ints(o.getAsJsonArray("origin")), spots(o, "places"), spots(o, "people"),
+                    o.has("revision") ? o.get("revision").getAsInt() : 0));
         });
         return out;
     }
@@ -83,7 +85,7 @@ final class QuestSite {
         return out;
     }
 
-    static Blocks blocks(InputStream in) throws IOException {
+    public static Blocks blocks(InputStream in) throws IOException {
         var tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
         var palette = tag.getList("palette", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
         var out = new Blocks(list(tag, "size"), list(tag, "origin"), palette, tag.getByteArray("blocks"));

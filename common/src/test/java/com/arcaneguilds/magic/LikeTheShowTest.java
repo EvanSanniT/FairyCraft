@@ -38,6 +38,41 @@ class LikeTheShowTest {
         }
     }
 
+    /** Evan (Dec 25): so does every magic item of the other schools, in the hand or worn, with a menu picture of its own. */
+    @Test
+    void everyMagicItemHasAModelAndAPicture() throws IOException {
+        int n = 0;
+        try (var schools = Files.list(RES.resolve("data/arcaneguilds/magic/schools"))) {
+            for (var file : schools.toList()) {
+                var def = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                if (!def.has("arsenal")) continue;
+                for (var e : def.getAsJsonArray("arsenal")) {
+                    var item = e.getAsJsonObject();
+                    if (!item.has("kind") || !item.get("kind").getAsString().equals("magic_item")) continue;
+                    String name = item.get("id").getAsString().replace("arcaneguilds:", "");
+                    model("held", name);
+                    assertTrue(Files.exists(RES.resolve("assets/arcaneguilds/textures/gui/items/" + name + ".png")), name);
+                    n++;
+                }
+            }
+        }
+        assertTrue(n >= 135, "items: " + n);
+    }
+
+    /** Evan (Dec 25): every Holder item looks like itself in the hand; Requip armours bring their own weapon. */
+    @Test
+    void everyHolderItemHasAHandModel() throws IOException {
+        int n = 0;
+        for (String school : new String[] {"guns_magic", "card_magic", "celestial_spirit", "gravity_sword", "seith_magic", "edolas_staves"}) {
+            var def = JsonParser.parseString(Files.readString(RES.resolve("data/arcaneguilds/magic/schools/" + school + ".json"))).getAsJsonObject();
+            for (var item : def.getAsJsonArray("arsenal")) {
+                model("held", item.getAsJsonObject().get("id").getAsString().replace("arcaneguilds:", ""));
+                n++;
+            }
+        }
+        assertTrue(n >= 97, "items: " + n);
+    }
+
     @Test
     void everyCastingBodyExists() throws IOException {
         String code = Files.readString(CLIENT.resolve("CastWorn.java"));

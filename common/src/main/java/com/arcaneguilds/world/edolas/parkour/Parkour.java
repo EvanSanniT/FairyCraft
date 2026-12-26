@@ -63,6 +63,8 @@ public final class Parkour {
 
     static final class Run {
         final long start;
+        /** The start pad, where leaving takes you back to. */
+        final BlockPos startPad;
         long begun, lastStartTouch;
         int stage, falls;
         BlockPos checkpoint;
@@ -71,6 +73,7 @@ public final class Parkour {
 
         Run(long now, BlockPos pad, float yaw, ResourceKey<Level> dimension) {
             this.start = now;
+            this.startPad = pad;
             this.begun = now;
             this.lastStartTouch = now;
             this.checkpoint = pad;
@@ -133,7 +136,7 @@ public final class Parkour {
                     if (TravelModes.activeMode(p) != null) TravelModes.end(p, false);
                     int stages = ParkourData.get(p.server).stages;
                     p.sendSystemMessage(Component.literal(TITLE + ": run started. " + stages + " stages, checkpoints in order. "
-                            + "Fall and you're back at the last one. /parkour quit to stop.").withStyle(ChatFormatting.AQUA));
+                            + "Fall and you're back at the last one. /parkour leave to stop.").withStyle(ChatFormatting.AQUA));
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
                 }
             }
@@ -214,6 +217,39 @@ public final class Parkour {
     public static void cancel(ServerPlayer p, String why) {
         if (runs.remove(p.getUUID()) != null && why != null)
             p.sendSystemMessage(Component.literal(TITLE + ": " + why).withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * The player leaves their run: it ends with no time, and they stand beside the start pad again (they may be 40
+     * blocks up a course, so stopping where they are would be a fatal fall). False with no run.
+     */
+    public static boolean leave(ServerPlayer p) {
+        Run run = runs.get(p.getUUID());
+        if (run == null) return false;
+        cancel(p, "you left the course. No time recorded.");
+        var level = p.server.getLevel(run.dimension);
+        if (level == null || p.level() != level || !p.isAlive()) return true;
+        if (p.isPassenger()) p.stopRiding();
+        BlockPos to = beside(level, run.startPad);
+        p.teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.hurtMarked = true;
+        p.resetFallDistance();
+        return true;
+    }
+
+    /** The nearest standing room two or three blocks from a pad, off the pad itself so the run doesn't start again. */
+    static BlockPos beside(Level level, BlockPos pad) {
+        for (int r = 2; r <= 3; r++)
+            for (int dy = 0; dy >= -2; dy--)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                        BlockPos at = pad.offset(dx, dy, dz);
+                        if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()
+                                && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) return at;
+                    }
+        return pad;
     }
 
     // ---- each tick ----
@@ -461,19 +497,18 @@ public final class Parkour {
                         })));
     }
 
-    /** Everyone: /parkour quit|top. */
+    /** Everyone: /parkour leave|top ({@code quit} is the old name for leave). */
     public static void playerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("parkour")
-                .then(Commands.literal("quit").executes(c -> {
-                    var p = c.getSource().getPlayerOrException();
-                    if (!running(p)) {
-                        c.getSource().sendFailure(Component.literal("You're not on a run."));
-                        return 0;
-                    }
-                    cancel(p, "run stopped.");
-                    return 1;
-                }))
+                .then(Commands.literal("leave").executes(c -> leaveCommand(c.getSource())))
+                .then(Commands.literal("quit").executes(c -> leaveCommand(c.getSource())))
                 .then(Commands.literal("top").executes(c -> top(c.getSource()))));
+    }
+
+    private static int leaveCommand(CommandSourceStack src) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if (leave(src.getPlayerOrException())) return 1;
+        src.sendFailure(Component.literal("You're not on a run."));
+        return 0;
     }
 
     private static int top(CommandSourceStack src) {

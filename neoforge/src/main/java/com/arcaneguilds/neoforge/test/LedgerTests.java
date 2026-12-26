@@ -1003,11 +1003,12 @@ public class LedgerTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 60)
+    @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 4000)
     public static void aShadowDragonSlayerMeltsIntoTheDarkUntilTheyFight(GameTestHelper h) {
         for (int x = 0; x < 3; x++) for (int y = 1; y < 6; y++) for (int z = 0; z < 3; z++)
             if (x != 1 || z != 1 || y == 1 || y == 5) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
-        h.runAfterDelay(20, () -> { // the room has gone dark
+        h.startSequence().thenIdle(20).thenWaitUntil(() -> // light has its own thread, and tests tick far faster than a real server
+                h.assertTrue(h.getLevel().getMaxLocalRawBrightness(h.absolutePos(new BlockPos(1, 2, 1))) <= 7, "The room goes dark")).thenExecute(() -> {
             var p = mage(h, School.FIRE);
             com.arcaneguilds.magic.LostMagic.switchSchool(PlayerStore.INSTANCE.magic(p), School.SHADOW_DRAGON_SLAYER);
             var invisible = net.minecraft.world.effect.MobEffects.INVISIBILITY;

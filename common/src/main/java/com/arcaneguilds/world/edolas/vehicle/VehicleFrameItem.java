@@ -99,6 +99,8 @@ public class VehicleFrameItem extends Item {
             case LAND -> "Drives on land.";
             case WATER -> "Sails on water.";
             case AIR -> "Flies. Look up or down while driving to climb or dive.";
+            case DEEP -> "Sails and dives. Look down while driving to dive, up to rise. Everyone aboard can breathe.";
+            case GLIDE -> "Very fast on sand, snow and ice, slow elsewhere. Glides over drops.";
         }).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -36,6 +36,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     static final class ExceedPose {
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         String slug = "";
+        com.arcaneguilds.magic.cosmetic.ExceedLook look = com.arcaneguilds.magic.cosmetic.ExceedLook.DEFAULT;
         boolean carry, flying;
         double walkSpeed;
         long frameSeen = -1;
@@ -43,7 +44,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         void draw(FxCanvas canvas, double age, int light) {
             boolean walking = !carry && walkSpeed > 0.025;
             canvas.pose(walking ? root : torso);
-            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, carry, flying, walking, age, light);
+            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, look, carry, flying, walking, age, light);
         }
     }
 
@@ -94,9 +95,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         // The creature's body shows in the inventory too: the mage's own is hidden there as well.
         boolean creature = TakeOverWorn.render(stack, buffers, light, player, model, player.getSkin().texture(), partial);
         if (!creature) creature = CastWorn.render(stack, buffers, light, player, model, partial);
+        if (!creature) HeldItems.render(stack, buffers, light, player, model, partial);
         if (!inWorld) return;
-        var item = creature ? null : GearLook.magicItem(player.getId());
-        if (item != null) item.draw(stack, buffers, light, model);
         if (!creature && !RequipWorn.render(stack, buffers, light, player, model)) {
             ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
             WardrobeWorn.render(stack, buffers, light, player, model);  // Step 4.13: Wardrobe outfits, capes & marks
@@ -151,6 +151,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (display == null) return;
         ExceedPose pose = EXCEED_POSES.computeIfAbsent(player.getId(), ignored -> new ExceedPose());
         pose.slug = display.slug();
+        pose.look = ExceedClient.look(player.getId());
         pose.carry = display.carry();
         pose.flying = WingsClient.flying(player);
         pose.walkSpeed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
@@ -437,6 +438,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (drawnArm != (left ? model.leftArm : model.rightArm)) return;
         CastWorn.firstPersonArm(stack, buffers, light, player, drawnArm, left);
         RequipWorn.renderFirstPersonArm(stack, buffers, light, player, drawnArm, left);
+        HeldItems.firstPersonArm(stack, buffers, light, player, drawnArm, left);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         if (attachment == null || TakeOverWorn.ofForm(attachment.move, attachment.preset) != null) return;
         attachment.left = left;

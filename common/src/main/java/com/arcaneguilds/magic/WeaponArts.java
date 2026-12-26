@@ -362,11 +362,13 @@ public final class WeaponArts {
     /** Dec 24: quick-drawing a gun, card or blade for one of its spells shows it in hand for the cast and briefly after. */
     static void quickDrawEffect(ServerPlayer p, MoveDef move, int ticks) {
         var owner = ItemKits.owner(MagicKits.active(), move);
-        if (owner == null || owner.weapon() == null || MagicKits.armour().requip().containsKey(owner.id())) return;
+        if (owner == null || owner.weapon() == null && !HolderItems.linked(MagicKits.active(), Casting.state(p))
+                || MagicKits.armour().requip().containsKey(owner.id())) return;
         if (owner.id().equals(Casting.drawnItem(p))) return;
         var at = p.position();
         var tag = packet(p, owner, "weapon_draw", at, at, "none");
         tag.putInt("ticks", Math.max(1, ticks));
+        tag.putString("item", owner.id());
         send(p, tag, at, at);
     }
 
@@ -388,7 +390,7 @@ public final class WeaponArts {
         tag.putString("phase", phase);
         tag.putInt("owner", p.getId());
         if (entry != null) {
-            tag.putString("kind", entry.weapon().kind().id());
+            if (entry.weapon() != null) tag.putString("kind", entry.weapon().kind().id());
             tag.putInt("tint", entry.rarity().color);
         }
         tag.putString("element", element);

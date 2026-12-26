@@ -1,0 +1,119 @@
+{
+  "title": "The Caravan That Never Came",
+  "kind": "side",
+  "order": 29,
+  "rating": 30,
+  "summary": "A silk caravan left Crocus three days ago and hasn't reached Acalypha. The trader wants to know who has it.",
+  "quests": [
+    {
+      "id": "missing_silk",
+      "title": "Missing Silk",
+      "giver": "acalypha_trader",
+      "turn_in": "acalypha_porter",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the station porter if the silk came by train.",
+      "start": "Three carts of silk, and not one thread of it here! Ask the porter at the station. That one sees everything that comes in.",
+      "done": "Silk? No. But crates marked with a black goose went out last night, without a ticket.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "acalypha_porter",
+          "text": "Ask the Station Porter about the silk"
+        }
+      ],
+      "rewards": {
+        "jewel": 20500
+      }
+    },
+    {
+      "id": "black_goose",
+      "title": "The Black Goose Gang",
+      "giver": "acalypha_porter",
+      "turn_in": "acalypha_porter",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Beat the smugglers who move crates by night.",
+      "start": "They sleep in the hills by day. Wake them up for me.",
+      "done": "They dropped this ticket: Crocus, one way. Somebody there buys what they steal.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:pillager",
+          "name": "Black Goose Smuggler",
+          "role": "minion",
+          "count": 6
+        }
+      ],
+      "rewards": {
+        "jewel": 25000
+      },
+      "requires": [
+        "missing_silk"
+      ]
+    },
+    {
+      "id": "buyer_in_crocus",
+      "title": "The Buyer in Crocus",
+      "giver": "acalypha_porter",
+      "turn_in": "acalypha_trader",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Take the train to Crocus and look for the buyer, then tell the trader.",
+      "start": "The train to Crocus leaves from right here. Have a look round the square there, then tell the trader what you saw.",
+      "done": "A masked ball in the capital, all in MY silk? The nerve! At least now we know where the gang's boss will be.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "crocus_square",
+          "text": "Ride to Crocus and look round the square"
+        },
+        {
+          "type": "talk",
+          "target": "acalypha_trader",
+          "text": "Tell the Caravan Trader"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      },
+      "requires": [
+        "black_goose"
+      ]
+    },
+    {
+      "id": "goose_boss",
+      "title": "Cooking the Goose",
+      "giver": "acalypha_trader",
+      "turn_in": "acalypha_trader",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Beat the boss of the Black Goose Gang.",
+      "start": "The boss is coming to collect. Let's be there first. Well, you be there first. I'll be behind you. Far behind you.",
+      "done": "My silk! You shall have the first scarf I cut from it, and a discount for life. A small one.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Black Goose Boss",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.3,
+          "tint": "2A2A38"
+        }
+      ],
+      "rewards": {
+        "jewel": 34500,
+        "cache": "uncommon",
+        "item_satchel": "uncommon"
+      },
+      "requires": [
+        "buyer_in_crocus"
+      ]
+    }
+  ]
+}
