@@ -1333,6 +1333,28 @@ public final class PlayerMenuScreen extends Screen {
             }
         }
         var exceed = com.arcaneguilds.magic.Exceeds.forSchool(school.id);
+        // Playtest 0.9.7: "Lightning doesn't have a movement form", "we can't get into Meteor". It has a line here now,
+        // with a lock until it opens.
+        var travel = exceed != null ? null : com.arcaneguilds.magic.TravelModes.modeFor(school.id);
+        if (travel != null) {
+            boolean open = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
+            String key = ClientEvents.glyph(ClientEvents.TRAVEL);
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Movement form · " + key + (travel.kind().held()
+                        ? " starts it, " + key + " again stops" : " uses it"), room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            if (cy + 10 > viewTop && cy < viewBottom) {
+                String req = open ? "Ready" : "Prestige " + MageRank.prestigeRoman(com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE);
+                int chipW = font.width(req) + 6;
+                g.fill(left, cy - 1, left + room, cy + 10, open ? 0x40dcbd84 : 0x26000000);
+                lockIcon(g, left + 1, cy, open);
+                g.drawString(font, MenuLayout.fit(travel.title(), room - chipW - 14, font::width), left + 10, cy + 1,
+                        open ? INK : MUTED, false);
+                g.fill(left + room - chipW, cy - 1, left + room, cy + 10, open ? accent : 0xffb8a07a);
+                g.drawString(font, req, left + room - chipW + 3, cy + 1, open ? 0xfffff3d6 : INK, false);
+            }
+            cy += 14;
+        }
         if (exceed != null) {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
             boolean hidden = state().getBoolean("exceed_hidden");

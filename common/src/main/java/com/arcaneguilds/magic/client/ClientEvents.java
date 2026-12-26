@@ -471,11 +471,12 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                boolean needsItem = !holdsItem(mc.player, slots[i], s.getString("item"));
+                // Empty hands: the cast key draws this item first, so its spells show as ready.
+                boolean needsItem = !s.getBoolean("hands_empty") && !holdsItem(mc.player, slots[i], s.getString("item"));
                 boolean canForm = formOk && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
                 reasons[i] = HudMath.blockReason(cds[i], s.getFloat("mana"), costs[i], canForm, !needsItem);
                 usable[i] = s.getFloat("mana") >= costs[i] && canForm && !needsItem;
-                if (i == selected)
+                if (i == selected && !s.getBoolean("hands_empty"))
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
@@ -496,6 +497,10 @@ public final class ClientEvents {
             if (!exceedCarrying && line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
+            else if (!exceedCarrying && line.length() > 0 && s.getBoolean("travel_locked") && s.getString("in_form").isEmpty())
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" at Prestige ")
+                        .append(com.arcaneguilds.magic.progress.MageRank.prestigeRoman(
+                                com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE));
             // Holder items: empty hands cast nothing, so the bar says how to get a gun in hand.
             var kit = MagicKits.active().schools().get(school.id);
             if (line.length() == 0 && kit != null && kit.itemsOnly() && s.getString("in_form").isEmpty())

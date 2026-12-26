@@ -72,8 +72,11 @@ final class SpiritFx {
         stack.scale((float) -size * grow, (float) -size * (1.3f - .3f * grow), (float) size * grow);
         stack.translate(0, -1.501, 0);
         if (shelter) model.turn("pendulum", 0, 0, .3 * Math.sin(age * .2));
-        draw(model, stack, light, hurt ? 0xFFFF8A80 : 0xFFFFFFFF, alpha, attack > 0);
+        draw(model, stack, light, hurt ? 0xFFFF8A80 : 0xFFFFFFFF, alpha * veil, attack > 0);
     }
+
+    /** 1 = solid; less lets the player see through a spirit of their own that stands before their eyes. */
+    static float veil = 1;
 
     /** Draws an already posed model and remembers its buffer for {@link #flush}. */
     static void draw(VoxelModel model, PoseStack stack, int light, int rgb, float alpha, boolean striking) {

@@ -475,6 +475,17 @@ final class AutoBench {
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_MENUS"))) return;       // no spells: straight to the Ledger and menus
+        if ("1".equals(System.getenv("FC_BENCH_TRAVEL"))) {     // the movement forms alone
+            for (int page = 0; page < 3; page++) {
+                int p = page;
+                jobs.add(new Job("travel-" + p, "travel", () -> {
+                    LookScenes.removeTravelers();
+                    LookScenes.travelPage = p;
+                    LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-" + p));
+                }));
+            }
+            return;
+        }
         if (System.getenv("FC_BENCH_HELD") != null) {
             heldJobs(root, System.getenv("FC_BENCH_HELD"));
             return;

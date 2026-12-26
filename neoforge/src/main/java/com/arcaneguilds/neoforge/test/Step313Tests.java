@@ -66,10 +66,18 @@ public class Step313Tests {
         Casting.input(p, "travel");
         h.assertTrue(p.position().distanceTo(start) > 4.0, "Lightning Travel dashed forward");
         h.assertTrue(Math.abs(d.mana() - 86f) < 0.1f, "Lightning Travel spent 14 Mana: " + d.mana());
-        h.runAfterDelay(45, () -> {
+        // Dec 26: the bolt is only the start; the mage stays lightning until the key is pressed again.
+        h.assertTrue(TravelModes.isActive(p, TravelModes.Kind.BOLT), "Lightning Travel stays on after its bolt");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(TravelModes.isActive(p, TravelModes.Kind.BOLT) && d.mana() < 86f, "It holds, for Mana");
+            Casting.input(p, "travel");
+            h.assertTrue(TravelModes.activeMode(p) == null, "The key again ends it");
+        });
+        h.runAfterDelay(65, () -> {
             Vec3 mid = p.position();
             Casting.input(p, "travel");
-            h.assertTrue(p.position().distanceTo(mid) < 1e-5, "Still on 2.5 s cooldown at tick 45");
+            h.assertTrue(p.position().distanceTo(mid) < 1e-5 && TravelModes.activeMode(p) == null,
+                    "Still on 2.5 s cooldown 45 ticks after it ended");
             h.assertTrue(p.getHealth() >= hp, "Caster unhurt");
             Casting.clear(p);
             h.succeed();
