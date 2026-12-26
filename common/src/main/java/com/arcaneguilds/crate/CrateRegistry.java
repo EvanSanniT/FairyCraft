@@ -49,7 +49,11 @@ public final class CrateRegistry {
         }
     }
 
-    public static void init() {
+    /** Loads this class, which adds the crates to {@link ModRegistry}'s blocks and items. */
+    public static void init() {}
+
+    /** Once the blocks are registered: Fabric makes everything at once, and the block entity needs its blocks. */
+    public static void registerLast() {
         BLOCK_ENTITIES.register();
     }
 }

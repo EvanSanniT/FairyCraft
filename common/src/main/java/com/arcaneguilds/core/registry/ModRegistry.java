@@ -476,10 +476,11 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
         com.arcaneguilds.world.edolas.boss.BossRegistry.init();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
-        com.arcaneguilds.crate.CrateRegistry.init();
+        com.arcaneguilds.crate.CrateRegistry.init();  // before BLOCKS and ITEMS register: it adds to them
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
+        com.arcaneguilds.crate.CrateRegistry.registerLast();
         STRUCTURES.register();
         STRUCTURE_PIECES.register();
         STRUCTURE_PLACEMENTS.register();
