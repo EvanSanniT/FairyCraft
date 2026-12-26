@@ -95,12 +95,14 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.SilverGarden::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.GateRitual::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.auction.AuctionHouse::quit);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.SlowBuild::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.quest.WildMobs::tick);
         // the Sky Bank: no hostile mobs spawn on its island
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, level, x, y, z, type, spawner) ->
-                com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)
+                type != net.minecraft.world.entity.MobSpawnType.COMMAND && type != net.minecraft.world.entity.MobSpawnType.SPAWN_EGG
+                        && com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)
                         ? EventResult.interruptFalse() : EventResult.pass());
         // its tellers open Jewel Economy's bank; without that mod they say why nothing opens
         dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) ->

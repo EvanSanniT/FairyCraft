@@ -204,8 +204,8 @@ public final class SpiritCompanions {
     /** What the spirit itself does: its key's moves, without the ones only the mage casts ({@code mages_own}), in id order. */
     public static List<MoveDef> moves(String key) {
         var out = new ArrayList<MoveDef>();
-        for (var m : MagicKits.active().moves().values())
-            if (key.equals(m.form()) && !m.behavior().flag("mages_own", false)) out.add(m);
+        for (var m : MagicKits.active().movesOfForm(key))
+            if (!m.behavior().flag("mages_own", false)) out.add(m);
         out.sort(java.util.Comparator.comparing(MoveDef::id));
         return out;
     }

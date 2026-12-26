@@ -274,7 +274,11 @@ public final class Bosses {
     // ---- staff ----
 
     private static Boss arg(CommandContext<CommandSourceStack> c) {
-        return Boss.byId(StringArgumentType.getString(c, "boss"));
+        String id = StringArgumentType.getString(c, "boss");
+        Boss b = Boss.byId(id);
+        if (b == null) c.getSource().sendFailure(Component.literal("There is no boss called " + id + ". Pick one of: "
+                + String.join(", ", Arrays.stream(Boss.values()).map(x -> x.id).toList()) + "."));
+        return b;
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {

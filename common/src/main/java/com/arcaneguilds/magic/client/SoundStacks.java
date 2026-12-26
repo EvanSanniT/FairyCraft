@@ -37,7 +37,7 @@ final class SoundStacks {
     static final List<Layer> FIZZLE = parse("block.fire.extinguish@1.8*.3+block.redstone_torch.burnout@1.2*.4");
     static final List<Layer> BREAKFREE = parse("block.glass.break@1.4*.75+entity.breeze.wind_burst@1.4*.7");
     static final List<Layer> BREAKFREE_CRACK = parse("block.amethyst_cluster.hit@1.5*.6+block.glass.step@1.7*.45");
-    static final List<Layer> RANK_UP = parse("ui.toast.challenge_complete@1.2*.75+block.amethyst_cluster.chime@1.4*.8+block.anvil.place@1.8*.3");
+    static final List<Layer> RANK_UP = parse("ui.toast.challenge_complete@1.2*.75+block.amethyst_block.chime@1.4*.8+block.anvil.place@1.8*.3");
 
     private static void alias(String key, String source) {
         var beats = STACKS.get(source);
@@ -207,7 +207,7 @@ final class SoundStacks {
         stack("arcaneguilds:maguilty_sodom", "block.amethyst_block.chime@1.5*.5",
                 "item.trident.throw@1.4*.75+entity.player.attack.sweep@1.4*.5",
                 "entity.player.attack.crit@1.2*.6+block.glass.break@1.7*.35", "", "");
-        stack("arcaneguilds:maguilty_rays", "block.amethyst_cluster.resonate@1.5*.55",
+        stack("arcaneguilds:maguilty_rays", "block.amethyst_block.resonate@1.5*.55",
                 "item.trident.throw@1.6*.6+item.trident.throw@1.8*.5~4+item.trident.throw@1.5*.5~8",
                 "entity.arrow.hit@1.5*.6+block.amethyst_block.hit@1.6*.4", "", "item.trident.throw@0.6");
         // Step 2.15: the full-form and item spells got their own looks (own preset ids); until they get

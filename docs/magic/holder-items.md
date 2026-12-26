@@ -41,3 +41,14 @@ Evan (Dec 25 2026) asked how the items look when held. Each of the 97 guns, card
 - Strength: the numbers of the school in `balance.json`, checked by the balance table. It plays each item on its own and never swaps mid-fight.
 - `HolderItemsTest` holds the rules, and the player text is in the Guidebook page "Magic that lives on items".
 - Pictures on the shelf: `tools/art/item_icons.py` draws one for every card, gun, key, sword, doll and staff (`ItemPictures`); Requip armours use `tools/art/voxel/build.py`.
+
+## Keeping it cheap for the server (0.9.8)
+
+In 0.9.7 the server froze and shut itself down: each time a mage's Mana came back, it worked out every spell of every
+item they own again, by looking through all 1,877 spells for each pair. A Celestial mage with all 42 keys took 30 s.
+
+- `KitCatalog.movesOfForm` finds the spells of an item, key or form directly. Don't walk `catalog.moves()` per item.
+- `ModNetwork.kitTag` keeps what the K menu shows about spells, forms and items, and works it out again only when the
+  mage's magic, level, loadouts or items change. Anything that changes by itself (Mana, cooldowns, shops) stays out of it.
+- `ModNetwork.syncMana` sends only the Mana bar. Use it for anything that happens every second or more often.
+- `MagicSyncCostTest` and `SyncCostTests` fail when a mage who owns everything gets slow again.
