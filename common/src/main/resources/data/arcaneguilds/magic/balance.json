@@ -133,7 +133,7 @@
       "arcaneguilds:demon": 1.12,
       "arcaneguilds:earth": 0.78,
       "arcaneguilds:edolas_staves": 1.205,
-      "arcaneguilds:fire": 1.028,
+      "arcaneguilds:fire": 1.02,
       "arcaneguilds:fire_dragon_slayer": 1.001,
       "arcaneguilds:fire_god_slayer": 0.971,
       "arcaneguilds:gravity_sword": 1.19,
@@ -173,7 +173,7 @@
       "arcaneguilds:demon": 1.205,
       "arcaneguilds:earth": 0.807,
       "arcaneguilds:edolas_staves": 1.19,
-      "arcaneguilds:fire": 1.075,
+      "arcaneguilds:fire": 1.07,
       "arcaneguilds:fire_dragon_slayer": 1.07,
       "arcaneguilds:fire_god_slayer": 1.071,
       "arcaneguilds:gravity_sword": 1.232,
@@ -236,7 +236,7 @@
         "arcaneguilds:fire_god_slayer": 1.2
       },
       "arcaneguilds:fire_god_slayer": {
-        "arcaneguilds:fire": 1.07
+        "arcaneguilds:fire": 1.09
       },
       "arcaneguilds:lightning_dragon_slayer": {
         "arcaneguilds:lightning": 1.06,
@@ -344,7 +344,7 @@
       },
       "arcaneguilds:water": {
         "arcaneguilds:sensory_link": 1.06,
-        "arcaneguilds:fire": 1.07
+        "arcaneguilds:fire": 1.09
       },
       "arcaneguilds:fire_dragon_slayer": {
         "arcaneguilds:iron_dragon_slayer": 1.107,

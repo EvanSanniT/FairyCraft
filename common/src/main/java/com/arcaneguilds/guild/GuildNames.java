@@ -20,7 +20,8 @@ public final class GuildNames {
     public static String refusal(String name) {
         String plain = plain(name);
         if (RESERVED.contains(plain)) return "That name belongs to the server. Pick another.";
-        boolean bad = ANYWHERE.stream().anyMatch(plain::contains);
+        // The English town every name filter trips over.
+        boolean bad = ANYWHERE.stream().anyMatch(plain.replace("scunthorpe", "")::contains);
         for (String word : name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").split("_")) bad |= WORDS.contains(plain(word));
         return bad || WORDS.contains(plain) ? "Pick another name. Everybody on the server will see it." : null;
     }

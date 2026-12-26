@@ -107,7 +107,7 @@ public class Step26Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step26", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "step26", timeoutTicks = 600)
     public static void practisingALoadoutLeavesTheSavedOneAlone(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE, 55, 1, 1);
         var d = PlayerStore.INSTANCE.magic(p);

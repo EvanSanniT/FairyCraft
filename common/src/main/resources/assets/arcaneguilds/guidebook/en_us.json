@@ -516,7 +516,7 @@
           "title": "Things that come and go",
           "lines": [
             "- Weekly bounty: one hunt for the whole server, new every Monday. It pays 30,000 to 50,000 Jewels and a Rare armour cache, or vehicle blueprints the first time.",
-            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild. Hit its foes to share the reward.",
+            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild. Hit its foes to share the reward, and stay with it: an event ends unpaid when everybody leaves. A busy server gets more of them at once.",
             "- Seasons: each lasts four weeks. Quests and events give Season Marks, and five tiers pay out.",
             "- Weekly themes make one kind of quest pay more."
           ],
@@ -681,8 +681,8 @@
         {
           "title": "Join or found one",
           "lines": [
-            "- Join: `/guild list` shows them all. Ask a leader for an invite, then type `/join <name>`.",
-            "- Found: `/create <name>` is free, `/create dark <name>` founds a dark guild. The name is 3 to 16 letters or numbers with no spaces. Add people with `/invite <player>`.",
+            "- Join: `/guild list` shows them all. Ask a Guild Master for an invite, then type `/join <name>` within 5 minutes.",
+            "- Found: `/create <name>` is free, `/create dark <name>` founds a dark guild. The name is 3 to 16 letters or numbers with no spaces, and no rude words or names from the staff. Add people with `/invite <player>`. After founding one you wait a day before you can found another.",
             "- You are on one side only: a guild, a dark guild or the Magic Council (`/join`). `/leave` first to change sides.",
             "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
           ],
@@ -966,7 +966,7 @@
           "title": "Duels",
           "lines": [
             "`/duel <player>` challenges someone near you. Add a number to play for Jewels: you both put it in and the winner takes it all.",
-            "`/duel fair <player>` evens out level, Prestige and armour, so only your magic and your skill count. Use this one against a stronger player."
+            "`/duel fair <player>` evens out level, Prestige and armour, so only your magic and your skill count. Use this one against a stronger player. Neither kind starts while you are in a fight or while the Rune Knights are after you."
           ],
           "commands": [
             {"label": "My duels", "command": "/duel stats"}
@@ -1061,7 +1061,7 @@
           "title": "Stars and Rune Knights",
           "lines": [
             "A big enough bounty gives you stars, and then Rune Knights come for you in the wild. More stars mean more and stronger Knights.",
-            "- They wait outside your guild's land and follow you when you warp, but never into the city, a quest, a duel or a train.",
+            "- They wait outside your guild's land and follow you when you warp, but never into the city, a quest, a duel or a train. A car or a boat doesn't stop them.",
             "- Only you, your party and your guild can fight them.",
             "How a bounty goes away:",
             "- Lose to the Knights and you pay {fact:knight_fine}% of it.",
