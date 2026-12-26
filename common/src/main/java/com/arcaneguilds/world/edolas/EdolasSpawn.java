@@ -54,15 +54,15 @@ public final class EdolasSpawn {
             return to == To.HOME ? "Return" : to == To.RIDE ? "Ride" : "Warp";
         }
 
+        /** Said on arrival, or null where the arrival already says it in chat. */
         String there() {
             return switch (to) {
                 case EDOLAS -> "Welcome to Edolas.";
-                case BANK -> "Welcome to the Sky Bank.";
                 case TRAINING -> "Welcome to the Training Grounds.";
                 case QUESTS -> "Welcome to the Quest Village.";
                 case RIDE -> "You've arrived.";
                 case TOWN -> "Welcome to town.";
-                case HOME -> "You're back at spawn.";
+                case HOME, BANK -> null;
             };
         }
 
@@ -492,7 +492,7 @@ public final class EdolasSpawn {
                 }
                 if (p.level() != from || p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
                     arrived(p);
-                    bar(p, w.there());
+                    if (w.there() != null) bar(p, w.there());
                 }
             } else if ((w.until - time) % 20 == 0) {
                 ready(p, w.to);                              // the land over there is loaded while they wait
