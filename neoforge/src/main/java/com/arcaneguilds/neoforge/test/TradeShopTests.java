@@ -151,4 +151,33 @@ public class TradeShopTests {
         kagura.discard();
         h.succeed();
     }
+
+    /** The character merchants (Fiore Character Traders) are pointed at their shop file by a tag. */
+    @GameTest(template = "empty", batch = "trade_shop_4", timeoutTicks = 100)
+    public static void characterMerchantsSellTheirOwnMagic(GameTestHelper h) {
+        var shops = java.util.Map.of("erza_scarlet", School.SWORD_MAGIC, "lucy_heartfilia", School.CELESTIAL_SPIRIT,
+                "loke", School.CELESTIAL_SPIRIT, "cana_alberona", School.CARD_MAGIC, "alzack_connell", School.GUNS_MAGIC,
+                "bisca_connell", School.GUNS_MAGIC, "bickslow", School.SEITH_MAGIC, "mystogan", School.EDOLAS_STAVES);
+        shops.forEach((name, school) -> {
+            var p = shopper(h, 1_000_000);
+            h.assertTrue(ModNetwork.bindSchool(p, school, PlayerStore.INSTANCE.magic(p).revision), "a mage for " + name);
+            var v = keeper(h, p, name);
+            v.removeTag(WeaponsMarket.HUB_SHOP);
+            v.addTag("jewelshop.arcaneguilds." + name);
+            var menu = open(h, p, v);
+            var owned = PlayerStore.INSTANCE.magic(p).collection().arsenal();
+            int at = place(menu, o -> !o.entry().isEmpty() && !owned.contains(o.entry()));
+            h.assertTrue(at >= 0, name + " has something new for their own mage");
+            var offer = menu.offers().get(at);
+            menu.clickMenuButton(p, at);
+            take(p, ClickType.PICKUP);
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).collection().arsenal().contains(offer.entry())
+                    && Jewels.balance(p) == 1_000_000 - offer.price(), name + " sells " + offer.entry());
+            var other = shopper(h, 0);
+            h.assertTrue(ModNetwork.bindSchool(other, School.FIRE, PlayerStore.INSTANCE.magic(other).revision), "a Fire mage");
+            h.assertTrue(TradeShops.offers(other, v).isEmpty(), name + " has nothing for other magic");
+            v.discard();
+        });
+        h.succeed();
+    }
 }
