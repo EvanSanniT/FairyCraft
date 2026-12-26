@@ -503,6 +503,17 @@ public final class TownLife {
         return DATA.towns.containsKey(town) && !busy() && (raid ? TownAttack.start(server, town) : Festival.start(server, town));
     }
 
+    /** The towns that could hold a festival now: none while something is going on in one. */
+    public static List<String> festivalTowns(MinecraftServer server) {
+        return busy() ? List.of() : DATA.towns.keySet().stream().filter(t -> stand(server, t) != null).toList();
+    }
+
+    /** A festival somebody paid for, in one of those towns. It pays no prizes. */
+    public static boolean buyFestival(MinecraftServer server, String host) {
+        var towns = festivalTowns(server);
+        return !towns.isEmpty() && Festival.start(server, pick(server.overworld().getRandom(), towns), host);
+    }
+
     /** For tests: a town's streets as found round a spot. */
     public static int streetsAt(ServerLevel level, String town, BlockPos middle, int[] box) {
         var found = walk(level, middle, box);

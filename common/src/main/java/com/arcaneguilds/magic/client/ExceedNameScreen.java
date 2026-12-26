@@ -8,25 +8,33 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Where a Dragon Slayer names their Exceed. */
+/** Where a player names their Exceed or their pet. */
 final class ExceedNameScreen extends Screen {
     private static final int W = 220, H = 92;
     private final Screen back;
-    private final String own;
+    private final String own, given;
+    private final java.util.function.Consumer<String> save;
     private EditBox box;
     private int x, y;
 
     ExceedNameScreen(Screen back, String own) {
-        super(Component.literal("Name your Exceed"));
+        this(back, Component.literal("Name your Exceed"), own, ExceedClient.own().name(), name -> ClientPayloads.intent("exceed_look", "name=" + name));
+    }
+
+    /** {@code own}: what it is called without a name. {@code given}: the name it has now, or "". */
+    ExceedNameScreen(Screen back, Component title, String own, String given, java.util.function.Consumer<String> save) {
+        super(title);
         this.back = back;
         this.own = own;
+        this.given = given;
+        this.save = save;
     }
 
     @Override
     protected void init() {
         x = (width - W) / 2;
         y = (height - H) / 2;
-        String before = box == null ? ExceedClient.own().name() : box.getValue();
+        String before = box == null ? given : box.getValue();
         box = new EditBox(font, x + 12, y + 26, W - 24, 18, title);
         box.setMaxLength(ExceedLook.MAX_NAME);
         box.setHint(Component.literal(own));
@@ -40,7 +48,7 @@ final class ExceedNameScreen extends Screen {
     private void save() {
         String name = box.getValue().strip();
         if (!name.isEmpty() && ExceedLook.cleanName(name).isEmpty()) return;
-        ClientPayloads.intent("exceed_look", "name=" + name);
+        save.accept(name);
         onClose();
     }
 

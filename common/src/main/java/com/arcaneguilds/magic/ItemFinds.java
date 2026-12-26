@@ -138,7 +138,10 @@ public final class ItemFinds {
         boolean mini = !boss && mob.getType().is(MINI_BOSSES);
         if (!boss && !mini && !(mob instanceof Enemy)) return null;
         if (!countsAsHunt(killer, mob)) return null;
-        float chance = (boss ? BOSS_CHANCE : mini ? MINI_BOSS_CHANCE : MONSTER_CHANCE) * repeatShare(killer, mob);
+        float share = repeatShare(killer, mob);
+        com.arcaneguilds.crate.Crates.hunted(killer, mob, boss ? com.arcaneguilds.crate.CrateRules.Foe.BOSS
+                : mini ? com.arcaneguilds.crate.CrateRules.Foe.MINI_BOSS : com.arcaneguilds.crate.CrateRules.Foe.MONSTER, share);  // crate key fragments
+        float chance = (boss ? BOSS_CHANCE : mini ? MINI_BOSS_CHANCE : MONSTER_CHANCE) * share;
         if (roll >= chance) return null;
         Rarity rarity = roll(rating(killer), boss ? 1 : 0, killer.getRandom());
         mob.spawnAtLocation(satchel(rarity));
