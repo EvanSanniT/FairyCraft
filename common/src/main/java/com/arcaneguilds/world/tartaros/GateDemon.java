@@ -95,7 +95,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
     private final RaidBlows blows = new RaidBlows();
     /** Share of its health lost lately, for {@link GateBossRules#lasts}. */
     private double recent, paceHealth = 1;
-    private int paceAt;
+    private long paceAt;
     private String trappedKey = "";
     private int[] trappedIds = new int[0];
 
@@ -353,7 +353,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
                     marks.add(new Mark(cx + h[0], cz + h[1], 0, 0));
             }
             case SECTORS -> {
-                lastSectors = lastSectors != 0 ? ~lastSectors & 255 : GateBossRules.sectors(random.nextLong(), casting.count());
+                lastSectors = lastSectors != 0 ? ~lastSectors & 255 : GateBossRules.signatureSectors(random.nextLong(), casting.count());
                 marks.add(new Mark(cx, cz, 0, lastSectors));
             }
             case LINE -> {
@@ -943,9 +943,9 @@ public class GateDemon extends PathfinderMob implements Enemy {
     private float braced(float amount) {
         final double window = 80;
         double now = getHealth() / getMaxHealth();
-        recent = recent * Math.exp((paceAt - tickCount) / window) + Math.max(0, paceHealth - now);
+        recent = recent * Math.exp((paceAt - level().getGameTime()) / window) + Math.max(0, paceHealth - now);
         paceHealth = now;
-        paceAt = tickCount;
+        paceAt = level().getGameTime();
         return (float) (getMaxHealth() * com.arcaneguilds.quest.StoryFights.braced(amount / fullHealth(), recent,
                 window / 20 / GateBossRules.lasts(kind())));
     }

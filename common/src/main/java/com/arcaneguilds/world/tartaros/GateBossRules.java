@@ -33,7 +33,7 @@ public final class GateBossRules {
     public static final int[] COLOURS = {0xFF7A2E, 0x6FD3FF, 0xE9E2D0, 0x7FFFD9, 0xB9B9C9, 0xD2152B, 0xA8E6FF,
             0xE0405E, 0x9AD94F, 0x9B7BFF};
     /** Health for a party of {@link #PARTY}, rising along the climb (ClimbRules.STAGES), the King far ahead. */
-    private static final double[] HEALTH = {28_000, 30_000, 32_000, 34_000, 36_000, 110_000, 38_000, 40_000, 44_000, 50_000};
+    private static final double[] HEALTH = {14_000, 15_000, 16_000, 17_000, 18_000, 55_000, 19_000, 20_000, 22_000, 24_000};
 
     /** The gate a keeper holds (1 to 9), or 0 for the King. */
     public static int gate(int kind) {
@@ -200,7 +200,7 @@ public final class GateBossRules {
             new Signature("the King's judgement", "In close, then away, then find the gap!", List.of(
                     beat("the King's judgement", Shape.RING, 80, GREAT, 5, EVERYWHERE, 0),
                     beat("the second judgement", Shape.CIRCLE, 36, AFTER, 7.5, 0, 0),
-                    beat("the last judgement", Shape.SECTORS, 40, AFTER, 0, 0, 5))),
+                    beat("the last judgement", Shape.SECTORS, 44, AFTER, 0, 0, 4))),
             new Signature("the deep freeze", "Get into the light!", List.of(
                     beat("the deep freeze", Shape.HAVENS, 80, GREAT, 2.2, 0, 2))),
             new Signature("a strangling garden", "Stand between the vines, then step across!", List.of(
@@ -212,7 +212,7 @@ public final class GateBossRules {
             new Signature("the open grave", "In close, then out, then in again!", List.of(
                     beat("the open grave", Shape.RING, 70, GREAT, 3.4, EVERYWHERE, 0),
                     beat("the grave gives", Shape.CIRCLE, 28, AFTER, 4.2, 0, 0),
-                    beat("the grave takes", Shape.RING, 28, AFTER, 3.4, EVERYWHERE, 0))));
+                    beat("the grave takes", Shape.RING, 32, AFTER, 3.4, EVERYWHERE, 0))));
 
     public static Signature signature(int kind) {
         return SIGNATURES.get(kind);
@@ -224,6 +224,11 @@ public final class GateBossRules {
     /** Whether the next attack is the signature: {@code since} Curses since the last, {@code cast} signatures so far. */
     public static boolean signatureDue(int since, int cast, boolean enraged) {
         return since >= (cast == 0 ? FIRST_SIGNATURE : enraged ? SIGNATURE_EVERY_ENRAGED : SIGNATURE_EVERY);
+    }
+
+    /** A signature's sectors: half of them means every other one, so safe ground is never far, even from the Crown's rim. */
+    public static int signatureSectors(long seed, int count) {
+        return count == 4 ? (seed & 1) == 0 ? 0b01010101 : 0b10101010 : sectors(seed, count);
     }
 
     /** Safe circles in a signature: its own count, and one more for every three players past the first. */

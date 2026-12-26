@@ -13,14 +13,15 @@ import java.util.UUID;
  */
 final class RaidBlows {
     private static final int PAUSE = 10;
-    private final Map<UUID, Integer> last = new HashMap<>();
+    private final Map<UUID, Long> last = new HashMap<>();
 
     void open(LivingEntity victim, DamageSource source) {
         if (source.getEntity() == null) return;
         UUID id = source.getEntity().getUUID();
-        Integer at = last.get(id);
-        if (at != null && victim.tickCount - at < PAUSE) return;
-        last.put(id, victim.tickCount);
+        long now = victim.level().getGameTime();
+        Long at = last.get(id);
+        if (at != null && now - at < PAUSE) return;
+        last.put(id, now);
         victim.invulnerableTime = 0;
     }
 }

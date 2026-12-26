@@ -1,35 +1,41 @@
-# Handoff: fix the 0.9.7 bug hunt findings
+# Handoff: Tartaros as a party raid
 
-- **Goal:** fix bugs 1 to 21 found by the 0.9.7 bug hunt (Brad, Dec 26 2026). The live wiki (22) stays as it is, on Brad's word.
+- **Goal:** make Tartaros endgame for four to six mages near their strongest (Brad, Dec 26 2026): tougher demons with great attacks that can be dodged, soldiers during the fights, travel and drops for the whole party, 10 seconds between fights, and a way in for players from Prestige IV. The Cube's look stays as it is.
 - **Last agent:** Claude, Dec 26 2026
-- **Branch:** `server/fix-0.9.7-bug-hunt`, from `main` at `e8b18662`. No pull request yet: Brad says when.
+- **Branch:** `terra/step-2.2-tartaros-raid`, from `main` at `6fefdae4`. No pull request yet: Brad says when.
 
 ## Done
 
-1. `/edolas city build` searches the mainland (it measured the floating islands above it), in the background, and allows 20 blocks of relief.
-2. `server/fetch-mods.ps1` downloads names with brackets.
-3. The auction house, bags and money are saved together when somebody leaves after a change.
-4. **Monster-free areas work on NeoForge.** Architectury 13.0.11 turns a refused spawn into an allowed one there, so zones, towns, the Sky Bank and story battles never kept monsters out. `NeoFairyCraft.refusedSpawn` puts that right; the Quest Village and the Training Grounds are new areas.
-5. Items for a request wait until the owner is alive.
-6. "The Challenge" waits for the Grand Magic Games story; "your foes are outside" is said once a minute at most.
-7. `/guild claims map` shows all protected land and says where free land starts.
-8. Staff commands don't claim Firsts.
-9. The message above the hotbar moves clear of the chat (`ActionBarDodge`, with a small mixin on each loader).
-10. Three sound names that don't exist; `SoundsExistTest` now checks every layer.
-11. to 16. Level-up, world event, menu and rank text; quest names on two lines; `/fc reward` refuses names that don't exist.
-17. Staff commands that failed silently say why.
-18. A guild that ends frees its founding place.
-19. K during a try-out opens the Ledger at that school, with End Try.
-20. Every sound has a subtitle.
-21. The language file has each key once.
+The design and numbers are in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md), "The raid (T1.9)".
 
-## Not changed
+- `GateBossRules`, `GateDemon`: health, Curses, signatures. `Power.scaleIncoming`: Curses are no longer halved, and defences take off three tenths at most.
+- `GuardRules`, `CubeGuard` (new entity `cube_guard`): soldiers, Captains and the ward.
+- `CubeGather`: the party gathers and goes in together. `CubeClimb`: the countdown, rest, falling and coming back.
+- `GateSpoils`: one roll, the same drop for every member, kept for those who are down or away.
+- `TartarosRules.MIN_PRESTIGE`: Prestige IV. Ways in: `/tartaros enter`, the message at Prestige IV, the guidebook, the council's last survivor.
 
-- The bank teller's text belongs to the Jewel Economy mod.
-- Monsters already inside an area don't vanish; new ones just stop coming.
+## Decisions (Claude's, open to change)
+
+- One to four players meet the same demon, so smaller parties are allowed but not catered for.
+- No Curse takes more than nine tenths of a full life in one hit.
+- Members who walk out with `/tartaros leave` share in no drops until they come back.
+- Attack and soldier names are descriptions, not canon move names.
+
+## How to run
+
+- `./gradlew build :neoforge:runGameTestServer`
+- How long the demons last against maxed bots: `./gradlew :neoforge:runFightPlaytestServer -Praid=true`, which writes `neoforge/build/fight-playtest/raid-playtest.md`.
+- In the game: `/tartaros send <you>`, then `/tartaros boss <gate>`, and `special`, `guards` or `curse <n>` after it.
 
 ## Tests
 
-- All 797 GameTests, both loaders' builds, 798 of 800 unit tests; one is skipped, and `AutoBackupTest.aFileThatCantBeReadDoesNotStopTheBackup` needs the right to make symbolic links, which this Windows PC doesn't give.
-- In the game (NeoForge, private worlds): the city was built in 10 s with no freeze; both auction crash cases; a night at the Quest Village (71 monsters in the area before, 0 after); hotbar text at two GUI sizes; the menus; practice; staff rank and Firsts.
-- Not looked at in the game: Fabric, and by ear the three sounds.
+- `CubeRaidTests` (new), `CubeRunTests`, `GateBossTests`, `TartarosTests`; `GateBossRulesTest` proves every signature leaves time to reach safe ground.
+- On this Windows PC, `AutoBackupTest.aFileThatCantBeReadDoesNotStopTheBackup` fails for want of the symlink right, on `main` too. `WikiTest` needs a real `python3` on the PATH (the Microsoft Store stub makes it fail).
+- Balance: `RaidPlaytest`'s bots stand still, never dodge and can't be hurt, so real fights will take longer.
+- Bots at the current health: four players take 148 s for the Bomb Demon, 226 s for the Necromancer and about 640 s for the King; six take 152 s and about 630 s; two take 203 s for the Bomb Demon. Health was halved after the first measurement, when a whole climb came to about 70 minutes; it is now about 40.
+
+## Next
+
+- Look at the fights in a real client: marks, soldiers, the countdown bar.
+- A real party's run, then tune with `/tartaros boss health <percent>`.
+- The pull request, when Brad says so.

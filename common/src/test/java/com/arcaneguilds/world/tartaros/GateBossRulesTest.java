@@ -88,7 +88,7 @@ class GateBossRulesTest {
                 int n = 0;
                 for (var c : sig.beats()) {
                     if (c.shape() == GateBossRules.Shape.SECTORS)
-                        mask = mask != 0 ? ~mask & 255 : GateBossRules.sectors(seed, c.count());
+                        mask = mask != 0 ? ~mask & 255 : GateBossRules.signatureSectors(seed, c.count());
                     if (c.shape() == GateBossRules.Shape.LINE && n > 0) turn += Math.PI / 4;
                     double[][] light = GateBossRules.havenSpots(seed * 31 + n, GateBossRules.signatureHavens(c, 4),
                             GateBossRules.CHAMBER_HAVEN_NEAR, GateBossRules.CHAMBER_HAVEN_FAR);

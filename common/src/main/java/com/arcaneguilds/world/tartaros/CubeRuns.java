@@ -250,7 +250,8 @@ public final class CubeRuns {
                 continue;
             }
             if (r.emptySince < 0) r.emptySince = now;
-            if (CubeRunRules.over(r.emptySince, now)) end(server, r.instance);
+            // a conquered Cube has nothing to come back to: its party can start afresh as soon as they are out
+            if (r.climb.phase == CubeClimb.Phase.DONE || CubeRunRules.over(r.emptySince, now)) end(server, r.instance);
         }
     }
 

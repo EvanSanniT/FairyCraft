@@ -128,6 +128,7 @@ public class CubeRaidTests {
             h.assertTrue(GateSpoils.owed(b) == 1, "the fallen member is owed theirs");
             h.assertTrue(GateBossRules.hasSeal(GateBosses.seals(c), GateBossRules.BOMB), "seals too");
             var back = b.server.getPlayerList().respawn(b, false, Entity.RemovalReason.KILLED);
+            back.connection.player = back;               // the packet handler does this after a real respawn
             h.assertFalse(Tartaros.contains(back), "they wake at home");
             TestWait.until(h, 60, 100, () -> Tartaros.contains(back), () -> {
                 h.assertTrue(Tartaros.instanceOf(back) == k, "the Cube pulls them back to the party");
