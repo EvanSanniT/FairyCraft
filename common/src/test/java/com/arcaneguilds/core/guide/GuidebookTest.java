@@ -85,7 +85,7 @@ class GuidebookTest {
         code.put("guild_max", "" + LandRules.MAX_MEMBERS);
         code.put("land_first", number(LandRules.BASE_PRICE));
         code.put("land_step", number(LandRules.STEP_PRICE));
-        code.put("tartaros_level", "" + TartarosRules.MIN_LEVEL);
+        code.put("tartaros_prestige", com.arcaneguilds.magic.progress.MageRank.prestigeRoman(TartarosRules.MIN_PRESTIGE));
         code.put("auction_listings", "" + AuctionRules.MAX_LISTINGS);
         code.put("crate_fragments", "" + com.arcaneguilds.crate.CrateRules.FRAGMENTS);
         code.put("auction_top", "" + AuctionRules.TOP_LISTINGS);

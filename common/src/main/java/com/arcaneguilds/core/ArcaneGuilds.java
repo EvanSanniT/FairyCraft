@@ -285,6 +285,7 @@ public final class ArcaneGuilds {
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.died(entity);
+                    if (entity instanceof ServerPlayer raider) com.arcaneguilds.world.tartaros.CubeRuns.died(raider);
                     com.arcaneguilds.gem.Wayfarer.died(entity);
                     // E3.2: arrests (before the death drops) and soldiers killed.
                     if (entity instanceof ServerPlayer arrested)

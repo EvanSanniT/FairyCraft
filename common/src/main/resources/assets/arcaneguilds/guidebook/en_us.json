@@ -28,7 +28,7 @@
     "guild_max": 15,
     "land_first": "1,000",
     "land_step": 250,
-    "tartaros_level": 40,
+    "tartaros_prestige": "IV",
     "auction_listings": 10,
     "auction_top": 20,
     "auction_hours": 48,
@@ -988,12 +988,16 @@
         {
           "title": "Tartaros",
           "lines": [
-            "The Cube of the demons. You need mage level {fact:tartaros_level}, or any Prestige. Bring a party.",
-            "- `/tartaros enter` goes to the Cube everyone shares.",
-            "- `/tartaros run` gives your party its own copy and climbs it floor by floor.",
-            "Each gate boss gives you a seal. Collect them to face the Underworld King."
+            "The Cube of the demons: a raid for four to six strong mages. You need Prestige {fact:tartaros_prestige}.",
+            "- Make a `/party`, then `/tartaros enter`. Your friends press **I'm ready**, and you all go in together.",
+            "- Ten fights, floor by floor, with ten seconds between them. The Underworld King waits on the Crown.",
+            "- When a demon calls its great attack, the title says where to stand. Get there before the last bell.",
+            "- Demons call soldiers. While a Captain stands, its demon is warded: bring the Captain down first.",
+            "- If you fall, the Cube pulls you back after 30 seconds, or when the demon is beaten.",
+            "Everyone in the party gets the same drops, straight into their inventory."
           ],
           "commands": [
+            {"label": "Enter the Cube", "command": "/tartaros enter"},
             {"label": "My seals", "command": "/tartaros seals"}
           ]
         }

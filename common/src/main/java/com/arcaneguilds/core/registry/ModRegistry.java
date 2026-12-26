@@ -306,7 +306,14 @@ public final class ModRegistry {
             SEAT_HOLOGRAM = ENTITIES.register("seat_hologram", () -> net.minecraft.world.entity.EntityType.Builder
                     .<com.arcaneguilds.law.SeatHologram>of(com.arcaneguilds.law.SeatHologram::new,
                             net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(01f, 4.4f).noSave().fireImmune().clientTrackingRange(5).updateInterval(20).build("seat_hologram"));
+                    .sized(1f, 4.4f).noSave().fireImmune().clientTrackingRange(5).updateInterval(20).build("seat_hologram"));
+
+    /** The soldiers a gate demon of Tartaros calls to its fight. Never saved. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.world.tartaros.CubeGuard>>
+            CUBE_GUARD = ENTITIES.register("cube_guard", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.world.tartaros.CubeGuard>of(com.arcaneguilds.world.tartaros.CubeGuard::new,
+                            net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).noSave().fireImmune().clientTrackingRange(10).build("cube_guard"));
 
     /** People and things in quest scenes (QuestScenes): suspects, prisoners, clues. Never saved. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.SceneMage>>

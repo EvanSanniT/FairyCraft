@@ -98,6 +98,7 @@ public class QuestNpc extends PathfinderMob {
             else if (person().equals(com.arcaneguilds.law.Council.CLERK)) com.arcaneguilds.law.Council.clerk(sp);
             else if (person().equals(com.arcaneguilds.law.Broker.NPC)) com.arcaneguilds.law.Broker.open(sp);
             else Quests.talk(sp, person());
+            if (person().equals("last_council_survivor")) com.arcaneguilds.world.tartaros.Tartaros.showWay(sp);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }

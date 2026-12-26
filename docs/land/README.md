@@ -77,7 +77,7 @@ Not covered yet:
 `/party` groups of up to 6, apart from guilds, for challenges.
 
 - **No friendly fire:** party mates can't hurt each other outside a duel, and magic treats them as allies.
-- **Cube runs:** a party member who starts a Tartaros Cube run (`/tartaros run`) invites the whole party wherever they are, instead of only the players standing beside them.
+- **Tartaros:** `/tartaros enter` asks the whole party, wherever they are, and takes everyone who is ready in together. The party shares every drop evenly.
 - **Leadership:** if the leader logs out, another online member takes over.
 - **Lifetime:** parties last until the server restarts.
 
@@ -144,4 +144,8 @@ The goal is a staff-run duel event where the crowd can also bet their own Jewels
 
 - **Stock:** a file in `data/<namespace>/jewel_shops/`, the format Jewel Economy uses, picked by the tag `jewelshop.<namespace>.<file>` or by `"keeper": "<name>"` in the file. A shopkeeper with no file sells their own villager trades, with a gold nugget as 100 J, an ingot as 1,000 J and a block as 10,000 J.
 - **Magic items:** `"holder_items": "any"` (Kagura) or a school's id (Yukino: `arcaneguilds:celestial_spirit`) adds the player's own Holder items at `HolderShop`'s prices.
-- **Tests:** `TradeShopTests`. Goods without a price yet are in [shop-prices-draft.md](shop-prices-draft.md).
+- **Character merchants:** 13 of the merchants from Fiore Character Traders have a file, named like their entity. Point all placed ones at it with `/tag @e[type=fiorecast:<name>] add jewelshop.arcaneguilds.<name>`. The tag replaces their old trades.
+  - Own magic, to mages of that magic only: `erza_scarlet`, `lucy_heartfilia`, `loke`, `cana_alberona`, `alzack_connell`, `bisca_connell`, `bickslow`, `mystogan`.
+  - One tavern dish at the draft price (needs Fiore Living): `happy`, `jenny_realight`, `mavis_vermillion`, `panther_lily`, `carla`.
+  - These files have no `keeper` on purpose: Jenny is also a hub shopkeeper, and a name would replace her stock there.
+- **Tests:** `TradeShopTests`, `CharacterShopsTest`. Goods without a price yet are in [shop-prices-draft.md](shop-prices-draft.md).

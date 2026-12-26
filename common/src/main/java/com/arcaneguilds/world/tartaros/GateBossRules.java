@@ -12,7 +12,10 @@ import java.util.List;
  *       guards and can't be clashed (it is not a spell), so the only answer is to be elsewhere.</li>
  *   <li>A Curse takes a share of the target's own maximum health, so it is fair at any level.</li>
  *   <li>Devil Slayers deal {@link #DEVIL_SLAYER_BONUS} times damage to these demons.</li>
- *   <li>Health grows with each extra player in the arena ({@link #health}).</li>
+ *   <li>They are raid bosses: health is set for a party of {@link #PARTY} near their strongest, and grows with each
+ *       player past that ({@link #health}). A smaller party meets the same demon.</li>
+ *   <li>Every few Curses a demon calls its {@link Signature}: a long warning, then nearly a whole life's worth of
+ *       damage to whoever isn't on the safe ground.</li>
  *   <li>Below half health a demon is enraged: shorter warnings, shorter pauses.</li>
  * </ul>
  * Attack names are descriptions, not move names (they are not moves a player can learn).
@@ -29,7 +32,8 @@ public final class GateBossRules {
             "Many-Armed Demon", "Underworld King", "Frost Demon", "Thorn Demon", "Plague Demon", "Necromancer Demon");
     public static final int[] COLOURS = {0xFF7A2E, 0x6FD3FF, 0xE9E2D0, 0x7FFFD9, 0xB9B9C9, 0xD2152B, 0xA8E6FF,
             0xE0405E, 0x9AD94F, 0x9B7BFF};
-    private static final double[] HEALTH = {520, 520, 480, 560, 600, 1100, 560, 580, 560, 640};
+    /** Health for a party of {@link #PARTY}, rising along the climb (ClimbRules.STAGES), the King far ahead. */
+    private static final double[] HEALTH = {14_000, 15_000, 16_000, 17_000, 18_000, 55_000, 19_000, 20_000, 22_000, 24_000};
 
     /** The gate a keeper holds (1 to 9), or 0 for the King. */
     public static int gate(int kind) {
@@ -54,8 +58,11 @@ public final class GateBossRules {
     public static final double DEVIL_SLAYER_BONUS = 1.25;
     /** The most health the game lets a mob have (its attribute's cap is 1024). */
     public static final double HEALTH_CAP = 1000;
-    /** Each extra player in the arena adds this share of base health. */
-    public static final double PARTY_HEALTH = 0.5;
+    /** The party the Cube is built for; each player past it adds {@link #PARTY_HEALTH} of base health. */
+    public static final int PARTY = 4;
+    public static final double PARTY_HEALTH = 0.25;
+    /** Seconds a demon means to last at least: damage faster than that counts for less and less, so nobody melts one. */
+    public static final double KEEPER_LASTS = 35, KING_LASTS = 80;
     public static final double ENRAGE_AT = 0.5, ENRAGED_WINDUP = 0.75, ENRAGED_GAP = 0.7;
     /** Ticks a chamber stays empty after its keeper falls; ticks a fight lasts with nobody in the arena. */
     public static final int RESPAWN_TICKS = 20 * 60 * 5, EMPTY_TICKS = 20 * 20;
@@ -72,7 +79,11 @@ public final class GateBossRules {
     }
 
     public static double health(int kind, int players) {
-        return HEALTH[kind] * (1 + PARTY_HEALTH * Math.max(0, players - 1));
+        return HEALTH[kind] * (1 + PARTY_HEALTH * Math.max(0, players - PARTY));
+    }
+
+    public static double lasts(int kind) {
+        return kind == KING ? KING_LASTS : KEEPER_LASTS;
     }
 
     public static boolean enraged(double health, double max) {
@@ -81,7 +92,6 @@ public final class GateBossRules {
 
     // ---- attacks ----
 
-    /** The shapes a Curse can take on the ground. */
     /** The shapes a Curse can take on the ground. HAVENS is the reverse of the rest: its marks are the only safe
      *  ground, and everything else on the arena is hit (Memento Mori). */
     public enum Shape { CIRCLE, RING, LINE, SECTORS, HAVENS }
@@ -94,38 +104,38 @@ public final class GateBossRules {
     public record Curse(String name, Shape shape, int windup, double share, double a, double b, int count) {}
 
     private static final List<List<Curse>> CURSES = List.of(
-            List.of(new Curse("detonation marks", Shape.CIRCLE, 30, .2, 2.2, 0, 3),
-                    new Curse("a body blast", Shape.CIRCLE, 26, .3, 4.5, 0, 0),
-                    new Curse("a chain of blasts", Shape.LINE, 28, .22, 12, 1.4, 1)),
-            List.of(new Curse("forked lightning", Shape.LINE, 24, .2, 13, 1.1, 3),
-                    new Curse("a storm wall", Shape.RING, 30, .25, 3.5, 7, 0),
-                    new Curse("thunderheads", Shape.CIRCLE, 26, .2, 1.8, 0, 4)),
-            List.of(new Curse("a diving strike", Shape.CIRCLE, 26, .28, 2.8, 0, 1),
-                    new Curse("a blade-feather fan", Shape.SECTORS, 26, .22, 0, 0, 3),
-                    new Curse("a downdraft", Shape.RING, 28, .2, 2, 6.5, 0)),
-            List.of(new Curse("a soul-drinking ring", Shape.RING, 30, .22, 3, 7.5, 0),
-                    new Curse("the maw", Shape.CIRCLE, 28, .3, 3.5, 0, 0),
-                    new Curse("hungering shades", Shape.CIRCLE, 26, .18, 1.8, 0, 2)),
-            List.of(new Curse("sweeping arms", Shape.SECTORS, 26, .24, 0, 0, 3),
-                    new Curse("crossing blades", Shape.LINE, 24, .22, 13, 1.2, 2),
-                    new Curse("grasping arms", Shape.SECTORS, 30, .24, 0, 0, 5)),
-            List.of(new Curse("the King's sentence", Shape.LINE, 26, .22, 26, 1.6, 4),
-                    new Curse("a ring of judgement", Shape.RING, 30, .26, 5, 12, 0),
-                    new Curse("falling curses", Shape.CIRCLE, 28, .2, 2.6, 0, 3),
-                    new Curse("the crushing sky", Shape.SECTORS, 32, .28, 0, 0, 5)),
-            List.of(new Curse("ice lances", Shape.LINE, 26, .2, 13, 1.1, 3),
-                    new Curse("a frozen ring", Shape.RING, 30, .24, 2.5, 7, 0),
-                    new Curse("hailstones", Shape.CIRCLE, 24, .18, 1.7, 0, 4)),
-            List.of(new Curse("bursting thorns", Shape.CIRCLE, 28, .22, 2.4, 0, 3),
-                    new Curse("a briar wall", Shape.RING, 30, .24, 3, 6.5, 0),
-                    new Curse("lashing vines", Shape.SECTORS, 26, .22, 0, 0, 3)),
-            List.of(new Curse("plague clouds", Shape.CIRCLE, 30, .2, 3.2, 0, 2),
-                    new Curse("a blighted pool", Shape.CIRCLE, 32, .26, 4.2, 0, 0),
-                    new Curse("spat bile", Shape.LINE, 24, .2, 12, 1.2, 2)),
-            List.of(new Curse("grasping dead", Shape.CIRCLE, 26, .2, 2, 0, 3),
-                    new Curse("a ring of graves", Shape.RING, 30, .24, 3.5, 7.5, 0),
-                    new Curse("the reaping", Shape.SECTORS, 30, .26, 0, 0, 4),
-                    new Curse("bone spears", Shape.LINE, 24, .2, 13, 1, 4)));
+            List.of(new Curse("detonation marks", Shape.CIRCLE, 30, .30, 2.2, 0, 3),
+                    new Curse("a body blast", Shape.CIRCLE, 26, .45, 4.5, 0, 0),
+                    new Curse("a chain of blasts", Shape.LINE, 28, .33, 12, 1.4, 1)),
+            List.of(new Curse("forked lightning", Shape.LINE, 24, .30, 13, 1.1, 3),
+                    new Curse("a storm wall", Shape.RING, 30, .38, 3.5, 7, 0),
+                    new Curse("thunderheads", Shape.CIRCLE, 26, .30, 1.8, 0, 4)),
+            List.of(new Curse("a diving strike", Shape.CIRCLE, 26, .42, 2.8, 0, 1),
+                    new Curse("a blade-feather fan", Shape.SECTORS, 26, .33, 0, 0, 3),
+                    new Curse("a downdraft", Shape.RING, 28, .30, 2, 6.5, 0)),
+            List.of(new Curse("a soul-drinking ring", Shape.RING, 30, .33, 3, 7.5, 0),
+                    new Curse("the maw", Shape.CIRCLE, 28, .45, 3.5, 0, 0),
+                    new Curse("hungering shades", Shape.CIRCLE, 26, .27, 1.8, 0, 2)),
+            List.of(new Curse("sweeping arms", Shape.SECTORS, 26, .36, 0, 0, 3),
+                    new Curse("crossing blades", Shape.LINE, 24, .33, 13, 1.2, 2),
+                    new Curse("grasping arms", Shape.SECTORS, 30, .36, 0, 0, 5)),
+            List.of(new Curse("the King's sentence", Shape.LINE, 26, .33, 26, 1.6, 4),
+                    new Curse("a ring of judgement", Shape.RING, 30, .39, 5, 12, 0),
+                    new Curse("falling curses", Shape.CIRCLE, 28, .30, 2.6, 0, 3),
+                    new Curse("the crushing sky", Shape.SECTORS, 32, .42, 0, 0, 5)),
+            List.of(new Curse("ice lances", Shape.LINE, 26, .30, 13, 1.1, 3),
+                    new Curse("a frozen ring", Shape.RING, 30, .36, 2.5, 7, 0),
+                    new Curse("hailstones", Shape.CIRCLE, 24, .27, 1.7, 0, 4)),
+            List.of(new Curse("bursting thorns", Shape.CIRCLE, 28, .33, 2.4, 0, 3),
+                    new Curse("a briar wall", Shape.RING, 30, .36, 3, 6.5, 0),
+                    new Curse("lashing vines", Shape.SECTORS, 26, .33, 0, 0, 3)),
+            List.of(new Curse("plague clouds", Shape.CIRCLE, 30, .30, 3.2, 0, 2),
+                    new Curse("a blighted pool", Shape.CIRCLE, 32, .39, 4.2, 0, 0),
+                    new Curse("spat bile", Shape.LINE, 24, .30, 12, 1.2, 2)),
+            List.of(new Curse("grasping dead", Shape.CIRCLE, 26, .30, 2, 0, 3),
+                    new Curse("a ring of graves", Shape.RING, 30, .36, 3.5, 7.5, 0),
+                    new Curse("the reaping", Shape.SECTORS, 30, .39, 0, 0, 4),
+                    new Curse("bone spears", Shape.LINE, 24, .30, 13, 1, 4)));
 
     public static List<Curse> curses(int kind) {
         return CURSES.get(kind);
@@ -142,9 +152,104 @@ public final class GateBossRules {
         return (int) Math.round(c.windup() * (enraged ? ENRAGED_WINDUP : 1));
     }
 
+    /** How many circles a Curse marks: at least one under every player, so in a party nobody can stand still. */
+    public static int circles(Curse c, int players) {
+        return Math.clamp(Math.max(c.count(), players), 1, MOST_CIRCLES);
+    }
+
+    public static final int MOST_CIRCLES = 10;
+
     /** Damage of a Curse to a target with this maximum health. Never below 2 (a heart). */
     public static float damage(Curse c, double targetMaxHealth) {
         return (float) Math.max(2, c.share() * targetMaxHealth);
+    }
+
+    // ---- signature attacks ----
+
+    /** An outer edge that takes in the whole arena. */
+    public static final double EVERYWHERE = 99;
+
+    /**
+     * A demon's great attack: one long warning, then its beats land one after another round the arena's middle. A second
+     * SECTORS beat strikes what the first spared; a second LINE beat is turned by half a corner. {@code hint} tells the
+     * party where to stand.
+     */
+    public record Signature(String name, String hint, List<Curse> beats) {}
+
+    /** What a first beat takes, and what the ones that follow it take. */
+    private static final double GREAT = 1.15, AFTER = .75;
+
+    private static Curse beat(String name, Shape shape, int windup, double share, double a, double b, int count) {
+        return new Curse(name, shape, windup, share, a, b, count);
+    }
+
+    private static final List<Signature> SIGNATURES = List.of(
+            new Signature("the great detonation", "Get into the light!", List.of(
+                    beat("the great detonation", Shape.HAVENS, 80, GREAT, 2.2, 0, 2))),
+            new Signature("the eye of the storm", "Stand close to the demon, then run out!", List.of(
+                    beat("the eye of the storm", Shape.RING, 70, GREAT, 3.4, EVERYWHERE, 0),
+                    beat("the eye closes", Shape.CIRCLE, 28, AFTER, 4.2, 0, 0))),
+            new Signature("the great dive", "Run to the edge, then back to the middle!", List.of(
+                    beat("the great dive", Shape.CIRCLE, 64, GREAT, 5.4, 0, 0),
+                    beat("the backwash", Shape.RING, 30, AFTER, 3.8, EVERYWHERE, 0))),
+            new Signature("a feast of souls", "Find the gap in the red!", List.of(
+                    beat("a feast of souls", Shape.SECTORS, 70, GREAT, 0, 0, 6))),
+            new Signature("a hundred arms", "Find a gap, then cross into the ground just struck!", List.of(
+                    beat("a hundred arms", Shape.SECTORS, 66, GREAT, 0, 0, 4),
+                    beat("a hundred more", Shape.SECTORS, 30, AFTER, 0, 0, 4))),
+            new Signature("the King's judgement", "In close, then away, then find the gap!", List.of(
+                    beat("the King's judgement", Shape.RING, 80, GREAT, 5, EVERYWHERE, 0),
+                    beat("the second judgement", Shape.CIRCLE, 36, AFTER, 7.5, 0, 0),
+                    beat("the last judgement", Shape.SECTORS, 44, AFTER, 0, 0, 4))),
+            new Signature("the deep freeze", "Get into the light!", List.of(
+                    beat("the deep freeze", Shape.HAVENS, 80, GREAT, 2.2, 0, 2))),
+            new Signature("a strangling garden", "Stand between the vines, then step across!", List.of(
+                    beat("a strangling garden", Shape.LINE, 66, GREAT, EVERYWHERE, 1.8, 4),
+                    beat("the garden turns", Shape.LINE, 30, AFTER, EVERYWHERE, 1.8, 4))),
+            new Signature("a black miasma", "Get into the light, then find it again!", List.of(
+                    beat("a black miasma", Shape.HAVENS, 80, GREAT, 2.2, 0, 2),
+                    beat("the miasma turns", Shape.HAVENS, 56, AFTER, 2.2, 0, 2))),
+            new Signature("the open grave", "In close, then out, then in again!", List.of(
+                    beat("the open grave", Shape.RING, 70, GREAT, 3.4, EVERYWHERE, 0),
+                    beat("the grave gives", Shape.CIRCLE, 28, AFTER, 4.2, 0, 0),
+                    beat("the grave takes", Shape.RING, 32, AFTER, 3.4, EVERYWHERE, 0))));
+
+    public static Signature signature(int kind) {
+        return SIGNATURES.get(kind);
+    }
+
+    /** Curses between signatures, and before the first. */
+    public static final int SIGNATURE_EVERY = 5, SIGNATURE_EVERY_ENRAGED = 4, FIRST_SIGNATURE = 3;
+
+    /** Whether the next attack is the signature: {@code since} Curses since the last, {@code cast} signatures so far. */
+    public static boolean signatureDue(int since, int cast, boolean enraged) {
+        return since >= (cast == 0 ? FIRST_SIGNATURE : enraged ? SIGNATURE_EVERY_ENRAGED : SIGNATURE_EVERY);
+    }
+
+    /** A signature's sectors: half of them means every other one, so safe ground is never far, even from the Crown's rim. */
+    public static int signatureSectors(long seed, int count) {
+        return count == 4 ? (seed & 1) == 0 ? 0b01010101 : 0b10101010 : sectors(seed, count);
+    }
+
+    /** Safe circles in a signature: its own count, and one more for every three players past the first. */
+    public static int signatureHavens(Curse c, int players) {
+        return c.count() + Math.max(0, players - 1) / 3;
+    }
+
+    /** A signature's safe circles stand this far from the middle of a chamber or hall arena. */
+    public static final double CHAMBER_HAVEN_NEAR = 3, CHAMBER_HAVEN_FAR = 4.4;
+
+    // ---- what a Curse does to a strong mage (Power.scaleIncoming) ----
+
+    /**
+     * Curses are not halved as other monsters' blows are, and Defense, armour and a tank's calling together take off at
+     * most {@link #CURSE_MITIGATION}, so they hurt a maxed mage as they hurt anyone. One Curse alone never takes more
+     * than {@link #CURSE_MOST} of a full life: a mage in full health always gets a second chance.
+     */
+    public static final double CURSE_MITIGATION = .3, CURSE_MOST = .9;
+
+    public static float curseLands(float raw, float softened, float maxHealth) {
+        return Math.min(Math.max(softened, raw * (float) (1 - CURSE_MITIGATION)), maxHealth * (float) CURSE_MOST);
     }
 
     // ---- T1.6, the finale on the Crown ----
@@ -158,9 +263,9 @@ public final class GateBossRules {
 
     public static final double ALEGRIA_AT = 2 / 3.0, MEMENTO_AT = 1 / 3.0;
     /** Alegria: a circle under each chosen player; whoever is still in it when it lands is trapped. */
-    public static final Curse ALEGRIA = new Curse("Alegria", Shape.CIRCLE, 40, .1, 2.4, 0, 0);
+    public static final Curse ALEGRIA = new Curse("Alegria", Shape.CIRCLE, 40, .15, 2.4, 0, 0);
     /** Memento Mori: {@code count} havens of radius {@code a}; the rest of the Crown takes {@code share}. */
-    public static final Curse MEMENTO_MORI = new Curse("Memento Mori", Shape.HAVENS, 90, .7, 3.2, 0, 3);
+    public static final Curse MEMENTO_MORI = new Curse("Memento Mori", Shape.HAVENS, 90, 1.15, 3.2, 0, 3);
     public static final int SPECIAL_EVERY = 4;
     /** How long the walls hold someone; how long an ally must crouch beside them to pull them free; ticks between drains. */
     public static final int TRAP_TICKS = 200, FREE_TICKS = 40, DRAIN_EVERY = 20;
@@ -201,12 +306,16 @@ public final class GateBossRules {
 
     /** Haven centres as {x, z} offsets from the Crown's centre: spread evenly round it at varied distance. */
     public static double[][] havenSpots(long seed, int count) {
+        return havenSpots(seed, count, HAVEN_NEAR, HAVEN_FAR);
+    }
+
+    public static double[][] havenSpots(long seed, int count, double near, double far) {
         var rng = new java.util.SplittableRandom(seed);
         double turn = rng.nextDouble() * Math.PI * 2;
         double[][] out = new double[count][];
         for (int i = 0; i < count; i++) {
             double a = turn + i * Math.PI * 2 / count + (rng.nextDouble() - .5) * .5;
-            double r = HAVEN_NEAR + rng.nextDouble() * (HAVEN_FAR - HAVEN_NEAR);
+            double r = near + rng.nextDouble() * (far - near);
             out[i] = new double[]{Math.cos(a) * r, Math.sin(a) * r};
         }
         return out;

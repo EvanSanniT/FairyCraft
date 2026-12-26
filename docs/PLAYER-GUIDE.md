@@ -119,11 +119,11 @@ Spell hits, kills and quests give XP. Your attack and defense spells also come b
 
 | Rank | Level | What's new | Good goals |
 | --- | --- | --- | --- |
-| **D** | 1 | 2 move slots | Tutorial, a guild, story quests. Level 20: the Anima Gate quest to Edolas. Level 40: Tartaros with a party (`/tartaros enter`) |
+| **D** | 1 | 2 move slots | Tutorial, a guild, story quests. Level 20: the Anima Gate quest to Edolas. |
 | **C** | 50 | 3rd move slot, a longer dodge, more Spell Scrolls you can learn | Learn moves from scrolls and add them beside a Loadout Lacrima |
 | **B** | 60 | 4th move slot, more scrolls | Fill all four slots |
 | **A** | 70 | More scrolls | Harder jobs, better armour |
 | **S** | 85 | More scrolls | Bosses, then level 100 |
-| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II |
+| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige IV: the Tartaros raid, for a party of four to six (`/tartaros enter`) |
 
 **Lost Magic** (Dragon, God and Devil Slayers and more) is hidden in the world and very rare. `/firsts` shows who found what first.

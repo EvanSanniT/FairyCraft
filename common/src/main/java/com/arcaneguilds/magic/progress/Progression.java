@@ -245,6 +245,7 @@ public final class Progression {
         ModNetwork.broadcastRank(player, true);
         com.arcaneguilds.magic.SecondOrigin.prestiged(player, next);  // step 4.8: release / title card
         com.arcaneguilds.magic.cosmetic.Wardrobe.onPrestige(player, next);
+        if (next == com.arcaneguilds.world.tartaros.TartarosRules.MIN_PRESTIGE) com.arcaneguilds.world.tartaros.Tartaros.opened(player);
         return true;
     }
 

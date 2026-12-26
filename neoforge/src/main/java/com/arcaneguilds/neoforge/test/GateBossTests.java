@@ -25,7 +25,7 @@ public class GateBossTests {
         var d = PlayerStore.INSTANCE.magic(p);
         if (school == School.ICE_DEVIL_SLAYER) com.arcaneguilds.magic.LostMagic.switchSchool(d, school);   // Lost Magic
         else d.bind(school, 0);
-        Progression.setLevel(p, TartarosRules.MIN_LEVEL);
+        Progression.setPrestige(p, TartarosRules.MIN_PRESTIGE);
         PlayerStore.INSTANCE.extra(p).remove(GateBosses.SEALS);
         Tartaros.enter(p);
         p.hasChangedDimension();      // what a real client's arrival does; a mock player otherwise stays unhurtable
@@ -229,6 +229,7 @@ public class GateBossTests {
         b.teleportTo(level, crown.getX() - 5.5, crown.getY(), crown.getZ() + .5, 0, 0);
         var king = GateBosses.spawn(level, GateBossRules.KING, crown, 2, GateBosses.arena(level, GateBossRules.KING, crown));
         h.assertTrue(king != null, "the King rises");
+        king.fightAlone();                            // its soldiers have their own test
         h.runAfterDelay(SETTLE, () -> {
             for (var p : new ServerPlayer[]{a, b}) {
                 p.setHealth(p.getMaxHealth());

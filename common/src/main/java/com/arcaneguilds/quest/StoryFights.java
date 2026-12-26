@@ -166,6 +166,11 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
         PlayerStore.INSTANCE.extra(foe).putDouble(TOUGH, all / shown);
     }
 
+    /** Marks a foe (a Tartaros demon or guard) that divides each blow by {@code tough} itself, so damage numbers show the whole blow. */
+    public static void showTough(Mob foe, double tough) {
+        PlayerStore.INSTANCE.extra(foe).putDouble(TOUGH, tough);
+    }
+
     static double tough(LivingEntity foe) {
         double t = foe instanceof Mob ? PlayerStore.INSTANCE.extra(foe).getDouble(TOUGH) : 0;
         return t > 0 ? t : 1;
@@ -192,7 +197,7 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
      * The share of its health a foe loses to a hit worth {@code hit}, after it lost {@code recent} lately. Damage at the
      * {@code steady} pace counts half; the faster it comes, the less each bit counts, but a bigger hit always does more.
      */
-    static double braced(double hit, double recent, double steady) {
+    public static double braced(double hit, double recent, double steady) {
         double low = 0, high = hit;
         for (int i = 0; i < 24; i++) {
             double c = (low + high) / 2, fast = (recent + c / 2) / steady;
