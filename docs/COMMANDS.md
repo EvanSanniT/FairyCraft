@@ -229,6 +229,22 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
 | `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
 | `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |
+| `/shop` (or `/gems`) | The gem shop: pets, festivals, homes, guild upgrades and the Wayfarer's Lacrima. |
+| `/gems history` | Your balance and your last 20 purchases and deliveries. |
+| `/gems give <player> <gems>`, `/gems give <player> <gems> <order>` | Console or level 4: adds gems. `<player>` can be an account id. The web store runs this; an order number pays only once. |
+| `/gems take <player> <gems>`, `/gems refund <order>` | Console or level 4: takes gems away, or takes back exactly what an order gave. The balance can go below zero. |
+| `/gems log <player>` | Console or level 4: a player's balance and history. |
+| `/gems reload` | Console or level 4: reads the store address from `config/arcaneguilds-store.json` again. |
+| `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after. |
+| `/sethome`, `/sethome <home>`, `/delhome <home>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
+| `/guildhall` | What your guild bought in the gem shop. |
+| `/guildhall welcome <text>`, `/guildhall music <song>` | Guild leader: the greeting and the music on your guild's land (`off` for none). |
+| `/guildhall clear <guild>` | Staff: removes a guild's welcome message. |
+| `/pet` | Your pets, with buttons to call one or put it away. |
+| `/pet out <pet>`, `/pet away` | Calls that pet, or puts yours away. |
+| `/pet name <name>` | Names the pet that is out. |
+| `/pet give <player> <pet>`, `/pet take <player> <pet>` | Staff: gives or takes a pet (`cat`, `sprout`, `rabbit`, `snail`, `fox`, `owl`, `drake`, `jelly` or `all`). Works for offline players. |
+| `/pet names <player> clear`, `/pet names <player> block`, `/pet names <player> allow` | Staff: removes the names this player gave their pets, also stops new ones, or allows them again. |
 | `/vote` | Links to the vote sites, your votes today and your streak. Each vote gives a Vote Key. |
 | `/crate vote <player>`, `/crate vote <player> <site>` | Server console only: what the vote listener runs for each vote it has checked. |
 | `/crate reload` | Staff: reads the prize tables and the list of vote sites again and says if one has a mistake. A crate with a mistake stays shut and takes no keys. |

@@ -13,7 +13,8 @@ public final class FxParticles {
     public enum Sprite {
         GLINT(2, true), FLAKE(1, false), SHARD(1, false), FLAME(4, false), EMBER(2, true),
         RUNE(2, true), CHIP(1, false), PUFF(4, false), SPARK(2, true), WISP(4, false),
-        STAR(2, true), CARD(2, false), RING(3, true), DROP(1, false), STREAK(2, true);
+        STAR(2, true), CARD(2, false), RING(3, true), DROP(1, false), STREAK(2, true),
+        ZED(1, false), NOTE(1, false), LEAF(1, false), MOON(1, false), BOLT(1, false), PAGE(1, false), LAMP(1, false);
 
         public final int frames;
         public final boolean glow;

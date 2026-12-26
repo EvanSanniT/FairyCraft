@@ -23,7 +23,7 @@ final class CrateBench {
     static final boolean ONLY = "1".equals(System.getenv("FC_BENCH_CRATES"));
 
     /** What to do, then how many ticks later to take the picture (null name: none). */
-    private record Step(Runnable act, int ticks, String name) {}
+    record Step(Runnable act, int ticks, String name) {}
 
     private static List<Step> steps;
     private static int at = -1, wait;
@@ -152,7 +152,7 @@ final class CrateBench {
         AutoBench.aim(yaw, pitch);
     }
 
-    private static void shoot(Minecraft mc, Path dir, String name) {
+    static void shoot(Minecraft mc, Path dir, String name) {
         try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             Files.createDirectories(dir);
             image.writeToFile(dir.resolve(name + ".png").toFile());

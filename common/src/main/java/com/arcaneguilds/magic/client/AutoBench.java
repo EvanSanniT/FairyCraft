@@ -340,7 +340,8 @@ final class AutoBench {
         if (running()) {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
-            if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(mc.screen instanceof StaffScreen) && !(mc.screen instanceof com.arcaneguilds.crate.client.CrateScreen)) {
+            if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(mc.screen instanceof StaffScreen) && !(mc.screen instanceof com.arcaneguilds.crate.client.CrateScreen)
+                    && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -409,6 +410,10 @@ final class AutoBench {
                         log("could not save the HUD: " + e);
                     }
                     finish(mc);
+                } else if (GemBench.ONLY) {
+                    if (GemBench.tick(mc, root().resolve("gems"))) finish(mc);
+                } else if (PetBench.ONLY) {
+                    if (PetBench.tick(mc, root().resolve("pets"))) finish(mc);
                 } else if (CrateBench.ONLY) {
                     if (CrateBench.tick(mc, root().resolve("crates"))) finish(mc);
                 } else if (EventsBench.ONLY) {

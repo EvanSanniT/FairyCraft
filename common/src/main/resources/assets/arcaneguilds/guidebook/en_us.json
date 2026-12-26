@@ -802,6 +802,29 @@
           ]
         },
         {
+          "title": "Pets",
+          "lines": [
+            "Pets follow you and only look nice: they can't fight, carry things or be hurt. Call one on the My Look page or with `/pet`.",
+            "Sneak twice quickly while looking at a pet to see its trick.",
+            "A pet hides during a duel and in PvP zones, and comes back a few seconds after."
+          ],
+          "commands": [
+            {"label": "My pets", "command": "/pet"}
+          ]
+        },
+        {
+          "title": "Gems and homes",
+          "lines": [
+            "`/sethome` marks a home on land you may build on. `/home` lists them and takes you back after 3 seconds standing still, but not during a fight.",
+            "`/shop` sells festivals, pets, extra homes and guild upgrades for gems, which come from the server's web store. Nothing there helps in fights with players.",
+            "The Wayfarer's Lacrima from the shop helps you explore. It goes dark in duels, PvP zones and fights with players."
+          ],
+          "commands": [
+            {"label": "My homes", "command": "/home"},
+            {"label": "Gem shop", "command": "/shop"}
+          ]
+        },
+        {
           "title": "Crates and keys",
           "lines": [
             "Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key, and a key fits only its owner.",

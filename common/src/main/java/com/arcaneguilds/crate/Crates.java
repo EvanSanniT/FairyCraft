@@ -42,7 +42,7 @@ public final class Crates {
 
     /** The effect message that opens or refreshes a crate's page, and the one that plays an opening. */
     public static final String PAGE = "crate_page", OPENING = "crate_open";
-    static final int GOLD = 0xE8B84A;
+    public static final int GOLD = 0xE8B84A;
     private static final double REACH = 8, SEEN = 48;
 
     /** Until which server tick each player's last opening plays. */

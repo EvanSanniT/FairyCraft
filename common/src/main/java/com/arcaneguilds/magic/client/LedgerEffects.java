@@ -384,6 +384,8 @@ public final class LedgerEffects {
         SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
         CrateFx.tick(mc);
+        PetFx.tick(mc);
+        WayfarerFx.tick(mc);
         MagicFx.tick(mc);
         CastFx.tick();
     }
@@ -788,7 +790,7 @@ public final class LedgerEffects {
                 && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle() && PetFx.idle() && WayfarerFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -1002,6 +1004,7 @@ public final class LedgerEffects {
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
         CrateFx.render(canvas, camera, partial);
+        PetFx.render(canvas, camera, partial);
         ShowPieceFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {
             Entity owner = level.getEntity(entry.getKey());
@@ -1031,6 +1034,8 @@ public final class LedgerEffects {
         PowerUpAura.render(pose, camera, partial);
         StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx
         ExceedClient.renderNames(pose, camera, partial);
+        PetFx.names(pose, camera, partial);
+        WayfarerFx.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
         if (crowd != null) crowd.rendered(crowdShapesDrawn, crowdShapesDone - crowdStart, crowdBuilt - crowdShapesDone,
                 System.nanoTime() - crowdBuilt);

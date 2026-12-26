@@ -41,6 +41,8 @@ final class VoxelModel {
         final boolean glow, attack, weapon, hot;
         /** A joint with a name of its own, not one the drawing kit made for a single turned box. */
         boolean own = true;
+        /** Glows, and still gets its ink line. */
+        boolean lined;
         final List<ModelPart.Cube> cubes = new ArrayList<>();
         /** The boxes an ink line may follow: x, y, z, width, height, depth. Boxes with see-through pixels are left out. */
         final List<float[]> solid = new ArrayList<>();
@@ -105,11 +107,27 @@ final class VoxelModel {
                 .setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0), width);
     }
 
+    /** {@link #ink} in a menu, where up is down: every face has to be turned round. {@code width} is in GUI pixels. */
+    void inkInMenu(PoseStack stack, VertexConsumer out, float width) {
+        float[] four = new float[12];
+        int[] n = {0};
+        for (var b : roots) ink(b, stack, AS_IS, (x, y, z) -> {
+            four[n[0]++] = x;
+            four[n[0]++] = y;
+            four[n[0]++] = z;
+            if (n[0] < 12) return;
+            n[0] = 0;
+            for (int i = 9; i >= 0; i -= 3)
+                out.addVertex(four[i], four[i + 1], four[i + 2]).setColor(com.arcaneguilds.magic.client.fx.Materials.INK)
+                        .setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        }, width);
+    }
+
     private static void ink(Bone b, PoseStack stack, org.joml.Matrix4f view, Corner out, float width) {
         if (!b.visible || b.attack) return;
         stack.pushPose();
         b.part.translateAndRotate(stack);
-        if (!b.glow && !b.solid.isEmpty()) {
+        if ((!b.glow || b.lined) && !b.solid.isEmpty()) {
             view.mul(stack.last().pose(), PLACE);
             float wx = width * 16 / Math.max(.01f, PLACE.getScale(CORNER[0]).x), wy = width * 16 / Math.max(.01f, CORNER[0].y),
                     wz = width * 16 / Math.max(.01f, CORNER[0].z);
@@ -190,6 +208,7 @@ final class VoxelModel {
                     if (v.size() < 10) bone.solid.add(new float[]{v.get(0).getAsFloat() - grow, v.get(1).getAsFloat() - grow, v.get(2).getAsFloat() - grow,
                             v.get(3).getAsFloat() + 2 * grow, v.get(4).getAsFloat() + 2 * grow, v.get(5).getAsFloat() + 2 * grow});
                 }
+                bone.lined = b.has("g") && b.get("g").getAsInt() == 2;
                 bone.own = !b.has("p") || !bone.name.startsWith(b.get("p").getAsString() + "_");
                 model.bones.put(bone.name, bone);
                 (b.has("p") ? model.bones.get(b.get("p").getAsString()).children : model.roots).add(bone);

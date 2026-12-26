@@ -203,6 +203,8 @@ public final class ModNetwork {
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
                                         case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
+                                        case "gems" -> com.arcaneguilds.gem.Gems.act(p, m.school);
+                                        case "pet" -> com.arcaneguilds.pet.Pets.act(p, m.school);
                                         case "crate" -> com.arcaneguilds.crate.Crates.act(p, m.school);
                                         case "guild_board" -> com.arcaneguilds.quest.GuildBoard.act(p, m.school);
                                         case "charge_start" -> {
@@ -678,6 +680,8 @@ public final class ModNetwork {
         }
         t.put("cosmetics", looks);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
+        t.put("pet", com.arcaneguilds.pet.Pets.shown(target));
+        t.putBoolean("wayfarer", com.arcaneguilds.gem.Wayfarer.lit(target) && !target.isInvisible());
         t.putString("requip", com.arcaneguilds.magic.Armour.look(target));
         var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
         if (item != null) t.putString("held", item.id());   // what viewers draw in this player's hand
@@ -811,6 +815,8 @@ public final class ModNetwork {
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
         com.arcaneguilds.magic.Armour.sync(p, t);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeState(p, t);
+        com.arcaneguilds.pet.Pets.writeState(p, t);
+        com.arcaneguilds.gem.Gems.writeState(p, t);
         com.arcaneguilds.quest.Quests.writeHud(p, t);
         long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);

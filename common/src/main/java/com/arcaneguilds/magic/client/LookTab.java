@@ -44,6 +44,7 @@ final class LookTab {
         ACCESSORIES("Extras", Part.ACCESSORY),
         ARMOUR("Armour", Part.ARMOUR),
         AURAS("Auras", null),
+        PETS("Pets", null),
         EXCEED("Exceed", null);
 
         final String label;
@@ -104,6 +105,7 @@ final class LookTab {
         var exceed = exceed();
         if (exceed == null && section == Section.EXCEED) section = Section.MARK;
         boolean companion = section == Section.EXCEED;
+        var pet = section == Section.PETS ? petShown() : null;
 
         // Left: the character, and one button for everything.
         int modelW = Math.clamp((x1 - x0) / 4, 64, 112);
@@ -114,12 +116,15 @@ final class LookTab {
         g.fill(modelX0, modelY0, modelX1, modelY1, FRAME);
         g.fill(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 1, SHEET);
         if (companion) ExceedClient.portrait(g, modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, exceed.slug(), ExceedClient.own());
+        else if (pet != null) PetFx.portrait(g, modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, pet);
         else character(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, WardrobeClient.localLook());
         centred("Drag to turn", modelX0, modelX1, modelY1 - 11, MUTED);
         boolean none = WardrobeClient.allHidden();
         boolean away = ClientPayloads.state.getBoolean("exceed_hidden");
         if (companion) button(x0, bottom - 16, modelW, 16, away ? "Show Exceed" : "Hide Exceed", away ? OFF : ROW,
                 away ? "Let it hover beside you again." : "It still carries you when you fly.", () -> ClientPayloads.intent("exceed_toggle", ""));
+        else if (section == Section.PETS) button(x0, bottom - 16, modelW, 16, PetFx.others() ? "Others: shown" : "Others: hidden", PetFx.others() ? ROW : OFF,
+                "Whether you see other players' pets. It changes only your own screen.", () -> PetFx.setOthers(!PetFx.others()));
         else button(x0, bottom - 16, modelW, 16, none ? "Show all" : "Hide all", none ? OFF : ROW,
                 none ? "Show everything you picked again." : "Hide every part of your look. Your picks are kept.",
                 () -> ClientPayloads.intent("look_hide", "all"));
@@ -171,6 +176,7 @@ final class LookTab {
                 yield cards(left, next, room, Category.SPELL_TINT, picks.spellTint(), prestige);
             }
             case EXCEED -> exceed(left, start, room, exceed, prestige);
+            case PETS -> pets(left, start, room);
         };
         g.disableScissor();
         maxScroll = Math.max(0, end + scroll - clipBottom);
@@ -189,6 +195,7 @@ final class LookTab {
             case MARK -> WardrobeClient.guild().isEmpty() ? "Join a guild to wear its mark." : WardrobeClient.guild();
             case ARMOUR -> "What others see you wear.";
             case EXCEED -> "Changes how it looks, not what it can do.";
+            case PETS -> "Click one to call it. Pets only look nice.";
             default -> "Click to wear, click again to take off.";
         };
     }
@@ -271,6 +278,52 @@ final class LookTab {
             if (!locked) click(cx, cy, w - 3, 28, () -> WardrobeClient.equip(e.id()));
         }
         return y + (entries.size() + cols - 1) / cols * 31;
+    }
+
+    private static net.minecraft.nbt.CompoundTag petState() {
+        return ClientPayloads.state.getCompound("pets");
+    }
+
+    /** The pet in the picture: the one that is out, else the first. */
+    private static com.arcaneguilds.pet.PetKind petShown() {
+        var out = com.arcaneguilds.pet.PetKind.of(petState().getString("out"));
+        return out == null ? com.arcaneguilds.pet.PetKind.CAT : out;
+    }
+
+    private static int pets(int left, int y, int room) {
+        var state = petState();
+        var owned = new java.util.HashSet<String>();
+        for (var id : state.getList("owned", net.minecraft.nbt.Tag.TAG_STRING)) owned.add(id.getAsString());
+        String out = state.getString("out"), given = state.getString("name");
+        var kinds = com.arcaneguilds.pet.PetKind.values();
+        int cols = Math.max(1, room / 108), w = room / cols;
+        for (int i = 0; i < kinds.length; i++) {
+            var kind = kinds[i];
+            int cx = left + i % cols * w, cy = y + i / cols * 31;
+            boolean mine = owned.contains(kind.id()), on = kind.id().equals(out), hover = hover(cx, cy, w - 3, 28);
+            String name = Component.translatable(kind.key()).getString();
+            box(cx, cy, w - 3, 28, on ? WORN : !mine ? LOCKED : hover ? HOVER : ROW, on);
+            icon(ArcaneGuilds.id("textures/gui/pet/" + kind.id() + ".png"), cx + 3, cy + 2, 24, 24, mine ? -1 : 0x70FFFFFF);
+            g.drawString(font, MenuLayout.fit(name, w - 34, font::width), cx + 30, cy + 10, mine ? INK : MUTED, false);
+            if (hover) tip = Component.literal(name + "\n").append(Component.translatable(kind.key() + ".about")).append("\n")
+                    .append(Component.translatable("pet.arcaneguilds." + (!mine ? "locked" : on ? "put_away" : "call_it")));
+            if (mine) click(cx, cy, w - 3, 28, () -> ClientPayloads.intent("pet", on ? "away" : "out|" + kind.id()));
+        }
+        y += (kinds.length + cols - 1) / cols * 31 + 2;
+        var kind = com.arcaneguilds.pet.PetKind.of(out);
+        if (kind != null) {
+            String own = Component.translatable(kind.key()).getString();
+            g.drawString(font, MenuLayout.fit(given.isEmpty() ? own : given, room - 70, font::width), left, y + 5, INK, false);
+            var mc = Minecraft.getInstance();
+            button(left + room - 64, y + 1, 60, 15, "Rename", ON, "Everyone near you can read its name. Leave it empty for no name tag.",
+                    () -> mc.setScreen(new ExceedNameScreen(mc.screen, Component.translatable("pet.arcaneguilds.name_it"), own, given, name -> ClientPayloads.intent("pet", "name|" + name))));
+            y += 20;
+        }
+        for (String line : MenuLayout.wrap(Component.translatable("pet.arcaneguilds.page").getString(), room - 6, font::width)) {
+            g.drawString(font, line, left, y + 3, MUTED, false);
+            y += 10;
+        }
+        return y + 6;
     }
 
     /** Name, colours and clothes of a Dragon Slayer's Exceed (Evan, Dec 25). */

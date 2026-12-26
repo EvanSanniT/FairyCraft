@@ -611,6 +611,7 @@ public final class ClientEvents {
         hudY1 = y + boxH;
         hudGuiW = g.guiWidth();
         hudGuiH = g.guiHeight();
+        GemHud.draw(g, f, x, y - 1);
         // Parchment and ink like the K menu (Evan, Dec 9), kept see-through so the world shows behind it.
         int ink = PlayerMenuScreen.INK, muted = PlayerMenuScreen.MUTED;
         g.fill(x, y, x + w, y + boxH, 0xb08a6a44);
@@ -618,6 +619,7 @@ public final class ClientEvents {
         g.fill(x + 1, y + 1, x + w - 1, y + 14, 0xc8dcbd84);
         g.fill(x + 1, y + 14, x + w - 1, y + 15, 0xb08a6a44);
         g.fill(x + 1, y + 1, x + 3, y + boxH - 1, PlayerMenuScreen.accentFor(school));
+        GemHud.trim(g, x, y, w, boxH);
         g.drawString(f, fit(f, titleComp, inner), x + 6, y + 4, ink, false);
         if (tryRow) {
             // Step 2.13: a try-out shows the magic's role and that nothing is kept, not an empty rank.
@@ -643,6 +645,7 @@ public final class ClientEvents {
             if (jewelFits) g.drawString(f, jewelShort, x + w - 6 - jw, y + 18, 0xff7a5410, false);
             g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
             g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
+            g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 30, 0x60ffffff);
         }
 
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
@@ -655,6 +658,7 @@ public final class ClientEvents {
         g.drawString(f, fit(f, hpText, inner), x + 6, syOff + 32, hpTextColor, false);
         g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
+        g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 43, 0x60ffffff);
         if (!powerLine.isEmpty()) g.drawString(f, fit(f, powerLine, inner), x + 6, syOff + 47, muted, false);
         if (!jewelRow)
             g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
