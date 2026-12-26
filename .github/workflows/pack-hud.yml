@@ -4,9 +4,6 @@ name: Pack screen check
 # that Xaero's minimap and our panels don't cover each other. Run it by hand after changing either.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/project-thread-oshkx6']
-    paths: ['.github/workflows/pack-hud.yml']
 
 permissions:
   contents: read
@@ -53,4 +50,3 @@ jobs:
           convert neoforge/run-bench/screenshots/fairycraft-bench/auto/hud.png -resize 1280x -quality 85 hud.jpg
           echo "=====FCIMG hud-${{ matrix.size }}====="; base64 -w0 hud.jpg; echo; echo "=====END====="
           cat neoforge/run-bench/config/xaerohud.txt
-# picture run 3
