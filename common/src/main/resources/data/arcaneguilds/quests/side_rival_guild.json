@@ -36,7 +36,10 @@
       ],
       "rewards": {
         "jewel": 29500
-      }
+      },
+      "requires": [
+        "grand_magic_games/night_of_seven_dragons"
+      ]
     },
     {
       "id": "training",

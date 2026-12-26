@@ -10,6 +10,7 @@
     ]
   },
   "ice_devil.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.ice_devil.windup",
     "sounds": [
       {
         "name": "minecraft:block.glass.step",
@@ -29,6 +30,7 @@
     ]
   },
   "ice_devil.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.ice_devil.release",
     "sounds": [
       {
         "name": "minecraft:entity.player.attack.sweep",
@@ -48,6 +50,7 @@
     ]
   },
   "ice_devil.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.ice_devil.impact",
     "sounds": [
       {
         "name": "minecraft:block.powder_snow.break",
@@ -67,6 +70,7 @@
     ]
   },
   "fire_god.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.fire_god.windup",
     "sounds": [
       {
         "name": "minecraft:block.beacon.ambient",
@@ -86,6 +90,7 @@
     ]
   },
   "fire_god.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.fire_god.release",
     "sounds": [
       {
         "name": "minecraft:block.fire.extinguish",
@@ -105,6 +110,7 @@
     ]
   },
   "fire_god.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.fire_god.impact",
     "sounds": [
       {
         "name": "minecraft:entity.player.attack.crit",
@@ -124,6 +130,7 @@
     ]
   },
   "god_slayer.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer.windup",
     "sounds": [
       {
         "name": "minecraft:block.amethyst_block.chime",
@@ -143,6 +150,7 @@
     ]
   },
   "god_slayer.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer.release",
     "sounds": [
       {
         "name": "minecraft:entity.lightning_bolt.impact",
@@ -162,6 +170,7 @@
     ]
   },
   "god_slayer.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer.impact",
     "sounds": [
       {
         "name": "minecraft:block.respawn_anchor.deplete",
@@ -181,6 +190,7 @@
     ]
   },
   "crash.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.crash.windup",
     "sounds": [
       {
         "name": "minecraft:block.stone.hit",
@@ -200,6 +210,7 @@
     ]
   },
   "crash.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.crash.release",
     "sounds": [
       {
         "name": "minecraft:entity.player.attack.sweep",
@@ -219,6 +230,7 @@
     ]
   },
   "crash.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.crash.impact",
     "sounds": [
       {
         "name": "minecraft:block.anvil.hit",
@@ -238,6 +250,7 @@
     ]
   },
   "memory_make.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.memory_make.windup",
     "sounds": [
       {
         "name": "minecraft:block.amethyst_block.chime",
@@ -257,6 +270,7 @@
     ]
   },
   "memory_make.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.memory_make.release",
     "sounds": [
       {
         "name": "minecraft:entity.allay.item_given",
@@ -276,6 +290,7 @@
     ]
   },
   "memory_make.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.memory_make.impact",
     "sounds": [
       {
         "name": "minecraft:entity.player.attack.crit",
@@ -295,6 +310,7 @@
     ]
   },
   "arc_of_time.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_time.windup",
     "sounds": [
       {
         "name": "minecraft:block.note_block.hat",
@@ -314,6 +330,7 @@
     ]
   },
   "arc_of_time.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_time.release",
     "sounds": [
       {
         "name": "minecraft:block.note_block.chime",
@@ -326,13 +343,14 @@
     "subtitle": "subtitles.arcaneguilds.arc_of_time.impact",
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_cluster.resonate",
+        "name": "minecraft:block.amethyst_block.resonate",
         "type": "event",
         "pitch": 1.14
       }
     ]
   },
   "arc_of_time.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_time.impact",
     "sounds": [
       {
         "name": "minecraft:block.enchantment_table.use",
@@ -352,6 +370,7 @@
     ]
   },
   "arc_of_embodiment.windup_accent": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_embodiment.windup",
     "sounds": [
       {
         "name": "minecraft:block.chain.place",
@@ -371,6 +390,7 @@
     ]
   },
   "arc_of_embodiment.release_accent": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_embodiment.release",
     "sounds": [
       {
         "name": "minecraft:entity.iron_golem.attack",
@@ -390,6 +410,7 @@
     ]
   },
   "arc_of_embodiment.impact_accent": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_embodiment.impact",
     "sounds": [
       {
         "name": "minecraft:entity.iron_golem.hurt",
@@ -409,6 +430,7 @@
     ]
   },
   "dragon_force.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.dragon_force.start",
     "sounds": [
       {
         "name": "minecraft:block.beacon.activate",
@@ -428,6 +450,7 @@
     ]
   },
   "dragon_force.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.dragon_force.end",
     "sounds": [
       {
         "name": "minecraft:block.fire.extinguish",
@@ -440,13 +463,14 @@
     "subtitle": "subtitles.arcaneguilds.white_drive.start",
     "sounds": [
       {
-        "name": "minecraft:block.amethyst_cluster.chime",
+        "name": "minecraft:block.amethyst_block.chime",
         "type": "event",
         "pitch": 1.3
       }
     ]
   },
   "white_drive.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.white_drive.start",
     "sounds": [
       {
         "name": "minecraft:block.beacon.activate",
@@ -466,6 +490,7 @@
     ]
   },
   "white_drive.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.white_drive.end",
     "sounds": [
       {
         "name": "minecraft:block.beacon.deactivate",
@@ -485,6 +510,7 @@
     ]
   },
   "shadow_drive.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.shadow_drive.start",
     "sounds": [
       {
         "name": "minecraft:block.sculk.charge",
@@ -497,13 +523,14 @@
     "subtitle": "subtitles.arcaneguilds.shadow_drive.end",
     "sounds": [
       {
-        "name": "minecraft:block.sculk_sensor.stop_clicking",
+        "name": "minecraft:block.sculk_sensor.clicking_stop",
         "type": "event",
         "pitch": 0.87
       }
     ]
   },
   "shadow_drive.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.shadow_drive.end",
     "sounds": [
       {
         "name": "minecraft:block.beacon.deactivate",
@@ -523,6 +550,7 @@
     ]
   },
   "demonization.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.demonization.start",
     "sounds": [
       {
         "name": "minecraft:block.amethyst_block.resonate",
@@ -542,6 +570,7 @@
     ]
   },
   "demonization.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.demonization.end",
     "sounds": [
       {
         "name": "minecraft:block.amethyst_block.hit",
@@ -561,6 +590,7 @@
     ]
   },
   "god_slayer_state.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer_state.start",
     "sounds": [
       {
         "name": "minecraft:entity.breeze.wind_burst",
@@ -580,6 +610,7 @@
     ]
   },
   "god_slayer_state.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer_state.end",
     "sounds": [
       {
         "name": "minecraft:block.beacon.deactivate",
@@ -677,6 +708,7 @@
     ]
   },
   "lightning_flame_mode.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.lightning_flame_mode.start",
     "sounds": [
       {
         "name": "minecraft:entity.lightning_bolt.impact",
@@ -687,6 +719,7 @@
     ]
   },
   "lightning_flame_mode.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.lightning_flame_mode.end",
     "sounds": [
       {
         "name": "minecraft:block.copper_bulb.turn_off",
@@ -697,6 +730,7 @@
     ]
   },
   "lightning_flame_mode.action_accent": {
+    "subtitle": "subtitles.arcaneguilds.lightning_flame_mode.action",
     "sounds": [
       {
         "name": "minecraft:block.amethyst_block.hit",
@@ -707,6 +741,7 @@
     ]
   },
   "iron_shadow_mode.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.iron_shadow_mode.start",
     "sounds": [
       {
         "name": "minecraft:block.respawn_anchor.charge",
@@ -717,6 +752,7 @@
     ]
   },
   "iron_shadow_mode.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.iron_shadow_mode.end",
     "sounds": [
       {
         "name": "minecraft:block.soul_sand.break",
@@ -727,6 +763,7 @@
     ]
   },
   "iron_shadow_mode.action_accent": {
+    "subtitle": "subtitles.arcaneguilds.iron_shadow_mode.action",
     "sounds": [
       {
         "name": "minecraft:block.soul_sand.hit",
@@ -737,6 +774,7 @@
     ]
   },
   "white_shadow_mode.start_accent": {
+    "subtitle": "subtitles.arcaneguilds.white_shadow_mode.start",
     "sounds": [
       {
         "name": "minecraft:entity.warden.sonic_charge",
@@ -747,6 +785,7 @@
     ]
   },
   "white_shadow_mode.end_accent": {
+    "subtitle": "subtitles.arcaneguilds.white_shadow_mode.end",
     "sounds": [
       {
         "name": "minecraft:block.amethyst_cluster.break",

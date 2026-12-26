@@ -408,7 +408,7 @@ public final class Exceeds {
             return;
         }
         p.resetFallDistance();
-        if (time % 10 == 0) ModNetwork.sync(p);
+        if (time % 10 == 0) ModNetwork.syncMana(p);
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, c.def.lookId());
     }
 
