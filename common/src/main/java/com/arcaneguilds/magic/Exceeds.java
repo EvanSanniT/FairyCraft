@@ -256,15 +256,11 @@ public final class Exceeds {
         return true;
     }
 
-    /** Two white trails off the wing tips and a streak in the Exceed's colour. */
-    private static void rushTrail(ServerPlayer p, ExceedDef def) {
-        double yaw = Math.toRadians(p.getYRot()), x = Math.cos(yaw) * 1.1, z = Math.sin(yaw) * 1.1;
-        var level = p.serverLevel();
-        for (int side = -1; side <= 1; side += 2)
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, p.getX() + x * side, p.getY() + .7, p.getZ() + z * side, 2, .05, .05, .05, .01);
-        int c = def.primaryRgb();
-        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f), 1.3f),
-                p.getX(), p.getY() + .6, p.getZ(), 5, .25, .2, .25, 0);
+    /** The white path its wings cut, in the Exceed's own element, over and over while the rush lasts. */
+    private static void rushTrail(ServerPlayer p, ExceedDef def, long time) {
+        if (time % 4 != 0) return;
+        Vec3 at = p.position();
+        ModNetwork.broadcastTravelTap(p, "exceed_" + def.slug(), at.subtract(p.getLookAngle().scale(RUSH_SPEED * 4)), at);
     }
 
     /** Triggers the carried Exceed's unique tap effect without hurting the caster. */
@@ -457,7 +453,7 @@ public final class Exceeds {
             return;
         }
         p.resetFallDistance();
-        if (rushing(p) > 0) rushTrail(p, c.def);
+        if (rushing(p) > 0) rushTrail(p, c.def, time);
         if (time % 10 == 0 || time == rushUntil.getOrDefault(p.getUUID(), 0L)) ModNetwork.sync(p);
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, c.def.lookId());
     }
