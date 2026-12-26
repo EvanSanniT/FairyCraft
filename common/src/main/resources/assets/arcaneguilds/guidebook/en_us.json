@@ -33,8 +33,8 @@
     "auction_hours": 48,
     "request_days": 7,
     "saint_seats": 10,
-    "star_first": "25,000",
     "crime_hit": "5,000",
+    "crime_knight": "20,000",
     "crime_town": "30,000",
     "crime_kill": "150,000",
     "crime_new": "400,000",
@@ -71,6 +71,8 @@
     "rematch_hard_damage": 25,
     "rematch_nightmare_health": 100,
     "rematch_nightmare_damage": 50,
+    "requests_up": 30,
+    "request_minutes": 8,
     "cup_min": 4,
     "cup_max": 16,
     "carry_items": 4,
@@ -90,7 +92,12 @@
           "title": "What this game is",
           "lines": [
             "You are a mage in Fiore. You pick one school of magic, learn its spells, join a guild and take on quests, from a missing dad on Mt. Hakobe to the demons of Tartaros.",
-            "There is no single right way to play. Follow the story, hunt for rare gear, build up a guild, get rich on the auction house, or fight other mages.",
+            "There is no single right way to play:",
+            "- Follow the story, or take one of the quests that never run out.",
+            "- Travel Fiore by train, airship or on foot, from town to town, and hunt what lives between them.",
+            "- Build up a guild, make its name known, and go to war with another.",
+            "- Serve the Magic Council, or lead a dark guild and stay out of its reach.",
+            "- Hunt for rare gear, get rich on the auction house, or fight other mages for the Cup.",
             "Your next steps are on the first page of this book, and `/guide` says them in chat at any time."
           ]
         },
@@ -119,6 +126,26 @@
             "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
             "- Both are full of monsters, ruins, treasure and towns. See the chapter Fiore and the wilds."
           ]
+        },
+        {
+          "title": "Getting around",
+          "lines": [
+            "Stand still for 3 seconds after a warp command. Moving or getting hurt stops it."
+          ],
+          "table": {
+            "head": ["Where to", "How"],
+            "rows": [
+              ["The city", "`/spawn`"],
+              ["The Quest Village", "`/warp quests`"],
+              ["The Training Grounds", "`/warp training`"],
+              ["The Sky Bank", "`/warp bank`"],
+              ["Your guild's harbour, Bellwake", "`/port`"],
+              ["Where your quest leads", "`/drive`, from the Quest Village or any quest landmark"],
+              ["A town with a festival or an attack", "`/town`"],
+              ["The towns round Fiore", "The Fiore Railway, free, from any station"],
+              ["Anywhere else", "Your own bike, boat, glider, submarine or airship. See Vehicles in Armour and gear"]
+            ]
+          }
         },
         {
           "title": "When you are stuck",
@@ -330,7 +357,7 @@
         {
           "title": "Your loadout",
           "lines": [
-            "You carry 2 moves at Rank D, 3 at Rank C and 4 from Rank B. After your first Prestige you always keep 4.",
+            "You carry 2 moves at Rank D, 3 at Rank C and 4 from Rank B. After your first Prestige you always keep 4. Holders carry items instead: see Armour and gear.",
             "Change them within {fact:lacrima_range} blocks of a Loadout Lacrima, the glowing blue block at the guild hall: mage menu, Techniques tab, then Save loadout.",
             "Carry at least two attacks, so every opening has a hit to follow it. One movement spell or one that holds a foe pays off, and so does a shield.",
             "Practice in the same tab lets you try a set on a dummy from anywhere."
@@ -415,7 +442,8 @@
           "title": "How quests work",
           "lines": [
             "Talk to people with a ! over their head. Most of them live in the Quest Village: `/warp quests`. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
-            "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first."
+            "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first.",
+            "After the first story chapter, bosses are a little stronger than a mage at the quest's rating. If one beats you, gain some levels, upgrade your gear or bring friends, and try again."
           ],
           "commands": [
             {"label": "My quest", "command": "/quests"}
@@ -449,8 +477,18 @@
           "lines": [
             "- Side stories are short tales with their own people: a lighthouse that won't go out, a library that eats readers and more.",
             "- Hidden people are out in the world with no mark over their head. They teach things nobody else does.",
-            "- The Guild Job Board has work for every rank, with fresh notices every day.",
+            "- The Guild Job Board has work for every rank.",
+            "- Requests never run out: {fact:requests_up} are up at once and a fresh one goes up about every {fact:request_minutes} minutes, from chores to giants, duels, ruins and treasure hunts. Now and then a rare one pays more. Get them from the Job Board Clerk in the Quest Village or your guild's Quest Board. Take one and it's yours, even after its note comes down.",
             "- Daily jobs start over at 00:00 UTC, weekly jobs on Monday at 00:00 UTC."
+          ]
+        },
+        {
+          "title": "S-rank quests",
+          "lines": [
+            "About once an hour an S-rank quest goes up on the Guild Quest Board, and it comes down after half an hour. Only S-Class mages see it: level {fact:level_s} and up, or anyone with a Prestige.",
+            "- S-Class and each Prestige have quests of their own: a journey to a province with a boss at the end.",
+            "- They pay close to {fact:quest_max} Jewels and a satchel with an Epic or Legendary item of your own magic.",
+            "- Friends of a lower rank can come along in your party."
           ]
         },
         {
@@ -638,7 +676,7 @@
       "id": "guilds",
       "title": "Guilds",
       "icon": "minecraft:bell",
-      "summary": "Joining, founding, guild jobs, Bellwake and land.",
+      "summary": "Joining, founding, guild jobs, land, wars and your guild's name.",
       "pages": [
         {
           "title": "Join or found one",
@@ -668,8 +706,9 @@
         {
           "title": "Guild work",
           "lines": [
-            "- The Guild Request Board has three delivery jobs every Minecraft day, plus magic jobs and a defense fight.",
-            "- No board nearby? Craft one from 4 planks, 4 paper and a feather.",
+            "- A new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it to take requests and hand most of them in. If you had no room for it, `/guild board` gives it to you.",
+            "- The guild's own work is on it too: three deliveries every Minecraft day, plus magic jobs and a defense fight.",
+            "- Lost it? Craft one from 4 planks, 4 paper and a feather.",
             "- `/port` takes you to Bellwake, your guild's harbour town. Its contracts pay 25,000 to 40,000 Jewels and up to four can go together. `/port home` brings you back."
           ],
           "commands": [
@@ -698,8 +737,18 @@
           "title": "Your guild's name",
           "lines": [
             "Everything good its members do earns a guild reputation: quests, saving towns, beating outlaws. Crimes cost it.",
-            "Each rank, from Local Guild to Legendary Guild, lets the guild hold more land and gives its members more XP from quests. The Reputation button on the quest board shows the next one and the top guilds."
+            "Each rank lets the guild hold more land and gives its members more XP from every quest but the story. Dark guilds rise by their infamy instead and get the same."
           ],
+          "table": {
+            "head": ["Rank", "Reputation", "Quest XP", "Extra land"],
+            "rows": [
+              ["Local Guild", "150", "+2%", "4 chunks"],
+              ["Known Guild", "600", "+4%", "8 chunks"],
+              ["Respected Guild", "2,000", "+6%", "12 chunks"],
+              ["Renowned Guild", "6,000", "+8%", "16 chunks"],
+              ["Legendary Guild", "15,000", "+10%", "20 chunks"]
+            ]
+          },
           "commands": [
             {"label": "Reputation", "command": "/reputation"}
           ]
@@ -732,7 +781,7 @@
         {
           "title": "Spending them",
           "lines": [
-            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City.",
+            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Kagura's shop at Mermaid Heel sells every set piece by piece.",
             "- Guild land, duel wagers and bounties on other players.",
             "- Anything other players sell."
           ]
@@ -780,7 +829,8 @@
           "lines": [
             "FairyCraft armour has its own column of slots in your inventory, so you can wear it from there or from the mage menu.",
             "- The Guild Uniform is free. Better sets are sold in Bellwake and the Edolas Royal City, once your power rating is high enough.",
-            "- Armour Caches hold the rest. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
+            "- Kagura's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
+            "- Armour Caches hold those sets as well. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
             "- The second column is only for looks."
           ]
         },
@@ -789,8 +839,8 @@
           "lines": [
             "Holders draw magic weapons, cards, keys and Requip armour. Take Over mages collect souls. {key:swap_item} draws the next one.",
             "With a weapon in hand, {key:attack} attacks, {key:use} uses its Weapon Art and {key:cast} casts its spell.",
-            "Any owned armour, weapon, card or key spell can sit on your bar and be called mid-fight: Requip armours flash on for the cast and return after, and guns or cards appear in hand.",
             "Click an item on the Arsenal shelf to inspect it and upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels. Switch paths any time; your levels stay. Upgrades are off in fair duels.",
+            "Most other magics have five items too, such as the Wick Lantern of Fire. Each brings spells of its own, and everyone sees it in your hand or on you.",
             "New ones come in Magic Item Satchels. Every boss drops one, and it always holds something for the magic of whoever opens it. {key:change_ammo} changes a gun's ammo."
           ]
         },
@@ -908,7 +958,8 @@
         {
           "title": "Where it is safe",
           "lines": [
-            "Nobody can hurt you in a safe zone such as spawn or a town. Your screen says so when you walk in. Guild mates and party mates can't hurt each other anywhere."
+            "Nobody can hurt you in a safe zone such as spawn or a town. Your screen says so when you walk in. Guild mates and party mates can't hurt each other anywhere.",
+            "Anywhere else another mage can attack you, but that's a crime unless you are in a duel or a guild war, and you may always hit back."
           ]
         },
         {
@@ -924,70 +975,12 @@
         {
           "title": "Bounties",
           "lines": [
-            "`/bounty set <player> <amount>` puts Jewels on someone's head. Whoever beats them gets all of it, except their own guild. You can't take it back. Killing somebody is only lawful if they are wanted by the Council, or if players put {fact:crime_hired} or more on them."
+            "`/bounty set <player> <amount>` puts Jewels on someone's head. Whoever beats them gets all of it, except their own guild. You can't take it back.",
+            "Killing somebody is only lawful if they are wanted by the Council, or if players put {fact:crime_hired} or more on them. See Law and dark guilds."
           ],
           "commands": [
             {"label": "Most wanted", "command": "/bounty list"},
             {"label": "Am I wanted?", "command": "/bounty check"}
-          ]
-        },
-        {
-          "title": "Crimes and Rune Knights",
-          "lines": [
-            "Attack people who aren't fighting and the Magic Council puts a bounty on you. Hitting back, duels and hunting the wanted are always allowed.",
-            "The same crime costs half as much again each time you repeat it. A clean day makes the Council forget one of each kind.",
-            "- From {fact:star_first} Jewels up you wear stars, and Rune Knights come for you in the wild. More stars, more and stronger Knights. They wait outside your guild's land and follow you when you warp, but never into the city, a quest or a duel.",
-            "- Only you, your party and your guild can fight them.",
-            "- Lose to them and you pay {fact:knight_fine}% of the bounty. Lose to a player and you pay all of it: they get {fact:hunter_share}%, the Council keeps the rest.",
-            "- Or pay it off yourself in the city, on your Reputation page.",
-            "Can't pay? Then you owe the Council, and it takes what you earn until you are even."
-          ],
-          "table": {
-            "head": ["Crime", "First time"],
-            "rows": [
-              ["Attacking somebody who isn't fighting", "{fact:crime_hit}"],
-              ["Attacking townspeople", "{fact:crime_town}"],
-              ["Being seen at a dark guild's job", "{fact:crime_dark}"],
-              ["Killing somebody who didn't fight back", "{fact:crime_kill}"],
-              ["Killing an officer of the Magic Council", "{fact:crime_officer}"],
-              ["Killing a mage below level {fact:new_level}", "{fact:crime_new}"]
-            ]
-          },
-          "commands": [
-            {"label": "My reputation", "command": "/reputation"}
-          ]
-        },
-        {
-          "title": "Serving the Magic Council",
-          "lines": [
-            "The Council's great hall with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
-            "Type `/council` anywhere to see your missions. They never run out, and new ones go up at any time: solve a case and accuse the right suspect, bring a prisoner to the wagon, sneak into a dark guild's camp, seal a cursed relic, save evidence from a fire, arrest people alive. All of them happen outside the city.",
-            "- Missions and arrests earn trust. Trust makes you a Rune Knight, a Captain and at last a Council Member, with harder and better paid missions. Doing a mission without a mistake earns more.",
-            "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
-            "- Captains and Council Members bring two Rune Knights along.",
-            "- Beat somebody who is wanted and you keep {fact:officer_share}% of the bounty instead of {fact:hunter_share}%.",
-            "- Commit a crime and you are thrown out for three days."
-          ],
-          "commands": [
-            {"label": "My missions", "command": "/council"},
-            {"label": "Who serves", "command": "/council list"}
-          ]
-        },
-        {
-          "title": "Dark guilds",
-          "lines": [
-            "A Guild Master can turn the guild away from the law with `/guild dark`. It asks before it does. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
-            "- Crack a vault: right-click when the needle is in the green. Three slips wake the guards.",
-            "- Smuggle cargo: patrols only look at whoever carries it. Go round them, sneak, don't run, use no magic.",
-            "- Free a friend, rob a camp, or take on the Rune Knights. Bigger jobs come at {fact:dark_serious} and {fact:dark_grand} infamy.",
-            "- They never run out: new ones go up at random times, now and then a rare one, and about once an hour an S-rank job for S-Class mages.",
-            "- Dark jobs don't hurt your own reputation. Be seen at one, though, and it puts {fact:crime_dark} J on your head.",
-            "- Officers of the Magic Council may attack its members.",
-            "- The Black Market Broker sells forged papers that halve a bounty, a false trail that keeps the Rune Knights away for {fact:dark_misled} minutes, and stolen goods. `/guild market` tells you where.",
-            "- The way back to the law is on the board too, for the Guild Master, without a bounty or debt. It is a hard fight."
-          ],
-          "commands": [
-            {"label": "The black market", "command": "/guild market"}
           ]
         },
         {
@@ -1006,6 +999,135 @@
           ],
           "commands": [
             {"label": "The Saints", "command": "/saints"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "law",
+      "title": "Law and dark guilds",
+      "icon": "minecraft:shield",
+      "summary": "Your name, crimes, the Rune Knights, the Magic Council and dark guilds.",
+      "pages": [
+        {
+          "title": "Your name",
+          "lines": [
+            "Every mage has a reputation. Quests, saving a town and beating outlaws raise it, and most crimes lower it. What you do counts for your guild's name too.",
+            "Your Reputation page shows it with your bounty, the top guilds and the most wanted: mage menu, Character tab, or the button on any quest board."
+          ],
+          "table": {
+            "head": ["What people call you", "Reputation"],
+            "rows": [
+              ["Living Legend", "6,000"],
+              ["Hero of Fiore", "2,500"],
+              ["Renowned Mage", "1,000"],
+              ["Trusted Mage", "300"],
+              ["Known Mage", "50"],
+              ["Unknown Mage", "0"],
+              ["Troublemaker", "-50"],
+              ["Outlaw", "-300"],
+              ["Villain", "-1,000"],
+              ["Public Enemy", "-2,500"]
+            ]
+          },
+          "commands": [
+            {"label": "My reputation", "command": "/reputation"}
+          ]
+        },
+        {
+          "title": "Crimes",
+          "lines": [
+            "Attack people who aren't fighting and the Magic Council puts a bounty on you. The first stray blow is only a warning. Hitting back, duels and hunting the wanted are always allowed.",
+            "The same crime costs half as much again each time you repeat it. A clean day makes the Council forget one of each kind.",
+            "A guild war makes it legal too, for the two guilds in it. See Guilds."
+          ],
+          "table": {
+            "head": ["Crime", "First time"],
+            "rows": [
+              ["Attacking somebody who isn't fighting", "{fact:crime_hit}"],
+              ["Beating the Rune Knights sent for you", "{fact:crime_knight}"],
+              ["Attacking townspeople", "{fact:crime_town}"],
+              ["Being seen at a dark guild's job", "{fact:crime_dark}"],
+              ["Killing somebody who didn't fight back", "{fact:crime_kill}"],
+              ["Killing an officer of the Magic Council", "{fact:crime_officer}"],
+              ["Killing a mage below level {fact:new_level}", "{fact:crime_new}"]
+            ]
+          },
+          "commands": [
+            {"label": "My reputation", "command": "/reputation"}
+          ]
+        },
+        {
+          "title": "Stars and Rune Knights",
+          "lines": [
+            "A big enough bounty gives you stars, and then Rune Knights come for you in the wild. More stars mean more and stronger Knights.",
+            "- They wait outside your guild's land and follow you when you warp, but never into the city, a quest, a duel or a train.",
+            "- Only you, your party and your guild can fight them.",
+            "How a bounty goes away:",
+            "- Lose to the Knights and you pay {fact:knight_fine}% of it.",
+            "- Lose to a player and you pay all of it. They get {fact:hunter_share}%, the Council keeps the rest.",
+            "- Or pay all of it yourself in the city, on your Reputation page.",
+            "Can't pay? Then you owe the Council, and it takes what you earn until you are even."
+          ],
+          "table": {
+            "head": ["Stars", "Bounty"],
+            "rows": [
+              ["1", "25,000"],
+              ["2", "100,000"],
+              ["3", "300,000"],
+              ["4", "750,000"],
+              ["5", "1,500,000"]
+            ]
+          },
+          "commands": [
+            {"label": "Pay my bounty", "command": "/reputation pay"}
+          ]
+        },
+        {
+          "title": "Serving the Magic Council",
+          "lines": [
+            "The Council's great hall with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
+            "Type `/council` anywhere to see your missions. They never run out, and new ones go up at any time. All of them happen outside the city.",
+            "- Cases: find the clues, hear the suspects out, then sneak and right-click the one who did it.",
+            "- Prisoners: walk them to the wagon and catch them if they run.",
+            "- Disguise: take papers from a dark guild's camp. Guards notice whoever runs or casts.",
+            "- Also cursed relics to seal, evidence to save from a fire, and people to arrest alive.",
+            "A mistake never fails a mission. It only earns you less trust.",
+            "- Missions and arrests earn trust, and trust makes you rise. Each rank opens harder and better paid missions.",
+            "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
+            "- Captains and Council Members bring two Rune Knights along.",
+            "- Beat somebody who is wanted and you keep {fact:officer_share}% of the bounty instead of {fact:hunter_share}%.",
+            "- Commit a crime and you are thrown out for three days."
+          ],
+          "table": {
+            "head": ["Rank", "Trust"],
+            "rows": [
+              ["Council Recruit", "0"],
+              ["Council Rune Knight", "15"],
+              ["Council Captain", "60"],
+              ["Council Member", "160"]
+            ]
+          },
+          "commands": [
+            {"label": "My missions", "command": "/council"},
+            {"label": "Who serves", "command": "/council list"}
+          ]
+        },
+        {
+          "title": "Dark guilds",
+          "lines": [
+            "A Guild Master can turn the guild away from the law with `/guild dark`, or found a new one with `/create dark <name>`. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
+            "- Crack a vault: right-click when the needle is in the green. Three slips wake the guards.",
+            "- Smuggle cargo: patrols only look at whoever carries it. Go round them, sneak, don't run, use no magic.",
+            "- Free a friend, rob a camp, or take on the Rune Knights. Bigger jobs come at {fact:dark_serious} and {fact:dark_grand} infamy.",
+            "- They never run out: new ones go up at random times, now and then a rare one, and about once an hour an S-rank job for S-Class mages.",
+            "- Dark jobs don't hurt your own reputation. Be seen at one, though, and it puts {fact:crime_dark} J on your head.",
+            "- Officers of the Magic Council may attack its members.",
+            "- The Black Market Broker sells forged papers that halve a bounty, a false trail that keeps the Rune Knights away for {fact:dark_misled} minutes, and stolen goods. `/guild market` tells you where.",
+            "- The way back to the law is on the board too, for the Guild Master, without a bounty or debt. It is a hard fight."
+          ],
+          "commands": [
+            {"label": "The black market", "command": "/guild market"}
           ]
         }
       ]
@@ -1051,7 +1173,10 @@
             "- Earn Platinum in all five mastery trials.",
             "- Win the Cup, or take a Saint's seat.",
             "- Collect Legendary armour and a full Arsenal.",
-            "- Build a guild that people want to join."
+            "- Build a guild that people want to join, and make it a Legendary Guild.",
+            "- Become a Council Member, or the terror of Fiore.",
+            "- Ride the whole Fiore Railway and finish the story of every town on it.",
+            "- Build all three vehicles from the towns: glider, submarine and airship."
           ],
           "commands": [
             {"label": "Top levels", "command": "/top level"},

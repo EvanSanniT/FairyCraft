@@ -43,7 +43,7 @@
     all("h2[id]", page).forEach(h => entry(h.id, h.textContent, title, 1));
     all(".spells tbody tr", page).forEach(r => entry(r.id, r.cells[0].textContent, title + " spell. " + r.cells[5].textContent, 2));
     all("details[id]", page).forEach(d => entry(d.id, d.querySelector("b").textContent, "Quest in " + title, 2));
-    all("#armour tbody tr, #recipes tbody tr, .commands tbody tr", page).forEach((r, i) => {
+    all("#armour tbody tr, #towns tbody tr, #vehicles tbody tr, #recipes tbody tr, .commands tbody tr", page).forEach((r, i) => {
       r.id = page.id + "-row-" + i;
       entry(r.id, r.cells[0].textContent, r.closest(".commands") ? r.cells[1].textContent : title, 2);
     });

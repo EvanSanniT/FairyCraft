@@ -75,7 +75,7 @@
   "message.arcaneguilds.board.hover": "Hand over %s %s",
   "message.arcaneguilds.board.too_far": "Open a Guild Quest Board and stay within eight blocks to use it.",
   "message.arcaneguilds.board.bad_index": "That request doesn't exist.",
-  "message.arcaneguilds.board.no_room": "The Quest Board needs a free space 3 blocks wide and 2 high, on land you can build on.",
+  "message.arcaneguilds.board.no_room": "The Quest Board needs a free space 5 blocks wide and 3 high, on land you can build on.",
   "message.arcaneguilds.board.gift": "Your guild has its own Quest Board. Hang it in your guild hall, then right-click it to take requests.",
   "message.arcaneguilds.board.gift_full": "Your guild's Quest Board is waiting. Free a slot in your inventory, then use /guild board.",
   "message.arcaneguilds.board.leader": "Only the guild's leader can ask for its Quest Board.",

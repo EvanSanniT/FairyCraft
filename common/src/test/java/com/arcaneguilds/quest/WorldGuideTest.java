@@ -39,6 +39,8 @@ public class WorldGuideTest {
         out.put("festival_minutes", "" + Festival.LENGTH / minute);
         out.put("festival_wishes", "" + Festival.WISHES);
         out.put("festival_ogres", "" + Festival.POPS);
+        out.put("requests_up", "" + QuestGen.SLOTS);
+        out.put("request_minutes", "" + QuestGen.PERIOD / QuestGen.SLOTS);
         for (int level : new int[]{BossRematchRules.HARD, BossRematchRules.NIGHTMARE}) {
             var l = BossRematchRules.bundled().level(level);
             String id = "rematch_" + l.name().toLowerCase(Locale.ROOT);
@@ -46,6 +48,12 @@ public class WorldGuideTest {
             out.put(id + "_damage", "" + Math.round((l.damageMult() - 1) * 100));
         }
         return out;
+    }
+
+    @Test
+    void sRankQuestsComeAsOftenAsTheBookSays() {
+        assertEquals(60, QuestGen.S_PERIOD, "about once an hour");
+        assertEquals(30, QuestGen.S_UP, "comes down after half an hour");
     }
 
     private static List<List<String>> table(String chapter, String title) {

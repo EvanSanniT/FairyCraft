@@ -9,6 +9,7 @@ quests, armour, recipes and the countries come from the data files and code of t
 install steps from docs/PLAYER-GUIDE.md; furniture, food and fish from pack/fiore-living. Left out on purpose, so players can find them: where Lost Magic is, and the
 hidden quest people. It also never links to the repository (Evan, Dec 22).
 """
+import base64
 import collections
 import html
 import json
@@ -288,11 +289,38 @@ def lines(texts):
     return "".join(out)
 
 
+# Pictures taken in the game (tools/wiki/img): under the guide page they show, "chapter-page title".
+PICTURES = {
+    "start-your-first-hour": ("quest-village", "The gate of the Quest Village"),
+    "world-who-lives-there": ("monsters", "Some of the monsters of Fiore"),
+    "world-along-the-roads": ("roads", "Towns, farms, inns, caravans and shrines"),
+    "world-towns": ("towns", "Margaret, Clover, Freesia, Balsam, Oak and Malba"),
+    "world-the-fiore-railway": ("train", "A train at Crocus station"),
+    "gear-your-exceed-s-look": ("exceeds", "Exceeds in some of what they can wear"),
+    "gear-guild-marks": ("guild-mark", "Drawing a guild's mark, and where members put it"),
+    "gear-vehicles": ("vehicles", "The Party Airship, the Submarine and the Dune Glider"),
+    "law-serving-the-magic-council": ("council", "The hall of the Magic Council"),
+}
+
+
+def picture(img, text, link=""):
+    data = (HERE / f"img/{img}.jpg").read_bytes()
+    at = next(m.start() for m in re.finditer(rb"\xff[\xc0\xc2]", data))  # The size stands in the JPEG's frame header.
+    high, wide = (int.from_bytes(data[at + i:at + i + 2], "big") for i in (5, 7))
+    show = f'<img src="img/{img}.jpg" width={wide} height={high} loading=lazy alt="{esc(text)}">'
+    return (f'<a class=shot href="#{link}">{show}<b>{esc(text)}</b></a>' if link
+            else f"<figure>{show}<figcaption>{esc(text)}</figcaption></figure>")
+
+
 def guide_pages(site):
+    unused = set(PICTURES)
     for c in GUIDE["chapters"]:
         body = []
         for p in c["pages"]:
             body.append(f'<h2 id="{c["id"]}-{slug(p["title"])}">{esc(p["title"])}</h2>' + lines(p.get("lines", [])))
+            if (shown := f"{c['id']}-{slug(p['title'])}") in PICTURES:
+                body.append(picture(*PICTURES[shown]))
+                unused.discard(shown)
             if p.get("keys"):
                 body.append(table(["Key", "What it does"], [[rich(k), rich(v)] for k, v in p["keys"]], "pair"))
             if p.get("table"):
@@ -300,11 +328,13 @@ def guide_pages(site):
                 body.append(table(t["head"], [[rich(x) for x in r] for r in t["rows"]],
                                   "pair" if len(t["head"]) == 2 else "stack"))
         extra = {"schools": school_tiles(False), "lost": lost_list(), "quests": '<p><a href="#all-quests">See every '
-                 'quest</a></p>', "world": '<p><a href="#countries">Every country, its '
-                 'monsters and its lord</a></p>', "gear": '<p><a href="#armour">Every armour set</a> and <a href="#recipes">every '
-                 'recipe</a>, and <a href="#tavern">food, fish and furniture</a></p>'}.get(c["id"], "")
+                 'quest</a></p>', "world": '<p><a href="#towns">Every town and a map of the railway</a>, and <a href="#countries">every country, its '
+                 'monsters and its lord</a></p>', "gear": '<p><a href="#armour">Every armour set</a>, <a href="#recipes">every '
+                 'recipe</a>, <a href="#vehicles">every vehicle</a>, and <a href="#tavern">food, fish and furniture</a></p>'}.get(c["id"], "")
         site.add("Guide", c["id"], c["title"], extra + "".join(body) if c["id"] == "schools"
                  else "".join(body) + extra, rich(c["summary"]))
+    if unused:
+        raise SystemExit(f"Pictures for guide pages that are gone: {sorted(unused)}")
 
 
 def school_tiles(lost):
@@ -340,6 +370,15 @@ def spell_table(school_id):
             len(rows))
 
 
+def item_picture(ident):
+    """The item's picture from the game, inside the page: there are 250 of them, a few hundred bytes each."""
+    for where in ("items", "requip"):
+        file = ASSETS / f"textures/gui/{where}/{bare(ident)}.png"
+        if file.exists():
+            return f'<img class=item alt="" width=48 height=48 src="data:image/png;base64,{base64.b64encode(file.read_bytes()).decode()}">'
+    return ""
+
+
 def school_pages(site):
     for i in sorted(SCHOOLS, key=lambda i: (SCHOOLS[i]["lost_magic"], TEXTS[i]["label"])):
         s, t, c = SCHOOLS[i], TEXTS[i], colour(i)
@@ -359,11 +398,11 @@ def school_pages(site):
                     "heading to sort.</p>" + rows)
         if s.get("arsenal"):
             order = sorted(s["arsenal"], key=lambda a: (RARITIES.index(a["rarity"]), a["title"]))
-            note = "<p>Owned weapon, armour, card and key spells can sit on any bar and be called mid-fight. Click an item on the Arsenal shelf to upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels; upgrades are off in fair duels.</p>"
+            note = "<p>Click an item on the Arsenal shelf to upgrade it (Stronger, Faster or Tougher) with Lacrima Shards and Jewels; upgrades are off in fair duels.</p>"
             if i == "celestial_spirit":
                 note += "<p>From Prestige III, holding a Zodiac gold key together with its Zodiac Isle star mark unlocks that sign's Star Dress on V. Two spirits out together also perform team attacks (such as Wool Typhoon and Sandstorm Axe Aldebaran).</p>"
             body.append("<h2>Arsenal</h2>" + note + table(["Item", "Rarity"], [
-                [esc(a["title"]), f'<span class="r {a["rarity"]}">{a["rarity"].capitalize()}</span>'] for a in order],
+                [item_picture(a["id"]) + esc(a["title"]), f'<span class="r {a["rarity"]}">{a["rarity"].capitalize()}</span>'] for a in order],
                 "pair"))
         ident = "school-" + slug(i)
         site.pages.append(f'<section class="page school" id="{ident}" data-title="{esc(t["label"])}">'
@@ -449,7 +488,12 @@ def armour_page(site):
 
     bought = [[title(s["id"]), str(s["rating"]), str(s["defense"]), f"{s['price']:,} Jewels" if s["price"] else "Free"]
               for s in sorted(a["town_sets"], key=lambda s: s["rating"])]
-    found = [[title(s["id"]), str(s["rating"]), str(s["defense"]),
+    prices = collections.Counter()
+    for e in load(DATA / "jewel_shops/weapons_market.json")["entries"]:
+        prices[e["item"].get("components", {}).get("minecraft:custom_data", {}).get("set")] += e["price"]
+    if any(not prices[s["id"]] for s in a["world_sets"]):
+        raise SystemExit("weapons_market.json no longer names every armour set as expected")
+    found = [[title(s["id"]), str(s["rating"]), str(s["defense"]), f"{prices[s['id']]:,} Jewels",
               f'<span class="r {s["rarity"]}">{s["rarity"].capitalize()}</span>']
              for s in sorted(a["world_sets"], key=lambda s: s["rating"])]
     requip = [[title(s["id"]), f'<span class="r {s["rarity"]}">{s["rarity"].capitalize()}</span>',
@@ -458,11 +502,78 @@ def armour_page(site):
     site.add("Look it up", "armour", "Every armour set",
              "<h2>In the shops</h2><p>Sold in Bellwake and the Edolas Royal City, except the free uniform. Prices are for "
              "all four pieces.</p>" + table(["Set", "Rating needed", "Defense", "Price"], bought)
-             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests. A cache gives something close "
-             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Rarity"], found)
+             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests, or for a high price at Kagura's shop. A cache gives something close "
+             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Kagura's price", "Rarity"], found)
              + "<h2>Requip armour</h2><p>Only for Requip mages, on top of what they wear.</p>"
              + table(["Armour", "Rarity", "What it does"], requip),
              "Defense is for the whole set. Your power rating is your Prestige times 100 plus your level.")
+
+
+WAYS = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"]
+
+
+def way_to(x, z):
+    return WAYS[round(math.degrees(math.atan2(int(x), -int(z))) / 45) % 8]
+
+
+def town_page(site):
+    """The towns (towns.json), where they stand (fiore_v15.json), the railway's order (Railway.java) and their stories."""
+    towns = load(DATA / "town_life/towns.json")["towns"]
+    spots = load(DATA / "quest_world/fiore_v15.json")["sites"]
+    code = (JAVA / "quest/Railway.java").read_text(encoding="utf-8")
+    order = re.findall(r'"(\w+)"', re.search(r"ORDER = List\.of\(([^)]*)\)", code)[1])
+    looks = (ROOT / "docs/magic/quest-world.md").read_text(encoding="utf-8").split("| Town | Where (x, z) | What it is |\n", 1)[1]
+    looks = dict((c[0], c[2]) for c in ([x.strip() for x in r.strip("|").split("|")]
+                                        for r in looks.split("\n\n", 1)[0].splitlines()[1:]))
+    if len(order) != 11 or {towns[i]["title"] for i in order} != set(looks):
+        raise SystemExit("Railway.java or quest-world.md no longer names the eleven outer towns as expected")
+    rows = []
+    for i in [*order, *(i for i in towns if i not in order)]:
+        t, (x, z) = towns[i], spots[i]
+        story = [f'<a href="#quest-{slug(q)}">{esc(c["title"])}</a>' for q, c in QUESTS.items()
+                 if q == "side_" + i or q.startswith(f"side_{i}_")]
+        rows.append([esc(t["title"]), f"{way_to(x, z)}, {round(math.hypot(x, z), -2):,.0f} blocks", esc(looks.get(t["title"], "").capitalize()
+                     or "One of the first towns, close to the city"), esc(t["festival"]), "<br>".join(story) or "See <a href=\"#all-quests\">every quest</a>"])
+    stops = [(towns[i]["title"], *spots[i]) for i in order] + [("Eisenwald", *spots["eisenwald_station"]),
+                                                               ("Oshibana", *spots["oshibana_station"])]
+    at = [(t, 400 + x * .088, 360 + z * .088) for t, x, z in stops]
+    line = " ".join(f"{x:.0f},{y:.0f}" for _, x, y in at)
+    aside = {"Shirotsume": (-12, -12), "Freesia": (0, 32), "Margaret": (0, 32), "Hosenka": (16, 7)}  # Clear of the line.
+    dots = ""
+    for t, x, y in at:
+        dx, dy = aside.get(t, (-15 if x < 380 else 15, 7))
+        dots += (f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8"/><text x="{x + dx:.0f}" y="{y + dy:.0f}" text-anchor='
+                 f'{"end" if dx < 0 else "start" if dx else "middle"}>{esc(t)}</text>')
+    chart = (f'<svg class=line viewBox="20 40 760 660" role=img aria-label="Map of the Fiore Railway"><polygon points="{line}"/>'
+             f'{dots}<rect x="391" y="351" width="18" height="18"/><text x="400" y="392" text-anchor=middle>The city</text></svg>')
+    site.add("Look it up", "towns", "Every town and the railway",
+             "<h2>The line</h2><p>North is up. The real track bends round hills and water between the stops. There is no "
+             "station in the city: walk east to Oshibana or Eisenwald, or meet the train anywhere else.</p>" + chart
+             + "<h2>The towns</h2>" + table(["Town", "From the city", "What it is", "Festival", "Its story"], rows)
+             + picture("towns-inner", "Shirotsume, Hosenka, Onibus and Acalypha")
+             + '<p><a href="#world-towns">How festivals and attacks work</a> and <a href="#world-the-fiore-railway">how to '
+             'ride</a>.</p>', "Seventeen towns where people live, thirteen stations, and free trains between them.")
+
+
+def vehicle_page(site):
+    """What can be built at the Engineering Bench, from VehicleFrame.java."""
+    code = (JAVA / "world/edolas/vehicle/VehicleFrame.java").read_text(encoding="utf-8")
+    ours = set(re.findall(r"this == (\w+)", re.search(r"boolean engineering\(\) \{(.*?)\}", code, re.S)[1]))
+    on = {"LAND": "Land", "WATER": "Water", "AIR": "Air", "DEEP": "On and under water", "GLIDE": "Sand, snow and ice"}
+    rows = []
+    for kind, title, medium, engine, rest in re.findall(
+            r'(\w+)\("\w+", "([^"]+)", Medium\.(\w+), EngineTier\.(\w+),(.*?)\)[,;]\n(?=\n|    [A-Z/])', code, re.S):
+        if kind in ours:
+            rows.append([esc(title), str(rest.count("new Vec3(")), on[medium], engine.capitalize()])
+    if len(rows) != len(ours):
+        raise SystemExit("VehicleFrame.java no longer reads as expected")
+    site.add("Look it up", "vehicles", "Every vehicle", picture("vehicles", "The Party Airship, the Submarine and the Dune Glider")
+             + table(["Vehicle", "Seats", "Goes on", "Weakest engine it takes"], rows)
+             + '<p>There are three engines, from weak to strong: Spark, Flame and Sky. The blueprints of the Dune Glider, the '
+             'Submarine and the Party Airship come from the stories of <a href="#quest-side-malba">Malba</a>, <a '
+             'href="#quest-side-margaret">Margaret</a> and <a href="#quest-side-clover">Clover</a>. <a href="#gear-vehicles">How '
+             'vehicles work</a> and <a href="#recipes">every recipe</a>.</p>',
+             "What you can build at an Engineering Bench.")
 
 
 def country_page(site):
@@ -470,9 +581,7 @@ def country_page(site):
     def java(file, pattern):
         return re.findall(pattern, (JAVA / "quest" / file).read_text(encoding="utf-8"))
 
-    ways = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"]
-    way = {b: ways[round(math.degrees(math.atan2(int(x), -int(z))) / 45) % 8]
-           for b, x, z in java("Provinces.java", r'new Province\("(\w+)", (-?\d+), (-?\d+)\)')}
+    way = {b: way_to(x, z) for b, x, z in java("Provinces.java", r'new Province\("(\w+)", (-?\d+), (-?\d+)\)')}
     lords = {b: f"{title} <small>{LANG['entity.arcaneguilds.' + mob]}</small>"
              for b, mob, title in java("WildLords.java", r'new Lord\("(\w*)", "(\w+)", "([^"]+)"')}
     wild = load(DATA / "quest_world/wild.json")["biomes"]
@@ -490,7 +599,7 @@ def country_page(site):
              + f"<p>In normal Minecraft country the lord is the {lords['']}.</p>"
              + '<p><a href="#world-who-lives-there">How each monster fights</a> and <a href="#world-lords-of-the-wild">how '
              'the lords work</a>.</p>',
-             "The twelve provinces of Fiore lie round the city. The same countries, and two seas, are out in the wilds.")
+             "The twelve provinces of Fiore lie round the city, and the marches beyond them have the same countries again. All of them, and two seas, are out in the wilds.")
 
 
 def recipe_page(site):
@@ -603,7 +712,9 @@ def home_page(site):
     body = (f'<div class=hero><h1>Pick your magic</h1><p>{sum(not s["lost_magic"] for s in schools)} schools to choose '
             f'from, {sum(s["lost_magic"] for s in schools)} more to find, {len(MOVES):,} spells between them. '
             f'<a href="#start">New here? Start with your first hour</a>.</p>{school_tiles(False)}</div>'
-            f'<h2>How the game works</h2><div class=cards>{chapters}</div>'
+            '<div class=shots>' + picture("train", "Ride the Fiore Railway", "towns")
+            + picture("council", "Serve the Magic Council, or run from it", "law") + picture("quest-village", "Find work in the Quest Village", "quests")
+            + f'</div><h2>How the game works</h2><div class=cards>{chapters}</div>'
             f'<h2 id=install>Install it</h2>{install_steps()}')
     site.add("Guide", "home", "Home", body, cls="home")
 
@@ -614,7 +725,9 @@ def build(out):
     guide_pages(site)
     quest_pages(site)
     armour_page(site)
+    town_page(site)
     country_page(site)
+    vehicle_page(site)
     recipe_page(site)
     tavern_page(site)
     command_page(site)
@@ -640,6 +753,9 @@ def build(out):
     (out / "index.html").write_text(page, encoding="utf-8")
     for f in ("wiki.css", "wiki.js"):
         shutil.copy(HERE / f, out / f)
+    for f in (HERE / "img").glob("*.jpg"):
+        if f"img/{f.name}" in page:
+            shutil.copy(f, out / "img")
     for i, s in SCHOOLS.items():
         if not s["lost_magic"]:
             shutil.copy(ASSETS / f"textures/gui/{i}.png", out / "img")
