@@ -121,6 +121,7 @@ public final class ClientEvents {
 
         if (mc.player == null) return;
         LedgerEffects.tick();
+        LightEffects.tick(mc);
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);

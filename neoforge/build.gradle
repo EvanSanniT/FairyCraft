@@ -96,6 +96,7 @@ loom.runs {
         vmArg '-Dneoforge.gameTestServer=true'
         vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_playtest'
         vmArg '-Dfairycraft.playtest=true'
+        if (project.hasProperty('playtestOnly')) vmArg "-Dfairycraft.playtestOnly=${project.property('playtestOnly')}"
         programArgs '--world', 'world'
     }
 }

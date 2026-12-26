@@ -457,6 +457,13 @@ public final class ZodiacIsles {
         return ZodiacRules.parseMarks(PlayerStore.INSTANCE.extra(p).getString(MARKS));
     }
 
+    /** Hands over a sign's mark without its trial, for the test bots. */
+    public static void award(ServerPlayer p, int sign) {
+        Set<String> marks = marks(p);
+        marks.add(ZodiacRules.IDS.get(sign));
+        PlayerStore.INSTANCE.extra(p).putString(MARKS, ZodiacRules.formatMarks(marks));
+    }
+
     /** True if the player has cleared this sign's trial at least once. Star Dress (Phase 4) asks this. */
     public static boolean hasMark(ServerPlayer p, int sign) {
         return marks(p).contains(ZodiacRules.IDS.get(sign));

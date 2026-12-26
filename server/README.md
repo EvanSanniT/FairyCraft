@@ -20,39 +20,19 @@ The release's `FairyCraft-<version>-<loader>-Server.zip` already holds the right
 3. Start it once with `./start-neoforge.sh` or `./start-fabric.sh` (Windows: the `.bat` files). The first start copies `server.properties.example` to `server.properties` and stops at the EULA.
 4. Read the [Minecraft EULA](https://www.minecraft.net/en-us/eula). If you accept it, set `eula=true` in `eula.txt` yourself, then start again.
 
-The scripts use 4 GB to 6 GB of memory with Aikar's G1 flags (`jvm-flags.txt`). Change memory with `MAX_RAM=8G ./start-fabric.sh`. On Linux, run the server inside `tmux new -s fairycraft` so `backup.sh` can reach its console.
+The scripts use 4 GB to 6 GB of memory with Aikar's G1 flags (`jvm-flags.txt`), enough for testing with a few people. For a public server give it more, for example `MIN_RAM=8G MAX_RAM=8G ./start-neoforge.sh`; the [launch guide](../docs/LAUNCH.md#opening-in-stages) has a starting amount for each player count. On a hosting panel such as Apex, set the memory in the panel instead. On Linux, run the server inside `tmux new -s fairycraft` so `backup.sh` can reach its console.
 
 ## Players and operators
 
-The example settings turn the whitelist on (`white-list`, `enforce-whitelist`) and keep `online-mode=true`. In the server console:
+The example settings turn the whitelist on (`white-list`, `enforce-whitelist`) and keep `online-mode=true`. For the public opening set `white-list=false` and `enforce-whitelist=false`, or type `whitelist off`. In the server console:
 
 - `whitelist add <name>` / `whitelist remove <name>`
 - `op <name>` / `deop <name>` for trusted admins
-- `/ledger recover <player>` gives back lost Holder equipment (operators, or a rank with its permission node: see below).
+- `/ledger recover <player>` gives back lost Holder equipment (operators).
 
-## Ranks and permissions (LuckPerms)
+## Ranks and staff
 
-FairyCraft's mage ranks (D to S, shown on names and in the tab list) come from each player's level, so they need no setup. For server ranks such as Member, Mod and Admin, add [LuckPerms](https://luckperms.net/download). On a NeoForge or Fabric server it is a **mod**: download the build for your loader and Minecraft 1.21.1 and put it in `mods/`. On Fabric it also needs Fabric API, which FairyCraft already uses. Restart, then manage ranks from the console with `lp`, or run `lp editor` for a web editor.
-
-```
-lp creategroup mod
-lp group mod parent add default
-lp group mod meta setprefix 100 "&9[Mod] "
-lp group mod permission set arcaneguilds.command.ledger.recover true
-lp user <name> parent add mod
-```
-
-FairyCraft's staff commands each have a permission node, so a rank can use them without `/op`. Operators (level 2 and up), the console and command blocks keep every command, with or without LuckPerms. A node only adds access.
-
-| Node | Command |
-| --- | --- |
-| `arcaneguilds.command.ledger.recover` | `/ledger recover <player>` |
-| `arcaneguilds.command.ledger.reset` | `/ledger reset <player>` |
-| `arcaneguilds.command.fc.<sub>` | `/fc <sub> ...`, where `<sub>` is one of `rank`, `xp`, `prestige`, `move`, `scroll`, `arsenal`, `mastery`, `loadout`, `lost`, `teacher`, `magic`, `devmode`, `balance` or `stats` |
-
-`arcaneguilds.command.fc.*` grants all of `/fc`. A player with any `fc` node sees `/fc`, but only the subcommands they have. After changing someone's permissions, they may need to rejoin before the new commands appear in tab-completion.
-
-LuckPerms keeps the prefix; it doesn't change chat by itself. To show `[Mod]` in chat, add a chat-formatting mod for your loader that reads LuckPerms prefixes.
+FairyCraft's mage ranks (D to S, shown on names and in the tab list) come from each player's level, so they need no setup. The server uses no permissions mod: staff are operators (`/op <name>`, level 2 and up), and the console and command blocks keep every command. Give `/op` only to people you trust, because it covers everything. Staff commands are listed in [docs/COMMANDS.md](../docs/COMMANDS.md).
 
 ## Settings
 

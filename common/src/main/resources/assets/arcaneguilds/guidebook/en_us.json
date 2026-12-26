@@ -209,7 +209,7 @@
           "title": "If the game runs slowly",
           "lines": [
             "These only change your own screen.",
-            "- `/fc effects minimal` shows far fewer magic particles. `balanced` is in between and `full` shows all of them.",
+            "- `/fc effects minimal` shows far fewer magic particles. `balanced` is in between and `full` shows all of them. If you never picked one and the game runs slowly for a while, it goes a step lighter by itself.",
             "- `/fc shake off` stops the screen shaking on hits.",
             "- `/fc callouts off` hides spell names, and `/fc damagenumbers off` hides damage numbers."
           ],

@@ -122,6 +122,11 @@ public final class MagicFx {
         });
     }
 
+    /** Whether a setting was ever saved, by the player or by {@link LightEffects}. */
+    static boolean chosen() {
+        return Files.isRegularFile(settings());
+    }
+
     public static FxBudget.Level level() {
         return PARTICLES.budget().level();
     }

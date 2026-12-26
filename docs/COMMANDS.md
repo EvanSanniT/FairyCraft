@@ -250,7 +250,7 @@ Client settings (only on your own screen):
 
 | Command | What it does |
 |---|---|
-| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. |
+| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. A player who never picked one gets a lighter step by itself when the game stays under 28 frames a second for 20 seconds. |
 | `/fc shake on`, `/fc shake off` | Screen shake on hits. |
 | `/fc callouts on`, `/fc callouts off` | Spell name callouts. |
 | `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |

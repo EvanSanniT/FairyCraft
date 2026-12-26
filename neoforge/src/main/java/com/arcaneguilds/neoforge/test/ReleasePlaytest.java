@@ -101,6 +101,8 @@ public final class ReleasePlaytest {
     private static final List<String> rows = new ArrayList<>();
     private static final List<String> spellRows = new ArrayList<>();
     private static int done, fails;
+    /** What really failed: the run turns red for these, but not for a spell that merely missed its dummy. */
+    private static final List<String> broken = new ArrayList<>();
 
     @GameTest(template = "empty", batch = "release-playtest", timeoutTicks = 72_000)
     public static void everySpellEveryItem(GameTestHelper helper) {
@@ -116,6 +118,7 @@ public final class ReleasePlaytest {
         spellRows.add("id\tcast_ok\thit\tdamage_dealt\teffects_applied\tblocks_changed\tlive_note");
         done = 0;
         fails = 0;
+        broken.clear();
         rows.add(String.join("\t", "result", "kind", "school", "id", "role", "shape", "damage_def", "dealt",
                 "mana", "cooldown_s", "moved", "self_hurt", "note"));
 
@@ -186,6 +189,7 @@ public final class ReleasePlaytest {
                 auditedLevel = null;
                 for (Lane lane : lanes) forceLane(level, lane.origin, false);
                 helper.assertTrue(done == total, "Every task ran (" + done + "/" + total + ")");
+                helper.assertTrue(broken.isEmpty(), broken.size() + " failed: " + String.join(" / ", broken));
                 helper.succeed();
             }
         });
@@ -196,6 +200,8 @@ public final class ReleasePlaytest {
         var moves = catalog.moves().values().stream()
                 .filter(m -> catalog.isEnabled(m.school()))
                 .sorted(Comparator.comparing(MoveDef::school).thenComparing(MoveDef::id)).toList();
+        // -PplaytestOnly=<regex> runs only the matching ids, to look at a few again.
+        String only = System.getProperty("fairycraft.playtestOnly", "");
         for (MoveDef m : moves) tasks.add(new Task(Kind.MOVE, m.school(), m.id(), m));
         catalog.powerUps().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
             var school = catalog.enabled().keySet().stream().filter(s -> e.getValue().matches(s)).sorted().findFirst();
@@ -206,6 +212,7 @@ public final class ReleasePlaytest {
         BuiltInRegistries.ITEM.keySet().stream()
                 .filter(k -> k.getNamespace().equals("arcaneguilds")).sorted()
                 .forEach(k -> tasks.add(new Task(Kind.ITEM, "arcaneguilds:fire", k.toString(), null)));
+        if (!only.isEmpty()) tasks.removeIf(t -> !t.id().matches(only));
         return tasks;
     }
 
@@ -276,7 +283,9 @@ public final class ReleasePlaytest {
         lane.near.removeAllEffects();
         lane.near.clearFire();
         lane.target.setNoGravity(true);
-        double distance = task.move() == null ? 6 : SpellPlaytest.targetDistance(task.move());
+        // Powered up, the mage casts the first spell on their bar, so the dummy stands where that one reaches.
+        MoveDef aimed = task.kind() == Kind.POWER_UP ? SpellPlaytest.firstPowered(lane.mage, task.id()) : task.move();
+        double distance = aimed == null ? 6 : SpellPlaytest.targetDistance(aimed);
         lane.target.moveTo(Vec3.atBottomCenterOf(lane.origin).add(0, 0, distance));
         lane.target.setDeltaMovement(Vec3.ZERO);
         lane.target.setHealth(lane.target.getMaxHealth());
@@ -319,6 +328,7 @@ public final class ReleasePlaytest {
             switch (task.kind()) {
                 case MOVE -> SpellPlaytest.cast(p, task.move());
                 case POWER_UP -> {
+                    SpellPlaytest.readyFor(p, task.id());
                     PowerUps.unlock(p, task.id());
                     if (!PowerUps.equip(p, task.id())) lane.note += "equip refused; ";
                     if (!PowerUps.toggle(p)) lane.note += "toggle refused; ";
@@ -421,7 +431,11 @@ public final class ReleasePlaytest {
                 note.append("cast but dealt no damage; ");
             }
         } else if (task.kind() == Kind.POWER_UP) {
-            if (!lane.powerSeen) {
+            if (!MagicKits.active().powerUps().get(task.id()).locked().isEmpty()) {
+                // Kept shut on purpose until its story part is out (Fire Dragon King Mode): it must NOT start.
+                result = lane.powerSeen ? "FAIL" : "LOCKED";
+                note.append(lane.powerSeen ? "opened although it is locked; " : "still locked, as planned; ");
+            } else if (!lane.powerSeen) {
                 result = "FAIL";
                 note.append("power-up never became active; ");
             } else if (dealt <= 0) {
@@ -433,7 +447,8 @@ public final class ReleasePlaytest {
             if (note.indexOf("refused") >= 0) result = "WARN";
         }
         if (selfHurt > 0.5f) note.append(String.format(Locale.ROOT, "caster lost %.1f HP; ", selfHurt));
-        if (!result.equals("PASS")) fails++;
+        if (!result.equals("PASS") && !result.equals("LOCKED")) fails++;
+        if (result.equals("FAIL")) broken.add(task.id() + ": " + note.toString().trim());
         done++;
         rows.add(String.join("\t", result, task.kind().name(), task.school().replace("arcaneguilds:", ""),
                 task.id().replace("arcaneguilds:", ""), role, shape, dmgDef,
