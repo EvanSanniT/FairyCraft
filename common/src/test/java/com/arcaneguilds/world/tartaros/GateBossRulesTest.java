@@ -21,8 +21,13 @@ class GateBossRulesTest {
     void healthGrowsWithTheParty() {
         double one = GateBossRules.health(0, 1);
         assertEquals(one, GateBossRules.health(0, 0));
-        assertEquals(one * 1.5, GateBossRules.health(0, 2), 1e-9);
-        assertEquals(one * 2.5, GateBossRules.health(0, 4), 1e-9);
+        assertEquals(one, GateBossRules.health(0, 4), 1e-9, "built for four: a smaller party meets the same demon");
+        assertEquals(one * 1.5, GateBossRules.health(0, 6), 1e-9);
+        double before = 0;
+        for (var s : ClimbRules.STAGES) {
+            assertTrue(GateBossRules.health(s.kind(), 4) > before, "each fight is longer than the last: " + s);
+            before = GateBossRules.health(s.kind(), 4);
+        }
         assertTrue(GateBossRules.health(GateBossRules.KING, 1) > 1.5 * one, "the King is the hardest");
         assertTrue(GateBossRules.enraged(50, 100));
         assertFalse(GateBossRules.enraged(51, 100));
@@ -34,14 +39,103 @@ class GateBossRulesTest {
             assertFalse(GateBossRules.curses(k).isEmpty());
             for (var c : GateBossRules.curses(k)) {
                 assertTrue(GateBossRules.windup(c, true) >= 18, "even enraged, 0.9 s to step out: " + c);
-                assertTrue(c.share() > 0 && c.share() <= .3, "no Curse takes a third of your health: " + c);
+                assertTrue(c.share() > .2 && c.share() < .5, "a common Curse hurts, but never takes half a life: " + c);
+                assertTrue(GateBossRules.circles(c, 6) >= 6, "a circle under everyone: " + c);
                 assertFalse(c.name().isBlank());
             }
             assertTrue(GateBossRules.gap(k, true) < GateBossRules.gap(k, false));
         }
         var c = GateBossRules.curses(0).get(0);
-        assertEquals(4f, GateBossRules.damage(c, 20), 1e-6);
+        assertEquals(6f, GateBossRules.damage(c, 20), 1e-6);
         assertEquals(2f, GateBossRules.damage(c, 1), 1e-6, "never below a heart");
+    }
+
+    /** Whether a point takes a signature's beat ({@code mask}, {@code turn}, {@code light}: what that casting drew). */
+    private static boolean struck(GateBossRules.Curse c, double x, double z, int mask, double turn, double[][] light) {
+        return switch (c.shape()) {
+            case CIRCLE -> GateBossRules.inCircle(x, z, c.a());
+            case RING -> GateBossRules.inRing(x, z, c.a(), c.b());
+            case SECTORS -> (mask & 1 << GateBossRules.sector(x, z)) != 0;
+            case LINE -> {
+                boolean in = false;
+                for (int i = 0; i < c.count(); i++)
+                    in |= GateBossRules.inLine(x, z, turn + i * Math.PI * 2 / c.count(), c.a(), c.b());
+                yield in;
+            }
+            case HAVENS -> {
+                for (double[] h : light) if (GateBossRules.inCircle(x - h[0], z - h[1], c.a())) yield false;
+                yield true;
+            }
+        };
+    }
+
+    /** From anywhere in the arena there is time to reach safe ground, and from there to the next beat's, at a sprint. */
+    @Test
+    void everySignatureCanBeDodged() {
+        for (int k = 0; k < GateBossRules.KINDS; k++) {
+            var sig = GateBossRules.signature(k);
+            boolean king = k == GateBossRules.KING;
+            assertTrue(sig.beats().get(0).share() > 1, "it strikes for a whole life: " + sig.name());
+            assertTrue(sig.beats().get(0).windup() >= 60, "after a long warning: " + sig.name());
+            double half = king ? GateBossRules.CROWN_RADIUS : GateBossRules.CHAMBER_HALF, step = king ? 1 : .4;
+            for (long seed = 0; seed < 24; seed++) {
+                java.util.List<double[]> from = new java.util.ArrayList<>();
+                for (double x = -half; x <= half; x += step) for (double z = -half; z <= half; z += step)
+                    if (!king || Math.hypot(x, z) <= half) from.add(new double[]{x, z});
+                var ground = from;
+                int mask = 0;
+                double turn = seed * .13;
+                int n = 0;
+                for (var c : sig.beats()) {
+                    if (c.shape() == GateBossRules.Shape.SECTORS)
+                        mask = mask != 0 ? ~mask & 255 : GateBossRules.sectors(seed, c.count());
+                    if (c.shape() == GateBossRules.Shape.LINE && n > 0) turn += Math.PI / 4;
+                    double[][] light = GateBossRules.havenSpots(seed * 31 + n, GateBossRules.signatureHavens(c, 4),
+                            GateBossRules.CHAMBER_HAVEN_NEAR, GateBossRules.CHAMBER_HAVEN_FAR);
+                    java.util.List<double[]> safe = new java.util.ArrayList<>();
+                    for (double[] p : ground) if (!struck(c, p[0], p[1], mask, turn, light)) safe.add(p);
+                    assertFalse(safe.isEmpty(), "somewhere is safe: " + c);
+                    double reach = 5.6 * (c.windup() - 8) / 20.0;             // a sprint, after 0.4 s to see it
+                    for (double[] p : from) {
+                        double best = 1e9;
+                        for (double[] q : safe) best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1]));
+                        assertTrue(best <= reach, sig.name() + ", " + c.name() + ": " + best + " blocks to go, " + reach + " possible");
+                    }
+                    from = safe;
+                    n++;
+                }
+            }
+        }
+    }
+
+    @Test
+    void signaturesComeEveryFewCurses() {
+        assertFalse(GateBossRules.signatureDue(2, 0, false));
+        assertTrue(GateBossRules.signatureDue(3, 0, false));
+        assertFalse(GateBossRules.signatureDue(4, 1, false));
+        assertTrue(GateBossRules.signatureDue(4, 1, true) && GateBossRules.signatureDue(5, 1, false));
+    }
+
+    @Test
+    void cursesHurtStrongMagesToo() {
+        float life = 400, raw = 1.15f * life;
+        assertEquals(raw * .7f, GateBossRules.curseLands(raw, raw * .1f, life), .01, "Defense and gear take off three tenths at most");
+        assertEquals(life * .9f, GateBossRules.curseLands(raw, raw, life), .01, "and one blow never ends a full life");
+    }
+
+    @Test
+    void soldiersAndCaptains() {
+        for (int k = 0; k < GateBossRules.KINDS; k++) {
+            assertFalse(GuardRules.troop(k).soldier().isBlank() || GuardRules.troop(k).captain().isBlank());
+            assertTrue(GuardRules.health(k, true, 4) > 5 * GuardRules.health(k, false, 4), "a Captain is a fight of its own");
+            assertTrue(GuardRules.health(k, true, 6) < GateBossRules.health(k, 6), "but less than the demon");
+        }
+        assertTrue(GuardRules.wave(1) < GuardRules.wave(6) && GuardRules.most(6) <= 10);
+        assertFalse(GuardRules.captainDue(0, .9));
+        assertTrue(GuardRules.captainDue(0, .6));
+        assertFalse(GuardRules.captainDue(1, .6));
+        assertTrue(GuardRules.captainDue(1, .3));
+        assertFalse(GuardRules.captainDue(2, .1));
     }
 
     @Test

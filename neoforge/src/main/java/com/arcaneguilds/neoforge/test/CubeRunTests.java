@@ -24,7 +24,7 @@ public class CubeRunTests {
     private static ServerPlayer veteran(GameTestHelper h, double dx) {
         var p = MagicTrainingTests.survivalPlayer(h);
         PlayerStore.INSTANCE.magic(p).bind(School.SWORD_MAGIC, 0);
-        Progression.setLevel(p, TartarosRules.MIN_LEVEL);
+        Progression.setPrestige(p, TartarosRules.MIN_PRESTIGE);
         var at = h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
         p.teleportTo(h.getLevel(), at.getX() + dx, at.getY(), at.getZ() + .5, 0, 0);
         return p;
@@ -118,7 +118,7 @@ public class CubeRunTests {
         return TartarosBuilds.BUILDS.layout(p.server).spot(name).offset(CubeRunRules.offsetX(run), 0, 0);
     }
 
-    @GameTest(template = "empty", batch = "cube_runs_4", timeoutTicks = 700)
+    @GameTest(template = "empty", batch = "cube_runs_4", timeoutTicks = 1200)
     public static void theClimbRaisesEachFloorsDemonsAndLiftsTheParty(GameTestHelper h) {
         clear(h);
         var a = veteran(h, .5);
@@ -146,14 +146,14 @@ public class CubeRunTests {
             h.assertTrue(d != null, "the floor's second demon rises after the first falls");
             d.kill();
         });
-        h.runAfterDelay(2 * rise + lift, () -> {
+        h.runAfterDelay(2 * rise + lift - 20, () -> {
             var up = spot(a, "arena_1_entry", k);
             for (var p : java.util.List.of(a, friend)) {
                 h.assertTrue(Tartaros.floorOf(p.server, p) == 1, "the whole party is lifted to the Rebirth Hall: " + p.position());
                 h.assertTrue(p.position().distanceTo(up.getBottomCenter()) < 1.5, "onto the arena's landing");
             }
         });
-        h.runAfterDelay(3 * rise + lift, () -> {
+        h.runAfterDelay(2 * rise + lift + ClimbRules.ARRIVE_TICKS + 20, () -> {
             h.assertTrue(GateBosses.active(k, GateBossRules.WINGED) != null, "and the next floor's demon rises");
             h.assertTrue(GateBosses.active(k, GateBossRules.BOMB) == null, "the fallen don't come back mid-climb");
             for (var p : java.util.List.of(a, friend)) p.getAbilities().invulnerable = false;

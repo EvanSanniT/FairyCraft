@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Test;
 class TartarosRulesTest {
     @Test
     void entry() {
-        int ok = TartarosRules.MIN_LEVEL;
+        int ok = TartarosRules.MIN_PRESTIGE;
+        assertEquals(4, ok, "anyone from Prestige IV (Brad, Dec 26)");
         assertNull(TartarosRules.entryRefusal(false, true, ok, true, false));
+        assertNull(TartarosRules.entryRefusal(false, true, ok + 1, true, false));
         assertEquals(TartarosRules.ALREADY_THERE, TartarosRules.entryRefusal(true, true, ok, true, true));
         assertEquals(TartarosRules.CLOSED, TartarosRules.entryRefusal(false, true, ok, false, false));
         assertEquals(TartarosRules.NO_MAGIC, TartarosRules.entryRefusal(false, false, 0, true, false));
-        assertTrue(TartarosRules.entryRefusal(false, true, ok - 1, true, false).contains("level " + (ok - 1)));
+        assertTrue(TartarosRules.entryRefusal(false, true, ok - 1, true, false).contains("Prestige IV"));
         assertNull(TartarosRules.entryRefusal(true, false, 0, false, false), "staff pass when sealed");
-        assertNull(TartarosRules.entryRefusal(false, true, 1, 1, true, false), "a prestiged mage may enter at any level");
-        assertNotNull(TartarosRules.entryRefusal(false, true, ok - 1, 0, true, false));
     }
 
     @Test
