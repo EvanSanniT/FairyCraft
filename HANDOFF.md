@@ -4,8 +4,8 @@
 - **Branch:** `server/longer-days`, from `main` @ e8b18662
 - **Last agent:** Claude, 2026-12-26
 - **Done:** DayCycle, a mixin per loader, palace bell fix, JUnit tests, GameTest, player guide line
-- **In progress:** build and GameTests
+- **In progress:** nothing
 - **Next:** watch a sunset in a real client on each loader; Evan reviews (delete this file before the merge)
-- **Tests:** not run yet
+- **Tests:** 2026-12-26: both loaders compile and package; GameTests 797/797; JUnit 792 of 795 passed, 1 skipped, 2 failed. The same 2 fail on unchanged `main` on this PC: `WikiTest` (needs Python) and `AutoBackupTest` (needs the Windows symlink permission). Fabric client started, both mixins applied. A sunset has not been watched on either loader, and the NeoForge client was not run.
 - **Decisions:** the whole cycle stays 20 minutes so daily things keep their pace. Night is the sleeping hours (12542 to 23460). Not a config setting, because each player's game needs the same numbers.
 - **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`
