@@ -108,6 +108,17 @@ public class Step415Tests {
             PlayerRequests.collect(a);
             h.assertTrue(a.getInventory().countItem(Items.BREAD) == 10, "The bread reaches its owner");
 
+            h.assertTrue(PlayerRequests.post(a, bread, 2, 100) == null, "One more");
+            a.setHealth(0);
+            no = PlayerRequests.fill(b, PlayerRequests.newest(server));
+            h.assertTrue(no == null, "It can be filled while its owner is on the death screen: " + no);
+            PlayerRequests.collect(a);
+            h.assertTrue(a.getInventory().countItem(Items.BREAD) == 10, "Nothing goes into a bag that is about to be emptied");
+            a.setHealth(a.getMaxHealth());
+            PlayerRequests.collect(a);
+            h.assertTrue(a.getInventory().countItem(Items.BREAD) == 12, "It waited until they were back");
+            had -= 100;
+
             h.assertTrue(PlayerRequests.post(a, bread, 1, 100) == null, "Another one");
             int second = PlayerRequests.newest(server);
             h.assertTrue(PlayerRequests.cancel(b, second) != null, "Only its owner takes it down");

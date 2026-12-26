@@ -168,7 +168,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
-| `/firsts reset <key>` | Staff: clears a wrong first or founding guild by its key. |
+| `/firsts reset <key>` | Staff: clears a wrong first or founding guild by its key. What staff commands give a player never counts as a First. |
 | `/bounty clear <player>` | Staff: takes every bounty off a player and gives each poster their Jewel back. |
 | `/bounty` | This week's bounty hunt and your progress (Jewel and XP, once a week, Monday to Sunday UTC), and how many players are wanted. |
 | `/bounty set <player> <amount>` | Puts Jewel from your Jewel Economy bank on a player's head (500 J to 10,000,000 J at a time; bounties on one player add up). Whoever kills them is paid the lot into their bank. Their own guild can't claim it (guildmates can't hurt each other anyway). Not refundable. |
@@ -597,7 +597,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
 | `/fc wild stop` | Staff: sends the lord of the wild away. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
-| `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. |
+| `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. From staff it never counts as a First. |
 | `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |
 | `/fc reward <players> scroll <id>` | Staff and FTB Quests: a spell scroll (a move id, or `pool` for a random older scroll of their school). |
 | `/fc reward <players> cache <id>` | Staff and FTB Quests: an Armour Cache of that rarity. |

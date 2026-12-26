@@ -10,6 +10,8 @@ foreach ($line in Get-Content -LiteralPath $list) {
     $dest = Join-Path 'mods' $file
     if (Test-Path -LiteralPath $dest) { continue }
     Write-Output "Downloading $file"
-    Invoke-WebRequest -Uri $url -OutFile "$dest.part" -UseBasicParsing
-    Move-Item -LiteralPath "$dest.part" -Destination $dest
+    # -OutFile reads [ and ] in a name as a wildcard, so download to a plain name and rename it after.
+    $part = 'mods\download.part'
+    Invoke-WebRequest -Uri $url -OutFile $part -UseBasicParsing
+    [IO.File]::Move((Join-Path $PSScriptRoot $part), (Join-Path $PSScriptRoot $dest))
 }

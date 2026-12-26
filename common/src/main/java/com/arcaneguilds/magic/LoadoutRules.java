@@ -64,19 +64,19 @@ public final class LoadoutRules {
 
     /** Starters first, then learned moves of the mage's own magic, each once. */
     public static List<MoveDef> known(KitCatalog catalog, MagicData d) {
-        var out = new ArrayList<MoveDef>();
-        if (d == null || d.school == null) return out;
+        if (d == null || d.school == null) return new ArrayList<>();
         var def = catalog.schools().get(d.school.id);
-        if (def == null) return out;
+        if (def == null) return new ArrayList<>();
+        var out = new java.util.LinkedHashMap<String, MoveDef>();
         // Where every spell belongs to an item, the shelf below says what this mage can cast.
         for (String id : def.itemsOnly() ? List.<String>of() : def.starterMoves()) {
             MoveDef m = catalog.move(id);
-            if (m != null && !out.contains(m)) out.add(m);
+            if (m != null) out.putIfAbsent(m.id(), m);
         }
         for (String id : def.itemsOnly() ? List.<String>of() : d.loadout().learned()) {
             if (!ofSchool(catalog, d.school, id)) continue;
             MoveDef m = catalog.move(id);
-            if (!out.contains(m)) out.add(m);
+            out.putIfAbsent(m.id(), m);
         }
         // Step 2.9: moves taught by Arsenal entries (a soul's spells and partial form, a card, a weapon).
         // Step 3.10: drawn souls enter their partial form via G (like Requip weapons), so skip their partial form here.
@@ -84,18 +84,18 @@ public final class LoadoutRules {
             if (isDrawnSoulForm(def, id)) continue;
             MoveDef m = catalog.move(id);
             if (m == null || !d.school.id.equals(m.school()) || slotless(m)) continue;
-            if (!out.contains(m)) out.add(m);
+            out.putIfAbsent(m.id(), m);
         }
         // Step 2.11: each full transformation the mage can equip brings its full-form spells (Evil Spark in
         // Satan Soul). They only go in that form's loadout; formChoices and active() keep them out of the rest.
         for (MoveDef full : FormSlots.equippable(catalog, d))
             for (MoveDef m : formSpells(catalog, full))
-                if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
+                if (d.school.id.equals(m.school())) out.putIfAbsent(m.id(), m);
         // Step 2.14: each item on the shelf brings its own spells; they only go in that item's loadout.
         for (var item : ArsenalRules.shelf(catalog, d))
             for (MoveDef m : HolderItems.opened(catalog, d, item))
-                if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
-        return out;
+                if (d.school.id.equals(m.school())) out.putIfAbsent(m.id(), m);
+        return new ArrayList<>(out.values());
     }
 
     // ---------------------------------------------------------------- step 2.9: form loadouts
@@ -119,7 +119,7 @@ public final class LoadoutRules {
 
     /** A full form's own spells, in a steady order (slot, then id); step 2.12. */
     public static List<MoveDef> formSpells(KitCatalog catalog, MoveDef full) {
-        return catalog.moves().values().stream()
+        return catalog.movesOfForm(formKey(full)).stream()
                 .filter(m -> belongsTo(m, full) && full.school().equals(m.school()))
                 .sorted(java.util.Comparator.comparingInt(MoveDef::slot).thenComparing(MoveDef::id))
                 .toList();
@@ -140,12 +140,16 @@ public final class LoadoutRules {
 
     /** Moves that can go in {@code heldForm}'s loadout: its own form-only moves, then the mage's other spells. */
     public static List<MoveDef> formChoices(KitCatalog catalog, MagicData d, MoveDef heldForm) {
+        return formChoices(known(catalog, d), heldForm);
+    }
+
+    /** The same from the moves this mage knows, for callers that go through every form. */
+    public static List<MoveDef> formChoices(List<MoveDef> known, MoveDef heldForm) {
         var out = new ArrayList<MoveDef>();
         if (heldForm == null) return out;
-        var known = known(catalog, d);
         for (MoveDef m : known) if (belongsTo(m, heldForm)) out.add(m);
         for (MoveDef m : known)
-            if (!isFormOnly(m) && !slotless(m) && !out.contains(m)) out.add(m);
+            if (!isFormOnly(m) && !slotless(m)) out.add(m);
         return out;
     }
 
@@ -159,10 +163,14 @@ public final class LoadoutRules {
      * the normal loadout's moves, up to every slot the rank carries.
      */
     public static List<MoveDef> activeInForm(KitCatalog catalog, MagicData d, MoveDef heldForm) {
+        return activeInForm(catalog, d, heldForm, formChoices(catalog, d, heldForm));
+    }
+
+    /** The same from the form's {@link #formChoices}. */
+    public static List<MoveDef> activeInForm(KitCatalog catalog, MagicData d, MoveDef heldForm, List<MoveDef> choices) {
         var out = new ArrayList<MoveDef>();
         if (d == null || d.school == null || heldForm == null) return out;
         int room = slots(d);
-        var choices = formChoices(catalog, d, heldForm);
         var saved = d.loadout().formSlots(heldForm.id());
         for (String id : saved) {
             if (out.size() >= room) break;

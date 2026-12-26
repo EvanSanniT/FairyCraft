@@ -52,37 +52,39 @@ public final class WorldEvents {
     record Foe(String type, String name, Role role, double scale, int tint, double count) {}
 
     public enum Kind {
-        DRAGON_SIGHTING("Dragon Sighting", "A wild drake has landed", 1.0,
+        DRAGON_SIGHTING("Dragon Sighting", "A wild drake has landed", "Bring it down", 1.0,
                 List.of(new Foe("minecraft:magma_cube", "Ember Spawn", Role.MINION, 1, -1, 3)),
                 new Foe("minecraft:zoglin", "Wild Drake", Role.BOSS, 2.4, 0xD8452B, 1)),
-        DARK_GUILD_RAID("Dark Guild Raid", "A dark guild is raiding", 1.0,
+        DARK_GUILD_RAID("Dark Guild Raid", "A dark guild is raiding", "Drive them off", 1.0,
                 List.of(new Foe("minecraft:vindicator", "Dark Guild Thug", Role.MINION, 1, -1, 2),
                         new Foe("minecraft:pillager", "Dark Guild Archer", Role.MINION, 1, -1, 1.5)),
                 new Foe("minecraft:evoker", "Dark Guild Captain", Role.BOSS, 1.3, 0x6A2C91, 1)),
-        LACRIMA_METEOR("Lacrima Meteor", "A lacrima meteor has fallen", 1.5,
+        LACRIMA_METEOR("Lacrima Meteor", "A lacrima meteor has fallen", "Clear out what came with it", 1.5,
                 List.of(new Foe("arcaneguilds:lacrima_mite", "Meteor Mite", Role.MINION, 1, -1, 4)),
                 new Foe("minecraft:wither_skeleton", "Crystal Knight", Role.BOSS, 1.5, 0x7FE8F0, 1)),
-        RUNE_KNIGHT_CALL("Rune Knight Call to Arms", "The Rune Knights call for help", 1.0,
+        RUNE_KNIGHT_CALL("Rune Knight Call to Arms", "The Rune Knights call for help", "Beat back the monsters", 1.0,
                 List.of(new Foe("minecraft:zombie", "", Role.MINION, 1, -1, 2), new Foe("minecraft:skeleton", "", Role.MINION, 1, -1, 1.5),
                         new Foe("minecraft:spider", "", Role.MINION, 1, -1, 1)),
                 new Foe("minecraft:vindicator", "Escaped Convict", Role.MINIBOSS, 1.15, 0xC9922A, 1)),
-        MONSTER_STAMPEDE("Monster Stampede", "A monster stampede is coming", 1.0,
+        MONSTER_STAMPEDE("Monster Stampede", "A monster stampede is coming", "Stop it", 1.0,
                 List.of(new Foe("minecraft:zombie", "", Role.MINION, 1, -1, 3), new Foe("minecraft:husk", "", Role.MINION, 1, -1, 2),
                         new Foe("minecraft:skeleton", "", Role.MINION, 1, -1, 2), new Foe("minecraft:spider", "", Role.MINION, 1, -1, 2)),
                 null),
-        EDOLAS_RIFT("Edolas Rift", "A rift to Edolas has torn open", 1.2,
+        EDOLAS_RIFT("Edolas Rift", "A rift to Edolas has torn open", "Defeat what comes through", 1.2,
                 List.of(new Foe("arcaneguilds:drained_husk", "Drained Husk", Role.MINION, 1, -1, 2),
                         new Foe("minecraft:stray", "Royal Army Soldier", Role.MINION, 1, -1, 1.5)),
                 new Foe("minecraft:vindicator", "Rift Captain", Role.BOSS, 1.3, 0xE8C27A, 1));
 
-        public final String title, news;
+        /** {@code goal}: what the announcement asks of players, before "within 12 minutes". */
+        public final String title, news, goal;
         final double pay;
         final List<Foe> wave;
         final Foe leader;
 
-        Kind(String title, String news, double pay, List<Foe> wave, Foe leader) {
+        Kind(String title, String news, String goal, double pay, List<Foe> wave, Foe leader) {
             this.title = title;
             this.news = news;
+            this.goal = goal;
             this.pay = pay;
             this.wave = wave;
             this.leader = leader;
@@ -192,7 +194,7 @@ public final class WorldEvents {
         RUNNING.add(event);
         server.getPlayerList().broadcastSystemMessage(Component.literal("[World Event] ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(kind.news + " near " + spot.getX() + ", " + spot.getZ()
-                        + "! Defeat them within " + LENGTH / 1200 + " minutes.").withStyle(ChatFormatting.YELLOW)), false);
+                        + "! " + kind.goal + " within " + LENGTH / 1200 + " minutes.").withStyle(ChatFormatting.YELLOW)), false);
         spawnWave(event);
         for (var p : server.getPlayerList().getPlayers()) Quests.changed(p);
         return true;

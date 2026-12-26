@@ -49,7 +49,7 @@ public final class CommonEvents {
                 && d.mana() < d.maxMana()
                 && p.server.overworld().getGameTime() >= d.regenAfter) {
             d.regen(baseRegen(p) * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p) * com.arcaneguilds.gem.Wayfarer.mana(p));
-            ModNetwork.sync(p);
+            ModNetwork.syncMana(p);
         }
     }
 

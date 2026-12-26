@@ -103,6 +103,19 @@ public class AuctionTests {
         h.succeed();
     }
 
+    /** The leaving player's bag is saved at once, so the listings have to be too: a crash must not split the two. */
+    @GameTest(template = "empty", batch = "auction_quit", timeoutTicks = 100)
+    public static void leavingSavesTheListingsWithTheBags(GameTestHelper h) {
+        var data = AuctionData.get(h.getLevel().getServer());
+        var s = seller(h, Items.DIAMOND, 10);
+        run(s, "/ah sell 100 10");
+        h.assertTrue(data.isDirty(), "a new listing isn't saved yet");
+        AuctionHouse.quit(s);
+        h.assertFalse(data.isDirty(), "leaving saves it");
+        clear(data, s);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "auction_2", timeoutTicks = 100)
     public static void aRefusedPurchaseChangesNothing(GameTestHelper h) {
         var data = AuctionData.get(h.getLevel().getServer());
