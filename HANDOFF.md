@@ -1,6 +1,12 @@
-# Handoff: crates, then votes
+# Handoff: crates, votes, then pets
 
-- **This branch, `server/votes`,** is step 2 (voting) on top of `server/crates` (step 1). Brad asked for it on Dec 26 2026. Merge `server/crates` first. Setup guide: [docs/crates/VOTING.md](docs/crates/VOTING.md).
+- **This branch, `server/pets`,** is step 3 (pets) on top of `server/votes`. Brad asked for it on Dec 26 2026. Merge order: `server/crates`, `server/votes`, `server/pets`. No pull requests until Brad says so (Brad wants them all at once).
+- **Pets, built:** eight pets (`tools/art/crates/MakePets.java`), server side in `common/.../pet/`, drawn by `PetFx` and `PetPose`, the Pets part of My Look, `/pet`, names, hiding in duels and PvP zones. **Being tested:** `PetRulesTest`, `PetTests`, pictures with `FC_BENCH_PETS=1`.
+- **Next, on its own branch:** gems, `/shop`, an on-screen gem balance (DESIGN.md section 4b).
+
+## Step 2, votes
+
+- **`server/votes`** is step 2 (voting) on top of `server/crates` (step 1). Brad asked for it on Dec 26 2026. Merge `server/crates` first. Setup guide: [docs/crates/VOTING.md](docs/crates/VOTING.md).
 - **Votes, done:** `/vote`, `crate vote <player> [site]` for the console, daily counting, streaks, site list, docs, `VoteRulesTest`, `VoteTests`. **Not done:** a real vote through Modded Votifier. That needs the mod on a server, an open port and a site account.
 - The rest of this page is about step 1.
 

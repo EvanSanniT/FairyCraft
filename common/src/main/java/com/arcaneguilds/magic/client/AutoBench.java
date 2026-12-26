@@ -409,6 +409,8 @@ final class AutoBench {
                         log("could not save the HUD: " + e);
                     }
                     finish(mc);
+                } else if (PetBench.ONLY) {
+                    if (PetBench.tick(mc, root().resolve("pets"))) finish(mc);
                 } else if (CrateBench.ONLY) {
                     if (CrateBench.tick(mc, root().resolve("crates"))) finish(mc);
                 } else if (EventsBench.ONLY) {

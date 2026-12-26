@@ -86,6 +86,10 @@ public final class ClientPayloads {
             CrateFx.receive(t);
             return;
         }
+        if (phase.equals(com.arcaneguilds.pet.Pets.TRICK)) {
+            PetFx.trick(t.getInt("owner"));
+            return;
+        }
         if (phase.equals("unison")) {
             UnisonFx.receive(t);
             return;
@@ -226,6 +230,7 @@ public final class ClientPayloads {
         com.arcaneguilds.law.client.LawClient.receive(t);
         WardrobeClient.receiveRank(t.getInt("owner"), t);
         ExceedClient.receive(t.getInt("owner"), t);
+        PetFx.receive(t.getInt("owner"), t.getCompound("pet"));
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         int id = t.getInt("owner");

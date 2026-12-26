@@ -41,6 +41,8 @@ final class VoxelModel {
         final boolean glow, attack, weapon, hot;
         /** A joint with a name of its own, not one the drawing kit made for a single turned box. */
         boolean own = true;
+        /** Glows, and still gets its ink line. */
+        boolean lined;
         final List<ModelPart.Cube> cubes = new ArrayList<>();
         /** The boxes an ink line may follow: x, y, z, width, height, depth. Boxes with see-through pixels are left out. */
         final List<float[]> solid = new ArrayList<>();
@@ -109,7 +111,7 @@ final class VoxelModel {
         if (!b.visible || b.attack) return;
         stack.pushPose();
         b.part.translateAndRotate(stack);
-        if (!b.glow && !b.solid.isEmpty()) {
+        if ((!b.glow || b.lined) && !b.solid.isEmpty()) {
             view.mul(stack.last().pose(), PLACE);
             float wx = width * 16 / Math.max(.01f, PLACE.getScale(CORNER[0]).x), wy = width * 16 / Math.max(.01f, CORNER[0].y),
                     wz = width * 16 / Math.max(.01f, CORNER[0].z);
@@ -190,6 +192,7 @@ final class VoxelModel {
                     if (v.size() < 10) bone.solid.add(new float[]{v.get(0).getAsFloat() - grow, v.get(1).getAsFloat() - grow, v.get(2).getAsFloat() - grow,
                             v.get(3).getAsFloat() + 2 * grow, v.get(4).getAsFloat() + 2 * grow, v.get(5).getAsFloat() + 2 * grow});
                 }
+                bone.lined = b.has("g") && b.get("g").getAsInt() == 2;
                 bone.own = !b.has("p") || !bone.name.startsWith(b.get("p").getAsString() + "_");
                 model.bones.put(bone.name, bone);
                 (b.has("p") ? model.bones.get(b.get("p").getAsString()).children : model.roots).add(bone);

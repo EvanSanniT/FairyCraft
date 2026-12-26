@@ -29,8 +29,8 @@ public class MakeCrates {
 
     static final class Look {
         String pat = "";
-        List<int[]> pAll = List.of(), pFront = List.of(), pBack = List.of(), pSide = List.of();
-        List<String> cAll = List.of(), cFront = List.of(), cBack = List.of(), cSide = List.of();
+        List<int[]> pAll = List.of(), pFront = List.of(), pBack = List.of(), pSide = List.of(), pTop = List.of();
+        List<String> cAll = List.of(), cFront = List.of(), cBack = List.of(), cSide = List.of(), cTop = List.of();
         double[] r;
         boolean glow, mid, noink;
 
@@ -42,6 +42,7 @@ public class MakeCrates {
         Look all(Paint p) { pAll = p.at; cAll = p.c; return this; }
         Look front(Paint p) { pFront = p.at; cFront = p.c; return this; }
         Look back(Paint p) { pBack = p.at; cBack = p.c; return this; }
+        Look top(Paint p) { pTop = p.at; cTop = p.c; return this; }
         Look side(Paint p) { pSide = p.at; cSide = p.c; return this; }
     }
 
@@ -67,7 +68,8 @@ public class MakeCrates {
         Bone parent;
         double[] at;
         double[][] rot;
-        boolean glow;
+        /** {@code lined}: glows and still gets its ink line. */
+        boolean glow, lined;
         final List<Box> boxes = new ArrayList<>();
         Model model;
 
@@ -138,6 +140,7 @@ public class MakeCrates {
         final String name;
         final List<Bone> bones = new ArrayList<>();
         final Bone root = new Bone();
+        String folder = "crate";
         int n, size;
         BufferedImage img;
 
@@ -186,8 +189,8 @@ public class MakeCrates {
         private void paint(Box b, int[] f, int face, Random rnd) {
             var l = b.look;
             for (int y = 0; y < f[3]; y++) for (int x = 0; x < f[2]; x++) img.setRGB(f[0] + x, f[1] + y, shade(b.colour, l, face, x, y, f[2], f[3], rnd.nextDouble()));
-            var at = face == 3 && !l.pFront.isEmpty() ? l.pFront : face == 5 && !l.pBack.isEmpty() ? l.pBack : (face == 2 || face == 4) && !l.pSide.isEmpty() ? l.pSide : l.pAll;
-            var c = at == l.pFront ? l.cFront : at == l.pBack ? l.cBack : at == l.pSide ? l.cSide : l.cAll;
+            var at = face == 0 && !l.pTop.isEmpty() ? l.pTop : face == 3 && !l.pFront.isEmpty() ? l.pFront : face == 5 && !l.pBack.isEmpty() ? l.pBack : (face == 2 || face == 4) && !l.pSide.isEmpty() ? l.pSide : l.pAll;
+            var c = at == l.pTop ? l.cTop : at == l.pFront ? l.cFront : at == l.pBack ? l.cBack : at == l.pSide ? l.cSide : l.cAll;
             if (at.isEmpty()) return;
             for (int i = 0; i < at.size(); i++) {
                 int[] r = at.get(i);
@@ -211,7 +214,7 @@ public class MakeCrates {
                     double ry = Math.asin(-Math.clamp(m[2][0], -1, 1)), rx = Math.atan2(m[2][1], m[2][2]), rz = Math.atan2(m[1][0], m[0][0]);
                     s.append(",\"r\":[").append(num(Math.toDegrees(rx))).append(',').append(num(Math.toDegrees(ry))).append(',').append(num(Math.toDegrees(rz))).append(']');
                 }
-                if (b.glow) s.append(",\"g\":1");
+                if (b.glow) s.append(b.lined ? ",\"g\":2" : ",\"g\":1");
                 if (!b.boxes.isEmpty()) {
                     s.append(",\"c\":[");
                     for (int i = 0; i < b.boxes.size(); i++) {
@@ -224,8 +227,8 @@ public class MakeCrates {
                 }
                 s.append('}');
             }
-            write(ASSETS.resolve("voxel/crate/" + name + ".json"), s + "]}\n");
-            png(img, ASSETS.resolve("textures/entity/voxel/crate/" + name + ".png"));
+            write(ASSETS.resolve("voxel/" + folder + "/" + name + ".json"), s + "]}\n");
+            png(img, ASSETS.resolve("textures/entity/voxel/" + folder + "/" + name + ".png"));
         }
 
         // ------------------------------------------------------------ pictures
