@@ -1,5 +1,7 @@
 # Crates: how they work and how to run them
 
+![The crates in game](in-game.png)
+
 The plan, with the reasons, is in [DESIGN.md](DESIGN.md). This page is about what is in the mod.
 
 ## Setting up a crate
