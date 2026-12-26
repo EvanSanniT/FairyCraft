@@ -4,6 +4,7 @@ import com.arcaneguilds.magic.kit.MagicRole;
 import com.arcaneguilds.magic.kit.PowerConfig;
 import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.StatPower;
 import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.progress.StatsConfig;
 
@@ -14,17 +15,18 @@ import java.util.Map;
  * Prestige I badge can belong to someone far weaker than a Level 100 mage. This looks at what decides a fight instead:
  * damage dealt, health and damage taken.
  */
-public record RealPower(double magic, double melee, double health, double taken) {
+public record RealPower(double magic, double haste, double melee, double health, double taken) {
     /** From this ratio up, the stronger player gets no XP and no recorded win for beating the weaker one. */
     public static final double FAR = 1.6;
     private static final double NEAR = 1.2;
 
     /** @param armour Defense points from gear */
-    public static RealPower of(Map<Stat, Integer> points, int prestige, MagicRole role, int armour,
+    public static RealPower of(Map<Stat, Integer> points, int prestige, MagicRole role, String school, int armour,
                                PowerConfig power, StatsConfig cfg) {
         return new RealPower(
-                Stats.spellMultiplier(s -> points.getOrDefault(s, 0), 0, prestige, cfg) * MageRank.prestigeDamage(prestige)
+                StatPower.spell(s -> points.getOrDefault(s, 0), 0, school, cfg) * MageRank.prestigeDamage(prestige)
                         * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1),
+                StatPower.haste(points.getOrDefault(Stat.SPEED, 0), school),
                 Stats.strengthMultiplier(points.getOrDefault(Stat.STRENGTH, 0), cfg),
                 Stats.maxHealth(s -> points.getOrDefault(s, 0), prestige, power, cfg),
                 (1 - Stats.defenseReduction(Stats.pointsWithGear(points.getOrDefault(Stat.DEFENSE, 0), armour), cfg))
@@ -33,7 +35,7 @@ public record RealPower(double magic, double melee, double health, double taken)
 
     /** The one number players see; a new mage has roughly 120. */
     public int score() {
-        return (int) Math.round(100 * Math.sqrt(magic * health / 100 / taken));
+        return (int) Math.round(100 * Math.sqrt(magic * haste * health / 100 / taken));
     }
 
     /** True when this mage is so much stronger than {@code other} that beating them proves nothing. */

@@ -34,8 +34,14 @@ public final class ItemKits {
         var owner = owner(catalog, m);
         if (owner == null || owner.isSoul() || item(catalog, d, owner.id()) == null) return false;
         return HolderItems.linked(catalog, d)
-                ? HolderItems.carries(catalog, d, owner.id()) && HolderItems.opened(catalog, d, owner).contains(m)
-                : spells(catalog, owner).contains(m);
+                ? HolderItems.carries(catalog, d, owner.id()) && has(HolderItems.opened(catalog, d, owner), m)
+                : has(spells(catalog, owner), m);
+    }
+
+    /** By id, because a spell being cast can reach further than its entry in the kit (FairFights.grown). */
+    private static boolean has(java.util.Collection<MoveDef> spells, MoveDef m) {
+        for (MoveDef s : spells) if (s.id().equals(m.id())) return true;
+        return false;
     }
 
     /** Step 3.10: true when this Arsenal entry is a Take Over soul with partial and full forms. */

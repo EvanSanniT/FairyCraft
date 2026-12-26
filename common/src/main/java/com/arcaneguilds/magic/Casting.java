@@ -345,7 +345,12 @@ public final class Casting {
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
-        return m.behavior().flag("item", false) && m.equals(WeaponArts.art(WeaponArts.drawn(p)));
+        return m.behavior().flag("item", false) && m.id().equals(artId(p));
+    }
+
+    private static String artId(ServerPlayer p) {
+        MoveDef art = WeaponArts.art(WeaponArts.drawn(p));
+        return art == null ? null : art.id();
     }
 
     private static void commitCost(ServerPlayer p, MagicData d, MoveDef m, long now, int cost) {
@@ -355,7 +360,8 @@ public final class Casting {
             // The further a mage is, the shorter the wait; a fair duel counts both at its even level.
             var fair = com.arcaneguilds.land.Duels.fairTerms(p);
             cooldown = com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, cooldown,
-                    fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level());
+                    fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level(),
+                    com.arcaneguilds.magic.progress.StatPower.haste(FairDuel.speed(p, d), d.schoolId()));
         }
         d.commit(m.id(), cost, ItemUpgrades.cooldown(p, m, cooldown), now);
     }
@@ -432,7 +438,8 @@ public final class Casting {
                 original.damageType(), original.signature());
     }
 
-    private static boolean replay(ServerPlayer p, MagicData d, MoveDef copy, long time) {
+    private static boolean replay(ServerPlayer p, MagicData d, MoveDef copied, long time) {
+        MoveDef copy = FairDuel.grown(p, d, copied);
         var behavior = BehaviorRegistry.get(copy.behavior().type());
         if (behavior == null) return false;
         LivingEntity target = copy.behavior().flag("require_target", false) ? lock(p, copy.range()) : null;
@@ -581,6 +588,8 @@ public final class Casting {
     }
     public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
     public static final int SHIELD_HIT_LIMIT = 2;
+    /** Defense can make a wall stand at most this share of its own wait, so nobody stands behind one for good. */
+    private static final double GUARD_SHARE = .6;
     public static final double SHOT_SPEED = 2.0;
     /** Grounded walls (Iron Rock Wall, Solid Script: Guard) share Ice-Make: Shield's reach and height. */
     public static final double ROCK_REACH = IceGuard.REACH, ROCK_HALF_HEIGHT = IceGuard.HEIGHT;
@@ -692,7 +701,9 @@ public final class Casting {
     public static int displayCooldown(MagicData d, MoveDef m) {
         int base = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
         int scaled = (int) Math.round(base * ServerSettings.cooldownMultiplier());
-        return com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, scaled, d.prestige(), d.level());
+        return com.arcaneguilds.magic.balance.FairFights.grownCooldown(m, scaled, d.prestige(), d.level(),
+                com.arcaneguilds.magic.progress.StatPower.haste(
+                        d.stat(com.arcaneguilds.magic.progress.Stat.SPEED), d.schoolId()));
     }
 
     /** Test helper to apply a timed hold through the exact same free-window rules. */
@@ -1298,7 +1309,9 @@ public final class Casting {
         return !LoadoutRules.isFormOnly(move) || inFormKey(p, move.form());
     }
 
-    private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+    private static void startCast(ServerPlayer p, MagicData d, MoveDef learned) {
+        // Evan (Dec 26): attacks reach further as the mage grows. Everything after this casts the grown spell.
+        MoveDef m = isWeaponArt(p, learned) ? learned : FairDuel.grown(p, d, learned);
         if (!castEquipmentReady(p, m)) {
             p.displayClientMessage(Component.translatable("magic.arcaneguilds.cast_equipment"), true);
             return;
@@ -1364,7 +1377,9 @@ public final class Casting {
         // is its own loadout, so everything cast from it belongs to it.
         var held = forms.get(p);
         if (held != null && !isDrawnSoulPartial(p, d, held.move) && FormSlots.leavesForm(held.move, m)) endForm(p);
-        int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
+        int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(m.windupTicks(),
+                d.stat(com.arcaneguilds.magic.progress.Stat.FOCUS), FairDuel.speed(p, d), d.schoolId(),
+                com.arcaneguilds.magic.progress.Stats.config());
         Vec3 eye = p.getEyePosition();
         LivingEntity target = pre.target();
         // Evan (Dec 12): a tethered heal (God Slayer Heal) picks its ally at the start of the wind-up and shows
@@ -1896,8 +1911,27 @@ public final class Casting {
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
 
         @Override public void heal(LivingEntity target, double amount) {
-            target.heal((float) amount);
+            target.heal((float) (amount * healing()));
             if (target instanceof ServerPlayer patient) MotionSickness.healingSpell(patient, m.id());
+        }
+
+        /** Health points make healing spells stronger. */
+        private double healing() {
+            return com.arcaneguilds.magic.progress.StatPower.heal(d.stat(com.arcaneguilds.magic.progress.Stat.HEALTH));
+        }
+
+        /** Defense points make walls and shields stand longer, though never most of the way to the next one. */
+        private int standing(int ticks) {
+            if (ticks <= 0) return ticks;
+            double more = ticks * com.arcaneguilds.magic.progress.StatPower.shield(
+                    d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE));
+            return (int) Math.max(ticks, Math.min(more, displayCooldown(d, m) * GUARD_SHARE));
+        }
+
+        /** And they take more hits before they break; 0 stays "any number". */
+        private int sturdy(int hits) {
+            return (int) (hits * com.arcaneguilds.magic.progress.StatPower.shield(
+                    d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE)));
         }
 
         @Override public void buffAllies(double radius, String effects) {
@@ -1953,9 +1987,9 @@ public final class Casting {
             var center = surface.center();
             var front = surface.normal();
             double radius = surface.radius();
-            int maxHits = m.behavior().integer("hits", SHIELD_HIT_LIMIT);
+            int maxHits = sturdy(m.behavior().integer("hits", SHIELD_HIT_LIMIT));
             // Lasts 1/2/3 s by the size it got (Evan, 2026-12-11), or until a 2nd hit or another cast.
-            int life = IceGuard.lifeTicks(IceGuard.sizeOf(radius));
+            int life = standing(IceGuard.lifeTicks(IceGuard.sizeOf(radius)));
             guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, time + life, maxHits,
                     IceWallPart.raise(p.serverLevel(), surface)));
             fx("guard", center, center.add(front), life, radius);
@@ -1977,6 +2011,8 @@ public final class Casting {
             if (surface == null) return false;
             // A cramped spot makes a smaller wall, and a smaller wall stands for less time.
             untilTick = Math.min(untilTick, time + IceGuard.lifeTicks(IceGuard.sizeOf(surface.radius())));
+            untilTick = time + standing((int) (untilTick - time));
+            hits = sturdy(hits);
             Vec3 center = surface.center(), front = surface.normal();
             var parts = IceWallPart.raise(p.serverLevel(), type, surface);
             guards.put(p, new Guard(p, m, center, front, surface.radius(), IceGuard.HEIGHT, untilTick, hits, parts));
@@ -1985,7 +2021,7 @@ public final class Casting {
         }
 
         @Override public boolean placePillarRing(int count, int size) {
-            int ticks = IceGuard.lifeTicks(size);
+            int ticks = standing(IceGuard.lifeTicks(size));
             Vec3 center = p.position().add(0, IceGuard.HEIGHT, 0);
             List<IceWallPart> parts = new ArrayList<>();
             double radius = IceGuard.halfWidth(size);
@@ -3584,6 +3620,7 @@ public final class Casting {
         t.putLong("stamp", p instanceof ServerPlayer player ? now(player) : p.level().getGameTime());
         t.putInt("ticks", ticks);
         t.putDouble("size", size);
+        t.putDouble("reach", m.range());
         t.putDouble("x", a.x);
         t.putDouble("y", a.y);
         t.putDouble("z", a.z);
