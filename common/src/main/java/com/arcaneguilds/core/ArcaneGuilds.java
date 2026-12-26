@@ -52,6 +52,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
         com.arcaneguilds.crate.Crates.init();
         com.arcaneguilds.pet.Pets.init();
+        com.arcaneguilds.gem.Gems.init();
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();
@@ -84,6 +85,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.auction.AuctionHouse.commands(dispatcher);
                     com.arcaneguilds.crate.CrateCommands.register(dispatcher);
                     com.arcaneguilds.pet.PetCommands.register(dispatcher);
+                    com.arcaneguilds.gem.GemCommands.register(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -280,6 +282,7 @@ public final class ArcaneGuilds {
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.died(entity);
+                    com.arcaneguilds.gem.Wayfarer.died(entity);
                     // E3.2: arrests (before the death drops) and soldiers killed.
                     if (entity instanceof ServerPlayer arrested)
                         com.arcaneguilds.world.edolas.wanted.Wanted.died(arrested, source);

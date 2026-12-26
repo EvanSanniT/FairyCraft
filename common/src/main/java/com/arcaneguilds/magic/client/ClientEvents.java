@@ -602,6 +602,7 @@ public final class ClientEvents {
         hudY1 = y + boxH;
         hudGuiW = g.guiWidth();
         hudGuiH = g.guiHeight();
+        gems(g, f, x, y);
         // Parchment and ink like the K menu (Evan, Dec 9), kept see-through so the world shows behind it.
         int ink = PlayerMenuScreen.INK, muted = PlayerMenuScreen.MUTED;
         g.fill(x, y, x + w, y + boxH, 0xb08a6a44);
@@ -677,6 +678,20 @@ public final class ClientEvents {
             g.fill(bx + bw - 2, by, bx + bw, by + 16, gold);
             g.drawString(f, banner, bx + 9, by + 4, gold);
         }
+    }
+
+    private static final net.minecraft.resources.ResourceLocation GEM = com.arcaneguilds.core.ArcaneGuilds.id("textures/gui/gem.png");
+
+    /** The gem balance, on a small plate on top of the box, for whoever ever had gems. */
+    private static void gems(net.minecraft.client.gui.GuiGraphics g, net.minecraft.client.gui.Font f, int x, int y) {
+        if (!ClientPayloads.state.contains("gems")) return;
+        String text = String.format(java.util.Locale.ROOT, "%,d", ClientPayloads.state.getLong("gems"));
+        int w = f.width(text) + 20, top = y - 14;
+        if (top < 0) return;
+        g.fill(x, top, x + w, y - 1, 0xb08a6a44);
+        g.fill(x + 1, top + 1, x + w - 1, y - 2, 0xb4f4e4c2);
+        g.blit(GEM, x + 3, top + 2, 9, 9, 0, 0, 16, 16, 16, 16);
+        g.drawString(f, text, x + 15, top + 3, PlayerMenuScreen.INK, false);
     }
 
     /** Step 2.15: {@code text} cut to {@code width} pixels with an ellipsis, so no line runs past the box. */

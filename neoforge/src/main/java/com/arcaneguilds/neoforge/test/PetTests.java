@@ -102,7 +102,7 @@ public class PetTests {
         h.assertTrue(com.arcaneguilds.land.Duels.inDuel(a), "the duel started");
         h.runAfterDelay(2, () -> {
             h.assertTrue(out(a).isEmpty(), "hidden during the countdown");
-            a.server.getCommands().performPrefixedCommand(a.createCommandSourceStack(), "duel forfeit");
+            a.server.getCommands().performPrefixedCommand(a.createCommandSourceStack(), "duel cancel");
             h.assertFalse(com.arcaneguilds.land.Duels.inDuel(a), "the duel is over");
         });
         h.runAfterDelay(6 + PetRules.BACK_TICKS, () -> {
