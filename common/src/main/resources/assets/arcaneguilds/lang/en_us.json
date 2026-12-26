@@ -1006,7 +1006,7 @@
   "satchel.arcaneguilds.no_magic": "Choose your magic before opening a satchel.",
   "block.arcaneguilds.crate_vote": "Vote Crate",
   "item.arcaneguilds.crate_key_vote": "Vote Key",
-  "crate.arcaneguilds.earn.vote.1": "Vote for the server: one key for each vote.",
+  "crate.arcaneguilds.earn.vote.1": "Voting for the server isn't open yet. It will give one key a vote.",
   "block.arcaneguilds.crate_harvest": "Harvest Festival Crate",
   "item.arcaneguilds.crate_key_harvest": "Harvest Festival Key",
   "crate.arcaneguilds.earn.harvest.1": "Win a game at a town festival, once a week.",

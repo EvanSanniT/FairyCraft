@@ -222,6 +222,14 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ah help` | These commands in chat. |
 | `/ah sell` | Says how to sell. |
 | `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
+| `/crate` | Your crate keys and fragments, and how to earn more. |
+| `/crate odds <crate>` | A crate's prizes with your exact chance of each. The crates are `vote`, `harvest`, `rare`, `epic`, `legendary` and `cosmetic`. |
+| `/crate claim` | Collects prizes and keys that didn't fit in your bags, or that came while you were away. |
+| `/crate give <player> <crate>` | Staff: gives the crate itself, to place in the world. Only operators can place one, and only an operator in creative can break one. |
+| `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
+| `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
+| `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |
+| `/crate reload` | Staff: reads the prize tables again and says if one has a mistake. A crate with a mistake stays shut and takes no keys. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
 | `/guide hints` | Turns the "Next" panel off or on. With no quest on the go it shows where your next one waits. |
 | `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |

@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /** The six crates (docs/crates/DESIGN.md). Ids are saved with the world and named in datapacks: never rename one. */
 public enum CrateKind implements StringRepresentable {
-    VOTE("Vote Crate", "Vote key", 0x1F8F86, 0xF0C040, false, List.of("Vote for the server: one key for each vote.")),
+    VOTE("Vote Crate", "Vote key", 0x1F8F86, 0xF0C040, false, List.of("Voting for the server isn't open yet. It will give one key a vote.")),
     HARVEST("Harvest Festival Crate", "Harvest Festival key", 0xE2712E, 0xF4E4BA, false,
             List.of("Win a game at a town festival, once a week.")),
     RARE("Galuna Moon Chest", "Galuna Moon key", 0x3A6FC4, 0xCFE0F8, true,

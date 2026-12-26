@@ -1,6 +1,8 @@
 # Crates, keys, kits and patron ranks: design
 
-Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Nothing here is built. Every number is a starting point.
+Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Every number is a starting point.
+
+**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Not built: votes, pets, kits, the gem shop and patron ranks. The Vote Crate can be placed, but until voting exists only staff can give out its key.
 
 **See it:** open [preview.html](preview.html) in a browser (it needs the internet for its 3D library). It shows every crate, key and pet at block scale, with openings, idle animations, tricks and the PvP rule. The models in it are the reference for the real ones.
 
@@ -9,7 +11,7 @@ Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). 
 - **Keys are built from fragments.** Twelve matching fragments make one key. Fragments are a rare drop and a reward for playing (Brad, Dec 25).
 - **Keys are never sold directly** (Brad, Dec 25). Paid gems don't buy keys or fragments either; section 5 says why.
 - **A gem shop** sells town festivals, pets, extra homes, guild hall upgrades and one gem-only charm (section 4b).
-- **Evan has already made the cosmetic crate's prizes.** The 15 show pieces are finished and say "Found in the Cosmetic Crate". Only the crate is missing.
+- **Evan has already made the cosmetic crate's prizes.** The 15 show pieces are finished and say "Found in the Cosmetic Trunk".
 - **Kits:** free ones from the start to Prestige, a small weekly one that grows with mage rank, and decoration-only ones for patrons.
 - **Paid ranks** (Emberborn, Stormborn, Starborn) give looks, commands, homes, furniture and a timed XP and Jewel boost for the buyer and their guild (section 4). The boost probably breaks Mojang's rules. No capes, keys, gear or food.
 - **Build it in FairyCraft**, plus one small server-only mod that listens for votes.

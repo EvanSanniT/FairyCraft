@@ -76,6 +76,16 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 
 People with a **!** over their head have quests.
 
+## Crates and keys
+
+Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key.
+
+- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and Tartaros give some too. Hold 12 of one kind and right-click to make a key.
+- **Keys** only work for whoever earned them. Fragments can be traded or sold in `/ah`.
+- **The Cosmetic Trunk** never gives you a look you already own.
+- `/crate` shows what you have and how to earn more. `/crate claim` collects prizes that didn't fit in your bags.
+- Sneak to skip the opening. The prize is already yours.
+
 ## What to do at each rank
 
 Spell hits, kills and quests give XP. Your attack and defense spells also come back faster with every level and Prestige; your Guidebook has the numbers.

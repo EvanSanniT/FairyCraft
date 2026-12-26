@@ -32,6 +32,7 @@
     "auction_listings": 10,
     "auction_top": 20,
     "auction_hours": 48,
+    "crate_fragments": 12,
     "request_days": 7,
     "saint_seats": 10,
     "crime_hit": "5,000",
@@ -798,6 +799,18 @@
           "commands": [
             {"label": "Open it", "command": "/ah"},
             {"label": "My listings", "command": "/ah listings"}
+          ]
+        },
+        {
+          "title": "Crates and keys",
+          "lines": [
+            "Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key, and a key fits only its owner.",
+            "Monsters and bosses sometimes drop key fragments. Hold {fact:crate_fragments} of a kind and right-click to join them into a key. Fragments can be traded, keys can't.",
+            "`/crate` shows what you have and how to earn more. Anything that didn't fit in your bags waits under `/crate claim`."
+          ],
+          "commands": [
+            {"label": "My keys", "command": "/crate"},
+            {"label": "Collect", "command": "/crate claim"}
           ]
         },
         {
