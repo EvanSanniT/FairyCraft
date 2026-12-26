@@ -230,7 +230,8 @@ public final class Exceeds {
     }
 
     public static int rushCooldown(ServerPlayer p) {
-        return p == null ? 0 : (int) Math.clamp(rushUntil.getOrDefault(p.getUUID(), 0L) - RUSH_TICKS + RUSH_COOLDOWN_TICKS - now(p), 0L, RUSH_COOLDOWN_TICKS);
+        Long until = p == null ? null : rushUntil.get(p.getUUID());
+        return until == null ? 0 : (int) Math.clamp(until - RUSH_TICKS + RUSH_COOLDOWN_TICKS - now(p), 0L, RUSH_COOLDOWN_TICKS);
     }
 
     /** All the Exceed has, straight ahead, for two seconds. The client flies it (WingsClient). */

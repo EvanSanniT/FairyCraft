@@ -81,6 +81,8 @@ public class Step312cTests {
         var fire = Exceeds.forSchool(School.FIRE_DRAGON_SLAYER.id);
         h.assertTrue(ExceedLooks.set(p, "name=Momo") && ExceedLooks.set(p, "tint_coat=5") && ExceedLooks.set(p, "hat=straw"), "Picks are kept");
         h.assertFalse(ExceedLooks.set(p, "hat=halo"), "A halo waits for Prestige V");
+        h.assertTrue(ExceedLooks.set(p, "tint_marking=4") && ExceedLooks.of(p, fire).pattern().equals("stripes"), "A pattern colour shows at once, on a plain coat too");
+        h.assertTrue(ExceedLooks.set(p, "outfit=bunny") && ExceedLooks.of(p, fire).outfit().equals("bunny"), "It has a bunny suit");
         h.assertTrue("Momo".equals(ExceedLooks.name(p, fire)), "It answers to its new name");
 
         var d = PlayerStore.INSTANCE.magic(p);
