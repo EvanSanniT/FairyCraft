@@ -23,9 +23,17 @@ public final class MagicChoiceScreen extends Screen {
     private int clock, preview = -100, retry, scroll, benchHoverSlot = -1;
     private int x, y, w, h, list;
     private boolean compact;
+    /** Opened during a try-out: a narrow window starts at the school's own page. */
+    private boolean atTrial;
 
     public MagicChoiceScreen() {
         super(Component.literal("Magnolia Guild Ledger"));
+        if (!ClientEvents.schoolTrial()) return;
+        // Trying a school out: open at it, where Sign the Ledger and End Try are.
+        school = School.find(ClientPayloads.state.getString("school"));
+        if (school == null) return;
+        tab = school.path;
+        atTrial = true;
     }
 
     /** Look-dev bench only: opens the Ledger preconfigured at a chosen school, page and costs toggle. */
@@ -35,6 +43,7 @@ public final class MagicChoiceScreen extends Screen {
 
     static MagicChoiceScreen benchPreview(School school, boolean stats, Page page, int hoverSlot) {
         MagicChoiceScreen screen = new MagicChoiceScreen();
+        screen.atTrial = false;
         screen.school = school;
         if (school != null) screen.tab = school.path;
         screen.stats = stats;
@@ -123,6 +132,11 @@ public final class MagicChoiceScreen extends Screen {
         };
     }
 
+    /** A cooldown as players read it: "1 s", "0.8 s". */
+    static String seconds(int ticks) {
+        return (ticks % 20 == 0 ? Integer.toString(ticks / 20) : String.format(java.util.Locale.ROOT, "%.2f", ticks / 20.0).replaceAll("0+$", "")) + " s";
+    }
+
     private String gear() {
         return switch (school) {
             case SWORD_MAGIC -> "Heaven’s Wheel blade";
@@ -188,6 +202,8 @@ public final class MagicChoiceScreen extends Screen {
         y = (height - h) / 2;
         compact = w < 410;
         list = compact ? w - 20 : 124;
+        if (atTrial && compact) page = Page.DETAILS;
+        atTrial = false;
         if (page == Page.SIGN) {
             button(
                     "Back",
@@ -531,7 +547,7 @@ public final class MagicChoiceScreen extends Screen {
                         g.fill(left + 1, ty + 1, px1 - 9, ty + rowH - 1, rowHover ? 0xffffebbc : 0xffeed7af);
                         g.fill(left + 2, ty + 2, left + 4, ty + rowH - 2, 0xff000000 | schoolFx.edge);
                         drawShapeIcon(g, move.shape(), left + 7, ty + (rowH - 8) / 2, schoolFx.primary, schoolFx.edge);
-                        String r = stats ? com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana, " + com.arcaneguilds.magic.progress.Mastery.cooldownTicks(move, 1) + " ticks" : role(move);
+                        String r = stats ? com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana, " + seconds(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(move, 1)) : role(move);
                         int rw = font.width(r);
                         int nameRoom = Math.max(40, (px1 - 12 - rw - 6) - (left + 18));
                         g.drawString(font, MenuLayout.fit(
@@ -552,7 +568,7 @@ public final class MagicChoiceScreen extends Screen {
                     String help = com.arcaneguilds.core.KeyText.local(school.help) + roleEdge(school);
                     int chartRadius = availH >= 64 ? 22 : (availH >= 48 ? 16 : (availH >= 34 ? 11 : 0));
                     int stageW = (!compact && availH >= 36 && wide >= 220) ? 72 : 0;
-                    int rightReserve = (chartRadius > 0 ? chartRadius * 2 + 26 : 0) + (stageW > 0 ? stageW + 8 : 0);
+                    int rightReserve = (chartRadius > 0 ? chartRadius * 2 + 36 : 0) + (stageW > 0 ? stageW + 8 : 0);
                     // On small windows the help text needs the whole width; without it the last lines left the panel.
                     if (rightReserve > 0 && ty + (compact ? 2 : 4) + 10 * font.split(
                             Component.literal(help), Math.max(80, wide - rightReserve)).size() > pbot) {
@@ -573,7 +589,7 @@ public final class MagicChoiceScreen extends Screen {
                             var previewMove = hoveredMove != null ? hoveredMove
                                     : school.starterDefs().isEmpty() ? null : school.starterDefs().get(0);
                             int stageH = Math.min(38, availH - 4);
-                            int stageX = chartCx - chartRadius - 12 - stageW;
+                            int stageX = chartCx - chartRadius - 22 - stageW;        // clear of the FOC and SPD labels
                             int stageY = chartCy - stageH / 2;
                             if (previewMove != null && stageX >= left + textWide + 2)
                                 drawMiniPreview(g, previewMove, stageX, stageY, stageW, stageH, schoolFx, partial);
@@ -603,7 +619,7 @@ public final class MagicChoiceScreen extends Screen {
             float partial) {
         String title = Component.translatableWithFallback(move.translationKey(), move.title()).getString();
         String roleLabel = role(move);
-        String meta = moveDamageLabel(move) + " · " + com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana · " + com.arcaneguilds.magic.progress.Mastery.cooldownTicks(move, 1) + "t";
+        String meta = moveDamageLabel(move) + " · " + com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana · " + seconds(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(move, 1));
         int panelW = 48, panelH = 34, panelGap = 3;
         int stripW = panelW * 3 + panelGap * 2;
         int cardW = Math.min(width - 8, Math.max(stripW + 12,
