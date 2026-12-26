@@ -288,6 +288,7 @@ AURAS = [
     ("aura_breeze_jade", "Breeze Jade", "Movement & mastery trials (step 4.14; /fc cosmetic give)", "#E8FFE8", "#52D088"),
     ("aura_starlight_ivory", "Ivory Halo", "Reach Prestige II", "#FFFFFF", "#E6DCC0"),
     ("aura_abyss_plum", "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", "#E8B0FF", "#541B72"),
+    ("aura_guild_master", "Guild Master's Gold", "Lead a guild. It is yours for as long as you are its Guild Master", "#FFF3C4", "#E8A317"),
 ]
 
 TINTS = [

@@ -58,6 +58,7 @@ public final class ClientPayloads {
         var mc = Minecraft.getInstance();
         state = t;
         WardrobeClient.receiveState(t);
+        ExceedClient.receiveState(t);
         syncedAt = mc.level == null ? 0 : mc.level.getGameTime();
         if (mc.player != null) LedgerEffects.reconcileLocalForm(mc.player.getId(), t.getString("in_form"));
         if (t.getBoolean("open")) open = true;
@@ -107,6 +108,10 @@ public final class ClientPayloads {
         }
         if (phase.equals(com.arcaneguilds.quest.GuildBoard.PHASE)) {
             com.arcaneguilds.quest.client.GuildBoardScreen.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.law.LawPage.PHASE)) {
+            com.arcaneguilds.law.client.ReputationScreen.receive(t);
             return;
         }
         if (phase.equals("spirit_companion")) {                    // step 4.8b
@@ -210,7 +215,9 @@ public final class ClientPayloads {
 
     private static void receiveRankSync(CompoundTag t) {
         GearLook.receive(t);
+        com.arcaneguilds.law.client.LawClient.receive(t);
         WardrobeClient.receiveRank(t.getInt("owner"), t);
+        ExceedClient.receive(t.getInt("owner"), t);
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         int id = t.getInt("owner");
@@ -352,6 +359,7 @@ public final class ClientPayloads {
 
     static void clearBenchRanks() {
         RANKS.clear();
+        com.arcaneguilds.law.client.LawClient.clear();
         dummyDps = null;
         ownRankPopUntil = 0;
         newBestUntil = 0;

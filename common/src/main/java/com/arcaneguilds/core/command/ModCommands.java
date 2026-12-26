@@ -211,8 +211,15 @@ public final class ModCommands {
                   )
             )
             .then(Commands.literal("leave").executes(ModCommands::leave))
-            .then(Commands.literal("kick").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::kick)))
-            .then(Commands.literal("disband").executes(ModCommands::disband))
+            .then(Commands.literal("kick").then(Commands.argument("player", StringArgumentType.word())
+                  .suggests((c, b) -> {
+                     var g = c.getSource().getPlayer() == null ? null : GuildData.get(c.getSource().getServer()).of(c.getSource().getPlayer().getUUID());
+                     return SharedSuggestionProvider.suggest(g == null ? List.<String>of() : g.members.stream().map(m -> memberName(c.getSource().getServer(), m)).toList(), b);
+                  })
+                  .executes(ModCommands::kick)))
+            .then(Commands.literal("master").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::master)))
+            .then(Commands.literal("disband").executes(ModCommands::askDisband)
+                  .then(Commands.literal("confirm").executes(ModCommands::disband)))
             .then(Commands.literal("color").then(Commands.argument("color", ColorArgument.color()).executes(ModCommands::color)))
             .then(
                Commands.literal("info")
@@ -228,6 +235,31 @@ public final class ModCommands {
             .then(Commands.literal("defend").executes(c ->
                requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
       );
+      // The short ones (Evan, Dec 25 2026): a light guild, a dark guild or the Magic Council, and only one of them.
+      d.register(Commands.literal("create")
+            .then(Commands.literal("dark").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
+               if (create(c) == 0) return 0;
+               var no = com.arcaneguilds.law.Dark.turn(c.getSource().getPlayerOrException());
+               if (no != null) c.getSource().sendFailure(no);
+               return no == null ? 1 : 0;
+            })))
+            .then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)));
+      d.register(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::invite)));
+      d.register(Commands.literal("join")
+            .executes(c -> {
+               var no = com.arcaneguilds.law.Council.join(c.getSource().getPlayerOrException());
+               if (no != null) c.getSource().sendFailure(no);
+               return no == null ? 1 : 0;
+            })
+            .then(Commands.argument("name", StringArgumentType.word())
+                  .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || g.invited(c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
+                  .executes(ModCommands::join)));
+      d.register(Commands.literal("leave").executes(c -> {
+         var p = c.getSource().getPlayerOrException();
+         if (!com.arcaneguilds.law.Council.member(p)) return leave(c);
+         return com.arcaneguilds.law.Council.resign(p) == null ? 1 : 0;
+      }));
+      com.arcaneguilds.guild.Wars.commands(d);
       d.register(
          Commands.literal("ledger")
             .executes(c -> { ModNetwork.openChoiceScreen(c.getSource().getPlayerOrException()); return 1; })
@@ -614,13 +646,25 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.already_in");
       } else if (data.byName(name) != null) {
          return fail(c, "message.arcaneguilds.guild.taken");
+      } else if (com.arcaneguilds.law.Council.noGuild(p) != null) {
+         c.getSource().sendFailure(com.arcaneguilds.law.Council.noGuild(p));
+         return 0;
+      } else if (com.arcaneguilds.guild.GuildNames.refusal(name) != null) {
+         c.getSource().sendFailure(Component.literal(com.arcaneguilds.guild.GuildNames.refusal(name)));
+         return 0;
+      } else if (data.foundWait(p.getUUID()) > 0 && !p.hasPermissions(2)) {
+         c.getSource().sendFailure(Component.literal("You founded a guild less than a day ago. You can found another in "
+               + com.arcaneguilds.moderation.ModerationRules.describe(data.foundWait(p.getUUID())) + "."));
+         return 0;
       } else {
          GuildData.Guild g = data.create(name, p.getUUID());
+         data.markFounded(p.getUUID());
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
          refresh(p);
          broadcast(p.server, Component.translatable("message.arcaneguilds.guild.founded", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
          com.arcaneguilds.core.launch.Firsts.guildFounded(p.server, g.name);
          com.arcaneguilds.quest.GuildBoard.gift(p);
+         com.arcaneguilds.law.Law.crowned(p);
          return 1;
       }
    }
@@ -632,19 +676,21 @@ public final class ModCommands {
       GuildData.Guild g = data.of(p.getUUID());
       if (g == null) {
          return fail(c, "message.arcaneguilds.guild.not_in");
+      } else if (!g.leader.equals(p.getUUID())) {
+         return fail(c, "message.arcaneguilds.guild.not_leader");
       } else if (data.of(target.getUUID()) != null) {
          return fail(c, "message.arcaneguilds.guild.target_in_guild");
       } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
          c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
          return 0;
       } else {
-         g.invites.add(target.getUUID());
+         g.invite(target.getUUID());
          MutableComponent join = Component.translatable("message.arcaneguilds.guild.click_join")
             .withStyle(
                s -> s.withColor(ChatFormatting.GREEN)
                   .withUnderlined(true)
-                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/guild join " + g.name))
-                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/guild join " + g.name)))
+                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/join " + g.name))
+                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/join " + g.name)))
             );
          target.sendSystemMessage(Component.translatable("message.arcaneguilds.guild.invited", p.getDisplayName(), tag(g)).append(" ").append(join));
          c.getSource().sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.invite_sent", target.getDisplayName()), false);
@@ -660,13 +706,17 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.no_such");
       } else if (data.of(p.getUUID()) != null) {
          return fail(c, "message.arcaneguilds.guild.already_in");
-      } else if (!g.invites.contains(p.getUUID())) {
+      } else if (!g.invited(p.getUUID())) {
          return fail(c, "message.arcaneguilds.guild.not_invited");
       } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
          c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
          return 0;
+      } else if (com.arcaneguilds.law.Council.noGuild(p) != null) {
+         c.getSource().sendFailure(com.arcaneguilds.law.Council.noGuild(p));
+         return 0;
       } else {
          data.addMember(g, p.getUUID());
+         if (g.dark) p.sendSystemMessage(com.arcaneguilds.law.Dark.purple("You are in a dark guild now. Its jobs are on the guild's quest board, and officers of the Magic Council may attack you."));
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
          refresh(p);
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.joined", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GREEN));
@@ -682,14 +732,44 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.not_in");
       } else {
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.left", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.YELLOW));
+         boolean led = g.leader.equals(p.getUUID());
          data.removeMember(g, p.getUUID());
          if (data.byName(g.name) != g) com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
          refresh(p);
+         ServerPlayer next = led && !g.members.isEmpty() ? p.server.getPlayerList().getPlayer(g.leader) : null;
+         if (next != null) {
+            refresh(next);
+            com.arcaneguilds.law.Law.crowned(next);
+         }
          return 1;
       }
    }
 
    private static int kick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      ServerPlayer p = c.getSource().getPlayerOrException();
+      String name = StringArgumentType.getString(c, "player");
+      GuildData data = GuildData.get(p.server);
+      GuildData.Guild g = data.of(p.getUUID());
+      if (g == null) {
+         return fail(c, "message.arcaneguilds.guild.not_in");
+      } else if (!g.leader.equals(p.getUUID())) {
+         return fail(c, "message.arcaneguilds.guild.not_leader");
+      }
+      // by name, so somebody who left the server for good can be removed too
+      UUID target = g.members.stream().filter(m -> memberName(p.server, m).equalsIgnoreCase(name)).findFirst().orElse(null);
+      if (target != null && !target.equals(p.getUUID())) {
+         tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.kicked", memberName(p.server, target), tag(g)).withStyle(ChatFormatting.RED));
+         data.removeMember(g, target);
+         ServerPlayer online = p.server.getPlayerList().getPlayer(target);
+         if (online != null) refresh(online);
+         return 1;
+      } else {
+         return fail(c, "message.arcaneguilds.guild.not_member");
+      }
+   }
+
+   /** The Guild Master hands the guild to another member (Evan, Dec 25 2026). */
+   private static int master(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
       ServerPlayer p = c.getSource().getPlayerOrException();
       ServerPlayer target = EntityArgument.getPlayer(c, "player");
       GuildData data = GuildData.get(p.server);
@@ -698,15 +778,35 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.not_in");
       } else if (!g.leader.equals(p.getUUID())) {
          return fail(c, "message.arcaneguilds.guild.not_leader");
-      } else if (target != p && data.of(target.getUUID()) == g) {
-         tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.kicked", target.getDisplayName(), tag(g)).withStyle(ChatFormatting.RED));
-         data.removeMember(g, target.getUUID());
-         if (data.byName(g.name) != g) com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
-         refresh(target);
-         return 1;
-      } else {
+      } else if (target == p || data.of(target.getUUID()) != g) {
          return fail(c, "message.arcaneguilds.guild.not_member");
       }
+      g.leader = target.getUUID();
+      data.changed();
+      refresh(p);
+      refresh(target);
+      broadcast(p.server, Component.translatable("message.arcaneguilds.guild.new_master", target.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
+      com.arcaneguilds.law.Law.crowned(target);
+      return 1;
+   }
+
+   /** A member's name, on the server or not. Never asks Mojang. */
+   public static String memberName(MinecraftServer server, UUID id) {
+      ServerPlayer online = server.getPlayerList().getPlayer(id);
+      if (online != null) return online.getGameProfile().getName();
+      String known = com.arcaneguilds.moderation.Moderation.nameOf(server, id);
+      return known != null ? known : id.toString().substring(0, 8);
+   }
+
+   private static int askDisband(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      ServerPlayer p = c.getSource().getPlayerOrException();
+      GuildData.Guild g = GuildData.get(p.server).of(p.getUUID());
+      if (g == null) return fail(c, "message.arcaneguilds.guild.not_in");
+      if (!g.leader.equals(p.getUUID())) return fail(c, "message.arcaneguilds.guild.not_leader");
+      p.sendSystemMessage(Component.literal("This ends " + g.name + " for good: its " + g.members.size() + (g.members.size() == 1 ? " member" : " members")
+            + ", its name, rank and land. To hand it on instead, use /guild master <player>. ").withStyle(ChatFormatting.RED)
+            .append(com.arcaneguilds.law.Council.click("/guild disband confirm")));
+      return 1;
    }
 
    private static int disband(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -718,20 +818,58 @@ public final class ModCommands {
       } else if (!g.leader.equals(p.getUUID())) {
          return fail(c, "message.arcaneguilds.guild.not_leader");
       } else {
-         broadcast(p.server, Component.translatable("message.arcaneguilds.guild.disbanded", tag(g)).withStyle(ChatFormatting.GRAY));
-         Collection<UUID> members = List.copyOf(g.members);
-         data.disband(g);
-         com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
-
-         for (UUID m : members) {
-            ServerPlayer mp = p.server.getPlayerList().getPlayer(m);
-            if (mp != null) {
-               refresh(mp);
-            }
-         }
-
+         end(p.server, g);
          return 1;
       }
+   }
+
+   private static void end(MinecraftServer server, GuildData.Guild g) {
+      broadcast(server, Component.translatable("message.arcaneguilds.guild.disbanded", tag(g)).withStyle(ChatFormatting.GRAY));
+      Collection<UUID> members = List.copyOf(g.members);
+      GuildData.get(server).disband(g);
+      com.arcaneguilds.land.GuildClaims.guildGone(server, g.name.toLowerCase(java.util.Locale.ROOT));
+      for (UUID m : members) {
+         ServerPlayer mp = server.getPlayerList().getPlayer(m);
+         if (mp != null) refresh(mp);
+      }
+   }
+
+   /** {@code /staff guild rename|remove}: for names and guilds that shouldn't be there. */
+   public static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> staffGuild() {
+      com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> names = (c, b) ->
+            SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b);
+      return Commands.literal("guild")
+            .then(Commands.literal("rename").then(Commands.argument("guild", StringArgumentType.word()).suggests(names)
+                  .then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::staffRename))))
+            .then(Commands.literal("remove").then(Commands.argument("guild", StringArgumentType.word()).suggests(names).executes(c -> {
+               GuildData.Guild g = GuildData.get(c.getSource().getServer()).byName(StringArgumentType.getString(c, "guild"));
+               if (g == null) return fail(c, "message.arcaneguilds.guild.no_such");
+               end(c.getSource().getServer(), g);
+               c.getSource().sendSuccess(() -> Component.literal("Removed the guild " + g.name + ". Its land is held for review: /guild admin review."), true);
+               return 1;
+            })));
+   }
+
+   private static int staffRename(CommandContext<CommandSourceStack> c) {
+      MinecraftServer server = c.getSource().getServer();
+      GuildData data = GuildData.get(server);
+      GuildData.Guild g = data.byName(StringArgumentType.getString(c, "guild"));
+      String name = StringArgumentType.getString(c, "name"), was = g == null ? "" : g.name;
+      if (g == null) return fail(c, "message.arcaneguilds.guild.no_such");
+      if (!name.matches("[A-Za-z0-9_]{3,16}")) return fail(c, "message.arcaneguilds.guild.bad_name");
+      if (data.byName(name) != null && data.byName(name) != g) return fail(c, "message.arcaneguilds.guild.taken");
+      String from = com.arcaneguilds.land.Land.guildKey(g);
+      data.rename(g, name);
+      String to = com.arcaneguilds.land.Land.guildKey(g);
+      com.arcaneguilds.land.LandData.get(server).rename(from, to, name);
+      com.arcaneguilds.guild.Wars.get(server).rename(from, to);
+      for (UUID m : g.members) {
+         ServerPlayer mp = server.getPlayerList().getPlayer(m);
+         if (mp != null) refresh(mp);
+      }
+      tellGuild(server, g, Component.literal("Staff renamed your guild from " + was + " to " + name + ".").withStyle(ChatFormatting.YELLOW));
+      c.getSource().sendSuccess(() -> Component.literal(was + " is now called " + name + "."), true);
+      return 1;
    }
 
    private static int color(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -779,9 +917,7 @@ public final class ModCommands {
             }
 
             first = false;
-            String n = server.getProfileCache() != null
-               ? server.getProfileCache().get(m).map(GameProfile::getName).orElse(m.toString().substring(0, 8))
-               : m.toString().substring(0, 8);
+            String n = memberName(server, m);
             members.append(Component.literal(m.equals(g.leader) ? "★" + n : n));
          }
 
@@ -825,7 +961,7 @@ public final class ModCommands {
    }
 
    public static MutableComponent tag(GuildData.Guild g) {
-      return Component.literal("[" + g.name + "]").withStyle(g.color);
+      return Component.literal(g.dark ? "[☠ " + g.name + "]" : "[" + g.name + "]").withStyle(g.color);
    }
 
    private static int playerSummary(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -873,6 +1009,7 @@ public final class ModCommands {
    }
 
    private static void refresh(ServerPlayer p) {
+      com.arcaneguilds.law.Dark.check(p);
       PlayerStore.INSTANCE.refreshName(p);
       ModNetwork.sync(p);
       ModNetwork.broadcastRank(p, false);   // the guild mark follows the guild

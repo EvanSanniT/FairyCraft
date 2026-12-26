@@ -935,12 +935,14 @@ public class LedgerTests {
         p.moveTo(homePos);
         p.setNoGravity(true);
         PracticeArena.enter(p, School.CELESTIAL_SPIRIT);
-        h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
-        h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
-        h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
-        h.assertTrue(Casting.state(p).collection().arsenal().contains("arcaneguilds:key_taurus"),
-                "The trial comes with the starting keys");
         h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena"))
+                .thenExecute(() -> {
+                    h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
+                    h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
+                    h.assertTrue(Casting.state(p).collection().arsenal().contains("arcaneguilds:key_taurus"),
+                            "The trial comes with the starting keys");
+                })
                 .thenWaitUntil(() -> h.assertTrue(
                         PracticeArena.dummy(p) instanceof net.minecraft.world.entity.animal.IronGolem g && g.isAlive(),
                         "Practice arena spawned dummy: " + PracticeArena.debug(p)))
@@ -1003,11 +1005,11 @@ public class LedgerTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 300)
+    @GameTest(template = "empty", batch = "like_the_show_slayers", timeoutTicks = 4000)
     public static void aShadowDragonSlayerMeltsIntoTheDarkUntilTheyFight(GameTestHelper h) {
         for (int x = 0; x < 3; x++) for (int y = 1; y < 6; y++) for (int z = 0; z < 3; z++)
             if (x != 1 || z != 1 || y == 1 || y == 5) h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.STONE);
-        h.startSequence().thenIdle(20).thenWaitUntil(() -> // a busy server darkens the room later
+        h.startSequence().thenIdle(20).thenWaitUntil(() -> // light has its own thread, and tests tick far faster than a real server
                 h.assertTrue(h.getLevel().getMaxLocalRawBrightness(h.absolutePos(new BlockPos(1, 2, 1))) <= 7, "The room goes dark")).thenExecute(() -> {
             var p = mage(h, School.FIRE);
             com.arcaneguilds.magic.LostMagic.switchSchool(PlayerStore.INSTANCE.magic(p), School.SHADOW_DRAGON_SLAYER);

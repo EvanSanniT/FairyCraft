@@ -11,6 +11,7 @@
   "people": {
     "road_warden": [-60, 0, -90],
     "island_boatman": [60, -110, 0],
-    "harbour_lamplighter": [66, -120, 0]
+    "harbour_lamplighter": [66, -120, 0],
+    "council_clerk": [24, 30, 180]
   }
 }

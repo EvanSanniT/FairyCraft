@@ -214,9 +214,20 @@ public final class LandRules {
             boolean outsideWild,       // outside the staff's claim range
             int held,                  // chunks the guild holds
             int members,
+            int bonus,                 // chunks more for the guild's reputation
             boolean touchesEstate,
             long price,
-            long balance) {}
+            long balance) {
+        public ClaimCheck(boolean inGuild, boolean leader, boolean overworld, String owner, boolean ownedByUs, boolean protectedLand, boolean nearOtherGuild,
+                          boolean mostlyWater, boolean outsideWild, int held, int members, boolean touchesEstate, long price, long balance) {
+            this(inGuild, leader, overworld, owner, ownedByUs, protectedLand, nearOtherGuild, mostlyWater, outsideWild, held, members, 0, touchesEstate, price, balance);
+        }
+
+        /** How many chunks the guild may hold. */
+        public int allowance() {
+            return members <= 0 ? 0 : LandRules.allowance(members) + bonus;
+        }
+    }
 
     /** Why a claim can't go ahead, or null if it can. */
     public static String claimRefusal(ClaimCheck c) {
@@ -230,9 +241,9 @@ public final class LandRules {
         if (c.nearOtherGuild()) return "Too close to another guild's land. Leave a chunk between estates.";
         if (c.mostlyWater()) return "This chunk is mostly water. Settle on land.";
         if (c.members() <= 0) return "An empty guild can't claim land.";
-        if (c.held() >= allowance(c.members()))
-            return "Your guild holds " + c.held() + " of its " + allowance(c.members()) + " chunks. "
-                    + (c.members() < MAX_MEMBERS ? "Recruit to earn more." : "That's the most a guild can hold.");
+        if (c.held() >= c.allowance())
+            return "Your guild holds " + c.held() + " of its " + c.allowance() + " chunks. "
+                    + (c.members() < MAX_MEMBERS ? "Recruit to earn more, or raise your guild's reputation." : "Raise your guild's reputation to earn more.");
         if (c.held() > 0 && !c.touchesEstate()) return "New land must share an edge with your guild's estate.";
         if (c.balance() < c.price()) return "This chunk costs " + jewels(c.price()) + "; you have " + jewels(c.balance()) + ".";
         return null;
@@ -256,7 +267,7 @@ public final class LandRules {
     /** The allowance table from the land plan, for {@code /guild claims}. */
     public static List<String> allowanceTable() {
         List<String> out = new ArrayList<>();
-        out.add("1 member: 4 chunks; 2: 9; 3 to 5: 16; then 2 more per member, up to 36 at " + MAX_MEMBERS + ".");
+        out.add("1 member: 4 chunks; 2: 9; 3 to 5: 16; then 2 more per member, up to 36 at " + MAX_MEMBERS + ". Each rank of guild reputation adds 4.");
         out.add("Price: " + jewels(BASE_PRICE) + " a chunk for the first four, then " + jewels(STEP_PRICE)
                 + " more for each one after. Giving one up pays back " + REFUND_PERCENT + "%.");
         return out;

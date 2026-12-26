@@ -2,6 +2,7 @@ package com.arcaneguilds.core.guide;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.arcaneguilds.law.LawRules;
 import com.arcaneguilds.auction.AuctionRules;
 import com.arcaneguilds.core.launch.LaunchRules;
 import com.arcaneguilds.land.LandRules;
@@ -99,9 +100,48 @@ class GuidebookTest {
         code.put("scroll_worth", number(com.arcaneguilds.magic.HolderItems.SCROLL_WORTH));
         code.put("cup_min", "" + CupRules.MIN);
         code.put("cup_max", "" + CupRules.MAX);
+        code.put("crime_hit", number(LawRules.Crime.ASSAULT.price));
+        code.put("crime_knight", number(LawRules.Crime.KNIGHT.price));
+        code.put("crime_town", number(LawRules.Crime.TOWNSFOLK.price));
+        code.put("crime_kill", number(LawRules.Crime.KILLING.price));
+        code.put("crime_new", number(LawRules.Crime.NEWCOMER.price));
+        code.put("crime_hired", number(LawRules.HIRED));
+        code.put("new_level", "" + LawRules.NEW_LEVEL);
+        code.put("knight_fine", "" + Math.round(LawRules.KNIGHT_FINE * 100));
+        code.put("hunter_share", "" + Math.round(LawRules.HUNTER_SHARE * 100));
+        code.put("crime_dark", number(LawRules.Crime.DARK_JOB.price));
+        code.put("dark_serious", "" + com.arcaneguilds.law.DarkRules.from(1));
+        code.put("dark_grand", "" + com.arcaneguilds.law.DarkRules.from(2));
+        code.put("dark_misled", "" + com.arcaneguilds.law.DarkRules.MISLED / 1200);
+        code.put("war_grace", "" + com.arcaneguilds.guild.WarRules.GRACE / 60_000);
+        code.put("crime_officer", number(LawRules.Crime.OFFICER.price));
+        code.put("officer_share", "" + Math.round(com.arcaneguilds.law.CouncilRules.OFFICER_SHARE * 100));
+        code.put("master_boost", "" + Math.round((LawRules.MASTER_BOOST - 1) * 100));
+        code.put("master_reach", "" + (int) LawRules.MASTER_REACH);
         code.putAll(WorldGuideTest.facts());
         assertEquals(new java.util.TreeMap<>(code), new java.util.TreeMap<>(BOOK.facts()),
                 "guidebook/en_us.json 'facts' must match the code");
+    }
+
+    private static List<List<String>> table(String chapter, String title) {
+        return BOOK.chapter(chapter).pages().stream().filter(p -> p.title().equals(title)).findFirst().orElseThrow().table().rows();
+    }
+
+    @Test
+    void theLawsTablesMatchTheCode() {
+        var names = new ArrayList<List<String>>();
+        for (var n : LawRules.Name.values()) names.addFirst(List.of(n.title, number(n == LawRules.Name.UNKNOWN ? 0 : n.from)));
+        assertEquals(names, table("law", "Your name"));
+        var stars = new ArrayList<List<String>>();
+        for (long bounty : LawRules.STARS) stars.add(List.of("" + LawRules.stars(bounty), number(bounty)));
+        assertEquals(stars, table("law", "Stars and Rune Knights"));
+        var council = new ArrayList<List<String>>();
+        for (var r : com.arcaneguilds.law.CouncilRules.Rank.values()) council.add(List.of(r.title, "" + r.trust));
+        assertEquals(council, table("law", "Serving the Magic Council"));
+        var guilds = new ArrayList<List<String>>();
+        for (var r : LawRules.GuildRank.values()) if (r.from > 0)
+            guilds.add(List.of(r.title(false), number(r.from), "+" + r.xpPercent() + "%", r.land() + " chunks"));
+        assertEquals(guilds, table("guilds", "Your guild's name"));
     }
 
     /** Every piece of text on a page, tables and keys included. */

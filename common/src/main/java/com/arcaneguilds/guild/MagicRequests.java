@@ -92,7 +92,7 @@ public final class MagicRequests {
         }
 
         private DayProgress state(UUID player, long day) {
-            if (byPlayer.size() > 512) byPlayer.clear();
+            if (byPlayer.size() > 512) byPlayer.values().removeIf(dp -> dp.day != day);     // only what is out of date goes
             DayProgress dp = byPlayer.computeIfAbsent(player, ignored -> new DayProgress(day));
             if (dp.day != day) {
                 dp.day = day;
@@ -101,6 +101,37 @@ public final class MagicRequests {
                 dp.masteryLevelUps = 0;
             }
             return dp;
+        }
+
+        public net.minecraft.nbt.CompoundTag save() {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            byPlayer.forEach((id, dp) -> {
+                var t = new net.minecraft.nbt.CompoundTag();
+                t.putLong("day", dp.day);
+                t.put("casts", counts(dp.elementCasts));
+                t.put("bosses", counts(dp.bossSchoolKills));
+                t.putInt("mastery", dp.masteryLevelUps);
+                tag.put(id.toString(), t);
+            });
+            return tag;
+        }
+
+        private static net.minecraft.nbt.CompoundTag counts(Map<String, Integer> from) {
+            var t = new net.minecraft.nbt.CompoundTag();
+            from.forEach(t::putInt);
+            return t;
+        }
+
+        public void load(net.minecraft.nbt.CompoundTag tag) {
+            byPlayer.clear();
+            for (String id : tag.getAllKeys()) {
+                var t = tag.getCompound(id);
+                var dp = new DayProgress(t.getLong("day"));
+                for (String k : t.getCompound("casts").getAllKeys()) dp.elementCasts.put(k, t.getCompound("casts").getInt(k));
+                for (String k : t.getCompound("bosses").getAllKeys()) dp.bossSchoolKills.put(k, t.getCompound("bosses").getInt(k));
+                dp.masteryLevelUps = t.getInt("mastery");
+                byPlayer.put(UUID.fromString(id), dp);
+            }
         }
 
         public void recordElementCast(UUID player, long day, String element) {
@@ -139,10 +170,11 @@ public final class MagicRequests {
         }
     }
 
-    private static final Progress PROGRESS = new Progress();
-
-    public static void reset() {
-        PROGRESS.clear();
+    /** The saved progress, marked to be saved again: a restart in the middle of the day loses nothing. */
+    private static Progress counting(ServerPlayer player) {
+        var data = GuildData.get(player.server);
+        data.setDirty();
+        return data.jobs();
     }
 
     /** Deterministic daily rotation: one magic job of each task type. */
@@ -163,22 +195,22 @@ public final class MagicRequests {
 
     public static void onSpellCast(ServerPlayer player, String element) {
         if (player == null || element == null || element.isBlank() || player.server == null) return;
-        PROGRESS.recordElementCast(player.getUUID(), Requests.today(player), element);
+        counting(player).recordElementCast(player.getUUID(), Requests.today(player), element);
     }
 
     public static void onQuestBossDefeated(ServerPlayer player, String schoolId) {
         if (player == null || schoolId == null || schoolId.isBlank() || player.server == null) return;
-        PROGRESS.recordBossSchool(player.getUUID(), Requests.today(player), schoolId);
+        counting(player).recordBossSchool(player.getUUID(), Requests.today(player), schoolId);
     }
 
     public static void onMasteryLevel(ServerPlayer player, int level) {
         if (player == null || player.server == null) return;
-        PROGRESS.recordMastery(player.getUUID(), Requests.today(player), level);
+        counting(player).recordMastery(player.getUUID(), Requests.today(player), level);
     }
 
     /** How far the player is with one of today's magic jobs. */
     public static int progress(ServerPlayer player, long day, MagicJob job) {
-        return PROGRESS.current(player.getUUID(), day, job);
+        return GuildData.get(player.server).jobs().current(player.getUUID(), day, job);
     }
 
     public static void showOffers(ServerPlayer player, GuildData data, long day) {

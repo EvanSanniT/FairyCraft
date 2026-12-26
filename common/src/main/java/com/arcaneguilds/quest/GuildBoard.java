@@ -8,6 +8,11 @@ import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.guild.MagicRequests;
 import com.arcaneguilds.guild.Requests;
 import com.arcaneguilds.land.Jewels;
+import com.arcaneguilds.law.Council;
+import com.arcaneguilds.law.CouncilRules;
+import com.arcaneguilds.law.Dark;
+import com.arcaneguilds.law.DarkRules;
+import com.arcaneguilds.law.Law;
 import com.arcaneguilds.quest.QuestCatalog.Kind;
 import com.arcaneguilds.quest.QuestCatalog.Quest;
 import com.arcaneguilds.quest.QuestCatalog.TaskType;
@@ -66,12 +71,103 @@ public final class GuildBoard {
         var guild = guilds.of(p.getUUID());
         out.putString("guild", guild == null ? "" : guild.name);
         out.putInt("rating", Quests.rating(p));
+        out.putBoolean("dark", guild != null && guild.dark);
         var notes = new ListTag();
         quests(p, notes);
-        if (guild != null) requests(p, guilds, notes);
+        if (guild != null && guild.dark) defend(p, notes, "Rivals of the underworld are on their way to rob this very board. Gather up to four guildmates and make them regret it.");
+        else if (guild != null) requests(p, guilds, notes);
         PlayerRequests.notes(p, notes);
         out.put("notes", notes);
         return out;
+    }
+
+    /** A quest as a paper on a board. */
+    private static CompoundTag pinned(QuestCatalog catalog, CompoundTag log, QuestCatalog.Chapter c, Quest q, QuestCatalog.Npc giver, int state) {
+        var n = note("quest|" + q.id(), c.id().equals(QuestGen.CHAPTER) ? "contract" : c.repeats() ? "job" : "side", q.title(), q.summary(), state);
+        n.putString("client", giver == null ? "" : giver.title());
+        int by = q.title().indexOf("'s Request: ");
+        if (c.id().equals(QuestGen.CHAPTER) && by > 0) {                 // the card has little room: what it is about first
+            n.putString("title", q.title().substring(by + 12));
+            n.putString("client", q.title().substring(0, by));
+        }
+        if (QuestGen.sRank(q.id()) >= 0) {
+            n.putBoolean("s_rank", true);
+            if (state == FREE) n.putString("text", q.summary() + " It comes down in " + QuestGen.left(QuestGen.now()) + " min.");
+        }
+        n.putInt("rating", q.rating());
+        n.putBoolean("boss", q.boss());
+        n.putString("reward", Quests.rewardText(catalog, q));
+        n.putInt("jewel", q.reward().jewel());
+        n.put("tasks", Quests.node(catalog, log, q).getList("tasks", CompoundTag.TAG_COMPOUND));
+        return n;
+    }
+
+    // ---- the Magic Council's missions ----
+
+    /** An officer looks at the missions of the Magic Council, on the lacrima they carry. */
+    public static void openCouncil(ServerPlayer p) {
+        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .8f, 1.2f);
+        sendCouncil(p, true);
+    }
+
+    private static void sendCouncil(ServerPlayer p, boolean open) {
+        var t = council(p);
+        t.putString("phase", PHASE);
+        t.putBoolean("open", open);
+        ModNetwork.sendEffect(p, t);
+    }
+
+    static CompoundTag council(ServerPlayer p) {
+        var out = new CompoundTag();
+        var rank = Council.rank(p);
+        out.putBoolean("council", true);
+        out.putString("guild", "Magic Council");
+        out.putInt("rating", Quests.rating(p));
+        out.putString("rank", Council.standing(p));
+        var notes = new ListTag();
+        var catalog = QuestCatalog.active();
+        var log = Quests.log(p);
+        var c = catalog.chapter(QuestGen.CHAPTER);
+        var told = new java.util.HashSet<String>();                             // the same story isn't up in two strengths
+        if (rank != null && c != null) for (var q : catalog.quests(c, log)) {
+            int tier = CouncilMissions.tier(q.id());
+            if (tier < 0) continue;
+            boolean active = log.getCompound("active").contains(q.id()), done = Quests.isDone(log, catalog, q);
+            if (!active && (!CouncilMissions.shown(q.id(), rank.ordinal(), Quests.rating(p)) || !done && !Quests.available(log, catalog, q))) continue;
+            if (!told.add(q.title()) && !active) continue;
+            var n = pinned(catalog, log, c, q, null, done ? DONE : active ? TAKEN : FREE);
+            n.putString("rank", tier == CouncilMissions.SRANK ? "S-Class officer" : CouncilRules.Rank.values()[tier].title);
+            n.putString("reward", n.getString("reward") + ", Trust " + CouncilRules.mission(tier, false) + " to " + CouncilRules.mission(tier, true));
+            notes.add(n);
+        }
+        out.put("notes", notes);
+        return out;
+    }
+
+    /** An officer pressed a mission's button. */
+    public static void actCouncil(ServerPlayer p, String key) {
+        var rank = Council.rank(p);
+        int bar = key.indexOf('|');
+        if (rank == null || bar < 0) return;
+        String id = key.substring(bar + 1);
+        if (key.startsWith("drop|")) Quests.drop(p, id);
+        else if (key.startsWith("quest|")) {
+            var catalog = QuestCatalog.active();
+            var q = catalog.quest(id);
+            if (Quests.active(p, id)) Quests.track(p, id);
+            else if (q != null && CouncilMissions.shown(id, rank.ordinal(), Quests.rating(p)) && Quests.available(Quests.log(p), catalog, q) && Quests.start(p, q)) Quests.track(p, id);
+        }
+        sendCouncil(p, false);
+    }
+
+    /** Whoever leaves the Council leaves its missions too. */
+    public static void dropMissions(ServerPlayer p) {
+        for (String id : List.copyOf(Quests.log(p).getCompound("active").getAllKeys())) if (CouncilMissions.tier(id) >= 0) Quests.drop(p, id);
+    }
+
+    /** Whoever is no longer in a dark guild leaves its jobs. */
+    public static void dropDark(ServerPlayer p) {
+        for (String id : List.copyOf(Quests.log(p).getCompound("active").getAllKeys())) if (DarkJobs.tier(id) >= 0) Quests.drop(p, id);
     }
 
     static boolean onBoard(QuestCatalog.Chapter c) {
@@ -83,36 +179,29 @@ public final class GuildBoard {
         var log = Quests.log(p);
         int rating = Quests.rating(p);
         var friends = friends(p, rating);
+        boolean dark = Dark.member(p);
+        var told = new java.util.HashSet<String>();                             // the same story isn't up twice, not even in two strengths
         for (var c : catalog.ordered()) {
             if (!onBoard(c) || !Quests.chapterOpen(log, catalog, c)) continue;
             for (var q : catalog.quests(c, log)) {
                 var giver = catalog.npcs().get(q.giver());
                 boolean active = log.getCompound("active").contains(q.id());
                 if (!active && giver != null && giver.hidden()) continue;       // found only by exploring
-                int s = QuestGen.sRank(q.id());
-                if (!active && !QuestGen.shown(q.id(), rating) && !friends.contains(q.id())) continue;
+                if (CouncilMissions.tier(q.id()) >= 0) continue;
+                int job = DarkJobs.tier(q.id());
+                if (job >= 0 ? !active && !Dark.offered(p, q.id()) : !active && (dark || !QuestGen.shown(q.id(), rating) && !friends.contains(q.id()))) continue;   // nobody asks villains for help
                 boolean done = Quests.isDone(log, catalog, q);
                 if (done ? !c.repeats() : !active && !Quests.available(log, catalog, q)) continue;
+                if (job >= 0 && !told.add(q.title()) && !active) continue;
                 int state = done ? DONE : !active ? FREE : ready(p, c, q, log.getCompound("active").getIntArray(q.id())) ? READY : TAKEN;
-                var n = note("quest|" + q.id(), c.id().equals(QuestGen.CHAPTER) ? "contract" : c.repeats() ? "job" : "side", q.title(), q.summary(), state);
-                n.putString("client", giver == null ? "" : giver.title());
-                int by = q.title().indexOf("'s Request: ");
-                if (c.id().equals(QuestGen.CHAPTER) && by > 0) {                 // the card has little room: what it is about first
-                    n.putString("title", q.title().substring(by + 12));
-                    n.putString("client", q.title().substring(0, by));
-                }
-                if (s >= 0) {
-                    n.putBoolean("s_rank", true);
-                    if (state == FREE) n.putString("text", q.summary() + " It comes down in " + QuestGen.left(QuestGen.now()) + " min.");
-                }
-                n.putInt("rating", q.rating());
-                n.putBoolean("boss", q.boss());
-                n.putString("reward", Quests.rewardText(catalog, q));
-                n.putInt("jewel", q.reward().jewel());
-                n.put("tasks", Quests.node(catalog, log, q).getList("tasks", CompoundTag.TAG_COMPOUND));
+                var n = pinned(catalog, log, c, q, giver, state);
                 if (active && !c.repeats()) {
                     var to = catalog.npcs().get(q.turnIn());
                     if (to != null) n.putString("to", to.title());
+                }
+                if (job >= 0) {
+                    n.putString("kind", "dark");
+                    if (job != DarkJobs.REDEMPTION) n.putString("reward", n.getString("reward") + ", Infamy " + DarkRules.infamy(job, false) + " to " + DarkRules.infamy(job, true));
                 }
                 notes.add(n);
             }
@@ -172,14 +261,16 @@ public final class GuildBoard {
             task(n, job.description(), have, job.goal());
             notes.add(n);
         }
-        if (!QuestWorld.calm(p.serverLevel(), p.blockPosition())) {
-            var n = note("defend", "guild", "Defend the Guild Hall", "Raiders are on their way to this very board. Gather up to four guildmates and hold them off.",
-                    DefenseRequests.done(p) ? DONE : FREE);
-            n.putString("reward", Jewels.amount(DefenseRequests.REWARD));
-            n.putInt("jewel", DefenseRequests.REWARD);
-            notes.add(n);
-        }
+        defend(p, notes, "Raiders are on their way to this very board. Gather up to four guildmates and hold them off.");
         var n = note("", "guild", "Weekly Bounty", WeeklyBounty.line(p).getString(), WeeklyBounty.isDoneThisWeek(p) ? DONE : TAKEN);
+        notes.add(n);
+    }
+
+    private static void defend(ServerPlayer p, ListTag notes, String text) {
+        if (QuestWorld.calm(p.serverLevel(), p.blockPosition())) return;
+        var n = note("defend", "guild", "Defend the Guild Hall", text, DefenseRequests.done(p) ? DONE : FREE);
+        n.putString("reward", Jewels.amount(DefenseRequests.REWARD));
+        n.putInt("jewel", DefenseRequests.REWARD);
         notes.add(n);
     }
 
@@ -258,7 +349,14 @@ public final class GuildBoard {
             return false;
         }
         var giver = catalog.npcs().get(q.giver());
-        if (giver != null && giver.hidden() || !Quests.available(log, catalog, q)) return false;
+        if (giver != null && giver.hidden() || CouncilMissions.tier(id) >= 0 || !Quests.available(log, catalog, q)) return false;
+        if (DarkJobs.tier(id) >= 0) {
+            var no = Dark.refusal(p, id);
+            if (no != null) {
+                p.displayClientMessage(Component.literal(no).withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+        }
         if (!QuestGen.allowed(id, Quests.rating(p))) {
             p.displayClientMessage(Component.literal("Only S-Class mages can take this quest."), true);
             return false;

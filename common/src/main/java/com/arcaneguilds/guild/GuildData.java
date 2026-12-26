@@ -22,7 +22,13 @@ import net.minecraft.world.level.saveddata.SavedData;
 public class GuildData extends SavedData {
    private static final String FILE = "arcaneguilds_guilds";
    private static final Factory<GuildData> FACTORY = new Factory<>(GuildData::new, GuildData::load, null);
+   /** How long an invitation can be accepted. */
+   public static final int INVITE_MINUTES = 5;
+   /** How long after founding a guild somebody may found the next one, in milliseconds. */
+   public static final long FOUND_AGAIN = 24 * 3_600_000L;
    private int lastPort;
+   private final Map<UUID, Long> founded = new HashMap<>();
+   private final MagicRequests.Progress jobs = new MagicRequests.Progress();
    private final Map<String, GuildData.Guild> guilds = new LinkedHashMap<>();
    private final Map<UUID, GuildData.Guild> byPlayer = new HashMap<>();
    private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
@@ -64,6 +70,30 @@ public class GuildData extends SavedData {
       return g;
    }
 
+   /** Milliseconds until this player may found another guild (0 or less: now). */
+   public long foundWait(UUID player) {
+      return founded.getOrDefault(player, 0L) + FOUND_AGAIN - System.currentTimeMillis();
+   }
+
+   public void markFounded(UUID player) {
+      founded.values().removeIf(at -> at + FOUND_AGAIN < System.currentTimeMillis());
+      founded.put(player, System.currentTimeMillis());
+      this.setDirty();
+   }
+
+   /** How far everybody is with today's magic jobs. */
+   public MagicRequests.Progress jobs() {
+      return jobs;
+   }
+
+   /** Gives a guild another name; its land and its wars go by the name too (see StaffGuilds). */
+   public void rename(GuildData.Guild g, String name) {
+      this.guilds.remove(g.name.toLowerCase(Locale.ROOT));
+      g.name = name;
+      this.guilds.put(name.toLowerCase(Locale.ROOT), g);
+      this.setDirty();
+   }
+
    public void addMember(GuildData.Guild g, UUID player) {
       g.members.add(player);
       g.invites.remove(player);
@@ -92,8 +122,19 @@ public class GuildData extends SavedData {
       this.setDirty();
    }
 
+   /** What a point of fame, earned with guild jobs, is worth in reputation. */
+   private static final int FAME = 5;
+
+   /** Changes the name the guild goes by: its reputation, or how feared it is while it is a dark guild. */
+   public void addReputation(GuildData.Guild g, int points) {
+      if (g.dark) g.infamy = Math.clamp((long) g.infamy + points, 0, 1_000_000);
+      else g.reputation = Math.clamp((long) g.reputation + points, -20_000, 1_000_000);
+      this.setDirty();
+   }
+
    public void addFame(GuildData.Guild g, int amount) {
       g.fame += amount;
+      addReputation(g, amount * FAME);
       this.setDirty();
    }
 
@@ -134,7 +175,11 @@ public class GuildData extends SavedData {
          gt.putString("color", g.color.getName());
          gt.putInt("fame", g.fame);
          gt.putLong("guild_xp", g.guildXp);
+         gt.putInt("reputation", g.reputation);
          gt.putBoolean("board_given", g.boardGiven);
+         gt.putBoolean("dark", g.dark);
+         gt.putInt("infamy", g.infamy);
+         gt.putLong("lawful_since", g.lawfulSince);
          gt.putString("mark", g.mark);
          gt.putBoolean("mark_blocked", g.markBlocked);
          ListTag members = new ListTag();
@@ -159,6 +204,10 @@ public class GuildData extends SavedData {
          done.put(uuid.toString(), l);
       });
       tag.put("completed", done);
+      CompoundTag f = new CompoundTag();
+      founded.forEach((id, at) -> f.putLong(id.toString(), at));
+      tag.put("founded", f);
+      tag.put("jobs", jobs.save());
       return tag;
    }
 
@@ -176,7 +225,11 @@ public class GuildData extends SavedData {
 
          g.fame = gt.getInt("fame");
          g.guildXp = gt.getLong("guild_xp");
+         g.reputation = gt.contains("reputation") ? gt.getInt("reputation") : g.fame * FAME;   // guilds from before start with what they earned
          g.boardGiven = gt.getBoolean("board_given");
+         g.dark = gt.getBoolean("dark");
+         g.infamy = gt.getInt("infamy");
+         g.lawfulSince = gt.getLong("lawful_since");
          g.mark = com.arcaneguilds.magic.cosmetic.GuildMark.clean(gt.getString("mark"));
          g.markBlocked = gt.getBoolean("mark_blocked");
          g.portId = gt.getInt("port_id");
@@ -193,6 +246,9 @@ public class GuildData extends SavedData {
          }
       }
 
+      CompoundTag f = tag.getCompound("founded");
+      for (String key : f.getAllKeys()) data.founded.put(UUID.fromString(key), f.getLong(key));
+      data.jobs.load(tag.getCompound("jobs"));
       CompoundTag done = tag.getCompound("completed");
 
       for (String key : done.getAllKeys()) {
@@ -209,12 +265,20 @@ public class GuildData extends SavedData {
    }
 
    public static class Guild {
-      public final String name;
+      /** Changed only by {@link GuildData#rename}. */
+      public String name;
       public UUID leader;
       public final Set<UUID> members = new LinkedHashSet<>();
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
       public int fame;
       public long guildXp;
+      /** What people think of the guild: its members' deeds and crimes added up (see LawRules.GuildRank). */
+      public int reputation;
+      /** A dark guild: outside the law, with jobs and an {@link #infamy} of its own (see com.arcaneguilds.law.Dark). */
+      public boolean dark;
+      public int infamy;
+      /** When it found its way back to the law, in milliseconds, or 0. */
+      public long lawfulSince;
       /** Whether the leader got the Quest Board that comes with a guild. */
       public boolean boardGiven;
       /** The leader's drawing (see GuildMark), or "" for the plain crest. */
@@ -223,12 +287,26 @@ public class GuildData extends SavedData {
       public boolean markBlocked;
       public int portId;
       public CompoundTag port = new CompoundTag();
-      public final Set<UUID> invites = new HashSet<>();
+      /** Who was asked to join, and until when (in milliseconds). */
+      private final Map<UUID, Long> invites = new HashMap<>();
+
+      public void invite(UUID player) {
+         invites.put(player, System.currentTimeMillis() + INVITE_MINUTES * 60_000L);
+      }
+
+      public boolean invited(UUID player) {
+         return invites.getOrDefault(player, 0L) > System.currentTimeMillis();
+      }
 
       Guild(String name, UUID leader) {
          this.name = name;
          this.leader = leader;
          this.members.add(leader);
+      }
+
+      /** What its rank goes by: its reputation, or for a dark guild its infamy. */
+      public int standing() {
+         return dark ? infamy : reputation;
       }
    }
 }

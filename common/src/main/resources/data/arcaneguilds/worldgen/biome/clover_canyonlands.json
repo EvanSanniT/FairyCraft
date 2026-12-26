@@ -107,6 +107,18 @@
         "weight": 10,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:giant_scorpion",
+        "weight": 28,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:ogre",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [

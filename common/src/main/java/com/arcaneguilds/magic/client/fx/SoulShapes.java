@@ -270,6 +270,16 @@ public final class SoulShapes {
         }
     }
 
+    /** Satan Soul's wings on their own, for Demon Wing Burst: at a point of the frame, held at one moment of the beat. */
+    static void demonWings(FxTarget out, Frame f, double x, double y, double z, double size, double beat) {
+        double[] at = new double[3];
+        f.at(x, y, z, at);
+        Frame fr = new Frame();
+        fr.set(at[0], at[1], at[2], f.r, f.u, f.f);
+        // batWings flaps as .6 * sin(age * .55): asked for the age that gives this beat.
+        batWings(out, fr, Math.asin(Math.clamp(beat, -1, 1)) / .55, true, size, 1, HIDE, 0x4A2468, HIDE, 0x8A3FC0, 0xC98AF0, .9f, MeshFx.FULL_BRIGHT);
+    }
+
     private static void membrane(FxTarget out, double[] a, double[] b, double[] c, Material skin, int lit, int edge,
                                  float alpha, int light) {
         for (int k = 0; k < 3; k++) M0[k] = (b[k] + c[k]) / 2 * .96 + a[k] * .04;

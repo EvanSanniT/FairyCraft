@@ -83,6 +83,8 @@ public final class NeoFairyCraft {
     public static void name(PlayerEvent.NameFormat e) {
         if (e.getEntity() instanceof ServerPlayer p)
             e.setDisplayname(CommonEvents.displayName(p, e.getDisplayname()));
+        else if (e.getEntity().level().isClientSide)
+            e.setDisplayname(com.arcaneguilds.law.client.LawClient.name(e.getEntity(), e.getDisplayname()));
     }
 
     @SubscribeEvent

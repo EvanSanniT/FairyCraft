@@ -36,6 +36,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     static final class ExceedPose {
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         String slug = "";
+        com.arcaneguilds.magic.cosmetic.ExceedLook look = com.arcaneguilds.magic.cosmetic.ExceedLook.DEFAULT;
         boolean carry, flying;
         double walkSpeed;
         long frameSeen = -1;
@@ -43,7 +44,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         void draw(FxCanvas canvas, double age, int light) {
             boolean walking = !carry && walkSpeed > 0.025;
             canvas.pose(walking ? root : torso);
-            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, carry, flying, walking, age, light);
+            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, look, carry, flying, walking, age, light);
         }
     }
 
@@ -150,6 +151,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (display == null) return;
         ExceedPose pose = EXCEED_POSES.computeIfAbsent(player.getId(), ignored -> new ExceedPose());
         pose.slug = display.slug();
+        pose.look = ExceedClient.look(player.getId());
         pose.carry = display.carry();
         pose.flying = WingsClient.flying(player);
         pose.walkSpeed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);

@@ -1,0 +1,115 @@
+{
+  "title": "Lights in the Empty Castle",
+  "kind": "side",
+  "order": 39,
+  "rating": 115,
+  "summary": "The dark guild's castle in Oak has been empty for years. Last night every window was lit.",
+  "quests": [
+    {
+      "id": "who_lit_them",
+      "title": "Who Lit the Lights?",
+      "giver": "oak_castle_watchman",
+      "turn_in": "oak_lumberjack",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the lumberjack about the wood that has gone missing.",
+      "start": "Forty windows, all purple, all at once. Somebody's burning wood in there, and I didn't see anyone carry it in. Ask at the saw.",
+      "done": "Half my pile's gone. No cart tracks. The logs walked! There are ROOT prints!",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "oak_lumberjack",
+          "text": "Ask the Lumberjack"
+        }
+      ],
+      "rewards": {
+        "jewel": 21500
+      }
+    },
+    {
+      "id": "into_the_hall",
+      "title": "Into the Hall",
+      "giver": "oak_lumberjack",
+      "turn_in": "oak_castle_watchman",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Go into the castle's hall and look round.",
+      "start": "The gate's open. It's always been open. That's the bit that worries me.",
+      "done": "A meeting table with fresh candles, and a list of names. Yours is on it. It's spelled right, too.",
+      "tasks": [
+        {
+          "type": "reach",
+          "target": "oak_castle",
+          "text": "Look round the castle's hall"
+        }
+      ],
+      "rewards": {
+        "jewel": 21500
+      },
+      "requires": [
+        "who_lit_them"
+      ]
+    },
+    {
+      "id": "phantom_lodgers",
+      "title": "Lodgers Without a Lease",
+      "giver": "oak_castle_watchman",
+      "turn_in": "oak_castle_watchman",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Drive the wooden soldiers out of the castle.",
+      "start": "They've put on the old guild's colours. Somebody carved themselves a guild! Take it apart.",
+      "done": "Firewood. The lumberjack will be pleased. But who held the knife?",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Carved Guildsman",
+          "role": "minion",
+          "count": 9,
+          "tint": "7A5CA0"
+        }
+      ],
+      "rewards": {
+        "jewel": 27500
+      },
+      "requires": [
+        "into_the_hall"
+      ]
+    },
+    {
+      "id": "guild_of_one",
+      "title": "The Guild of One",
+      "giver": "oak_castle_watchman",
+      "turn_in": "oak_lumberjack",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Beat the mage who wanted a guild so badly that they carved one.",
+      "start": "Up on the dais. One mage, a hundred puppets, and a banner sewn by hand. It would be sad if it weren't pointing at us.",
+      "done": "They asked if they could stay. As the town's carver. I said the first job is to bring back my logs.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Master of the Carved Guild",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.3,
+          "tint": "8048C8"
+        }
+      ],
+      "rewards": {
+        "jewel": 37500,
+        "cache": "epic",
+        "item_satchel": "epic"
+      },
+      "requires": [
+        "phantom_lodgers"
+      ]
+    }
+  ]
+}

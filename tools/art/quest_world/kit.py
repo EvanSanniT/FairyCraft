@@ -40,6 +40,7 @@ class Site:
     def __init__(self, name, title, half, top, seed=1, depth=None):
         self.name, self.title = name, title
         hx, hz = half if isinstance(half, tuple) else (half, half)
+        self.lit = False                                             # whether light() has run
         self.hx, self.hz, self.y0, self.top = hx, hz, SEABED if depth is None else depth, top
         self.a = np.zeros((top - self.y0 + 1, 2 * hz + 1, 2 * hx + 1), np.uint8)
         self.pal = ["", "minecraft:air"]
@@ -625,7 +626,7 @@ class Site:
             for h in (y, y + 1):
                 if self._kind(self.get(x, h, z)) == 1 or self.get(x, h, z).split("[")[0].endswith("azalea_leaves"): self.set(x, h, z, "air")
         for pid, (x, y, z, *_) in {**self.places, **self.people}.items():
-            passable = lambda n: n == "air" or n == "" and y > 0 or n.split("[")[0] in ("snow", "short_grass", "fern", "rail", "red_carpet", "purple_carpet", "poppy")
+            passable = lambda n: n == "air" or n.startswith("light[") or n == "" and y > 0 or n.split("[")[0] in ("snow", "short_grass", "fern", "rail", "red_carpet", "purple_carpet", "poppy")
             if not self.solid(x, y - 1, z) or not passable(self.get(x, y, z)) or not passable(self.get(x, y + 1, z)):
                 bad.append(f"{self.name}/{pid} at {x},{y},{z}: under={self.get(x, y - 1, z)} feet={self.get(x, y, z)} head={self.get(x, y + 1, z)}")
         return bad + self.cut_off()
@@ -660,7 +661,7 @@ class Site:
         n = b.replace("minecraft:", "").split("[")[0]
         if n in ("water", "ladder", "vine", "scaffolding", "bubble_column", "seagrass", "kelp", "kelp_plant") or n.endswith(("_coral", "_coral_fan")): return 2
         soft = ("", "air", "snow", "short_grass", "tall_grass", "fern", "large_fern", "rail", "powered_rail", "torch", "dead_bush", "poppy", "dandelion", "allium", "azure_bluet", "cornflower", "lily_of_the_valley", "seagrass", "kelp", "kelp_plant", "sweet_berry_bush", "glow_lichen", "peony", "lilac", "rose_bush", "sunflower", "nether_sprouts", "warped_roots", "crimson_roots")
-        return int(n in soft or n.endswith(("_carpet", "torch", "_petals", "_tulip", "_door", "_sign", "_button", "pressure_plate", "_daisy", "_orchid", "_banner")))
+        return int(n in soft or n == "light" or n.endswith(("_carpet", "torch", "_petals", "_tulip", "_door", "_sign", "_button", "pressure_plate", "_daisy", "_orchid", "_banner")))
 
     def data(self):
         # a waterfall is one spring at the lip with falling water under it, so it stays a waterfall when the game updates it
@@ -678,7 +679,60 @@ class Site:
         off = [int(lo[0]) - self.hx, int(lo[1]) + self.y0, int(lo[2]) - self.hz]
         return off, cut
 
+    # ---- light ----
+
+    LAMPS = dict(lantern=15, soul_lantern=10, sea_lantern=15, glowstone=15, shroomlight=15, ochre_froglight=15, verdant_froglight=15, pearlescent_froglight=15,
+                 jack_o_lantern=15, beacon=15, end_rod=14, torch=14, wall_torch=14, soul_torch=10, soul_wall_torch=10, light=14, campfire=15, soul_campfire=10,
+                 lava=15, fire=15, soul_fire=10, magma_block=3, crying_obsidian=10, amethyst_cluster=5, end_portal_frame=1, conduit=15)
+    #: Parts of names of blocks that light goes through. "stained_glass" and "leaves" too, but not "tinted".
+    THIN = ("air", "light", "lantern", "glass", "pane", "chain", "stairs", "slab", "wall", "carpet", "rod", "torch", "fence", "bars", "sign", "banner", "water", "lever",
+            "leaves", "door", "ladder", "rail", "candle", "campfire", "fire", "flower", "grass", "fern", "vine", "sapling", "cluster", "bud", "button", "plate", "head", "skull",
+            "chest", "lectern", "anvil", "cauldron", "pot", "snow", "scaffolding", "cobweb", "tulip", "poppy", "azalea", "roots", "kelp", "seagrass", "coral", "petals")
+    THICK = ("grass_block", "snow_block", "light_blue_c", "light_gray_c", "light_blue_t", "light_gray_t", "light_blue_w", "light_gray_w", "sandstone", "glowstone", "redstone_block", "coral_block",
+             "tinted", "dripstone_block", "powder_snow", "end_stone_bricks", "froglight")
+
+    def light(self, least=8, sky=True):
+        """Puts light nobody can see wherever somebody could stand in the dark (Evan: "add invisible lights to dark places so we can see").
+        What the sky lights by day counts as bright unless ``sky`` is false."""
+        names = [n.split("[")[0].replace("minecraft:", "") for n in self.pal]
+        def cells(test, kind=bool): return np.array([kind(test(n)) if i else kind(0) for i, n in enumerate(names)])[self.a]
+        clear = cells(lambda n: any(t in n for t in self.THIN) and not any(t in n for t in self.THICK))
+        air = cells(lambda n: n == "air")
+        floor = cells(lambda n: n not in ("air", "water", "light", "chain", "lava"))
+        glow = np.array([0] + [15 if "lit=true" in self.pal[i] and "candle" not in n else self.LAMPS.get(n, 0) for i, n in enumerate(names) if i], np.int8)[self.a]
+        feet = np.zeros_like(air)
+        feet[1:-1] = air[1:-1] & air[2:] & floor[:-2]
+        if sky:
+            keep = self.a == 0
+            wet = cells(lambda n: n == "water")
+            seen = np.logical_and.accumulate((keep | clear & ~wet)[::-1], 0)[::-1]
+            if self.y0 <= 0: seen[:1 - self.y0] &= ~keep[:1 - self.y0]             # that is the ground, or the sea
+            glow = np.maximum(glow, np.where(seen, 15, 0)).astype(np.int8)
+        def spread(l, c):
+            while True:
+                best = l.copy()
+                for ax in range(3):
+                    m, b, o = np.moveaxis(l, ax, 0), np.moveaxis(best, ax, 0), np.moveaxis(c, ax, 0)
+                    b[1:] = np.maximum(b[1:], np.where(o[1:], m[:-1] - 1, 0)); b[:-1] = np.maximum(b[:-1], np.where(o[:-1], m[1:] - 1, 0))
+                if (best == l).all(): return
+                l[:] = best
+        spread(glow, clear)
+        lamp, n = None, 0
+        todo = np.argwhere(feet & (glow < least))
+        for y, z, x in todo[np.lexsort((todo[:, 2], todo[:, 1], todo[:, 2] // 7, todo[:, 1] // 7, todo[:, 0]))] if todo.size else ():
+            if glow[y, z, x] >= least: continue
+            for d in (2, 1, 0, None):                                        # rather in the open than in the corner
+                c = (y, z, x) if d is None else (y + 1, min(z + d, self.a.shape[1] - 1), min(x + d, self.a.shape[2] - 1))
+                if not air[c]: continue
+                if lamp is None: lamp = self.id("light[level=14]")
+                self.a[c], air[c], glow[c], n = lamp, False, 14, n + 1
+                box = tuple(slice(max(0, v - 14), v + 15) for v in c)
+                spread(glow[box], clear[box])
+                if glow[y, z, x] >= least: break
+        return n
+
     def save(self, folder):
+        if not self.lit: self.light()
         off, cut = self.data()
         root = {"size": [cut.shape[2], cut.shape[0], cut.shape[1]], "origin": off, "palette": self.pal, "blocks": cut.tobytes()}
         (folder / f"{self.name}.nbt").write_bytes(gzip.compress(b"\x0a\0\0" + nbt(root)[1], 9, mtime=0))

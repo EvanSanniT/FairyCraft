@@ -8,59 +8,89 @@
   },
   "towns": {
     "quest_village": {
-      "name": "the Quest Village", "title": "Quest Village", "folk": 9, "raid": "", "festival": "Harvest Festival",
+      "name": "the Quest Village", "title": "Quest Village", "folk": 18, "raid": "", "festival": "Harvest Festival",
       "looks": ["town_baker", "town_merchant", "town_student", "town_grandmother", "town_florist", "town_farmer", "townsfolk"],
       "lines": ["Everyone with a ! over their head has work for you.", "New here? The Training Grounds are just up the road.", "Mages come through here every day. Bring us back a good story!", "The gates by the lane lead to story battles you have already won."]
     },
     "clover_valley": {
-      "name": "Clover Valley", "title": "Clover Valley", "folk": 8, "raid": "eisenwald", "festival": "Flower Festival",
+      "name": "Clover Valley", "title": "Clover Valley", "folk": 16, "raid": "eisenwald", "festival": "Flower Festival",
       "looks": ["town_farmer", "town_florist", "town_student", "town_merchant", "town_grandmother", "townsfolk"],
       "lines": ["The guild masters hold their meeting in the great hall.", "Nothing grows in that torn field. Something slept under it.", "Smell that? Wild flowers. The best in Fiore.", "Eisenwald still holds a grudge against this valley."]
     },
     "oshibana_station": {
-      "name": "Oshibana", "title": "Oshibana", "folk": 11, "raid": "eisenwald", "festival": "Lantern Night",
+      "name": "Oshibana", "title": "Oshibana", "folk": 22, "raid": "eisenwald", "festival": "Lantern Night",
       "looks": ["town_merchant", "town_smith", "conductor", "town_student", "town_baker", "town_guest", "townsfolk"],
       "lines": ["The trains run on time. Mostly.", "A wind wall once stood round this whole station!", "The line north goes to Eisenwald's old platform. Don't go alone.", "I sell flowers by the east door. Oshibana means pressed flower, you know."]
     },
     "galuna_village": {
-      "name": "Galuna Village", "title": "Galuna", "folk": 8, "raid": "grimoire_heart", "festival": "Full Moon Dance",
+      "name": "Galuna Village", "title": "Galuna", "folk": 16, "raid": "grimoire_heart", "festival": "Full Moon Dance",
       "looks": ["town_islander", "town_islander_2", "island_warrior", "town_fisher", "village_elder"],
       "lines": ["When the moon was purple, none of us dared to look up.", "The temple in the hills is older than the village.", "We fish at dawn and dance at dusk.", "The sea round Galuna eats small boats. Be careful."]
     },
     "sun_village": {
-      "name": "Sun Village", "title": "Sun Village", "folk": 8, "raid": "tartaros", "festival": "Eternal Flame Festival",
+      "name": "Sun Village", "title": "Sun Village", "folk": 16, "raid": "tartaros", "festival": "Eternal Flame Festival",
       "looks": ["town_islander", "island_warrior", "village_elder", "town_smith", "town_miner"],
       "lines": ["Our flame has burned longer than any guild has stood.", "Everything here is built for giants. Mind the stairs.", "It was all ice once. I still wear two coats.", "Treasure hunters come sniffing around. We send them home."]
     },
     "akane_resort": {
-      "name": "Akane Resort", "title": "Akane Resort", "folk": 11, "raid": "naked_mummy", "festival": "Beach Fireworks Night",
+      "name": "Akane Resort", "title": "Akane Resort", "folk": 22, "raid": "naked_mummy", "festival": "Beach Fireworks Night",
       "looks": ["town_guest", "town_guest", "town_student", "town_florist", "sailor", "town_merchant", "town_islander_2"],
       "lines": ["Best beach in Fiore! Have you tried the casino?", "On a clear day you can see a tower far out at sea. Nobody goes there.", "I only came for a weekend. That was a month ago.", "Sun, sand and no quests. Well, maybe one."]
     },
     "crocus": {
-      "name": "Crocus", "title": "Crocus", "folk": 13, "raid": "tartaros", "festival": "Festival of Ten Thousand Flowers",
+      "name": "Crocus", "title": "Crocus", "folk": 24, "raid": "tartaros", "festival": "Festival of Ten Thousand Flowers",
       "looks": ["town_florist", "town_merchant", "town_student", "town_guest", "town_baker", "town_grandmother", "townsfolk"],
       "lines": ["Welcome to the capital! Try not to step on the flowers.", "The Grand Magic Games fill every inn in town.", "The palace lights up at night. Bring somebody you like.", "Follow the rails south and you end up here. Everybody does."]
     },
     "hosenka": {
-      "name": "Hosenka", "title": "Hosenka", "folk": 10, "raid": "naked_mummy", "festival": "Lantern Festival",
+      "name": "Hosenka", "title": "Hosenka", "folk": 20, "raid": "naked_mummy", "festival": "Lantern Festival",
       "looks": ["festival_blue", "festival_plum", "town_guest", "town_grandmother", "town_merchant", "town_guest"],
       "lines": ["Bath first, then dinner, then bath.", "The hills steam all night. It's only the springs.", "Mages come here to rest. Then they fight over the pillows.", "The train crosses the hills just behind the big inn."]
     },
     "shirotsume": {
-      "name": "Shirotsume", "title": "Shirotsume", "folk": 9, "raid": "eisenwald", "festival": "Snow Lantern Night",
+      "name": "Shirotsume", "title": "Shirotsume", "folk": 18, "raid": "eisenwald", "festival": "Snow Lantern Night",
       "looks": ["town_smith", "town_student", "town_grandmother", "town_fisher", "town_farmer", "townsfolk"],
       "lines": ["Shut the door! You're letting the winter in.", "The pond is safe to skate on. Ask anybody but the skater.", "There was a grand house in the hills once. A duke lived there. We don't talk about him.", "Up here the train is the only thing that comes on time."]
     },
     "onibus": {
-      "name": "Onibus", "title": "Onibus", "folk": 11, "raid": "grimoire_heart", "festival": "Opening Night",
+      "name": "Onibus", "title": "Onibus", "folk": 22, "raid": "grimoire_heart", "festival": "Opening Night",
       "looks": ["town_guest", "town_student", "town_merchant", "town_florist", "conductor", "town_baker"],
       "lines": ["Have you got tickets? There are never any tickets.", "A guild helped out in a play here once. They had to rebuild the theatre.", "The harbour is that way, the station is this way, and the stage is everywhere.", "I clapped so hard last night that my gloves caught fire."]
     },
     "acalypha": {
-      "name": "Acalypha", "title": "Acalypha", "folk": 13, "raid": "naked_mummy", "festival": "Market Week",
+      "name": "Acalypha", "title": "Acalypha", "folk": 24, "raid": "naked_mummy", "festival": "Market Week",
       "looks": ["town_merchant", "town_merchant", "town_baker", "town_farmer", "town_student", "town_smith", "townsfolk"],
       "lines": ["Whatever you need, somebody here sells it. Whatever you don't need, too.", "The clock tower is two minutes fast, so nobody misses the train.", "Every guild in the east shops here.", "Three coins? For THAT? ... Fine, two for five."]
+    },
+    "clover": {
+      "name": "Clover", "title": "Clover", "folk": 22, "raid": "eisenwald", "festival": "Four Leaf Fair",
+      "looks": ["town_farmer", "town_florist", "town_student", "town_baker", "town_grandmother", "townsfolk"],
+      "lines": ["The guild masters are lovely people. One at a time.", "Find a four-leaf clover here and you may keep it. Find a five-leaf one and run.", "The honey is ours. The bees think it's theirs.", "Last year they argued about a roof until midnight. Then the roof was gone."]
+    },
+    "freesia": {
+      "name": "Freesia", "title": "Freesia", "folk": 22, "raid": "naked_mummy", "festival": "Petal Parade",
+      "looks": ["town_florist", "town_florist", "town_student", "town_merchant", "town_guest", "town_grandmother"],
+      "lines": ["You can smell us from two stations away. That's a compliment.", "Don't touch the copper pots. They bite.", "I sneeze from spring to autumn. I wouldn't live anywhere else.", "The big flower opens a little more every year."]
+    },
+    "malba": {
+      "name": "Malba", "title": "Malba", "folk": 24, "raid": "tartaros", "festival": "Feast of the Sun",
+      "looks": ["town_islander", "town_islander_2", "town_merchant", "town_smith", "townsfolk", "town_guest"],
+      "lines": ["Stay in the shade till the bells ring.", "The oasis never dries up. Don't ask how deep it is.", "A demon guild came through once. We rebuilt. We always rebuild.", "Everything tastes a little of sand. You stop noticing."]
+    },
+    "balsam": {
+      "name": "Balsam", "title": "Balsam", "folk": 20, "raid": "grimoire_heart", "festival": "Night of Seven Colours",
+      "looks": ["town_florist", "town_baker", "town_grandmother", "town_guest", "town_farmer", "town_student"],
+      "lines": ["See the tree with seven colours? People come from the other end of Fiore for it.", "Hosenka has the hotter water. We have the better view.", "Count the steps. Nobody ever gets the same number twice.", "Slowly, slowly. The hill isn't going anywhere."]
+    },
+    "margaret": {
+      "name": "Margaret", "title": "Margaret", "folk": 24, "raid": "tartaros", "festival": "Regatta of Lights",
+      "looks": ["town_merchant", "town_student", "sailor", "town_florist", "town_smith", "town_baker"],
+      "lines": ["The guild here has a serpent for its mark. So does everything else in town.", "Fall into the canal once and you're a local.", "The aqueduct is older than the kingdom.", "Our mages are the finest in the south. Ask them, they'll tell you."]
+    },
+    "oak": {
+      "name": "Oak", "title": "Oak", "folk": 22, "raid": "grimoire_heart", "festival": "Acorn Night",
+      "looks": ["town_miner", "town_smith", "town_farmer", "town_grandmother", "townsfolk", "town_merchant"],
+      "lines": ["The castle? We don't look at it, and it doesn't look at us.", "You can cross half the town without touching the ground.", "A guild of iron and rain lived here. The rain was nicer.", "That oak is older than the town. We asked it before we built."]
     }
   },
   "titles": {

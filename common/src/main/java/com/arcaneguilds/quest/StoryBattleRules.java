@@ -17,7 +17,7 @@ public final class StoryBattleRules {
     /** Base Y coordinate of every arena slot origin. */
     public static final int BASE_Y = 64;
     /** Maximum concurrent private story battles. */
-    public static final int MAX_SLOTS = 16;
+    public static final int MAX_SLOTS = 32;
     /** How long party invitations stay clickable (60 seconds). */
     public static final int INVITE_TICKS = 20 * 60;
     /** Delay after the owner arrives before foes spawn (3 seconds). */
@@ -32,7 +32,7 @@ public final class StoryBattleRules {
     public static final int MAX_WIDTH = 96;
     public static final int MAX_HEIGHT = 64;
     public static final int MAX_LENGTH = 96;
-    public static final String ALL_BUSY = "All story battle arenas are busy right now. Try again in a moment.";
+    public static final String ALL_BUSY = "All story battle arenas are busy. You are next in line as soon as one is free: stay near the portal.";
     public static final String NOT_INVITED = "That battle has not invited you, or the invitation expired.";
     public static final String FULL = "That story battle is already full (4 players max).";
     public static final String NO_BATTLE = "There is no active story battle to join.";

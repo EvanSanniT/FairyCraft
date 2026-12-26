@@ -1,0 +1,9 @@
+{
+  "title": "Sand Sailor",
+  "look": "malba_sand_sailor",
+  "colour": "E89040",
+  "idle": [
+    "A dune is just a wave that takes its time.",
+    "I've crossed the desert forty times and got lost only thirty-nine."
+  ]
+}

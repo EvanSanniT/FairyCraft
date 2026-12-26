@@ -29,4 +29,12 @@ class WorldEventsTest {
         assertTrue(WorldEvents.xp(90) > 0);
         assertEquals(6, WorldEvents.Kind.values().length, "the six approved events");
     }
+
+    @Test
+    void aBusyServerGetsMoreEventsAtOnce() {
+        assertEquals(1, WorldEvents.most(0));
+        assertEquals(1, WorldEvents.most(39));
+        assertEquals(2, WorldEvents.most(40));
+        assertEquals(6, WorldEvents.most(200));
+    }
 }

@@ -92,6 +92,9 @@ public final class QuestCommands {
                     c.getSource().sendSuccess(() -> Component.literal("All quiet in the towns"), true);
                     return 1;
                 }))));
+        d.register(Commands.literal("fc").then(Commands.literal("lights").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 200)).executes(c -> lights(c, false)))
+                .then(Commands.literal("clear").then(Commands.argument("radius", IntegerArgumentType.integer(4, 200)).executes(c -> lights(c, true))))));
         d.register(Commands.literal("fc").then(Commands.literal("wild").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("lord").executes(c -> {
                     boolean ok = WildLords.start(c.getSource().getPlayerOrException());
@@ -104,13 +107,17 @@ public final class QuestCommands {
                     return 1;
                 }))
                 .then(Commands.literal("build").then(Commands.argument("kind", StringArgumentType.word())
-                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(WildFinds.Kind.values()).map(k -> k.name().toLowerCase()), b))
+                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(java.util.Arrays.stream(WildFinds.Kind.values()).map(k -> k.name().toLowerCase()),
+                                java.util.Arrays.stream(Waysides.Kind.values()).map(k -> "way_" + k.name().toLowerCase())), b))
                         .executes(c -> {
                             var p = c.getSource().getPlayerOrException();
                             String name = StringArgumentType.getString(c, "kind");
                             var kind = java.util.Arrays.stream(WildFinds.Kind.values()).filter(k -> k.name().equalsIgnoreCase(name)).findFirst().orElse(null);
                             var at = p.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, p.blockPosition());
-                            boolean ok = kind != null && WildFinds.build(p.serverLevel(), at, kind, WildLords.of(p.serverLevel(), at).biome(), p.getRandom());
+                            var way = java.util.Arrays.stream(Waysides.Kind.values()).filter(k -> ("way_" + k.name()).equalsIgnoreCase(name)).findFirst().orElse(null);
+                            String biome = WildLords.of(p.serverLevel(), at).biome();
+                            boolean ok = way != null ? Waysides.build(p.serverLevel(), at, way, biome, p.serverLevel().getBlockState(at.below()), p.getRandom().nextInt(4), p.getRandom())
+                                    : kind != null && WildFinds.build(p.serverLevel(), at, kind, biome, p.getRandom());
                             c.getSource().sendSuccess(() -> Component.literal(ok ? "Built. There is no undo" : "Not built: no such kind, or the ground is too uneven or wet"), true);
                             return ok ? 1 : 0;
                         })))));
@@ -241,5 +248,11 @@ public final class QuestCommands {
                 + QuestPlaces.of(src.getServer()).all().size() + " places set"), false);
         for (String e : cat.errors()) src.sendSuccess(() -> Component.literal("! " + e), false);
         return 1;
+    }
+
+    private static int lights(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, boolean clear) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        String no = QuestWorld.lights(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "radius"), clear);
+        if (no != null) c.getSource().sendFailure(Component.literal(no));
+        return no == null ? 1 : 0;
     }
 }

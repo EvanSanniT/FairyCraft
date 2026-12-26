@@ -83,6 +83,12 @@
         "weight": 15,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:reef_crab",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [],

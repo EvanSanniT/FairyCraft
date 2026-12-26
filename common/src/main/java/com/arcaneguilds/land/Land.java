@@ -93,7 +93,7 @@ import java.util.function.BiPredicate;
  *       block can be used.</li>
  *   <li><b>PvP zones</b> (arenas): players may always fight. Blocks are protected as in safe zones and no
  *       hostile mobs spawn.</li>
- *   <li><b>Guild land</b>: only members build, break, open containers or hurt animals there. Anyone may use doors
+ *   <li><b>Guild land</b>: only members, and enemies in a guild war ({@link com.arcaneguilds.guild.Wars}), build, break, open containers or hurt animals there. Anyone may use doors
  *       and buttons. Explosions leave its blocks alone.</li>
  * </ul>
  */
@@ -145,11 +145,11 @@ public final class Land {
         return owner.equals(guildKey(GuildData.get(p.server).of(p.getUUID())));
     }
 
-    /** True if this player is a stranger on guild land here. */
+    /** True if this player is a stranger on guild land here. Enemies in a guild war aren't: they came to raid it. */
     static boolean outsider(Player p, LevelAccessor level, BlockPos pos) {
         if (!(p instanceof ServerPlayer sp) || sp.isCreative()) return false;
         String owner = claimOwner(level, pos);
-        return owner != null && !member(sp, owner);
+        return owner != null && !member(sp, owner) && !com.arcaneguilds.guild.Wars.raids(sp, owner);
     }
 
     static boolean lockedBlocks(LevelAccessor level, BlockPos pos) {
@@ -163,7 +163,10 @@ public final class Land {
         if (p.isCreative()) return false;
         if (level instanceof ServerLevel sl && com.arcaneguilds.quest.QuestWorld.inFiore(sl, pos) && lockedBlocks(level, pos))
             p.displayClientMessage(Component.literal("Fiore is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
-        return lockedBlocks(level, pos) || outsider(p, level, pos);
+        boolean stranger = outsider(p, level, pos);
+        if (stranger && p instanceof ServerPlayer sp && com.arcaneguilds.guild.Wars.atWar(sp, claimOwner(level, pos)))
+            p.displayClientMessage(Component.literal("None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
+        return lockedBlocks(level, pos) || stranger;
     }
 
     /** BlockEvent.PLACE (players, endermen and the like). */
@@ -233,9 +236,15 @@ public final class Land {
                 || held.getItem() instanceof PotionItem && s.is(BlockTags.CONVERTABLE_TO_MUD);
     }
 
-    /** Item frames, paintings and armour stands: nobody but creative players and {@code /kill} breaks, turns or strips them on locked land. */
+    /**
+     * Item frames, paintings and armour stands: nobody but creative players and {@code /kill} breaks, turns or strips them
+     * on locked land, and no stranger does on a guild's land (chest carts and chest boats there are safe from them too).
+     */
     public static boolean blocksDecor(Entity decor, Entity by) {
-        return lockedBlocks(decor.level(), decor.blockPosition()) && !(by instanceof Player p && p.isCreative());
+        if (decor instanceof net.minecraft.world.entity.vehicle.VehicleEntity)     // chests on wheels, on guild land; other boats and carts are anybody's
+            return decor instanceof net.minecraft.world.entity.vehicle.ContainerEntity && by instanceof Player p && outsider(p, decor.level(), decor.blockPosition());
+        if (by instanceof Player p && (p.isCreative() || outsider(p, decor.level(), decor.blockPosition()))) return !p.isCreative();
+        return lockedBlocks(decor.level(), decor.blockPosition());
     }
 
     public static boolean blocksDecor(Entity decor, DamageSource source) {
@@ -319,6 +328,19 @@ public final class Land {
         return zone || outsider(sp, target.level(), target.blockPosition());
     }
 
+    /**
+     * InteractionEvent.INTERACT_ENTITY: on guild land strangers don't open chest carts and chest boats, and leave other
+     * people's animals alone (riding, leading, shearing). Their own horse or pet still listens to them.
+     */
+    public static boolean blocksMeddling(Player p, Entity target) {
+        if (!(p instanceof ServerPlayer sp) || !outsider(sp, target.level(), target.blockPosition())) return false;
+        boolean theirs = target instanceof net.minecraft.world.entity.OwnableEntity o && p.getUUID().equals(o.getOwnerUUID());
+        if (theirs || !(target instanceof net.minecraft.world.entity.vehicle.ContainerEntity || target instanceof net.minecraft.world.entity.animal.Animal)) return false;
+        sp.displayClientMessage(Component.literal("This belongs to " + LandData.get(sp.server).displayName(claimOwner(target.level(), target.blockPosition())) + ".")
+                .withStyle(ChatFormatting.RED), true);
+        return true;
+    }
+
     /** InteractionEvent.FARMLAND_TRAMPLE. */
     public static boolean blocksTrample(Level level, BlockPos pos, Entity e) {
         if (lockedBlocks(level, pos)) return true;
@@ -350,7 +372,7 @@ public final class Land {
     /** Whether {@code a} may hurt {@code v} right now (duels, zones, the PvP setting, guild and party mates). */
     public static boolean pvp(ServerPlayer a, ServerPlayer v) {
         boolean mates = GuildData.get(a.server).sameGuild(a.getUUID(), v.getUUID()) || Parties.same(a, v);
-        return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones(), mates);
+        return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones() || com.arcaneguilds.guild.Wars.enemies(a, v), mates);
     }
 
     /** EntityEvent.LIVING_CHECK_SPAWN: no hostile mobs spawn in any zone. */
@@ -358,10 +380,15 @@ public final class Land {
         return e instanceof Enemy && zoneType(level, BlockPos.containing(x, y, z)) != null;
     }
 
-    /** ExplosionEvent.DETONATE: zones and guild land keep their blocks. */
+    /** ExplosionEvent.DETONATE: zones and guild land keep their blocks, unless an enemy in a guild war blows them up. */
     public static void explosion(Level level, Explosion explosion) {
         if (!(level instanceof ServerLevel sl)) return;
-        explosion.getToBlow().removeIf(pos -> lockedBlocks(sl, pos) || claimOwner(sl, pos) != null);
+        var by = explosion.getIndirectSourceEntity() instanceof ServerPlayer p ? p : null;     // TNT knows who lit it
+        explosion.getToBlow().removeIf(pos -> {
+            if (lockedBlocks(sl, pos)) return true;
+            String owner = claimOwner(sl, pos);
+            return owner != null && (by == null || !com.arcaneguilds.guild.Wars.raids(by, owner));
+        });
     }
 
     // ---- area messages ----

@@ -1,0 +1,124 @@
+{
+  "title": "The Day With No Noon",
+  "kind": "side",
+  "order": 36,
+  "rating": 75,
+  "summary": "In Malba the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
+  "quests": [
+    {
+      "id": "long_shadows",
+      "title": "Long Shadows",
+      "giver": "malba_sun_priest",
+      "turn_in": "malba_sand_sailor",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the sand sailor what crossed the desert the night the mirror cracked.",
+      "start": "Noon came and my shadow stayed. It has never done that. The sand sailor sees everything that crosses the dunes. Ask.",
+      "done": "A caravan with no camels. No people, either. Just the shadows of them, going the wrong way.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "malba_sand_sailor",
+          "text": "Ask the Sand Sailor"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
+    },
+    {
+      "id": "mend_the_mirror",
+      "title": "Mend the Mirror",
+      "giver": "malba_sand_sailor",
+      "turn_in": "malba_sun_priest",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring glass and gold for the temple's mirror.",
+      "start": "The priest needs glass and gold to close the crack. Hurry, my shadow just waved at me and I didn't wave first.",
+      "done": "It will hold for a day. After that we need the piece that was stolen.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:glass",
+          "count": 32
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:gold_ingot",
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "jewel": 23500
+      },
+      "requires": [
+        "long_shadows"
+      ]
+    },
+    {
+      "id": "caravan_of_shadows",
+      "title": "The Shadow Caravan",
+      "giver": "malba_sun_priest",
+      "turn_in": "malba_sand_sailor",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Beat the shadows that guard the stolen piece.",
+      "start": "They come back every dusk for more light. Let them find you.",
+      "done": "You hit a shadow! I didn't know that was allowed! Here, the plans of my glider. Grass is slow. Sand is WONDERFUL.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:wither_skeleton",
+          "name": "Shadow of the Caravan",
+          "role": "minion",
+          "count": 7,
+          "tint": "2A2038"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000,
+        "blueprints": [
+          "dune_glider",
+          "spark_engine"
+        ]
+      },
+      "requires": [
+        "mend_the_mirror"
+      ]
+    },
+    {
+      "id": "eclipse_king",
+      "title": "The King of Dusk",
+      "giver": "malba_sand_sailor",
+      "turn_in": "malba_sun_priest",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Take back the mirror's last piece from whoever wears it as a crown.",
+      "start": "There! On the big dune. It's wearing our noon on its head!",
+      "done": "Look down. No shadow at all. It is noon in Malba, thanks to you.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:iron_golem",
+          "name": "The King of Dusk",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.6,
+          "tint": "4A3068"
+        }
+      ],
+      "rewards": {
+        "jewel": 36500,
+        "cache": "epic",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "caravan_of_shadows"
+      ]
+    }
+  ]
+}

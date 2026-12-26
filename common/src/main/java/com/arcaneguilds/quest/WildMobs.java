@@ -53,7 +53,8 @@ public final class WildMobs {
     /** The beasts, by kind. */
     public static final Map<WildBeast.Kind, RegistrySupplier<EntityType<WildBeast>>> BEASTS = new EnumMap<>(WildBeast.Kind.class);
     private static final Map<WildBeast.Kind, Supplier<Item>> BEAST_EGGS = new EnumMap<>(WildBeast.Kind.class);
-    private static final int[][] EGG = {{0xEC96AC, 0x605280}, {0x4A7654, 0xCEC492}, {0xE6A24A, 0x54301E}, {0xBC8C5C, 0x746E70}, {0x967050, 0x607A54}, {0x608660, 0x322C42}, {0x8E908E, 0x8CEC96}, {0x3A3648, 0xECECF4}, {0x54924A, 0xF08E2C}, {0x3AA0B2, 0xFA9660}};
+    private static final int[][] EGG = {{0xEC96AC, 0x605280}, {0x4A7654, 0xCEC492}, {0xE6A24A, 0x54301E}, {0xBC8C5C, 0x746E70}, {0x967050, 0x607A54}, {0x608660, 0x322C42}, {0x8E908E, 0x8CEC96}, {0x3A3648, 0xECECF4}, {0x54924A, 0xF08E2C}, {0x3AA0B2, 0xFA9660},
+            {0xB0C8E0, 0x546070}, {0xCEA05C, 0xB27C3E}, {0x62984A, 0xECDE9C}, {0xE4684E, 0xFFB0BE}, {0x96744E, 0xF074A0}, {0x7C563E, 0x9496A0}, {0x544278, 0xC47CF2}, {0x7A9456, 0x6E4830}};
 
     static {
         for (var k : WildBeast.Kind.values()) {
@@ -114,9 +115,16 @@ public final class WildMobs {
         if (jungle || wet || dry) add(spawns, beast(WildBeast.Kind.LIZARDMAN), 24, 1, 3);
         if (woods || cold) {
             add(spawns, beast(WildBeast.Kind.WERETIGER), 14, 1, 2);
+            add(spawns, beast(WildBeast.Kind.DIRE_WOLF), 20, 2, 4);
+            add(spawns, beast(WildBeast.Kind.OGRE), 5, 1, 1);
             add(spawns, VULCAN.get(), 14, 1, 1);
         }
         if (dry) add(spawns, beast(WildBeast.Kind.SAND_BEAST), 24, 1, 1);
+        if (dry) add(spawns, beast(WildBeast.Kind.GIANT_SCORPION), 18, 1, 1);
+        if (wet || jungle) add(spawns, beast(WildBeast.Kind.HORNED_TOAD), 18, 1, 2);
+        if (id.contains("beach")) add(spawns, beast(WildBeast.Kind.REEF_CRAB), 20, 1, 1);
+        if (!dry && !cold && !wet) add(spawns, beast(WildBeast.Kind.MANDRAGORA), 10, 1, 2);
+        if (!dry && !jungle && !wet) add(spawns, beast(WildBeast.Kind.IRON_BOAR), 12, 1, 1);
         if (dry || jungle) add(spawns, beast(WildBeast.Kind.ROLLIDILLO), 20, 1, 2);
         if (jungle) add(spawns, beast(WildBeast.Kind.DOSCADON), 5, 1, 1);
         if (high || dry) add(spawns, beast(WildBeast.Kind.HARPY), 14, 1, 3);

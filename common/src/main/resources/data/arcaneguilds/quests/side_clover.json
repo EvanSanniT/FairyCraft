@@ -1,0 +1,129 @@
+{
+  "title": "The Uninvited Guild Master",
+  "kind": "side",
+  "order": 34,
+  "rating": 40,
+  "summary": "Somebody nobody knows has signed the guest book for the guild masters' meeting. In honey.",
+  "quests": [
+    {
+      "id": "guest_book",
+      "title": "The Guest Book",
+      "giver": "clover_hall_steward",
+      "turn_in": "clover_beekeeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the beekeeper about the honey on the guest book.",
+      "start": "Look here. 'Master of the Hollow Hive'. There's no such guild! And the page is STICKY. Ask the beekeeper, quickly, before the masters arrive.",
+      "done": "That's my honey, but I never sold any to a guild. Three pots went missing. So did my smoke pot.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "clover_beekeeper",
+          "text": "Ask the Beekeeper about the honey"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
+    },
+    {
+      "id": "calm_the_hives",
+      "title": "Calm the Hives",
+      "giver": "clover_beekeeper",
+      "turn_in": "clover_beekeeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring what it takes to calm the bees.",
+      "start": "Without smoke they're wild. A campfire and some flowers will do. The yellow ones. They like yellow.",
+      "done": "Listen to that. Happy bees. And look what they were guarding: a mask. Beeswax, still warm.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:campfire",
+          "count": 1
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:dandelion",
+          "count": 12
+        }
+      ],
+      "rewards": {
+        "jewel": 23000
+      },
+      "requires": [
+        "guest_book"
+      ]
+    },
+    {
+      "id": "wax_men",
+      "title": "Men of Wax",
+      "giver": "clover_beekeeper",
+      "turn_in": "clover_hall_steward",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Stop the wax men on the road to the hall, then warn the steward.",
+      "start": "There are more masks out in the meadow, and they're WALKING. Go!",
+      "done": "Wax? In MY hall? I've just polished the floor!",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:husk",
+          "name": "Wax Man",
+          "role": "minion",
+          "count": 7,
+          "tint": "F0C850"
+        },
+        {
+          "type": "talk",
+          "target": "clover_hall_steward",
+          "text": "Warn the Hall Steward"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000
+      },
+      "requires": [
+        "calm_the_hives"
+      ]
+    },
+    {
+      "id": "hollow_hive",
+      "title": "Master of the Hollow Hive",
+      "giver": "clover_hall_steward",
+      "turn_in": "clover_hall_steward",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Throw the uninvited guild master out before the meeting.",
+      "start": "It's sitting in the big chair. It has eaten the biscuits. All of the biscuits. Please.",
+      "done": "The meeting can begin! You may sit in the big chair for one minute. I'll count. And take these: the guild masters voted, and your party shall have an airship.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Master of the Hollow Hive",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.3,
+          "tint": "E8A820"
+        }
+      ],
+      "rewards": {
+        "jewel": 35000,
+        "cache": "rare",
+        "item_satchel": "uncommon",
+        "blueprints": [
+          "party_airship",
+          "sky_engine"
+        ]
+      },
+      "requires": [
+        "wax_men"
+      ]
+    }
+  ]
+}

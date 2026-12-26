@@ -191,6 +191,10 @@ public final class TownAttack {
         int there = 0;
         var middle = f.streets.middle();
         for (var m : f.foes) {
+            if (!m.blockPosition().closerThan(middle, HELP)) {              // lured or thrown out of the town's loaded land: back into the streets, not beaten
+                var back = TownLife.pick(f.level.getRandom(), f.streets.all());
+                m.teleportTo(back.getX() + .5, back.getY(), back.getZ() + .5);
+            }
             var t = m.getTarget();
             if (t != null && t.isAlive() && t.distanceToSqr(m) < 24 * 24) continue;
             if (m.blockPosition().closerThan(middle, SQUARE)) there++;
@@ -244,6 +248,7 @@ public final class TownAttack {
             p.sendSystemMessage(Component.literal((won ? "You helped to save " : "You stood up for ") + town.name() + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
             if (!won) continue;
             Seasons.add(p, SeasonRules.EVENT_MARKS);
+            com.arcaneguilds.law.Law.good(p, "Saved " + town.name(), 25);
             Quests.grantTitle(p, "Defender of " + town.title());
             if (p == top) ItemFinds.grantReward(p, WorldEvents.satchel(f.rating));
         }

@@ -15,7 +15,7 @@ import java.util.Set;
 class Step219RulesTest {
     private static final Set<String> DRAWN = Set.of("run", "ice", "ride", "surf", "giant", "glide", "blink", "bolt", "thrust",
             "earth_slide", "flight_armor", "recoil", "card", "star", "vault", "low_gravity", "meteor", "ecriture_wings",
-            "dolls", "link", "script_dash", "leap");
+            "dolls", "link", "script_dash", "leap", "demon_burst");
 
     @Test
     void everyMovementFormHasALookTheClientDraws() {

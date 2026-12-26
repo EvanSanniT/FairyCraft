@@ -45,7 +45,8 @@ final class AutoBench {
     static final boolean EDOLAS_ONLY = Boolean.getBoolean("fairycraft.benchEdolasOnly");
     private static final boolean VEHICLES_ONLY = "1".equals(System.getenv("FAIRYCRAFT_BENCH_VEHICLES"));
     private static final VehicleFrame[] ENGINEERING_FRAMES = {
-            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT
+            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT,
+            VehicleFrame.PARTY_AIRSHIP, VehicleFrame.SUBMARINE, VehicleFrame.DUNE_GLIDER
     };
     private static int engineeringStep = -1, engineeringWait;
     private static final String[][] SKY_TIMES = {{"day", "6000"}, {"afternoon", "8000"}, {"golden", "12100"}, {"sunset", "12800"}, {"dusk", "13300"}, {"night", "18000"}};
@@ -382,12 +383,26 @@ final class AutoBench {
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
-                if (VEHICLES_ONLY) engineeringStep = 0;
+                if (HUD_ONLY) {
+                    server(mc, "gamemode survival @a");
+                    server(mc, "fc magic set @p fire");
+                    wait = 200;
+                } else if (VEHICLES_ONLY) engineeringStep = 0;
                 else plan();
                 stage = Stage.RUN;
             }
             case RUN -> {
-                if (EventsBench.ONLY) {
+                if (HUD_ONLY) {
+                    mc.options.hideGui = false;
+                    if (--wait > 0) return;
+                    try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                        Files.createDirectories(root());
+                        image.writeToFile(root().resolve("hud.png").toFile());
+                    } catch (java.io.IOException e) {
+                        log("could not save the HUD: " + e);
+                    }
+                    finish(mc);
+                } else if (EventsBench.ONLY) {
                     if (EventsBench.tick(mc, root().resolve("events"))) finish(mc);
                 } else if (engineeringStep >= 0) runEngineering(mc);
                 else if (EDOLAS_ONLY) runSky(mc);
@@ -399,6 +414,8 @@ final class AutoBench {
     }
 
     /** Frame times only: a crowd casting at each "Magic effects" setting, then one spell of every kind to look at. */
+    /** One picture of the screen as a player sees it, to check the pack's other mods against our panels. */
+    private static final boolean HUD_ONLY = "1".equals(System.getenv("FC_BENCH_HUD"));
     private static final boolean LAG_ONLY = "1".equals(System.getenv("FC_BENCH_LAG"));
 
     private static void planLag(Path root) {
@@ -471,6 +488,10 @@ final class AutoBench {
                 addWardrobeJob(jobs, root, mode, back ? "wardrobe-close-back" : "wardrobe-close-front", mode);
                 addWardrobeJob(jobs, root, mode + "-3q", "wardrobe-close-3q", mode);
             }
+            return;
+        }
+        if ("1".equals(System.getenv("FC_BENCH_EXCEEDS"))) {
+            exceedLooks(root);
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {
@@ -885,6 +906,7 @@ final class AutoBench {
             LookScenes.exceedCarry = true;
             LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-flight-back"));
         }));
+        exceedLooks(root);
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         // A step review can limit the catalog pages while keeping the other scenes and budget checks.
         boolean slayerReview = "1".equals(System.getenv("FC_BENCH_SLAYER_REVIEW"));
@@ -1090,6 +1112,22 @@ final class AutoBench {
         }
     }
 
+    /** Evan (Dec 25): Exceeds in clothes and colours their Slayers can pick, from the front, the back and in the air. */
+    private static void exceedLooks(Path root) {
+        for (int i = 1; i <= 2; i++) {
+            int set = i;
+            for (String view : new String[] {"", "-back", "-flight-back"}) {
+                String id = "exceeds-dressed-" + set + view;
+                jobs.add(new Job(id, "exceeds" + view, () -> {
+                    LookScenes.removeExceeders();
+                    LookScenes.exceedSet = set;
+                    LookScenes.exceedCarry = view.startsWith("-flight");
+                    LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve(id));
+                }));
+            }
+        }
+    }
+
     /**
      * FC_BENCH_SPELLS: every spell of the listed schools (or single move names), four mages to a page, seen from the
      * side. The pictures' folder names list the spells. With FC_BENCH_FIRST=1 the player casts them, one to a page, in
@@ -1258,6 +1296,7 @@ final class AutoBench {
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !"1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))
                         && !"1".equals(System.getenv("FC_BENCH_TAKE_OVER"))
+                        && !"1".equals(System.getenv("FC_BENCH_EXCEEDS"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
@@ -2858,11 +2897,11 @@ final class AutoBench {
             server(mc, "time set 5500");
             server(mc, "weather clear");
             if (engineeringStep > 0) server(mc, "kill @e[tag=bench_engineering_vehicle]");
-            String floor = frame == VehicleFrame.RIVER_BOAT ? "water" : "polished_andesite";
+            String floor = frame == VehicleFrame.RIVER_BOAT || frame == VehicleFrame.SUBMARINE ? "water" : frame == VehicleFrame.DUNE_GLIDER ? "sand" : "polished_andesite";
             server(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:%s",
                     (int) Math.floor(at.x) - 4, (int) at.y - 1, (int) Math.floor(at.z) - 4,
                     (int) Math.floor(at.x) + 4, (int) at.y - 1, (int) Math.floor(at.z) + 4, floor));
-            if (frame != VehicleFrame.RIVER_BOAT)
+            if (frame != VehicleFrame.RIVER_BOAT && frame != VehicleFrame.SUBMARINE)
                 server(mc, String.format(Locale.ROOT, "setblock %d %d %d arcaneguilds:engineering_bench",
                         (int) Math.floor(at.x) - 3, (int) at.y, (int) Math.floor(at.z) - 2));
             int equipment = VehiclePart.SE_PLUG.bit;
@@ -2870,7 +2909,8 @@ final class AutoBench {
             server(mc, String.format(Locale.ROOT,
                     "summon arcaneguilds:%s %.3f %.3f %.3f {Tags:[\"bench_engineering_vehicle\"],equipment:%d,engine:{id:\"arcaneguilds:%s_engine\",count:1}}",
                     frame.id, at.x, at.y, at.z, equipment, frame.minTier.name().toLowerCase(Locale.ROOT)));
-            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6 : 3.2;
+            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6
+                    : frame == VehicleFrame.PARTY_AIRSHIP ? 6.5 : frame == VehicleFrame.SUBMARINE ? 3.8 : 3.2;
             Vec3 camera = at.add(back, 1.0, back);
             lockedYaw = 135;
             lockedPitch = (float) Math.toDegrees(Math.atan2(1.0 + mc.player.getEyeHeight() - .65, Math.hypot(back, back)));

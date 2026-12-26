@@ -72,14 +72,32 @@ public final class AnimaGate {
         long now = server.overworld().getGameTime();
         // A copy: entering Edolas removes the player from the Overworld's list.
         for (ServerPlayer p : java.util.List.copyOf(server.overworld().players())) {
-            if (p.isSpectator() || !p.isAlive() || !inOpening(centre, p.position())) continue;
+            if (p.isSpectator() || !p.isAlive() || !p.blockPosition().closerThan(centre, NEAR)) continue;
+            boolean open = beyond(server);                   // the other side is loaded for whoever comes near
+            if (!inOpening(centre, p.position())) continue;
             if (now < nextTry.getOrDefault(p.getUUID(), 0L)) continue;
+            if (!open && refusal(p) == null) {
+                p.displayClientMessage(Component.literal("The ring is opening. Stay in it a moment."), true);
+                continue;
+            }
             nextTry.put(p.getUUID(), now + RETRY_TICKS);
             GateQuest.turnIn(p);
             String no = refusal(p);
             if (no != null) p.displayClientMessage(Component.literal(no), true);
             else enter(p);
         }
+    }
+
+    /** How near somebody has to be for the ring to start loading the other side. */
+    private static final int NEAR = 24;
+
+    /** Whether the arrival point in Edolas is loaded; asks for it if it isn't. */
+    private static boolean beyond(MinecraftServer server) {
+        ServerLevel edolas = server.getLevel(Edolas.LEVEL);
+        if (edolas == null) return true;
+        var at = EdolasData.get(server).arrival(edolas);
+        com.arcaneguilds.world.Ahead.load(edolas, at, 2);
+        return com.arcaneguilds.world.Ahead.ready(edolas, at, 2);
     }
 
     public static boolean enter(ServerPlayer p) {

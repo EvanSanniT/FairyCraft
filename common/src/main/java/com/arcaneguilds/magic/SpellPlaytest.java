@@ -56,6 +56,22 @@ public final class SpellPlaytest {
         return lead;
     }
 
+    /** The spell in the first slot once this power-up is on, so a dummy can stand where that spell reaches. */
+    public static MoveDef firstPowered(ServerPlayer mage, String powerUp) {
+        var spirit = StarDress.is(powerUp) ? SpiritCompanions.moves(StarDress.key(StarDress.sign(powerUp))) : List.<MoveDef>of();
+        if (!spirit.isEmpty()) return spirit.getFirst();
+        var bar = LoadoutRules.active(MagicKits.active(), Casting.state(mage));
+        return bar.isEmpty() ? null : bar.getFirst();
+    }
+
+    /** Star Dress needs the sign's key and star mark: hand both over, as a mage who won them would have. */
+    public static void readyFor(ServerPlayer mage, String powerUp) {
+        if (!StarDress.is(powerUp)) return;
+        String sign = StarDress.sign(powerUp);
+        Casting.state(mage).setCollection(new MagicData.Collection(Map.of(), List.of(StarDress.key(sign))));
+        com.arcaneguilds.world.spirit.ZodiacIsles.award(mage, com.arcaneguilds.world.spirit.ZodiacRules.IDS.indexOf(sign));
+    }
+
     /** Exercise the actual input route when the move is on the current bar. */
     public static void cast(ServerPlayer mage, MoveDef move) {
         equipFocus(mage, move);

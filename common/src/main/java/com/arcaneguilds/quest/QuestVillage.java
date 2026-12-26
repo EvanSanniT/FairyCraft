@@ -1,5 +1,6 @@
 package com.arcaneguilds.quest;
 
+import net.minecraft.core.BlockPos;
 import com.arcaneguilds.core.launch.Welcome;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -34,6 +35,12 @@ public final class QuestVillage {
     public static MutableComponent button() {
         return Welcome.button(Component.literal("Go to the Quest Village"), "/warp quests")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+    }
+
+    /** Where {@code /warp} sets people down, or null while the place doesn't stand. */
+    public static BlockPos landing(net.minecraft.server.MinecraftServer server) {
+        var at = QuestPlaces.of(server).get(LANDING);
+        return at == null ? null : at.pos();
     }
 
     /** Puts a player just inside the gate, looking down the lane. */

@@ -97,6 +97,16 @@ public class Townsperson extends PathfinderMob {
         if (mood != Mood.TALK) friend = null;
     }
 
+    /** Where a stroll goes next, or null to stay. */
+    @org.jetbrains.annotations.Nullable BlockPos nextStop(boolean flee) {
+        return TownLife.somewhere(this, flee);
+    }
+
+    /** What happens when a player talks to them. */
+    void answer(ServerPlayer p) {
+        TownLife.answer(this, p);
+    }
+
     /** Turns to a neighbour and stands still until {@link #setMood} says otherwise. */
     void talkTo(Townsperson other) {
         setMood(Mood.TALK);
@@ -116,7 +126,7 @@ public class Townsperson extends PathfinderMob {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer p) {
             getLookControl().setLookAt(p, 60, 60);
-            if (!Festival.serve(this, p)) TownLife.answer(this, p);
+            if (!Festival.serve(this, p)) answer(p);
             playSound(SoundEvents.VILLAGER_YES, .4f, isBaby() || getScale() < .8f ? 1.6f : 1.05f);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
@@ -124,7 +134,10 @@ public class Townsperson extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        // A blow by hand is meant; stray spells aren't, and nobody is to blame while a town is under attack.
+        if (source.getDirectEntity() instanceof net.minecraft.server.level.ServerPlayer p && !town.equals(TownAttack.town())) com.arcaneguilds.law.Law.townsfolk(p);
+        return false;
     }
 
     @Override
@@ -157,7 +170,7 @@ public class Townsperson extends PathfinderMob {
         @Override
         public void start() {
             boolean flee = mood() == Mood.FLEE;
-            BlockPos to = TownLife.somewhere(Townsperson.this, flee);
+            BlockPos to = nextStop(flee);
             if (to != null) getNavigation().moveTo(to.getX() + .5, to.getY(), to.getZ() + .5, flee ? 1.7 : .85 + random.nextFloat() * .25);
             rest = 10 + random.nextInt(70);
         }

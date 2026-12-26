@@ -98,6 +98,12 @@ public final class Rides {
         Quests.changed(p);
     }
 
+    /** Where {@code /drive} would go, or null. */
+    public static @Nullable BlockPos goal(ServerPlayer p) {
+        var to = Quests.trackedPlace(p);
+        return to == null ? null : to.pos();
+    }
+
     /** Level, dry ground some twenty blocks from {@code to}, or {@code to} itself where there is none. */
     static BlockPos ground(ServerLevel level, BlockPos to) {
         BlockPos best = to;

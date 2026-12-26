@@ -798,6 +798,7 @@ public final class Casting {
             return false;
         }
         breakFreeMashes.remove(p.getUUID());
+        breakFreeReady.values().removeIf(at -> at < time);   // only waits that still count are kept
         breakFreeReady.put(p.getUUID(), time + BREAK_FREE_COOLDOWN);
         Pin pin = pins.remove(p);
         MoveDef fxMove = clearHoldsOn(p);

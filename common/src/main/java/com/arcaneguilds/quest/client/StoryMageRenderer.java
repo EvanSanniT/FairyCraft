@@ -29,6 +29,12 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
     }
 
     @Override
+    public void render(StoryMage mage, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        model.crouching = mage.isCrouching();                                    // somebody who has given up
+        super.render(mage, yaw, partial, pose, buffers, light);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(StoryMage mage) {
         String look = mage.look();
         if (look == null || look.isBlank() || !look.matches("[a-z0-9_]+")) look = "guild_mage";
@@ -112,6 +118,61 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                             box(pose, vc, light, s < 0 ? -0.72f : 0.0f, -0.24f, -0.02f, s < 0 ? 0.0f : 0.72f, 0.34f, 0.03f, 52, 40, 68);
                             pose.popPose();
                         }
+                    }
+                    // The Magic Council's officers: an open steel helm, a tabard with the Council's cross, a white cape and a rune glaive.
+                    case "helm", "plumed_helm" -> {
+                        pose.pushPose();
+                        getParentModel().head.translateAndRotate(pose);
+                        box(pose, vc, light, -0.29f, -0.55f, -0.29f, 0.29f, -0.30f, 0.29f, 196, 203, 216);
+                        box(pose, vc, light, -0.31f, -0.36f, -0.31f, 0.31f, -0.29f, 0.31f, 46, 76, 146);
+                        box(pose, vc, light, -0.29f, -0.30f, -0.12f, -0.25f, 0.0f, 0.29f, 178, 186, 200);
+                        box(pose, vc, light, 0.25f, -0.30f, -0.12f, 0.29f, 0.0f, 0.29f, 178, 186, 200);
+                        box(pose, vc, light, -0.27f, -0.30f, 0.25f, 0.27f, 0.02f, 0.29f, 178, 186, 200);
+                        box(pose, vc, light, -0.035f, -0.36f, -0.33f, 0.035f, -0.16f, -0.28f, 214, 178, 74);
+                        box(pose, vc, light, -0.04f, -0.60f, -0.24f, 0.04f, -0.54f, 0.26f, 214, 178, 74);
+                        if (part.equals("plumed_helm"))
+                            for (int i = 0; i < 6; i++) box(pose, vc, light, -0.05f, -0.80f + i * i * 0.012f, -0.20f + i * 0.09f, 0.05f, -0.58f + i * 0.03f, -0.11f + i * 0.09f,
+                                    i % 2 == 0 ? 52 : 74, i % 2 == 0 ? 92 : 120, i % 2 == 0 ? 180 : 206);
+                        pose.popPose();
+                    }
+                    case "tabard" -> {
+                        pose.pushPose();
+                        getParentModel().body.translateAndRotate(pose);
+                        box(pose, vc, light, -0.17f, 0.02f, -0.155f, 0.17f, 0.72f, -0.13f, 238, 240, 246);
+                        box(pose, vc, light, -0.17f, 0.72f, -0.165f, 0.17f, 1.12f, -0.14f, 238, 240, 246);
+                        box(pose, vc, light, -0.17f, 1.12f, -0.165f, 0.17f, 1.17f, -0.14f, 46, 76, 146);
+                        box(pose, vc, light, -0.035f, 0.12f, -0.17f, 0.035f, 0.46f, -0.15f, 46, 76, 146);
+                        box(pose, vc, light, -0.14f, 0.255f, -0.17f, 0.14f, 0.325f, -0.15f, 46, 76, 146);
+                        box(pose, vc, light, -0.055f, 0.235f, -0.18f, 0.055f, 0.345f, -0.15f, 214, 178, 74);
+                        box(pose, vc, light, -0.265f, 0.60f, -0.18f, 0.265f, 0.68f, 0.15f, 122, 82, 40);
+                        box(pose, vc, light, -0.05f, 0.59f, -0.20f, 0.05f, 0.69f, -0.17f, 222, 184, 78);
+                        pose.popPose();
+                    }
+                    case "white_cape" -> {
+                        pose.pushPose();
+                        getParentModel().body.translateAndRotate(pose);
+                        pose.translate(0.0f, 0.02f, 0.16f);
+                        pose.mulPose(Axis.XP.rotationDegrees(9f + limbSwingAmount * 28f + (float) Math.sin(ageInTicks * 0.08f) * 3f));
+                        box(pose, vc, light, -0.30f, 0.0f, -0.01f, 0.30f, 1.12f, 0.02f, 240, 241, 246);
+                        box(pose, vc, light, -0.30f, 1.06f, -0.015f, 0.30f, 1.14f, 0.025f, 46, 76, 146);
+                        box(pose, vc, light, -0.045f, 0.24f, 0.015f, 0.045f, 0.74f, 0.03f, 46, 76, 146);
+                        box(pose, vc, light, -0.21f, 0.445f, 0.015f, 0.21f, 0.535f, 0.03f, 46, 76, 146);
+                        box(pose, vc, light, -0.08f, 0.41f, 0.015f, 0.08f, 0.57f, 0.04f, 214, 178, 74);
+                        pose.popPose();
+                    }
+                    case "glaive" -> {
+                        pose.pushPose();
+                        getParentModel().rightArm.translateAndRotate(pose);
+                        pose.translate(-0.06f, 0.56f, -0.10f);
+                        pose.mulPose(Axis.XP.rotationDegrees(-72f));
+                        box(pose, vc, light, -0.03f, -1.15f, -0.03f, 0.03f, 0.80f, 0.03f, 58, 66, 92);
+                        box(pose, vc, light, -0.05f, 0.76f, -0.05f, 0.05f, 0.86f, 0.05f, 214, 178, 74);
+                        box(pose, vc, light, -0.15f, -1.20f, -0.04f, 0.15f, -1.13f, 0.04f, 214, 178, 74);
+                        box(pose, vc, light, -0.15f, -1.42f, -0.03f, -0.10f, -1.20f, 0.03f, 214, 178, 74);
+                        box(pose, vc, light, 0.10f, -1.42f, -0.03f, 0.15f, -1.20f, 0.03f, 214, 178, 74);
+                        box(pose, vc, light, -0.055f, -1.70f, -0.02f, 0.055f, -1.18f, 0.02f, 220, 228, 238);
+                        box(pose, vc, 0xF000F0, -0.025f, -1.62f, -0.03f, 0.025f, -1.26f, 0.03f, 108, 214, 255);
+                        pose.popPose();
                     }
                     case "sword" -> {
                         pose.pushPose();

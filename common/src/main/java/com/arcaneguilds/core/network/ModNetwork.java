@@ -30,6 +30,19 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     private static final java.util.Map<ServerPlayer, Long> receipts = new java.util.WeakHashMap<>();
+    /** How many menu requests a player has left: {@value #BURST} at once, and {@value #A_SECOND} more every second. */
+    private static final java.util.Map<ServerPlayer, double[]> allowance = new java.util.WeakHashMap<>();
+    private static final double BURST = 40, A_SECOND = 20;
+
+    /** Whether this request may be dealt with. Nobody clicks this fast; a program that floods the server is ignored. */
+    static boolean allowed(ServerPlayer p, long nanos) {
+        double[] a = allowance.computeIfAbsent(p, k -> new double[]{BURST, nanos});
+        a[0] = Math.min(BURST, a[0] + (nanos - a[1]) / 1e9 * A_SECOND);
+        a[1] = nanos;
+        if (a[0] < 1) return false;
+        a[0]--;
+        return true;
+    }
 
     public record Intent(String action, String school, int revision, long sequence)
             implements CustomPacketPayload {
@@ -156,6 +169,7 @@ public final class ModNetwork {
                                     if (!(c.getPlayer() instanceof ServerPlayer p)) return;
                                     if (m.sequence <= receipts.getOrDefault(p, 0L)) return;
                                     receipts.put(p, m.sequence);
+                                    if (!m.action.equals("charge_stop") && !allowed(p, System.nanoTime())) return;
                                     var d = PlayerStore.INSTANCE.magic(p);
                                     switch (m.action) {
                                         case "powerup_toggle", "powerup_equip" -> {
@@ -186,6 +200,8 @@ public final class ModNetwork {
                                         case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
+                                        case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
+                                        case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
                                         case "guild_board" -> com.arcaneguilds.quest.GuildBoard.act(p, m.school);
                                         case "charge_start" -> {
                                             com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
@@ -261,6 +277,7 @@ public final class ModNetwork {
                                                 send(p, false, false);
                                             }
                                         }
+                                        case "exceed_look" -> com.arcaneguilds.magic.cosmetic.ExceedLooks.set(p, m.school);
                                         case "look_hide" -> com.arcaneguilds.magic.cosmetic.Wardrobe.toggleHidden(p, m.school);
                                         case "mark_place" -> com.arcaneguilds.magic.cosmetic.Wardrobe.placeMark(p, m.school);
                                         case "mark_draw" -> com.arcaneguilds.magic.cosmetic.GuildMark.save(p, m.school);
@@ -604,11 +621,16 @@ public final class ModNetwork {
         t.putInt("rank", d.rank().ordinal());
         t.putInt("prestige", d.prestige());
         t.putBoolean("pop", pop);
+        t.putInt("stars", com.arcaneguilds.law.Law.stars(target));
+        t.putBoolean("guild_master", com.arcaneguilds.law.Law.master(target));
+        var council = com.arcaneguilds.law.Council.rank(target);
+        t.putInt("council", council == null ? -1 : council.ordinal());
         // Step 3.2 (3.1 rec 2): Lost Magic mages wear a gold-trimmed seal.
         t.putBoolean("lost", d.school != null && d.school.lostMagic);
         // Evan (Dec 13): prestiged mages shed their element's motes; viewers need the school to draw them.
         t.putString("school", d.hasChosen() ? d.schoolId() : "");
         t.putBoolean("hide_exceed", d.lost().hideExceed());
+        com.arcaneguilds.magic.cosmetic.ExceedLooks.writeState(target, com.arcaneguilds.magic.Exceeds.forSchool(t.getString("school")), t);
         // Dec 20: the cosmetic column is what viewers draw on this player's body (head, chest, legs, feet).
         var looks = new net.minecraft.nbt.ListTag();
         for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values()) {
@@ -819,7 +841,8 @@ public final class ModNetwork {
         var exceed = com.arcaneguilds.magic.Exceeds.forSchool(d.schoolId());
         var exceedActive = com.arcaneguilds.magic.Exceeds.activeExceed(p);
         t.putString("exceed", exceed == null ? "" : exceed.slug());
-        t.putString("exceed_name", exceed == null ? "" : exceed.name());
+        t.putString("exceed_name", exceed == null ? "" : com.arcaneguilds.magic.cosmetic.ExceedLooks.name(p, exceed));
+        com.arcaneguilds.magic.cosmetic.ExceedLooks.writeState(p, exceed, t);
         t.putString("exceed_tap", exceed == null ? "" : exceed.tapName());
         t.putBoolean("exceed_unlocked", exceed != null && com.arcaneguilds.magic.Exceeds.unlocked(p));
         t.putBoolean("exceed_carrying", exceedActive != null);
@@ -839,7 +862,7 @@ public final class ModNetwork {
         if (exceed != null) {
             boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
             t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());
-            t.putString("travel_title", unlocked ? exceed.name() + ": Aera" : "");
+            t.putString("travel_title", unlocked ? t.getString("exceed_name") + ": Aera" : "");
             t.putFloat("travel_drain", exceedActive == null ? 0f : com.arcaneguilds.magic.Exceeds.drainPerSec(p));
             t.putInt("travel_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         } else {

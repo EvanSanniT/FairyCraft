@@ -54,7 +54,7 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | Command | What it does |
 |---|---|
 | `/report` | Says how to report a player. |
-| `/report <player> <reason>` | Anyone: sends a report to staff online and keeps it for `/staff reports`. One a minute. |
+| `/report <player> <reason>` | Anyone: sends a report to staff online and keeps it for `/staff reports`. One a minute, also when the name was wrong. Works for players who are offline too. |
 | `/staff reports` | The 10 newest open reports, with buttons to look up, mute or close. |
 | `/staff reports done <id>` | Closes one report. |
 | `/staff reports clear` | Closes every report. |
@@ -63,10 +63,12 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | `/staff unmute <player>` | Ends a mute early. |
 | `/staff tempban <player> <time> <reason>` | Kicks and bans them for that long (Minecraft's own ban list, so it lifts itself). Not for operators. Use `/ban` for good. |
 | `/staff unban <player>` | Ends a ban early (the same as `/pardon`). |
+| `/staff guild rename <guild> <name>` | Gives a guild a new name. Its members, land and jobs stay. |
+| `/staff guild remove <guild>` | Ends a guild. |
 | `/staff inspect` | Inspector on or off: hit a block to see who broke or placed it, and when. |
 | `/staff lookup <player>` | What they broke, placed and blew up in the last 24 hours, newest first. |
 | `/staff lookup <player> <hours>` | The same for another number of hours (up to 14 days). |
-| `/staff rollback <player> <hours>` | Undoes everything they broke, placed or blew up in that time, everywhere. Chests come back with what was in them. A block someone else changed since is left alone. |
+| `/staff rollback <player> <hours>` | Undoes everything they broke, placed or blew up in that time, everywhere, with their buckets, fires, doors and what they took from or put into chests. Chests come back with what was in them. A block someone else changed since is left alone. |
 | `/staff rollback <player> <hours> <radius>` | The same, only within that many blocks of you. |
 | `/staff extinguish` | Puts out fire and removes lava within 16 blocks of you. |
 | `/staff extinguish <radius>` | The same with another radius (up to 48). |
@@ -98,12 +100,26 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger` | Opens the Ledger: choose your magic. |
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
-| `/guild create <name>` | Founds a guild. |
-| `/guild invite <player>` | Invites a player (leader). |
+| `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. |
+| `/create dark <name>` | Founds a dark guild. |
+| `/invite <player>` | Invites a player to your guild (Guild Master only). The invite lasts 5 minutes. |
+| `/join <name>` | Joins a guild that invited you. |
+| `/join` | Joins the Magic Council (clean record, level 20, no guild). |
+| `/leave` | Leaves your guild, or the Magic Council. |
+| `/war` | How your guild's war stands, and every other one. |
+| `/war declare <guild>` | Guild Master: challenges another guild. The war starts when its Guild Master accepts within 10 minutes. |
+| `/war accept`, `/war decline` | Guild Master: answers a challenge. |
+| `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
+| `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
+| `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
+| `/guild create <name>` | Same as `/create`. |
+| `/guild invite <player>` | Invites a player (Guild Master). |
 | `/guild join <name>` | Joins a guild that invited you. |
 | `/guild leave` | Leaves your guild. |
-| `/guild kick <player>` | Removes a member (leader). |
-| `/guild disband` | Disbands your guild (leader). |
+| `/guild kick <player>` | Removes a member (leader), online or not. |
+| `/guild master <player>` | Makes another member the Guild Master (leader). The title, the Coat, the Crown and the golden aura go with it. |
+| `/guild disband` | Asks if you are sure (leader). |
+| `/guild disband confirm` | Disbands your guild for good (leader). |
 | `/guild color <color>` | Sets your guild's colour (leader). |
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
@@ -127,7 +143,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/party leader <player>` | Hands the party to another member (leader). |
 | `/party disband` | Ends the party (leader). |
 | `/party chat <message>` | Talks to your party only. |
-| `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. |
+| `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. Not within 15 seconds of a fight. |
 | `/duel <player> <wager>` | Challenges them for Jewels: both stake the wager, the winner takes both. |
 | `/duel fair <player>` | Challenges them to a fair duel: levels, prestige and armour are evened out. |
 | `/duel fair <player> <wager>` | The same, for Jewels. |
@@ -159,6 +175,22 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/bounty list` | The 10 most wanted players and their bounties. |
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
+| `/reputation` | Your reputation, bounty, stars and debt, your guild's rank, the top guilds and the most wanted. Also on the Character page of the mage menu and on every quest board. |
+| `/reputation <name>` | The same in one line for another mage or guild. |
+| `/reputation pay` | Pays your whole bounty to the Magic Council, in the city. |
+| `/council` | Officers: the Magic Council's missions for your rank, anywhere. |
+| `/council join`, `/council leave` | Same as `/join` and `/leave`: join (clean record, level 20, no guild) or leave the Magic Council. |
+| `/council list` | Who serves the Council, highest rank first. |
+| `/council staff trust <player> <amount>` | Staff: sets an officer's trust and so their rank (0, 15, 60, 160). -1 takes them out. |
+| `/guild dark` | Guild Master: makes the guild a dark guild, after asking once more (`/guild dark confirm`). |
+| `/guild market` | Dark guilds and outlaws: where the Black Market Broker trades. |
+| `/guild admin dark <guild> <dark>` | Staff: makes a guild dark (`true`) or lawful (`false`). |
+| `/reputation staff clear <player>` | Staff: takes the law's bounty, the debt and the record off a player. |
+| `/reputation staff add <player> <amount>` | Staff: changes a player's reputation. |
+| `/reputation staff guild <name> <amount>` | Staff: changes a guild's reputation, or its infamy while it is a dark guild. |
+| `/reputation staff bounty <player> <amount>` | Staff: sets the law's bounty on a player. |
+| `/reputation staff crime <player> <crime>` | Staff: records a crime, to try things out. |
+| `/reputation staff hunt <player>` | Staff: sends the Rune Knights now. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
 | `/drive` | The magic four-wheeler: a free ride from the Quest Village or any quest landmark to where your tracked quest leads, if that is more than 160 blocks away. A 3-second warm-up. Chat offers it when a step is far off. |
 | `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 3-second warm-up. |
@@ -221,7 +253,7 @@ Client settings (only on your own screen):
 
 | Command | What it does |
 |---|---|
-| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. |
+| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. A player who never picked one gets a lighter step by itself when the game stays under 28 frames a second for 20 seconds. |
 | `/fc shake on`, `/fc shake off` | Screen shake on hits. |
 | `/fc callouts on`, `/fc callouts off` | Spell name callouts. |
 | `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |
@@ -255,6 +287,9 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/guild admin mark <guild> clear` | Removes the mark a guild's leader drew. The leader can draw a new one. |
 | `/guild admin mark <guild> block` | Removes it and stops the leader from saving a new one. |
 | `/guild admin mark <guild> allow` | Lets a blocked guild draw again. |
+| `/exceed name <player> clear` | Removes the names a Dragon Slayer gave their Exceeds. They can give new ones. |
+| `/exceed name <player> block` | Removes them and stops new ones. |
+| `/exceed name <player> allow` | Lets them name their Exceed again. |
 | `/guild admin range` | Shows where guild land may be claimed. |
 | `/guild admin range <min> <max>` | Guild land only between these distances from spawn (0 = no limit). |
 | `/guild admin buffer <chunks>` | Chunks kept clear between guild estates (default 1). |
@@ -514,7 +549,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
-| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. It also builds the five outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. A landmark that got a better shape in an update is rebuilt in the same place. It also builds the eleven outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
 | `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
 | `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
 | `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
@@ -529,7 +564,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc town attack <town>` | Staff: a dark guild attacks a town: clover_valley, oshibana_station, galuna_village, sun_village or akane_resort. It begins when the first mage arrives. |
 | `/fc town festival <town>` | Staff: starts a festival in a town, quest_village included. |
 | `/fc town stop` | Staff: ends the festival or the attack that is on. |
-| `/fc wild build <kind>` | Staff: builds a find of the wild where you stand: tower, shrine, hall, court or dungeon. There is no undo. |
+| `/fc wild build <kind>` | Staff: builds a find of the wild where you stand: tower, shrine, hall, court or dungeon, or a place by the road: way_farm, way_inn, way_caravan, way_shrine or way_wreck. There is no undo. |
+| `/fc lights <radius>` | Staff: puts invisible lights in dark places somebody built, up to that many blocks from you. Natural caves stay dark. |
+| `/fc lights clear <radius>` | Staff: takes those lights away again. |
 | `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
 | `/fc wild stop` | Staff: sends the lord of the wild away. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |

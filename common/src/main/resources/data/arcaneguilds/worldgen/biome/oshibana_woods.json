@@ -95,6 +95,24 @@
         "weight": 20,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "arcaneguilds:dire_wolf",
+        "weight": 30,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "arcaneguilds:iron_boar",
+        "weight": 22,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:mandragora",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "creature": [

@@ -59,6 +59,17 @@ th[aria-sort=ascending] button::after{content:" ▲"}th[aria-sort=descending] bu
 .grid{display:inline-grid;grid-template-columns:repeat(var(--n),30px);gap:2px}
 .grid i{height:30px;background:var(--field);font:13px/30px inherit;text-align:center;font-style:normal}
 
+figure{margin:16px 0 20px;max-width:760px}figure img{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:28px 0}
+.shot{color:var(--ink);text-decoration:none}.shot img{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:6px;margin-bottom:8px}
+.shot:hover b{text-decoration:underline}
+.item{width:48px;height:48px;image-rendering:pixelated;vertical-align:middle;margin-right:12px}
+.line{display:block;width:100%;max-width:640px;height:auto;margin:16px 0}
+.line polygon{fill:none;stroke:var(--red);stroke-width:5;stroke-linejoin:round}.line circle{fill:var(--bg);stroke:var(--ink);stroke-width:4}
+.line rect{fill:var(--gold);stroke:var(--ink);stroke-width:3}
+.line text{fill:var(--ink);font-size:20px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
+
 main details{border-top:1px solid var(--line)}main details:last-of-type{border-bottom:1px solid var(--line)}
 main summary{padding:12px 0;cursor:pointer}main summary span{color:var(--soft)}
 dl{display:grid;grid-template-columns:60px 1fr;gap:6px 14px;margin:0 0 18px;padding-left:18px}dt{color:var(--soft)}dd{margin:0}dd ol{margin:0}dd li{margin:0 0 4px}

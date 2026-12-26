@@ -181,7 +181,7 @@ public final class EdolasSpawn {
     }
 
     /** Ticks until this player's last fight stops blocking travel (0 or less: none). */
-    private static long combatLeft(ServerPlayer p) {
+    public static long combatLeft(ServerPlayer p) {
         Long fought = lastCombat.get(p.getUUID());
         return fought == null ? 0 : COMBAT_TICKS - (now(p.server) - fought);
     }
@@ -210,6 +210,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.HOME);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -256,6 +257,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.EDOLAS);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -282,6 +284,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.BANK);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -302,6 +305,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.TRAINING);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -332,6 +336,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.QUESTS);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -350,6 +355,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.RIDE);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -378,6 +384,7 @@ public final class EdolasSpawn {
         }
         var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.TOWN);
         warmups.put(p.getUUID(), w);
+        ready(p, w.to);
         bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
@@ -426,6 +433,8 @@ public final class EdolasSpawn {
             } else if (p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
                 it.remove();
                 bar(p, w.what() + " cancelled: you moved.");
+            } else if (time >= w.until && time < w.until + PATIENCE && !ready(p, w.to)) {
+                if ((time - w.until) % 20 == 0) bar(p, "Almost there. Don't move.");
             } else if (time >= w.until) {
                 it.remove();
                 switch (w.to) {
@@ -438,9 +447,31 @@ public final class EdolasSpawn {
                     case HOME -> home(p);
                 }
             } else if ((w.until - time) % 20 == 0) {
+                ready(p, w.to);                              // the land over there is loaded while they wait
                 bar(p, w.countdown(secs(w.until - time)));
             }
         }
+    }
+
+    /** Longest wait, after the warm-up, for land that is still being made. */
+    private static final int PATIENCE = 20 * 15;
+
+    /** Whether the land where this warm-up goes is there; asks for it if it isn't. */
+    private static boolean ready(ServerPlayer p, To to) {
+        var level = to == To.EDOLAS ? p.server.getLevel(Edolas.LEVEL) : p.server.overworld();
+        if (level == null) return true;
+        BlockPos at = switch (to) {
+            case EDOLAS -> EdolasData.get(p.server).arrival(level);
+            case BANK -> com.arcaneguilds.world.bank.SkyBank.spot(p.server, "arrival");
+            case TRAINING -> com.arcaneguilds.quest.TrainingGrounds.landing(p.server);
+            case QUESTS -> com.arcaneguilds.quest.QuestVillage.landing(p.server);
+            case RIDE -> com.arcaneguilds.quest.Rides.goal(p);
+            case TOWN -> null;                               // a town with something on is kept loaded
+            case HOME -> level.getSharedSpawnPos();
+        };
+        if (at == null) return true;
+        com.arcaneguilds.world.Ahead.load(level, at, 2);
+        return com.arcaneguilds.world.Ahead.ready(level, at, 2);
     }
 
     /** The Overworld world spawn, standing on the ground. */

@@ -1,0 +1,9 @@
+{
+  "title": "Keeper of the Sun Temple",
+  "look": "malba_sun_priest",
+  "colour": "F8D040",
+  "idle": [
+    "The dome is gold so the sun can find us in the morning.",
+    "Nobody has been late here since the bells were built."
+  ]
+}

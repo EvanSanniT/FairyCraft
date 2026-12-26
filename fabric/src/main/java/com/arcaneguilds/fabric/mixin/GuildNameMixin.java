@@ -17,5 +17,7 @@ abstract class GuildNameMixin {
     private void guildName(CallbackInfoReturnable<Component> cir) {
         if ((Object) this instanceof ServerPlayer p)
             cir.setReturnValue(CommonEvents.displayName(p, cir.getReturnValue()));
+        else if (((Player) (Object) this).level().isClientSide)
+            cir.setReturnValue(com.arcaneguilds.law.client.LawClient.name((Player) (Object) this, cir.getReturnValue()));
     }
 }

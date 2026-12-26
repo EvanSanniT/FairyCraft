@@ -34,7 +34,7 @@ motion sickness. The guild Airship is reserved for the later guild build.
 
 ## Play
 
-**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.9.4](releases/0.9.4/)) and grab `FairyCraft-0.9.4-NeoForge-CurseForge.zip`. Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining the server needs the same version; the server ZIP is in the same folder. [Which file do I want?](releases/README.md) · [Hosting a server](server/README.md)
+**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.9.6](releases/0.9.6/)) and grab `FairyCraft-0.9.6-NeoForge-CurseForge.zip`. Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining the server needs the same version; the server ZIP is in the same folder. [Which file do I want?](releases/README.md) · [Hosting a server](server/README.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, or click **Try** (while unbound) to enter an isolated practice arena with a target dummy and temporary trial gear before choosing (**End Try** or `/ledger leave` returns you home). Then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. Hold **Shift** and **scroll** to pick a move (move 1 is single target, move 2 is area or defensive; every school has one of each), then press **R** to cast it. Hold and release R for Gray’s wider shield. **V** ends a transformation or lets the ice wall go. Rebind R, V and K in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
@@ -72,7 +72,7 @@ Holders receive their school’s bound equipment. With a full inventory, make sp
 
 ## Bellwake and guild jobs
 
-Create a guild with `/guild create <name>`, invite with `/guild invite <player>` and join with `/guild join <name>`. Use `/port` for the town and `/port home` to return. At the port lectern, one player accepts a job and up to three others join before fieldwork starts.
+Create a guild with `/create <name>`, invite with `/invite <player>` and join with `/join <name>`. Use `/port` for the town and `/port home` to return. At the port lectern, one player accepts a job and up to three others join before fieldwork starts.
 
 - Escort Mira from the south wharf to the market and ring its bell for **25,000 Jewel** each.
 - Read the Greywake House lectern and search the upstairs barrel for **32,000 Jewel** each.

@@ -93,6 +93,12 @@ public final class TrainingGrounds {
                 .append(button()));
     }
 
+    /** Where {@code /warp} sets people down, or null while the place doesn't stand. */
+    public static BlockPos landing(net.minecraft.server.MinecraftServer server) {
+        var at = QuestPlaces.of(server).get(LANDING);
+        return at == null ? null : at.pos();
+    }
+
     /** Puts a player on the landing, looking at the crystal, with a lesson to walk to. */
     public static void arrive(ServerPlayer p) {
         var at = QuestPlaces.of(p.server).get(LANDING);

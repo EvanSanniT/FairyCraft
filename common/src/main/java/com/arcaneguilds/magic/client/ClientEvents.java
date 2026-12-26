@@ -116,11 +116,14 @@ public final class ClientEvents {
     static final java.util.List<KeyMapping> ALL_KEYS =
             java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
 
+    private static final boolean MINIMAP = dev.architectury.platform.Platform.isModLoaded("xaerominimap");
+
     public static void tick(Minecraft mc) {
         KeyClash.tick(mc, ALL_KEYS);
 
         if (mc.player == null) return;
         LedgerEffects.tick();
+        LightEffects.tick(mc);
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);
@@ -277,11 +280,23 @@ public final class ClientEvents {
                 com.arcaneguilds.core.registry.ModRegistry.TOWNSPERSON,
                 com.arcaneguilds.quest.client.TownspersonRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.WAYFARER,
+                com.arcaneguilds.quest.client.TownspersonRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.STORY_WARP,
                 com.arcaneguilds.quest.client.StoryWarpRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.STORY_MAGE,
                 com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.RUNE_KNIGHT,
+                com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.SCENE_MAGE,
+                com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.SCENE_PROP,
+                com.arcaneguilds.quest.client.ScenePropRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.STORY_BEAST,
                 com.arcaneguilds.quest.client.StoryBeastRenderer::new);
@@ -342,6 +357,7 @@ public final class ClientEvents {
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> JourneyHud.draw(g));  // E3.8
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> QuestBook.hud(g));  // Step 4.3
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> com.arcaneguilds.law.client.LawClient.hud(g));
     }
 
     /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */
@@ -561,7 +577,9 @@ public final class ClientEvents {
         int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
         boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
-        int x = 6, y = g.guiHeight() <= 160 ? 6 : g.guiHeight() / 4;
+        // Xaero's Minimap sits in the top left corner and, with its coordinates, takes 31% of the height at any
+        // window size; the panel goes under it.
+        int x = 6, y = g.guiHeight() <= 160 ? 6 : MINIMAP ? g.guiHeight() * 33 / 100 : g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
         int hintY = splitHints ? actionY + 9 : -1;

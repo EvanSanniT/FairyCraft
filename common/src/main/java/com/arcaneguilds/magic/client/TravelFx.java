@@ -139,7 +139,8 @@ final class TravelFx {
             "vault", SoundStacks.parse("entity.player.attack.knockback@0.8*.5+block.bamboo.break@1.2*.4"),
             "link", SoundStacks.parse("block.chain.place@1.4*.6+entity.allay.item_thrown@1.3*.3"),
             "script_dash", SoundStacks.parse("item.book.page_turn@1.6*.8+entity.player.attack.sweep@1.6*.3"),
-            "leap", SoundStacks.parse("entity.ravager.attack@1.4*.35+entity.goat.long_jump@1.0*.6"));
+            "leap", SoundStacks.parse("entity.ravager.attack@1.4*.35+entity.goat.long_jump@1.0*.6"),
+            "demon_burst", SoundStacks.parse("entity.ender_dragon.flap@1.2*.6+entity.phantom.flap@0.7*.6"));
 
     private static void voice(List<SoundStacks.Layer> layers, Entity owner) {
         if (owner != null && !layers.isEmpty()) SoundStacks.play(layers, owner.position());

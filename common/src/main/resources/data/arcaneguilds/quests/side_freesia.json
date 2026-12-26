@@ -1,0 +1,125 @@
+{
+  "title": "A Scent of Sleep",
+  "kind": "side",
+  "order": 35,
+  "rating": 55,
+  "summary": "Half of Freesia is asleep, and everyone who sleeps is smiling.",
+  "quests": [
+    {
+      "id": "sleepers",
+      "title": "Everybody's Asleep",
+      "giver": "freesia_perfumer",
+      "turn_in": "freesia_flower_picker",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Find somebody in the fields who is still awake.",
+      "start": "My customers fall asleep at the counter! It isn't my perfume, I'd have charged more. See if the picker is awake.",
+      "done": "Mm? Oh! I sat down for a second. On Tuesday. There's a blue flower in my rows that I never planted.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "freesia_flower_picker",
+          "text": "Wake the Flower Picker"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
+    },
+    {
+      "id": "smelling_salts",
+      "title": "Smelling Salts",
+      "giver": "freesia_flower_picker",
+      "turn_in": "freesia_perfumer",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring the strongest smells you can find to the perfumer.",
+      "start": "The perfumer can brew something to wake people. It needs things that stink. You look like you know where to find some.",
+      "done": "Oh, that is VILE. That is a masterpiece. Everyone, open your windows!",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:fermented_spider_eye",
+          "count": 2
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:rotten_flesh",
+          "count": 16
+        },
+        {
+          "type": "talk",
+          "target": "freesia_perfumer",
+          "text": "Hand them to the Perfumer"
+        }
+      ],
+      "rewards": {
+        "jewel": 23500
+      },
+      "requires": [
+        "sleepers"
+      ]
+    },
+    {
+      "id": "dream_moths",
+      "title": "Dream Moths",
+      "giver": "freesia_perfumer",
+      "turn_in": "freesia_flower_picker",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Clear out the moths that carry the blue dust.",
+      "start": "Moths as big as cats, and blue dust on their wings. Hold your breath and hit them.",
+      "done": "The dust is settling. There's one flower left, and it's looking at me.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:phantom",
+          "name": "Dream Moth",
+          "role": "minion",
+          "count": 6,
+          "tint": "78A0FF"
+        }
+      ],
+      "rewards": {
+        "jewel": 25500
+      },
+      "requires": [
+        "smelling_salts"
+      ]
+    },
+    {
+      "id": "blue_queen",
+      "title": "The Flower That Dreams",
+      "giver": "freesia_flower_picker",
+      "turn_in": "freesia_perfumer",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Pull out the blue flower. It will mind.",
+      "start": "I've pulled weeds all my life. This one has a face.",
+      "done": "Gone! And it left one perfect drop. I'll call it... your name. No? Fine. 'Monday'.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:ravager",
+          "name": "The Dreaming Bloom",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.4,
+          "tint": "6888F8"
+        }
+      ],
+      "rewards": {
+        "jewel": 35500,
+        "cache": "rare",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "dream_moths"
+      ]
+    }
+  ]
+}

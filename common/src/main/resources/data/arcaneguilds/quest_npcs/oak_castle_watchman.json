@@ -1,0 +1,9 @@
+{
+  "title": "Castle Watchman",
+  "look": "oak_castle_watchman",
+  "colour": "7860A0",
+  "idle": [
+    "A guild lived in there once. The town paid for it, one way or another.",
+    "I watch it so that nobody moves in. Nobody has. I think."
+  ]
+}

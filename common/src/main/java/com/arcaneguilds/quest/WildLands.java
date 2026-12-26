@@ -624,20 +624,22 @@ public final class WildLands {
             }
         }
         var r = RandomSource.create(w.seed ^ c.toLong() * 0x5DEECE66DL);
-        boolean sea = wet > 128;
+        boolean sea = wet > 128, fiore = w.outer() > 0 && Math.hypot(c.getMiddleBlockX(), c.getMiddleBlockZ()) < w.outer();
+        if (fiore) Roads.lay(level, c, tops, here, foot, w.sea, r);
         var most = here[8 + 8 * 16];
         if (inside < 200 || most == null) return;                           // the wilds' edge stays bare, so the two sides run into each other
         if (sea && !most.sea) return;                                       // a lake: nothing of the land's grows on its bed
-        boolean camp = !sea && r.nextDouble() < most.camp && WildCamp.pitch(level, c, most, foot, r);
-        camp |= !camp && !sea && WildFinds.place(level, c, most, foot, r);    // keeps what grows here off it, too
+        boolean camp = !sea && Waysides.place(level, c, most, foot, r, fiore), road = fiore && Roads.keepsClear(c.getMiddleBlockX(), c.getMiddleBlockZ(), 26);
+        camp |= !camp && !sea && !road && r.nextDouble() < most.camp && WildCamp.pitch(level, c, most, foot, r);
+        camp |= !camp && !sea && !road && WildFinds.place(level, c, most, foot, r);    // keeps what grows here off it, too
         for (var prop : most.props) for (int i = count(prop.tries, r); i > 0; i--) {
             boolean big = WildProps.big(prop);
             if (camp && big) continue;
-            var at = open(level, c, r, foot, big ? 18 : 9, sea);
+            var at = open(level, c, r, foot, big ? 18 : 9, sea, fiore);
             if (at != null && (!camp || c.getMiddleBlockPosition(at.getY()).distManhattan(at) > 13)) WildProps.place(level, prop, at, r);
         }
         for (var plant : most.plants) for (int i = count(plant.tries, r); i > 0; i--) {
-            var at = open(level, c, r, foot, 5, sea);
+            var at = open(level, c, r, foot, 5, sea, fiore);
             if (at != null && here[(at.getX() & 15) + (at.getZ() & 15) * 16] == most && (!camp || c.getMiddleBlockPosition(at.getY()).distManhattan(at) > 12)) plant.feature.value().place(level, generator, r, at);
         }
     }
@@ -705,9 +707,9 @@ public final class WildLands {
     }
 
     /** A random spot on the ground (or the sea bed) of a chunk, clear of the landmark. */
-    private static @Nullable BlockPos open(WorldGenLevel level, ChunkPos c, RandomSource r, WildLandmark.@Nullable Footprint foot, int margin, boolean sea) {
+    private static @Nullable BlockPos open(WorldGenLevel level, ChunkPos c, RandomSource r, WildLandmark.@Nullable Footprint foot, int margin, boolean sea, boolean fiore) {
         int x = c.getMinBlockX() + r.nextInt(16), z = c.getMinBlockZ() + r.nextInt(16);
-        if (foot != null && foot.near(x, z, margin)) return null;
+        if (foot != null && foot.near(x, z, margin) || fiore && Roads.keepsClear(x, z, margin)) return null;
         var p = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
         var under = level.getBlockState(p.below());
         return level.getFluidState(p).isEmpty() == sea || !QuestWorld.natural(under) || under.is(BlockTags.LEAVES) || under.is(BlockTags.LOGS) ? null : p;
