@@ -30,6 +30,7 @@ The design and numbers are in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md), "T
 ## Tests
 
 - `CubeRaidTests` (new), `CubeRunTests`, `GateBossTests`, `TartarosTests`; `GateBossRulesTest` proves every signature leaves time to reach safe ground.
+- Last run, Dec 26 2026: all 801 GameTests pass, both jars build, and one unit test of 805 fails, the one below.
 - On this Windows PC, `AutoBackupTest.aFileThatCantBeReadDoesNotStopTheBackup` fails for want of the symlink right, on `main` too. `WikiTest` needs a real `python3` on the PATH (the Microsoft Store stub makes it fail).
 - Balance: `RaidPlaytest`'s bots stand still, never dodge and can't be hurt, so real fights will take longer.
 - Bots at the current health: four players take 148 s for the Bomb Demon, 226 s for the Necromancer and about 640 s for the King; six take 152 s and about 630 s; two take 203 s for the Bomb Demon. Health was halved after the first measurement, when a whole climb came to about 70 minutes; it is now about 40.
