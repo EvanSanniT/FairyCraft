@@ -230,6 +230,12 @@ public final class Power {
         if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker) {
             amount *= pvpDial(attacker, hurt);
             var fair = com.arcaneguilds.land.Duels.fairTerms(attacker, hurt);
+            var from = PlayerStore.INSTANCE.magic(attacker);
+            var school = MagicKits.active().schools().get(from.schoolId());
+            if (school != null && !source.is(DamageTypes.PLAYER_ATTACK))
+                amount *= (float) com.arcaneguilds.magic.progress.StatPower.even(school.id(), school.statWeights(),
+                        school.role(), fair != null ? fair.level() : from.level(),
+                        fair != null ? fair.prestige() : from.prestige(), Stats.config());
             if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
         }
         amount = com.arcaneguilds.quest.StoryFights.taken(victim, source, amount);
@@ -252,7 +258,8 @@ public final class Power {
         if (from.hasChosen() && to.hasChosen())
             dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId(),
                             Stats.everyStatFights(Math.min(from.prestige(), to.prestige()), Stats.config()),
-                            Math.min(from.level(), to.level()))
+                            Math.min(from.level(), to.level()),
+                            Math.min(from.prestige(), to.prestige()))
                     * FairFights.showEdge(from.schoolId(), to.schoolId())
                     * FairFights.tankPierce(from.schoolId(), MagicKits.role(to));
         return (float) dial;

@@ -128,7 +128,7 @@ public final class QuestCommands {
                     Quests.writeHud(p, t);
                     var hud = t.getCompound(t.contains("quest") ? "quest" : "quest_next");
                     c.getSource().sendSuccess(() -> com.arcaneguilds.core.KeyText.of(hud.isEmpty()
-                            ? "No quest on the go. Quest givers have a title over their head: talk to one. {key:ledger} opens your Quest Book."
+                            ? "No quest on the go. Open your Quest Book ({key:ledger}, Quests tab) and click a gold quest: the arrow leads you to it."
                             : hud.getString("title") + ": " + hud.getString("task")
                             + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
                     return 1;

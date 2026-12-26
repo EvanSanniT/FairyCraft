@@ -34,7 +34,7 @@ public final class TravelModes {
         RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF, THRUST;
 
         public boolean held() {
-            return this != BLINK && this != BOLT && this != THRUST;
+            return this != BLINK && this != THRUST;
         }
     }
 
@@ -74,6 +74,8 @@ public final class TravelModes {
     public static final double RUN_START = 0.3, RUN_FULL = 1.0;
     /** Wind Ride: faster on foot (+15% to +40%), Jump Boost I then II from halfway, and a slow fall. */
     public static final double RIDE_START = 0.15, RIDE_FULL = 0.4;
+    /** Lightning Travel after its bolt: +25% at Level 1 up to +75%, below High Speed: Run. */
+    public static final double BOLT_RUN_START = 0.25, BOLT_RUN_FULL = 0.75;
     /** Titan Giant: 1.5x size at Level 1 up to 2.5x, a longer stride, and steps over what a giant would. */
     public static final double GIANT_START = 1.5, GIANT_FULL = 2.5, GIANT_STEP_START = 0.5, GIANT_STEP_FULL = 1.0;
     /**
@@ -99,7 +101,9 @@ public final class TravelModes {
             // Evan (Dec 11, power balance): Blink was too strong at 4 Mana every half second; now 12 Mana and 2 s.
             // Evan (Dec 11): Blink stays at 12 Mana and 2 s; Lightning Travel raised from 7/1.5 s to 14/2.5 s (3.13).
             Map.entry("arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8)),
-            Map.entry("arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 14, 0, 50, 6, 12)),
+            // Evan (Dec 26, playtest 0.9.7): a single bolt didn't feel like a movement form. Now the bolt starts it, and
+            // the mage stays lightning (fast, crackling, shocking whoever they pass) until H again.
+            Map.entry("arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 14, 6, 50, 6, 12)),
             Map.entry("arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0)),
             Map.entry("arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0)),
             Map.entry("arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0)),
@@ -262,6 +266,13 @@ public final class TravelModes {
             return true;
         }
         d.drain(m.cost(), time);
+        if (m.kind() == Kind.BOLT) {
+            Vec3 from = p.position(), to = tap(p, m);
+            if (to.distanceTo(from) >= 0.5) {
+                ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, to);
+                LostTeacher.echoTap(p, m);
+            }
+        }
         active.put(p.getUUID(), m);
         lastPos.put(p.getUUID(), p.position());
         apply(p, m);
@@ -291,11 +302,12 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
         if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
+        if (m.kind() == Kind.BOLT && moving) ram(p, time, 1.6, BOLT_SHOCK, 0);
         if (m.look() != null) heldEffect(p, m, time, moving);
         // Hovering is not falling: no fall damage, and no free critical hits from floating.
         // Water Ride and High Speed: Run skate on the water and Wind Ride's air jump lifts: none is a fall either.
         if (hover(m.look()) > 0 || skatesOnWater(look(d.schoolId(), m)) || m.kind() == Kind.RIDE) p.resetFallDistance();
-        if (time % 10 == 0) ModNetwork.sync(p);
+        if (time % 10 == 0) ModNetwork.syncMana(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
     }
@@ -355,6 +367,7 @@ public final class TravelModes {
                             AttributeModifier.Operation.ADD_VALUE));
                 }
             }
+            case BOLT -> addSpeed(p, lerp(BOLT_RUN_START, BOLT_RUN_FULL, g));
             case SURF -> {
                 addSpeed(p, m.distance(g));
                 p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 30, 0, false, false, true));
@@ -446,6 +459,8 @@ public final class TravelModes {
 
     /** Meteor rams each enemy at most once a second. */
     private static final Map<UUID, Map<Integer, Long>> rammed = new HashMap<>();
+    /** Lightning Travel's shock for whoever the mage runs past. */
+    public static final float BOLT_SHOCK = 2f;
     /** Meteor's ram: 3 damage and a shove. Doll Ride's dolls: a 2-damage shot every 2 s. */
     public static final float METEOR_RAM = 3f, DOLL_SHOT = 2f;
     public static final int DOLL_EVERY = 40;
@@ -475,15 +490,7 @@ public final class TravelModes {
                 if (time % 20 == 0) for (var e : enemiesNear(p, p.position(), 4)) effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 0, p);
             }
             case "meteor" -> {
-                if (!moving) return;
-                var hits = rammed.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
-                for (var e : enemiesNear(p, p.position(), 1.4)) {
-                    Long last = hits.get(e.getId());
-                    if (last != null && time - last < 20) continue;
-                    hits.put(e.getId(), time);
-                    hurt(p, e, METEOR_RAM);
-                    e.knockback(0.6, p.getX() - e.getX(), p.getZ() - e.getZ());
-                }
+                if (moving) ram(p, time, 1.4, METEOR_RAM, 0.6);
             }
             case "ecriture_wings" -> {
                 if (time % 20 == 0) for (var e : enemiesNear(p, p.position(), 3)) effect(e, MobEffects.WEAKNESS, 30, 0, p);
@@ -496,6 +503,18 @@ public final class TravelModes {
                 if (best != null) hurt(p, best, DOLL_SHOT);
             }
             default -> {}
+        }
+    }
+
+    /** Hurts foes within {@code radius} of a running mage, each at most once a second, and shoves them away. */
+    private static void ram(ServerPlayer p, long time, double radius, float damage, double shove) {
+        var hits = rammed.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
+        for (var e : enemiesNear(p, p.position(), radius)) {
+            Long last = hits.get(e.getId());
+            if (last != null && time - last < 20) continue;
+            hits.put(e.getId(), time);
+            hurt(p, e, damage);
+            if (shove > 0) e.knockback(shove, p.getX() - e.getX(), p.getZ() - e.getZ());
         }
     }
 

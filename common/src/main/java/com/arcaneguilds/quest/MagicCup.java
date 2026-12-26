@@ -148,6 +148,10 @@ public final class MagicCup {
             fighting = Arena.bout(a, b, winner -> {
                 if (round != thisRound) return;             // the Cup was called off during the fight
                 fighting = false;
+                for (var mage : new UUID[]{pair.a(), pair.b()}) {
+                    var p = server.getPlayerList().getPlayer(mage);
+                    if (p != null) com.arcaneguilds.crate.Crates.weekly(p, "cup", com.arcaneguilds.crate.CrateKind.EPIC, 6);
+                }
                 UUID w = winner;
                 if (w == null) w = ahead(server, pair);
                 won(server, w, w.equals(pair.a()) ? pair.b() : pair.a(), true);
@@ -189,6 +193,7 @@ public final class MagicCup {
         say(server, Component.literal(name(winner) + " wins the Magnolia Magic Cup!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         Jewels.pay(server, winner, prize, "FairyCraft: Magnolia Magic Cup winner");
         if (lastLoser != null) Jewels.pay(server, lastLoser, prize / 3, "FairyCraft: Magnolia Magic Cup runner-up");
+        com.arcaneguilds.crate.Crates.rewardKey(server, winner, com.arcaneguilds.crate.CrateKind.LEGENDARY);
         var p = server.getPlayerList().getPlayer(winner);
         if (p != null) {
             com.arcaneguilds.magic.ItemFinds.grantReward(p, Rarity.EPIC);

@@ -383,7 +383,8 @@ public class LacrimaVehicle extends Entity {
                     float cost = FuelMath.manaCost(tier, d, FuelMath.manaStrength(magic.level(), magic.prestige()), boost);
                     if (cost > 0 && magic.mana() > 0) {
                         boolean remains = magic.drain(cost, now);
-                        if (!remains || tickCount % 5 == 0) ModNetwork.sync(mage);
+                        if (!remains) ModNetwork.sync(mage);
+                        else if (tickCount % 5 == 0) ModNetwork.syncMana(mage);
                     }
                 } else if (fuel > 0) burn(FuelMath.tickCost(tier, d) * (boost ? 1.6 : 1));
             }

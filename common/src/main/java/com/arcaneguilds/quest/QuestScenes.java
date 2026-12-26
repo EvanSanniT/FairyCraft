@@ -146,6 +146,11 @@ public final class QuestScenes {
         SQUAD_READY.clear();
     }
 
+    /** Whether the scene of a step is under way for a mage, however far it has led them. */
+    static boolean running(ServerPlayer p, Quest q, int step) {
+        return of(p, q, step) != null;
+    }
+
     /** Where the arrow points for a mage in a scene, or null. */
     static QuestPlaces.@Nullable Place goal(ServerPlayer p, Quest q, int step) {
         var s = of(p, q, step);
@@ -153,16 +158,28 @@ public final class QuestScenes {
         return at == null ? null : new QuestPlaces.Place(s.level.dimension(), at, 4);
     }
 
+    /** The scene of the step a mage is on right now. Not their squad, nor what is left of the step before. */
+    private static @Nullable Scene current(ServerPlayer p) {
+        String step = Quests.trackedStep(p);
+        return step == null ? null : SCENES.get(p.getUUID() + "|" + step.replace('#', '|'));
+    }
+
     /** The people and things of the scene a mage is in, for tests and staff. */
     public static List<Entity> here(ServerPlayer p) {
-        for (var s : SCENES.values()) if (s.owner.equals(p.getUUID())) return List.copyOf(s.here);
-        return List.of();
+        var s = current(p);
+        return s == null ? List.of() : List.copyOf(s.here);
+    }
+
+    /** Everybody and everything that is around because of a mage's missions, their squad too, for tests. */
+    public static List<Entity> everybody(ServerPlayer p) {
+        var out = new ArrayList<Entity>();
+        for (var s : SCENES.values()) if (s.owner.equals(p.getUUID())) out.addAll(s.here);
+        return out;
     }
 
     /** Whether the lock of the vault {@code p} is at would turn right now, for tests. */
     static boolean ripe(ServerPlayer p) {
-        for (var s : SCENES.values()) if (s.owner.equals(p.getUUID()) && s instanceof Vault v) return v.ripe();
-        return false;
+        return current(p) instanceof Vault v && v.ripe();
     }
 
     /** Right-clicks somebody or something in a scene, as {@code p} would. */

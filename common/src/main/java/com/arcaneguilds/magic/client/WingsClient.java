@@ -19,6 +19,8 @@ final class WingsClient {
     static final double CRUISE = 1.1;
     /** How hard each beat pulls towards cruise speed, and the lift of a climbing beat. */
     static final double PULL = .06, CLIMB = .05;
+    /** The same while an Exceed rushes: it is at full speed within half a second. */
+    static final double RUSH_PULL = .3;
 
     private static boolean jumpWas;
 
@@ -49,12 +51,14 @@ final class WingsClient {
                 || (p == mc.player && ClientPayloads.state.getString("travel").startsWith("exceed:"));
         double cruise = exceed && p == mc.player ? com.arcaneguilds.magic.Exceeds.cruise(
                 ClientPayloads.state.getInt("level"), ClientPayloads.state.getInt("prestige")) : CRUISE;
-        if (p.input.forwardImpulse > 0) {
+        boolean rush = exceed && p == mc.player && ClientPayloads.state.getInt("exceed_rush") > 0;
+        if (rush) cruise = com.arcaneguilds.magic.Exceeds.RUSH_SPEED;
+        if (rush || p.input.forwardImpulse > 0) {
             Vec3 look = p.getLookAngle();
-            v = v.add(look.scale(cruise).subtract(v).scale(PULL)).add(look.scale(PULL * .5 * cruise / CRUISE));
+            v = v.add(look.scale(cruise).subtract(v).scale(rush ? RUSH_PULL : PULL)).add(look.scale(PULL * .5 * cruise / CRUISE));
         }
-        // An Exceed never outruns its cruise speed (dives included), so it stays below High Speed.
-        if (exceed && v.length() > cruise * 1.15) v = v.scale(cruise * 1.15 / v.length());
+        // An Exceed never outruns its cruise speed for long, dives included; after a rush it slows down softly.
+        if (exceed && v.length() > cruise * 1.15) v = v.scale(Math.max(cruise * 1.15 / v.length(), .93));
         if (jump) v = v.add(0, CLIMB, 0);
         p.setDeltaMovement(v);
     }

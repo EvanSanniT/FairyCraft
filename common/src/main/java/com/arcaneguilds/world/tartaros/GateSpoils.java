@@ -1,6 +1,8 @@
 package com.arcaneguilds.world.tartaros;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.crate.CrateKind;
+import com.arcaneguilds.crate.Crates;
 import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.magic.Armour;
 import com.arcaneguilds.magic.ArmourFinds;
@@ -27,20 +29,21 @@ import java.util.UUID;
 public final class GateSpoils {
     private GateSpoils() {}
 
-    /** One demon's drop, the same for the whole party. */
-    public record Drop(int kind, boolean cache, Rarity rarity) {
+    /** One demon's drop, the same for the whole party. {@code run}: it fell to a party's climb, not to a staff spawn. */
+    public record Drop(int kind, boolean cache, Rarity rarity, boolean run) {
         CompoundTag save() {
             var t = new CompoundTag();
             t.putInt("kind", kind);
             t.putBoolean("cache", cache);
             t.putString("rarity", rarity.name());
+            t.putBoolean("run", run);
             return t;
         }
 
         static Drop load(CompoundTag t) {
             Rarity r = Rarity.RARE;
             for (Rarity x : Rarity.values()) if (x.name().equals(t.getString("rarity"))) r = x;
-            return new Drop(Math.floorMod(t.getInt("kind"), GateBossRules.KINDS), t.getBoolean("cache"), r);
+            return new Drop(Math.floorMod(t.getInt("kind"), GateBossRules.KINDS), t.getBoolean("cache"), r, t.getBoolean("run"));
         }
     }
 
@@ -62,8 +65,8 @@ public final class GateSpoils {
         return roll < .1 + .06 * stage(kind) ? Rarity.EPIC : Rarity.RARE;
     }
 
-    static Drop roll(int kind, net.minecraft.util.RandomSource rng) {
-        return new Drop(kind, rng.nextBoolean(), rarity(kind, rng.nextDouble()));
+    static Drop roll(int kind, boolean run, net.minecraft.util.RandomSource rng) {
+        return new Drop(kind, rng.nextBoolean(), rarity(kind, rng.nextDouble()), run);
     }
 
     /** Pays one player their share now. */
@@ -93,6 +96,10 @@ public final class GateSpoils {
         boolean full = false;
         for (ItemStack s : items) full |= !fill(p, s);
         if (king) Armour.rewardBoss(p, "underworld_king", false);         // Tartaros Gear and the weapon for their magic
+        if (king && !p.isCreative() && !p.isSpectator()) {                // crate fragments, each once a week
+            Crates.weekly(p, "underworld_king", CrateKind.LEGENDARY, 3);
+            if (drop.run()) Crates.weekly(p, "tartaros", CrateKind.COSMETIC, 6);     // the King ends the climb
+        }
         if (full) p.sendSystemMessage(Component.literal("Your inventory is full: the rest is at your feet, and only you can take it.")
                 .withStyle(s -> s.withColor(0xD2452B)));
         com.arcaneguilds.quest.Quests.onGateBroken(p, king);              // step 4.15

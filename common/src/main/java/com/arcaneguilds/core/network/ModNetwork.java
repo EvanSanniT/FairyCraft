@@ -198,10 +198,14 @@ public final class ModNetwork {
                                         case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
                                         case "staff_view" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, false);
                                         case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
+                                        case "quest_take" -> com.arcaneguilds.quest.Quests.take(p, m.school);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
                                         case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
+                                        case "gems" -> com.arcaneguilds.gem.Gems.act(p, m.school);
+                                        case "pet" -> com.arcaneguilds.pet.Pets.act(p, m.school);
+                                        case "crate" -> com.arcaneguilds.crate.Crates.act(p, m.school);
                                         case "guild_board" -> com.arcaneguilds.quest.GuildBoard.act(p, m.school);
                                         case "charge_start" -> {
                                             com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
@@ -317,7 +321,7 @@ public final class ModNetwork {
                                         }
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {
+                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "exceed_rush", "weapon_swing", "weapon_art", "weapon_ammo" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -504,6 +508,43 @@ public final class ModNetwork {
         send(p, false, false);
     }
 
+    /**
+     * Only the Mana bar moved. Mana comes back every second and forms drain it twice a second, so this never carries
+     * the mage's spells and items along: working those out each time froze the server (playtest 0.9.7).
+     */
+    public static void syncMana(ServerPlayer p) {
+        if (p == null || p.connection == null || !NetworkManager.canPlayerReceive(p, Effect.TYPE)) return;
+        var d = Casting.state(p);
+        var t = new CompoundTag();
+        t.putString("phase", "mana");
+        t.putFloat("mana", d.mana());
+        t.putFloat("max", d.maxMana());
+        NetworkManager.sendToPlayer(p, new Effect(t));
+    }
+
+    /** What a mage's spells, forms and items look like in the K menu, and everything it was worked out from. */
+    private record Kit(KitCatalog catalog, MagicData data, String school, int level, int prestige, Object forms,
+                       Object loadout, Object collection, boolean dev, CompoundTag tag) {
+        boolean fits(KitCatalog c, MagicData d, boolean devMode) {
+            return catalog == c && data == d && school.equals(d.schoolId()) && level == d.level()
+                    && prestige == d.prestige() && forms == d.forms() && loadout == d.loadout()
+                    && collection == d.collection() && dev == devMode;
+        }
+    }
+
+    private static final java.util.Map<ServerPlayer, Kit> KITS = new java.util.WeakHashMap<>();
+
+    /** The mage's kit, worked out again only when their magic, level, loadouts or items changed. Never edit it. */
+    public static CompoundTag kitTag(ServerPlayer p, KitCatalog catalog, MagicData d, boolean devMode) {
+        var kit = KITS.get(p);
+        if (kit == null || !kit.fits(catalog, d, devMode)) {
+            kit = new Kit(catalog, d, d.schoolId(), d.level(), d.prestige(), d.forms(), d.loadout(), d.collection(),
+                    devMode, buildKit(catalog, d, devMode));
+            KITS.put(p, kit);
+        }
+        return kit.tag;
+    }
+
     public static void openChoiceScreen(ServerPlayer p) {
         send(p, true, false);
     }
@@ -639,6 +680,8 @@ public final class ModNetwork {
         }
         t.put("cosmetics", looks);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
+        t.put("pet", com.arcaneguilds.pet.Pets.shown(target));
+        t.putBoolean("wayfarer", com.arcaneguilds.gem.Wayfarer.lit(target) && !target.isInvisible());
         t.putString("requip", com.arcaneguilds.magic.Armour.look(target));
         var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
         if (item != null) t.putString("held", item.id());   // what viewers draw in this player's hand
@@ -664,8 +707,98 @@ public final class ModNetwork {
         return BalanceReport.row(move, school, PowerScore.tier(move, school, item), MagicKits.balanceBands(), catalog.moves()).tooltip();
     }
 
+    private static CompoundTag shallow(CompoundTag from) {
+        var out = new CompoundTag();
+        for (String key : from.getAllKeys()) out.put(key, from.get(key));
+        return out;
+    }
+
+    private static CompoundTag buildKit(KitCatalog catalog, MagicData d, boolean devMode) {
+        var t = new CompoundTag();
+        var formsTag = new CompoundTag();
+        var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(catalog, d);
+        formsTag.putString("equipped", equippedForm == null ? "" : equippedForm.id());
+        formsTag.put("options", ids(com.arcaneguilds.magic.FormSlots.equippable(catalog, d).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+        var unlockedTag = new net.minecraft.nbt.ListTag();
+        for (String id : d.forms().unlocked()) unlockedTag.add(net.minecraft.nbt.StringTag.valueOf(id));
+        formsTag.put("unlocked", unlockedTag);
+        var holdPartial = com.arcaneguilds.magic.FormSlots.holdPartial(catalog, d);
+        formsTag.putString("hold", holdPartial == null ? com.arcaneguilds.magic.FormSlots.FULL_PICK : holdPartial.id());
+        formsTag.put("hold_options", ids(com.arcaneguilds.magic.FormSlots.heldPartials(catalog, d).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+        t.put("forms", formsTag);
+        // Step 2.6 loadout: what the menu needs (carried, known, presets, slots for the rank, swap allowed here).
+        var loadoutTag = new CompoundTag();
+        loadoutTag.put("active", ids(com.arcaneguilds.magic.LoadoutRules.active(catalog, d).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+        var itemsKnown = com.arcaneguilds.magic.ItemKits.Known.of(catalog, d);
+        var known = itemsKnown.moves();
+        loadoutTag.put("known", ids(known.stream().map(MoveDef::id).toList()));
+        if (devMode) {
+            var power = new CompoundTag();
+            for (var move : known) power.putString(move.id(), powerTooltip(catalog, move, ""));
+            t.put("move_power", power);
+        }
+        var presetsTag = new net.minecraft.nbt.ListTag();
+        for (var preset : d.loadout().presets()) presetsTag.add(ids(preset));
+        loadoutTag.put("presets", presetsTag);
+        loadoutTag.putInt("slots", com.arcaneguilds.magic.LoadoutRules.slots(d));
+        // Step 2.9: each held transformation's own loadout (what casts in it, and what may go in it).
+        var formLoadouts = new CompoundTag();
+        for (var form : com.arcaneguilds.magic.LoadoutRules.loadoutForms(catalog, d)) {
+            var ft = new CompoundTag();
+            var choices = com.arcaneguilds.magic.LoadoutRules.formChoices(known, form);
+            ft.put("active", ids(com.arcaneguilds.magic.LoadoutRules.activeInForm(catalog, d, form, choices).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            ft.put("choices", ids(choices.stream().map(MoveDef::id).toList()));
+            if (devMode) {
+                var power = new CompoundTag();
+                for (var move : choices) power.putString(move.id(), powerTooltip(catalog, move, form.id()));
+                ft.put("move_power", power);
+            }
+            formLoadouts.put(form.id(), ft);
+        }
+        // Step 2.14: each Arsenal item with spells has its own loadout too, in the same map (keyed by entry id).
+        for (var item : com.arcaneguilds.magic.ItemKits.items(catalog, d)) {
+            var it = new CompoundTag();
+            var choices = com.arcaneguilds.magic.ItemKits.choices(itemsKnown, item);
+            it.put("active", ids(com.arcaneguilds.magic.ItemKits.active(catalog, d, item, itemsKnown, choices).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            it.put("choices", ids(choices.stream().map(MoveDef::id).toList()));
+            if (devMode) {
+                var power = new CompoundTag();
+                for (var move : choices) power.putString(move.id(), powerTooltip(catalog, move, item.id()));
+                it.put("move_power", power);
+            }
+            it.putString("title", item.title());
+            it.putBoolean("item", true);
+            it.putBoolean("soul", item.isSoul());
+            if (!item.fullForm().isEmpty()) it.putString("full_form", item.fullForm());
+            formLoadouts.put(item.id(), it);
+        }
+        loadoutTag.put("forms", formLoadouts);
+        t.put("loadout", loadoutTag);
+        // Step 2.7: uses per known move (mastery stars on the Techniques cards).
+        var usesTag = new CompoundTag();
+        for (var km : known)
+            usesTag.putInt(km.id(), d.collection().uses(km.id()));
+        t.put("uses", usesTag);
+        var arsenalTag = new CompoundTag();
+        arsenalTag.putInt("capacity", com.arcaneguilds.magic.ArsenalRules.capacity(d));
+        arsenalTag.put("entries", ids(com.arcaneguilds.magic.ArsenalRules.shelf(catalog, d).stream()
+                .map(com.arcaneguilds.magic.kit.ArsenalEntry::id).toList()));
+        t.put("arsenal", arsenalTag);
+        return t;
+    }
+
     private static void send(ServerPlayer p, boolean open, boolean reply) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, State.TYPE)) return;
+        NetworkManager.sendToPlayer(p, new State(stateTag(p, open, reply)));
+    }
+
+    /** Everything the mage's own screen knows about them. */
+    public static CompoundTag stateTag(ServerPlayer p, boolean open, boolean reply) {
         var persistent = PlayerStore.INSTANCE.magic(p);
         boolean devMode = persistent.devMode() && p.hasPermissions(2);
         var d = Casting.state(p);
@@ -682,6 +815,8 @@ public final class ModNetwork {
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
         com.arcaneguilds.magic.Armour.sync(p, t);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeState(p, t);
+        com.arcaneguilds.pet.Pets.writeState(p, t);
+        com.arcaneguilds.gem.Gems.writeState(p, t);
         com.arcaneguilds.quest.Quests.writeHud(p, t);
         long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);
@@ -744,79 +879,13 @@ public final class ModNetwork {
         t.put("records", recTag);
         t.putLong("unison_ready", persistent.readyAt(UnisonRaids.COOLDOWN_ID));
         var catalog = com.arcaneguilds.magic.MagicKits.active();
-        var formsTag = new CompoundTag();
-        var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(catalog, persistent);
-        formsTag.putString("equipped", equippedForm == null ? "" : equippedForm.id());
-        formsTag.put("options", ids(com.arcaneguilds.magic.FormSlots.equippable(catalog, persistent).stream()
-                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-        var unlockedTag = new net.minecraft.nbt.ListTag();
-        for (String id : persistent.forms().unlocked()) unlockedTag.add(net.minecraft.nbt.StringTag.valueOf(id));
-        formsTag.put("unlocked", unlockedTag);
-        var holdPartial = com.arcaneguilds.magic.FormSlots.holdPartial(catalog, persistent);
-        formsTag.putString("hold", holdPartial == null ? com.arcaneguilds.magic.FormSlots.FULL_PICK : holdPartial.id());
-        formsTag.put("hold_options", ids(com.arcaneguilds.magic.FormSlots.heldPartials(catalog, persistent).stream()
-                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-        t.put("forms", formsTag);
-        // Step 2.6 loadout: what the menu needs (carried, known, presets, slots for the rank, swap allowed here).
-        var loadoutTag = new CompoundTag();
-        loadoutTag.put("active", ids(com.arcaneguilds.magic.LoadoutRules.active(catalog, persistent).stream()
-                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-        var known = com.arcaneguilds.magic.LoadoutRules.known(catalog, persistent);
-        loadoutTag.put("known", ids(known.stream().map(MoveDef::id).toList()));
-        if (devMode) {
-            var power = new CompoundTag();
-            for (var move : known) power.putString(move.id(), powerTooltip(catalog, move, ""));
-            t.put("move_power", power);
-        }
-        var presetsTag = new net.minecraft.nbt.ListTag();
-        for (var preset : persistent.loadout().presets()) presetsTag.add(ids(preset));
-        loadoutTag.put("presets", presetsTag);
-        loadoutTag.putInt("slots", com.arcaneguilds.magic.LoadoutRules.slots(persistent));
+        var kit = kitTag(p, catalog, persistent, devMode);
+        for (String key : kit.getAllKeys()) t.put(key, kit.get(key));
+        // These two also say things that change by themselves, so they get a tag of their own round the shared parts.
+        var loadoutTag = shallow(kit.getCompound("loadout"));
         loadoutTag.putBoolean("can_swap", com.arcaneguilds.magic.LoadoutRules.canSwap(p));
-        // Step 2.9: each held transformation's own loadout (what casts in it, and what may go in it).
-        var formLoadouts = new CompoundTag();
-        for (var form : com.arcaneguilds.magic.LoadoutRules.loadoutForms(catalog, persistent)) {
-            var ft = new CompoundTag();
-            ft.put("active", ids(com.arcaneguilds.magic.LoadoutRules.activeInForm(catalog, persistent, form).stream()
-                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-            var choices = com.arcaneguilds.magic.LoadoutRules.formChoices(catalog, persistent, form);
-            ft.put("choices", ids(choices.stream().map(MoveDef::id).toList()));
-            if (devMode) {
-                var power = new CompoundTag();
-                for (var move : choices) power.putString(move.id(), powerTooltip(catalog, move, form.id()));
-                ft.put("move_power", power);
-            }
-            formLoadouts.put(form.id(), ft);
-        }
-        // Step 2.14: each Arsenal item with spells has its own loadout too, in the same map (keyed by entry id).
-        for (var item : com.arcaneguilds.magic.ItemKits.items(catalog, persistent)) {
-            var it = new CompoundTag();
-            it.put("active", ids(com.arcaneguilds.magic.ItemKits.active(catalog, persistent, item).stream()
-                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-            var choices = com.arcaneguilds.magic.ItemKits.choices(catalog, persistent, item);
-            it.put("choices", ids(choices.stream().map(MoveDef::id).toList()));
-            if (devMode) {
-                var power = new CompoundTag();
-                for (var move : choices) power.putString(move.id(), powerTooltip(catalog, move, item.id()));
-                it.put("move_power", power);
-            }
-            it.putString("title", item.title());
-            it.putBoolean("item", true);
-            it.putBoolean("soul", item.isSoul());
-            if (!item.fullForm().isEmpty()) it.putString("full_form", item.fullForm());
-            formLoadouts.put(item.id(), it);
-        }
-        loadoutTag.put("forms", formLoadouts);
         t.put("loadout", loadoutTag);
-        // Step 2.7: uses per known move (mastery stars on the Techniques cards).
-        var usesTag = new CompoundTag();
-        for (var km : com.arcaneguilds.magic.LoadoutRules.known(catalog, persistent))
-            usesTag.putInt(km.id(), persistent.collection().uses(km.id()));
-        t.put("uses", usesTag);
-        var arsenalTag = new CompoundTag();
-        arsenalTag.putInt("capacity", com.arcaneguilds.magic.ArsenalRules.capacity(persistent));
-        arsenalTag.put("entries", ids(com.arcaneguilds.magic.ArsenalRules.shelf(catalog, persistent).stream()
-                .map(com.arcaneguilds.magic.kit.ArsenalEntry::id).toList()));
+        var arsenalTag = shallow(kit.getCompound("arsenal"));
         if (com.arcaneguilds.magic.HolderItems.linked(catalog, persistent)) {
             arsenalTag.put("carried", ids(com.arcaneguilds.magic.HolderItems.carried(catalog, persistent).stream()
                     .map(com.arcaneguilds.magic.kit.ArsenalEntry::id).toList()));
@@ -834,6 +903,7 @@ public final class ModNetwork {
         var first = Casting.slotDef(p, d, 1);
         // A legacy one-move school fires the same move from both keys: show it once.
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
+        t.putBoolean("hands_empty", Casting.handsEmpty(p, d));   // the bar's spells wait for their item
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
         // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
@@ -859,8 +929,11 @@ public final class ModNetwork {
         t.put("spirit_picked", spiritPicks);
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
+        t.putInt("exceed_rush", com.arcaneguilds.magic.Exceeds.rushing(p));
+        t.putInt("exceed_rush_cd", com.arcaneguilds.magic.Exceeds.rushCooldown(p));
         if (exceed != null) {
             boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
+            t.putBoolean("travel_locked", !unlocked);
             t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());
             t.putString("travel_title", unlocked ? t.getString("exceed_name") + ": Aera" : "");
             t.putFloat("travel_drain", exceedActive == null ? 0f : com.arcaneguilds.magic.Exceeds.drainPerSec(p));
@@ -871,6 +944,7 @@ public final class ModNetwork {
                     ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
             t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
             t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
+            t.putBoolean("travel_locked", travelOwn == null && com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) != null);
             t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
             t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
         }
@@ -878,7 +952,7 @@ public final class ModNetwork {
         t.putFloat("form_drain", heldForm == null ? 0f
                 : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));
         for (int slot = 1; slot <= com.arcaneguilds.magic.MagicData.Loadout.MAX_SLOTS; slot++) {
-            var m = Casting.slotDef(p, d, slot);
+            var m = Casting.shownSlot(p, d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
             if (devMode) {
@@ -902,6 +976,6 @@ public final class ModNetwork {
         t.putInt("dodge_pick", Casting.dodgePick(p));
         t.putBoolean("open", open);
         t.putBoolean("enrollment_reply", reply);
-        NetworkManager.sendToPlayer(p, new State(t));
+        return t;
     }
 }

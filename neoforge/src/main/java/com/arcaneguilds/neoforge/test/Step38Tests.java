@@ -97,9 +97,11 @@ public class Step38Tests {
         Stats.recompute(student);
         float health = student.getHealth();
         float mirrorHealth = mirror.getHealth();
-        h.runAfterDelay(65, () -> {
+        // A player who just joined can't be hurt for three seconds, so a fast mirror's first spell may not count.
+        h.runAfterDelay(98, () -> {
             h.assertTrue(student.getHealth() < health && data(student).lost().powerups().contains(id),
-                    "A matching reflected spell hurts and teaches " + id);
+                    "A matching reflected spell hurts and teaches " + id
+                            + ": " + health + " to " + student.getHealth() + ", knows " + data(student).lost().powerups());
             h.assertTrue(mirror.getHealth() == mirrorHealth, "The reflected spell leaves its caster unhurt");
             mirror.discard();
             h.succeed();

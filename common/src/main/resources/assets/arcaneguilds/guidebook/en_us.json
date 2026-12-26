@@ -32,24 +32,23 @@
     "auction_listings": 10,
     "auction_top": 20,
     "auction_hours": 48,
+    "crate_fragments": 12,
     "request_days": 7,
     "saint_seats": 10,
-    "crime_hit": "5,000",
-    "crime_knight": "20,000",
-    "crime_town": "30,000",
-    "crime_kill": "150,000",
-    "crime_new": "400,000",
-    "crime_hired": "200,000",
+    "crime_hit": "4,000",
+    "crime_knight": "16,000",
+    "crime_town": "25,000",
+    "crime_kill": "120,000",
+    "crime_new": "320,000",
+    "crime_hired": "160,000",
     "new_level": 20,
-    "knight_fine": 75,
-    "hunter_share": 50,
-    "crime_officer": "250,000",
-    "crime_dark": "25,000",
+    "knight_fine": 25,
+    "crime_officer": "200,000",
+    "crime_dark": "20,000",
     "dark_serious": 150,
     "dark_grand": 600,
     "dark_misled": 30,
     "war_grace": 10,
-    "officer_share": 75,
     "master_boost": 5,
     "master_reach": 24,
     "lacrima_range": 6,
@@ -109,7 +108,7 @@
             "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
             "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Hakobe.",
-            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from the Quest Village or any quest landmark.",
+            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from anywhere.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
@@ -141,7 +140,7 @@
               ["The Training Grounds", "`/warp training`"],
               ["The Sky Bank", "`/warp bank`"],
               ["Your guild's harbour, Bellwake", "`/port`"],
-              ["Where your quest leads", "`/drive`, from the Quest Village or any quest landmark"],
+              ["Where your quest leads", "`/drive`, from anywhere, or Take me there in the Quests tab"],
               ["A town with a festival or an attack", "`/town`"],
               ["The towns round Fiore", "The Fiore Railway, free, from any station"],
               ["Anywhere else", "Your own bike, boat, glider, submarine or airship. See Vehicles in Armour and gear"]
@@ -153,7 +152,7 @@
           "lines": [
             "- Look for the marks. A ! over someone's head means a new quest, a ? means they are waiting for you.",
             "- Follow the arrow. The quest line on your screen points to the next place when it has one. Quests tab, Pin on map, puts it on your map.",
-            "- Click a coloured quest in the Quests tab to follow that one instead.",
+            "- Click any quest in the Quests tab to follow it. A gold one leads you to whoever starts it, and Take me there drives you.",
             "- With no quest on the go, the Next panel shows where your next one waits. `/guide hints` turns it off or on.",
             "- Too hard? Bring friends. A party of up to {fact:party_quest} shares a quest and everyone gets the full reward.",
             "- Want to look something up? `/wiki` links to the player wiki, with every spell, quest, town and recipe.",
@@ -188,6 +187,7 @@
             ["{key:exit_form}", "Transform, or stop"],
             ["{key:swap_item}", "Draw your next Arsenal item, or put it away. With {key:sneak}, the one before"],
             ["{key:movement_form}", "Movement form, or your Exceed"],
+            ["{key:exceed_rush}", "While your Exceed carries you: a rush, two seconds at full speed"],
             ["{key:unison_raid}", "Unison Raid with a partner"],
             ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
           ]
@@ -418,10 +418,14 @@
           "title": "Stats",
           "lines": [
             "Your stats grow by themselves in the way that suits your magic. From Prestige {fact:stats_prestige} you place the points yourself in the Character tab.",
-            "- Magic Power makes spells hit harder, Strength makes blows hit harder.",
-            "- Health and Defense keep you alive.",
-            "- Mana is how much you can cast, Focus helps you keep casting, Speed is how fast you move.",
-            "- From Prestige {fact:stats_prestige} every stat also helps in a fight: Strength and Focus make spells hit harder too, and Mana and Speed also give health."
+            "Every stat makes your magic stronger, and there is no limit to how far they grow:",
+            "- Magic Power makes spells hit harder. Strength makes blows hit harder, and spells a little.",
+            "- Speed makes you run faster, cast quicker and wait less for your spells.",
+            "- Focus brings Mana back faster, makes casts quicker and spells hit a little harder. Mana is how much you can cast.",
+            "- Health and Defense keep you alive. Health also makes healing spells stronger, Defense makes shields and walls last longer.",
+            "- Each magic has a main stat that helps it more: Speed for High Speed, Strength for swords, Defense for Beast Soul. Point at a stat in the Character tab to see yours and what the next point gives.",
+            "- From Prestige {fact:stats_prestige} Mana and Speed also give health.",
+            "Attacks also reach further as your level and prestige grow, up to a quarter further."
           ]
         },
         {
@@ -443,7 +447,8 @@
         {
           "title": "How quests work",
           "lines": [
-            "Talk to people with a ! over their head. Most of them live in the Quest Village: `/warp quests`. Your quests are in the mage menu, Quests tab: gold is on offer, coloured is one you are on, green is done.",
+            "To start a quest, open the mage menu, Quests tab, and click a gold one. The gold diamond and Take me there (or `/drive`) bring you to the person who starts it: talk to whoever has a ! over their head. People stand where their story happened, and some live in the Quest Village: `/warp quests`.",
+            "Every quest leads somewhere else, so nothing attacks you where you took it. In the Quests tab gold is on offer, coloured is one you are on, green is done. New quests show up as you finish others and get stronger.",
             "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first.",
             "After the first story chapter, bosses are a little stronger than a mage at the quest's rating. If one beats you, gain some levels, upgrade your gear or bring friends, and try again."
           ],
@@ -614,7 +619,7 @@
           "lines": [
             "- Ruins and bandit camps have a chest. Every player gets their own finds from it, once, so it doesn't matter who was there first.",
             "- Dungeons lie under a broken gate: a stair, a great hall, two guard rooms and a vault. More guards come for more players. Beat the Keeper and everyone who fought it gets a key to the vault.",
-            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and use it again there. Sometimes somebody is watching.",
+            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and walk into the golden light. No digging: the treasure comes up by itself, in Fiore too. Sometimes somebody is watching.",
             "- All of these hold Lacrima Shards, gems, food, Magic Item Satchels and Armour Caches. A dungeon's vault is the best of them."
           ]
         },
@@ -798,6 +803,42 @@
           "commands": [
             {"label": "Open it", "command": "/ah"},
             {"label": "My listings", "command": "/ah listings"}
+          ]
+        },
+        {
+          "title": "Pets",
+          "lines": [
+            "Pets follow you and only look nice: they can't fight, carry things or be hurt. Call one on the My Look page or with `/pet`.",
+            "Sneak twice quickly while looking at a pet to see its trick.",
+            "A pet hides during a duel and in PvP zones, and comes back a few seconds after."
+          ],
+          "commands": [
+            {"label": "My pets", "command": "/pet"}
+          ]
+        },
+        {
+          "title": "Gems and homes",
+          "lines": [
+            "`/sethome` marks a home on land you may build on. `/home` lists them and takes you back after 3 seconds standing still, but not during a fight.",
+            "`/shop` sells festivals, pets, extra homes and guild upgrades for gems, which come from the server's web store. Nothing there helps in fights with players.",
+            "The Wayfarer's Lacrima from the shop helps you explore. It goes dark in duels, PvP zones and fights with players."
+          ],
+          "commands": [
+            {"label": "My homes", "command": "/home"},
+            {"label": "Gem shop", "command": "/shop"}
+          ]
+        },
+        {
+          "title": "Crates and keys",
+          "lines": [
+            "Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key, and a key fits only its owner.",
+            "Monsters and bosses sometimes drop key fragments. Hold {fact:crate_fragments} of a kind and right-click to join them into a key. Fragments can be traded, keys can't.",
+            "`/vote` lists the sites where you can vote for the server. Each vote gives a Vote Key.",
+            "`/crate` shows what you have and how to earn more. Anything that didn't fit in your bags waits under `/crate claim`."
+          ],
+          "commands": [
+            {"label": "My keys", "command": "/crate"},
+            {"label": "Collect", "command": "/crate claim"}
           ]
         },
         {
@@ -1071,19 +1112,19 @@
             "- They wait outside your guild's land and follow you when you warp, but never into the city, a quest, a duel or a train. A car or a boat doesn't stop them.",
             "- Only you, your party and your guild can fight them.",
             "How a bounty goes away:",
-            "- Lose to the Knights and you pay {fact:knight_fine}% of it.",
-            "- Lose to a player and you pay all of it. They get {fact:hunter_share}%, the Council keeps the rest.",
+            "- Lose to the Knights and you pay a fine of {fact:knight_fine}% of it. They leave you alone for half an hour, but the bounty stays.",
+            "- Lose to another player and they collect all of it from you. Then it is gone.",
             "- Or pay all of it yourself in the city, on your Reputation page.",
-            "Can't pay? Then you owe the Council, and it takes what you earn until you are even."
+            "Can't pay? Then you owe it, and what you earn goes there first until you are even."
           ],
           "table": {
             "head": ["Stars", "Bounty"],
             "rows": [
-              ["1", "25,000"],
-              ["2", "100,000"],
-              ["3", "300,000"],
-              ["4", "750,000"],
-              ["5", "1,500,000"]
+              ["1", "20,000"],
+              ["2", "80,000"],
+              ["3", "240,000"],
+              ["4", "600,000"],
+              ["5", "1,200,000"]
             ]
           },
           "commands": [
@@ -1103,7 +1144,7 @@
             "- Missions and arrests earn trust, and trust makes you rise. Each rank opens harder and better paid missions.",
             "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
             "- Captains and Council Members bring two Rune Knights along.",
-            "- Beat somebody who is wanted and you keep {fact:officer_share}% of the bounty instead of {fact:hunter_share}%.",
+            "- Beat somebody who is wanted and you collect the whole bounty, and trust with it.",
             "- Commit a crime and you are thrown out for three days."
           ],
           "table": {

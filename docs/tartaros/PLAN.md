@@ -42,7 +42,7 @@ This replaces the entry rule, boss health and rewards described in the rows abov
 - **Soldiers** (`GuardRules`, `CubeGuard`): a wave after 8 seconds and every 25 after that. At two thirds and one third health a Captain comes, and the demon takes only 30% damage until the Captain falls.
 - **Falling:** a fallen member is pulled back after 30 seconds, or when the demon falls. If everyone falls, the fight starts over from full health.
 - **Breaks:** 10 seconds between demons and before each lift, on a bar with a count for the last 5. The party is healed and its Ethernano refilled.
-- **Drops** (`GateSpoils`): rolled once, the same for every member, straight into the inventory: 10,000 to 26,000 Jewels and a Rare or Epic satchel or armour cache from each keeper; 100,000 Jewels, a Legendary satchel and cache, and the Tartaros Gear from the King. Members who are down or logged off get theirs when they are back. Someone who walked out with `/tartaros leave` gets none until they return.
+- **Drops** (`GateSpoils`): rolled once, the same for every member, straight into the inventory: 10,000 to 26,000 Jewels and a Rare or Epic satchel or armour cache from each keeper; 100,000 Jewels, a Legendary satchel and cache, and the Tartaros Gear from the King, with his weekly crate fragments (3 Dragon's Hoard, 6 Cosmetic for the finished run). Members who are down or logged off get theirs when they are back. Someone who walked out with `/tartaros leave` gets none until they return.
 
 ## Open questions
 - Its own dimension (planned here) or Cube above the Overworld?

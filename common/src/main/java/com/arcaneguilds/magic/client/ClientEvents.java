@@ -34,6 +34,8 @@ public final class ClientEvents {
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
             // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
             DODGE = key("dodge_key", 90),
+            // Evan (Dec 26): a rush for the Exceed that carries you.
+            RUSH = key("exceed_rush", 66),
             // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
 
@@ -114,7 +116,7 @@ public final class ClientEvents {
 
     /** Every FairyCraft key, for the one-time clash check (KeyClash). */
     static final java.util.List<KeyMapping> ALL_KEYS =
-            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, RUSH, WHEEL);
 
     /** Where our banners start at the top: under Jade's box, which names what you look at there. */
     private static final int BANNER_Y = dev.architectury.platform.Platform.isModLoaded("jade") ? 48 : 14;
@@ -181,6 +183,8 @@ public final class ClientEvents {
         while (CHARGE.consumeClick()) { }
         // H uses the movement form, and calls or lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("travel", "");
+        while (RUSH.consumeClick())
+            if (mc.screen == null && ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_rush", "");
         // Z dodges with the best dodge unlocked (the Rank C one from Rank C). While an Exceed carries you,
         // Z fires its tap instead.
         while (DODGE.consumeClick()) {
@@ -268,6 +272,8 @@ public final class ClientEvents {
         // Evan (Dec 20): every armour set has its own icons, picked by the set on the piece.
         // Registered at client setup, once the items exist.
         dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
+            dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
+                    com.arcaneguilds.crate.CrateRegistry.BLOCK_ENTITY.get(), CrateRenderer::new);
             for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
                 dev.architectury.registry.item.ItemPropertiesRegistry.register(
                         com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot).get(),
@@ -470,11 +476,12 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                boolean needsItem = !holdsItem(mc.player, slots[i], s.getString("item"));
+                // Empty hands: the cast key draws this item first, so its spells show as ready.
+                boolean needsItem = !s.getBoolean("hands_empty") && !holdsItem(mc.player, slots[i], s.getString("item"));
                 boolean canForm = formOk && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
                 reasons[i] = HudMath.blockReason(cds[i], s.getFloat("mana"), costs[i], canForm, !needsItem);
                 usable[i] = s.getFloat("mana") >= costs[i] && canForm && !needsItem;
-                if (i == selected)
+                if (i == selected && !s.getBoolean("hands_empty"))
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
@@ -483,7 +490,7 @@ public final class ClientEvents {
                 actionHints.append("Charging Mana (hold ").append(glyph(CHARGE)).append(")");
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
-                actionHints.append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
+                actionHints.append(glyph(RUSH)).append(" rush · ").append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
                         .append(" · ").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
@@ -495,6 +502,10 @@ public final class ClientEvents {
             if (!exceedCarrying && line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
+            else if (!exceedCarrying && line.length() > 0 && s.getBoolean("travel_locked") && s.getString("in_form").isEmpty())
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" at Prestige ")
+                        .append(com.arcaneguilds.magic.progress.MageRank.prestigeRoman(
+                                com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE));
             // Holder items: empty hands cast nothing, so the bar says how to get a gun in hand.
             var kit = MagicKits.active().schools().get(school.id);
             if (line.length() == 0 && kit != null && kit.itemsOnly() && s.getString("in_form").isEmpty())
@@ -608,6 +619,7 @@ public final class ClientEvents {
         hudY1 = y + boxH;
         hudGuiW = g.guiWidth();
         hudGuiH = g.guiHeight();
+        GemHud.draw(g, f, x, y - 1);
         // Parchment and ink like the K menu (Evan, Dec 9), kept see-through so the world shows behind it.
         int ink = PlayerMenuScreen.INK, muted = PlayerMenuScreen.MUTED;
         g.fill(x, y, x + w, y + boxH, 0xb08a6a44);
@@ -615,6 +627,7 @@ public final class ClientEvents {
         g.fill(x + 1, y + 1, x + w - 1, y + 14, 0xc8dcbd84);
         g.fill(x + 1, y + 14, x + w - 1, y + 15, 0xb08a6a44);
         g.fill(x + 1, y + 1, x + 3, y + boxH - 1, PlayerMenuScreen.accentFor(school));
+        GemHud.trim(g, x, y, w, boxH);
         g.drawString(f, fit(f, titleComp, inner), x + 6, y + 4, ink, false);
         if (tryRow) {
             // Step 2.13: a try-out shows the magic's role and that nothing is kept, not an empty rank.
@@ -640,6 +653,7 @@ public final class ClientEvents {
             if (jewelFits) g.drawString(f, jewelShort, x + w - 6 - jw, y + 18, 0xff7a5410, false);
             g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
             g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
+            g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 30, 0x60ffffff);
         }
 
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
@@ -652,6 +666,7 @@ public final class ClientEvents {
         g.drawString(f, fit(f, hpText, inner), x + 6, syOff + 32, hpTextColor, false);
         g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
+        g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 43, 0x60ffffff);
         if (!powerLine.isEmpty()) g.drawString(f, fit(f, powerLine, inner), x + 6, syOff + 47, muted, false);
         if (!jewelRow)
             g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);

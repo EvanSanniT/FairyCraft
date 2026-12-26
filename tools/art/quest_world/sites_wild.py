@@ -108,7 +108,7 @@ def worth_woodsea():
     s.grove(16, shroom, 8, keep, r=1), s.boulders(14, ("mossy_cobblestone", "tuff", "moss_block"), keep=keep)
     s.path([(0, 78), (2, 52), (0, 30)], ("coarse_dirt", "mossy_cobblestone", "gravel", "podzol"), 2.4)
     s.garden(("allium", "blue_orchid", "red_mushroom", "brown_mushroom"), .6, bush=("dark_oak_leaves", "azalea_leaves"))
-    s.place("worth_woodsea", 0, 6, 14, 14)
+    s.place("worth_woodsea", 0, 6, 14, 14), s.person("guild_alliance_envoy", 3, 6, 17, 180)
     s.dock(wood="dark_oak")
     return s
 
@@ -646,7 +646,7 @@ def rune_tower():
         if h in (-1, -2) and abs(x) < 60 and abs(z) < 58 and s.get(x, 0, z) == "" and s.r.random() < .05 and math.hypot(x, z) < 58: s.set(x, 0, z, "water"), s.set(x, 1, z, "lily_pad")
     s.ledge([(hx + 6 + i, F - max(0, i - 1) * 6 // 12, hz + 4 - i // 8) for i in range(15)], "mangrove_planks", 1, 5, "mangrove_wood", 1), s.ledge([(hx + 20 + i, 3, hz + 3 - i // 5) for i in range(17)], ("mud_bricks", "packed_mud"), 1.4, 5, "mud")
     s.cyl(2, 4, 9, 18, 8, "air")
-    s.place("fallen_rune_tower", 2, 4, 18, 11), s.person("swamp_hag_of_the_reeds", hx + 1, F + 1, hz + 5, 0)
+    s.place("fallen_rune_tower", 2, 4, 18, 11), s.person("worried_archivist", 5, s.g(5, 21) + 1, 21, 180), s.person("swamp_hag_of_the_reeds", hx + 1, F + 1, hz + 5, 0)
     s.dock(wood="mangrove", y=2)
     return s
 
@@ -928,7 +928,7 @@ def wizards_crater():
     s.path([(0, 74), (0, 14)], ("gravel", "coarse_dirt", "tuff"), 2)
     keep = [(0, 0, 50), (0, 58, 8)]
     s.grove(14, lambda x, z: s.fir(x, z, s.r.randint(11, 17), snow=True), 7, keep, lambda x, z: x < -8, r=1), s.grove(14, lambda x, z: s.bigtree(x, z, "dead", s.r.randint(8, 13), 5, .9), 8, keep, lambda x, z: x > 4, r=1), s.boulders(12, ("stone", "tuff", "deepslate"), keep=keep), s.garden(("dead_bush", "azure_bluet"), .3, tall=False)
-    s.place("wizards_crater", 0, 5, 0, 12)
+    s.place("wizards_crater", 0, 5, 0, 12), s.person("anima_survivor", 5, s.g(5, 5) + 1, 5, 135)
     s.dock()
     return s
 

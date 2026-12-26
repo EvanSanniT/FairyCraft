@@ -66,7 +66,7 @@ public final class ManaCharge {
         if (time % 20 != 0) return;
         d.regen(com.arcaneguilds.core.event.CommonEvents.baseRegen(p) * MULTIPLIER
                 * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p));
-        ModNetwork.sync(p);
+        ModNetwork.syncMana(p);
     }
 
     public static void clear(ServerPlayer p) {

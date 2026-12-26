@@ -31,12 +31,12 @@ public final class FairDuel {
         if (!d.hasChosen()) return null;
         var points = new EnumMap<Stat, Integer>(Stat.class);
         for (Stat s : Stat.values()) points.put(s, d.stat(s));
-        return RealPower.of(points, d.prestige(), MagicKits.role(d), Armour.totals(p).defense(), MagicKits.power(), Stats.config());
+        return RealPower.of(points, d.prestige(), MagicKits.role(d), d.schoolId(), Armour.totals(p).defense(), MagicKits.power(), Stats.config());
     }
 
     private static RealPower even(ServerPlayer p, Terms t) {
         var d = PlayerStore.INSTANCE.magic(p);
-        return RealPower.of(Stats.allocateFor(t.level(), d.schoolId(), Stats.config()), t.prestige(), MagicKits.role(d), 0,
+        return RealPower.of(Stats.allocateFor(t.level(), d.schoolId(), Stats.config()), t.prestige(), MagicKits.role(d), d.schoolId(), 0,
                 MagicKits.power(), Stats.config());
     }
 
@@ -44,6 +44,20 @@ public final class FairDuel {
     static double scale(ServerPlayer attacker, ServerPlayer victim, Terms t, boolean melee) {
         RealPower a = power(attacker), v = power(victim);
         return a == null || v == null ? 1 : RealPower.evenHit(a, even(attacker, t), v, even(victim, t), melee);
+    }
+
+    /** The Speed points that count for this mage's waits and cast times: the usual ones in a fair duel. */
+    static int speed(ServerPlayer p, MagicData d) {
+        var fair = com.arcaneguilds.land.Duels.fairTerms(p);
+        return fair == null ? d.stat(Stat.SPEED)
+                : Stats.allocateFor(fair.level(), d.schoolId(), Stats.config()).getOrDefault(Stat.SPEED, 0);
+    }
+
+    /** {@code m} with the reach this mage's progress gives it; a fair duel counts both at its even level. */
+    static com.arcaneguilds.magic.kit.MoveDef grown(ServerPlayer p, MagicData d, com.arcaneguilds.magic.kit.MoveDef m) {
+        var fair = com.arcaneguilds.land.Duels.fairTerms(p);
+        return com.arcaneguilds.magic.balance.FairFights.grown(m,
+                fair != null ? Math.min(fair.prestige(), d.prestige()) : d.prestige(), fair != null ? fair.level() : d.level());
     }
 
     /** Keeps a fair duellist from using more Mana than the even level would hold. */

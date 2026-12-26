@@ -185,9 +185,15 @@ Evan's wish (Dec 25 2026): nobody should have to feel their way through a dark r
 - `/fc quest setup` goes through the city and the landmarks that stood before once (`quest/DarkPlaces.java`). It lights spots where people can stand and the light is below 8, but only near something built. Natural caves stay dark, and outdoors the night stays night.
 - Anywhere else, staff use `/fc lights <radius>`, and `/fc lights clear <radius>` takes them away again.
 
+## How a quest leads you (Dec 26 2026)
+
+- **Starting one**: a click on a gold quest in the Quest Book (`Quests.take`, intent `quest_take`) doesn't start it but leads to its giver ("lead" in the quest log); talking there starts it. Requests are taken off the board at once. `/drive` and "Take me there" work from anywhere in the Overworld.
+- **No quest happens where it was taken** (`QuestSpots`): a step without a place of its own gets one, from its chapter's place (`HOMES`) or a landmark (`FIELDS`) picked per player and quest. Foes come up there, and what is asked for is delivered there. Only in worlds that were set up.
+- **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. Rare and S-rank papers are always up.
+
 ## The Quest Village
 
-Nobody gets a quest in the city where everybody joins (Evan, Dec 23 2026: "too complicated"). `quest_village` holds all 24 people who used to stand in Magnolia, on the south side of the West Road across from the Training Grounds. `/warp quests` goes to its gate.
+Nobody gets a quest in the city where everybody joins (Evan, Dec 23 2026: "too complicated"). `quest_village` stands on the south side of the West Road across from the Training Grounds. It holds the people whose stories have no place of their own; since Dec 26 2026 twelve others stand where their story happened (the Eisenwald envoy at the haunted station, the ranch keeper in Clover Canyon, the S-Class proctor on Tenrou, …). Setup moves them on a world that was set up before. `/warp quests` goes to its gate.
 
 - **The square:** the request board with the Job Board Clerk and the Bounty Warden, the inn with the Guild Master, and the envoys' hall.
 - **The lane:** a stage, a library tower, carts, a carnival tent and a wyvern's roost, each with its storyteller. By the gate are the trainer's yard, a smithy and a star dome.

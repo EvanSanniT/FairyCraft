@@ -51,7 +51,7 @@ public record ExceedLook(String name, int coat, int belly, int eyes, int clothes
         NECK("Neck", c(OWN, "Nothing", 2), c("scarf", "Scarf", 2), c("bell", "Bell", 2), c("bow_tie", "Bow tie", 2),
                 c("medal", "Medal", 4)),
         OUTFIT("Clothes", c(OWN, "Its own", 2), c(NONE, "No clothes", 2), c("pack", "Travel pack", 2),
-                c("waistcoat", "Waistcoat", 2), c("fish", "Fish on its back", 2), c("frog", "Frog suit", 3),
+                c("waistcoat", "Waistcoat", 2), c("fish", "Fish on its back", 2), c("frog", "Frog suit", 3), c("bunny", "Bunny suit", 2),
                 c("armour", "Armour", 3), c("sword", "Little sword", 4), c("mantle", "Royal mantle", 5));
 
         public final String title;
@@ -127,6 +127,17 @@ public record ExceedLook(String name, int coat, int belly, int eyes, int clothes
         CompoundTag t = toTag();
         t.putString(slot.key(), id);
         return fromTag(t);
+    }
+
+    /**
+     * This look with something on that shows a colour picked just now: a pattern colour on a plain coat, or a clothes
+     * colour on an Exceed without clothes that take one, changed nothing to see (Evan, Dec 26: "aren't working").
+     */
+    public ExceedLook showing(String wish, boolean ownClothes) {
+        if (wish.startsWith(Tint.MARKING.key() + "=") && marking != 0 && pattern.equals(OWN)) return with(Slot.PATTERN, "stripes");
+        boolean bare = outfit.equals(NONE) || outfit.equals(OWN) && !ownClothes;
+        if (wish.startsWith(Tint.CLOTHES.key() + "=") && clothes != 0 && bare && (hat.equals(OWN) || hat.equals(NONE) || hat.equals("halo"))) return with(Slot.OUTFIT, "waistcoat");
+        return this;
     }
 
     public ExceedLook named(String name) {

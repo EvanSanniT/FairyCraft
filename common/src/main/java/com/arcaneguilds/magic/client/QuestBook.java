@@ -75,7 +75,7 @@ public final class QuestBook {
         g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PlayerMenuScreen.SHEET);
         var chapters = chapters();
         if (chapters.isEmpty()) {
-            String msg = "No quests yet. Quest givers have a title over their head: talk to one to begin.";
+            String msg = "No quests yet. Choose your magic first, then come back here.";
             var lines = MenuLayout.wrap(msg, x1 - x0 - 30, font::width);
             int cy = (y0 + y1) / 2 - lines.size() * 5;
             for (String l : lines) {
@@ -167,6 +167,12 @@ public final class QuestBook {
             at.put(n.getString("id"), new int[]{ox + (int) Math.round((n.getInt("x") - minX) * step),
                     oy + (int) Math.round((n.getInt("y") - minY) * stepY)});
         }
+        // Papers that don't follow from one another are a list with their whole names, as long as they fit.
+        int rows = Math.max(1, areaH / 15), columns = (nodes.size() + rows - 1) / rows, wide = (mx1 - mx0) / Math.max(1, columns);
+        boolean list = nodes.size() > 1 && columns <= 2;
+        for (int i = 0; i < nodes.size(); i++) for (var before : nodes.getCompound(i).getList("requires", Tag.TAG_STRING)) list &= !at.containsKey(before.getAsString());
+        if (list) for (int i = 0; i < nodes.size(); i++)
+            at.put(nodes.getCompound(i).getString("id"), new int[]{mx0 + 8 + i / rows * wide, top + 8 + i % rows * 15});
         for (int i = 0; i < nodes.size(); i++) {
             var n = nodes.getCompound(i);
             int[] b = at.get(n.getString("id"));
@@ -198,24 +204,41 @@ public final class QuestBook {
             for (int[] o : at.values())
                 if (o != p && Math.abs(o[1] - p[1]) < font.lineHeight + 4) room = Math.min(room, Math.abs(o[0] - p[0]) - 6);
             room = Math.max(room, 20);
+            if (list) {
+                String title = MenuLayout.fit(n.getString("title"), wide - 24, font::width);
+                int tw = font.width(title);
+                g.drawString(font, title, p[0] + 12, p[1] - 4, state == 0 ? LOCKED : ink, false);
+                int left = p[0] - r - 2;
+                if (mx >= left && mx <= p[0] + 12 + tw && my >= p[1] - 7 && my <= p[1] + 7) tip = tooltip(n);
+                if (state == 1 || state == 2) go(clicks, book, n, state, left, p[1] - 7, tw + 14 + r, 14);
+                continue;
+            }
+            int tw = 0;
             if (state != 0 || n.getBoolean("boss")) {
                 int nameY = p[1] + r + 3;
                 for (String part : label(n.getString("title"), room, font)) {
+                    tw = Math.max(tw, font.width(part));
                     g.drawString(font, part, p[0] - font.width(part) / 2, nameY, state == 0 ? LOCKED : ink, false);
                     nameY += 9;
                 }
             }
-            boolean hover = Math.abs(mx - p[0]) <= r + 2 && Math.abs(my - p[1]) <= r + 2;
+            boolean hover = Math.abs(mx - p[0]) <= Math.max(r + 2, tw / 2) && my >= p[1] - r - 2 && my <= p[1] + r + 12;
             if (hover) tip = tooltip(n);
-            if (state == 2) {
-                String id = n.getString("id");
-                clicks.add(p[0] - r - 2, p[1] - r - 2, 2 * r + 4, 2 * r + 4, () -> {
-                    ClientPayloads.intent("quest_track", id);
-                    book.putString("track", id);
-                });
-            }
+            if (state == 1 || state == 2) go(clicks, book, n, state, p[0] - Math.max(r + 2, tw / 2), p[1] - r - 2, Math.max(2 * r + 4, tw), 2 * r + 14);
         }
-        if (ClientPayloads.state.getCompound("quest").contains("tx")) {     // step 4.11: map pin for the tracked quest
+        var led = ClientPayloads.state.getCompound(ClientPayloads.state.getCompound("quest").isEmpty() ? "quest_next" : "quest");
+        if (led.contains("tx")) {                                           // the free ride to where the quest leads
+            String go = "[Take me there]";
+            int gy = my1 - 20, gw = font.width(go);
+            boolean over = mx >= mx0 && mx < mx0 + gw && my >= gy - 1 && my < gy + 9;
+            g.drawString(font, go, mx0, gy, over ? 0xffffe9b0 : 0xff2f7a3a, false);
+            clicks.add(mx0, gy - 1, gw, 10, () -> {
+                var mc = Minecraft.getInstance();
+                mc.setScreen(null);
+                if (mc.player != null) mc.player.connection.sendCommand("drive");
+            });
+        }
+        if (led.contains("tx")) {                                           // step 4.11: map pin for the tracked quest
             String pin = "[Pin on map]";
             int pw = font.width(pin), px = mx1 - pw, py = my1 - 20;
             boolean over = mx >= px && mx < px + pw && my >= py - 1 && my < py + 9;
@@ -223,7 +246,7 @@ public final class QuestBook {
             clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
         }
         String rating = "Your power rating: " + book.getInt("rating"), foot = rating;
-        for (String key : new String[] {" · gold: offered, green: done", " · gold: offered, coloured: on it (click to follow), green: done"})
+        for (String key : new String[] {" · click a gold quest", " · click a gold quest to go for it"})
             if (font.width(rating + key) <= mx1 - mx0) foot = rating + key;
         g.drawString(font, foot, mx0, my1 - 8, muted, false);
         return tip == null ? full : tip;
@@ -256,6 +279,7 @@ public final class QuestBook {
         if (!n.getString("summary").isBlank()) out.add(com.arcaneguilds.core.KeyText.of(n.getString("summary")));
         int state = n.getInt("state");
         if (state != 0) {
+            if (state == 1) out.add(Component.literal("Click to go for it. The arrow shows the way.").withStyle(s -> s.withColor(0xffd75e)));
             var tasks = n.getList("tasks", Tag.TAG_COMPOUND);
             for (int i = 0; i < tasks.size(); i++) {
                 var t = tasks.getCompound(i);
@@ -381,10 +405,19 @@ public final class QuestBook {
         return path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1);
     }
 
+    /** Makes a quest clickable: one on offer leads to whoever gives it, one that is going is followed. */
+    private static void go(Clicks clicks, CompoundTag book, CompoundTag n, int state, int x, int y, int w, int h) {
+        String id = n.getString("id");
+        clicks.add(x, y, w, h, () -> {
+            ClientPayloads.intent(state == 1 ? "quest_take" : "quest_track", id);
+            book.putString("track", id);
+        });
+    }
+
     /** Step 4.11: a Xaero's Minimap waypoint for the tracked quest's place (it turns this chat line into a button). */
     static void pinOnMap() {
         var mc = Minecraft.getInstance();
-        var q = ClientPayloads.state.getCompound("quest");
+        var q = ClientPayloads.state.getCompound(ClientPayloads.state.getCompound("quest").isEmpty() ? "quest_next" : "quest");
         if (!q.contains("tx") || mc.player == null) return;
         String dim = q.getString("tdim");
         String container = switch (dim) {

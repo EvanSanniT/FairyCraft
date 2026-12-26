@@ -67,6 +67,9 @@ public class Step312cTests {
         double liftY = p.getY();
         h.assertTrue(Exceeds.climb(p), "Carried Slayer can climb in flight");
         h.assertTrue(p.getY() > liftY, "Climbing moves Slayer higher in flight");
+        h.assertTrue(Exceeds.rushing(p) == 0 && Exceeds.cruise(1, 0) > 0.56 && Exceeds.cruise(100, 5) < Exceeds.RUSH_SPEED, "Faster than a High Speed run, and a rush is faster still");
+        Casting.input(p, "exceed_rush");
+        h.assertTrue(Exceeds.rushing(p) > 0 && Exceeds.rushCooldown(p) > Exceeds.RUSH_TICKS, "The rush key makes the Exceed rush");
         Casting.clear(p);
         h.succeed();
     }
@@ -78,6 +81,8 @@ public class Step312cTests {
         var fire = Exceeds.forSchool(School.FIRE_DRAGON_SLAYER.id);
         h.assertTrue(ExceedLooks.set(p, "name=Momo") && ExceedLooks.set(p, "tint_coat=5") && ExceedLooks.set(p, "hat=straw"), "Picks are kept");
         h.assertFalse(ExceedLooks.set(p, "hat=halo"), "A halo waits for Prestige V");
+        h.assertTrue(ExceedLooks.set(p, "tint_marking=4") && ExceedLooks.of(p, fire).pattern().equals("stripes"), "A pattern colour shows at once, on a plain coat too");
+        h.assertTrue(ExceedLooks.set(p, "outfit=bunny") && ExceedLooks.of(p, fire).outfit().equals("bunny"), "It has a bunny suit");
         h.assertTrue("Momo".equals(ExceedLooks.name(p, fire)), "It answers to its new name");
 
         var d = PlayerStore.INSTANCE.magic(p);

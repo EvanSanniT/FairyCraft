@@ -182,6 +182,11 @@ public class GuildData extends SavedData {
          gt.putLong("lawful_since", g.lawfulSince);
          gt.putString("mark", g.mark);
          gt.putBoolean("mark_blocked", g.markBlocked);
+         ListTag perks = new ListTag();
+         for (String perk : g.perks) perks.add(net.minecraft.nbt.StringTag.valueOf(perk));
+         gt.put("perks", perks);
+         gt.putString("welcome", g.welcome);
+         gt.putString("music", g.music);
          ListTag members = new ListTag();
 
          for (UUID m : g.members) {
@@ -232,6 +237,9 @@ public class GuildData extends SavedData {
          g.lawfulSince = gt.getLong("lawful_since");
          g.mark = com.arcaneguilds.magic.cosmetic.GuildMark.clean(gt.getString("mark"));
          g.markBlocked = gt.getBoolean("mark_blocked");
+         for (Tag perk : gt.getList("perks", Tag.TAG_STRING)) g.perks.add(perk.getAsString());
+         g.welcome = gt.getString("welcome");
+         g.music = gt.getString("music");
          g.portId = gt.getInt("port_id");
          g.port = gt.getCompound("port");
 
@@ -285,6 +293,9 @@ public class GuildData extends SavedData {
       public String mark = "";
       /** Staff took the drawing away and the leader can't save a new one. */
       public boolean markBlocked;
+      /** Bought in the gem shop for the whole guild, and what its leader chose (see com.arcaneguilds.gem.GuildPerks). */
+      public final Set<String> perks = new LinkedHashSet<>();
+      public String welcome = "", music = "";
       public int portId;
       public CompoundTag port = new CompoundTag();
       /** Who was asked to join, and until when (in milliseconds). */

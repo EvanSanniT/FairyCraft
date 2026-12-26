@@ -92,6 +92,8 @@ public final class Festival {
         BlockPos gallery;
         long start;
         boolean set;
+        /** Who paid for it with gems, or "". */
+        String host = "";
 
         Party(String town, ServerLevel level, long now) {
             this.town = town;
@@ -124,6 +126,13 @@ public final class Festival {
                 + ", ogres " + current.pops.getOrDefault(p.getUUID(), 0) + "/" + POPS;
     }
 
+    /** A festival {@code host} bought: just as big, but it pays no Jewel, XP, Season Marks or keys. */
+    static boolean start(MinecraftServer server, String town, String host) {
+        if (!start(server, town)) return false;
+        current.host = host;
+        return true;
+    }
+
     static boolean start(MinecraftServer server, String town) {
         if (TownLife.busy() || TownLife.stand(server, town) == null) return false;
         cheer = null;
@@ -148,7 +157,7 @@ public final class Festival {
             f.set = true;
             build(f);
             var town = TownLife.data().towns.get(f.town);
-            TownLife.tell(server, "The " + town.festival() + " has begun in " + town.name() + ": free food, dancing and games.", ChatFormatting.YELLOW, true);
+            TownLife.tell(server, "The " + town.festival() + " has begun in " + town.name() + ": free food, dancing and games." + (f.host.isEmpty() ? "" : " " + f.host + " is treating everyone!"), ChatFormatting.YELLOW, true);
         }
         if (now - f.start > LENGTH) {
             end(server, true);
@@ -423,6 +432,11 @@ public final class Festival {
     }
 
     private static void prize(Party f, ServerPlayer p, String why) {
+        if (!f.host.isEmpty()) {
+            p.sendSystemMessage(Component.literal(why + "! This festival is a gift from " + f.host + ", so the games are just for fun.").withStyle(ChatFormatting.GOLD));
+            p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .7f, 1.3f);
+            return;
+        }
         int rating = Quests.rating(p);
         int jewel = (int) Math.round(WorldEvents.jewel(rating) * .4);
         long xp = Math.round(WorldEvents.xp(rating) * .4);
@@ -430,6 +444,7 @@ public final class Festival {
         Progression.addXp(p, xp);
         Seasons.add(p, SeasonRules.STORY_MARKS);
         p.sendSystemMessage(Component.literal(why + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
+        com.arcaneguilds.crate.Crates.weeklyKey(p, "festival", com.arcaneguilds.crate.CrateKind.HARVEST);
         p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .7f, 1.3f);
     }
 
@@ -465,6 +480,7 @@ public final class Festival {
         var f = current;
         if (f == null) return;
         current = null;
+        if (!f.host.isEmpty()) com.arcaneguilds.gem.Gems.festivalOver(server, over && f.set);
         f.things.forEach(Entity::discard);
         f.ogres.forEach(Entity::discard);
         for (var p : TownLife.peopleOf(f.town)) if (!p.job.isEmpty() || p.look().startsWith("festival")) p.discard();

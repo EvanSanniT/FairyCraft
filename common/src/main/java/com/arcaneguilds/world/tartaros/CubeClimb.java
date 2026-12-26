@@ -223,6 +223,15 @@ public final class CubeClimb {
         p.resetFallDistance();
     }
 
+    /** Takes a run's climb straight to its last fight (tests). */
+    public static void toTheKing(MinecraftServer server, int instance) {
+        CubeRuns.Run r = CubeRuns.run(instance);
+        ServerLevel level = server.getLevel(Tartaros.LEVEL);
+        if (r == null || level == null) return;
+        r.climb.stage = ClimbRules.STAGES.size() - 1;
+        r.climb.wait(Phase.RISING, level.getGameTime(), 0);
+    }
+
     /** From {@link GateBosses#defeated}: a demon of a run's climb fell. */
     static void defeated(GateDemon d) {
         CubeRuns.Run r = runFighting(d);

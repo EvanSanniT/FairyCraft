@@ -4,6 +4,9 @@ import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.progress.Progression;
 import com.arcaneguilds.world.tartaros.ClimbRules;
+import com.arcaneguilds.crate.CrateKind;
+import com.arcaneguilds.crate.Crates;
+import com.arcaneguilds.world.tartaros.CubeClimb;
 import com.arcaneguilds.world.tartaros.CubeGather;
 import com.arcaneguilds.world.tartaros.CubeRunRules;
 import com.arcaneguilds.world.tartaros.CubeRuns;
@@ -143,6 +146,43 @@ public class CubeRaidTests {
                 h.succeed();
             });
         });
+    }
+
+    /** The King's weekly crate fragments, and those for finishing the climb, go to the fallen too, and only once a week. */
+    @GameTest(template = "empty", batch = "cube_raid_5", timeoutTicks = 500)
+    public static void theKingsFragmentsGoToTheWholeParty(GameTestHelper h) {
+        clear(h);
+        var a = raider(h, .5);
+        var b = raider(h, 2.5);
+        int k = CubeRuns.start(a);
+        h.assertTrue(k >= 1 && CubeRuns.join(b, a), "a party of two");
+        for (var p : List.of(a, b)) {
+            p.hasChangedDimension();
+            p.getAbilities().invulnerable = true;
+        }
+        CubeClimb.toTheKing(a.server, k);
+        TestWait.until(h, 15, 100, () -> GateBosses.active(k, GateBossRules.KING) != null, () -> {
+            b.getAbilities().invulnerable = false;
+            b.kill();
+            GateBosses.active(k, GateBossRules.KING).kill();
+            fragments(h, a, "the member still standing");
+            h.assertTrue(GateSpoils.owed(b) == 1, "the fallen member is owed theirs");
+            var back = b.server.getPlayerList().respawn(b, false, Entity.RemovalReason.KILLED);
+            back.connection.player = back;               // the packet handler does this after a real respawn
+            TestWait.until(h, 15, 100, () -> GateSpoils.owed(back) == 0, () -> {
+                fragments(h, back, "the fallen member");
+                h.assertFalse(Crates.weekly(a, "underworld_king", CrateKind.LEGENDARY, 3)
+                        || Crates.weekly(back, "tartaros", CrateKind.COSMETIC, 6), "once a week");
+                a.getAbilities().invulnerable = false;
+                clear(h);
+                h.succeed();
+            });
+        });
+    }
+
+    private static void fragments(GameTestHelper h, ServerPlayer p, String who) {
+        h.assertTrue(Crates.fragments(p, CrateKind.LEGENDARY) == 3 && Crates.fragments(p, CrateKind.COSMETIC) == 6,
+                who + " gets 3 and 6 fragments: " + Crates.fragments(p, CrateKind.LEGENDARY) + ", " + Crates.fragments(p, CrateKind.COSMETIC));
     }
 
     @GameTest(template = "empty", batch = "cube_raid_3", timeoutTicks = 400)

@@ -48,6 +48,7 @@ public final class ExceedLooks {
         if (exceed == null) return false;
         ExceedLook before = of(p, exceed), after = before.wish(wish, d.prestige());
         if (after == null || after.equals(before)) return false;
+        after = after.showing(wish, java.util.Set.of("carla", "pantherlily", "lector").contains(exceed.slug()));
         if (!after.name().equals(before.name())) {
             if (!after.name().isEmpty() && saved(p).getBoolean(NO_NAME)) {
                 p.displayClientMessage(Component.literal("Staff turned off names for your Exceed."), false);

@@ -1,0 +1,16 @@
+{
+  "prizes": [
+    {"item": "jewel", "count": 3000, "chance": 22, "rarity": "common"},
+    {"item": "jewel", "count": 7500, "chance": 12, "rarity": "uncommon"},
+    {"item": "minecraft:emerald", "count": 6, "chance": 12, "rarity": "common"},
+    {"item": "minecraft:gold_ingot", "count": 8, "chance": 10, "rarity": "common"},
+    {"item": "arcaneguilds:lacrima_shard", "count": 4, "chance": 10, "rarity": "common"},
+    {"item": "fioreliving:magnolia_strawberry_cake", "count": 2, "chance": 10, "rarity": "common", "or_jewel": 5000},
+    {"item": "minecraft:experience_bottle", "count": 12, "chance": 8, "rarity": "common"},
+    {"item": "arcaneguilds:armour_cache_common", "chance": 6, "rarity": "common"},
+    {"item": "arcaneguilds:item_satchel_common", "chance": 4, "rarity": "common"},
+    {"item": "arcaneguilds:treasure_map", "chance": 3, "rarity": "uncommon"},
+    {"item": "arcaneguilds:crate_key_rare", "chance": 2.5, "rarity": "rare"},
+    {"item": "arcaneguilds:crate_key_cosmetic", "chance": 0.5, "rarity": "epic"}
+  ]
+}

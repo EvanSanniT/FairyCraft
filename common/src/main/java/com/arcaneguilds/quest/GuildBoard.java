@@ -181,6 +181,7 @@ public final class GuildBoard {
         var friends = friends(p, rating);
         boolean dark = Dark.member(p);
         var told = new java.util.HashSet<String>();                             // the same story isn't up twice, not even in two strengths
+        var free = new java.util.ArrayList<Quest>();
         for (var c : catalog.ordered()) {
             if (!onBoard(c) || !Quests.chapterOpen(log, catalog, c)) continue;
             for (var q : catalog.quests(c, log)) {
@@ -193,6 +194,7 @@ public final class GuildBoard {
                 boolean done = Quests.isDone(log, catalog, q);
                 if (done ? !c.repeats() : !active && !Quests.available(log, catalog, q)) continue;
                 if (job >= 0 && !told.add(q.title()) && !active) continue;
+                if (!done && !active && QuestGen.sRank(q.id()) < 0) free.add(q);
                 int state = done ? DONE : !active ? FREE : ready(p, c, q, log.getCompound("active").getIntArray(q.id())) ? READY : TAKEN;
                 var n = pinned(catalog, log, c, q, giver, state);
                 if (active && !c.repeats()) {
@@ -206,6 +208,13 @@ public final class GuildBoard {
                 notes.add(n);
             }
         }
+        var few = Quests.few(free, rating, papers(rating));
+        for (var q : free) if (!few.contains(q) && !QuestGen.rare(q.id())) notes.removeIf(n -> ((CompoundTag) n).getString("key").equals("quest|" + q.id()));
+    }
+
+    /** How many papers a mage finds on the board that nobody took yet: few at first, more as they grow. */
+    static int papers(int rating) {
+        return rating < 10 ? 5 : rating < 30 ? 8 : rating < 60 ? 12 : 16;
     }
 
     /** S-rank quests of another tier that somebody in the party nearby is on, so a mixed party can take the same one. */
@@ -348,21 +357,28 @@ public final class GuildBoard {
             } else Quests.track(p, id);
             return false;
         }
+        take(p, q);
+        return false;
+    }
+
+    /** Takes a request, wherever it was picked. The board or the Quest Book: it leads out to where it happens. */
+    static void take(ServerPlayer p, Quest q) {
+        String id = q.id();
+        var catalog = QuestCatalog.active();
         var giver = catalog.npcs().get(q.giver());
-        if (giver != null && giver.hidden() || CouncilMissions.tier(id) >= 0 || !Quests.available(log, catalog, q)) return false;
+        if (giver != null && giver.hidden() || CouncilMissions.tier(id) >= 0 || !Quests.available(Quests.log(p), catalog, q)) return;
         if (DarkJobs.tier(id) >= 0) {
             var no = Dark.refusal(p, id);
             if (no != null) {
                 p.displayClientMessage(Component.literal(no).withStyle(ChatFormatting.RED), true);
-                return false;
+                return;
             }
         }
         if (!QuestGen.allowed(id, Quests.rating(p))) {
             p.displayClientMessage(Component.literal("Only S-Class mages can take this quest."), true);
-            return false;
+            return;
         }
         if (Quests.start(p, q)) Quests.track(p, id);
-        return false;
     }
 
     // ---- a guild's own board ----

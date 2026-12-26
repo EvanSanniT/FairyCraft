@@ -15,13 +15,14 @@ New here? This page takes you from download to your first guild. In the game, `/
 2. **Learn to cast.** Click **Go to the Training Grounds** in chat, or type `/warp training`. Your first quest, First Spells, starts there and tells you what to press, one step at a time: pick a spell, cast it, then hit the glowing practice target. On a server without the Training Grounds it starts by itself, right where you stand.
 3. **Finish the tutorial.** The Training Grounds have a stop for each lesson. If the server has a Guild Trainer, go back to them after each lesson. If not, the next lesson starts by itself. One of them sends three training foes at you, and the next has you put on armour. Finishing the last lesson pays **50,000 Jewels**.
 4. **Open your mage menu (K).** The **Quests** tab is your Quest Book. **Techniques** shows your moves, **Armour** has a free Guild Uniform, and **Guide** is your Guidebook, with your next steps on its first page.
-5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, everyone with a **!**, and six gates that lead to story battles. A gold diamond on your screen shows the way. When a quest leads far away, `/drive` takes you there for free.
+5. **Take a quest.** The city has no quests in it. `/warp quests` takes you to the Quest Village, just outside the West Gate: the request board, people with a **!**, and six gates that lead to story battles. Or open the menu (K), Quests tab, and click a gold quest: it leads you to the person who starts it, who lives where that story happened. A gold diamond on your screen shows the way, and `/drive` (or **Take me there** in the Quest Book) takes you there for free from anywhere. A quest never happens where you take it.
 6. **Stuck?** Type `/guide` and click a topic, or `/quests` to see your current task.
 
 ## Where you can build
 
 - **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything. Its outer provinces and marches reach 4,500 blocks from the city, from the snows of Hakobe in the north to the Desierto desert in the east, with landmarks to find and monsters to fight.
 - **The wilds** start where Fiore ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
+- **Day and night:** days are long and nights are short, 5 to 1: about 16 and a half minutes of day, then a little over 3 minutes of night. You can still sleep through the night.
 - **Things to find** in the wilds and the outer provinces: ruins with a chest for every player, dungeons with a vault, treasure maps, and lords of the wild. When chat says a lord has been seen, everyone who helps to beat it is paid.
 - **Towns:** when chat says a town has a festival or is under attack, click "Go there" or type `/town`. Festivals have free food and two games that pay. Everyone who helps to defend a town is paid.
 
@@ -39,6 +40,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 | **V** | Transforms, if your magic can; again to stop |
 | **X** | Draws your next Arsenal item, or puts it away |
 | **H** | Movement form (from Prestige II), or your Exceed |
+| **B** | Your Exceed rushes: two seconds at full speed, every 5 seconds |
 | Not set | Unison Raid with a partner, and the spell wheel |
 
 ## Your first guild
@@ -55,8 +57,8 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 - **Your name:** quests, saving towns and beating outlaws raise your reputation and your guild's. See both on the Character page (K, then Reputation), on every quest board, or with `/reputation`.
 - **The Magic Council:** with a clean record and level 20 you can join it at the clerk in its hall, a street southeast of the plaza. `/council` shows your missions: cases to solve, prisoners to escort, dark guilds to walk into in disguise. Trust makes you a Rune Knight, a Captain and a Council Member. A crime gets you thrown out.
 - **Dark guilds:** a Guild Master can turn the guild with `/guild dark`. The quest board then has dark jobs: crack safes, smuggle cargo past patrols, free friends. Do them unseen, or the bounty is big. The Black Market Broker sells forged papers and stolen goods (`/guild market`). One hard last job leads back to the law.
-- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 5,000 J for a blow to 400,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
-- **Rune Knights** hunt the wanted out in the wild, never in the city, in quests or in duels. Only your party and your guild can help. Lose to them and you pay 75% of the bounty; pay it all yourself in the city; or have a player bring you down for it. If you can't pay, you owe it.
+- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 4,000 J for a blow to 320,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
+- **Rune Knights** hunt the wanted out in the wild, never in the city, in quests or in duels. Only your party and your guild can help. Lose to them and you pay a quarter of the bounty as a fine, but it stays on you. It goes when another player brings you down and collects all of it, or when you pay it yourself in the city. If you can't pay, you owe it.
 - **The Guild Master** has the title in chat and over their head, their own coat, crown and aura, and 5% more spell damage for themselves and guildmates close by. `/guild master <player>` passes it on.
 
 ## Earning Jewels
@@ -75,6 +77,40 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 **Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 9,000 to 140,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
 
 People with a **!** over their head have quests.
+
+## Crates and keys
+
+Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key.
+
+- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and Tartaros give some too. Hold 12 of one kind and right-click to make a key.
+- **Voting:** `/vote` lists the sites. Each vote gives a Vote Key, and voting 7 or 14 days in a row gives fragments too.
+- **Keys** only work for whoever earned them. Fragments can be traded or sold in `/ah`.
+- **The Cosmetic Trunk** never gives you a look you already own.
+- `/crate` shows what you have and how to earn more. `/crate claim` collects prizes that didn't fit in your bags.
+- Sneak to skip the opening. The prize is already yours.
+
+## Pets
+
+Eight small companions that follow you. They only look nice: they don't fight, carry things or get hurt.
+
+- **Call one** on the My Look page (Pets) or with `/pet`. One can be out at a time.
+- **Name it** with Rename on that page or `/pet name <name>`.
+- **Its trick:** sneak twice quickly while looking at a pet, yours or somebody else's.
+- When you stand still it settles down with an animation of its own.
+- It hides from everyone during a duel and in PvP zones, and comes back three seconds after.
+- To see only your own pet, press **Others: shown** on the Pets page.
+
+## Gems and homes
+
+Gems are bought on the server's web store and spent in `/shop`. Your balance shows above the box with your name and health. Gems can't be traded or turned back into money, and nothing you buy with them helps in fights with players. `/gems history` lists everything you bought.
+
+- **Town festival:** 15 minutes in one of Fiore's towns, for everyone. Its games pay no prizes.
+- **Pets:** each of the eight.
+- **Extra homes:** up to 3, on top of the 2 to 5 your mage rank gives.
+- **For your guild:** a welcome message and music on its land. The leader sets them with `/guildhall`.
+- **Wayfarer's Lacrima:** carry it to see in the dark, get hungry more slowly, fall softer, hold your breath longer, get Mana back 25% faster, and heal 50% faster between fights. It goes dark in duels, PvP zones and for 15 seconds after a fight with a player. If you lose it, `/shop` gives it back for free.
+
+**Homes are free:** `/sethome <name>` on land you may build on, then `/home <name>` and stand still for 3 seconds. Not during a fight.
 
 ## What to do at each rank
 

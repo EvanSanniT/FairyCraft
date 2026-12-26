@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * An old treasure map. Using it marks a spot some hundreds of blocks away; held in the hand it tells the way, a golden light
- * stands over the spot, and using it there brings up what was buried, sometimes with whoever buried it. Nothing is dug and no
+ * stands over the spot, and what was buried comes up by itself for whoever walks there with it, sometimes with whoever buried it. Nothing is dug and no
  * block changes, so it works in Fiore too. Never in the city: a spot is always well outside it.
  */
 public final class TreasureMap extends Item {
@@ -84,7 +84,7 @@ public final class TreasureMap extends Item {
             if (one != map && !p.getInventory().add(one)) p.drop(one, false);
             level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, .8f);
             p.sendSystemMessage(Component.literal("The map shows a spot " + (int) Math.sqrt(p.blockPosition().atY(0).distSqr(spot)) + " blocks to the "
-                    + way(spot.getX() - p.getX(), spot.getZ() - p.getZ()) + ". Hold it to find the way.").withStyle(ChatFormatting.GOLD));
+                    + way(spot.getX() - p.getX(), spot.getZ() - p.getZ()) + ". Hold it to find the way. No digging: walk into the golden light and it comes up by itself.").withStyle(ChatFormatting.GOLD));
             return InteractionResultHolder.consume(map);
         }
         if (Math.hypot(spot.getX() + .5 - p.getX(), spot.getZ() + .5 - p.getZ()) > REACH) {
@@ -98,9 +98,15 @@ public final class TreasureMap extends Item {
 
     @Override
     public void inventoryTick(ItemStack map, Level level, Entity holder, int slot, boolean selected) {
-        if (!(holder instanceof ServerPlayer p) || !(selected || p.getOffhandItem() == map) || p.tickCount % 20 != 0 || level.dimension() != Level.OVERWORLD) return;
+        if (!(holder instanceof ServerPlayer p) || p.tickCount % 20 != 0 || level.dimension() != Level.OVERWORLD) return;
         var spot = spot(map);
         if (spot == null) return;
+        if (!p.isSpectator() && p.isAlive() && p.onGround() && Math.hypot(spot.getX() + .5 - p.getX(), spot.getZ() + .5 - p.getZ()) <= REACH) {       // nobody can dig in Fiore, so nobody has to
+            dig(p, p.serverLevel().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot));
+            map.shrink(1);
+            return;
+        }
+        if (!selected && p.getOffhandItem() != map) return;
         tell(p, spot);
         double far = Math.hypot(spot.getX() - p.getX(), spot.getZ() - p.getZ());
         if (far > 90 || !level.hasChunkAt(spot)) return;
@@ -110,7 +116,7 @@ public final class TreasureMap extends Item {
 
     private static void tell(ServerPlayer p, BlockPos spot) {
         int far = (int) Math.hypot(spot.getX() + .5 - p.getX(), spot.getZ() + .5 - p.getZ());
-        p.displayClientMessage(Component.literal(far <= REACH ? "The treasure is here. Use the map to dig it up." : "Treasure: " + far + " blocks to the "
+        p.displayClientMessage(Component.literal(far <= REACH ? "The treasure is here!" : "Treasure: " + far + " blocks to the "
                 + way(spot.getX() - p.getX(), spot.getZ() - p.getZ())).withStyle(ChatFormatting.GOLD), true);
     }
 
@@ -137,6 +143,7 @@ public final class TreasureMap extends Item {
         level.playSound(null, at, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1, .7f);
         level.playSound(null, at, SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 1, .9f);
         FindChests.give(p, at, FindChests.TREASURE, 3500 + 100 * level.getRandom().nextInt(36));
+        com.arcaneguilds.crate.Crates.reward(p, com.arcaneguilds.crate.CrateKind.RARE, 1);
         if (level.getRandom().nextInt(3) > 0 || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
         p.sendSystemMessage(Component.literal("Someone was watching this spot!").withStyle(ChatFormatting.RED));
         for (int i = 0; i < 3; i++) {

@@ -87,6 +87,7 @@ class GuidebookTest {
         code.put("land_step", number(LandRules.STEP_PRICE));
         code.put("tartaros_prestige", com.arcaneguilds.magic.progress.MageRank.prestigeRoman(TartarosRules.MIN_PRESTIGE));
         code.put("auction_listings", "" + AuctionRules.MAX_LISTINGS);
+        code.put("crate_fragments", "" + com.arcaneguilds.crate.CrateRules.FRAGMENTS);
         code.put("auction_top", "" + AuctionRules.TOP_LISTINGS);
         code.put("auction_hours", "" + AuctionRules.DURATION / AuctionRules.HOUR);
         code.put("request_days", "" + PlayerRequests.DAYS);
@@ -108,14 +109,12 @@ class GuidebookTest {
         code.put("crime_hired", number(LawRules.HIRED));
         code.put("new_level", "" + LawRules.NEW_LEVEL);
         code.put("knight_fine", "" + Math.round(LawRules.KNIGHT_FINE * 100));
-        code.put("hunter_share", "" + Math.round(LawRules.HUNTER_SHARE * 100));
         code.put("crime_dark", number(LawRules.Crime.DARK_JOB.price));
         code.put("dark_serious", "" + com.arcaneguilds.law.DarkRules.from(1));
         code.put("dark_grand", "" + com.arcaneguilds.law.DarkRules.from(2));
         code.put("dark_misled", "" + com.arcaneguilds.law.DarkRules.MISLED / 1200);
         code.put("war_grace", "" + com.arcaneguilds.guild.WarRules.GRACE / 60_000);
         code.put("crime_officer", number(LawRules.Crime.OFFICER.price));
-        code.put("officer_share", "" + Math.round(com.arcaneguilds.law.CouncilRules.OFFICER_SHARE * 100));
         code.put("master_boost", "" + Math.round((LawRules.MASTER_BOOST - 1) * 100));
         code.put("master_reach", "" + (int) LawRules.MASTER_REACH);
         code.putAll(WorldGuideTest.facts());

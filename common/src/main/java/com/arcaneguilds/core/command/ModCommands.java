@@ -604,7 +604,8 @@ public final class ModCommands {
                                 c.getSource().sendSuccess(() -> Component.literal(
                                         target.getGameProfile().getName() + " · "
                                                 + com.arcaneguilds.magic.progress.Stats.describe(stat, pts,
-                                                        PlayerStore.INSTANCE.magic(target).prestige())), true);
+                                                        PlayerStore.INSTANCE.magic(target).prestige(),
+                                                        PlayerStore.INSTANCE.magic(target).schoolId())), true);
                                 return 1;
                             }))))))
       );

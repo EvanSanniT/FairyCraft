@@ -69,7 +69,11 @@ public final class ReleasePlaytest {
         if (level == auditedLevel) changedBlocks.add(pos.asLong());
     }
 
-    private enum Kind { MOVE, POWER_UP, TRAVEL, ITEM }
+    /**
+     * {@code BUSY}: the spell again while something else keeps hitting the dummies hard, as in a real fight (a gun, a
+     * spirit, a friend). {@code COPY}: a Memory Make mage takes the spell and throws it back with Memory Copy.
+     */
+    private enum Kind { MOVE, BUSY, COPY, POWER_UP, TRAVEL, ITEM }
 
     private record Task(Kind kind, String school, String id, MoveDef move) {}
 
@@ -85,7 +89,7 @@ public final class ReleasePlaytest {
         boolean formSeen, powerSeen, thrown;
         Vec3 casterPos;
         double moved;
-        float healStart, healed;
+        float healStart, healed, struck;
         boolean hit;
         final Set<String> effects = new TreeSet<>();
         final Set<Long> blockWrites = new HashSet<>();
@@ -203,6 +207,9 @@ public final class ReleasePlaytest {
         // -PplaytestOnly=<regex> runs only the matching ids, to look at a few again.
         String only = System.getProperty("fairycraft.playtestOnly", "");
         for (MoveDef m : moves) tasks.add(new Task(Kind.MOVE, m.school(), m.id(), m));
+        for (MoveDef m : moves) if (shouldHit(m)) tasks.add(new Task(Kind.BUSY, m.school(), m.id(), m));
+        for (MoveDef m : moves)
+            if (SpellPlaytest.copyable(m)) tasks.add(new Task(Kind.COPY, "arcaneguilds:memory_make", m.id(), m));
         catalog.powerUps().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
             var school = catalog.enabled().keySet().stream().filter(s -> e.getValue().matches(s)).sorted().findFirst();
             school.ifPresent(s -> tasks.add(new Task(Kind.POWER_UP, s, e.getKey(), null)));
@@ -214,6 +221,11 @@ public final class ReleasePlaytest {
                 .forEach(k -> tasks.add(new Task(Kind.ITEM, "arcaneguilds:fire", k.toString(), null)));
         if (!only.isEmpty()) tasks.removeIf(t -> !t.id().matches(only));
         return tasks;
+    }
+
+    private static boolean shouldHit(MoveDef m) {
+        return m.damage() > 0 && !m.shape().defensive() && !FormSlots.isHeldForm(m)
+                && !m.behavior().flag("iced_shell", false);
     }
 
     private static void forceLane(ServerLevel level, BlockPos origin, boolean forced) {
@@ -255,6 +267,7 @@ public final class ReleasePlaytest {
         lane.effects.clear();
         lane.hit = false;
         lane.healed = 0;
+        lane.struck = 0;
         lane.thrown = false;
         lane.formSeen = false;
         lane.powerSeen = false;
@@ -304,7 +317,7 @@ public final class ReleasePlaytest {
             }
             lane.mage.setHealth(lane.mage.getMaxHealth() * 0.5f);
         }
-        int lead = move == null ? 5 : SpellPlaytest.prepare(lane.mage, move);
+        int lead = move == null || task.kind() == Kind.COPY ? 5 : SpellPlaytest.prepare(lane.mage, move);
         lane.start = now;
         lane.castAt = now + lead;
         lane.releaseAt = move != null && move.charge() ? lane.castAt + IceGuard.CHARGE_TICKS + 1 : -1;
@@ -327,6 +340,8 @@ public final class ReleasePlaytest {
             p.lookAt(EntityAnchorArgument.Anchor.EYES, aim(lane).getBoundingBox().getCenter());
             switch (task.kind()) {
                 case MOVE -> SpellPlaytest.cast(p, task.move());
+                case BUSY -> SpellPlaytest.cast(p, task.move());
+                case COPY -> SpellPlaytest.copy(p, task.move());
                 case POWER_UP -> {
                     SpellPlaytest.readyFor(p, task.id());
                     PowerUps.unlock(p, task.id());
@@ -357,6 +372,15 @@ public final class ReleasePlaytest {
             if (task.kind() == Kind.MOVE && task.move().form() != null && !task.move().form().isEmpty()
                     && Casting.inForm(p, task.move().id())) lane.formSeen = true;
             if (task.kind() == Kind.MOVE) observe(lane, p, task.move(), now);
+            if (task.kind() == Kind.BUSY || task.kind() == Kind.COPY) for (var dummy : List.of(lane.target, lane.near)) {
+                lane.struck += Math.max(0, dummy.getMaxHealth() - dummy.getHealth());
+                dummy.setHealth(dummy.getMaxHealth());
+                if (task.kind() == Kind.BUSY && (now - lane.castAt) % 4 == 0) {
+                    dummy.invulnerableTime = 0;
+                    dummy.hurt(level.damageSources().magic(), 1000);
+                    dummy.setHealth(dummy.getMaxHealth());
+                }
+            }
             float hp = (lane.target.isAlive() ? lane.target.getHealth() : 0) + (lane.near.isAlive() ? lane.near.getHealth() : 0);
             lane.targetMin = Math.min(lane.targetMin, hp);
             lane.casterMin = Math.min(lane.casterMin, p.getHealth());
@@ -421,14 +445,18 @@ public final class ReleasePlaytest {
             long ready = d.readyAt(m);
             cooldown = ready > lane.readyBefore ? (ready - lane.castAt) / 20.0 : 0;
             castOk = ready > lane.readyBefore;
-            boolean shouldHit = m.damage() > 0 && !m.shape().defensive() && !FormSlots.isHeldForm(m)
-                    && !m.behavior().flag("iced_shell", false);
             if (!castOk) {
                 result = "FAIL";
                 note.append("did not cast (no mana spent, no cooldown); ");
-            } else if (shouldHit && dealt <= 0 && changed == 0) {
+            } else if (shouldHit(m) && dealt <= 0 && changed == 0) {
                 result = "WARN";
                 note.append("cast but dealt no damage; ");
+            }
+        } else if (task.kind() == Kind.BUSY || task.kind() == Kind.COPY) {
+            dealt = lane.struck;
+            if (shouldHit(task.move()) && dealt <= 0) {
+                result = "WARN";
+                note.append(task.kind() == Kind.BUSY ? "swallowed by the other hits; " : "the copy dealt no damage; ");
             }
         } else if (task.kind() == Kind.POWER_UP) {
             if (!MagicKits.active().powerUps().get(task.id()).locked().isEmpty()) {

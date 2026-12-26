@@ -101,6 +101,16 @@ public final class SpellPlaytest {
         Casting.castPoolForTest(mage, move);
     }
 
+    /** True when Memory Copy can hold {@code move}. */
+    public static boolean copyable(MoveDef move) {
+        return Casting.copies(move);
+    }
+
+    /** Has the Memory Make mage take {@code move} as if a foe had just hit them with it, then throw it back. */
+    public static void copy(ServerPlayer mage, MoveDef move) {
+        Casting.copyForTest(mage, move);
+    }
+
     private static ArsenalEntry weaponArtOwner(KitCatalog catalog, MoveDef move) {
         var own = catalog.schools().get(move.school());
         if (own != null) {

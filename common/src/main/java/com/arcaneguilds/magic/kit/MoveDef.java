@@ -137,6 +137,13 @@ public record MoveDef(
         damageType = damageType == null || damageType.isBlank() ? "magic" : Elements.normalize(damageType);
     }
 
+    /** The same spell reaching {@code blocks}. */
+    public MoveDef withRange(double blocks) {
+        return blocks == range ? this : new MoveDef(id, school, slot, role, shape, charge, windupTicks, cost, cooldownTicks,
+                damage, blocks, radius, maxTargets, requiresItems, inventoryFocus, form, title, behavior, fx, element,
+                damageType, signature);
+    }
+
     public boolean needsItem() {
         return !requiresItems.isEmpty();
     }

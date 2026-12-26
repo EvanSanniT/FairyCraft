@@ -9,6 +9,8 @@ import com.arcaneguilds.magic.kit.SchoolDef;
 import com.arcaneguilds.magic.kit.WeaponTuning;
 import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.StatPower;
+import com.arcaneguilds.magic.progress.StatWeights;
 import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.progress.StatsConfig;
 
@@ -35,12 +37,16 @@ import java.util.List;
  * @param everyStat  true from the prestige where every stat fights ({@link Stats#everyStatFights})
  * @param strength   Strength multiplier, for the punches of a transformation
  * @param level      its mage level
+ * @param extra      what its Speed, Defense and Health do for spells ({@link StatPower})
  * @param draws      souls, full forms or Celestial keys it can bring ({@link Allies})
  */
 public record Fighter(String school, double health, double mana, double regen, double damage, double taken,
                       double speed, double windup, double strike, int strikeTicks, double strikeReach, int strikeCost,
                       boolean shot, LostDef lost, PowerUp power, Skill skill, boolean everyStat, double strength,
-                      List<Allies.Draw> draws, int level, int prestige, MoveDef dodge) {
+                      List<Allies.Draw> draws, int level, int prestige, MoveDef dodge, Extra extra) {
+
+    /** What Speed, Defense and Health do for its spells: faster waits, longer shields, stronger heals. */
+    public record Extra(double haste, double shield, double heal) {}
 
     /** A power-up as the duel sees it; {@code drain} is Mana a tick, and recovery stops while it is on. */
     public record PowerUp(double damage, double speed, double defensePierce, double start, double drain) {}
@@ -87,13 +93,21 @@ public record Fighter(String school, double health, double mana, double regen, d
 
     public static Fighter of(SchoolDef school, Setup s, StatsConfig stats, PowerConfig power, WeaponTuning weapons,
                              Iterable<PowerUpDef> powerUps) {
+        return of(school, school.statWeights(), s, stats, power, weapons, powerUps);
+    }
+
+    /** @param usual how this magic's points are placed for a normal player; {@code school} can carry a build of its own */
+    static Fighter of(SchoolDef school, StatWeights usual, Setup s, StatsConfig stats, PowerConfig power,
+                      WeaponTuning weapons, Iterable<PowerUpDef> powerUps) {
         MagicRole role = school.role();
         // From the given school, not the active catalog, so a test can duel changed schools.
         var points = Stats.allocateAuto(s.level(), school.statWeights(), stats);
         Stats.roleBase(role).forEach((stat, n) -> points.merge(stat, n, Integer::sum));
         double dial = FairFights.pvpDealt(school.id(), Stats.everyStatFights(s.prestige(), stats), s.level());
         double origin = s.prestige() >= 1 ? SECOND_ORIGIN : 1;
-        double damage = Stats.spellMultiplier(points::get, 0, s.prestige(), stats)
+        double even = StatPower.even(school.id(), usual, role, s.level(), s.prestige(), stats);
+        double haste = StatPower.haste(points.get(Stat.SPEED), school.id());
+        double damage = StatPower.spell(points::get, 0, school.id(), stats) * even
                 * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1) * MageRank.prestigeDamage(s.prestige()) * dial;
         double taken = (1 - Stats.defenseReduction(points.get(Stat.DEFENSE) + s.armour(), stats))
                 * (role == MagicRole.TANK ? MagicRole.TANK_TAKEN : 1)
@@ -109,7 +123,7 @@ public record Fighter(String school, double health, double mana, double regen, d
         if (s.strikes()) {
             double strength = Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial;
             // Prestige and the attacker edge only count for spells, not for gun shots.
-            double shotPower = Stats.spellMultiplier(points::get, 0, s.prestige(), stats) * dial;
+            double shotPower = StatPower.spell(points::get, 0, school.id(), stats) * even * dial;
             strike = (FIST + power.fistBonusVsPlayers()) * strength;
             // The strongest common weapon this magic can draw, if it uses weapons at all.
             for (var entry : school.arsenal()) {
@@ -140,22 +154,23 @@ public record Fighter(String school, double health, double mana, double regen, d
         return new Fighter(school.id(),
                 Stats.maxHealth(points::get, s.prestige(), power, stats),
                 Stats.maxMana(true, points.get(Stat.ETHERNANO), power, stats) * origin,
-                regen, damage, taken, speed, 1 - Stats.windupReduction(points.get(Stat.FOCUS), stats),
+                regen, damage, taken, speed, (1 - Stats.windupReduction(points.get(Stat.FOCUS), stats)) / haste,
                 strike, ticks, reach, cost, shot,
                 s.eating() && school.lost() != null && school.lost().slayer() ? school.lost() : null,
                 up, s.skill(), Stats.everyStatFights(s.prestige(), stats),
-                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of(), s.level(), s.prestige(), null);
+                Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial, List.of(), s.level(), s.prestige(), null,
+                new Extra(haste, StatPower.shield(points.get(Stat.DEFENSE)), StatPower.heal(points.get(Stat.HEALTH))));
     }
 
     Fighter withDraws(List<Allies.Draw> all) {
         return new Fighter(school, health, mana, regen, damage, taken, speed, windup, strike, strikeTicks, strikeReach,
-                strikeCost, shot, lost, power, skill, everyStat, strength, all, level, prestige, dodge);
+                strikeCost, shot, lost, power, skill, everyStat, strength, all, level, prestige, dodge, extra);
     }
 
     /** {@code spell} is what the dodge key casts, on top of the four spells in the loadout; null for none. */
     Fighter withDodge(MoveDef spell) {
         return new Fighter(school, health, mana, regen, damage, taken, speed, windup, strike, strikeTicks, strikeReach,
-                strikeCost, shot, lost, power, skill, everyStat, strength, draws, level, prestige, spell);
+                strikeCost, shot, lost, power, skill, everyStat, strength, draws, level, prestige, spell, extra);
     }
 
     /** The last hit of a combo is stronger; this spreads it over the whole combo. */

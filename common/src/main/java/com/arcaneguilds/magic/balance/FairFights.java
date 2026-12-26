@@ -55,6 +55,8 @@ public final class FairFights {
             double spiritPairRest,
             Map<String, Double> pvpDialsPrestige,
             Map<String, Map<String, Double>> edgeFade,
+            Map<String, Map<String, Double>> earlyEdgeFade,
+            Map<String, Map<String, Double>> originEdges,
             Map<String, Map<String, Double>> showEdges,
             Map<String, Double> highLevelDials,
             Map<String, Double> highLevelDialsPrestige,
@@ -82,6 +84,8 @@ public final class FairFights {
                 1,
                 1,
                 1,
+                Map.of(),
+                Map.of(),
                 Map.of(),
                 Map.of(),
                 Map.of(),
@@ -128,6 +132,8 @@ public final class FairFights {
                     ff.has("spirit_pair_rest") ? Math.clamp(ff.get("spirit_pair_rest").getAsDouble(), 1, 3) : d.spiritPairRest,
                     numbers(ff, "pvp_dials_prestige", MIN_DIAL, MAX_DIAL),
                     edges(ff, "slayer_edge_fade", 0, 1),
+                    edges(ff, "slayer_edge_fade_early", 0, 1),
+                    edges(ff, "slayer_edges_origin", 1, MAX_EDGE),
                     edges(ff, "show_edges", 1, MAX_EDGE),
                     numbers(ff, "pvp_dials_high_level", MIN_DIAL, MAX_DIAL),
                     numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL),
@@ -256,14 +262,15 @@ public final class FairFights {
      * @param everyStat both mages are at the prestige where every stat fights ({@code Stats.everyStatFights}), so
      *                  {@code slayer_edges_prestige} counts, for the pairs it lists, in place of {@code slayer_edges}
      * @param level     the lower of the two levels: with {@code everyStat} the edge of the pairs in
-     *                  {@code slayer_edge_fade} shrinks by that share on the way to Level 100
+     *                  {@code slayer_edge_fade} shrinks by that share on the way to Level 100, before that the edge of
+     *                  the pairs in {@code slayer_edge_fade_early}
      */
     public static double slayerEdge(String attacker, String victim, boolean everyStat, int level) {
         if (dialsOff || attacker == null || victim == null) return 1;
         double edge = edge(attacker, victim, everyStat) / edge(victim, attacker, everyStat);
-        if (!everyStat || edge == 1) return edge;
+        if (edge == 1) return edge;
         // Strong mages fight for longer and Dragon Force never runs dry, so for some pairs the same edge decides far more.
-        double fade = Math.max(fade(attacker, victim), fade(victim, attacker));
+        double fade = Math.max(fade(attacker, victim, everyStat), fade(victim, attacker, everyStat));
         return Math.pow(edge, 1 - fade * Math.clamp((level - 1) / 99.0, 0, 1));
     }
 
@@ -312,8 +319,19 @@ public final class FairFights {
         return dialsOff || out < 2 ? 1 : active.spiritPairRest();
     }
 
-    private static double fade(String slayer, String prey) {
-        return active.edgeFade().getOrDefault(slayer, Map.of()).getOrDefault(prey, 0.0);
+    /**
+     * The same for two mages whose lower prestige is {@code prestige}. From Prestige I Second Origin gives a prey the
+     * Mana to answer with, so {@code slayer_edges_origin} is what some Slayers have on top until every stat fights.
+     */
+    public static double slayerEdge(String attacker, String victim, boolean everyStat, int level, int prestige) {
+        double edge = slayerEdge(attacker, victim, everyStat, level);
+        if (dialsOff || everyStat || prestige < 1 || attacker == null || victim == null) return edge;
+        return edge * active.originEdges().getOrDefault(attacker, Map.of()).getOrDefault(victim, 1.0)
+                / active.originEdges().getOrDefault(victim, Map.of()).getOrDefault(attacker, 1.0);
+    }
+
+    private static double fade(String slayer, String prey, boolean everyStat) {
+        return (everyStat ? active.edgeFade() : active.earlyEdgeFade()).getOrDefault(slayer, Map.of()).getOrDefault(prey, 0.0);
     }
 
     private static double edge(String slayer, String prey, boolean everyStat) {
@@ -519,13 +537,45 @@ public final class FairFights {
 
     /** The spell's wait for a mage this far: its category's {@code cooldown_growth} share shorter at full progress. */
     public static int grownCooldown(MoveDef m, int scaledTicks, int prestige, int level) {
+        return grownCooldown(m, scaledTicks, prestige, level, 1);
+    }
+
+    /** The same, divided by the mage's Speed ({@code haste}, StatPower.haste) for the spells whose waits grow. */
+    public static int grownCooldown(MoveDef m, int scaledTicks, int prestige, int level, double haste) {
         int floored = applyCooldownFloor(m, scaledTicks);
         double cut = cooldownCut(m, prestige, level);
+        if (haste > 1 && growsShorter(m)) cut = 1 - (1 - cut) / haste;
         if (cut <= 0) return floored;
         int least = Math.min(floored, 10);
         int ht = isCooldownExempt(m) ? 0 : holdTicks(m);
         if (ht > 0) least = Math.max(least, Math.min(floored, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN)));
         return Math.max(least, (int) Math.round(floored * (1 - cut)));
+    }
+
+    private static boolean growsShorter(MoveDef m) {
+        return m != null && !m.behavior().flag("fixed_cooldown", false)
+                && active.cooldownGrowth().getOrDefault(category(m), 0.0) > 0;
+    }
+
+    /** How much further attacks reach in the end; they get there along the same curve as the waits. */
+    public static final double RANGE_GROWTH = .25;
+
+    /**
+     * How many times further {@code m} reaches for a mage this far (Evan, Dec 26). Attacks only: holds, dodges, shields
+     * and the size of an area stay as they are.
+     */
+    public static double rangeGrowth(MoveDef m, int prestige, int level) {
+        if (m == null || m.range() <= 0 || m.damage() <= 0) return 1;
+        return switch (category(m)) {
+            case "poke", "single_target", "area", "finisher" -> 1 + RANGE_GROWTH * cooldownProgress(prestige, level);
+            default -> 1;
+        };
+    }
+
+    /** {@code m} as this mage casts it: the same spell, reaching further. */
+    public static MoveDef grown(MoveDef m, int prestige, int level) {
+        double more = rangeGrowth(m, prestige, level);
+        return more <= 1 ? m : m.withRange(m.range() * more);
     }
 
     public static double cooldownCut(MoveDef m, int prestige, int level) {

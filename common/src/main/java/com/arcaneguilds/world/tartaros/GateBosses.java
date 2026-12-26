@@ -210,8 +210,8 @@ public final class GateBosses {
         RESPAWN[slot] = level.getGameTime() + GateBossRules.RESPAWN_TICKS;
         ACTIVE[slot] = null;
         List<ServerPlayer> paid = new ArrayList<>();
-        var drop = GateSpoils.roll(kind, level.random);           // one roll: everyone gets the same
         var run = CubeClimb.runFighting(d);
+        var drop = GateSpoils.roll(kind, run != null, level.random);   // one roll: everyone gets the same
         if (run != null) {                                        // a run pays its whole party, wherever they are just now
             for (UUID id : run.members) {
                 if (run.left.contains(id)) continue;

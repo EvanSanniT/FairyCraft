@@ -27,7 +27,7 @@ class DarkRulesTest {
     @Test
     void papersAreCheaperThanTheFineButNotForNothing() {
         for (long bounty : new long[]{100_000, 400_000, 2_000_000}) {
-            assertTrue(DarkRules.papersPrice(bounty) < LawRules.fine(DarkRules.papersOff(bounty)));
+            assertTrue(DarkRules.papersPrice(bounty) < DarkRules.papersOff(bounty));
             assertTrue(DarkRules.papersPrice(bounty) >= bounty / 5 - 500);
         }
     }
