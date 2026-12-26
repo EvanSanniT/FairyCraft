@@ -46,6 +46,10 @@ public final class GuildClaims {
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
+    /** The whole of Fiore is locked on the hub map, so a guild has to go past it. */
+    private static final String WHERE_FREE = "Fiore itself is protected. Land you can claim starts past its edge, about "
+            + String.format(java.util.Locale.ROOT, "%,d", com.arcaneguilds.quest.QuestWorld.FIORE_EDGE) + " blocks from the middle.";
+
     // ---- checks ----
 
     static boolean protectedChunk(ServerLevel level, ChunkPos c) {
@@ -125,6 +129,8 @@ public final class GuildClaims {
         String no = LandRules.claimRefusal(ck);
         if (no != null) {
             p.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.RED));
+            if (ck.protectedLand() && ck.leader() && com.arcaneguilds.quest.QuestWorld.inFiore(p.serverLevel(), p.blockPosition()))
+                p.sendSystemMessage(Component.literal(WHERE_FREE).withStyle(ChatFormatting.GRAY));
             return 0;
         }
         PENDING.put(p.getUUID(), new Pending(LandRules.key(c.x, c.z), p.server.getTickCount() + LandRules.CONFIRM_SECONDS * 20L));
@@ -226,7 +232,8 @@ public final class GuildClaims {
                 int cx = at.x + dx, cz = at.z + dz;
                 String o = overworld ? d.owner(LandRules.key(cx, cz)) : null;
                 boolean zone = false;
-                for (var z : d.zones()) if (z.box().touchesChunk(dim, cx, cz, 0)) zone = true;
+                if (overworld) zone = protectedChunk(level, new ChunkPos(cx, cz));
+                else for (var z : d.zones()) if (z.box().touchesChunk(dim, cx, cz, 0)) zone = true;
                 ChatFormatting col = dx == 0 && dz == 0 ? ChatFormatting.WHITE
                         : o != null ? (o.equals(us) ? ChatFormatting.GREEN : ChatFormatting.RED)
                         : zone ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY;
@@ -239,6 +246,8 @@ public final class GuildClaims {
                 .append(Component.literal("\u25A0 your guild  ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal("\u25A0 another guild  ").withStyle(ChatFormatting.RED))
                 .append(Component.literal("\u25A0 protected").withStyle(ChatFormatting.AQUA)));
+        if (com.arcaneguilds.quest.QuestWorld.inFiore(level, p.blockPosition()))
+            p.sendSystemMessage(Component.literal(WHERE_FREE).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 

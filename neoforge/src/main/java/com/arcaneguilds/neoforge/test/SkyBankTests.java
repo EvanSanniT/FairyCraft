@@ -114,6 +114,15 @@ public class SkyBankTests {
                 "animals are fine");
         h.assertFalse(SkyBank.blocksSpawn(zombie, level, ANCHOR.getX() + 500, ANCHOR.getY(), ANCHOR.getZ()),
                 "and nothing changes elsewhere");
+        // The same through the game's own spawning, which is what counts.
+        for (var at : new BlockPos[] {ANCHOR.offset(30, 0, 20), ANCHOR.offset(500, 0, 0)}) {
+            var night = EntityType.ZOMBIE.create(level);
+            night.moveTo(at.getX(), at.getY(), at.getZ(), 0, 0);
+            net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(night, level, level.getCurrentDifficultyAt(at),
+                    net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+            h.assertTrue(night.isSpawnCancelled() == SkyBank.blocksSpawn(night, level, at.getX(), at.getY(), at.getZ()),
+                    "a night spawn at " + at.toShortString() + " is " + (night.isSpawnCancelled() ? "refused" : "let through"));
+        }
         // The tellers stood in an earlier batch. With no player near, the bank's chunk can unload in between, and
         // entities in an unloaded chunk aren't found. Keep the chunk loaded, wait for its entities, and stand the
         // tellers again if they still aren't there.

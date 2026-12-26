@@ -57,7 +57,10 @@ final class LawCommands {
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b))
                                 .then(Commands.argument("points", IntegerArgumentType.integer(-50_000, 50_000)).executes(c -> {
                                     var g = GuildData.get(c.getSource().getServer()).byName(StringArgumentType.getString(c, "name"));
-                                    if (g == null) return 0;
+                                    if (g == null) {
+                                        c.getSource().sendFailure(Component.literal("There is no guild called " + StringArgumentType.getString(c, "name") + "."));
+                                        return 0;
+                                    }
                                     Law.guild(c.getSource().getServer(), g, IntegerArgumentType.getInteger(c, "points"));
                                     c.getSource().sendSuccess(() -> Component.literal(g.name + (g.dark ? "'s infamy is now " : "'s reputation is now ") + g.standing() + "."), true);
                                     return 1;
@@ -77,7 +80,11 @@ final class LawCommands {
                                         .executes(c -> {
                                             String want = StringArgumentType.getString(c, "crime");
                                             var crime = Arrays.stream(Crime.values()).filter(x -> x.name().equalsIgnoreCase(want)).findFirst().orElse(null);
-                                            if (crime == null) return 0;
+                                            if (crime == null) {
+                                                c.getSource().sendFailure(Component.literal("There is no crime called " + want + ". Pick one of: "
+                                                        + String.join(", ", Arrays.stream(Crime.values()).map(x -> x.name().toLowerCase(java.util.Locale.ROOT)).toList()) + "."));
+                                                return 0;
+                                            }
                                             Law.crime(EntityArgument.getPlayer(c, "player"), crime, "");
                                             return 1;
                                         }))))

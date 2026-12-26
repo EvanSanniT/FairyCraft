@@ -3,6 +3,7 @@ package com.arcaneguilds.quest;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.progress.Progression;
 import com.mojang.brigadier.CommandDispatcher;
@@ -11,6 +12,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import java.util.Collection;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -82,27 +86,52 @@ public final class QuestBridge {
                 .then(Commands.argument("players", EntityArgument.players())
                         .then(amount("xp", (p, n) -> Progression.addXp(p, n)))
                         .then(amount("jewel", (p, n) -> com.arcaneguilds.land.Jewels.pay(p, n, "FairyCraft: reward")))
-                        .then(word("scroll", Quests::scroll))
-                        .then(word("cache", (p, r) -> com.arcaneguilds.magic.Armour.grantReward(p, Rarity.parse(r))))
-                        .then(word("satchel", (p, r) -> com.arcaneguilds.magic.ItemFinds.grantReward(p, Rarity.parse(r)))))));
+                        .then(word("scroll", Quests::scroll, id -> "pool".equals(id) || MagicKits.def(id.contains(":") ? id
+                                : ArcaneGuilds.MODID + ":" + id) != null ? null : "There is no spell called " + id + ". Use a spell's id, or pool."))
+                        .then(word("cache", (p, r) -> com.arcaneguilds.magic.Armour.grantReward(p, Rarity.parse(r)), QuestBridge::rarity))
+                        .then(word("satchel", (p, r) -> com.arcaneguilds.magic.ItemFinds.grantReward(p, Rarity.parse(r)), QuestBridge::rarity)))));
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> amount(String what, BiConsumer<ServerPlayer, Integer> give) {
         return Commands.literal(what).then(Commands.argument("amount", IntegerArgumentType.integer(1, 10_000_000))
                 .executes(c -> each(c.getSource(), EntityArgument.getPlayers(c, "players"),
-                        p -> give.accept(p, IntegerArgumentType.getInteger(c, "amount")), what)));
+                        p -> {
+                            give.accept(p, IntegerArgumentType.getInteger(c, "amount"));
+                            return true;
+                        }, what)));
     }
 
-    private static ArgumentBuilder<CommandSourceStack, ?> word(String what, BiConsumer<ServerPlayer, String> give) {
+    /** Why this isn't a rarity, or null if it is. */
+    private static String rarity(String typed) {
+        for (var r : Rarity.values()) if (r.name().equalsIgnoreCase(typed.trim())) return null;
+        return "There is no rarity called " + typed + ". Pick one of: "
+                + String.join(", ", java.util.Arrays.stream(Rarity.values()).map(r -> r.name().toLowerCase(java.util.Locale.ROOT)).toList()) + ".";
+    }
+
+    /** {@code wrong} says why an id can't be given, or null. */
+    private static ArgumentBuilder<CommandSourceStack, ?> word(String what, BiPredicate<ServerPlayer, String> give, UnaryOperator<String> wrong) {
         return Commands.literal(what).then(Commands.argument("id", StringArgumentType.string())
-                .executes(c -> each(c.getSource(), EntityArgument.getPlayers(c, "players"),
-                        p -> give.accept(p, StringArgumentType.getString(c, "id")), what)));
+                .executes(c -> {
+                    String id = StringArgumentType.getString(c, "id"), no = wrong.apply(id);
+                    if (no != null) {
+                        c.getSource().sendFailure(Component.literal(no));
+                        return 0;
+                    }
+                    return each(c.getSource(), EntityArgument.getPlayers(c, "players"), p -> give.test(p, id), what);
+                }));
     }
 
-    private static int each(CommandSourceStack src, Collection<ServerPlayer> players, java.util.function.Consumer<ServerPlayer> give,
+    private static int each(CommandSourceStack src, Collection<ServerPlayer> players, Predicate<ServerPlayer> give,
                             String what) {
-        players.forEach(give);
-        src.sendSuccess(() -> Component.literal("FairyCraft reward (" + what + ") given to " + players.size()), false);
-        return players.size();
+        int[] given = {0};
+        Runnable all = () -> {
+            for (var p : players) if (give.test(p)) given[0]++;
+        };
+        // FTB Quests runs its rewards as the player who earned them; from the console or a staff member it is a hand-out
+        if (src.getPlayer() == null || src.getPlayer().hasPermissions(2)) com.arcaneguilds.core.launch.Firsts.quietly(all);
+        else all.run();
+        if (given[0] == 0) src.sendFailure(Component.literal("There was no " + what + " to give."));
+        else src.sendSuccess(() -> Component.literal("FairyCraft reward (" + what + ") given to " + given[0]), false);
+        return given[0];
     }
 }

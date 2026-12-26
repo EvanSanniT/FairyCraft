@@ -394,10 +394,12 @@ public final class PlayerMenuScreen extends Screen {
                 clicks.add(new Click(bx, sy - 1, 8, 10, () -> ClientPayloads.intent("stat_add", st.name())));
             }
         }
+        int chartEnd = 0;         // the lines beside the chart, its labels included, are shorter
         if (chartR > 0) {
             // Evan (Dec 9): the STR label sat on the XP bar; the chart starts lower.
             int cx = left + room - chartR - 10, cy = sy0 + chartR + 12;
             StatShapeWidget.render(g, font, cx, cy, chartR, school.id, Stats.weightsFor(school), mx, my, tip == null);
+            chartEnd = cy + chartR + 14;
         }
         int y2 = sy0 + 4 * 12 + 6;
         String hp = minecraft != null && minecraft.player != null
@@ -414,7 +416,10 @@ public final class PlayerMenuScreen extends Screen {
             statDot(g, left, y2 + 1, 0xff000000 | role.colour);
             g.drawString(font, role.label, left + 9, y2, INK, false);
             y2 += 10;
-            g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
+            // Beside the chart a long edge keeps its numbers: "spells deal 10% more damage."
+            String edge = role.edge;
+            if (font.width(edge) > statRoom - 9 && edge.contains(": ")) edge = edge.substring(edge.indexOf(": ") + 2);
+            g.drawString(font, MenuLayout.fit(edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
         // Dec 25: what this magic does for its mage outside of spells.
@@ -444,7 +449,9 @@ public final class PlayerMenuScreen extends Screen {
         }
         for (String line : new String[] {points, hp, mana, xpLine, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
-            g.drawString(font, MenuLayout.fit(line, room, font::width), left, y2, MUTED, false);
+            int lineRoom = y2 < chartEnd ? statRoom : room;
+            if (line.startsWith("You place") && font.width(line) > lineRoom) line = "Place stats at Prestige III";
+            g.drawString(font, MenuLayout.fit(line, lineRoom, font::width), left, y2, MUTED, false);
             y2 += 11;
         }
         return overBar && tip == null ? Component.literal(xpLine) : tip;
@@ -1379,7 +1386,7 @@ public final class PlayerMenuScreen extends Screen {
         if (!full.isEmpty()) {
             cy += 2;
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformations · unlocked by Prestige, each earned in its story quest later",
+                g.drawString(font, MenuLayout.fit("Full transformations · unlocked by Prestige",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             int cols = room >= 300 && full.size() > 3 ? 2 : 1, gap = 8;
@@ -1796,12 +1803,14 @@ public final class PlayerMenuScreen extends Screen {
             var e = def.arsenalEntry(id);
             if (e != null && !com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e).isEmpty()) anyItem = true;
         }
-        String when = ids.isEmpty() ? "Nothing collected yet. Where entries come from arrives with the content phase."
+        String when = ids.isEmpty() ? "Nothing collected yet. " + (itemsOnly ? "Find items by exploring and in quests, or buy them in town."
+                        : school.path == School.Path.TRANSFORMATION ? "Defeat monsters to take their souls."
+                        : "Entries come from bosses, loot caches and quests.")
                 : itemsOnly ? "You carry the numbered items: " + ClientEvents.glyph(ClientEvents.ITEM) + " draws the next one, Shift + "
                         + ClientEvents.glyph(ClientEvents.ITEM) + " the one before. Find more by exploring and in quests, or buy them from Kagura."
                 : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
                         + " to draw one, and set its loadout in Techniques."
-                : "Entries are collected for now; what each one does in a fight comes in a later step.";
+                : "Point at an entry to see what it is and where it comes from.";
         String drawnReq = "";
         if (def != null && School.SWORD_MAGIC.id.equals(school.id)) {
             String itemId = state().getString("item");
@@ -1829,6 +1838,9 @@ public final class PlayerMenuScreen extends Screen {
                 cy += 11;
             }
         }
+        // On a short page the full hint would stop mid-sentence: say the keys only.
+        if (itemsOnly && !ids.isEmpty() && cy + 10 * MenuLayout.wrap(when, textRoom, font::width).size() > bottom - 3)
+            when = ClientEvents.glyph(ClientEvents.ITEM) + " draws the next item, Shift + " + ClientEvents.glyph(ClientEvents.ITEM) + " the one before.";
         for (String line : MenuLayout.wrap(when, textRoom, font::width)) {
             if (cy + 9 > bottom - 4) break;
             g.drawString(font, line, left, cy, MUTED, false);

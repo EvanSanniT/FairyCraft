@@ -78,6 +78,13 @@ class AuctionRulesTest {
     }
 
     @Test
+    void thePriceOfOneReadsWell() {
+        assertEquals("100 J each", AuctionRules.each(1_000, 10));
+        assertEquals("1,250 J each", AuctionRules.each(2_500, 2));
+        assertEquals("33.3 J each", AuctionRules.each(100, 3));
+    }
+
+    @Test
     void timeLeftReadsWell() {
         assertEquals("2d 0h", AuctionRules.timeLeft(AuctionRules.DURATION));
         assertEquals("5h 12m", AuctionRules.timeLeft(5 * AuctionRules.HOUR + 12 * 60_000));

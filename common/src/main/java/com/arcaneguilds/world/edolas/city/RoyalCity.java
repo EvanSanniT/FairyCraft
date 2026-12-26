@@ -24,7 +24,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Step E2.1, Phase A: places the Royal City and keeps track of it (plan: docs/terraforming/edolas/ROYAL_CITY.md).
@@ -36,8 +38,8 @@ import java.util.UUID;
  * ({@link FactionWorld#setCity}), so Royal land, the watch, the captains' arenas, the raid hangar and the sky islands
  * all find it. The district buildings come in Phase B.
  *
- * <p>Server cost: placing reads the terrain generator for the site search (about 50 columns per candidate, no chunk
- * loading), then sets up to about 20,000 blocks a tick for some 170 ticks, loading the chunks it touches. Nothing runs
+ * <p>Server cost: the site search asks the terrain generator about 50 columns per candidate, on background threads, so
+ * the server keeps ticking and loads no chunks. Building then sets up to about 20,000 blocks a tick for some 170 ticks, loading the chunks it touches. Nothing runs
  * once it is built except the once-a-minute layout version check.
  */
 public final class RoyalCity {
@@ -51,6 +53,10 @@ public final class RoyalCity {
     private static RoyalCityRules.Layout layout;
     /** The layout failed to load this server run (logged once, not every tick). */
     private static boolean layoutFailed;
+    /** A site search under way in the background, and who asked for it. Forgotten if the server stops. */
+    private record Search(CompletableFuture<Optional<BlockPos>> site, CommandSourceStack asked) {}
+
+    private static @Nullable Search search;
     /** Who started the build in progress, to tell them when it is done (not saved). */
     private static @Nullable UUID builder;
 
@@ -71,6 +77,7 @@ public final class RoyalCity {
         layout = null;
         layoutFailed = false;
         builder = null;
+        search = null;
     }
 
     // ---- where it is ----
@@ -129,6 +136,7 @@ public final class RoyalCity {
 
     /** Every tick: one slice of a build in progress; once a minute, re-place a city whose layout is out of date. */
     public static void tick(MinecraftServer server) {
+        if (search != null && search.site.isDone()) found(server);
         var data = RoyalCityData.get(server);
         if (data.state == RoyalCityData.State.NONE || data.origin == null) return;
         var l = layout(server);
@@ -270,32 +278,49 @@ public final class RoyalCity {
 
     // ---- choosing the site ----
 
-    /** The best site near {@code near}: the origin (north-west inner corner at street level), or null if none. */
+    private record Site(BlockPos origin, int score) {}
+
+    /**
+     * The flattest site on the nearest ring round {@code near} that has one: the origin (north-west inner corner at
+     * street level), or null if none. Slow (seconds), and safe off the server thread: it only asks the generator.
+     */
     static @Nullable BlockPos findSite(ServerLevel level, BlockPos near, RoyalCityRules.Layout l) {
         var gen = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         int span = l.span();
         for (int ring = 0; ring <= SEARCH_RINGS; ring++) {
-            BlockPos best = null;
-            int bestScore = -1;
-            for (int dx = -ring; dx <= ring; dx++)
-                for (int dz = -ring; dz <= ring; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
-                    int cx = near.getX() + dx * SEARCH_STEP, cz = near.getZ() + dz * SEARCH_STEP;
-                    if (!plains(gen, random, cx, cz)) continue;
-                    int cornerX = cx - span / 2, cornerZ = cz - span / 2;
-                    boolean[] ok = new boolean[RoyalCityRules.SAMPLES * RoyalCityRules.SAMPLES];
-                    int[] h = new int[ok.length];
-                    sample(level, gen, random, cornerX, cornerZ, span, ok, h, true);
-                    int score = RoyalCityRules.siteScore(ok, h);
-                    if (score > bestScore) {
-                        bestScore = score;
-                        best = new BlockPos(cornerX + l.margin(), RoyalCityRules.streetLevel(h), cornerZ + l.margin());
-                    }
-                }
-            if (best != null) return best;
+            var best = RoyalCityRules.ring(ring).parallelStream().map(d -> {
+                int cx = near.getX() + d[0] * SEARCH_STEP, cz = near.getZ() + d[1] * SEARCH_STEP;
+                int cornerX = cx - span / 2, cornerZ = cz - span / 2;
+                boolean[] ok = new boolean[RoyalCityRules.SAMPLES * RoyalCityRules.SAMPLES];
+                int[] h = new int[ok.length];
+                if (!plains(gen, random, cx, cz) || !sample(level, gen, random, cornerX, cornerZ, span, ok, h, true, true)) return null;
+                return new Site(new BlockPos(cornerX + l.margin(), RoyalCityRules.streetLevel(h), cornerZ + l.margin()),
+                        RoyalCityRules.siteScore(ok, h));
+            }).filter(s -> s != null && s.score >= 0)
+                    .reduce((a, b) -> b.score > a.score ? b : a).orElse(null);         // the first of equals, so a world always gives the same site
+            if (best != null) return best.origin;
         }
         return null;
+    }
+
+    /** The background search is done: start building there, or say there is nowhere. */
+    private static void found(MinecraftServer server) {
+        var s = search;
+        search = null;
+        if (RoyalCityData.get(server).state == RoyalCityData.State.BUILDING) return;       // someone used "build here" meanwhile
+        BlockPos origin = null;
+        try {
+            origin = s.site.join().orElse(null);
+        } catch (RuntimeException e) {
+            LOGGER.error("Royal City: the site search failed", e);
+        }
+        if (origin == null) {
+            s.asked.sendFailure(Component.literal("No flat stretch of Royal Plains near the arrival point. Stand where it "
+                    + "should go and use /edolas city build here."));
+            return;
+        }
+        begin(s.asked, origin);
     }
 
     private static boolean plains(net.minecraft.world.level.chunk.ChunkGenerator gen,
@@ -304,16 +329,35 @@ public final class RoyalCity {
                 random.sampler()).is(Edolas.ROYAL_PLAINS);
     }
 
-    private static void sample(ServerLevel level, net.minecraft.world.level.chunk.ChunkGenerator gen,
+    /**
+     * The mainland's surface in a column, from the generator: the floating islands above it don't count
+     * ({@link EdolasData#ground} is the same for a loaded chunk). The bottom of the world if there is none.
+     */
+    private static int mainland(ServerLevel level, net.minecraft.world.level.chunk.ChunkGenerator gen,
+                                net.minecraft.world.level.levelgen.RandomState random, int x, int z) {
+        var column = gen.getBaseColumn(x, z, level, random);
+        int y = Edolas.ISLAND_BAND_BOTTOM - 1;
+        while (y >= level.getMinBuildHeight() && column.getBlock(y).isAir()) y--;
+        return y + 1;
+    }
+
+    /**
+     * Fills in whether each sample is Royal Plains ({@code ok}) and its height ({@code h}): the mainland's, or the
+     * topmost ground's. False, and cut short, once a sample is off the plains when {@code biomes} matter.
+     */
+    private static boolean sample(ServerLevel level, net.minecraft.world.level.chunk.ChunkGenerator gen,
                                net.minecraft.world.level.levelgen.RandomState random, int cornerX, int cornerZ, int span,
-                               boolean[] ok, int[] h, boolean biomes) {
+                               boolean[] ok, int[] h, boolean biomes, boolean mainland) {
         int n = RoyalCityRules.SAMPLES;
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++) {
                 int x = cornerX + RoyalCityRules.sampleOffset(i, span), z = cornerZ + RoyalCityRules.sampleOffset(j, span);
                 ok[i * n + j] = !biomes || plains(gen, random, x, z);
-                h[i * n + j] = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+                if (!ok[i * n + j]) return false;
+                h[i * n + j] = mainland ? mainland(level, gen, random, x, z)
+                        : gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
             }
+        return true;
     }
 
     // ---- commands ----
@@ -426,6 +470,10 @@ public final class RoyalCity {
             src.sendFailure(Component.literal("The Royal City is already rising (/edolas city status)."));
             return 0;
         }
+        if (search != null && !here) {
+            src.sendFailure(Component.literal("Still looking for a site. Building starts by itself when one is found."));
+            return 0;
+        }
         if (data.state == RoyalCityData.State.BUILT && !confirm) {
             src.sendFailure(Component.literal("The Royal City is already built at " + data.origin.toShortString()
                     + ". /edolas city build confirm re-places it there" + (here ? "; build here confirm builds a new one round you "
@@ -451,22 +499,28 @@ public final class RoyalCity {
             boolean[] ok = new boolean[RoyalCityRules.SAMPLES * RoyalCityRules.SAMPLES];
             int[] h = new int[ok.length];
             sample(level, level.getChunkSource().getGenerator(), level.getChunkSource().randomState(), cornerX, cornerZ,
-                    span, ok, h, false);
+                    span, ok, h, false, p.getBlockY() < Edolas.ISLAND_BAND_BOTTOM);      // on the ground, or up on the island they stand on
             origin = new BlockPos(cornerX + l.margin(), RoyalCityRules.streetLevel(h), cornerZ + l.margin());
         } else {
             BlockPos near = EdolasData.get(server).arrival(level);
-            origin = findSite(level, near, l);
-            if (origin == null) {
-                src.sendFailure(Component.literal("No flat stretch of Royal Plains near the arrival point. Stand where it "
-                        + "should go and use /edolas city build here."));
-                return 0;
-            }
+            search = new Search(CompletableFuture.supplyAsync(() -> Optional.ofNullable(findSite(level, near, l)),
+                    net.minecraft.Util.backgroundExecutor()), src);
+            src.sendSuccess(() -> Component.literal("Looking for a flat stretch of Royal Plains. This takes a few seconds; "
+                    + "building starts by itself."), false);
+            return 1;
         }
+        begin(src, origin);
+        return 1;
+    }
+
+    /** Starts building at {@code origin} and says so. */
+    private static void begin(CommandSourceStack src, BlockPos origin) {
+        var server = src.getServer();
+        var l = layout(server);
         start(server, origin, src.getEntity() instanceof ServerPlayer p ? p : null);
         BlockPos gate = spot(server, "gate");
         int seconds = l.steps() / 20 + 1;
         src.sendSuccess(() -> Component.literal("The Royal City starts to rise: its gate will be at " + gate.toShortString()
                 + ". It takes about " + seconds + " s (a short stall while its chunks load). /edolas city tp goes there."), true);
-        return 1;
     }
 }

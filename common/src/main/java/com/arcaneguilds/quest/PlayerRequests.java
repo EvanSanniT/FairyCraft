@@ -53,6 +53,7 @@ public final class PlayerRequests {
 
     static void init() {
         PlayerEvent.PLAYER_JOIN.register(PlayerRequests::collect);
+        PlayerEvent.PLAYER_RESPAWN.register((p, end, reason) -> collect(p));
     }
 
     private static Item item(String id) {
@@ -152,6 +153,7 @@ public final class PlayerRequests {
 
     /** Hands over what came in while the player was away. */
     public static void collect(ServerPlayer p) {
+        if (!p.isAlive()) return;           // on the death screen nothing can be handed over: it waits until they are back
         var d = Data.get(p.server);
         for (var parcel : List.copyOf(d.parcels)) {
             if (!parcel.owner().equals(p.getUUID())) continue;
