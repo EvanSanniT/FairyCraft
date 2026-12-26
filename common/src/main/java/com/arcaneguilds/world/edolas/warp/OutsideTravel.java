@@ -24,9 +24,14 @@ public final class OutsideTravel {
     /**
      * @param going       "Warping to market": what the countdown says
      * @param there       "Welcome to market.": what the player reads on arrival
-     * @param ownCooldown keeps the other mod's own, longer cooldown as well (/rtp, /back)
+     * @param ownCooldown keeps the other mod's own, longer cooldown as well (/back)
+     * @param random      a random teleport, held to {@link RandomLimiter}
      */
-    public record Trip(String going, String there, boolean ownCooldown) {
+    public record Trip(String going, String there, boolean ownCooldown, boolean random) {
+        private Trip(String going, String there, boolean ownCooldown) {
+            this(going, there, ownCooldown, false);
+        }
+
         public static Trip warp(String name) {
             return new Trip("Warping to " + name, "Welcome to " + name + ".", false);
         }
@@ -52,7 +57,7 @@ public final class OutsideTravel {
         }
 
         public static Trip wilds() {
-            return new Trip("Teleporting to a random place in the wilds", "You're somewhere in the wilds.", true);
+            return new Trip("Teleporting to a random place in the wilds", "You're somewhere in the wilds.", false, true);
         }
     }
 
@@ -60,6 +65,8 @@ public final class OutsideTravel {
 
     private static final Trip UNKNOWN = new Trip("Teleporting", "You've arrived.", false);
     private static final Map<UUID, Pending> pending = new HashMap<>();
+    /** Kept when a player leaves, so joining again doesn't refill them. */
+    private static final Map<UUID, RandomLimiter> randoms = new HashMap<>();
     /** The command running right now, and who typed it (for /tpaccept, not always the one who travels). */
     private static Trip command;
     private static ServerPlayer typedBy;
@@ -86,9 +93,18 @@ public final class OutsideTravel {
      */
     public static String refusal(ServerPlayer p) {
         String no = EdolasSpawn.tryLeaving(p);
+        if (no == null && command != null && command.random()) no = randomRefusal(p);
         if (no == null || typedBy == null || typedBy == p) return no;
         p.displayClientMessage(Component.literal(no), true);
         return p.getGameProfile().getName() + " can't teleport right now.";
+    }
+
+    /** Why this player can't teleport to a random place, or null if they can. Our own worlds are built by hand, so not there. */
+    private static String randomRefusal(ServerPlayer p) {
+        if (p.level().dimension().location().getNamespace().equals(com.arcaneguilds.core.ArcaneGuilds.MODID))
+            return "/rtp works from Earth Land. Head home first.";
+        var limiter = randoms.get(p.getUUID());
+        return limiter == null ? null : limiter.refusal(p.server.overworld().getGameTime());
     }
 
     /** The other mod starts its warm-up. */
@@ -118,7 +134,9 @@ public final class OutsideTravel {
     }
 
     public static void arrived(ServerPlayer p) {
-        p.displayClientMessage(Component.literal(trip(p).there()), true);
+        var trip = trip(p);
+        p.displayClientMessage(Component.literal(trip.there()), true);
+        if (trip.random()) randoms.computeIfAbsent(p.getUUID(), id -> new RandomLimiter()).arrived(p.server.overworld().getGameTime());
         forget(p);
         EdolasSpawn.arrived(p);
     }
@@ -145,6 +163,7 @@ public final class OutsideTravel {
 
     public static void reset() {
         pending.clear();
+        randoms.clear();
         leaving = null;
         end();
     }

@@ -118,13 +118,61 @@ public class FtbTravelTests {
         }).thenSucceed();
     }
 
+    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 1200)
+    public static void rtpLandsInTheWildsThreeTimes(GameTestHelper h) {
+        if (missing(h)) return;
+        var p = traveller(h);
+        var level = p.serverLevel();
+        var steps = h.startSequence();
+        for (int i = 1; i <= 3; i++) {
+            var from = new Vec3[1];
+            steps = steps.thenExecute(() -> {
+                EdolasSpawn.clearTimers(p);
+                from[0] = p.position();
+                rtp(p);
+                h.assertTrue(OutsideTravel.going(p).contains("random place"), "it starts, was: " + OutsideTravel.going(p));
+            }).thenWaitUntil(() -> {
+                pause();
+                h.assertFalse(EdolasSpawn.warmingUp(p), "still on the way");
+            }).thenExecute(() -> {
+                double far = Math.hypot(p.getX(), p.getZ());
+                h.assertFalse(p.position().closerThan(from[0], 1.5), "it goes somewhere");
+                h.assertTrue(far >= 4999 && Math.abs(p.getX()) <= 8001 && Math.abs(p.getZ()) <= 8001, "past Fiore and inside the border, was " + p.position());
+                h.assertTrue(com.arcaneguilds.quest.RandomTeleport.allows(level, p.blockPosition()), "clear of everything");
+            });
+        }
+        steps.thenExecute(() -> {
+            EdolasSpawn.clearTimers(p);
+            rtp(p);
+            h.assertFalse(EdolasSpawn.warmingUp(p), "the fourth has to wait");
+        }).thenSucceed();
+    }
+
+    /** On the Fiore map with its border. The spot is picked while the command runs, so other tests never see either. */
+    private static void rtp(ServerPlayer p) {
+        var border = p.server.overworld().getWorldBorder();
+        double size = border.getSize();
+        com.arcaneguilds.quest.QuestWorld.hub(true);
+        border.setSize(16000);
+        try {
+            run(p, "rtp", 0);
+        } finally {
+            com.arcaneguilds.quest.QuestWorld.hub(false);
+            border.setSize(size);
+        }
+    }
+
     /** Its warm-up runs on the real clock, and test ticks can run far faster: hold each tick back while waiting. */
-    private static void arrived(GameTestHelper h, ServerPlayer p, Vec3 there) {
+    private static void pause() {
         try {
             Thread.sleep(10);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    private static void arrived(GameTestHelper h, ServerPlayer p, Vec3 there) {
+        pause();
         h.assertTrue(p.position().closerThan(there, 1.5), "arrives, was at " + p.position() + " and not " + there);
     }
 }

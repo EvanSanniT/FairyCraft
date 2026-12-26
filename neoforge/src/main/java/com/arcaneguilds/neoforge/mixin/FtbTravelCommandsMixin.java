@@ -1,20 +1,31 @@
 package com.arcaneguilds.neoforge.mixin;
 
+import com.arcaneguilds.quest.RandomTeleport;
 import com.arcaneguilds.world.edolas.warp.OutsideTravel;
 import com.arcaneguilds.world.edolas.warp.OutsideTravel.Trip;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.border.WorldBorder;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Names where FTB Essentials' /spawn, /playerspawn, /back and /rtp go ({@link FtbTeleporterMixin}). Skipped without that mod. */
+/**
+ * Names where FTB Essentials' /spawn, /playerspawn, /back and /rtp go ({@link FtbTeleporterMixin}), and keeps /rtp out in
+ * the wilds ({@link RandomTeleport}). Skipped without that mod.
+ */
 @Pseudo
 @Mixin(targets = "dev.ftb.mods.ftbessentials.commands.groups.TeleportingCommands", remap = false)
 abstract class FtbTravelCommandsMixin {
+    private static final String FIND = "findBlockPos(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;II)"
+            + "Ldev/ftb/mods/ftbessentials/util/TeleportPos;";
 
     @Inject(method = "spawn(Lnet/minecraft/server/level/ServerPlayer;)I", at = @At("HEAD"), require = 0, remap = false)
     private static void spawnBegins(ServerPlayer p, CallbackInfoReturnable<Integer> cir) {
@@ -54,5 +65,22 @@ abstract class FtbTravelCommandsMixin {
     @Inject(method = "rtp(Lnet/minecraft/server/level/ServerPlayer;II)I", at = @At("RETURN"), require = 0, remap = false)
     private static void rtpEnds(ServerPlayer p, int a, int b, CallbackInfoReturnable<Integer> cir) {
         OutsideTravel.end();
+    }
+
+    @ModifyVariable(method = FIND, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0, remap = false)
+    private static int rtpNearest(int min, ServerLevel level) {
+        return RandomTeleport.nearest(level, min);
+    }
+
+    @ModifyVariable(method = FIND, at = @At("HEAD"), argsOnly = true, ordinal = 1, require = 0, remap = false)
+    private static int rtpFarthest(int max, ServerLevel level, ServerPlayer p, int min) {
+        return RandomTeleport.farthest(level, min, max);
+    }
+
+    /** Its first check of each spot it rolls, before it loads any land. */
+    @Redirect(method = FIND, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/border/WorldBorder;isWithinBounds(Lnet/minecraft/core/BlockPos;)Z"),
+            require = 0, remap = false)
+    private static boolean rtpAllows(WorldBorder border, BlockPos pos, ServerLevel level) {
+        return border.isWithinBounds(pos) && RandomTeleport.allows(level, pos);
     }
 }

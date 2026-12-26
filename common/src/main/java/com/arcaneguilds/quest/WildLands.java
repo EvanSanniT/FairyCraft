@@ -403,6 +403,27 @@ public final class WildLands {
         });
     }
 
+    /**
+     * Whether a spot is out at sea or within {@code gap} blocks of a wild landmark, made yet or not. It reads the pattern
+     * of the land, so no chunk is loaded for it.
+     */
+    static boolean seaOrLandmark(ServerLevel level, int x, int z, int gap) {
+        var w = world(level.getChunkSource().getGenerator());
+        if (w == null) return false;
+        if (openSea(w, x, z)) return true;
+        int size = w.spread.spacing(), sx = Math.floorDiv(x >> 4, size), sz = Math.floorDiv(z >> 4, size), reach = gap + 9 * 16;
+        for (int i = sx - 1; i <= sx + 1; i++)
+            for (int j = sz - 1; j <= sz + 1; j++) {
+                var c = spot(i, j);                                         // a landmark reaches 9 chunks at most: see near()
+                if (Math.abs(c.getMiddleBlockX() - x) > reach || Math.abs(c.getMiddleBlockZ() - z) > reach) continue;
+                for (var s : square(w, i, j)) {
+                    int[] b = s.box();
+                    if (x >= b[0] - gap && x <= b[3] + gap && z >= b[2] - gap && z <= b[5] + gap) return true;
+                }
+            }
+        return false;
+    }
+
     /** The landmark in one square of the land, as a list of one or none. */
     private static List<Stand> square(World w, int sx, int sz) {
         long key = ChunkPos.asLong(sx, sz);
