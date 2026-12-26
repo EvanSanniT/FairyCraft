@@ -307,7 +307,7 @@ public final class TravelModes {
         // Hovering is not falling: no fall damage, and no free critical hits from floating.
         // Water Ride and High Speed: Run skate on the water and Wind Ride's air jump lifts: none is a fall either.
         if (hover(m.look()) > 0 || skatesOnWater(look(d.schoolId(), m)) || m.kind() == Kind.RIDE) p.resetFallDistance();
-        if (time % 10 == 0) ModNetwork.sync(p);
+        if (time % 10 == 0) ModNetwork.syncMana(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
     }
