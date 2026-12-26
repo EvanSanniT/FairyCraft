@@ -37,10 +37,23 @@ public final class ClimbRules {
             new Stage(4, GateBossRules.NECRO, "arena_4"),
             new Stage(5, GateBossRules.KING, "crown"));
 
-    /** Ticks from the party reaching a fight (or the last demon falling on the same arena) to the next demon rising. */
-    public static final int RISE_TICKS = 20 * 3;
+    /** The break between fights, counted down on screen (Brad, Dec 26: 10 seconds between each boss and floor). */
+    public static final int BREAK_TICKS = 20 * 10;
+    /** Ticks from the party stepping into the Gate Hall, or a demon falling on the same arena, to the next demon rising. */
+    public static final int RISE_TICKS = BREAK_TICKS;
     /** Ticks between a floor (or a chamber) being cleared and the party being lifted on. */
-    public static final int LIFT_TICKS = 20 * 5;
+    public static final int LIFT_TICKS = BREAK_TICKS;
+    /** Ticks from being lifted to a new arena to its demon rising: a moment to find your feet. */
+    public static final int ARRIVE_TICKS = 20 * 3;
+    /** How long a fallen member is out of a fight before the Cube pulls them back; and once the whole party is down. */
+    public static final int FALLEN_TICKS = 20 * 30, WIPED_TICKS = 20 * 10;
+    /** A fallen member who hasn't come back by then is left out until they return by themselves. */
+    public static final int FALLEN_LAPSE_TICKS = 20 * 60 * 5;
+
+    /** Whole seconds left on a countdown. */
+    public static int seconds(long left) {
+        return (int) Math.max(0, (left + 19) / 20);
+    }
 
     public static boolean done(int stage) {
         return stage >= STAGES.size();

@@ -133,7 +133,9 @@ public final class ItemFinds {
 
     /** {@link #onKill(ServerPlayer, LivingEntity)} with the chance roll given (0 to 1), for tests. */
     public static Rarity onKill(ServerPlayer killer, LivingEntity mob, float roll) {
-        if (killer == null || mob == null || mob instanceof ServerPlayer) return null;
+        if (killer == null || mob == null || mob instanceof ServerPlayer
+                || mob instanceof com.arcaneguilds.world.tartaros.GateDemon             // Tartaros pays a whole party alike (GateSpoils)
+                || mob instanceof com.arcaneguilds.world.tartaros.CubeGuard) return null;
         boolean boss = mob.getType().is(BOSSES);
         boolean mini = !boss && mob.getType().is(MINI_BOSSES);
         if (!boss && !mini && !(mob instanceof Enemy)) return null;

@@ -819,6 +819,7 @@
   "item.arcaneguilds.mirror_charm": "Mirror Charm",
   "block.arcaneguilds.edolas_station": "Edolas Service Station",
   "entity.arcaneguilds.gate_demon": "Gate Demon",
+  "entity.arcaneguilds.cube_guard": "Cube Guard",
   "death.attack.arcaneguilds.curse": "%1$s was undone by a Curse",
   "death.attack.arcaneguilds.curse.player": "%1$s was undone by %2$s's Curse",
   "move.arcaneguilds.lightning_flame_dragons_roar": "Lightning Flame Dragon's Roar",

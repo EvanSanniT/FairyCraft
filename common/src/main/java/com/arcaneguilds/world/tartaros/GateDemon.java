@@ -39,7 +39,8 @@ import java.util.UUID;
 /**
  * Step T1.4: an Etherious keeper of one of the Nine Gates, or the Underworld King on the Crown. It fights only with
  * Curses ({@link GateBossRules}): each is marked on the floor first, then lands on whoever is still inside the mark.
- * It is never saved ({@link GateBosses} puts one back when someone walks into its arena) and drops nothing; the
+ * Every few Curses it calls its signature, a great attack in one or more beats that has to be dodged, and through the
+ * fight it calls {@link CubeGuard soldiers}. It is never saved ({@link GateBosses} puts one back when someone walks into its arena) and drops nothing; the
  * reward is XP and a seal, paid by {@link GateBosses#defeated}. The client draws it with the effects pass (TeacherFx).
  */
 public class GateDemon extends PathfinderMob implements Enemy {
@@ -81,6 +82,20 @@ public class GateDemon extends PathfinderMob implements Enemy {
     /** The finale (the King only): the highest phase announced, Curses since the last finale Curse, finale Curses cast. */
     private int opened, since, specials;
     private final List<Trap> traps = new ArrayList<>();
+    /** The signature being cast: the beats still to come, the last beat's sectors or angle, and how many were cast. */
+    private final java.util.ArrayDeque<Curse> beats = new java.util.ArrayDeque<>();
+    private boolean great;
+    private int lastSectors, sinceGreat, greats;
+    private double lastTurn = Double.NaN;
+    /** Its soldiers, and the Captain that wards it. */
+    private final List<CubeGuard> guards = new ArrayList<>();
+    private CubeGuard captain;
+    private int nextWave = GuardRules.FIRST_WAVE, captains;
+    private boolean alone;
+    private final RaidBlows blows = new RaidBlows();
+    /** Share of its health lost lately, for {@link GateBossRules#lasts}. */
+    private double recent, paceHealth = 1;
+    private int paceAt;
     private String trappedKey = "";
     private int[] trappedIds = new int[0];
 
@@ -144,9 +159,10 @@ public class GateDemon extends PathfinderMob implements Enemy {
     void setup(int kind, BlockPos home, int players) {
         entityData.set(KIND, kind);
         this.home = home;
-        double h = GateBossRules.health(kind, players);
+        double h = GateBossRules.health(kind, players) * dial();
         // the game caps health at 1024: past that, the demon keeps its share of health and takes a share of each blow
         toughness = Math.max(1, h / GateBossRules.HEALTH_CAP);
+        com.arcaneguilds.quest.StoryFights.showTough(this, toughness);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(h / toughness);
         setHealth((float) (h / toughness));
         int colour = GateBossRules.COLOURS[kind];
@@ -156,6 +172,11 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 kind == GateBossRules.KING ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE,
                 BossEvent.BossBarOverlay.NOTCHED_10);
         bar.setDarkenScreen(kind == GateBossRules.KING);
+    }
+
+    /** The staff's health dial, 1 for the rules' own numbers. */
+    double dial() {
+        return level() instanceof ServerLevel level ? Tartaros.Data.get(level.getServer()).bossHealth / 100.0 : 1;
     }
 
     public BlockPos home() {
@@ -195,6 +216,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
         List<ServerPlayer> arena = GateBosses.arena(level, kind(), home);
         syncBar(arena);
         if (!traps.isEmpty()) holdTraps(level, arena);
+        if (!arena.isEmpty()) musterGuards(level, arena);
         if (casting != null) {                                    // a Curse in flight lands even if everyone ran
             entityData.set(POSE, pose(true));
             if (!arena.isEmpty()) {
@@ -202,6 +224,8 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 move(nearest(arena));
             }
             if (landIn % 3 == 0 || landIn < 10) drawMarks(level, landIn < 10);
+            if ((great || casting == GateBossRules.MEMENTO_MORI) && landIn <= 40 && landIn % 10 == 0)      // a bell counts it down
+                level.playSound(null, blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2.5f, 2f - landIn / 40f);
             if (--landIn <= 0) land(level, arena);
             return;
         }
@@ -223,7 +247,13 @@ public class GateDemon extends PathfinderMob implements Enemy {
             castFinale(level, finale, arena, target.position());
             return;
         }
+        if (traps.isEmpty() && GateBossRules.signatureDue(sinceGreat, greats, enraged)) {
+            castSignature(level, arena);
+            return;
+        }
         since++;
+        sinceGreat++;
+        great = false;
         casting = list.get(curseIndex++ % list.size());
         landIn = GateBossRules.windup(casting, enraged);
         placeMarks(level, spots(arena), target.position());
@@ -239,6 +269,8 @@ public class GateDemon extends PathfinderMob implements Enemy {
         if (!(level() instanceof ServerLevel level)) return 0;
         List<ServerPlayer> arena = GateBosses.arena(level, kind(), home);
         var list = GateBossRules.curses(kind());
+        beats.clear();
+        great = false;
         casting = list.get(Math.floorMod(index, list.size()));
         landIn = GateBossRules.windup(casting, enraged());
         // with nobody in the arena (a staff preview), it aims at the gate in the south wall
@@ -255,6 +287,8 @@ public class GateDemon extends PathfinderMob implements Enemy {
         opened = Math.max(opened, phase);
         since = 0;
         specials++;
+        beats.clear();
+        great = false;
         casting = c;
         landIn = GateBossRules.windup(c, enraged());
         placeMarks(level, spots(arena), aim);
@@ -279,6 +313,149 @@ public class GateDemon extends PathfinderMob implements Enemy {
         Vec3 aim = arena.isEmpty() ? Vec3.atBottomCenterOf(home).add(0, 0, 6) : nearest(arena).position();
         castFinale(level, memento ? GateBossRules.MEMENTO_MORI : GateBossRules.ALEGRIA, arena, aim);
         return landIn;
+    }
+
+    // ---- the signature ----
+
+    /** Takes the arena's middle and calls its signature: everyone is told its name and where to stand. */
+    private void castSignature(ServerLevel level, List<ServerPlayer> arena) {
+        var signature = GateBossRules.signature(kind());
+        sinceGreat = 0;
+        greats++;
+        great = true;
+        lastSectors = 0;
+        lastTurn = Double.NaN;
+        getNavigation().stop();
+        Vec3 middle = Vec3.atBottomCenterOf(home);
+        if (position().distanceToSqr(middle) > 1) {
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 20, .5, 1, .5, .02);
+            teleportTo(middle.x, middle.y, middle.z);
+        }
+        setGlowingTag(true);
+        beats.clear();
+        beats.addAll(signature.beats());
+        nextBeat(level, arena);
+        level.playSound(null, blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 2f, kind() == GateBossRules.KING ? .6f : .9f);
+        for (ServerPlayer p : arena) GateBosses.title(p, signature.name().toUpperCase(java.util.Locale.ROOT), signature.hint());
+    }
+
+    /** Marks the next beat of the signature round the arena's middle. */
+    private void nextBeat(ServerLevel level, List<ServerPlayer> arena) {
+        casting = beats.poll();
+        landIn = casting.windup();
+        marks.clear();
+        markY = floorY();
+        double cx = home.getX() + .5, cz = home.getZ() + .5;
+        switch (casting.shape()) {
+            case HAVENS -> {
+                for (double[] h : GateBossRules.havenSpots(random.nextLong(), GateBossRules.signatureHavens(casting, arena.size()),
+                        GateBossRules.CHAMBER_HAVEN_NEAR, GateBossRules.CHAMBER_HAVEN_FAR))
+                    marks.add(new Mark(cx + h[0], cz + h[1], 0, 0));
+            }
+            case SECTORS -> {
+                lastSectors = lastSectors != 0 ? ~lastSectors & 255 : GateBossRules.sectors(random.nextLong(), casting.count());
+                marks.add(new Mark(cx, cz, 0, lastSectors));
+            }
+            case LINE -> {
+                lastTurn = Double.isNaN(lastTurn) ? random.nextDouble() * Math.PI : lastTurn + Math.PI / 4;
+                for (int i = 0; i < casting.count(); i++)
+                    marks.add(new Mark(cx, cz, lastTurn + i * Math.PI * 2 / casting.count(), 0));
+            }
+            default -> marks.add(new Mark(cx, cz, 0, 0));
+        }
+        entityData.set(POSE, pose(true));
+        drawMarks(level, false);
+        for (ServerPlayer p : arena)
+            p.displayClientMessage(Component.literal(GateBossRules.title(kind()) + ": " + casting.name()).withStyle(s -> s.withColor(0xFF4A3A)), true);
+    }
+
+    /** Staff and tests: calls the signature now. Returns the first beat's warning ticks. */
+    public int castSignatureNow() {
+        if (!(level() instanceof ServerLevel level)) return 0;
+        castSignature(level, GateBosses.arena(level, kind(), home));
+        return landIn;
+    }
+
+    /** The floor players stand on: a step below a keeper's dais, the roof itself on the Crown. */
+    private double floorY() {
+        return kind() == GateBossRules.KING ? home.getY() : home.getY() - 1;
+    }
+
+    // ---- its soldiers ----
+
+    /** Tests: no soldiers come. */
+    public void fightAlone() {
+        alone = true;
+    }
+
+    public List<CubeGuard> guards() {
+        return List.copyOf(guards);
+    }
+
+    /** While its Captain stands, a demon takes only a share of each blow. */
+    public boolean warded() {
+        return captain != null && captain.isAlive() && !captain.isRemoved();
+    }
+
+    /** Calls a wave when one is due, and its Captain at two points in its health. */
+    private void musterGuards(ServerLevel level, List<ServerPlayer> arena) {
+        guards.removeIf(g -> g.isRemoved() || !g.isAlive());
+        if (captain != null && !warded()) {
+            captain = null;
+            level.playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.5f, .6f);
+            for (ServerPlayer p : arena)
+                p.displayClientMessage(Component.literal("The ward breaks! Strike the " + GateBossRules.title(kind()) + " now.")
+                        .withStyle(s -> s.withColor(0xFFE9A8)), true);
+        }
+        if (alone) return;
+        if (captain == null && GuardRules.captainDue(captains, getHealth() / getMaxHealth())) {
+            captains++;
+            callGuards(level, arena, true);
+        } else if (--nextWave <= 0) callGuards(level, arena, false);
+    }
+
+    /** Calls a wave now; with a Captain, the demon is warded until they fall. */
+    public void callGuards(ServerLevel level, List<ServerPlayer> arena, boolean withCaptain) {
+        nextWave = GuardRules.WAVE_EVERY;
+        int players = Math.max(1, arena.size());
+        double life = 0;
+        for (ServerPlayer p : arena)
+            life += p.getMaxHealth() * com.arcaneguilds.magic.progress.Stats.healthScale(PlayerStore.INSTANCE.magic(p));
+        life = arena.isEmpty() ? 20 : life / players;
+        int n = Math.min(GuardRules.wave(players), GuardRules.most(players) - guards.size());
+        double turn = random.nextDouble() * Math.PI * 2;
+        for (int i = withCaptain ? -1 : 0; i < n; i++) {
+            var g = com.arcaneguilds.core.registry.ModRegistry.CUBE_GUARD.get().create(level);
+            if (g == null) continue;
+            g.muster(this, i < 0, players, life);
+            if (!place(level, g, turn + (i + 1) * Math.PI * 2 / (n + 1))) continue;
+            level.addFreshEntity(g);
+            guards.add(g);
+            if (i < 0) captain = g;
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, g.getX(), g.getY() + .8, g.getZ(), 14, .3, .7, .3, .03);
+        }
+        level.playSound(null, blockPosition(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.4f, .7f);
+        var troop = GuardRules.troop(kind());
+        for (ServerPlayer p : arena) {
+            if (withCaptain) GateBosses.title(p, "WARDED", "Bring down the " + troop.captain() + " to break the ward");
+            else p.displayClientMessage(Component.literal("The " + GateBossRules.title(kind()) + " calls its soldiers!")
+                    .withStyle(s -> s.withColor(GateBossRules.COLOURS[kind()])), true);
+        }
+    }
+
+    /** Sets a soldier down near the arena's rim, where there is room for it. */
+    private boolean place(ServerLevel level, CubeGuard g, double angle) {
+        double far = kind() == GateBossRules.KING ? 13 : 5.2;
+        for (int t = 0; t < 12; t++) {
+            double a = angle + t * .55, r = far - t * .15;
+            double x = home.getX() + .5 + Math.cos(a) * r, z = home.getZ() + .5 + Math.sin(a) * r;
+            for (int up = 0; up < 2; up++) {
+                g.moveTo(x, floorY() + up, z, (float) Math.toDegrees(a) + 90, 0);
+                if (level.noCollision(g)) return true;
+            }
+        }
+        g.moveTo(home.getX() + .5, home.getY(), home.getZ() + .5, 0, 0);
+        return g.captain();
     }
 
     // ---- Alegria's walls ----
@@ -387,6 +564,13 @@ public class GateDemon extends PathfinderMob implements Enemy {
     private void syncBar(List<ServerPlayer> arena) {
         if (bar == null) return;
         bar.setProgress(Math.clamp(getHealth() / getMaxHealth(), 0f, 1f));
+        boolean warded = warded();
+        if (warded != (bar.getOverlay() == BossEvent.BossBarOverlay.PROGRESS)) {      // a smooth white bar while it is warded
+            bar.setOverlay(warded ? BossEvent.BossBarOverlay.PROGRESS : BossEvent.BossBarOverlay.NOTCHED_10);
+            bar.setColor(warded ? BossEvent.BossBarColor.WHITE : kind() == GateBossRules.KING ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
+            bar.setName(warded ? Component.literal(GateBossRules.title(kind()) + " (warded by the " + GuardRules.troop(kind()).captain() + ")")
+                    .withStyle(s -> s.withColor(0xD8D8E8)) : getCustomName());
+        }
         for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!arena.contains(p)) bar.removePlayer(p);
         for (ServerPlayer p : arena) bar.addPlayer(p);
     }
@@ -427,7 +611,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
     private void placeMarks(ServerLevel level, List<Vec3> arena, Vec3 target) {
         marks.clear();
         // marks lie on the floor players stand on: a step below a keeper's dais, the roof itself on the Crown
-        markY = kind() == GateBossRules.KING ? home.getY() : home.getY() - 1;
+        markY = floorY();
         Curse c = casting;
         double aim = Math.atan2(target.z - getZ(), target.x - getX());
         if (c == GateBossRules.ALEGRIA) {                       // a circle under each player it reaches for
@@ -452,6 +636,14 @@ public class GateDemon extends PathfinderMob implements Enemy {
             }
             case LINE -> {
                 int n = Math.max(1, c.count());
+                if (n == 1) {                                         // a single line runs at up to three of the party
+                    marks.add(new Mark(getX(), getZ(), aim, 0));
+                    for (Vec3 p : arena) {
+                        if (marks.size() >= 3) break;
+                        if (p.distanceToSqr(target) > 4) marks.add(new Mark(getX(), getZ(), Math.atan2(p.z - getZ(), p.x - getX()), 0));
+                    }
+                    break;
+                }
                 double spread = Math.toRadians(n > 2 ? 90.0 / n : 28);
                 for (int i = 0; i < n; i++) {
                     double yaw = c.count() == 2 && kind() == GateBossRules.ARMS ? aim + i * Math.PI / 2   // a cross
@@ -464,7 +656,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 if (c.count() == 0) {
                     marks.add(new Mark(getX(), getZ(), 0, 0));
                 } else {
-                    for (int i = 0; i < c.count(); i++) {
+                    for (int i = 0; i < GateBossRules.circles(c, arena.size()); i++) {
                         Vec3 p = arena.get(i % arena.size());
                         double ox = i < arena.size() ? 0 : (random.nextDouble() - .5) * 6;
                         double oz = i < arena.size() ? 0 : (random.nextDouble() - .5) * 6;
@@ -479,6 +671,12 @@ public class GateDemon extends PathfinderMob implements Enemy {
     /** Radius the sectors reach: the whole arena. */
     private double sectorReach() {
         return kind() == GateBossRules.KING ? GateBossRules.CROWN_RADIUS + 1 : GateBossRules.CHAMBER_HALF * 1.5;
+    }
+
+    /** A signature strikes the whole floor, so nobody waits it out down the hall. */
+    private boolean inSectors(double dx, double dz, int mask) {
+        double d = dx * dx + dz * dz;
+        return (great || d <= sectorReach() * sectorReach()) && d > .64 && (mask & 1 << GateBossRules.sector(dx, dz)) != 0;
     }
 
     private DustParticleOptions dust(boolean bright) {
@@ -500,15 +698,11 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 if (landIn % 6 == 0) for (int up = 0; up < 6; up++)
                     level.sendParticles(ParticleTypes.END_ROD, m.x(), markY + .5 + up * 1.2, m.z(), 1, .05, .2, .05, 0);
             }
-            outline(level, d, home.getX() + .5, home.getZ() + .5, GateBossRules.CROWN_RADIUS - .5);
-            for (int i = 0; i < 24; i++) {                    // a scatter of red across the doomed ground
-                double a = random.nextDouble() * Math.PI * 2, r = 2 + random.nextDouble() * (GateBossRules.CROWN_RADIUS - 3);
-                double x = home.getX() + .5 + Math.cos(a) * r, z = home.getZ() + .5 + Math.sin(a) * r;
-                if (!inMarks(x, z)) continue;
-                dot(level, d, x, z);
-            }
+            if (kind() == GateBossRules.KING) outline(level, d, home.getX() + .5, home.getZ() + .5, GateBossRules.CROWN_RADIUS - .5);
+            scatter(level, d, 24);
             return;
         }
+        if (great) scatter(level, new DustParticleOptions(new Vector3f(1f, .15f, .1f), 2.2f), 36);
         for (Mark m : marks) {
             switch (c.shape()) {
                 case CIRCLE -> outline(level, d, m.x(), m.z(), c.a());
@@ -516,11 +710,11 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 }
                 case RING -> {
                     outline(level, d, m.x(), m.z(), c.a());
-                    outline(level, d, m.x(), m.z(), c.b());
+                    if (c.b() < GateBossRules.EVERYWHERE) outline(level, d, m.x(), m.z(), c.b());
                 }
                 case LINE -> {
                     double ux = Math.cos(m.yaw()), uz = Math.sin(m.yaw());
-                    for (double t = 0; t <= c.a(); t += .6) {
+                    for (double t = 0; t <= Math.min(c.a(), sectorReach()); t += .6) {
                         for (int s = -1; s <= 1; s += 2)
                             dot(level, d, m.x() + ux * t - uz * c.b() * s, m.z() + uz * t + ux * c.b() * s);
                     }
@@ -538,6 +732,16 @@ public class GateDemon extends PathfinderMob implements Enemy {
                     }
                 }
             }
+        }
+    }
+
+    /** Red across the ground that is about to be struck. */
+    private void scatter(ServerLevel level, ParticleOptions d, int n) {
+        double reach = sectorReach() - 1;
+        for (int i = 0; i < n; i++) {
+            double a = random.nextDouble() * Math.PI * 2, r = 1.5 + random.nextDouble() * (reach - 1.5);
+            double x = home.getX() + .5 + Math.cos(a) * r, z = home.getZ() + .5 + Math.sin(a) * r;
+            if (inMarks(x, z)) dot(level, d, x, z);
         }
     }
 
@@ -568,6 +772,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
         if (c == null) return false;
         if (c.shape() == Shape.HAVENS) {                         // everywhere on the Crown but the havens
             for (Mark m : marks) if (GateBossRules.inCircle(x - m.x(), z - m.z(), c.a())) return false;
+            if (kind() != GateBossRules.KING) return true;
             double dx = x - home.getX() - .5, dz = z - home.getZ() - .5;
             return dx * dx + dz * dz <= (GateBossRules.CROWN_RADIUS + 1) * (GateBossRules.CROWN_RADIUS + 1);
         }
@@ -577,8 +782,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 case CIRCLE -> GateBossRules.inCircle(dx, dz, c.a());
                 case RING -> GateBossRules.inRing(dx, dz, c.a(), c.b());
                 case LINE -> GateBossRules.inLine(dx, dz, m.yaw(), c.a(), c.b());
-                case SECTORS -> dx * dx + dz * dz <= sectorReach() * sectorReach() && dx * dx + dz * dz > .64
-                        && (m.sectors() & 1 << GateBossRules.sector(dx, dz)) != 0;
+                case SECTORS -> inSectors(dx, dz, m.sectors());
                 case HAVENS -> false;
             };
             if (in) return true;
@@ -594,16 +798,17 @@ public class GateDemon extends PathfinderMob implements Enemy {
             teleportTo(m.x(), getY(), m.z());
         }
         var source = GateBosses.curse(level, this);
-        float healed = 0;
+        int fed = 0;
         for (ServerPlayer p : arena) {
-            if (Math.abs(p.getY() - markY) > 3.2 || !inMarks(p.getX(), p.getZ())) continue;
+            // a mark reaches up through the air above it, so flying over one is no way out
+            if (p.getY() < markY - 3.2 || p.getY() > markY + 12 || !inMarks(p.getX(), p.getZ())) continue;
             float dmg = GateBossRules.damage(c, p.getMaxHealth());
             if (c == GateBossRules.ALEGRIA && trapped(p.getUUID())) continue;
             p.invulnerableTime = 0;
             boolean hit = p.hurt(source, dmg);
             if (c == GateBossRules.ALEGRIA && p.isAlive()) trap(p);           // the walls close even if the blow was spared
             if (hit) {
-                healed += dmg;
+                fed++;
                 afflict(p, k);
                 if (c == GateBossRules.MEMENTO_MORI) {
                     p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 80, 0));
@@ -611,11 +816,17 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 }
             }
         }
-        if (k == GateBossRules.SOUL && healed > 0) heal(healed * .5f);      // the Soul-Eater feeds on what it takes
+        if (k == GateBossRules.SOUL && fed > 0) heal(getMaxHealth() * fed * (great ? .03f : .01f));      // the Soul-Eater feeds on whoever it hits
         landFx(level, c);
         if (c == GateBossRules.MEMENTO_MORI)
             for (ServerPlayer p : arena) if (!inMarks(p.getX(), p.getZ()))
                 p.displayClientMessage(Component.literal("The light held. You are still here.").withStyle(s -> s.withColor(0xFFE9A8)), true);
+        if (great && !beats.isEmpty()) {
+            nextBeat(level, arena);
+            return;
+        }
+        if (great) setGlowingTag(false);
+        great = false;
         casting = null;
         marks.clear();
         nextCurse = GateBossRules.gap(k, enraged());
@@ -683,16 +894,15 @@ public class GateDemon extends PathfinderMob implements Enemy {
                 case CIRCLE -> level.sendParticles(burst, m.x(), y, m.z(), k == GateBossRules.BOMB ? 3 : 14, c.a() * .4, .3, c.a() * .4, .02);
                 case RING -> {
                     for (int i = 0; i < 16; i++) {
-                        double a = i * Math.PI / 8, r = (c.a() + c.b()) / 2;
+                        double a = i * Math.PI / 8, r = (c.a() + Math.min(c.b(), sectorReach())) / 2;
                         level.sendParticles(burst, m.x() + Math.cos(a) * r, y, m.z() + Math.sin(a) * r, 2, .4, .3, .4, .02);
                     }
                 }
                 case LINE -> {
-                    for (double t = 1; t <= c.a(); t += 2)
+                    for (double t = 1; t <= Math.min(c.a(), sectorReach()); t += 2)
                         level.sendParticles(burst, m.x() + Math.cos(m.yaw()) * t, y, m.z() + Math.sin(m.yaw()) * t, 2, .3, .3, .3, .02);
                 }
-                case HAVENS -> {
-                }
+                case HAVENS -> level.sendParticles(ParticleTypes.END_ROD, m.x(), y + 1, m.z(), 12, c.a() * .4, 1, c.a() * .4, .02);
                 case SECTORS -> {
                     for (int s = 0; s < 8; s++) {
                         if ((m.sectors() & 1 << s) == 0) continue;
@@ -701,6 +911,14 @@ public class GateDemon extends PathfinderMob implements Enemy {
                     }
                 }
             }
+        }
+        if (great) {
+            for (int i = 0; i < 40; i++) {
+                double a = random.nextDouble() * Math.PI * 2, r = 1.5 + random.nextDouble() * (sectorReach() - 2);
+                double x = home.getX() + .5 + Math.cos(a) * r, z = home.getZ() + .5 + Math.sin(a) * r;
+                if (inMarks(x, z)) level.sendParticles(burst, x, y, z, 2, .4, .8, .4, .03);
+            }
+            level.playSound(null, blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 2f, .7f);
         }
         level.playSound(null, blockPosition(), sound, SoundSource.HOSTILE, 1.2f, k == GateBossRules.KING ? .6f : 1f);
     }
@@ -715,8 +933,21 @@ public class GateDemon extends PathfinderMob implements Enemy {
             var school = PlayerStore.INSTANCE.magic(p).school;
             if (school != null && GateBossRules.devilSlayer(school.id)) amount *= (float) GateBossRules.DEVIL_SLAYER_BONUS;
         }
-        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) amount /= (float) toughness;
-        return super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        blows.open(this, source);
+        if (warded()) amount *= (float) GuardRules.WARDED_TAKES;
+        return super.hurt(source, braced(amount));
+    }
+
+    /** What a blow takes from its shown health: the faster it has been losing health, the less each blow counts. */
+    private float braced(float amount) {
+        final double window = 80;
+        double now = getHealth() / getMaxHealth();
+        recent = recent * Math.exp((paceAt - tickCount) / window) + Math.max(0, paceHealth - now);
+        paceHealth = now;
+        paceAt = tickCount;
+        return (float) (getMaxHealth() * com.arcaneguilds.quest.StoryFights.braced(amount / fullHealth(), recent,
+                window / 20 / GateBossRules.lasts(kind())));
     }
 
     @Override
@@ -731,7 +962,11 @@ public class GateDemon extends PathfinderMob implements Enemy {
     @Override
     public void remove(RemovalReason reason) {
         if (bar != null) bar.removeAllPlayers();
-        if (!level().isClientSide) freeAll();
+        if (!level().isClientSide) {
+            freeAll();
+            for (CubeGuard g : guards) if (!g.isRemoved()) g.crumble();
+            guards.clear();
+        }
         super.remove(reason);
     }
 

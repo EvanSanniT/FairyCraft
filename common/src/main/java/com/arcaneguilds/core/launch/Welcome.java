@@ -167,7 +167,7 @@ public final class Welcome {
             case REALMS -> {
                 out.add(text("realms.1", EdolasData.get(server).gateLevel()));
                 out.add(text("realms.2"));
-                out.add(text("realms.3", TartarosRules.MIN_LEVEL));
+                out.add(text("realms.3", com.arcaneguilds.magic.progress.MageRank.prestigeRoman(TartarosRules.MIN_PRESTIGE)));
                 out.add(text("realms.4"));
             }
         }

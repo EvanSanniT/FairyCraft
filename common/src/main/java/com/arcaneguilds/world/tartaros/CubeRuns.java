@@ -42,6 +42,10 @@ public final class CubeRuns {
         final UUID leader;
         final Set<UUID> members = new LinkedHashSet<>();
         final Map<UUID, Long> invited = new HashMap<>();
+        /** Members who chose to leave; they share in no drops until they come back. */
+        final Set<UUID> left = new java.util.HashSet<>();
+        /** Members who died in the Cube: when the Cube pulls each back, and when it stops waiting. */
+        final Map<UUID, long[]> fallen = new HashMap<>();
         long emptySince = -1;
         /** The floor climb: which fight the party is on. */
         final CubeClimb.State climb = new CubeClimb.State();
@@ -98,6 +102,11 @@ public final class CubeRuns {
 
     /** {@code /tartaros run}: claims a copy, takes the leader in and invites those nearby. Returns the copy, or -1. */
     public static int start(ServerPlayer leader) {
+        return start(leader, Set.of());
+    }
+
+    /** {@code coming}: party mates who are taken in right after (CubeGather), so they need no invitation. */
+    static int start(ServerPlayer leader, Set<UUID> coming) {
         String no = Tartaros.refusal(leader);
         if (no != null) {
             leader.sendSystemMessage(Component.literal(no));
@@ -139,7 +148,8 @@ public final class CubeRuns {
         var mates = com.arcaneguilds.land.Parties.mates(leader);
         if (!mates.isEmpty()) {
             for (ServerPlayer m : mates) {
-                if (asked >= CubeRunRules.MAX_PARTY - 1 || m.isSpectator() || Tartaros.contains(m)) continue;
+                if (asked >= CubeRunRules.MAX_PARTY - 1 || m.isSpectator() || Tartaros.contains(m)
+                        || coming.contains(m.getUUID()) || Tartaros.refusal(m) != null) continue;
                 invite(r, leader, m, now);
                 asked++;
             }
@@ -150,7 +160,7 @@ public final class CubeRuns {
             }
         }
         leader.sendSystemMessage(Component.literal("The Cube opens a way for your party alone (run " + k + "). "
-                + (asked == 0 ? "Invite friends with /tartaros run invite <player>."
+                + (asked == 0 && !coming.isEmpty() ? "Walk into the Gate Hall when you are ready." : asked == 0 ? "Invite friends with /tartaros run invite <player>."
                 : "Invited " + asked + (asked == 1 ? " player" : " players")
                 + (mates.isEmpty() ? " who stood beside you." : " from your party.")))
                 .withStyle(s -> s.withColor(EMBER)));
@@ -175,9 +185,16 @@ public final class CubeRuns {
             p.sendSystemMessage(Component.literal(CubeRunRules.NO_RUN));
             return false;
         }
+        return join(p, r);
+    }
+
+    /** Takes a player into a run: a member, someone invited, or anyone in the leader's /party. */
+    static boolean join(ServerPlayer p, Run r) {
         long now = p.server.overworld().getGameTime();
-        String no = CubeRunRules.joinRefusal(r.members.contains(p.getUUID()), r.invited.containsKey(p.getUUID()), now,
-                r.invited.getOrDefault(p.getUUID(), 0L), r.members.size());
+        var party = com.arcaneguilds.land.Parties.of(p);
+        boolean mate = party != null && party == com.arcaneguilds.land.Parties.of(r.leader);
+        String no = CubeRunRules.joinRefusal(r.members.contains(p.getUUID()), mate || r.invited.containsKey(p.getUUID()), now,
+                mate ? now : r.invited.getOrDefault(p.getUUID(), 0L), r.members.size());
         if (no == null) {
             no = Tartaros.refusal(p);
             if (no == null && runOf(p.getUUID()) != null && runOf(p.getUUID()) != r) no = "You're already on another party's run.";
@@ -188,6 +205,8 @@ public final class CubeRuns {
         }
         if (!Tartaros.enter(p, r.instance)) return false;
         r.members.add(p.getUUID());
+        r.left.remove(p.getUUID());
+        r.fallen.remove(p.getUUID());
         r.invited.remove(p.getUUID());
         r.emptySince = -1;
         CubeClimb.rejoined(p, r);
@@ -212,6 +231,8 @@ public final class CubeRuns {
             return false;
         }
         if (!Tartaros.enter(p, r.instance)) return false;
+        r.left.remove(p.getUUID());
+        r.fallen.remove(p.getUUID());
         r.emptySince = -1;
         CubeClimb.rejoined(p, r);
         return true;
@@ -224,7 +245,7 @@ public final class CubeRuns {
         boolean[] occupied = new boolean[CubeRunRules.MAX_RUNS + 1];
         for (ServerPlayer p : level.players()) if (!p.isSpectator()) occupied[Tartaros.instanceOf(p)] = true;
         for (Run r : List.copyOf(RUNS.values())) {
-            if (occupied[r.instance]) {
+            if (occupied[r.instance] || CubeClimb.waitsForFallen(server, r)) {
                 r.emptySince = -1;
                 continue;
             }
@@ -236,6 +257,7 @@ public final class CubeRuns {
     /** Ends a run: anyone still in its copy goes home, and its bosses and clouds are reset for the next party. */
     public static boolean end(MinecraftServer server, int instance) {
         Run r = RUNS.remove(instance);
+        if (r != null) r.climb.hideTimer();
         ServerLevel level = server.getLevel(Tartaros.LEVEL);
         if (level != null)
             for (ServerPlayer p : List.copyOf(level.players()))
@@ -269,7 +291,34 @@ public final class CubeRuns {
         // members stay members across a log-out, so they can rejoin; the run ends on its own once empty
     }
 
+    /** A player died: if they are on a run, the Cube will pull them back to the fight ({@link CubeClimb}). */
+    public static void died(ServerPlayer p) {
+        if (!Tartaros.contains(p)) return;
+        Run r = runOf(p.getUUID());
+        if (r == null || r.instance != Tartaros.instanceOf(p) || r.climb.phase == CubeClimb.Phase.DONE) return;
+        long now = p.serverLevel().getGameTime();
+        r.fallen.put(p.getUUID(), new long[]{now + ClimbRules.FALLEN_TICKS, now + ClimbRules.FALLEN_LAPSE_TICKS});
+        p.sendSystemMessage(Component.literal("You have fallen. The Cube pulls you back to your party in " + ClimbRules.FALLEN_TICKS / 20
+                + " seconds, or as soon as this demon falls. ").withStyle(s -> s.withColor(EMBER))
+                .append(com.arcaneguilds.core.launch.Welcome.button(Component.literal("Stay out"), "/tartaros leave")));
+        for (ServerPlayer o : p.serverLevel().players())
+            if (o != p && r.members.contains(o.getUUID()))
+                o.sendSystemMessage(Component.literal(p.getGameProfile().getName() + " has fallen!").withStyle(s -> s.withColor(EMBER)));
+    }
+
+    /** {@code /tartaros leave}: notes that a member walked out. True if they were only waiting to be pulled back. */
+    static boolean stayOut(ServerPlayer p) {
+        Run r = runOf(p.getUUID());
+        if (r == null) return false;
+        boolean waited = r.fallen.remove(p.getUUID()) != null && !Tartaros.contains(p);
+        if (waited || Tartaros.contains(p)) r.left.add(p.getUUID());
+        if (waited) p.sendSystemMessage(Component.literal("You stay behind. /tartaros enter takes you back to your party while its run lasts.")
+                .withStyle(s -> s.withColor(EMBER)));
+        return waited;
+    }
+
     public static void reset() {
+        for (Run r : RUNS.values()) r.climb.hideTimer();
         RUNS.clear();
     }
 
@@ -277,7 +326,10 @@ public final class CubeRuns {
 
     public static LiteralArgumentBuilder<CommandSourceStack> runCommand() {
         return Commands.literal("run")
-                .executes(c -> start(c.getSource().getPlayerOrException()) >= 0 ? 1 : 0)
+                .executes(c -> CubeGather.begin(c.getSource().getPlayerOrException()))
+                .then(Commands.literal("ready").executes(c -> CubeGather.ready(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("go").executes(c -> CubeGather.go(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("cancel").executes(c -> CubeGather.cancel(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     ServerPlayer leader = c.getSource().getPlayerOrException();
                     Run r = runOf(leader.getUUID());
