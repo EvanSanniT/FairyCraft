@@ -3,7 +3,6 @@ package com.arcaneguilds.world.tartaros;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
-import com.arcaneguilds.magic.progress.Progression;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
@@ -203,7 +202,7 @@ public final class GateBosses {
         return d;
     }
 
-    /** Pays everyone who fought: XP, the seal the first time, and closes the arena for a while. */
+    /** Pays everyone who fought alike ({@link GateSpoils}), and closes the arena for a while. */
     static void defeated(GateDemon d) {
         int kind = d.kind();
         if (!(d.level() instanceof ServerLevel level)) return;
@@ -211,25 +210,22 @@ public final class GateBosses {
         RESPAWN[slot] = level.getGameTime() + GateBossRules.RESPAWN_TICKS;
         ACTIVE[slot] = null;
         List<ServerPlayer> paid = new ArrayList<>();
-        for (ServerPlayer p : level.players()) {
+        var run = CubeClimb.runFighting(d);
+        var drop = GateSpoils.roll(kind, run != null, level.random);   // one roll: everyone gets the same
+        if (run != null) {                                        // a run pays its whole party, wherever they are just now
+            for (UUID id : run.members) {
+                if (run.left.contains(id)) continue;
+                ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+                if (p != null && p.isAlive()) GateSpoils.pay(p, drop, false);
+                else GateSpoils.owe(level.getServer(), id, drop);
+                if (p != null) paid.add(p);
+            }
+        } else for (ServerPlayer p : List.copyOf(level.players())) {
             boolean there = inArena(kind, d.home(), p);
             if (!there && !(d.fighters().contains(p.getUUID()) && p.distanceTo(d) < 48)) continue;
-            int seals = seals(p);
-            boolean first = !GateBossRules.hasSeal(seals, kind);
-            if (first) PlayerStore.INSTANCE.extra(p).putInt(SEALS, seals | 1 << kind);
-            Progression.addXp(p, GateBossRules.reward(kind, first));
-            title(p, (kind == GateBossRules.KING ? "THE KING FALLS" : "GATE " + GateBossRules.gate(kind) + " BROKEN"),
-                    first ? (kind == GateBossRules.KING ? "Tartaros is yours" : "The seal of the " + GateBossRules.title(kind) + " is yours")
-                            : "The " + GateBossRules.title(kind) + " falls again");
-            if (first && kind != GateBossRules.KING && GateBossRules.kingAwaits(seals | 1 << kind) && !GateBossRules.kingAwaits(seals))
-                p.sendSystemMessage(Component.literal("The seals of the first five gates burn in your hand. Something waits on the Crown.")
-                        .withStyle(s -> s.withColor(0xD2452B)));
-            if (kind == GateBossRules.KING) {
-                com.arcaneguilds.magic.Armour.rewardBoss(p, "underworld_king");
-                com.arcaneguilds.crate.Crates.weekly(p, "underworld_king", com.arcaneguilds.crate.CrateKind.LEGENDARY, 3);
-            }
+            if (p.isAlive()) GateSpoils.pay(p, drop, false);
+            else GateSpoils.owe(level.getServer(), p.getUUID(), drop);
             paid.add(p);
-            com.arcaneguilds.quest.Quests.onGateBroken(p, kind == GateBossRules.KING);   // step 4.15
         }
         level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);
         if (!paid.isEmpty()) com.arcaneguilds.core.launch.Firsts.claimGroup(paid,
@@ -300,7 +296,8 @@ public final class GateBosses {
     }
 
     /** Staff: in the copy you stand in, {@code /tartaros boss <gate 1-9>} or {@code boss king} raises one now in its arena,
-     *  {@code boss <gate> curse <n>} makes it mark a Curse at once, {@code boss king alegria|memento} casts a finale
+     *  {@code boss <gate> curse <n>} makes it mark a Curse at once, {@code special} its signature, {@code guards} calls
+     *  its Captain and soldiers, {@code boss king alegria|memento} casts a finale
      *  Curse at once; {@code boss reset} clears every fight. */
     private static int raise(CommandSourceStack src, int k) {
         ServerLevel level = src.getServer().getLevel(Tartaros.LEVEL);
@@ -322,6 +319,22 @@ public final class GateBosses {
         return 1;
     }
 
+    private static int signatureNow(CommandSourceStack src, int k) {
+        var d = active(CubeRunRules.instanceAt(src.getPosition().x), k);
+        if (d == null) return 0;
+        int t = d.castSignatureNow();
+        src.sendSuccess(() -> Component.literal("The " + GateBossRules.title(k) + " calls " + GateBossRules.signature(k).name() + " (" + t + " ticks)."), true);
+        return 1;
+    }
+
+    private static int guardsNow(CommandSourceStack src, int k) {
+        var d = active(CubeRunRules.instanceAt(src.getPosition().x), k);
+        if (d == null || !(d.level() instanceof ServerLevel level)) return 0;
+        d.callGuards(level, arena(level, k, d.home()), !d.warded());
+        src.sendSuccess(() -> Component.literal("The " + GateBossRules.title(k) + " calls its Captain and soldiers."), true);
+        return 1;
+    }
+
     private static int finaleNow(CommandSourceStack src, boolean memento) {
         var d = active(CubeRunRules.instanceAt(src.getPosition().x), GateBossRules.KING);
         if (d == null) return 0;
@@ -337,12 +350,26 @@ public final class GateBosses {
                     c.getSource().sendSuccess(() -> Component.literal("Every gate fight is reset."), true);
                     return 1;
                 }))
+                .then(Commands.literal("health").then(Commands.argument("percent", IntegerArgumentType.integer(10, 1000)).executes(c -> {
+                    var data = Tartaros.Data.get(c.getSource().getServer());
+                    data.bossHealth = IntegerArgumentType.getInteger(c, "percent");
+                    data.setDirty();
+                    c.getSource().sendSuccess(() -> Component.literal("Demons and soldiers that rise from now on have "
+                            + data.bossHealth + "% health."), true);
+                    return data.bossHealth;
+                })))
                 .then(Commands.argument("gate", IntegerArgumentType.integer(1, GateBossRules.GATES))
+                        .then(Commands.literal("special").executes(c ->
+                                signatureNow(c.getSource(), GateBossRules.keeperOf(IntegerArgumentType.getInteger(c, "gate")))))
+                        .then(Commands.literal("guards").executes(c ->
+                                guardsNow(c.getSource(), GateBossRules.keeperOf(IntegerArgumentType.getInteger(c, "gate")))))
                         .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c ->
                                 curseNow(c.getSource(), GateBossRules.keeperOf(IntegerArgumentType.getInteger(c, "gate")),
                                         IntegerArgumentType.getInteger(c, "n")))))
                         .executes(c -> raise(c.getSource(), GateBossRules.keeperOf(IntegerArgumentType.getInteger(c, "gate")))))
                 .then(Commands.literal("king")
+                        .then(Commands.literal("special").executes(c -> signatureNow(c.getSource(), GateBossRules.KING)))
+                        .then(Commands.literal("guards").executes(c -> guardsNow(c.getSource(), GateBossRules.KING)))
                         .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c ->
                                 curseNow(c.getSource(), GateBossRules.KING, IntegerArgumentType.getInteger(c, "n")))))
                         .then(Commands.literal("alegria").executes(c -> finaleNow(c.getSource(), false)))

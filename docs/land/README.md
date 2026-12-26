@@ -77,7 +77,7 @@ Not covered yet:
 `/party` groups of up to 6, apart from guilds, for challenges.
 
 - **No friendly fire:** party mates can't hurt each other outside a duel, and magic treats them as allies.
-- **Cube runs:** a party member who starts a Tartaros Cube run (`/tartaros run`) invites the whole party wherever they are, instead of only the players standing beside them.
+- **Tartaros:** `/tartaros enter` asks the whole party, wherever they are, and takes everyone who is ready in together. The party shares every drop evenly.
 - **Leadership:** if the leader logs out, another online member takes over.
 - **Lifetime:** parties last until the server restarts.
 

@@ -297,6 +297,9 @@ public final class ClientEvents {
                 com.arcaneguilds.core.registry.ModRegistry.STORY_MAGE,
                 com.arcaneguilds.quest.client.StoryMageRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.CUBE_GUARD,
+                com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.RUNE_KNIGHT,
                 com.arcaneguilds.quest.client.StoryMageRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(

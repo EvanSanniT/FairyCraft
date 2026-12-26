@@ -59,7 +59,7 @@ public final class ArmourFinds {
         return LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(NestedLootTable.lootTableReference(key));
     }
 
-    static ItemStack cache(Rarity rarity) {
+    public static ItemStack cache(Rarity rarity) {
         return new ItemStack(ModRegistry.ARMOUR_CACHES.get(rarity).get());
     }
 

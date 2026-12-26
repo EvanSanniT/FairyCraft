@@ -333,12 +333,17 @@ public final class Armour {
     }
 
     public static void rewardBoss(ServerPlayer player, String boss) {
+        rewardBoss(player, boss, true);
+    }
+
+    /** {@code satchel}: whether a rolled satchel comes with it (the Underworld King's drops are the same for everyone instead). */
+    public static void rewardBoss(ServerPlayer player, String boss, boolean satchel) {
         var reward = MagicKits.armour().bossRewards().get(boss);
         if (reward == null) return;
         grantReward(player, reward.armour());
         String weapon = reward.arsenal().get(PlayerStore.INSTANCE.magic(player).schoolId());
         if (weapon != null) grantReward(player, weapon);
-        ItemFinds.grantRolled(player, 1);  // step 4.9: a boss also leaves a magic item satchel
+        if (satchel) ItemFinds.grantRolled(player, 1);  // step 4.9: a boss also leaves a magic item satchel
     }
 
     public static Component title(String id) {

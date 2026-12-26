@@ -114,7 +114,8 @@ loom.runs {
         server()
         runDir 'build/fight-playtest'
         vmArg '-Dneoforge.gameTestServer=true'
-        vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_fights'
+        // -Praid: how long Tartaros's demons last against maxed parties (RaidPlaytest), instead of the story fights
+        vmArg "-Dneoforge.enabledGameTestNamespaces=${project.hasProperty('raid') ? 'arcaneguilds_raid' : 'arcaneguilds_fights'}"
         vmArg '-Dfairycraft.fightPlaytest=true'
         vmArg '-Dfairycraft.buildBudget=60000000'
         vmArg '-Dfairycraft.prepareRealms=false'

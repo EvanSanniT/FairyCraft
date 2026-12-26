@@ -170,14 +170,17 @@ public class Step47Tests {
         var demon = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
         var source = com.arcaneguilds.world.tartaros.GateBosses.curse(p.serverLevel(), demon);
         float max = p.getMaxHealth();
-        float raw = com.arcaneguilds.world.tartaros.GateBossRules.damage(
+        // one of the King's common Curses: Memento Mori itself stops at nine tenths of a life, geared or not
+        float raw = com.arcaneguilds.world.tartaros.GateBossRules.damage(com.arcaneguilds.world.tartaros.GateBossRules.curses(
+                com.arcaneguilds.world.tartaros.GateBossRules.KING).get(3), max);
+        float memento = com.arcaneguilds.world.tartaros.GateBossRules.damage(
                 com.arcaneguilds.world.tartaros.GateBossRules.MEMENTO_MORI, max);
         Difficulty.normal(p.server);
         h.runAfterDelay(BossTests.SPAWN_SAFE, () -> {
             try {
                 p.setHealth(max);
                 p.invulnerableTime = 0;
-                h.assertTrue(p.hurt(source, raw), "Memento Mori lands on the unarmoured mage");
+                h.assertTrue(p.hurt(source, raw), "the Curse lands on the unarmoured mage");
                 float bare = max - p.getHealth();
 
                 String gear = "arcaneguilds:tartaros_gear";
@@ -185,16 +188,20 @@ public class Step47Tests {
                 for (Slot slot : Slot.values()) h.assertTrue(Armour.equip(p, slot, gear), "Equip Tartaros Gear " + slot.id());
                 p.setHealth(max);
                 p.invulnerableTime = 0;
-                h.assertTrue(p.hurt(source, raw), "Memento Mori lands on the armoured mage");
+                h.assertTrue(p.hurt(source, raw), "the Curse lands on the armoured mage");
                 float geared = max - p.getHealth();
 
                 String numbers = String.format(java.util.Locale.ROOT, "max %.1f, raw %.1f, bare %.1f, Tartaros Gear %.1f",
                         max, raw, bare, geared);
-                System.out.println("[step47] Memento Mori at Prestige V Lv100: " + numbers);
+                System.out.println("[step47] The crushing sky at Prestige V Lv100: " + numbers);
                 h.assertTrue(geared < bare, "Gear still helps: " + numbers);
                 h.assertTrue(geared >= bare * (1f - Armour.CURSE_GEAR_SHARE) - .01f,
                         "Armour cuts at most a fifth from a Curse: " + numbers);
                 h.assertTrue(geared > max * .2f, "The Crown's avoidable hit still takes over a fifth of life: " + numbers);
+                p.setHealth(max);
+                p.invulnerableTime = 0;
+                h.assertTrue(p.hurt(source, memento), "Memento Mori lands on the armoured mage");
+                h.assertTrue(p.isAlive() && p.getHealth() < max * .4f, "It takes most of a maxed mage's life, and leaves them standing: " + p.getHealth());
                 h.succeed();
             } finally {
                 Difficulty.release(p.server);
