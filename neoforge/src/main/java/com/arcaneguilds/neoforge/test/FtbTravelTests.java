@@ -2,6 +2,8 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.world.edolas.EdolasSpawn;
 
+import com.arcaneguilds.world.edolas.warp.OutsideTravel;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -53,6 +55,7 @@ public class FtbTravelTests {
         var start = p.position();
         run(p, "warp fc_test", 0);
         h.assertTrue(EdolasSpawn.warmingUp(p), "the warm-up is ours to see");
+        h.assertTrue(OutsideTravel.going(p).equals("Warping to fc_test"), "named by the warp, was: " + OutsideTravel.going(p));
         h.assertTrue(p.position().closerThan(start, 1), "not gone at once");
         // its warm-up runs on the real clock and test ticks don't: wait for it rather than for a tick
         h.startSequence().thenWaitUntil(() -> h.assertTrue(p.position().closerThan(warp, 1.5), "arrives at the warp"))
@@ -81,5 +84,28 @@ public class FtbTravelTests {
             h.assertTrue(p.hasDisconnected(), "ten tries kick");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 300)
+    public static void tpaNamesWhoYouGoTo(GameTestHelper h) throws ReflectiveOperationException {
+        if (missing(h)) return;
+        var asks = traveller(h);
+        var accepts = traveller(h);
+        put(h, accepts, 7);
+        for (boolean here : new boolean[] {false, true}) {
+            EdolasSpawn.clearTimers(asks);
+            EdolasSpawn.clearTimers(accepts);
+            var goes = here ? accepts : asks;
+            var to = here ? asks : accepts;
+            run(asks, (here ? "tpahere " : "tpa ") + accepts.getGameProfile().getName(), 0);
+            var requests = (java.util.Map<?, ?>) Class.forName("dev.ftb.mods.ftbessentials.commands.impl.teleporting.TPACommand")
+                    .getMethod("requests").invoke(null);
+            h.assertTrue(requests.size() == 1, "one request is waiting, was " + requests.size());
+            run(accepts, "tpaccept " + requests.keySet().iterator().next(), 0);
+            h.assertTrue(OutsideTravel.going(goes).equals("Teleporting to " + to.getGameProfile().getName()),
+                    (here ? "/tpahere: " : "/tpa: ") + OutsideTravel.going(goes));
+        }
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(accepts.position().closerThan(asks.position(), 1.5) || EdolasSpawn.refusal(asks) != null
+                && !EdolasSpawn.warmingUp(asks), "someone arrives")).thenSucceed();
     }
 }

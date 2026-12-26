@@ -123,6 +123,11 @@ public final class OutsideTravel {
         EdolasSpawn.arrived(p);
     }
 
+    /** What the countdown of the trip under way says, without the seconds. */
+    public static String going(ServerPlayer p) {
+        return trip(p).going();
+    }
+
     public static boolean warmingUp(ServerPlayer p) {
         var trip = pending.get(p.getUUID());
         return trip != null && p.server.overworld().getGameTime() < trip.lostAt;
