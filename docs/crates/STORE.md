@@ -12,7 +12,7 @@ Nothing here has been tried with a real store yet. Section 4 is the test.
 | Cost on the free plan | 3.5% plus the payment method's own fee, up to $2,000 of sales a month | 5% plus the payment method's own fee |
 | Sales tax and chargebacks | Handled by them, as the seller | Handled by them, as the seller |
 
-**Use PayNow if the server runs NeoForge.** On Fabric either works. Checked in December 2026: look at both price pages again before you sign up.
+**Our server runs NeoForge (Brad, Dec 26 2026), so use PayNow.** On Fabric either would work. Checked in December 2026: look at both price pages again before you sign up.
 
 The account belongs to whoever gets the money. They must be 18 or older, and need a photo ID, a tax number and a bank account or PayPal. A parent or guardian can own it for somebody younger. Evan should agree first, since the server and the mod are his too.
 
@@ -46,7 +46,7 @@ Use only our own pictures. No anime art, characters or logos in a shop that take
 ## 3. Connect the server
 
 1. In the store: **Integrations → Game Servers → Create Game Server**. Name it, tick **Enabled**, and select all the gem products.
-2. Download PayNow's mod for 1.21.1 and your loader. Put it in the **server's** `mods` folder and restart. Players don't need it. It only makes outgoing connections, so no port has to be opened.
+2. Download [PayNow's mod](https://modrinth.com/plugin/paynow) for 1.21.1, the **NeoForge** file (`neoforge-1.0.7` when this was written). Put it in the **server's** `mods` folder and restart. Players don't need it. It only makes outgoing connections, so no port has to be opened.
 3. The store shows a command with a token: `paynow link <token>`. Run it in the **server console**. The token is a password: never paste it in Discord. The store should now show the server as Online.
 4. Put the store's address in `config/arcaneguilds-store.json`:
 

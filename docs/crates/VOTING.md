@@ -6,7 +6,7 @@ FairyCraft counts the votes and gives the rewards. A small server mod, [Modded V
 
 ## 1. Install the listener
 
-1. Download Modded Votifier for Minecraft 1.21.1 and your loader (1.0.3 when this was written), and put it in the **server's** `mods` folder. It is server only: players don't need it, so it doesn't go in `pack/mods.json`.
+1. Download Modded Votifier for Minecraft 1.21.1, the **NeoForge** file (1.0.3 when this was written), and put it in the **server's** `mods` folder. It is server only: players don't need it, so it doesn't go in `pack/mods.json`.
 2. Start the server once. It writes `config/votifier/config.json`.
 3. In that file, set the commands to exactly this, then restart:
 
