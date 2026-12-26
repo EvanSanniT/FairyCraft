@@ -2,8 +2,8 @@ package com.arcaneguilds.world.edolas.warp;
 
 /**
  * E4.5: the rules for {@code /warp}, kept free of Minecraft types so they can be unit-tested.
- * {@code /warp edolas} is a shortcut for the Anima Gate: the same unlock, a 3-second warm-up,
- * no fights, and the same spam limit as {@code /spawn} ({@link WarpLimiter}). {@code /warp earthland} is {@code /spawn}. {@code /warp bank}
+ * {@code /warp edolas} is a shortcut for the Anima Gate: the same unlock, a 1-second warm-up,
+ * no fights, and the same wait and spam limit as {@code /spawn} ({@link WarpLimiter}). {@code /warp earthland} is {@code /spawn}. {@code /warp bank}
  * goes to the Sky Bank from anywhere in the Overworld, with the same warm-up and timers.
  */
 public final class WarpRules {
@@ -21,6 +21,10 @@ public final class WarpRules {
     public static final String QUESTS_NOT_BUILT = "The Quest Village hasn't been built on this server yet.";
     public static final String QUESTS_FROM_EARTH = "/warp quests works from Earth Land. Head home first.";
 
+    public static final String KICKED = "You were kicked for trying to teleport 10 times in 45 seconds.\n"
+            + "This limit prevents teleport abuse and lag. You can join again now.";
+    public static final String WARNING = "Slow down: 10 teleport tries in 45 seconds gets you kicked. This prevents teleport abuse and lag.";
+
     private WarpRules() {}
 
     /** Warp names a player can type, in the order /warp lists them. */
@@ -35,16 +39,16 @@ public final class WarpRules {
      * @param gate        the Anima Gate's refusal for this player, or null if the gate would let them in
      * @param warming     already on a warm-up
      * @param combatLeft  ticks until the last fight stops blocking travel (0 or less: none)
-     * @param blockedFor  ticks until a player who spammed warps may go again (0 or less: now)
+     * @param waitLeft    ticks of the wait after the last teleport still to go (0 or less: none)
      */
     public static String edolas(boolean inEdolas, boolean open, boolean staff, String gate,
-                                boolean warming, long combatLeft, long blockedFor) {
+                                boolean warming, long combatLeft, long waitLeft) {
         if (inEdolas) return ALREADY_THERE;
         if (!staff) {
             if (!open) return CLOSED;
             if (gate != null) return gate;
         }
-        return timers(warming, combatLeft, blockedFor);
+        return timers(warming, combatLeft, waitLeft);
     }
 
     /**
@@ -52,48 +56,48 @@ public final class WarpRules {
      * already there, then the same timers as every other warp.
      */
     public static String bank(boolean built, boolean inOverworld, boolean atBank, boolean warming, long combatLeft,
-                              long blockedFor) {
+                              long waitLeft) {
         if (!built) return BANK_NOT_BUILT;
         if (!inOverworld) return BANK_FROM_EARTH;
         if (atBank) return AT_BANK;
-        return timers(warming, combatLeft, blockedFor);
+        return timers(warming, combatLeft, waitLeft);
     }
 
     /** Why {@code /warp training} can't start, or null if it can. The Training Grounds stand in the Overworld. */
     public static String training(boolean built, boolean inOverworld, boolean practicing, boolean warming, long combatLeft,
-                                  long blockedFor) {
+                                  long waitLeft) {
         if (!built) return TRAINING_NOT_BUILT;
         if (!inOverworld) return TRAINING_FROM_EARTH;
         if (practicing) return PRACTICING;
-        return timers(warming, combatLeft, blockedFor);
+        return timers(warming, combatLeft, waitLeft);
     }
 
     /** Why {@code /warp quests} can't start, or null if it can. The Quest Village stands in the Overworld too. */
     public static String quests(boolean built, boolean inOverworld, boolean practicing, boolean warming, long combatLeft,
-                                long blockedFor) {
+                                long waitLeft) {
         if (!built) return QUESTS_NOT_BUILT;
         if (!inOverworld) return QUESTS_FROM_EARTH;
         if (practicing) return PRACTICING;
-        return timers(warming, combatLeft, blockedFor);
+        return timers(warming, combatLeft, waitLeft);
     }
 
     /** Why {@code /drive} can't start, or null if it can. {@code nowhere}: why it has nowhere to go from here, or null. */
-    public static String ride(String nowhere, boolean warming, long combatLeft, long blockedFor) {
-        return nowhere != null ? nowhere : timers(warming, combatLeft, blockedFor);
+    public static String ride(String nowhere, boolean warming, long combatLeft, long waitLeft) {
+        return nowhere != null ? nowhere : timers(warming, combatLeft, waitLeft);
     }
 
     /** Why {@code /spawn} can't start, or null if it can. */
-    public static String spawn(boolean worksHere, boolean practicing, boolean warming, long combatLeft, long blockedFor) {
+    public static String spawn(boolean worksHere, boolean practicing, boolean warming, long combatLeft, long waitLeft) {
         if (!worksHere) return NO_SPAWN_HERE;
         if (practicing) return PRACTICING;
-        return timers(warming, combatLeft, blockedFor);
+        return timers(warming, combatLeft, waitLeft);
     }
 
     /** The checks every warp shares. */
-    private static String timers(boolean warming, long combatLeft, long blockedFor) {
+    public static String timers(boolean warming, long combatLeft, long waitLeft) {
         if (warming) return "You're already on your way.";
         if (combatLeft > 0) return "You can't leave during a fight (" + secs(combatLeft) + "s).";
-        if (blockedFor > 0) return "Too many warps. Try again in " + secs(blockedFor) + "s.";
+        if (waitLeft > 0) return "You can teleport again in " + secs(waitLeft) + "s. This prevents teleport abuse and lag.";
         return null;
     }
 

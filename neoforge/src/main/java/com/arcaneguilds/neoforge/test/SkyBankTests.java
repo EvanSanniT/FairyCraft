@@ -72,18 +72,19 @@ public class SkyBankTests {
         p.setInvulnerable(true);  // a hit cancels the warm-up, and mobs left over from other tests may still be about
         var server = p.server;
         h.assertTrue(EdolasSpawn.warpBank(p) == 1, "/warp bank starts: " + EdolasSpawn.bankRefusal(p));
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 45, () -> {
             BlockPos arrival = SkyBank.spot(server, "arrival");
             h.assertTrue(SkyBank.at(p), "at the Sky Bank after the warm-up");
             h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "on the arrival point");
             h.assertTrue(WarpRules.AT_BANK.equals(EdolasSpawn.bankRefusal(p)), "no warping again from there");
+            EdolasSpawn.clearTimers(p);
             h.assertTrue(EdolasSpawn.refusal(p) == null,
                     "/spawn works from the bank");
             // falling off the edge: the wards set you down on the plaza
             p.teleportTo(ANCHOR.getX() + 60.5, ANCHOR.getY() - 30, ANCHOR.getZ() + 0.5);
             p.fallDistance = 25;
         });
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 15, () -> {
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 55, () -> {
             BlockPos arrival = SkyBank.spot(server, "arrival");
             h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "caught and set down on the plaza, at " + p.blockPosition());
             h.assertTrue(p.fallDistance == 0, "with no fall to hurt");
@@ -92,7 +93,7 @@ public class SkyBankTests {
             p.teleportTo(pad.getX() + 0.5, pad.getY(), pad.getZ() + 0.5);
             p.setOnGround(true);
         });
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 25 + SkyBankRules.RETURN_TICKS, () -> {
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 65 + SkyBankRules.RETURN_TICKS, () -> {
             h.assertFalse(SkyBank.at(p), "the pad sent them back to spawn, now at " + p.blockPosition());
             EdolasSpawn.clearTimers(p);
             h.succeed();

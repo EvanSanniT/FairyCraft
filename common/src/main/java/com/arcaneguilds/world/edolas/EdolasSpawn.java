@@ -1,5 +1,6 @@
 package com.arcaneguilds.world.edolas;
 
+import com.arcaneguilds.world.edolas.warp.OutsideTravel;
 import com.arcaneguilds.world.edolas.warp.WarpLimiter;
 import com.arcaneguilds.world.edolas.warp.WarpRules;
 import com.mojang.brigadier.CommandDispatcher;
@@ -24,12 +25,12 @@ import java.util.UUID;
 
 /**
  * E1.5: getting home. {@code /spawn} takes you to the Overworld spawn from Earth Land, Edolas or the Sky
- * Bank after a 3-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
- * of a fight. There is no cooldown unless warps are spammed ({@link WarpLimiter}). Dying in Edolas brings you
+ * Bank after a 1-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
+ * of a fight. Every teleport shares a 5-second wait and a spam limit ({@link WarpLimiter}). Dying in Edolas brings you
  * back at the Edolas arrival point, not your bed.
  */
 public final class EdolasSpawn {
-    public static final int WARMUP_TICKS = 3 * 20, COMBAT_TICKS = 15 * 20;
+    public static final int WARMUP_TICKS = 20, COMBAT_TICKS = 15 * 20;
     /** How far you may drift during the warm-up (looking around is fine, walking is not). */
     public static final double MOVE_TOLERANCE = 0.5;
 
@@ -53,14 +54,26 @@ public final class EdolasSpawn {
             return to == To.HOME ? "Return" : to == To.RIDE ? "Ride" : "Warp";
         }
 
+        /** Said on arrival, or null where the arrival already says it in chat. */
+        String there() {
+            return switch (to) {
+                case EDOLAS -> "Welcome to Edolas.";
+                case TRAINING -> "Welcome to the Training Grounds.";
+                case QUESTS -> "Welcome to the Quest Village.";
+                case RIDE -> "You've arrived.";
+                case TOWN -> "Welcome to town.";
+                case HOME, BANK -> null;
+            };
+        }
+
         String countdown(long secs) {
             return switch (to) {
                 case EDOLAS -> "Warping to Edolas in " + secs + "s. Don't move.";
                 case BANK -> "Warping to the Sky Bank in " + secs + "s. Don't move.";
-                case QUESTS -> "Off to the Quest Village in " + secs + "s. Don't move.";
+                case QUESTS -> "Warping to the Quest Village in " + secs + "s. Don't move.";
                 case RIDE -> "The magic four-wheeler leaves in " + secs + "s. Don't move.";
                 case TOWN -> "Off to town in " + secs + "s. Don't move.";
-                case TRAINING -> "Off to the Training Grounds in " + secs + "s. Don't move.";
+                case TRAINING -> "Warping to the Training Grounds in " + secs + "s. Don't move.";
                 case HOME -> "Returning to spawn in " + secs + "s. Don't move.";
             };
         }
@@ -177,7 +190,7 @@ public final class EdolasSpawn {
     /** Why /spawn can't start right now, or null if it can. It works from anywhere in the Overworld and from Edolas. */
     public static String refusal(ServerPlayer p) {
         return WarpRules.spawn(p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD || Edolas.contains(p),
-                com.arcaneguilds.magic.PracticeArena.active(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor(p));
+                com.arcaneguilds.magic.PracticeArena.active(p), warmingUp(p), combatLeft(p), waitLeft(p));
     }
 
     /** Ticks until this player's last fight stops blocking travel (0 or less: none). */
@@ -186,15 +199,45 @@ public final class EdolasSpawn {
         return fought == null ? 0 : COMBAT_TICKS - (now(p.server) - fought);
     }
 
-    /** Ticks until a player who spammed warps may warp again (0: now). */
-    private static long blockedFor(ServerPlayer p) {
+    /** Ticks of the wait after this player's last teleport still to go (0: none). */
+    private static long waitLeft(ServerPlayer p) {
         var limiter = limiters.get(p.getUUID());
-        return limiter == null ? 0 : limiter.blockedFor(now(p.server));
+        return limiter == null ? 0 : limiter.waitLeft(now(p.server));
     }
 
-    /** Counts a typed warp command towards the spam limit, whether or not it then goes ahead. */
-    private static void attempt(ServerPlayer p) {
-        limiters.computeIfAbsent(p.getUUID(), id -> new WarpLimiter()).attempt(now(p.server));
+    /**
+     * Counts a typed teleport command towards the spam limit, whether or not it then goes ahead. One too many kicks
+     * the player and returns true. Tries during a fight are refused but never counted: a kick would be a way out of
+     * it. Staff and the owner of a singleplayer world are never kicked.
+     */
+    private static boolean attempt(ServerPlayer p) {
+        if (combatLeft(p) > 0 || p.hasPermissions(2) || p.server.isSingleplayerOwner(p.getGameProfile())) return false;
+        int tries = limiter(p).attempt(now(p.server));
+        if (tries < WarpLimiter.MAX_ATTEMPTS) {
+            if (tries == WarpLimiter.WARN_ATTEMPTS)
+                p.sendSystemMessage(Component.literal(WarpRules.WARNING).withStyle(net.minecraft.ChatFormatting.RED));
+            return false;
+        }
+        limiters.remove(p.getUUID());
+        warmups.remove(p.getUUID());
+        com.mojang.logging.LogUtils.getLogger().info("Kicked {} for {} teleport tries in {} seconds",
+                p.getGameProfile().getName(), tries, WarpLimiter.WINDOW_TICKS / 20);
+        p.connection.disconnect(Component.literal(WarpRules.KICKED));
+        return true;
+    }
+
+    private static WarpLimiter limiter(ServerPlayer p) {
+        return limiters.computeIfAbsent(p.getUUID(), id -> new WarpLimiter());
+    }
+
+    /** A teleport of any kind just took this player somewhere: the wait before the next one starts. */
+    public static void arrived(ServerPlayer p) {
+        limiter(p).arrived(now(p.server));
+    }
+
+    /** Counts a teleport that isn't one of the warps here (/port, another mod's). Why it can't start, or null if it can. */
+    public static String tryLeaving(ServerPlayer p) {
+        return attempt(p) ? WarpRules.KICKED : WarpRules.timers(warmingUp(p), combatLeft(p), waitLeft(p));
     }
 
     private static long secs(long ticks) {
@@ -202,7 +245,7 @@ public final class EdolasSpawn {
     }
 
     public static int spawn(ServerPlayer p) {
-        attempt(p);
+        if (attempt(p)) return 0;
         String no = refusal(p);
         if (no != null) {
             bar(p, no);
@@ -228,28 +271,28 @@ public final class EdolasSpawn {
         p.sendSystemMessage(Component.literal(" /warp earthland - " + (home == null ? "ready (same as /spawn)" : home)));
         String bank = bankRefusal(p);
         p.sendSystemMessage(Component.literal(" /warp bank - " + (bank == null ? "ready" : bank)));
-        String training = trainingRefusal(p, blockedFor(p));
+        String training = trainingRefusal(p, waitLeft(p));
         p.sendSystemMessage(Component.literal(" /warp training - " + (training == null ? "ready" : training)));
-        String quests = questsRefusal(p, blockedFor(p));
+        String quests = questsRefusal(p, waitLeft(p));
         p.sendSystemMessage(Component.literal(" /warp quests - " + (quests == null ? "ready" : quests)));
         return 1;
     }
 
     /** E4.5: why /warp edolas can't start right now, or null if it can. */
     public static String edolasRefusal(ServerPlayer p) {
-        return edolasRefusal(p, blockedFor(p));
+        return edolasRefusal(p, waitLeft(p));
     }
 
-    private static String edolasRefusal(ServerPlayer p, long blockedFor) {
+    private static String edolasRefusal(ServerPlayer p, long waitLeft) {
         return WarpRules.edolas(
                 Edolas.contains(p), EdolasData.get(p.server).warpOpen(), p.hasPermissions(2),
-                AnimaGate.refusal(p, false), warmups.containsKey(p.getUUID()),
-                combatLeft(p), blockedFor);
+                AnimaGate.refusal(p, false), warmingUp(p),
+                combatLeft(p), waitLeft);
     }
 
-    /** /warp edolas: the Anima Gate from anywhere, after a 3-second warm-up. */
+    /** /warp edolas: the Anima Gate from anywhere, after a 1-second warm-up. */
     public static int warpEdolas(ServerPlayer p) {
-        attempt(p);
+        if (attempt(p)) return 0;
         String no = edolasRefusal(p);
         if (no != null) {
             bar(p, no);
@@ -264,19 +307,19 @@ public final class EdolasSpawn {
 
     /** Why /warp bank can't start right now, or null if it can. */
     public static String bankRefusal(ServerPlayer p) {
-        return bankRefusal(p, blockedFor(p));
+        return bankRefusal(p, waitLeft(p));
     }
 
-    private static String bankRefusal(ServerPlayer p, long blockedFor) {
+    private static String bankRefusal(ServerPlayer p, long waitLeft) {
         return WarpRules.bank(
                 com.arcaneguilds.world.bank.SkyBank.built(p.server), p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
-                com.arcaneguilds.world.bank.SkyBank.at(p), warmups.containsKey(p.getUUID()),
-                combatLeft(p), blockedFor);
+                com.arcaneguilds.world.bank.SkyBank.at(p), warmingUp(p),
+                combatLeft(p), waitLeft);
     }
 
-    /** /warp bank: the Sky Bank's arrival plaza, after a 3-second warm-up. */
+    /** /warp bank: the Sky Bank's arrival plaza, after a 1-second warm-up. */
     public static int warpBank(ServerPlayer p) {
-        attempt(p);
+        if (attempt(p)) return 0;
         String no = bankRefusal(p);
         if (no != null) {
             bar(p, no);
@@ -289,16 +332,16 @@ public final class EdolasSpawn {
         return 1;
     }
 
-    private static String trainingRefusal(ServerPlayer p, long blockedFor) {
+    private static String trainingRefusal(ServerPlayer p, long waitLeft) {
         return WarpRules.training(com.arcaneguilds.quest.TrainingGrounds.stands(p.server),
                 p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
-                com.arcaneguilds.magic.PracticeArena.active(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
+                com.arcaneguilds.magic.PracticeArena.active(p), warmingUp(p), combatLeft(p), waitLeft);
     }
 
-    /** /warp training: the landing of the Training Grounds, after a 3-second warm-up. */
+    /** /warp training: the landing of the Training Grounds, after a 1-second warm-up. */
     public static int warpTraining(ServerPlayer p) {
-        attempt(p);
-        String no = trainingRefusal(p, blockedFor(p));
+        if (attempt(p)) return 0;
+        String no = trainingRefusal(p, waitLeft(p));
         if (no != null) {
             bar(p, no);
             return 0;
@@ -320,16 +363,16 @@ public final class EdolasSpawn {
         com.arcaneguilds.quest.TrainingGrounds.arrive(p);
     }
 
-    private static String questsRefusal(ServerPlayer p, long blockedFor) {
+    private static String questsRefusal(ServerPlayer p, long waitLeft) {
         return WarpRules.quests(com.arcaneguilds.quest.QuestVillage.stands(p.server),
                 p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
-                com.arcaneguilds.magic.PracticeArena.active(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
+                com.arcaneguilds.magic.PracticeArena.active(p), warmingUp(p), combatLeft(p), waitLeft);
     }
 
-    /** /warp quests: the gate of the Quest Village, after a 3-second warm-up. */
+    /** /warp quests: the gate of the Quest Village, after a 1-second warm-up. */
     public static int warpQuests(ServerPlayer p) {
-        attempt(p);
-        String no = questsRefusal(p, blockedFor(p));
+        if (attempt(p)) return 0;
+        String no = questsRefusal(p, waitLeft(p));
         if (no != null) {
             bar(p, no);
             return 0;
@@ -341,14 +384,14 @@ public final class EdolasSpawn {
         return 1;
     }
 
-    private static String rideRefusal(ServerPlayer p, long blockedFor) {
-        return WarpRules.ride(com.arcaneguilds.quest.Rides.refusal(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
+    private static String rideRefusal(ServerPlayer p, long waitLeft) {
+        return WarpRules.ride(com.arcaneguilds.quest.Rides.refusal(p), warmingUp(p), combatLeft(p), waitLeft);
     }
 
-    /** /drive: from one quest stop to where the tracked quest leads, after a 3-second warm-up. */
+    /** /drive: from one quest stop to where the tracked quest leads, after a 1-second warm-up. */
     public static int ride(ServerPlayer p) {
-        attempt(p);
-        String no = rideRefusal(p, blockedFor(p));
+        if (attempt(p)) return 0;
+        String no = rideRefusal(p, waitLeft(p));
         if (no != null) {
             bar(p, no);
             return 0;
@@ -370,14 +413,14 @@ public final class EdolasSpawn {
         com.arcaneguilds.quest.Rides.arrive(p);
     }
 
-    private static String townRefusal(ServerPlayer p, long blockedFor) {
-        return WarpRules.ride(com.arcaneguilds.quest.TownLife.refusal(p), warmups.containsKey(p.getUUID()), combatLeft(p), blockedFor);
+    private static String townRefusal(ServerPlayer p, long waitLeft) {
+        return WarpRules.ride(com.arcaneguilds.quest.TownLife.refusal(p), warmingUp(p), combatLeft(p), waitLeft);
     }
 
-    /** /town: to the town that has a festival or is under attack, after a 3-second warm-up. */
+    /** /town: to the town that has a festival or is under attack, after a 1-second warm-up. */
     public static int town(ServerPlayer p) {
-        attempt(p);
-        String no = townRefusal(p, blockedFor(p));
+        if (attempt(p)) return 0;
+        String no = townRefusal(p, waitLeft(p));
         if (no != null) {
             bar(p, no);
             return 0;
@@ -410,7 +453,7 @@ public final class EdolasSpawn {
     }
 
     public static boolean warmingUp(ServerPlayer p) {
-        return warmups.containsKey(p.getUUID());
+        return warmups.containsKey(p.getUUID()) || OutsideTravel.warmingUp(p);
     }
 
     public static void tick(MinecraftServer server) {
@@ -437,6 +480,7 @@ public final class EdolasSpawn {
                 if ((time - w.until) % 20 == 0) bar(p, "Almost there. Don't move.");
             } else if (time >= w.until) {
                 it.remove();
+                var from = p.level();
                 switch (w.to) {
                     case EDOLAS -> warpNow(p);
                     case BANK -> bankNow(p);
@@ -445,6 +489,10 @@ public final class EdolasSpawn {
                     case RIDE -> rideNow(p);
                     case TOWN -> townNow(p);
                     case HOME -> home(p);
+                }
+                if (p.level() != from || p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
+                    arrived(p);
+                    if (w.there() != null) bar(p, w.there());
                 }
             } else if ((w.until - time) % 20 == 0) {
                 ready(p, w.to);                              // the land over there is loaded while they wait
@@ -490,7 +538,7 @@ public final class EdolasSpawn {
 
     private static void warpNow(ServerPlayer p) {
         // Staff may have closed the warp, or the gate may have been locked, during the warm-up.
-        // The spam limit only stops new warps, not one already under way.
+        // The wait only stops new warps, not one already under way.
         String no = edolasRefusal(p, 0);
         if (no != null) {
             bar(p, no);
@@ -568,11 +616,13 @@ public final class EdolasSpawn {
     }
 
     public static void quit(ServerPlayer p) {
+        OutsideTravel.forget(p);
         warmups.remove(p.getUUID());
         AnimaGate.quit(p);
     }
 
     public static void reset() {
+        OutsideTravel.reset();
         warmups.clear();
         lastCombat.clear();
         limiters.clear();
@@ -588,5 +638,6 @@ public final class EdolasSpawn {
         lastCombat.remove(p.getUUID());
         limiters.remove(p.getUUID());
         warmups.remove(p.getUUID());
+        OutsideTravel.forget(p);
     }
 }

@@ -3,6 +3,7 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.EdolasData;
 import com.arcaneguilds.world.edolas.EdolasSpawn;
+import com.arcaneguilds.world.edolas.warp.OutsideTravel;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,11 +41,12 @@ public class EdolasSpawnTests {
         h.assertTrue(EdolasSpawn.spawn(p) == 1, "/spawn starts in Edolas");
         h.assertTrue(EdolasSpawn.warmingUp(p), "with a warm-up");
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> h.assertTrue(in(p, Edolas.LEVEL), "still in Edolas halfway through"));
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
-            h.assertTrue(in(p, Level.OVERWORLD), "after 3s the player is in the Overworld");
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 45, () -> {
+            h.assertTrue(in(p, Level.OVERWORLD), "after the warm-up the player is in the Overworld");
             var to = EdolasSpawn.destination(p.server);
             h.assertTrue(p.blockPosition().distManhattan(to) <= 1, "at the world spawn " + to + ", was " + p.blockPosition());
-            h.assertTrue(EdolasSpawn.refusal(p) == null, "and there is no cooldown: " + EdolasSpawn.refusal(p));
+            String wait = EdolasSpawn.refusal(p);
+            h.assertTrue(wait != null && wait.contains("teleport again in"), "and has to wait before the next one, was: " + wait);
             h.succeed();
         });
     }
@@ -53,8 +55,8 @@ public class EdolasSpawnTests {
     public static void movingCancelsTheWarmup(GameTestHelper h) {
         var p = inEdolas(h, 200.5);
         EdolasSpawn.spawn(p);
-        h.runAfterDelay(20, () -> p.teleportTo(p.serverLevel(), 202.5, 315, 0.5, 0, 0));
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 10, () -> {
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> p.teleportTo(p.serverLevel(), 202.5, 315, 0.5, 0, 0));
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 50, () -> {
             h.assertTrue(in(p, Edolas.LEVEL), "a player who moved stays in Edolas");
             h.assertFalse(EdolasSpawn.warmingUp(p), "and the warm-up is over");
             h.succeed();
@@ -69,7 +71,7 @@ public class EdolasSpawnTests {
             h.assertTrue(p.hurt(p.damageSources().fall(), 1), "the player takes the damage");
             h.assertFalse(EdolasSpawn.warmingUp(p), "being hurt cancels the warm-up");
         });
-        h.runAfterDelay(PROTECTED + EdolasSpawn.WARMUP_TICKS + 10, () -> {
+        h.runAfterDelay(PROTECTED + EdolasSpawn.WARMUP_TICKS + 50, () -> {
             h.assertTrue(in(p, Edolas.LEVEL), "a hurt player stays in Edolas");
             h.succeed();
         });
@@ -96,18 +98,48 @@ public class EdolasSpawnTests {
     }
 
     @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
-    public static void spammingWarpsStartsAWait(GameTestHelper h) {
+    public static void theTenthTryKicks(GameTestHelper h) {
         var p = inEdolas(h, 500.5);
-        for (int i = 0; i < 16; i++) EdolasSpawn.spawn(p);
-        h.assertTrue(EdolasSpawn.warmingUp(p), "the warp already under way carries on");
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
-            h.assertTrue(in(p, Level.OVERWORLD), "and arrives");
-            String why = EdolasSpawn.refusal(p);
-            h.assertTrue(why != null && why.contains("Too many warps"), "the next has to wait, was: " + why);
-            h.assertTrue(EdolasSpawn.spawn(p) == 0, "/spawn does nothing");
+        for (int i = 0; i < 9; i++) EdolasSpawn.spawn(p);
+        h.assertTrue(p.server.getPlayerList().getPlayer(p.getUUID()) == p, "nine tries are allowed");
+        h.assertTrue(EdolasSpawn.warmingUp(p), "and the warp already under way carries on");
+        EdolasSpawn.spawn(p);
+        h.assertFalse(EdolasSpawn.warmingUp(p), "the tenth ends it");
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(p.hasDisconnected(), "and the player is kicked");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
+    public static void triesInAFightNeverKick(GameTestHelper h) {
+        var p = inEdolas(h, 520.5);
+        EdolasSpawn.hurt(p, p.damageSources().playerAttack(inEdolas(h, 522.5)));
+        for (int i = 0; i < 30; i++) h.assertTrue(EdolasSpawn.spawn(p) == 0, "no leaving during a fight");
+        h.runAfterDelay(5, () -> {
+            h.assertFalse(p.hasDisconnected(), "a kick would be a way out of the fight");
             EdolasSpawn.clearTimers(p);
             h.succeed();
         });
+    }
+
+    /** What an FTB Essentials teleport goes through, without that mod. */
+    @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
+    public static void otherModsTeleportsShareTheRules(GameTestHelper h) {
+        var p = inEdolas(h, 540.5);
+        OutsideTravel.begin(p, OutsideTravel.Trip.warp("market"));
+        h.assertTrue(OutsideTravel.refusal(p) == null, "a first warp may start");
+        OutsideTravel.warmUp(p);
+        OutsideTravel.end();
+        h.assertTrue(EdolasSpawn.spawn(p) == 0, "/spawn waits for the warp under way");
+        OutsideTravel.arrived(p);
+        h.assertTrue(EdolasSpawn.refusal(p).contains("teleport again in 5s"), "and then shares its wait");
+        EdolasSpawn.clearTimers(p);
+        EdolasSpawn.hurt(p, p.damageSources().playerAttack(inEdolas(h, 542.5)));
+        h.assertTrue(OutsideTravel.refusal(p).contains("fight"), "no other mod's warp during a fight");
+        h.assertTrue(OutsideTravel.stopped(p) != null, "not even one under way");
+        EdolasSpawn.clearTimers(p);
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 200)
@@ -118,7 +150,7 @@ public class EdolasSpawnTests {
         p.teleportTo(p.server.overworld(), to.getX() + 300.5, 315, to.getZ() + 0.5, 0, 0);
         EdolasSpawn.clearTimers(p);
         h.assertTrue(EdolasSpawn.spawn(p) == 1, "/spawn starts in the Overworld: " + EdolasSpawn.refusal(p));
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 45, () -> {
             h.assertTrue(p.blockPosition().distManhattan(to) <= 1, "at the world spawn " + to + ", was " + p.blockPosition());
             h.succeed();
         });

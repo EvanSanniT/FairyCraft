@@ -130,7 +130,7 @@
         {
           "title": "Getting around",
           "lines": [
-            "Stand still for 3 seconds after a warp command. Moving or getting hurt stops it."
+            "Stand still for 1 second after a warp command. Moving or getting hurt stops it. You can teleport again 5 seconds later, but not for 15 seconds after a fight. Try 10 times in 45 seconds and you get kicked."
           ],
           "table": {
             "head": ["Where to", "How"],

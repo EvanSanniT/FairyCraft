@@ -27,6 +27,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class BellwakeTests {
     private static void port(ServerPlayer p, String action) {
+        com.arcaneguilds.world.edolas.EdolasSpawn.clearTimers(p);  // these tests hop faster than the teleport rules allow
         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), ("port " + action).strip());
     }
 

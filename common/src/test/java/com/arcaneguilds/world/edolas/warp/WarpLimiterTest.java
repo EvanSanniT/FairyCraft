@@ -6,32 +6,39 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WarpLimiterTest {
     @Test
-    void fifteenAttemptsInAMinuteAreFineAndTheNextWaits() {
+    void theTenthTryInFortyFiveSecondsIsOneTooMany() {
         var limiter = new WarpLimiter();
-        for (int i = 0; i < 15; i++) {
-            limiter.attempt(1000 + i);
-            assertEquals(0, limiter.blockedFor(1000 + i), "attempt " + (i + 1));
-        }
-        limiter.attempt(1020);
-        assertEquals(1200, limiter.blockedFor(1020), "the 16th starts a 60-second wait");
+        for (int i = 1; i < 10; i++) assertTrue(limiter.attempt(i * 80L) < WarpLimiter.MAX_ATTEMPTS, "try " + i);
+        assertEquals(WarpLimiter.MAX_ATTEMPTS, limiter.attempt(899), "the 10th");
+        assertEquals(900, WarpLimiter.WINDOW_TICKS);
     }
 
     @Test
-    void spammingDuringTheWaitDoesNotExtendIt() {
+    void oldTriesStopCounting() {
         var limiter = new WarpLimiter();
-        for (int i = 0; i < 16; i++) limiter.attempt(0);
-        for (int t = 1; t < 1200; t++) limiter.attempt(t);
-        assertEquals(1, limiter.blockedFor(1199));
-        limiter.attempt(1200);
-        assertEquals(0, limiter.blockedFor(1200), "free again after 60 seconds");
+        for (int i = 0; i < 100; i++) assertTrue(limiter.attempt(i * 100L) < WarpLimiter.MAX_ATTEMPTS, "one every 5 seconds, forever");
     }
 
     @Test
-    void oldAttemptsStopCounting() {
+    void warpingAsFastAsTheRulesAllowNeverKicks() {
         var limiter = new WarpLimiter();
+        long now = 0;
         for (int i = 0; i < 100; i++) {
-            limiter.attempt(i * 80L);  // 15 a minute, forever
-            assertEquals(0, limiter.blockedFor(i * 80L), "attempt " + (i + 1));
+            assertEquals(0, limiter.waitLeft(now));
+            assertTrue(limiter.attempt(now) < WarpLimiter.MAX_ATTEMPTS, "warp " + i);
+            now += 20;                      // the warm-up
+            limiter.arrived(now);
+            now += WarpLimiter.COOLDOWN_TICKS;
         }
+    }
+
+    @Test
+    void fiveSecondsBetweenTeleports() {
+        var limiter = new WarpLimiter();
+        assertEquals(0, limiter.waitLeft(0));
+        limiter.arrived(1000);
+        assertEquals(100, limiter.waitLeft(1000));
+        assertEquals(1, limiter.waitLeft(1099));
+        assertEquals(0, limiter.waitLeft(1100));
     }
 }
