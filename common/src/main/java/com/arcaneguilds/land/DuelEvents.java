@@ -371,7 +371,7 @@ public final class DuelEvents {
     }
 
     /** Server stop, before {@link Duels#stopping}: every bet goes back. */
-    static void stopping(MinecraftServer s) {
+    public static void stopping(MinecraftServer s) {
         if (now != null) callOff(s, text("off.stopping"));
     }
 

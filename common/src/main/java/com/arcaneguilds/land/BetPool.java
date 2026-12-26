@@ -11,7 +11,8 @@ import java.util.UUID;
  * The betting book of a duel event ({@link DuelEvents}, docs/land/README.md). Pure: no game state.
  *
  * <p>Parimutuel: every stake goes into one pot. When the fight ends, the house keeps {@code houseCutPercent} of
- * the pot and the rest is split among those who backed the winner, in proportion to what they staked. Nobody can
+ * the pot, but never more than the losers staked, so a winning bet always pays back at least itself. The rest is
+ * split among those who backed the winner, in proportion to what they staked. Nobody can
  * lose more than they staked, and the server never pays out more than came in. If nobody backed the winner, or
  * the fight is a draw or is called off, every stake is returned in full.
  */
@@ -102,7 +103,12 @@ public final class BetPool {
     public double odds(Side side) {
         long s = total(side);
         if (s == 0) return 0;
-        return total() * (100 - houseCutPercent) / 100.0 / s;
+        return (double) prize(s) / s;
+    }
+
+    /** What those who staked {@code winning} on the winner share: the pot less the cut, and at least their own stakes. */
+    private long prize(long winning) {
+        return Math.max(winning, total() * (100 - houseCutPercent) / 100);
     }
 
     /**
@@ -116,7 +122,7 @@ public final class BetPool {
         long win = total(winner);
         if (win == 0) return refundAll();
         long pot = total();
-        long prize = pot * (100 - houseCutPercent) / 100;
+        long prize = prize(win);
         Map<UUID, Long> pay = new LinkedHashMap<>();
         long paid = 0;
         for (Bet b : bets) {

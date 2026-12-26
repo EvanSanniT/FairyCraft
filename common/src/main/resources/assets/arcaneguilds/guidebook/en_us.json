@@ -1027,6 +1027,16 @@
           ]
         },
         {
+          "title": "Duel events",
+          "lines": [
+            "Now and then staff put two mages in front of a crowd, on fair terms. While betting is open, `/bet <fighter> <amount>` backs one of them.",
+            "Everyone who backed the winner shares the pot. The bar at the top shows what each side would pay, and it changes with every bet. A draw or a duel that is called off gives every bet back."
+          ],
+          "commands": [
+            {"label": "The bets", "command": "/bet"}
+          ]
+        },
+        {
           "title": "Bounties",
           "lines": [
             "`/bounty set <player> <amount>` puts Jewels on someone's head. Whoever beats them gets all of it, except their own guild. You can't take it back.",
