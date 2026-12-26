@@ -50,6 +50,8 @@ public final class Crates {
 
     public static void init() {
         CrateTables.init();
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STARTED.register(s -> Votes.start());
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPED.register(s -> VoteSites.use(java.util.List.of()));
         PlayerEvent.PLAYER_JOIN.register(Crates::login);
         PlayerEvent.PLAYER_QUIT.register(p -> BUSY.remove(p.getUUID()));
         BlockEvent.BREAK.register((level, pos, state, p, xp) ->
@@ -157,7 +159,8 @@ public final class Crates {
     static boolean hand(MinecraftServer server, UUID who, ItemStack stack) {
         var p = server.getPlayerList().getPlayer(who);
         var rest = stack.copy();
-        if (p != null && p.isAlive()) p.getInventory().add(rest);
+        // a test character's bag is thrown away afterwards, so their real one gets it later
+        if (p != null && p.isAlive() && !StaffSetups.testing(p)) p.getInventory().add(rest);
         if (rest.isEmpty()) return true;
         CrateData.get(server).keep(who, rest);
         if (p != null) tell(p, Component.translatable("crate.arcaneguilds.claim.waits", rest.getCount(), rest.getHoverName()));

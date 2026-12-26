@@ -81,6 +81,7 @@ People with a **!** over their head have quests.
 Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key.
 
 - **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and Tartaros give some too. Hold 12 of one kind and right-click to make a key.
+- **Voting:** `/vote` lists the sites. Each vote gives a Vote Key, and voting 7 or 14 days in a row gives fragments too.
 - **Keys** only work for whoever earned them. Fragments can be traded or sold in `/ah`.
 - **The Cosmetic Trunk** never gives you a look you already own.
 - `/crate` shows what you have and how to earn more. `/crate claim` collects prizes that didn't fit in your bags.

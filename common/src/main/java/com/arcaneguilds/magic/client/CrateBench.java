@@ -2,6 +2,9 @@ package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.crate.CrateKind;
 import com.arcaneguilds.crate.Crates;
+import com.arcaneguilds.crate.VoteRules;
+import com.arcaneguilds.crate.VoteSites;
+import com.arcaneguilds.crate.Votes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -55,6 +58,19 @@ final class CrateBench {
                 AutoBench.server(mc, "crate key " + mc.player.getGameProfile().getName() + " " + kind.id() + " 5");
             }
         }, 30, null));
+        for (int scale : new int[] {2, 4}) {
+            out.add(new Step(() -> {
+                mc.options.guiScale().set(scale);
+                mc.resizeDisplay();
+                mc.gui.getChat().clearMessages(true);
+                vote(mc);
+            }, 12, "vote-" + scale));
+        }
+        out.add(new Step(() -> {
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+            mc.gui.getChat().clearMessages(true);
+        }, 5, null));
         out.add(new Step(() -> look(mc, .5, 1, -1.5, 0, 8), 40, "row-day"));
         out.add(new Step(() -> AutoBench.server(mc, "time set 18000"), 30, "row-night"));
         for (var kind : CrateKind.values()) {
@@ -100,6 +116,22 @@ final class CrateBench {
             }
         }
         return out;
+    }
+
+    /** The seventh day's vote with made-up sites, then what {@code /vote} says. */
+    private static void vote(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        var who = mc.player.getGameProfile();
+        server.execute(() -> {
+            var before = VoteSites.all();
+            VoteSites.use(List.of(new VoteSites.Site("First Example Site", "https://example.com/vote", ""),
+                    new VoteSites.Site("Second Example Site", "https://example.org/vote", "")));
+            com.arcaneguilds.crate.CrateData.get(server).votes(who.getId(), new VoteRules.State(Votes.today() - 1, 6, 1, java.util.Set.of()));
+            var console = server.createCommandSourceStack();
+            server.getCommands().performPrefixedCommand(console, "crate vote " + who.getName() + " First Example Site");
+            server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayer(who.getId()).createCommandSourceStack(), "vote");
+            VoteSites.use(before);
+        });
     }
 
     private static void page(Minecraft mc, CrateKind kind) {

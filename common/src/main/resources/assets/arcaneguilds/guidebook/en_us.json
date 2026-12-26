@@ -806,6 +806,7 @@
           "lines": [
             "Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key, and a key fits only its owner.",
             "Monsters and bosses sometimes drop key fragments. Hold {fact:crate_fragments} of a kind and right-click to join them into a key. Fragments can be traded, keys can't.",
+            "`/vote` lists the sites where you can vote for the server. Each vote gives a Vote Key.",
             "`/crate` shows what you have and how to earn more. Anything that didn't fit in your bags waits under `/crate claim`."
           ],
           "commands": [

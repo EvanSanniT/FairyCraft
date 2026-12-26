@@ -229,7 +229,9 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
 | `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
 | `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |
-| `/crate reload` | Staff: reads the prize tables again and says if one has a mistake. A crate with a mistake stays shut and takes no keys. |
+| `/vote` | Links to the vote sites, your votes today and your streak. Each vote gives a Vote Key. |
+| `/crate vote <player>`, `/crate vote <player> <site>` | Server console only: what the vote listener runs for each vote it has checked. |
+| `/crate reload` | Staff: reads the prize tables and the list of vote sites again and says if one has a mistake. A crate with a mistake stays shut and takes no keys. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
 | `/guide hints` | Turns the "Next" panel off or on. With no quest on the go it shows where your next one waits. |
 | `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
