@@ -756,6 +756,72 @@
       }
     ]
   },
+  "crate.key": {
+    "subtitle": "subtitles.arcaneguilds.crate.key",
+    "sounds": [
+      {
+        "name": "minecraft:block.vault.insert_item",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ]
+  },
+  "crate.open": {
+    "subtitle": "subtitles.arcaneguilds.crate.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.vault.open_shutter",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1
+      }
+    ]
+  },
+  "crate.pass": {
+    "subtitle": "subtitles.arcaneguilds.crate.pass",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.6
+      }
+    ]
+  },
+  "crate.win": {
+    "subtitle": "subtitles.arcaneguilds.crate.win",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.levelup",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.7
+      }
+    ]
+  },
+  "crate.win_big": {
+    "subtitle": "subtitles.arcaneguilds.crate.win_big",
+    "sounds": [
+      {
+        "name": "minecraft:ui.toast.challenge_complete",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "crate.shut": {
+    "subtitle": "subtitles.arcaneguilds.crate.shut",
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.close",
+        "type": "event",
+        "pitch": 0.95,
+        "volume": 0.8
+      }
+    ]
+  },
   "weapon_swing": {
     "subtitle": "subtitles.arcaneguilds.weapon_swing",
     "sounds": [

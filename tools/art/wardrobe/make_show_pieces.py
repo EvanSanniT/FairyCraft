@@ -454,7 +454,7 @@ def master_crown():
 
 
 # id: (title, how to get it, what it does, model, icon rows/palette)
-HINT = "Found in the Cosmetic Crate"
+HINT = "Found in the Cosmetic Trunk"
 
 PIECES = {
     "cape_natsu_cloak": ("Natsu's Travel Cloak", HINT,

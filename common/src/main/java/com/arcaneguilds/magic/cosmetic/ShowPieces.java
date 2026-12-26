@@ -6,8 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Wearable items from the show (Evan, Dec 24 2026). They only come from the cosmetic crate, which is not built
- * yet: no quest or other reward may give one. Like every cosmetic they give no stats; what each one does is only seen and heard ({@code ShowPieceFx},
+ * Wearable items from the show (Evan, Dec 24 2026). They only come from the Cosmetic Trunk
+ * ({@link com.arcaneguilds.crate.Crates}): no quest or other reward may give one. Like every cosmetic they give no stats; what each one does is only seen and heard ({@code ShowPieceFx},
  * {@code ShowPieceShapes}). Models, icons and texts come from tools/art/wardrobe/make_show_pieces.py.
  */
 public final class ShowPieces {
@@ -16,7 +16,7 @@ public final class ShowPieces {
     public record Piece(String id, Category category, String title, int primary, int secondary) {}
 
     /** Where a player finds one, shown while it is locked. */
-    public static final String HINT = "Found in the Cosmetic Crate";
+    public static final String HINT = "Found in the Cosmetic Trunk";
 
     public static final Map<String, Piece> ALL = new LinkedHashMap<>();
 

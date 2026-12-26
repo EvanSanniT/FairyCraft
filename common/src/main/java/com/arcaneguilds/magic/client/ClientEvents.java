@@ -266,6 +266,8 @@ public final class ClientEvents {
         // Evan (Dec 20): every armour set has its own icons, picked by the set on the piece.
         // Registered at client setup, once the items exist.
         dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
+            dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
+                    com.arcaneguilds.crate.CrateRegistry.BLOCK_ENTITY.get(), CrateRenderer::new);
             for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
                 dev.architectury.registry.item.ItemPropertiesRegistry.register(
                         com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot).get(),

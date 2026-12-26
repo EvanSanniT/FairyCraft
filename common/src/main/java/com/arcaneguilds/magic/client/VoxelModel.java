@@ -90,10 +90,22 @@ final class VoxelModel {
      * @param view undoes the camera's own turn, because the spell canvas adds it again
      */
     void ink(PoseStack stack, org.joml.Matrix4f view, com.arcaneguilds.magic.client.fx.FxTarget out, float width) {
-        for (var b : roots) ink(b, stack, view, out, width);
+        for (var b : roots) ink(b, stack, view, (x, y, z) -> com.arcaneguilds.magic.client.fx.Warmth.ink(out, x, y, z), width);
     }
 
-    private static void ink(Bone b, PoseStack stack, org.joml.Matrix4f view, com.arcaneguilds.magic.client.fx.FxTarget out, float width) {
+    private interface Corner {
+        void at(float x, float y, float z);
+    }
+
+    private static final org.joml.Matrix4f AS_IS = new org.joml.Matrix4f();
+
+    /** {@link #ink} for a model drawn outside the spell canvas, such as a block. {@code out} must leave out faces seen from behind. */
+    void ink(PoseStack stack, VertexConsumer out, float width) {
+        for (var b : roots) ink(b, stack, AS_IS, (x, y, z) -> out.addVertex(x, y, z).setColor(com.arcaneguilds.magic.client.fx.Materials.INK)
+                .setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0), width);
+    }
+
+    private static void ink(Bone b, PoseStack stack, org.joml.Matrix4f view, Corner out, float width) {
         if (!b.visible || b.attack) return;
         stack.pushPose();
         b.part.translateAndRotate(stack);
@@ -120,7 +132,7 @@ final class VoxelModel {
                     boolean in = (ay * bz - az * by) * (o.x - p.x) + (az * bx - ax * bz) * (o.y - p.y) + (ax * by - ay * bx) * (o.z - p.z) > 0;
                     for (int i = 0; i < 4; i++) {
                         var c = CORNER[f[in ? i : 3 - i]];
-                        com.arcaneguilds.magic.client.fx.Warmth.ink(out, c.x, c.y, c.z);
+                        out.at(c.x, c.y, c.z);
                     }
                 }
             }

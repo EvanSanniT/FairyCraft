@@ -278,6 +278,7 @@ public final class LedgerEffects {
             TravelFx.clear();
             WeaponFx.clear();
             RequipFx.clear();
+            CrateFx.clear();
             ShowPieceFx.clear();
             EatFx.clear();
             ReactionFx.clear();
@@ -382,6 +383,7 @@ public final class LedgerEffects {
         ShowPieceFx.tick(mc, now);
         SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
+        CrateFx.tick(mc);
         MagicFx.tick(mc);
         CastFx.tick();
     }
@@ -999,6 +1001,7 @@ public final class LedgerEffects {
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
+        CrateFx.render(canvas, camera, partial);
         ShowPieceFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {
             Entity owner = level.getEntity(entry.getKey());

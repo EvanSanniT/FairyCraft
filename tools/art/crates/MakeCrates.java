@@ -647,6 +647,7 @@ public class MakeCrates {
             write(ASSETS.resolve("blockstates/crate_" + id + ".json"), "{\n  \"variants\": {\n    \"\": { \"model\": \"arcaneguilds:block/crate_" + id + "\" }\n  }\n}\n");
             write(ASSETS.resolve("models/block/crate_" + id + ".json"), "{\n  \"textures\": {\n    \"particle\": \"arcaneguilds:item/crate_" + id + "\"\n  }\n}\n");
         }
+        png(jewel(), ASSETS.resolve("textures/gui/crate/jewel.png"));
         if (args.length == 0) return;
         int S = 420;
         var sheet = new BufferedImage(S * 4, S * 3 + 140, BufferedImage.TYPE_INT_RGB);
@@ -659,6 +660,23 @@ public class MakeCrates {
         }
         for (int i = 0; i < pictures.size(); i++) g.drawImage(pictures.get(i), i * 100 + 10, 3 * S + 10, 96, 96, null);
         ImageIO.write(sheet, "png", new File(args[0]));
+    }
+
+    /** Two coins of the realm, for a prize of Jewel: 16 pixels a side, drawn twice as big. */
+    static BufferedImage jewel() {
+        String[] rows = {
+            "................", "......iiiii.....", "....iiyyyyyii...", "...iywwyyyyyoi..", "...iwyyiiiyyoi..", "..iywyyyiyyyyoi.",
+            "..iywyyyiyyyyoi.", "..iyyyiyiyyyyoi.", "..iyyyiiiyyyooi.", "...iyyyyyyyyoi..", "...iyyyyyyyooi..", "..iiiiyyyooiii..",
+            ".iwyyyiiiiiyyoi.", ".iywwyyyyyyyyoi.", "..iiooooooooii..", "....iiiiiiii...."};
+        var img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) img.setRGB(x, y, switch (rows[y / 2].charAt(x / 2)) {
+            case 'i' -> 0xFF1C1626;
+            case 'w' -> 0xFFFFF3B8;
+            case 'y' -> 0xFFF7C93E;
+            case 'o' -> 0xFFC98A24;
+            default -> 0;
+        });
+        return img;
     }
 
     static void item(String id, BufferedImage img, String parent, List<BufferedImage> pictures) throws Exception {

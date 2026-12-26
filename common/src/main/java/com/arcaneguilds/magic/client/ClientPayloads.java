@@ -78,6 +78,14 @@ public final class ClientPayloads {
             for (int i = 0; i < list.size(); i++) effect(list.getCompound(i));
             return;
         }
+        if (phase.equals(com.arcaneguilds.crate.Crates.PAGE)) {
+            com.arcaneguilds.crate.client.CrateScreen.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.crate.Crates.OPENING)) {
+            CrateFx.receive(t);
+            return;
+        }
         if (phase.equals("unison")) {
             UnisonFx.receive(t);
             return;
