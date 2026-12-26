@@ -37,6 +37,10 @@ public final class QuestSpots {
     static final List<String> FIELDS = List.of("hakobe_trail", "worth_woodsea", "spirit_grave_hill", "wizards_crater", "old_guild_hall_ruins", "dragon_grave",
             "moonlit_shrine", "first_face_canyon", "cube_shadow", "fallen_rune_tower", "dark_guild_hideout", "clover_valley", "clover_canyon", "eclipse_gate_plaza");
 
+    /** Quests below this rating stay in the {@link #CLOSE_BY} ones. */
+    private static final int EASY = 15;
+    private static final List<String> CLOSE_BY = List.of("hakobe_trail", "worth_woodsea", "old_guild_hall_ruins", "clover_valley", "clover_canyon", "moonlit_shrine");
+
     /** Where a chapter's steps without a place happen: a spot, or {@code out:} and a town for the fields outside it. */
     private static final Map<String, String> HOMES = Map.ofEntries(Map.entry("battle_of_fairy_tail", "magnolia_windmill_hall"), Map.entry("oracion_seis", "worth_woodsea"),
             Map.entry("side_acalypha", "out:acalypha"), Map.entry("side_balsam", "out:balsam"), Map.entry("side_clover", "out:clover"), Map.entry("side_crocus", "out:crocus"),
@@ -81,7 +85,7 @@ public final class QuestSpots {
         }
         var c = QuestCatalog.active().chapter(q.chapter());
         if (c != null && c.kind() == Kind.STORY) return null;                      // told by the story, not sent off at random
-        return field(p, q.id());
+        return field(p, q);
     }
 
     private static @Nullable Spot at(ServerPlayer p, String id) {
@@ -89,16 +93,17 @@ public final class QuestSpots {
         return place == null ? null : new Spot(place, Rides.name(p.server, id));
     }
 
-    /** One of the landmarks and towns that stand, picked by the quest's id. */
-    private static @Nullable Spot field(ServerPlayer p, String id) {
+    /** One of the landmarks and towns that stand, picked by the quest's id: easy quests stay near the city, in friendlier places. */
+    private static @Nullable Spot field(ServerPlayer p, Quest q) {
         var places = QuestPlaces.of(p.server);
         var all = new ArrayList<String>();
-        for (String f : FIELDS) {
+        boolean easy = q.rating() < EASY;
+        for (String f : easy ? CLOSE_BY : FIELDS) {
             var at = places.get(f);
             if (at != null && at.dimension() == Level.OVERWORLD && !QuestWorld.calm(p.server.overworld(), at.pos())) all.add(f);
         }
-        for (String town : QuestWorld.TOWNS) if (QuestWorld.Data.get(p.server).stands.containsKey(town)) all.add("out:" + town);
-        int seed = mix(id.hashCode());
+        if (!easy) for (String town : QuestWorld.TOWNS) if (QuestWorld.Data.get(p.server).stands.containsKey(town)) all.add("out:" + town);
+        int seed = mix(q.id().hashCode());
         if (all.isEmpty()) return province(p.server, Math.floorMod(seed, QuestGen.LANDS.length));
         String pick = all.get(Math.floorMod(seed, all.size()));
         if (pick.startsWith("out:")) return outside(p.server, pick.substring(4), seed);

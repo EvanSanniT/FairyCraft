@@ -162,6 +162,12 @@ public final class QuestBook {
             at.put(n.getString("id"), new int[]{ox + (int) Math.round((n.getInt("x") - minX) * step),
                     oy + (int) Math.round((n.getInt("y") - minY) * step)});
         }
+        // Papers that don't follow from one another are a list with their whole names, as long as they fit.
+        int rows = Math.max(1, areaH / 15), columns = (nodes.size() + rows - 1) / rows, wide = (mx1 - mx0) / Math.max(1, columns);
+        boolean list = nodes.size() > 1 && columns <= 2;
+        for (int i = 0; i < nodes.size(); i++) for (var before : nodes.getCompound(i).getList("requires", Tag.TAG_STRING)) list &= !at.containsKey(before.getAsString());
+        if (list) for (int i = 0; i < nodes.size(); i++)
+            at.put(nodes.getCompound(i).getString("id"), new int[]{mx0 + 8 + i / rows * wide, top + 8 + i % rows * 15});
         for (int i = 0; i < nodes.size(); i++) {
             var n = nodes.getCompound(i);
             int[] b = at.get(n.getString("id"));
@@ -193,18 +199,20 @@ public final class QuestBook {
                 if (o != p && Math.abs(o[1] - p[1]) < font.lineHeight + 4) room = Math.min(room, Math.abs(o[0] - p[0]) - 6);
             room = Math.max(room, 20);
             String title = MenuLayout.fit(n.getString("title"), room, font::width);
+            if (list) title = MenuLayout.fit(n.getString("title"), wide - 24, font::width);
             int tw = font.width(title);
+            if (list) {
+                g.drawString(font, title, p[0] + 12, p[1] - 4, state == 0 ? LOCKED : ink, false);
+                int left = p[0] - r - 2;
+                if (mx >= left && mx <= p[0] + 12 + tw && my >= p[1] - 7 && my <= p[1] + 7) tip = tooltip(n);
+                if (state == 1 || state == 2) go(clicks, book, n, state, left, p[1] - 7, tw + 14 + r, 14);
+                continue;
+            }
             if (state != 0 || n.getBoolean("boss"))
                 g.drawString(font, title, p[0] - tw / 2, p[1] + r + 3, state == 0 ? LOCKED : ink, false);
             boolean hover = Math.abs(mx - p[0]) <= Math.max(r + 2, tw / 2) && my >= p[1] - r - 2 && my <= p[1] + r + 12;
             if (hover) tip = tooltip(n);
-            if (state == 1 || state == 2) {
-                String id = n.getString("id");
-                clicks.add(p[0] - Math.max(r + 2, tw / 2), p[1] - r - 2, Math.max(2 * r + 4, tw), 2 * r + 14, () -> {
-                    ClientPayloads.intent(state == 1 ? "quest_take" : "quest_track", id);
-                    book.putString("track", id);
-                });
-            }
+            if (state == 1 || state == 2) go(clicks, book, n, state, p[0] - Math.max(r + 2, tw / 2), p[1] - r - 2, Math.max(2 * r + 4, tw), 2 * r + 14);
         }
         var led = ClientPayloads.state.getCompound(ClientPayloads.state.getCompound("quest").isEmpty() ? "quest_next" : "quest");
         if (led.contains("tx")) {                                           // the free ride to where the quest leads
@@ -226,7 +234,7 @@ public final class QuestBook {
             clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
         }
         g.drawString(font, MenuLayout.fit("Your power rating: " + book.getInt("rating")
-                + "   · click a gold quest to go for it; coloured: on it, green: done", mx1 - mx0, font::width),
+                + " · click a gold quest to go for it", mx1 - mx0, font::width),
                 mx0, my1 - 8, muted, false);
         return tip;
     }
@@ -374,6 +382,15 @@ public final class QuestBook {
     static String dimName(String id) {
         String path = id.substring(id.indexOf(':') + 1).replace("the_", "").replace('_', ' ');
         return path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1);
+    }
+
+    /** Makes a quest clickable: one on offer leads to whoever gives it, one that is going is followed. */
+    private static void go(Clicks clicks, CompoundTag book, CompoundTag n, int state, int x, int y, int w, int h) {
+        String id = n.getString("id");
+        clicks.add(x, y, w, h, () -> {
+            ClientPayloads.intent(state == 1 ? "quest_take" : "quest_track", id);
+            book.putString("track", id);
+        });
     }
 
     /** Step 4.11: a Xaero's Minimap waypoint for the tracked quest's place (it turns this chat line into a button). */
