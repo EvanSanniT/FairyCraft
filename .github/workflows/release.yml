@@ -60,17 +60,21 @@ jobs:
           # Mods we ship ourselves (Evan's own, pack/mods.json "bundled") go into both ZIPs as jars.
           BUNDLED=$(python3 -I tools/pack/modlist.py bundled-paths)
 
-          pack() { # loader-label loader-id mod-jar dep-jars...
-            label=$1; id=$2; jar=$3; shift 3
+          # Players get Architectury from CurseForge (the manifest); only the server ZIP holds its jar.
+          python3 -I tools/pack/modlist.py check-library architectury-neoforge-$ARCH.jar
+
+          pack() { # loader-label loader-id mod-jar server-only-jar our-jars...
+            label=$1; id=$2; jar=$3; library=$4; shift 4
             d=$(mktemp -d); mkdir -p $d/overrides/mods
             cp $jar "$@" $d/overrides/mods/
+            cp -r pack/overrides/. $d/overrides/
             cat > $d/manifest.json <<JSON
           {"minecraft":{"version":"$MC","modLoaders":[{"id":"$id","primary":true}]},
            "manifestType":"minecraftModpack","manifestVersion":1,
            "name":"FairyCraft ($label)","version":"$V","author":"FairyCraft","files":$FILES,"overrides":"overrides"}
           JSON
             (cd $d && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-CurseForge.zip" manifest.json overrides)
-            s=$(mktemp -d); mkdir -p $s/mods; cp $jar "$@" $s/mods/
+            s=$(mktemp -d); mkdir -p $s/mods; cp $jar $library "$@" $s/mods/
             python3 -I tools/pack/modlist.py server-list > $s/mods/required-mods.txt
             cp -r server/. $s/
             chmod +x $s/*.sh

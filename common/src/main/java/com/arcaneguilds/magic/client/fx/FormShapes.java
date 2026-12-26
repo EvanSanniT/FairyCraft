@@ -40,7 +40,7 @@ public final class FormShapes {
     /** Held forms drawn whole by this class. The others only get their element's loose bits from {@link #extras}. */
     public static final Set<String> HELD = Set.of("earth_slide", "flight_armor", "card", "low_gravity", "meteor",
             "ecriture_wings", "dolls", "ride");
-    public static final Set<String> TAPS = Set.of("recoil", "vault", "link", "script_dash", "leap", "star", "blink",
+    public static final Set<String> TAPS = Set.of("recoil", "vault", "link", "script_dash", "leap", "demon_burst", "star", "blink",
             "exceed_happy", "exceed_carla", "exceed_pantherlily", "exceed_lector", "exceed_frosch", "exceed_volt", "exceed_nox");
 
     private static final Material PEBBLE = new Material("form_pebble", Materials.Tile.EARTH, 0xA88B6C, 0x5D4934, 0xFFE0B2, 1f, .024f),
@@ -332,6 +332,7 @@ public final class FormShapes {
             case "link" -> link(target, f, len, rise, age, u, left, low);
             case "script_dash" -> scriptDash(target, f, len, rise, age, u, low);
             case "leap" -> leap(target, f, len, rise, age, u, left, seed, low);
+            case "demon_burst" -> demonBurst(target, f, len, rise, age, u, left, seed, low);
             case "star" -> starStep(target, f, len, rise, age, u, left, low);
             case "blink" -> blink(target, f, len, rise, age, u, left, seed, low);
             case "exceed_happy" -> exceed(target, f, Feel.WIND, 0x5CA8EE, len, rise, age, u, left, seed, low);
@@ -455,6 +456,25 @@ public final class FormShapes {
                 part(SPIKE, side * .42 + (i - 1) * .13, y, len * go + .25, -side * .12, -.15 - .6 * u, 1, 0, .75 * left, .75 * left, .7 * left, Materials.BONE);
                 part(QUILL, side * .42 + (i - 1) * .13, y, len * go + .1, 0, -.12, -1, 0, .7 * left, .7 * left, (.3 + Math.min(1.9, len * .5)) * Math.min(1, u * 4) * left, i == 1 ? accent() : hard());
             }
+    }
+
+    /** Demon Wing Burst: Satan Soul's wings snap open for one beat, and dark flame tears off the path they cut. */
+    private static void demonBurst(FxTarget target, Frame f, double len, double rise, double age, double u, double left, long seed, boolean low) {
+        begin(target, f, "demon", "", 0xB04AE8, age, low, false);
+        double go = Math.min(1, u * 1.9), tail = Math.max(0, u * 1.6 - .6);
+        // The wings go with the mage and fold away as the push runs out.
+        double open = Math.min(1, age / 2) * Math.clamp((.8 - u) * 4, 0, 1), y = rise * go + .7 * Math.sin(Math.PI * go);
+        if (open > .05) SoulShapes.demonWings(target, f, 0, y, len * go, 1.15 * open, 1.05 - 2.1 * Math.sin(Math.min(1, u * 2.2) * Math.PI / 2));
+        for (int i = 0; i < 3; i++) { // the gusts of the beat, rolling out behind the spot they left
+            double t = Math.clamp(u * 1.9 - .22 * i, 0, 1);
+            if (t > 0 && t < 1) part(RING, 0, .35 + .3 * i, -.2 - .7 * t, 0, .5, 1, 0, .35 + 1.1 * t, .35 + 1.1 * t, 1 - t, i == 1 ? accent() : hard());
+        }
+        for (int side = -1; side <= 1; side += 2) // two torn lines off the wing tips
+            if (go - tail > .05) bar(QUILL, side * .55, .95 + y, len * go, side * .8, .9 + rise * tail, len * tail, .5 * left, hard());
+        for (int i = 0; i < (low ? 6 : 16); i++) {
+            double t = hash(seed + i, 411) * go, a = hash(seed + i, 412) * TAU, d = .2 + .8 * u * hash(seed + i, 413);
+            bit(Feel.DARK, 0xB04AE8, Math.cos(a) * d, .8 + rise * t + Math.sin(a) * d + .5 * u, len * t, (.24 + .18 * hash(seed + i, 414)) * left, 0, .9, i);
+        }
     }
 
     /** Star Step: they go out as one star, a constellation draws itself between, and they come back as another. */

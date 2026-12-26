@@ -215,7 +215,7 @@ public class Step218Tests {
         // Evan (Dec 11): every school gets a movement form; these 13 are new. Held forms come up, taps move the mage.
         School[] schools = {School.EARTH, School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC,
                 School.CELESTIAL_SPIRIT, School.EDOLAS_STAVES, School.GRAVITY_SWORD, School.HEAVENLY_BODY,
-                School.SCRIPT_MAGIC, School.SEITH_MAGIC, School.SENSORY_LINK, School.SOLID_SCRIPT, School.BEAST};
+                School.SCRIPT_MAGIC, School.SEITH_MAGIC, School.SENSORY_LINK, School.SOLID_SCRIPT, School.BEAST, School.DEMON};
         var mages = new java.util.ArrayList<net.minecraft.server.level.ServerPlayer>();
         for (int i = 0; i < schools.length; i++) {
             var p = mage(h, schools[i], i % 5, 0);
