@@ -43,9 +43,19 @@ public class Step32Tests {
         var p = mage(h, School.FIRE);
         var t = teacher(h, "fire_dragon");
         var src = LostSources.get("fire_dragon");
-        h.assertTrue(LostSources.needed(p, src, src.routes().get("first_gen").steps().get(0)) == 15,
+        var steps = src.routes().get("first_gen").steps();
+        h.assertTrue(steps.stream().filter(s -> s.type().equals("train")).mapToInt(s -> LostSources.needed(p, src, s)).sum() == 15,
                 "A Fire mage trains with the Fire Dragon in 15 sessions (affinity)");
-        for (int i = 0; i < 15; i++) LostSources.talk(p, t);
+        double last = 0;
+        for (var step : steps) {
+            if (step.type().equals("train")) for (int i = 0, n = LostSources.needed(p, src, step); i < n; i++) LostSources.talk(p, t);
+            else {
+                LostSources.talk(p, t);
+                h.assertTrue(t.duelling() && t.getMaxHealth() >= last, "A duel closes every block of lessons");
+                last = t.getMaxHealth();
+                beat(p, t);
+            }
+        }
         var d = PlayerStore.INSTANCE.magic(p);
         h.assertTrue(d.lost().offer().equals(School.FIRE_DRAGON_SLAYER.id) && d.lost().offerGeneration() == 1,
                 "15 sessions must end in a 1st generation offer, got " + d.lost());
@@ -60,8 +70,25 @@ public class Step32Tests {
         h.succeed();
     }
 
+    private static int beat(ServerPlayer p, LostTeacher t) {
+        int hits = 0;
+        while (t.duelling() && hits < 400) {
+            t.invulnerableTime = 0;
+            t.hurt(p.damageSources().playerAttack(p), 12);
+            hits++;
+        }
+        return hits;
+    }
+
+    /** A boss of a quest as strong as {@code p}, fallen. */
+    private static net.minecraft.world.entity.LivingEntity boss(GameTestHelper h, ServerPlayer p) {
+        var foe = EntityType.ZOMBIE.create(h.getLevel());
+        com.arcaneguilds.quest.QuestProbe.arm(foe, p, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
+        return foe;
+    }
+
     @GameTest(template = "empty", batch = "step32", timeoutTicks = 60)
-    public static void thirdGenQuestsLacrimaAndAnEasyDuel(GameTestHelper h) {
+    public static void thirdGenQuestsLacrimaAndRisingDuels(GameTestHelper h) {
         var p = mage(h, School.WATER);
         var t = teacher(h, "fire_dragon");
         p.setShiftKeyDown(true);
@@ -72,20 +99,24 @@ public class Step32Tests {
         p.getInventory().add(new ItemStack(Items.BLAZE_ROD, 16));
         LostSources.talk(p, t);
         LostSources.addSurvive(p, "fire_dragon", 30);
+        LostSources.talk(p, t);
+        h.assertTrue(t.duelling() && beat(p, t) < 100, "A first, easy duel");
+        for (int i = 0; i < 5; i++) LostSources.onKill(p, EntityType.ZOMBIE.create(h.getLevel()));
+        LostSources.talk(p, t);
+        h.assertFalse(t.duelling(), "Common monsters don't count as bosses");
+        for (int i = 0; i < 3; i++) LostSources.onKill(p, boss(h, p));
+        LostSources.talk(p, t);
+        h.assertTrue(t.duelling(), "A harder duel after three bosses");
+        beat(p, t);
         LostSources.talk(p, t); // the lacrima
-        LostSources.talk(p, t); // the duel
+        LostSources.talk(p, t); // the last duel
         h.assertTrue(t.duelling(), "The duel starts after the lacrima, got step " + LostSources.progress(p, "fire_dragon", "step"));
         var zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 2));
         h.assertFalse(t.hurt(p.damageSources().mobAttack(zombie), 50), "Nobody else can hit a duelling teacher");
         h.assertTrue(LostTeacher.arenaBlocks(p, p.damageSources().mobAttack(zombie)), "Nobody else can hit the student");
-        int hits = 0;
-        while (t.duelling() && hits < 200) {
-            t.invulnerableTime = 0;
-            t.hurt(p.damageSources().playerAttack(p), 12);
-            hits++;
-        }
-        // One 12-damage spell a second (starter cooldown 20 ticks): the easy duel must fit in 60 s.
-        h.assertTrue(hits * 20 <= 1200, "A level-matched mage beats the dragon in 60 s, took " + hits + " hits");
+        int hits = beat(p, t);
+        // One 12-damage spell a second (starter cooldown 20 ticks): the last duel must fit in its two minutes.
+        h.assertTrue(hits * 20 <= LostTeacher.DUEL_TICKS * 3 / 4, "A level-matched mage beats the dragon in time, took " + hits + " hits");
         var d = PlayerStore.INSTANCE.magic(p);
         h.assertTrue(d.lost().offerGeneration() == 3 && d.lost().offer().equals(School.FIRE_DRAGON_SLAYER.id),
                 "Winning the duel ends in a 3rd gen offer, got " + d.lost());
@@ -124,6 +155,7 @@ public class Step32Tests {
         var reader = mage(h, School.EARTH);
         h.assertTrue(LostSources.useTome(reader, "crash_tome"), "Reading a lost tome starts its trial");
         for (int i = 0; i < 25; i++) LostSources.onKill(reader, EntityType.ZOMBIE.create(h.getLevel()));
+        for (int i = 0; i < 7; i++) LostSources.onKill(reader, boss(h, reader));
         h.assertTrue(PlayerStore.INSTANCE.magic(reader).lost().offer().equals(School.CRASH.id), "The tome trial ends in a Crash offer");
 
         var gray = mage(h, School.ICE_MAKE);
@@ -131,6 +163,9 @@ public class Step32Tests {
         LostSources.talk(gray, demon);
         h.assertFalse(demon.duelling(), "Before Tartaros the mirror demon ignores you");
         LostSources.setFlag(gray, "tartaros_reached");
+        LostSources.talk(gray, demon);
+        h.assertFalse(demon.duelling(), "It wants to see five bosses fall first");
+        for (int i = 0; i < 5; i++) LostSources.onKill(gray, boss(h, gray));
         LostSources.talk(gray, demon);
         h.assertTrue(demon.duelling(), "After Tartaros the mirror duel starts");
         demon.discard();

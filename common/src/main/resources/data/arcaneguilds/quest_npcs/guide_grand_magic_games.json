@@ -1,0 +1,9 @@
+{
+  "title": "Games Ticket Seller",
+  "look": "guild_clerk",
+  "colour": "7FA8E8",
+  "arc": "grand_magic_games",
+  "idle": [
+    "The Grand Magic Games: every guild in Fiore, one arena in Crocus, and a gate under it that should stay shut."
+  ]
+}

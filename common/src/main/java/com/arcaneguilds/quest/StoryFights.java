@@ -141,6 +141,13 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
         PlayerStore.INSTANCE.extra(foe).putBoolean(QUEST, true);
     }
 
+    /** Whether a fallen foe was a real test for {@code p}: a boss or its right hand, of a quest or out in the wild, about as strong as they are. */
+    public static boolean worthy(net.minecraft.server.level.ServerPlayer p, LivingEntity dead) {
+        if (!(dead instanceof Mob foe)) return false;
+        var extra = PlayerStore.INSTANCE.extra(foe);
+        return QuestFoeAi.big(foe) && extra.getInt(ROLE_RATING) >= Quests.rating(p) * .9;
+    }
+
     /** Whether a foe fights by the numbers of quest_fights.json: in a story battle, or for a quest out in the world. */
     static boolean tuned(LivingEntity foe) {
         return StoryBattles.contains(foe) || foe instanceof Mob m && PlayerStore.INSTANCE.extra(m).getBoolean(QUEST);

@@ -6,14 +6,10 @@
     "tome": {
       "generation": 0,
       "steps": [
-        {
-          "type": "read_tome"
-        },
-        {
-          "type": "kill_tag",
-          "tag": "minecraft:undead",
-          "count": 25
-        }
+        {"type": "read_tome"},
+        {"type": "kill_tag", "tag": "minecraft:undead", "count": 25},
+        {"type": "kill_strong", "count": 2},
+        {"type": "kill_strong", "count": 5}
       ]
     }
   }

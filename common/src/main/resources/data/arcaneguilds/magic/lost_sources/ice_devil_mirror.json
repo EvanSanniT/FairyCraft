@@ -12,10 +12,8 @@
     "mirror": {
       "generation": 0,
       "steps": [
-        {
-          "type": "mirror_duel",
-          "power": 1.15
-        }
+        {"type": "kill_strong", "count": 5},
+        {"type": "mirror_duel", "power": 1.15}
       ]
     }
   },

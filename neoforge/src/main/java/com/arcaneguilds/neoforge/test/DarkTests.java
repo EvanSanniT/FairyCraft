@@ -28,9 +28,39 @@ public class DarkTests {
         return data.create(name, p.getUUID());
     }
 
+    /** Somebody the underworld trusts: C-Class, with quests behind them and the tribute in hand. */
+    static ServerPlayer proven(GameTestHelper h) {
+        var p = CouncilTests.officer(h);
+        com.arcaneguilds.magic.progress.Progression.setLevel(p, DarkRules.LEVEL);
+        QuestProbe.finished(p, DarkRules.QUESTS);
+        com.arcaneguilds.land.Jewels.pay(p, DarkRules.TRIBUTE, "test");
+        return p;
+    }
+
+    @GameTest(template = "empty", batch = "dark_1", timeoutTicks = 100)
+    public static void aDarkGuildHasToBeEarned(GameTestHelper h) {
+        var p = CouncilTests.officer(h);
+        var g = guild(p, "DarkFive");
+        com.arcaneguilds.land.Jewels.pay(p, DarkRules.TRIBUTE + 1_000, "test");
+        h.assertTrue(Dark.turn(p) != null && !g.dark, "not for a beginner");
+        com.arcaneguilds.magic.progress.Progression.setLevel(p, DarkRules.LEVEL);
+        h.assertTrue(Dark.turn(p) != null && !g.dark, "not without quests behind them");
+        QuestProbe.finished(p, DarkRules.QUESTS);
+        long had = com.arcaneguilds.land.Jewels.balance(p);
+        h.assertTrue(Dark.missing(p) == null && Dark.turn(p) == null && g.dark, "now they trust you");
+        h.assertTrue(com.arcaneguilds.land.Jewels.balance(p) == had - DarkRules.TRIBUTE, "for the tribute");
+        long before = com.arcaneguilds.land.Jewels.balance(p);
+        Dark.done(p, 0, true, 40_000);
+        h.assertTrue(com.arcaneguilds.land.Jewels.balance(p) == before + 10_000, "a job nobody saw pays a quarter more");
+        Dark.done(p, 0, false, 40_000);
+        h.assertTrue(com.arcaneguilds.land.Jewels.balance(p) <= before + 10_000, "one that was seen doesn't");
+        GuildData.get(p.server).disband(g);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "dark_1", timeoutTicks = 100)
     public static void aGuildGoesDarkAndFindsItsWayBack(GameTestHelper h) {
-        var p = CouncilTests.officer(h);
+        var p = proven(h);
         var member = CouncilTests.officer(h);
         h.assertTrue(Dark.turn(p) != null, "nobody without a guild");
         h.assertTrue(Council.join(p) == null, "an officer first");
@@ -47,16 +77,16 @@ public class DarkTests {
         h.assertTrue(g.infamy == 0 && g.reputation == 700, "good deeds don't make it feared");
 
         int name = Law.file(p).reputation;
-        Dark.done(p, 0, true);
+        Dark.done(p, 0, true, 0);
         h.assertTrue(g.infamy == DarkRules.infamy(0, true) && Law.file(p).bounty == 0 && Law.file(p).crimesOf(Crime.DARK_JOB) == 0, "unseen");
-        Dark.done(p, 0, false);
+        Dark.done(p, 0, false, 0);
         h.assertTrue(Law.file(p).crimesOf(Crime.DARK_JOB) == 1 && Law.file(p).bounty == Crime.DARK_JOB.price && Law.file(p).reputation == name, "seen: " + Law.file(p).bounty);
 
         String back = QuestProbe.job(DarkJobs.REDEMPTION);
         h.assertTrue(Dark.refusal(p, back) != null, "not with a bounty");
-        Dark.done(member, DarkJobs.REDEMPTION, true);
+        Dark.done(member, DarkJobs.REDEMPTION, true, 0);
         h.assertTrue(g.dark, "a member can't bring the guild back");
-        Dark.done(p, DarkJobs.REDEMPTION, true);
+        Dark.done(p, DarkJobs.REDEMPTION, true, 0);
         h.assertTrue(!g.dark && g.standing() > 600, "lawful again, with its old name");
         h.assertTrue(Dark.turn(p) != null, "and not dark again the same day");
         GuildData.get(p.server).disband(g);
@@ -65,7 +95,7 @@ public class DarkTests {
 
     @GameTest(template = "empty", batch = "dark_1", timeoutTicks = 100)
     public static void whoeverLeavesADarkGuildLeavesItsJobs(GameTestHelper h) {
-        var p = CouncilTests.officer(h);
+        var p = proven(h);
         var g = guild(p, "DarkTwo");
         Dark.turn(p);
         var q = QuestProbe.dark(p, "vault");
@@ -78,7 +108,7 @@ public class DarkTests {
 
     @GameTest(template = "empty", batch = "dark_1", timeoutTicks = 100)
     public static void aDarkGuildsBoardHasDarkJobs(GameTestHelper h) {
-        var p = CouncilTests.officer(h);
+        var p = proven(h);
         var g = guild(p, "DarkThree");
         long before = GuildBoard.notes(p).stream().filter(DarkTests::dark).count();
         Dark.turn(p);
@@ -98,7 +128,7 @@ public class DarkTests {
 
     @GameTest(template = "empty", batch = "dark_1", timeoutTicks = 100)
     public static void theBrokerSellsToTheRightPeople(GameTestHelper h) {
-        var p = CouncilTests.officer(h);
+        var p = proven(h);
         h.assertTrue(Broker.buy(p, "papers", 1) != null, "not to honest mages");
         var g = guild(p, "DarkFour");
         Dark.turn(p);

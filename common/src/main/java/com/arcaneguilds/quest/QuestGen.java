@@ -325,9 +325,10 @@ public final class QuestGen {
         if (!extra.isEmpty()) t.addProperty("extra", extra);
     }
 
-    private static String one(Foe f) {
+    /** What one of them is called. */
+    static String one(Foe f) {
         String s = f.many;
-        return s.endsWith("Thieves") ? s.replace("Thieves", "Thief") : s.endsWith("ies") ? s.substring(0, s.length() - 3) + "y" : s.substring(0, s.length() - 1);
+        return s.endsWith("Thieves") ? s.replace("Thieves", "Thief") : s.endsWith("Wolves") ? s.replace("Wolves", "Wolf") : s.endsWith("ies") ? s.substring(0, s.length() - 3) + "y" : s.substring(0, s.length() - 1);
     }
 
     static JsonObject request(int slot, long count) {
@@ -335,10 +336,19 @@ public final class QuestGen {
         var r = random(slot, count, 2);
         var m = new Make(r, band);
         String client = CLIENTS.get(r.nextInt(CLIENTS.size()));
-        Job job;
-        do job = Job.values()[r.nextInt(Job.values().length)];
-        while (band == 0 && !job.gentle());
-        fill(m, job, client);
+        if (r.nextInt(3) == 0) {                                              // one in three is a written story, the others are made up from scratch and never end
+            var tale = GuildTales.from(count * SLOTS + slot, band);
+            client = tale.client();
+            m.say(tale.title(), tale.tale(), tale.done());
+            var work = new SceneWork(r, band);
+            tale.steps().add(work);
+            m.tasks.addAll(work.tasks);
+        } else {
+            Job job;
+            do job = Job.values()[r.nextInt(Job.values().length)];
+            while (band == 0 && !job.gentle());
+            fill(m, job, client);
+        }
 
         boolean rare = rare(slot, count), fights = false;
         for (var t : m.tasks) fights |= t.getAsJsonObject().has("role");

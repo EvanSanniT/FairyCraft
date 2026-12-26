@@ -101,7 +101,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
 | `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. |
-| `/create dark <name>` | Founds a dark guild. |
+| `/create dark <name>` | Founds a dark guild. Takes level 50 (or a Prestige), 25 finished quests and 200,000 J; it lists what is missing. |
 | `/invite <player>` | Invites a player to your guild (Guild Master only). The invite lasts 5 minutes. |
 | `/join <name>` | Joins a guild that invited you. |
 | `/join` | Joins the Magic Council (clean record, level 20, no guild). |
@@ -182,7 +182,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/council join`, `/council leave` | Same as `/join` and `/leave`: join (clean record, level 20, no guild) or leave the Magic Council. |
 | `/council list` | Who serves the Council, highest rank first. |
 | `/council staff trust <player> <amount>` | Staff: sets an officer's trust and so their rank (0, 15, 60, 160). -1 takes them out. |
-| `/guild dark` | Guild Master: makes the guild a dark guild, after asking once more (`/guild dark confirm`). |
+| `/guild dark` | Guild Master: makes the guild a dark guild, on the same terms as `/create dark`, after asking once more (`/guild dark confirm`). |
 | `/guild market` | Dark guilds and outlaws: where the Black Market Broker trades. |
 | `/guild admin dark <guild> <dark>` | Staff: makes a guild dark (`true`) or lawful (`false`). |
 | `/reputation staff clear <player>` | Staff: takes the law's bounty, the debt and the record off a player. |

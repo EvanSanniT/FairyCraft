@@ -1,0 +1,9 @@
+{
+  "title": "Old Hall Caretaker",
+  "look": "village_elder",
+  "colour": "E8A87F",
+  "arc": "x791",
+  "idle": [
+    "Seven years went by without them. The guild that was left could pay for a windmill, and little else."
+  ]
+}

@@ -27,8 +27,9 @@ import java.util.TreeMap;
  * Step 3.2: where Lost Magic comes from. Loads {@code magic/lost_sources/*.json} (dragons, sky shrines, the
  * Tartaros mirror demon and the lost tomes), runs their trial steps, keeps progress in
  * {@link MagicData.Lost#trialProgress()} and ends every finished trial with {@link LostMagic#offer}.
- * Step types stay few on purpose (Phase 4 quests reuse them): train, kill_tag, bring_item, survive_element,
- * receive_lacrima, duel, mirror_duel, read_tome.
+ * Step types stay few on purpose (Phase 4 quests reuse them): train, kill_tag, kill_strong, bring_item, survive_element,
+ * receive_lacrima, duel, mirror_duel, read_tome. Every trial climbs (Evan, Dec 26 2026): each duel is harder than the one
+ * before it, with bosses as strong as the mage in between.
  */
 public final class LostSources {
     private LostSources() {}
@@ -140,6 +141,33 @@ public final class LostSources {
         void save() { d.setLost(d.lost().withTrial(map)); }
     }
 
+    /** Which set of steps a trial was begun with: 2 since the trials climb. */
+    private static final int STEPS = 2;
+
+    /** Finds the place in today's steps for a mage who began a dragon's trial before it was made longer. */
+    private static void renew(Progress pr, Source s) {
+        if (pr.get(s, "path") == 0 || pr.get(s, "steps") == STEPS) return;
+        pr.put(s, "steps", STEPS);
+        if (!s.kind().equals("dragon")) return;
+        var route = s.route(pr.get(s, "path"));
+        int at = pr.get(s, "step"), count = pr.get(s, "count");
+        int[] now = place(route, at, count);
+        pr.put(s, "step", now[0]);
+        pr.put(s, "count", now[1]);
+        pr.save();
+    }
+
+    /** The step and count that stand for the old ones: twenty lessons in a row, or hunt, gift, element, lacrima and duel. */
+    static int[] place(Route route, int step, int count) {
+        var steps = route.steps();
+        if (steps.getFirst().type().equals("train"))
+            return step > 0 ? new int[] {steps.size(), 0} : new int[] {Math.min(count / steps.getFirst().count() * 2, steps.size() - 2), count % steps.getFirst().count()};
+        int lacrima = 0, first = 0;
+        while (!steps.get(lacrima).type().equals("receive_lacrima")) lacrima++;
+        while (!steps.get(first).type().equals("duel")) first++;           // the steps before the first duel are the old ones
+        return step < first ? new int[] {step, count} : new int[] {Math.min(lacrima + step - first, steps.size()), 0};
+    }
+
     private static int minutes(ServerPlayer p) {
         return (int) (p.server.overworld().getGameTime() / 20);
     }
@@ -180,10 +208,12 @@ public final class LostSources {
             return;
         }
         var pr = new Progress(p);
+        renew(pr, s);
         int routeIndex = pr.get(s, "path");
         if (routeIndex == 0) {
             routeIndex = s.routes().size() > 1 && p.isShiftKeyDown() ? 2 : 1;
             pr.put(s, "path", routeIndex);
+            pr.put(s, "steps", STEPS);
             say(p, "path." + s.route(routeIndex).id(), t.getDisplayName());
         }
         var route = s.route(routeIndex);
@@ -225,6 +255,7 @@ public final class LostSources {
                 else pr.put(s, "count", count);
             }
             case "kill_tag" -> say(p, "hunt", count, step.count(), step.tag());
+            case "kill_strong" -> say(p, "strong", count, step.count());
             case "survive_element" -> say(p, "survive." + step.element(), count, step.count());
             case "receive_lacrima" -> {
                 say(p, "lacrima", t.getDisplayName());
@@ -262,19 +293,22 @@ public final class LostSources {
         var pr = new Progress(p);
         boolean changed = false;
         for (var s : all().values()) {
+            renew(pr, s);
             var route = s.route(pr.get(s, "path"));
             if (route == null) continue;
             int i = pr.get(s, "step");
             if (i >= route.steps().size()) continue;
             var step = route.steps().get(i);
-            if (!step.type().equals("kill_tag")
+            boolean strong = step.type().equals("kill_strong");
+            if (strong ? !com.arcaneguilds.quest.StoryFights.worthy(p, dead) : !step.type().equals("kill_tag")
                     || !dead.getType().is(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse(step.tag())))) continue;
             int count = pr.get(s, "count") + 1;
             changed = true;
             if (count >= step.count()) advance(pr, s, route);
             else {
                 pr.put(s, "count", count);
-                if (count % 5 == 0) p.displayClientMessage(Component.translatable("lost.arcaneguilds.trial.hunt",
+                if (strong) say(p, "strong", count, step.count());
+                else if (count % 5 == 0) p.displayClientMessage(Component.translatable("lost.arcaneguilds.trial.hunt",
                         count, step.count(), step.tag()), true);
             }
         }
@@ -288,6 +322,7 @@ public final class LostSources {
         var pr = new Progress(p);
         boolean changed = false;
         for (var s : all().values()) {
+            renew(pr, s);
             var route = s.route(pr.get(s, "path"));
             if (route == null) continue;
             int i = pr.get(s, "step");
@@ -365,7 +400,11 @@ public final class LostSources {
         var s = get(sourceId);
         if (s == null || s.school() == null) return 0;
         var pr = new Progress(p);
-        if (pr.get(s, "path") == 0) pr.put(s, "path", 1);
+        if (pr.get(s, "path") == 0) {
+            pr.put(s, "path", 1);
+            pr.put(s, "steps", STEPS);
+        }
+        renew(pr, s);
         var route = s.route(pr.get(s, "path"));
         int at = pr.get(s, "step");
         if (at >= route.steps().size()) finish(p, s, route);
@@ -384,7 +423,10 @@ public final class LostSources {
             return false;
         }
         var pr = new Progress(p);
-        if (pr.get(s, "path") == 0) pr.put(s, "path", 1);
+        if (pr.get(s, "path") == 0) {
+            pr.put(s, "path", 1);
+            pr.put(s, "steps", STEPS);
+        }
         var route = s.route(pr.get(s, "path"));
         int i = pr.get(s, "step");
         if (i >= route.steps().size() || !route.steps().get(i).type().equals("read_tome")) {

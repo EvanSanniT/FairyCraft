@@ -1,7 +1,7 @@
 """The Quest Village: everybody with a quest, and the gates to the town's story battles, in one place outside the city.
 
 Evan, Dec 23 2026: no quests in the city where everybody joins. The village lies south of the West Road, across from the
-Training Grounds: a gate with a giant "!", the guild people round a request board, storytellers along the lane, and six gates,
+Training Grounds: a gate with a giant "!", the guild people round a request board, storytellers along the lane, and four gates,
 each shaped like the place it leads to.
 """
 import gzip
@@ -185,7 +185,7 @@ def cart(s, x, z, y, colour, goods, axis="x"):
 
 @site
 def quest_village():
-    """A gate with a giant gold "!", the guild people round a request board, a lane of storytellers, and six story gates round a court."""
+    """A gate with a giant gold "!", the guild people round a request board, a lane of shops, four story gates round a court, and the way on to the Story Quarters."""
     s = Site("quest_village", "The Quest Village", (50, 66), 50, 47)
     X, Z = s.XZ
     # level ground, a little higher at the court; its rim is the height of the country round it
@@ -305,7 +305,7 @@ def quest_village():
             elif 11 < d < 12.2: s.set(x, cy, z, "gold_block" if int(math.atan2(z - 39, x) * 8) % 2 else "polished_deepslate")
             elif d <= 11: s.set(x, cy, z, ("smooth_sandstone", "calcite", "smooth_sandstone"))
     gates = (("magnolia_guild_hall", "guild", -36, 39, "e"), ("kardia_cathedral", "cathedral", -30, 58, "n"), ("magnolia_square", "square", -10, 58, "n"),
-             ("magnolia_central_avenue", "avenue", 10, 58, "n"), ("crocus_capital", "palace", 30, 58, "n"), ("domus_flau_arena", "arena", 36, 39, "w"))
+             ("magnolia_central_avenue", "avenue", 10, 58, "n"))
     for pid, look, x, z, face in gates:
         for t in range(int(math.hypot(x, z - 39))):                       # a coloured vein from the lacrima to each gate
             u = 3 + t
@@ -318,6 +318,9 @@ def quest_village():
                 if (gx, gz) in s.ground and (front and s.get(gx, cy, gz).split("_")[0] == "grass" or s.g(gx, gz) != cy): s.level(gx, gz, gx, gz, cy, PAVE if front else "grass_block", "dirt")
         story_gate(s, x, z, cy, face, look), ivy(s, x, z, cy, face)
         s.place(pid, x + ax_ * 2, cy + 1, z + az_ * 2, 6)
+    s.path([(0, 53), (0, 66)], PAVE, 2.4)                                # on to the Story Quarters
+    for q in (-1, 1): s.path([(q * 3, 54), (q * 3, 66)], LANE, 1.4)
+    for x, z in ((33, 34), (33, 44), (30, 57)): s.bigtree(x, z, "cherry", 11, 6, 1.3)
     s.disc(0, cy + 1, 39, 3.4, "polished_deepslate_slab", 2.4), s.disc(0, cy, 39, 2.4, "sea_lantern")
     for yy in range(1, 13):
         r = 2.1 * min(1, yy / 4) * min(1, (13.5 - yy) / 6)
@@ -342,5 +345,4 @@ def quest_village():
     P("guild_trainer", -16, -44, 0), P("trial_master", -24, -44, 0)
     P("lacrima_smith", 28, -44, 0)
     P("town_festival_steward", 6, 9, 90), P("magnolia_town_planner", -6, 9, -90)
-    P("games_herald", 24, 34, 90)
     return s

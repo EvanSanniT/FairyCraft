@@ -65,6 +65,7 @@ public final class CouncilMissions {
         return shown(id, rank, rating) && (tier(id) == SRANK || QuestGen.rare(id) || band(QuestGen.council(id)) == bandFor(rating));
     }
 
+    private static final List<List<Tale>> MORE = List.of(CouncilTales.RECRUIT, CouncilTales.KNIGHT, CouncilTales.CAPTAIN, CouncilTales.MEMBER);
     private static final List<List<Tale>> TALES = List.of(
             List.of(        // Recruit
                     new Tale("The Missing Medal", "Mayor of Magnolia", "The medal of the harvest festival is gone, and three people had a key. Find out who it was, and don't arrest the wrong one.", "Case closed. The festival has its medal back.",
@@ -108,7 +109,7 @@ public final class CouncilMissions {
                             w -> w.travel("moonlit_glade").sneak("Take the treaty of the three guilds").crooks(5, "Beat the guards of the meeting").crates("Save the member lists from the fire").mage(13, "Voice of the Three Guilds", true))));
 
     static int stories(int tier) {
-        return TALES.get(tier).size();
+        return TALES.get(tier).size() + MORE.get(tier).size();
     }
 
     /** S-rank missions: for S-Class mages, then for Prestige I to V. */
@@ -163,15 +164,16 @@ public final class CouncilMissions {
     static JsonObject request(Random r, int place, long count, boolean rare) {
         int tier = tierOf(place);
         if (tier == SRANK) return SceneWork.great(GREAT.get(SRankQuests.tierOf(place - PLACES)), "S-RANK MISSION. ", r, place - PLACES, count);
-        // one in four is a written story, the others are made up from scratch and never end
-        if (r.nextInt(4) > 0) return paper(CouncilDeeds.make(r, tier), r, place, rare);
+        // one in three is a written story, the others are made up from scratch and never end
+        if (r.nextInt(3) > 0) return paper(CouncilDeeds.make(r, tier), r, place, rare);
         // the two of a rank and the strengths side by side shouldn't tell the same story
         return paper(story(tier, count + spot(place) % EACH * (stories(tier) / 2L) + band(place)), r, place, rare);
     }
 
     static Tale story(int tier, long count) {
         var tales = TALES.get(tier);
-        return tales.get(Math.floorMod(count, tales.size()));
+        int i = Math.floorMod(count, stories(tier));
+        return i < tales.size() ? tales.get(i) : MORE.get(tier).get(i - tales.size());
     }
 
     static JsonObject paper(Tale tale, Random r, int place, boolean rare) {

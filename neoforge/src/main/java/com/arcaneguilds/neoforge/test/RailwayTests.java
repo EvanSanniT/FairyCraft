@@ -61,6 +61,16 @@ public class RailwayTests {
                 if (p.getVehicle() instanceof RailCar) part[0] = 1;
             } else if (part[0] == 1) {
                 p.hurt(p.damageSources().generic(), 5);
+                if (p.getVehicle() instanceof RailCar car) {                    // walks forwards while the train goes
+                    p.setYRot(car.getYRot());
+                    p.zza = 1;
+                    if (p.getX() > FROM.getX() + 85) {
+                        var ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0, car.getYRot());
+                        double along = p.position().subtract(car.position()).multiply(1, 0, 1).dot(ahead);
+                        h.assertTrue(car.standing(p) && along > 3.5, "a rider walks to the front of the carriage, " + along);
+                        h.assertFalse(car.hurt(p.damageSources().playerAttack(p), 100) || !car.skipAttackInteraction(p), "nothing hurts a train");
+                    }
+                }
                 if (p.getX() > FROM.getX() + 90) {
                     h.assertTrue(p.getVehicle() instanceof RailCar, "sneaking doesn't throw a rider off a moving train");
                     part[0] = 2;

@@ -91,7 +91,7 @@ final class SRankQuests {
 
         private Work pack(QuestGen.Foe f, int count, String text) {
             int n = count + r.nextInt(3);
-            var t = QuestGen.task("defeat", f.mob(), n, text, "", "");
+            var t = QuestGen.task("defeat", f.mob(), n, text, QuestGen.one(f), "");
             QuestGen.look(t, f.look(), f.extra());
             tasks.add(t);
             return this;

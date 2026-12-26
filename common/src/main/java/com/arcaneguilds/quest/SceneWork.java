@@ -42,6 +42,23 @@ final class SceneWork {
         return this;
     }
 
+    SceneWork find(String what, int count, String text) {
+        put("find", what, count, text, "");
+        return this;
+    }
+
+    /** Beasts of one kind. */
+    SceneWork pack(int beast, int count, String text) {
+        put("defeat", QuestGen.BEASTS.get(beast).mob(), count + r.nextInt(3), text, QuestGen.one(QuestGen.BEASTS.get(beast)));
+        return this;
+    }
+
+    /** Magic for the crowd. */
+    SceneWork show(int spells, String text) {
+        put("hit", "any", spells, text, "");
+        return this;
+    }
+
     SceneWork solve(String what) {
         put("scene", "clues", 3, "Look for clues about " + what, "");
         put("scene", "accuse", 1, "Find out which of the three did it", "");
@@ -86,7 +103,7 @@ final class SceneWork {
     SceneWork crooks(int count, String text) {
         double middle = band / (double) (QuestGen.BANDS.length - 1) * (QuestGen.CROOKS.size() - 1);
         var f = QuestGen.CROOKS.get((int) Math.clamp(Math.round(middle) + r.nextInt(3) - 1, 0, QuestGen.CROOKS.size() - 1));
-        QuestGen.look(put("defeat", f.mob(), count + r.nextInt(3), text, ""), f.look(), f.extra());
+        QuestGen.look(put("defeat", f.mob(), count + r.nextInt(3), text, QuestGen.one(f)), f.look(), f.extra());
         return this;
     }
 

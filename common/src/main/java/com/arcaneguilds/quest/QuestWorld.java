@@ -1254,7 +1254,7 @@ public final class QuestWorld {
                 var raw = QuestSite.blocks(level.getServer().getResourceManager(), name);
                 var palette = new BlockState[Math.max(256, raw.palette().size())];
                 for (int i = 1; i < raw.palette().size(); i++)
-                    palette[i] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), raw.palette().get(i), false).blockState();
+                    palette[i] = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), QuestSite.known(raw.palette().get(i)), false).blockState();
                 return new States(raw, palette);
             } catch (IOException | CommandSyntaxException | RuntimeException e) {
                 LOG.error("Quest site {} can't be read", name, e);
@@ -1500,7 +1500,7 @@ public final class QuestWorld {
     public static boolean starter(ServerLevel level, BlockPos pos) {
         if (level.dimension() != Level.OVERWORLD) return false;
         var stands = Data.get(level.getServer()).stands;
-        for (String site : List.of("quest_village", TrainingGrounds.GROUNDS)) {
+        for (String site : List.of("quest_village", "story_quarters", TrainingGrounds.GROUNDS)) {
             var s = stands.get(site);
             if (s != null && s.near(pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), 60)) return true;
         }
@@ -1549,6 +1549,12 @@ public final class QuestWorld {
                     level.sendBlockUpdated(p, sign.getBlockState(), sign.getBlockState(), 3);
                 }
         }
+    }
+
+    /** Whether a spot is in the hall of the Magic Council. */
+    static boolean atCouncil(ServerLevel level, BlockPos pos) {
+        var s = level.dimension() != Level.OVERWORLD ? null : Data.get(level.getServer()).stands.get(COUNCIL_HALL);
+        return s != null && s.near(pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), 0);
     }
 
     /** The only landmark inside the city: near its plaza or nowhere. */

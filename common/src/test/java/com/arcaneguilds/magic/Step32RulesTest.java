@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** Step 3.2: every Lost Magic has a source, the trial data is sane, and the loot points at real items. */
 class Step32RulesTest {
-    private static final List<String> STEP_TYPES = List.of("train", "kill_tag", "bring_item", "survive_element",
+    private static final List<String> STEP_TYPES = List.of("train", "kill_tag", "kill_strong", "bring_item", "survive_element",
             "receive_lacrima", "duel", "mirror_duel", "read_tome");
 
     @Test void everyLostMagicHasASourceAndEveryRouteCanEndInAnOffer() {
@@ -46,14 +46,15 @@ class Step32RulesTest {
             dragons++;
             assertEquals(1, s.routes().get("first_gen").generation());
             var train = s.routes().get("first_gen").steps().get(0);
-            assertEquals(20, train.count());
-            assertEquals(15, train.affinityCount(), "teachers train a matching mage faster");
+            var lessons = s.routes().get("first_gen").steps().stream().filter(x -> x.type().equals("train")).toList();
+            assertEquals("train", train.type());
+            assertEquals(20, lessons.stream().mapToInt(LostSources.Step::count).sum());
+            assertEquals(15, lessons.stream().mapToInt(LostSources.Step::affinityCount).sum(), "teachers train a matching mage faster");
             var third = s.routes().get("third_gen");
             assertEquals(3, third.generation());
             var steps = third.steps();
             assertEquals("duel", steps.get(steps.size() - 1).type());
             assertEquals("receive_lacrima", steps.get(steps.size() - 2).type());
-            assertTrue(steps.get(steps.size() - 1).power() <= 0.5, "the dragon wants to lose");
             assertNotNull(s.spawn());
             // The 2nd generation lacrima for this element exists as an item.
             String el = s.key().replace("_dragon", "");
@@ -63,12 +64,50 @@ class Step32RulesTest {
         assertEquals(7, dragons);
     }
 
+    /** Evan, Dec 26 2026: the quests for Slayer and Lost Magic get harder step by step. */
+    @Test void everyTrialClimbs() {
+        for (var s : LostSources.all().values()) for (var route : s.routes().values()) {
+            double duel = 0;
+            int strong = 0;
+            for (var step : route.steps()) {
+                if (step.type().endsWith("duel")) {
+                    assertTrue(step.power() > duel, s.id() + " " + route.id() + ": each duel is harder than the last");
+                    duel = step.power();
+                }
+                if (step.type().equals("kill_strong")) {
+                    assertTrue(step.count() > strong, s.id() + " " + route.id() + ": each hunt is bigger than the last");
+                    strong = step.count();
+                }
+            }
+            if (s.kind().equals("tome")) assertEquals("kill_strong", route.steps().getLast().type(), s.id());
+            else assertTrue(duel >= 1 && route.steps().getLast().type().endsWith("duel"), s.id() + " ends in an even fight");
+        }
+    }
+
+    @Test void aTrialBegunBeforeKeepsItsPlace() {
+        var dragon = LostSources.get("fire_dragon");
+        var first = dragon.routes().get("first_gen");
+        assertArrayEquals(new int[] {0, 3}, LostSources.place(first, 0, 3));
+        assertArrayEquals(new int[] {4, 2}, LostSources.place(first, 0, 12));
+        assertArrayEquals(new int[] {6, 4}, LostSources.place(first, 0, 19));
+        assertArrayEquals(new int[] {8, 0}, LostSources.place(first, 1, 0));
+        for (var s : LostSources.all().values()) {
+            if (!s.kind().equals("dragon")) continue;
+            var third = s.routes().get("third_gen");
+            int old = third.steps().size() - 3;                       // the old trial: the same without the first two duels and the bosses
+            assertArrayEquals(new int[] {1, 7}, LostSources.place(third, 1, 7));
+            assertEquals("receive_lacrima", third.steps().get(LostSources.place(third, old - 2, 0)[0]).type(), s.id());
+            assertEquals(third.steps().size() - 1, LostSources.place(third, old - 1, 0)[0], s.id());
+            assertEquals(third.steps().size(), LostSources.place(third, old, 0)[0], s.id());
+        }
+    }
+
     @Test void devilSlayerIsLockedBehindTartarosAndTomesHaveItems() {
         for (var s : LostSources.all().values()) {
             if (s.kind().equals("mirror")) {
                 assertEquals("tartaros_reached", s.locked());
-                assertEquals("mirror_duel", s.routes().values().iterator().next().steps().get(0).type());
-                assertTrue(s.routes().values().iterator().next().steps().get(0).power() > 1, "one rank above you");
+                assertEquals("mirror_duel", s.routes().values().iterator().next().steps().getLast().type());
+                assertTrue(s.routes().values().iterator().next().steps().getLast().power() > 1, "one rank above you");
             } else {
                 assertNull(s.locked(), s.id());
             }

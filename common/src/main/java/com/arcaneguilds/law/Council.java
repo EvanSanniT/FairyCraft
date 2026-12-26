@@ -61,7 +61,8 @@ public final class Council {
     public static String standing(ServerPlayer p) {
         var rank = rank(p);
         int trust = Law.file(p).trust;
-        return rank == null ? "" : rank.title + " · Trust " + trust + (rank.next() == null ? "" : "/" + rank.next().trust);
+        String seat = CouncilSeats.standing(p);
+        return rank == null ? "" : (seat == null ? rank.title : seat) + " · Trust " + trust + (rank.next() == null ? "" : "/" + rank.next().trust);
     }
 
     /** Null when it is done, else what is in the way. */
@@ -173,11 +174,17 @@ public final class Council {
         return no == null ? 1 : 0;
     }
 
+    private static String title(java.util.List<CouncilSeats.Holder> seats, LawData.File f) {
+        for (int i = 0; i < seats.size(); i++) if (seats.get(i).id().equals(f.id)) return CouncilSeats.title(i);
+        return CouncilRules.rank(f.trust).title;
+    }
+
     private static int list(CommandSourceStack src) {
         MinecraftServer server = src.getServer();
         var all = LawData.get(server).all().stream().filter(f -> f.trust >= 0).sorted(java.util.Comparator.comparingInt((LawData.File f) -> -f.trust)).limit(20).toList();
         src.sendSuccess(() -> blue(all.isEmpty() ? "Nobody serves the Magic Council yet." : "The Magic Council:"), false);
-        for (var f : all) src.sendSuccess(() -> Component.literal(" " + CouncilRules.rank(f.trust).title + " ").withStyle(s -> s.withColor(BLUE)).append(Component.literal(f.name).withStyle(ChatFormatting.WHITE)), false);
+        var seats = CouncilSeats.holders(server);
+        for (var f : all) src.sendSuccess(() -> Component.literal(" " + title(seats, f) + " ").withStyle(s -> s.withColor(BLUE)).append(Component.literal(f.name).withStyle(ChatFormatting.WHITE)), false);
         return all.size();
     }
 }

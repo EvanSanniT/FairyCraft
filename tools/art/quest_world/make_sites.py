@@ -4,7 +4,7 @@
 These are the outsides players travel to (a mountain, a station, a tower at sea). The private fights inside them are the
 story arenas (quest_arenas/). All builds are original; what makes each place recognisable is noted beside it, from the
 Fairy Tail wiki where it says. The builds are in sites_story.py, sites_towns.py, sites_wild.py, sites_training.py, sites_city.py,
-sites_outer.py, sites_ring.py and sites_village.py, with what was added later in sites_more.py; kit.py has the shapes they share. Run from the repository root:
+sites_outer.py, sites_ring.py, sites_quarters.py and sites_village.py, with what was added later in sites_more.py; kit.py has the shapes they share. Run from the repository root:
 
     python3 tools/art/quest_world/make_sites.py            build everything
     python3 tools/art/quest_world/make_sites.py hakobe     build one and draw it to build/quest-sites/
@@ -19,6 +19,7 @@ import kit  # noqa: E402
 import sites_city  # noqa: E402
 import sites_more  # noqa: E402
 import sites_outer  # noqa: E402
+import sites_quarters  # noqa: E402
 import sites_ring  # noqa: E402
 import sites_story  # noqa: E402
 import sites_towns  # noqa: E402
@@ -28,14 +29,14 @@ import sites_wild  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "common/src/main/resources/data/arcaneguilds"
-BUILDS = {**sites_story.SITES, **sites_towns.SITES, **sites_wild.SITES, **sites_training.SITES, **sites_village.SITES,
+BUILDS = {**sites_story.SITES, **sites_towns.SITES, **sites_wild.SITES, **sites_training.SITES, **sites_village.SITES, **sites_quarters.SITES,
           **sites_outer.SITES, **sites_ring.SITES, **sites_city.SITES}
 ORDER = """
 hakobe daybreak eisenwald_station oshibana_line oshibana_station clover_canyon clover_valley galuna_village phantom_lord
 spirit_grave akane_resort tower_of_heaven eclipse_gate worth_woodsea nirvana windmill_hall twilight_ogre sky_labyrinth
 sun_village councillor_house face_canyon cube_shadow tenrou_airship old_guild_ruins lacrima_mine dragon_grave rune_tower
 exceed_lookout dark_guild_hideout moonlit_shrine wizards_crater east_bridge training_grounds west_road
-quest_village council_hall
+quest_village story_quarters council_hall
 crocus shirotsume hosenka acalypha onibus
 malba clover margaret freesia balsam oak
 """                                                                     # as the story visits them
@@ -50,7 +51,7 @@ lacrima_mine dragon_grave rune_tower exceed_lookout moonlit_shrine wizards_crate
 
 
 def build(name, land, draw_it, out):
-    kit.LAND = land or name in sites_outer.SITES or name in sites_ring.SITES
+    kit.LAND = land or name in sites_outer.SITES or name in sites_ring.SITES or name in sites_city.SITES
     s = SITES[name]()
     if name in sites_more.MORE: sites_more.MORE[name](s)
     row = s.save(out)

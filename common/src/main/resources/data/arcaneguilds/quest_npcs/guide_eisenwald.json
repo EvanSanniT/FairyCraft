@@ -1,0 +1,9 @@
+{
+  "title": "Eisenwald Station Guard",
+  "look": "conductor",
+  "colour": "A8C2E8",
+  "arc": "eisenwald",
+  "idle": [
+    "Eisenwald took a whole train for a flute. Its song is called Lullaby, and whoever hears it doesn't wake up."
+  ]
+}

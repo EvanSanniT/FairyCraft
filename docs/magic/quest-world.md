@@ -45,6 +45,8 @@ Evan's wish (Dec 24 2026): towns from the show in the outer provinces, linked by
 
 ![A train at Crocus station](media/railway/train.jpg)
 
+![Walking down the aisle while the train drives](media/railway/walking-inside.jpg)
+
 ![The six towns of the marches](media/bigger-world/towns.jpg)
 
 | Town | Where (x, z) | What it is |
@@ -64,7 +66,9 @@ Evan's wish (Dec 24 2026): towns from the show in the outer provinces, linked by
 - **Towns** (`tools/art/quest_world/sites_outer.py` and `sites_ring.py`) are fitted to the ground by `Groundwork.Town`: 26 blocks of hillside round each are blended up or down to its streets. Each has two people with a side story, a job board clerk and town life like the older towns.
 - **The line** (`Railway`, `RailRoute`) is one round trip: Acalypha, Crocus, over the sea to Hosenka, Shirotsume, Onibus, east and round the marches by Malba, Clover, Margaret and Freesia, under the Southern Sea to Balsam (`Data.dark`, a tunnel with no track in it), Oak, then the old viaduct through Eisenwald and Oshibana. It follows where the towns really stand. The bed keeps near the ground, never climbs more than 1 in 9, and is laid in pieces of about 48 blocks (`Groundwork.Track`): banks, viaducts, cuttings and lit tunnels. On the hub map that is about 11,000 blocks and takes four to five minutes.
 - **Dark stretches:** a piece on land that is claimed or was explored before is left out. Stone gates (`Groundwork.Mouth`) close the ends, and the train takes its riders from one to the next in five seconds of darkness. That is also how it gets from Onibus to the viaduct and from Oshibana to Acalypha, so no track is laid near the city.
-- **Trains** (`Trains`, `RailCar`): an engine and two carriages of ten seats. Where each one is follows from the world's time alone, so nothing runs where nobody is; its three entities exist only near players and are never saved. A train comes to each station about every two minutes and waits 15 seconds. Riders can't be hurt, can't fight and can't get off between stations. Whoever logs out comes back on the next platform.
+- **Trains** (`Trains`, `RailCar`): an engine and two carriages of ten seats. Where each one is follows from the world's time alone, so nothing runs where nobody is; its three entities exist only near players and are never saved. A train comes to each station about every two minutes and waits 15 seconds. Riders can't be hurt, can't fight and can't get off between stations.
+- **Walking about** (`Aisle`, Evan Dec 26 2026): riders stay passengers, and their own keys move their place in the carriage. They walk down the aisle and through the open door into the next carriage, push towards a free seat to sit, and any other way to get up. The server decides; one's own client only runs ahead of it. Fists, pistons and explosions do nothing to a train.
+- Whoever logs out comes back on the next platform.
 - The train is drawn from blocks at half size (`tools/art/quest_world/make_train.py`, `RailCarRenderer`).
 - **Undo:** `/fc quest setup undo railway` takes the track away. Undoing one of the towns takes the track along; run setup again to lay it anew.
 - On other worlds the outer towns stand a third as far from the spawn, without a railway.
@@ -191,13 +195,19 @@ Evan's wish (Dec 25 2026): nobody should have to feel their way through a dark r
 - **No quest happens where it was taken** (`QuestSpots`): a step without a place of its own gets one, from its chapter's place (`HOMES`) or a landmark (`FIELDS`) picked per player and quest. Foes come up there, and what is asked for is delivered there. Only in worlds that were set up.
 - **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. Rare and S-rank papers are always up.
 
+## The Story Quarters (Dec 26 2026)
+
+South of the village's court lies `story_quarters` (`sites_quarters.py`): one street with a garden for each of the 15 story chapters, four in a row in the order of the story. Each is built like its story (the snowy peak, the train and the flute, the fortress on legs, the black cube). In front stands a guide (`quest_npcs/guide_<chapter>.json` with `"arc"`): they say what the story is about and lead to its next quest (`Quests.guide`). Nothing fights there. The Games' herald and the two places of the Grand Magic Games moved from the village to Crocus.
+
+![The street from the village](media/quests/quarters-street.jpg)
+
 ## The Quest Village
 
 Nobody gets a quest in the city where everybody joins (Evan, Dec 23 2026: "too complicated"). `quest_village` stands on the south side of the West Road across from the Training Grounds. It holds the people whose stories have no place of their own; since Dec 26 2026 twelve others stand where their story happened (the Eisenwald envoy at the haunted station, the ranch keeper in Clover Canyon, the S-Class proctor on Tenrou, …). Setup moves them on a world that was set up before. `/warp quests` goes to its gate.
 
 - **The square:** the request board with the Job Board Clerk and the Bounty Warden, the inn with the Guild Master, and the envoys' hall.
 - **The lane:** a stage, a library tower, carts, a carnival tent and a wyvern's roost, each with its storyteller. By the gate are the trainer's yard, a smithy and a star dome.
-- **The court:** six gates, each shaped like the place it leads to (the guild hall, Kardia Cathedral, the square, the central avenue, Domus Flau and Crocus). The story's battles open there. The Coliseum in the city keeps only the Magic Cup.
+- **The court:** four gates, each shaped like the place it leads to (the guild hall, Kardia Cathedral, the square, the central avenue). The story's battles open there. The Coliseum in the city keeps only the Magic Cup.
 
 A world set up with 0.9.3 has those people in the city. Run `/fc quest setup` again: the village is built, and everyone the setup placed in the city moves there. People staff placed by hand stay. The mainland isn't touched.
 

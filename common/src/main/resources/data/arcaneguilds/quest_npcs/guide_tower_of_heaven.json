@@ -1,0 +1,9 @@
+{
+  "title": "Akane Beach Guard",
+  "look": "sailor",
+  "colour": "7FD8DC",
+  "arc": "tower_of_heaven",
+  "idle": [
+    "From Akane beach you can see the Tower of Heaven when the air is clear. Those who built it never chose to."
+  ]
+}

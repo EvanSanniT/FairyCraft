@@ -45,6 +45,10 @@
     "knight_fine": 25,
     "crime_officer": "200,000",
     "crime_dark": "20,000",
+    "dark_level": 50,
+    "dark_quests": 25,
+    "dark_tribute": "200,000",
+    "dark_unseen": 25,
     "dark_serious": 150,
     "dark_grand": 600,
     "dark_misled": 30,
@@ -447,7 +451,7 @@
         {
           "title": "How quests work",
           "lines": [
-            "To start a quest, open the mage menu, Quests tab, and click a gold one. The gold diamond and Take me there (or `/drive`) bring you to the person who starts it: talk to whoever has a ! over their head. People stand where their story happened, and some live in the Quest Village: `/warp quests`.",
+            "To start a quest, open the mage menu, Quests tab, and click a gold one. The gold diamond and Take me there (or `/drive`) bring you to the person who starts it: talk to whoever has a ! over their head. People stand where their story happened, and some live in the Quest Village: `/warp quests`. Behind its court are the Story Quarters, with a garden and a guide for every story.",
             "Every quest leads somewhere else, so nothing attacks you where you took it. In the Quests tab gold is on offer, coloured is one you are on, green is done. New quests show up as you finish others and get stronger.",
             "Foes on a quest grow with your power rating, which is your Prestige times 100 plus your level. A quest far above your rating is a hard fight, so check the number first.",
             "After the first story chapter, bosses are a little stronger than a mage at the quest's rating. If one beats you, gain some levels, upgrade your gear or bring friends, and try again."
@@ -671,7 +675,9 @@
           "lines": [
             "Steam trains run round Fiore all day and night, and riding is free. The line goes Acalypha, Crocus, Hosenka, Shirotsume, Onibus, Malba, Clover, Margaret, Freesia, Balsam, Oak, Eisenwald, Oshibana and back to Acalypha.",
             "- Right-click a train while it stands at a station. The board on the platform shows when the next one comes and how long every ride takes.",
+            "- Walk about while it drives: your walking keys take you down the aisle and through the open door into the next carriage. Push towards a free seat to sit down, and walk away from it to get up.",
             "- Sneak at a station to get off. Nobody can get off while it moves.",
+            "- Nobody can break, push or stop a train.",
             "- Nothing can hurt you on a train, and you can't fight from it. Dragon Slayers get sick, as they do on everything that moves.",
             "- If you leave the game on a train, you come back at its next station.",
             "- Each of the eleven towns on the line round Fiore has people with a story and a clerk with jobs."
@@ -1143,7 +1149,9 @@
             "A mistake never fails a mission. It only earns you less trust.",
             "- Missions and arrests earn trust, and trust makes you rise. Each rank opens harder and better paid missions.",
             "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
+            "- The two boards in the hall show your missions and the most wanted people of Fiore.",
             "- Captains and Council Members bring two Rune Knights along.",
+            "- Up in the rotunda stand nine seats, for the nine Council Members with the most trust. The first is the Chairman, and a hologram of the owner stands over each seat. Right-click one to see how much trust it takes. Whoever earns more takes the seat.",
             "- Beat somebody who is wanted and you collect the whole bounty, and trust with it.",
             "- Commit a crime and you are thrown out for three days."
           ],
@@ -1165,6 +1173,8 @@
           "title": "Dark guilds",
           "lines": [
             "A Guild Master can turn the guild away from the law with `/guild dark`, or found a new one with `/create dark <name>`. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
+            "- It has to be earned: be level {fact:dark_level} or have a Prestige, finish {fact:dark_quests} quests and pay {fact:dark_tribute} J.",
+            "- A job nobody saw pays {fact:dark_unseen}% more.",
             "- Crack a vault: right-click when the needle is in the green. Three slips wake the guards.",
             "- Smuggle cargo: patrols only look at whoever carries it. Go round them, sneak, don't run, use no magic.",
             "- Free a friend, rob a camp, or take on the Rune Knights. Bigger jobs come at {fact:dark_serious} and {fact:dark_grand} infamy.",
@@ -1190,7 +1200,7 @@
           "title": "What people say",
           "lines": [
             "Dragon Slayers, God Slayers, a Devil Slayer and a few magics older than any guild. None of them are in the Ledger.",
-            "They have to be taught, inherited or found, and it takes work: a teacher sets trials before they give anything away.",
+            "They have to be taught, inherited or found, and it takes work: a teacher sets trials before they give anything away, each harder than the last.",
             "- Listen to rumours. Miners and shepherds notice odd things.",
             "- Look deep underground and on the highest peaks.",
             "- A Lost Magic replaces the magic you have. You keep your level and Prestige but start over with its moves, and the game asks you twice first.",

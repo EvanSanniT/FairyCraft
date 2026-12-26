@@ -63,6 +63,7 @@ public final class Law {
             Hunters.tick(server);
             if (server.getTickCount() % 100 == 0) {
                 for (var p : server.getPlayerList().getPlayers()) settle(p);
+                CouncilSeats.tick(server);
                 long now = server.getTickCount();
                 for (var m : java.util.List.of(HIT, UNPROVOKED, COUNTED)) m.values().removeIf(t -> now - t > LawRules.DEFENCE);
                 TOWN.values().removeIf(t -> now - t > LawRules.DEFENCE);
@@ -77,6 +78,7 @@ public final class Law {
         PlayerEvent.PLAYER_QUIT.register(Hunters::quit);
         LifecycleEvent.SERVER_STOPPED.register(s -> {
             Hunters.reset();
+            CouncilSeats.forget();
             for (var m : java.util.List.of(HIT, UNPROVOKED, COUNTED)) m.clear();
             TOWN.clear();
         });
@@ -337,7 +339,7 @@ public final class Law {
     public static Component dress(Component name, boolean master, int council, int stars) {
         if (!master && stars <= 0 && council < 0) return name;
         var out = Component.empty();
-        if (council >= 0) out.append(Council.blue(master ? "⚖ " : "⚖ " + CouncilRules.Rank.values()[Math.min(council, CouncilRules.Rank.values().length - 1)].title.substring("Council ".length()) + " "));
+        if (council >= 0) out.append(Council.blue(master ? "⚖ " : "⚖ " + CouncilSeats.word(council) + " "));
         if (master) out.append(Component.literal("Guild Master ").withStyle(s -> s.withColor(0xF0C04A)));
         out.append(name);
         if (stars > 0) out.append(Component.literal(" " + "★".repeat(Math.min(5, stars))).withStyle(s -> s.withColor(RED)));
