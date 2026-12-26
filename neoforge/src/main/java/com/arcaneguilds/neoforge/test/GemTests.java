@@ -116,6 +116,9 @@ public class GemTests {
         h.runAfterDelay(70, () -> {
             h.assertTrue(p.position().distanceTo(home) < .7, "home, and the third home was one too many for a D-Class Mage");
             p.teleportTo(away.x, away.y, away.z);
+            String wait = com.arcaneguilds.world.edolas.EdolasSpawn.refusal(p);
+            h.assertTrue(wait != null && wait.contains("teleport again in"), "the wait every teleport shares, was: " + wait);
+            com.arcaneguilds.world.edolas.EdolasSpawn.clearTimers(p);
             type(p, "home home", 0);
         });
         h.runAfterDelay(80, () -> p.teleportTo(away.x + 2, away.y, away.z));
@@ -123,6 +126,21 @@ public class GemTests {
             h.assertTrue(p.position().distanceTo(home) > 3, "walking off stops it");
             type(p, "delhome home", 0);
             type(p, "home home", 0);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "gem_3", timeoutTicks = 100)
+    public static void tenTriesToGoHomeKick(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.setOnGround(true);
+        com.arcaneguilds.world.edolas.EdolasSpawn.clearTimers(p);
+        type(p, "sethome", 0);
+        for (int i = 0; i < 9; i++) type(p, "home home", 0);
+        h.assertTrue(p.server.getPlayerList().getPlayer(p.getUUID()) == p, "nine tries are allowed");
+        type(p, "home home", 0);
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(p.hasDisconnected(), "the tenth kicks, as with every teleport");
             h.succeed();
         });
     }
