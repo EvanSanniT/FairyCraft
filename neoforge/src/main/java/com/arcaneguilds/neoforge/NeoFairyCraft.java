@@ -50,6 +50,16 @@ public final class NeoFairyCraft {
     }
 
     /** Monsters take and break no blocks on locked land. */
+    /**
+     * Architectury 13.0.11 passes a refused spawn on as "not cancelled" here (its handler runs before this one), so no
+     * LIVING_CHECK_SPAWN listener ever kept a monster out on NeoForge. Fabric has it right.
+     */
+    @SubscribeEvent
+    public static void refusedSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent e) {
+        if (dev.architectury.event.events.common.EntityEvent.LIVING_CHECK_SPAWN.invoker().canSpawn(e.getEntity(), e.getLevel(),
+                e.getX(), e.getY(), e.getZ(), e.getSpawnType(), null).isFalse()) e.setSpawnCancelled(true);
+    }
+
     @SubscribeEvent
     public static void griefing(net.neoforged.neoforge.event.entity.EntityMobGriefingEvent e) {
         if (com.arcaneguilds.land.Land.blocksGriefing(e.getEntity())) e.setCanGrief(false);

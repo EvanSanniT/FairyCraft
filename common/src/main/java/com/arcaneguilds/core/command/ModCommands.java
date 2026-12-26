@@ -314,7 +314,7 @@ public final class ModCommands {
                         .then(Commands.argument("level", IntegerArgumentType.integer(1, 100)).executes(c -> {
                             var target = EntityArgument.getPlayer(c, "player");
                             int lv = IntegerArgumentType.getInteger(c, "level");
-                            com.arcaneguilds.magic.progress.Progression.setLevel(target, lv);
+                            com.arcaneguilds.core.launch.Firsts.quietly(() -> com.arcaneguilds.magic.progress.Progression.setLevel(target, lv));
                             var data = PlayerStore.INSTANCE.magic(target);
                             c.getSource().sendSuccess(() -> Component.literal(
                                     "Set " + target.getGameProfile().getName() + " to "
@@ -327,7 +327,9 @@ public final class ModCommands {
                         .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000000)).executes(c -> {
                             var target = EntityArgument.getPlayer(c, "player");
                             int amt = IntegerArgumentType.getInteger(c, "amount");
-                            int granted = com.arcaneguilds.magic.progress.Progression.addXp(target, amt);
+                            int[] got = {0};
+                            com.arcaneguilds.core.launch.Firsts.quietly(() -> got[0] = com.arcaneguilds.magic.progress.Progression.addXp(target, amt));
+                            int granted = got[0];
                             var data = PlayerStore.INSTANCE.magic(target);
                             c.getSource().sendSuccess(() -> Component.literal(
                                     "Added " + granted + " XP to " + target.getGameProfile().getName() + " ("
@@ -341,7 +343,7 @@ public final class ModCommands {
                         .then(Commands.argument("prestige", IntegerArgumentType.integer(0, 5)).executes(c -> {
                             var target = EntityArgument.getPlayer(c, "player");
                             int pVal = IntegerArgumentType.getInteger(c, "prestige");
-                            com.arcaneguilds.magic.progress.Progression.setPrestige(target, pVal);
+                            com.arcaneguilds.core.launch.Firsts.quietly(() -> com.arcaneguilds.magic.progress.Progression.setPrestige(target, pVal));
                             var data = PlayerStore.INSTANCE.magic(target);
                             c.getSource().sendSuccess(() -> Component.literal(
                                     "Set " + target.getGameProfile().getName() + " prestige to " + data.prestige()
@@ -827,6 +829,7 @@ public final class ModCommands {
       broadcast(server, Component.translatable("message.arcaneguilds.guild.disbanded", tag(g)).withStyle(ChatFormatting.GRAY));
       Collection<UUID> members = List.copyOf(g.members);
       GuildData.get(server).disband(g);
+      com.arcaneguilds.core.launch.Firsts.guildEnded(server, g.name);
       com.arcaneguilds.land.GuildClaims.guildGone(server, g.name.toLowerCase(java.util.Locale.ROOT));
       for (UUID m : members) {
          ServerPlayer mp = server.getPlayerList().getPlayer(m);
@@ -863,6 +866,7 @@ public final class ModCommands {
       String to = com.arcaneguilds.land.Land.guildKey(g);
       com.arcaneguilds.land.LandData.get(server).rename(from, to, name);
       com.arcaneguilds.guild.Wars.get(server).rename(from, to);
+      com.arcaneguilds.core.launch.Firsts.guildRenamed(server, was, name);
       for (UUID m : g.members) {
          ServerPlayer mp = server.getPlayerList().getPlayer(m);
          if (mp != null) refresh(mp);
@@ -870,6 +874,11 @@ public final class ModCommands {
       tellGuild(server, g, Component.literal("Staff renamed your guild from " + was + " to " + name + ".").withStyle(ChatFormatting.YELLOW));
       c.getSource().sendSuccess(() -> Component.literal(was + " is now called " + name + "."), true);
       return 1;
+   }
+
+   /** "1 member", "4 members". */
+   private static String people(GuildData.Guild g) {
+      return g.members.size() + (g.members.size() == 1 ? " member" : " members");
    }
 
    private static int color(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -922,7 +931,7 @@ public final class ModCommands {
          }
 
          c.getSource()
-            .sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.info", tag(g), g.members.size(), g.fame).append("\n").append(members), false);
+            .sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.info", tag(g), people(g), g.fame).append("\n").append(members), false);
          return 1;
       }
    }
@@ -939,7 +948,7 @@ public final class ModCommands {
                .sendSuccess(
                   () -> Component.literal(" • ")
                      .append(tag(g))
-                     .append(Component.translatable("message.arcaneguilds.guild.list_entry", g.members.size(), g.fame).withStyle(ChatFormatting.GRAY)),
+                     .append(Component.translatable("message.arcaneguilds.guild.list_entry", people(g), g.fame).withStyle(ChatFormatting.GRAY)),
                   false
                );
          }
@@ -970,7 +979,8 @@ public final class ModCommands {
 
    private static int playerSummary(CommandContext<CommandSourceStack> c, ServerPlayer target) {
       var snap = com.arcaneguilds.magic.progress.Leaderboards.get(c.getSource().getServer()).capture(target);
-      String school = snap.school().contains(":") ? snap.school().substring(snap.school().indexOf(':') + 1) : snap.school();
+      var magic = com.arcaneguilds.magic.School.find(snap.school());
+      String school = magic != null ? magic.title().getString() : snap.school();
       String spells = snap.topSpells().isEmpty() ? "none yet" : String.join(", ", snap.topSpells());
       c.getSource().sendSuccess(() -> Component.literal(snap.name() + " — " + school
               + " | " + com.arcaneguilds.magic.progress.MageRank.formatLabel(snap.level(), snap.prestige())

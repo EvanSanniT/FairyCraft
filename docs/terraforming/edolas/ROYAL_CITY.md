@@ -27,7 +27,7 @@ Setting the city box switches these on, so the build must keep them working:
 ## 2. The design
 
 **Site.** On the Royal Plains, the nearest wide, flat stretch to the arrival point. `/edolas city build` searches
-outward from the arrival for a 208 x 208 area that is all Royal Plains with little slope; staff can instead build at
+outward from the arrival for a 208 x 208 area of the mainland that is all Royal Plains with little slope; staff can instead build at
 their feet. The build sets the city box itself (ground - 12 to ground + 64), so nobody marks it by hand any more.
 
 **Size.** 192 x 192 blocks inside the walls (12 x 12 chunks), on a raised stone plinth that hides uneven ground.
@@ -110,8 +110,9 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
   wall 8, 14 named spots and 7 districts (local coordinates). Templates move to Phase B: Phase A raises the ground
   from code, so no huge template files are needed for the plinth.
 - `RoyalCity` (`world/edolas/city`): `/edolas city build` searches out from the arrival point in rings of 96 blocks
-  (up to 2,400) for a site whose 7 x 7 sample grid is all Royal Plains with at most 10 blocks of relief, using the
-  terrain generator only (no chunk loading). `build here` centres it on the staff member. It then places one 16 x 16
+  (up to 2,400) for a site whose 7 x 7 sample grid is all Royal Plains with at most 20 blocks of relief, using the
+  terrain generator only (no chunk loading) and in the background, so the server keeps running. It measures the
+  mainland, below the floating islands (`Edolas.ISLAND_BAND_BOTTOM`). `build here` centres it on the staff member. It then places one 16 x 16
   slice a tick (169 slices, about 9 s): stone plinth to 12 below the street, the street block, calcite walls with a
   blue cap, the south gate with copper-capped towers, two avenues with a sea-lantern conduit down each, the calcite
   plaza, and air up to 64 above. Lacrima lights ring every street-level spot. Then it calls `FactionWorld.setCity`.

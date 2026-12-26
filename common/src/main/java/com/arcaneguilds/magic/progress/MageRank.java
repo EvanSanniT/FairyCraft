@@ -27,6 +27,11 @@ public enum MageRank {
     public final int maxLevel;
     public final int color;
 
+    /** "an S-Class Mage", "a B-Class Mage": the title after "is now". */
+    public String aTitle() {
+        return ("ASF".contains(letter) ? "an " : "a ") + title;
+    }
+
     MageRank(String letter, String title, int minLevel, int maxLevel, int color) {
         this.letter = letter;
         this.title = title;
