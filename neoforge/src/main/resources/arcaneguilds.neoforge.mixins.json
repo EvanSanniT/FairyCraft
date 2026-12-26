@@ -8,6 +8,7 @@
     "FtbWarpMixin",
     "FtbHomeMixin",
     "FtbTpaMixin",
+    "DayCycleMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",

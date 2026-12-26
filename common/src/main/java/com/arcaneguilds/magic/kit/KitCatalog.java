@@ -16,6 +16,7 @@ public final class KitCatalog {
     private final Map<String, MoveDef> moves;
     private final Map<String, SchoolDef> schools;
     private final Map<String, PowerUpDef> powerUps;
+    private final Map<String, List<MoveDef>> byForm = new java.util.HashMap<>();
     private final Map<String, SchoolDef> enabled = new LinkedHashMap<>();
     private final List<String> problems = new ArrayList<>(), warnings = new ArrayList<>();
 
@@ -28,6 +29,8 @@ public final class KitCatalog {
         this.powerUps = Collections.unmodifiableMap(new LinkedHashMap<>(powerUps));
         this.moves = Collections.unmodifiableMap(new LinkedHashMap<>(moves));
         this.schools = Collections.unmodifiableMap(new LinkedHashMap<>(schools));
+        for (var m : this.moves.values())
+            if (m.form() != null && !m.form().isEmpty()) byForm.computeIfAbsent(m.form(), k -> new ArrayList<>()).add(m);
         problems.addAll(loadErrors);
         for (var s : schools.values()) {
             var found = KitRules.validate(s, moves);
@@ -59,6 +62,11 @@ public final class KitCatalog {
 
     public MoveDef move(String id) {
         return moves.get(id);
+    }
+
+    /** The moves whose {@code "form"} is this transformation or Arsenal item, without a walk over the whole catalog. */
+    public List<MoveDef> movesOfForm(String form) {
+        return form == null ? List.of() : Collections.unmodifiableList(byForm.getOrDefault(form, List.of()));
     }
 
     public boolean isEnabled(String schoolId) {

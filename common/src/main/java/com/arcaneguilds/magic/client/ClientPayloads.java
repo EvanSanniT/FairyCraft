@@ -78,6 +78,11 @@ public final class ClientPayloads {
             for (int i = 0; i < list.size(); i++) effect(list.getCompound(i));
             return;
         }
+        if (phase.equals("mana")) {
+            state.putFloat("mana", t.getFloat("mana"));
+            state.putFloat("max", t.getFloat("max"));
+            return;
+        }
         if (phase.equals("unison")) {
             UnisonFx.receive(t);
             return;
