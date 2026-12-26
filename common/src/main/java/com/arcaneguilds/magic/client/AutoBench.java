@@ -385,7 +385,7 @@ final class AutoBench {
                             o.x, o.y, o.z + d));
                 if (HUD_ONLY) {
                     server(mc, "gamemode survival @a");
-                    server(mc, "fc magic fire");
+                    server(mc, "fc magic set @p fire");
                     wait = 200;
                 } else if (VEHICLES_ONLY) engineeringStep = 0;
                 else plan();

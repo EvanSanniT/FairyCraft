@@ -54,3 +54,4 @@ jobs:
           convert neoforge/run-bench/screenshots/fairycraft-bench/auto/hud.png -resize 1280x -quality 85 hud.jpg
           echo "=====FCIMG hud-${{ matrix.size }}====="; base64 -w0 hud.jpg; echo; echo "=====END====="
           cat neoforge/run-bench/config/xaerohud.txt
+# picture run 2
