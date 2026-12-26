@@ -265,7 +265,7 @@ public final class PlayerMenuScreen extends Screen {
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
         if (questTip != null) g.renderComponentTooltip(font, questTip, mx, my);
         if (tooltip != null) {
-            if (tab == Tab.ARMOUR || tab == Tab.LOOK || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
+            if (tab == Tab.CHARACTER || tab == Tab.ARMOUR || tab == Tab.LOOK || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
                 g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
             else g.renderTooltip(font, tooltip, mx, my);
         }

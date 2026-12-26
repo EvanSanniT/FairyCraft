@@ -26,7 +26,7 @@ public final class StatPower {
      * What faster waits are worth in a duel, as a share of the same gain in damage: Mana doesn't come any faster, so less
      * than all of it, and more once Second Origin (Prestige I) brings Mana to spend.
      */
-    private static final double HASTE_WORTH = .4, HASTE_WORTH_PRESTIGE = .6;
+    private static final double HASTE_WORTH = .4, HASTE_WORTH_PRESTIGE = .47;
 
     private static final Map<String, Stat> MAIN = Map.ofEntries(
             Map.entry("high_speed", Stat.SPEED), Map.entry("lightning", Stat.SPEED), Map.entry("wind", Stat.SPEED),

@@ -425,7 +425,7 @@ public final class Stats {
                 ? describe(stat, points, cfg, Power.config()) : describe(stat, points, prestige, cfg, Power.config());
         String spells = stat == Stat.MAGIC_POWER ? "" : StatPower.describe(stat, points, school, cfg);
         return text + (spells.isEmpty() ? "" : ", " + spells)
-                + (StatPower.main(school) == stat ? " (your magic's main stat)" : "");
+                + (StatPower.main(school) == stat ? ", your magic's main stat" : "");
     }
 
     public static String describe(Stat stat, int points, int prestige, StatsConfig cfg, PowerConfig power) {

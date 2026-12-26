@@ -580,7 +580,7 @@ public final class SparringSim {
             if (form != null) taken *= Allies.roleTaken(f.school(), form, f.level());
             if (t < guardUntil) taken *= 0.8;
             hp -= counted * taken * FairFights.slayerEdge(from.f.school(), f.school(), from.f.everyStat() && f.everyStat(),
-                    Math.min(from.f.level(), f.level()))
+                    Math.min(from.f.level(), f.level()), Math.min(from.f.prestige(), f.prestige()))
                     * FairFights.showEdge(from.f.school(), f.school())
                     * FairFights.tankPierce(from.f.school(), MagicKits.role(f.school()));
         }

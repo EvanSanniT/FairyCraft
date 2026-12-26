@@ -254,7 +254,8 @@ public final class Power {
         if (from.hasChosen() && to.hasChosen())
             dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId(),
                             Stats.everyStatFights(Math.min(from.prestige(), to.prestige()), Stats.config()),
-                            Math.min(from.level(), to.level()))
+                            Math.min(from.level(), to.level()),
+                            Math.min(from.prestige(), to.prestige()))
                     * FairFights.showEdge(from.schoolId(), to.schoolId())
                     * FairFights.tankPierce(from.schoolId(), MagicKits.role(to));
         return (float) dial;
