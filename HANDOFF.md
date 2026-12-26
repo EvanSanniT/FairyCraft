@@ -1,8 +1,13 @@
-# Handoff: crates, votes, then pets
+# Handoff: crates, votes, pets, then gems
 
-- **This branch, `server/pets`,** is step 3 (pets) on top of `server/votes`. Brad asked for it on Dec 26 2026. Merge order: `server/crates`, `server/votes`, `server/pets`. No pull requests until Brad says so (Brad wants them all at once).
-- **Pets, built:** eight pets (`tools/art/crates/MakePets.java`), server side in `common/.../pet/`, drawn by `PetFx` and `PetPose`, the Pets part of My Look, `/pet`, names, hiding in duels and PvP zones. **Being tested:** `PetRulesTest`, `PetTests`, pictures with `FC_BENCH_PETS=1`.
-- **Next, on its own branch:** gems, `/shop`, an on-screen gem balance (DESIGN.md section 4b).
+- **This branch, `server/gems`,** is step 4 (gems) on top of `server/pets`. Brad asked for it on Dec 26 2026. Merge order: `server/crates`, `server/votes`, `server/pets`, `server/gems`. No pull requests until Brad says so.
+- **Gems, built:** everything in `common/.../gem/`: balance and history (`GemData`), `/shop` (`GemShopScreen`), the balance on screen (`ClientEvents.gems`), bought festivals, homes, guild welcome message and music, the Wayfarer's Lacrima. Art: `tools/art/gems/MakeGems.java` (icons) and `MakeShop.java` (shop scenes, big gem). `GemHud` draws the balance plaque and the trim of the side box. Tests: `GemRulesTest`, `GemTests`, pictures with `FC_BENCH_GEMS=1`. Store guide: [docs/crates/STORE.md](docs/crates/STORE.md).
+- **Not done:** a real store or a real purchase; guild hall themes and the trophy room; picking the festival's town.
+
+## Step 3, pets
+
+- **`server/pets`** is step 3 on top of `server/votes`. No pull requests until Brad says so (Brad wants them all at once).
+- **Pets, built:** eight pets (`tools/art/crates/MakePets.java`), server side in `common/.../pet/`, drawn by `PetFx` and `PetPose`, the Pets part of My Look, `/pet`, names, hiding in duels and PvP zones. Tests: `PetRulesTest`, `PetTests`, pictures with `FC_BENCH_PETS=1`.
 
 ## Step 2, votes
 

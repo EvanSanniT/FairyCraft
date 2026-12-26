@@ -2,7 +2,7 @@
 
 Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Every number is a starting point.
 
-**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Step 2, votes, is on branch `server/votes`; how to switch it on: [VOTING.md](VOTING.md). Step 3, pets, is on branch `server/pets`. Not built: kits, the gem shop and patron ranks.
+**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Step 2, votes, is on branch `server/votes`; how to switch it on: [VOTING.md](VOTING.md). Step 3, pets, is on branch `server/pets`. Step 4, the gem shop, is on branch `server/gems`; how to connect a web store: [STORE.md](STORE.md). Not built: kits, patron ranks, and two of the four guild hall upgrades (the furniture themes and the trophy room).
 
 **See it:** open [preview.html](preview.html) in a browser (it needs the internet for its 3D library). It shows every crate, key and pet at block scale, with openings, idle animations, tricks and the PvP rule. The models in it are the reference for the real ones.
 
@@ -324,7 +324,7 @@ Staff set a patron with `/patron set <player> <rank>`, which also works from the
 
 ## 4b. The gem shop
 
-Gems are bought with real money. `/gems` opens the shop, where every item has a fixed price and shows exactly what you get. Nothing is random. Prices are ideas, at 100 gems = $1.
+Gems are bought with real money. `/shop` or `/gems` opens the shop, where every item has a fixed price and shows exactly what you get. Nothing is random. Prices are ideas, at 100 gems = $1.
 
 Gems are a balance on the account, not an item. They can't be traded, sold in `/ah`, turned into Jewel or cashed out.
 
@@ -336,7 +336,7 @@ Gems are a balance on the account, not an item. They can't be traded, sold in `/
 | **Guild hall upgrade** | 500 to 1,000 | A hall theme (furniture set), hall music, a trophy room or a welcome message | Belongs to the guild. No stats, land, fame or extra members |
 | **Wayfarer's Lacrima** | 1,000 | The gem-only magic item, below | One per player, locked to its owner |
 
-Festivals already exist (`/fc town festival`). Homes, pets, hall upgrades and the lacrima would be new.
+**As built, different from the table:** the town of a bought festival is drawn at random, not picked. A welcome message costs 500 and hall music 750. Themes and the trophy room are not built.
 
 **Commands:** `/gems`, `/gems history`, `/home`, `/sethome` and `/delhome` for players. `/gems give`, `/gems take` and `/gems log` for staff and the web store's console.
 

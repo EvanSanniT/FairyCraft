@@ -98,6 +98,18 @@ Eight small companions that follow you. They only look nice: they don't fight, c
 - It hides from everyone during a duel and in PvP zones, and comes back three seconds after.
 - To see only your own pet, press **Others: shown** on the Pets page.
 
+## Gems and homes
+
+Gems are bought on the server's web store and spent in `/shop`. Your balance shows above the box with your name and health. Gems can't be traded or turned back into money, and nothing you buy with them helps in fights with players. `/gems history` lists everything you bought.
+
+- **Town festival:** 15 minutes in one of Fiore's towns, for everyone. Its games pay no prizes.
+- **Pets:** each of the eight.
+- **Extra homes:** up to 3, on top of the 2 to 5 your mage rank gives.
+- **For your guild:** a welcome message and music on its land. The leader sets them with `/guildhall`.
+- **Wayfarer's Lacrima:** carry it to see in the dark, get hungry more slowly, fall softer, hold your breath longer, get Mana back 25% faster, and heal 50% faster between fights. It goes dark in duels, PvP zones and for 15 seconds after a fight with a player. If you lose it, `/shop` gives it back for free.
+
+**Homes are free:** `/sethome <name>` on land you may build on, then `/home <name>` and stand still for 3 seconds. Not during a fight.
+
 ## What to do at each rank
 
 Spell hits, kills and quests give XP. Your attack and defense spells also come back faster with every level and Prestige; your Guidebook has the numbers.
