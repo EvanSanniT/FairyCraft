@@ -489,12 +489,12 @@ public final class QuestGen {
                 m.fight(beast, m.some(3), "Defeat what followed you out");
             }
             case TREASURE -> {
-                m.say(m.word("X Marks the Spot", "Grandfather's Map", "Half of It Is Yours"), "The " + client.toLowerCase(Locale.ROOT) + " has a treasure map and a bad back. Dig it up. You keep what you find.", "So it was real! Grandfather, forgive me.");
-                m.find("treasure", 1, "Follow the treasure map and dig");
+                m.say(m.word("X Marks the Spot", "Grandfather's Map", "Half of It Is Yours"), "The " + client.toLowerCase(Locale.ROOT) + " has a treasure map and a bad back. Fetch it. You keep what you find.", "So it was real! Grandfather, forgive me.");
+                m.find("treasure", 1, "Follow the treasure map to the golden light");
             }
             case DEEP -> {
                 m.say("Voices from Below", "Miners hear knocking from far below the last tunnel. Climb down and deal with it.", "The knocking stopped. So did my headache.");
-                m.find("deep", 1, "Go deep underground, below height -20");
+                m.find("deep", 1, "Go down into the Abandoned Lacrima Mine, or below height -20 in the wilds");
                 m.fight(beast, m.some(4), "Silence the " + low);
             }
             case PEAK -> {

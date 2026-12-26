@@ -610,5 +610,5 @@ def onibus():
     for x in (-30, -20, 20, 30, 46, -46): s.lamp(x, 3, 4, 1) if not s.solid(x, 2, 3) else None
     s.grove(18, lambda x, z: s.bigtree(x, z, s.r.choice(("birch", "cherry")), s.r.randint(8, 12), 5, .9), 8, [(ox, oz + 5, 18), (0, 16, 20), (0, -26, 32), (0, 44, 30)], on=("grass_block",)), s.garden(("cornflower", "allium", "blue_orchid"), .7)
     s.place("onibus_square", 0, 2, 14, 14), s.place("onibus_station", 0, 3, 43, 12)
-    s.person("onibus_playwright", 6, 2, 2, 0), s.person("onibus_stagehand", 33, 2, 9, 90), s.person("job_board_clerk#5", -6, 2, 2, 0)
+    s.person("onibus_playwright", 6, 2, 2, 0), s.person("onibus_stagehand", 33, 2, 9, 90), s.person("theatre_owner", 3, 2, 5, 0), s.person("job_board_clerk#5", -6, 2, 2, 0)
     return s

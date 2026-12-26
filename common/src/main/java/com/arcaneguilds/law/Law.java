@@ -159,7 +159,7 @@ public final class Law {
         if (after > before) {
             if (before == 0) p.sendSystemMessage(red("Rune Knights will come for you outside the city. /reputation shows how to get rid of a bounty.").withStyle(ChatFormatting.BOLD));
             if (after >= 3) p.server.getPlayerList().broadcastSystemMessage(red("[Magic Council] " + p.getGameProfile().getName() + " is wanted "
-                    + LawRules.label(after) + ". Whoever brings them down earns part of " + Jewels.amount(f.bounty) + "."), false);
+                    + LawRules.label(after) + ". Whoever brings them down collects " + Jewels.amount(f.bounty) + "."), false);
         }
         changed(p);
     }
@@ -182,7 +182,7 @@ public final class Law {
     /** Whether the law has nothing to say about {@code a} fighting {@code v} here. */
     static boolean lawful(ServerPlayer a, ServerPlayer v) {
         return a == v || a.isCreative() || v.isCreative() || Duels.inDuel(a) || Duels.inDuel(v) || Land.zoneType(v) == ZoneType.PVP
-                || stars(v) > 0 || Dark.fair(a, v) || com.arcaneguilds.guild.Wars.enemies(a, v) || com.arcaneguilds.bounty.Bounties.due(a, v) >= LawRules.HIRED;
+                || file(v).bounty > 0 || Dark.fair(a, v) || com.arcaneguilds.guild.Wars.enemies(a, v) || com.arcaneguilds.bounty.Bounties.due(a, v) >= LawRules.HIRED;
     }
 
     private static void hurt(LivingEntity victim, DamageSource source, float amount) {
@@ -235,7 +235,7 @@ public final class Law {
         var a = source == null ? null : QuestFoes.player(source.getEntity());
         if (a == null && v.getKillCredit() instanceof ServerPlayer p) a = p;
         if (a == null || a == v) return;
-        if (stars(v) > 0) {
+        if (file(v).bounty > 0) {
             if (!GuildData.get(v.server).sameGuild(a.getUUID(), v.getUUID()) && !Parties.same(a, v)) brought(a, v);
             return;
         }
@@ -246,29 +246,32 @@ public final class Law {
         crime(a, officer ? Crime.OFFICER : magic.prestige() == 0 && magic.level() < LawRules.NEW_LEVEL ? Crime.NEWCOMER : Crime.KILLING, v.getGameProfile().getName());
     }
 
-    /** The Rune Knights brought somebody in: three quarters of the bounty, and it is over. */
+    /** The Rune Knights brought somebody in: a fine, and some peace. The bounty stays until a player collects it or it is paid. */
     static void arrested(ServerPlayer p) {
         var f = file(p);
         long fine = LawRules.fine(f.bounty);
-        clear(p);
+        Hunters.mislead(p, LawRules.RELEASED);
         long paid = collect(p, fine, "FairyCraft: the Magic Council's fine");
         p.sendSystemMessage(red("The Rune Knights brought you in. Fine: " + Jewels.amount(fine) + (paid < fine ? "; you had " + Jewels.amount(paid)
-                + ", so you owe the Council " + Jewels.amount(f.debt) : "") + ". Your bounty is gone, but the Council remembers: the same crime costs more next time."));
+                + ", so you owe the Council " + Jewels.amount(f.debt) : "") + ". They leave you alone for " + LawRules.RELEASED / 1200 + " minutes, but the bounty of " + Jewels.amount(f.bounty) + " stays: whoever brings you down collects it. /reputation"));
     }
 
-    /** One player brought another down for the bounty. */
+    /** One player brought another down: the bounty goes from the one to the other, and what isn't there now follows as it is earned. */
     private static void brought(ServerPlayer hunter, ServerPlayer p) {
         var f = file(p);
         long bounty = f.bounty;
         clear(p);
-        long paid = collect(p, bounty, "FairyCraft: your bounty"), share = Math.round(paid * (Council.member(hunter) ? CouncilRules.OFFICER_SHARE : LawRules.HUNTER_SHARE));
-        Jewels.pay(hunter, share, "FairyCraft: bounty on " + p.getGameProfile().getName());
+        long paid = collect(p, bounty, "FairyCraft: your bounty");
+        if (paid < bounty) f.owed.merge(hunter.getUUID(), bounty - paid, Long::sum);
+        Jewels.pay(hunter, paid, "FairyCraft: bounty on " + p.getGameProfile().getName());
+        hunter.sendSystemMessage(Component.literal("Bounty collected: " + Jewels.amount(paid) + (paid < bounty ? ". " + p.getGameProfile().getName() + " owes you the other "
+                + Jewels.amount(bounty - paid) + " and pays as they earn" : "") + ".").withStyle(ChatFormatting.GREEN));
         good(hunter, "Brought down an outlaw", 10 + 5 * LawRules.stars(bounty));
         Council.trust(hunter, CouncilRules.arrest(LawRules.stars(bounty)), p.getGameProfile().getName() + " is behind bars.");
         p.sendSystemMessage(red(hunter.getGameProfile().getName() + " brought you down. The bounty cost you " + Jewels.amount(paid)
-                + (paid < bounty ? "; you owe the Council the other " + Jewels.amount(bounty - paid) : "") + "."));
+                + (paid < bounty ? "; you owe them the other " + Jewels.amount(bounty - paid) : "") + ". Nobody is after you now."));
         p.server.getPlayerList().broadcastSystemMessage(red("[Magic Council] " + hunter.getGameProfile().getName() + " brought down " + p.getGameProfile().getName()
-                + " " + LawRules.label(LawRules.stars(bounty)) + " and earned " + Jewels.amount(share) + "."), false);
+                + " " + LawRules.label(LawRules.stars(bounty)) + " and collected the bounty of " + Jewels.amount(bounty) + "."), false);
     }
 
     /** Pays the whole bounty; what is wrong, or null when it is done. */
@@ -313,6 +316,15 @@ public final class Law {
         long part = Math.min(f.debt, Jewels.balance(p));
         if (part <= 0 || !Jewels.charge(p, part, "FairyCraft: debt to the Magic Council")) return;
         f.debt -= part;
+        long left = part;
+        for (var e : java.util.List.copyOf(f.owed.entrySet())) {                // whoever brought them down comes before the Council
+            long share = Math.min(left, e.getValue());
+            if (share <= 0) break;
+            Jewels.pay(p.server, e.getKey(), share, "FairyCraft: bounty on " + p.getGameProfile().getName());
+            left -= share;
+            if (share < e.getValue()) f.owed.put(e.getKey(), e.getValue() - share);
+            else f.owed.remove(e.getKey());
+        }
         LawData.get(p.server).setDirty();
         ModNetwork.sync(p);
         p.sendSystemMessage(f.debt > 0 ? red("The Magic Council took " + Jewels.amount(part) + ". You still owe " + Jewels.amount(f.debt) + ".")
