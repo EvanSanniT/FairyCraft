@@ -45,7 +45,7 @@ public class FtbTravelTests {
         return true;
     }
 
-    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 300)
+    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 400)
     public static void itsWarpsTakeOneSecondThenWaitFive(GameTestHelper h) {
         if (missing(h)) return;
         var p = traveller(h);
@@ -57,8 +57,7 @@ public class FtbTravelTests {
         h.assertTrue(EdolasSpawn.warmingUp(p), "the warm-up is ours to see");
         h.assertTrue(OutsideTravel.going(p).equals("Warping to fc_test"), "named by the warp, was: " + OutsideTravel.going(p));
         h.assertTrue(p.position().closerThan(start, 1), "not gone at once");
-        // its warm-up runs on the real clock and test ticks don't: wait for it rather than for a tick
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(p.position().closerThan(warp, 1.5), "arrives at the warp"))
+        h.startSequence().thenWaitUntil(() -> arrived(h, p, warp))
                 .thenExecute(() -> {
                     String no = EdolasSpawn.refusal(p);
                     h.assertTrue(no != null && no.contains("teleport again in"), "/spawn has to wait too, was: " + no);
@@ -86,26 +85,46 @@ public class FtbTravelTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 300)
-    public static void tpaNamesWhoYouGoTo(GameTestHelper h) throws ReflectiveOperationException {
+    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 400)
+    public static void tpaTakesTheOneWhoAsked(GameTestHelper h) throws ReflectiveOperationException {
+        tpa(h, false);
+    }
+
+    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 400)
+    public static void tpahereTakesTheOneWhoAccepts(GameTestHelper h) throws ReflectiveOperationException {
+        tpa(h, true);
+    }
+
+    private static void tpa(GameTestHelper h, boolean here) throws ReflectiveOperationException {
         if (missing(h)) return;
         var asks = traveller(h);
         var accepts = traveller(h);
         put(h, accepts, 7);
-        for (boolean here : new boolean[] {false, true}) {
-            EdolasSpawn.clearTimers(asks);
-            EdolasSpawn.clearTimers(accepts);
-            var goes = here ? accepts : asks;
-            var to = here ? asks : accepts;
-            run(asks, (here ? "tpahere " : "tpa ") + accepts.getGameProfile().getName(), 0);
-            var requests = (java.util.Map<?, ?>) Class.forName("dev.ftb.mods.ftbessentials.commands.impl.teleporting.TPACommand")
-                    .getMethod("requests").invoke(null);
-            h.assertTrue(requests.size() == 1, "one request is waiting, was " + requests.size());
-            run(accepts, "tpaccept " + requests.keySet().iterator().next(), 0);
-            h.assertTrue(OutsideTravel.going(goes).equals("Teleporting to " + to.getGameProfile().getName()),
-                    (here ? "/tpahere: " : "/tpa: ") + OutsideTravel.going(goes));
+        var goes = here ? accepts : asks;
+        var to = here ? asks : accepts;
+        var requests = (java.util.Map<?, ?>) Class.forName("dev.ftb.mods.ftbessentials.commands.impl.teleporting.TPACommand")
+                .getMethod("requests").invoke(null);
+        var before = java.util.Set.copyOf(requests.keySet());
+        run(asks, (here ? "tpahere " : "tpa ") + accepts.getGameProfile().getName(), 0);
+        var sent = requests.keySet().stream().filter(id -> !before.contains(id)).findFirst();
+        h.assertTrue(sent.isPresent(), "the request is sent");
+        run(accepts, "tpaccept " + sent.get(), 0);
+        h.assertTrue(OutsideTravel.going(goes).equals("Teleporting to " + to.getGameProfile().getName()),
+                "names who they go to, was: " + OutsideTravel.going(goes));
+        var there = to.position();
+        h.startSequence().thenWaitUntil(() -> arrived(h, goes, there)).thenExecute(() -> {
+            String no = EdolasSpawn.refusal(goes);
+            h.assertTrue(no != null && no.contains("teleport again in"), "and waits before the next, was: " + no);
+        }).thenSucceed();
+    }
+
+    /** Its warm-up runs on the real clock, and test ticks can run far faster: hold each tick back while waiting. */
+    private static void arrived(GameTestHelper h, ServerPlayer p, Vec3 there) {
+        try {
+            Thread.sleep(10);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(accepts.position().closerThan(asks.position(), 1.5) || EdolasSpawn.refusal(asks) != null
-                && !EdolasSpawn.warmingUp(asks), "someone arrives")).thenSucceed();
+        h.assertTrue(p.position().closerThan(there, 1.5), "arrives, was at " + p.position() + " and not " + there);
     }
 }
