@@ -252,6 +252,7 @@ public class BeginnerTests {
                 "key.arcaneguilds.dodge_key", "key.arcaneguilds.charge_mana_hold"))
             h.assertTrue(keys.contains(need), "The guide names " + need + " as a live key: " + keys);
         h.assertTrue(clicks(Welcome.next(p).line()), "The first step can be clicked");
+        h.assertTrue(p.server.getCommands().getDispatcher().getRoot().getChild("wiki") != null, "/wiki is a command");
         h.succeed();
     }
 

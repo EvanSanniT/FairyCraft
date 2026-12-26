@@ -225,6 +225,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guide` | What to do next, and a clickable list of the topics below. |
 | `/guide hints` | Turns the "Next" panel off or on. With no quest on the go it shows where your next one waits. |
 | `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
+| `/wiki` | A link to the player wiki: every spell, quest, town, recipe and command. |
 | `/guide basics` | The mage menu, XP and ranks, quests, the weekly bounty. |
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
 | `/guide guilds` | Joining or founding a guild, and guild jobs. |

@@ -1,6 +1,6 @@
 # FairyCraft player guide
 
-New here? This page takes you from download to your first guild. In the game, `/guide` tells you what to do next, and your Guidebook (mage menu, **Guide** tab) explains everything.
+New here? This page takes you from download to your first guild. In the game, `/guide` tells you what to do next, and your Guidebook (mage menu, **Guide** tab) explains everything. The [player wiki](https://fairycraft-wiki.pages.dev) lists every spell, quest, town and recipe; `/wiki` links to it.
 
 ## Install
 
