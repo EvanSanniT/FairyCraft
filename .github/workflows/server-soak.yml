@@ -1,11 +1,8 @@
 name: Server soak test
 
 # Boots the released server ZIP exactly as a host would (installer, fetch-mods.sh, start-neoforge.sh), builds the quest
-# world, generates terrain, makes a backup, restarts, and reports every error. Only this branch runs it.
+# world, generates terrain, makes a backup, restarts, and reports every error. It takes the newest version in releases/. Run it by hand after a release.
 on:
-  push:
-    branches: ['claude/project-thread-oshkx6']
-    paths: ['.github/workflows/server-soak.yml']
   workflow_dispatch:
 
 permissions:
@@ -28,7 +25,8 @@ jobs:
       - name: Install as the README says
         run: |
           mkdir -p "$RUNNER_TEMP/srv" && cd "$RUNNER_TEMP/srv"
-          unzip -q "$GITHUB_WORKSPACE"/releases/0.9.5/FairyCraft-0.9.5-NeoForge-Server.zip
+          V=$(cd "$GITHUB_WORKSPACE/releases" && ls -d [0-9]*/ | tr -d / | sort -V | tail -1); echo "Testing $V"
+          unzip -q "$GITHUB_WORKSPACE/releases/$V/FairyCraft-$V-NeoForge-Server.zip"
           curl -fsSL -o installer.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar
           java -jar installer.jar --installServer > install.log 2>&1 || { tail -30 install.log; exit 1; }
           echo eula=true > eula.txt
