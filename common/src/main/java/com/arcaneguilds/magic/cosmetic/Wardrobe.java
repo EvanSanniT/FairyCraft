@@ -231,8 +231,7 @@ public final class Wardrobe {
         reg("outfit_alpine_parka", Category.OUTFIT, "Alpine Scout Parka", "Mt. Hakobe quest chapter", 0xFF536B82, 0xFFEDEFF2, false, 0);
         reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Season Legend in the Season of the Harvest Festival", 0xFFF2B233, 0xFF2B3D75, false, 0);
         reg("outfit_astronomer_coat", Category.OUTFIT, "Starwatcher Coat", "Loke quest chapter clear", 0xFF24345C, 0xFFD9A84E, false, 0);
-        // TODO(step-4.14): also unlock from River Skiff race
-        reg("outfit_port_buccaneer", Category.OUTFIT, "Hargeon Sailor Coat", "Complete 3 guild job-board tasks", 0xFF264978, 0xFFF2EBDC, false, 0);
+        reg("outfit_port_buccaneer", Category.OUTFIT, "Hargeon Sailor Coat", "Complete 3 guild job-board tasks, or sail a River Skiff or River Boat 1,000 blocks without stopping", 0xFF264978, 0xFFF2EBDC, false, 0);
         reg("outfit_library_scholar", Category.OUTFIT, "Archive Scholar Robes", "Unlock 15 spells in Move Dex", 0xFF477858, 0xFF8C5B38, false, 0);
         reg("outfit_sandstorm_wrap", Category.OUTFIT, "Oasis Nomad Wrap", "Daybreak chapter clear", 0xFFD6B47E, 0xFFC26A38, false, 0);
         reg("outfit_tower_monk", Category.OUTFIT, "Sky-Spire Battledress", "Tower of Heaven chapter clear", 0xFF4C5566, 0xFFE0B850, false, 0);
@@ -651,6 +650,11 @@ public final class Wardrobe {
     public static void onLearnMove(ServerPlayer player, MagicData d) {
         if (player == null || d == null) return;
         if (d.loadout().learned().size() >= 15) grant(player, "outfit_library_scholar");
+    }
+
+    /** The Harbour Run was sailed (see LacrimaVehicle). */
+    public static void onHarbourRun(ServerPlayer player) {
+        if (player != null) grant(player, "outfit_port_buccaneer");
     }
 
     public static void onVehicleCraft(ServerPlayer player) {

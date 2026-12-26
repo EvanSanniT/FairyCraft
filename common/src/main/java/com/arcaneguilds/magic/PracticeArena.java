@@ -75,7 +75,19 @@ public final class PracticeArena {
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<String, DummyTracker> DUMMY_STATS = new HashMap<>();
-    private static int nextLane = 1;
+    /** Mages whose deck is still being loaded, and what happens once it is there. */
+    private static final Map<UUID, Waiting> WAITING = new HashMap<>();
+    /** Decks in use. A deck is used again by the next mage, so the server only ever makes as many as practise at once. */
+    private static final java.util.Set<Integer> LANES = new java.util.TreeSet<>();
+    /** The first few decks stay loaded once somebody has used them, so the next try starts at once. */
+    private static final int WARM = 4;
+    /** Chunks around a deck's middle that must be there before anybody is sent. */
+    private static final int REACH = 2;
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> TICKET =
+            net.minecraft.server.level.TicketType.create("arcaneguilds_practice",
+                    java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong));
+
+    private record Waiting(int lane, BlockPos base, ResourceKey<Level> arenaDim, ResourceKey<Level> from, Runnable then) {}
 
     private static final class DummyTracker {
         final java.util.ArrayDeque<double[]> samples = new java.util.ArrayDeque<>();
@@ -172,6 +184,22 @@ public final class PracticeArena {
         return false;
     }
 
+    /** Why this player can't practise right now, or null: practice is no way out of a fight. */
+    public static String refusal(ServerPlayer p) {
+        if (active(p)) return null;                          // another try on the same deck
+        long left = com.arcaneguilds.world.edolas.EdolasSpawn.combatLeft(p);
+        if (left > 0) return "You're in a fight. You can practise in " + (left + 19) / 20 + "s.";
+        if (com.arcaneguilds.land.Duels.inDuel(p)) return "Finish your duel first.";
+        if (!com.arcaneguilds.law.Hunters.after(p.getUUID()).isEmpty()) return "Rune Knights are after you. No practice until they are gone.";
+        return null;
+    }
+
+    private static boolean refused(ServerPlayer p) {
+        String no = refusal(p);
+        if (no != null) p.displayClientMessage(Component.literal(no), true);
+        return no != null;
+    }
+
     public static void enter(ServerPlayer p, School school) {
         if (p.isSpectator() || !p.isAlive() || school == null) return;
         MagicData persistent = PlayerStore.INSTANCE.magic(p);
@@ -179,11 +207,12 @@ public final class PracticeArena {
             p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.already_bound"));
             return;
         }
+        if (refused(p)) return;
         MagicData trial = new MagicData();
         trial.school = school;
         trial.revision = persistent.revision;
         HolderItems.start(MagicKits.active(), trial);
-        open(p, school, trial);
+        open(p, school, trial, () -> {});
     }
 
     /**
@@ -198,7 +227,7 @@ public final class PracticeArena {
     public static void enterLoadout(ServerPlayer p, String item, java.util.List<String> moves) {
         if (p.isSpectator() || !p.isAlive()) return;
         MagicData persistent = PlayerStore.INSTANCE.magic(p);
-        if (!persistent.hasChosen()) return;
+        if (!persistent.hasChosen() || refused(p)) return;
         var catalog = MagicKits.active();
         var held = HolderItems.linked(catalog, persistent) ? ItemKits.item(catalog, persistent, item) : null;
         String why = held != null ? ItemKits.problem(catalog, persistent, held, moves)
@@ -218,25 +247,73 @@ public final class PracticeArena {
         trial.setLoadout(held != null ? persistent.loadout().withFormSlots(item, moves) : persistent.loadout().withSlots(moves));
         trial.setCollection(persistent.collection());
         trial.regen(trial.maxMana());
-        open(p, persistent.school, trial);
-        if (held != null) {
+        open(p, persistent.school, trial, () -> {
+            if (held == null) return;
             Casting.draw(p, item);
             ModNetwork.sync(p);
+        });
+    }
+
+    /** Finds a free deck and loads it; the mage goes there as soon as it is ready (at once, if it already is). */
+    private static void open(ServerPlayer p, School school, MagicData trial, Runnable then) {
+        ServerLevel sea = p.server.getLevel(Bellwake.SEA);
+        ServerLevel arena = sea != null ? sea : p.server.overworld();
+        Session existing = SESSIONS.get(p.getUUID());
+        if (existing != null) {
+            begin(p, arena, existing.lane, existing.base, school, trial);
+            then.run();
+            return;
+        }
+        Waiting before = WAITING.remove(p.getUUID());
+        int lane = before != null ? before.lane : 1;
+        if (before == null) while (!LANES.add(lane)) lane++;
+        BlockPos base = new BlockPos(lane * LANE_STEP, sea != null ? DECK_Y_SEA : DECK_Y_OVERWORLD, DECK_Z);
+        int at = lane;
+        Runnable go = () -> {
+            begin(p, arena, at, base, school, trial);
+            then.run();
+        };
+        hold(arena, base, true);
+        if (ready(arena, base)) {
+            go.run();
+            return;
+        }
+        WAITING.put(p.getUUID(), new Waiting(lane, base, arena.dimension(), p.level().dimension(), go));
+        p.displayClientMessage(Component.literal("Getting a practice deck ready..."), true);
+    }
+
+    private static boolean ready(ServerLevel arena, BlockPos base) {
+        return com.arcaneguilds.world.Ahead.ready(arena, base.offset(0, 0, 11), REACH);
+    }
+
+    private static void waiting(MinecraftServer server) {
+        for (var e : java.util.List.copyOf(WAITING.entrySet())) {
+            Waiting w = e.getValue();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            ServerLevel arena = server.getLevel(w.arenaDim);
+            String no = p == null || !p.isAlive() || arena == null || p.level().dimension() != w.from ? "" : refusal(p);
+            if (no == null && !ready(arena, w.base)) continue;
+            WAITING.remove(e.getKey());
+            if (no == null) {
+                w.then.run();
+                continue;
+            }
+            free(arena, w.lane, w.base);
+            if (!no.isEmpty()) p.displayClientMessage(Component.literal(no), true);
         }
     }
 
-    private static void open(ServerPlayer p, School school, MagicData trial) {
-        ServerLevel sea = p.server.getLevel(Bellwake.SEA);
-        ServerLevel arena = sea != null ? sea : p.server.overworld();
-        int deckY = sea != null ? DECK_Y_SEA : DECK_Y_OVERWORLD;
+    private static void free(ServerLevel arena, int lane, BlockPos base) {
+        LANES.remove(lane);
+        if (arena != null && lane > WARM) hold(arena, base, false);
+    }
 
+    private static void begin(ServerPlayer p, ServerLevel arena, int lane, BlockPos base, School school, MagicData trial) {
         Session existing = SESSIONS.get(p.getUUID());
         ResourceKey<Level> backDim = existing != null ? existing.backDim : p.level().dimension();
         Vec3 backPos = existing != null ? existing.backPos : p.position();
         float yaw = existing != null ? existing.yaw : p.getYRot();
         float pitch = existing != null ? existing.pitch : p.getXRot();
-        int lane = existing != null ? existing.lane : nextLane++;
-        BlockPos base = existing != null ? existing.base : new BlockPos(lane * LANE_STEP, deckY, DECK_Z);
 
         Session session = new Session(p.getUUID(), backDim, backPos, yaw, pitch, lane,
                 arena.dimension(), base, p.server.overworld().getGameTime(), school, trial);
@@ -245,11 +322,6 @@ public final class PracticeArena {
 
         Casting.clear(p);
         stripPracticeItems(p);
-        if (existing == null) forceDeck(arena, base, true);
-        int minCx = ((base.getX() - 8) >> 4) - 2, maxCx = ((base.getX() + 8) >> 4) + 2;
-        int minCz = ((base.getZ() - 5) >> 4) - 2, maxCz = ((base.getZ() + 27) >> 4) + 2;
-        for (int cx = minCx; cx <= maxCx; cx++)
-            for (int cz = minCz; cz <= maxCz; cz++) arena.getChunk(cx, cz);
         buildDeck(arena, base);
         giveTrialFoci(p, school, trial.revision);
 
@@ -286,8 +358,8 @@ public final class PracticeArena {
         ServerLevel arena = p.server.getLevel(s.arenaDim);
         if (arena != null) {
             discardDummy(arena, s);
-            forceDeck(arena, s.base, false);
         }
+        free(arena, s.lane, s.base);
         ServerLevel back = p.server.getLevel(s.backDim);
         if (back == null) back = p.server.overworld();
         s.transferring = true;
@@ -314,10 +386,12 @@ public final class PracticeArena {
 
     public static void clearAll() {
         SESSIONS.clear();
-        nextLane = 1;
+        WAITING.clear();
+        LANES.clear();
     }
 
     public static void tick(MinecraftServer server) {
+        if (!WAITING.isEmpty()) waiting(server);
         if (SESSIONS.isEmpty()) return;
         long gameTime = server.overworld().getGameTime();
         for (Session s : new ArrayList<>(SESSIONS.values())) {
@@ -326,6 +400,7 @@ public final class PracticeArena {
             if (p == null || arena == null) {
                 if (arena != null) discardDummy(arena, s);
                 SESSIONS.remove(s.player);
+                free(arena, s.lane, s.base);
                 continue;
             }
             if (!p.level().dimension().equals(s.arenaDim)) {
@@ -343,6 +418,9 @@ public final class PracticeArena {
                 p.fallDistance = 0;
             }
             if (!arena.isPositionEntityTicking(s.base.offset(0, 1, 10))) continue;
+            if (gameTime % 20 == 0)                          // a dummy an earlier mage (or a crash) left on this deck
+                for (var old : arena.getEntitiesOfClass(IronGolem.class, new net.minecraft.world.phys.AABB(s.base).inflate(40, 20, 40),
+                        g -> isDummy(g) && !g.getUUID().equals(s.dummyId))) old.discard();
             Entity dummy = s.dummyId == null ? null : arena.getEntity(s.dummyId);
             if (!(dummy instanceof IronGolem golem) || !golem.isAlive()) {
                 discardDummy(arena, s);
@@ -364,10 +442,11 @@ public final class PracticeArena {
         }
     }
 
-    private static void forceDeck(ServerLevel arena, BlockPos base, boolean forced) {
-        for (int cx = (base.getX() - 8) >> 4; cx <= (base.getX() + 8) >> 4; cx++)
-            for (int cz = (base.getZ() - 5) >> 4; cz <= (base.getZ() + 27) >> 4; cz++)
-                arena.setChunkForced(cx, cz, forced);
+    /** Keeps a deck's chunks running, with full chunks {@link #REACH} around its middle, until it is let go. */
+    private static void hold(ServerLevel arena, BlockPos base, boolean on) {
+        var c = new net.minecraft.world.level.ChunkPos(base.offset(0, 0, 11));
+        if (on) arena.getChunkSource().addRegionTicket(TICKET, c, REACH + 2, c);
+        else arena.getChunkSource().removeRegionTicket(TICKET, c, REACH + 2, c);
     }
 
     private static void discardDummy(ServerLevel arena, Session s) {

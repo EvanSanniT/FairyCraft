@@ -57,6 +57,14 @@ public final class BountyData extends SavedData {
         return b == null ? Map.of() : b;
     }
 
+    /** Takes what these people put on a target off again, and leaves the rest. */
+    public void remove(UUID target, java.util.Collection<UUID> placers) {
+        var b = bounties.get(target);
+        if (b == null || !b.keySet().removeAll(placers)) return;
+        if (b.isEmpty()) bounties.remove(target);
+        setDirty();
+    }
+
     public String name(UUID id) {
         return names.getOrDefault(id, id.toString().substring(0, 8));
     }

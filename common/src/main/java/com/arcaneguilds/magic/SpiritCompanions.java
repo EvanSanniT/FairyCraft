@@ -578,6 +578,7 @@ public final class SpiritCompanions {
         SpiritCompanion clock = out(p).stream().filter(s -> isHorologium(s.key())).findFirst().orElse(null);
         if (clock == null) clock = spawn(p, d, CLOCK, OUT.computeIfAbsent(p.getUUID(), u -> new ArrayList<>()), now);
         if (clock == null) return;
+        RESCUE.values().removeIf(at -> now - Math.abs(at) >= RESCUE_REST);
         RESCUE.put(p.getUUID(), Math.max(1, now));
         clock.shelterReadyAt = 0;
         startHorologiumShelter(p, clock, shelter, now);
@@ -631,6 +632,7 @@ public final class SpiritCompanions {
             if (best == null || best.damage() <= 0) return false;
             blows.add(best);
         }
+        TEAM_READY.values().removeIf(at -> at < now);
         TEAM_READY.put(owner.getUUID(), now + TEAM_REST);
         for (int i = 0; i < pair.size(); i++) {
             var s = pair.get(i);

@@ -85,7 +85,7 @@ public final class Council {
         return member(p) ? Component.literal("You serve the Magic Council. It is a guild or the Council, not both: /leave the Council first.") : null;
     }
 
-    static MutableComponent click(String command) {
+    public static MutableComponent click(String command) {
         return Component.literal("[" + command + "]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to run " + command))));
     }

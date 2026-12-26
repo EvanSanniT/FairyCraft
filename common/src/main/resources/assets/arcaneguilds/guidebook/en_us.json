@@ -707,7 +707,7 @@
           "title": "Guild work",
           "lines": [
             "- A new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it to take requests and hand most of them in. If you had no room for it, `/guild board` gives it to you.",
-            "- The guild's own work is on it too: three deliveries every Minecraft day, plus magic jobs and a defense fight.",
+            "- The guild's own work is on it too: three deliveries every day (new ones at midnight UTC), plus magic jobs and a defense fight.",
             "- Lost it? Craft one from 4 planks, 4 paper and a feather.",
             "- `/port` takes you to Bellwake, your guild's harbour town. Its contracts pay 25,000 to 40,000 Jewels and up to four can go together. `/port home` brings you back."
           ],

@@ -49,7 +49,7 @@ public final class Wars extends SavedData {
 
     /** A war between two guilds, by their keys: {@code a} declared it. */
     public static final class War {
-        final String a, b;
+        String a, b;                                                           // change only when a guild is renamed
         final long since;
         int killsA, killsB;
         long seenA, seenB;
@@ -87,6 +87,22 @@ public final class Wars extends SavedData {
 
     public static Wars get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
+    }
+
+    /** A guild got another name: its war, its challenges and its victories go with it. */
+    public void rename(String from, String to) {
+        for (var w : wars) {
+            if (w.a.equals(from)) w.a = to;
+            if (w.b.equals(from)) w.b = to;
+        }
+        offers.removeIf(o -> o.from.equals(from) || o.to.equals(from));
+        for (var e : Map.copyOf(victories).entrySet()) {
+            String[] k = e.getKey().split("\\|", 2);
+            if (k.length < 2 || !k[0].equals(from) && !k[1].equals(from)) continue;
+            victories.remove(e.getKey());
+            victories.put((k[0].equals(from) ? to : k[0]) + "|" + (k[1].equals(from) ? to : k[1]), e.getValue());
+        }
+        setDirty();
     }
 
     // ---- who fights whom ----

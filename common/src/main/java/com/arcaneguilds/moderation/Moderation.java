@@ -91,8 +91,39 @@ public final class Moderation {
         return m;
     }
 
-    public static void quit(ServerPlayer p) {
-        LAST_REPORT.remove(p.getUUID());
+    /** Remembers who has been here, so commands find them by name when they are offline. */
+    public static void joined(ServerPlayer p) {
+        Data d = Data.get(p.server);
+        String name = p.getGameProfile().getName().toLowerCase(Locale.ROOT);
+        if (p.getUUID().equals(d.names.get(name))) return;
+        d.names.values().remove(p.getUUID());                 // they had another name before
+        d.names.put(name, p.getUUID());
+        d.setDirty();
+    }
+
+    /** The name somebody who has been here goes by, or null. */
+    public static String nameOf(MinecraftServer server, UUID id) {
+        var cache = server.getProfileCache();
+        var profile = cache == null ? null : cache.get(id).orElse(null);
+        if (profile != null) return profile.getName();
+        for (var e : Data.get(server).names.entrySet()) if (e.getValue().equals(id)) return e.getKey();
+        return null;
+    }
+
+    /** At startup, once: the players who were here before this list was kept, from the server's own name file. */
+    static void started(MinecraftServer server) {
+        Data d = Data.get(server);
+        var file = server.getServerDirectory().resolve("usercache.json");
+        if (!d.names.isEmpty() || !java.nio.file.Files.isRegularFile(file)) return;
+        try (var in = java.nio.file.Files.newBufferedReader(file)) {
+            for (var e : com.google.gson.JsonParser.parseReader(in).getAsJsonArray()) {
+                var o = e.getAsJsonObject();
+                d.names.put(o.get("name").getAsString().toLowerCase(Locale.ROOT), UUID.fromString(o.get("uuid").getAsString()));
+            }
+            d.setDirty();
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.warn("FairyCraft: couldn't read {}", file, e);
+        }
     }
 
     public static void reset() {
@@ -185,8 +216,12 @@ public final class Moderation {
         MinecraftServer server = c.getSource().getServer();
         ServerPlayer online = server.getPlayerList().getPlayerByName(name);
         if (online != null) return List.of(online.getGameProfile());
+        // Whoever has joined before. The name cache asks Mojang about everybody else and holds up the server until it
+        // answers, so only staff may make it do that.
+        var id = Data.get(server).names.get(name.toLowerCase(Locale.ROOT));
+        if (id != null) return List.of(new GameProfile(id, name));
         var cache = server.getProfileCache();
-        if (cache != null) {
+        if (cache != null && Permissions.require(Permissions.STAFF).test(c.getSource())) {
             var found = cache.get(name);
             if (found.isPresent()) return List.of(found.get());
         }
@@ -201,12 +236,8 @@ public final class Moderation {
             c.getSource().sendFailure(Component.literal("You just sent a report. Wait a minute before the next one."));
             return 0;
         }
-        var targets = profiles(c);
-        if (targets.size() != 1) {
-            c.getSource().sendFailure(Component.literal("Report one player at a time."));
-            return 0;
-        }
-        GameProfile target = targets.iterator().next();
+        LAST_REPORT.put(from.getUUID(), now);                // every try counts, or a player could keep the server busy with made-up names
+        GameProfile target = players(c).iterator().next();
         if (target.getId().equals(from.getUUID())) {
             c.getSource().sendFailure(Component.literal("You can't report yourself."));
             return 0;
@@ -220,7 +251,6 @@ public final class Moderation {
         d.reports.add(r);
         while (d.reports.size() > ModerationRules.MAX_REPORTS) d.reports.remove(0);
         d.setDirty();
-        LAST_REPORT.put(from.getUUID(), now);
         c.getSource().sendSuccess(() -> Component.literal("Thanks. Staff have your report about " + target.getName() + ".")
                 .withStyle(ChatFormatting.GREEN), false);
         int told = tellStaff(from.server, Component.literal("[Report #" + r.id() + "] ").withStyle(ChatFormatting.RED)
@@ -332,6 +362,8 @@ public final class Moderation {
     public static final class Data extends SavedData {
         final List<Report> reports = new ArrayList<>();
         final Map<UUID, Mute> mutes = new HashMap<>();
+        /** Everybody who has joined, by name in small letters. */
+        final Map<String, UUID> names = new HashMap<>();
         int nextId = 1;
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
@@ -360,6 +392,8 @@ public final class Moderation {
                 } catch (IllegalArgumentException ignored) {
                 }
             }
+            CompoundTag n = tag.getCompound("names");
+            for (String key : n.getAllKeys()) if (n.hasUUID(key)) d.names.put(key, n.getUUID(key));
             return d;
         }
 
@@ -387,6 +421,9 @@ public final class Moderation {
                 m.put(id.toString(), t);
             });
             tag.put("mutes", m);
+            CompoundTag n = new CompoundTag();
+            names.forEach(n::putUUID);
+            tag.put("names", n);
             return tag;
         }
     }

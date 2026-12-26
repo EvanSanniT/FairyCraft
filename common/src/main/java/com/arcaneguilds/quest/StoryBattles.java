@@ -88,7 +88,7 @@ import java.util.concurrent.CompletableFuture;
  * private copies. Places without an arena file, side quests, dailies, weeklies, events, and trials keep their existing
  * shared-world behaviour unchanged.
  *
- * <p>Each slot is {@value StoryBattleRules#SPACING} blocks apart along X (16 slots max). Slot builds are spread across
+ * <p>Each slot is {@value StoryBattleRules#SPACING} blocks apart along X ({@value StoryBattleRules#MAX_SLOTS} slots max). Slot builds are spread across
  * ticks with {@link SlowBuild#budget}, one at a time, so the server never stalls however many battles open at once.
  */
 public final class StoryBattles {
@@ -494,18 +494,14 @@ public final class StoryBattles {
             owner.sendSystemMessage(Component.literal("Story battle dimension is unavailable.").withStyle(ChatFormatting.RED));
             return -1;
         }
-        boolean[] busy = new boolean[StoryBattleRules.MAX_SLOTS];
-        for (int k : BATTLES.keySet()) if (k >= 0 && k < busy.length) busy[k] = true;
-        for (ServerPlayer sp : storyLevel.players()) {
-            int k = StoryBattleRules.slotAt(sp.getX());
-            if (k >= 0 && k < busy.length) busy[k] = true;
-        }
-        int slot = StoryBattleRules.freeSlot(busy);
+        int slot = freeSlot(storyLevel);
         if (slot < 0) {
-            owner.sendSystemMessage(Component.literal(StoryBattleRules.ALL_BUSY).withStyle(ChatFormatting.RED));
+            LINE.put(owner.getUUID(), new InLine(q, taskIndex, placeId, rematchLevel, owner.level().dimension(), owner.position()));
+            owner.sendSystemMessage(Component.literal(StoryBattleRules.ALL_BUSY).withStyle(ChatFormatting.GOLD));
             return -1;
         }
 
+        LINE.remove(owner.getUUID());
         Battle b = new Battle(slot, owner.getUUID(), q, taskIndex, arena, rematchLevel);
         BATTLES.put(slot, b);
         hold(storyLevel, slot, true);
@@ -537,6 +533,41 @@ public final class StoryBattles {
                     + (invitedCount == 1 ? "mate" : "mates") + " (60 s to join).").withStyle(ChatFormatting.GRAY));
         }
         return slot;
+    }
+
+    private static int freeSlot(ServerLevel storyLevel) {
+        boolean[] busy = new boolean[StoryBattleRules.MAX_SLOTS];
+        for (int k : BATTLES.keySet()) if (k >= 0 && k < busy.length) busy[k] = true;
+        for (ServerPlayer sp : storyLevel.players()) {
+            int k = StoryBattleRules.slotAt(sp.getX());
+            if (k >= 0 && k < busy.length) busy[k] = true;
+        }
+        return StoryBattleRules.freeSlot(busy);
+    }
+
+    /** Somebody who found every arena busy, in the order they came. */
+    private record InLine(Quest quest, int taskIndex, String placeId, int rematchLevel,
+                          net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level, net.minecraft.world.phys.Vec3 at) {}
+
+    private static final Map<UUID, InLine> LINE = new java.util.LinkedHashMap<>();
+    /** How far somebody in line may walk off. */
+    private static final double LINE_RANGE = 24;
+
+    /** Once a second: lets the first in line in when an arena is free. */
+    private static void line(MinecraftServer server) {
+        for (var e : List.copyOf(LINE.entrySet())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            InLine l = e.getValue();
+            if (p == null || !p.isAlive() || p.level().dimension() != l.level || p.position().distanceTo(l.at) > LINE_RANGE) {
+                LINE.remove(e.getKey());
+                if (p != null) p.sendSystemMessage(Component.literal("You left the line for the story battle.").withStyle(ChatFormatting.GRAY));
+                continue;
+            }
+            if (freeSlot(server.getLevel(LEVEL)) < 0) return;
+            LINE.remove(e.getKey());
+            startOrRejoin(p, l.quest, l.taskIndex, l.placeId, l.rematchLevel);
+            return;
+        }
     }
 
     /** {@code /quests join <owner>}: accepts a party mate's invitation to their running story battle. */
@@ -712,6 +743,7 @@ public final class StoryBattles {
         long now = server.getTickCount();
         ServerLevel storyLevel = server.getLevel(LEVEL);
         if (now % 20 == 0) ensureWarps(server);
+        if (storyLevel != null && now % 20 == 0 && !LINE.isEmpty()) line(server);
         if (storyLevel == null || BATTLES.isEmpty()) return;
 
         long buildUntil = System.nanoTime() + SlowBuild.budget(server.getAverageTickTimeNanos());
@@ -1115,6 +1147,7 @@ public final class StoryBattles {
 
     public static void reset() {
         BATTLES.clear();
+        LINE.clear();
         WARP_IDS.clear();
     }
 

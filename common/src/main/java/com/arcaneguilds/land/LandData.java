@@ -141,6 +141,15 @@ public final class LandData extends SavedData {
         setDirty();
     }
 
+    /** A guild got another name: its land goes with it. */
+    public void rename(String from, String to, String display) {
+        if (!claims.containsValue(from)) return;
+        claims.replaceAll((chunk, key) -> key.equals(from) ? to : key);
+        names.remove(from);
+        names.put(to, display);
+        setDirty();
+    }
+
     public Map<String, Long> abandoned() {
         return abandoned;
     }

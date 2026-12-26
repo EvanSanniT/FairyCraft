@@ -191,6 +191,10 @@ public final class TownAttack {
         int there = 0;
         var middle = f.streets.middle();
         for (var m : f.foes) {
+            if (!m.blockPosition().closerThan(middle, HELP)) {              // lured or thrown out of the town's loaded land: back into the streets, not beaten
+                var back = TownLife.pick(f.level.getRandom(), f.streets.all());
+                m.teleportTo(back.getX() + .5, back.getY(), back.getZ() + .5);
+            }
             var t = m.getTarget();
             if (t != null && t.isAlive() && t.distanceToSqr(m) < 24 * 24) continue;
             if (m.blockPosition().closerThan(middle, SQUARE)) there++;

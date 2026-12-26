@@ -1150,6 +1150,7 @@ public final class QuestScenes {
             } else if (due && now >= SQUAD_READY.getOrDefault(p.getUUID(), 0L)) {
                 var fresh = new Squad(p, q);
                 if (fresh.begin(p)) SCENES.put(key, fresh);
+                SQUAD_READY.values().removeIf(at -> at < now);
                 SQUAD_READY.put(p.getUUID(), now + 200);
             }
         }

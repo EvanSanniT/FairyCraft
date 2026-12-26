@@ -128,7 +128,7 @@ public final class Hunters {
 
     /** Whether the Council's officers may come for somebody where they are, and with what they are doing. */
     static boolean open(ServerPlayer p) {
-        return p.isAlive() && !p.isCreative() && !p.isSpectator() && p.level().dimension() == Level.OVERWORLD && !p.isPassenger()
+        return p.isAlive() && !p.isCreative() && !p.isSpectator() && p.level().dimension() == Level.OVERWORLD && !(p.getRootVehicle() instanceof com.arcaneguilds.quest.RailCar)
                 && !QuestWorld.calm(p.serverLevel(), p.blockPosition()) && Land.zoneType(p) == null && !Duels.inDuel(p) && !Quests.occupied(p);
     }
 

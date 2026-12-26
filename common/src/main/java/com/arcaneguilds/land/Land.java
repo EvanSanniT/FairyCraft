@@ -236,9 +236,15 @@ public final class Land {
                 || held.getItem() instanceof PotionItem && s.is(BlockTags.CONVERTABLE_TO_MUD);
     }
 
-    /** Item frames, paintings and armour stands: nobody but creative players and {@code /kill} breaks, turns or strips them on locked land. */
+    /**
+     * Item frames, paintings and armour stands: nobody but creative players and {@code /kill} breaks, turns or strips them
+     * on locked land, and no stranger does on a guild's land (chest carts and chest boats there are safe from them too).
+     */
     public static boolean blocksDecor(Entity decor, Entity by) {
-        return lockedBlocks(decor.level(), decor.blockPosition()) && !(by instanceof Player p && p.isCreative());
+        if (decor instanceof net.minecraft.world.entity.vehicle.VehicleEntity)     // chests on wheels, on guild land; other boats and carts are anybody's
+            return decor instanceof net.minecraft.world.entity.vehicle.ContainerEntity && by instanceof Player p && outsider(p, decor.level(), decor.blockPosition());
+        if (by instanceof Player p && (p.isCreative() || outsider(p, decor.level(), decor.blockPosition()))) return !p.isCreative();
+        return lockedBlocks(decor.level(), decor.blockPosition());
     }
 
     public static boolean blocksDecor(Entity decor, DamageSource source) {
@@ -320,6 +326,19 @@ public final class Land {
         if (target instanceof Player || target instanceof Enemy) return false;
         boolean zone = zoneType(target) != null;
         return zone || outsider(sp, target.level(), target.blockPosition());
+    }
+
+    /**
+     * InteractionEvent.INTERACT_ENTITY: on guild land strangers don't open chest carts and chest boats, and leave other
+     * people's animals alone (riding, leading, shearing). Their own horse or pet still listens to them.
+     */
+    public static boolean blocksMeddling(Player p, Entity target) {
+        if (!(p instanceof ServerPlayer sp) || !outsider(sp, target.level(), target.blockPosition())) return false;
+        boolean theirs = target instanceof net.minecraft.world.entity.OwnableEntity o && p.getUUID().equals(o.getOwnerUUID());
+        if (theirs || !(target instanceof net.minecraft.world.entity.vehicle.ContainerEntity || target instanceof net.minecraft.world.entity.animal.Animal)) return false;
+        sp.displayClientMessage(Component.literal("This belongs to " + LandData.get(sp.server).displayName(claimOwner(target.level(), target.blockPosition())) + ".")
+                .withStyle(ChatFormatting.RED), true);
+        return true;
     }
 
     /** InteractionEvent.FARMLAND_TRAMPLE. */

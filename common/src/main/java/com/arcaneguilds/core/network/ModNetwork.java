@@ -30,6 +30,19 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     private static final java.util.Map<ServerPlayer, Long> receipts = new java.util.WeakHashMap<>();
+    /** How many menu requests a player has left: {@value #BURST} at once, and {@value #A_SECOND} more every second. */
+    private static final java.util.Map<ServerPlayer, double[]> allowance = new java.util.WeakHashMap<>();
+    private static final double BURST = 40, A_SECOND = 20;
+
+    /** Whether this request may be dealt with. Nobody clicks this fast; a program that floods the server is ignored. */
+    static boolean allowed(ServerPlayer p, long nanos) {
+        double[] a = allowance.computeIfAbsent(p, k -> new double[]{BURST, nanos});
+        a[0] = Math.min(BURST, a[0] + (nanos - a[1]) / 1e9 * A_SECOND);
+        a[1] = nanos;
+        if (a[0] < 1) return false;
+        a[0]--;
+        return true;
+    }
 
     public record Intent(String action, String school, int revision, long sequence)
             implements CustomPacketPayload {
@@ -156,6 +169,7 @@ public final class ModNetwork {
                                     if (!(c.getPlayer() instanceof ServerPlayer p)) return;
                                     if (m.sequence <= receipts.getOrDefault(p, 0L)) return;
                                     receipts.put(p, m.sequence);
+                                    if (!m.action.equals("charge_stop") && !allowed(p, System.nanoTime())) return;
                                     var d = PlayerStore.INSTANCE.magic(p);
                                     switch (m.action) {
                                         case "powerup_toggle", "powerup_equip" -> {

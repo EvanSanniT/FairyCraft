@@ -20,6 +20,8 @@ public final class DuelRules {
     public static final double ARENA_RADIUS = 48;
     /** Seconds between a player's duels (each duel heals both to full). */
     public static final int COOLDOWN_SECONDS = 60;
+    /** Seconds after a fight with somebody else before a duel may start (the same wait as a warp's). */
+    public static final int CALM_SECONDS = 15;
     /** Largest wager, in Jewels. */
     public static final long MAX_WAGER = 10_000_000L;
 

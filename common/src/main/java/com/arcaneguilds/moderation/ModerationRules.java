@@ -75,13 +75,17 @@ public final class ModerationRules {
 
     /** What happened to a block. */
     public enum Action {
-        BREAK, PLACE, EXPLODE;
+        BREAK, PLACE, EXPLODE,
+        /** Items taken out of, or put into, a chest or the like; {@code oldData} lists them. */
+        TAKE, ADD;
 
         public String verb() {
             return switch (this) {
                 case BREAK -> "broke";
                 case PLACE -> "placed";
                 case EXPLODE -> "blew up";
+                case TAKE -> "took from";
+                case ADD -> "put into";
             };
         }
     }

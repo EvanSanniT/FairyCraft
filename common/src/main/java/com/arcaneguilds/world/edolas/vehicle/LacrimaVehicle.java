@@ -259,7 +259,25 @@ public class LacrimaVehicle extends Entity {
         if (!level().isClientSide) {
             if (com.arcaneguilds.world.edolas.lacrima.Charges.over() && fuel > 0) setFuel(0);  // E4.4: the finale drained it
             serverTick();
+            sail(moved);
         }
+    }
+
+    /** The Harbour Run: this many blocks by skiff or river boat without stopping earn the Hargeon Sailor Coat. */
+    public static final int HARBOUR_RUN = 1000;
+    private double sailed;
+    private int idle;
+
+    private void sail(double moved) {
+        if (frame != VehicleFrame.RIVER_SKIFF && frame != VehicleFrame.RIVER_BOAT) return;
+        boolean going = moved > 0.1 && moved < 3 && getFluidHeight(FluidTags.WATER) > 0 && getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer;
+        idle = going ? 0 : idle + 1;
+        if (idle > 20) sailed = 0;                           // a second to turn round or bump into something
+        if (!going) return;
+        sailed += moved;
+        if (sailed < HARBOUR_RUN) return;
+        sailed = 0;
+        com.arcaneguilds.magic.cosmetic.Wardrobe.onHarbourRun((net.minecraft.server.level.ServerPlayer) getControllingPassenger());
     }
 
     /**

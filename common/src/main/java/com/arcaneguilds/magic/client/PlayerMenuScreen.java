@@ -1138,20 +1138,19 @@ public final class PlayerMenuScreen extends Screen {
                             on ? null : () -> ClientPayloads.intent("equip_form", m.id()));
                 }
                 cy += 27;
-                // Step 2.13 (Evan's pick 5): the form's own spells, four chips; the ones still to come are marked.
+                // Step 2.13 (Evan's pick 5): the form's own spells, up to four chips.
                 if (cy + 10 > viewTop && cy < viewBottom) {
                     var own = com.arcaneguilds.magic.LoadoutRules.formSpells(catalog, m);
                     int n = com.arcaneguilds.magic.LoadoutRules.FULL_FORM_SPELLS, gap = 3;
                     int chipW = (room - 8 - gap * (n - 1)) / n;
                     for (int k = 0; k < n; k++) {
                         int cx0 = left + 8 + k * (chipW + gap);
-                        boolean has = k < own.size();
-                        g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, has ? accent : 0x30000000);
-                        g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, has ? 0xfffbe7bd : 0x20ffffff);
-                        String label = has ? name(own.get(k)) : "Coming";
-                        g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1,
-                                has ? INK : MUTED, false);
-                        if (has && my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
+                        if (k >= own.size()) break;
+                        g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, accent);
+                        g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, 0xfffbe7bd);
+                        String label = name(own.get(k));
+                        g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1, INK, false);
+                        if (my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
                             tip = Component.literal(name(own.get(k)) + ": only casts in " + FormSlots.shortName(m));
                     }
                 }
@@ -1224,13 +1223,12 @@ public final class PlayerMenuScreen extends Screen {
                     int chipW = Math.max(30, (room - labelOff - gap * (n - 1)) / n);
                     for (int k = 0; k < n; k++) {
                         int cx0 = left + labelOff + k * (chipW + gap);
-                        boolean has = k < own.size();
-                        g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, has ? accent : 0x30000000);
-                        g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, has ? 0xfffbe7bd : 0x20ffffff);
-                        String label = has ? name(own.get(k)) : "Coming";
-                        g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1,
-                                has ? INK : MUTED, false);
-                        if (has && my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
+                        if (k >= own.size()) break;
+                        g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, accent);
+                        g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, 0xfffbe7bd);
+                        String label = name(own.get(k));
+                        g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1, INK, false);
+                        if (my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
                             tip = Component.literal(name(own.get(k)) + ": casts in " + FormSlots.shortName(fullMove));
                     }
                 }

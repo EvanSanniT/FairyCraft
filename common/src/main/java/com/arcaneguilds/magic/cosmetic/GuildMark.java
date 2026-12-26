@@ -174,7 +174,10 @@ public final class GuildMark {
             int now = leader.server.getTickCount();
             Integer last = LAST_SAVE.get(leader.getUUID());
             if (last != null && now >= last && now - last < SAVE_WAIT_TICKS) no = "wait";
-            else LAST_SAVE.put(leader.getUUID(), now);
+            else {
+                LAST_SAVE.values().removeIf(at -> now < at || now - at >= SAVE_WAIT_TICKS);
+                LAST_SAVE.put(leader.getUUID(), now);
+            }
         }
         if (no != null) {
             leader.sendSystemMessage(Component.translatable("guild_mark.arcaneguilds." + no).withStyle(ChatFormatting.RED));

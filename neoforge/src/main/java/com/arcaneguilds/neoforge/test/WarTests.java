@@ -119,7 +119,7 @@ public class WarTests {
         h.assertTrue(guilds.of(a.getUUID()) == null, "an officer joins no guild");
         run(a, "leave");
         h.assertFalse(Council.member(a), "/leave leaves the Council");
-        guilds.of(b.getUUID()).invites.add(a.getUUID());
+        guilds.of(b.getUUID()).invite(a.getUUID());
         run(a, "join " + name);
         h.assertTrue(guilds.of(a.getUUID()) == guilds.of(b.getUUID()), "and then the guild takes them");
         run(a, "leave");
