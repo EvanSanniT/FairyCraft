@@ -3,6 +3,7 @@
   "package": "com.arcaneguilds.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "DayCycleMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",

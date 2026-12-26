@@ -45,6 +45,11 @@ public final class QuestProbe {
         return scene(p, kind, QuestGen.COUNCIL, QuestGen.DARK);
     }
 
+    /** The same with a mission for captains, who bring their squad along. */
+    public static Quest captain(net.minecraft.server.level.ServerPlayer p, String kind) {
+        return scene(p, kind, QuestGen.COUNCIL + 2 * CouncilMissions.EACH * QuestGen.BANDS.length, QuestGen.DARK);
+    }
+
     /** The same with a dark guild's job. */
     public static Quest dark(net.minecraft.server.level.ServerPlayer p, String kind) {
         return scene(p, kind, QuestGen.DARK, QuestGen.DARK + DarkJobs.first(DarkJobs.REDEMPTION));
