@@ -95,10 +95,32 @@ def streak(f):
     g = blank(); y = 8 if f == 0 else 7
     seg(g, 1, y, 14, y); seg(g, 4, y + 3, 12, y + 3); return g
 
+# The pets' own (docs/crates/DESIGN.md, section 4b).
+def zed(f):
+    g = blank()
+    for i in (0, 1): seg(g, 4, 3 + i, 11, 3 + i); seg(g, 4, 11 + i, 11, 11 + i); seg(g, 11, 4 + i, 4, 10 + i)
+    return g
+def note(f):
+    g = blank(); disc(g, 6, 12, 2.4); poly(g, [(7, 2), (9, 2), (9, 12), (7, 12)]); poly(g, [(9, 2), (13, 5), (13, 8), (9, 5.5)]); return g
+def leaf(f):
+    g = blank(); poly(g, [(13.5, 2.5), (13, 8), (9, 12), (4, 12), (4, 7), (8, 3)]); seg(g, 3, 13, 11, 5, 2); return g
+def moon(f):
+    g = blank(); disc(g, 7.5, 8, 5.6); disc(g, 10.5, 6.5, 4.8, 0); return g
+def bolt(f):
+    g = blank(); poly(g, [(9.5, 1.5), (4, 8.6), (7.4, 8.6), (5.5, 14.5), (12.5, 6.4), (8.8, 6.4), (11.5, 1.5)]); return g
+def page(f):
+    g = blank(); poly(g, [(3, 3.5), (11, 2), (13, 12.5), (5, 14)])
+    for y in (5, 8, 11): seg(g, 5 + y // 5, y + 1, 9 + y // 5, y, 2)
+    return g
+def lamp(f):
+    g = blank(); poly(g, [(4, 5), (12, 5), (12, 12), (4, 12)]); poly(g, [(6, 3), (10, 3), (10, 14), (6, 14)])
+    seg(g, 6, 5, 6, 11, 2); seg(g, 10, 5, 10, 11, 2); return g
+
 SPRITES = [("glint", glint, 2), ("flake", flake, 1), ("shard", shard, 1), ("flame", flame, 4),
            ("ember", ember, 2), ("rune", rune, 2), ("chip", chip, 1), ("puff", puff, 4),
            ("spark", spark, 2), ("wisp", wisp, 4), ("star", star, 2), ("card", card, 2),
-           ("ring", ring, 3), ("drop", drop, 1), ("streak", streak, 2)]
+           ("ring", ring, 3), ("drop", drop, 1), ("streak", streak, 2),
+           ("zed", zed, 1), ("note", note, 1), ("leaf", leaf, 1), ("moon", moon, 1), ("bolt", bolt, 1), ("page", page, 1), ("lamp", lamp, 1)]
 
 def render(g):
     img = Image.new("RGBA", (T, T), (0, 0, 0, 0))

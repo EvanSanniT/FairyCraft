@@ -278,6 +278,7 @@ public final class LedgerEffects {
             TravelFx.clear();
             WeaponFx.clear();
             RequipFx.clear();
+            CrateFx.clear();
             ShowPieceFx.clear();
             EatFx.clear();
             ReactionFx.clear();
@@ -382,6 +383,9 @@ public final class LedgerEffects {
         ShowPieceFx.tick(mc, now);
         SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
+        CrateFx.tick(mc);
+        PetFx.tick(mc);
+        WayfarerFx.tick(mc);
         MagicFx.tick(mc);
         CastFx.tick();
     }
@@ -445,8 +449,10 @@ public final class LedgerEffects {
             powerUpEffect(n, level.getGameTime() - aged);
             return;
         }
-        MoveDef m = MagicKits.def(n.getString("move"));
-        if (m == null) return;
+        MoveDef learned = MagicKits.def(n.getString("move"));
+        if (learned == null) return;
+        // Attacks reach further as their mage grows; what is drawn goes as far as what hits.
+        MoveDef m = n.getDouble("reach") > 0 ? learned.withRange(n.getDouble("reach")) : learned;
         String preset = FxPresets.presetId(m);
         String phase = n.getString("phase");
         int owner = n.getInt("owner");
@@ -786,7 +792,7 @@ public final class LedgerEffects {
                 && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle() && PetFx.idle() && WayfarerFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -999,6 +1005,8 @@ public final class LedgerEffects {
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
+        CrateFx.render(canvas, camera, partial);
+        PetFx.render(canvas, camera, partial);
         ShowPieceFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {
             Entity owner = level.getEntity(entry.getKey());
@@ -1028,6 +1036,8 @@ public final class LedgerEffects {
         PowerUpAura.render(pose, camera, partial);
         StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx
         ExceedClient.renderNames(pose, camera, partial);
+        PetFx.names(pose, camera, partial);
+        WayfarerFx.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
         if (crowd != null) crowd.rendered(crowdShapesDrawn, crowdShapesDone - crowdStart, crowdBuilt - crowdShapesDone,
                 System.nanoTime() - crowdBuilt);

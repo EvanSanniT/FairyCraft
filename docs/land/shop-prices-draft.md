@@ -4,7 +4,7 @@
 
 **These numbers are expected to change.** They are a starting point, to be adjusted as Brad and Evan see how players earn and spend.
 
-Nothing in this file is in the game yet. It lists goods that have no price, and prices from before quests paid more.
+Only two parts are in the game: the eight Holder characters who sell their own magic, and five of the dishes (Happy, Jenny, Mavis, Panther Lily and Carla). See "Character merchants" in [README.md](README.md). This file lists goods that have no price, and prices from before quests paid more.
 One quest pays 20,000 to 50,000 J, so call it 35,000.
 
 ## Already set, and used as they are

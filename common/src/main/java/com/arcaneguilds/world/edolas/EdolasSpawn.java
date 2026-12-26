@@ -579,6 +579,7 @@ public final class EdolasSpawn {
     /** Hooked to LIVING_HURT: being hurt or fighting cancels a warm-up, and fights with players or hostiles block warps. */
     public static void hurt(LivingEntity victim, DamageSource source) {
         if (victim.level().isClientSide) return;
+        com.arcaneguilds.gem.Wayfarer.hurt(victim, source);
         var attacker = source.getEntity();
         if (victim instanceof ServerPlayer p) {
             var w = warmups.remove(p.getUUID());

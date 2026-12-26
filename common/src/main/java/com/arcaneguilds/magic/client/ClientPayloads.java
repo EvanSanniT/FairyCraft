@@ -78,6 +78,22 @@ public final class ClientPayloads {
             for (int i = 0; i < list.size(); i++) effect(list.getCompound(i));
             return;
         }
+        if (phase.equals(com.arcaneguilds.crate.Crates.PAGE)) {
+            com.arcaneguilds.crate.client.CrateScreen.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.crate.Crates.OPENING)) {
+            CrateFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.gem.Gems.PAGE)) {
+            com.arcaneguilds.gem.client.GemShopScreen.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.pet.Pets.TRICK)) {
+            PetFx.trick(t.getInt("owner"));
+            return;
+        }
         if (phase.equals("mana")) {
             state.putFloat("mana", t.getFloat("mana"));
             state.putFloat("max", t.getFloat("max"));
@@ -223,6 +239,8 @@ public final class ClientPayloads {
         com.arcaneguilds.law.client.LawClient.receive(t);
         WardrobeClient.receiveRank(t.getInt("owner"), t);
         ExceedClient.receive(t.getInt("owner"), t);
+        PetFx.receive(t.getInt("owner"), t.getCompound("pet"));
+        WayfarerFx.receive(t.getInt("owner"), t.getBoolean("wayfarer"));
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         int id = t.getInt("owner");

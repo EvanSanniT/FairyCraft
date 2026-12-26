@@ -31,6 +31,15 @@ class ClimbRulesTest {
     }
 
     @Test
+    void tenSecondsBetweenFights() {
+        assertEquals(200, ClimbRules.RISE_TICKS);
+        assertEquals(200, ClimbRules.LIFT_TICKS);
+        assertEquals(10, ClimbRules.seconds(200));
+        assertEquals(1, ClimbRules.seconds(1));
+        assertEquals(0, ClimbRules.seconds(-5));
+    }
+
+    @Test
     void thePartyIsLiftedOnlyWhenTheNextFightIsElsewhere() {
         assertFalse(ClimbRules.liftsAfter(0), "the Storm Demon rises where the Bomb Demon fell");
         assertFalse(ClimbRules.floorClearedAfter(0));

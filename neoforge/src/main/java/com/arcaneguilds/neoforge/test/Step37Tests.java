@@ -86,7 +86,7 @@ public class Step37Tests {
         d.setLost(d.lost().withOffer(p.getScoreboardName(), 0, "test", 3).awakened());
         d.regen(d.maxMana());
         var near = foe(h, 1, y, 5);
-        var far = foe(h, 1, y, 17);
+        var far = foe(h, 1, y, 21);  // a strong mage's Roar reaches further by itself, see FairFights.rangeGrowth
         float farHp = far.getHealth(), nearHp = near.getHealth();
         String roar = "arcaneguilds:fire_dragons_roar";
         cast(p, roar, near);
@@ -251,7 +251,10 @@ public class Step37Tests {
         data(defender).setStat(Stat.DEFENSE, 70);
         double reduction = Stats.defenseReduction(defender);
         var damageSource = defender.damageSources().indirectMagic(p, p);
-        h.assertTrue(Math.abs(Casting.punch(defender, damageSource, 10) - 10 * (1 - reduction)) < .001,
+        // Between players the usual build's gain from every stat comes back out, see StatPower.even.
+        var god = MagicKits.active().schools().get(School.FIRE_GOD_SLAYER.id);
+        double even = com.arcaneguilds.magic.progress.StatPower.even(god.id(), god.statWeights(), god.role(), 85, 3, Stats.config());
+        h.assertTrue(Math.abs(Casting.punch(defender, damageSource, 10) - 10 * even * (1 - reduction)) < .001,
                 "Unpowered spells respect Defence");
         var first = foe(h, 1, y, 4);
         var second = foe(h, 4, y, 3);
@@ -262,7 +265,7 @@ public class Step37Tests {
             h.assertTrue(first.getHealth() < firstHp, "The unpowered strike lands");
             first.discard();
             h.assertTrue(PowerUps.equip(p, GOD) && PowerUps.toggle(p), "God's Wrath starts at S");
-            h.assertTrue(Math.abs(Casting.punch(defender, damageSource, 10) - 10 * (1 - .8 * reduction)) < .001,
+            h.assertTrue(Math.abs(Casting.punch(defender, damageSource, 10) - 10 * even * (1 - .8 * reduction)) < .001,
                     "God's Wrath ignores one fifth of the target's Defence");
             schoolData.clearCooldownsForTest();
             cast(p, supper, second);

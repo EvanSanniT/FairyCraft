@@ -84,6 +84,7 @@ public final class WeeklyBounty {
             EngineeringBench.grantReward(p, "river_boat");
             EngineeringBench.grantReward(p, "flame_engine");
         }
+        com.arcaneguilds.crate.Crates.reward(p, com.arcaneguilds.crate.CrateKind.RARE, 6);
         ModNetwork.sync(p);
         com.arcaneguilds.quest.Quests.onWeeklyBountyDone(p);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .9f, 1f);

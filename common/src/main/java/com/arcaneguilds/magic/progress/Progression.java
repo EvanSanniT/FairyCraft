@@ -245,6 +245,7 @@ public final class Progression {
         ModNetwork.broadcastRank(player, true);
         com.arcaneguilds.magic.SecondOrigin.prestiged(player, next);  // step 4.8: release / title card
         com.arcaneguilds.magic.cosmetic.Wardrobe.onPrestige(player, next);
+        if (next == com.arcaneguilds.world.tartaros.TartarosRules.MIN_PRESTIGE) com.arcaneguilds.world.tartaros.Tartaros.opened(player);
         return true;
     }
 
@@ -278,7 +279,7 @@ public final class Progression {
             for (Stat st : Stat.values()) {
                 int up = d.stat(st) - before.getOrDefault(st, 0);
                 if (up <= 0) continue;
-                String now = Stats.describe(st, d.stat(st), d.prestige());
+                String now = Stats.describe(st, d.stat(st), d.prestige(), d.schoolId());
                 int colon = now.indexOf(": ");
                 line.append(" · ").append(st.title).append(" +").append(up);
                 if (colon >= 0) line.append(", now ").append(now.substring(colon + 2));

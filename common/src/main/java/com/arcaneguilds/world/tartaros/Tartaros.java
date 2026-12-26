@@ -35,7 +35,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * anyone arrives its builds are placed from {@link TartarosBuilds}. Combat is real here; the only mercy is the void
  * (fall and the chains drag you back to the ledge, hurt).
  *
- * <p>Who may enter: staff, mages of level {@link TartarosRules#MIN_LEVEL} or more, and any prestiged mage.
+ * <p>Who may enter: staff, and any mage of Prestige {@link TartarosRules#MIN_PRESTIGE} or more.
  * {@code /tartaros leave} takes you back where you came from.
  */
 public final class Tartaros {
@@ -91,6 +91,8 @@ public final class Tartaros {
         BarrierClouds.pulse(level);
         CubeRuns.tick(server, level);
         CubeClimb.tick(server, level);
+        CubeGather.tick(server);
+        GateSpoils.tick(server);
     }
 
     /** Step T1.4: nothing breaks the Cube's blocks, not even a blast. Entities still feel it. */
@@ -139,6 +141,7 @@ public final class Tartaros {
         BarrierClouds.reset();
         GateBosses.reset();
         CubeRuns.reset();
+        CubeGather.reset();
     }
 
     static void rescue(ServerPlayer p) {
@@ -151,14 +154,16 @@ public final class Tartaros {
         if (hurt > 0) p.setHealth(p.getHealth() - hurt);
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
         level.playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, .6f);
-        p.displayClientMessage(Component.literal("Chains drag you out of the dark and throw you back on the ledge."), true);
+        CubeRuns.Run run = CubeRuns.runOf(p.getUUID());
+        if (run != null && run.instance == instanceOf(p)) CubeClimb.rejoined(p, run);       // back to their party's fight
+        p.displayClientMessage(Component.literal("Chains drag you out of the dark and throw you back."), true);
     }
 
     // ---- travel ----
 
     public static String refusal(ServerPlayer p) {
         var magic = PlayerStore.INSTANCE.magic(p);
-        return TartarosRules.entryRefusal(p.hasPermissions(2), magic.hasChosen(), magic.level(), magic.prestige(),
+        return TartarosRules.entryRefusal(p.hasPermissions(2), magic.hasChosen(), magic.prestige(),
                 Data.get(p.server).open,
                 contains(p));
     }
@@ -170,6 +175,11 @@ public final class Tartaros {
 
     /** Takes a player into a copy of the Cube (0 is the shared one). Checks nothing. */
     public static boolean enter(ServerPlayer p, int instance) {
+        return enter(p, instance, true);
+    }
+
+    /** {@code remember}: whether {@code /tartaros leave} should bring them back to where they stand now. */
+    static boolean enter(ServerPlayer p, int instance, boolean remember) {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) {
             p.displayClientMessage(Component.literal("Tartaros is unavailable on this server."), true);
@@ -183,7 +193,7 @@ public final class Tartaros {
         back.putDouble("x", p.getX());
         back.putDouble("y", p.getY());
         back.putDouble("z", p.getZ());
-        extra.put(RETURN, back);
+        if (remember || !extra.contains(RETURN)) extra.put(RETURN, back);
         boolean first = !extra.getBoolean(VISITED);
         extra.putBoolean(VISITED, true);
 
@@ -305,6 +315,7 @@ public final class Tartaros {
                 .then(Commands.literal("enter").executes(c -> tryEnter(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("leave").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
+                    if (CubeRuns.stayOut(p)) return 1;
                     if (!contains(p)) {
                         p.sendSystemMessage(Component.literal(TartarosRules.NOT_THERE));
                         return 0;
@@ -373,8 +384,8 @@ public final class Tartaros {
 
     /**
      * {@code /tartaros enter} (Brad, Dec 21: going in should wake the bosses): starts a run, so the party climbs its own
-     * copy and the first boss rises 3 s after it steps into the Gate Hall ({@link CubeClimb}). Someone already on a run
-     * goes back to it. Only when every copy is taken does it fall back to the shared Cube and its walk-in keepers.
+     * copy and the first boss rises 10 s after it steps into the Gate Hall ({@link CubeClimb}). Someone already on a run
+     * goes back to it; a /party gathers and goes in together ({@link CubeGather}). Only when every copy is taken does it fall back to the shared Cube and its walk-in keepers.
      */
     static int tryEnter(ServerPlayer p) {
         String no = refusal(p);
@@ -388,13 +399,31 @@ public final class Tartaros {
             p.sendSystemMessage(Component.literal(CubeRunRules.SHARED_FALLBACK).withStyle(s -> s.withColor(EMBER)));
             return enter(p) ? 1 : 0;
         }
-        return CubeRuns.start(p) >= 0 ? 1 : 0;
+        return CubeGather.begin(p);
+    }
+
+    /** A mage has just reached the prestige the Cube opens to. */
+    public static void opened(ServerPlayer p) {
+        p.sendSystemMessage(Component.literal("The Cube of Tartaros is open to you now. Gather four to six mages with /party, then ")
+                .withStyle(s -> s.withColor(EMBER))
+                .append(com.arcaneguilds.core.launch.Welcome.button(Component.literal("Enter the Cube"), "/tartaros enter")));
+    }
+
+    /** The council's last survivor shows the way in, to any mage who asks and is strong enough. */
+    public static void showWay(ServerPlayer p) {
+        if (PlayerStore.INSTANCE.magic(p).prestige() >= TartarosRules.MIN_PRESTIGE && !contains(p))
+            p.sendSystemMessage(Component.literal("\"The Cube hangs over us still. I can show you and your party the way.\" ")
+                    .withStyle(s -> s.withColor(EMBER))
+                    .append(com.arcaneguilds.core.launch.Welcome.button(Component.literal("Enter the Cube"), "/tartaros enter")));
+        else if (!contains(p))
+            p.sendSystemMessage(Component.literal("\"Come back at Prestige IV, with friends, and I'll show you the way to the Cube.\"")
+                    .withStyle(s -> s.withColor(EMBER)));
     }
 
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
         c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
-                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter (or /tartaros run): your party climbs its own copy of the Cube, "
+                + ". Mages of Prestige IV and up can go in with /tartaros enter, four to six together: your party climbs its own copy of the Cube, "
                 + "a boss on every floor. /tartaros leave brings you back."),
                 false);
         return 1;
@@ -416,6 +445,10 @@ public final class Tartaros {
         int buildsVersion;
         /** The layout version each party copy was last placed at (index 1 to MAX_RUNS; 0 unused). */
         final int[] runBuilds = new int[CubeRunRules.MAX_RUNS + 1];
+        /** Shares of drops kept for members who were down or away (GateSpoils): a list under each player's id. */
+        CompoundTag owed = new CompoundTag();
+        /** Every demon's and soldier's health, in percent of the rules' (staff: /tartaros boss health). */
+        int bossHealth = 100;
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
 
@@ -433,6 +466,8 @@ public final class Tartaros {
             d.buildsVersion = tag.getInt("builds_version");
             int[] runs = tag.getIntArray("run_builds");
             System.arraycopy(runs, 0, d.runBuilds, 0, Math.min(runs.length, d.runBuilds.length));
+            d.owed = tag.getCompound("owed");
+            if (tag.contains("boss_health")) d.bossHealth = Math.clamp(tag.getInt("boss_health"), 10, 1000);
             return d;
         }
 
@@ -441,6 +476,8 @@ public final class Tartaros {
             tag.putBoolean("open", open);
             tag.putInt("builds_version", buildsVersion);
             tag.putIntArray("run_builds", runBuilds);
+            tag.put("owed", owed);
+            tag.putInt("boss_health", bossHealth);
             return tag;
         }
     }

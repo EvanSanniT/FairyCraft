@@ -254,6 +254,28 @@ class FairFightsRulesTest {
         assertTrue(rate > .25 && rate < .75, "Stacking should be playable, never an automatic win: " + rate);
     }
 
+    /** Evan (Dec 26): every stat powers your magic, but leaning on one is a choice, never an automatic win. */
+    @Test
+    void leaningOnTheMainStatIsNoAutomaticWin() {
+        var catalog = MagicKits.bundled();
+        var setup = com.arcaneguilds.magic.balance.Fighter.Setup.at(100).withPrestige(3);
+        var foes = List.of("wind", "fire", "titan", "fire_dragon_slayer", "guns_magic", "water");
+        for (var a : List.of("high_speed", "sword_magic", "beast", "titan", "arc_of_time", "script_magic", "fire")) {
+            var school = catalog.schools().get("arcaneguilds:" + a);
+            // Half of every point goes into the main stat, the rest as usual; all of them in one stat loses nearly every duel.
+            double[] one = new double[7];
+            for (var stat : com.arcaneguilds.magic.progress.Stat.values()) one[stat.ordinal()] = school.statWeights().get(stat) / school.statWeights().sum() / 2;
+            one[com.arcaneguilds.magic.progress.StatPower.main(school.id()).ordinal()] += .5;
+            double wins = 0, before = 0;
+            for (var b : foes) {
+                var foe = catalog.schools().get("arcaneguilds:" + b);
+                wins += SparringSim.winRate(catalog, withWeights(school, one), setup, foe, setup, 60);
+                before += SparringSim.winRate(catalog, school, setup, foe, setup, 60);
+            }
+            assertTrue(wins / foes.size() < .75, a + " with one stat wins " + wins / foes.size() + ", usually " + before / foes.size());
+        }
+    }
+
     private static com.arcaneguilds.magic.kit.SchoolDef withWeights(com.arcaneguilds.magic.kit.SchoolDef s, double[] w) {
         return new com.arcaneguilds.magic.kit.SchoolDef(s.id(), s.path(), s.lostMagic(), s.starterMoves(), s.legacyKit(),
                 s.poolMoves(), new com.arcaneguilds.magic.progress.StatWeights(w), s.grows(), s.arsenal(), s.role(),

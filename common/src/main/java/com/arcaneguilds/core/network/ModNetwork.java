@@ -203,6 +203,9 @@ public final class ModNetwork {
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
                                         case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
+                                        case "gems" -> com.arcaneguilds.gem.Gems.act(p, m.school);
+                                        case "pet" -> com.arcaneguilds.pet.Pets.act(p, m.school);
+                                        case "crate" -> com.arcaneguilds.crate.Crates.act(p, m.school);
                                         case "guild_board" -> com.arcaneguilds.quest.GuildBoard.act(p, m.school);
                                         case "charge_start" -> {
                                             com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial
@@ -677,6 +680,8 @@ public final class ModNetwork {
         }
         t.put("cosmetics", looks);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
+        t.put("pet", com.arcaneguilds.pet.Pets.shown(target));
+        t.putBoolean("wayfarer", com.arcaneguilds.gem.Wayfarer.lit(target) && !target.isInvisible());
         t.putString("requip", com.arcaneguilds.magic.Armour.look(target));
         var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
         if (item != null) t.putString("held", item.id());   // what viewers draw in this player's hand
@@ -810,6 +815,8 @@ public final class ModNetwork {
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
         com.arcaneguilds.magic.Armour.sync(p, t);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeState(p, t);
+        com.arcaneguilds.pet.Pets.writeState(p, t);
+        com.arcaneguilds.gem.Gems.writeState(p, t);
         com.arcaneguilds.quest.Quests.writeHud(p, t);
         long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);
@@ -896,6 +903,7 @@ public final class ModNetwork {
         var first = Casting.slotDef(p, d, 1);
         // A legacy one-move school fires the same move from both keys: show it once.
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
+        t.putBoolean("hands_empty", Casting.handsEmpty(p, d));   // the bar's spells wait for their item
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
         // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
@@ -925,6 +933,7 @@ public final class ModNetwork {
         t.putInt("exceed_rush_cd", com.arcaneguilds.magic.Exceeds.rushCooldown(p));
         if (exceed != null) {
             boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
+            t.putBoolean("travel_locked", !unlocked);
             t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());
             t.putString("travel_title", unlocked ? t.getString("exceed_name") + ": Aera" : "");
             t.putFloat("travel_drain", exceedActive == null ? 0f : com.arcaneguilds.magic.Exceeds.drainPerSec(p));
@@ -935,6 +944,7 @@ public final class ModNetwork {
                     ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
             t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
             t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
+            t.putBoolean("travel_locked", travelOwn == null && com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) != null);
             t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
             t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
         }
@@ -942,7 +952,7 @@ public final class ModNetwork {
         t.putFloat("form_drain", heldForm == null ? 0f
                 : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));
         for (int slot = 1; slot <= com.arcaneguilds.magic.MagicData.Loadout.MAX_SLOTS; slot++) {
-            var m = Casting.slotDef(p, d, slot);
+            var m = Casting.shownSlot(p, d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
             if (devMode) {

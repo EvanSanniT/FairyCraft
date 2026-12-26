@@ -24,7 +24,7 @@ public class TartarosTests {
     private static ServerPlayer veteran(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         PlayerStore.INSTANCE.magic(p).bind(School.SWORD_MAGIC, 0);
-        Progression.setLevel(p, TartarosRules.MIN_LEVEL);
+        Progression.setPrestige(p, TartarosRules.MIN_PRESTIGE);
         return p;
     }
 
@@ -35,7 +35,7 @@ public class TartarosTests {
         h.assertTrue(p.server.getLevel(Tartaros.LEVEL) != null, "the Tartaros level must load; levels: " + p.server.levelKeys());
         h.assertTrue(Tartaros.refusal(p) == null, "refusal: " + Tartaros.refusal(p));
         run(p, "tartaros enter");
-        h.assertTrue(Tartaros.contains(p), "/tartaros enter must take a level " + TartarosRules.MIN_LEVEL + " mage in");
+        h.assertTrue(Tartaros.contains(p), "/tartaros enter must take a Prestige " + TartarosRules.MIN_PRESTIGE + " mage in");
         h.assertFalse(p.serverLevel().getBlockState(Tartaros.ARRIVAL.below()).isAir(), "the ledge must be under the arrival point");
 
         h.assertFalse(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(p, p.damageSources().generic()),
@@ -54,8 +54,8 @@ public class TartarosTests {
         var p = MagicTrainingTests.survivalPlayer(h);
         h.assertTrue(TartarosRules.NO_MAGIC.equals(Tartaros.refusal(p)), "no magic, no entry: " + Tartaros.refusal(p));
         PlayerStore.INSTANCE.magic(p).bind(School.SWORD_MAGIC, 0);
-        Progression.setLevel(p, TartarosRules.MIN_LEVEL - 1);
-        h.assertTrue(TartarosRules.tooWeak(TartarosRules.MIN_LEVEL - 1).equals(Tartaros.refusal(p)), "too weak: " + Tartaros.refusal(p));
+        Progression.setPrestige(p, TartarosRules.MIN_PRESTIGE - 1);
+        h.assertTrue(TartarosRules.tooWeak(TartarosRules.MIN_PRESTIGE - 1).equals(Tartaros.refusal(p)), "too weak: " + Tartaros.refusal(p));
         run(p, "tartaros enter");
         h.assertFalse(Tartaros.contains(p), "the refusal must stop the trip");
         var server = h.getLevel().getServer();
@@ -160,7 +160,7 @@ public class TartarosTests {
         var magic = PlayerStore.INSTANCE.magic(p);
         magic.bind(School.SWORD_MAGIC, 0);
         com.arcaneguilds.magic.LostMagic.switchSchool(magic, School.LIGHTNING_DRAGON_SLAYER); // Dragon Slayer magic is Lost Magic
-        Progression.setLevel(p, TartarosRules.MIN_LEVEL);
+        Progression.setPrestige(p, TartarosRules.MIN_PRESTIGE);
         Tartaros.enter(p);
         magic.regen(magic.maxMana());
         stepInto(p, 2);

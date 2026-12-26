@@ -198,7 +198,9 @@ public final class Power {
         if (victim instanceof ServerPlayer mage) {
             var data = PlayerStore.INSTANCE.magic(mage);
             boolean chosen = data.hasChosen();
-            if (chosen && source.getEntity() instanceof Mob) amount *= (float) cfg.mobDamageTaken();
+            boolean cursed = source.is(com.arcaneguilds.world.tartaros.GateBosses.CURSE);
+            float raw = amount;
+            if (chosen && !cursed && source.getEntity() instanceof Mob) amount *= (float) cfg.mobDamageTaken();
             if (amount > 0f && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 var armour = Armour.totals(mage);
                 amount = Armour.environmentalDamage(armour.bonus(), source, amount);
@@ -210,7 +212,7 @@ public final class Power {
                     amount *= (float) Math.max(0.0, 1.0 - reduction);
                     boolean contact = !source.is(DamageTypeTags.BYPASSES_ARMOR);
                     amount = Armour.combatDamage(armour, contact, amount);
-                    if (source.is(com.arcaneguilds.world.tartaros.GateBosses.CURSE)) {
+                    if (cursed) {
                         // Curses are not magic: hidden armour softens them by at most CURSE_GEAR_SHARE (step 4.7),
                         // so boss gear never turns Memento Mori into a light hit (it needs a party of 4).
                         double bare = PowerUps.defense(source, Stats.defenseReduction(own, Stats.config()));
@@ -220,12 +222,20 @@ public final class Power {
                     if (chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.TANK)
                         amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
                 }
-                amount /= (float) Stats.healthScale(data);
+                // a Curse is a share of the mage's whole life, so it is neither halved nor thinned out by great health
+                if (cursed) amount = com.arcaneguilds.world.tartaros.GateBossRules.curseLands(raw, amount, mage.getMaxHealth());
+                else amount /= (float) Stats.healthScale(data);
             }
         }
         if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker) {
             amount *= pvpDial(attacker, hurt);
             var fair = com.arcaneguilds.land.Duels.fairTerms(attacker, hurt);
+            var from = PlayerStore.INSTANCE.magic(attacker);
+            var school = MagicKits.active().schools().get(from.schoolId());
+            if (school != null && !source.is(DamageTypes.PLAYER_ATTACK))
+                amount *= (float) com.arcaneguilds.magic.progress.StatPower.even(school.id(), school.statWeights(),
+                        school.role(), fair != null ? fair.level() : from.level(),
+                        fair != null ? fair.prestige() : from.prestige(), Stats.config());
             if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
         }
         amount = com.arcaneguilds.quest.StoryFights.taken(victim, source, amount);
@@ -248,7 +258,8 @@ public final class Power {
         if (from.hasChosen() && to.hasChosen())
             dial *= FairFights.slayerEdge(from.schoolId(), to.schoolId(),
                             Stats.everyStatFights(Math.min(from.prestige(), to.prestige()), Stats.config()),
-                            Math.min(from.level(), to.level()))
+                            Math.min(from.level(), to.level()),
+                            Math.min(from.prestige(), to.prestige()))
                     * FairFights.showEdge(from.schoolId(), to.schoolId())
                     * FairFights.tankPierce(from.schoolId(), MagicKits.role(to));
         return (float) dial;

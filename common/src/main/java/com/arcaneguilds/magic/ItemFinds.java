@@ -133,12 +133,17 @@ public final class ItemFinds {
 
     /** {@link #onKill(ServerPlayer, LivingEntity)} with the chance roll given (0 to 1), for tests. */
     public static Rarity onKill(ServerPlayer killer, LivingEntity mob, float roll) {
-        if (killer == null || mob == null || mob instanceof ServerPlayer) return null;
+        if (killer == null || mob == null || mob instanceof ServerPlayer
+                || mob instanceof com.arcaneguilds.world.tartaros.GateDemon             // Tartaros pays a whole party alike (GateSpoils)
+                || mob instanceof com.arcaneguilds.world.tartaros.CubeGuard) return null;
         boolean boss = mob.getType().is(BOSSES);
         boolean mini = !boss && mob.getType().is(MINI_BOSSES);
         if (!boss && !mini && !(mob instanceof Enemy)) return null;
         if (!countsAsHunt(killer, mob)) return null;
-        float chance = (boss ? BOSS_CHANCE : mini ? MINI_BOSS_CHANCE : MONSTER_CHANCE) * repeatShare(killer, mob);
+        float share = repeatShare(killer, mob);
+        com.arcaneguilds.crate.Crates.hunted(killer, mob, boss ? com.arcaneguilds.crate.CrateRules.Foe.BOSS
+                : mini ? com.arcaneguilds.crate.CrateRules.Foe.MINI_BOSS : com.arcaneguilds.crate.CrateRules.Foe.MONSTER, share);  // crate key fragments
+        float chance = (boss ? BOSS_CHANCE : mini ? MINI_BOSS_CHANCE : MONSTER_CHANCE) * share;
         if (roll >= chance) return null;
         Rarity rarity = roll(rating(killer), boss ? 1 : 0, killer.getRandom());
         mob.spawnAtLocation(satchel(rarity));

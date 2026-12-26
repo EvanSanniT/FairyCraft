@@ -54,6 +54,10 @@ public final class ModRegistry {
     /** Edolas E1.3: the X-Ball lets Earth Land magic work in Edolas. */
     public static final Supplier<net.minecraft.world.effect.MobEffect> X_BALL_EFFECT =
             MOB_EFFECTS.register("x_ball", com.arcaneguilds.world.edolas.XBallEffect::new);
+    /** The gem shop's own item: buffs that only work away from other players (see com.arcaneguilds.gem.Wayfarer). */
+    public static final Supplier<Item> WAYFARERS_LACRIMA = ITEMS.register("wayfarers_lacrima", () -> new com.arcaneguilds.gem.WayfarerItem(
+            new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+
     public static final Supplier<Item> X_BALL =
             ITEMS.register("x_ball", () -> new com.arcaneguilds.world.edolas.XBallItem(
                     new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)));
@@ -297,6 +301,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.95f).noSave().clientTrackingRange(10).build("rune_knight"));
 
+    /** The soldiers a gate demon of Tartaros calls to its fight. Never saved. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.world.tartaros.CubeGuard>>
+            CUBE_GUARD = ENTITIES.register("cube_guard", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.world.tartaros.CubeGuard>of(com.arcaneguilds.world.tartaros.CubeGuard::new,
+                            net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).noSave().fireImmune().clientTrackingRange(10).build("cube_guard"));
+
     /** People and things in quest scenes (QuestScenes): suspects, prisoners, clues. Never saved. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.SceneMage>>
             SCENE_MAGE = ENTITIES.register("scene_mage", () -> net.minecraft.world.entity.EntityType.Builder
@@ -432,6 +443,10 @@ public final class ModRegistry {
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(TREASURE_MAP.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.KEYS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.FRAGMENTS.values().forEach(i -> out.accept(i.get()));
+                                                                out.accept(WAYFARERS_LACRIMA.get());
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());
                                                                 com.arcaneguilds.world.edolas.terrain.EdolasTerrain.tabItems()
@@ -473,9 +488,11 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
         com.arcaneguilds.world.edolas.boss.BossRegistry.init();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
+        com.arcaneguilds.crate.CrateRegistry.init();  // before BLOCKS and ITEMS register: it adds to them
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
+        com.arcaneguilds.crate.CrateRegistry.registerLast();
         STRUCTURES.register();
         STRUCTURE_PIECES.register();
         STRUCTURE_PLACEMENTS.register();

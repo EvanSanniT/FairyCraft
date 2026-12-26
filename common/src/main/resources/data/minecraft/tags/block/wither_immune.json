@@ -1,0 +1,10 @@
+{
+  "values": [
+    "arcaneguilds:crate_vote",
+    "arcaneguilds:crate_harvest",
+    "arcaneguilds:crate_rare",
+    "arcaneguilds:crate_epic",
+    "arcaneguilds:crate_legendary",
+    "arcaneguilds:crate_cosmetic"
+  ]
+}

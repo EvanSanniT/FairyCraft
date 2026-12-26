@@ -85,7 +85,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
 3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
 4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-5. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40 or any prestige.
+5. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
@@ -222,6 +222,32 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ah help` | These commands in chat. |
 | `/ah sell` | Says how to sell. |
 | `/ah remove <id>` | Staff: takes a listing down; the seller collects the item. The number is in the item's tooltip for staff. |
+| `/crate` | Your crate keys and fragments, and how to earn more. |
+| `/crate odds <crate>` | A crate's prizes with your exact chance of each. The crates are `vote`, `harvest`, `rare`, `epic`, `legendary` and `cosmetic`. |
+| `/crate claim` | Collects prizes and keys that didn't fit in your bags, or that came while you were away. |
+| `/crate give <player> <crate>` | Staff: gives the crate itself, to place in the world. Only operators can place one, and only an operator in creative can break one. |
+| `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
+| `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
+| `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |
+| `/shop` (or `/gems`) | The gem shop: pets, festivals, homes, guild upgrades and the Wayfarer's Lacrima. |
+| `/gems history` | Your balance and your last 20 purchases and deliveries. |
+| `/gems give <player> <gems>`, `/gems give <player> <gems> <order>` | Console or level 4: adds gems. `<player>` can be an account id. The web store runs this; an order number pays only once. |
+| `/gems take <player> <gems>`, `/gems refund <order>` | Console or level 4: takes gems away, or takes back exactly what an order gave. The balance can go below zero. |
+| `/gems log <player>` | Console or level 4: a player's balance and history. |
+| `/gems reload` | Console or level 4: reads the store address from `config/arcaneguilds-store.json` again. |
+| `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after. |
+| `/sethome`, `/sethome <home>`, `/delhome <home>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
+| `/guildhall` | What your guild bought in the gem shop. |
+| `/guildhall welcome <text>`, `/guildhall music <song>` | Guild leader: the greeting and the music on your guild's land (`off` for none). |
+| `/guildhall clear <guild>` | Staff: removes a guild's welcome message. |
+| `/pet` | Your pets, with buttons to call one or put it away. |
+| `/pet out <pet>`, `/pet away` | Calls that pet, or puts yours away. |
+| `/pet name <name>` | Names the pet that is out. |
+| `/pet give <player> <pet>`, `/pet take <player> <pet>` | Staff: gives or takes a pet (`cat`, `sprout`, `rabbit`, `snail`, `fox`, `owl`, `drake`, `jelly` or `all`). Works for offline players. |
+| `/pet names <player> clear`, `/pet names <player> block`, `/pet names <player> allow` | Staff: removes the names this player gave their pets, also stops new ones, or allows them again. |
+| `/vote` | Links to the vote sites, your votes today and your streak. Each vote gives a Vote Key. |
+| `/crate vote <player>`, `/crate vote <player> <site>` | Server console only: what the vote listener runs for each vote it has checked. |
+| `/crate reload` | Staff: reads the prize tables and the list of vote sites again and says if one has a mistake. A crate with a mistake stays shut and takes no keys. |
 | `/guide` | What to do next, and a clickable list of the topics below. |
 | `/guide hints` | Turns the "Next" panel off or on. With no quest on the go it shows where your next one waits. |
 | `/guide book` | Opens the Guidebook: your next steps, and every part of the game explained. Also in the mage menu (K), Guide tab. |
@@ -241,9 +267,12 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
 | `/tartaros` | Tartaros's status. |
-| `/tartaros enter` | Enters the shared Cube (mage level 40, or any prestige). |
-| `/tartaros leave` | Goes back to where you came from. |
-| `/tartaros run` | Claims a private copy of the Cube for your party; players within 8 blocks get an invitation. The party climbs floor by floor: each floor's bosses rise by themselves, and the party is teleported to the next floor when the floor is cleared. |
+| `/tartaros enter` | Takes you and your `/party` into Tartaros (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. |
+| `/tartaros leave` | Goes back to where you came from. After you fall, it keeps you out instead of being pulled back. |
+| `/tartaros run` | The same as `/tartaros enter`. Your party gets its own copy of the Cube and climbs it floor by floor, with a 10-second countdown between fights. Without a `/party`, players within 8 blocks get an invitation. |
+| `/tartaros run ready` | Says you are ready when your party is gathering. |
+| `/tartaros run go` | Whoever called the party: go now with those who are ready. |
+| `/tartaros run cancel` | Calls the trip off, or stays behind if someone else called it. |
 | `/tartaros run invite <player>` | Invites someone else to your run. |
 | `/tartaros run join` | Goes back into your run (after dying, say), at the fight your party is on. |
 | `/tartaros run status` | Shows which floor and boss your party's climb is on. |
@@ -339,10 +368,15 @@ The boss commands act on the copy of the Cube you stand in.
 | `/tartaros seals <player>` | A player's seals. |
 | `/tartaros boss <gate>` | Raises the keeper of gate 1 to 9. |
 | `/tartaros boss <gate> curse <n>` | Makes it mark Curse n now. |
+| `/tartaros boss <gate> special` | Makes it call its signature attack now. |
+| `/tartaros boss <gate> guards` | Makes it call its Captain and soldiers now. |
 | `/tartaros boss king` | Raises the Underworld King on the Crown. |
 | `/tartaros boss king curse <n>` | Makes the King mark Curse n now. |
+| `/tartaros boss king special` | The King calls his signature attack now. |
+| `/tartaros boss king guards` | The King calls his Captain and guards now. |
 | `/tartaros boss king alegria` | The King casts Alegria now. |
 | `/tartaros boss king memento` | The King casts Memento Mori now. |
+| `/tartaros boss health <percent>` | Sets the health of demons and soldiers that rise from now on (100 is normal; 10 to 1000). Saved with the world. |
 | `/tartaros boss reset` | Clears every gate fight. |
 | `/tartaros boss clear <player>` | Wipes a player's seals. |
 | `/tartaros clouds` | Lists the Barrier Particle clouds. |
