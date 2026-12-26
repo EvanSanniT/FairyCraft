@@ -187,7 +187,8 @@ public final class Stats {
 
     /**
      * True once every stat also helps a mage hit or last (Evan, Dec 22): from the prestige where players place their own
-     * points, Focus and Strength add a little spell damage, Mana and Speed add a little health, and health has no cap.
+     * points, Mana and Speed add a little health, and health has no cap (what stats do for spells counts from Level 1, see
+     * {@link StatPower}).
      * Without it, Health, Defense and Magic Power won 99% of even bot duels. Below that prestige nothing changes,
      * because the schools' PvP dials are tuned for the plain stats.
      */
@@ -216,7 +217,10 @@ public final class Stats {
         return d == null || !d.hasChosen() ? 1 : Math.max(1, maxHealth(d, Power.config(), config()) / GAME_HEALTH_CAP);
     }
 
-    /** Spell damage multiplier from all of a mage's points; {@code gear} is extra Magic Power from armour. */
+    /**
+     * What a mage's points gave their spells before every stat powered magic (Evan, Dec 26). Spells use
+     * {@link StatPower#spell} now; {@link StatPower#even} still needs this to keep fights between players as they were.
+     */
     public static float spellMultiplier(ToIntFunction<Stat> points, int gear, int prestige, StatsConfig cfg) {
         float power = magicPowerMultiplier(pointsWithGear(points.applyAsInt(Stat.MAGIC_POWER), gear), cfg);
         if (!everyStatFights(prestige, cfg)) return power;
@@ -279,7 +283,7 @@ public final class Stats {
     public static float magicPowerMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? spellMultiplier(d::stat, Armour.magicPower(player), d.prestige(), config())
+        return d != null && d.hasChosen() ? StatPower.spell(d::stat, Armour.magicPower(player), d.schoolId(), config())
                 * com.arcaneguilds.law.Law.masterBoost(player) : 1.0f;
     }
 
@@ -308,11 +312,18 @@ public final class Stats {
         return Math.max(1, (int) Math.round(baseTicks * (1.0 - windupReduction(focusPts, cfg))));
     }
 
+    /** The same with Speed, which makes casts quicker for every magic ({@link StatPower#haste}). */
+    public static int windupTicks(int baseTicks, int focusPts, int speedPts, String school, StatsConfig cfg) {
+        if (baseTicks <= 0) return 0;
+        return Math.max(1, (int) Math.round(baseTicks * (1.0 - windupReduction(focusPts, cfg))
+                / StatPower.haste(speedPts, school)));
+    }
+
     public static int windupTicks(MagicData d, MoveDef m) {
         if (m == null) return 0;
         int base = m.windupTicks();
         if (d == null || !d.hasChosen()) return base;
-        return windupTicks(base, d.stat(Stat.FOCUS), config());
+        return windupTicks(base, d.stat(Stat.FOCUS), d.stat(Stat.SPEED), d.schoolId(), config());
     }
 
     /** Movement speed bonus ratio in {@code [0, 0.25]} from Speed ({@code +0.2%/pt}). */
@@ -403,6 +414,20 @@ public final class Stats {
         return describe(stat, points, prestige, config(), Power.config());
     }
 
+    /**
+     * The same with what the stat does for this magic's spells ({@link StatPower}), and on a second line what the next
+     * point gives them.
+     */
+    public static String describe(Stat stat, int points, int prestige, String school) {
+        if (stat == null) return "";
+        StatsConfig cfg = config();
+        String text = stat == Stat.FOCUS || stat == Stat.STRENGTH || stat == Stat.MAGIC_POWER
+                ? describe(stat, points, cfg, Power.config()) : describe(stat, points, prestige, cfg, Power.config());
+        String spells = stat == Stat.MAGIC_POWER ? "" : StatPower.describe(stat, points, school, cfg);
+        return text + (spells.isEmpty() ? "" : ", " + spells)
+                + (StatPower.main(school) == stat ? " (your magic's main stat)" : "");
+    }
+
     public static String describe(Stat stat, int points, int prestige, StatsConfig cfg, PowerConfig power) {
         String plain = describe(stat, points, cfg, power);
         if (stat == null || !everyStatFights(prestige, cfg)) return plain;
@@ -454,7 +479,7 @@ public final class Stats {
         return String.format(java.util.Locale.ROOT, "%,d", p.shown(raw));
     }
 
-    private static String pct(double val) {
+    static String pct(double val) {
         double rounded = Math.round(val * 10.0) / 10.0;
         if (Math.abs(rounded - Math.rint(rounded)) < 1e-6) return Long.toString(Math.round(rounded));
         return String.format(Locale.ROOT, "%.1f", rounded);

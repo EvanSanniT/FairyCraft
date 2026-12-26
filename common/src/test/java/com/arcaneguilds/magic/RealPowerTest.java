@@ -11,7 +11,7 @@ class RealPowerTest {
     private static RealPower power(String school, int level, int prestige, int armour) {
         String id = "arcaneguilds:" + school;
         return RealPower.of(Stats.allocateFor(level, id, MagicKits.bundledStats()), prestige, MagicKits.bundled().schools().get(id).role(),
-                armour, MagicKits.bundledPower(), MagicKits.bundledStats());
+                id, armour, MagicKits.bundledPower(), MagicKits.bundledStats());
     }
 
     @Test

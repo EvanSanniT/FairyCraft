@@ -426,7 +426,7 @@ public final class SparringSim {
             boolean full = draw != null && draw.full() != null && (draw.fullOwn().isEmpty()
                     || draw.fullOwn().stream().anyMatch(m -> isAttack(m) && !Allies.eaten(foe, f.school(), m)));
             this.canTransform = full;
-            this.formBar = full ? Allies.bar(spells, draw.fullOwn(), foe, f.school()) : normalBar;
+            this.formBar = full ? grown(f, Allies.bar(spells, draw.fullOwn(), foe, f.school())) : normalBar;
             this.formRange = full ? preferredRange(formBar) : normalRange;
             if (draw != null) for (var s : draw.spirits()) allies.add(new Ally(s, f.health()));
             this.f = f;
@@ -442,7 +442,7 @@ public final class SparringSim {
 
         /** How long {@code m} rests after this mage casts it, never less than {@code least} before their progress counts. */
         int cooldown(MoveDef m, int least) {
-            return FairFights.grownCooldown(m, Math.max(least, m.cooldownTicks()), f.prestige(), f.level());
+            return FairFights.grownCooldown(m, Math.max(least, m.cooldownTicks()), f.prestige(), f.level(), f.extra().haste());
         }
 
         long readyAt(MoveDef m) {
@@ -537,7 +537,7 @@ public final class SparringSim {
         }
 
         void heal(double amount) {
-            hp = Math.min(f.health(), hp + amount);
+            hp = Math.min(f.health(), hp + amount * f.extra().heal());
         }
 
         /** True when this bot eats the hit instead of taking it. */
@@ -721,7 +721,8 @@ public final class SparringSim {
     }
 
     static Fighter fighter(KitCatalog catalog, SchoolDef school, Fighter.Setup setup) {
-        return Fighter.of(school, setup, MagicKits.bundledStats(), MagicKits.bundledPower(), MagicKits.weapons(),
+        var known = catalog.schools().get(school.id());
+        return Fighter.of(school, known == null ? school.statWeights() : known.statWeights(), setup, MagicKits.bundledStats(), MagicKits.bundledPower(), MagicKits.weapons(),
                 catalog.powerUps().values()).withDraws(Allies.of(catalog, school, setup))
                 .withDodge(dodgeKey(catalog, school, setup));
     }
@@ -914,8 +915,17 @@ public final class SparringSim {
         return new Report(matchups, over75, summaries, topCauses, topDmg, topHold);
     }
 
+    /** The spells with the reach this fighter's progress gives them. */
+    private static List<MoveDef> grown(Fighter f, List<MoveDef> spells) {
+        return spells.stream().map(m -> FairFights.grown(m, f.prestige(), f.level())).toList();
+    }
+
     private static int fight(Fighter fa, List<MoveDef> la, double pa, Fighter fb, List<MoveDef> lb, double pb,
                              Random rng, Map<String, Double> dmgTotals, Map<String, Long> holdTotals) {
+        la = grown(fa, la);
+        lb = grown(fb, lb);
+        pa = preferredRange(la);
+        pb = preferredRange(lb);
         double startHalf = Math.min(8.0, Math.max(4.0, (pa + pb) * 0.5));
         Bot a = new Bot(fa, la, pa, Allies.pick(fa, fb, rng), fb, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
         Bot b = new Bot(fb, lb, pb, Allies.pick(fb, fa, rng), fa, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
@@ -1064,7 +1074,7 @@ public final class SparringSim {
             String type = m.behavior().type();
             // Shields use IceGuard small/medium/large life (20t on tap, up to 60t held); model 20t–40t.
             int dur = type.endsWith(":shield") ? 24 : Math.clamp(m.behavior().integer("duration_ticks", 40), 20, 60);
-            bot.shieldUntil = t + dur;
+            bot.shieldUntil = t + Math.max(dur, Math.round(Math.min(dur * bot.f.extra().shield(), cd * .6)));
             bot.shieldBlock = type.endsWith(":shield") ? 0.72 : type.endsWith(":wall") ? 0.62 : 0.40;
             return true;
         }

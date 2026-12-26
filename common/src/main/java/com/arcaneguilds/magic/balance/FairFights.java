@@ -519,13 +519,45 @@ public final class FairFights {
 
     /** The spell's wait for a mage this far: its category's {@code cooldown_growth} share shorter at full progress. */
     public static int grownCooldown(MoveDef m, int scaledTicks, int prestige, int level) {
+        return grownCooldown(m, scaledTicks, prestige, level, 1);
+    }
+
+    /** The same, divided by the mage's Speed ({@code haste}, StatPower.haste) for the spells whose waits grow. */
+    public static int grownCooldown(MoveDef m, int scaledTicks, int prestige, int level, double haste) {
         int floored = applyCooldownFloor(m, scaledTicks);
         double cut = cooldownCut(m, prestige, level);
+        if (haste > 1 && growsShorter(m)) cut = 1 - (1 - cut) / haste;
         if (cut <= 0) return floored;
         int least = Math.min(floored, 10);
         int ht = isCooldownExempt(m) ? 0 : holdTicks(m);
         if (ht > 0) least = Math.max(least, Math.min(floored, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN)));
         return Math.max(least, (int) Math.round(floored * (1 - cut)));
+    }
+
+    private static boolean growsShorter(MoveDef m) {
+        return m != null && !m.behavior().flag("fixed_cooldown", false)
+                && active.cooldownGrowth().getOrDefault(category(m), 0.0) > 0;
+    }
+
+    /** How much further attacks reach in the end; they get there along the same curve as the waits. */
+    public static final double RANGE_GROWTH = .25;
+
+    /**
+     * How many times further {@code m} reaches for a mage this far (Evan, Dec 26). Attacks only: holds, dodges, shields
+     * and the size of an area stay as they are.
+     */
+    public static double rangeGrowth(MoveDef m, int prestige, int level) {
+        if (m == null || m.range() <= 0 || m.damage() <= 0) return 1;
+        return switch (category(m)) {
+            case "poke", "single_target", "area", "finisher" -> 1 + RANGE_GROWTH * cooldownProgress(prestige, level);
+            default -> 1;
+        };
+    }
+
+    /** {@code m} as this mage casts it: the same spell, reaching further. */
+    public static MoveDef grown(MoveDef m, int prestige, int level) {
+        double more = rangeGrowth(m, prestige, level);
+        return more <= 1 ? m : m.withRange(m.range() * more);
     }
 
     public static double cooldownCut(MoveDef m, int prestige, int level) {

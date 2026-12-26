@@ -445,8 +445,10 @@ public final class LedgerEffects {
             powerUpEffect(n, level.getGameTime() - aged);
             return;
         }
-        MoveDef m = MagicKits.def(n.getString("move"));
-        if (m == null) return;
+        MoveDef learned = MagicKits.def(n.getString("move"));
+        if (learned == null) return;
+        // Attacks reach further as their mage grows; what is drawn goes as far as what hits.
+        MoveDef m = n.getDouble("reach") > 0 ? learned.withRange(n.getDouble("reach")) : learned;
         String preset = FxPresets.presetId(m);
         String phase = n.getString("phase");
         int owner = n.getInt("owner");

@@ -226,6 +226,12 @@ public final class Power {
         if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker) {
             amount *= pvpDial(attacker, hurt);
             var fair = com.arcaneguilds.land.Duels.fairTerms(attacker, hurt);
+            var from = PlayerStore.INSTANCE.magic(attacker);
+            var school = MagicKits.active().schools().get(from.schoolId());
+            if (school != null && !source.is(DamageTypes.PLAYER_ATTACK))
+                amount *= (float) com.arcaneguilds.magic.progress.StatPower.even(school.id(), school.statWeights(),
+                        school.role(), fair != null ? fair.level() : from.level(),
+                        fair != null ? fair.prestige() : from.prestige(), Stats.config());
             if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
         }
         amount = com.arcaneguilds.quest.StoryFights.taken(victim, source, amount);

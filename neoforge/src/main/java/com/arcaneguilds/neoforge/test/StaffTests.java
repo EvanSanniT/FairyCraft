@@ -165,9 +165,9 @@ public class StaffTests {
     public static void statsPageShowsThePrestigeThreeBonuses(GameTestHelper h) {
         var p = Step43Tests.mage(h);
         run(p, "staff prestige 2");
-        h.assertTrue(!statText(p, "Focus").contains("spells +"), "No bonus before Prestige III: " + statText(p, "Focus"));
-        run(p, "staff prestige 3");
         h.assertTrue(statText(p, "Focus").contains("spells +"), "Focus adds spell damage: " + statText(p, "Focus"));
+        h.assertTrue(!statText(p, "Speed").contains("max HP"), "No health from Speed before Prestige III: " + statText(p, "Speed"));
+        run(p, "staff prestige 3");
         h.assertTrue(statText(p, "Speed").contains("max HP"), "Speed adds health: " + statText(p, "Speed"));
         h.succeed();
     }
