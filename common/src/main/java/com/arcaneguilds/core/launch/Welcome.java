@@ -188,8 +188,15 @@ public final class Welcome {
         if (p != null) src.sendSuccess(() -> text("next", next(p).line()).withStyle(ChatFormatting.WHITE), false);
         src.sendSuccess(Welcome::topicList, false);
         src.sendSuccess(() -> text("book").withStyle(ChatFormatting.GRAY).append(" ")
-                .append(button(text("open_book"), "/guide book")), false);
+                .append(button(text("open_book"), "/guide book")).append(" ").append(wiki()), false);
         return 1;
+    }
+
+    /** The player wiki, made by tools/wiki/build_wiki.py. Never the repository: players must not be led there (Evan, Dec 22). */
+    public static final String WIKI = "https://fairycraft-wiki.pages.dev";
+
+    private static Component wiki() {
+        return button(text("open_wiki"), WIKI).withStyle(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, WIKI)));
     }
 
     /** Opens the Guidebook on the player's screen. */
@@ -228,5 +235,9 @@ public final class Welcome {
         for (var t : Topic.values())
             guide.then(Commands.literal(t.id()).executes(c -> show(c.getSource(), t)));
         dispatcher.register(guide);
+        dispatcher.register(Commands.literal("wiki").executes(c -> {
+            c.getSource().sendSuccess(() -> text("wiki").append(" ").append(wiki()), false);
+            return 1;
+        }));
     }
 }
