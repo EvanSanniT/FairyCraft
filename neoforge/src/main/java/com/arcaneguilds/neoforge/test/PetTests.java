@@ -46,6 +46,7 @@ public class PetTests {
         console(p, "pet names " + name + " allow");
         h.assertTrue(Pets.name(p, "Again"), "and allow does");
         for (String bad : new String[]{"", "|", "out", "out|", "out|x", "name", "trick|", "trick|x", "trick|-1", "|||"}) Pets.act(p, bad);
+        Pets.act(p, "name|Again");
         h.assertTrue(Pets.trick(p, p) && !Pets.trick(p, p), "one trick at a time");
 
         var again = PetData.load(PetData.get(p.server).save(new CompoundTag(), p.registryAccess()), p.registryAccess()).save(new CompoundTag(), p.registryAccess());

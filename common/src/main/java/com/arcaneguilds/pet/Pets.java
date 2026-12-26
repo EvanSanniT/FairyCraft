@@ -42,9 +42,7 @@ public final class Pets {
     private static final Map<UUID, Live> LIVE = new HashMap<>();
 
     public static void init() {
-        TickEvent.PLAYER_POST.register(p -> {
-            if (p instanceof ServerPlayer sp) tick(sp);
-        });
+        TickEvent.SERVER_POST.register(s -> s.getPlayerList().getPlayers().forEach(Pets::tick));
         dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(p -> LIVE.remove(p.getUUID()));
         LifecycleEvent.SERVER_STOPPED.register(s -> LIVE.clear());
     }
