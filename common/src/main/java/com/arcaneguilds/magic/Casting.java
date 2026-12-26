@@ -1527,6 +1527,8 @@ public final class Casting {
         return f == null ? null : f.move;
     }
 
+    public static MoveDef heldAnyFormForTest(ServerPlayer p) { return anyForm(p); }
+
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
     public static MoveDef heldForm(ServerPlayer p) {
         var f = forms.get(p);
@@ -2190,10 +2192,18 @@ public final class Casting {
      * Evan (Dec 26, playtest 0.9.7: "tornado shot isn't doing damage"): Minecraft lets a creature that was just hurt
      * ignore every weaker hit for half a second, so a spell cast right after a gunshot, a spirit's punch or a
      * friend's spell did nothing at all. Each spell now counts by itself; only that same spell's own next hit still
-     * has to wait, so spells of many hits keep their strength.
+     * has to wait, so spells of many hits keep their strength. Between two mages one mage's own hits still share that
+     * half second, whatever they are: every duel was balanced with it (SparringSim), and without it Slayers no longer
+     * beat the element they eat. A third party's hit never swallows a spell there either.
      */
     private static void clearOtherHits(ServerPlayer p, MoveDef m, LivingEntity e, long time) {
         if (e.invulnerableTime <= 10) return;
+        if (e instanceof ServerPlayer) {
+            var by = e.getLastDamageSource() == null ? null : e.getLastDamageSource().getEntity();
+            boolean own = by == p || by instanceof SpiritCompanion spirit && p.getUUID().equals(spirit.ownerId);
+            if (!own) e.invulnerableTime = 0;
+            return;
+        }
         var last = spellHurts.get(e);
         if (last == null || time - last.tick > 10 || !last.owner.equals(p.getUUID()) || !last.move.equals(m.id()))
             e.invulnerableTime = 0;
@@ -2278,7 +2288,7 @@ public final class Casting {
             hitFx(p, m, body(e), com.arcaneguilds.quest.StoryFights.shown(e, dealt), bonus, false);
             MobWeight.react(p, m, e);  // Part 5: small mobs fly, bosses barely move, big hits stagger
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
-            if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, e, dealt);
+            if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, m, e, dealt);
             PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
@@ -2392,7 +2402,7 @@ public final class Casting {
         ModNetwork.broadcastEffect(secondCaster.serverLevel(), at, tag);
     }
 
-    private static void chainLightning(ServerPlayer p, LivingEntity primary, float damage) {
+    private static void chainLightning(ServerPlayer p, MoveDef m, LivingEntity primary, float damage) {
         Vec3 from = body(primary);
         double rangeSq = 6 * 6;
         var nearby = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(6),

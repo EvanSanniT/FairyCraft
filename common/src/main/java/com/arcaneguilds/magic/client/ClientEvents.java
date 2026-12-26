@@ -491,6 +491,10 @@ public final class ClientEvents {
             if (!exceedCarrying && line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
+            else if (!exceedCarrying && line.length() > 0 && s.getBoolean("travel_locked") && s.getString("in_form").isEmpty())
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" at Prestige ")
+                        .append(com.arcaneguilds.magic.progress.MageRank.prestigeRoman(
+                                com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE));
             // Holder items: empty hands cast nothing, so the bar says how to get a gun in hand.
             var kit = MagicKits.active().schools().get(school.id);
             if (line.length() == 0 && kit != null && kit.itemsOnly() && s.getString("in_form").isEmpty())

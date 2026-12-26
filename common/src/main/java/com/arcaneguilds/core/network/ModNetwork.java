@@ -923,6 +923,7 @@ public final class ModNetwork {
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
         if (exceed != null) {
             boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
+            t.putBoolean("travel_locked", !unlocked);
             t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());
             t.putString("travel_title", unlocked ? t.getString("exceed_name") + ": Aera" : "");
             t.putFloat("travel_drain", exceedActive == null ? 0f : com.arcaneguilds.magic.Exceeds.drainPerSec(p));
@@ -933,6 +934,7 @@ public final class ModNetwork {
                     ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
             t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
             t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
+            t.putBoolean("travel_locked", travelOwn == null && com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) != null);
             t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
             t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
         }

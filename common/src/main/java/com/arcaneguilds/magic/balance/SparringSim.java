@@ -1151,7 +1151,7 @@ public final class SparringSim {
         if (shielded) dealt *= (1.0 - def.shieldBlock);
 
         if (dealt > 0) {
-            def.hurt(dealt, atk, t, true, false);   // a spell never hides behind another hit (Casting.clearOtherHits)
+            def.hurt(dealt, atk, t, m.behavior().flag("reset_immunity", false), false);
             dmgTotals.merge(m.id(), dealt, Double::sum);
             if (t < def.pinUntil && def.pinDuration > cfg.longHoldTicks()) {
                 def.pinHits++;

@@ -93,6 +93,8 @@ final class CompanionFx {
             case "pool_b_lion_maiden": return "leo";
             default:
         }
+        // Lucy's own kicks and spells: the mage does these, so no spirit runs along and stands before the foe.
+        if (m.behavior().flag("mages_own", false)) return "";
         return m.form() != null && m.form().startsWith("arcaneguilds:key_") ? SpiritCompanion.spirit(m.form()) : "";
     }
 
@@ -146,6 +148,7 @@ final class CompanionFx {
             flat = far < 1e-3 ? new Vec3(0, 0, 1) : flat.scale(1 / far);
             double yaw = Math.toDegrees(Math.atan2(-flat.x, flat.z));
             Vec3 feet = s.from;
+            boolean own = ownEyes(s.owner);
             double attack = 0;
             if (s.strikeAt >= 0) {
                 double hit = now - s.strikeAt;
@@ -153,6 +156,8 @@ final class CompanionFx {
                     double u = Math.clamp(hit / 4, 0, 1);
                     double drop = Math.clamp(s.target.y - 1 - s.from.y, -4, 4);
                     feet = s.from.add(flat.scale(Math.min(far - 1.3, 18) * u * u * (3 - 2 * u)))
+                            // Its own mage in first person sees the foe past it: it strikes from the side.
+                            .add(-flat.z * (own ? 1.5 * u : 0), 0, flat.x * (own ? 1.5 * u : 0))
                             .add(0, drop * u + .55 * Math.sin(Math.PI * u), 0);
                 }
                 attack = hit < 2 ? 0 : Math.clamp((hit - 2) / STRIKE, 0, 1);
@@ -164,8 +169,28 @@ final class CompanionFx {
             int rgb = colour(s.spirit);
             if (open > .02) gate(c, s.from.subtract(camera), yaw, age, (float) Math.min(1, open * 1.6), rgb);
             if (close > .02) gate(c, feet.subtract(camera), yaw, age, (float) close, rgb);
+            if (own) SpiritFx.veil = veil(feet.subtract(camera));
             SpiritFx.draw(c, s.spirit, feet.subtract(camera), yaw, now, 0, 0, attack, grow, false, c.light(), false);
+            SpiritFx.veil = 1;
         }
+    }
+
+    private static boolean ownEyes(int owner) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc.player != null && mc.player.getId() == owner && mc.options.getCameraType().isFirstPerson();
+    }
+
+    /** How solid the player's own spirit is, feet relative to the camera: see-through when it stands before their eyes. */
+    private static float veil(Vec3 feet) {
+        var look = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector();
+        double away = Math.sqrt(feet.x * feet.x + feet.z * feet.z);
+        return veil(away, away < 1e-3 ? 1 : (feet.x * look.x() + feet.z * look.z()) / away);
+    }
+
+    /** @param front 1 = straight ahead, 0 = beside, -1 = behind */
+    static float veil(double away, double front) {
+        if (away >= 4 || front < .4) return 1;
+        return (float) (.15 + .85 * Math.clamp((away - 1.4) / 2.6, 0, 1));
     }
 
     /** A standing ring of golden light with the spirit's own colour inside, over a seal on the ground. */
@@ -188,9 +213,11 @@ final class CompanionFx {
         float partial = (float) (now - Math.floor(now));
         float fade = (float) Math.clamp((s.tickCount + partial) / (double) ARRIVE, 0, 1);
         if (s.isDeadOrDying()) fade *= (float) Math.clamp(1 - s.deathTime / 20.0, 0, 1);
+        if (ownEyes(s.ownerEntity())) SpiritFx.veil = veil(feet);
         SpiritFx.draw(c, spirit, feet, yaw, now + s.getId() * 7, s.walkAnimation.position(partial),
                 s.walkAnimation.speed(partial), s.getAttackAnim(partial), fade, s.hurtTime > 0, c.light(),
                 s.aiState() == SpiritCompanion.STATE_SHELTER);
+        SpiritFx.veil = 1;
         drawStateOverlay(c, feet, spirit, s.aiState(), s.copiedTint(), now, fade);
     }
 
