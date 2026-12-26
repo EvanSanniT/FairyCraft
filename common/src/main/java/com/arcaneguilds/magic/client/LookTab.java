@@ -322,8 +322,11 @@ final class LookTab {
             int cx = left + i % cols * w, cy = y + i / cols * 19;
             boolean locked = prestige < c.prestige(), on = look.pick(slot).equals(c.id());
             box(cx, cy, w - 3, 16, on ? WORN : locked ? LOCKED : hover(cx, cy, w - 3, 16) ? HOVER : ROW, on);
-            g.drawString(font, MenuLayout.fit(c.title(), w - 13, font::width), cx + 5, cy + 4, locked ? MUTED : INK, false);
-            if (locked && hover(cx, cy, w - 3, 16)) tip = Component.literal("Opens at Prestige " + com.arcaneguilds.magic.progress.MageRank.prestigeRoman(c.prestige()));
+            // What is still closed says so in the list: a grey row that ignores a click looks broken.
+            String opens = locked ? com.arcaneguilds.magic.progress.MageRank.prestigeRoman(c.prestige()) : "";
+            g.drawString(font, MenuLayout.fit(c.title(), w - 13 - (locked ? font.width(opens) + 4 : 0), font::width), cx + 5, cy + 4, locked ? MUTED : INK, false);
+            if (locked) g.drawString(font, opens, cx + w - 8 - font.width(opens), cy + 4, MUTED, false);
+            if (locked && hover(cx, cy, w - 3, 16)) tip = Component.literal("Opens at Prestige " + opens);
             if (!locked) click(cx, cy, w - 3, 16, () -> wish(slot.key(), c.id()));
             i++;
         }

@@ -129,7 +129,7 @@ public final class ReputationScreen extends Screen {
             for (int i = 0; i < 5; i++) LawClient.star(g, lx + i * 11, ly, i < stars ? 0xffd89a1a : 0xffcbb488);
             ly = line(g, "Bounty " + number(bounty) + " J", lx + 60, ly + 1, room - 60, RED) + 2;
             ly = line(g, stars == 0 ? "Too small for the Rune Knights, so far." : "Rune Knights hunt you outside the city.", lx, ly, room, MUTED);
-            if (stars > 0) ly = line(g, "If they win, you pay " + number(data.getLong("fine")) + " J.", lx, ly, room, MUTED);
+            if (stars > 0) ly = line(g, "If they win, you pay " + number(data.getLong("fine")) + " J and stay wanted.", lx, ly, room, MUTED);
             ly = line(g, "Or pay it in full, in the city.", lx, ly, room, MUTED) + 2;
         } else ly = line(g, "No bounty: the Council has nothing on you.", lx, ly, room, GREEN) + 2;
         if (officer()) ly = line(g, "⚖ " + data.getString("council"), lx, ly, room, BLUE) + 2;

@@ -198,6 +198,7 @@ public final class ModNetwork {
                                         case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
                                         case "staff_view" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, false);
                                         case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
+                                        case "quest_take" -> com.arcaneguilds.quest.Quests.take(p, m.school);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
@@ -317,7 +318,7 @@ public final class ModNetwork {
                                         }
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {
+                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "exceed_rush", "weapon_swing", "weapon_art", "weapon_ammo" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -920,6 +921,8 @@ public final class ModNetwork {
         t.put("spirit_picked", spiritPicks);
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
+        t.putInt("exceed_rush", com.arcaneguilds.magic.Exceeds.rushing(p));
+        t.putInt("exceed_rush_cd", com.arcaneguilds.magic.Exceeds.rushCooldown(p));
         if (exceed != null) {
             boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
             t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());

@@ -160,7 +160,7 @@ final class SRankQuests {
                     new Tale("The Poisoned River", "tenrou_jungle", "A river in the jungle runs purple, and everything that drinks from it goes mad. Follow it to the one who did it.", "The water is clear. You still shouldn't drink it.",
                             w -> w.beasts(5, 7, "Stop the maddened Weretigers").mage(13, "Purple River Alchemist", true)),
                     new Tale("The Bell Below", "ashen_wastes", "Every night a bell rings deep under the Ashen Wastes, and every night one more town falls asleep. Silence it.", "Everybody woke up at once. The bakeries sold out by noon.",
-                            w -> w.find("deep", 1, "Go deep underground, below height -20").crooks(6, 8, "Fight through the shades").captain(6, "The Bell Ringer", VIOLET, true)),
+                            w -> w.find("deep", 1, "Go down into the Abandoned Lacrima Mine, or below height -20 in the wilds").crooks(6, 8, "Fight through the shades").captain(6, "The Bell Ringer", VIOLET, true)),
                     new Tale("A Hundred Blades", "crocus_fields", "A sword school in the Crocus Fields sold itself to a dark guild. Their hundred blades are for hire, and the capital is the target.", "A hundred blades, all in one pile. Well done.",
                             w -> w.crooks(8, 8, "Beat the school's dark students").mage(5, "Sword Instructor", false).mage(5, "Master of a Hundred Blades", true))),
             List.of(        // Prestige III
@@ -189,7 +189,7 @@ final class SRankQuests {
                     new Tale("The Sky Falls", "clover_hills", "The Wyverns of the whole continent follow one old giant, and it has turned towards the capital. There is no second line behind you.", "The capital never even knew. We do.",
                             w -> w.find("peak", 1, "Climb a mountain above height 90").beasts(8, 10, "Break the flock").giant(8, "Wing of the Old Giant", RED, false).giant(8, "The Old Giant of the Sky", WHITE, true)),
                     new Tale("The City Under the Sand", "desierto", "A buried city has opened its gates for one night, and its king is awake. Whatever he remembers, he is angry about it.", "The gates are shut. May he sleep better this time.",
-                            w -> w.find("deep", 1, "Go deep underground, below height -20").beasts(7, 9, "Beat the city's beasts").captain(5, "Royal Priest of the Sand", GOLD, false).giant(6, "The Buried King", GOLD, true))));
+                            w -> w.find("deep", 1, "Go down into the Abandoned Lacrima Mine, or below height -20 in the wilds").beasts(7, 9, "Beat the city's beasts").captain(5, "Royal Priest of the Sand", GOLD, false).giant(6, "The Buried King", GOLD, true))));
 
     /** How many different stories a tier has. */
     static int stories(int tier) {

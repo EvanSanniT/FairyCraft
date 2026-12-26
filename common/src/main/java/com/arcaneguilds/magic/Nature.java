@@ -127,12 +127,6 @@ public final class Nature {
             var tool = p.getMainHandItem();
             if (tool.isDamaged()) tool.setDamageValue(tool.getDamageValue() - 1);
         }
-        if (is(p, "solid_script")) {
-            boolean on = lights(p);
-            if (on && !p.hasEffect(MobEffects.NIGHT_VISION))
-                p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, true, false));
-            else if (!on) TakeOver.endSight(p);
-        }
         if (is(p, "script_magic"))
             for (var effect : List.of(MobEffects.POISON, MobEffects.WITHER, MobEffects.WEAKNESS, MobEffects.BLINDNESS)) {
                 var had = p.getEffect(effect);
@@ -192,10 +186,5 @@ public final class Nature {
         if (is(p, "ice_devil_slayer") && p.serverLevel().getBiome(p.blockPosition()).value().coldEnoughToSnow(p.blockPosition())) return 1.15f;
         if (is(p, "seith_magic") && p.level().getMaxLocalRawBrightness(p.blockPosition()) <= 7) return 1.15f;
         return 1;
-    }
-
-    /** Whether this mage's own light is on (Solid Script, out of sight of the sky). */
-    static boolean lights(ServerPlayer p) {
-        return is(p, "solid_script") && !p.serverLevel().canSeeSky(p.blockPosition());
     }
 }

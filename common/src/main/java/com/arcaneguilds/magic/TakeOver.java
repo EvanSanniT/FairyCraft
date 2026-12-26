@@ -46,7 +46,6 @@ public final class TakeOver {
         set(p, Attributes.SAFE_FALL_DISTANCE, leap * 40, AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.KNOCKBACK_RESISTANCE, num(b, "steady"), AttributeModifier.Operation.ADD_VALUE);
         set(p, Attributes.WATER_MOVEMENT_EFFICIENCY, flag(b, "swims") ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
-        if (!flag(b, "night") && !Nature.lights(p)) endSight(p);
     }
 
     private static double num(BehaviorDef b, String key) { return b == null ? 0 : b.num(key, 0); }
@@ -60,19 +59,11 @@ public final class TakeOver {
         else a.addOrUpdateTransientModifier(new AttributeModifier(ID, amount, how));
     }
 
-    /** A hidden, unlimited Night Vision is always ours: potions and beacons run out. */
-    static void endSight(ServerPlayer p) {
-        var sight = p.getEffect(MobEffects.NIGHT_VISION);
-        if (sight != null && sight.isInfiniteDuration() && !sight.isVisible()) p.removeEffect(MobEffects.NIGHT_VISION);
-    }
-
     /** Every tick of a held form. */
     static void tick(ServerPlayer p, MoveDef form) {
         BehaviorDef b = form.behavior();
         if (flag(b, "swims") && p.getAirSupply() < p.getMaxAirSupply()) p.setAirSupply(p.getMaxAirSupply());
         if (flag(b, "fireproof") && p.getRemainingFireTicks() > 0) p.clearFire();
-        if (flag(b, "night") && !p.hasEffect(MobEffects.NIGHT_VISION))
-            p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, true, false));
     }
 
     /** What a bare-handed blow in this form leaves on the foe. */

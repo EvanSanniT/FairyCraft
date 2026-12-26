@@ -146,6 +146,11 @@ public final class QuestScenes {
         SQUAD_READY.clear();
     }
 
+    /** Whether the scene of a step is under way for a mage, however far it has led them. */
+    static boolean running(ServerPlayer p, Quest q, int step) {
+        return of(p, q, step) != null;
+    }
+
     /** Where the arrow points for a mage in a scene, or null. */
     static QuestPlaces.@Nullable Place goal(ServerPlayer p, Quest q, int step) {
         var s = of(p, q, step);
