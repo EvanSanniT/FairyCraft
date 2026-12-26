@@ -30,6 +30,20 @@ public final class FtbEssentials {
         }
     }
 
+    /** Copies the homes this player saved with its /home, which is switched off, into ours. Its own file stays as it is. */
+    public static void bringHomes(ServerPlayer p) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("ftbessentials")) return;
+        try {
+            var data = (java.util.Optional<?>) Class.forName("dev.ftb.mods.ftbessentials.util.FTBEPlayerData")
+                    .getMethod("getOrCreate", net.minecraft.world.entity.player.Player.class).invoke(null, p);
+            if (data.isEmpty()) return;
+            Object homes = data.get().getClass().getMethod("homeManager").invoke(data.get());
+            com.arcaneguilds.gem.Homes.bring(p, (net.minecraft.nbt.CompoundTag) homes.getClass().getMethod("writeNBT").invoke(homes));
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("FTB Essentials has changed: {}'s homes could not be copied", p.getGameProfile().getName(), e);
+        }
+    }
+
     /** Whom the accepted request {@code id} takes someone to: the one who accepts a /tpa, the one who sent a /tpahere. */
     public static String destination(Map<UUID, ?> requests, ServerPlayer accepting, String id) {
         try {

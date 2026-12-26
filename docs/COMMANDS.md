@@ -405,7 +405,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/counterpart help` | Agrees to help your Edolas double, once you have found them. |
 | `/counterpart fight` | Challenges your Edolas double instead. |
 
-**Teleport rules.** `/spawn`, `/warp`, `/drive`, `/town`, `/port` and, on NeoForge, FTB Essentials' own `/warp`, `/tpa`, `/back`, `/rtp` and `/spawn` share these. So does our `/home`, with a 3-second warm-up. FTB Essentials' `/home`, `/sethome`, `/delhome` and `/listhomes` are switched off, because ours have the same names; homes set with them stay in its files but can't be reached.
+**Teleport rules.** `/spawn`, `/warp`, `/drive`, `/town`, `/port` and, on NeoForge, FTB Essentials' own `/warp`, `/tpa`, `/back`, `/rtp` and `/spawn` share these. So does our `/home`, with a 3-second warm-up. FTB Essentials' `/home`, `/sethome`, `/delhome` and `/listhomes` are switched off, because ours have the same names. Homes players set with them are copied into ours once, when they next join: all in the Overworld, even past the most a player may have, with names changed to fit ours (\"My Base\" becomes `my_base`). Those in other worlds stay behind.
 - A 1-second warm-up (`/port` has none). Moving or being hurt stops it. The countdown says where you are going.
 - 5 seconds between teleports, whichever command you use.
 - No teleporting for 15 seconds after a fight with a player or hostile mob.

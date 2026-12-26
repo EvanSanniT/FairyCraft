@@ -70,6 +70,39 @@ public final class Homes {
         return 1;
     }
 
+    /**
+     * Copies the homes a player had in FTB Essentials, once: name to {@code dim}, {@code x}, {@code y}, {@code z} and
+     * perhaps {@code yRot}. All of them come, even past the most they may have; they can't set another until they are
+     * below it. Only those outside Earth Land stay behind, because ours can't be there.
+     */
+    public static void bring(ServerPlayer p, net.minecraft.nbt.CompoundTag theirs) {
+        var data = GemData.get(p.server);
+        if (theirs.isEmpty() || data.of(p.getUUID()).homesBrought) return;
+        var person = data.edit(p.getUUID());
+        person.homesBrought = true;
+        var came = new java.util.ArrayList<String>();
+        var left = new java.util.ArrayList<String>();
+        var level = p.server.overworld();
+        for (String name : new java.util.TreeSet<>(theirs.getAllKeys())) {
+            var t = theirs.getCompound(name);
+            String dim = t.getString("dim");
+            if (!dim.equals(Level.OVERWORLD.location().toString())) {
+                left.add(name);
+                continue;
+            }
+            // it kept only the block: stand on what is less than a block high there, such as a slab or a carpet
+            var at = new BlockPos(t.getInt("x"), t.getInt("y"), t.getInt("z"));
+            var shape = level.getBlockState(at).getCollisionShape(level, at);
+            double up = shape.isEmpty() ? 0 : shape.max(net.minecraft.core.Direction.Axis.Y);
+            String ours = GemRules.freeHomeName(name, person.homes.keySet());
+            person.homes.put(ours, new GemData.Home(dim, at.getX() + .5, at.getY() + (up < 1 ? up : 0), at.getZ() + .5, t.getFloat("yRot")));
+            came.add(ours);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("Copied {}'s homes from FTB Essentials: {}; left behind: {}", p.getGameProfile().getName(), came, left);
+        if (!came.isEmpty()) p.sendSystemMessage(Gems.text("home.brought", String.join(", ", came)).withColor(Gems.COLOUR));
+        if (!left.isEmpty()) no(p, "left", String.join(", ", left));
+    }
+
     static int delete(ServerPlayer p, String raw) {
         String name = GemRules.homeName(raw);
         if (GemData.get(p.server).edit(p.getUUID()).homes.remove(name) == null) return no(p, "none", raw);
