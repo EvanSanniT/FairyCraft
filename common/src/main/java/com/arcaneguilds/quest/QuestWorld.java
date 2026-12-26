@@ -92,8 +92,8 @@ public final class QuestWorld {
 
     // ---- saved state ----
 
-    /** A landmark that stands: its middle (y is its waterline) and its box. */
-    record Stand(BlockPos at, int[] box) {
+    /** A landmark that stands: its middle (y is its waterline), its box, and which drawing of it was built. */
+    record Stand(BlockPos at, int[] box, int revision) {
         boolean contains(BlockPos p) {
             return p.getX() >= box[0] && p.getX() <= box[3] && p.getY() >= box[1] && p.getY() <= box[4]
                     && p.getZ() >= box[2] && p.getZ() <= box[5];
@@ -119,6 +119,8 @@ public final class QuestWorld {
         BlockPos buildingAt = BlockPos.ZERO;
         /** The mainland's next row of chunks to raise. 0: not begun. */
         int mainland;
+        /** Which round of lights for dark places the city has had: {@link DarkPlaces#VERSION}. */
+        int lit;
         /** Whether Fiore is locked against players: 0 where this is the hub map, 1 always, 2 never. */
         int lock;
 
@@ -133,6 +135,7 @@ public final class QuestWorld {
                 var t = new CompoundTag();
                 t.putLong("at", st.at.asLong());
                 t.putIntArray("box", st.box);
+                t.putInt("revision", st.revision);
                 s.put(name, t);
             });
             tag.put("stands", s);
@@ -149,6 +152,7 @@ public final class QuestWorld {
             tag.putLong("building_at", buildingAt.asLong());
             tag.putInt("mainland", mainland);
             tag.putInt("lock", lock);
+            tag.putInt("lit", lit);
             return tag;
         }
 
@@ -157,7 +161,7 @@ public final class QuestWorld {
             var s = tag.getCompound("stands");
             for (String name : s.getAllKeys()) {
                 var t = s.getCompound(name);
-                if (t.getIntArray("box").length == 6) d.stands.put(name, new Stand(BlockPos.of(t.getLong("at")), t.getIntArray("box")));
+                if (t.getIntArray("box").length == 6) d.stands.put(name, new Stand(BlockPos.of(t.getLong("at")), t.getIntArray("box"), t.getInt("revision")));
             }
             var o = tag.getCompound("ours");
             for (String id : o.getAllKeys()) {
@@ -169,6 +173,7 @@ public final class QuestWorld {
             d.buildingAt = BlockPos.of(tag.getLong("building_at"));
             d.mainland = tag.getInt("mainland");
             d.lock = tag.getInt("lock");
+            d.lit = tag.getInt("lit");
             return d;
         }
     }
@@ -215,7 +220,7 @@ public final class QuestWorld {
     }
 
     /** The towns that stand on wild ground in the outer provinces, joined by the {@link Railway}. */
-    static final List<String> TOWNS = List.of("hosenka", "shirotsume", "onibus", "acalypha", "crocus");
+    static final List<String> TOWNS = List.of("hosenka", "shirotsume", "onibus", "acalypha", "crocus", "malba", "clover", "margaret", "freesia", "balsam", "oak");
 
     /** Whether this world's sea has been turned into the mainland ({@link Mainland}), or is being turned into it. */
     static boolean mainland(MinecraftServer server) {
@@ -374,6 +379,15 @@ public final class QuestWorld {
             shape = null;
         }
         if (shape != null && data.mainland <= shape.rows() + 1) QUEUE.add(new Raise(server.overworld(), shape));
+        var renewed = new java.util.HashSet<String>();
+        for (var e : data.stands.entrySet()) {                                      // built anew since: the old one goes, the new one takes its spot
+            var site = sites.get(e.getKey());
+            if (site == null || site.revision() <= e.getValue().revision || TOWNS.contains(site.name())) continue;
+            boolean dry = standsDry(ashore.get(site.name()), site, e.getValue());
+            QUEUE.add(new Undo(server.overworld(), site.name(), site.spots()));
+            QUEUE.add(new Build(server.overworld(), dry ? ashore.get(site.name()) : site, null, e.getValue().at, fiore != null, dry));
+            renewed.add(site.name());
+        }
         for (var site : sites.values()) {
             boolean half = data.building.equals(site.name());
             if (TOWNS.contains(site.name())) {
@@ -401,9 +415,8 @@ public final class QuestWorld {
         // a landmark that stands but lost a person or a place gets it back
         for (var e : data.stands.entrySet()) {
             var site = sites.get(e.getKey());
-            var other = ashore.get(e.getKey());
-            if (other != null && e.getValue().box[3] - e.getValue().box[0] == other.size()[0] - 1 && e.getValue().box[5] - e.getValue().box[2] == other.size()[2] - 1) site = other;
-            if (site == null) continue;
+            if (site == null || renewed.contains(e.getKey())) continue;
+            if (standsDry(ashore.get(e.getKey()), site, e.getValue())) site = ashore.get(e.getKey());
             spotsOf(server.overworld(), site, e.getValue().at);
             bringOver(server.overworld(), site, e.getValue());
         }
@@ -423,6 +436,15 @@ public final class QuestWorld {
         }
         data.running = true;
         data.setDirty();
+        if (data.lit < DarkPlaces.VERSION) {                                        // landmarks built from now on have their own
+            if (fiore != null) light(server, new int[]{-CALM, server.overworld().getSeaLevel() - 40, -CALM, CALM, 250, CALM}, "the city");
+            data.stands.forEach((name, stand) -> light(server, stand.box, TITLES.getOrDefault(name, name)));
+            QUEUE.add(deadline -> {
+                data.lit = DarkPlaces.VERSION;
+                data.setDirty();
+                return true;
+            });
+        }
         QUEUE.add(deadline -> {
             data.running = false;
             data.setDirty();
@@ -434,6 +456,29 @@ public final class QuestWorld {
             return true;
         });
         return total;
+    }
+
+    private static void light(MinecraftServer server, int[] box, String what) {
+        QUEUE.add(new DarkPlaces(server.overworld(), box, what, false, n -> LOG.info("{} lights in dark places in {}", n, what)));
+    }
+
+    /** {@code /fc lights}: lights dark places somebody built round a staff member, or takes our lights away again. */
+    static @Nullable String lights(ServerPlayer p, int r, boolean clear) {
+        if (busy()) return "Already at work. /fc quest setup status shows how far it is.";
+        var at = p.blockPosition();
+        var level = p.serverLevel();
+        QUEUE.add(new DarkPlaces(level, new int[]{at.getX() - r, Math.max(level.getMinBuildHeight(), at.getY() - r), at.getZ() - r, at.getX() + r, Math.min(level.getMaxBuildHeight() - 1, at.getY() + r), at.getZ() + r},
+                "the places round you", clear, n -> p.sendSystemMessage(Component.literal(clear ? "Took away " + n + " invisible lights." : n == 0 ? "Nothing built here is too dark." : "Set " + n + " invisible lights. /fc lights clear " + r + " takes them away."))));
+        return null;
+    }
+
+    /** Whether what stands is the landmark as it is on dry land. */
+    private static boolean standsDry(@Nullable Site dry, @Nullable Site wet, Stand stand) {
+        return dry != null && wet != null && off(dry, stand) <= off(wet, stand);              // a new drawing may be a little wider
+    }
+
+    private static int off(Site site, Stand stand) {
+        return Math.abs(stand.box[3] - stand.box[0] + 1 - site.size()[0]) + Math.abs(stand.box[5] - stand.box[2] + 1 - site.size()[2]);
     }
 
     private static void spotsOf(ServerLevel level, Site site, BlockPos at) {
@@ -842,6 +887,7 @@ public final class QuestWorld {
 
         @Override
         public boolean step(long deadline) {
+            if (phase == 0 && resume == null && Data.get(level.getServer()).stands.containsKey(site.name())) return true;      // the old one couldn't be taken away
             if (work != null && resume != null && blocks == null) {
                 blocks = Groundwork.reload(level, site.name());
                 if (blocks == null) throw new Stuck("The plan of " + site.title() + " is lost, so it stays half built. Take it back with /fc quest setup undo " + site.name());
@@ -949,7 +995,7 @@ public final class QuestWorld {
                         var data = Data.get(level.getServer());
                         int[] b = work == null ? site.box() : blocks.box();
                         var stand = new Stand(at, new int[]{at.getX() + b[0], at.getY() + b[1], at.getZ() + b[2],
-                                at.getX() + b[3], at.getY() + b[4], at.getZ() + b[5]});
+                                at.getX() + b[3], at.getY() + b[4], at.getZ() + b[5]}, site.revision());
                         data.stands.put(site.name(), stand);
                         if (QuestWorld.hub && site.name().equals(COUNCIL_HALL)) signpost(level, "Training", "Magic Council");
                         data.building = "";

@@ -45,7 +45,8 @@ final class AutoBench {
     static final boolean EDOLAS_ONLY = Boolean.getBoolean("fairycraft.benchEdolasOnly");
     private static final boolean VEHICLES_ONLY = "1".equals(System.getenv("FAIRYCRAFT_BENCH_VEHICLES"));
     private static final VehicleFrame[] ENGINEERING_FRAMES = {
-            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT
+            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT,
+            VehicleFrame.PARTY_AIRSHIP, VehicleFrame.SUBMARINE, VehicleFrame.DUNE_GLIDER
     };
     private static int engineeringStep = -1, engineeringWait;
     private static final String[][] SKY_TIMES = {{"day", "6000"}, {"afternoon", "8000"}, {"golden", "12100"}, {"sunset", "12800"}, {"dusk", "13300"}, {"night", "18000"}};
@@ -2880,11 +2881,11 @@ final class AutoBench {
             server(mc, "time set 5500");
             server(mc, "weather clear");
             if (engineeringStep > 0) server(mc, "kill @e[tag=bench_engineering_vehicle]");
-            String floor = frame == VehicleFrame.RIVER_BOAT ? "water" : "polished_andesite";
+            String floor = frame == VehicleFrame.RIVER_BOAT || frame == VehicleFrame.SUBMARINE ? "water" : frame == VehicleFrame.DUNE_GLIDER ? "sand" : "polished_andesite";
             server(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:%s",
                     (int) Math.floor(at.x) - 4, (int) at.y - 1, (int) Math.floor(at.z) - 4,
                     (int) Math.floor(at.x) + 4, (int) at.y - 1, (int) Math.floor(at.z) + 4, floor));
-            if (frame != VehicleFrame.RIVER_BOAT)
+            if (frame != VehicleFrame.RIVER_BOAT && frame != VehicleFrame.SUBMARINE)
                 server(mc, String.format(Locale.ROOT, "setblock %d %d %d arcaneguilds:engineering_bench",
                         (int) Math.floor(at.x) - 3, (int) at.y, (int) Math.floor(at.z) - 2));
             int equipment = VehiclePart.SE_PLUG.bit;
@@ -2892,7 +2893,8 @@ final class AutoBench {
             server(mc, String.format(Locale.ROOT,
                     "summon arcaneguilds:%s %.3f %.3f %.3f {Tags:[\"bench_engineering_vehicle\"],equipment:%d,engine:{id:\"arcaneguilds:%s_engine\",count:1}}",
                     frame.id, at.x, at.y, at.z, equipment, frame.minTier.name().toLowerCase(Locale.ROOT)));
-            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6 : 3.2;
+            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6
+                    : frame == VehicleFrame.PARTY_AIRSHIP ? 6.5 : frame == VehicleFrame.SUBMARINE ? 3.8 : 3.2;
             Vec3 camera = at.add(back, 1.0, back);
             lockedYaw = 135;
             lockedPitch = (float) Math.toDegrees(Math.atan2(1.0 + mc.player.getEyeHeight() - .65, Math.hypot(back, back)));

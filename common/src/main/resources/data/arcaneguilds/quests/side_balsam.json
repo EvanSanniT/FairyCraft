@@ -1,0 +1,125 @@
+{
+  "title": "The Hill That Snores",
+  "kind": "side",
+  "order": 37,
+  "rating": 70,
+  "summary": "Every night the hill behind Balsam rumbles, and every morning the tea tastes of thunder.",
+  "quests": [
+    {
+      "id": "bad_tea",
+      "title": "Thunder in the Tea",
+      "giver": "balsam_tea_master",
+      "turn_in": "balsam_rice_farmer",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask the rice farmer where the water comes from.",
+      "start": "Taste that. Thunder. My tea has tasted of plum blossom for thirty years. Ask the farmer what happened to the water.",
+      "done": "The pools shake at night. All the frogs have moved to my kitchen. It comes from inside the hill.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "balsam_rice_farmer",
+          "text": "Ask the Rice Farmer about the water"
+        }
+      ],
+      "rewards": {
+        "jewel": 21000
+      }
+    },
+    {
+      "id": "frog_supper",
+      "title": "A Gift for the Hill",
+      "giver": "balsam_rice_farmer",
+      "turn_in": "balsam_tea_master",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring what the old custom asks for.",
+      "start": "Grandmother left the hill a supper once a year. Rice cakes, honey, a lantern. I may have... forgotten. For nine years.",
+      "done": "Set it by the stair. So. Now we wait, and we do not look round.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:bread",
+          "count": 9
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:honey_bottle",
+          "count": 3
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:lantern",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "jewel": 24000
+      },
+      "requires": [
+        "bad_tea"
+      ]
+    },
+    {
+      "id": "angry_little_ones",
+      "title": "The Hill's Children",
+      "giver": "balsam_tea_master",
+      "turn_in": "balsam_rice_farmer",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "They came for the supper, and they want seconds. Tire them out.",
+      "start": "Small ones first. They're made of the hill, so don't hold back.",
+      "done": "They're giggling. Were they playing? That broke my fence!",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:slime",
+          "name": "Pebble Imp",
+          "role": "minion",
+          "count": 9,
+          "tint": "8A9078"
+        }
+      ],
+      "rewards": {
+        "jewel": 27000
+      },
+      "requires": [
+        "frog_supper"
+      ]
+    },
+    {
+      "id": "sleeping_giant",
+      "title": "Good Morning, Hill",
+      "giver": "balsam_rice_farmer",
+      "turn_in": "balsam_tea_master",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Wrestle the hill's guardian until it is tired enough to sleep.",
+      "start": "It's getting up! It doesn't look angry. It looks BORED. Nobody has wrestled it for a hundred years!",
+      "done": "Plum blossom. Pour yourself a cup. You've earned the good one.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:iron_golem",
+          "name": "Guardian of the Hill",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.9,
+          "tint": "7C9870"
+        }
+      ],
+      "rewards": {
+        "jewel": 36000,
+        "cache": "epic",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "angry_little_ones"
+      ]
+    }
+  ]
+}

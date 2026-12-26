@@ -546,7 +546,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
-| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. It also builds the five outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. A landmark that got a better shape in an update is rebuilt in the same place. It also builds the eleven outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
 | `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
 | `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
 | `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
@@ -561,7 +561,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc town attack <town>` | Staff: a dark guild attacks a town: clover_valley, oshibana_station, galuna_village, sun_village or akane_resort. It begins when the first mage arrives. |
 | `/fc town festival <town>` | Staff: starts a festival in a town, quest_village included. |
 | `/fc town stop` | Staff: ends the festival or the attack that is on. |
-| `/fc wild build <kind>` | Staff: builds a find of the wild where you stand: tower, shrine, hall, court or dungeon. There is no undo. |
+| `/fc wild build <kind>` | Staff: builds a find of the wild where you stand: tower, shrine, hall, court or dungeon, or a place by the road: way_farm, way_inn, way_caravan, way_shrine or way_wreck. There is no undo. |
+| `/fc lights <radius>` | Staff: puts invisible lights in dark places somebody built, up to that many blocks from you. Natural caves stay dark. |
+| `/fc lights clear <radius>` | Staff: takes those lights away again. |
 | `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
 | `/fc wild stop` | Staff: sends the lord of the wild away. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |

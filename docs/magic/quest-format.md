@@ -131,7 +131,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - **Mastery Trials (`Trials`):** `trial_ground` *(optional: if unset or more than 64 blocks away, trials run around the player with no teleport; staff place the Trial Master with `/fc quest npc trial_master`)*
 - **Side chapters (step 4.14):** `town_growth` (`magnolia_town_planner`), `guild_growth` (`guild_quartermaster`), and `lacrima_craft` (`lacrima_smith`) reuse `magnolia_guild_hall` and `kardia_cathedral`.
 - **Tartaros (`tartaros`):** `cube_shadow` *(spawn-only: `councillor_house`, `first_face_canyon`)*
-- **The outer towns (`side_acalypha`, `side_crocus`, `side_hosenka`, `side_shirotsume`, `side_onibus_play`):** `crocus_square`. Their people stand in the towns `/fc quest setup` builds ([quest-world.md](quest-world.md#the-outer-towns-and-the-fiore-railway)); made by `tools/data/side_towns.py`.
+- **The outer towns (`side_acalypha`, `side_crocus`, `side_hosenka`, `side_shirotsume`, `side_onibus_play`, `side_clover`, `side_freesia`, `side_malba`, `side_balsam`, `side_margaret`, `side_oak`):** `crocus_square`, `oak_castle`. Their people stand in the towns `/fc quest setup` builds ([quest-world.md](quest-world.md#the-outer-towns-and-the-fiore-railway)); made by `tools/data/side_towns.py`.
 - **The arena (Magnolia Magic Cup and Wizard Saint duels):** `cup_arena`, the middle of the arena floor, set with radius 24. Until it is set, no Cup opens and Saint duels can't start.
 
 ## Side arcs, hidden givers and landmarks (step 4.11)

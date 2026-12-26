@@ -1,0 +1,9 @@
+{
+  "title": "Beekeeper",
+  "look": "clover_beekeeper",
+  "colour": "F0B830",
+  "idle": [
+    "Move slowly. No, slower.",
+    "They only sting people who hurry."
+  ]
+}

@@ -62,7 +62,7 @@ public final class EngineeringBench extends Block {
     }
 
     static VehiclePart runningGear(VehicleFrame frame) {
-        return frame.medium == VehicleFrame.Medium.WATER ? VehiclePart.HULL : VehiclePart.WHEEL;
+        return frame.medium == VehicleFrame.Medium.LAND ? VehiclePart.WHEEL : VehiclePart.HULL;
     }
 
     /** Main-hand bench interaction. The blueprint stays in hand and inputs are checked before any are consumed. */

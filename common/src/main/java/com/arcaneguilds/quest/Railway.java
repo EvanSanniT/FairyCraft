@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,8 +25,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The Fiore Railway as it lies in the world: one round trip through the five outer towns and over the old viaduct of
- * Eisenwald and Oshibana. {@code /fc quest setup} lays it after the towns, a piece at a time ({@link Groundwork.Track}).
+ * The Fiore Railway as it lies in the world: one round trip through the five towns of the outer provinces, then on through
+ * the six of the ring beyond them, and over the old viaduct of Eisenwald and Oshibana. {@code /fc quest setup} lays it after the towns, a piece at a time ({@link Groundwork.Track}).
  * A piece whose ground is somebody's, or was explored before, is left out: there the train runs in the dark from one stone
  * gate to the next, so the line is always whole. {@link Trains} runs on what lies.
  */
@@ -38,10 +39,13 @@ public final class Railway {
     /** Blocks from each town's middle to its track, and whether that runs along x. */
     record Through(boolean alongX, int off) {}
 
-    static final Map<String, Through> THROUGH = Map.of("crocus", new Through(true, -68), "shirotsume", new Through(true, 47), "hosenka", new Through(false, 47),
-            "acalypha", new Through(false, -51), "onibus", new Through(true, 49));
+    static final Map<String, Through> THROUGH = Map.ofEntries(Map.entry("crocus", new Through(true, -68)), Map.entry("shirotsume", new Through(true, 47)),
+            Map.entry("hosenka", new Through(false, 47)), Map.entry("acalypha", new Through(false, -51)), Map.entry("onibus", new Through(true, 49)),
+            Map.entry("malba", new Through(false, 48)), Map.entry("clover", new Through(false, 48)), Map.entry("margaret", new Through(true, 48)),
+            Map.entry("freesia", new Through(true, 48)), Map.entry("balsam", new Through(false, -48)), Map.entry("oak", new Through(true, -48)));
     /** The towns in the order the train reaches them, then the stations on the old viaduct. */
-    static final List<String> ORDER = List.of("acalypha", "crocus", "hosenka", "shirotsume", "onibus"), VIADUCT = List.of("eisenwald", "oshibana");
+    static final List<String> ORDER = List.of("acalypha", "crocus", "hosenka", "shirotsume", "onibus", "malba", "clover", "margaret", "freesia", "balsam", "oak"),
+            VIADUCT = List.of("eisenwald", "oshibana");
 
     static int number(String piece) {
         try {
@@ -60,8 +64,17 @@ public final class Railway {
                 north = s[1] + THROUGH.get("shirotsume").off, back = o[1] + THROUGH.get("onibus").off, turn = (s[0] + o[0]) / 2.0;
         var out = new ArrayList<>(List.of(new Bend(east, a[1] - a[2], 0), new Bend(east, south, 110), new Bend(west, south, 110), new Bend(west, north, 110)));
         if (Math.abs(back - north) > 1) out.addAll(List.of(new Bend(turn - 160, north, 300), new Bend(turn + 160, back, 300)));
-        out.addAll(List.of(new Bend(o[0] + 200, back, 100), new Bend(o[0] + 200, back + 190, 0)));
+        // the ring: east from Onibus, down the desert side, along the south, under the sea, up the west and along the north
+        int[] ma = towns.get("malba"), cl = towns.get("clover"), mg = towns.get("margaret"), fr = towns.get("freesia"), ba = towns.get("balsam"), oa = towns.get("oak");
+        double far = ma[0] + THROUGH.get("malba").off, low = mg[1] + THROUGH.get("margaret").off, left = ba[0] + THROUGH.get("balsam").off, top = oa[1] + THROUGH.get("oak").off;
+        out.addAll(List.of(new Bend(far, back, 160), new Bend(far, cl[1] + 420, 300), new Bend(mg[0] + 560, low, 300), new Bend(fr[0] - 560, low, 220),
+                new Bend(left, ba[1] + 560, 220), new Bend(left, -1500, 300), new Bend(oa[0] - 900, top, 300), new Bend(oa[0] + oa[2] + 140, top, 0)));
         return out;
+    }
+
+    /** The stretch from Freesia to Balsam lies under the Southern Sea: no track there, the train goes through the dark. From and to, by where its trains stop. */
+    static int[] tunnel(int freesia, int balsam) {
+        return new int[]{freesia + 240, balsam - 240};
     }
 
     private static volatile @Nullable Set<Long> clear;
@@ -81,8 +94,29 @@ public final class Railway {
     }
 
     /** Where the towns stand on the hub's map, as in fiore_v15.json (checked by a test): land is made on threads that can't read it. */
-    static final Map<String, int[]> SPOTS = Map.of("shirotsume", new int[]{-160, -1792}, "onibus", new int[]{880, -1760}, "crocus", new int[]{-240, 2256},
-            "acalypha", new int[]{1360, 1536}, "hosenka", new int[]{-2160, -48});
+    static final Map<String, int[]> SPOTS = Map.ofEntries(Map.entry("shirotsume", new int[]{-160, -1792}), Map.entry("onibus", new int[]{880, -1760}),
+            Map.entry("crocus", new int[]{-240, 2256}), Map.entry("acalypha", new int[]{1360, 1536}), Map.entry("hosenka", new int[]{-2160, -48}),
+            Map.entry("malba", new int[]{3352, -640}), Map.entry("clover", new int[]{3352, 1040}), Map.entry("margaret", new int[]{1200, 3352}),
+            Map.entry("freesia", new int[]{-160, 3352}), Map.entry("balsam", new int[]{-3352, 640}), Map.entry("oak", new int[]{-900, -3352}));
+
+    private static volatile @Nullable Map<Long, java.util.List<double[]>> track;
+
+    /** How far the line will run from a spot, in blocks; 64 for anything further. For the roads, which may come close to it. */
+    static double off(double x, double z) {
+        var known = track;
+        if (known == null) {
+            known = new HashMap<>();
+            var towns = new LinkedHashMap<String, int[]>();
+            SPOTS.forEach((n, p) -> towns.put(n, new int[]{p[0], p[1], 58}));
+            for (var p : RailRoute.line(bends(towns))) known.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong((int) Math.floor(p[0] / 64), (int) Math.floor(p[1] / 64)), k -> new java.util.ArrayList<>()).add(p);
+            track = known;
+        }
+        double least = 64;
+        int cx = (int) Math.floor(x / 64), cz = (int) Math.floor(z / 64);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            for (var p : known.getOrDefault(net.minecraft.world.level.ChunkPos.asLong(cx + dx, cz + dz), List.of())) least = Math.min(least, Math.hypot(p[0] - x, p[1] - z));
+        return least;
+    }
 
     private static long cell(double x, double z) {
         return net.minecraft.world.level.ChunkPos.asLong(Mth.floor(x / 32), Mth.floor(z / 32));
@@ -99,8 +133,8 @@ public final class Railway {
 
         /** Every block of the outer line: x, z and the height of its bed, in hundredths. */
         int[] line = {};
-        /** Its pieces: from one index up to another. */
-        int[] pieces = {};
+        /** Its pieces: from one index up to another. {@code dark}: the stretch that never gets any. */
+        int[] pieces = {}, dark = {};
         /** The old viaduct, the same way as {@link #line}, and how far along its trains stop. */
         int[] viaduct = {}, stops = {};
         boolean open;
@@ -113,6 +147,7 @@ public final class Railway {
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             tag.putIntArray("line", line);
             tag.putIntArray("pieces", pieces);
+            tag.putIntArray("dark", dark);
             tag.putIntArray("viaduct", viaduct);
             tag.putIntArray("stops", stops);
             tag.putBoolean("open", open);
@@ -123,6 +158,7 @@ public final class Railway {
             var d = new Data();
             d.line = tag.getIntArray("line");
             d.pieces = tag.getIntArray("pieces");
+            d.dark = tag.getIntArray("dark");
             d.viaduct = tag.getIntArray("viaduct");
             d.stops = tag.getIntArray("stops");
             d.open = tag.getBoolean("open");
@@ -197,10 +233,13 @@ public final class Railway {
                 return true;
             }
             var towns = standing(server);
-            if (towns.size() < ORDER.size()) throw new QuestWorld.Stuck("Not every town of the outer provinces stands, so the railway isn't laid.");
+            if (towns.size() < 2) throw new QuestWorld.Stuck("The towns of the outer provinces don't stand, so the railway isn't laid.");
             if (line == null) {
                 QuestWorld.tell("The towns stand. Surveying the railway between them.");
-                line = RailRoute.line(bends(towns));
+                var all = new LinkedHashMap<String, int[]>();
+                SPOTS.forEach((n, p) -> all.put(n, new int[]{p[0], p[1], 58}));      // one that couldn't be built is passed by
+                all.putAll(towns);
+                line = RailRoute.line(bends(all));
                 ground = new double[line.size() / SAMPLE + 2];
             }
             for (; i < ground.length; i++) {
@@ -223,6 +262,8 @@ public final class Railway {
             var out = new ArrayList<double[]>();
             for (int k = 0; k < n; k++) out.add(new double[]{points[k][0], points[k][1], y[k]});
             data.line = Data.pack(out);
+            data.dark = tunnel(stop(points, "freesia", SPOTS.get("freesia")), stop(points, "balsam", SPOTS.get("balsam")));
+            through.add(data.dark);
             data.pieces = pieces(n, through);
             data.setDirty();
             lay(level, data);
@@ -291,6 +332,7 @@ public final class Railway {
         Arrays.fill(lies, true);
         for (int k = 0; k * 2 < data.pieces.length; k++)
             if (!stands.containsKey(PIECE + k)) Arrays.fill(lies, data.pieces[k * 2], data.pieces[k * 2 + 1], false);
+        if (data.dark.length == 2) Arrays.fill(lies, data.dark[0], data.dark[1], false);
         var stops = new ArrayList<Integer>();
         standing(server).forEach((t, at) -> stops.add(stop(line, t, at)));
         var out = new ArrayList<int[]>();
@@ -398,7 +440,7 @@ public final class Railway {
     static void close(MinecraftServer server) {
         Trains.stop(server);
         var data = Data.get(server);
-        data.line = data.pieces = data.viaduct = data.stops = new int[0];
+        data.line = data.pieces = data.dark = data.viaduct = data.stops = new int[0];
         data.open = false;
         data.setDirty();
     }

@@ -107,6 +107,18 @@
         "weight": 8,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:giant_scorpion",
+        "weight": 44,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:mandragora",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "creature": [

@@ -1,0 +1,9 @@
+{
+  "title": "Hall Steward",
+  "look": "clover_hall_steward",
+  "colour": "78C860",
+  "idle": [
+    "The guild masters meet here every year. Every year we need new chairs.",
+    "Four leaves, four ponds, four hundred plates to wash."
+  ]
+}

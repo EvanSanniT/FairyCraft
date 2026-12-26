@@ -67,7 +67,7 @@ public class TownTests {
         var p = mage(h, at);
         h.runAfterDelay(200, () -> {
             var people = people(level, at);
-            h.assertTrue(people.size() >= 2 && people.size() <= 9, "people are out: " + people.size());
+            h.assertTrue(people.size() >= 4 && people.size() <= 26, "people are out: " + people.size());
             var who = people.getFirst();
             who.interact(p, InteractionHand.MAIN_HAND);
             h.assertTrue(!who.says().isEmpty(), "they answer");

@@ -17,7 +17,7 @@ The public launch comes after Phase 4 (Evan, Dec 18 2026). This page is the chec
 3. Real join test on the host: one Mac and one Windows player import the CurseForge ZIP, join, cast, enter each realm, rejoin. Check `latest.log` on both sides for errors.
 4. Upgrade test: open a copy of the current world with the new build; levels, Arsenal, loadouts and realm progress survive.
 5. Realm setup on the real world, in the order in COMMANDS.md (Spirit World, Tartaros with `/tartaros runs prepare` at a quiet time, then Edolas).
-6. Pre-generate: `/chunky radius 3000`, `/chunky start`, then `/worldborder set 6000` around spawn.
+6. Pre-generate: `/chunky radius 4500`, `/chunky start`, then `/worldborder set 9000` around spawn.
 7. Backups: run `server/backup.sh` hourly from cron plus before each restart. Restore one to a copy once to prove it works.
 8. Whitelist on (`white-list=true`) for the first week; add players from sign-ups.
 9. Staff: `/op` only for trusted staff.

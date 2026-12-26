@@ -20,8 +20,8 @@ def site(f):
 def hakobe():
     """Mt. Hakobe: a whole range under snow. The trail winds from the hut over the Vulcans' ridge, past the frozen fall and
     a rope bridge, to the great ice cave under the main peak."""
-    s = Site("hakobe", "Mt. Hakobe", (104, 100), 116, 3)
-    s.isle(82, 3, 5, .2, hills=[(0, -14, 62, 100, .5), (-46, -34, 34, 62, .6), (44, -30, 32, 54, .6), (36, 26, 24, 26, .5), (-20, -58, 24, 44, .6)], flats=[(-46, 38, -14, 62, 4)],
+    s = Site("hakobe", "Mt. Hakobe", (104, 100), 150, 3)
+    s.isle(82, 3, 5, .2, hills=[(0, -14, 64, 138, .5), (-46, -34, 36, 84, .6), (44, -30, 34, 72, .6), (36, 26, 24, 26, .5), (-20, -58, 24, 44, .6)], flats=[(-46, 38, -14, 62, 4)],
            top=("snow_block", "snow_block", "grass_block[snowy=true]", "snow_block"), under="snow_block", rock=("stone", "stone", "andesite", "tuff", "stone", "packed_ice"),
            beach=("snow_block", "gravel", "packed_ice"), steep=4, snow=16, stacks=9, reef=.6)
     ice = ("packed_ice", "packed_ice", "blue_ice", "packed_ice")

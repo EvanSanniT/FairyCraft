@@ -24,6 +24,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -53,7 +55,7 @@ public class VehicleTests {
             for (int y = 0; y < 4; y++) {
                 var at = h.absolutePos(new BlockPos(x, y, 8));
                 saved.put(at, level.getBlockState(at));
-                level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
             }
         var forced = new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
         var a = h.absolutePos(new BlockPos(-8, 0, -8));
@@ -265,6 +267,89 @@ public class VehicleTests {
         h.assertTrue(copy.fuel() == 12.25, "fuel survives a save (" + copy.fuel() + ")");
         h.assertTrue(copy.engineTier() == EngineTier.SKY && copy.overclocked(), "and so does the engine");
         sky.discard();
+        h.succeed();
+    }
+
+    /** Full speed after a second or two of driving on the spot. */
+    private static double pace(LacrimaVehicle v) {
+        var at = v.position();
+        for (int i = 0; i < 80; i++) {
+            v.simulate(1, 0, 0);
+            v.setPos(at.x, v.getY(), at.z);
+        }
+        return v.speed();
+    }
+
+    @GameTest(template = "empty", batch = "vehicle_glider", timeoutTicks = 20)
+    public static void theDuneGliderIsMadeForSandAndSnow(GameTestHelper h) {
+        var paces = new java.util.HashMap<Block, Double>();
+        for (var ground : new Block[]{Blocks.GRASS_BLOCK, Blocks.SAND,
+                Blocks.SNOW_BLOCK, Blocks.PACKED_ICE}) {
+            for (int x = 0; x < 5; x++) for (int z = 1; z < 8; z++) h.setBlock(new BlockPos(x, 1, z), ground);
+            var glider = spawn(h, VehicleFrame.DUNE_GLIDER, new Vec3(2.5, 2, 4));
+            glider.setEngine(engine(EngineTier.SPARK));
+            glider.setFuel(16);
+            paces.put(ground, pace(glider));
+            glider.discard();
+        }
+        for (int x = 0; x < 5; x++) for (int z = 1; z < 8; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+        double grass = paces.remove(Blocks.GRASS_BLOCK);
+        paces.forEach((ground, pace) -> h.assertTrue(pace > 2 * grass && grass > .2, ground + ": " + pace + " against " + grass + " on grass"));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "vehicle_submarine", timeoutTicks = 60)
+    public static void theSubmarineDivesAndItsRidersBreathe(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int x = -1; x < 6; x++) for (int y = 1; y < 10; y++) for (int z = 0; z < 9; z++)
+            level.setBlock(h.absolutePos(new BlockPos(x, y, z)), Blocks.WATER.defaultBlockState(), 2);
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var sub = spawn(h, VehicleFrame.SUBMARINE, new Vec3(2.5, 8, 4));
+        sub.setEngine(engine(EngineTier.FLAME));
+        sub.setFuel(24);
+        p.startRiding(sub, true);
+        var at = sub.position();
+        for (int i = 0; i < 30; i++) {
+            sub.baseTick();
+            sub.simulate(1, 0, 60);
+            sub.setPos(at.x, sub.getY(), at.z);
+        }
+        double deep = sub.getY();
+        h.assertTrue(deep < at.y - 3, "it dives where the driver looks: " + (at.y - deep));
+        for (int i = 0; i < 20; i++) sub.tick();
+        h.assertTrue(p.hasEffect(MobEffects.CONDUIT_POWER), "whoever is aboard can breathe");
+        p.stopRiding();
+        p.moveTo(at.x + 40, at.y, at.z);                                     // whoever swims right above would hold it down
+        for (int i = 0; i < 120; i++) {
+            sub.baseTick();
+            sub.simulate(0, 0, 0);
+            sub.setPos(at.x, sub.getY(), at.z);
+        }
+        h.assertTrue(sub.getY() > deep + 3, "an empty one comes up again: " + (sub.getY() - deep));
+        sub.discard();
+        p.discard();
+        for (int x = -1; x < 6; x++) for (int y = 1; y < 10; y++) for (int z = 0; z < 9; z++)
+            level.setBlock(h.absolutePos(new BlockPos(x, y, z)), Blocks.AIR.defaultBlockState(), 2);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "vehicle_party", timeoutTicks = 60)
+    public static void thePartyAirshipCarriesSixAndSetsThemDownSoftly(GameTestHelper h) {
+        var ship = spawn(h, VehicleFrame.PARTY_AIRSHIP, new Vec3(2.5, 6, 4));
+        ship.setEngine(engine(EngineTier.SKY));
+        ship.setFuel(48);
+        var party = new java.util.ArrayList<net.minecraft.server.level.ServerPlayer>();
+        for (int i = 0; i < 7; i++) party.add(MagicTrainingTests.survivalPlayer(h));
+        int aboard = 0;
+        for (var p : party) if (p.startRiding(ship)) aboard++;
+        h.assertTrue(aboard == 6, "six fit, a seventh doesn't: " + aboard);
+        double from = ship.getY();
+        for (int i = 0; i < 40; i++) ship.simulate(1, 0, -45);
+        h.assertTrue(ship.getY() > from + 3, "it climbs: " + (ship.getY() - from));
+        party.get(3).stopRiding();
+        h.assertTrue(party.get(3).hasEffect(MobEffects.SLOW_FALLING), "whoever steps off floats down");
+        ship.discard();
+        party.forEach(net.minecraft.world.entity.Entity::discard);
         h.succeed();
     }
 

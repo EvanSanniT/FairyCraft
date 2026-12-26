@@ -50,12 +50,12 @@ import java.util.List;
 /**
  * The beasts of Earth Land that roam the wilds. Each kind fights its own way: goblins mob you, Sand Beasts and Doscadons
  * charge, a Rollidillo rolls, a golem slams the ground, Wyverns swoop, harpies throw wind, and
- * sea serpents bite and turn away. Every heavy blow is shown
+ * sea serpents bite and turn away. Dire wolves hunt in packs, a scorpion's sting poisons and a mandragora calls up roots. Every heavy blow is shown
  * beforehand and goes where you stood, so it can be sidestepped, and none of them harms the land.
  */
 public class WildBeast extends Monster {
-    /** How it fights: bites and blows only, leaping at its prey, a straight charge, a blow to the ground, from the air, or in the water. */
-    enum Style { MELEE, POUNCE, CHARGE, SLAM, SWOOP, GUST, SWIM }
+    /** How it fights: bites and blows only, leaping at its prey, a straight charge, a blow to the ground, from the air, in the water, or with roots that burst from the ground. */
+    enum Style { MELEE, POUNCE, CHARGE, SLAM, SWOOP, GUST, SWIM, ROOTS }
 
     public enum Kind {
         GOBLIN(.65f, 1.15f, .85f, 14, 3, .3, 0, 0, 6, false, Style.MELEE, "field", "horned"),
@@ -67,7 +67,15 @@ public class WildBeast extends Monster {
         GOLEM(1.6f, 2.8f, 2.4f, 80, 10, .2, 12, 1, 22, true, Style.SLAM, "stone", "lacrima", "ash", "frost"),
         HARPY(.7f, 1.7f, 1.5f, 22, 4, .25, 0, 0, 10, false, Style.GUST, "black", "green"),
         WYVERN(2.2f, 2, 1.7f, 70, 9, .25, 6, .5, 26, true, Style.SWOOP, "green", "blizzard", "dusk"),
-        SEA_SERPENT(1.6f, 1.2f, .7f, 50, 7, .3, 4, .4, 20, true, Style.SWIM, "sunlit", "storm");
+        SEA_SERPENT(1.6f, 1.2f, .7f, 50, 7, .3, 4, .4, 20, true, Style.SWIM, "sunlit", "storm"),
+        DIRE_WOLF(1, 1.3f, 1, 26, 5, .36, 0, .1, 11, false, Style.POUNCE, "frost", "ember", "shade"),
+        GIANT_SCORPION(1.5f, 1.2f, .7f, 45, 7, .3, 12, .4, 16, true, Style.MELEE, "sand", "red"),
+        HORNED_TOAD(1.4f, 1.4f, 1.1f, 36, 6, .26, 2, .4, 12, false, Style.POUNCE, "green", "violet"),
+        REEF_CRAB(1.7f, 1.2f, .8f, 55, 8, .23, 16, .8, 17, true, Style.SLAM, "coral", "storm"),
+        MANDRAGORA(.7f, 1.7f, 1.2f, 28, 5, .22, 4, .5, 13, false, Style.ROOTS, "rose", "ghost", "ember"),
+        IRON_BOAR(1.4f, 1.5f, 1, 50, 8, .29, 10, .6, 15, true, Style.CHARGE, "bristle", "frost"),
+        CRYSTAL_BEETLE(1.6f, 1.5f, .9f, 65, 8, .25, 16, .8, 19, true, Style.CHARGE, "amethyst", "azure"),
+        OGRE(1.8f, 3.2f, 2.7f, 130, 12, .23, 4, .9, 34, true, Style.SLAM, "moss", "clay");
 
         public final float width, height, eye;
         final double health, damage, speed, armor, steady;
@@ -146,6 +154,7 @@ public class WildBeast extends Monster {
             goalSelector.addGoal(0, new FloatGoal(this));
             if (kind.style == Style.CHARGE) goalSelector.addGoal(1, new Charge());
             if (kind.style == Style.SLAM) goalSelector.addGoal(1, new Slam());
+            if (kind.style == Style.ROOTS) goalSelector.addGoal(1, new Roots());
             if (kind.style == Style.POUNCE) goalSelector.addGoal(1, new LeapAtTargetGoal(this, .45f));
             goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
             goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .75));
@@ -174,7 +183,13 @@ public class WildBeast extends Monster {
             case WERETIGER -> cold ? 1 : glow || ash || biome.is(ArcaneGuilds.id("worth_woodsea")) ? 2 : 0;
             case GOLEM -> cold ? 3 : ash ? 2 : glow ? 1 : 0;
             case WYVERN -> cold ? 1 : dry ? 2 : 0;
-            case SEA_SERPENT -> biome.value().getBaseTemperature() < .6f ? 1 : 0;
+            case DIRE_WOLF -> cold ? 0 : ash ? 1 : 2;
+            case IRON_BOAR -> cold ? 1 : 0;
+            case MANDRAGORA -> ash || dry ? 2 : glow || biome.is(ArcaneGuilds.id("worth_woodsea")) ? 1 : 0;
+            case GIANT_SCORPION -> biome.is(ArcaneGuilds.id("clover_canyonlands")) || ash ? 1 : 0;
+            case HORNED_TOAD -> glow || biome.is(ArcaneGuilds.id("worth_woodsea")) ? 1 : 0;
+            case CRYSTAL_BEETLE -> cold ? 1 : r.nextInt(2);
+            case REEF_CRAB, SEA_SERPENT -> biome.value().getBaseTemperature() < .6f ? 1 : 0;
             case SAND_BEAST, ROLLIDILLO, DOSCADON -> (kind == Kind.SAND_BEAST ? biome.is(ArcaneGuilds.id("clover_canyonlands")) : dry) ? 1 : 0;
             default -> r.nextInt(kind.coats.length);
         };
@@ -208,7 +223,85 @@ public class WildBeast extends Monster {
         for (int i = WildSize.worth(this); i > 0; i--) super.dropFromLootTable(source, byPlayer);
     }
 
+    /** Some leave more than a bruise: a wolf's bite burns or chills, a scorpion's sting poisons. */
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity e) {
+        if (!super.doHurtTarget(e)) return false;
+        if (e instanceof LivingEntity who) {
+            if (coat().equals("ember") && kind == Kind.DIRE_WOLF) who.igniteForSeconds(2);
+            if (coat().equals("frost") && kind == Kind.DIRE_WOLF) who.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 0), this);
+            if (kind == Kind.GIANT_SCORPION) who.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 70, 0), this);
+        }
+        return true;
+    }
+
     // ---- the special blows ----
+
+    /** Digs its hands in; the ground stirs where its target stands, and roots burst out there. Whoever has stepped away is safe. */
+    private final class Roots extends Goal {
+        private static final int WIND_UP = 26, REST = 20;
+        private Vec3 at = Vec3.ZERO;
+        private int clock, next;
+
+        Roots() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            var t = getTarget();
+            return t != null && t.isAlive() && tickCount >= next && onGround() && t.onGround() && distanceTo(t) > 3 && distanceTo(t) < 16 && hasLineOfSight(t);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return clock < WIND_UP + REST;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            clock = 0;
+            getNavigation().stop();
+            mode(GATHER);
+            at = getTarget().position();
+            playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.2f, .6f);
+        }
+
+        @Override
+        public void stop() {
+            mode(CALM);
+            next = tickCount + 40 + getRandom().nextInt(40);
+        }
+
+        @Override
+        public void tick() {
+            clock++;
+            face(at.subtract(position()));
+            if (!(level() instanceof ServerLevel s)) return;
+            var root = new BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS.defaultBlockState());
+            if (clock < WIND_UP) {
+                if (clock % 3 == 0) for (int i = 0; i < 10; i++) {          // a ring where they will come up
+                    double a = Math.PI * i / 5 + clock;
+                    s.sendParticles(root, at.x + Math.cos(a) * 1.8, at.y + .1, at.z + Math.sin(a) * 1.8, 1, .05, 0, .05, 0);
+                }
+            } else if (clock == WIND_UP) {
+                mode(STRIKE);
+                for (int i = 0; i < 9; i++) {
+                    double a = Math.PI * 2 * i / 9, r = i % 3 * .8;
+                    for (double y = 0; y < 2.4; y += .3) s.sendParticles(root, at.x + Math.cos(a) * r, at.y + y, at.z + Math.sin(a) * r, 2, .08, .05, .08, .02);
+                }
+                s.playSound(null, BlockPos.containing(at), SoundEvents.MANGROVE_ROOTS_BREAK, getSoundSource(), 1.6f, .6f);
+                var hit = new ArrayList<LivingEntity>();
+                strike(new AABB(at, at).inflate(1.8, 0, 1.8).expandTowards(0, 1.5, 0), 1.2f, 0, hit);
+                for (var e : hit) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 50, 1), WildBeast.this);
+            } else if (clock == WIND_UP + 10) mode(CALM);
+        }
+    }
 
     /** Strikes everyone in a box who is not already in the list: players, and whoever it is after. */
     private void strike(AABB box, float times, double push, List<LivingEntity> done) {
@@ -576,6 +669,13 @@ public class WildBeast extends Monster {
             case DOSCADON -> n == 0 ? SoundEvents.RAVAGER_ROAR : n == 1 ? SoundEvents.RAVAGER_HURT : SoundEvents.RAVAGER_DEATH;
             case GOLEM -> n == 0 ? SoundEvents.STONE_BREAK : n == 1 ? SoundEvents.IRON_GOLEM_HURT : SoundEvents.IRON_GOLEM_DEATH;
             case SEA_SERPENT -> n == 0 ? SoundEvents.ELDER_GUARDIAN_AMBIENT : n == 1 ? SoundEvents.ELDER_GUARDIAN_HURT : SoundEvents.ELDER_GUARDIAN_DEATH;
+            case DIRE_WOLF -> n == 0 ? SoundEvents.WOLF_GROWL : n == 1 ? SoundEvents.WOLF_HURT : SoundEvents.WOLF_DEATH;
+            case GIANT_SCORPION, CRYSTAL_BEETLE -> n == 0 ? SoundEvents.SPIDER_AMBIENT : n == 1 ? SoundEvents.SPIDER_HURT : SoundEvents.SPIDER_DEATH;
+            case HORNED_TOAD -> n == 0 ? SoundEvents.FROG_AMBIENT : n == 1 ? SoundEvents.FROG_HURT : SoundEvents.FROG_DEATH;
+            case REEF_CRAB -> n == 0 ? SoundEvents.TURTLE_SHAMBLE : n == 1 ? SoundEvents.TURTLE_HURT : SoundEvents.TURTLE_DEATH;
+            case MANDRAGORA -> n == 0 ? SoundEvents.WITCH_AMBIENT : n == 1 ? SoundEvents.WITCH_HURT : SoundEvents.WITCH_DEATH;
+            case IRON_BOAR -> n == 0 ? SoundEvents.HOGLIN_AMBIENT : n == 1 ? SoundEvents.HOGLIN_HURT : SoundEvents.HOGLIN_DEATH;
+            case OGRE -> n == 0 ? SoundEvents.PIGLIN_BRUTE_AMBIENT : n == 1 ? SoundEvents.PIGLIN_BRUTE_HURT : SoundEvents.PIGLIN_BRUTE_DEATH;
             case HARPY, WYVERN -> n == 0 ? SoundEvents.PHANTOM_AMBIENT : n == 1 ? SoundEvents.PHANTOM_HURT : SoundEvents.PHANTOM_DEATH;
         };
     }
@@ -600,8 +700,9 @@ public class WildBeast extends Monster {
         float own = switch (kind) {
             case GOBLIN -> 1.5f;
             case WERETIGER -> 1.35f;
-            case ROLLIDILLO, WYVERN -> .6f;
-            case SAND_BEAST, DOSCADON, GOLEM, SEA_SERPENT -> .75f;
+            case ROLLIDILLO, WYVERN, HORNED_TOAD, OGRE, CRYSTAL_BEETLE -> .6f;
+            case MANDRAGORA -> 1.6f;
+            case SAND_BEAST, DOSCADON, GOLEM, SEA_SERPENT, DIRE_WOLF, GIANT_SCORPION, REEF_CRAB -> .75f;
             default -> 1;
         };
         return Mth.clamp(super.getVoicePitch() * own / Mth.sqrt(getScale()), .4f, 2);
