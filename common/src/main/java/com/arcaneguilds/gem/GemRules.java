@@ -43,6 +43,15 @@ public final class GemRules {
         return name.matches("[a-z0-9_-]{1,16}") ? name : "";
     }
 
+    /** A home's name made from one that another mod allowed, and that isn't taken yet: "My Base!" becomes "my_base". */
+    public static String freeHomeName(String raw, java.util.Set<String> taken) {
+        String base = raw.strip().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_-]+", "_").replaceAll("^_+|_+$", "");
+        if (base.isEmpty()) base = "home";
+        String name = base.substring(0, Math.min(16, base.length()));
+        for (int n = 2; taken.contains(name); n++) name = base.substring(0, Math.min(15 - String.valueOf(n).length(), base.length())) + "_" + n;
+        return name;
+    }
+
     /** One line safe to show everyone: no formatting codes or control characters. */
     public static String line(String raw) {
         var out = new StringBuilder();

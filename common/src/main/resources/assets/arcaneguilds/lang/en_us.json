@@ -1095,6 +1095,8 @@
   "gem.arcaneguilds.home.list": "Your homes (%s of %s):",
   "gem.arcaneguilds.home.wait": "Going to %s. Stand still for 3 seconds.",
   "gem.arcaneguilds.home.stopped": "You moved or were hurt, so you stay here.",
+  "gem.arcaneguilds.home.brought": "Your earlier homes are still here: %s. /home lists them.",
+  "gem.arcaneguilds.home.left": "These stayed behind, because homes can only be in Earth Land: %s.",
   "gem.arcaneguilds.home.here": "Welcome home: %s",
   "gem.arcaneguilds.lacrima.about.1": "See in the dark",
   "gem.arcaneguilds.lacrima.about.2": "Hunger drains 25% slower",

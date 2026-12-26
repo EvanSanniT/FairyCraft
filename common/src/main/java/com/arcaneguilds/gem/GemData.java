@@ -38,6 +38,8 @@ public final class GemData extends SavedData {
         final List<Entry> log = new ArrayList<>();
         int homesBought;
         final Map<String, Home> homes = new LinkedHashMap<>();
+        /** Whether the homes they had in FTB Essentials were copied here, so deleted ones don't come back. */
+        boolean homesBrought;
         boolean lacrima, lacrimaOff;
     }
 
@@ -79,6 +81,7 @@ public final class GemData extends SavedData {
             e.putLong("gems", p.gems);
             e.putBoolean("ever", p.ever);
             e.putInt("homes_bought", p.homesBought);
+            e.putBoolean("homes_brought", p.homesBrought);
             e.putBoolean("lacrima", p.lacrima);
             e.putBoolean("lacrima_off", p.lacrimaOff);
             var log = new ListTag();
@@ -135,6 +138,7 @@ public final class GemData extends SavedData {
             p.gems = e.getLong("gems");
             p.ever = e.getBoolean("ever");
             p.homesBought = e.getInt("homes_bought");
+            p.homesBrought = e.getBoolean("homes_brought");
             p.lacrima = e.getBoolean("lacrima");
             p.lacrimaOff = e.getBoolean("lacrima_off");
             for (Tag l : e.getList("log", Tag.TAG_COMPOUND)) {

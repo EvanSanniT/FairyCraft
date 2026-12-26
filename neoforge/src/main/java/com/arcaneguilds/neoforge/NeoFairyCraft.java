@@ -65,6 +65,12 @@ public final class NeoFairyCraft {
         if (com.arcaneguilds.land.Land.blocksGriefing(e.getEntity())) e.setCanGrief(false);
     }
 
+    /** After every other login, because FTB Essentials reads a player's homes in its own. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void homesFromFtb(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) com.arcaneguilds.neoforge.compat.FtbEssentials.bringHomes(p);
+    }
+
     @SubscribeEvent
     public static void track(PlayerEvent.StartTracking e) {
         if (e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer p)

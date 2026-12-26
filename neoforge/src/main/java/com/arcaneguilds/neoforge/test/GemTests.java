@@ -130,6 +130,57 @@ public class GemTests {
         });
     }
 
+    /** The homes a player had in FTB Essentials, as that mod writes them. */
+    static CompoundTag oldHomes(net.minecraft.core.BlockPos at) {
+        var all = new CompoundTag();
+        String[][] homes = {{"home", "minecraft:overworld"}, {"My Base", "minecraft:overworld"}, {"three", "minecraft:overworld"}, {"fort", "minecraft:the_nether"}};
+        for (String[] n : homes) {
+            var t = new CompoundTag();
+            t.putString("dim", n[1]);
+            t.putInt("x", at.getX());
+            t.putInt("y", at.getY());
+            t.putInt("z", at.getZ());
+            t.putFloat("yRot", 90);
+            all.put(n[0], t);
+        }
+        return all;
+    }
+
+    @GameTest(template = "empty", batch = "gem_3", timeoutTicks = 200)
+    public static void homesFromFtbEssentialsComeOnce(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.setOnGround(true);
+        com.arcaneguilds.world.edolas.EdolasSpawn.clearTimers(p);
+        type(p, "sethome", 0);
+        var at = h.absolutePos(new net.minecraft.core.BlockPos(5, 2, 5));
+        h.getLevel().setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        h.getLevel().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
+        Homes.bring(p, new CompoundTag());                          // nothing there yet doesn't use up the one time
+        Homes.bring(p, oldHomes(at));
+        h.assertTrue(java.util.Set.copyOf(names(p)).equals(java.util.Set.of("home", "my_base", "home_2", "three")),
+                "all but the one in the Nether, beside their own, was: " + names(p));
+        type(p, "sethome five", 0);
+        h.assertTrue(names(p).size() == 4, "no new one while they have more than they may");
+        type(p, "delhome three", 0);
+        Homes.bring(p, oldHomes(at));
+        h.assertTrue(names(p).size() == 3, "and a deleted one stays deleted, was: " + names(p));
+        type(p, "home my_base", 0);
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(p.position().distanceTo(new Vec3(at.getX() + .5, at.getY() + .5, at.getZ() + .5)) < .1, "on top of the slab, was " + p.position());
+            h.succeed();
+        });
+    }
+
+    /** The names of a player's homes, as they are saved. */
+    static java.util.List<String> names(ServerPlayer p) {
+        var saved = GemData.get(p.server).save(new CompoundTag(), p.registryAccess());
+        for (var t : saved.getList("people", 10)) {
+            var e = (CompoundTag) t;
+            if (e.getUUID("id").equals(p.getUUID())) return e.getList("homes", 10).stream().map(o -> ((CompoundTag) o).getString("name")).toList();
+        }
+        return java.util.List.of();
+    }
+
     @GameTest(template = "empty", batch = "gem_3", timeoutTicks = 100)
     public static void tenTriesToGoHomeKick(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);

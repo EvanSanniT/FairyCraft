@@ -49,6 +49,18 @@ class GemRulesTest {
     }
 
     @Test
+    void namesFromAnotherModBecomeOurs() {
+        var taken = new java.util.HashSet<String>();
+        for (String[] n : new String[][]{{"home", "home"}, {"My Base!", "my_base"}, {"my base", "my_base_2"}, {"§§", "home_2"},
+                {"a very long name for a home", "a_very_long_name"}, {"a very long name indeed", "a_very_long_na_2"}}) {
+            String name = GemRules.freeHomeName(n[0], taken);
+            assertEquals(n[1], name);
+            assertEquals(name, GemRules.homeName(name), "can be typed");
+            taken.add(name);
+        }
+    }
+
+    @Test
     void onlySafeStoreAddresses() {
         assertEquals("https://shop.example.com/a", StoreLink.clean(" https://shop.example.com/a "));
         for (String bad : new String[]{"", "http://shop.example.com", "javascript:alert(1)", "shop.example.com", "https://", "https://a b"}) assertEquals("", StoreLink.clean(bad), bad);

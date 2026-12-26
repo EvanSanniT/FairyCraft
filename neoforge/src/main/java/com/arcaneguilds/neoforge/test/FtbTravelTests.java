@@ -99,6 +99,25 @@ public class FtbTravelTests {
         h.succeed();
     }
 
+    /** Through its own file: it writes the homes, reads them back as the player joins, and we copy them. */
+    @GameTest(template = "empty", batch = "ftb-travel")
+    public static void itsHomesComeAlongAtLogin(GameTestHelper h) throws ReflectiveOperationException {
+        if (missing(h)) return;
+        var p = traveller(h);
+        h.assertTrue(GemTests.names(p).isEmpty(), "none yet");
+        var type = Class.forName("dev.ftb.mods.ftbessentials.util.FTBEPlayerData");
+        Object data = ((java.util.Optional<?>) type.getMethod("getOrCreate", net.minecraft.world.entity.player.Player.class).invoke(null, p)).orElseThrow();
+        Object homes = type.getMethod("homeManager").invoke(data);
+        var read = homes.getClass().getMethod("readNBT", net.minecraft.nbt.CompoundTag.class);
+        read.invoke(homes, GemTests.oldHomes(p.blockPosition()));
+        type.getMethod("markDirty").invoke(data);
+        type.getMethod("saveIfChanged").invoke(data);
+        read.invoke(homes, new net.minecraft.nbt.CompoundTag());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        h.assertTrue(java.util.Set.copyOf(GemTests.names(p)).equals(java.util.Set.of("home", "my_base", "three")), "copied, was: " + GemTests.names(p));
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 400)
     public static void tpaTakesTheOneWhoAsked(GameTestHelper h) throws ReflectiveOperationException {
         tpa(h, false);
