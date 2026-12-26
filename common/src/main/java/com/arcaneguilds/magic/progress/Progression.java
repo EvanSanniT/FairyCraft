@@ -314,7 +314,7 @@ public final class Progression {
             com.arcaneguilds.magic.cosmetic.Wardrobe.onRank(player, newRank);
             Casting.rankUpFx(player, newRank);
             var msg = Component.translatable(
-                    "message.arcaneguilds.rank_up", player.getGameProfile().getName(), newRank.title);
+                    "message.arcaneguilds.rank_up", player.getGameProfile().getName(), newRank.aTitle());
             lastRankBroadcast = msg;
             if (player.server != null) {
                 player.server.getPlayerList().broadcastSystemMessage(msg, false);

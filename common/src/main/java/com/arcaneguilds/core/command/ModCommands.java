@@ -876,6 +876,11 @@ public final class ModCommands {
       return 1;
    }
 
+   /** "1 member", "4 members". */
+   private static String people(GuildData.Guild g) {
+      return g.members.size() + (g.members.size() == 1 ? " member" : " members");
+   }
+
    private static int color(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
       ServerPlayer p = c.getSource().getPlayerOrException();
       GuildData data = GuildData.get(p.server);
@@ -926,7 +931,7 @@ public final class ModCommands {
          }
 
          c.getSource()
-            .sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.info", tag(g), g.members.size(), g.fame).append("\n").append(members), false);
+            .sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.info", tag(g), people(g), g.fame).append("\n").append(members), false);
          return 1;
       }
    }
@@ -943,7 +948,7 @@ public final class ModCommands {
                .sendSuccess(
                   () -> Component.literal(" • ")
                      .append(tag(g))
-                     .append(Component.translatable("message.arcaneguilds.guild.list_entry", g.members.size(), g.fame).withStyle(ChatFormatting.GRAY)),
+                     .append(Component.translatable("message.arcaneguilds.guild.list_entry", people(g), g.fame).withStyle(ChatFormatting.GRAY)),
                   false
                );
          }

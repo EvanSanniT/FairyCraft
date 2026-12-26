@@ -116,6 +116,8 @@ public final class ClientEvents {
     static final java.util.List<KeyMapping> ALL_KEYS =
             java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
 
+    /** Where our banners start at the top: under Jade's box, which names what you look at there. */
+    private static final int BANNER_Y = dev.architectury.platform.Platform.isModLoaded("jade") ? 48 : 14;
     private static final boolean MINIMAP = dev.architectury.platform.Platform.isModLoaded("xaerominimap");
 
     public static void tick(Minecraft mc) {
@@ -553,7 +555,7 @@ public final class ClientEvents {
         boolean tryRow = trial && schoolTrial();
         var role = tryRow ? com.arcaneguilds.magic.MagicKits.role(school.id) : null;
         boolean roleChip = role != null && role != com.arcaneguilds.magic.kit.MagicRole.NONE;
-        int tryRowW = !tryRow ? 0 : (roleChip ? f.width(role.label) + 13 : 0) + f.width("Starter moves only");
+        int tryRowW = !tryRow ? 0 : (roleChip ? f.width(role.label) + 13 : 0) + f.width("Starters only");
         String hints = actionHints.toString();
         String oneLine = hints.isEmpty() ? action : action + " · " + hints;
         int lvlW = 12 + f.width(rankBadge);
@@ -561,6 +563,9 @@ public final class ClientEvents {
         // short lines, and Jewel sits on the rank row instead of its own line outside practice.
         // A little wider than step 2.18's fifth of the screen (Evan, Dec 10), now that it holds less.
         int maxW = Math.max(110, Math.min(170, g.guiWidth() / 4));
+        // The damage line drops its last parts, not its last letters, when it is too long.
+        while (trial && f.width(jewelText) > maxW - 12 && jewelText.contains(" · "))
+            jewelText = jewelText.substring(0, jewelText.lastIndexOf(" · "));
         boolean jewelRow = !trial;
         String jewelShort = "";
         long powerReady = s.getLong("powerup_ready") - mc.level.getGameTime();
@@ -618,7 +623,7 @@ public final class ClientEvents {
                 g.drawString(f, role.label, rx + 4, y + 19, 0xff000000 | role.colour, false);
                 rx = right + 5;
             }
-            g.drawString(f, fit(f, "Starter moves only", x + w - 6 - rx), rx, y + 19, muted, false);
+            g.drawString(f, fit(f, "Starters only", x + w - 6 - rx), rx, y + 19, muted, false);
             g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
         } else {
             // Rank chip in the rank colour, then "Lv 63 · B II" in ink.
@@ -656,7 +661,7 @@ public final class ClientEvents {
             String banner = "RANK UP · " + popRank.title;
             int bw = f.width(banner) + 18;
             int bx = (g.guiWidth() - bw) / 2;
-            int by = 14;
+            int by = BANNER_Y;
             g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
             g.fill(bx, by, bx + 2, by + 16, popRank.color);
             g.fill(bx + bw - 2, by, bx + bw, by + 16, popRank.color);
@@ -669,7 +674,7 @@ public final class ClientEvents {
             int gold = 0xff000000 | ClientPayloads.NEW_BEST_GOLD;
             int bw = f.width(banner) + 18;
             int bx = (g.guiWidth() - bw) / 2;
-            int by = popUntil > mc.level.getGameTime() ? 34 : 14;
+            int by = popUntil > mc.level.getGameTime() ? BANNER_Y + 20 : BANNER_Y;
             g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
             g.fill(bx, by, bx + 2, by + 16, gold);
             g.fill(bx + bw - 2, by, bx + bw, by + 16, gold);

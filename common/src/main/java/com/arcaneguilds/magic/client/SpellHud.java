@@ -126,7 +126,7 @@ final class SpellHud {
         // neighbours that level up together sit at two heights.
         int tagY = y0 - (framed ? 33 : 19);
         for (int i = 0; i < n; i++)
-            if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY - i % 2 * 7, levelUntil[i] - now);
+            if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY - i % 2 * 10, levelUntil[i] - now);
         // Evan (Dec 13): Memory Copy's stored spell, named in its own colour over the bar.
         MoveDef held = mc.player == null ? null : LedgerEffects.memory(mc.player.getId());
         if (held != null) {

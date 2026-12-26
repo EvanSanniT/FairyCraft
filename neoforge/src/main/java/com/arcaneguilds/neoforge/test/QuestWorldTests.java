@@ -134,6 +134,11 @@ public class QuestWorldTests {
                 var now = new net.minecraft.world.level.ChunkPos(places.get(boy).pos());
                 level.setChunkForced(now.x, now.z, true);                    // people of a chunk come in a moment after it
                 h.assertTrue(level.getEntitiesOfClass(QuestNpc.class, new AABB(places.get(boy).pos()).inflate(3), n -> n.person().equals("worried_boy")).size() == 1, "one Worried Boy");
+                var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+                var at = gate.pos();
+                h.assertTrue(QuestWorld.blocksSpawn(zombie, level, at.getX(), at.getY(), at.getZ(), net.minecraft.world.entity.MobSpawnType.NATURAL), "no monster comes by itself at the village");
+                h.assertFalse(QuestWorld.blocksSpawn(zombie, level, at.getX(), at.getY(), at.getZ(), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG), "staff can still place one");
+                h.assertFalse(QuestWorld.blocksSpawn(zombie, level, at.getX() + 700, at.getY(), at.getZ(), net.minecraft.world.entity.MobSpawnType.NATURAL), "and the wilds keep theirs");
                 com.arcaneguilds.quest.QuestVillage.arrive(p);
                 h.assertTrue(p.blockPosition().closerThan(gate.pos(), 2), "/warp quests lands at its gate");
                 level.setChunkForced(now.x, now.z, false);
