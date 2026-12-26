@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The betting book for a future spectator duel event (see docs/duels/README.md). Pure: no game state.
+ * The betting book of a duel event ({@link DuelEvents}, docs/land/README.md). Pure: no game state.
  *
  * <p>Parimutuel: every stake goes into one pot. When the fight ends, the house keeps {@code houseCutPercent} of
  * the pot and the rest is split among those who backed the winner, in proportion to what they staked. Nobody can

@@ -30,6 +30,7 @@ public final class LandHooks {
             GuildClaims.commands(d);
             Parties.commands(d);
             Duels.commands(d);
+            DuelEvents.commands(d);
         });
 
         BlockEvent.BREAK.register((level, pos, state, p, xp) ->
@@ -55,6 +56,7 @@ public final class LandHooks {
         PlayerEvent.PLAYER_JOIN.register(Land::login);
         PlayerEvent.PLAYER_QUIT.register(p -> {
             Duels.quit(p);
+            DuelEvents.quit(p);
             Parties.quit(p);
             GuildClaims.quit(p);
             Land.quit(p);
@@ -62,11 +64,14 @@ public final class LandHooks {
         TickEvent.SERVER_POST.register(server -> {
             Land.tick(server);
             Duels.tick(server);
+            DuelEvents.tick(server);
         });
         LifecycleEvent.SERVER_STARTED.register(Duels::started);
+        LifecycleEvent.SERVER_STOPPING.register(DuelEvents::stopping);     // before the duel under it ends as a draw
         LifecycleEvent.SERVER_STOPPING.register(Duels::stopping);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             Duels.reset();
+            DuelEvents.reset();
             Parties.reset();
             GuildClaims.reset();
             Land.reset();
