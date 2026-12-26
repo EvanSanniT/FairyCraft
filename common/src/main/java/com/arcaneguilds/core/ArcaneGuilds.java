@@ -93,6 +93,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.SilverGarden::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.GateRitual::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.auction.AuctionHouse::quit);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.SlowBuild::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.quest.WildMobs::tick);

@@ -90,6 +90,14 @@ class RoyalCityRulesTest {
     }
 
     @Test
+    void ringsCoverEachStepOnce() {
+        assertEquals(1, RoyalCityRules.ring(0).size());
+        var seen = new java.util.HashSet<String>();
+        for (int r = 0; r <= 5; r++) for (int[] d : RoyalCityRules.ring(r)) assertTrue(seen.add(d[0] + "," + d[1]));
+        assertEquals(11 * 11, seen.size());
+    }
+
+    @Test
     void streetLevelIsTheMedian() {
         assertEquals(70, RoyalCityRules.streetLevel(new int[] {60, 70, 90}));
         assertEquals(66, RoyalCityRules.streetLevel(new int[] {66, 64, 66, 80, 65}));

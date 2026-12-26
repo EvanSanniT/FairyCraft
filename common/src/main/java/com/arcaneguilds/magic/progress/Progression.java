@@ -267,7 +267,7 @@ public final class Progression {
 
     /**
      * Step 2.17 (Evan's pick 1): a level-up names what it gave. A small banner ("Level 12 · +4 stat points") and one
-     * chat line with each stat that grew and what it does now, e.g. "Speed +2 (run speed +8.4 %)".
+     * chat line with each stat that grew and what it does now, e.g. "Speed +2, now run speed +8.4 %".
      */
     static void levelUpPopup(ServerPlayer player, MagicData d, int level, int gained,
                              java.util.Map<Stat, Integer> before) {
@@ -281,7 +281,7 @@ public final class Progression {
                 String now = Stats.describe(st, d.stat(st), d.prestige());
                 int colon = now.indexOf(": ");
                 line.append(" · ").append(st.title).append(" +").append(up);
-                if (colon >= 0) line.append(" (").append(now.substring(colon + 2)).append(")");
+                if (colon >= 0) line.append(", now ").append(now.substring(colon + 2));
             }
         }
         // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not

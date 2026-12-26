@@ -280,6 +280,9 @@ public final class QuestWorld {
 
     static void init() {
         TickEvent.SERVER_POST.register(QuestWorld::tick);
+        dev.architectury.event.events.common.EntityEvent.LIVING_CHECK_SPAWN.register((e, level, x, y, z, type, spawner) ->
+                blocksSpawn(e, level, x, y, z, type) ? dev.architectury.event.EventResult.interruptFalse()
+                        : dev.architectury.event.EventResult.pass());
         LifecycleEvent.SERVER_STARTED.register(s -> {
             // the hub map knows only one biome; looking for its lodestones in another world would make land there
             var source = s.overworld().getChunkSource().getGenerator().getBiomeSource();
@@ -1468,9 +1471,12 @@ public final class QuestWorld {
         return inFiore(level, pos, 0);
     }
 
+    /** Past this many blocks from the middle, east-west or north-south, nothing is Fiore any more. */
+    public static final int FIORE_EDGE = Provinces.OUTER + 50;
+
     /** With a margin of some blocks round it. */
     public static boolean inFiore(ServerLevel level, BlockPos pos, int margin) {
-        if (level.dimension() != Level.OVERWORLD || Math.abs(pos.getX()) > Provinces.OUTER + 50 || Math.abs(pos.getZ()) > Provinces.OUTER + 50) return false;
+        if (level.dimension() != Level.OVERWORLD || Math.abs(pos.getX()) > FIORE_EDGE || Math.abs(pos.getZ()) > FIORE_EDGE) return false;
         int lock = Data.get(level.getServer()).lock;
         if (lock == 2 || lock == 0 && !hub) return false;
         return Math.hypot(pos.getX(), pos.getZ()) < WildLands.WILDS + margin || Mainland.height(level.getServer(), pos.getX(), pos.getZ()) > 0
@@ -1487,11 +1493,28 @@ public final class QuestWorld {
     public static boolean calm(ServerLevel level, BlockPos pos) {
         if (!hub || level.dimension() != Level.OVERWORLD) return false;
         if (Math.hypot(pos.getX(), pos.getZ()) < CALM) return true;
+        return starter(level, pos);
+    }
+
+    /** At the Quest Village or the Training Grounds, or within 60 blocks of them: no monsters spawn there by themselves. */
+    public static boolean starter(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Level.OVERWORLD) return false;
+        var stands = Data.get(level.getServer()).stands;
         for (String site : List.of("quest_village", TrainingGrounds.GROUNDS)) {
-            var s = Data.get(level.getServer()).stands.get(site);
+            var s = stands.get(site);
             if (s != null && s.near(pos.getX(), pos.getZ(), pos.getX(), pos.getZ(), 60)) return true;
         }
         return false;
+    }
+
+    /** Whether a monster that comes by itself (not a quest's foe, an egg or a spawner) is kept out of a spot. */
+    public static boolean blocksSpawn(net.minecraft.world.entity.Entity e, LevelAccessor level, double x, double y, double z, MobSpawnType type) {
+        boolean byItself = switch (type) {
+            case NATURAL, CHUNK_GENERATION, PATROL, JOCKEY, REINFORCEMENT -> true;
+            default -> false;
+        };
+        return byItself && e instanceof net.minecraft.world.entity.monster.Enemy && level instanceof ServerLevel l
+                && starter(l, BlockPos.containing(x, y, z));
     }
 
     /** What the quest landmark or the wild quest biome at a spot is called, or null. */

@@ -213,6 +213,17 @@ public final class AuctionHouse {
                 + " ended without a buyer. Collect with /ah listings."));
     }
 
+    /**
+     * On leaving, after anything was listed, bought or taken back since the last save: the bags, the listings and the
+     * money are written together. The game saves whoever leaves at once but the listings only every few minutes, so a
+     * crash in between used to leave an item in both places, or in neither.
+     */
+    public static void quit(ServerPlayer p) {
+        if (!AuctionData.get(p.server).isDirty()) return;
+        p.server.getPlayerList().saveAll();
+        p.server.overworld().getDataStorage().save();
+    }
+
     static MutableComponent name(ItemStack s) {
         return Component.literal(s.getCount() + "x ").append(s.getHoverName());
     }
