@@ -32,7 +32,7 @@ public final class QuestBook {
 
     static final int LOCKED = 0xff9c8a6e, OFFERED = 0xffc9922a, DONE = 0xff4e8a3a;
     /** One map unit in the data is this many pixels before fitting the panel. */
-    static final int GRID = 28;
+    static final int GRID = 28, GRID_WIDE = 88;
 
     static void receive(CompoundTag t) {
         book = t.copy();
@@ -95,6 +95,7 @@ public final class QuestBook {
         g.enableScissor(x0 + 1, y0 + 1, x0 + listW + 6, y1 - 1);
         int cy = ly - listScroll * 12;
         CompoundTag shown = null;
+        List<Component> full = null;         // the whole name of a chapter whose name is cut in the list
         for (int i = 0; i < chapters.size(); i++) {
             var c = chapters.getCompound(i);
             String kind = c.getString("kind");
@@ -119,6 +120,8 @@ public final class QuestBook {
             String count = open && all > 0 ? done + "/" + all : "";
             g.drawString(font, MenuLayout.fit(label, listW - 8 - font.width(count), font::width), lx + 4, cy,
                     open ? ink : LOCKED, false);
+            if (font.width(label) > listW - 8 - font.width(count) && mx >= lx - 2 && mx < x0 + listW + 4 && my >= cy - 2 && my < cy + 10
+                    && my > y0 && my < y1) full = List.of(Component.literal(label));
             if (!count.isEmpty()) g.drawString(font, count, x0 + listW + 2 - font.width(count), cy, muted, false);
             if (open) {
                 String id = c.getString("id");
@@ -130,20 +133,20 @@ public final class QuestBook {
         g.disableScissor();
         // the map
         int mx0 = x0 + listW + 12, my0 = y0 + 6, mx1 = x1 - 6, my1 = y1 - 6;
-        if (shown == null) return null;
+        if (shown == null) return full;
         g.drawString(font, MenuLayout.fit(shown.getString("title") + " · power rating " + shown.getInt("rating"),
                 mx1 - mx0, font::width), mx0, my0, ink, false);
         String summary = com.arcaneguilds.core.KeyText.local(shown.getString("summary"));
         int top = my0 + 12;
         if (!summary.isBlank()) {
-            for (String l : MenuLayout.wrap(summary, mx1 - mx0, font::width).stream().limit(2).toList()) {
+            for (String l : MenuLayout.wrap(summary, mx1 - mx0, font::width).stream().limit(y1 - y0 > 130 ? 3 : 2).toList()) {
                 g.drawString(font, l, mx0, top, muted, false);
                 top += 10;
             }
         }
         top += 4;
         var nodes = shown.getList("nodes", Tag.TAG_COMPOUND);
-        if (nodes.isEmpty()) return null;
+        if (nodes.isEmpty()) return full;
         int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
         for (int i = 0; i < nodes.size(); i++) {
             var n = nodes.getCompound(i);
@@ -154,13 +157,15 @@ public final class QuestBook {
         }
         int spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
         int areaW = mx1 - mx0 - 24, areaH = my1 - top - 22;
-        double step = Math.min(GRID, Math.min(areaW / (double) spanX, areaH / (double) spanY));
-        int ox = mx0 + 12 + (int) ((areaW - step * (maxX - minX)) / 2), oy = top + 8;
+        // Wide steps, so the names under the marks can be read; the rows keep room for names on two lines.
+        int side = 34;
+        double step = Math.min(GRID_WIDE, (areaW + 24 - 2 * side) / (double) spanX), stepY = Math.min(GRID + 14, areaH / (double) spanY);
+        int ox = mx0 + (int) ((mx1 - mx0 - step * (maxX - minX)) / 2), oy = top + 8;
         Map<String, int[]> at = new HashMap<>();
         for (int i = 0; i < nodes.size(); i++) {
             var n = nodes.getCompound(i);
             at.put(n.getString("id"), new int[]{ox + (int) Math.round((n.getInt("x") - minX) * step),
-                    oy + (int) Math.round((n.getInt("y") - minY) * step)});
+                    oy + (int) Math.round((n.getInt("y") - minY) * stepY)});
         }
         // Papers that don't follow from one another are a list with their whole names, as long as they fit.
         int rows = Math.max(1, areaH / 15), columns = (nodes.size() + rows - 1) / rows, wide = (mx1 - mx0) / Math.max(1, columns);
@@ -194,22 +199,29 @@ public final class QuestBook {
             diamond(g, p[0], p[1], r, colour);
             if (n.getString("id").equals(track)) diamond(g, p[0], p[1], 2, 0xffffffff);
             // A label may only use the room up to the nearest node on the same row, so neighbours never overlap.
-            int room = 90;
+            int room = 2 * Math.min(p[0] - mx0, mx1 - p[0]);
+            room = Math.min(room, 90);
             for (int[] o : at.values())
                 if (o != p && Math.abs(o[1] - p[1]) < font.lineHeight + 4) room = Math.min(room, Math.abs(o[0] - p[0]) - 6);
             room = Math.max(room, 20);
-            String title = MenuLayout.fit(n.getString("title"), room, font::width);
-            if (list) title = MenuLayout.fit(n.getString("title"), wide - 24, font::width);
-            int tw = font.width(title);
             if (list) {
+                String title = MenuLayout.fit(n.getString("title"), wide - 24, font::width);
+                int tw = font.width(title);
                 g.drawString(font, title, p[0] + 12, p[1] - 4, state == 0 ? LOCKED : ink, false);
                 int left = p[0] - r - 2;
                 if (mx >= left && mx <= p[0] + 12 + tw && my >= p[1] - 7 && my <= p[1] + 7) tip = tooltip(n);
                 if (state == 1 || state == 2) go(clicks, book, n, state, left, p[1] - 7, tw + 14 + r, 14);
                 continue;
             }
-            if (state != 0 || n.getBoolean("boss"))
-                g.drawString(font, title, p[0] - tw / 2, p[1] + r + 3, state == 0 ? LOCKED : ink, false);
+            int tw = 0;
+            if (state != 0 || n.getBoolean("boss")) {
+                int nameY = p[1] + r + 3;
+                for (String part : label(n.getString("title"), room, font)) {
+                    tw = Math.max(tw, font.width(part));
+                    g.drawString(font, part, p[0] - font.width(part) / 2, nameY, state == 0 ? LOCKED : ink, false);
+                    nameY += 9;
+                }
+            }
             boolean hover = Math.abs(mx - p[0]) <= Math.max(r + 2, tw / 2) && my >= p[1] - r - 2 && my <= p[1] + r + 12;
             if (hover) tip = tooltip(n);
             if (state == 1 || state == 2) go(clicks, book, n, state, p[0] - Math.max(r + 2, tw / 2), p[1] - r - 2, Math.max(2 * r + 4, tw), 2 * r + 14);
@@ -233,10 +245,19 @@ public final class QuestBook {
             g.drawString(font, pin, px, py, over ? 0xffffe9b0 : 0xffc9922a, false);
             clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
         }
-        g.drawString(font, MenuLayout.fit("Your power rating: " + book.getInt("rating")
-                + " · click a gold quest to go for it", mx1 - mx0, font::width),
-                mx0, my1 - 8, muted, false);
-        return tip;
+        String rating = "Your power rating: " + book.getInt("rating"), foot = rating;
+        for (String key : new String[] {" · click a gold quest", " · click a gold quest to go for it"})
+            if (font.width(rating + key) <= mx1 - mx0) foot = rating + key;
+        g.drawString(font, foot, mx0, my1 - 8, muted, false);
+        return tip == null ? full : tip;
+    }
+
+    /** A quest's name on at most two lines of {@code room} pixels; only what still doesn't fit is cut. */
+    static List<String> label(String title, int room, net.minecraft.client.gui.Font font) {
+        var lines = MenuLayout.wrap(title, room, font::width);
+        if (lines.size() <= 2) return lines.stream().map(l -> MenuLayout.fit(l, room, font::width)).toList();
+        String rest = String.join(" ", lines.subList(1, lines.size()));
+        return List.of(MenuLayout.fit(lines.get(0), room, font::width), MenuLayout.fit(rest, room, font::width));
     }
 
     static String heading(String kind) {

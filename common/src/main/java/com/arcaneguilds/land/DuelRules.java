@@ -96,7 +96,7 @@ public final class DuelRules {
         String stake = wager > 0 ? " and wins " + LandRules.jewels(pot(wager)) : "";
         return switch (how) {
             case DEFEATED -> winner + " defeats " + loser + " in a duel" + stake + "!";
-            case FORFEIT -> loser + " forfeits the duel. " + winner + " wins" + stake + ".";
+            case FORFEIT -> loser + " forfeits the duel. " + winner + (wager > 0 ? stake.substring(4) : " wins") + ".";
             case DRAW -> "The duel between " + winner + " and " + loser + " is a draw"
                     + (wager > 0 ? "; both stakes are returned." : ".");
         };

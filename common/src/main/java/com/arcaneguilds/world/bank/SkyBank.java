@@ -121,7 +121,8 @@ public final class SkyBank {
 
     /** No hostile mob spawns anywhere on the bank's island. */
     public static boolean blocksSpawn(Entity entity, LevelAccessor level, double x, double y, double z) {
-        return entity instanceof Enemy && level instanceof Level l && inside(l, BlockPos.containing(x, y, z));
+        if (!(entity instanceof Enemy) || !(level instanceof Level l)) return false;
+        return inside(l, BlockPos.containing(x, y, z)) || job != null && job.level == l && job.covers(x, y, z);
     }
 
     // ---- getting there and back ----
@@ -240,6 +241,13 @@ public final class SkyBank {
                 for (int cz = (anchor.getZ() + lo[2]) >> 4; cz <= (anchor.getZ() + hi[2]) >> 4; cz++)
                     chunks.add(new ChunkPos(cx, cz));
             pieces = List.copyOf(BUILDS.layout(server).pieces().keySet());
+        }
+
+        /** Whether a spot is in the bank's area, before it stands. */
+        boolean covers(double x, double y, double z) {
+            var server = level.getServer();
+            return SkyBankRules.inBox((int) Math.floor(x) - anchor.getX(), (int) Math.floor(y) - anchor.getY(),
+                    (int) Math.floor(z) - anchor.getZ(), areaMin(server), areaMax(server));
         }
 
         /** One tick's work. True when finished. */

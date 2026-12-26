@@ -40,7 +40,9 @@
     "SpiritSkyMixin",
     "SpiritFogMixin",
     "ArmourLayerMixin",
-    "GearScreenMixin"
+    "GearScreenMixin",
+    "ActionBarMixin",
+    "ChatLinesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

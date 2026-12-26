@@ -216,7 +216,7 @@ public final class AuctionMenu extends ChestMenu {
         while (lines.size() > ItemLore.MAX_LINES - 7) lines.removeLast();
         lines.add(Component.empty());
         lines.add(plain("Price: " + LandRules.jewels(l.price()), ChatFormatting.GOLD));
-        if (l.count() > 1) lines.add(plain(String.format(java.util.Locale.ROOT, "%,.1f J each", (double) l.price() / l.count()),
+        if (l.count() > 1) lines.add(plain(AuctionRules.each(l.price(), l.count()),
                 ChatFormatting.GRAY));
         lines.add(plain("Seller: " + l.sellerName(), ChatFormatting.GRAY));
         boolean own = l.seller().equals(viewer.getUUID());

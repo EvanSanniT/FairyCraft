@@ -198,7 +198,7 @@ public final class WildMobs {
 
     /** Whether they roam at a spot: in the wilds and the outer provinces, never in the city or the country round it. */
     public static boolean wilds(ServerLevel level, BlockPos spot) {
-        return spot.distSqr(level.getSharedSpawnPos().atY(spot.getY())) >= TOWN * TOWN && (!QuestWorld.inFiore(level, spot, 24) || WildLands.province(level, spot, 24));
+        return !QuestWorld.starter(level, spot) && spot.distSqr(level.getSharedSpawnPos().atY(spot.getY())) >= TOWN * TOWN && (!QuestWorld.inFiore(level, spot, 24) || WildLands.province(level, spot, 24));
     }
 
     /** A group of whoever lives at a spot turns up there, if there is room for them. */

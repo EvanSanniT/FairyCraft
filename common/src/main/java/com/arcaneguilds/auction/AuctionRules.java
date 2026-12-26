@@ -130,6 +130,12 @@ public final class AuctionRules {
         return all.subList(from, Math.min(all.size(), from + PAGE));
     }
 
+    /** What one of a stack costs: "100 J each", or "33.3 J each" when it doesn't come out even. */
+    public static String each(long price, int count) {
+        return price % count == 0 ? String.format(java.util.Locale.ROOT, "%,d J each", price / count)
+                : String.format(java.util.Locale.ROOT, "%,.1f J each", (double) price / count);
+    }
+
     /** Time left on a listing, rounded down: "1d 23h", "5h 12m", "3m" or "under a minute". */
     public static String timeLeft(long millis) {
         long min = Math.max(0, millis) / 60_000;

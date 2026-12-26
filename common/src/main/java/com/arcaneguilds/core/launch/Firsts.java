@@ -37,6 +37,17 @@ public final class Firsts {
     /** True while a staff command changes a player: what staff hand out is no first. */
     public static boolean paused;
 
+    /** Runs what staff do to a player: nothing it changes counts as a first. */
+    public static void quietly(Runnable change) {
+        boolean was = paused;
+        paused = true;
+        try {
+            change.run();
+        } finally {
+            paused = was;
+        }
+    }
+
     public record Entry(String title, String who, String date) {}
 
     /** Claims a first for one player. Returns true if it was new. */
@@ -75,7 +86,25 @@ public final class Firsts {
         d.founders.add(guild);
         d.setDirty();
         String line = LaunchRules.foundingLine(guild, d.founders.size());
-        if (line != null) announce(server, line);
+        if (line != null && d.founders.size() > d.announced) {       // a place that came free again isn't news twice
+            d.announced = d.founders.size();
+            announce(server, line);
+        }
+    }
+
+    /** Called when a guild ends: its founding place is open to the next guild. */
+    public static void guildEnded(MinecraftServer server, String guild) {
+        Data d = Data.get(server);
+        if (d.founders.remove(guild)) d.setDirty();
+    }
+
+    /** Called when staff rename a guild: it keeps its founding place. */
+    public static void guildRenamed(MinecraftServer server, String from, String to) {
+        Data d = Data.get(server);
+        int at = d.founders.indexOf(from);
+        if (at < 0) return;
+        d.founders.set(at, to);
+        d.setDirty();
     }
 
     public static boolean isFounder(MinecraftServer server, String guild) {
@@ -124,6 +153,8 @@ public final class Firsts {
     public static final class Data extends SavedData {
         final Map<String, Entry> firsts = new LinkedHashMap<>();
         final List<String> founders = new ArrayList<>();
+        /** The highest founding place announced so far. */
+        int announced;
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
 
@@ -139,6 +170,7 @@ public final class Firsts {
                 d.firsts.put(key, new Entry(e.getString("title"), e.getString("who"), e.getString("date")));
             }
             for (Tag t : tag.getList("founders", Tag.TAG_STRING)) d.founders.add(t.getAsString());
+            d.announced = Math.max(tag.getInt("announced"), d.founders.size());
             return d;
         }
 
@@ -156,6 +188,7 @@ public final class Firsts {
             ListTag list = new ListTag();
             for (String g : founders) list.add(StringTag.valueOf(g));
             tag.put("founders", list);
+            tag.putInt("announced", announced);
             return tag;
         }
     }

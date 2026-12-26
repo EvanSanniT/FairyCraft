@@ -694,8 +694,8 @@ public final class Quests {
                 && !PlayerStore.INSTANCE.extra(m).getString(FOE_QUEST).isEmpty() && QuestFoes.mayFight(p, m)).isEmpty();
     }
 
-    /** "pool" rolls an older school scroll. Fixed-source moves are granted only at their assigned quest or chest. */
-    static void scroll(ServerPlayer p, String spec) {
+    /** False if there is no such spell, or no scroll left to roll. "pool" rolls an older school scroll. Fixed-source moves are granted only at their assigned quest or chest. */
+    static boolean scroll(ServerPlayer p, String spec) {
         String id = spec;
         if ("pool".equals(spec)) {
             var d = PlayerStore.INSTANCE.magic(p);
@@ -707,19 +707,19 @@ public final class Quests {
                     com.arcaneguilds.land.Jewels.pay(p, com.arcaneguilds.magic.HolderItems.SCROLL_WORTH, "Quest reward");
                     p.sendSystemMessage(Component.literal("Every spell on your items is open, so your Spell Scroll was paid out: +"
                             + com.arcaneguilds.land.Jewels.amount(com.arcaneguilds.magic.HolderItems.SCROLL_WORTH)).withStyle(ChatFormatting.GRAY));
-                    return;
+                    return true;
                 }
-                scroll(p, closed.getFirst().id());
-                return;
+                return scroll(p, closed.getFirst().id());
             }
             var legacy = PoolLadder.laddered(school).stream()
                     .filter(move -> !MagicKits.def(move).behavior().flag("step412", false)).toList();
-            if (legacy.isEmpty()) return;
+            if (legacy.isEmpty()) return false;
             id = legacy.get(p.getRandom().nextInt(legacy.size()));
         } else if (!spec.contains(":")) id = ArcaneGuilds.MODID + ":" + spec;
-        if (MagicKits.def(id) == null) return;
+        if (MagicKits.def(id) == null) return false;
         give(p, com.arcaneguilds.magic.item.SpellScrollItem.of(
                 com.arcaneguilds.core.registry.ModRegistry.SPELL_SCROLL.get(), id, 1));
+        return true;
     }
 
     public static void give(ServerPlayer p, ItemStack stack) {
@@ -1017,6 +1017,11 @@ public final class Quests {
         }
     }
 
+    /** "Your foes are outside" is said once, and again after a minute, not all the time a player is in town. */
+    private static final long TELL_OUTSIDE = 1200;
+    private static final Map<UUID, Long> toldOutside = new HashMap<>();
+    private static final Map<UUID, String> toldAbout = new HashMap<>();
+
     /** Raises {@code missing} foes for a defeat task unless enough of them are still about. */
     static void raise(ServerPlayer p, Quest q, Task t, int missing) {
         if (missing <= 0) return;
@@ -1049,8 +1054,11 @@ public final class Quests {
             at = place.pos();
         } else if (QuestWorld.calm(level, at) || com.arcaneguilds.land.Land.claimOwner(level, at) != null) {
             // a request taken off a guild's board, or in town: its foes wait until the player is out of there
-            if (level.getServer().getTickCount() % 100 < 20)
+            long now = level.getGameTime();
+            if (now >= toldOutside.getOrDefault(p.getUUID(), 0L) || !q.id().equals(toldAbout.put(p.getUUID(), q.id()))) {
+                toldOutside.put(p.getUUID(), now + TELL_OUTSIDE);
                 p.displayClientMessage(Component.literal(q.title() + ": your foes are outside. Head out to find them."), true);
+            }
             return;
         }
         for (int i = 0; i < missing; i++) {
