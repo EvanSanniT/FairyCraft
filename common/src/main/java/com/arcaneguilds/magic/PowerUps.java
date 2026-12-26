@@ -380,7 +380,7 @@ public final class PowerUps {
             stop(p, true);
             return;
         }
-        if (time % 10 == 0) ModNetwork.sync(p);
+        if (time % 10 == 0) ModNetwork.syncMana(p);
         if (time % WATCH_TICKS == 0) broadcast(p, held, "powerup_track");
     }
 
