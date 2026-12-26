@@ -430,6 +430,7 @@ public final class Festival {
         Progression.addXp(p, xp);
         Seasons.add(p, SeasonRules.STORY_MARKS);
         p.sendSystemMessage(Component.literal(why + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
+        com.arcaneguilds.crate.Crates.weeklyKey(p, "festival", com.arcaneguilds.crate.CrateKind.HARVEST);
         p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .7f, 1.3f);
     }
 

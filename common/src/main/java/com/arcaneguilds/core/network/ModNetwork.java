@@ -202,6 +202,7 @@ public final class ModNetwork {
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
                                         case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
+                                        case "crate" -> com.arcaneguilds.crate.Crates.act(p, m.school);
                                         case "guild_board" -> com.arcaneguilds.quest.GuildBoard.act(p, m.school);
                                         case "charge_start" -> {
                                             com.arcaneguilds.quest.Quests.onAction(p, "charge_mana");  // Part 10 tutorial

@@ -1,0 +1,14 @@
+{
+  "prizes": [
+    {"item": "jewel", "count": 150000, "chance": 24, "rarity": "common"},
+    {"item": "jewel", "count": 300000, "chance": 8, "rarity": "epic"},
+    {"item": "arcaneguilds:armour_cache_epic", "chance": 18, "rarity": "epic"},
+    {"item": "arcaneguilds:item_satchel_epic", "chance": 13, "rarity": "epic"},
+    {"item": "minecraft:netherite_ingot", "count": 2, "chance": 10, "rarity": "epic"},
+    {"item": "minecraft:diamond_block", "count": 3, "chance": 10, "rarity": "rare"},
+    {"item": "arcaneguilds:crate_key_cosmetic", "count": 2, "chance": 7, "rarity": "epic"},
+    {"item": "arcaneguilds:armour_cache_legendary", "chance": 5, "rarity": "legendary"},
+    {"item": "arcaneguilds:item_satchel_legendary", "chance": 3, "rarity": "legendary"},
+    {"item": "minecraft:enchanted_golden_apple", "chance": 2, "rarity": "legendary"}
+  ]
+}

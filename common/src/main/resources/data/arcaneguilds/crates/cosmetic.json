@@ -1,0 +1,20 @@
+{
+  "complete_jewel": 25000,
+  "prizes": [
+    {"look": "acc_sound_pod", "chance": 9, "rarity": "uncommon"},
+    {"look": "acc_gale_glasses", "chance": 9, "rarity": "uncommon"},
+    {"look": "acc_happy_bundle", "chance": 9, "rarity": "uncommon"},
+    {"look": "acc_rain_doll", "chance": 9, "rarity": "uncommon"},
+    {"look": "acc_loke_shades", "chance": 9, "rarity": "uncommon"},
+    {"look": "acc_gray_necklace", "chance": 9, "rarity": "uncommon"},
+    {"look": "acc_lucy_keys", "chance": 6, "rarity": "rare"},
+    {"look": "acc_mavis_wings", "chance": 6, "rarity": "rare"},
+    {"look": "acc_mato_head", "chance": 6, "rarity": "rare"},
+    {"look": "outfit_frosch_suit", "chance": 6, "rarity": "rare"},
+    {"look": "cape_mystogan_cloak", "chance": 6, "rarity": "rare"},
+    {"look": "cape_natsu_cloak", "chance": 4, "rarity": "epic"},
+    {"look": "cape_laxus_coat", "chance": 4, "rarity": "epic"},
+    {"look": "cape_gildarts_cloak", "chance": 4, "rarity": "epic"},
+    {"look": "outfit_zeref_robe", "chance": 4, "rarity": "epic"}
+  ]
+}

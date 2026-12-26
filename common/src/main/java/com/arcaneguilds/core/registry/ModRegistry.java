@@ -432,6 +432,9 @@ public final class ModRegistry {
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(TREASURE_MAP.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.KEYS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.FRAGMENTS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());
                                                                 com.arcaneguilds.world.edolas.terrain.EdolasTerrain.tabItems()
@@ -473,6 +476,7 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
         com.arcaneguilds.world.edolas.boss.BossRegistry.init();
         com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
+        com.arcaneguilds.crate.CrateRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

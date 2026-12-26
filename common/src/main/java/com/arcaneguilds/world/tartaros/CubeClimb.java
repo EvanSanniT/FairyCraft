@@ -123,6 +123,9 @@ public final class CubeClimb {
         if (ClimbRules.done(s.stage)) {
             s.phase = Phase.DONE;
             tell(level, r, "The Cube is conquered. /tartaros leave takes you home when you're ready.");
+            for (var p : level.players())                                         // those who fell on the last demon too
+                if (r.members.contains(p.getUUID()) && Tartaros.instanceOf(p) == r.instance && !p.isCreative() && !p.isSpectator())
+                    com.arcaneguilds.crate.Crates.weekly(p, "tartaros", com.arcaneguilds.crate.CrateKind.COSMETIC, 6);
             return;
         }
         ClimbRules.Stage next = ClimbRules.stage(s.stage);
