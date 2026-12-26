@@ -1,7 +1,7 @@
 # Handoff: crates, votes, pets, then gems
 
 - **This branch, `server/gems`,** is step 4 (gems) on top of `server/pets`. Brad asked for it on Dec 26 2026. Merge order: `server/crates`, `server/votes`, `server/pets`, `server/gems`. No pull requests until Brad says so.
-- **Gems, built:** everything in `common/.../gem/`: balance and history (`GemData`), `/shop` (`GemShopScreen`), the balance on screen (`ClientEvents.gems`), bought festivals, homes, guild welcome message and music, the Wayfarer's Lacrima. Art: `tools/art/gems/MakeGems.java`. Tests: `GemRulesTest`, `GemTests`, pictures with `FC_BENCH_GEMS=1`. Store guide: [docs/crates/STORE.md](docs/crates/STORE.md).
+- **Gems, built:** everything in `common/.../gem/`: balance and history (`GemData`), `/shop` (`GemShopScreen`), the balance on screen (`ClientEvents.gems`), bought festivals, homes, guild welcome message and music, the Wayfarer's Lacrima. Art: `tools/art/gems/MakeGems.java` (icons) and `MakeShop.java` (shop scenes, big gem). `GemHud` draws the balance plaque and the trim of the side box. Tests: `GemRulesTest`, `GemTests`, pictures with `FC_BENCH_GEMS=1`. Store guide: [docs/crates/STORE.md](docs/crates/STORE.md).
 - **Not done:** a real store or a real purchase; guild hall themes and the trophy room; picking the festival's town.
 
 ## Step 3, pets

@@ -36,7 +36,7 @@ final class GemBench {
             AutoBench.server(mc, "gems give " + me + " 2750 bench1");
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
-        }, 30, "balance"));
+        }, 14, "balance"));
         out.add(new Step(() -> mc.player.connection.sendCommand("shop"), 15, "shop"));
         // the first card of all: once to ask, twice to buy
         out.add(new Step(() -> press(mc, "cat"), 4, "sure"));
