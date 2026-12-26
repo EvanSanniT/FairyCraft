@@ -18,13 +18,18 @@ import net.minecraft.sounds.SoundSource;
 public final class RoyalCityAmbience {
     private RoyalCityAmbience() {}
 
+    /** The day time of the last tick: days run slower than the server, so a toll's moment can last two ticks. */
+    private static long lastDayTime = -1;
+
     public static void tick(MinecraftServer server) {
         if (RoyalCityData.get(server).state != RoyalCityData.State.BUILT) return;
         ServerLevel level = server.getLevel(Edolas.LEVEL);
         BlockPos centre = RoyalCity.spot(server, "plaza");
         if (level == null || centre == null) return;
         long tick = server.getTickCount();
-        boolean bell = RoyalCityRules.bellTolls(level.getDayTime());
+        long dayTime = level.getDayTime();
+        boolean bell = dayTime != lastDayTime && RoyalCityRules.bellTolls(dayTime);
+        lastDayTime = dayTime;
         if (!bell && tick % 5 != 0) return;
         boolean near = !level.getPlayers(p -> !p.isSpectator()
                 && p.blockPosition().distSqr(centre) < (double) RoyalCityRules.POST_WATCH * RoyalCityRules.POST_WATCH).isEmpty();
