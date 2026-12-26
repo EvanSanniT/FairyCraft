@@ -196,12 +196,12 @@ final class PetFx {
 
         Vec3 goal = owner.position();
         if (told.fight || pet.kind.floats()) {
-            double yaw = Math.toRadians(owner.yBodyRot), fx = -Math.sin(yaw), fz = Math.cos(yaw), back = told.fight ? 2.6 : .5, side = told.fight ? .6 : 1.05;
+            double yaw = Math.toRadians(owner.yBodyRot), fx = -Math.sin(yaw), fz = Math.cos(yaw), back = told.fight ? 2.6 : -.5, side = told.fight ? .6 : 1.5;
             goal = goal.add(-fx * back - fz * side, 0, -fz * back + fx * side);
         }
         double dx = goal.x - pet.at.x, dz = goal.z - pet.at.z, far = Math.hypot(dx, dz);
-        boolean exact = told.fight || pet.kind.floats();
-        double off = exact ? .45 : SET_OFF, stop = exact ? .12 : STOP;
+        // a floating pet stays where it is while its owner looks round, so they can look at it
+        double off = told.fight ? .45 : pet.kind.floats() ? 1.6 : SET_OFF, stop = told.fight || pet.kind.floats() ? .15 : STOP;
         pet.walking = far > (pet.walking ? stop : off);
         double speed = pet.walking ? Math.min(far - stop * .9, .07 + (far - stop) * .13) : 0, x = pet.at.x, z = pet.at.z;
         if (speed > 0) {
@@ -479,7 +479,7 @@ final class PetFx {
             pose.pushPose();
             pose.translate(at.x, at.y, at.z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-            pose.scale(.014f, -.014f, .014f);
+            pose.scale(.02f, -.02f, .02f);
             mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, alpha | pet.kind.colour, alpha | (Materials.INK & 0xFFFFFF), pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
             any = true;

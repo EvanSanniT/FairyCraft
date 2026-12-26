@@ -87,6 +87,17 @@ Right-click a crate to see its prizes and your exact chance of each. Opening one
 - `/crate` shows what you have and how to earn more. `/crate claim` collects prizes that didn't fit in your bags.
 - Sneak to skip the opening. The prize is already yours.
 
+## Pets
+
+Eight small companions that follow you. They only look nice: they don't fight, carry things or get hurt.
+
+- **Call one** on the My Look page (Pets) or with `/pet`. One can be out at a time.
+- **Name it** with Rename on that page or `/pet name <name>`.
+- **Its trick:** sneak twice quickly while looking at a pet, yours or somebody else's.
+- When you stand still it settles down with an animation of its own.
+- It hides from everyone during a duel and in PvP zones, and comes back three seconds after.
+- To see only your own pet, press **Others: shown** on the Pets page.
+
 ## What to do at each rank
 
 Spell hits, kills and quests give XP. Your attack and defense spells also come back faster with every level and Prestige; your Guidebook has the numbers.

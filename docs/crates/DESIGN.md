@@ -2,7 +2,7 @@
 
 Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Every number is a starting point.
 
-**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Step 2, votes, is on branch `server/votes`; how to switch it on: [VOTING.md](VOTING.md). Not built: pets, kits, the gem shop and patron ranks.
+**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Step 2, votes, is on branch `server/votes`; how to switch it on: [VOTING.md](VOTING.md). Step 3, pets, is on branch `server/pets`. Not built: kits, the gem shop and patron ranks.
 
 **See it:** open [preview.html](preview.html) in a browser (it needs the internet for its 3D library). It shows every crate, key and pet at block scale, with openings, idle animations, tricks and the PvP rule. The models in it are the reference for the real ones.
 

@@ -802,6 +802,17 @@
           ]
         },
         {
+          "title": "Pets",
+          "lines": [
+            "Pets follow you and only look nice: they can't fight, carry things or be hurt. Call one on the My Look page or with `/pet`.",
+            "Sneak twice quickly while looking at a pet to see its trick.",
+            "A pet hides during a duel and in PvP zones, and comes back a few seconds after."
+          ],
+          "commands": [
+            {"label": "My pets", "command": "/pet"}
+          ]
+        },
+        {
           "title": "Crates and keys",
           "lines": [
             "Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key, and a key fits only its owner.",

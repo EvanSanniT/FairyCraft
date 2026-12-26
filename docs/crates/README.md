@@ -43,6 +43,12 @@ Each crate reads `data/arcaneguilds/crates/<crate>.json`, and a datapack can rep
 - `or_jewel` is paid instead when the item's mod isn't installed.
 - The page a player sees shows the numbers the server rolls with.
 
+## Pets
+
+- **To try them:** `/pet give <player> all`, then `/pet` or the Pets part of the My Look page (K menu). Pets are not items, so they are not in the creative tab.
+- **A bad name:** `/pet names <player> clear` removes it, `block` also stops new ones, `allow` lifts that.
+- A pet is not an entity. The server only says whose pet is out; each player's game walks and draws it. So a pet can't be hit, block an arrow, set off a pressure plate or slow the server down, and two players may see it stand a little differently.
+
 ## Where things are
 
 | What | Where |
@@ -51,6 +57,8 @@ Each crate reads `data/arcaneguilds/crates/<crate>.json`, and a datapack can rep
 | Keys, opening, claim list, rewards | `crate/Crates` |
 | Saved data (`arcaneguilds_crates`): what waits, the log, weekly rewards | `crate/CrateData` |
 | Votes: counting, `/vote`, the site list | `crate/VoteRules`, `Votes`, `VoteSites` |
+| Pets: who has which, names, hiding | `pet/PetRules`, `PetData`, `Pets`, `PetCommands`; tests `PetRulesTest`, `PetTests` |
+| Pets: walking, animations, particles | `magic/client/PetFx`, `PetPose`; models `tools/art/crates/MakePets.java`; pictures `FC_BENCH_PETS=1` |
 | Drawing and the opening | `magic/client/CrateRenderer`, `CrateFx`, `PrizeArt` |
 | The prize page | `crate/client/CrateScreen` |
 | Models and icons | `java -Djava.awt.headless=true tools/art/crates/MakeCrates.java` |
