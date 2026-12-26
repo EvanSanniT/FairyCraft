@@ -51,7 +51,7 @@ public final class ItemKits {
     /** An item's own spells, in a steady order (its {@code item_order}, or else its slot, then id). */
     public static List<MoveDef> spells(KitCatalog catalog, ArsenalEntry item) {
         if (item == null) return List.of();
-        return catalog.moves().values().stream()
+        return catalog.movesOfForm(item.id()).stream()
                 .filter(m -> belongsTo(m, item.id()))
                 .filter(m -> item.weapon() == null || !m.id().equals(item.weapon().art()))
                 .filter(m -> item.weapon() == null || !m.id().equals(item.weapon().signature())
@@ -71,7 +71,8 @@ public final class ItemKits {
     /** The item {@code entryId} if this mage holds it on their shelf and it carries spells, else null. */
     public static ArsenalEntry item(KitCatalog catalog, MagicData d, String entryId) {
         if (entryId == null || entryId.isEmpty()) return null;
-        for (var e : items(catalog, d)) if (e.id().equals(entryId)) return e;
+        for (var e : ArsenalRules.shelf(catalog, d))
+            if (e.id().equals(entryId)) return e.weapon() != null || !spells(catalog, e).isEmpty() ? e : null;
         return null;
     }
 
@@ -96,15 +97,36 @@ public final class ItemKits {
         return order.get(Math.floorMod(Math.max(0, order.indexOf(current)) + by, order.size()));
     }
 
+    /**
+     * What every item's loadout is made from. Working this out again for each item is what froze the server
+     * (playtest 0.9.7), so anything that goes through the whole shelf takes it once.
+     *
+     * @param moves  the moves the mage knows
+     * @param draws  ids of the ones they can quick-draw
+     * @param normal their normal loadout
+     */
+    public record Known(List<MoveDef> moves, Set<String> draws, List<MoveDef> normal) {
+        public static Known of(KitCatalog catalog, MagicData d) {
+            var moves = LoadoutRules.known(catalog, d);
+            var draws = new HashSet<String>();
+            boolean linked = HolderItems.linked(catalog, d);
+            for (var item : cycle(catalog, d))
+                if (!item.isSoul()) for (MoveDef m : linked ? HolderItems.opened(catalog, d, item) : spells(catalog, item)) draws.add(m.id());
+            return new Known(moves, draws, LoadoutRules.active(catalog, d));
+        }
+    }
+
     /** What can go in an item's loadout: its own spells, the mage's normal spells, then other items' spells. */
     public static List<MoveDef> choices(KitCatalog catalog, MagicData d, ArsenalEntry item) {
+        return choices(Known.of(catalog, d), item);
+    }
+
+    public static List<MoveDef> choices(Known known, ArsenalEntry item) {
         var out = new ArrayList<MoveDef>();
         if (item == null) return out;
-        var known = LoadoutRules.known(catalog, d);
-        for (MoveDef m : known) if (belongsTo(m, item.id())) out.add(m);
-        for (MoveDef m : known)
-            if (!LoadoutRules.isFormOnly(m) && !LoadoutRules.slotless(m) && !out.contains(m)) out.add(m);
-        for (MoveDef m : known) if (!out.contains(m) && quickDraw(catalog, d, m)) out.add(m);
+        for (MoveDef m : known.moves) if (belongsTo(m, item.id())) out.add(m);
+        for (MoveDef m : known.moves) if (!LoadoutRules.isFormOnly(m) && !LoadoutRules.slotless(m)) out.add(m);
+        for (MoveDef m : known.moves) if (known.draws.contains(m.id()) && !belongsTo(m, item.id())) out.add(m);
         return out;
     }
 
@@ -113,12 +135,18 @@ public final class ItemKits {
      * normal loadout's moves, up to every slot the rank carries.
      */
     public static List<MoveDef> active(KitCatalog catalog, MagicData d, ArsenalEntry item) {
+        if (d == null || d.school == null || item == null) return new ArrayList<>();
+        var known = Known.of(catalog, d);
+        return active(catalog, d, item, known, choices(known, item));
+    }
+
+    /** The same from the item's {@link #choices}. */
+    public static List<MoveDef> active(KitCatalog catalog, MagicData d, ArsenalEntry item, Known known, List<MoveDef> choices) {
         var out = new ArrayList<MoveDef>();
         if (d == null || d.school == null || item == null) return out;
         int room = LoadoutRules.slots(d);
         boolean linked = HolderItems.linked(catalog, d);
         int draws = HolderItems.quickDrawRoom(catalog, item);
-        var choices = choices(catalog, d, item);
         var saved = d.loadout().formSlots(item.id());
         for (String id : saved) {
             if (out.size() >= room) break;
@@ -139,7 +167,7 @@ public final class ItemKits {
                 if (out.size() >= room) break;
                 if (belongsTo(m, item.id())) out.add(m);
             }
-            for (MoveDef m : LoadoutRules.active(catalog, d)) {
+            for (MoveDef m : known.normal) {
                 if (out.size() >= room) break;
                 if (choices.contains(m) && !out.contains(m)) out.add(m);
             }
