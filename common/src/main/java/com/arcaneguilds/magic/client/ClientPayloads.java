@@ -86,6 +86,11 @@ public final class ClientPayloads {
             CrateFx.receive(t);
             return;
         }
+        if (phase.equals("mana")) {
+            state.putFloat("mana", t.getFloat("mana"));
+            state.putFloat("max", t.getFloat("max"));
+            return;
+        }
         if (phase.equals("unison")) {
             UnisonFx.receive(t);
             return;

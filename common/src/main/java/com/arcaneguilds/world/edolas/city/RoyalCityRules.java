@@ -147,8 +147,21 @@ public final class RoyalCityRules {
 
     /** Samples per side when judging a site (a 7 x 7 grid over the whole build). */
     public static final int SAMPLES = 7;
-    /** The most the ground may rise and fall across a site and still count as flat. */
-    public static final int MAX_RELIEF = 10;
+    /**
+     * The most the ground may rise and fall across a site and still count as flat. The street runs at the middle height
+     * and the plinth reaches 12 below it. Edolas's mainland is rolling: 10 was never met anywhere, 20 is within about
+     * 1,000 blocks of the arrival point.
+     */
+    public static final int MAX_RELIEF = 20;
+
+    /** The steps (x, z) of ring {@code r} round the middle, always in the same order. */
+    public static List<int[]> ring(int r) {
+        var out = new ArrayList<int[]>();
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++)
+                if (Math.max(Math.abs(dx), Math.abs(dz)) == r) out.add(new int[] {dx, dz});
+        return out;
+    }
 
     /**
      * How good a site is, from a {@link #SAMPLES} x {@link #SAMPLES} grid of whether each point is Royal Plains and

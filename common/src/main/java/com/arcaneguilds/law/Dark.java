@@ -181,7 +181,12 @@ public final class Dark {
                                 .then(Commands.argument("dark", BoolArgumentType.bool()).executes(c -> {
                                     var server = c.getSource().getServer();
                                     var g = GuildData.get(server).byName(StringArgumentType.getString(c, "guild"));
-                                    if (g == null || g.dark == BoolArgumentType.getBool(c, "dark")) return 0;
+                                    if (g == null || g.dark == BoolArgumentType.getBool(c, "dark")) {
+                                        c.getSource().sendFailure(Component.literal(g == null
+                                                ? "There is no guild called " + StringArgumentType.getString(c, "guild") + "."
+                                                : g.name + " is already " + (g.dark ? "a dark guild." : "lawful.")));
+                                        return 0;
+                                    }
                                     if (g.dark) lawful(server, g);
                                     else dark(server, g);
                                     c.getSource().sendSuccess(() -> ModCommands.tag(g).append(g.dark ? " is a dark guild now." : " is lawful now."), true);
