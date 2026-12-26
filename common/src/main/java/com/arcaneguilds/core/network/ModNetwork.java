@@ -834,6 +834,7 @@ public final class ModNetwork {
         var first = Casting.slotDef(p, d, 1);
         // A legacy one-move school fires the same move from both keys: show it once.
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
+        t.putBoolean("hands_empty", Casting.handsEmpty(p, d));   // the bar's spells wait for their item
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
         // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
@@ -878,7 +879,7 @@ public final class ModNetwork {
         t.putFloat("form_drain", heldForm == null ? 0f
                 : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));
         for (int slot = 1; slot <= com.arcaneguilds.magic.MagicData.Loadout.MAX_SLOTS; slot++) {
-            var m = Casting.slotDef(p, d, slot);
+            var m = Casting.shownSlot(p, d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
             if (devMode) {

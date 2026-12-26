@@ -115,6 +115,8 @@ final class TravelFx {
                     "entity.allay.item_thrown@0.8*.2", 14, "entity.vex.death@1.2*.3")),
             Map.entry("run", new Voice("entity.breeze.wind_burst@1.7*.45+entity.player.attack.sweep@1.8*.4",
                     "entity.player.attack.sweep@2.0*.12", 7, "entity.breeze.inhale@1.8*.3")),
+            Map.entry("bolt", new Voice("block.respawn_anchor.charge@2.0*.3",
+                    "entity.firework_rocket.twinkle@1.8*.16", 7, "block.respawn_anchor.deplete@1.9*.35")),
             Map.entry("ice", new Voice("block.glass.place@1.4*.6+block.amethyst_cluster.place@1.3*.6",
                     "block.glass.step@1.5*.35+block.powder_snow.step@1.4*.2", 9, "block.glass.break@1.4*.35")),
             Map.entry("ride", new Voice("entity.breeze.wind_burst@1.2*.55+entity.breeze.inhale@1.3*.3",
@@ -362,11 +364,16 @@ final class TravelFx {
             }
             switch (l.kind) {
                 case "run" -> {
-                    afterimages(canvas, l, camera, moving);
+                    afterimages(canvas, l, camera, moving, Materials.HIGH_SPEED);
                     frame(owner, feet.subtract(camera), partial, s);
                     run(canvas, age, moving, low);
                     if (overWater(level, feet)) runSplash(canvas, age, moving, low);
                     turnCrackle(canvas, l, camera, now);
+                }
+                case "bolt" -> {
+                    afterimages(canvas, l, camera, moving, Materials.LIGHTNING);
+                    lightning(canvas, l, feet.subtract(camera), camera, now, moving, low, first);
+                    frame(owner, feet.subtract(camera), partial, s);
                 }
                 case "ice" -> {
                     ice(canvas, l, camera, now, age, moving, low);
@@ -400,6 +407,7 @@ final class TravelFx {
     private static int colour(String kind) {
         return switch (kind) {
             case "ice" -> Materials.ICE_GLASS.glow();
+            case "bolt" -> Materials.LIGHTNING.lit();
             case "ride" -> Materials.WIND.lit();
             case "surf" -> Materials.WATER.lit();
             case "giant" -> Materials.TITAN.lit();
@@ -464,9 +472,8 @@ final class TravelFx {
     }
 
     /** High Speed: Run, afterimages: fading green copies of the mage where they were a moment ago. */
-    private static void afterimages(FxCanvas c, Look l, Vec3 camera, double moving) {
+    private static void afterimages(FxCanvas c, Look l, Vec3 camera, double moving, Material m) {
         if (moving < .2 || l.trailCount < 4) return;
-        Material m = Materials.HIGH_SPEED;
         double s = scale;
         for (int k = 1; k <= 3; k++) {
             int back = k * 3;
@@ -1097,17 +1104,37 @@ final class TravelFx {
         if (age > 1 && age < life) {
             float cf = (float) (1 - age / life);
             long flicker = t.seed * 3 + (long) (age / 2);
-            int sparks = LedgerEffects.low() ? 2 : 4;
-            for (int k = 0; k < sparks; k++) {
-                double ang = MoveShapes.hash(flicker + k, 60) * Math.PI * 2;
-                double h = .2 + 1.5 * MoveShapes.hash(flicker + k, 61);
-                Vec3 start = fb.add(Math.cos(ang) * .38, h, Math.sin(ang) * .38);
-                Vec3 dir = new Vec3(Math.cos(ang + 1.6) * .45, (MoveShapes.hash(flicker + k, 62) - .5) * .7,
-                        Math.sin(ang + 1.6) * .45);
-                Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize();
-                zigzag(c, start, dir, side, 3, .1, flicker + k * 17, 0, 1, cf, m, .35);
-            }
+            crackle(c, fb, LedgerEffects.low() ? 2 : 4, flicker, cf, 1.5);
         }
+    }
+
+    /** Short sparks over a body standing at {@code feet}, up to {@code height} above its ankles. */
+    private static void crackle(FxCanvas c, Vec3 feet, int sparks, long flicker, float fade, double height) {
+        for (int k = 0; k < sparks; k++) {
+            double ang = MoveShapes.hash(flicker + k, 60) * Math.PI * 2;
+            double h = .2 + height * MoveShapes.hash(flicker + k, 61);
+            Vec3 start = feet.add(Math.cos(ang) * .38, h, Math.sin(ang) * .38);
+            Vec3 dir = new Vec3(Math.cos(ang + 1.6) * .45, (MoveShapes.hash(flicker + k, 62) - .5) * .7,
+                    Math.sin(ang + 1.6) * .45);
+            Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize();
+            zigzag(c, start, dir, side, 3, .1, flicker + k * 17, 0, 1, fade, Materials.LIGHTNING, .35);
+        }
+    }
+
+    /** Lightning Travel held: sparks over the body all the time, and jagged bolts back along the way the mage ran. */
+    private static void lightning(FxCanvas c, Look l, Vec3 feet, Vec3 camera, double now, double moving, boolean low,
+                                  boolean first) {
+        long flicker = l.since * 5 + (long) (now / 2);
+        // In your own first person the sparks stay round the legs, out of your eyes.
+        crackle(c, feet, low ? 2 : first ? 3 : 5, flicker, .9f, first ? .7 : 1.5);
+        if (moving < .2 || l.trailCount < TRAIL) return;
+        double[] q = l.trail[Math.floorMod(l.trailHead - TRAIL, TRAIL)];
+        Vec3 back = new Vec3(q[0], q[1], q[2]).subtract(camera).subtract(feet);
+        if (back.horizontalDistanceSqr() < .25) return;
+        Vec3 side = new Vec3(-back.z, 0, back.x).normalize();
+        for (int k = 0; k < (low ? 1 : 3); k++)
+            zigzag(c, feet.add(side.scale((k - 1) * .22)).add(0, .3 + .45 * k, 0), back, side, 7, .3, flicker + 31 * k, 0, 1,
+                    (float) (.8 * moving), Materials.LIGHTNING, .55);
     }
 
     private static void zigzag(FxCanvas c, Vec3 a, Vec3 d, Vec3 side, int n, double amp, long seed, double t0,

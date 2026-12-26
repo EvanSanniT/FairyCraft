@@ -465,11 +465,12 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                boolean needsItem = !holdsItem(mc.player, slots[i], s.getString("item"));
+                // Empty hands: the cast key draws this item first, so its spells show as ready.
+                boolean needsItem = !s.getBoolean("hands_empty") && !holdsItem(mc.player, slots[i], s.getString("item"));
                 boolean canForm = formOk && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
                 reasons[i] = HudMath.blockReason(cds[i], s.getFloat("mana"), costs[i], canForm, !needsItem);
                 usable[i] = s.getFloat("mana") >= costs[i] && canForm && !needsItem;
-                if (i == selected)
+                if (i == selected && !s.getBoolean("hands_empty"))
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");

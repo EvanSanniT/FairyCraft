@@ -393,15 +393,32 @@ public final class Casting {
 
     private static MoveDef copiedAttack(CasterState st, long time) {
         if (time >= st.memoryUntil || time >= st.enemyMoveUntil || st.enemyMove == null) return null;
-        MoveDef original = MagicKits.active().move(st.enemyMove);
-        if (original == null || original.damage() <= 0 || original.behavior().flag("form_only", false)) return null;
+        return copyOf(MagicKits.active().move(st.enemyMove));
+    }
+
+    static boolean copies(MoveDef move) {
+        return copyOf(move) != null;
+    }
+
+    /** Test helper: this Memory Make mage was just hit by {@code move} and fires their copy of it now. */
+    static void copyForTest(ServerPlayer p, MoveDef move) {
+        long time = now(p);
+        rememberEnemyMove(p, move, time);
+        casters.get(p.getUUID()).memoryUntil = time + 200;
+        castPoolForTest(p, MagicKits.active().move("arcaneguilds:memory_copy"));
+    }
+
+    /** The weaker copy Memory Copy throws back, or null for what can't be copied (forms, self-hurting spells...). */
+    private static MoveDef copyOf(MoveDef original) {
+        if (original == null || original.damage() <= 0 || original.behavior().flag("form_only", false)
+                && !ItemKits.isItemSpell(original)) return null;   // a gun's or key's spell can be copied, a beast form's can't
         BehaviorDef b = original.behavior();
         if (b.num("self_damage", 0) > 0 || b.integer("form_ticks", 0) > 0
                 || !b.text("required_form", "").isBlank()) return null;
         switch (b.type()) {
             case KnownBehaviors.STRIKE, KnownBehaviors.CONE, KnownBehaviors.BURST, KnownBehaviors.BIND,
                     KnownBehaviors.RAIN, KnownBehaviors.LANE, KnownBehaviors.PROJECTILE, KnownBehaviors.HITSCAN,
-                    KnownBehaviors.DELAYED_BURST, KnownBehaviors.SUMMON, KnownBehaviors.DASH -> { }
+                    KnownBehaviors.DELAYED_BURST, KnownBehaviors.SUMMON, KnownBehaviors.DASH, KnownBehaviors.BLINK -> { }
             default -> { return null; }
         }
         var tuning = new HashMap<>(b.params());
@@ -421,8 +438,15 @@ public final class Casting {
         LivingEntity target = copy.behavior().flag("require_target", false) ? lock(p, copy.range()) : null;
         Vec3 floor = copy.behavior().flag("require_ground", false) ? ground(p, copy.range()) : null;
         var pre = behavior.preCast(p, copy, copy.behavior(), target, floor, null, false);
-        if (!pre.allowed()) return false;
-        return behavior.execute(new Context(p, d, copy, new Tell(copy, time, 0, d.revision, pre.target(), pre.floor()), time));
+        if (!pre.allowed()) {
+            if (pre.hint() != null) hint(p, copy.title() + ": " + pre.hint());
+            return false;
+        }
+        // The copy goes the same way as the real spell, techniques included, or some of them would only look like it.
+        var ctx = new Context(p, d, copy, new Tell(copy, time, 0, d.revision, pre.target(), pre.floor()), time);
+        if (!Part8Combat.direct(ctx) && !behavior.execute(ctx)) return false;
+        Part8Combat.cast(ctx);
+        return true;
     }
 
     private static final Map<UUID, CasterState> casters = new HashMap<>();
@@ -1383,6 +1407,25 @@ public final class Casting {
         return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
     }
 
+    /**
+     * The spell the bar shows in {@code slot}. Evan (Dec 26, playtest 0.9.7: "the spell loadout symbols are gone"):
+     * empty hands cast nothing in Holder magic, but the bar stays filled with the item the cast key draws first.
+     */
+    public static MoveDef shownSlot(ServerPlayer p, MagicData d, int slot) {
+        MoveDef m = slotDef(p, d, slot);
+        if (m != null || !handsEmpty(p, d)) return m;
+        var catalog = MagicKits.active();
+        var item = ItemKits.item(catalog, d, ItemKits.next(catalog, d, ""));
+        var list = item == null ? List.<MoveDef>of() : ItemKits.active(catalog, d, item);
+        return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
+    }
+
+    /** True when this mage's spells all sit on items and none is in hand (nor a form or Star Dress in its place). */
+    public static boolean handsEmpty(ServerPlayer p, MagicData d) {
+        return d.hasChosen() && drawnItem(p).isEmpty() && HolderItems.linked(MagicKits.active(), d)
+                && slotDef(p, d, 1) == null;
+    }
+
     /** Step 2.14: the id of the Arsenal item this player has drawn, or "" for empty hands. */
     public static String drawnItem(ServerPlayer p) {
         return p == null ? "" : drawnItems.getOrDefault(p.getUUID(), "");
@@ -2139,6 +2182,23 @@ public final class Casting {
         }
     }
 
+    /** The last spell that hurt each creature: whose it was and which. */
+    private record SpellHurt(UUID owner, String move, long tick) {}
+    private static final Map<LivingEntity, SpellHurt> spellHurts = new java.util.WeakHashMap<>();
+
+    /**
+     * Evan (Dec 26, playtest 0.9.7: "tornado shot isn't doing damage"): Minecraft lets a creature that was just hurt
+     * ignore every weaker hit for half a second, so a spell cast right after a gunshot, a spirit's punch or a
+     * friend's spell did nothing at all. Each spell now counts by itself; only that same spell's own next hit still
+     * has to wait, so spells of many hits keep their strength.
+     */
+    private static void clearOtherHits(ServerPlayer p, MoveDef m, LivingEntity e, long time) {
+        if (e.invulnerableTime <= 10) return;
+        var last = spellHurts.get(e);
+        if (last == null || time - last.tick > 10 || !last.owner.equals(p.getUUID()) || !last.move.equals(m.id()))
+            e.invulnerableTime = 0;
+    }
+
     private static boolean resolveHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         // Step 4.6: Iced Shell replaces the hit; the caster's life seals the target (IcedShell).
         if (IcedShell.is(m)) return IcedShell.seal(p, m, e);
@@ -2168,6 +2228,7 @@ public final class Casting {
         float hpBefore = e.getHealth();
         boolean respectArmor = m.behavior().flag("armored_contact", false)
                 && !m.behavior().flag("armor_piercing", false);
+        if (finalDamage > 0) clearOtherHits(p, m, e, time);
         boolean accepted = finalDamage > 0 && e.hurt(respectArmor
                 ? new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAYER_CONTACT), p, p)
                 : p.damageSources().indirectMagic(p, p), finalDamage);
@@ -2183,6 +2244,7 @@ public final class Casting {
         }
         float reactionDamage = finalDamage;
         if (accepted) {
+            spellHurts.put(e, new SpellHurt(p.getUUID(), m.id(), time));
             Part8Combat.contact(p, e, m);
             String technique = m.behavior().text("technique", "");
             if (technique.equals("keg") || technique.equals("toll")) {
@@ -2339,7 +2401,7 @@ public final class Casting {
                 .min(Comparator.comparingDouble(e -> body(e).distanceToSqr(from))).orElse(null);
         if (next == null) return;
         Vec3 to = body(next);
-        if (!SlayerPassives.spell(p, next, "lightning", ""))
+        if (!SlayerPassives.spell(p, next, "lightning", "", m.school()))
             next.hurt(p.damageSources().indirectMagic(p, p), damage * .4f);
         PowerUps.actionFx(p, "powerup_chain", from, to);
     }
