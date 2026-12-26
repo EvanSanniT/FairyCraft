@@ -2,6 +2,7 @@ package com.arcaneguilds.magic;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.cosmetic.ExceedLooks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -164,7 +165,7 @@ public final class Exceeds {
         ExceedDef def = forSchool(d.schoolId());
         if (def == null) return false;
         if (!unlocked(p)) {
-            Casting.hintPublic(p, def.name() + " opens at Prestige II.");
+            Casting.hintPublic(p, ExceedLooks.name(p, def) + " opens at Prestige II.");
             return true;
         }
         if (active.containsKey(p.getUUID())) {
@@ -178,7 +179,7 @@ public final class Exceeds {
             return true;
         }
         if (d.mana() < SUMMON_COST || !d.drain(SUMMON_COST, time)) {
-            Casting.hintPublic(p, "Not enough Mana for " + def.name() + ".");
+            Casting.hintPublic(p, "Not enough Mana for " + ExceedLooks.name(p, def) + ".");
             return true;
         }
         busterDiveUntil.remove(p.getUUID());
@@ -422,7 +423,7 @@ public final class Exceeds {
             safeLandingUntil.put(p.getUUID(), time + SAFE_LANDING_TICKS);
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SAFE_LANDING_TICKS, 0, false, false, true));
         }
-        if (outOfMana) Casting.hintPublic(p, "Out of Mana: " + c.def.name() + " sets you down.");
+        if (outOfMana) Casting.hintPublic(p, "Out of Mana: " + ExceedLooks.name(p, c.def) + " sets you down.");
         ModNetwork.broadcastTravel(p, "");
         if (cooldown) ready.put(p.getUUID(), time + COOLDOWN_TICKS);
         ModNetwork.sync(p);

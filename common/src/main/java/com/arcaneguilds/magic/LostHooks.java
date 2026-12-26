@@ -41,6 +41,8 @@ public final class LostHooks {
         EntityAttributeRegistry.register(ModRegistry.TOWNSPERSON, com.arcaneguilds.quest.Townsperson::attributes);
         EntityAttributeRegistry.register(ModRegistry.QUEST_NPC, com.arcaneguilds.quest.QuestNpc::attributes);
         EntityAttributeRegistry.register(ModRegistry.STORY_MAGE, com.arcaneguilds.quest.StoryMage::attributes);
+        EntityAttributeRegistry.register(ModRegistry.RUNE_KNIGHT, com.arcaneguilds.quest.StoryMage::attributes);
+        EntityAttributeRegistry.register(ModRegistry.SCENE_MAGE, com.arcaneguilds.quest.StoryMage::attributes);
         EntityAttributeRegistry.register(ModRegistry.STORY_BEAST, com.arcaneguilds.quest.StoryBeast::attributes);
         EntityAttributeRegistry.register(ModRegistry.GATE_DEMON, com.arcaneguilds.world.tartaros.GateDemon::attributes);
         EntityAttributeRegistry.register(ModRegistry.SPIRIT_COMPANION, SpiritCompanion::attributes);  // step 4.8b

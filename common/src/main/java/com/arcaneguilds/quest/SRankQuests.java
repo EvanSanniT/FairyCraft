@@ -24,7 +24,7 @@ final class SRankQuests {
      */
     static final int[] LEVELS = {15, 40, 70, 95};
     /** One place on the board for every strength of every tier. */
-    static final int PLACES = 1 + (TIERS - 1) * LEVELS.length;
+    static final int PLACES = 1 + (TIERS - 1) * 4;
     private static final int[] JEWEL = {45_000, 46_000, 47_000, 48_000, 49_000, 50_000};
     /** How far over a mage's level the strength they are shown may be. */
     private static final int REACH = 15;
@@ -216,12 +216,13 @@ final class SRankQuests {
         q.addProperty("start", tale.tale);
         q.addProperty("done", tale.done);
         q.add("tasks", work.tasks);
-        q.add("rewards", rewards(tier, step(place)));
+        q.add("rewards", rewards(place));
         return q;
     }
 
     /** Better with every prestige. Item satchels and scrolls always hold something of the magic of whoever gets them. */
-    private static JsonObject rewards(int tier, int step) {
+    static JsonObject rewards(int place) {
+        int tier = tierOf(place), step = step(place);
         var rewards = new JsonObject();
         rewards.addProperty("jewel", JEWEL[tier] - 1_000 * (LEVELS.length - 1 - step));
         rewards.addProperty("item_satchel", tier < 2 ? "epic" : "legendary");

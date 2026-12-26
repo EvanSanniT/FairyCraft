@@ -98,11 +98,24 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger` | Opens the Ledger: choose your magic. |
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
-| `/guild create <name>` | Founds a guild. |
+| `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. |
+| `/create dark <name>` | Founds a dark guild. |
+| `/invite <player>` | Invites a player to your guild. |
+| `/join <name>` | Joins a guild that invited you. |
+| `/join` | Joins the Magic Council (clean record, level 20, no guild). |
+| `/leave` | Leaves your guild, or the Magic Council. |
+| `/war` | How your guild's war stands, and every other one. |
+| `/war declare <guild>` | Guild Master: challenges another guild. The war starts when its Guild Master accepts within 10 minutes. |
+| `/war accept`, `/war decline` | Guild Master: answers a challenge. |
+| `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
+| `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
+| `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
+| `/guild create <name>` | Same as `/create`. |
 | `/guild invite <player>` | Invites a player (leader). |
 | `/guild join <name>` | Joins a guild that invited you. |
 | `/guild leave` | Leaves your guild. |
 | `/guild kick <player>` | Removes a member (leader). |
+| `/guild master <player>` | Makes another member the Guild Master (leader). The title, the Coat, the Crown and the golden aura go with it. |
 | `/guild disband` | Disbands your guild (leader). |
 | `/guild color <color>` | Sets your guild's colour (leader). |
 | `/guild info` | Your guild's details. |
@@ -159,6 +172,22 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/bounty list` | The 10 most wanted players and their bounties. |
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
+| `/reputation` | Your reputation, bounty, stars and debt, your guild's rank, the top guilds and the most wanted. Also on the Character page of the mage menu and on every quest board. |
+| `/reputation <name>` | The same in one line for another mage or guild. |
+| `/reputation pay` | Pays your whole bounty to the Magic Council, in the city. |
+| `/council` | Officers: the Magic Council's missions for your rank, anywhere. |
+| `/council join`, `/council leave` | Same as `/join` and `/leave`: join (clean record, level 20, no guild) or leave the Magic Council. |
+| `/council list` | Who serves the Council, highest rank first. |
+| `/council staff trust <player> <amount>` | Staff: sets an officer's trust and so their rank (0, 15, 60, 160). -1 takes them out. |
+| `/guild dark` | Guild Master: makes the guild a dark guild, after asking once more (`/guild dark confirm`). |
+| `/guild market` | Dark guilds and outlaws: where the Black Market Broker trades. |
+| `/guild admin dark <guild> <dark>` | Staff: makes a guild dark (`true`) or lawful (`false`). |
+| `/reputation staff clear <player>` | Staff: takes the law's bounty, the debt and the record off a player. |
+| `/reputation staff add <player> <amount>` | Staff: changes a player's reputation. |
+| `/reputation staff guild <name> <amount>` | Staff: changes a guild's reputation, or its infamy while it is a dark guild. |
+| `/reputation staff bounty <player> <amount>` | Staff: sets the law's bounty on a player. |
+| `/reputation staff crime <player> <crime>` | Staff: records a crime, to try things out. |
+| `/reputation staff hunt <player>` | Staff: sends the Rune Knights now. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
 | `/drive` | The magic four-wheeler: a free ride from the Quest Village or any quest landmark to where your tracked quest leads, if that is more than 160 blocks away. A 3-second warm-up. Chat offers it when a step is far off. |
 | `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 3-second warm-up. |
@@ -255,6 +284,9 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/guild admin mark <guild> clear` | Removes the mark a guild's leader drew. The leader can draw a new one. |
 | `/guild admin mark <guild> block` | Removes it and stops the leader from saving a new one. |
 | `/guild admin mark <guild> allow` | Lets a blocked guild draw again. |
+| `/exceed name <player> clear` | Removes the names a Dragon Slayer gave their Exceeds. They can give new ones. |
+| `/exceed name <player> block` | Removes them and stops new ones. |
+| `/exceed name <player> allow` | Lets them name their Exceed again. |
 | `/guild admin range` | Shows where guild land may be claimed. |
 | `/guild admin range <min> <max>` | Guild land only between these distances from spawn (0 = no limit). |
 | `/guild admin buffer <chunks>` | Chunks kept clear between guild estates (default 1). |

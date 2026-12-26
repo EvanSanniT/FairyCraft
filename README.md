@@ -72,7 +72,7 @@ Holders receive their school’s bound equipment. With a full inventory, make sp
 
 ## Bellwake and guild jobs
 
-Create a guild with `/guild create <name>`, invite with `/guild invite <player>` and join with `/guild join <name>`. Use `/port` for the town and `/port home` to return. At the port lectern, one player accepts a job and up to three others join before fieldwork starts.
+Create a guild with `/create <name>`, invite with `/invite <player>` and join with `/join <name>`. Use `/port` for the town and `/port home` to return. At the port lectern, one player accepts a job and up to three others join before fieldwork starts.
 
 - Escort Mira from the south wharf to the market and ring its bell for **25,000 Jewel** each.
 - Read the Greywake House lectern and search the upstairs barrel for **32,000 Jewel** each.

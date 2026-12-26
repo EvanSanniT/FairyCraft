@@ -59,7 +59,7 @@ public final class QuestFoes {
     }
 
     /** The player behind an attack: themselves, or the owner of the pet or spirit that made it. */
-    private static ServerPlayer player(Entity attacker) {
+    public static ServerPlayer player(Entity attacker) {
         if (attacker instanceof ServerPlayer p) return p;
         if (attacker instanceof SpiritCompanion spirit && spirit.ownerId() != null
                 && spirit.level().getPlayerByUUID(spirit.ownerId()) instanceof ServerPlayer p) return p;

@@ -1474,6 +1474,25 @@ final class LookScenes {
     }
 
     static boolean exceedCarry;
+    /** 0: every Exceed as it came. Otherwise one of the sets of picks below (Evan, Dec 25). */
+    static int exceedSet;
+    private static final String[][] EXCEED_SETS = {
+            {"", "", "", "", "", "", ""},
+            {"tint_coat=8 pattern=stripes hat=straw neck=scarf", "tint_coat=2 pattern=mask hat=flowers wings=butterfly tint_wings=17",
+                    "tint_coat=4 pattern=socks outfit=armour hat=horns wings=dragon", "tint_coat=1 pattern=patches tint_marking=8 hat=bow neck=bell outfit=none",
+                    "tint_coat=12 pattern=spots hat=wizard outfit=none face=glasses", "tint_coat=15 pattern=star tint_marking=9 hat=top_hat neck=bow_tie face=monocle",
+                    "tint_coat=5 pattern=half tint_marking=1 hat=crown outfit=mantle wings=grand tint_wings=20"},
+            {"tint_coat=17 hat=halo outfit=none wings=dragonfly", "tint_coat=7 pattern=blaze tint_marking=1 hat=beanie face=shades outfit=none",
+                    "hat=none outfit=sword face=eye_patch", "outfit=pack hat=goggles pattern=stripes",
+                    "tint_coat=2 outfit=none hat=none pattern=patches neck=medal", "outfit=fish pattern=spots wings=butterfly tint_wings=13",
+                    "outfit=frog tint_clothes=16 tint_coat=1 wings=dragon tint_wings=14"}};
+
+    private static com.arcaneguilds.magic.cosmetic.ExceedLook exceedLook(int k) {
+        var look = com.arcaneguilds.magic.cosmetic.ExceedLook.DEFAULT;
+        for (String wish : EXCEED_SETS[exceedSet][k].split(" ")) if (!wish.isEmpty()) look = java.util.Objects.requireNonNull(look.wish(wish, 5), wish);
+        return look;
+    }
+
     private static final net.minecraft.client.player.RemotePlayer[] EXCEEDERS =
             new net.minecraft.client.player.RemotePlayer[com.arcaneguilds.magic.client.fx.ExceedShapes.SLUGS.length];
 
@@ -1488,6 +1507,7 @@ final class LookScenes {
             EXCEEDERS[k] = null;
         }
         exceedCarry = false;
+        exceedSet = 0;
     }
 
     private static void exceeds(Vec3 origin) {
@@ -1516,6 +1536,7 @@ final class LookScenes {
             var p = EXCEEDERS[k];
             p.setPose(exceedCarry ? net.minecraft.world.entity.Pose.FALL_FLYING : net.minecraft.world.entity.Pose.STANDING);
             LedgerEffects.benchExceed(p.getId(), slugs[k], exceedCarry);
+            ExceedClient.put(p.getId(), exceedLook(k));
         }
         if (LookBench.beat() != travelBeat) {
             travelBeat = LookBench.beat();

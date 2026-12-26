@@ -37,6 +37,7 @@
     "training_grounds": [-320, -95],
     "west_road": [-278, -28],
     "quest_village": [-290, 45],
+    "council_hall": [57, 56],
     "hosenka": [-2160, -48],
     "shirotsume": [-160, -1792],
     "onibus": [880, -1760],
@@ -54,6 +55,7 @@
   "people": {
     "island_boatman": [-13, 67, -210, 0],
     "harbour_lamplighter": [44, 67, -225, 0],
-    "road_warden": [-229, 64, -31, -90]
+    "road_warden": [-229, 64, -31, -90],
+    "council_clerk": [57, 68, 70, 180]
   }
 }

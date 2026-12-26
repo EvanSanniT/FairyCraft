@@ -7,14 +7,16 @@ Everything about how a mage looks is on one page: **My Look** in the player menu
 - **Shown/Hidden** for each part (mark, cape, outfit, extras, armour) and **Hide all**. Picks are kept while hidden, and picking something in a hidden part shows that part again.
 - **Guild mark**: every member wears the same mark, on one of 16 places on the body, in one of three sizes and nine inks, all free. Only guild members have a mark.
 - The guild's **leader** chooses it ("Change our mark"): one of eleven emblems, or their own drawing on a 32 x 32 grid. An emblem can be drawn on. Members see the change at once.
+- **Exceed** (Dragon Slayers only, from Prestige II): its name, 20 colours for the coat, belly, eyes, pattern, clothes and wings, eight coat patterns, five pairs of wings, and hats, glasses, scarves and outfits. Most are open at once, the grander ones at Prestige III, IV and V. Every Exceed keeps its own look, so changing magic loses nothing.
 
 ## For staff
-`/guild admin mark <guild> clear` removes a drawing, `block` also stops new ones, `allow` lifts the block. The server log keeps who did it.
+`/guild admin mark <guild> clear` removes a drawing, `block` also stops new ones, `allow` lifts the block. The server log keeps who did it. `/exceed name <player> clear`, `block` and `allow` do the same for the name of an Exceed, and the log keeps every name given.
 
 ## In the code
 - `Wardrobe`: the catalogue and the picks. `picks(player)` is what they chose, `look(player)` is what everyone else is told: hidden parts are left out, and so is the mark of a mage without a guild. Anything that others see must use `look`.
 - `GuildMark`: the mark (`@` and an emblem's name, or 1,024 cells as 256 hex characters, saved on `GuildData.Guild`), the server's checks when a leader saves, and where a mark sits on the body.
 - Client: `LookTab` (the page), `GuildMarkScreen` (emblems and drawing), `GuildMarkArt` (one smooth texture for each different mark, darker along its edges, like ink in skin), `WardrobeWorn` (worn on the body).
+- `ExceedLook`: everything that can be picked for an Exceed, the prestige it opens at and the server's checks (`wish`). A look is saved by name and by colour number, so only ever add to the end of `COLOURS`. `ExceedLooks` saves it, `ExceedShapes` draws it, `ExceedClient` shows its name and the picture on the page.
 - `PlayerFormLayer.preview` draws the player with their look inside a menu.
 - `tools/art/wardrobe/make_marks.py` draws the emblems. A new one also needs its name in `GuildMark.EMBLEMS`.
 - A new place needs a line in `GuildMark`, one in `Wardrobe`, an icon from `tools/art/wardrobe/make_wardrobe_art.py` and its two texts. `GuildMarkTest` checks that it stays on the body.
@@ -24,3 +26,5 @@ Everything about how a mage looks is on one page: **My Look** in the player menu
 ![Drawing the mark, and the page](media/my-look/drawing-and-page.jpg)
 ![Ten places, as a second player sees them](media/my-look/marks-second-player.jpg)
 ![The button in the inventory](media/my-look/inventory-button.jpg)
+![Exceeds in some of what they can wear](media/my-look/exceeds.jpg)
+![Its page, and the Exceed beside its Slayer with its name](media/my-look/exceed-page.jpg)

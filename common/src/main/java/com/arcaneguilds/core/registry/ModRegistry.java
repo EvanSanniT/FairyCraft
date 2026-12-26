@@ -277,6 +277,25 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(10).build("story_mage"));
 
+    /** The Magic Council's officers, who come for the wanted. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.law.RuneKnight>>
+            RUNE_KNIGHT = ENTITIES.register("rune_knight", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.law.RuneKnight>of(com.arcaneguilds.law.RuneKnight::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.95f).noSave().clientTrackingRange(10).build("rune_knight"));
+
+    /** People and things in quest scenes (QuestScenes): suspects, prisoners, clues. Never saved. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.SceneMage>>
+            SCENE_MAGE = ENTITIES.register("scene_mage", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.SceneMage>of(com.arcaneguilds.quest.SceneMage::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.95f).noSave().clientTrackingRange(10).build("scene_mage"));
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.SceneProp>>
+            SCENE_PROP = ENTITIES.register("scene_prop", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.SceneProp>of(com.arcaneguilds.quest.SceneProp::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.9f, 1f).noSave().fireImmune().clientTrackingRange(8).build("scene_prop"));
+
     /** Show-look: custom low-poly beasts, demons, and dragons for story fights. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.StoryBeast>>
             STORY_BEAST = ENTITIES.register("story_beast", () -> net.minecraft.world.entity.EntityType.Builder

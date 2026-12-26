@@ -83,6 +83,11 @@ public final class GuildClaims {
         return wet >= 9;
     }
 
+    /** The chunks a guild may hold for its reputation. */
+    private static int bonus(GuildData.Guild g) {
+        return g == null ? 0 : com.arcaneguilds.law.LawRules.guildRank(g.standing()).land();
+    }
+
     static ClaimCheck check(ServerPlayer p, ChunkPos c) {
         GuildData.Guild g = GuildData.get(p.server).of(p.getUUID());
         String key = Land.guildKey(g);
@@ -106,6 +111,7 @@ public final class GuildClaims {
                 overworld && !LandRules.inWild(c.getMiddleBlockX(), c.getMiddleBlockZ(), spawn.getX(), spawn.getZ(), d.wildMin, d.wildMax),
                 own.size(),
                 g == null ? 0 : g.members.size(),
+                bonus(g),
                 LandRules.touches(own, c.x, c.z),
                 price,
                 Jewels.balance(p.server, p.getUUID()));
@@ -123,7 +129,7 @@ public final class GuildClaims {
         }
         PENDING.put(p.getUUID(), new Pending(LandRules.key(c.x, c.z), p.server.getTickCount() + LandRules.CONFIRM_SECONDS * 20L));
         outline(p, c);
-        int allow = LandRules.allowance(ck.members());
+        int allow = ck.allowance();
         p.sendSystemMessage(Component.literal("Chunk " + c.x + ", " + c.z + " (blocks " + c.getMinBlockX() + " " + c.getMinBlockZ()
                         + " to " + c.getMaxBlockX() + " " + c.getMaxBlockZ() + ") costs " + LandRules.jewels(ck.price())
                         + ". It would be chunk " + (ck.held() + 1) + " of " + allow + ". ")
@@ -157,7 +163,7 @@ public final class GuildClaims {
         LandData.get(p.server).claim(pend.chunk(), Land.guildKey(g), g.name);
         tellGuild(p.server, g, p.getGameProfile().getName() + " claimed chunk " + c.x + ", " + c.z + " for "
                 + LandRules.jewels(ck.price()) + ". Your guild holds " + (ck.held() + 1) + " of "
-                + LandRules.allowance(ck.members()) + " chunks.");
+                + ck.allowance() + " chunks.");
         outline(p, c);
         return 1;
     }
@@ -192,7 +198,7 @@ public final class GuildClaims {
         }
         LandData d = LandData.get(p.server);
         Set<Long> own = d.estate(Land.guildKey(g));
-        int allow = LandRules.allowance(g.members.size());
+        int allow = LandRules.allowance(g.members.size()) + bonus(g);
         p.sendSystemMessage(Component.literal(g.name + " holds " + own.size() + " of " + allow + " chunks ("
                 + g.members.size() + (g.members.size() == 1 ? " member" : " members") + ")."
                 + (own.size() < allow ? " The next costs " + LandRules.jewels(LandRules.price(own.size() + 1)) + "." : "")

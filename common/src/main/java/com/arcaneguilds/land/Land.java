@@ -93,7 +93,7 @@ import java.util.function.BiPredicate;
  *       block can be used.</li>
  *   <li><b>PvP zones</b> (arenas): players may always fight. Blocks are protected as in safe zones and no
  *       hostile mobs spawn.</li>
- *   <li><b>Guild land</b>: only members build, break, open containers or hurt animals there. Anyone may use doors
+ *   <li><b>Guild land</b>: only members, and enemies in a guild war ({@link com.arcaneguilds.guild.Wars}), build, break, open containers or hurt animals there. Anyone may use doors
  *       and buttons. Explosions leave its blocks alone.</li>
  * </ul>
  */
@@ -145,11 +145,11 @@ public final class Land {
         return owner.equals(guildKey(GuildData.get(p.server).of(p.getUUID())));
     }
 
-    /** True if this player is a stranger on guild land here. */
+    /** True if this player is a stranger on guild land here. Enemies in a guild war aren't: they came to raid it. */
     static boolean outsider(Player p, LevelAccessor level, BlockPos pos) {
         if (!(p instanceof ServerPlayer sp) || sp.isCreative()) return false;
         String owner = claimOwner(level, pos);
-        return owner != null && !member(sp, owner);
+        return owner != null && !member(sp, owner) && !com.arcaneguilds.guild.Wars.raids(sp, owner);
     }
 
     static boolean lockedBlocks(LevelAccessor level, BlockPos pos) {
@@ -163,7 +163,10 @@ public final class Land {
         if (p.isCreative()) return false;
         if (level instanceof ServerLevel sl && com.arcaneguilds.quest.QuestWorld.inFiore(sl, pos) && lockedBlocks(level, pos))
             p.displayClientMessage(Component.literal("Fiore is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
-        return lockedBlocks(level, pos) || outsider(p, level, pos);
+        boolean stranger = outsider(p, level, pos);
+        if (stranger && p instanceof ServerPlayer sp && com.arcaneguilds.guild.Wars.atWar(sp, claimOwner(level, pos)))
+            p.displayClientMessage(Component.literal("None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
+        return lockedBlocks(level, pos) || stranger;
     }
 
     /** BlockEvent.PLACE (players, endermen and the like). */
@@ -350,7 +353,7 @@ public final class Land {
     /** Whether {@code a} may hurt {@code v} right now (duels, zones, the PvP setting, guild and party mates). */
     public static boolean pvp(ServerPlayer a, ServerPlayer v) {
         boolean mates = GuildData.get(a.server).sameGuild(a.getUUID(), v.getUUID()) || Parties.same(a, v);
-        return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones(), mates);
+        return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones() || com.arcaneguilds.guild.Wars.enemies(a, v), mates);
     }
 
     /** EntityEvent.LIVING_CHECK_SPAWN: no hostile mobs spawn in any zone. */
@@ -358,10 +361,15 @@ public final class Land {
         return e instanceof Enemy && zoneType(level, BlockPos.containing(x, y, z)) != null;
     }
 
-    /** ExplosionEvent.DETONATE: zones and guild land keep their blocks. */
+    /** ExplosionEvent.DETONATE: zones and guild land keep their blocks, unless an enemy in a guild war blows them up. */
     public static void explosion(Level level, Explosion explosion) {
         if (!(level instanceof ServerLevel sl)) return;
-        explosion.getToBlow().removeIf(pos -> lockedBlocks(sl, pos) || claimOwner(sl, pos) != null);
+        var by = explosion.getIndirectSourceEntity() instanceof ServerPlayer p ? p : null;     // TNT knows who lit it
+        explosion.getToBlow().removeIf(pos -> {
+            if (lockedBlocks(sl, pos)) return true;
+            String owner = claimOwner(sl, pos);
+            return owner != null && (by == null || !com.arcaneguilds.guild.Wars.raids(by, owner));
+        });
     }
 
     // ---- area messages ----

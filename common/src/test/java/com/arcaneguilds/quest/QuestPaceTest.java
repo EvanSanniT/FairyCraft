@@ -20,7 +20,7 @@ class QuestPaceTest {
         for (var q : CATALOG.quests().values()) {
             assertFalse(q.title().isBlank(), q.id() + " has a title");
             assertTrue(q.rating() >= CATALOG.chapter(q.chapter()).rating(), q.id() + " is not under its chapter's rating");
-            assertFalse(q.giver().isBlank(), q.id() + ": story and side quests start by talking to someone (Evan, Dec 18)");
+            assertTrue(!q.giver().isBlank() || CouncilMissions.tier(q.id()) >= 0 || DarkJobs.tier(q.id()) >= 0, q.id() + ": story and side quests start by talking to someone (Evan, Dec 18)");
         }
     }
 

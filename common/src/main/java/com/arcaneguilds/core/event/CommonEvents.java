@@ -60,14 +60,13 @@ public final class CommonEvents {
 
     public static Component displayName(ServerPlayer p, Component original) {
         var guild = GuildData.get(p.server).of(p.getUUID());
-        return guild == null
-                ? original
-                : ModCommands.tag(guild)
-                        .append(" ")
-                        .append(
-                                original == null
-                                        ? Component.literal(p.getGameProfile().getName())
-                                        : original);
+        int stars = com.arcaneguilds.law.Law.stars(p);
+        var council = com.arcaneguilds.law.Council.rank(p);
+        if (guild == null && stars == 0 && council == null) return original;
+        var name = com.arcaneguilds.law.Law.dress(
+                original == null ? Component.literal(p.getGameProfile().getName()) : original,
+                com.arcaneguilds.law.Law.master(p), council == null ? -1 : council.ordinal(), stars);
+        return guild == null ? name : ModCommands.tag(guild).append(" ").append(name);
     }
 
     public static boolean friendlyFire(

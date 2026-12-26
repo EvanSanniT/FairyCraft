@@ -212,6 +212,7 @@ public final class ModCommands {
             )
             .then(Commands.literal("leave").executes(ModCommands::leave))
             .then(Commands.literal("kick").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::kick)))
+            .then(Commands.literal("master").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::master)))
             .then(Commands.literal("disband").executes(ModCommands::disband))
             .then(Commands.literal("color").then(Commands.argument("color", ColorArgument.color()).executes(ModCommands::color)))
             .then(
@@ -228,6 +229,31 @@ public final class ModCommands {
             .then(Commands.literal("defend").executes(c ->
                requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
       );
+      // The short ones (Evan, Dec 25 2026): a light guild, a dark guild or the Magic Council, and only one of them.
+      d.register(Commands.literal("create")
+            .then(Commands.literal("dark").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
+               if (create(c) == 0) return 0;
+               var no = com.arcaneguilds.law.Dark.turn(c.getSource().getPlayerOrException());
+               if (no != null) c.getSource().sendFailure(no);
+               return no == null ? 1 : 0;
+            })))
+            .then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)));
+      d.register(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::invite)));
+      d.register(Commands.literal("join")
+            .executes(c -> {
+               var no = com.arcaneguilds.law.Council.join(c.getSource().getPlayerOrException());
+               if (no != null) c.getSource().sendFailure(no);
+               return no == null ? 1 : 0;
+            })
+            .then(Commands.argument("name", StringArgumentType.word())
+                  .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || g.invites.contains(c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
+                  .executes(ModCommands::join)));
+      d.register(Commands.literal("leave").executes(c -> {
+         var p = c.getSource().getPlayerOrException();
+         if (!com.arcaneguilds.law.Council.member(p)) return leave(c);
+         return com.arcaneguilds.law.Council.resign(p) == null ? 1 : 0;
+      }));
+      com.arcaneguilds.guild.Wars.commands(d);
       d.register(
          Commands.literal("ledger")
             .executes(c -> { ModNetwork.openChoiceScreen(c.getSource().getPlayerOrException()); return 1; })
@@ -614,6 +640,9 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.already_in");
       } else if (data.byName(name) != null) {
          return fail(c, "message.arcaneguilds.guild.taken");
+      } else if (com.arcaneguilds.law.Council.noGuild(p) != null) {
+         c.getSource().sendFailure(com.arcaneguilds.law.Council.noGuild(p));
+         return 0;
       } else {
          GuildData.Guild g = data.create(name, p.getUUID());
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
@@ -621,6 +650,7 @@ public final class ModCommands {
          broadcast(p.server, Component.translatable("message.arcaneguilds.guild.founded", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
          com.arcaneguilds.core.launch.Firsts.guildFounded(p.server, g.name);
          com.arcaneguilds.quest.GuildBoard.gift(p);
+         com.arcaneguilds.law.Law.crowned(p);
          return 1;
       }
    }
@@ -643,8 +673,8 @@ public final class ModCommands {
             .withStyle(
                s -> s.withColor(ChatFormatting.GREEN)
                   .withUnderlined(true)
-                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/guild join " + g.name))
-                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/guild join " + g.name)))
+                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/join " + g.name))
+                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/join " + g.name)))
             );
          target.sendSystemMessage(Component.translatable("message.arcaneguilds.guild.invited", p.getDisplayName(), tag(g)).append(" ").append(join));
          c.getSource().sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.invite_sent", target.getDisplayName()), false);
@@ -665,8 +695,12 @@ public final class ModCommands {
       } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
          c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
          return 0;
+      } else if (com.arcaneguilds.law.Council.noGuild(p) != null) {
+         c.getSource().sendFailure(com.arcaneguilds.law.Council.noGuild(p));
+         return 0;
       } else {
          data.addMember(g, p.getUUID());
+         if (g.dark) p.sendSystemMessage(com.arcaneguilds.law.Dark.purple("You are in a dark guild now. Its jobs are on the guild's quest board, and officers of the Magic Council may attack you."));
          com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
          refresh(p);
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.joined", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GREEN));
@@ -682,9 +716,15 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.not_in");
       } else {
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.left", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.YELLOW));
+         boolean led = g.leader.equals(p.getUUID());
          data.removeMember(g, p.getUUID());
          if (data.byName(g.name) != g) com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
          refresh(p);
+         ServerPlayer next = led && !g.members.isEmpty() ? p.server.getPlayerList().getPlayer(g.leader) : null;
+         if (next != null) {
+            refresh(next);
+            com.arcaneguilds.law.Law.crowned(next);
+         }
          return 1;
       }
    }
@@ -707,6 +747,28 @@ public final class ModCommands {
       } else {
          return fail(c, "message.arcaneguilds.guild.not_member");
       }
+   }
+
+   /** The Guild Master hands the guild to another member (Evan, Dec 25 2026). */
+   private static int master(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      ServerPlayer p = c.getSource().getPlayerOrException();
+      ServerPlayer target = EntityArgument.getPlayer(c, "player");
+      GuildData data = GuildData.get(p.server);
+      GuildData.Guild g = data.of(p.getUUID());
+      if (g == null) {
+         return fail(c, "message.arcaneguilds.guild.not_in");
+      } else if (!g.leader.equals(p.getUUID())) {
+         return fail(c, "message.arcaneguilds.guild.not_leader");
+      } else if (target == p || data.of(target.getUUID()) != g) {
+         return fail(c, "message.arcaneguilds.guild.not_member");
+      }
+      g.leader = target.getUUID();
+      data.changed();
+      refresh(p);
+      refresh(target);
+      broadcast(p.server, Component.translatable("message.arcaneguilds.guild.new_master", target.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
+      com.arcaneguilds.law.Law.crowned(target);
+      return 1;
    }
 
    private static int disband(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -825,7 +887,7 @@ public final class ModCommands {
    }
 
    public static MutableComponent tag(GuildData.Guild g) {
-      return Component.literal("[" + g.name + "]").withStyle(g.color);
+      return Component.literal(g.dark ? "[☠ " + g.name + "]" : "[" + g.name + "]").withStyle(g.color);
    }
 
    private static int playerSummary(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -873,6 +935,7 @@ public final class ModCommands {
    }
 
    private static void refresh(ServerPlayer p) {
+      com.arcaneguilds.law.Dark.check(p);
       PlayerStore.INSTANCE.refreshName(p);
       ModNetwork.sync(p);
       ModNetwork.broadcastRank(p, false);   // the guild mark follows the guild

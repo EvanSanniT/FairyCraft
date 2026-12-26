@@ -473,6 +473,10 @@ final class AutoBench {
             }
             return;
         }
+        if ("1".equals(System.getenv("FC_BENCH_EXCEEDS"))) {
+            exceedLooks(root);
+            return;
+        }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {
             jobs.add(new Job("show-clear", "show-front", () -> server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]")));
             // Items from the show: the everyday look from both sides, then every trick with each of its outcomes.
@@ -885,6 +889,7 @@ final class AutoBench {
             LookScenes.exceedCarry = true;
             LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-flight-back"));
         }));
+        exceedLooks(root);
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         // A step review can limit the catalog pages while keeping the other scenes and budget checks.
         boolean slayerReview = "1".equals(System.getenv("FC_BENCH_SLAYER_REVIEW"));
@@ -1090,6 +1095,22 @@ final class AutoBench {
         }
     }
 
+    /** Evan (Dec 25): Exceeds in clothes and colours their Slayers can pick, from the front, the back and in the air. */
+    private static void exceedLooks(Path root) {
+        for (int i = 1; i <= 2; i++) {
+            int set = i;
+            for (String view : new String[] {"", "-back", "-flight-back"}) {
+                String id = "exceeds-dressed-" + set + view;
+                jobs.add(new Job(id, "exceeds" + view, () -> {
+                    LookScenes.removeExceeders();
+                    LookScenes.exceedSet = set;
+                    LookScenes.exceedCarry = view.startsWith("-flight");
+                    LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve(id));
+                }));
+            }
+        }
+    }
+
     /**
      * FC_BENCH_SPELLS: every spell of the listed schools (or single move names), four mages to a page, seen from the
      * side. The pictures' folder names list the spells. With FC_BENCH_FIRST=1 the player casts them, one to a page, in
@@ -1258,6 +1279,7 @@ final class AutoBench {
                         && !"1".equals(System.getenv("FC_BENCH_P8_GEAR"))
                         && !"1".equals(System.getenv("FC_BENCH_CELESTIAL_REQUIP"))
                         && !"1".equals(System.getenv("FC_BENCH_TAKE_OVER"))
+                        && !"1".equals(System.getenv("FC_BENCH_EXCEEDS"))
                         && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {

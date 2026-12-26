@@ -26,6 +26,7 @@ LOOKS = {
     "townsfolk":             ("f0c8a8", "5a3a1a", None,     "8a5a2a", "c8a070", "4a4a5a", "3a2a1a", "shirt"),
     "ranger":                ("e0b090", "2a2a2a", "2a2a2a", "c8d0d8", "f8f8f8", "5a4a3a", "3a2a1a", "fur"),
     "rune_knight":           ("e8c0a0", "2a2a3a", None,     "9aa4b0", "2a4aa0", "6a7480", "3a3a40", "plate"),
+    "rune_knight_captain":   ("e0b494", "6a2a22", None,     "e8ecf2", "e0b040", "24386e", "2a2a34", "plate"),
     "village_elder":         ("d8b090", "e8e8e8", "e8e8e8", "3a6a3a", "c8b060", "3a6a3a", "3a2a1a", "robe"),
     "guild_clerk":           ("f0c8a8", "5a3820", None,     "2e4d7a", "e8dcba", "3a3a4a", "2e1e12", "vest"),
     "maid_outfit":           ("f2ccb0", "4a2e22", None,     "2e3440", "f4f4f0", "2e3440", "1e1a1a", "maid"),

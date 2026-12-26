@@ -43,12 +43,21 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 
 ## Your first guild
 
-- **Join one:** `/guild list` shows them all. Ask a guild's leader for an invite, then type `/guild join <name>`.
-- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/guild invite <player>`; a guild holds up to 15.
+- **Join one:** `/guild list` shows them all. Ask a guild's leader for an invite, then type `/join <name>`.
+- **Start one:** `/create <name>` (3 to 16 letters or numbers, no spaces). It's free. Add people with `/invite <player>`; a guild holds up to 15.
 - **Work together:** a new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it: requests go up on it at any time of the day, from chores to giants, duels, ruins and treasure hunts, next to the guild's own deliveries. S-Class mages (level 85, or any prestige) also find an **S-rank quest** there about once an hour. It stays up for 30 minutes, every prestige has its own, and it pays an Epic or Legendary item of your magic. Lost it? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
-- **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look**. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part.
+- **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look**. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon Slayers also name their Exceed there and pick its colours, coat pattern, wings and clothes.
 - **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
 - **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to: you start the fight with full health and Mana. Bosses brace against a flood of damage, jump after anyone who only shoots from afar, and strike more often below half health, so dodge the big wind-ups. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
+
+## Reputation and the law
+
+- **Your name:** quests, saving towns and beating outlaws raise your reputation and your guild's. See both on the Character page (K, then Reputation), on every quest board, or with `/reputation`.
+- **The Magic Council:** with a clean record and level 20 you can join it at the clerk in its hall, a street southeast of the plaza. `/council` shows your missions: cases to solve, prisoners to escort, dark guilds to walk into in disguise. Trust makes you a Rune Knight, a Captain and a Council Member. A crime gets you thrown out.
+- **Dark guilds:** a Guild Master can turn the guild with `/guild dark`. The quest board then has dark jobs: crack safes, smuggle cargo past patrols, free friends. Do them unseen, or the bounty is big. The Black Market Broker sells forged papers and stolen goods (`/guild market`). One hard last job leads back to the law.
+- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 5,000 J for a blow to 400,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
+- **Rune Knights** hunt the wanted out in the wild, never in the city, in quests or in duels. Only your party and your guild can help. Lose to them and you pay 75% of the bounty; pay it all yourself in the city; or have a player bring you down for it. If you can't pay, you owe it.
+- **The Guild Master** has the title in chat and over their head, their own coat, crown and aura, and 5% more spell damage for themselves and guildmates close by. `/guild master <player>` passes it on.
 
 ## Earning Jewels
 

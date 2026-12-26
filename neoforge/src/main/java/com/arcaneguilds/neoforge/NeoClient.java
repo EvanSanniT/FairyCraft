@@ -18,6 +18,7 @@ public final class NeoClient {
     public NeoClient(IEventBus modBus) {
         modBus.addListener(NeoClient::layers);
         ClientEvents.init();
+        com.arcaneguilds.law.client.LawClient.forgetName = net.minecraft.world.entity.player.Player::refreshDisplayName;
     }
 
     private static void layers(EntityRenderersEvent.AddLayers event) {

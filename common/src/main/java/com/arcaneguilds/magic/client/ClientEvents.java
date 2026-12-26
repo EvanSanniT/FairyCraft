@@ -281,6 +281,15 @@ public final class ClientEvents {
                 com.arcaneguilds.core.registry.ModRegistry.STORY_MAGE,
                 com.arcaneguilds.quest.client.StoryMageRenderer::new);
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.RUNE_KNIGHT,
+                com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.SCENE_MAGE,
+                com.arcaneguilds.quest.client.StoryMageRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.SCENE_PROP,
+                com.arcaneguilds.quest.client.ScenePropRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.STORY_BEAST,
                 com.arcaneguilds.quest.client.StoryBeastRenderer::new);
         // Step T1.4: the gate demons are box models (Evan, Dec 16: the blocky look); the fx pass adds their glows.
@@ -340,6 +349,7 @@ public final class ClientEvents {
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> JourneyHud.draw(g));  // E3.8
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> QuestBook.hud(g));  // Step 4.3
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> com.arcaneguilds.law.client.LawClient.hud(g));
     }
 
     /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */

@@ -244,6 +244,7 @@ public final class TownAttack {
             p.sendSystemMessage(Component.literal((won ? "You helped to save " : "You stood up for ") + town.name() + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
             if (!won) continue;
             Seasons.add(p, SeasonRules.EVENT_MARKS);
+            com.arcaneguilds.law.Law.good(p, "Saved " + town.name(), 25);
             Quests.grantTitle(p, "Defender of " + town.title());
             if (p == top) ItemFinds.grantReward(p, WorldEvents.satchel(f.rating));
         }

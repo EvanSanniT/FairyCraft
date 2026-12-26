@@ -28,11 +28,19 @@ public final class QuestGen {
 
     /** The ratings requests are posted at (D, C, B, A, S, Prestige I to V). */
     static final int[] BANDS = {5, 52, 62, 75, 90, 150, 250, 350, 450, 560};
-    static final int SLOTS = BANDS.length * 3, PERIOD = 240;
+    /** Constants, so that it doesn't matter which class of the boards is loaded first. */
+    static final int BAND_COUNT = 10, SLOTS = BAND_COUNT * 3, PERIOD = 240;
     /** One in this many is a rare one: a special reward, better pay, and the whole server hears of it. */
     static final int RARE = 14;
     /** S-rank quests: the places of {@link SRankQuests} after the other places. A new one every so many minutes, and how long it stays up. */
     static final int S_SLOTS = SRankQuests.PLACES, S_PERIOD = 60, S_UP = 30;
+
+    /** Missions of the Magic Council: the places of {@link CouncilMissions} after those, each at its own time. */
+    static final int COUNCIL = SLOTS + S_SLOTS;
+    /** Jobs of dark guilds: the places of {@link DarkJobs} after those. Each comes at its own time, the S-rank ones with the other S-rank quests. */
+    static final int DARK = COUNCIL + CouncilMissions.PLACES, DARK_S = DARK + DarkJobs.PLACES;
+    /** The Council's S-rank missions, with the other S-rank quests. */
+    static final int COUNCIL_S = DARK + DarkJobs.ALL, ALL = COUNCIL_S + SRankQuests.PLACES;
 
     static final List<String> CLIENTS = List.of("Magnolia Baker", "Hargeon Fisher", "Onibus Theatre Owner",
             "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith",
@@ -53,13 +61,14 @@ public final class QuestGen {
 
     /** The minute (since 1970) a place's request number {@code count} goes up. */
     static long posted(int slot, long count) {
+        if (slot >= COUNCIL && slot < DARK_S) return count * CouncilMissions.PERIOD + random(slot, count, 1).nextInt(CouncilMissions.PERIOD);
         return slot < SLOTS ? count * PERIOD + random(slot, count, 1).nextInt(PERIOD)
                 : count * S_PERIOD + random(SLOTS, count, 1).nextInt(S_PERIOD);              // every tier at the same time
     }
 
     /** The number of the request that is up in a place at a minute. */
     static long current(int slot, long minute) {
-        long n = Math.floorDiv(minute, slot < SLOTS ? PERIOD : S_PERIOD);
+        long n = Math.floorDiv(minute, slot < SLOTS ? PERIOD : slot < COUNCIL || slot >= DARK_S ? S_PERIOD : CouncilMissions.PERIOD);
         return posted(slot, n) <= minute ? n : n - 1;
     }
 
@@ -71,18 +80,32 @@ public final class QuestGen {
     /** The tier of an S-rank quest by its full id, or -1 for every other quest. */
     static int sRank(String id) {
         long[] at = parse(id);
-        return at == null || at[0] < SLOTS ? -1 : SRankQuests.tierOf((int) at[0] - SLOTS);
+        if (at == null || at[0] < SLOTS || at[0] >= COUNCIL && at[0] < DARK_S) return -1;
+        return SRankQuests.tierOf((int) at[0] - (at[0] < COUNCIL ? SLOTS : at[0] < COUNCIL_S ? DARK_S : COUNCIL_S));
+    }
+
+    /** The place of a Magic Council mission by its full id, or -1 for every other quest. */
+    static int council(String id) {
+        long[] at = parse(id);
+        if (at != null && at[0] >= COUNCIL_S) return CouncilMissions.PLACES + (int) at[0] - COUNCIL_S;
+        return at == null || at[0] < COUNCIL || at[0] >= DARK ? -1 : (int) at[0] - COUNCIL;
+    }
+
+    /** The place of a dark guild's job by its full id, or -1 for every other quest. */
+    static int dark(String id) {
+        long[] at = parse(id);
+        return at == null || at[0] < DARK || at[0] >= COUNCIL_S ? -1 : (int) at[0] - DARK;
     }
 
     /** Whether a quest is a rare request, by its full id. */
     static boolean rare(String id) {
         long[] at = parse(id);
-        return at != null && at[0] < SLOTS && rare((int) at[0], at[1]);
+        return at != null && rare((int) at[0], at[1]);
     }
 
-    /** Whether a mage of this rating is shown a quest: everything but the S-rank quests that aren't theirs. */
+    /** Whether a mage of this rating is shown a quest: everything but the S-rank quests that aren't theirs, the Council's missions and dark jobs. */
     static boolean shown(String id, int rating) {
-        return sRank(id) < 0 || parse(id)[0] - SLOTS == SRankQuests.place(rating);
+        return council(id) < 0 && dark(id) < 0 && (sRank(id) < 0 || parse(id)[0] - SLOTS == SRankQuests.place(rating));
     }
 
     /** Whether a mage of this rating may take a quest: S-rank quests are for S-Class mages, up to the tier they have reached. */
@@ -94,6 +117,7 @@ public final class QuestGen {
     static long state(long minute) {
         long s = left(minute) > 0 ? current(SLOTS, minute) : 0;
         for (int i = 0; i < SLOTS; i++) s = s * 31 + current(i, minute);
+        for (int i = COUNCIL; i < DARK_S; i++) s = s * 31 + current(i, minute);
         return s;
     }
 
@@ -108,8 +132,8 @@ public final class QuestGen {
     }
 
     private static long @Nullable [] parse(String id) {
-        var m = java.util.regex.Pattern.compile(CHAPTER + "/n(\\d{1,2})_(\\d{1,12})").matcher(id);
-        return m.matches() && Integer.parseInt(m.group(1)) < SLOTS + S_SLOTS ? new long[]{Long.parseLong(m.group(1)), Long.parseLong(m.group(2))} : null;
+        var m = java.util.regex.Pattern.compile(CHAPTER + "/n(\\d{1,3})_(\\d{1,12})").matcher(id);
+        return m.matches() && Integer.parseInt(m.group(1)) < ALL ? new long[]{Long.parseLong(m.group(1)), Long.parseLong(m.group(2))} : null;
     }
 
     /** Whether the records can forget a finished request: nobody can take it again. Those from before the endless ones count too. */
@@ -120,6 +144,7 @@ public final class QuestGen {
     }
 
     static boolean rare(int slot, long count) {
+        if (slot >= SLOTS && (slot < COUNCIL || slot >= DARK_S || slot >= DARK && DarkJobs.tierOf(slot - DARK) == DarkJobs.REDEMPTION)) return false;
         return random(slot, count, 3).nextInt(RARE) == 0;
     }
 
@@ -133,15 +158,18 @@ public final class QuestGen {
         c.addProperty("summary", "New requests go up at any time of the day, for new mages up to Prestige V. Pick one near your power rating before it comes down.");
         var quests = new JsonArray();
         for (int i = 0; i < SLOTS; i++) quests.add(request(i, current(i, minute)));
-        if (left(minute) > 0) for (int i = SLOTS; i < SLOTS + S_SLOTS; i++) quests.add(make(i, current(i, minute)));
+        if (left(minute) > 0) for (int i = SLOTS; i < COUNCIL; i++) quests.add(make(i, current(i, minute)));
+        for (int i = COUNCIL; i < (left(minute) > 0 ? ALL : DARK_S); i++) quests.add(make(i, current(i, minute)));
         c.add("quests", quests);
         return c;
     }
 
     private static JsonObject make(int slot, long count) {
         if (slot < SLOTS) return request(slot, count);
-        int place = slot - SLOTS;
-        var q = SRankQuests.request(random(SLOTS + SRankQuests.tierOf(place), count, 2), place, count);
+        int place = slot - (slot < COUNCIL ? SLOTS : slot < DARK ? COUNCIL : slot < COUNCIL_S ? DARK : COUNCIL_S - CouncilMissions.PLACES);
+        var q = slot < COUNCIL ? SRankQuests.request(random(SLOTS + SRankQuests.tierOf(place), count, 2), place, count)
+                : slot < DARK || slot >= COUNCIL_S ? CouncilMissions.request(random(slot, count, 2), place, count, rare(slot, count))
+                : DarkJobs.request(random(slot, count, 2), place, count, rare(slot, count));
         q.addProperty("id", id(slot, count));
         q.addProperty("x", 0);
         q.addProperty("y", SLOTS / BANDS.length);

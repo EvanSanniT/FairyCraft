@@ -72,7 +72,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
      * {@code any} for any of the nine, or {@code king}). face: silence a Face during a {@link FaceCountdown}.
      */
     public enum TaskType {
-        TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE, FIND;
+        TALK, KILL, DEFEAT, COLLECT, CRAFT, REACH, HIT, RATING, BOUNTY, ACTION, GATE, FACE, FIND, SCENE;
 
         static TaskType of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
@@ -358,6 +358,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                     out.add(q.id() + ": unknown action " + t.target());
                 if (t.type() == TaskType.GATE && !java.util.Set.of("any", "king").contains(t.target()))
                     out.add(q.id() + ": unknown gate " + t.target());
+                if (t.type() == TaskType.SCENE && !QuestScenes.KINDS.contains(t.target())) out.add(q.id() + ": unknown scene " + t.target());
                 if (t.type() == TaskType.CRAFT) {
                     var rl = t.target().isBlank() ? null : net.minecraft.resources.ResourceLocation.tryParse(t.target());
                     if (rl == null) out.add(q.id() + ": invalid craft item " + t.target());

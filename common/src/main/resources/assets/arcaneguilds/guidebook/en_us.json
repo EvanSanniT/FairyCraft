@@ -33,6 +33,24 @@
     "auction_hours": 48,
     "request_days": 7,
     "saint_seats": 10,
+    "star_first": "25,000",
+    "crime_hit": "5,000",
+    "crime_town": "30,000",
+    "crime_kill": "150,000",
+    "crime_new": "400,000",
+    "crime_hired": "200,000",
+    "new_level": 20,
+    "knight_fine": 75,
+    "hunter_share": 50,
+    "crime_officer": "250,000",
+    "crime_dark": "25,000",
+    "dark_serious": 150,
+    "dark_grand": 600,
+    "dark_misled": 30,
+    "war_grace": 10,
+    "officer_share": 75,
+    "master_boost": 5,
+    "master_reach": 24,
     "lacrima_range": 6,
     "powerup_wait": 90,
     "fiore_edge": "3,000",
@@ -599,13 +617,26 @@
         {
           "title": "Join or found one",
           "lines": [
-            "- Join: `/guild list` shows them all. Ask a leader for an invite, then type `/guild join <name>`.",
-            "- Found: `/guild create <name>` is free. The name is 3 to 16 letters or numbers with no spaces. Add people with `/guild invite <player>`.",
+            "- Join: `/guild list` shows them all. Ask a leader for an invite, then type `/join <name>`.",
+            "- Found: `/create <name>` is free, `/create dark <name>` founds a dark guild. The name is 3 to 16 letters or numbers with no spaces. Add people with `/invite <player>`.",
+            "- You are on one side only: a guild, a dark guild or the Magic Council (`/join`). `/leave` first to change sides.",
             "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
           ],
           "commands": [
             {"label": "All guilds", "command": "/guild list"},
             {"label": "My guild", "command": "/guild info"}
+          ]
+        },
+        {
+          "title": "Guild wars",
+          "lines": [
+            "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts.",
+            "- Then both guilds may fight each other anywhere but in safe zones, and break, rob and blow up each other's land. None of it is a crime.",
+            "- Your land can only be raided while one of you is online, and for {fact:war_grace} minutes after the last one leaves.",
+            "- It ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. What was broken stays broken."
+          ],
+          "commands": [
+            {"label": "Our war", "command": "/war"}
           ]
         },
         {
@@ -627,6 +658,24 @@
           ],
           "commands": [
             {"label": "Map of claims", "command": "/guild claims map"}
+          ]
+        },
+        {
+          "title": "The Guild Master",
+          "lines": [
+            "Whoever founds a guild is its Guild Master. The title stands in chat and over their head, and `/guild master <player>` hands the guild to another member.",
+            "- The Guild Master's Coat, Crown and golden aura are on their My Look page. They come and go with the title.",
+            "- The Guild Master and guildmates within {fact:master_reach} blocks deal {fact:master_boost}% more spell damage, but not in duels."
+          ]
+        },
+        {
+          "title": "Your guild's name",
+          "lines": [
+            "Everything good its members do earns a guild reputation: quests, saving towns, beating outlaws. Crimes cost it.",
+            "Each rank, from Local Guild to Legendary Guild, lets the guild hold more land and gives its members more XP from quests. The Reputation button on the quest board shows the next one and the top guilds."
+          ],
+          "commands": [
+            {"label": "Reputation", "command": "/reputation"}
           ]
         }
       ]
@@ -746,6 +795,13 @@
           ]
         },
         {
+          "title": "Your Exceed's look",
+          "lines": [
+            "Only Dragon Slayers have an Exceed, from Prestige {fact:form_prestige} on. In My Look, open Exceed to name it and to pick its colours, coat pattern, wings, hat and clothes.",
+            "Everyone near you sees it and can read its name. Horns, crowns, dragon wings and more open at later prestiges."
+          ]
+        },
+        {
           "title": "Guild marks",
           "lines": [
             "Every guild member wears the guild's mark. In My Look, pick where it goes, how big it is and its ink. All of that is free.",
@@ -838,11 +894,70 @@
         {
           "title": "Bounties",
           "lines": [
-            "`/bounty set <player> <amount>` puts Jewels on someone's head. Whoever beats them gets all of it, except their own guild. You can't take it back."
+            "`/bounty set <player> <amount>` puts Jewels on someone's head. Whoever beats them gets all of it, except their own guild. You can't take it back. Killing somebody is only lawful if they are wanted by the Council, or if players put {fact:crime_hired} or more on them."
           ],
           "commands": [
             {"label": "Most wanted", "command": "/bounty list"},
             {"label": "Am I wanted?", "command": "/bounty check"}
+          ]
+        },
+        {
+          "title": "Crimes and Rune Knights",
+          "lines": [
+            "Attack people who aren't fighting and the Magic Council puts a bounty on you. Hitting back, duels and hunting the wanted are always allowed.",
+            "The same crime costs half as much again each time you repeat it. A clean day makes the Council forget one of each kind.",
+            "- From {fact:star_first} Jewels up you wear stars, and Rune Knights come for you in the wild. More stars, more and stronger Knights. They wait outside your guild's land and follow you when you warp, but never into the city, a quest or a duel.",
+            "- Only you, your party and your guild can fight them.",
+            "- Lose to them and you pay {fact:knight_fine}% of the bounty. Lose to a player and you pay all of it: they get {fact:hunter_share}%, the Council keeps the rest.",
+            "- Or pay it off yourself in the city, on your Reputation page.",
+            "Can't pay? Then you owe the Council, and it takes what you earn until you are even."
+          ],
+          "table": {
+            "head": ["Crime", "First time"],
+            "rows": [
+              ["Attacking somebody who isn't fighting", "{fact:crime_hit}"],
+              ["Attacking townspeople", "{fact:crime_town}"],
+              ["Being seen at a dark guild's job", "{fact:crime_dark}"],
+              ["Killing somebody who didn't fight back", "{fact:crime_kill}"],
+              ["Killing an officer of the Magic Council", "{fact:crime_officer}"],
+              ["Killing a mage below level {fact:new_level}", "{fact:crime_new}"]
+            ]
+          },
+          "commands": [
+            {"label": "My reputation", "command": "/reputation"}
+          ]
+        },
+        {
+          "title": "Serving the Magic Council",
+          "lines": [
+            "The Council's great hall with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
+            "Type `/council` anywhere to see your missions. They never run out, and new ones go up at any time: solve a case and accuse the right suspect, bring a prisoner to the wagon, sneak into a dark guild's camp, seal a cursed relic, save evidence from a fire, arrest people alive. All of them happen outside the city.",
+            "- Missions and arrests earn trust. Trust makes you a Rune Knight, a Captain and at last a Council Member, with harder and better paid missions. Doing a mission without a mistake earns more.",
+            "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
+            "- Captains and Council Members bring two Rune Knights along.",
+            "- Beat somebody who is wanted and you keep {fact:officer_share}% of the bounty instead of {fact:hunter_share}%.",
+            "- Commit a crime and you are thrown out for three days."
+          ],
+          "commands": [
+            {"label": "My missions", "command": "/council"},
+            {"label": "Who serves", "command": "/council list"}
+          ]
+        },
+        {
+          "title": "Dark guilds",
+          "lines": [
+            "A Guild Master can turn the guild away from the law with `/guild dark`. It asks before it does. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
+            "- Crack a vault: right-click when the needle is in the green. Three slips wake the guards.",
+            "- Smuggle cargo: patrols only look at whoever carries it. Go round them, sneak, don't run, use no magic.",
+            "- Free a friend, rob a camp, or take on the Rune Knights. Bigger jobs come at {fact:dark_serious} and {fact:dark_grand} infamy.",
+            "- They never run out: new ones go up at random times, now and then a rare one, and about once an hour an S-rank job for S-Class mages.",
+            "- Dark jobs don't hurt your own reputation. Be seen at one, though, and it puts {fact:crime_dark} J on your head.",
+            "- Officers of the Magic Council may attack its members.",
+            "- The Black Market Broker sells forged papers that halve a bounty, a false trail that keeps the Rune Knights away for {fact:dark_misled} minutes, and stolen goods. `/guild market` tells you where.",
+            "- The way back to the law is on the board too, for the Guild Master, without a bounty or debt. It is a hard fight."
+          ],
+          "commands": [
+            {"label": "The black market", "command": "/guild market"}
           ]
         },
         {
