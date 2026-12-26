@@ -271,7 +271,7 @@ public final class Crates {
 
     /** From the page: {@code open|<crate>|<pos>} presses its button, {@code skip} ends the show early. */
     public static void act(ServerPlayer p, String what) {
-        var part = what.split("\\|");
+        var part = what.split("\\|", -1);
         if (part[0].equals("skip")) {
             BUSY.remove(p.getUUID());
             return;
@@ -330,8 +330,7 @@ public final class Crates {
             Jewels.pay(p, prize.count(), "FairyCraft: " + kind.title);
             ModNetwork.sync(p);
         } else if (prize.isLook()) {
-            Wardrobe.grant(p, prize.look());
-            ModNetwork.sync(p);
+            Wardrobe.grantQuietly(p, prize.look());
         } else {
             var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(prize.item()));
             for (int left = prize.count(), max = item.getDefaultMaxStackSize(); left > 0; left -= max) {

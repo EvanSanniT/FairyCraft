@@ -1045,6 +1045,7 @@
   "crate.arcaneguilds.claim.login": "%s items from crates are waiting for you: /crate claim.",
   "crate.arcaneguilds.dropped": "A %s dropped!",
   "crate.arcaneguilds.earned": "You earned %sx %s!",
+  "crate.arcaneguilds.won_look": "You won %s from the %s! Wear it from My Look.",
   "crate.arcaneguilds.won": "You won %s from the %s!",
   "crate.arcaneguilds.no.now": "You can't do that right now.",
   "crate.arcaneguilds.no.arena": "You can't do that in the practice arena.",

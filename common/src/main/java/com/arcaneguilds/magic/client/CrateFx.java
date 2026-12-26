@@ -80,6 +80,11 @@ final class CrateFx {
     private static int ticks;
     private static boolean sneaking;
 
+    /** When the prize that was won shows: with reduced motion nothing drifts past first. */
+    static int reveal() {
+        return LedgerEffects.low() ? REEL : PRIZE;
+    }
+
     static float ease(float u) {
         u = Math.clamp(u, 0, 1);
         return u * u * (3 - 2 * u);
@@ -121,7 +126,7 @@ final class CrateFx {
         if (!o.mine || o.told) return;
         o.told = true;
         var p = Minecraft.getInstance().player;
-        if (p != null) p.displayClientMessage(Component.translatable("crate.arcaneguilds.won", PrizeArt.name(o.won).copy().withColor(PrizeArt.colour(o.won)),
+        if (p != null) p.displayClientMessage(Component.translatable(o.won.contains("look") ? "crate.arcaneguilds.won_look" : "crate.arcaneguilds.won", PrizeArt.name(o.won).copy().withColor(PrizeArt.colour(o.won)),
                 Component.translatable("block.arcaneguilds.crate_" + o.kind.id())).withColor(0xE8B84A), false);
     }
 
@@ -136,7 +141,7 @@ final class CrateFx {
             var pos = e.getKey();
             int age = ticks - o.start;
             if (o.mine && pressed && age < SHUT) {
-                if (age < PRIZE) o.start = ticks - (age = PRIZE);
+                if (age < reveal()) o.start = ticks - (age = PRIZE);
                 else o.start = ticks - (age = SHUT);
                 ClientPayloads.intent("crate", "skip");
             }
@@ -149,7 +154,7 @@ final class CrateFx {
                 if (now != o.passed && now < o.reel.size() - 1) sound(pos, "crate.pass", .35f, .9f + now * .02f);
                 o.passed = now;
             }
-            if (o.mine && age >= PRIZE && !o.told) {
+            if (o.mine && age >= reveal() && !o.told) {
                 tell(o);
                 int rarity = o.won.getInt("rarity");
                 sound(pos, rarity >= CrateRules.EPIC ? "crate.win_big" : "crate.win", .9f, 1);
@@ -181,10 +186,11 @@ final class CrateFx {
     /** How high a prize floats, in blocks over the ground. */
     static double top(CrateKind k) {
         return switch (k) {
-            case VOTE, EPIC -> 2.25;
+            case VOTE -> 2.4;
+            case EPIC -> 2.25;
             case HARVEST, LEGENDARY -> 1.9;
             case RARE -> 2.05;
-            case COSMETIC -> 2.35;
+            case COSMETIC -> 2.65;
         };
     }
 
@@ -260,10 +266,10 @@ final class CrateFx {
                 shaft(canvas.glow(), x, y, z, rx, rz, from, to, .32, .62, Materials.argb(.42f * open, glow(o.kind)));
                 shaft(canvas.glow(), x, y, z, rx, rz, from, to * .92, .16, .34, Materials.argb(.4f * open, 0xFFFFFF));
             }
-            if (!o.mine || age < PRIZE) continue;
+            if (!o.mine || age < reveal()) continue;
             // behind the prize, away from the eye
             double h = y + top(o.kind), d = Math.sqrt(x * x + h * h + z * z), back = 1 + .35 / Math.max(.5, d);
-            float grown = ease((age - PRIZE) / 8) * (1 - ease((age - SHUT) / 8));
+            float grown = ease((age - reveal()) / 8) * (1 - ease((age - SHUT) / 8));
             flare(canvas.glow(), x * back, h * back, z * back, rx, rz, (.7 + .12 * o.won.getInt("rarity")) * grown,
                     Materials.argb(.75f * grown, PrizeArt.colour(o.won) & 0xFFFFFF));
         }

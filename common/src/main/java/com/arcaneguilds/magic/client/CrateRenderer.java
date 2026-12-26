@@ -139,7 +139,7 @@ final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
             }
         }
         stack.popPose();
-        if (age >= CrateFx.PRIZE) label(stack, buffers, PrizeArt.name(o.won), top + .68, .018f, PrizeArt.colour(o.won), away);
+        if (age >= CrateFx.reveal()) label(stack, buffers, PrizeArt.name(o.won), top + .68, .018f, PrizeArt.colour(o.won), away);
     }
 
     private static void label(PoseStack stack, MultiBufferSource buffers, Component text, double up, float size, int rgb, double alpha) {

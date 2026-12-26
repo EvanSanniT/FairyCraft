@@ -231,7 +231,8 @@ public class CrateTests {
         p.setGameMode(GameType.CREATIVE);
         p.gameMode.destroyBlock(pos);
         h.assertTrue(h.getLevel().getBlockState(pos).getBlock() instanceof CrateBlock, "not in creative either");
-        p.server.getPlayerList().op(p.getGameProfile());
+        // GameTestServer gives its operators level 0, so write the level that a real server gives
+        p.server.getPlayerList().getOps().add(new net.minecraft.server.players.ServerOpListEntry(p.getGameProfile(), 4, false));
         p.gameMode.destroyBlock(pos);
         h.assertTrue(h.getLevel().getBlockState(pos).isAir(), "an operator in creative can");
         p.server.getPlayerList().deop(p.getGameProfile());

@@ -338,7 +338,7 @@ public final class Wardrobe {
             for (Entry e : ALL) {
                 if (e.defaultUnlocked() || MASTER_ONLY.contains(e.id())) continue;
                 if (!commandOverride && e.minPrestige() > PlayerStore.INSTANCE.magic(player).prestige()) continue;
-                if (grantSingle(player, e.id(), false)) any = true;
+                if (grantSingle(player, e.id(), false, true)) any = true;
             }
             if (any) {
                 ModNetwork.sync(player);
@@ -350,10 +350,15 @@ public final class Wardrobe {
         if (e == null) return false;
         MagicData d = PlayerStore.INSTANCE.magic(player);
         if (!commandOverride && e.minPrestige() > d.prestige()) return false;
-        return grantSingle(player, e.id(), true);
+        return grantSingle(player, e.id(), true, true);
     }
 
-    private static boolean grantSingle(ServerPlayer player, String id, boolean sync) {
+    /** Unlocks a look without saying so, for a crate that shows it a moment later. */
+    public static boolean grantQuietly(ServerPlayer player, String id) {
+        return grantSingle(player, id, true, false);
+    }
+
+    private static boolean grantSingle(ServerPlayer player, String id, boolean sync, boolean say) {
         Entry free = get(id);
         if (free == null || free.defaultUnlocked() || MASTER_ONLY.contains(free.id())) return false;
         CompoundTag tag = savedTag(player);
@@ -365,7 +370,7 @@ public final class Wardrobe {
         tag.put("unlocked", list);
         writeTag(player, tag);
         Entry e = get(id);
-        if (e != null && player.connection != null) {
+        if (say && e != null && player.connection != null) {
             player.displayClientMessage(Component.translatable("wardrobe.arcaneguilds.unlocked",
                     Component.translatable(e.translationKey())), false);
         }
