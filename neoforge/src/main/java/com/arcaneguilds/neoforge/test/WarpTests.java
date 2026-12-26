@@ -75,7 +75,7 @@ public class WarpTests {
     public static void movingCancelsTheWarp(GameTestHelper h) {
         var p = mage(h, true);
         EdolasSpawn.warpEdolas(p);
-        h.runAfterDelay(20, () -> p.teleportTo(p.getX() + 3, p.getY(), p.getZ()));
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> p.teleportTo(p.getX() + 3, p.getY(), p.getZ()));
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 10, () -> {
             h.assertFalse(Edolas.contains(p), "a player who moved stays home");
             h.assertFalse(EdolasSpawn.warmingUp(p), "and the warm-up is over");

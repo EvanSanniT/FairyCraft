@@ -44,7 +44,7 @@ public final class Bellwake {
 
     private Bellwake() {}
     public static void commands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher) {
-        var root = Commands.literal("port").executes(c -> enter(c.getSource().getPlayerOrException()));
+        var root = Commands.literal("port").executes(c -> travel(c.getSource().getPlayerOrException(), Bellwake::enter));
         for (String action : List.of("board", "join", "home", "deliver", "cancel", "status")) {
             root.then(Commands.literal(action).executes(c -> act(c.getSource().getPlayerOrException(), action)));
         }
@@ -109,6 +109,16 @@ public final class Bellwake {
         return board(p, g);
     }
 
+    /** A typed /port trip: not during a fight, and with the same wait and spam limit as every other teleport. */
+    private static int travel(ServerPlayer p, java.util.function.ToIntFunction<ServerPlayer> trip) {
+        String no = com.arcaneguilds.world.edolas.EdolasSpawn.tryLeaving(p);
+        if (no != null) return tell(p, no);
+        var from = p.position();
+        int done = trip.applyAsInt(p);
+        if (!p.position().closerThan(from, 1)) com.arcaneguilds.world.edolas.EdolasSpawn.arrived(p);
+        return done;
+    }
+
     private static int home(ServerPlayer p) {
         if (p.level().dimension() != SEA) return tell(p, "You are already outside Bellwake.");
         var tag = PlayerStore.INSTANCE.extra(p).getCompound(RETURN);
@@ -124,7 +134,7 @@ public final class Bellwake {
     }
 
     private static int act(ServerPlayer p, String action) {
-        if (action.equals("home")) return home(p);
+        if (action.equals("home")) return travel(p, Bellwake::home);
         var g = guild(p);
         if (g == null) return tell(p, "Join a player-run guild first.");
         if (action.equals("status")) { tell(p, objective(g)); link(p, "Travel to the hall", ""); return 1; }

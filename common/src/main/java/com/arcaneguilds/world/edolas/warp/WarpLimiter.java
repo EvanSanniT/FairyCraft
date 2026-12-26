@@ -4,30 +4,31 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * One player's warp attempts. Warps have no cooldown of their own; only spamming them does: after
- * {@link #MAX_ATTEMPTS} attempts inside {@link #WINDOW_TICKS}, the next one starts a {@link #BLOCK_TICKS} wait.
- * Attempts made while waiting don't extend it. Free of Minecraft types so it can be unit-tested.
+ * One player's teleports, whichever command starts them. After arriving they wait {@link #COOLDOWN_TICKS} before the
+ * next one. Try {@link #MAX_ATTEMPTS} inside {@link #WINDOW_TICKS} is one too many and gets them kicked. Tries count
+ * whether or not they go ahead: the warm-up and the wait leave no room to finish that many in time. Free of Minecraft
+ * types so it can be unit-tested.
  */
 public final class WarpLimiter {
-    public static final int MAX_ATTEMPTS = 15, WINDOW_TICKS = 60 * 20, BLOCK_TICKS = 60 * 20;
+    public static final int MAX_ATTEMPTS = 10, WARN_ATTEMPTS = 7, WINDOW_TICKS = 45 * 20, COOLDOWN_TICKS = 5 * 20;
 
     private final Deque<Long> attempts = new ArrayDeque<>();
-    private long blockedUntil = Long.MIN_VALUE;
+    private long readyAt = Long.MIN_VALUE;
 
-    /** Records an attempt at {@code now}; check {@link #blockedFor} afterwards to see whether it may go ahead. */
-    public void attempt(long now) {
-        if (blockedFor(now) > 0) return;
+    /** Records a try at {@code now} and says how many fall inside the window, this one included. */
+    public int attempt(long now) {
         while (!attempts.isEmpty() && now - attempts.peekFirst() >= WINDOW_TICKS) attempts.pollFirst();
-        if (attempts.size() >= MAX_ATTEMPTS) {
-            attempts.clear();
-            blockedUntil = now + BLOCK_TICKS;
-        } else {
-            attempts.addLast(now);
-        }
+        attempts.addLast(now);
+        return attempts.size();
     }
 
-    /** Ticks until this player may warp again, or 0 if they may now. */
-    public long blockedFor(long now) {
-        return now < blockedUntil ? blockedUntil - now : 0;
+    /** The player arrived somewhere: the wait before the next teleport starts. */
+    public void arrived(long now) {
+        readyAt = now + COOLDOWN_TICKS;
+    }
+
+    /** Ticks until this player may teleport again, or 0 if they may now. */
+    public long waitLeft(long now) {
+        return now < readyAt ? readyAt - now : 0;
     }
 }

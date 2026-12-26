@@ -192,8 +192,8 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/reputation staff crime <player> <crime>` | Staff: records a crime, to try things out. |
 | `/reputation staff hunt <player>` | Staff: sends the Rune Knights now. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
-| `/drive` | The magic four-wheeler: a free ride from the Quest Village or any quest landmark to where your tracked quest leads, if that is more than 160 blocks away. A 3-second warm-up. Chat offers it when a step is far off. |
-| `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 3-second warm-up. |
+| `/drive` | The magic four-wheeler: a free ride from the Quest Village or any quest landmark to where your tracked quest leads, if that is more than 160 blocks away. A 1-second warm-up. Chat offers it when a step is far off. |
+| `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 1-second warm-up. |
 | `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
 | `/quests join <owner>` | Joins a party mate's invited story battle or rematch. |
 | `/titles` | Every title you have earned. |
@@ -355,12 +355,12 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
-| `/warp edolas` | Goes to Edolas after a 3-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. No cooldown, but after 15 warp commands (including `/spawn`) in a minute the next one starts a 60 s wait. Staff skip the unlock. |
+| `/warp edolas` | Goes to Edolas after a 1-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. See the teleport rules below. Staff skip the unlock. |
 | `/warp earthland` | The same as `/spawn`. |
-| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 3-second warm-up, from anywhere in the Overworld. Same fight block and spam limit as the other warps. |
-| `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
-| `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
-| `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 3-second warm-up. Same fight block and spam limit as the other warps. |
+| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 1-second warm-up, from anywhere in the Overworld. Same fight block, wait and spam limit as the other warps. |
+| `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
+| `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
+| `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 1-second warm-up. Same fight block, wait and spam limit as the other warps. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
@@ -370,6 +370,13 @@ The boss commands act on the copy of the Cube you stand in.
 | `/wanted` | Your Wanted level with the Royal Army. |
 | `/counterpart help` | Agrees to help your Edolas double, once you have found them. |
 | `/counterpart fight` | Challenges your Edolas double instead. |
+
+**Teleport rules.** `/spawn`, `/warp`, `/drive`, `/town`, `/port` and, on NeoForge, FTB Essentials' own `/warp`, `/home`, `/tpa`, `/back`, `/rtp` and `/spawn` share these:
+- A 1-second warm-up (`/port` has none). Moving or being hurt stops it. The countdown says where you are going.
+- 5 seconds between teleports, whichever command you use.
+- No teleporting for 15 seconds after a fight with a player or hostile mob.
+- 10 tries in 45 seconds kicks the player, with the reason; a warning comes at the 7th. Tries during a fight are refused but not counted, so a kick is never a way out. Staff are not kicked.
+- For FTB Essentials these replace the warm-up and cooldown in `ftbessentials.snbt`, except that `/rtp` and `/back` keep their own cooldown on top.
 
 ### Edolas staff: setting up Edolas
 

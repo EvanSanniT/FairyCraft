@@ -3,6 +3,11 @@
   "package": "com.arcaneguilds.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "FtbTeleporterMixin",
+    "FtbTravelCommandsMixin",
+    "FtbWarpMixin",
+    "FtbHomeMixin",
+    "FtbTpaMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",

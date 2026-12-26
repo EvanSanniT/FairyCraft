@@ -3,6 +3,7 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.EdolasData;
 import com.arcaneguilds.world.edolas.EdolasSpawn;
+import com.arcaneguilds.world.edolas.warp.OutsideTravel;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,10 +42,11 @@ public class EdolasSpawnTests {
         h.assertTrue(EdolasSpawn.warmingUp(p), "with a warm-up");
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> h.assertTrue(in(p, Edolas.LEVEL), "still in Edolas halfway through"));
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
-            h.assertTrue(in(p, Level.OVERWORLD), "after 3s the player is in the Overworld");
+            h.assertTrue(in(p, Level.OVERWORLD), "after the warm-up the player is in the Overworld");
             var to = EdolasSpawn.destination(p.server);
             h.assertTrue(p.blockPosition().distManhattan(to) <= 1, "at the world spawn " + to + ", was " + p.blockPosition());
-            h.assertTrue(EdolasSpawn.refusal(p) == null, "and there is no cooldown: " + EdolasSpawn.refusal(p));
+            String wait = EdolasSpawn.refusal(p);
+            h.assertTrue(wait != null && wait.contains("teleport again in 5s"), "and has to wait before the next one, was: " + wait);
             h.succeed();
         });
     }
@@ -53,7 +55,7 @@ public class EdolasSpawnTests {
     public static void movingCancelsTheWarmup(GameTestHelper h) {
         var p = inEdolas(h, 200.5);
         EdolasSpawn.spawn(p);
-        h.runAfterDelay(20, () -> p.teleportTo(p.serverLevel(), 202.5, 315, 0.5, 0, 0));
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> p.teleportTo(p.serverLevel(), 202.5, 315, 0.5, 0, 0));
         h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 10, () -> {
             h.assertTrue(in(p, Edolas.LEVEL), "a player who moved stays in Edolas");
             h.assertFalse(EdolasSpawn.warmingUp(p), "and the warm-up is over");
