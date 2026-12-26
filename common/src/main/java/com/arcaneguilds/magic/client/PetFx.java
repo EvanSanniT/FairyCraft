@@ -518,7 +518,7 @@ final class PetFx {
         com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
         var buffers = g.bufferSource();
         model.draw(stack, buffers.getBuffer(model.type(1)), LightTexture.FULL_BRIGHT, -1, false);
-        model.ink(stack, buffers.getBuffer(CrateRenderer.HULL), .016f);
+        model.inkInMenu(stack, buffers.getBuffer(CrateRenderer.HULL), .016f * scale);
         g.flush();
         com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
         g.disableScissor();

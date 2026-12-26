@@ -107,6 +107,22 @@ final class VoxelModel {
                 .setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0), width);
     }
 
+    /** {@link #ink} in a menu, where up is down: every face has to be turned round. {@code width} is in GUI pixels. */
+    void inkInMenu(PoseStack stack, VertexConsumer out, float width) {
+        float[] four = new float[12];
+        int[] n = {0};
+        for (var b : roots) ink(b, stack, AS_IS, (x, y, z) -> {
+            four[n[0]++] = x;
+            four[n[0]++] = y;
+            four[n[0]++] = z;
+            if (n[0] < 12) return;
+            n[0] = 0;
+            for (int i = 9; i >= 0; i -= 3)
+                out.addVertex(four[i], four[i + 1], four[i + 2]).setColor(com.arcaneguilds.magic.client.fx.Materials.INK)
+                        .setUv(.5f, .5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        }, width);
+    }
+
     private static void ink(Bone b, PoseStack stack, org.joml.Matrix4f view, Corner out, float width) {
         if (!b.visible || b.attack) return;
         stack.pushPose();
