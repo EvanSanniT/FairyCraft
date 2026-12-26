@@ -25,8 +25,8 @@ import java.util.UUID;
 
 /**
  * {@code /home}: 2 to 5 places by mage rank, and up to three more from the gem shop. Homes are in Earth Land, on land
- * the player may build on. Going home has the same rules as {@code /spawn}: a warm-up standing still, and not in or
- * shortly after a fight.
+ * the player may build on. Going home has the same rules as {@code /spawn}: a warm-up standing still, not in or
+ * shortly after a fight, the shared wait between teleports and the kick for too many tries.
  */
 public final class Homes {
     private Homes() {}
@@ -96,9 +96,10 @@ public final class Homes {
         String name = GemRules.homeName(raw);
         var home = GemData.get(p.server).of(p.getUUID()).homes.get(name);
         if (home == null) return no(p, "none", raw);
-        if (TRIPS.containsKey(p.getUUID())) return no(p, "going");
+        String stays = EdolasSpawn.tryLeaving(p);    // counts the try, also while already on the way
+        if (stays == null && TRIPS.containsKey(p.getUUID())) return no(p, "going");
         if (Duels.inDuel(p)) return no(p, "fight");
-        String stays = EdolasSpawn.refusal(p);       // Tartaros and other places /spawn doesn't work from, practice, fights
+        if (stays == null) stays = EdolasSpawn.refusal(p);       // Tartaros and other places /spawn doesn't work from, practice
         if (stays != null) {
             p.sendSystemMessage(Component.literal(stays).withStyle(ChatFormatting.RED));
             return 0;
@@ -144,6 +145,7 @@ public final class Homes {
             p.stopRiding();
             p.teleportTo(level, home.x(), home.y(), home.z(), home.yaw(), 0);
             p.resetFallDistance();
+            EdolasSpawn.arrived(p);
             level.playSound(null, at, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, .4f, 1.4f);
             p.displayClientMessage(Gems.text("home.here", name).withColor(Gems.COLOUR), true);
         }

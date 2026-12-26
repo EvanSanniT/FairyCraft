@@ -77,12 +77,26 @@ public class FtbTravelTests {
     public static void itsWarpsCountTowardsTheKick(GameTestHelper h) {
         if (missing(h)) return;
         var p = traveller(h);
-        run(p, "sethome fc_kick", 0);
-        for (int i = 0; i < 10; i++) run(p, "home fc_kick", 0);
+        run(p, "setwarp fc_kick", 4);
+        for (int i = 0; i < 10; i++) run(p, "warp fc_kick", 0);
+        run(p, "delwarp fc_kick", 4);
         h.runAfterDelay(5, () -> {
             h.assertTrue(p.hasDisconnected(), "ten tries kick");
             h.succeed();
         });
+    }
+
+    /** Ours do the same and more, and two of a name would answer each other's calls. */
+    @GameTest(template = "empty", batch = "ftb-travel")
+    public static void itsHomesMakeWayForOurs(GameTestHelper h) {
+        if (missing(h)) return;
+        var root = h.getLevel().getServer().getCommands().getDispatcher().getRoot();
+        for (String c : new String[]{"home", "sethome", "delhome"}) {
+            var names = root.getChild(c).getChildren().stream().map(n -> n.getName()).toList();
+            h.assertTrue(names.equals(java.util.List.of("home")), "only our /" + c + ", was: " + names);
+        }
+        h.assertTrue(root.getChild("listhomes") == null, "and no list of homes nobody can reach");
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 400)

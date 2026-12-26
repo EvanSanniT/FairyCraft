@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Teleports another mod carries out (FTB Essentials' /warp, /home, /tpa, /back, /rtp and /spawn), held to the same
+ * Teleports another mod carries out (FTB Essentials' /warp, /tpa, /back, /rtp and /spawn), held to the same
  * rules as our own warps in {@link EdolasSpawn} and announced by where they go. The loader's mixins call this; no
  * class of the other mod is named here. Server thread only.
  */
@@ -34,10 +34,6 @@ public final class OutsideTravel {
 
         public static Trip warp(String name) {
             return new Trip("Warping to " + name, "Welcome to " + name + ".", false);
-        }
-
-        public static Trip home(String name) {
-            return new Trip("Going to your home " + name, "You're at your home " + name + ".", false);
         }
 
         public static Trip player(String name) {

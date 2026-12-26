@@ -235,7 +235,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/gems take <player> <gems>`, `/gems refund <order>` | Console or level 4: takes gems away, or takes back exactly what an order gave. The balance can go below zero. |
 | `/gems log <player>` | Console or level 4: a player's balance and history. |
 | `/gems reload` | Console or level 4: reads the store address from `config/arcaneguilds-store.json` again. |
-| `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after. |
+| `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after, and with the same wait and kick as every teleport (see Teleport rules). |
 | `/sethome`, `/sethome <home>`, `/delhome <home>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
 | `/guildhall` | What your guild bought in the gem shop. |
 | `/guildhall welcome <text>`, `/guildhall music <song>` | Guild leader: the greeting and the music on your guild's land (`off` for none). |
@@ -405,7 +405,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/counterpart help` | Agrees to help your Edolas double, once you have found them. |
 | `/counterpart fight` | Challenges your Edolas double instead. |
 
-**Teleport rules.** `/spawn`, `/warp`, `/drive`, `/town`, `/port` and, on NeoForge, FTB Essentials' own `/warp`, `/home`, `/tpa`, `/back`, `/rtp` and `/spawn` share these:
+**Teleport rules.** `/spawn`, `/warp`, `/drive`, `/town`, `/port` and, on NeoForge, FTB Essentials' own `/warp`, `/tpa`, `/back`, `/rtp` and `/spawn` share these. So does our `/home`, with a 3-second warm-up. FTB Essentials' `/home`, `/sethome`, `/delhome` and `/listhomes` are switched off, because ours have the same names; homes set with them stay in its files but can't be reached.
 - A 1-second warm-up (`/port` has none). Moving or being hurt stops it. The countdown says where you are going.
 - 5 seconds between teleports, whichever command you use.
 - No teleporting for 15 seconds after a fight with a player or hostile mob.
