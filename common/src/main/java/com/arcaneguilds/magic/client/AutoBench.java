@@ -383,12 +383,26 @@ final class AutoBench {
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
-                if (VEHICLES_ONLY) engineeringStep = 0;
+                if (HUD_ONLY) {
+                    server(mc, "gamemode survival @a");
+                    server(mc, "fc magic fire");
+                    wait = 200;
+                } else if (VEHICLES_ONLY) engineeringStep = 0;
                 else plan();
                 stage = Stage.RUN;
             }
             case RUN -> {
-                if (EventsBench.ONLY) {
+                if (HUD_ONLY) {
+                    mc.options.hideGui = false;
+                    if (--wait > 0) return;
+                    try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                        Files.createDirectories(root());
+                        image.writeToFile(root().resolve("hud.png").toFile());
+                    } catch (java.io.IOException e) {
+                        log("could not save the HUD: " + e);
+                    }
+                    finish(mc);
+                } else if (EventsBench.ONLY) {
                     if (EventsBench.tick(mc, root().resolve("events"))) finish(mc);
                 } else if (engineeringStep >= 0) runEngineering(mc);
                 else if (EDOLAS_ONLY) runSky(mc);
@@ -400,6 +414,8 @@ final class AutoBench {
     }
 
     /** Frame times only: a crowd casting at each "Magic effects" setting, then one spell of every kind to look at. */
+    /** One picture of the screen as a player sees it, to check the pack's other mods against our panels. */
+    private static final boolean HUD_ONLY = "1".equals(System.getenv("FC_BENCH_HUD"));
     private static final boolean LAG_ONLY = "1".equals(System.getenv("FC_BENCH_LAG"));
 
     private static void planLag(Path root) {

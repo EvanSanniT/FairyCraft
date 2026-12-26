@@ -1,0 +1,56 @@
+name: Pack screen check
+
+# One picture of the game screen with the pack's own map settings (pack/overrides), at three window sizes, to see
+# that Xaero's minimap and our panels don't cover each other. Run it by hand after changing either.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-oshkx6']
+    paths: ['.github/workflows/pack-hud.yml', 'pack/overrides/**']
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [1280x720, 1920x1080, 2560x1440]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Headless OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
+      - name: The maps and the pack's settings
+        run: |
+          mkdir -p neoforge/run-bench/mods
+          python3 - <<'PY'
+          import sys, urllib.request
+          sys.path.insert(0, 'tools/pack')
+          import modlist
+          for m in modlist.load():
+              if m['name'].startswith('Xaero'):
+                  request = urllib.request.Request(modlist.cdn_url(m), headers={'User-Agent': 'Mozilla/5.0'})
+                  with urllib.request.urlopen(request, timeout=60) as got:
+                      open('neoforge/run-bench/mods/' + m['fileName'], 'wb').write(got.read())
+          PY
+          if [ -d pack/overrides ]; then cp -r pack/overrides/. neoforge/run-bench/; fi
+          printf '%s\n' version:3955 onboardAccessibility:false pauseOnLostFocus:false tutorialStep:none joinedFirstServer:true renderDistance:6 guiScale:0 narrator:0 soundCategory_master:0.0 > neoforge/run-bench/options.txt
+          w=${{ matrix.size }}; sed -i "s/'--width', '1280', '--height', '720'/'--width', '${w%x*}', '--height', '${w#*x}'/" neoforge/build.gradle
+      - name: Take the picture
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          FC_BENCH_HUD: '1'
+        run: |
+          timeout 15m xvfb-run -a -s "-screen 0 ${{ matrix.size }}x24" ./gradlew :neoforge:runBenchClient --no-daemon > bench.log 2>&1 || { tail -60 bench.log; exit 1; }
+          convert neoforge/run-bench/screenshots/fairycraft-bench/auto/hud.png -resize 1280x -quality 85 hud.jpg
+          echo "=====FCIMG hud-${{ matrix.size }}====="; base64 -w0 hud.jpg; echo; echo "=====END====="
+          cat neoforge/run-bench/config/xaerohud.txt
