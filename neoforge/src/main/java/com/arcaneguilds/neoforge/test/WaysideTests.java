@@ -84,28 +84,32 @@ public class WaysideTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "wayside_robbers", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "wayside_robbers", timeoutTicks = 600)
     public static void aRobbedTravellerThanksWhoeverBeatsTheRobbers(GameTestHelper h) {
         var level = h.getLevel();
         var land = net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(new BlockPos(43720, 0, 24008)), 3).toList();
         land.forEach(c -> level.setChunkForced(c.x, c.z, true));             // people of land that is put away are gone
-        var at = floor(level, 43720, 24008);
-        Waysides.build(level, at, Waysides.Kind.WRECK, "clover_hills", Blocks.GRASS_BLOCK.defaultBlockState(), 0, RandomSource.create(1));
-        var p = MagicTrainingTests.survivalPlayer(h);
-        var w = who(level, at, "stranded");
-        p.teleportTo(level, w.getX() + 1, w.getY(), w.getZ(), 0, 0);
-        w.interact(p, InteractionHand.MAIN_HAND);
-        var robbers = level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(40, 12, 40));
-        h.assertTrue(robbers.size() == 4, "four robbers come: " + robbers.size());
-        h.assertTrue(p.getInventory().isEmpty(), "no thanks yet");
-        robbers.forEach(m -> m.discard());
-        h.runAfterDelay(30, () -> {
-            h.assertTrue(!p.getInventory().isEmpty(), "thanks for the rescue");
+        // Robbers who arrive on land that is still loading can't be found yet.
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(land.stream().allMatch(c -> level.areEntitiesLoaded(c.toLong())
+                && level.isPositionEntityTicking(c.getWorldPosition())), "the land is loaded")).thenExecute(() -> {
+            var at = floor(level, 43720, 24008);
+            Waysides.build(level, at, Waysides.Kind.WRECK, "clover_hills", Blocks.GRASS_BLOCK.defaultBlockState(), 0, RandomSource.create(1));
+            var p = MagicTrainingTests.survivalPlayer(h);
+            var w = who(level, at, "stranded");
+            p.teleportTo(level, w.getX() + 1, w.getY(), w.getZ(), 0, 0);
             w.interact(p, InteractionHand.MAIN_HAND);
-            h.assertTrue(level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(40, 12, 40)).isEmpty(), "and no second fight that day");
-            p.discard();
-            land.forEach(c -> level.setChunkForced(c.x, c.z, false));
-            h.succeed();
+            var robbers = level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(40, 12, 40));
+            h.assertTrue(robbers.size() == 4, "four robbers come: " + robbers.size());
+            h.assertTrue(p.getInventory().isEmpty(), "no thanks yet");
+            robbers.forEach(m -> m.discard());
+            h.runAfterDelay(30, () -> {
+                h.assertTrue(!p.getInventory().isEmpty(), "thanks for the rescue");
+                w.interact(p, InteractionHand.MAIN_HAND);
+                h.assertTrue(level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(40, 12, 40)).isEmpty(), "and no second fight that day");
+                p.discard();
+                land.forEach(c -> level.setChunkForced(c.x, c.z, false));
+                h.succeed();
+            });
         });
     }
 }
