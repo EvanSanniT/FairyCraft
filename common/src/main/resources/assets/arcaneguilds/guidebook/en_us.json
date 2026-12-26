@@ -740,13 +740,13 @@
             "Each rank lets the guild hold more land and gives its members more XP from every quest but the story. Dark guilds rise by their infamy instead and get the same."
           ],
           "table": {
-            "head": ["Rank", "Reputation", "XP from quests", "Extra chunks of land"],
+            "head": ["Rank", "Reputation", "Quest XP", "Extra land"],
             "rows": [
-              ["Local Guild", "150", "+2%", "+4"],
-              ["Known Guild", "600", "+4%", "+8"],
-              ["Respected Guild", "2,000", "+6%", "+12"],
-              ["Renowned Guild", "6,000", "+8%", "+16"],
-              ["Legendary Guild", "15,000", "+10%", "+20"]
+              ["Local Guild", "150", "+2%", "4 chunks"],
+              ["Known Guild", "600", "+4%", "8 chunks"],
+              ["Respected Guild", "2,000", "+6%", "12 chunks"],
+              ["Renowned Guild", "6,000", "+8%", "16 chunks"],
+              ["Legendary Guild", "15,000", "+10%", "20 chunks"]
             ]
           },
           "commands": [

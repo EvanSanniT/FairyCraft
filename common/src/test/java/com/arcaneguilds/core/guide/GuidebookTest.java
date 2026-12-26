@@ -139,7 +139,7 @@ class GuidebookTest {
         assertEquals(council, table("law", "Serving the Magic Council"));
         var guilds = new ArrayList<List<String>>();
         for (var r : LawRules.GuildRank.values()) if (r.from > 0)
-            guilds.add(List.of(r.title(false), number(r.from), "+" + r.xpPercent() + "%", "+" + r.land()));
+            guilds.add(List.of(r.title(false), number(r.from), "+" + r.xpPercent() + "%", r.land() + " chunks"));
         assertEquals(guilds, table("guilds", "Your guild's name"));
     }
 
