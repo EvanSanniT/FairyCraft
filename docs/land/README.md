@@ -137,3 +137,11 @@ The goal is a staff-run duel event where the crowd can also bet their own Jewels
 - **Leaderboard:** seasonal, from duel records.
 - **Stands:** a spectator-only safe zone flag that blocks fighters from entering.
 - **Previews:** odds shown on signs or holograms in the arena.
+
+## City shopkeepers
+
+`TradeShops` opens the trades of every villager tagged `ftshop` (the hub's six shopkeepers) in a window like a villager's: pick a trade on the left, take the item on the right. Taking it pays, from the bank first, then the purse, then carried bills.
+
+- **Stock:** a file in `data/<namespace>/jewel_shops/`, the format Jewel Economy uses, picked by the tag `jewelshop.<namespace>.<file>` or by `"keeper": "<name>"` in the file. A shopkeeper with no file sells their own villager trades, with a gold nugget as 100 J, an ingot as 1,000 J and a block as 10,000 J.
+- **Magic items:** `"holder_items": "any"` (Kagura) or a school's id (Yukino: `arcaneguilds:celestial_spirit`) adds the player's own Holder items at `HolderShop`'s prices.
+- **Tests:** `TradeShopTests`. Goods without a price yet are in [shop-prices-draft.md](shop-prices-draft.md).

@@ -26,6 +26,12 @@ public final class ClientPayloads {
 
     static CompoundTag state = new CompoundTag();
 
+    /** Whether this Arsenal item is on the player's shelf. */
+    public static boolean ownsItem(String entryId) {
+        return state.getCompound("arsenal").getList("entries", net.minecraft.nbt.Tag.TAG_STRING)
+                .contains(net.minecraft.nbt.StringTag.valueOf(entryId));
+    }
+
     /** Step 4.11: 1 when this quest giver offers you a quest, 2 when it waits for you, else 0. */
     public static int questMark(String person) {
         return person == null ? 0 : state.getCompound("quest_marks").getInt(person);

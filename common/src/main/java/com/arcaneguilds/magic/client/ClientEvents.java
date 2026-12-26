@@ -228,6 +228,8 @@ public final class ClientEvents {
                 p -> ClientPayloads.isLocalPlayer(p)
                         ? ClientPayloads.syncedStat(com.arcaneguilds.magic.progress.Stat.SPEED)
                         : 0);
+        com.arcaneguilds.core.registry.ModRegistry.TRADE_MENU.listen(type -> dev.architectury.registry.menu.MenuRegistry
+                .registerScreenFactory(type, com.arcaneguilds.land.client.TradeScreen::new));
         LookBench.init();
         AutoBench.init();
         com.arcaneguilds.core.guide.GuidebookItem.opener = GuideTab::open;

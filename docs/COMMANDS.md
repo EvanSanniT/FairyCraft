@@ -215,7 +215,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/trial start <trial>` | Starts a solo mastery trial (`moving_targets`, `hold_the_line`, `long_dash`, `combo_chain`, `against_the_clock`). |
 | `/trial leave` | Leaves your running mastery trial and clears its entities. |
 | `/ah` | The auction house: buy what other players are selling. Tabs filter by item type; the hopper sorts by newest, price, price per item, item type or ending soon. A click asks before it buys. |
-| `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time. |
+| `/ah sell <price>` | Sells the whole stack in your hand for that many Jewels in total. `500`, `10k` and `1.5m` all work. Listings last 48 hours, up to 10 at a time, and up to 20 as your mage rank grows. |
 | `/ah sell <price> <count>` | Sells only that many of the held stack; the price is for the lot. |
 | `/ah search <text>` | Opens the auction house showing only items or sellers that match. |
 | `/ah listings` | Your own listings. Click one to take it back, ended ones included. |

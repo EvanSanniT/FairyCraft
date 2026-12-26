@@ -30,6 +30,7 @@
     "land_step": 250,
     "tartaros_level": 40,
     "auction_listings": 10,
+    "auction_top": 20,
     "auction_hours": 48,
     "request_days": 7,
     "saint_seats": 10,
@@ -782,6 +783,7 @@
         {
           "title": "Spending them",
           "lines": [
+            "- The shopkeepers in the city. Pick a trade on the left, then take the item on the right. They take money from your bank.",
             "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Kagura's shop at Mermaid Heel sells every set piece by piece.",
             "- Guild land, duel wagers and bounties on other players.",
             "- Anything other players sell."
@@ -791,7 +793,7 @@
           "title": "Auction house",
           "lines": [
             "`/ah` shows what players are selling. Hold an item and type `/ah sell <price>` to sell the whole stack for that price. `10k` and `1.5m` work too.",
-            "You can have {fact:auction_listings} listings at a time and each lasts {fact:auction_hours} hours. Items that don't sell wait for you under `/ah listings`."
+            "You can have {fact:auction_listings} listings at a time, up to {fact:auction_top} as your mage rank grows, and each lasts {fact:auction_hours} hours. Items that don't sell wait for you under `/ah listings`."
           ],
           "commands": [
             {"label": "Open it", "command": "/ah"},

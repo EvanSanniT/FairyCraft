@@ -72,7 +72,7 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 | Guild board: defense fight | 25,000 J, once a day |
 | Guild board: deliveries and magic jobs | 5,000 to 15,000 J, plus emeralds for deliveries |
 
-**Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 6,000 to 45,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
+**Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 9,000 to 140,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
 
 People with a **!** over their head have quests.
 

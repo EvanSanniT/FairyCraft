@@ -22,6 +22,19 @@ class AuctionRulesTest {
     }
 
     @Test
+    void listingsGrowWithMageRank() {
+        int[][] want = {{1, 0, 10}, {49, 0, 10}, {50, 0, 12}, {60, 0, 14}, {70, 0, 17}, {85, 0, 20}, {1, 1, 20}};
+        for (int[] w : want) assertEquals(w[2], AuctionRules.maxListings(w[0], w[1]), "level " + w[0] + ", prestige " + w[1]);
+    }
+
+    /** A double click on a listing must not land on the button that buys it. */
+    @Test
+    void theBuyButtonIsNeverWhereAListingWas() {
+        for (int slot : new int[] {AuctionMenu.YES, AuctionMenu.NO})
+            assertTrue(slot >= AuctionMenu.FIRST + AuctionRules.PAGE, "slot " + slot + " holds a listing");
+    }
+
+    @Test
     void badPricesAreRefused() {
         for (String s : new String[] {null, "", "0", "-5", "abc", "k", "1.5", "0.0001k", "1.1b", "10kk", "1e9", "99999999999999999999"})
             assertEquals(-1, AuctionRules.parsePrice(s), "refused: " + s);

@@ -82,7 +82,7 @@ public final class AuctionItems {
     }
 
     /** True if the whole stack fits in the 36 main slots, so nothing is ever dropped or lost on the way. */
-    static boolean fits(Inventory inv, ItemStack s) {
+    public static boolean fits(Inventory inv, ItemStack s) {
         int room = 0;
         for (ItemStack in : inv.items) {
             if (in.isEmpty()) return true;

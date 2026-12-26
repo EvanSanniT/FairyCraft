@@ -18,7 +18,7 @@ Written for guns; cards and Requip armour follow the same rules.
 
 ## Where guns come from
 
-Kagura's weapons shop sells the player's own school: every Common (20,000 Jewel) and Uncommon (60,000) and one Rare a day (200,000). Epic and Legendary guns are never sold. They come from Magic Item Satchels, bosses and rare quests. The server checks the price, the school and that Kagura is near (`HolderShop`).
+Kagura's weapons shop sells the player's own school (and Yukino sells Celestial mages their silver keys): every Common (20,000 Jewel) and Uncommon (60,000) and one Rare a day (200,000). Epic and Legendary guns are never sold. They come from Magic Item Satchels, bosses and rare quests. The server checks the price, the school and that a shopkeeper who sells it is near (`HolderShop`).
 
 ## Mages from before
 
