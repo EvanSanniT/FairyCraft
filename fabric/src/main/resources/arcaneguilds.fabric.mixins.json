@@ -3,6 +3,7 @@
   "package": "com.arcaneguilds.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ServerDayCycleMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",
@@ -25,6 +26,7 @@
     "MenuSlotInvoker"
   ],
   "client": [
+    "ClientDayCycleMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
     "FormArmMixin",
