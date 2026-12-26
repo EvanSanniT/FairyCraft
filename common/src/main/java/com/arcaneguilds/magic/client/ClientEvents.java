@@ -116,11 +116,14 @@ public final class ClientEvents {
     static final java.util.List<KeyMapping> ALL_KEYS =
             java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
 
+    private static final boolean MINIMAP = dev.architectury.platform.Platform.isModLoaded("xaerominimap");
+
     public static void tick(Minecraft mc) {
         KeyClash.tick(mc, ALL_KEYS);
 
         if (mc.player == null) return;
         LedgerEffects.tick();
+        LightEffects.tick(mc);
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);
@@ -572,7 +575,9 @@ public final class ClientEvents {
         int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
         boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
-        int x = 6, y = g.guiHeight() <= 160 ? 6 : g.guiHeight() / 4;
+        // Xaero's Minimap sits in the top left corner and, with its coordinates, takes 31% of the height at any
+        // window size; the panel goes under it.
+        int x = 6, y = g.guiHeight() <= 160 ? 6 : MINIMAP ? g.guiHeight() * 33 / 100 : g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
         int hintY = splitHints ? actionY + 9 : -1;

@@ -22,7 +22,13 @@ import net.minecraft.world.level.saveddata.SavedData;
 public class GuildData extends SavedData {
    private static final String FILE = "arcaneguilds_guilds";
    private static final Factory<GuildData> FACTORY = new Factory<>(GuildData::new, GuildData::load, null);
+   /** How long an invitation can be accepted. */
+   public static final int INVITE_MINUTES = 5;
+   /** How long after founding a guild somebody may found the next one, in milliseconds. */
+   public static final long FOUND_AGAIN = 24 * 3_600_000L;
    private int lastPort;
+   private final Map<UUID, Long> founded = new HashMap<>();
+   private final MagicRequests.Progress jobs = new MagicRequests.Progress();
    private final Map<String, GuildData.Guild> guilds = new LinkedHashMap<>();
    private final Map<UUID, GuildData.Guild> byPlayer = new HashMap<>();
    private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
@@ -62,6 +68,30 @@ public class GuildData extends SavedData {
       this.byPlayer.put(leader, g);
       this.setDirty();
       return g;
+   }
+
+   /** Milliseconds until this player may found another guild (0 or less: now). */
+   public long foundWait(UUID player) {
+      return founded.getOrDefault(player, 0L) + FOUND_AGAIN - System.currentTimeMillis();
+   }
+
+   public void markFounded(UUID player) {
+      founded.values().removeIf(at -> at + FOUND_AGAIN < System.currentTimeMillis());
+      founded.put(player, System.currentTimeMillis());
+      this.setDirty();
+   }
+
+   /** How far everybody is with today's magic jobs. */
+   public MagicRequests.Progress jobs() {
+      return jobs;
+   }
+
+   /** Gives a guild another name; its land and its wars go by the name too (see StaffGuilds). */
+   public void rename(GuildData.Guild g, String name) {
+      this.guilds.remove(g.name.toLowerCase(Locale.ROOT));
+      g.name = name;
+      this.guilds.put(name.toLowerCase(Locale.ROOT), g);
+      this.setDirty();
    }
 
    public void addMember(GuildData.Guild g, UUID player) {
@@ -174,6 +204,10 @@ public class GuildData extends SavedData {
          done.put(uuid.toString(), l);
       });
       tag.put("completed", done);
+      CompoundTag f = new CompoundTag();
+      founded.forEach((id, at) -> f.putLong(id.toString(), at));
+      tag.put("founded", f);
+      tag.put("jobs", jobs.save());
       return tag;
    }
 
@@ -212,6 +246,9 @@ public class GuildData extends SavedData {
          }
       }
 
+      CompoundTag f = tag.getCompound("founded");
+      for (String key : f.getAllKeys()) data.founded.put(UUID.fromString(key), f.getLong(key));
+      data.jobs.load(tag.getCompound("jobs"));
       CompoundTag done = tag.getCompound("completed");
 
       for (String key : done.getAllKeys()) {
@@ -228,7 +265,8 @@ public class GuildData extends SavedData {
    }
 
    public static class Guild {
-      public final String name;
+      /** Changed only by {@link GuildData#rename}. */
+      public String name;
       public UUID leader;
       public final Set<UUID> members = new LinkedHashSet<>();
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
@@ -249,7 +287,16 @@ public class GuildData extends SavedData {
       public boolean markBlocked;
       public int portId;
       public CompoundTag port = new CompoundTag();
-      public final Set<UUID> invites = new HashSet<>();
+      /** Who was asked to join, and until when (in milliseconds). */
+      private final Map<UUID, Long> invites = new HashMap<>();
+
+      public void invite(UUID player) {
+         invites.put(player, System.currentTimeMillis() + INVITE_MINUTES * 60_000L);
+      }
+
+      public boolean invited(UUID player) {
+         return invites.getOrDefault(player, 0L) > System.currentTimeMillis();
+      }
 
       Guild(String name, UUID leader) {
          this.name = name;

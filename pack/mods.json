@@ -1,6 +1,14 @@
 {
-  "_readme": "The one list of extra mods for the CurseForge pack and server, besides FairyCraft and Architectury API (those come from gradle.properties). The Release workflow builds the pack manifest and the server's mods/required-mods.txt from this file, then checks that the two ZIPs hold the same shared mods. Set clientOnly to true for rendering mods that belong in the CurseForge manifest only. Add a mod here, never by hand in one ZIP. Find projectID, fileID and fileName on the mod's CurseForge file page. Mods whose license forbids bundling are downloaded: CurseForge does it for players, server/fetch-mods.sh for servers. Mods we may ship ourselves (Evan's own) go under 'bundled': the jar sits in pack/bundled/ and goes into both ZIPs and onto the Apex server.",
+  "_readme": "The one list of extra mods for the CurseForge pack and server, besides FairyCraft itself. The Release workflow builds the pack manifest and the server's mods/required-mods.txt from this file, then checks that the two ZIPs hold the same shared mods. Set clientOnly to true for rendering mods that belong in the CurseForge manifest only. Add a mod here, never by hand in one ZIP. Find projectID, fileID and fileName on the mod's CurseForge file page. Mods whose license forbids bundling are downloaded: CurseForge does it for players, server/fetch-mods.sh for servers. Mods we may ship ourselves (Evan's own) go under 'bundled': the jar sits in pack/bundled/ and goes into both ZIPs and onto the Apex server.",
   "curseforge": [
+    {
+      "name": "Architectury API",
+      "projectID": 419699,
+      "fileID": 8492726,
+      "fileName": "architectury-13.0.11-neoforge.jar",
+      "serverJar": "architectury-neoforge-13.0.11.jar",
+      "why": "FairyCraft needs it. Players get it from CurseForge, which doesn't allow other people's mods inside a pack ZIP; the server ZIP holds the jar itself (serverJar, the name Maven gives the same file). Keep the version the same as architectury_api_version in gradle.properties."
+    },
     {
       "name": "FTB Library",
       "projectID": 404465,
@@ -47,8 +55,8 @@
     {
       "name": "ModernFix",
       "projectID": 790626,
-      "fileID": 9861439,
-      "fileName": "modernfix-neoforge-5.28.0-mc1.21.1.jar",
+      "fileID": 10566606,
+      "fileName": "modernfix-neoforge-5.29.1-mc1.21.1.jar",
       "why": "Faster loading and lower memory use (Evan, Dec 18)."
     },
     {

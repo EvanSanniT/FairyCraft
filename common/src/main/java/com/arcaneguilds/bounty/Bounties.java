@@ -125,18 +125,37 @@ public final class Bounties {
                 killer.sendSystemMessage(Component.literal(BountyRules.GUILDMATE_KILL).withStyle(ChatFormatting.RED));
             return;
         }
-        if (!JewelBank.give(server, killer.getUUID(), total, "FairyCraft: bounty on " + target.getGameProfile().getName())) {
+        ServerPlayer hunter = killer;
+        var others = data.on(target.getUUID()).keySet().stream().filter(id -> !with(hunter, id)).toList();
+        long due = due(killer, target);
+        if (due <= 0) {
+            killer.sendSystemMessage(Component.literal(BountyRules.OWN_MONEY).withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (!JewelBank.give(server, killer.getUUID(), due, "FairyCraft: bounty on " + target.getGameProfile().getName())) {
             killer.sendSystemMessage(Component.literal("The bank couldn't pay the bounty just now; it stays up.")
                     .withStyle(ChatFormatting.RED));
             return;
         }
-        data.remove(target.getUUID());
+        data.remove(target.getUUID(), others);
         killer.serverLevel().playSound(null, killer.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1.2f);
         server.getPlayerList().broadcastSystemMessage(Component.literal(killer.getGameProfile().getName()
-                + " claimed the " + BountyRules.jewels(total) + " bounty on " + target.getGameProfile().getName() + ".")
+                + " claimed the " + BountyRules.jewels(due) + " bounty on " + target.getGameProfile().getName() + ".")
                 .withStyle(s -> s.withColor(RED).withBold(true)), false);
-        killer.sendSystemMessage(Component.literal(BountyRules.jewels(total) + " was paid into your bank.")
+        killer.sendSystemMessage(Component.literal(BountyRules.jewels(due) + " was paid into your bank.")
                 .withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Whether {@code id} is the hunter, or at their side. */
+    private static boolean with(ServerPlayer hunter, UUID id) {
+        if (id.equals(hunter.getUUID()) || GuildData.get(hunter.server).sameGuild(hunter.getUUID(), id)) return true;
+        var party = com.arcaneguilds.land.Parties.of(hunter.getUUID());
+        return party != null && party.members().contains(id);
+    }
+
+    /** What the bounties on {@code target} are worth to this hunter: only what others put up. */
+    public static long due(ServerPlayer hunter, ServerPlayer target) {
+        return BountyRules.due(BountyData.get(target.server).on(target.getUUID()), id -> with(hunter, id));
     }
 
     /** Takes every bounty off a player and gives each placer their Jewel back. Returns the total refunded. */

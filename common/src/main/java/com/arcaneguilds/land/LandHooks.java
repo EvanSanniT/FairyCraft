@@ -41,6 +41,8 @@ public final class LandHooks {
                 Land.blocksUse(p, hand, pos) ? EventResult.interruptFalse() : EventResult.pass());
         InteractionEvent.RIGHT_CLICK_ITEM.register((p, hand) ->
                 Land.blocksItem(p, hand) ? CompoundEventResult.interruptFalse(p.getItemInHand(hand)) : CompoundEventResult.pass());
+        InteractionEvent.INTERACT_ENTITY.register((p, entity, hand) ->
+                Land.blocksMeddling(p, entity) ? EventResult.interruptFalse() : EventResult.pass());
         InteractionEvent.FARMLAND_TRAMPLE.register((level, pos, state, distance, entity) ->
                 Land.blocksTrample(level, pos, entity) ? EventResult.interruptFalse() : EventResult.pass());
         PlayerEvent.ATTACK_ENTITY.register((p, level, target, hand, hit) ->

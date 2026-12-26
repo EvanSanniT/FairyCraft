@@ -49,8 +49,8 @@ jobs:
           sys.path.insert(0, 'tools/pack')
           import modlist
           for m in modlist.load():
-              # These two only run on the real game: the development game names inner parts they need differently.
-              if m['name'] in ('Sodium', 'Jade', 'ModernFix'):
+              # These only run on the real game (the development game names inner parts they need differently) or are in it already.
+              if m['name'] in ('Sodium', 'Jade', 'ModernFix', 'Architectury API'):
                   continue
               request = urllib.request.Request(modlist.cdn_url(m), headers={'User-Agent': 'Mozilla/5.0'})
               with urllib.request.urlopen(request, timeout=60) as got:
@@ -96,6 +96,15 @@ jobs:
             exit 1
           }
           test -f neoforge/run-bench/screenshots/fairycraft-bench/auto/DONE
+      - name: What the pack's maps wrote and where they sit on screen
+        if: always() && matrix.renderer == 'pack'
+        run: |
+          cd neoforge/run-bench
+          find . -ipath '*xaero*' -type f -size -40k | head -40
+          find . -ipath '*xaero*' -type f \( -name '*.txt' -o -name '*.cfg' -o -name '*.json' -o -name '*.toml' \) -size -40k | while read -r f; do echo "== $f"; head -c 6000 "$f"; echo; done
+          if [ -f "$RUNNER_TEMP/screen.jpg" ]; then
+            echo "=====FCIMG pack-screen====="; base64 -w0 "$RUNNER_TEMP/screen.jpg"; echo; echo "=====END pack-screen====="
+          fi
       - name: Sodium really was drawing
         if: matrix.renderer != 'vanilla'
         run: grep -im5 "sodium" neoforge/run-bench/logs/latest.log

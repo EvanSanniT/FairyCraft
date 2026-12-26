@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Step 4.11 (Evan, Dec 20 2026: "automated"): server-wide world events. Every few hours, near a random player in the
- * Overworld, one of six events starts and is announced to everyone: three waves of foes scaled to the power rating of
+ * Overworld, one of six events starts (more than one on a busy server) and is announced to everyone: three waves of foes scaled to the power rating of
  * the mages around it, the last with a leader. Anyone who hurts the event's foes takes part; when it ends, each one
  * gets Jewel and XP by their share of the damage (at least half the full pay for anyone who helped), and the top
  * helper also gets an Item Satchel. Events never change terrain: they only spawn foes, and every foe left when the time
@@ -89,7 +89,6 @@ public final class WorldEvents {
         }
     }
 
-    /** The running event, or null. */
     static final class Event {
         final Kind kind;
         final ServerLevel level;
@@ -99,7 +98,10 @@ public final class WorldEvents {
         final long start;
         int waves;
         long lastWave;
-        final List<UUID> foes = new ArrayList<>();
+        /** Foes that are still to be beaten. One whose land isn't loaded is still one of them. */
+        final Map<UUID, Mob> foes = new LinkedHashMap<>();
+        /** When a mage was last in reach. */
+        long seen;
         final Map<UUID, Float> damage = new LinkedHashMap<>();
 
         Event(Kind kind, ServerLevel level, BlockPos at, int rating, UUID owner, long start) {
@@ -108,11 +110,17 @@ public final class WorldEvents {
             this.at = at;
             this.rating = rating;
             this.owner = owner;
-            this.start = start;
+            this.start = seen = start;
         }
     }
 
-    static Event current;
+    /** The events that are on: one for every {@value #MAGES_EACH} players online, rounded up. */
+    static final List<Event> RUNNING = new ArrayList<>();
+    static final int MAGES_EACH = 40;
+    /** An event everybody has walked away from is lost after two minutes. */
+    static final int ABANDONED = 20 * 120;
+    /** Two events are never nearer to each other than this. */
+    private static final double APART = 400;
     static long nextAt = -1;
 
     public static void init() {
@@ -124,12 +132,12 @@ public final class WorldEvents {
         dev.architectury.event.events.common.EntityEvent.ADD.register((entity, level) -> {
             // A foe from an event that is no longer running (a restart) leaves instead of roaming forever.
             if (!level.isClientSide && entity instanceof Mob mob && PlayerStore.INSTANCE.extra(mob).contains(TAG)
-                    && (current == null || !current.foes.contains(mob.getUUID())))
+                    && RUNNING.stream().noneMatch(e -> e.foes.containsKey(mob.getUUID())))
                 return dev.architectury.event.EventResult.interruptFalse();
             return dev.architectury.event.EventResult.pass();
         });
         dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPING.register(s -> {
-            if (current != null) end(s, false);
+            stop(s, false);
             nextAt = -1;
         });
     }
@@ -139,26 +147,31 @@ public final class WorldEvents {
     static void tick(MinecraftServer server) {
         if (server.getTickCount() % 20 != 0) return;
         long now = server.getTickCount();
-        if (current != null) {
-            step(server, now);
-            return;
-        }
+        for (var e : List.copyOf(RUNNING)) step(server, e, now);
+        if (!RUNNING.isEmpty()) return;
         if (!server.isDedicatedServer()) return;   // automatic only on a real server (not single player, tests or benches)
         if (nextAt < 0) nextAt = now + FIRST + server.overworld().getRandom().nextInt(FIRST + 1);
         if (now < nextAt) return;
         // Step 4.14: in World in Peril Week they come twice as often.
         nextAt = now + EVERY / (Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL ? 2 : 1) + server.overworld().getRandom().nextInt(JITTER + 1);
         var kinds = Kind.values();
-        start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
+        for (int i = most(server.getPlayerCount()); i > 0; i--)
+            start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
+    }
+
+    /** How many events may be on at once: one, and one more for every {@value #MAGES_EACH} players online. */
+    static int most(int online) {
+        return 1 + online / MAGES_EACH;
     }
 
     /** Starts {@code kind} near {@code near} (else a random survival player in the Overworld); false if nobody fits. */
     public static boolean start(MinecraftServer server, Kind kind, ServerPlayer near) {
-        if (current != null) return false;
+        if (RUNNING.size() >= most(server.getPlayerCount())) return false;
         var level = server.overworld();
         if (near == null) {
             var options = new ArrayList<ServerPlayer>();
-            for (var p : level.players()) if (!p.isSpectator() && !p.isCreative() && !QuestWorld.calm(level, p.blockPosition())) options.add(p);
+            for (var p : level.players()) if (!p.isSpectator() && !p.isCreative() && !QuestWorld.calm(level, p.blockPosition())
+                    && RUNNING.stream().noneMatch(e -> e.at.closerThan(p.blockPosition(), APART))) options.add(p);
             if (options.isEmpty()) return false;
             near = options.get(level.getRandom().nextInt(options.size()));
         }
@@ -175,11 +188,12 @@ public final class WorldEvents {
         if (spot == null) spot = near.blockPosition();
         if (QuestWorld.calm(level, spot)) return false;
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
-        current = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
+        var event = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
+        RUNNING.add(event);
         server.getPlayerList().broadcastSystemMessage(Component.literal("[World Event] ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(kind.news + " near " + spot.getX() + ", " + spot.getZ()
                         + "! Defeat them within " + LENGTH / 1200 + " minutes.").withStyle(ChatFormatting.YELLOW)), false);
-        spawnWave(current);
+        spawnWave(event);
         for (var p : server.getPlayerList().getPlayers()) Quests.changed(p);
         return true;
     }
@@ -194,17 +208,25 @@ public final class WorldEvents {
         return Math.max(1, n == 0 ? Quests.rating(near) : sum / n);
     }
 
-    static void step(MinecraftServer server, long now) {
-        var e = current;
-        e.foes.removeIf(id -> !(e.level.getEntity(id) instanceof LivingEntity l) || !l.isAlive());
-        if (now - e.start >= LENGTH) {
-            end(server, false);
+    static void step(MinecraftServer server, Event e, long now) {
+        e.foes.replaceAll((id, m) -> away(m) && e.level.getEntity(id) instanceof Mob back ? back : m);
+        e.foes.values().removeIf(m -> !m.isAlive() && !away(m));
+        boolean here = !helpersNear(e).isEmpty();
+        if (here) e.seen = now;
+        if (now - e.start >= LENGTH || !e.damage.isEmpty() && now - e.seen >= ABANDONED) {
+            end(server, e, false);
             return;
         }
         if (now % 200 == 0)            // the HUD panel's countdown
             for (var p : server.getPlayerList().getPlayers()) com.arcaneguilds.core.network.ModNetwork.sync(p);
+        if (!here) return;                                   // nothing is won, and nothing more comes, while nobody is there
         if (e.waves < WAVES && (e.foes.isEmpty() || now - e.lastWave >= WAVE_GAP)) spawnWave(e);
-        else if (e.waves >= WAVES && e.foes.isEmpty()) end(server, true);
+        else if (e.waves >= WAVES && e.foes.isEmpty()) end(server, e, true);
+    }
+
+    /** A foe that is gone only because the land it stands on isn't loaded. */
+    static boolean away(Mob m) {
+        return m.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK || m.getRemovalReason() == Entity.RemovalReason.UNLOADED_WITH_PLAYER;
     }
 
     static void spawnWave(Event e) {
@@ -230,7 +252,7 @@ public final class WorldEvents {
         var mob = Quests.spawnFoe(e.level, task, quest, e.owner, at);
         if (mob == null) return;
         PlayerStore.INSTANCE.extra(mob).putString(TAG, e.kind.name());
-        e.foes.add(mob.getUUID());
+        e.foes.put(mob.getUUID(), mob);
     }
 
     /** A quest that is never in the catalog: it only carries the rating to {@link Quests#spawnFoe}. */
@@ -247,34 +269,33 @@ public final class WorldEvents {
     }
 
     static void hurt(LivingEntity victim, DamageSource source, float amount) {
-        var e = current;
-        if (e == null || victim.level().isClientSide || !(source.getEntity() instanceof ServerPlayer p)) return;
-        if (!e.foes.contains(victim.getUUID())) return;
-        e.damage.merge(p.getUUID(), Math.min(amount, victim.getHealth()), Float::sum);
+        if (RUNNING.isEmpty() || victim.level().isClientSide || !(source.getEntity() instanceof ServerPlayer p)) return;
+        for (var e : RUNNING)
+            if (e.foes.containsKey(victim.getUUID())) e.damage.merge(p.getUUID(), Math.min(amount, victim.getHealth()), Float::sum);
     }
 
     // ------------------------------------------------------------------ the end
 
-    /** Ends the running event now (staff command, tests); {@code won} pays in full. */
+    /** Ends every running event now (staff command, tests); {@code won} pays in full. */
     public static void stop(MinecraftServer server, boolean won) {
-        if (current != null) end(server, won);
+        for (var e : List.copyOf(RUNNING)) end(server, e, won);
     }
 
-    /** The running event's live foes (tests). */
+    /** The running events' live foes (tests). */
     public static List<Mob> foes() {
         var out = new ArrayList<Mob>();
-        if (current != null) for (UUID id : current.foes)
-            if (current.level.getEntity(id) instanceof Mob m && m.isAlive()) out.add(m);
+        for (var e : RUNNING) for (var m : e.foes.values()) if (m.isAlive()) out.add(m);
         return out;
     }
 
-    static void end(MinecraftServer server, boolean won) {
-        var e = current;
-        current = null;
-        for (UUID id : e.foes) {
-            Entity foe = e.level.getEntity(id);
-            if (foe != null) foe.remove(Entity.RemovalReason.DISCARDED);
-        }
+    /** How many foes are still to be beaten, loaded or not (tests). */
+    public static int left() {
+        return RUNNING.stream().mapToInt(e -> e.foes.size()).sum();
+    }
+
+    static void end(MinecraftServer server, Event e, boolean won) {
+        RUNNING.remove(e);                                   // a foe on land that isn't loaded leaves when it is (see init)
+        for (var foe : e.foes.values()) if (!foe.isRemoved()) foe.discard();
         var helpers = new HashMap<ServerPlayer, Float>();
         e.damage.forEach((id, dmg) -> {
             var p = server.getPlayerList().getPlayer(id);
@@ -324,9 +345,9 @@ public final class WorldEvents {
         return rating >= 300 ? Rarity.LEGENDARY : rating >= 100 ? Rarity.EPIC : rating >= 60 ? Rarity.RARE : Rarity.UNCOMMON;
     }
 
-    /** For the HUD: the running event's name and where it is. */
-    public static void writeHud(CompoundTag t) {
-        var e = current;
+    /** For the HUD: the name and place of the event nearest to this player. */
+    public static void writeHud(ServerPlayer p, CompoundTag t) {
+        var e = RUNNING.stream().min(java.util.Comparator.comparingDouble(o -> o.at.distSqr(p.blockPosition()))).orElse(null);
         if (e == null) return;
         var ev = new CompoundTag();
         ev.putString("title", e.kind.title);
@@ -340,8 +361,11 @@ public final class WorldEvents {
     }
 
     public static String status() {
-        var e = current;
-        if (e == null) return "No world event running.";
+        if (RUNNING.isEmpty()) return "No world event running.";
+        return RUNNING.stream().map(WorldEvents::status).collect(java.util.stream.Collectors.joining("; "));
+    }
+
+    private static String status(Event e) {
         return e.kind.title + " at " + e.at.toShortString() + ", rating " + e.rating + ", wave " + e.waves + "/" + WAVES
                 + ", " + e.foes.size() + " foes left, " + e.damage.size() + " helpers";
     }

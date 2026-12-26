@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Paintings, item frames and armour stands on locked land can't be broken, by hand, arrow or blast. */
-@Mixin({BlockAttachedEntity.class, ItemFrame.class, ArmorStand.class})
+/** Paintings, item frames, armour stands, carts and boats on locked land, or on a guild's land for strangers, can't be broken, by hand, arrow or blast. */
+@Mixin({BlockAttachedEntity.class, ItemFrame.class, ArmorStand.class, net.minecraft.world.entity.vehicle.VehicleEntity.class})
 abstract class LockedDecorMixin {
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void keepDecor(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {

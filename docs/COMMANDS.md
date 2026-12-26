@@ -54,7 +54,7 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | Command | What it does |
 |---|---|
 | `/report` | Says how to report a player. |
-| `/report <player> <reason>` | Anyone: sends a report to staff online and keeps it for `/staff reports`. One a minute. |
+| `/report <player> <reason>` | Anyone: sends a report to staff online and keeps it for `/staff reports`. One a minute, also when the name was wrong. Works for players who are offline too. |
 | `/staff reports` | The 10 newest open reports, with buttons to look up, mute or close. |
 | `/staff reports done <id>` | Closes one report. |
 | `/staff reports clear` | Closes every report. |
@@ -63,10 +63,12 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | `/staff unmute <player>` | Ends a mute early. |
 | `/staff tempban <player> <time> <reason>` | Kicks and bans them for that long (Minecraft's own ban list, so it lifts itself). Not for operators. Use `/ban` for good. |
 | `/staff unban <player>` | Ends a ban early (the same as `/pardon`). |
+| `/staff guild rename <guild> <name>` | Gives a guild a new name. Its members, land and jobs stay. |
+| `/staff guild remove <guild>` | Ends a guild. |
 | `/staff inspect` | Inspector on or off: hit a block to see who broke or placed it, and when. |
 | `/staff lookup <player>` | What they broke, placed and blew up in the last 24 hours, newest first. |
 | `/staff lookup <player> <hours>` | The same for another number of hours (up to 14 days). |
-| `/staff rollback <player> <hours>` | Undoes everything they broke, placed or blew up in that time, everywhere. Chests come back with what was in them. A block someone else changed since is left alone. |
+| `/staff rollback <player> <hours>` | Undoes everything they broke, placed or blew up in that time, everywhere, with their buckets, fires, doors and what they took from or put into chests. Chests come back with what was in them. A block someone else changed since is left alone. |
 | `/staff rollback <player> <hours> <radius>` | The same, only within that many blocks of you. |
 | `/staff extinguish` | Puts out fire and removes lava within 16 blocks of you. |
 | `/staff extinguish <radius>` | The same with another radius (up to 48). |
@@ -98,9 +100,9 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger` | Opens the Ledger: choose your magic. |
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
-| `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. |
+| `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. |
 | `/create dark <name>` | Founds a dark guild. |
-| `/invite <player>` | Invites a player to your guild. |
+| `/invite <player>` | Invites a player to your guild (Guild Master only). The invite lasts 5 minutes. |
 | `/join <name>` | Joins a guild that invited you. |
 | `/join` | Joins the Magic Council (clean record, level 20, no guild). |
 | `/leave` | Leaves your guild, or the Magic Council. |
@@ -111,12 +113,13 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
 | `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
 | `/guild create <name>` | Same as `/create`. |
-| `/guild invite <player>` | Invites a player (leader). |
+| `/guild invite <player>` | Invites a player (Guild Master). |
 | `/guild join <name>` | Joins a guild that invited you. |
 | `/guild leave` | Leaves your guild. |
-| `/guild kick <player>` | Removes a member (leader). |
+| `/guild kick <player>` | Removes a member (leader), online or not. |
 | `/guild master <player>` | Makes another member the Guild Master (leader). The title, the Coat, the Crown and the golden aura go with it. |
-| `/guild disband` | Disbands your guild (leader). |
+| `/guild disband` | Asks if you are sure (leader). |
+| `/guild disband confirm` | Disbands your guild for good (leader). |
 | `/guild color <color>` | Sets your guild's colour (leader). |
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
@@ -140,7 +143,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/party leader <player>` | Hands the party to another member (leader). |
 | `/party disband` | Ends the party (leader). |
 | `/party chat <message>` | Talks to your party only. |
-| `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. |
+| `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. Not within 15 seconds of a fight. |
 | `/duel <player> <wager>` | Challenges them for Jewels: both stake the wager, the winner takes both. |
 | `/duel fair <player>` | Challenges them to a fair duel: levels, prestige and armour are evened out. |
 | `/duel fair <player> <wager>` | The same, for Jewels. |
@@ -250,7 +253,7 @@ Client settings (only on your own screen):
 
 | Command | What it does |
 |---|---|
-| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. |
+| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. The same setting is the "Magic effects" button on the K menu's Character tab. A player who never picked one gets a lighter step by itself when the game stays under 28 frames a second for 20 seconds. |
 | `/fc shake on`, `/fc shake off` | Screen shake on hits. |
 | `/fc callouts on`, `/fc callouts off` | Spell name callouts. |
 | `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |

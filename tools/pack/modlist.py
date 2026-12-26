@@ -4,6 +4,7 @@
 Reads pack/mods.json and
   validate                         checks the file
   manifest-files                   prints the CurseForge manifest "files" array
+  check-library <fileName>         checks that this jar is some mod's serverJar (its version matches gradle.properties)
   bundled-paths                    prints the paths of the jars we ship ourselves (pack/bundled/)
   bundled-globs                    prints a file pattern per bundled mod, to replace older versions
   server-list                      prints mods/required-mods.txt for the server ZIP
@@ -62,6 +63,8 @@ def load(path=ROOT / "pack" / "mods.json"):
         if not isinstance(m.get('clientOnly', False), bool):
             raise SystemExit(f"{where}: 'clientOnly' must be a bool")
         plain_jar(m["fileName"], where)
+        if "serverJar" in m:
+            plain_jar(m["serverJar"], where)
         if m["projectID"] in seen:
             raise SystemExit(f"{where}: projectID {m['projectID']} is listed twice")
         seen.add(m["projectID"])
@@ -93,6 +96,8 @@ def jars(names, prefix):
 def check(client_zip, server_zip, mods, bundled=()):
     by_ids = {(m["projectID"], m["fileID"]): m["fileName"] for m in mods}
     client_only = {m["fileName"] for m in mods if m.get("clientOnly", False)}
+    # The same mod under the name its jar has inside the server ZIP.
+    server_names = {m["serverJar"]: m["fileName"] for m in mods if "serverJar" in m}
     problems = []
     with zipfile.ZipFile(client_zip) as z:
         manifest = json.loads(z.read("manifest.json"))
@@ -105,7 +110,7 @@ def check(client_zip, server_zip, mods, bundled=()):
                 client.add(by_ids[key])
     with zipfile.ZipFile(server_zip) as z:
         names = z.namelist()
-        server = jars(names, "mods/")
+        server = {server_names.get(n, n) for n in jars(names, "mods/")}
         if REQUIRED_LIST in names:
             for line in z.read(REQUIRED_LIST).decode("utf-8").splitlines():
                 if line.strip() and not line.startswith("#"):
@@ -136,6 +141,9 @@ def main(argv):
     cmd = argv[0]
     if cmd == "validate":
         print(f"pack/mods.json OK: {len(mods)} CurseForge mod(s), {len(bundled)} bundled mod(s)")
+    elif cmd == "check-library" and len(argv) == 2:
+        if argv[1] not in {m.get("serverJar") for m in mods}:
+            raise SystemExit(f"pack/mods.json has no mod with serverJar {argv[1]}: update its fileID, fileName and serverJar")
     elif cmd == "bundled-paths":
         print(" ".join(f"pack/bundled/{m['fileName']}" for m in bundled))
     elif cmd == "bundled-globs":
@@ -143,7 +151,7 @@ def main(argv):
     elif cmd == "manifest-files":
         print(json.dumps(manifest_files(mods)))
     elif cmd == "server-list":
-        sys.stdout.write(server_list([m for m in mods if not m.get("clientOnly", False)]))
+        sys.stdout.write(server_list([m for m in mods if not m.get("clientOnly", False) and "serverJar" not in m]))
     elif cmd == "check" and len(argv) == 3:
         return check(argv[1], argv[2], mods, bundled)
     else:

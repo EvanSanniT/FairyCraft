@@ -935,12 +935,14 @@ public class LedgerTests {
         p.moveTo(homePos);
         p.setNoGravity(true);
         PracticeArena.enter(p, School.CELESTIAL_SPIRIT);
-        h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
-        h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
-        h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
-        h.assertTrue(Casting.state(p).collection().arsenal().contains("arcaneguilds:key_taurus"),
-                "The trial comes with the starting keys");
         h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena"))
+                .thenExecute(() -> {
+                    h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
+                    h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
+                    h.assertTrue(Casting.state(p).collection().arsenal().contains("arcaneguilds:key_taurus"),
+                            "The trial comes with the starting keys");
+                })
                 .thenWaitUntil(() -> h.assertTrue(
                         PracticeArena.dummy(p) instanceof net.minecraft.world.entity.animal.IronGolem g && g.isAlive(),
                         "Practice arena spawned dummy: " + PracticeArena.debug(p)))

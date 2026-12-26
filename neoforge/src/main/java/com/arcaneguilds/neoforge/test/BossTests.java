@@ -191,6 +191,9 @@ public class BossTests {
         var level = h.getLevel();
         var data = BossData.get(level.getServer());
         var at = h.absolutePos(new BlockPos(2, 1, 2));
+        // Mages an earlier test left standing about would wake it too.
+        for (var left : java.util.List.copyOf(level.players()))
+            if (left.blockPosition().closerThan(at, 2 * BossRules.WAKE)) level.getServer().getPlayerList().remove(left);
         var p = MagicTrainingTests.survivalPlayer(h);
         try {
             data.slot(Boss.CONDUCTOR).anchor = at;

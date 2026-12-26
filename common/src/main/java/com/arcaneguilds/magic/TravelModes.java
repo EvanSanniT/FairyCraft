@@ -125,7 +125,10 @@ public final class TravelModes {
             Map.entry("arcaneguilds:sensory_link", new Mode(Kind.THRUST, "Link Dash", 6, 0, 30, 3, 6, "link")),
             Map.entry("arcaneguilds:solid_script", new Mode(Kind.THRUST, "Solid Script: Dash", 6, 0, 30, 3, 6, "script_dash")),
             // Beast's V holds Beast Soul, so Beast Leap is on the movement-form key (B).
-            Map.entry("arcaneguilds:beast", new Mode(Kind.THRUST, "Beast Leap", 6, 0, 30, 3, 6, "leap")));
+            Map.entry("arcaneguilds:beast", new Mode(Kind.THRUST, "Beast Leap", 6, 0, 30, 3, 6, "leap")),
+            // Dec 26: the one school that is neither Lost Magic (Evan, Dec 18: those need none) nor a Dragon Slayer
+            // and still had no form. Satan Soul already flies, so this is one hard beat of the wings.
+            Map.entry("arcaneguilds:demon", new Mode(Kind.THRUST, "Demon Wing Burst", 6, 0, 30, 3, 6, "demon_burst")));
 
     /*
      * Step 2.20 (Evan, Dec 12: "heavenly body should not just be walking you should be slightly levitating above
@@ -502,7 +505,7 @@ public final class TravelModes {
      * in front back; Star Step - foes near where you land glow for 3 s; Staff Vault - the staff knocks foes where
      * you vaulted up into the air; Link Dash - foes along the path are linked and slowed (Slowness II, 2 s);
      * Solid Script: Dash - the word keeps going: Speed I for 3 s; Beast Leap - the pounce hits foes where you land
-     * (3 damage and a shove).
+     * (3 damage and a shove); Demon Wing Burst - the wingbeat throws foes where you took off back.
      */
     private static void tapEffect(ServerPlayer p, Mode m, Vec3 from, Vec3 to) {
         String look = m.look() == null ? (m.kind() == Kind.THRUST ? "thrust" : "") : m.look();
@@ -529,6 +532,12 @@ public final class TravelModes {
                     Vec3 rel = e.position().subtract(from);
                     double t = Math.clamp(rel.dot(d) / Math.max(1e-6, d.lengthSqr()), 0, 1);
                     if (e.position().distanceTo(from.add(d.scale(t))) <= 1.5) effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 1, p);
+                }
+            }
+            case "demon_burst" -> {
+                for (var e : enemiesNear(p, from, 2.5)) {
+                    e.knockback(0.9, from.x - e.getX(), from.z - e.getZ());
+                    e.hurtMarked = true;
                 }
             }
             case "script_dash" -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false, true));
@@ -587,7 +596,7 @@ public final class TravelModes {
      */
     public static double lift(Mode m) {
         return switch (m.look() == null ? "" : m.look()) {
-            case "recoil", "leap" -> 0.45;
+            case "recoil", "leap", "demon_burst" -> 0.45;
             case "vault" -> 0.55;
             case "link" -> 0.12;
             case "script_dash" -> 0.18;

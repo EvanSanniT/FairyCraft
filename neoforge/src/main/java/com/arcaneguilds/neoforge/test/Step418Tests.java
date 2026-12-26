@@ -31,7 +31,7 @@ public final class Step418Tests {
 
     @GameTest(template = "empty", batch = "step418")
     public static void magicGuildJobPaysGuildXpAndPlayerXp(GameTestHelper h) {
-        MagicRequests.reset();
+        com.arcaneguilds.guild.GuildData.get(h.getLevel().getServer()).jobs().clear();
         var p = MagicTrainingTests.survivalPlayer(h);
         h.assertTrue(Casting.state(p).bind(School.FIRE, 0), "Bind Fire");
         GuildData guilds = GuildData.get(p.server);

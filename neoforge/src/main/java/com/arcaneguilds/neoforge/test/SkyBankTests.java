@@ -31,31 +31,38 @@ public class SkyBankTests {
         return p;
     }
 
-    @GameTest(template = "empty", batch = "sky_bank_1", timeoutTicks = 100)
+    @GameTest(template = "empty", batch = "sky_bank_1", timeoutTicks = 600)
     public static void theBankStandsWithItsTellers(GameTestHelper h) {
         var level = h.getLevel().getServer().overworld();
-        int pieces = SkyBank.buildNow(level, ANCHOR);
-        h.assertTrue(pieces == 5, "all five pieces placed (" + pieces + ")");
-        h.assertTrue(ANCHOR.equals(SkyBank.anchor(level.getServer())), "the anchor is saved");
-        BlockPos pad = SkyBank.spot(level.getServer(), "return_pad");
-        h.assertTrue(level.getBlockState(pad.below()).is(Blocks.LODESTONE), "the return pad is a lodestone");
-        BlockPos arrival = SkyBank.spot(level.getServer(), "arrival");
-        h.assertTrue(!level.getBlockState(arrival.below()).isAir() && level.getBlockState(arrival).isAir()
-                && level.getBlockState(arrival.above()).isAir(), "the arrival point has ground and headroom");
-        h.assertTrue(level.getBlockState(ANCHOR.offset(0, 5, -8)).isAir(), "the hall under the dome is open");
-        h.assertTrue(level.getBlockState(ANCHOR.offset(0, -15, -11)).is(Blocks.GLASS), "the vault's glass floor");
-        h.assertTrue(level.getBlockState(ANCHOR.offset(0, -14, -11)).isAir(), "with the vault above it");
-        h.assertTrue(level.getBlockState(ANCHOR.offset(0, -30, -11)).isAir(), "and the shaft below it");
-        var tellers = SkyBank.tellers(level);
-        h.assertTrue(tellers.size() == 5, "five tellers (" + tellers.size() + ")");
-        for (var t : tellers) {
-            h.assertTrue(t.getTags().contains(SkyBank.JEWEL_BANK_TAG), "each is a Jewel Economy banker");
-            h.assertTrue(t.isNoAi() && t.isInvulnerable() && t.isPersistenceRequired(), "and stays put, unhurt");
-            h.assertTrue(SkyBankRules.TELLER.equals(t.getCustomName().getString()), "named by role");
-        }
-        h.assertTrue(SkyBank.placeTellers(level) == 5 && SkyBank.tellers(level).size() == 5,
-                "placing them again replaces them, never doubles them");
-        h.succeed();
+        // The other batch may have built it first, and villagers in chunks loaded this very tick can't be found yet:
+        // load the place, then build a moment later.
+        level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL,
+                new net.minecraft.world.level.ChunkPos(ANCHOR), 5, ANCHOR);
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(net.minecraft.world.level.ChunkPos.rangeClosed(
+                new net.minecraft.world.level.ChunkPos(ANCHOR), 3).allMatch(c -> level.areEntitiesLoaded(c.toLong())
+                && level.isPositionEntityTicking(c.getWorldPosition())), "the place is loaded")).thenIdle(5).thenExecute(() -> {
+            int pieces = SkyBank.buildNow(level, ANCHOR);
+            h.assertTrue(pieces == 5, "all five pieces placed (" + pieces + ")");
+            h.assertTrue(ANCHOR.equals(SkyBank.anchor(level.getServer())), "the anchor is saved");
+            BlockPos pad = SkyBank.spot(level.getServer(), "return_pad");
+            h.assertTrue(level.getBlockState(pad.below()).is(Blocks.LODESTONE), "the return pad is a lodestone");
+            BlockPos arrival = SkyBank.spot(level.getServer(), "arrival");
+            h.assertTrue(!level.getBlockState(arrival.below()).isAir() && level.getBlockState(arrival).isAir()
+                    && level.getBlockState(arrival.above()).isAir(), "the arrival point has ground and headroom");
+            h.assertTrue(level.getBlockState(ANCHOR.offset(0, 5, -8)).isAir(), "the hall under the dome is open");
+            h.assertTrue(level.getBlockState(ANCHOR.offset(0, -15, -11)).is(Blocks.GLASS), "the vault's glass floor");
+            h.assertTrue(level.getBlockState(ANCHOR.offset(0, -14, -11)).isAir(), "with the vault above it");
+            h.assertTrue(level.getBlockState(ANCHOR.offset(0, -30, -11)).isAir(), "and the shaft below it");
+            var tellers = SkyBank.tellers(level);
+            h.assertTrue(tellers.size() == 5, "five tellers (" + tellers.size() + ")");
+            for (var t : tellers) {
+                h.assertTrue(t.getTags().contains(SkyBank.JEWEL_BANK_TAG), "each is a Jewel Economy banker");
+                h.assertTrue(t.isNoAi() && t.isInvulnerable() && t.isPersistenceRequired(), "and stays put, unhurt");
+                h.assertTrue(SkyBankRules.TELLER.equals(t.getCustomName().getString()), "named by role");
+            }
+            h.assertTrue(SkyBank.placeTellers(level) == 5 && SkyBank.tellers(level).size() == 5,
+                    "placing them again replaces them, never doubles them");
+        }).thenSucceed();
     }
 
     @GameTest(template = "empty", batch = "sky_bank_2", timeoutTicks = 400)

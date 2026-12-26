@@ -280,6 +280,8 @@ public final class Quests {
             boolean confirmed = offer.id().equals(confirming.get(p.getUUID()))
                     && now - confirmTime.getOrDefault(p.getUUID(), 0L) <= CONFIRM_TICKS;
             if (QuestRating.underRated(r, offer.rating()) && !confirmed) {
+                confirmTime.values().removeIf(at -> now - at > CONFIRM_TICKS);
+                confirming.keySet().retainAll(confirmTime.keySet());
                 confirming.put(p.getUUID(), offer.id());
                 confirmTime.put(p.getUUID(), now);
                 say(p, npc, "This one is beyond you for now: power rating " + offer.rating() + ", yours is " + r
@@ -1250,7 +1252,7 @@ public final class Quests {
         var catalog = QuestCatalog.active();
         t.put("quest_marks", marks(catalog, log));
         t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
-        WorldEvents.writeHud(t);                                       // step 4.11: world event panel
+        WorldEvents.writeHud(p, t);                                       // step 4.11: world event panel
         TownLife.writeHud(p, t);
         FaceCountdown.writeHud(p, t);                                  // step 4.15: takes its place while a Face stands
         var q = catalog.quest(id);

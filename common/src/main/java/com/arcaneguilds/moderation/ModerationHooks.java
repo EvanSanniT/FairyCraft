@@ -26,6 +26,7 @@ public final class ModerationHooks {
             Moderation.commands(d);
             var staff = Commands.literal("staff").requires(Permissions.require(Permissions.STAFF));
             Moderation.staffCommands(staff);
+            staff.then(com.arcaneguilds.core.command.ModCommands.staffGuild());
             BlockLog.staffCommands(staff);
             AutoBackup.staffCommands(staff);
             d.register(staff);                         // joins StaffCommands' /staff
@@ -46,18 +47,29 @@ public final class ModerationHooks {
             return EventResult.pass();
         });
         ExplosionEvent.DETONATE.register((level, explosion, entities) -> BlockLog.exploded(level, explosion));
+        InteractionEvent.RIGHT_CLICK_BLOCK.register((p, hand, pos, face) -> {
+            BlockLog.clicked(p, pos, face);
+            return EventResult.pass();
+        });
+        InteractionEvent.RIGHT_CLICK_ITEM.register((p, hand) -> {
+            BlockLog.used(p, hand);
+            return dev.architectury.event.CompoundEventResult.pass();
+        });
         InteractionEvent.LEFT_CLICK_BLOCK.register((p, hand, pos, face) ->
                 !p.level().isClientSide && BlockLog.hit(p, pos) ? EventResult.interruptFalse() : EventResult.pass());
 
         PlayerEvent.PLAYER_QUIT.register(p -> {
-            Moderation.quit(p);
             BlockLog.quit(p);
         });
+        PlayerEvent.PLAYER_JOIN.register(Moderation::joined);
+        PlayerEvent.OPEN_MENU.register(BlockLog::opened);
+        PlayerEvent.CLOSE_MENU.register(BlockLog::closed);
         TickEvent.SERVER_POST.register(server -> {
             BlockLog.tick(server);
             AutoBackup.tick(server);
         });
         LifecycleEvent.SERVER_STARTED.register(server -> {
+            Moderation.started(server);
             BlockLog.started(server);
             AutoBackup.started(server);
         });

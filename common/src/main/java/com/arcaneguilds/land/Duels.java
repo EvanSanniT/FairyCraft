@@ -64,6 +64,8 @@ public final class Duels {
         final FairDuel.Terms fair;
         /** Whether a win by this duellist goes on the record (not against someone far weaker). */
         final boolean aCounts, bCounts;
+        /** What each had left before the duel healed them: a duel that is called off gives nobody free health. */
+        float aHealth = Float.MAX_VALUE, bHealth = Float.MAX_VALUE;
 
         Fight(UUID a, UUID b, long wager, Vec3 centre, String dim, long start, FairDuel.Terms fair,
               boolean aCounts, boolean bCounts) {
@@ -145,6 +147,7 @@ public final class Duels {
 
     static int challenge(ServerPlayer from, ServerPlayer to, long wager, boolean fair) {
         String no = DuelRules.refusal(facts(from, to, wager, false));
+        if (no == null) no = busy(from, to);
         if (no != null) {
             from.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.RED));
             return 0;
@@ -188,6 +191,7 @@ public final class Duels {
             return 0;
         }
         String no = DuelRules.refusal(facts(from, to, c.wager, true));
+        if (no == null) no = busy(from, to);
         if (no != null) {
             to.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.RED));
             return 0;
@@ -215,6 +219,8 @@ public final class Duels {
                 c.fair || !FairDuel.farAbove(from, to), c.fair || !FairDuel.farAbove(to, from));
         FIGHTS.put(f.a, f);
         FIGHTS.put(f.b, f);
+        f.aHealth = from.getHealth();
+        f.bHealth = to.getHealth();
         for (ServerPlayer p : List.of(from, to)) {
             p.setHealth(p.getMaxHealth());
             p.clearFire();
@@ -307,13 +313,35 @@ public final class Duels {
         if (f != null) end(p.server, f, null, End.DRAW);
     }
 
+    /** A duel is no way out of another fight: neither may have fought just now, or have Rune Knights after them. */
+    private static String busy(ServerPlayer from, ServerPlayer to) {
+        for (ServerPlayer p : List.of(from, to)) {
+            boolean me = p == from;
+            if (com.arcaneguilds.world.edolas.EdolasSpawn.combatLeft(p) > 0)
+                return (me ? "The challenger is" : to.getGameProfile().getName() + " is") + " still in a fight. Duels start " + DuelRules.CALM_SECONDS + " seconds after one.";
+            if (!com.arcaneguilds.law.Hunters.after(p.getUUID()).isEmpty())
+                return (me ? "The challenger has" : to.getGameProfile().getName() + " has") + " Rune Knights after them. No duels until they are gone.";
+        }
+        return null;
+    }
+
+    private static void unheal(MinecraftServer s, UUID id, float before) {
+        ServerPlayer p = s.getPlayerList().getPlayer(id);
+        if (p != null && p.isAlive() && p.getHealth() > before) p.setHealth(Math.max(1, before));
+    }
+
     static void end(MinecraftServer s, Fight f, UUID winner, End how) {
         if (FIGHTS.get(f.a) != f) return;
         FIGHTS.remove(f.a);
         FIGHTS.remove(f.b);
         long cool = s.getTickCount() + DuelRules.COOLDOWN_SECONDS * 20L;
+        COOLDOWN.values().removeIf(at -> at < s.getTickCount());
         COOLDOWN.put(f.a, cool);
         COOLDOWN.put(f.b, cool);
+        if (how != End.DEFEATED) {
+            unheal(s, f.a, f.aHealth);
+            unheal(s, f.b, f.bHealth);
+        }
         LandData d = LandData.get(s);
         d.release(f.a, f.wager);
         d.release(f.b, f.wager);

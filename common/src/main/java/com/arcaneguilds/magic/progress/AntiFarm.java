@@ -51,7 +51,7 @@ public final class AntiFarm {
         }
 
         private DayState state(UUID player, long day) {
-            if (byPlayer.size() > 512) byPlayer.clear();
+            if (byPlayer.size() > 512) byPlayer.values().removeIf(old -> old.day != day);   // today's stay, however many play
             DayState s = byPlayer.computeIfAbsent(player, ignored -> new DayState(day));
             if (s.day != day) {
                 s.day = day;

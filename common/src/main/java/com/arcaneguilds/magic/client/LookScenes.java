@@ -1136,9 +1136,9 @@ final class LookScenes {
             {}};
     private static final double[] TRAVEL_Z = {3, 3.5, 0};
     // Page 2: Fire Thrust and the six other taps, four in front and three behind.
-    private static final String[] TRAVEL_TAPS = {"thrust", "recoil", "star", "vault", "link", "script_dash", "leap"};
-    private static final double[] TAP_X = {4.2, 1.4, -1.4, -4.2, 3.0, 0, -3.0};
-    private static final double[] TAP_Z = {3, 3, 3, 3, 6.5, 6.5, 6.5};
+    private static final String[] TRAVEL_TAPS = {"thrust", "recoil", "star", "vault", "link", "script_dash", "leap", "demon_burst"};
+    private static final double[] TAP_X = {4.2, 1.4, -1.4, -4.2, 3.0, 0, -3.0, -5.6};
+    private static final double[] TAP_Z = {3, 3, 3, 3, 6.5, 6.5, 6.5, 6.5};
     private static final net.minecraft.client.player.RemotePlayer[] TRAVELERS =
             new net.minecraft.client.player.RemotePlayer[7];
     private static int travelBeat = -2;

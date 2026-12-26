@@ -133,13 +133,13 @@
       "arcaneguilds:demon": 1.12,
       "arcaneguilds:earth": 0.78,
       "arcaneguilds:edolas_staves": 1.205,
-      "arcaneguilds:fire": 1.008,
+      "arcaneguilds:fire": 1.02,
       "arcaneguilds:fire_dragon_slayer": 1.001,
       "arcaneguilds:fire_god_slayer": 0.971,
       "arcaneguilds:gravity_sword": 1.19,
       "arcaneguilds:guns_magic": 1.042,
       "arcaneguilds:heavenly_body": 1.075,
-      "arcaneguilds:high_speed": 1.149,
+      "arcaneguilds:high_speed": 1.165,
       "arcaneguilds:ice_devil_slayer": 0.983,
       "arcaneguilds:ice_make": 1.054,
       "arcaneguilds:iron_dragon_slayer": 0.653,
@@ -152,7 +152,7 @@
       "arcaneguilds:seith_magic": 1.125,
       "arcaneguilds:sensory_link": 1.001,
       "arcaneguilds:shadow_dragon_slayer": 1.042,
-      "arcaneguilds:sky_dragon_slayer": 1.064,
+      "arcaneguilds:sky_dragon_slayer": 1.049,
       "arcaneguilds:sky_god_slayer": 1.095,
       "arcaneguilds:solid_script": 1.194,
       "arcaneguilds:sword_magic": 1.06,
@@ -173,7 +173,7 @@
       "arcaneguilds:demon": 1.205,
       "arcaneguilds:earth": 0.807,
       "arcaneguilds:edolas_staves": 1.19,
-      "arcaneguilds:fire": 1.055,
+      "arcaneguilds:fire": 1.07,
       "arcaneguilds:fire_dragon_slayer": 1.07,
       "arcaneguilds:fire_god_slayer": 1.071,
       "arcaneguilds:gravity_sword": 1.232,
@@ -236,7 +236,7 @@
         "arcaneguilds:fire_god_slayer": 1.2
       },
       "arcaneguilds:fire_god_slayer": {
-        "arcaneguilds:fire": 1.07
+        "arcaneguilds:fire": 1.09
       },
       "arcaneguilds:lightning_dragon_slayer": {
         "arcaneguilds:lightning": 1.06,
@@ -344,7 +344,7 @@
       },
       "arcaneguilds:water": {
         "arcaneguilds:sensory_link": 1.06,
-        "arcaneguilds:fire": 1.07
+        "arcaneguilds:fire": 1.09
       },
       "arcaneguilds:fire_dragon_slayer": {
         "arcaneguilds:iron_dragon_slayer": 1.107,
@@ -381,7 +381,7 @@
       "arcaneguilds:astral_body_full": 0.89,
       "arcaneguilds:beast": 1.15,
       "arcaneguilds:card_magic": 1.006,
-      "arcaneguilds:celestial_spirit": 0.967,
+      "arcaneguilds:celestial_spirit": 0.952,
       "arcaneguilds:crash": 0.99,
       "arcaneguilds:dark_ecriture_darkness_full": 1.032,
       "arcaneguilds:demon": 0.954,

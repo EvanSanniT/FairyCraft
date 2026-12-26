@@ -5,10 +5,13 @@ pvp=true
 difficulty=normal
 view-distance=8
 simulation-distance=6
+# Testing with friends: whitelist on. For the public opening set both lines to false (see docs/LAUNCH.md).
 white-list=true
 enforce-whitelist=true
 online-mode=true
+# Open in stages: 20, then 50, 100 and 200, each step only after the last one ran at 20 TPS (docs/LAUNCH.md).
 max-players=20
+# The spawn city needs a safe zone too (/zone create spawn safe ...): this only covers 16 blocks and not fights.
 spawn-protection=16
 # Optional: turn RCON on so backup.sh can pause saving while the server runs.
 # Pick a long random password and never open the RCON port to the internet.

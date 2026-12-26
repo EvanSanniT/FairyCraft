@@ -43,8 +43,9 @@ public final class Requests {
 
     private Requests() {}
 
+    /** The day the jobs go by: a real one, from midnight UTC, like every other daily job. */
     public static long today(ServerPlayer player) {
-        return player.server.overworld().getDayTime() / 24000L;
+        return System.currentTimeMillis() / 86_400_000L;
     }
 
     public static List<Job> jobsFor(long day) {
@@ -61,7 +62,7 @@ public final class Requests {
         }
         stand(player, pos);
         long day = today(player);
-        player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.title", day + 1)
+        player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.title", java.time.LocalDate.ofEpochDay(day).toString())
             .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         List<Job> jobs = jobsFor(day);
         for (int i = 0; i < jobs.size(); i++) {

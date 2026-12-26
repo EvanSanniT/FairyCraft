@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.zip.Deflater;
+import java.nio.file.FileVisitResult;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -82,15 +84,19 @@ public final class AutoBackup {
         running = true;
         broadcast(server, "Backing up the world. You may feel a short pause.");
         Map<ServerLevel, Boolean> wasOff = new HashMap<>();
-        for (ServerLevel l : server.getAllLevels()) {
-            wasOff.put(l, l.noSave);
-            l.noSave = true;
+        for (ServerLevel l : server.getAllLevels()) wasOff.put(l, l.noSave);
+        try {
+            BlockLog.flush(server);
+            server.saveEverything(true, true, true);
+            wasOff.keySet().forEach(l -> l.noSave = true);
+        } catch (RuntimeException e) {
+            LOG.error("FairyCraft backup failed: the world couldn't be saved first", e);
+            finish(server, asker, wasOff, name(server), -1);
+            return true;
         }
-        BlockLog.flush(server);
-        server.saveEverything(true, true, true);
         Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
         Path dir = folder(server);
-        String name = "auto-" + world.getFileName() + "-" + LocalDateTime.now().format(STAMP) + ".zip";
+        String name = name(server);
         int keep = Settings.get(server).keep;
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -99,19 +105,28 @@ public final class AutoBackup {
                 zip(world, out);
                 prune(dir, keep);
                 return Files.size(out);
-            } catch (IOException e) {
+            } catch (Throwable e) {                          // whatever went wrong, saving must come back on
                 LOG.error("FairyCraft backup failed", e);
                 return -1L;
             }
-        }).thenAccept(size -> server.execute(() -> {
-            wasOff.forEach((l, off) -> l.noSave = off);
-            running = false;
-            String line = size < 0 ? "The backup failed; see the server log." : "Backup done: " + name + " (" + (size / (1024 * 1024)) + " MB).";
-            if (asker != null) asker.sendSuccess(() -> Component.literal(line), true);
-            else LOG.info("FairyCraft: {}", line);
-            if (size >= 0) broadcast(server, "Backup done.");
-        }));
+        }).thenAccept(size -> server.execute(() -> finish(server, asker, wasOff, name, size)));
         return true;
+    }
+
+    private static String name(MinecraftServer server) {
+        return "auto-" + server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName() + "-" + LocalDateTime.now().format(STAMP) + ".zip";
+    }
+
+    /** Turns saving back on and says how it went; staff hear about a failure even if nobody asked for the backup. */
+    private static void finish(MinecraftServer server, CommandSourceStack asker, Map<ServerLevel, Boolean> wasOff, String name, long size) {
+        wasOff.forEach((l, off) -> l.noSave = off);
+        running = false;
+        String line = size < 0 ? "The backup failed; see the server log. The world is still being saved as usual."
+                : "Backup done: " + name + " (" + (size / (1024 * 1024)) + " MB).";
+        if (asker != null) asker.sendSuccess(() -> Component.literal(line), true);
+        else LOG.info("FairyCraft: {}", line);
+        if (size >= 0) broadcast(server, "Backup done.");
+        else Moderation.tellStaff(server, Component.literal(line).withStyle(ChatFormatting.RED));
     }
 
     private static void broadcast(MinecraftServer server, String text) {
@@ -123,20 +138,55 @@ public final class AutoBackup {
         try (OutputStream os = Files.newOutputStream(tmp); ZipOutputStream zip = new ZipOutputStream(os)) {
             zip.setLevel(Deflater.BEST_SPEED);              // region files are compressed already
             String root = world.getFileName().toString();
-            try (var walk = Files.walk(world)) {
-                for (Path f : (Iterable<Path>) walk::iterator) {
-                    if (!Files.isRegularFile(f) || f.getFileName().toString().equals("session.lock")) continue;
+            Files.walkFileTree(world, new java.nio.file.SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult visitFile(Path f, BasicFileAttributes about) throws IOException {
+                    if (!about.isRegularFile() || f.getFileName().toString().equals("session.lock")) return FileVisitResult.CONTINUE;
                     zip.putNextEntry(new ZipEntry(root + "/" + world.relativize(f).toString().replace('\\', '/')));
-                    try {
-                        Files.copy(f, zip);
-                    } catch (IOException e) {
-                        LOG.warn("FairyCraft backup: skipped {} ({})", f, e.getMessage());
+                    try (var in = Files.newInputStream(f)) {
+                        copy(in, zip, f);
+                    } catch (java.nio.file.NoSuchFileException | java.nio.file.AccessDeniedException e) {
+                        LOG.warn("FairyCraft backup: skipped {} ({})", f, e.toString());
                     }
                     zip.closeEntry();
+                    return FileVisitResult.CONTINUE;
                 }
-            }
+
+                /** A file that went away while the world was being listed (a player's save being replaced) is no reason to stop. */
+                @Override
+                public FileVisitResult visitFileFailed(Path f, IOException e) throws IOException {
+                    if (f.equals(world)) throw e;
+                    LOG.warn("FairyCraft backup: skipped {} ({})", f, e.toString());
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult postVisitDirectory(Path dir, IOException e) {
+                    if (e != null) LOG.warn("FairyCraft backup: couldn't list all of {} ({})", dir, e.toString());
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (Throwable e) {
+            Files.deleteIfExists(tmp);                       // half a backup only takes up room
+            throw e;
         }
         Files.move(tmp, out, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** Copies one file; a read error skips the rest of that file, a write error (a full disk) stops the backup. */
+    private static void copy(java.io.InputStream in, OutputStream out, Path f) throws IOException {
+        byte[] some = new byte[1 << 16];
+        while (true) {
+            int n;
+            try {
+                n = in.read(some);
+            } catch (IOException e) {
+                LOG.warn("FairyCraft backup: skipped part of {} ({})", f, e.toString());
+                return;
+            }
+            if (n < 0) return;
+            out.write(some, 0, n);
+        }
     }
 
     static void prune(Path dir, int keep) throws IOException {
