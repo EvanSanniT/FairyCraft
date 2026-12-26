@@ -2,7 +2,7 @@
 
 Draft for Brad and Evan, Dec 25 2026, written against `origin/main` (19418b78). Every number is a starting point.
 
-**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Not built: votes, pets, kits, the gem shop and patron ranks. The Vote Crate can be placed, but until voting exists only staff can give out its key.
+**Built so far:** step 1, the six crates with their keys, fragments, prizes, claim list and `/crate` (Dec 26 2026, branch `server/crates`). How it works and how to change it: [README.md](README.md). Step 2, votes, is on branch `server/votes`; how to switch it on: [VOTING.md](VOTING.md). Not built: pets, kits, the gem shop and patron ranks.
 
 **See it:** open [preview.html](preview.html) in a browser (it needs the internet for its 3D library). It shows every crate, key and pet at block scale, with openings, idle animations, tricks and the PvP rule. The models in it are the reference for the real ones.
 
@@ -216,6 +216,7 @@ Each one goes into `docs/COMMANDS.md`, because a GameTest fails if a command is 
 1. The player clicks a link in `/vote` and votes on the site with their Minecraft name.
 2. The site sends a signed message to the server's vote port.
 3. The listener checks the signature and runs `/crate vote <player> <site>`.
+   Modded Votifier turned out not to say which site a vote came from, so `<site>` can be left out. Votes without one count up to the number of listed sites a day.
 4. FairyCraft counts one vote per site per day, adds to the streak, and gives the key and any streak fragments. If they are offline, the key waits in their claim list.
 5. Chat thanks them, at most once a minute, so votes don't flood it.
 

@@ -30,6 +30,7 @@ public final class CrateData extends SavedData {
         final List<Opening> log = new ArrayList<>();
         /** The week each once-a-week reward was last paid. */
         final Map<String, Long> weekly = new HashMap<>();
+        VoteRules.State votes = VoteRules.State.NONE;
     }
 
     private final Map<UUID, Person> people = new HashMap<>();
@@ -95,6 +96,16 @@ public final class CrateData extends SavedData {
         return true;
     }
 
+    public VoteRules.State votes(UUID id) {
+        var p = people.get(id);
+        return p == null ? VoteRules.State.NONE : p.votes;
+    }
+
+    public void votes(UUID id, VoteRules.State state) {
+        person(id).votes = state;
+        setDirty();
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         var list = new ListTag();
@@ -117,6 +128,14 @@ public final class CrateData extends SavedData {
             var weekly = new CompoundTag();
             p.weekly.forEach(weekly::putLong);
             e.put("weekly", weekly);
+            if (p.votes.streak() > 0) {
+                var votes = new CompoundTag();
+                votes.putLong("day", p.votes.day());
+                votes.putInt("streak", p.votes.streak());
+                votes.putInt("count", p.votes.count());
+                votes.putString("sites", String.join("\n", p.votes.sites()));
+                e.put("votes", votes);
+            }
             list.add(e);
         });
         tag.put("people", list);
@@ -144,6 +163,11 @@ public final class CrateData extends SavedData {
             }
             var weekly = e.getCompound("weekly");
             for (String k : weekly.getAllKeys()) p.weekly.put(k, weekly.getLong(k));
+            if (e.contains("votes")) {
+                var votes = e.getCompound("votes");
+                p.votes = new VoteRules.State(votes.getLong("day"), votes.getInt("streak"), votes.getInt("count"),
+                        votes.getString("sites").lines().collect(java.util.stream.Collectors.toSet()));
+            }
         }
         return d;
     }

@@ -110,6 +110,14 @@ public final class Moderation {
         return null;
     }
 
+    /** Somebody who has been here, by name, or null. Never asks Mojang, so it can't hold up the server. */
+    public static GameProfile known(MinecraftServer server, String name) {
+        ServerPlayer online = server.getPlayerList().getPlayerByName(name);
+        if (online != null) return online.getGameProfile();
+        var id = Data.get(server).names.get(name.toLowerCase(Locale.ROOT));
+        return id == null ? null : new GameProfile(id, name);
+    }
+
     /** At startup, once: the players who were here before this list was kept, from the server's own name file. */
     static void started(MinecraftServer server) {
         Data d = Data.get(server);
@@ -214,12 +222,10 @@ public final class Moderation {
     public static Collection<GameProfile> players(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         String name = StringArgumentType.getString(c, "player");
         MinecraftServer server = c.getSource().getServer();
-        ServerPlayer online = server.getPlayerList().getPlayerByName(name);
-        if (online != null) return List.of(online.getGameProfile());
         // Whoever has joined before. The name cache asks Mojang about everybody else and holds up the server until it
         // answers, so only staff may make it do that.
-        var id = Data.get(server).names.get(name.toLowerCase(Locale.ROOT));
-        if (id != null) return List.of(new GameProfile(id, name));
+        var known = known(server, name);
+        if (known != null) return List.of(known);
         var cache = server.getProfileCache();
         if (cache != null && Permissions.require(Permissions.STAFF).test(c.getSource())) {
             var found = cache.get(name);

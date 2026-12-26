@@ -16,12 +16,12 @@ Players can't place or break crates, and neither can explosions, pistons, the Wi
 
 | Crate | Fragments from | Whole keys from |
 |---|---|---|
-| Vote Crate | | Nothing yet: voting isn't built. Staff can give keys |
+| Vote Crate | | Each vote. Setup: [VOTING.md](VOTING.md) |
 | Harvest Festival Crate | | Winning a game at a town festival, once a week |
-| Galuna Moon Chest | Monsters 1.5%, `/bounty` 6, each treasure map 1 | Prizes in other crates |
+| Galuna Moon Chest | Monsters 1.5%, `/bounty` 6, each treasure map 1, voting 7 days in a row 6 | Prizes in other crates |
 | Grand Magic Games Chest | Mini-bosses 20%, bosses 50%, fighting in the Cup 6 a week | |
 | Dragon's Hoard | Bosses 10%, the Underworld King 3 a week | Winning the Cup |
-| Cosmetic Trunk | Monsters 0.25%, mini-bosses 5%, bosses 10%, a party's first Tartaros run 6 a week | |
+| Cosmetic Trunk | Monsters 0.25%, mini-bosses 5%, bosses 10%, a party's first Tartaros run 6 a week, voting 14 days in a row 6 | |
 
 Twelve fragments make a key: hold them and right-click. Drops follow the satchels' rules, so farmed mobs pay less and less. The numbers are in `CrateRules.drop`.
 
@@ -50,10 +50,11 @@ Each crate reads `data/arcaneguilds/crates/<crate>.json`, and a datapack can rep
 | Rules and sums, no game needed | `crate/CrateRules`, tested by `CrateRulesTest` |
 | Keys, opening, claim list, rewards | `crate/Crates` |
 | Saved data (`arcaneguilds_crates`): what waits, the log, weekly rewards | `crate/CrateData` |
+| Votes: counting, `/vote`, the site list | `crate/VoteRules`, `Votes`, `VoteSites` |
 | Drawing and the opening | `magic/client/CrateRenderer`, `CrateFx`, `PrizeArt` |
 | The prize page | `crate/client/CrateScreen` |
 | Models and icons | `java -Djava.awt.headless=true tools/art/crates/MakeCrates.java` |
-| Game tests | `CrateTests` |
+| Game tests | `CrateTests`, `VoteTests` |
 | Pictures | `FC_BENCH_CRATES=1 ./gradlew :neoforge:runBenchClient` |
 
 The server picks the prize, takes the key and hands the prize over before anything is shown. Skipping the show, lag or logging out can't lose or repeat a prize.
