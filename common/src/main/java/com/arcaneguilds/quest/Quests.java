@@ -943,7 +943,10 @@ public final class Quests {
         return switch (colon < 0 ? what : what.substring(0, colon)) {
             case "land" -> level.getBiome(at).is(com.arcaneguilds.core.ArcaneGuilds.id(rest));
             case "far" -> Math.sqrt(at.distSqr(level.getSharedSpawnPos().atY(at.getY()))) >= Integer.parseInt(rest);
-            case "deep" -> at.getY() < -20;
+            case "deep" -> {                                                      // nobody can dig in Fiore, but there is a mine
+                var mine = QuestPlaces.near(p, QuestSpots.DEEP);
+                yield at.getY() < -20 || mine != null && QuestPlaces.inside(mine, p);
+            }
             case "peak" -> at.getY() > 90 && p.onGround() && level.canSeeSky(at);
             case "night" -> level.isNight() && level.canSeeSky(at) && WildMobs.wilds(level, at);
             default -> false;
@@ -965,8 +968,11 @@ public final class Quests {
         flags.putBoolean(q.id(), true);
         log.put("flags", flags);
         store(p, log);
-        give(p, TreasureMap.stack());
-        p.sendSystemMessage(Component.literal("You get the client's treasure map. Hold it to see the way, and use it at the spot.").withStyle(ChatFormatting.GOLD));
+        var map = TreasureMap.stack();
+        var spot = TreasureMap.pick(p.serverLevel(), p.blockPosition());
+        if (spot != null) TreasureMap.mark(map, spot);
+        give(p, map);
+        p.sendSystemMessage(Component.literal("You get the client's treasure map. Hold it to see the way to the golden light. No digging: the treasure comes up by itself.").withStyle(ChatFormatting.GOLD));
     }
 
     /** Moves the live task when the world already says it is done, and raises quest foes when they are due. */

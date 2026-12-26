@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Test;
 class LawRulesTest {
     @Test
     void theSameCrimeCostsMoreEachTime() {
-        assertEquals(1_000, price(Crime.ASSAULT, 0));
-        assertEquals(1_500, price(Crime.ASSAULT, 1));
-        assertEquals(2_000, price(Crime.ASSAULT, 2));
+        assertEquals(4_000, price(Crime.ASSAULT, 0));
+        assertEquals(6_000, price(Crime.ASSAULT, 1));
+        assertEquals(8_000, price(Crime.ASSAULT, 2));
         assertEquals(price(Crime.KILLING, 20), price(Crime.KILLING, 500), "it stops somewhere");
     }
 
     @Test
     void starsComeWithTheBounty() {
-        assertEquals(0, stars(5_999));
+        assertEquals(0, stars(19_999));
         assertEquals(1, stars(price(Crime.TOWNSFOLK, 0)));
         assertEquals(2, stars(price(Crime.KILLING, 0)));
         assertEquals(3, stars(price(Crime.NEWCOMER, 0)));

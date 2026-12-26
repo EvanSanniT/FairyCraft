@@ -1069,6 +1069,10 @@ public final class Casting {
             if (d.hasChosen()) Exceeds.tap(p, d);
             return;
         }
+        if (action.equals("exceed_rush")) {
+            if (d.hasChosen()) Exceeds.rush(p, d);
+            return;
+        }
         if (action.equals("dodge_pick")) {
             int pick = "1".equals(payload) ? 1 : "2".equals(payload) ? 2 : 0;
             if (pick == 0) dodgePreferred.remove(p.getUUID());

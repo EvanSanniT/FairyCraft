@@ -83,17 +83,17 @@ public class LawTests {
         try {
             var a = at(h, .5);
             var hunter = at(h, 2.5);
-            bank.put(a.getUUID(), 60_000L);
+            bank.put(a.getUUID(), 200_000L);
             Law.crime(a, Crime.KILLING, "");
             Law.crime(a, Crime.KILLING, "");
-            h.assertTrue(Law.file(a).bounty == 100_000, "the second time costs half as much again: " + Law.file(a).bounty);
+            h.assertTrue(Law.file(a).bounty == 300_000, "the second time costs half as much again: " + Law.file(a).bounty);
             a.die(a.damageSources().playerAttack(hunter));
-            h.assertTrue(bank.get(a.getUUID()) == 0 && Law.file(a).debt == 40_000, "what the bank didn't hold is owed: " + Law.file(a).debt);
-            h.assertTrue(bank.get(hunter.getUUID()) == 60_000, "the hunter gets what was there: " + bank.get(hunter.getUUID()));
+            h.assertTrue(bank.get(a.getUUID()) == 0 && Law.file(a).debt == 100_000, "what the bank didn't hold is owed: " + Law.file(a).debt);
+            h.assertTrue(bank.get(hunter.getUUID()) == 200_000, "the hunter gets what was there: " + bank.get(hunter.getUUID()));
             h.assertTrue(Law.stars(a) == 0 && Law.file(a).crimesOf(Crime.KILLING) == 2, "the bounty is gone, the record isn't");
-            bank.put(a.getUUID(), 100_000L);
+            bank.put(a.getUUID(), 160_000L);
             Law.settle(a);
-            h.assertTrue(Law.file(a).debt == 0 && bank.get(a.getUUID()) == 60_000 && bank.get(hunter.getUUID()) == 100_000, "and the rest as soon as it is earned: " + bank);
+            h.assertTrue(Law.file(a).debt == 0 && bank.get(a.getUUID()) == 60_000 && bank.get(hunter.getUUID()) == 300_000, "and the rest as soon as it is earned: " + bank);
         } finally {
             Jewels.useTestBank(null);
         }

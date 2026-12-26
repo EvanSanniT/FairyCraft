@@ -32,7 +32,7 @@ public final class DarkRules {
     public static final long PAPERS_AGAIN = LawRules.DAY;
 
     public static long papersPrice(long bounty) {
-        return Math.max(2_500, Math.round(bounty * .2 / 500) * 500);
+        return Math.max(8_000, Math.round(bounty * .2 / 500) * 500);
     }
 
     public static long papersOff(long bounty) {

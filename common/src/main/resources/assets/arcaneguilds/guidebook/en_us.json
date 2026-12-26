@@ -34,16 +34,16 @@
     "auction_hours": 48,
     "request_days": 7,
     "saint_seats": 10,
-    "crime_hit": "1,000",
-    "crime_knight": "5,000",
-    "crime_town": "8,000",
-    "crime_kill": "40,000",
-    "crime_new": "100,000",
-    "crime_hired": "50,000",
+    "crime_hit": "4,000",
+    "crime_knight": "16,000",
+    "crime_town": "25,000",
+    "crime_kill": "120,000",
+    "crime_new": "320,000",
+    "crime_hired": "160,000",
     "new_level": 20,
     "knight_fine": 25,
-    "crime_officer": "60,000",
-    "crime_dark": "6,000",
+    "crime_officer": "200,000",
+    "crime_dark": "20,000",
     "dark_serious": 150,
     "dark_grand": 600,
     "dark_misled": 30,
@@ -186,6 +186,7 @@
             ["{key:exit_form}", "Transform, or stop"],
             ["{key:swap_item}", "Draw your next Arsenal item, or put it away. With {key:sneak}, the one before"],
             ["{key:movement_form}", "Movement form, or your Exceed"],
+            ["{key:exceed_rush}", "While your Exceed carries you: a rush, two seconds at full speed"],
             ["{key:unison_raid}", "Unison Raid with a partner"],
             ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
           ]
@@ -613,7 +614,7 @@
           "lines": [
             "- Ruins and bandit camps have a chest. Every player gets their own finds from it, once, so it doesn't matter who was there first.",
             "- Dungeons lie under a broken gate: a stair, a great hall, two guard rooms and a vault. More guards come for more players. Beat the Keeper and everyone who fought it gets a key to the vault.",
-            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and use it again there. Sometimes somebody is watching.",
+            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and walk into the golden light. No digging: the treasure comes up by itself, in Fiore too. Sometimes somebody is watching.",
             "- All of these hold Lacrima Shards, gems, food, Magic Item Satchels and Armour Caches. A dungeon's vault is the best of them."
           ]
         },
@@ -1074,11 +1075,11 @@
           "table": {
             "head": ["Stars", "Bounty"],
             "rows": [
-              ["1", "6,000"],
-              ["2", "25,000"],
-              ["3", "75,000"],
-              ["4", "200,000"],
-              ["5", "400,000"]
+              ["1", "20,000"],
+              ["2", "80,000"],
+              ["3", "240,000"],
+              ["4", "600,000"],
+              ["5", "1,200,000"]
             ]
           },
           "commands": [

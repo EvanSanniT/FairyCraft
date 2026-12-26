@@ -67,6 +67,9 @@ public class Step312cTests {
         double liftY = p.getY();
         h.assertTrue(Exceeds.climb(p), "Carried Slayer can climb in flight");
         h.assertTrue(p.getY() > liftY, "Climbing moves Slayer higher in flight");
+        h.assertTrue(Exceeds.rushing(p) == 0 && Exceeds.cruise(1, 0) > 0.56 && Exceeds.cruise(100, 5) < Exceeds.RUSH_SPEED, "Faster than a High Speed run, and a rush is faster still");
+        Casting.input(p, "exceed_rush");
+        h.assertTrue(Exceeds.rushing(p) > 0 && Exceeds.rushCooldown(p) > Exceeds.RUSH_TICKS, "The rush key makes the Exceed rush");
         Casting.clear(p);
         h.succeed();
     }

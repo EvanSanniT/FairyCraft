@@ -37,6 +37,8 @@ public final class QuestSpots {
     static final List<String> FIELDS = List.of("hakobe_trail", "worth_woodsea", "spirit_grave_hill", "wizards_crater", "old_guild_hall_ruins", "dragon_grave",
             "moonlit_shrine", "first_face_canyon", "cube_shadow", "fallen_rune_tower", "dark_guild_hideout", "clover_valley", "clover_canyon", "eclipse_gate_plaza");
 
+    /** Where one can get far below without digging. */
+    static final String DEEP = "abandoned_lacrima_mine";
     /** Quests below this rating stay in the {@link #CLOSE_BY} ones. */
     private static final int EASY = 15;
     private static final List<String> CLOSE_BY = List.of("hakobe_trail", "worth_woodsea", "old_guild_hall_ruins", "clover_valley", "clover_canyon", "moonlit_shrine");
@@ -131,6 +133,11 @@ public final class QuestSpots {
     /** A step that has to be looked for in the wilds is pointed to one of the outer provinces. */
     private static @Nullable Spot wild(ServerPlayer p, Quest q, int at) {
         if (q.tasks().get(at).target().startsWith("land:")) return null;
+        if (q.tasks().get(at).target().equals("treasure")) return null;             // the map knows the way
+        if (q.tasks().get(at).target().equals("deep")) {
+            var mine = at(p, DEEP);
+            if (mine != null) return mine;
+        }
         for (int i = 0; i < at; i++) if (q.tasks().get(i).type() == TaskType.FIND) return null;
         return province(p.server, Math.floorMod(mix(q.id().hashCode()), QuestGen.LANDS.length));
     }

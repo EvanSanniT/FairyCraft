@@ -318,7 +318,7 @@ public final class ModNetwork {
                                         }
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {
+                                                "cancel", "exit", "item", "item_back", "travel", "exceed_tap", "exceed_rush", "weapon_swing", "weapon_art", "weapon_ammo" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -860,6 +860,8 @@ public final class ModNetwork {
         t.put("spirit_picked", spiritPicks);
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
+        t.putInt("exceed_rush", com.arcaneguilds.magic.Exceeds.rushing(p));
+        t.putInt("exceed_rush_cd", com.arcaneguilds.magic.Exceeds.rushCooldown(p));
         if (exceed != null) {
             boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
             t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());

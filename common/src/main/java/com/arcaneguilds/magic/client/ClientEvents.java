@@ -34,6 +34,8 @@ public final class ClientEvents {
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
             // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
             DODGE = key("dodge_key", 90),
+            // Evan (Dec 26): a rush for the Exceed that carries you.
+            RUSH = key("exceed_rush", 66),
             // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
 
@@ -114,7 +116,7 @@ public final class ClientEvents {
 
     /** Every FairyCraft key, for the one-time clash check (KeyClash). */
     static final java.util.List<KeyMapping> ALL_KEYS =
-            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, RUSH, WHEEL);
 
     /** Where our banners start at the top: under Jade's box, which names what you look at there. */
     private static final int BANNER_Y = dev.architectury.platform.Platform.isModLoaded("jade") ? 48 : 14;
@@ -181,6 +183,8 @@ public final class ClientEvents {
         while (CHARGE.consumeClick()) { }
         // H uses the movement form, and calls or lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) ClientPayloads.intent("travel", "");
+        while (RUSH.consumeClick())
+            if (mc.screen == null && ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_rush", "");
         // Z dodges with the best dodge unlocked (the Rank C one from Rank C). While an Exceed carries you,
         // Z fires its tap instead.
         while (DODGE.consumeClick()) {
@@ -480,7 +484,7 @@ public final class ClientEvents {
                 actionHints.append("Charging Mana (hold ").append(glyph(CHARGE)).append(")");
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
-                actionHints.append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
+                actionHints.append(glyph(RUSH)).append(" rush · ").append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
                         .append(" · ").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");

@@ -1,6 +1,6 @@
 # Reputation, crimes and the Rune Knights
 
-Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRules`. They came down to a quarter on Dec 26 2026, because they were too dear; bounties and debts from before come down with them when the world loads.
+Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRules`. They came down by a fifth on Dec 26 2026 (Evan: "slightly below what we initially had"); bounties and debts from before come down with them when the world loads.
 
 ## Reputation
 - Every mage and every guild has one. Quests, saving a town and bringing down outlaws raise it, crimes lower it. A member's deeds count for the guild too.
@@ -11,20 +11,20 @@ Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRu
 
 | Crime | First time |
 | --- | --- |
-| Attacking somebody who isn't fighting (the first stray blow is only a warning) | 1,000 J |
-| Beating the Rune Knights sent for you | 5,000 J |
-| Attacking townspeople (not while their town is attacked; the first blow is a warning) | 8,000 J |
-| Being seen at a [dark guild's job](#dark-guilds) | 6,000 J |
-| Killing somebody who didn't fight back | 40,000 J |
-| Killing an officer of the Magic Council. For somebody wanted it is a crime even in self-defence | 60,000 J |
-| Killing a new mage (below level 20, no prestige) | 100,000 J |
+| Attacking somebody who isn't fighting (the first stray blow is only a warning) | 4,000 J |
+| Beating the Rune Knights sent for you | 16,000 J |
+| Attacking townspeople (not while their town is attacked; the first blow is a warning) | 25,000 J |
+| Being seen at a [dark guild's job](#dark-guilds) | 20,000 J |
+| Killing somebody who didn't fight back | 120,000 J |
+| Killing an officer of the Magic Council. For somebody wanted it is a crime even in self-defence | 200,000 J |
+| Killing a new mage (below level 20, no prestige) | 320,000 J |
 
 - Each repeat adds half the first price again. A day without a crime makes the Council forget one of each kind.
-- Never a crime: hitting back within a minute, duels, protected land and PvP zones, hunting somebody with a bounty, or somebody on whom players put 50,000 J or more.
+- Never a crime: hitting back within a minute, duels, protected land and PvP zones, hunting somebody with a bounty, or somebody on whom players put 160,000 J or more.
 - Stealing from chests is no crime because it can't happen: guild land is locked, and chests on unclaimed land are anybody's.
 
 ## Rune Knights
-- One to five stars from 6,000, 25,000, 75,000, 200,000 and 400,000 J. More stars send more and stronger Knights, up to a squad with a Captain.
+- One to five stars from 20,000, 80,000, 240,000, 600,000 and 1,200,000 J. More stars send more and stronger Knights, up to a squad with a Captain.
 - They step out of runes near the outlaw a minute or two after they were last seen, follow through warps, and wait outside the land of the outlaw's guild.
 - Never in the city, the Quest Village or the Training Grounds, in quests, boss battles, duels or town events, or on a train. This keeps the hub rule: nobody spawns into a fight.
 - Only the outlaw, their party and their guild can fight them.
@@ -87,7 +87,7 @@ A Guild Master can take the guild over to the dark side with `/guild dark` (it a
 - Nobody serves both: its members leave the Magic Council and can't join. Officers and members of other dark guilds may fight them without breaking the law.
 - **Its quest board only has jobs for villains** (Evan, Dec 25 2026), on a black board of its own: nobody asks a dark guild for help or supplies. The jobs work like other guilds' requests. They never run out (`DarkDeeds` draws the victim, the loot, the place, the enemies and what goes wrong; one in four is one of 25 written stories from `DarkJobs`), and each of the board's places gets a new one every 90 minutes at a random minute. One in 14 is a **rare job**, announced to the guild: 60% more pay and a better satchel. **S-rank jobs** go up with the S-rank quests about once an hour, for S-Class mages, three stories for each prestige.
 - Small jobs are there for every dark guild, serious ones from 150 infamy, grand ones from 600; each in a mage's own strength, one easier and one harder. Pay 20,000 to 50,000 J.
-- **Jobs don't touch a mage's own reputation.** They raise the guild's infamy: 15, 30 or 60 by size, 120 for an S-rank job, a third less when somebody was seen. Being seen is a crime and puts 6,000 J on the mage's head.
+- **Jobs don't touch a mage's own reputation.** They raise the guild's infamy: 15, 30 or 60 by size, 120 for an S-rank job, a third less when somebody was seen. Being seen is a crime and puts 20,000 J on the mage's head.
 - They use the scenes of the Council's missions from the other side (Rune Knights guard the camp, chase your friend, or come for the loot), and two of their own:
 
 | Scene | What you do | What goes wrong |

@@ -2,7 +2,7 @@ package com.arcaneguilds.law;
 
 /**
  * Reputation, crimes and bounties: pure rules (Evan, Dec 25 2026; the numbers are Claude's,
- * a quarter of what they were since Dec 26: too dear). A crime puts Jewel on the
+ * a fifth less than at first since Dec 26: "slightly below what we initially had"). A crime puts Jewel on the
  * offender's head, and more each time they do it again. The Magic Council's Rune Knights come for whoever carries stars.
  */
 public final class LawRules {
@@ -10,13 +10,13 @@ public final class LawRules {
 
     /** What counts as a crime, what it puts on a first offender's head, and what it is called in a sentence. */
     public enum Crime {
-        ASSAULT(1_000, "Attack", "attacking somebody who wasn't fighting"),
-        TOWNSFOLK(8_000, "Attack on townspeople", "attacking townspeople"),
-        KILLING(40_000, "Murder", "killing somebody who didn't fight back"),
-        KNIGHT(5_000, "Fought off the Knights", "beating the Rune Knights sent for you"),
-        DARK_JOB(6_000, "Seen at a dark job", "being seen at a dark guild's work"),
-        OFFICER(60_000, "Murder of a Council officer", "killing an officer of the Magic Council"),
-        NEWCOMER(100_000, "Murder of a new mage", "killing a new mage");
+        ASSAULT(4_000, "Attack", "attacking somebody who wasn't fighting"),
+        TOWNSFOLK(25_000, "Attack on townspeople", "attacking townspeople"),
+        KILLING(120_000, "Murder", "killing somebody who didn't fight back"),
+        KNIGHT(16_000, "Fought off the Knights", "beating the Rune Knights sent for you"),
+        DARK_JOB(20_000, "Seen at a dark job", "being seen at a dark guild's work"),
+        OFFICER(200_000, "Murder of a Council officer", "killing an officer of the Magic Council"),
+        NEWCOMER(320_000, "Murder of a new mage", "killing a new mage");
 
         public final long price;
         public final String title, what;
@@ -31,7 +31,7 @@ public final class LawRules {
     /** Every earlier offence of a kind adds half the first price again, up to this many. */
     static final int MOST_PRIORS = 20;
     /** What it takes to be hunted at one to five stars. */
-    public static final long[] STARS = {6_000, 25_000, 75_000, 200_000, 400_000};
+    public static final long[] STARS = {20_000, 80_000, 240_000, 600_000, 1_200_000};
     public static final long DAY = 24L * 60 * 60 * 1000;
     /** The Council's fine for those its Rune Knights bring down. The bounty stays: only another player takes it by force, and gets all of it (Evan, Dec 26 2026). */
     public static final double KNIGHT_FINE = .25;
@@ -42,7 +42,7 @@ public final class LawRules {
     /** Blows on the same person count at most this often, in ticks. */
     public static final int BLOW = 20 * 5;
     /** Players who put up at least this much make bringing somebody down lawful; less, and it is a killing for a handful of Jewel. */
-    public static final long HIRED = 50_000;
+    public static final long HIRED = 160_000;
     /** Below this level, and never prestiged, a mage is new. */
     public static final int NEW_LEVEL = 20;
     /** A Guild Master and guildmates within this many blocks deal this much more spell damage. */

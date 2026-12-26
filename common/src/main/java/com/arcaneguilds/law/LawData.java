@@ -21,7 +21,7 @@ import java.util.UUID;
 public final class LawData extends SavedData {
     private static final String FILE = "arcaneguilds_law";
     private static final Factory<LawData> FACTORY = new Factory<>(LawData::new, LawData::load, null);
-    /** 1: crimes cost a quarter of what they did at first (Dec 26 2026). */
+    /** 1: crimes cost a fifth less than they did at first (Dec 26 2026). */
     private static final int PRICES = 1;
     /** How many of the latest deeds are kept. */
     static final int DEEDS = 8;
@@ -165,8 +165,8 @@ public final class LawData extends SavedData {
             f.bounty = t.getLong("bounty");
             f.debt = t.getLong("debt");
             if (tag.getInt("prices") < PRICES) {                                    // what was set at the old prices comes down with them
-                f.bounty /= 4;
-                f.debt /= 4;
+                f.bounty = f.bounty * 4 / 5;
+                f.debt = f.debt * 4 / 5;
             }
             for (String who : t.getCompound("owed").getAllKeys()) f.owed.put(UUID.fromString(who), t.getCompound("owed").getLong(who));
             f.lastCrime = t.getLong("last_crime");

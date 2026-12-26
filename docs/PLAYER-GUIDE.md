@@ -39,6 +39,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 | **V** | Transforms, if your magic can; again to stop |
 | **X** | Draws your next Arsenal item, or puts it away |
 | **H** | Movement form (from Prestige II), or your Exceed |
+| **B** | Your Exceed rushes: two seconds at full speed, every 5 seconds |
 | Not set | Unison Raid with a partner, and the spell wheel |
 
 ## Your first guild
@@ -55,7 +56,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 - **Your name:** quests, saving towns and beating outlaws raise your reputation and your guild's. See both on the Character page (K, then Reputation), on every quest board, or with `/reputation`.
 - **The Magic Council:** with a clean record and level 20 you can join it at the clerk in its hall, a street southeast of the plaza. `/council` shows your missions: cases to solve, prisoners to escort, dark guilds to walk into in disguise. Trust makes you a Rune Knight, a Captain and a Council Member. A crime gets you thrown out.
 - **Dark guilds:** a Guild Master can turn the guild with `/guild dark`. The quest board then has dark jobs: crack safes, smuggle cargo past patrols, free friends. Do them unseen, or the bounty is big. The Black Market Broker sells forged papers and stolen goods (`/guild market`). One hard last job leads back to the law.
-- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 1,000 J for a blow to 100,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
+- **Crimes:** attacking people who aren't fighting, attacking townspeople and killing somebody who didn't fight back put a bounty on you, from 4,000 J for a blow to 320,000 J for killing a new mage, and more every time you repeat it. Hitting back is always allowed.
 - **Rune Knights** hunt the wanted out in the wild, never in the city, in quests or in duels. Only your party and your guild can help. Lose to them and you pay a quarter of the bounty as a fine, but it stays on you. It goes when another player brings you down and collects all of it, or when you pay it yourself in the city. If you can't pay, you owe it.
 - **The Guild Master** has the title in chat and over their head, their own coat, crown and aura, and 5% more spell damage for themselves and guildmates close by. `/guild master <player>` passes it on.
 

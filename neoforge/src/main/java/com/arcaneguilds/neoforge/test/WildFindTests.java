@@ -133,6 +133,14 @@ public class WildFindTests {
         p.gameMode.useItem(p, level, map, InteractionHand.MAIN_HAND);
         h.assertTrue(TreasureMap.spot(p.getMainHandItem()) == null, "here the map is used up");
         h.assertTrue(count(h, p) > 3, "for a treasure: " + count(h, p));
+        p.getInventory().clearContent();                                      // nobody can dig in Fiore: walking there with the map is enough
+        var pocket = new ItemStack(ModRegistry.TREASURE_MAP.get());
+        TreasureMap.mark(pocket, at.offset(1, 0, 0));
+        p.getInventory().setItem(20, pocket);
+        p.tickCount = 20;
+        p.setOnGround(true);
+        p.getInventory().getItem(20).inventoryTick(level, p, 20, false);
+        h.assertTrue(p.getInventory().countItem(ModRegistry.TREASURE_MAP.get()) == 0 && count(h, p) > 0, "it comes up by itself: " + count(h, p));
         for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, new net.minecraft.world.phys.AABB(at).inflate(20))) e.discard();
         p.discard();
         h.succeed();
