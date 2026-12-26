@@ -1,12 +1,12 @@
 name: Pack screen check
 
-# One picture of the game screen with the pack's own map settings (pack/overrides), at three window sizes, to see
+# One picture of the game screen with Xaero's maps, at three window sizes, to see
 # that Xaero's minimap and our panels don't cover each other. Run it by hand after changing either.
 on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-oshkx6']
-    paths: ['.github/workflows/pack-hud.yml', 'pack/overrides/**']
+    paths: ['.github/workflows/pack-hud.yml']
 
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Headless OpenGL
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
-      - name: The maps and the pack's settings
+      - name: Add the maps
         run: |
           mkdir -p neoforge/run-bench/mods
           python3 - <<'PY'
@@ -41,7 +41,6 @@ jobs:
                   with urllib.request.urlopen(request, timeout=60) as got:
                       open('neoforge/run-bench/mods/' + m['fileName'], 'wb').write(got.read())
           PY
-          if [ -d pack/overrides ]; then cp -r pack/overrides/. neoforge/run-bench/; fi
           printf '%s\n' version:3955 onboardAccessibility:false pauseOnLostFocus:false tutorialStep:none joinedFirstServer:true renderDistance:6 guiScale:0 narrator:0 soundCategory_master:0.0 > neoforge/run-bench/options.txt
           w=${{ matrix.size }}; sed -i "s/'--width', '1280', '--height', '720'/'--width', '${w%x*}', '--height', '${w#*x}'/" neoforge/build.gradle
       - name: Take the picture
@@ -54,4 +53,4 @@ jobs:
           convert neoforge/run-bench/screenshots/fairycraft-bench/auto/hud.png -resize 1280x -quality 85 hud.jpg
           echo "=====FCIMG hud-${{ matrix.size }}====="; base64 -w0 hud.jpg; echo; echo "=====END====="
           cat neoforge/run-bench/config/xaerohud.txt
-# picture run 2
+# picture run 3

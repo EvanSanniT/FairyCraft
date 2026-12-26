@@ -67,7 +67,6 @@ jobs:
             label=$1; id=$2; jar=$3; library=$4; shift 4
             d=$(mktemp -d); mkdir -p $d/overrides/mods
             cp $jar "$@" $d/overrides/mods/
-            cp -r pack/overrides/. $d/overrides/
             cat > $d/manifest.json <<JSON
           {"minecraft":{"version":"$MC","modLoaders":[{"id":"$id","primary":true}]},
            "manifestType":"minecraftModpack","manifestVersion":1,
