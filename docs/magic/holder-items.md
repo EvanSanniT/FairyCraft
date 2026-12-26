@@ -52,3 +52,8 @@ item they own again, by looking through all 1,877 spells for each pair. A Celest
   mage's magic, level, loadouts or items change. Anything that changes by itself (Mana, cooldowns, shops) stays out of it.
 - `ModNetwork.syncMana` sends only the Mana bar. Use it for anything that happens every second or more often.
 - `MagicSyncCostTest` and `SyncCostTests` fail when a mage who owns everything gets slow again.
+
+## Empty hands (playtest of 0.9.7)
+
+A Holder mage with nothing in hand casts nothing, but the spell bar stays filled with the spells of the item the cast key
+or X draws first (`Casting.shownSlot`). An empty bar read as "the loadout symbols are gone".

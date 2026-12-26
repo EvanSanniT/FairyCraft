@@ -1127,11 +1127,11 @@ final class LookScenes {
      */
     static int travelPage;
     private static final String[][] TRAVEL_KINDS = {
-            {"run", "ice", "ride", "surf", "giant", "glide"},
+            {"run", "ice", "ride", "surf", "giant", "glide", "bolt"},
             {"earth_slide", "flight_armor", "card", "low_gravity", "meteor", "ecriture_wings", "dolls"},
             {}};
     private static final double[][] TRAVEL_X = {
-            {4.0, 2.4, .8, -.8, -2.6, -4.4},
+            {4.0, 2.4, .8, -.8, -2.6, -4.4, 5.6},
             {4.5, 3.0, 1.5, 0, -1.5, -3.0, -4.5},
             {}};
     private static final double[] TRAVEL_Z = {3, 3.5, 0};
