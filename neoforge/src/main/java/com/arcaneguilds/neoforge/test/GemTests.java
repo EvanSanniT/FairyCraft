@@ -152,7 +152,7 @@ public class GemTests {
         p.setOnGround(true);
         com.arcaneguilds.world.edolas.EdolasSpawn.clearTimers(p);
         type(p, "sethome", 0);
-        var at = h.absolutePos(new net.minecraft.core.BlockPos(5, 2, 5));
+        var at = h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
         h.getLevel().setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         h.getLevel().setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
         Homes.bring(p, new CompoundTag());                          // nothing there yet doesn't use up the one time
