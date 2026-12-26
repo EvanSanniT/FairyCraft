@@ -53,6 +53,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.crate.Crates.init();
         com.arcaneguilds.pet.Pets.init();
         com.arcaneguilds.gem.Gems.init();
+        NightSight.init();
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();

@@ -45,6 +45,11 @@ public final class Exceeds {
 
     public static final float SUMMON_COST = 4.0f, DRAIN_PER_SEC = 6.0f, TAP_COST = 5.0f;
     public static final int COOLDOWN_TICKS = 20, TAP_COOLDOWN_TICKS = 40;
+    /** The rush (Evan, Dec 26 2026): what it costs, how long it lasts and how long until the next, in ticks. */
+    public static final float RUSH_COST = 8.0f;
+    public static final int RUSH_TICKS = 40, RUSH_COOLDOWN_TICKS = 100;
+    /** How fast a rush is, in blocks a tick: about a firework-driven elytra. */
+    public static final double RUSH_SPEED = 1.7;
     public static final int LAUNCH_GRACE_TICKS = 8, SAFE_LANDING_TICKS = 160;
     public static final int FORESIGHT_TICKS = 40;
     public static final double FORESIGHT_RADIUS = 10.0, FORESIGHT_SLOW = 0.30;
@@ -100,6 +105,7 @@ public final class Exceeds {
     private static final Map<UUID, Carried> active = new HashMap<>();
     private static final Map<UUID, Long> ready = new HashMap<>();
     private static final Map<UUID, Long> tapReady = new HashMap<>();
+    private static final Map<UUID, Long> rushUntil = new HashMap<>();
     private static final Map<UUID, Long> safeLandingUntil = new HashMap<>();
     private static final Map<UUID, Long> busterDiveUntil = new HashMap<>();
     private static final Map<UUID, Long> foresightUntil = new HashMap<>();
@@ -152,13 +158,13 @@ public final class Exceeds {
      * down gently if already carried. Returns false for non-Dragon Slayers so {@link TravelModes} runs.
      */
     /**
-     * Evan (Dec 18): an Exceed is never faster than High Speed (a full High Speed run is about 0.56 blocks a tick),
-     * and its speed grows with level and rank: 0.30 blocks a tick at level 1 up to 0.50 at level 100, +0.01 per
-     * prestige (0.55 at Prestige V level 100). Wings in full forms keep their own 1.1.
+     * Evan (Dec 26 2026): "I want exceeds to be faster" (before, they stayed below High Speed's 0.56 blocks a tick). The
+     * speed grows with level and rank: 0.60 blocks a tick at level 1 up to 0.85 at level 100, +0.02 per prestige
+     * (0.95 at Prestige V level 100). Wings in full forms keep their own 1.1.
      */
     public static double cruise(int level, int prestige) {
         double lv = Math.clamp((level - 1) / 99.0, 0, 1);
-        return 0.30 + 0.20 * lv + 0.01 * Math.clamp(prestige, 0, 5);
+        return 0.60 + 0.25 * lv + 0.02 * Math.clamp(prestige, 0, 5);
     }
 
     public static boolean use(ServerPlayer p, MagicData d) {
@@ -216,6 +222,45 @@ public final class Exceeds {
         p.resetFallDistance();
         p.hurtMarked = true;
         return true;
+    }
+
+    /** Whether the Exceed is rushing, and for how many more ticks. */
+    public static int rushing(ServerPlayer p) {
+        return !isCarrying(p) ? 0 : (int) Math.clamp(rushUntil.getOrDefault(p.getUUID(), 0L) - now(p), 0L, RUSH_TICKS);
+    }
+
+    public static int rushCooldown(ServerPlayer p) {
+        Long until = p == null ? null : rushUntil.get(p.getUUID());
+        return until == null ? 0 : (int) Math.clamp(until - RUSH_TICKS + RUSH_COOLDOWN_TICKS - now(p), 0L, RUSH_COOLDOWN_TICKS);
+    }
+
+    /** All the Exceed has, straight ahead, for two seconds. The client flies it (WingsClient). */
+    public static boolean rush(ServerPlayer p, MagicData d) {
+        Carried carried = active.get(p.getUUID());
+        if (carried == null) return false;
+        long time = now(p);
+        if (rushCooldown(p) > 0) return true;
+        if (Casting.isPinned(p)) {
+            Casting.hintPublic(p, "You can't fly while held.");
+            return true;
+        }
+        if (d.mana() < RUSH_COST || !d.drain(RUSH_COST, time)) {
+            Casting.hintPublic(p, "Not enough Mana to rush.");
+            return true;
+        }
+        rushUntil.put(p.getUUID(), time + RUSH_TICKS);
+        if (!p.isFallFlying()) p.startFallFlying();
+        p.serverLevel().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS, .9f, .6f);
+        p.serverLevel().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, net.minecraft.sounds.SoundSource.PLAYERS, .25f, 1.6f);
+        ModNetwork.sync(p);
+        return true;
+    }
+
+    /** The white path its wings cut, in the Exceed's own element, over and over while the rush lasts. */
+    private static void rushTrail(ServerPlayer p, ExceedDef def, long time) {
+        if (time % 4 != 0) return;
+        Vec3 at = p.position();
+        ModNetwork.broadcastTravelTap(p, "exceed_" + def.slug(), at.subtract(p.getLookAngle().scale(RUSH_SPEED * 4)), at);
     }
 
     /** Triggers the carried Exceed's unique tap effect without hurting the caster. */
@@ -408,7 +453,9 @@ public final class Exceeds {
             return;
         }
         p.resetFallDistance();
-        if (time % 10 == 0) ModNetwork.syncMana(p);
+        if (rushing(p) > 0) rushTrail(p, c.def, time);
+        if (time == rushUntil.getOrDefault(p.getUUID(), 0L)) ModNetwork.sync(p);
+        else if (time % 10 == 0) ModNetwork.syncMana(p);
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, c.def.lookId());
     }
 
@@ -436,6 +483,7 @@ public final class Exceeds {
         if (was) ModNetwork.broadcastTravel(p, "");
         ready.remove(p.getUUID());
         tapReady.remove(p.getUUID());
+        rushUntil.remove(p.getUUID());
         safeLandingUntil.remove(p.getUUID());
         busterDiveUntil.remove(p.getUUID());
         foresightUntil.remove(p.getUUID());
@@ -446,6 +494,7 @@ public final class Exceeds {
         active.clear();
         ready.clear();
         tapReady.clear();
+        rushUntil.clear();
         safeLandingUntil.clear();
         busterDiveUntil.clear();
         foresightUntil.clear();

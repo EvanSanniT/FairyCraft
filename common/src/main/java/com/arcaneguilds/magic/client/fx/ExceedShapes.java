@@ -76,8 +76,9 @@ public final class ExceedShapes {
         boolean hood = own.frogHood && suit && hat || look.outfit().equals("frog");
         int coat = look.rgb(Tint.COAT, own.coat);
         if (look.outfit().equals("frog")) cloth = look.rgb(Tint.CLOTHES, 0x48A848);
+        if (look.outfit().equals("bunny")) cloth = look.rgb(Tint.CLOTHES, 0xF6BFD2);
         return new Palette(coat, look.rgb(Tint.BELLY, own.belly), own.earInner, cloth,
-                look.clothes() == 0 ? look.outfit().equals("frog") ? 0xE86898 : own.outfitTrim : Materials.lighten(cloth, .45f),
+                look.clothes() == 0 ? look.outfit().equals("frog") ? 0xE86898 : look.outfit().equals("bunny") ? 0xFFF6F2 : own.outfitTrim : Materials.lighten(cloth, .45f),
                 look.rgb(Tint.EYES, own.eye), own.pack && suit || look.outfit().equals("pack"), own.ribbon && suit,
                 own.scar && suit, own.waistcoat && suit || look.outfit().equals("waistcoat"), hood, own.goggles && hat, own.vial && suit);
     }
@@ -143,8 +144,8 @@ public final class ExceedShapes {
                                  boolean flying, double age, int light) {
         double s = "pantherlily".equals(slug) ? 1.1 : 1.0;
         double px = PX * s;
-        // A frog suit covers the body in its own colour.
-        boolean suited = look.outfit().equals("frog");
+        // A frog or bunny suit covers the body in its own colour.
+        boolean bunny = look.outfit().equals("bunny"), suited = bunny || look.outfit().equals("frog");
         int coat = suited ? pal.outfit : pal.coat, belly = pal.belly;
         String pattern = suited ? ExceedLook.OWN : look.pattern();
         int mark = look.rgb(Tint.MARKING, contrast(coat));
@@ -158,7 +159,7 @@ public final class ExceedShapes {
             if (socks) tip(out, fr, px, side * 1.25, 3, 0, side * .1, -1, carry ? -legSwing : 0, 2.2, 1.6, 3.1, 2.2, mark, light);
         }
         box(out, fr, px, 0, 5.5, 0, 5, 5, 4, FUR, coat, light);
-        box(out, fr, px, 0, 5.2, 2.05, 3, 3.2, .2, BELLY, belly, light);
+        box(out, fr, px, 0, 5.2, 2.05, 3, 3.2, .2, BELLY, bunny ? pal.outfitTrim : belly, light);
         coatOnBody(out, fr, px, pattern, mark, light);
 
         // Outfits: Happy's pack, vests, Carla's bow, Lily's neck cloth and shoulder plates, Nox's satchel.
@@ -202,7 +203,7 @@ public final class ExceedShapes {
         box(out, fr, px, 0, hy, 0, 7, 6, 6, FUR, headColor, light);
         box(out, fr, px, 0, hy - 1.6, 3.2, 3, 1.8, .9, BELLY, belly, light);
         box(out, fr, px, 0, hy - .8, 3.7, 1, .7, .3, CLOTH, pal.earInner, light);
-        if (!pal.frogHood) coatOnHead(out, fr, px, hy, pattern, mark, light);
+        if (!pal.frogHood && !bunny) coatOnHead(out, fr, px, hy, pattern, mark, light);
         for (int side = -1; side <= 1; side += 2) {
             box(out, fr, px, side * 1.8, hy + .5, 3.05, 1.2, 1.8, .2, CLOTH, pal.eye, light);
             box(out, fr, px, side * 1.6, hy + 1, 3.12, .5, .5, .1, BELLY, 0xFFFFFF, light);
@@ -216,6 +217,8 @@ public final class ExceedShapes {
                 box(out, fr, px, side * 2.2, hy + 4.4, 1, 2.2, 2, 2.2, BELLY, 0xFFFCE0, light);
                 box(out, fr, px, side * 2.2, hy + 4.4, 2.15, 1, 1, .1, CLOTH, 0x1A2018, light);
             }
+        } else if (bunny) {
+            bunnyHood(out, fr, px, hy, look, pal, age, light);
         } else {
             // Ears (2x2x1), Volt's are taller, with a lighter inside.
             double earH = "volt".equals(slug) ? 3 : 2;
@@ -247,7 +250,8 @@ public final class ExceedShapes {
 
         // Tail: three 1x1 cubes curling up behind, the last one in the accent colour.
         double wag = Math.sin(age * (carry ? .36 : .18)) * .6;
-        for (int i = 0; i < 3; i++) {
+        if (bunny) box(out, fr, px, wag * .2, 4.2, -2.9, 2.6, 2.6, 2.2, BELLY, pal.outfitTrim, light);       // a cotton tail over its own
+        for (int i = 0; i < 3 && !bunny; i++) {
             int c = i == 2 ? (pal.frogHood ? pal.outfitTrim : "volt".equals(slug) && look.coat() == 0 ? 0xFFE65A : belly) : coat;
             if (pattern.equals("mask") || pattern.equals("stripes") && i != 1 || pattern.equals("half") && i > 0) c = mark;
             box(out, fr, px, wag * i * .5, 4 + i * 1.3, -2.6 - i * 1.1, 1.1, 1.1, 1.6, FUR, c, light);
@@ -257,6 +261,28 @@ public final class ExceedShapes {
         boolean open = carry || flying;
         double beat = open ? Math.sin(age * (carry ? .5 : .3)) * (carry ? .45 : .3) : 0;
         wings(out, fr, px, look, carry, open, beat, light);
+    }
+
+    /** The hood of a bunny suit: two long ears, one with a fold in it, buttons down the front and big soft feet. */
+    private static void bunnyHood(FxTarget out, Frame fr, double px, double hy, ExceedLook look, Palette pal, double age, int light) {
+        int c = pal.outfit, pale = pal.outfitTrim;
+        // the hood lies round the face, open at the front
+        box(out, fr, px, 0, hy + .3, -.5, 7.9, 6.7, 5.9, CLOTH, c, light);
+        box(out, fr, px, 0, hy + 3.3, 2.6, 7.9, .9, 1, CLOTH, pale, light);
+        for (int side = -1; side <= 1; side += 2) {
+            box(out, fr, px, side * 3.6, hy + .3, 2.6, .8, 5.6, 1, CLOTH, pale, light);
+            box(out, fr, px, side * 1.3, .5, .6, 2.5, 1.2, 3.4, BELLY, pale, light);
+        }
+        for (int i = 0; i < 2; i++) box(out, fr, px, 0, 6.6 - i * 1.6, 2.25, .7, .7, .3, CLOTH, Materials.darken(c, .7f), light);
+        // a hat sits between the ears
+        double sway = Math.sin(age * .13) * .06, lean = look.hat().equals(ExceedLook.OWN) || look.hat().equals(ExceedLook.NONE) ? .12 : .4;
+        int inside = Materials.lighten(Materials.darken(c, .82f), .2f);
+        limb(out, fr, px, -1.9, hy + 3.4, -.4, -lean, 1, -.1 + sway, 1.9, 6.2, 1.1, CLOTH, c, light);
+        limb(out, fr, px, -1.95, hy + 3.9, .16, -lean, 1, -.1 + sway, 1, 4.8, .3, BELLY, inside, light);
+        limb(out, fr, px, 1.9, hy + 3.4, -.4, lean, 1, -.1 - sway, 1.9, 3.7, 1.1, CLOTH, c, light);
+        limb(out, fr, px, 1.95, hy + 3.9, .16, lean, 1, -.1 - sway, 1, 2.9, .3, BELLY, inside, light);
+        double tipX = 1.9 + lean * 3.4;
+        limb(out, fr, px, tipX, hy + 6.9, -.6, .75, -.55, .35, 1.8, 2.8, 1.1, CLOTH, c, light);
     }
 
     private static void wings(FxTarget out, Frame fr, double px, ExceedLook look, boolean carry, boolean open, double beat, int light) {

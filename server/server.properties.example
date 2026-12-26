@@ -2,6 +2,8 @@
 # Only the lines below differ from vanilla defaults; Minecraft fills in the rest on first start.
 motd=FairyCraft
 pvp=true
+# Exceeds, movement forms and joining in mid-air look like cheating to Minecraft: with false it kicks those players.
+allow-flight=true
 difficulty=normal
 view-distance=8
 simulation-distance=6

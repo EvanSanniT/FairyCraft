@@ -36,7 +36,7 @@ FairyCraft's mage ranks (D to S, shown on names and in the tab list) come from e
 
 ## Settings
 
-- `server.properties`: `pvp=true` lets players hurt each other, with magic too. View distance 8 and simulation distance 6 keep a small host smooth.
+- `server.properties`: `allow-flight=true` must be on, or Minecraft kicks players who fly with an Exceed or a movement form ("Flying is not enabled on this server"). `pvp=true` lets players hurt each other, with magic too. View distance 8 and simulation distance 6 keep a small host smooth.
 - `config/arcaneguilds-server.toml` (written on first start): `magicPvP` (magic can hit players), an on/off flag per magic school, and `cooldownMultiplier` / `damageMultiplier` for every move. Restart the server after editing.
 - Game rule `/gamerule arcaneguildsMagicPvP false` turns magic PvP off in that world without a restart. Magic hits players only when `pvp`, `magicPvP` and the game rule are all on.
 - `config/arcaneguilds-votes.json` (written on first start): the vote sites behind `/vote`. Setup: [docs/crates/VOTING.md](../docs/crates/VOTING.md). Its listener mod is server only, an exception to "every server mod is in the pack".
