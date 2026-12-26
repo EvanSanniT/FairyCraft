@@ -253,6 +253,7 @@ public class Step35Tests {
         // A newly joined player has 60 ticks of vanilla spawn invulnerability.
         h.runAfterDelay(65, () -> LostSources.talk(p, mirror));
         LostSources.setFlag(p, "tartaros_reached");
+        LostSources.skipStep(p, "ice_devil_mirror");               // the five bosses before it
         float hp = p.getHealth();
         h.runAfterDelay(66, () -> h.assertTrue(mirror.duelling() && mirror.mirrorRank() == MageRank.C,
                 "The mirror copies a D mage at rank C"));

@@ -229,7 +229,28 @@ public final class Trains {
         var next = table.next(at.leg());
         p.sendSystemMessage(Component.literal("Welcome aboard the Fiore Railway. Next stop: ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal(next == null ? "?" : name(next)).withStyle(ChatFormatting.GOLD))
-                .append(Component.literal(". Sneak at a station to get off.")));
+                .append(Component.literal(". Walk around as you like, or push towards a seat to sit down. Sneak at a station to get off.")));
+    }
+
+    /** Somebody walks from one carriage into the next. False when it isn't there, or full. */
+    static boolean change(RailCar from, ServerPlayer p, int car, Aisle in) {
+        if (car < 1 || !(CARS.get(from.train() * RailRoute.CARS.length + car) instanceof RailCar to) || to == from) return false;
+        if (!to.canAddPassenger(p)) {
+            p.displayClientMessage(Component.literal("The next carriage is full."), true);
+            return false;
+        }
+        float yaw = p.getYRot(), pitch = p.getXRot();
+        to.enter(p, in.along, in.side);
+        RailCar.changing = p;
+        boolean over = p.startRiding(to, true);
+        RailCar.changing = null;
+        if (!over) return false;
+        p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, pitch);
+        var old = SEATS.get(p.getUUID());
+        var seat = new Seat(to.train(), to.car());
+        if (old != null) seat.told = old.told;
+        SEATS.put(p.getUUID(), seat);
+        return true;
     }
 
     /** Runs right before the riders' own tick: nobody gets off a moving train. */

@@ -9,6 +9,22 @@ public final class DarkRules {
     /** A guild that came back to the law stays there at least this long. */
     public static final long BACK = 7 * LawRules.DAY;
 
+    // What a Guild Master has to show before a guild goes dark (Evan, Dec 26 2026: "a criteria, semi hard"): C-Class, some
+    // work behind them, and the money that keeps informers quiet.
+    public static final int LEVEL = 50, QUESTS = 25;
+    public static final long TRIBUTE = 200_000;
+
+    public static boolean strong(int rating) {
+        return rating >= LEVEL;
+    }
+
+    /** What a dark guild is good for: a job nobody saw pays this much more, in percent. */
+    public static final int UNSEEN = 25;
+
+    public static int bonus(int pay, boolean clean) {
+        return clean ? Math.round(pay * UNSEEN / 100f / 500) * 500 : 0;
+    }
+
     /** What a job adds to the guild's infamy, by its size, an S-rank one the most. Being seen at it is the smaller part of fame. */
     public static int infamy(int tier, boolean clean) {
         return (clean ? 15 : 10) << Math.clamp(tier == com.arcaneguilds.quest.DarkJobs.SRANK ? 3 : tier, 0, 3);

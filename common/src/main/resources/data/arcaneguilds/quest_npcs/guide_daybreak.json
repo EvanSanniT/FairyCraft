@@ -1,0 +1,9 @@
+{
+  "title": "Daybreak Bookseller",
+  "look": "townsfolk",
+  "colour": "D4B990",
+  "arc": "daybreak",
+  "idle": [
+    "Daybreak is the name of a book. A duke wants it burned, and nobody knows what is written between its lines."
+  ]
+}

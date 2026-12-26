@@ -76,6 +76,19 @@ public class LostTeacher extends PathfinderMob {
     private ServerBossEvent duelBar;
     boolean leaving;
 
+    /** Which big attacks it has in a serious duel. */
+    private String style() {
+        return switch (element()) {
+            case "iron" -> "iron_dragon";
+            case "white" -> "white_dragon";
+            case "shadow" -> "shadow_dragon";
+            case "sky" -> "wind_mail";
+            case "lightning" -> "holy";
+            case "poison" -> "shades";
+            default -> kind().equals("shrine") ? "black_flame" : "crash";
+        };
+    }
+
     public LostTeacher(EntityType<? extends LostTeacher> type, Level level) {
         super(type, level);
         setPersistenceRequired();
@@ -229,6 +242,8 @@ public class LostTeacher extends PathfinderMob {
             if (source != null && PowerUps.canLearnFrom(p, source.school()))
                 elementalLesson = new MirrorDuel(this, p, source.school());
         }
+        // The first duel is a lesson. From the second on the teacher uses the big attacks of a boss too.
+        if (mirror == null && elementalLesson == null && power > .55) com.arcaneguilds.quest.QuestFoeAi.duel(this, style());
         setInvulnerable(false);
         entityData.set(STATE, (byte) 2);
         DUELS.put(p.getUUID(), this);
@@ -280,6 +295,7 @@ public class LostTeacher extends PathfinderMob {
         if (mirror != null) mirror.end(this);
         mirror = null;
         elementalLesson = null;
+        com.arcaneguilds.quest.QuestFoeAi.endDuel(this);
         setMirrorPhase(0);
         setTarget(null);
         setInvulnerable(true);

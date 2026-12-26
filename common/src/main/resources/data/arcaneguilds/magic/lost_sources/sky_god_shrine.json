@@ -5,26 +5,19 @@
   "spawn": {
     "where": "peak",
     "min_y": 120,
-    "chunk_chance": 0.00005
+    "chunk_chance": 5e-05
   },
   "paths": {
     "shrine": {
       "generation": 0,
       "steps": [
-        {
-          "type": "bring_item",
-          "item": "minecraft:feather",
-          "count": 32
-        },
-        {
-          "type": "survive_element",
-          "element": "sky",
-          "seconds": 90
-        },
-        {
-          "type": "duel",
-          "power": 0.6
-        }
+        {"type": "bring_item", "item": "minecraft:feather", "count": 32},
+        {"type": "survive_element", "element": "sky", "seconds": 90},
+        {"type": "duel", "power": 0.5},
+        {"type": "kill_strong", "count": 3},
+        {"type": "duel", "power": 0.8},
+        {"type": "kill_strong", "count": 5},
+        {"type": "duel", "power": 1.15}
       ]
     }
   },

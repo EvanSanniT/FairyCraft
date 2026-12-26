@@ -20,6 +20,19 @@ public final class QuestProbe {
     }
 
     /** One that starts with a treasure to dig up. */
+    /** Makes {@code foe} a quest's foe as strong as {@code p}. */
+    public static void arm(net.minecraft.world.entity.Mob foe, net.minecraft.server.level.ServerPlayer p, QuestCatalog.Role role) {
+        StoryFights.armQuest(foe, Quests.rating(p), role, 1);
+        QuestFoeAi.track(foe, role);
+    }
+
+    /** As if {@code p} had finished this many quests. */
+    public static void finished(net.minecraft.server.level.ServerPlayer p, int many) {
+        var log = Quests.log(p);
+        log.putInt("finished", many);
+        Quests.store(p, log);
+    }
+
     public static Quest treasure() {
         return requests(2000).stream().filter(q -> q.tasks().getFirst().target().equals("treasure")).findFirst().orElseThrow();
     }

@@ -238,6 +238,11 @@ public final class ModCommands {
       // The short ones (Evan, Dec 25 2026): a light guild, a dark guild or the Magic Council, and only one of them.
       d.register(Commands.literal("create")
             .then(Commands.literal("dark").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
+               var missing = com.arcaneguilds.law.Dark.missing(c.getSource().getPlayerOrException());
+               if (missing != null) {
+                  c.getSource().sendFailure(missing);
+                  return 0;
+               }
                if (create(c) == 0) return 0;
                var no = com.arcaneguilds.law.Dark.turn(c.getSource().getPlayerOrException());
                if (no != null) c.getSource().sendFailure(no);

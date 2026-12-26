@@ -1,0 +1,9 @@
+{
+  "title": "Anima Researcher",
+  "look": "guild_clerk",
+  "colour": "C8A8E8",
+  "arc": "edolas_story",
+  "idle": [
+    "Edolas is this world without its magic. Its king sent the Anima to fetch ours."
+  ]
+}

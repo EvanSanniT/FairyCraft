@@ -323,6 +323,8 @@ public final class ClientEvents {
         com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.register();
         // The folk of the wild biomes.
         com.arcaneguilds.quest.client.WildRenderers.register();
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.SEAT_HOLOGRAM, com.arcaneguilds.law.client.SeatHologramRenderer::new);
         // E3.6: counterparts, in their owners' mirrored skins.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART,

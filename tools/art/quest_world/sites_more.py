@@ -8,6 +8,8 @@ from sites_towns import COBBLE, ROAD, STONE, stall, town_houses
 
 COS, SIN, TAU = math.cos, math.sin, math.tau
 MORE, REVISION = {}, {}
+REVISION["council_hall"] = 1                                        # Dec 26 2026: seats, boards and furniture
+REVISION["quest_village"] = 1                                       # Dec 26 2026: the way on to the Story Quarters
 
 
 def more(revision):

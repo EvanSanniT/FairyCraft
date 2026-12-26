@@ -1,0 +1,9 @@
+{
+  "title": "Council Archivist",
+  "look": "rune_knight",
+  "colour": "C08FE8",
+  "arc": "tartaros",
+  "idle": [
+    "Tartaros is nine demons and a cube in the sky. They started with the Magic Council."
+  ]
+}

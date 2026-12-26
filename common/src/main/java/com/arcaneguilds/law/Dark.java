@@ -68,13 +68,18 @@ public final class Dark {
         return f.bounty > 0 || f.debt > 0 ? "The Council talks to nobody with a bounty or a debt. Settle that first." : null;
     }
 
-    /** A job is done, or the way back. */
-    public static void done(ServerPlayer p, int tier, boolean clean) {
+    /** A job that paid {@code pay} is done, or the way back. */
+    public static void done(ServerPlayer p, int tier, boolean clean, int pay) {
         var g = GuildData.get(p.server).of(p.getUUID());
         if (g == null || !g.dark) return;
         if (tier == DarkJobs.REDEMPTION) {
             if (g.leader.equals(p.getUUID())) lawful(p.server, g);
             return;
+        }
+        int bonus = DarkRules.bonus(pay, clean);
+        if (bonus > 0) {
+            Jewels.pay(p, bonus, "FairyCraft: dark job unseen");
+            p.sendSystemMessage(purple("Nobody can prove a thing: +" + Jewels.amount(bonus) + "."));
         }
         int points = DarkRules.infamy(tier, clean);
         p.sendSystemMessage(purple("[" + g.name + "] " + (clean ? "Nobody saw your face." : "They saw your face.") + " Infamy +" + points + "."));
@@ -99,10 +104,36 @@ public final class Dark {
         return g.lawfulSince > 0 && wait > 0 ? "Your guild has only just come back to the law. Ask again in " + Math.max(1, Math.round(wait / (double) LawRules.DAY)) + " days." : null;
     }
 
+    /** One thing a mage has to show before they can lead a dark guild. */
+    record Proof(String text, boolean there) {}
+
+    static List<Proof> proofs(ServerPlayer p) {
+        long jewel = Jewels.balance(p);
+        int quests = Quests.finished(p);
+        return List.of(
+                new Proof("Be a C-Class mage: level " + DarkRules.LEVEL + ", or any Prestige", DarkRules.strong(Quests.rating(p))),
+                new Proof("Finish " + DarkRules.QUESTS + " quests, you have " + quests, quests >= DarkRules.QUESTS),
+                new Proof("Pay " + Jewels.amount(DarkRules.TRIBUTE) + " to the underworld, you have " + Jewels.amount(jewel), jewel >= DarkRules.TRIBUTE));
+    }
+
+    /** The list of proofs with what is still missing, or null when everything is there. */
+    public static @Nullable Component missing(ServerPlayer p) {
+        var proofs = proofs(p);
+        return proofs.stream().allMatch(Proof::there) ? null : list(purple("The underworld doesn't trust you with a dark guild yet:"), proofs);
+    }
+
+    private static MutableComponent list(MutableComponent head, List<Proof> proofs) {
+        for (var x : proofs) head.append(Component.literal("\n - " + x.text + (x.there ? ": done" : ": missing")).withStyle(x.there ? ChatFormatting.GREEN : ChatFormatting.RED));
+        return head;
+    }
+
     /** Null when it is done, else what is in the way. */
     public static @Nullable Component turn(ServerPlayer p) {
         String no = refusal(p);
         if (no != null) return Component.literal(no);
+        var missing = missing(p);
+        if (missing != null) return missing;
+        if (!Jewels.charge(p, DarkRules.TRIBUTE, "FairyCraft: dark guild")) return Component.literal("You don't have " + Jewels.amount(DarkRules.TRIBUTE) + ".");
         var g = GuildData.get(p.server).of(p.getUUID());
         dark(p.server, g);
         var market = Broker.where(p);
@@ -156,8 +187,13 @@ public final class Dark {
                                 c.getSource().sendFailure(Component.literal(no));
                                 return 0;
                             }
+                            var missing = missing(p);
+                            if (missing != null) {
+                                c.getSource().sendFailure(missing);
+                                return 0;
+                            }
                             p.sendSystemMessage(purple("Make your guild a dark guild?").withStyle(ChatFormatting.BOLD));
-                            for (String s : List.of("You get dark jobs on your board and the black market.", "Your guild starts with no infamy. Its reputation waits until you come back.",
+                            for (String s : List.of("It costs you " + Jewels.amount(DarkRules.TRIBUTE) + ".", "You get dark jobs on your board and the black market. A job nobody saw pays " + DarkRules.UNSEEN + "% more.", "Your guild starts with no infamy. Its reputation waits until you come back.",
                                     "Members leave the Magic Council, and its officers may attack any of you.", "Your board only has jobs for villains. They don't hurt your reputation, but whoever is seen at one gets a bounty.",
                                     "There is a way back, but it is a hard fight."))
                                 p.sendSystemMessage(Component.literal(" - " + s).withStyle(ChatFormatting.GRAY));

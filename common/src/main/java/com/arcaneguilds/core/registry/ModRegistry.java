@@ -297,6 +297,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.95f).noSave().clientTrackingRange(10).build("rune_knight"));
 
+    /** The holograms over the nine seats of the Magic Council. Never saved. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.law.SeatHologram>>
+            SEAT_HOLOGRAM = ENTITIES.register("seat_hologram", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.law.SeatHologram>of(com.arcaneguilds.law.SeatHologram::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(01f, 4.4f).noSave().fireImmune().clientTrackingRange(5).updateInterval(20).build("seat_hologram"));
+
     /** People and things in quest scenes (QuestScenes): suspects, prisoners, clues. Never saved. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.SceneMage>>
             SCENE_MAGE = ENTITIES.register("scene_mage", () -> net.minecraft.world.entity.EntityType.Builder

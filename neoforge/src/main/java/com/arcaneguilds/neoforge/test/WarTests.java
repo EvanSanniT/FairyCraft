@@ -44,7 +44,7 @@ public class WarTests {
         var server = h.getLevel().getServer();
         var a = CouncilTests.officer(h);
         var b = CouncilTests.officer(h);
-        var c = CouncilTests.officer(h);
+        var c = DarkTests.proven(h);
         String na = "WarA" + System.nanoTime() % 1000000, nb = "WarB" + System.nanoTime() % 1000000, nc = "WarC" + System.nanoTime() % 1000000;
         run(a, "create " + na);
         run(b, "create " + nb);

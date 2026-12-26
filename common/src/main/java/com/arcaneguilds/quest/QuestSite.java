@@ -85,6 +85,23 @@ public final class QuestSite {
         return out;
     }
 
+    /** What stands in for the pack's Fiore Living furniture where that mod isn't installed. */
+    private static final Map<String, String> PLAIN = Map.ofEntries(Map.entry("guildmaster_chair", "dark_oak_stairs"), Map.entry("tavern_chair", "spruce_stairs"), Map.entry("wooden_bench", "dark_oak_stairs"),
+            Map.entry("guild_table", "dark_oak_slab[type=top]"), Map.entry("banquet_table", "dark_oak_slab[type=top]"), Map.entry("display_table", "chiseled_quartz_block"), Map.entry("trophy_case", "chiseled_bookshelf"),
+            Map.entry("bookshelf", "bookshelf"), Map.entry("weapon_rack", "smithing_table"), Map.entry("crystal_lamp", "lantern"), Map.entry("chandelier", "lantern[hanging=true]"), Map.entry("candle_holder", "candle[candles=3,lit=true]"),
+            Map.entry("fireplace_mantel", "campfire[lit=true]"), Map.entry("clock_3", "gold_block"));
+    private static final Map<String, String> BACK = Map.of("north", "south", "south", "north", "east", "west", "west", "east");
+
+    /** A block's name as this server knows it: furniture of the pack's own mod, or plain blocks without it. */
+    static String known(String block) {
+        if (!block.startsWith("fioreliving:")) return block;
+        String name = block.substring("fioreliving:".length()).replaceAll("\\[.*", "");
+        if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fioreliving", name))) return block;
+        String plain = PLAIN.getOrDefault(name, "air");
+        var facing = java.util.regex.Pattern.compile("facing=(\\w+)").matcher(block);
+        return plain.endsWith("_stairs") && facing.find() ? plain + "[facing=" + BACK.get(facing.group(1)) + "]" : plain;      // stairs face their back
+    }
+
     public static Blocks blocks(InputStream in) throws IOException {
         var tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
         var palette = tag.getList("palette", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();

@@ -1,0 +1,9 @@
+{
+  "title": "Phantom Lord Lookout",
+  "look": "guild_mage",
+  "colour": "8FC1E8",
+  "arc": "phantom_lord",
+  "idle": [
+    "Phantom Lord's castle got up on its legs and walked to Magnolia. Its cannon is called Jupiter."
+  ]
+}

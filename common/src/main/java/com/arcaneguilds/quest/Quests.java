@@ -231,6 +231,18 @@ public final class Quests {
         return QuestRating.of(d.prestige(), d.level());
     }
 
+    /** How many quests a mage has finished so far, of every kind. */
+    public static int finished(ServerPlayer p) {
+        return finished(log(p));
+    }
+
+    /** Logs from before the count start with the runs they still know. */
+    private static int finished(CompoundTag log) {
+        if (log.contains("finished")) return log.getInt("finished");
+        var runs = log.getCompound("runs");
+        return runs.getAllKeys().stream().mapToInt(runs::getInt).sum();
+    }
+
     /** The first unfinished task, or -1 when every task is done. */
     static int current(Quest q, int[] prog) {
         for (int i = 0; i < q.tasks().size(); i++) if (i >= prog.length || prog[i] < q.tasks().get(i).need()) return i;
@@ -244,6 +256,10 @@ public final class Quests {
         var catalog = QuestCatalog.active();
         var npc = catalog.npcs().get(person);
         if (npc == null) return;
+        if (!npc.arc().isBlank()) {
+            guide(p, npc);
+            return;
+        }
         var log = log(p);
         boolean acted = false;
         // 1. talk tasks and turn-ins
@@ -305,6 +321,42 @@ public final class Quests {
             }
         }
         if (!npc.idle().isEmpty()) say(p, npc, npc.idle().get(p.getRandom().nextInt(npc.idle().size())));
+    }
+
+    /** Somebody in the Story Quarters: tells what a story is about and shows the way to its next quest (Evan, Dec 26 2026). */
+    private static void guide(ServerPlayer p, QuestCatalog.Npc npc) {
+        var catalog = QuestCatalog.active();
+        var c = catalog.chapter(npc.arc());
+        if (c == null) return;
+        var log = log(p);
+        for (var line : npc.idle()) say(p, npc, line);
+        for (var q : catalog.quests(c)) if (log.getCompound("active").contains(q.id())) {
+            track(p, q.id());
+            int at = current(q, progress(p, q.id()));
+            p.sendSystemMessage(Component.literal(q.title() + ": ").withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal((at < 0 ? "go back to the " + title(catalog, q.turnIn()) : taskText(catalog, q.tasks().get(at))) + ". ").withStyle(ChatFormatting.WHITE))
+                    .append(Rides.button()));
+            return;
+        }
+        for (var q : catalog.quests(c)) if (available(log, catalog, q)) {
+            take(p, q.id());
+            if (QuestRating.underRated(rating(p), q.rating())) say(p, npc, "Its power rating is " + q.rating() + " and yours is " + rating(p) + ". You can go now, but it will be a hard fight.");
+            return;
+        }
+        if (finishedChapter(p, c.id())) {
+            say(p, npc, "You lived through all of it. Bosses you beat can be fought again: ask at the board.");
+            return;
+        }
+        Quest first = null;
+        for (var o : catalog.ordered()) for (var q : catalog.quests(o))
+            if (first == null && o.kind() == Kind.STORY && (available(log, catalog, q) || log.getCompound("active").contains(q.id()))) first = q;
+        say(p, npc, "That story hasn't begun for you yet." + (first == null ? "" : " First comes " + catalog.chapter(first.chapter()).title() + ": " + first.title() + "."));
+        if (first != null) take(p, first.id());
+    }
+
+    private static String title(QuestCatalog catalog, String person) {
+        var npc = catalog.npcs().get(person);
+        return npc == null ? person : npc.title();
     }
 
     private static String lineFor(Quest q, int task) {
@@ -582,6 +634,7 @@ public final class Quests {
         if (!force) for (Task t : q.tasks()) if (t.type() == TaskType.COLLECT) take(p, t.target(), t.need());
         int runs = runs(log, q.id());
         boolean first = runs == 0;
+        log.putInt("finished", finished(log) + 1);
         var counts = log.getCompound("runs");
         counts.putInt(q.id(), runs + 1);
         log.put("runs", counts);
@@ -666,7 +719,7 @@ public final class Quests {
         if (kind == Kind.TUTORIAL) Lessons.finished(p, q, first);
         int mission = CouncilMissions.tier(q.id());
         if (mission >= 0) com.arcaneguilds.law.Council.done(p, mission, !QuestScenes.sloppy(p, q.id()));
-        if (job >= 0) com.arcaneguilds.law.Dark.done(p, job, !QuestScenes.sloppy(p, q.id()));
+        if (job >= 0) com.arcaneguilds.law.Dark.done(p, job, !QuestScenes.sloppy(p, q.id()), first || repeats ? jewel : 0);
         return true;
     }
 
@@ -1518,6 +1571,10 @@ public final class Quests {
                 var npc = catalog.npcs().get(q.giver());
                 if (npc != null && !npc.hidden()) out.putInt(q.giver(), 1);
             }
+        }
+        for (var npc : catalog.npcs().values()) {                               // the guides, while their story has something to do
+            var c = catalog.chapter(npc.arc());
+            if (c != null && catalog.quests(c).stream().anyMatch(q -> available(log, catalog, q))) out.putInt(npc.id(), 1);
         }
         return out;
     }

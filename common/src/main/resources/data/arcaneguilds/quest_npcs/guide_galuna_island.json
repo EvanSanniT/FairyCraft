@@ -1,0 +1,9 @@
+{
+  "title": "Galuna Ferry Hand",
+  "look": "sailor",
+  "colour": "7FB8DC",
+  "arc": "galuna_island",
+  "idle": [
+    "On Galuna Island the moon is purple, and something sleeps in the ice under the temple."
+  ]
+}

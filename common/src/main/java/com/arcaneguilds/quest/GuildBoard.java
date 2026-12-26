@@ -48,6 +48,12 @@ public final class GuildBoard {
 
     /** A right-click on a board. */
     public static void open(ServerPlayer p, BlockPos pos) {
+        if (QuestWorld.atCouncil(p.serverLevel(), pos)) {                       // the boards in the Council's own hall
+            p.serverLevel().playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, .8f, .9f);
+            if (Council.member(p)) openCouncil(p);
+            else Council.clerk(p);
+            return;
+        }
         if (GuildData.get(p.server).of(p.getUUID()) == null) {
             p.displayClientMessage(Component.translatable("message.arcaneguilds.board.no_guild"), true);
             return;

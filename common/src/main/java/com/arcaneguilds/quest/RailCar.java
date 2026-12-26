@@ -16,14 +16,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** The engine or one of the two carriages of a train. {@link Trains} moves it; it only carries people, looks and sounds. */
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** The engine or one of the two carriages of a train. {@link Trains} moves it; it only carries people, who may walk about in it ({@link Aisle}), looks and sounds. */
 public class RailCar extends Entity {
     /** Half of what it is long and wide, its height, and where the seats are: blocks above the bed's top. */
-    public static final double HALF = 5.5, SIDE = 2.25, HIGH = 5, SEAT = 2.0;
+    public static final double HALF = 5.5, SIDE = 2.25, HIGH = 5, SEAT = 2.0, FLOOR = 1.5;
     /** The people a carriage has room for. The engine has a driver nobody sees. */
     public static final int SEATS = 10;
 
@@ -32,6 +39,13 @@ public class RailCar extends Entity {
     private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(RailCar.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> YAW = SynchedEntityData.defineId(RailCar.class, EntityDataSerializers.FLOAT),
             PITCH = SynchedEntityData.defineId(RailCar.class, EntityDataSerializers.FLOAT);
+    /** Where everybody in it is: four numbers for each, their id, seat, and hundredths along and aside. */
+    private static final EntityDataAccessor<CompoundTag> PEOPLE = SynchedEntityData.defineId(RailCar.class, EntityDataSerializers.COMPOUND_TAG);
+
+    /** Whoever is walking over into the next carriage right now: they don't get off in between. */
+    static Entity changing;
+
+    private final Map<Integer, Aisle> places = new HashMap<>();
 
     private double toX, toY, toZ;
     private int steps;
@@ -48,7 +62,7 @@ public class RailCar extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
-        b.define(TRAIN, 0).define(CAR, 0).define(HIDDEN, false).define(YAW, 0f).define(PITCH, 0f);
+        b.define(TRAIN, 0).define(CAR, 0).define(HIDDEN, false).define(YAW, 0f).define(PITCH, 0f).define(PEOPLE, new CompoundTag());
     }
 
     void number(int train, int car) {
@@ -98,6 +112,7 @@ public class RailCar extends Entity {
     public void tick() {
         if (!level().isClientSide) {
             Trains.hold(this);
+            walk();
             return;
         }
         xo = xOld = getX();
@@ -114,6 +129,7 @@ public class RailCar extends Entity {
         yRotO = getYRot() - Mth.wrapDegrees(getYRot() - yRotO);
         setXRot(firstTick ? pitch : getXRot() + (pitch - getXRot()) / 3);
         firstTick = false;
+        follow(Mth.wrapDegrees(getYRot() - yRotO));
         double moved = Math.sqrt(distanceToSqr(xo, yo, zo));
         rolledBefore = rolled;
         if (moved < 6) rolled += moved;
@@ -149,22 +165,130 @@ public class RailCar extends Entity {
 
     @Override
     protected void positionRider(Entity rider, MoveFunction move) {
-        int i = Math.max(0, getPassengers().indexOf(rider));
-        var at = seat(i);
-        move.accept(rider, at.x, at.y - rider.getVehicleAttachmentPoint(this).y, at.z);
+        var in = place(rider);
+        var ahead = Vec3.directionFromRotation(0, getYRot());
+        double up = in.seat >= 0 ? SEAT - rider.getVehicleAttachmentPoint(this).y : FLOOR;
+        move.accept(rider, getX() + ahead.x * in.along + ahead.z * in.side, getY() + up - Math.sin(Math.toRadians(getXRot())) * in.along, getZ() + ahead.z * in.along - ahead.x * in.side);
+        if (level().isClientSide && rider instanceof LivingEntity e) pose(e, in);
     }
 
-    private static final int[] ROWS = {0, 2, -2, 4, -4};
+    /** Where somebody in it is. Whoever has just got on takes the first free seat, the middle ones first. */
+    private Aisle place(Entity rider) {
+        return places.computeIfAbsent(rider.getId(), id -> {
+            var in = new Aisle();
+            if (level().isClientSide && told(id, in)) return in;
+            int seat = 0, taken = taken(id);
+            while (seat < SEATS - 1 && (taken >> seat & 1) != 0) seat++;
+            in.sit(seat);
+            return in;
+        });
+    }
 
-    /** Two rows of seats along the windows, the middle ones first. */
-    private Vec3 seat(int i) {
-        double side = i % 2 == 0 ? 1.2 : -1.2, along = ROWS[i / 2 % ROWS.length], pitch = Math.toRadians(getXRot());
+    /** The seats people other than {@code id} are on, a bit for each. */
+    private int taken(int id) {
+        int bits = 0;
+        for (var e : places.entrySet()) if (e.getKey() != id && e.getValue().seat >= 0) bits |= 1 << e.getValue().seat;
+        return bits;
+    }
+
+    /** Whether somebody in it stands or walks, instead of sitting. */
+    public boolean standing(Entity rider) {
+        return place(rider).seat < 0;
+    }
+
+    /** NeoForge asks this before it draws a rider; who really sits is up to {@link #standing}. */
+    public boolean shouldRiderSit() {
+        return false;
+    }
+
+    /** What a rider's keys ask for, along the carriage and to its left. */
+    private int step(LivingEntity e, Aisle in, boolean before, boolean behind) {
+        double a = Math.toRadians(e.getYRot()), sin = Math.sin(a), cos = Math.cos(a);
+        double x = e.xxa * cos - e.zza * sin, z = e.zza * cos + e.xxa * sin;
         var ahead = Vec3.directionFromRotation(0, getYRot());
-        return new Vec3(getX() + ahead.x * along + ahead.z * side, getY() + SEAT - Math.sin(pitch) * along, getZ() + ahead.z * along - ahead.x * side);
+        return in.step(x * ahead.x + z * ahead.z, x * ahead.z - z * ahead.x, taken(e.getId()), before, behind);
+    }
+
+    /** On the server: everybody aboard walks as their keys say, and the clients hear where they are. */
+    private void walk() {
+        places.keySet().removeIf(id -> getPassengers().stream().noneMatch(e -> e.getId() == id));
+        for (var e : List.copyOf(getPassengers())) {
+            if (!(e instanceof ServerPlayer p)) continue;
+            var in = place(p);
+            int to = step(p, in, car() > 1, car() == 1);
+            if (to != 0 && !Trains.change(this, p, car() - to, in)) in.along = to * Aisle.END;
+        }
+        var all = new int[getPassengers().size() * 4];
+        int i = 0;
+        for (var e : getPassengers()) {
+            var in = place(e);
+            all[i++] = e.getId();
+            all[i++] = in.seat;
+            all[i++] = (int) Math.round(in.along * 100);
+            all[i++] = (int) Math.round(in.side * 100);
+        }
+        if (Arrays.equals(all, entityData.get(PEOPLE).getIntArray("at"))) return;
+        var tag = new CompoundTag();
+        tag.putIntArray("at", all);
+        entityData.set(PEOPLE, tag);
+    }
+
+    /** Puts somebody who walked over from the next carriage where they came in. */
+    void enter(ServerPlayer p, double along, double side) {
+        var in = new Aisle();
+        in.along = along;
+        in.side = side;
+        places.put(p.getId(), in);
+    }
+
+    /** Reads what the server said about {@code id}. */
+    private boolean told(int id, Aisle to) {
+        int[] all = entityData.get(PEOPLE).getIntArray("at");
+        for (int i = 0; i + 3 < all.length; i += 4) if (all[i] == id) {
+            to.seat = all[i + 1];
+            to.along = all[i + 2] / 100.;
+            to.side = all[i + 3] / 100.;
+            return true;
+        }
+        return false;
+    }
+
+    /** On the client: the others go where the server says; one's own steps come first and give way to the server's word. */
+    private void follow(float turn) {
+        places.keySet().removeIf(id -> getPassengers().stream().noneMatch(e -> e.getId() == id));
+        for (var e : getPassengers()) {
+            var in = place(e);
+            var there = new Aisle();
+            if (!told(e.getId(), there)) continue;
+            boolean me = e instanceof Player p && p.isLocalPlayer(), step = false;
+            if (me) {
+                e.setYRot(e.getYRot() + turn);
+                e.setYHeadRot(e.getYHeadRot() + turn);
+                step((Player) e, in, car() > 1, car() == 1);
+                step = in.walking;
+            }
+            double off = Math.hypot(there.along - in.along, there.side - in.side);
+            if (!me || !step && ++in.apart > 5 || off > 1.5) {
+                in.apart = 0;
+                double part = me || off > 1.5 ? 1 : .45;
+                if (!me) in.walking = there.seat < 0 && off > .03;
+                in.seat = there.seat;
+                in.along += (there.along - in.along) * part;
+                in.side += (there.side - in.side) * part;
+            } else if (step) in.apart = 0;
+        }
+    }
+
+    /** Seated people look out ahead, standing ones turn with their head and move their legs. */
+    private void pose(LivingEntity e, Aisle in) {
+        e.yBodyRot = in.seat >= 0 ? getYRot() : e.yBodyRot + Mth.wrapDegrees(e.getYHeadRot() - e.yBodyRot) * .4f;
+        if (in.walking) e.walkAnimation.update(.75f, .4f);
+        else e.walkAnimation.setSpeed(0);
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity rider) {
+        if (rider == changing) return rider.position();
         var at = level().isClientSide ? null : Trains.platform(this);
         return at != null ? at : position().add(0, 1, 0);
     }
@@ -202,6 +326,22 @@ public class RailCar extends Entity {
     @Override
     public boolean isPushable() {
         return false;
+    }
+
+    /** Nobody's fist, piston or explosion does anything to a train (Evan, Dec 26 2026: "no griefing the train"). */
+    @Override
+    public boolean skipAttackInteraction(Entity by) {
+        return true;
+    }
+
+    @Override
+    public PushReaction getPistonPushReaction() {
+        return PushReaction.IGNORE;
+    }
+
+    @Override
+    public boolean ignoreExplosion(Explosion blast) {
+        return true;
     }
 
     @Override

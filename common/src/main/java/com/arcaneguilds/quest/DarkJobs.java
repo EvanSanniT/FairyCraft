@@ -59,6 +59,7 @@ public final class DarkJobs {
         return tierOf(place) == REDEMPTION ? master && off == 0 : tierOf(place) <= most && off <= 1;
     }
 
+    private static final List<List<Tale>> MORE = List.of(DarkTales.SMALL, DarkTales.SERIOUS, DarkTales.GRAND, List.of());
     private static final List<List<Tale>> TALES = List.of(
             List.of(        // Small
                     new Tale("The Mayor's Safe", "Masked Client", "The mayor of Magnolia saves up for a second statue of the mayor. Nobody wants a second statue. Do the town a favour.", "One statue less in the world. Here is your share.",
@@ -165,7 +166,7 @@ public final class DarkJobs {
                             w -> w.travel("clover_hills").knights(9, "Break through the guild's defenders").mage(0, "First Star of the Guild", false).mage(1, "Second Star of the Guild", false).mage(11, "Master of the Shining Guild", true))));
 
     static int stories(int tier) {
-        return TALES.get(tier).size();
+        return TALES.get(tier).size() + MORE.get(tier).size();
     }
 
     /** What a job is called on its paper. */
@@ -177,8 +178,8 @@ public final class DarkJobs {
         int tier = tierOf(place);
         if (tier == SRANK) return SceneWork.great(GREAT.get(SRankQuests.tierOf(place - PLACES)), "S-RANK JOB. ", r, place - PLACES, count);
         boolean back = tier == REDEMPTION;
-        // one in four is a written story, the others are made up from scratch and never end
-        if (!back && r.nextInt(4) > 0) return paper(DarkDeeds.make(r, tier), r, place, rare);
+        // one in three is a written story, the others are made up from scratch and never end
+        if (!back && r.nextInt(3) > 0) return paper(DarkDeeds.make(r, tier), r, place, rare);
         // the strengths side by side on one board shouldn't tell the same story
         int spot = (place - first(tier)) / QuestGen.BANDS.length;
         return paper(story(tier, count + (back ? 0 : spot * 3L + CouncilMissions.band(place))), r, place, rare);
@@ -186,7 +187,8 @@ public final class DarkJobs {
 
     static Tale story(int tier, long count) {
         var tales = TALES.get(tier);
-        return tales.get(Math.floorMod(count, tales.size()));
+        int i = Math.floorMod(count, stories(tier));
+        return i < tales.size() ? tales.get(i) : MORE.get(tier).get(i - tales.size());
     }
 
     static JsonObject paper(Tale tale, Random r, int place, boolean rare) {

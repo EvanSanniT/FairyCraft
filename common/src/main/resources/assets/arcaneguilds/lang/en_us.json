@@ -584,6 +584,7 @@
   "lost.arcaneguilds.trial.trained": "Training session %s of %s done.",
   "lost.arcaneguilds.trial.brought": "Offered %s of %s %s.",
   "lost.arcaneguilds.trial.hunt": "Hunt: %s of %s (%s).",
+  "lost.arcaneguilds.trial.strong": "Beat bosses or mini-bosses as strong as you, in quests or in the wild: %s of %s.",
   "lost.arcaneguilds.trial.survive.fire": "Stand in fire: %s of %s seconds.",
   "lost.arcaneguilds.trial.survive.sky": "Stand under the open sky above y 180: %s of %s seconds.",
   "lost.arcaneguilds.trial.survive.lightning": "Stand under the open sky in a thunderstorm: %s of %s seconds.",

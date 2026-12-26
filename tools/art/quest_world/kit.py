@@ -635,13 +635,14 @@ class Site:
         """Every spot must be reachable on foot from the water, or from the land round it (one block up at a time, ladders, falls of up to three)."""
         kind = np.array([self._kind(b) for b in self.pal], np.uint8)[self.a]      # 0 solid, 1 open, 2 climbable or water
         k = -self.y0
-        kind[:k + 1][self.a[:k + 1] == KEEP] = 0 if LAND else 2                      # the ground, or the sea
+        up = getattr(self, "street", 0)                                             # how high the ground round it is
+        kind[:k + 1 + up][self.a[:k + 1 + up] == KEEP] = 0 if LAND else 2                      # the ground, or the sea
         ny, nz, nx = kind.shape
 
         def free(x, y, z): return 0 <= x < nx and 0 <= z < nz and (y >= ny or y >= 0 and kind[y, z, x] > 0)
 
         def stand(x, y, z): return free(x, y, z) and free(x, y + 1, z) and (y < ny and kind[y, z, x] == 2 or 0 < y <= ny and kind[y - 1, z, x] == 0)
-        if LAND: todo = [(x, k + 1, z) for z in range(nz) for x in range(nx) if self.a[k, z, x] == KEEP and stand(x, k + 1, z)]
+        if LAND: todo = [(x, k + 1 + up, z) for z in range(nz) for x in range(nx) if self.a[k + up, z, x] == KEEP and stand(x, k + 1 + up, z)]
         else: todo = [(x, k, z) for z in range(nz) for x in range(nx) if kind[k, z, x] == 2]
         seen = set(todo)
         while todo:

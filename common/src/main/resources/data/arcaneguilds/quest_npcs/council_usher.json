@@ -1,0 +1,10 @@
+{
+  "title": "Council Usher",
+  "look": "guild_clerk",
+  "colour": "9FD8FF",
+  "idle": [
+    "Nine seats: the high one is the Chairman's, the others are for the Councillors. They go to the nine Council Members with the most Trust.",
+    "The blue figures are holograms. Councillors are busy people, but the Council is never empty.",
+    "Touch a hologram and it tells you what the seat takes."
+  ]
+}

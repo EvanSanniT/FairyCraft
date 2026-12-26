@@ -381,6 +381,8 @@ public class Step36Tests {
             h.assertTrue(LostSources.useTome(p, id + "_tome"), "Read " + id);
             var zombie = EntityType.ZOMBIE.create(h.getLevel());
             for (int kill = 0; kill < 25; kill++) LostSources.onKill(p, zombie);
+            com.arcaneguilds.quest.QuestProbe.arm(zombie, p, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
+            for (int kill = 0; kill < 7; kill++) LostSources.onKill(p, zombie);
             h.assertTrue(PlayerStore.INSTANCE.magic(p).lost().offer().equals("arcaneguilds:" + id),
                     "Finishing the trial opens the " + id + " offer");
         }

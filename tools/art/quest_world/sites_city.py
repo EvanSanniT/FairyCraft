@@ -48,6 +48,7 @@ def council_hall():
     east and the Rune Knights' quarters and cells in the west. Stairs in both wings lead to the terrace on the roof, and from
     there a door into the rotunda: the assembly, with four rising rings of seats round a magic circle, under a copper dome."""
     s = Site("council_hall", "The Hall of the Magic Council", (26, 31), 86, 33, depth=0)
+    s.street = 1
 
     # ---- the old yard goes, and the base ----
     s.box(-26, 1, -24, 24, 1, 23, "grass_block"), s.box(-26, 2, -24, 24, 22, 23, "air")
@@ -91,7 +92,6 @@ def council_hall():
         for z in (-15, -9, -3, 3, 9, 18):
             s.box(q * 8, F + 1, z, q * 8, U - 1, z, "quartz_pillar"), s.set(q * 8, F + 1, z, "chiseled_quartz_block"), s.set(q * 8, U - 1, z, "gold_block"), s.set(q * 8, U - 2, z, "chiseled_quartz_block")
             s.set(q * 7, F + 6, z, "polished_andesite_slab[type=top]"), s.set(q * 7, F + 7, z, "lantern")
-        s.box(q * 9, F + 1, -6, q * 9, F + 1, -5, "dark_oak_stairs[facing=%s]" % ("east" if q > 0 else "west")), s.box(q * 9, F + 1, 0, q * 9, F + 1, 1, "dark_oak_stairs[facing=%s]" % ("east" if q > 0 else "west"))
     for x, b in ((0, "blue_concrete"), (1, "blue_concrete"), (-1, "blue_concrete"), (2, "gold_block"), (-2, "gold_block")): s.box(x, F, -25, x, F, 11, b)
     s.disc(0, F, 0, 6.4, "blue_concrete"), s.disc(0, F, 0, 5.4, "gold_block", 4.6), s.disc(0, F, 0, 4.5, "polished_diorite"), s.disc(0, F, 0, 1.6, "sea_lantern")
     for i in range(6): s.line((4.2 * COS(i * TAU / 6 + .52), F, 4.2 * SIN(i * TAU / 6 + .52)), (4.2 * COS((i + 2) * TAU / 6 + .52), F, 4.2 * SIN((i + 2) * TAU / 6 + .52)), "light_blue_concrete")
@@ -102,6 +102,18 @@ def council_hall():
     s.set(-4, F + 2, 12, "lantern"), s.set(4, F + 2, 12, "lantern"), s.set(2, F + 2, 12, "candle[candles=3,lit=true]")
     s.box(-6, F + 1, 21, 6, F + 14, 21, "blue_wool"), s.box(-6, F + 1, 21, -6, F + 14, 21, "gold_block"), s.box(6, F + 1, 21, 6, F + 14, 21, "gold_block")
     emblem(lambda u, h, b: s.set(u, F + 3 + h, 21, b))
+
+    # the boards with the Council's missions, one on each side, and Fiore Living furniture (plain blocks without that mod)
+    for x, way, e in ((-10, "east", -1), (10, "west", 1)):
+        for c in range(5):
+            for r in range(3): s.set(x, F + 1 + r, e * (c - 2), f"arcaneguilds:quest_board[facing={way},column={c},row={r}]")
+        for z in (-2, 2): s.set(x, F + 1 + 3, z, "lantern")
+        for z in (-9, 6): s.set(x, F + 1, z, f"fioreliving:wooden_bench[facing={way}]")
+        s.set(x, F + 1, -16, f"fioreliving:trophy_case[facing={way}]"), s.set(x, F + 1, -15, f"fioreliving:crystal_lamp[facing={way}]"), s.set(x, F + 1, 20, f"fioreliving:fireplace_mantel[facing={way}]"), s.set(x, F + 1, 18, f"fioreliving:guildmaster_chair[facing={way}]")
+    for u in range(-3, 4):                                       # the meeting table behind the clerk
+        s.set(u, F + 1, 18, f"fioreliving:banquet_table[facing=south,left={str(u > -3).lower()},right={str(u < 3).lower()}]")
+        if u % 2: s.set(u, F + 1, 17, "fioreliving:tavern_chair[facing=south]"), s.set(u, F + 1, 19, "fioreliving:tavern_chair[facing=north]")
+    s.set(-2, F + 2, 12, "fioreliving:candle_holder[facing=north]")
 
     # ---- the wings: stairs up to the terrace, the archive in the east, the Rune Knights in the west ----
     for q in (-1, 1):
@@ -131,6 +143,14 @@ def council_hall():
         else: s.box(-16, F + 1, z, -16, F + 6, z, "iron_bars")
         s.box(-20, F + 7, z, -16, F + 7, z, "polished_deepslate")
     for z in (11, 15, 19): s.set(-20, F + 1, z, "hay_block")
+
+    for z in (-16, -14, -12): s.set(-12, F + 1, z, "fioreliving:weapon_rack[facing=west]")
+    for z in (-4, 0, 4): s.set(-15, F + 1, z, "fioreliving:display_table[facing=east]")
+    s.set(-14, F + 1, 8, "fioreliving:guild_table[facing=east,left=false,right=false]"), s.set(-14, F + 1, 7, "fioreliving:tavern_chair[facing=south]"), s.set(-14, F + 1, 9, "fioreliving:tavern_chair[facing=north]")
+    for x in (14, 15): s.set(x, F + 1, 4, f"fioreliving:guild_table[facing=south,left={str(x == 15).lower()},right={str(x == 14).lower()}]"), s.set(x, F + 1, 3, "fioreliving:tavern_chair[facing=south]"), s.set(x, F + 1, 5, "fioreliving:tavern_chair[facing=north]")
+    for x in (13, 15): s.set(x, F + 1, -17, "fioreliving:display_table[facing=south]")
+    for z in (-4, 0): s.set(15, F + 1, z, "fioreliving:trophy_case[facing=west]")
+    s.person("council_records_keeper", 14, F + 1, -11, 90), s.person("council_jailer", -14, F + 1, 14, -90)
 
     # ---- the rotunda on the roof ----
     R, TOP = 17, U + 15
@@ -167,7 +187,8 @@ def council_hall():
     for i in range(9):
         a = (i - 4) * .172
         x, z, h = 13.4 * SIN(a), CZ + 13.4 * COS(a), 9 if i == 4 else 4
-        s.box(x, U + 3, z + 1, x, U + 3 + h, z + 1, "blue_wool"), s.set(x, U + 4 + h, z + 1, "gold_block"), s.set(x, U + 3, z, "dark_oak_stairs[facing=south]")
+        s.box(x, U + 3, z + 1, x, U + 3 + h, z + 1, "blue_wool"), s.set(x, U + 4 + h, z + 1, "gold_block"), s.set(x, U + 3, z, "fioreliving:guildmaster_chair[facing=north]")
+        s.place(f"council_seat_{(0, 1, 2, 3, 4, 5, 6, 7, 8)[(4 - i) * 2 - 1 if i < 4 else (i - 4) * 2]}", x, U + 4, z, 1)     # the holograms (CouncilSeats)
         if i == 4:
             for e in (-1, 1): s.box(e, U + 3, z + 1, e, U + 10, z + 1, "blue_wool"), s.set(e, U + 11, z + 1, "gold_block")
     s.disc(0, U, CZ, 6.2, "blue_concrete"), s.disc(0, U, CZ, 5.4, "gold_block", 4.6), s.disc(0, U, CZ, 4.5, "polished_diorite"), s.disc(0, U, CZ, 2.4, "sea_lantern", 1.4), s.set(0, U, CZ, "gold_block")
@@ -175,6 +196,8 @@ def council_hall():
     s.box(-2, U + 1, -17, 2, U + 5, -13, "air"), s.box(-1, U + 6, -17, 1, U + 6, -13, "air")
     for q in (-3, 3): s.box(q, U + 1, -16, q, U + 6, -16, "quartz_pillar"), s.set(q, U + 7, -16, "gold_block"), s.set(q, U + 3, -17, "lantern")
     s.box(-2, U + 7, -16, 2, U + 7, -16, "gold_block")
+    for q in (-1, 1): s.set(q * 9, U + 3, CZ + 12, "fioreliving:crystal_lamp[facing=north]")
+    s.person("council_usher", 4, U + 2, CZ + 8, 180)
     # the dome
     V = TOP + 2
     for y in range(0, 20):

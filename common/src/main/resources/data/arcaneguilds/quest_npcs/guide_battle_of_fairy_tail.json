@@ -1,0 +1,9 @@
+{
+  "title": "Festival Marshal",
+  "look": "townsfolk",
+  "colour": "E8CE88",
+  "arc": "battle_of_fairy_tail",
+  "idle": [
+    "The Harvest Festival, and lightning hanging over every roof. The guild fought itself that day."
+  ]
+}

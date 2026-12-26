@@ -63,6 +63,18 @@ public final class QuestFoeAi {
         FOES.add(new WeakReference<>(mob));
     }
 
+    /** A teacher of Lost Magic fights with a boss's big attacks while a serious duel lasts. */
+    public static void duel(Mob teacher, String style) {
+        track(teacher, QuestCatalog.Role.MINIBOSS, style);
+    }
+
+    public static void endDuel(Mob teacher) {
+        var extra = PlayerStore.INSTANCE.extra(teacher);
+        extra.remove(FOE_ROLE);
+        extra.remove(FOE_STYLE);
+        forget(teacher.getUUID());
+    }
+
     static boolean big(Mob mob) {
         String r = PlayerStore.INSTANCE.extra(mob).getString(FOE_ROLE);
         return r.equals("BOSS") || r.equals("MINIBOSS");
@@ -76,7 +88,7 @@ public final class QuestFoeAi {
         var it = FOES.iterator();
         while (it.hasNext()) {
             var mob = it.next().get();
-            if (mob == null || !mob.isAlive() || mob.isRemoved()) {
+            if (mob == null || !mob.isAlive() || mob.isRemoved() || !PlayerStore.INSTANCE.extra(mob).contains(FOE_ROLE)) {
                 if (mob != null) forget(mob.getUUID());
                 it.remove();
                 continue;

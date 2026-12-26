@@ -1,0 +1,9 @@
+{
+  "title": "Council Jailer",
+  "look": "rune_knight",
+  "colour": "7AB8F0",
+  "idle": [
+    "Three cells, all of them clean. Bring me somebody to put in them.",
+    "The Rune Knights train on this floor before every manhunt."
+  ]
+}
