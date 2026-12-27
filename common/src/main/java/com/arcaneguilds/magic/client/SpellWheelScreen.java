@@ -103,7 +103,8 @@ public final class SpellWheelScreen extends Screen {
             boolean on = i == hovered, carried = active.contains(known.get(i));
             int w = font.width(name) + 8;
             g.fill(x - w / 2, y - 7, x + w / 2, y + 7, on ? 0xe0f0c060 : 0xc0201810);
-            g.drawCenteredString(font, name, x, y - 4, on ? 0xff201810 : carried ? 0xff9fd8ff : 0xffe8e8e8);
+            // no shadow under the dark letters of the move pointed at: it smears them
+            g.drawString(font, name, x - font.width(name) / 2, y - 4, on ? 0xff201810 : carried ? 0xff9fd8ff : 0xffe8e8e8, !on);
         }
         g.drawCenteredString(font, "Point at a move and let go. Blue moves are already in a slot.", cx, height - 24, 0xffb8b2a6);
     }

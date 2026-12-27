@@ -756,7 +756,7 @@ public final class PlayerMenuScreen extends Screen {
             }
             MoveDef m = draft[i] == null ? null : MagicKits.def(draft[i]);
             if (m == null) {
-                g.drawString(font, MenuLayout.fit("Empty", sw - 14, font::width), sx + 12, sy + (sh - 8) / 2, 0xff9c8463, false);
+                g.drawString(font, MenuLayout.fit("Empty", sw - 14, font::width), sx + 12, sy + (sh - 8) / 2, 0xff786040, false);
             } else {
                 g.fill(sx + 1, sy + sh - 3, sx + sw - 1, sy + sh - 1, accent);
                 String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
@@ -800,7 +800,7 @@ public final class PlayerMenuScreen extends Screen {
                 boolean hover = enabled && mx >= px && mx < px + bw && my >= cy && my < cy + 11;
                 g.fill(px, cy, px + bw, cy + 11, enabled ? (hover ? 0xff844922 : FRAME) : 0xffb8a07a);
                 g.fill(px + 1, cy + 1, px + bw - 1, cy + 10, enabled ? (hover ? 0xffffebbc : ROW) : 0xffe2cfa8);
-                g.drawString(font, roman, px + 4, cy + 2, enabled ? INK : 0xff9c8463, false);
+                g.drawString(font, roman, px + 4, cy + 2, enabled ? INK : 0xff786040, false);
                 if (enabled) {
                     final int idx = i;
                     final boolean save = pass == 1;
@@ -894,7 +894,7 @@ public final class PlayerMenuScreen extends Screen {
             String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), level), level);
             String marks = com.arcaneguilds.magic.progress.Mastery.label(level);
             g.drawString(font, marks, kx + 8, ky + 13,
-                    level >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL ? 0xffb8860b : level > 1 ? accent : MUTED, false);
+                    level >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL ? 0xff7a5008 : level > 1 ? accent : MUTED, false);
             int starW = font.width(marks) + 4;
             // Step 2.8 (Evan's pick 5): the move this one grows into, with a bar to the growing star.
             String child = growChild(m, known);
@@ -975,7 +975,7 @@ public final class PlayerMenuScreen extends Screen {
         boolean hover = enabled && mx >= ax && mx < ax + aw && my >= ay && my < ay + 10;
         g.fill(ax, ay, ax + aw, ay + 10, enabled ? FRAME : 0xffb8a07a);
         g.fill(ax + 1, ay + 1, ax + aw - 1, ay + 9, enabled ? (hover ? 0xffffebbc : ROW) : 0xffe2cfa8);
-        g.drawString(font, glyph, ax + (aw - font.width(glyph)) / 2, ay + 1, enabled ? INK : 0xff9c8463, false);
+        g.drawString(font, glyph, ax + (aw - font.width(glyph)) / 2, ay + 1, enabled ? INK : 0xff786040, false);
         if (enabled) clicks.add(new Click(ax, ay, aw, 10, action));
     }
 
@@ -1446,7 +1446,7 @@ public final class PlayerMenuScreen extends Screen {
                     : Component.translatable("powerup.arcaneguilds.feast_wait",
                             String.format(java.util.Locale.ROOT, "%dm %02ds", feastLeft / 1200, feastLeft / 20 % 60));
             g.drawString(font, MenuLayout.fit(feast.getString(), room, font::width), x0, y0,
-                    feastLeft <= 0 ? 0xff6f8f3a : MUTED, false);
+                    feastLeft <= 0 ? 0xff3f6a1c : MUTED, false);
             y0 += 13;
         }
         int rowHeight = 43;
@@ -1737,7 +1737,7 @@ public final class PlayerMenuScreen extends Screen {
                 var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
                 var up = com.arcaneguilds.magic.ItemUpgrades.read(state(), e.id());
-                if (up.level() > 0) g.drawString(font, "+" + up.level(), sx + (carried.contains(e.id()) ? 11 : 3), sy + 3, 0xffb8860b, false);
+                if (up.level() > 0) g.drawString(font, "+" + up.level(), sx + (carried.contains(e.id()) ? 11 : 3), sy + 3, 0xff7a5008, false);
                 int place = carried.indexOf(e.id());
                 if (place >= 0) {
                     g.fill(sx + 1, sy + 1, sx + 9, sy + 11, accent);
@@ -2025,7 +2025,7 @@ public final class PlayerMenuScreen extends Screen {
         boolean hover = enabled && mx >= bx && mx < bx + bw && my >= by && my < by + 13;
         g.fill(bx, by, bx + bw, by + 13, enabled ? hover ? 0xff844922 : FRAME : 0xffb8a07a);
         g.fill(bx + 1, by + 1, bx + bw - 1, by + 12, enabled ? hover ? 0xffffebbc : 0xffe7bf74 : 0xffe2cfa8);
-        g.drawString(font, label, bx + (bw - font.width(label)) / 2, by + 3, enabled ? INK : 0xff9c8463, false);
+        g.drawString(font, label, bx + (bw - font.width(label)) / 2, by + 3, enabled ? INK : 0xff786040, false);
         if (enabled) clicks.add(new Click(bx, by, bw, 13, action));
     }
 
