@@ -380,6 +380,7 @@ public final class Land {
 
     /** Whether {@code a} may hurt {@code v} right now (duels, zones, the PvP setting, guild and party mates). */
     public static boolean pvp(ServerPlayer a, ServerPlayer v) {
+        if (DuelEvents.settingUp(a) || DuelEvents.settingUp(v)) return false;     // on a lent level until their round
         boolean mates = GuildData.get(a.server).sameGuild(a.getUUID(), v.getUUID()) || Parties.same(a, v);
         return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones() || com.arcaneguilds.guild.Wars.enemies(a, v), mates);
     }
