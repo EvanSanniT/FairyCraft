@@ -69,10 +69,8 @@ public final class ArcaneGuilds {
                     Bellwake.commands(dispatcher);
                     com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
                     com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
-                    com.arcaneguilds.world.edolas.faction.Factions.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.journey.Journey.playerCommands(dispatcher);
-                    com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.city.RoyalCity.playerCommands(dispatcher);
                     com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
                     com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);

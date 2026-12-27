@@ -110,7 +110,7 @@ public final class CouncilSeats {
         return Council.blue(name + (h == null ? " is free. " : " belongs to " + h.name + ", who has " + h.trust + " Trust. ")
                 + "The nine Council Members with the most Trust sit here, and the first of them is the Chairman. "
                 + (mine < 0 ? "Join the Council first: " : "You have " + mine + " Trust" + (of(p) >= 0 ? "." : ", and a seat takes " + need + ".")))
-                .append(mine < 0 ? Council.click("/join") : Component.empty());
+                .append(mine < 0 ? Council.click("/council join") : Component.empty());
     }
 
     static @Nullable String standing(ServerPlayer p) {

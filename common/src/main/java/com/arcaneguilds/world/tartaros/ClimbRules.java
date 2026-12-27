@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * The floor climb in a party's Cube run (Evan, Dec 19): pure rules. Every floor has a fight. A floor's demons rise one
  * after another, by themselves, as soon as the party reaches them; when its last demon falls, the whole party is lifted
- * to the next floor. {@code /tartaros enter} and {@code /tartaros run} both start a run; the shared Cube keeps its walk-in keepers.
+ * to the next floor. {@code /tartaros enter} starts a run; the shared Cube keeps its walk-in keepers.
  *
  * <p>The nine keepers and the King are spread over the six levels. On the Nine Gates the fights stay in the keepers' own
  * chambers; on the other floors they are held on an open arena in the hall (spots {@code arena_<floor>} in
@@ -45,10 +45,8 @@ public final class ClimbRules {
     public static final int LIFT_TICKS = BREAK_TICKS;
     /** Ticks from being lifted to a new arena to its demon rising: a moment to find your feet. */
     public static final int ARRIVE_TICKS = 20 * 3;
-    /** How long a fallen member is out of a fight before the Cube pulls them back; and once the whole party is down. */
-    public static final int FALLEN_TICKS = 20 * 30, WIPED_TICKS = 20 * 10;
-    /** A fallen member who hasn't come back by then is left out until they return by themselves. */
-    public static final int FALLEN_LAPSE_TICKS = 20 * 60 * 5;
+    /** How long a conquered Cube keeps its party before it sends them home. */
+    public static final int HOME_TICKS = 20 * 60;
 
     /** Whole seconds left on a countdown. */
     public static int seconds(long left) {
@@ -80,7 +78,7 @@ public final class ClimbRules {
         return n;
     }
 
-    /** A line for {@code /tartaros run status}. */
+    /** A line for {@code /tartaros}. */
     public static String statusLine(int stage, boolean fighting) {
         if (done(stage)) return "Your party has conquered the Cube.";
         Stage s = STAGES.get(stage);

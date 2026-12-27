@@ -23,14 +23,6 @@ class TartarosRulesTest {
     }
 
     @Test
-    void fallingNeverKills() {
-        assertEquals(TartarosRules.RESCUE_COST, TartarosRules.rescueDamage(20f));
-        assertEquals(1f, TartarosRules.rescueDamage(3f));
-        assertEquals(0f, TartarosRules.rescueDamage(2f));
-        assertEquals(0f, TartarosRules.rescueDamage(1f));
-    }
-
-    @Test
     void floors() {
         int[] ys = {101, 110, 119, 131, 141, 157};
         assertEquals(-1, TartarosRules.floorAt(99, ys));

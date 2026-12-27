@@ -163,7 +163,7 @@
       "turn_in": "last_council_survivor",
       "size": 2,
       "summary": "Break the first gate and free the prisoners.",
-      "start": "They took two of ours alive. Go in through the Gate Hall (/tartaros run) and break the first keeper you meet. Bring a party.",
+      "start": "They took two of ours alive. Go in through the Gate Hall (/tartaros enter) and break the first keeper you meet. Bring a party.",
       "done": "They're out. They say the weapon isn't one weapon.",
       "tasks": [
         {

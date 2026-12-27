@@ -283,9 +283,8 @@ public final class GateBosses {
     // ---- commands (under /tartaros) ----
 
     public static LiteralArgumentBuilder<CommandSourceStack> sealsCommand() {
-        return Commands.literal("seals")
-                .executes(c -> showSeals(c.getSource(), c.getSource().getPlayerOrException()))
-                .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
+        return Commands.literal("seals").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> showSeals(c.getSource(), EntityArgument.getPlayer(c, "player"))));
     }
 

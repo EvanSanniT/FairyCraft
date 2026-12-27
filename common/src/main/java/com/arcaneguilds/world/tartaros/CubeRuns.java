@@ -22,14 +22,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Step T1.8: Cube runs ({@link CubeRunRules}). {@code /tartaros run} claims a private copy of the Cube for a party:
+ * Step T1.8: Cube runs ({@link CubeRunRules}). {@code /tartaros enter} claims a private copy of the Cube for a party:
  * the leader goes in at once and the players near them get a clickable invitation. Each copy has its own gate bosses
  * and Barrier clouds, so several parties can climb at the same time without meeting. A run climbs floor by floor
  * ({@link CubeClimb}): each floor's demons rise by themselves and the party is lifted on when the floor is cleared.
  *
  * <p>Server cost: the copies are raised in the background after the first start (and after a layout update); a check
  * every two seconds while anyone is in Tartaros. Runs are not saved: after a restart a copy is free again once
- * nobody is in it, and players who were inside can still walk out with {@code /tartaros leave}.
+ * nobody is in it, and players who were inside can still jump into the void to go home.
  */
 public final class CubeRuns {
     private CubeRuns() {}
@@ -44,8 +44,8 @@ public final class CubeRuns {
         final Map<UUID, Long> invited = new HashMap<>();
         /** Members who chose to leave; they share in no drops until they come back. */
         final Set<UUID> left = new java.util.HashSet<>();
-        /** Members who died in the Cube: when the Cube pulls each back, and when it stops waiting. */
-        final Map<UUID, long[]> fallen = new HashMap<>();
+        /** Members who died in the fight under way: they still share its drops. Dead or gone, they come back with /tartaros enter. */
+        final Set<UUID> fallen = new java.util.HashSet<>();
         long emptySince = -1;
         /** The floor climb: which fight the party is on. */
         final CubeClimb.State climb = new CubeClimb.State();
@@ -56,6 +56,9 @@ public final class CubeRuns {
             members.add(leader);
         }
     }
+
+    /** How long an empty run is kept; tests shorten it. */
+    public static int grace = CubeRunRules.EMPTY_GRACE_TICKS;
 
     private static final Map<Integer, Run> RUNS = new HashMap<>();
 
@@ -100,7 +103,7 @@ public final class CubeRuns {
         return CubeRunRules.freeSlot(busy(level)) >= 0;
     }
 
-    /** {@code /tartaros run}: claims a copy, takes the leader in and invites those nearby. Returns the copy, or -1. */
+    /** {@code /tartaros enter}: claims a copy, takes the leader in and invites those nearby. Returns the copy, or -1. */
     public static int start(ServerPlayer leader) {
         return start(leader, Set.of());
     }
@@ -119,8 +122,7 @@ public final class CubeRuns {
         }
         Run old = runOf(leader.getUUID());
         if (old != null) {                       // a leader's earlier run, if it's still claimed, is theirs to go back to
-            leader.sendSystemMessage(Component.literal("Your party already has a run. /tartaros run join "
-                    + leader.getGameProfile().getName() + " takes you back.").withStyle(s -> s.withColor(EMBER)));
+            leader.sendSystemMessage(Component.literal("Your party already has a run. /tartaros enter takes you back.").withStyle(s -> s.withColor(EMBER)));
             return -1;
         }
         int k = freeCopy(level);
@@ -160,7 +162,7 @@ public final class CubeRuns {
             }
         }
         leader.sendSystemMessage(Component.literal("The Cube opens a way for your party alone (run " + k + "). "
-                + (asked == 0 && !coming.isEmpty() ? "Walk into the Gate Hall when you are ready." : asked == 0 ? "Invite friends with /tartaros run invite <player>."
+                + (asked == 0 && !coming.isEmpty() ? "Walk into the Gate Hall when you are ready." : asked == 0 ? "Bring friends with /party invite <player>; /tartaros enter then takes them to you."
                 : "Invited " + asked + (asked == 1 ? " player" : " players")
                 + (mates.isEmpty() ? " who stood beside you." : " from your party.")))
                 .withStyle(s -> s.withColor(EMBER)));
@@ -170,7 +172,7 @@ public final class CubeRuns {
     static void invite(Run r, ServerPlayer leader, ServerPlayer who, long now) {
         r.invited.put(who.getUUID(), now + CubeRunRules.INVITE_TICKS);
         String name = leader.getGameProfile().getName();
-        String cmd = "/tartaros run join " + name;
+        String cmd = "/tartaros enter " + name;
         who.sendSystemMessage(Component.literal(name + " is climbing the Cube and asks you along. ")
                 .withStyle(s -> s.withColor(EMBER))
                 .append(Component.literal("[Join the run]").withStyle(s -> s.withColor(ChatFormatting.GOLD).withBold(true)
@@ -178,7 +180,7 @@ public final class CubeRuns {
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(cmd))))));
     }
 
-    /** {@code /tartaros run join <leader>}: accept an invitation, or go back in as a member. */
+    /** {@code /tartaros enter <leader>}, the button of an invitation. */
     public static boolean join(ServerPlayer p, ServerPlayer leader) {
         Run r = runOf(leader.getUUID());
         if (r == null || !r.leader.equals(leader.getUUID())) {
@@ -218,11 +220,11 @@ public final class CubeRuns {
         return true;
     }
 
-    /** {@code /tartaros run join} with no leader: go back into your own party's run (after dying, or if the leader is away). */
+    /** {@code /tartaros enter} for a member: back into the party's run, after dying or jumping out. */
     public static boolean rejoin(ServerPlayer p) {
         Run r = runOf(p.getUUID());
         if (r == null) {
-            p.sendSystemMessage(Component.literal("You aren't on a run. Start one with /tartaros run."));
+            p.sendSystemMessage(Component.literal("You aren't on a run. Start one with /tartaros enter."));
             return false;
         }
         String no = Tartaros.refusal(p);
@@ -245,13 +247,13 @@ public final class CubeRuns {
         boolean[] occupied = new boolean[CubeRunRules.MAX_RUNS + 1];
         for (ServerPlayer p : level.players()) if (!p.isSpectator()) occupied[Tartaros.instanceOf(p)] = true;
         for (Run r : List.copyOf(RUNS.values())) {
-            if (occupied[r.instance] || CubeClimb.waitsForFallen(server, r)) {
+            if (occupied[r.instance]) {
                 r.emptySince = -1;
                 continue;
             }
             if (r.emptySince < 0) r.emptySince = now;
             // a conquered Cube has nothing to come back to: its party can start afresh as soon as they are out
-            if (r.climb.phase == CubeClimb.Phase.DONE || CubeRunRules.over(r.emptySince, now)) end(server, r.instance);
+            if (r.climb.phase == CubeClimb.Phase.DONE || now - r.emptySince >= grace) end(server, r.instance);
         }
     }
 
@@ -262,7 +264,7 @@ public final class CubeRuns {
         ServerLevel level = server.getLevel(Tartaros.LEVEL);
         if (level != null)
             for (ServerPlayer p : List.copyOf(level.players()))
-                if (Tartaros.instanceOf(p) == instance) {
+                if (Tartaros.instanceOf(p) == instance && p.isAlive()) {
                     p.sendSystemMessage(Component.literal("The run is over; the Cube lets you go.").withStyle(s -> s.withColor(EMBER)));
                     Tartaros.leave(p);
                 }
@@ -292,30 +294,49 @@ public final class CubeRuns {
         // members stay members across a log-out, so they can rejoin; the run ends on its own once empty
     }
 
-    /** A player died: if they are on a run, the Cube will pull them back to the fight ({@link CubeClimb}). */
+    /** A player died: that takes them out of the Cube. They share in the fight they fell in, and may come back while the run lasts. */
     public static void died(ServerPlayer p) {
         if (!Tartaros.contains(p)) return;
         Run r = runOf(p.getUUID());
         if (r == null || r.instance != Tartaros.instanceOf(p) || r.climb.phase == CubeClimb.Phase.DONE) return;
-        long now = p.serverLevel().getGameTime();
-        r.fallen.put(p.getUUID(), new long[]{now + ClimbRules.FALLEN_TICKS, now + ClimbRules.FALLEN_LAPSE_TICKS});
-        p.sendSystemMessage(Component.literal("You have fallen. The Cube pulls you back to your party in " + ClimbRules.FALLEN_TICKS / 20
-                + " seconds, or as soon as this demon falls. ").withStyle(s -> s.withColor(EMBER))
-                .append(com.arcaneguilds.core.launch.Welcome.button(Component.literal("Stay out"), "/tartaros leave")));
+        r.fallen.add(p.getUUID());
+        p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.died").withStyle(s -> s.withColor(EMBER))
+                .append(" ").append(com.arcaneguilds.core.launch.Welcome.button(
+                        Component.translatable("message.arcaneguilds.tartaros.back_in"), "/tartaros enter")));
         for (ServerPlayer o : p.serverLevel().players())
             if (o != p && r.members.contains(o.getUUID()))
                 o.sendSystemMessage(Component.literal(p.getGameProfile().getName() + " has fallen!").withStyle(s -> s.withColor(EMBER)));
     }
 
-    /** {@code /tartaros leave}: notes that a member walked out. True if they were only waiting to be pulled back. */
-    static boolean stayOut(ServerPlayer p) {
+    /** A player jumps into the void: a member out of the Cube shares in no drops until they come back. True if they can. */
+    static boolean walkedOut(ServerPlayer p) {
         Run r = runOf(p.getUUID());
-        if (r == null) return false;
-        boolean waited = r.fallen.remove(p.getUUID()) != null && !Tartaros.contains(p);
-        if (waited || Tartaros.contains(p)) r.left.add(p.getUUID());
-        if (waited) p.sendSystemMessage(Component.literal("You stay behind. /tartaros enter takes you back to your party while its run lasts.")
-                .withStyle(s -> s.withColor(EMBER)));
-        return waited;
+        if (r == null || r.instance != Tartaros.instanceOf(p)) return false;
+        r.left.add(p.getUUID());
+        return r.climb.phase != CubeClimb.Phase.DONE;
+    }
+
+    // ---- /party warp ----
+
+    /** Whether a player inside Tartaros may bring their party: from their own run, or from the shared Cube. */
+    public static boolean mayBring(ServerPlayer leader) {
+        int k = Tartaros.instanceOf(leader);
+        Run r = runOf(leader.getUUID());
+        return k == 0 || r != null && r.instance == k;
+    }
+
+    /** Why a party mate can't be brought to the leader, or null. */
+    public static String bringRefusal(ServerPlayer leader, ServerPlayer mate) {
+        String no = Tartaros.contains(mate) ? "is elsewhere in Tartaros" : Tartaros.refusal(mate);
+        if (no != null || Tartaros.instanceOf(leader) == 0) return no;
+        Run r = runOf(leader.getUUID()), own = runOf(mate.getUUID());
+        if (own != null && own != r) return "is on another party's run";
+        return own == null && r.members.size() >= CubeRunRules.MAX_PARTY ? CubeRunRules.FULL : null;
+    }
+
+    /** Takes a party mate to the leader's run, or to the shared Cube. Callers check {@link #bringRefusal}. */
+    public static boolean bring(ServerPlayer leader, ServerPlayer mate) {
+        return Tartaros.instanceOf(leader) == 0 ? Tartaros.enter(mate) : join(mate, runOf(leader.getUUID()));
     }
 
     public static void reset() {
@@ -325,40 +346,10 @@ public final class CubeRuns {
 
     // ---- commands (under /tartaros) ----
 
+    /** Staff: {@code /tartaros run end <run>}. */
     public static LiteralArgumentBuilder<CommandSourceStack> runCommand() {
-        return Commands.literal("run")
-                .executes(c -> CubeGather.begin(c.getSource().getPlayerOrException()))
-                .then(Commands.literal("ready").executes(c -> CubeGather.ready(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("go").executes(c -> CubeGather.go(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("cancel").executes(c -> CubeGather.cancel(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
-                    ServerPlayer leader = c.getSource().getPlayerOrException();
-                    Run r = runOf(leader.getUUID());
-                    if (r == null || !r.leader.equals(leader.getUUID())) {
-                        leader.sendSystemMessage(Component.literal(r == null ? CubeRunRules.NO_RUN : CubeRunRules.LEAD_FIRST));
-                        return 0;
-                    }
-                    if (r.members.size() >= CubeRunRules.MAX_PARTY) {
-                        leader.sendSystemMessage(Component.literal(CubeRunRules.FULL));
-                        return 0;
-                    }
-                    ServerPlayer who = EntityArgument.getPlayer(c, "player");
-                    invite(r, leader, who, leader.server.overworld().getGameTime());
-                    leader.sendSystemMessage(Component.literal("Invited " + who.getGameProfile().getName() + ".")
-                            .withStyle(s -> s.withColor(EMBER)));
-                    return 1;
-                })))
-                .then(Commands.literal("status").executes(c -> {
-                    ServerPlayer p = c.getSource().getPlayerOrException();
-                    Run r = runOf(p.getUUID());
-                    p.sendSystemMessage(Component.literal(r == null ? "You aren't on a run. Start one with /tartaros run."
-                            : CubeClimb.status(r)).withStyle(s -> s.withColor(EMBER)));
-                    return r == null ? 0 : 1;
-                }))
-                .then(Commands.literal("join").executes(c -> rejoin(c.getSource().getPlayerOrException()) ? 1 : 0)
-                        .then(Commands.argument("leader", EntityArgument.player()).executes(c ->
-                        join(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "leader")) ? 1 : 0)))
-                .then(Commands.literal("end").requires(s -> s.hasPermission(2))
+        return Commands.literal("run").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("end")
                         .then(Commands.argument("run", IntegerArgumentType.integer(1, CubeRunRules.MAX_RUNS)).executes(c -> {
                             int k = IntegerArgumentType.getInteger(c, "run");
                             end(c.getSource().getServer(), k);

@@ -74,12 +74,12 @@ public final class ExceedLooks {
         ModNetwork.broadcastRank(p, false);
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("exceed").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("name").then(Commands.argument("player", EntityArgument.player())
+    /** {@code /staff names exceed}. */
+    public static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> staffNames() {
+        return Commands.literal("exceed").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.literal("clear").executes(c -> admin(c.getSource(), EntityArgument.getPlayer(c, "player"), "clear")))
                         .then(Commands.literal("block").executes(c -> admin(c.getSource(), EntityArgument.getPlayer(c, "player"), "block")))
-                        .then(Commands.literal("allow").executes(c -> admin(c.getSource(), EntityArgument.getPlayer(c, "player"), "allow"))))));
+                        .then(Commands.literal("allow").executes(c -> admin(c.getSource(), EntityArgument.getPlayer(c, "player"), "allow"))));
     }
 
     private static int admin(CommandSourceStack src, ServerPlayer p, String how) {

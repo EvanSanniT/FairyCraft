@@ -267,8 +267,8 @@ public final class Parties {
                         .executes(c -> kick(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "player")))))
                 .then(Commands.literal("leader").then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> promote(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player")))))
+                .then(Commands.literal("warp").executes(c -> PartyWarp.warp(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("disband").executes(c -> disband(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("list").executes(c -> list(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("chat").then(Commands.argument("message", StringArgumentType.greedyString())
                         .executes(c -> chat(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "message"))))));
     }

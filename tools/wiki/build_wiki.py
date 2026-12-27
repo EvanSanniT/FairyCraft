@@ -682,7 +682,7 @@ def command_page(site):
     rows += [[c, w.replace("Anyone: sends", "Sends").replace(" for `/staff reports`", " for later")] for c, w in markdown_table(text, safety) if c.startswith("`/report")]
     groups = collections.OrderedDict()
     for command, what in rows:
-        if what.startswith("Staff:") or command.startswith("`/dual"):
+        if what.startswith("Staff:"):
             continue
         what = re.sub(r"\s*(Staff skip[^.]*\.|\(staff: [^)]*\))", "", what)
         groups.setdefault(re.match(r"`/(\w+)", command).group(1), []).append([rich(command), rich(what)])
