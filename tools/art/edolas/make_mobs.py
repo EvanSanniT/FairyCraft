@@ -1558,7 +1558,7 @@ MODELS = {  # method name: (parts builder, humanoid, scale, doc)
     "army": (army_parts, True, 4, "The Royal Army: helm, plate, cape, pauldrons and the rank pieces (plumes, horns, visor, cap)."),
     "husk": (husk_parts, True, 4, "A Drained Husk: hood, tattered cloak, a slack jaw and dead crystals."),
     "legion": (legion_parts, False, 4, "A Legion: horned head, jointed wings, whip tail; the tamed one saddled."),
-    "exceed": (exceed_parts, False, 8, "An Exceed citizen: big head, round eyes, clothes in three outfits."),
+    "exceed": (exceed_parts, False, 8, "An Exstallian citizen: big head, round eyes, clothes in three outfits."),
     "mite": (mite_parts, False, 8, "A Lacrima Mite: plated bug with crystals through its back."),
     "ray": (ray_parts, False, 4, "A Skyfin Ray: flat diamond body, jointed wings, a barbed whip tail."),
 }
@@ -1679,7 +1679,7 @@ NAMES = {
     "entity.arcaneguilds.royal_lancer": "Royal Lancer",
     "entity.arcaneguilds.royal_rifleman": "Royal Rifleman",
     "entity.arcaneguilds.legion": "Legion",
-    "entity.arcaneguilds.exceed_citizen": "Exceed Citizen",
+    "entity.arcaneguilds.exceed_citizen": "Exstallian Citizen",
     "entity.arcaneguilds.lacrima_mite": "Lacrima Mite",
     "entity.arcaneguilds.skyfin_ray": "Skyfin Ray",
     "entity.arcaneguilds.drained_husk": "Drained Husk",

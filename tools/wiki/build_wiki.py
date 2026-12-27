@@ -296,7 +296,7 @@ PICTURES = {
     "world-along-the-roads": ("roads", "Towns, farms, inns, caravans and shrines"),
     "world-towns": ("towns", "Margaret, Clover, Freesia, Balsam, Oak and Malba"),
     "world-the-fiore-railway": ("train", "A train at Crocus station"),
-    "gear-your-exceed-s-look": ("exceeds", "Exceeds in some of what they can wear"),
+    "gear-your-exstallian-s-look": ("exceeds", "Exstallians in some of what they can wear"),
     "gear-guild-marks": ("guild-mark", "Drawing a guild's mark, and where members put it"),
     "gear-vehicles": ("vehicles", "The Party Airship, the Submarine and the Dune Glider"),
     "law-serving-the-magic-council": ("council", "The hall of the Magic Council"),
@@ -502,8 +502,8 @@ def armour_page(site):
     site.add("Look it up", "armour", "Every armour set",
              "<h2>In the shops</h2><p>Sold in Bellwake and the Edolas Royal City, except the free uniform. Prices are for "
              "all four pieces.</p>" + table(["Set", "Rating needed", "Defense", "Price"], bought)
-             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests, or for a high price at Kagura's shop. A cache gives something close "
-             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Kagura's price", "Rarity"], found)
+             + "<h2>Found in Armour Caches</h2><p>From chests, monsters, bosses and quests, or for a high price at Ingrid's shop. A cache gives something close "
+             "to your own rating.</p>" + table(["Set", "Rating needed", "Defense", "Ingrid's price", "Rarity"], found)
              + "<h2>Requip armour</h2><p>Only for Requip mages, on top of what they wear.</p>"
              + table(["Armour", "Rarity", "What it does"], requip),
              "Defense is for the whole set. Your power rating is your Prestige times 100 plus your level.")

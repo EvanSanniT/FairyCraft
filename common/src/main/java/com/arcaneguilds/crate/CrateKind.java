@@ -17,7 +17,7 @@ public enum CrateKind implements StringRepresentable {
     LEGENDARY("Dragon's Hoard", "Dragon's Hoard key", 0xD49A1A, 0x3A1F1A, true,
             List.of("Bosses can drop a fragment.", "Beating the Underworld King gives 3, once a week.", "Winning the Magnolia Magic Cup gives a whole key.")),
     COSMETIC("Cosmetic Trunk", "Cosmetic key", 0xE86EA0, 0xFFFDF4, true,
-            List.of("Any monster can drop a fragment, bosses more often.", "Your party's first finished Tartaros run each week gives 6."));
+            List.of("Any monster can drop a fragment, bosses more often.", "Your party's first finished Dark Cube run each week gives 6."));
 
     public final String title, keyTitle;
     /** The crate's main and second colour. */

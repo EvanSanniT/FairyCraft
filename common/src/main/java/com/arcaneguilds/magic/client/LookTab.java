@@ -46,7 +46,7 @@ final class LookTab {
         ARMOUR("Armour", Part.ARMOUR),
         AURAS("Auras", null),
         PETS("Pets", null),
-        EXCEED("Exceed", null);
+        EXCEED("Exstallian", null);
 
         final String label;
         final Part part;
@@ -139,7 +139,7 @@ final class LookTab {
         centred("Drag to turn", modelX0, modelX1, modelY1 - 11, MUTED);
         boolean none = WardrobeClient.allHidden();
         boolean away = ClientPayloads.state.getBoolean("exceed_hidden");
-        if (companion) button(x0, bottom - 16, modelW, 16, away ? "Show Exceed" : "Hide Exceed", away ? OFF : ROW,
+        if (companion) button(x0, bottom - 16, modelW, 16, away ? "Show it" : "Hide it", away ? OFF : ROW,
                 away ? "Let it hover beside you again." : "It still carries you when you fly.", () -> ClientPayloads.intent("exceed_toggle", ""));
         else if (section == Section.PETS) button(x0, bottom - 16, modelW, 16, PetFx.others() ? "Others: shown" : "Others: hidden", PetFx.others() ? ROW : OFF,
                 "Whether you see other players' pets. It changes only your own screen.", () -> PetFx.setOthers(!PetFx.others()));

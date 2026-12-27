@@ -71,12 +71,12 @@ Each chance is for one fragment. Drops follow the rules satchels already use: th
 | 6 Grand Magic Games fragments | Fighting a match in the Magnolia Magic Cup (once a week) |
 | 3 Dragon's Hoard fragments | Beating the Underworld King (once a week) |
 | 1 whole Dragon's Hoard key | Winning the Cup |
-| 6 Cosmetic fragments | A party's first finished Tartaros run each week |
+| 6 Cosmetic fragments | A party's first finished Dark Cube run each week |
 | 6 Cosmetic fragments | Voting 14 days in a row |
 | 1 whole Vote key | Each vote |
 | 1 whole Harvest Festival key | Winning a game at a town festival, once a week. Festivals bought with gems don't count (section 4b) |
 
-**What that adds up to:** someone who does the bounty, votes daily and has 300 counted kills in a week gets about 16 Galuna Moon fragments, a little over one key. With the weekly Tartaros run they also get about 10 Cosmetic fragments a week, close to one key. The 300 kills are a guess, to be tuned from real play.
+**What that adds up to:** someone who does the bounty, votes daily and has 300 counted kills in a week gets about 16 Galuna Moon fragments, a little over one key. With the weekly Dark Cube run they also get about 10 Cosmetic fragments a week, close to one key. The 300 kills are a guess, to be tuned from real play.
 
 **Missing a few?** Fragments can be traded and sold in `/ah`, so a player with 9 can buy the last 3 from someone else for Jewel. The finished key is locked to whoever joined it. Crates and kits still give whole keys where the tables say so.
 
@@ -243,7 +243,7 @@ The free Guild Uniform already covers starting armour, and Jewel Economy already
 | **Apprentice** | 10 | `arcaneguilds:armour_cache_common`, 8 `minecraft:cooked_beef` |
 | **Gate** | 20 (Edolas opens) | `arcaneguilds:treasure_map`, 3 `arcaneguilds:key_fragment_rare` |
 | **Job Board** | 30 | `arcaneguilds:item_satchel_common`, 3 `arcaneguilds:key_fragment_rare` |
-| **Cube** | 40 (Tartaros opens) | `arcaneguilds:armour_cache_uncommon`, 4 `minecraft:golden_apple` |
+| **Cube** | 40 (the Dark Cube opens) | `arcaneguilds:armour_cache_uncommon`, 4 `minecraft:golden_apple` |
 
 **Mage rank kits, free, once each.** They reward reaching a rank and can't be bought.
 
@@ -332,7 +332,7 @@ Gems are a balance on the account, not an item. They can't be traded, sold in `/
 |---|---|---|---|
 | **Town festival** | 500 | Starts a 15-minute festival for the whole server, in a town the buyer picks, with their name in the announcement | One at a time, and one bought festival every 2 hours. Free food, dancing and games as usual, but **the games pay no Jewel, XP, Season Marks or keys.** Otherwise gems would buy all of those |
 | **Pet** | 500 to 800 | A small companion that follows you. Eight original designs, below | Looks only: no fighting, carrying, picking up or blocking hits. Hidden in duels and PvP zones |
-| **Extra home** | 300 each | One more `/home` | Up to 3 bought, on top of the 2 to 5 earned by mage rank and up to 3 from a patron rank. A 3-second warm-up, and blocked for 15 seconds after a fight, like `/warp`. Not in Tartaros, story battles or land you can't build on |
+| **Extra home** | 300 each | One more `/home` | Up to 3 bought, on top of the 2 to 5 earned by mage rank and up to 3 from a patron rank. A 3-second warm-up, and blocked for 15 seconds after a fight, like `/warp`. Not in the Dark Cube, story battles or land you can't build on |
 | **Guild hall upgrade** | 500 to 1,000 | A hall theme (furniture set), hall music, a trophy room or a welcome message | Belongs to the guild. No stats, land, fame or extra members |
 | **Wayfarer's Lacrima** | 1,000 | The gem-only magic item, below | One per player, locked to its owner |
 
@@ -403,7 +403,7 @@ Particles are our own 16×16 pixel sprites with an ink outline, about 1 to 7 a s
 
 **"Between fights"** means 10 seconds since you last hit a monster or were hit by one. Any hit stops the health buff at once. In a fight with a player the whole item is off, Mana included. The Mana buff doesn't add to holding C to charge, which every player can do for free and is already 4 times faster than normal. It also does nothing where Mana doesn't come back by itself, such as Edolas.
 
-**Known risk: Mana during fights.** Brad chose this on Dec 25, against my advice. More Mana means more spells against monsters, so more loot, Jewel and leaderboard progress. It is as large as the Mana recovery bonus from Second Origin, which players earn. Sold only for gems, it probably counts as a paid advantage under Mojang's rules. Brad also decided that it stays gems only, with no version to earn by playing. The risk could still be lowered by switching the Mana buff off in Tartaros, raids, trials and boss rematches.
+**Known risk: Mana during fights.** Brad chose this on Dec 25, against my advice. More Mana means more spells against monsters, so more loot, Jewel and leaderboard progress. It is as large as the Mana recovery bonus from Second Origin, which players earn. Sold only for gems, it probably counts as a paid advantage under Mojang's rules. Brad also decided that it stays gems only, with no version to earn by playing. The risk could still be lowered by switching the Mana buff off in the Dark Cube, raids, trials and boss rematches.
 
 The item gives no extra damage or defence.
 

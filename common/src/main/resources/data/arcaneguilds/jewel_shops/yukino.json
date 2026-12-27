@@ -1,6 +1,6 @@
 {
-  "title": "Yukino Agria",
-  "keeper": "Yukino Agria",
+  "title": "Iris Opaline",
+  "keeper": "Iris Opaline",
   "holder_items": "arcaneguilds:celestial_spirit",
   "entries": [
     {"item": {"id": "minecraft:amethyst_shard", "count": 1}, "price": 1000},

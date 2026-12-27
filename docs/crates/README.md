@@ -21,7 +21,7 @@ Players can't place or break crates, and neither can explosions, pistons, the Wi
 | Galuna Moon Chest | Monsters 1.5%, `/bounty` 6, each treasure map 1, voting 7 days in a row 6 | Prizes in other crates |
 | Grand Magic Games Chest | Mini-bosses 20%, bosses 50%, fighting in the Cup 6 a week | |
 | Dragon's Hoard | Bosses 10%, the Underworld King 3 a week | Winning the Cup |
-| Cosmetic Trunk | Monsters 0.25%, mini-bosses 5%, bosses 10%, a party's first Tartaros run 6 a week, voting 14 days in a row 6 | |
+| Cosmetic Trunk | Monsters 0.25%, mini-bosses 5%, bosses 10%, a party's first Dark Cube run 6 a week, voting 14 days in a row 6 | |
 
 Twelve fragments make a key: hold them and right-click. Drops follow the satchels' rules, so farmed mobs pay less and less. The numbers are in `CrateRules.drop`.
 

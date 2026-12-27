@@ -13,13 +13,13 @@ public final class TartarosRules {
     /** Below this height somebody who jumped or fell is out of Tartaros and goes home. */
     public static final int VOID_Y = 40;
 
-    public static final String CLOSED = "The Cube is sealed. Staff have closed Tartaros for now.",
+    public static final String CLOSED = "The Dark Cube is sealed. Staff have closed it for now.",
             NO_MAGIC = "Only mages can find the Cube. Choose your magic first.",
             ALREADY_THERE = "You are already inside the Cube.";
 
     public static String tooWeak(int prestige) {
         return "The Cube would swallow you whole. It opens to mages of Prestige IV (you have "
-                + (prestige <= 0 ? "none" : prestige) + "). Bring a party: Tartaros is built for four to six.";
+                + (prestige <= 0 ? "none" : prestige) + "). Bring a party: the Dark Cube is built for four to six.";
     }
 
     /** Why a player can't go in, or null if they may. Staff pass every check but "already there". */

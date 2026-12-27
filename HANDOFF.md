@@ -13,20 +13,24 @@ entry and talks to Evan about it. **Don't push this branch or open a pull reques
   picker's last row.
 - `tools/art/guild_flags/make_flags.py` puts the eight approved crests into a copy of the Fiore Living jar: models,
   names, recipes and the banner colour a plain flag falls back to. Flag ids don't change. The bundled jar is untouched.
+- Exceeds are Exstallians and Tartaros is the Dark Cube in everything players and staff read. Ids, saves, class names,
+  tests and the `/tartaros` commands keep the old words.
+- 35 traders have new names (`data/arcaneguilds/trader_names/fiore_traders.json`). `TraderNames` renames the hub map's
+  shopkeepers as they load, and `tools/art/fiore_traders/rename_traders.py` puts the names in a copy of the trader mod's
+  jar. The bundled jar is untouched.
 
-## Decided by Brad (Dec 26 2026)
+## Decided by Brad (Dec 26 and 27 2026)
+- The Exstallians keep their own names (Happy, Carla and so on) and looks for now. Edolas stays. The quest stories stay.
 - The name FairyCraft stays. All eight guild flags are approved.
 - The hub's south guild hall becomes The Ember Fox Hall. Its crest and signs are in the hub map, not in this repository.
-- Traders keep their build and kind of gear, but get a new face, hair, colours and name. A second set is drawn.
+- Traders get new names and keep today's skins. Happy, Carla and Panther Lily keep their names.
 
 ## Waiting for Brad
-- The second set of traders, one coat, and what to do with the other 14 cosmetic looks. No trader or cosmetic art has
-  been changed in the game.
+- One redrawn coat, and what to do with the other 14 cosmetic looks. No cosmetic art has been changed in the game.
 - `AGENTS.md` rule 5 and `CLAUDE.md` still say canon names only. They change once Evan agrees.
-- Trader names in code (`WeaponsMarket.KEEPER`, the `keeper` in `jewel_shops/yukino.json`) match placed shopkeepers by
-  name, so they have to change together with the hub.
 - Everything else (places, story, magic, shared words) is on Brad's review list and not renamed yet.
 
 ## Next
-- Look at the flag jar in a client: it loads on the test server, but nobody has seen the flags in the game yet.
+- Look at the flag jar and the trader jar in a client: they load on the test server, but nobody has seen them in the game.
+- Release the trader jar together with the mod: `pack/bundled/fiorecast-1.8.3.jar` still has the old names.
 - Release the flag jar only with a yes: it replaces `pack/bundled/fioreliving-1.21.1-1.2.0.jar` and needs a version number.

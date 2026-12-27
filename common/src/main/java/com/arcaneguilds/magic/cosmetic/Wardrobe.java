@@ -223,7 +223,7 @@ public final class Wardrobe {
         reg("cape_tenrou_breeze", Category.CAPE, "Tenrou Leaf Mantle", "Reach Rank B or clear S-Class trial", 0xFF3C8A52, 0xFFE8C663, false, 0);
         reg("cape_royal_herald", Category.CAPE, "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", 0xFFEDE4D2, 0xFF3666B5, false, 0);
         reg("cape_thunderbolt_drape", Category.CAPE, "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", 0xFF22222C, 0xFFF2C84B, false, 0);
-        reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", 0xFF383542, 0xFF9E64E8, false, 0);
+        reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Dark Cube gate", 0xFF383542, 0xFF9E64E8, false, 0);
         reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Win the Magnolia Magic Cup", 0xFFF5F3EC, 0xFFD9A638, false, 0);
 
         // 3. 12 Original Chunky 3D Outfits
@@ -256,7 +256,7 @@ public final class Wardrobe {
         reg("aura_royal_violet", Category.AURA_COLOUR, "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", 0xFFF4D4FF, 0xFF9A4CE0, false, 0);
         reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Clear 10 mastery trials", 0xFFE8FFE8, 0xFF52D088, false, 0);
         reg("aura_starlight_ivory", Category.AURA_COLOUR, "Ivory Halo", "Reach Prestige II", 0xFFFFFFFF, 0xFFE6DCC0, false, 0);
-        reg("aura_abyss_plum", Category.AURA_COLOUR, "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
+        reg("aura_abyss_plum", Category.AURA_COLOUR, "Dark Cube Dusk", "Defeat 8 bosses / Dark Cube milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
 
         reg("aura_guild_master", Category.AURA_COLOUR, "Guild Master's Gold", MASTER_HINT, 0xFFFFF3C4, 0xFFE8A317, false, 0);
 

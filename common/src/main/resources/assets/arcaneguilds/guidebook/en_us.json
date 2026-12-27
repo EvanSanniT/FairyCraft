@@ -95,7 +95,7 @@
         {
           "title": "What this game is",
           "lines": [
-            "You are a mage in Fiore. You pick one school of magic, learn its spells, join a guild and take on quests, from a missing dad on Mt. Hakobe to the demons of Tartaros.",
+            "You are a mage in Fiore. You pick one school of magic, learn its spells, join a guild and take on quests, from a missing dad on Mt. Hakobe to the demons of the Dark Cube.",
             "There is no single right way to play:",
             "- Follow the story, or take one of the quests that never run out.",
             "- Travel Fiore by train, airship or on foot, from town to town, and hunt what lives between them.",
@@ -190,8 +190,8 @@
             ["{key:ledger}", "Mage menu"],
             ["{key:exit_form}", "Transform, or stop"],
             ["{key:swap_item}", "Draw your next Arsenal item, or put it away. With {key:sneak}, the one before"],
-            ["{key:movement_form}", "Movement form, or your Exceed"],
-            ["{key:exceed_rush}", "While your Exceed carries you: a rush, two seconds at full speed"],
+            ["{key:movement_form}", "Movement form, or your Exstallian"],
+            ["{key:exceed_rush}", "While your Exstallian carries you: a rush, two seconds at full speed"],
             ["{key:unison_raid}", "Unison Raid with a partner"],
             ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
           ]
@@ -412,7 +412,7 @@
             "head": ["Prestige", "What opens"],
             "rows": [
               ["I", "Second Origin: 25% more Mana, faster Mana and an aura. Full transformations"],
-              ["{fact:form_prestige}", "Movement forms and Exceeds ({key:movement_form})"],
+              ["{fact:form_prestige}", "Movement forms and Exstallians ({key:movement_form})"],
               ["{fact:stats_prestige}", "You place your own stat points. Slayer power-ups"],
               ["V", "The last moves of your school, and a chance at a Wizard Saint's seat"]
             ]
@@ -463,7 +463,7 @@
         {
           "title": "The story",
           "lines": [
-            "Fifteen chapters follow each other, from Mt. Hakobe to Tartaros. Finishing one opens the next.",
+            "Fifteen chapters follow each other, from Mt. Hakobe to the Dark Cube. Finishing one opens the next.",
             "The first ones suit a new mage. Later ones expect you to have prestiged, so level up with side stories and jobs in between."
           ]
         },
@@ -517,7 +517,7 @@
           "title": "Playing with friends",
           "lines": [
             "`/party invite <player>` asks someone in. Up to {fact:party_quest} party members within {fact:party_range} blocks share a quest, and each gets the full reward.",
-            "Parties hold up to {fact:party_max} for other things, such as a Cube run in Tartaros. Helping a friend with a quest you have done still gives you some XP."
+            "Parties hold up to {fact:party_max} for other things, such as a run in the Dark Cube. Helping a friend with a quest you have done still gives you some XP."
           ],
           "commands": [
             {"label": "My party", "command": "/party"}
@@ -651,18 +651,18 @@
               ["Clover Valley", "Flower Festival", "Eisenwald"],
               ["Oshibana", "Lantern Night", "Eisenwald"],
               ["Galuna", "Full Moon Dance", "Grimoire Heart"],
-              ["Sun Village", "Eternal Flame Festival", "Tartaros"],
+              ["Sun Village", "Eternal Flame Festival", "The Dark Cube"],
               ["Akane Resort", "Beach Fireworks Night", "Naked Mummy"],
-              ["Crocus", "Festival of Ten Thousand Flowers", "Tartaros"],
+              ["Crocus", "Festival of Ten Thousand Flowers", "The Dark Cube"],
               ["Hosenka", "Lantern Festival", "Naked Mummy"],
               ["Shirotsume", "Snow Lantern Night", "Eisenwald"],
               ["Onibus", "Opening Night", "Grimoire Heart"],
               ["Acalypha", "Market Week", "Naked Mummy"],
               ["Clover", "Four Leaf Fair", "Eisenwald"],
               ["Freesia", "Petal Parade", "Naked Mummy"],
-              ["Malba", "Feast of the Sun", "Tartaros"],
+              ["Malba", "Feast of the Sun", "The Dark Cube"],
               ["Balsam", "Night of Seven Colours", "Grimoire Heart"],
-              ["Margaret", "Regatta of Lights", "Tartaros"],
+              ["Margaret", "Regatta of Lights", "The Dark Cube"],
               ["Oak", "Acorn Night", "Grimoire Heart"]
             ]
           },
@@ -795,7 +795,7 @@
           "title": "Spending them",
           "lines": [
             "- The shopkeepers in the city. Pick a trade on the left, then take the item on the right. They take money from your bank.",
-            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Kagura's shop at Mermaid Heel sells every set piece by piece.",
+            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Ingrid's shop at Mermaid Heel sells every set piece by piece.",
             "- Guild land, duel wagers and bounties on other players.",
             "- Anything other players sell."
           ]
@@ -879,7 +879,7 @@
           "lines": [
             "FairyCraft armour has its own column of slots in your inventory, so you can wear it from there or from the mage menu.",
             "- The Guild Uniform is free. Better sets are sold in Bellwake and the Edolas Royal City, once your power rating is high enough.",
-            "- Kagura's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
+            "- Ingrid's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
             "- Armour Caches hold those sets as well. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
             "- The second column is only for looks."
           ]
@@ -901,7 +901,7 @@
             "- Pick up to {fact:carry_items} to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
             "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry. A small silver key has fewer spells and leaves room for more quick draws.",
             "- A new item opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",
-            "- Kagura's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests. Gold Zodiac keys come only from story, rare and S-rank quests.",
+            "- Ingrid's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests. Gold Zodiac keys come only from story, rare and S-rank quests.",
             "- A scroll with nothing left to open pays {fact:scroll_worth} Jewels."
           ]
         },
@@ -921,9 +921,9 @@
           ]
         },
         {
-          "title": "Your Exceed's look",
+          "title": "Your Exstallian's look",
           "lines": [
-            "Only Dragon Slayers have an Exceed, from Prestige {fact:form_prestige} on. In My Look, open Exceed to name it and to pick its colours, coat pattern, wings, hat and clothes.",
+            "Only Dragon Slayers have an Exstallian, from Prestige {fact:form_prestige} on. In My Look, open Exstallian to name it and to pick its colours, coat pattern, wings, hat and clothes.",
             "Everyone near you sees it and can read its name. Horns, crowns, dragon wings and more open at later prestiges."
           ]
         },
@@ -959,7 +959,7 @@
       "id": "realms",
       "title": "Other worlds",
       "icon": "minecraft:ender_eye",
-      "summary": "Edolas, the Celestial Spirit World and Tartaros.",
+      "summary": "Edolas, the Celestial Spirit World and the Dark Cube.",
       "pages": [
         {
           "title": "Edolas",
@@ -986,7 +986,7 @@
           ]
         },
         {
-          "title": "Tartaros",
+          "title": "The Dark Cube",
           "lines": [
             "The Cube of the demons: a raid for four to six strong mages. You need Prestige {fact:tartaros_prestige}.",
             "- Make a `/party`, then `/tartaros enter`. Your friends press **I'm ready**, and you all go in together. `/party warp` from inside brings the rest.",
@@ -1240,7 +1240,7 @@
             "- Beat the story's bosses again on Nightmare.",
             "- Defend every town of Fiore and earn its title.",
             "- Beat the lord of every country in the wilds.",
-            "- Beat all nine gate bosses of Tartaros and the Underworld King.",
+            "- Beat all nine gate bosses of the Dark Cube and the Underworld King.",
             "- Earn Platinum in all five mastery trials.",
             "- Win the Cup, or take a Saint's seat.",
             "- Collect Legendary armour and a full Arsenal.",

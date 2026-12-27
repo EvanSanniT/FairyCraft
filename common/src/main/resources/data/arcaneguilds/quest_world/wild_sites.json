@@ -20,7 +20,7 @@
   "lacrima_mine": {"title": "Abandoned Lacrima Mine", "blocks": 448204, "size": [126, 103, 135], "origin": [-57, -24, -67], "places": {"abandoned_lacrima_mine": [0, 5, -18, 10]}, "people": {"caravan_ghost": [6, 5, 40, 60]}},
   "dragon_grave": {"title": "The Dragon Grave", "blocks": 724924, "size": [177, 87, 172], "origin": [-94, -24, -90], "places": {"dragon_grave": [0, 6, 6, 14]}, "people": {"dragon_grave_watcher": [-6, 7, 34, 0]}},
   "rune_tower": {"title": "The Fallen Rune Tower", "blocks": 424241, "size": [147, 91, 141], "origin": [-72, -24, -76], "places": {"fallen_rune_tower": [2, 4, 18, 11]}, "people": {"worried_archivist": [5, 4, 21, 180], "swamp_hag_of_the_reeds": [-33, 10, 27, 0]}},
-  "exceed_lookout": {"title": "The Exceed Lookout", "blocks": 153103, "size": [75, 121, 72], "origin": [-39, -24, -38], "places": {"exceed_lookout": [0, 53, 6, 8]}, "people": {"lost_exceed_scout": [4, 53, 5, 0]}},
+  "exceed_lookout": {"title": "The Exstallian Lookout", "blocks": 153103, "size": [75, 121, 72], "origin": [-39, -24, -38], "places": {"exceed_lookout": [0, 53, 6, 8]}, "people": {"lost_exceed_scout": [4, 53, 5, 0]}},
   "moonlit_shrine": {"title": "The Moonlit Shrine", "blocks": 389003, "size": [124, 91, 134], "origin": [-59, -24, -63], "places": {"moonlit_shrine": [0, 5, 2, 10]}, "people": {"sunken_shrine_priestess": [0, 5, -23, 0]}},
   "wizards_crater": {"title": "The Wizards' Crater", "blocks": 516033, "size": [138, 91, 152], "origin": [-67, -24, -70], "places": {"wizards_crater": [0, 5, 0, 12]}, "people": {"anima_survivor": [5, 5, 5, 135]}}
 }

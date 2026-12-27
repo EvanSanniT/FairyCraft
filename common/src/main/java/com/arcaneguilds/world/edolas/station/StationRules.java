@@ -18,7 +18,7 @@ public final class StationRules {
         ROYAL_THRONE("Queen's Audience", "palace throne", Period.WEEKLY, "Kneel before the throne once a week for a gift of lacrima."),
         PALACE_ARCHIVE("Sealed Shelf", "palace archive", Period.ONCE, "A chronicle of Edolas, yours to keep."),
         TOWER_LOOKOUT("Lookout's Table", "palace tower", Period.ONCE, "The lookout lends you a spyglass for good."),
-        EXCEED_OVEN("Exceed Oven", "Exceed house", Period.DAILY, "Fresh fish and pie from an Exceed kitchen."),
+        EXCEED_OVEN("Exstallian Oven", "Exstallian house", Period.DAILY, "Fresh fish and pie from an Exstallian kitchen."),
         MINING_WINCH("Mining Winch", "Lacrima crystal rig", Period.DAILY, "Crank the winch for a few shards of lacrima."),
         FARM_STALL("Farm Stall", "exiles' farm", Period.DAILY, "Bread and vegetables from the exiles' fields.");
 

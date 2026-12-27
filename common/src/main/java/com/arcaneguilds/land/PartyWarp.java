@@ -103,7 +103,7 @@ public final class PartyWarp {
         String busy = CubeGather.busy(m);
         if (busy != null) return Component.literal(busy);
         String no = tartaros ? CubeRuns.bringRefusal(leader, m)
-                : Tartaros.contains(m) ? "is in Tartaros" : EdolasSpawn.edolasRefusal(m);
+                : Tartaros.contains(m) ? "is in the Dark Cube" : EdolasSpawn.edolasRefusal(m);
         return no == null ? null : Component.literal(no);
     }
 

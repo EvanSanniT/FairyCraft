@@ -43,4 +43,18 @@ class OriginalNamesTest {
         }
         assertEquals(List.of(), wrong, "Still named after a character");
     }
+
+    @Test
+    void tradersHaveOurOwnNames() throws Exception {
+        var names = com.arcaneguilds.land.TraderNames.all();
+        assertEquals(35, names.size());
+        assertEquals(35, new java.util.HashSet<>(names.values()).size(), "two traders share a name");
+        for (String name : names.values()) assertEquals(false, CHARACTERS.matcher(name).find() || names.containsKey(name), name);
+        for (String shop : List.of("alzack_connell", "bickslow", "bisca_connell", "cana_alberona", "erza_scarlet", "jenny_realight",
+                "loke", "lucy_heartfilia", "mavis_vermillion", "mystogan", "yukino"))
+            try (var in = new InputStreamReader(getClass().getResourceAsStream("/data/arcaneguilds/jewel_shops/" + shop + ".json"), StandardCharsets.UTF_8)) {
+                String title = JsonParser.parseReader(in).getAsJsonObject().get("title").getAsString();
+                assertEquals(true, names.containsValue(title), shop + " is still called " + title);
+            }
+    }
 }

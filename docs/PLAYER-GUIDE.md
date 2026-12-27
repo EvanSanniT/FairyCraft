@@ -40,8 +40,8 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 | **K** | Opens your mage menu |
 | **V** | Transforms, if your magic can; again to stop |
 | **X** | Draws your next Arsenal item, or puts it away |
-| **H** | Movement form (from Prestige II), or your Exceed |
-| **B** | Your Exceed rushes: two seconds at full speed, every 5 seconds |
+| **H** | Movement form (from Prestige II), or your Exstallian |
+| **B** | Your Exstallian rushes: two seconds at full speed, every 5 seconds |
 | Not set | Unison Raid with a partner, and the spell wheel |
 
 ## Your first guild
@@ -49,7 +49,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 - **Join one:** `/guild list` shows them all. Ask a Guild Master for an invite, then type `/guild join <name>` within 5 minutes.
 - **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces, no rude words). It's free, but you can found only one a day. Add people with `/guild invite <player>`; a guild holds up to 15.
 - **Work together:** a new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it: requests go up on it at any time of the day, from chores to giants, duels, ruins and treasure hunts, next to the guild's own deliveries. S-Class mages (level 85, or any prestige) also find an **S-rank quest** there about once an hour. It stays up for 30 minutes, every prestige has its own, and it pays an Epic or Legendary item of your magic. Lost it? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
-- **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look**. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon Slayers also name their Exceed there and pick its colours, coat pattern, wings and clothes.
+- **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look**. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon Slayers also name their Exstallian there and pick its colours, coat pattern, wings and clothes.
 - **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
 - **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to: you start the fight with full health and Mana. Bosses brace against a flood of damage, jump after anyone who only shoots from afar, and strike more often below half health, so dodge the big wind-ups. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
 
@@ -83,7 +83,7 @@ People with a **!** over their head have quests.
 
 Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key.
 
-- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and Tartaros give some too. Hold 12 of one kind and right-click to make a key.
+- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and the Dark Cube give some too. Hold 12 of one kind and right-click to make a key.
 - **Voting:** `/vote` lists the sites. Each vote gives a Vote Key, and voting 7 or 14 days in a row gives fragments too.
 - **Keys** only work for whoever earned them. Fragments can be traded or sold in `/ah`.
 - **The Cosmetic Trunk** never gives you a look you already own.
@@ -124,6 +124,6 @@ Spell hits, kills and quests give XP. Your attack and defense spells also come b
 | **B** | 60 | 4th move slot, more scrolls | Fill all four slots |
 | **A** | 70 | More scrolls | Harder jobs, better armour |
 | **S** | 85 | More scrolls | Bosses, then level 100 |
-| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige IV: the Tartaros raid, for a party of four to six (`/tartaros enter`) |
+| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige IV: the Dark Cube raid, for a party of four to six (`/tartaros enter`) |
 
 **Lost Magic** (Dragon, God and Devil Slayers and more) is hidden in the world and very rare. `/firsts` shows who found what first.

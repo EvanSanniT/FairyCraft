@@ -654,7 +654,7 @@ def rune_tower():
 @site
 def exceed_lookout():
     """The Exceed Lookout: cat-headed tree houses on three rock needles far above the sea, joined by rope bridges, with a ladder for those without wings."""
-    s = Site("exceed_lookout", "The Exceed Lookout", (66, 64), 96, 59)
+    s = Site("exceed_lookout", "The Exstallian Lookout", (66, 64), 96, 59)
     s.isle(34, 4, 63, .22, stacks=9, top=("grass_block", "moss_block", "grass_block"), flats=[(0, 16, 6, 4)])
     needles = ((0, -4, 9, 52), (-25, -16, 6, 38), (24, -18, 7, 66))
     n = s.fbm(7, 9)

@@ -1,6 +1,6 @@
 # FairyCraft commands
 
-Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Celestial Spirit World and Tartaros). The GameTest `CommandListTests.fullCommandListIsComplete` reads the live command tree and fails if any server command path is missing here, so this list stays complete.
+Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Celestial Spirit World and the Dark Cube). The GameTest `CommandListTests.fullCommandListIsComplete` reads the live command tree and fails if any server command path is missing here, so this list stays complete.
 
 - **Players:** commands in a "players" table need no permission.
 - **Staff:** everything else needs operator level 2 (`/op <name>`); the console and command blocks can run them too. The server no longer uses LuckPerms, so the `arcaneguilds.command.*` permission nodes are not needed.
@@ -26,7 +26,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff school <school>`, `/staff school <school> <player>` | Switches magic, Lost Magic too. |
 | `/staff names mark <guild> clear`, `/staff names mark <guild> block`, `/staff names mark <guild> allow` | Removes the mark a guild's leader drew, also stops new ones, or allows them again. |
 | `/staff names pet <player> clear`, `/staff names pet <player> block`, `/staff names pet <player> allow` | The same for the names a player gave their pets. |
-| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon Slayer gave their Exceeds. |
+| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon Slayer gave their Exstallians. |
 | `/staff heal`, `/staff heal <player>` | Full health, food and Mana, and no cooldowns. |
 | `/staff xp <amount>`, `/staff xp <amount> <player>` | Gives magic XP. |
 | `/staff jewel <amount>`, `/staff jewel <amount> <player>` | Gives Jewel; a minus number takes it. |
@@ -42,7 +42,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff goto <spot>`, `/staff goto <spot> <player>` | Teleports to `spawn`, `edolas`, `spirit_world`, `tartaros`, `sky_bank` or any placed quest spot. |
 | `/staff test new`, `/staff test new <player>` | Test character: a new mage with nothing. The real character is saved first. |
 | `/staff test mid`, `/staff test mid <player>` | Test character: Level 50. |
-| `/staff test tartaros`, `/staff test tartaros <player>` | Test character: ready for Tartaros (Prestige V Level 29). |
+| `/staff test tartaros`, `/staff test tartaros <player>` | Test character: ready for the Dark Cube (Prestige V Level 29). |
 | `/staff test max`, `/staff test max <player>` | Test character: Prestige V Level 100 with every spell, item and look. |
 | `/staff restore`, `/staff restore <player>` | Brings the real character back. |
 | `/staff place <spot>` | Puts a quest person or place where you stand (radius 6). |
@@ -88,7 +88,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
 3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
 4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-5. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
+5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
@@ -137,7 +137,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/party leave` | Leaves your party. |
 | `/party kick <player>` | Removes a member (leader). |
 | `/party leader <player>` | Hands the party to another member (leader). |
-| `/party warp` | From Edolas or Tartaros: brings your party to you there (leader). Everyone sees a 5-second countdown and can sneak to stay. They need to be allowed in themselves, and nobody is taken out of a fight. In Edolas they arrive at the arrival point, in Tartaros at your party's fight. Every 30 seconds at most. |
+| `/party warp` | From Edolas or the Dark Cube: brings your party to you there (leader). Everyone sees a 5-second countdown and can sneak to stay. They need to be allowed in themselves, and nobody is taken out of a fight. In Edolas they arrive at the arrival point, in the Dark Cube at your party's fight. Every 30 seconds at most. |
 | `/party disband` | Ends the party (leader). |
 | `/party chat <message>` | Talks to your party only. |
 | `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. Not within 15 seconds of a fight. |
@@ -259,7 +259,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
 | `/guide guilds` | Joining or founding a guild, and guild jobs. |
 | `/guide money` | Earning and spending Jewels. |
-| `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
+| `/guide realms` | Edolas, the Celestial Spirit World, the Dark Cube and Lost Magic. |
 | `/guide tutorial` | Repeats your current tutorial step, or starts the next lesson when no Guild Trainer has been placed. New mages start it by themselves; finishing it pays 50,000 Jewel. |
 | `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
 | `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
@@ -269,8 +269,8 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
-| `/tartaros` | Whether Tartaros is open, where your party's climb is, and your gate seals. |
-| `/tartaros enter` | Takes you and your `/party` into Tartaros (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
+| `/tartaros` | Whether the Dark Cube is open, where your party's climb is, and your gate seals. |
+| `/tartaros enter` | Takes you and your `/party` into the Dark Cube (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
 | `/tartaros enter <leader>` | The button of an invitation: joins that player's run. Without a `/party`, players within 8 blocks get one. |
 
 To go home, jump into the void, or die. Your place in the run is kept while it lasts: it ends once nobody has been inside for 5 minutes. A conquered Cube sends everyone home after a minute.
@@ -350,14 +350,14 @@ A domed bank on a floating island in the Overworld sky, far from spawn. Players 
 | `/skybank tellers` | Puts the five tellers back behind the counter (after a `/kill`, say). |
 | `/skybank tp` | Takes you to the arrival plaza at once. |
 
-## Staff: Tartaros
+## Staff: The Dark Cube
 
 The boss commands act on the copy of the Cube you stand in.
 
 | Command | What it does |
 |---|---|
 | `/tartaros send <player>` | Sends a player into the shared Cube. |
-| `/tartaros open` | Opens Tartaros (the default). |
+| `/tartaros open` | Opens the Dark Cube (the default). |
 | `/tartaros close` | Closes it to players. |
 | `/tartaros rebuild` | Re-places the Cube; party copies refresh on their next run. |
 | `/tartaros runs` | Lists the party runs. |
@@ -533,14 +533,14 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/edolas finale status` | Whether it has been warned, is ready, or is done, and how far a run has got. |
-| `/edolas finale village` | Makes where you stand (Overworld) the Exceed Village site. |
+| `/edolas finale village` | Makes where you stand (Overworld) the Exstallian Village site. |
 | `/edolas finale village clear` | Removes the village site. |
 | `/edolas finale schedule <hours>` | Sets a date instead of waiting for the reserves. |
 | `/edolas finale unschedule` | Hands the timing back to the reserves. |
 | `/edolas finale dryrun` | Lists what would change. It changes nothing. |
 | `/edolas finale run` | Asks to run it. |
 | `/edolas finale run confirm` | Runs it (within 60 s of `run`). |
-| `/edolas finale settle` | Moves the Exceed to the village afterwards, if no site was set before. |
+| `/edolas finale settle` | Moves the Exstallians to the village afterwards, if no site was set before. |
 
 ## Staff: magic and progress (`/fc`)
 
@@ -575,7 +575,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |
-| `/fc lost tartaros <player>` | Sets the "reached Tartaros" story flag (opens the Ice Devil Slayer's mirror duel). |
+| `/fc lost tartaros <player>` | Sets the "reached the Dark Cube" story flag (opens the Ice Devil Slayer's mirror duel). |
 | `/fc quest npc <person>` | Staff: puts a quest giver (from `data/arcaneguilds/quest_npcs`) where you stand, facing your way. Saved with the world. |
 | `/fc quest place <id>` | Staff: names the spot you stand on as a quest place (radius 6), e.g. `hakobe_cave`. |
 | `/fc quest place <id> <radius>` | Staff: the same with a radius (2 to 128 blocks). |

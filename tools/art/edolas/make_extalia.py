@@ -635,7 +635,7 @@ def house(n, wall, band, roof, trim, accent):
         b.put(x, G + 3, C - 5, "spruce_slab", type="top", waterlogged=False)
         b.put(x, G + 3, C - 6, "spruce_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
     b.put(C, G + 1, C - 5, f"{accent}_carpet")
-    b.sign(C - 1, G + 2, C - 5, "north", ["Exceed Kitchen", "Fish and pie,", "fresh daily", "(oven inside)"], wood="spruce") if False else None
+    b.sign(C - 1, G + 2, C - 5, "north", ["Exstallian Kitchen", "Fish and pie,", "fresh daily", "(oven inside)"], wood="spruce") if False else None
     for x in (C - 2, C + 2):
         b.put(x, G + 1, C - 5, "spruce_fence")
         b.put(x, G + 2, C - 5, "spruce_fence")

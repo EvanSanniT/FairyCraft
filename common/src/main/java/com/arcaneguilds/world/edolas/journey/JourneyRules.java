@@ -25,7 +25,7 @@ public final class JourneyRules {
         CHASED("Get chased", "Carry contraband where a Royal soldier can see it. Then run.", null, false),
         PARKOUR("Run the Capital Parkour (optional)", "Clear the course over the Royal City, or type /journey skip.", "parkour", true),
         LEGION("Tame a Legion", "Feed a wild Legion Refined Cores until it lowers its head. They roost on the sky isles.", "legion", false),
-        EXTALIA("Reach Extalia", "The Exceeds' island floats high above the city. Fly or ride up.", "extalia", false),
+        EXTALIA("Reach Extalia", "The Exstallians' island floats high above the city. Fly or ride up.", "extalia", false),
         COUNTERPART("Meet your counterpart", "Somewhere in Edolas is someone with your face. Listen for rumours.", null, false);
 
         public final String title, hint;

@@ -198,7 +198,7 @@ public final class GateBosses {
         level.playSound(null, centre, kind == GateBossRules.KING ? SoundEvents.WITHER_SPAWN : SoundEvents.WARDEN_EMERGE,
                 SoundSource.HOSTILE, 1.4f, kind == GateBossRules.KING ? .7f : 1f);
         for (ServerPlayer p : arena) title(p, GateBossRules.title(kind),
-                kind == GateBossRules.KING ? "The master of Tartaros rises from the Crown" : "The keeper of gate " + GateBossRules.gate(kind) + " wakes");
+                kind == GateBossRules.KING ? "The master of the Dark Cube rises from the Crown" : "The keeper of gate " + GateBossRules.gate(kind) + " wakes");
         return d;
     }
 
@@ -230,12 +230,12 @@ public final class GateBosses {
         level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);
         if (!paid.isEmpty()) com.arcaneguilds.core.launch.Firsts.claimGroup(paid,
                 kind == GateBossRules.KING ? "underworld_king" : "tartaros_gate",
-                kind == GateBossRules.KING ? "to bring down the Underworld King" : "to break a gate of Tartaros");
+                kind == GateBossRules.KING ? "to bring down the Underworld King" : "to break a gate of the Dark Cube");
         CubeClimb.defeated(d);
         if (kind == GateBossRules.KING && !paid.isEmpty()) {
             StringBuilder names = new StringBuilder();
             for (ServerPlayer p : paid) names.append(names.length() > 0 ? ", " : "").append(p.getGameProfile().getName());
-            level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(names + " brought down the Underworld King in Tartaros.")
+            level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(names + " brought down the Underworld King in the Dark Cube.")
                     .withStyle(s -> s.withColor(0xD2452B)), false);
         }
     }

@@ -79,12 +79,12 @@ public final class GateSpoils {
         long xp = GateBossRules.reward(kind, first);
         Progression.addXp(p, xp);
         if (!late) GateBosses.title(p, king ? "THE KING FALLS" : "GATE " + GateBossRules.gate(kind) + " BROKEN",
-                first ? (king ? "Tartaros is yours" : "The seal of the " + GateBossRules.title(kind) + " is yours")
+                first ? (king ? "The Dark Cube is yours" : "The seal of the " + GateBossRules.title(kind) + " is yours")
                         : "The " + GateBossRules.title(kind) + " falls again");
         if (first && !king && GateBossRules.kingAwaits(seals | 1 << kind) && !GateBossRules.kingAwaits(seals))
             p.sendSystemMessage(Component.literal("The seals of the first five gates burn in your hand. Something waits on the Crown.")
                     .withStyle(s -> s.withColor(0xD2452B)));
-        Jewels.pay(p, jewels(kind), "Tartaros: " + GateBossRules.title(kind));
+        Jewels.pay(p, jewels(kind), "The Dark Cube: " + GateBossRules.title(kind));
         List<ItemStack> items = new ArrayList<>();
         if (king || !drop.cache()) items.add(ItemFinds.satchel(drop.rarity()));
         if (king || drop.cache()) items.add(ArmourFinds.cache(drop.rarity()));

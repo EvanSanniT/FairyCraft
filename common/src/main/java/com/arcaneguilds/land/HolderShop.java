@@ -20,14 +20,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Kagura sells Holder mages the items of their own magic (Evan, Dec 24): every Common and Uncommon one, and one Rare
+ * Ingrid sells Holder mages the items of their own magic (Evan, Dec 24): every Common and Uncommon one, and one Rare
  * that changes each day. Epic and Legendary items are never for sale; they are found by exploring or in rare quests.
  * The K menu shows the stock anywhere, but buying works only beside her. Prices, stock and school are checked here.
  */
 public final class HolderShop {
     private HolderShop() {}
 
-    /** Blocks around Kagura where she sells. */
+    /** Blocks around Ingrid where she sells. */
     public static final int RANGE = 8;
 
     /** What an item costs, or 0 when it is never sold. */
@@ -55,7 +55,7 @@ public final class HolderShop {
         return System.currentTimeMillis() / 86_400_000L;
     }
 
-    /** True beside a shopkeeper who sells this player's Holder items: Kagura for every school, Yukino for Celestial keys. */
+    /** True beside a shopkeeper who sells this player's Holder items: Ingrid for every school, Iris for Celestial keys. */
     public static boolean open(ServerPlayer p) {
         String school = PlayerStore.INSTANCE.magic(p).schoolId();
         return !p.level().getEntitiesOfClass(AbstractVillager.class, p.getBoundingBox().inflate(RANGE), v ->
@@ -70,7 +70,7 @@ public final class HolderShop {
         var d = PlayerStore.INSTANCE.magic(p);
         String why = !HolderItems.linked(catalog, d) ? "Your magic doesn't use items from this shop."
                 : Casting.state(p) != d ? "Finish your practice first."
-                : !open(p) ? "Buy it from Kagura at the weapons market." : null;
+                : !open(p) ? "Buy it from Ingrid at the weapons market." : null;
         var item = why != null ? null : stock(catalog.schools().get(d.schoolId()), today()).stream()
                 .filter(e -> e.id().equals(entryId)).findFirst().orElse(null);
         if (why == null) why = item == null ? "That isn't for sale today." : ArsenalRules.problem(catalog, d, entryId);

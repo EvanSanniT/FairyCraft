@@ -4,7 +4,7 @@
     "naked_mummy": {"guild": "Naked Mummy", "colour": "C8A04A", "grunts": [["dark_guild_brawler", "", "Naked Mummy Bruiser"], ["cult_raider", "sword", "Naked Mummy Thief"], ["ogre_collector", "", "Naked Mummy Collector"]], "captain": ["ogre_bruiser", "hammer,shoulder", "Naked Mummy Boss", 1.45]},
     "eisenwald": {"guild": "Eisenwald", "colour": "8A6CC8", "grunts": [["eisenwald_grunt", "sword", "Eisenwald Thug"], ["eisenwald_grunt", "hood", "Eisenwald Lookout"], ["ribbon_mage", "cape", "Eisenwald Mage"]], "captain": ["eisenwald_shadow_mage", "cape,staff,hood", "Eisenwald Captain", 1.35]},
     "grimoire_heart": {"guild": "Grimoire Heart", "colour": "B048A0", "grunts": [["moon_drip_cultist", "hood", "Grimoire Heart Soldier"], ["cult_raider", "axe", "Grimoire Heart Raider"], ["purgatory_captain", "shoulder", "Grimoire Heart Guard"]], "captain": ["purgatory_captain", "cape,shoulder,sword", "Grimoire Heart Commander", 1.4]},
-    "tartaros": {"guild": "Tartaros", "colour": "9A3CD8", "grunts": [["cube_soldier", "sword", "Tartaros Soldier"], ["cube_scout", "horns", "Tartaros Scout"], ["face_warden", "shoulder", "Tartaros Warden"]], "captain": ["cube_captain", "horns,cape,axe", "Tartaros Captain", 1.5]}
+    "tartaros": {"guild": "The Dark Cube", "colour": "9A3CD8", "grunts": [["cube_soldier", "sword", "Dark Cube Soldier"], ["cube_scout", "horns", "Dark Cube Scout"], ["face_warden", "shoulder", "Dark Cube Warden"]], "captain": ["cube_captain", "horns,cape,axe", "Dark Cube Captain", 1.5]}
   },
   "towns": {
     "quest_village": {

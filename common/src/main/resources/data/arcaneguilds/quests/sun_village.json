@@ -172,7 +172,7 @@
       "size": 2,
       "summary": "Push back the dark guild Succubus Eye before they claim the village square.",
       "start": "The dark guild Succubus Eye pulled the strings behind the raiders. Break their warlord holding Sun Village's square!",
-      "done": "Succubus Eye scatters, whispering about a demon from Tartaros who cursed the flame.",
+      "done": "Succubus Eye scatters, whispering about a demon from the Dark Cube who cursed the flame.",
       "tasks": [
         {
           "type": "defeat",
@@ -287,8 +287,8 @@
       "turn_in": "forest_saint",
       "size": 3,
       "summary": "Defeat the Demon of Regression behind the curse on Sun Village.",
-      "start": "A demon linked to Tartaros steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
-      "done": "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in Tartaros.",
+      "start": "A demon linked to the Dark Cube steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
+      "done": "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in the Dark Cube.",
       "tasks": [
         {
           "type": "defeat",

@@ -123,7 +123,7 @@ CAPES = [
     ("cape_tenrou_breeze", "Tenrou Leaf Mantle", "Reach Rank B or clear S-Class trial", "notched", "#3C8A52", "#265734", "#E8C663", "leaf"),
     ("cape_royal_herald", "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", "royal", "#EDE4D2", "#3666B5", "#C83842", "stripe"),
     ("cape_thunderbolt_drape", "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", "half", "#22222C", "#F2C84B", "#FFF090", "stripe"),
-    ("cape_obsidian_tattered", "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", "tattered", "#383542", "#9E64E8", "#D0A6FF", "tattered"),
+    ("cape_obsidian_tattered", "Abyssal Tattered Cloak", "Defeat 10 bosses / Dark Cube gate", "tattered", "#383542", "#9E64E8", "#D0A6FF", "tattered"),
     ("cape_grand_banner", "Grand Champion Banner", "Tournament victory (step 4.14; /fc cosmetic give)", "royal", "#F5F3EC", "#D9A638", "#C83232", "stripe"),
 ]
 
@@ -287,7 +287,7 @@ AURAS = [
     ("aura_royal_violet", "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", "#F4D4FF", "#9A4CE0"),
     ("aura_breeze_jade", "Breeze Jade", "Movement & mastery trials (step 4.14; /fc cosmetic give)", "#E8FFE8", "#52D088"),
     ("aura_starlight_ivory", "Ivory Halo", "Reach Prestige II", "#FFFFFF", "#E6DCC0"),
-    ("aura_abyss_plum", "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", "#E8B0FF", "#541B72"),
+    ("aura_abyss_plum", "Dark Cube Dusk", "Defeat 8 bosses / Dark Cube milestone", "#E8B0FF", "#541B72"),
     ("aura_guild_master", "Guild Master's Gold", "Lead a guild. It is yours for as long as you are its Guild Master", "#FFF3C4", "#E8A317"),
 ]
 

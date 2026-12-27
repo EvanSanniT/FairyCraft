@@ -420,7 +420,7 @@ public final class StaffPanel {
         g.section("go", "Travel", "");
         g.section("events", "Events", "");
         g.section("trials", "Mastery trials", "");
-        g.section("gates", "Tartaros bosses", "");
+        g.section("gates", "Dark Cube bosses", "");
         g.section("edolas", "Edolas bosses", "");
         g.section("isles", "Zodiac isles", "");
         g.section("sky", "Time and weather", "");
@@ -463,7 +463,7 @@ public final class StaffPanel {
                 g.row("World spawn", "", BLUE).button("Go", "staff goto spawn" + me, "close");
                 g.row("Edolas", "", BLUE).button("Go", "staff goto edolas" + me, "close");
                 g.row("Celestial Spirit World", "", BLUE).button("Go", "staff goto spirit_world" + me, "close");
-                g.row("Tartaros", "The shared Cube", BLUE).button("Go", "staff goto tartaros" + me, "close");
+                g.row("The Dark Cube", "The shared Cube", BLUE).button("Go", "staff goto tartaros" + me, "close");
                 g.row("Sky Bank", "", BLUE).button("Go", "staff goto sky_bank" + me, "close");
                 g.row("Quest spots", "Quests tab, Placed spots", GREY);
             }

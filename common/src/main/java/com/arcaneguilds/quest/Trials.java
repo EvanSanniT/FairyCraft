@@ -279,7 +279,7 @@ public final class Trials {
                 && p.tickCount - p.getLastHurtByMobTimestamp() < COMBAT_TICKS) return "You can't start a trial in the middle of a fight.";
         if (PracticeArena.active(p) || PracticeArena.inArena(p.level(), p.blockPosition()))
             return "Leave the practice arena first.";
-        if (Tartaros.contains(p)) return "You cannot start a trial inside Tartaros.";
+        if (Tartaros.contains(p)) return "You cannot start a trial inside the Dark Cube.";
         if (SpiritWorld.contains(p)) return "You cannot start a trial inside the Celestial Spirit World.";
         if (Raid.raiders().contains(p.getUUID())) return "Finish the raid first.";
         return null;
