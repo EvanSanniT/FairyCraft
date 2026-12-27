@@ -40,7 +40,7 @@ import java.util.UUID;
 public final class BossFights {
     private BossFights() {}
 
-    static final int STAGGER = 40, FURY_EVERY = 300, FURY_LASTS = 120, SWAP_EVERY = 200, SWAP_TELL = 20, STAR_EVERY = 45, STAR_FALL = 26;
+    static final int STAGGER = 40, FURY_EVERY = 300, FURY_LASTS = 120, SWAP_EVERY = 200, SWAP_TELL = 20, STAR_EVERY = 45, STAR_FALL = 30;
     static final double STAR_RADIUS = 2.4, EXPOSED = 1.2, GLASS_DEALT = 1.4, GLASS_TAKEN = 1.5, ENRAGED = 1.3, WEAKER = .8, DRINKS = .015;
     private static final double SEE_EVERY = 10;
     private static final String TWISTS = "twists";
@@ -476,6 +476,10 @@ public final class BossFights {
     public static boolean broken(LivingEntity foe, int part) {
         var f = of(foe);
         return f != null && f.broken[part];
+    }
+
+    public static boolean fighting(LivingEntity foe) {
+        return of(foe) != null;
     }
 
     public static boolean charging(LivingEntity foe) {

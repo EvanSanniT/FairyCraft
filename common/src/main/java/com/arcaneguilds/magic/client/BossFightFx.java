@@ -111,6 +111,7 @@ final class BossFightFx {
         if (fight == null || mc.level == null || !(mc.level.getEntity(fight.getInt("foe")) instanceof LivingEntity foe)) return;
         var parts = fight.getList("parts", Tag.TAG_COMPOUND);
         var buffers = mc.renderBuffers().bufferSource();
+        buffers.endBatch();                                     // the boss first, so its body doesn't cover the names
         float yaw = Mth.rotLerp(partial, foe.yBodyRotO, foe.yBodyRot);
         for (int i = 0; i < parts.size(); i++) {
             var t = parts.getCompound(i);
@@ -158,12 +159,12 @@ final class BossFightFx {
         Vec3 land = s.at.subtract(camera);
         if (u >= 1) {
             double out = Math.min(1, (u - 1) * s.ticks / 8);
-            Impacts.ring(land.x, land.y + .15, land.z, .4 + 2.2 * out, .5, GOLD, (float) (.9 * (1 - out)), canvas.glow());
+            Impacts.ring(land.x, land.y + .15, land.z, .4 + 2.2 * out, .3, GOLD, (float) (.6 * (1 - out)), canvas.glow());
             return;
         }
-        double high = 16 * (1 - u * u);
-        Vec3 at = land.add(high * .45, high, high * .2), tail = at.add(1.8, 4, .8);
-        POSE.origin(at.x, at.y, at.z).aim(-at.x, -at.y, -at.z).roll(now * .35).scale(.75, .75, .3);
+        double high = 11 * (1 - u) + .4;
+        Vec3 at = land.add(high * .35, high, high * .15), tail = at.add(1.4, 4, .6);
+        POSE.origin(at.x, at.y, at.z).aim(-at.x, -at.y, -at.z).roll(now * .35).scale(.85, .85, .35);
         var mesh = Primitives.star(5, .45);
         MeshFx.body(mesh, POSE, Materials.Tile.WHITE, 0xFFFFE27A, 0xFFF0A93A, MeshFx.FULL_BRIGHT, canvas.solid());
         MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(.03f, POSE), Materials.INK, canvas.ink());
@@ -180,21 +181,25 @@ final class BossFightFx {
         boolean charging = c.getBoolean("charging");
         double charge = charging ? Math.clamp((c.getInt("age") + now - heard) / c.getInt("full"), 0, 1) : 0;
         canvas.light(MeshFx.FULL_BRIGHT);
-        tube(canvas, at, 9, -9, 1.55, .92, Materials.IRON);
-        tube(canvas, at, 1.2, -1.2, 1.9, 1.05, Materials.GUN);
-        tube(canvas, at, .8, -4.6, 1.85, 1, Materials.GUN);
-        tube(canvas, at, 1, -8.6, 2.1, 1, Materials.IRON);
+        tube(canvas, at, DOWN, 12, -12, 2.5, .9, BARREL);
+        tube(canvas, at, DOWN, 1.6, -1.5, 3, 1.06, RIM);
+        tube(canvas, at, DOWN, 1, -5.4, 2.85, 1, RIM);
+        tube(canvas, at, DOWN, 1.4, -11.4, 3.2, 1, RIM);
+        tube(canvas, at, DOWN, .1, .05, 2.3, 1, BORE);
+        // it hangs between the two towers
+        Vec3 side = new Vec3(1, 0, 0), mount = at.add(DOWN.scale(-6));
+        tube(canvas, mount, side, 16, -8, .7, 1, BARREL);
         if (!charging) return;
         double beat = 1 + .08 * Math.sin(now * (.3 + charge * .7));
         LedgerEffects.set(N, DOWN);
         for (int i = 0; i < 3; i++) {
             Vec3 s = at.add(DOWN.scale(.4 + i * 1.1));
-            if (charge > i * .3) Seals.draw(SchoolFx.SCRIPT_MAGIC, s.x, s.y, s.z, N, UP, (2 + i * .7) * beat, 20 + now % 1000 * .5, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
+            if (charge > i * .3) Seals.draw(SchoolFx.SCRIPT_MAGIC, s.x, s.y, s.z, N, UP, (3 + i * .9) * beat, 20 + now % 1000 * .5, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
         }
         Vec3 ball = at.add(DOWN.scale(1.2));
-        POSE.origin(ball.x, ball.y, ball.z).aim(0, 0, 1).scale((.3 + charge * 1.5) * beat);
+        POSE.origin(ball.x, ball.y, ball.z).aim(0, 0, 1).scale((.4 + charge * 2.2) * beat);
         MeshFx.glow(Primitives.sphere(1, 2), POSE, Materials.argb(.75f, PALE), canvas.glow());
-        POSE.scale((.5 + charge * 2) * beat);
+        POSE.scale((.7 + charge * 3) * beat);
         MeshFx.glow(Primitives.sphere(1, 2), POSE, Materials.argb(.35f, VIOLET), canvas.glow());
         var level = Minecraft.getInstance().level;
         for (int id : c.getIntArray("cores")) {
@@ -209,9 +214,13 @@ final class BossFightFx {
         }
     }
 
-    private static void tube(FxCanvas canvas, Vec3 muzzle, double length, double from, double radius, double taper, Materials.Material m) {
-        Vec3 o = muzzle.add(DOWN.scale(from));
-        POSE.origin(o.x, o.y, o.z).aim(DOWN.x, DOWN.y, DOWN.z).scale(radius, radius, length);
+    private static final Materials.Material BARREL = new Materials.Material("jupiter", Materials.Tile.IRON, 0x7D7A92, 0x3A3650, 0xB77BFF, 1f, .03f),
+            RIM = new Materials.Material("jupiter_rim", Materials.Tile.IRON, 0xB59AE0, 0x5B3F8F, 0xB77BFF, 1f, .03f),
+            BORE = new Materials.Material("jupiter_bore", Materials.Tile.WHITE, 0x1B1428, 0x0E0A16, 0xB77BFF, 1f, .03f);
+
+    private static void tube(FxCanvas canvas, Vec3 muzzle, Vec3 way, double length, double from, double radius, double taper, Materials.Material m) {
+        Vec3 o = muzzle.add(way.scale(from));
+        POSE.origin(o.x, o.y, o.z).aim(way.x, way.y, way.z).scale(radius, radius, length);
         var mesh = Primitives.prism(12, taper);
         MeshFx.body(mesh, POSE, m, canvas.light(), canvas.solid());
         MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(.03f, POSE), Materials.INK, canvas.ink());
@@ -245,6 +254,6 @@ final class BossFightFx {
             return;
         }
         Vec3 end = at.add(DOWN.scale(26));
-        Trails.layeredBeam(at.x, at.y, at.z, end.x, end.y, end.z, 2.2 * fade, PALE, VIOLET, false, (long) (age / 2), 10, canvas.glow());
+        Trails.layeredBeam(at.x, at.y, at.z, end.x, end.y, end.z, 3 * fade, PALE, VIOLET, false, (long) (age / 2), 10, canvas.glow());
     }
 }

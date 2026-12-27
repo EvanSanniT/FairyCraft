@@ -39,7 +39,7 @@ public class RematchScreen extends Screen {
 
     private void rebuildButtons() {
         clearWidgets();
-        int panelW = 316, panelH = 250;
+        int panelW = 316, panelH = 222;
         int x0 = (width - panelW) / 2, y0 = (height - panelH) / 2;
 
         ListTag bosses = data.getList("bosses", Tag.TAG_COMPOUND);
@@ -70,13 +70,13 @@ public class RematchScreen extends Screen {
             var btn = Button.builder(Component.literal(btnLabel), b -> {
                 ClientPayloads.intent("rematch_start", questId + "|" + id);
                 onClose();
-            }).bounds(startX + i * (cardW + gap), y0 + 194, cardW, 20).build();
+            }).bounds(startX + i * (cardW + gap), y0 + 174, cardW, 20).build();
             btn.active = open;
             addRenderableWidget(btn);
         }
 
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
-                .bounds(x0 + panelW / 2 - 36, y0 + panelH - 28, 72, 18).build());
+                .bounds(x0 + panelW / 2 - 36, y0 + panelH - 23, 72, 18).build());
     }
 
     /** The sheet is part of the background: {@code Screen.render} blurs everything that was drawn before it. */
@@ -84,14 +84,14 @@ public class RematchScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
         super.renderBackground(g, mx, my, partialTick);
         hint = null;
-        int panelW = 316, panelH = 250;
+        int panelW = 316, panelH = 222;
         int x0 = (width - panelW) / 2, y0 = (height - panelH) / 2;
 
         g.fill(x0 - 2, y0 - 2, x0 + panelW + 2, y0 + panelH + 2, FRAME);
         g.fill(x0, y0, x0 + panelW, y0 + panelH, SHEET);
         g.fill(x0, y0, x0 + panelW, y0 + 3, ACCENT);
 
-        g.drawString(font, title.getString(), x0 + 12, y0 + 12, INK, false);
+        g.drawString(font, title.getString(), x0 + 12, y0 + 9, INK, false);
 
         ListTag bosses = data.getList("bosses", Tag.TAG_COMPOUND);
         if (!bosses.isEmpty()) {
@@ -104,26 +104,21 @@ public class RematchScreen extends Screen {
                 default -> "";
             };
             g.drawString(font, boss.getString("title") + "  ·  Rating " + boss.getInt("rating"),
-                    x0 + 12, y0 + 32, ACCENT, false);
+                    x0 + 12, y0 + 22, ACCENT, false);
             g.drawString(font, "Best beaten: " + bestText
                             + (boss.getBoolean("daily_ready") ? "  ·  Daily full reward ready" : "  ·  Daily reward claimed"),
-                    x0 + 12, y0 + 44, MUTED, false);
+                    x0 + 12, y0 + 33, MUTED, false);
 
             ListTag twists = boss.getList("twists", Tag.TAG_COMPOUND);
             boolean loot = boss.contains("basic");
             if (loot) {
-                g.drawString(font, "Break its " + boss.getString("parts") + " for materials.", x0 + 12, y0 + 58, INK, false);
-                g.drawString(font, "This time:", x0 + 12, y0 + 72, MUTED, false);
+                g.drawString(font, "Break its " + boss.getString("parts") + " for materials.", x0 + 12, y0 + 46, INK, false);
                 for (int i = 0; i < twists.size(); i++) {
                     var t = twists.getCompound(i);
-                    int tx = x0 + 68, ty = y0 + 72 + i * 11;
-                    g.drawString(font, t.getString("title"), tx, ty, ACCENT, false);
-                    if (mx >= tx && mx < tx + font.width(t.getString("title")) && my >= ty && my < ty + 10) hint = Component.literal(t.getString("tells"));
-                    else if (twists.size() <= 2) {
-                        int room = panelW - 68 - font.width(t.getString("title")) - 16;
-                        String tells = t.getString("tells");
-                        if (font.width(tells) <= room) g.drawString(font, tells, tx + font.width(t.getString("title")) + 6, ty, MUTED, false);
-                    }
+                    String name = t.getString("title") + ": ";
+                    int ty = y0 + 59 + i * 11;
+                    g.drawString(font, name, x0 + 12, ty, ACCENT, false);
+                    g.drawString(font, t.getString("tells"), x0 + 12 + font.width(name), ty, MUTED, false);
                 }
             }
             ListTag levels = boss.getList("levels", Tag.TAG_COMPOUND);
@@ -132,7 +127,7 @@ public class RematchScreen extends Screen {
             for (int i = 0; i < levels.size(); i++) {
                 var lv = levels.getCompound(i);
                 int cx = startX + i * (cardW + gap);
-                int cy = y0 + 104;
+                int cy = y0 + 84;
                 boolean open = lv.getBoolean("unlocked");
                 g.fill(cx, cy, cx + cardW, cy + 86, open ? 0xff4a3927 : 0xff7a7165);
                 g.fill(cx + 1, cy + 1, cx + cardW - 1, cy + 85, open ? 0xfffaf3e0 : 0xffded7c8);

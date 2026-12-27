@@ -12,13 +12,13 @@ import java.util.List;
  */
 public enum BossTwists {
     FROZEN_FLOOR(1, "Frozen Floor", "The floor is slippery ice."),
-    FEATHERWEIGHT(1, "Featherweight", "Everybody jumps high and falls slowly, the boss too."),
+    FEATHERWEIGHT(1, "Featherweight", "Everybody jumps high and falls slowly."),
     TRADING_PLACES(1, "Trading Places", "The boss swaps places with you."),
     MIRROR_MAGIC(2, "Mirror Magic", "The boss casts your last spell back at you."),
     STARFALL(2, "Starfall", "Stars fall from the sky. They hurt the boss too."),
     GLASS(2, "Made of Glass", "Both sides hit much harder."),
     THIRST(2, "Thirst", "The boss heals when it hits you."),
-    FURY(2, "Fury", "The boss flies into a rage, and is easier to hurt while it does.");
+    FURY(2, "Fury", "The boss rages, and is easier to hurt then.");
 
     /** How dangerous it is, and so how much more the boss drops. */
     public final int danger;

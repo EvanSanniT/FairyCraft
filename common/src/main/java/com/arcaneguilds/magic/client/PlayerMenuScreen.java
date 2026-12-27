@@ -79,6 +79,14 @@ public final class PlayerMenuScreen extends Screen {
         super(Component.literal("Mage Record"));
     }
 
+    /** The Armour page at one slot, with its upgrade open or not (the bench). */
+    static PlayerMenuScreen openArmour(Slot slot, boolean upgrade) {
+        var screen = openArmour((Screen) null);
+        screen.armourSlot = slot;
+        screen.armourUpgrade = upgrade;
+        return screen;
+    }
+
     static PlayerMenuScreen openArmour(Screen previousScreen) {
         var screen = new PlayerMenuScreen();
         screen.tab = Tab.ARMOUR;
@@ -1679,8 +1687,6 @@ public final class PlayerMenuScreen extends Screen {
         int level = row.getInt("up");
         var family = com.arcaneguilds.magic.ArmourUpgrades.family(set);
         Component tip = null;
-        drawArmourText(g, Armour.title(set).copy().append(" +" + level), left, cy, room, accent);
-        cy += 13;
         var cost = row.getIntArray("cost");
         if (cost.length == 4) {
             var have = armour.getCompound("materials");
@@ -1696,39 +1702,58 @@ public final class PlayerMenuScreen extends Screen {
                 String text = owned[i] + "/" + cost[i];
                 g.renderItem(new net.minecraft.world.item.ItemStack(items.get(i)), cx, cy);
                 g.drawString(font, text, cx + 18, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
-                if (inside(mx, my, cx, cy, 20 + font.width(text), 16)) tip = items.get(i).getDescription().copy().append(i == 2 ? "" : "\n")
-                        .append(i == 2 ? Component.empty() : Component.translatable("item.arcaneguilds.boss_material." + family.name().toLowerCase(java.util.Locale.ROOT) + ".from"));
-                cx += 26 + font.width(text);
+                if (inside(mx, my, cx, cy, 20 + font.width(text), 16)) {
+                    var where = items.get(i).getDescription().copy();
+                    tip = i == 2 ? where : where.append("\n").append(Component.translatable(
+                            "item.arcaneguilds.boss_material." + family.name().toLowerCase(java.util.Locale.ROOT) + ".from"));
+                }
+                cx += 25 + font.width(text);
             }
             if (cost[3] > 0) {
                 boolean enough = wallet.getLong("jewel") >= cost[3];
                 can &= enough;
-                g.drawString(font, String.format(java.util.Locale.ROOT, "%,d Jewel", cost[3]), cx, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
+                g.drawString(font, String.format(java.util.Locale.ROOT, "%,d J", cost[3]), cx, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
             }
-            cy += 20;
             if (minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild) can = true;
             String label = "Upgrade to +" + (level + 1);
-            smallButton(g, left, cy, font.width(label) + 14, label, can, mx, my, () -> ClientPayloads.intent("armour_up", slot));
-            String next = level + 1 == 5 ? "New look and a power of your choice" : level + 1 == 10 ? "Aura and double power" : "Less damage from monsters";
-            drawArmourText(g, Component.literal(next), left + font.width(label) + 20, cy + 3, room - font.width(label) - 20, MUTED);
-            cy += 19;
+            int bw = font.width(label) + 14;
+            smallButton(g, left + room - bw, cy + 2, bw, label, can, mx, my, () -> ClientPayloads.intent("armour_up", slot));
+            if (inside(mx, my, left + room - bw, cy + 2, bw, 13)) tip = Component.literal(level + 1 == 5 ? "A new look, and a power of your choice."
+                    : level + 1 == 10 ? "An aura, and twice the power." : "Less damage from monsters. An upgrade never fails.");
+            cy += 20;
         } else {
-            g.drawString(font, "As strong as it gets.", left, cy, INK, false);
-            cy += 14;
+            g.drawString(font, Armour.title(set).copy().append(" +" + level + " is as strong as it gets."), left, cy + 2, INK, false);
+            cy += 16;
         }
-        if (level < 5) return tip;
-        g.drawString(font, "Power of this piece (change it whenever you like)", left, cy, MUTED, false);
-        cy += 11;
-        for (var power : com.arcaneguilds.magic.ArmourUpgrades.Power.values()) {
-            if (cy + 13 > bottom - 3) break;
-            boolean on = power.id().equals(row.getString("power")), hover = inside(mx, my, left, cy, room, 13);
-            g.fill(left, cy, left + room, cy + 13, on ? STRIP : hover ? 0xffffebbc : ROW);
-            g.fill(left, cy, left + 4, cy + 13, 0xff000000 | power.color);
-            String text = power.title + ": " + power.tells(com.arcaneguilds.magic.ArmourUpgrades.points(level));
-            g.drawString(font, MenuLayout.fit(text, room - 12, font::width), left + 8, cy + 3, INK, false);
-            if (hover) tip = Component.literal(text + "\nPieces with the same power add up. Only against monsters.");
-            if (!on) clicks.add(new Click(left, cy, room, 13, () -> ClientPayloads.intent("armour_power", slot + "|" + power.id())));
-            cy += 14;
+        if (level < 5) {
+            if (cy + 9 < bottom - 3) drawArmourText(g, Component.literal("+5 gives it a new look and a power, +10 an aura."), left, cy, room, MUTED);
+            return tip;
+        }
+        // the three powers side by side, and what the picked (or pointed at) one does
+        var powers = com.arcaneguilds.magic.ArmourUpgrades.Power.values();
+        var shown = com.arcaneguilds.magic.ArmourUpgrades.Power.parse(row.getString("power"));
+        int wide = (room - 8) / powers.length;
+        for (int i = 0; i < powers.length; i++) {
+            var power = powers[i];
+            int bx = left + i * (wide + 4);
+            boolean on = power.id().equals(row.getString("power")), hover = inside(mx, my, bx, cy, wide, 13);
+            g.fill(bx, cy, bx + wide, cy + 13, on ? accent : FRAME);
+            g.fill(bx + 1, cy + 1, bx + wide - 1, cy + 12, on ? STRIP : hover ? 0xffffebbc : ROW);
+            g.fill(bx + 1, cy + 1, bx + 5, cy + 12, 0xff000000 | power.color);
+            g.drawString(font, power.title, bx + 9, cy + 3, INK, false);
+            if (hover) {
+                shown = power;
+                tip = Component.literal(power.tells(com.arcaneguilds.magic.ArmourUpgrades.points(level))
+                        + "\nPieces with the same power add up. Only against monsters. Change it whenever you like.");
+            }
+            if (!on) clicks.add(new Click(bx, cy, wide, 13, () -> ClientPayloads.intent("armour_power", slot + "|" + power.id())));
+        }
+        cy += 16;
+        String about = shown == null ? "Pick a power for this piece." : shown.tells(com.arcaneguilds.magic.ArmourUpgrades.points(level));
+        for (String line : MenuLayout.wrap(about, room, font::width)) {
+            if (cy + 9 > bottom - 2) break;
+            g.drawString(font, line, left, cy, MUTED, false);
+            cy += 10;
         }
         return tip;
     }
