@@ -236,11 +236,16 @@ public final class Duels {
      * once it is over, or null for a draw; it isn't told when the server stops. False if either is already duelling.
      */
     public static boolean match(ServerPlayer a, ServerPlayer b, Vec3 centre, java.util.function.Consumer<UUID> after) {
+        return match(a, b, centre, FairDuel.terms(a, b), after);
+    }
+
+    /** The same at a set level and prestige. */
+    public static boolean match(ServerPlayer a, ServerPlayer b, Vec3 centre, FairDuel.Terms terms, java.util.function.Consumer<UUID> after) {
         if (a == b || inDuel(a) || inDuel(b) || a.level() != b.level()) return false;
         OUT.remove(a.getUUID());
         OUT.remove(b.getUUID());
         Fight f = new Fight(a.getUUID(), b.getUUID(), 0, centre, Land.dim(a.level()), a.server.getTickCount(),
-                FairDuel.terms(a, b), true, true);
+                terms, true, true);
         FIGHTS.put(f.a, f);
         FIGHTS.put(f.b, f);
         AFTER.put(f, after);
@@ -317,6 +322,7 @@ public final class Duels {
     private static String busy(ServerPlayer from, ServerPlayer to) {
         for (ServerPlayer p : List.of(from, to)) {
             boolean me = p == from;
+            if (DuelEvents.settingUp(p)) return p.getGameProfile().getName() + " is about to fight in a duel event.";
             if (com.arcaneguilds.world.edolas.EdolasSpawn.combatLeft(p) > 0)
                 return (me ? "The challenger is" : to.getGameProfile().getName() + " is") + " still in a fight. Duels start " + DuelRules.CALM_SECONDS + " seconds after one.";
             if (!com.arcaneguilds.law.Hunters.after(p.getUUID()).isEmpty())

@@ -69,11 +69,34 @@ class DuelAndBetTest {
         pool.place(x, Side.B, 333);
         pool.place(y, Side.B, 333);
         pool.place(z, Side.B, 334);
-        pool.place(UUID.randomUUID(), Side.A, 7);
+        pool.place(UUID.randomUUID(), Side.A, 707);
         var s = pool.settle(Side.B);
         long paid = s.payouts().values().stream().mapToLong(Long::longValue).sum();
         assertTrue(paid <= pool.total() * 97 / 100);
         assertEquals(pool.total(), paid + s.house());
+    }
+
+    @Test
+    void aWinningBetNeverPaysLessThanItself() {
+        BetPool pool = new BetPool(a, b, 5, 100, 0);
+        pool.place(x, Side.A, 10_000);
+        assertEquals(1, pool.odds(Side.A), 1e-9, "alone on the winner");
+        pool.place(y, Side.B, 100);
+        assertEquals(1, pool.odds(Side.A), 1e-9, "the cut is more than the losers staked");
+        var s = pool.settle(Side.A);
+        assertEquals(10_000, s.payouts().get(x));
+        assertEquals(100, s.house());
+    }
+
+    @Test
+    void theHouseCutIsSaved() {
+        var d = LandData.load(new net.minecraft.nbt.CompoundTag(), null);
+        assertEquals(5, d.duelCut(), "older saves");
+        d.setDuelCut(12);
+        d.hold(x, 500);
+        var again = LandData.load(d.save(new net.minecraft.nbt.CompoundTag(), null), null);
+        assertEquals(12, again.duelCut());
+        assertEquals(500, again.takeEscrow().get(x), "a bet survives a crash");
     }
 
     @Test

@@ -58,6 +58,7 @@ public class SpellScrollItem extends Item {
         var d = PlayerStore.INSTANCE.magic(p);
         MoveDef m = MagicKits.def(moveId(stack));
         String why = LoadoutRules.scrollProblem(MagicKits.active(), d, m);
+        if (why == null && com.arcaneguilds.magic.EvenLevel.lent(p)) why = "Learn this after your duel.";
         if (why != null) {
             p.displayClientMessage(Component.literal(why), true);
             return InteractionResultHolder.fail(stack);

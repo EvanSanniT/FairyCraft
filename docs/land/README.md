@@ -98,36 +98,67 @@ Not covered yet:
 - **Cooldown:** 60 seconds between duels for each player.
 - **Records:** wins, losses and draws are kept for `/duel stats` and for the betting odds below.
 
-## Spectator betting (design, for a future event)
+## Duel events
 
-The goal is a staff-run duel event where the crowd can also bet their own Jewels on the fight. `BetPool` (pure, unit tested) already holds the betting maths. The event commands are not built yet.
+Staff put two players in front of a crowd, and everyone can bet their own Jewels on the fight. `DuelEvents` runs it, `BetPool` does the betting maths. One event at a time.
 
 ### How a fight runs
 
-1. **Setup:** staff build an arena as a PvP zone, with a safe zone for the stands around or beside it, so spectators can't be hit.
-2. **Open the book:** `/duelevent start <fighterA> <fighterB> [minBet] [maxBet]` (planned). Both fighters must accept. The server announces the fight with a clickable link, and a boss bar shows both names, the pool and the live odds.
-3. **Betting window:** `/bet <fighter> <amount>` (planned), for 60 seconds or until staff start the fight.
+1. **Setup:** build an arena as a PvP zone, with a safe zone for the stands around or beside it, so spectators can't be hit. Or use the Magic Cup's arena (`/fc quest place cup_arena 24`).
+2. **Ask:** `/duelevent start <fighter_a> <fighter_b> [min] [max]`. Both fighters have 60 seconds to accept.
+3. **Betting:** `/bet <fighter> <amount>`, for 60 seconds or until staff use `/duelevent fight`. Chat has a button for each fighter, and a boss bar shows both names, the bets and the live odds.
    - **Paying:** each stake is taken at once (bank first, then purse) and written to the save.
-   - **Limits:** a minimum and a per-player cap.
+   - **Limits:** 100 to 100,000 J for each player unless staff say otherwise.
    - **One side only:** each bettor backs one fighter (no hedging).
    - **Fighters:** they may back themselves but never their opponent, so nobody profits from throwing.
-4. **Fight:** betting closes when the countdown starts. The fight is an ordinary `/duel` with its rules: no deaths, a 3-minute limit, forfeits.
+4. **Fight:** betting closes, and the duel starts on fair terms like a Cup fight: no deaths, a 3-minute limit, forfeits.
+   - **Where:** the PvP zone both stand in, else the Cup's arena (they are brought in and sent back after), else where they stand if that is within 32 blocks of each other.
+   - **Not ready:** a fighter who is in another fight, a realm or has Rune Knights after them is waited for, up to 60 seconds.
 5. **Settle:** parimutuel.
-   - **Payouts:** the house keeps a cut (planned default 5%, configurable 0 to 50%). The rest of the pool is shared among those who backed the winner, in proportion to their stakes.
+   - **Payouts:** the house keeps a cut (5%; `/duelevent cut <percent>`, 0 to 50). The rest of the pool is shared among those who backed the winner, in proportion to their stakes.
+   - **A win never loses money:** the cut is never more than the losing bets.
    - **Rounding:** shares round down, and the few leftover Jewels go to the house, so the server never pays out more than came in.
-   - **Refunds in full, no cut:** a draw, a staff cancel, a fighter logging out before the bell, or nobody having backed the winner.
-6. **Results:** posted in chat, with the biggest winners and the fighters' new duel records.
+   - **Refunds in full, no cut:** a draw, a staff void, a fighter who backs out, logs out or gives up before the bell, or nobody having backed the winner.
+6. **Results:** posted in chat, with the three biggest winners and the fighters' duel records.
+
+### Sign-up sheet
+
+Instead of naming two fighters, staff can let anyone sign up and draw the pairs at random. `SignUpRules` holds the numbers.
+
+1. **Open:** `/duelevent signup` tells everyone how it works before they sign up: random pairs, the even level, the two minutes. It needs the `cup_arena` place.
+2. **Sign up:** players type `event join` in public chat (`event leave` takes the name off). The sheet stays open between and during rounds. A muted player's line doesn't count, and logging out takes the name off.
+3. **Round:** `/duelround 1`, then 2, up to 5, in order. Two ready players are drawn; each fights once per event.
+   - **Even level:** both get Prestige II, level 100 (rank S), automatic stats and four move slots (`EvenLevel`), so health, Mana and speed match too. Armour and item upgrades don't count.
+   - **Setup:** two minutes in which the two may change moves anywhere. Bets are open meanwhile, and no other player can fight them.
+   - **Backing out:** `/duelevent decline`, a log-out or `/duelevent void` calls the round off. The other fighter stays on the sheet, and staff run the same round again.
+4. **Fight:** both are brought to their locker rooms, west and east of the floor, facing it.
+   - **Walls:** iron bars close the doorway behind each fighter. An invisible roof (barrier blocks) covers the arena, with a wall down to the parapet. `ArenaWalls` saves what stood there first and puts it back 4 seconds after the round, or at the next start after a crash.
+   - **Everyone else:** anyone found inside is moved to the stands. Creative staff and spectators may stay.
+5. **End:** after round 5, or when fewer than two names are left, so an odd name sits out. `/duelevent void` with no round on closes the sheet early.
+
+- **Own level:** it is saved with the player before the loan and comes back when the round ends, when they leave, or at their next login. XP earned meanwhile is added then. Moves chosen for the round don't replace the player's own.
+- **Locker rooms on another map:** they are looked for 8 blocks past the arena's radius, to the west and east. Staff can set their own with `/fc quest place duel_room_a` and `duel_room_b`. Without any, both start on the floor.
+
+### Champion of the month
+
+`DuelChampions` counts tournament duels: rounds from a sign-up sheet and Magic Cup fights. Fighters staff name with `/duelevent start` and ordinary `/duel` fights don't count, so nobody can farm wins with a friend.
+
+- **When:** each calendar month, in UTC. If the server is off when the month turns, the Champion is crowned at the next start.
+- **Who:** the most wins. Between equals, fewer losses, then whoever got there first. A month without duels crowns nobody.
+- **Prize:** 500 gems, paid once even if they are offline, and a gold, bold "Champion" before their name in chat, the player list and over their head. They wear it until the next Champion is crowned.
+- **Kept:** `/titles` lists "Duel Champion, December 2026" for good.
+- **Standings:** `/duelevent champion`.
 
 ### Why parimutuel
 
 - **The server can't lose money:** payouts come only from stakes, and nobody needs to set odds by hand.
 - **Fair odds:** they move with the crowd, so a favourite pays little and an upset pays a lot.
-- **The cut** is a Jewel sink that offsets inflation. It could fund the event's prizes instead of being destroyed.
+- **The cut** is a Jewel sink that offsets inflation.
 
 ### Safeguards
 
 - **Escrow:** every stake is in the save from the moment it is taken. A crash refunds the whole book at the next start, as duel stakes already do.
-- **Staff void:** `/duelevent void` (planned) refunds everything when collusion is suspected.
+- **Staff void:** `/duelevent void` refunds everything when collusion is suspected. Once a fight has been settled it can't be undone.
 - **Logging:** every bet is written to Jewel Economy's transaction log through its API.
 - **Who can bet:** creative players can't bet. Guild and party mates of a fighter may, but only on that fighter, which stops a crew piling onto a planned loss. The per-player cap keeps any one account from moving the odds alone.
 - **Alt accounts:** worth an IP check before big events.

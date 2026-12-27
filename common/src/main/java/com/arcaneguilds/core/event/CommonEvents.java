@@ -62,10 +62,11 @@ public final class CommonEvents {
         var guild = GuildData.get(p.server).of(p.getUUID());
         int stars = com.arcaneguilds.law.Law.stars(p);
         int council = com.arcaneguilds.law.CouncilSeats.sign(p);
-        if (guild == null && stars == 0 && council < 0) return original;
+        boolean champion = com.arcaneguilds.land.DuelChampions.is(p);
+        if (guild == null && stars == 0 && council < 0 && !champion) return original;
         var name = com.arcaneguilds.law.Law.dress(
                 original == null ? Component.literal(p.getGameProfile().getName()) : original,
-                com.arcaneguilds.law.Law.master(p), council, stars);
+                com.arcaneguilds.law.Law.master(p), council, stars, champion);
         return guild == null ? name : ModCommands.tag(guild).append(" ").append(name);
     }
 

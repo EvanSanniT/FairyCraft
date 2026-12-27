@@ -59,6 +59,7 @@ public final class CubeGather {
     public static String busy(ServerPlayer p) {
         if (!p.isAlive()) return "is down";
         if (Duels.inDuel(p)) return "is in a duel";
+        if (com.arcaneguilds.land.DuelEvents.settingUp(p)) return "is getting ready for a duel";
         if (PracticeArena.active(p)) return "is in the practice arena";
         if (EdolasSpawn.combatLeft(p) > 0) return "is in a fight";
         return null;

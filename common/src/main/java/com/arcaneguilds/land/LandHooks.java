@@ -3,6 +3,7 @@ package com.arcaneguilds.land;
 import dev.architectury.event.CompoundEventResult;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.BlockEvent;
+import dev.architectury.event.events.common.ChatEvent;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.ExplosionEvent;
@@ -29,7 +30,14 @@ public final class LandHooks {
             GuildClaims.commands(d);
             Parties.commands(d);
             Duels.commands(d);
+            DuelEvents.commands(d);
         });
+
+        ChatEvent.RECEIVED.register((p, line) -> {
+            DuelEvents.heard(p, line.getString());
+            return EventResult.pass();
+        });
+        com.arcaneguilds.magic.LoadoutRules.registerSwapArea(DuelEvents::settingUp);
 
         BlockEvent.BREAK.register((level, pos, state, p, xp) ->
                 Land.blocksBreak(level, pos, p) ? EventResult.interruptFalse() : EventResult.pass());
@@ -51,9 +59,12 @@ public final class LandHooks {
                         && Land.blocksSpawn(entity, level, x, y, z) ? EventResult.interruptFalse() : EventResult.pass());
         ExplosionEvent.DETONATE.register((level, explosion, entities) -> Land.explosion(level, explosion));
 
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.magic.EvenLevel::giveBack);     // a crash mid-round
         PlayerEvent.PLAYER_JOIN.register(Land::login);
+        PlayerEvent.PLAYER_JOIN.register(DuelChampions::greet);
         PlayerEvent.PLAYER_QUIT.register(p -> {
             Duels.quit(p);
+            DuelEvents.quit(p);
             Parties.quit(p);
             GuildClaims.quit(p);
             Land.quit(p);
@@ -62,11 +73,15 @@ public final class LandHooks {
             Land.tick(server);
             Duels.tick(server);
             PartyWarp.tick(server);
+            DuelEvents.tick(server);
+            DuelChampions.tick(server);
         });
         LifecycleEvent.SERVER_STARTED.register(Duels::started);
+        LifecycleEvent.SERVER_STOPPING.register(DuelEvents::stopping);     // before the duel under it ends as a draw
         LifecycleEvent.SERVER_STOPPING.register(Duels::stopping);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             Duels.reset();
+            DuelEvents.reset();
             Parties.reset();
             PartyWarp.reset();
             GuildClaims.reset();

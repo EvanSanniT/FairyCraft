@@ -337,7 +337,7 @@ public final class Wardrobe {
             boolean any = false;
             for (Entry e : ALL) {
                 if (e.defaultUnlocked() || MASTER_ONLY.contains(e.id())) continue;
-                if (!commandOverride && e.minPrestige() > PlayerStore.INSTANCE.magic(player).prestige()) continue;
+                if (!commandOverride && e.minPrestige() > com.arcaneguilds.magic.EvenLevel.prestige(player)) continue;
                 if (grantSingle(player, e.id(), false, true)) any = true;
             }
             if (any) {
@@ -348,8 +348,7 @@ public final class Wardrobe {
         }
         Entry e = get(id);
         if (e == null) return false;
-        MagicData d = PlayerStore.INSTANCE.magic(player);
-        if (!commandOverride && e.minPrestige() > d.prestige()) return false;
+        if (!commandOverride && e.minPrestige() > com.arcaneguilds.magic.EvenLevel.prestige(player)) return false;
         return grantSingle(player, e.id(), true, true);
     }
 

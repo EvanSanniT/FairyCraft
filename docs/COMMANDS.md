@@ -151,6 +151,12 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
+| `/bet` | The duel event's bets, what each side would pay, and your own bet. |
+| `/bet <fighter> <amount>` | Bets on a fighter while betting is open. Bet again to add to it; you can't switch sides or bet against a guild or party mate. |
+| `/duelevent` | The same as `/bet`. |
+| `/duelevent accept` | Fighters: agrees to the duel staff asked you to. |
+| `/duelevent decline` | Fighters: says no, or backs out before the fight begins. |
+| `/duelevent champion` | The duel Champion, and who has won the most tournament duels this month. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
 | `/port join` | Joins your guild's contract crew. |
@@ -289,6 +295,14 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/cup open` | Opens a Cup now, starting in 5 minutes. Set the arena first: `/fc quest place cup_arena 24`. |
 | `/cup start` | Starts the open Cup at once. |
 | `/cup stop` | Calls the Cup off. |
+| `/duelevent start <fighter_a> <fighter_b>` | Asks two players to a duel the crowd can bet on, 100 to 100,000 J each. They fight in the PvP zone both stand in, else in the Cup's arena, else where they stand if that is within 32 blocks of each other. |
+| `/duelevent start <fighter_a> <fighter_b> <min>` | The same with another smallest bet. |
+| `/duelevent start <fighter_a> <fighter_b> <min> <max>` | The same with the smallest and largest total bet for each player. |
+| `/duelevent signup` | Opens a sign-up sheet: players type "event join" in public chat ("event leave" takes a name off). Needs the `cup_arena` place. |
+| `/duelround <round>` | Draws two random names for that round (1 to 5, in order). Both get Prestige II, rank S and even stats, and 2 minutes to set up moves while bets are open; then they fight in the closed arena. |
+| `/duelevent fight` | Closes betting now and starts the fight. It closes by itself after a minute. |
+| `/duelevent void` | Calls it off at any point and returns every bet in full. A fight that has begun ends as a draw. With no duel on, closes the sign-up sheet. |
+| `/duelevent cut <percent>` | What the house keeps of the pot (0 to 50, 5 at first), from the next event on. Never more than the losing bets. |
 | `/saints remove <seat>` | Empties a Saint's seat. |
 | `/fc faces start` | Starts a Face countdown round you (Overworld). |
 | `/fc faces stop` | Stops it, with no pay and no pulse. |
