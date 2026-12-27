@@ -30,7 +30,7 @@ public final class QuestBook {
     static String chapter = "";
     static int listScroll;
 
-    static final int LOCKED = 0xff9c8a6e, OFFERED = 0xffc9922a, DONE = 0xff4e8a3a;
+    static final int LOCKED = 0xff786040, OFFERED = 0xffc9922a, DONE = 0xff4e8a3a;
     /** One map unit in the data is this many pixels before fitting the panel. */
     static final int GRID = 28, GRID_WIDE = 88;
 
@@ -231,7 +231,7 @@ public final class QuestBook {
             String go = "[Take me there]";
             int gy = my1 - 20, gw = font.width(go);
             boolean over = mx >= mx0 && mx < mx0 + gw && my >= gy - 1 && my < gy + 9;
-            g.drawString(font, go, mx0, gy, over ? 0xffffe9b0 : 0xff2f7a3a, false);
+            g.drawString(font, go, mx0, gy, over ? PlayerMenuScreen.ACCENT : 0xff256330, false);
             clicks.add(mx0, gy - 1, gw, 10, () -> {
                 var mc = Minecraft.getInstance();
                 mc.setScreen(null);
@@ -242,7 +242,7 @@ public final class QuestBook {
             String pin = "[Pin on map]";
             int pw = font.width(pin), px = mx1 - pw, py = my1 - 20;
             boolean over = mx >= px && mx < px + pw && my >= py - 1 && my < py + 9;
-            g.drawString(font, pin, px, py, over ? 0xffffe9b0 : 0xffc9922a, false);
+            g.drawString(font, pin, px, py, over ? PlayerMenuScreen.ACCENT : 0xff7a5008, false);
             clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
         }
         String rating = "Your power rating: " + book.getInt("rating"), foot = rating;

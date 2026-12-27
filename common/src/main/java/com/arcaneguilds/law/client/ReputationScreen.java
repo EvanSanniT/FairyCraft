@@ -24,8 +24,8 @@ import java.util.Locale;
  * and the most wanted, as posters. Opened from the Character page, from any quest board and with {@code /reputation}.
  */
 public final class ReputationScreen extends Screen {
-    private static final int INK = 0xff2b1d12, MUTED = 0xff7a6248, PAPER = 0xffefdfba, PAPER2 = 0xffe3cd9c, EDGE = 0xff8a6a3e,
-            FRAME = 0xff3a2418, RED = 0xffa8321e, GREEN = 0xff2f7a3a, GOLD = 0xff9a6a10, BLUE = 0xff2a4f9e;
+    private static final int INK = 0xff2b1d12, MUTED = 0xff5f4a34, PAPER = 0xffefdfba, PAPER2 = 0xffe3cd9c, EDGE = 0xff8a6a3e,
+            FRAME = 0xff3a2418, RED = 0xffa8321e, GREEN = 0xff256330, GOLD = 0xff7a5008, BLUE = 0xff2a4f9e;
 
     private CompoundTag data;
     private final @Nullable Screen back;
@@ -189,7 +189,7 @@ public final class ReputationScreen extends Screen {
             g.drawString(font, value, x1 - 7 - vw, ly, wanted ? RED : GOLD, false);
             String s = stars > 0 ? "★".repeat(stars) : "";
             line(g, i + ". " + (t.getBoolean("dark") ? "☠ " : "") + t.getString("name"), x0 + 7, ly, room - vw - 6 - font.width(s), INK);
-            if (stars > 0) g.drawString(font, s, x1 - 11 - vw - font.width(s), ly, 0xffd08a10, false);
+            if (stars > 0) g.drawString(font, s, x1 - 11 - vw - font.width(s), ly, 0xff8a4a08, false);
             ly += 10;
         }
     }

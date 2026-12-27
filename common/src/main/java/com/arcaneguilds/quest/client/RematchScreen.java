@@ -126,7 +126,7 @@ public class RematchScreen extends Screen {
                 if (!first.isBlank()) {
                     int line = 0;
                     for (var part : font.split(net.minecraft.network.chat.Component.literal(first), cardW - 12))
-                        if (line < 3) g.drawString(font, part, cx + 8, cy + 54 + 9 * line++, 0xff8b5a00, false);
+                        if (line < 3) g.drawString(font, part, cx + 8, cy + 54 + 9 * line++, 0xff7a5008, false);
                 }
             }
         }

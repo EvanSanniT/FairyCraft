@@ -294,6 +294,7 @@ public final class QuestWorld {
         });
         LifecycleEvent.SERVER_STOPPED.register(s -> {
             reset();
+            HubSigns.reset();
             hub = false;
         });
         Land.PROTECTED_CHUNKS.add((level, c) -> level.dimension() == Level.OVERWORLD && Data.get(level.getServer()).stands.values().stream()
@@ -310,6 +311,7 @@ public final class QuestWorld {
     }
 
     private static void tick(MinecraftServer server) {
+        if (hub) HubSigns.tick(server);
         if (server.getTickCount() == 100 && QUEUE.isEmpty() && Data.get(server).running) {
             LOG.info("Going on with the quest world setup");
             start(server, null);
