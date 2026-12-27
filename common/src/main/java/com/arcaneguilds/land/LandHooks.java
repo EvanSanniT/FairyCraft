@@ -25,7 +25,6 @@ public final class LandHooks {
                 Duels.intercept(entity, source) ? EventResult.interruptFalse() : EventResult.pass());
 
         CommandRegistrationEvent.EVENT.register((d, context, selection) -> {
-            com.arcaneguilds.magic.cosmetic.ExceedLooks.register(d);
             Land.commands(d);
             GuildClaims.commands(d);
             Parties.commands(d);
@@ -62,12 +61,14 @@ public final class LandHooks {
         TickEvent.SERVER_POST.register(server -> {
             Land.tick(server);
             Duels.tick(server);
+            PartyWarp.tick(server);
         });
         LifecycleEvent.SERVER_STARTED.register(Duels::started);
         LifecycleEvent.SERVER_STOPPING.register(Duels::stopping);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             Duels.reset();
             Parties.reset();
+            PartyWarp.reset();
             GuildClaims.reset();
             Land.reset();
         });

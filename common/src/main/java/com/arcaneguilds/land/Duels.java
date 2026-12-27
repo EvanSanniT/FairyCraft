@@ -453,7 +453,6 @@ public final class Duels {
 
     public static void commands(CommandDispatcher<CommandSourceStack> d) {
         d.register(tree("duel"));
-        d.register(tree("dual"));      // the common misspelling works too
     }
 
     static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> tree(String root) {

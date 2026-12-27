@@ -86,10 +86,10 @@ public class CubeRaidTests {
         run(a, "tartaros enter");
         h.assertFalse(Tartaros.contains(a), "the caller waits for the party");
         h.assertTrue(CubeGather.waiting(a) && CubeGather.waiting(b) && !CubeGather.waiting(weak), "everyone who may go is asked");
-        run(b, "tartaros run ready");
+        run(b, "tartaros enter");
         h.runAfterDelay(30, () -> {
             h.assertFalse(Tartaros.contains(a) || Tartaros.contains(b), "someone isn't ready yet");
-            run(a, "tartaros run go");
+            run(a, "tartaros enter");
         });
         TestWait.until(h, 150, 100, () -> Tartaros.contains(b), () -> {
             h.assertTrue(Tartaros.contains(a) && Tartaros.contains(b), "both are taken in at once");
@@ -104,7 +104,7 @@ public class CubeRaidTests {
     }
 
     @GameTest(template = "empty", batch = "cube_raid_2", timeoutTicks = 700)
-    public static void everyoneGetsTheSameDropsAndTheFallenComeBack(GameTestHelper h) {
+    public static void everyoneGetsTheSameDropsAndTheFallenMayComeBack(GameTestHelper h) {
         clear(h);
         var a = raider(h, .5);
         var b = raider(h, 2.5);
@@ -133,14 +133,13 @@ public class CubeRaidTests {
             var back = b.server.getPlayerList().respawn(b, false, Entity.RemovalReason.KILLED);
             back.connection.player = back;               // the packet handler does this after a real respawn
             h.assertFalse(Tartaros.contains(back), "they wake at home");
-            TestWait.until(h, 60, 100, () -> Tartaros.contains(back), () -> {
-                h.assertTrue(Tartaros.instanceOf(back) == k, "the Cube pulls them back to the party");
+            TestWait.until(h, 60, 100, () -> GateSpoils.owed(back) == 0, () -> {
+                h.assertFalse(Tartaros.contains(back), "dying is a way out: nothing pulls them back");
+                run(back, "tartaros enter");
+                h.assertTrue(Tartaros.contains(back) && Tartaros.instanceOf(back) == k, "/tartaros enter takes them back to the party");
                 h.assertTrue(GateSpoils.owed(back) == 0, "and their share is paid");
                 for (var e : got.entrySet())
                     h.assertTrue(items(back).getOrDefault(e.getKey(), 0) >= e.getValue(), "the same share: " + items(back) + " / " + got);
-                run(back, "tartaros leave");
-                h.assertTrue(back.level().dimension() != Tartaros.LEVEL, "they can still go home");
-                h.assertTrue(back.position().distanceTo(b.position()) > 1, "home is where they came from");
                 for (var p : List.of(a, c)) p.getAbilities().invulnerable = false;
                 clear(h);
                 h.succeed();

@@ -63,19 +63,19 @@ public class GuildMarkTests {
             guild.mark = ART;
             var dispatcher = leader.server.getCommands().getDispatcher();
             var op = leader.server.createCommandSourceStack().withPermission(4).withSuppressedOutput();
-            dispatcher.execute("guild admin mark " + guild.name + " clear", op);
+            dispatcher.execute("staff names mark " + guild.name + " clear", op);
             h.assertTrue(guild.mark.isEmpty() && !guild.markBlocked, "clear removes it and lets the leader draw again");
             guild.mark = ART;
-            dispatcher.execute("guild admin mark " + guild.name + " block", op);
+            dispatcher.execute("staff names mark " + guild.name + " block", op);
             h.assertTrue(guild.mark.isEmpty() && guild.markBlocked, "block removes it");
             h.assertFalse(GuildMark.save(leader, ART), "A blocked guild can't save a drawing");
             var loaded = GuildData.load(data.save(new CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
             h.assertTrue(loaded.byName(guild.name).markBlocked, "The block is saved");
-            dispatcher.execute("guild admin mark " + guild.name + " allow", op);
+            dispatcher.execute("staff names mark " + guild.name + " allow", op);
             h.assertTrue(GuildMark.save(leader, ART), "After allow the leader draws again");
             boolean refused = false;
             try {
-                dispatcher.execute("guild admin mark " + guild.name + " clear", op.withPermission(0));
+                dispatcher.execute("staff names mark " + guild.name + " clear", op.withPermission(0));
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
                 refused = true;
             }

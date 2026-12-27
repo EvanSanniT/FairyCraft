@@ -52,7 +52,7 @@ class WarpRulesTest {
 
     @Test
     void listsEveryWarp() {
-        assertEquals(java.util.List.of("edolas", "earthland", "bank", "training", "quests"), WarpRules.names());
+        assertEquals(java.util.List.of("edolas", "bank", "training", "quests"), WarpRules.names());
     }
 
     @Test

@@ -56,7 +56,7 @@ public final class CubeGather {
     }
 
     /** Why a player can't be taken in this moment (they may be able to soon), or null. */
-    static String busy(ServerPlayer p) {
+    public static String busy(ServerPlayer p) {
         if (!p.isAlive()) return "is down";
         if (Duels.inDuel(p)) return "is in a duel";
         if (PracticeArena.active(p)) return "is in the practice arena";
@@ -64,7 +64,7 @@ public final class CubeGather {
         return null;
     }
 
-    /** {@code /tartaros enter} and {@code /tartaros run}: join the party's run, gather the party, or go in alone. */
+    /** {@code /tartaros enter}: join the party's run, gather the party, or go in alone. */
     static int begin(ServerPlayer p) {
         String no = Tartaros.refusal(p);
         if (no == null && busy(p) != null) no = "You can't go into Tartaros now: you are "
@@ -73,13 +73,10 @@ public final class CubeGather {
             p.sendSystemMessage(Component.literal(no));
             return 0;
         }
-        Parties.Party party = Parties.of(p);
-        if (party != null && CubeRuns.runOf(p.getUUID()) == null)
-            for (UUID m : party.members()) {                     // a mate is already climbing: go to them
-                CubeRuns.Run r = CubeRuns.runOf(m);
-                if (r != null && !m.equals(p.getUUID())) return CubeRuns.join(p, r) ? 1 : 0;
-            }
-        if (callOf(p.getUUID()) != null) return ready(p);
+        CubeRuns.Run mates = matesRun(p);                        // a mate is already climbing: go to them
+        if (mates != null) return CubeRuns.join(p, mates) ? 1 : 0;
+        Call waiting = callOf(p.getUUID());
+        if (waiting != null) return ready(p, waiting);
         Call call = new Call(p.getUUID(), p.server.overworld().getGameTime() + WAIT_TICKS);
         StringBuilder out = new StringBuilder();
         for (ServerPlayer m : Parties.mates(p)) {
@@ -96,48 +93,28 @@ public final class CubeGather {
             ServerPlayer m = p.server.getPlayerList().getPlayer(id);
             if (m == null) continue;
             m.sendSystemMessage(line(name + " is taking the party into Tartaros. ")
-                    .append(Welcome.button(Component.literal("I'm ready"), "/tartaros run ready")));
+                    .append(Welcome.button(Component.literal("I'm ready"), "/tartaros enter")));
             m.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1f, .8f);
         }
         p.sendSystemMessage(line("Asked " + call.asked.size() + (call.asked.size() == 1 ? " party mate" : " party mates")
                 + ". You all go in together when everyone is ready. ")
-                .append(Welcome.button(Component.literal("Go now"), "/tartaros run go")).append(" ")
-                .append(Welcome.button(Component.literal("Call it off"), "/tartaros run cancel")));
+                .append(Welcome.button(Component.literal("Go now"), "/tartaros enter")));
         return 1;
     }
 
-    /** {@code /tartaros run ready}. */
-    static int ready(ServerPlayer p) {
-        Call c = callOf(p.getUUID());
-        if (c == null) {
-            p.sendSystemMessage(Component.literal("Your party isn't gathering for Tartaros. /tartaros enter calls them."));
-            return 0;
-        }
-        String no = Tartaros.refusal(p);
-        if (no != null) {
-            p.sendSystemMessage(Component.literal(no));
-            return 0;
+    /** A mate says they are ready; from whoever called the party, it means go now with those who are. */
+    private static int ready(ServerPlayer p, Call c) {
+        if (c.leader.equals(p.getUUID())) {
+            if (c.leaves < 0) count(p.server, c);
+            return 1;
         }
         if (c.ready.add(p.getUUID()))
             tell(p.server, c, p.getGameProfile().getName() + " is ready (" + c.ready.size() + " of " + (c.asked.size() + 1) + ").");
         return 1;
     }
 
-    /** {@code /tartaros run go}: whoever called the party leaves with those who are ready. */
-    static int go(ServerPlayer p) {
-        Call c = CALLS.get(p.getUUID());
-        if (c == null) {
-            p.sendSystemMessage(Component.literal("Only whoever called the party can say go. /tartaros enter calls yours."));
-            return 0;
-        }
-        if (c.leaves < 0) count(p.server, c);
-        return 1;
-    }
-
-    /** {@code /tartaros run cancel}: the caller calls it off; anyone else stays behind. */
-    static int cancel(ServerPlayer p) {
-        Call c = callOf(p.getUUID());
-        if (c == null) return 0;
+    /** Sneaking in the countdown: the caller calls it off; anyone else stays behind. */
+    private static void stay(ServerPlayer p, Call c) {
         if (c.leader.equals(p.getUUID())) {
             tell(p.server, c, "The trip to Tartaros is called off.");
             CALLS.remove(c.leader);
@@ -146,12 +123,22 @@ public final class CubeGather {
             c.asked.remove(p.getUUID());
             c.ready.remove(p.getUUID());
         }
-        return 1;
+    }
+
+    /** The run a party mate is on, or null. */
+    static CubeRuns.Run matesRun(ServerPlayer p) {
+        Parties.Party party = Parties.of(p);
+        if (party == null || CubeRuns.runOf(p.getUUID()) != null) return null;
+        for (UUID m : party.members()) {
+            CubeRuns.Run r = CubeRuns.runOf(m);
+            if (r != null) return r;
+        }
+        return null;
     }
 
     private static void count(MinecraftServer server, Call c) {
         c.leaves = server.overworld().getGameTime() + COUNT_TICKS;
-        tell(server, c, "The Cube opens in " + COUNT_TICKS / 20 + " seconds.");
+        tell(server, c, "The Cube opens in " + COUNT_TICKS / 20 + " seconds. Sneak to stay behind.");
     }
 
     /** Twice a second, from {@link Tartaros#tick}. */
@@ -165,8 +152,14 @@ public final class CubeGather {
                 tell(server, c, "The trip to Tartaros is called off: whoever called it left.");
                 continue;
             }
-            c.asked.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
-            c.ready.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+            Parties.Party party = Parties.of(leader);
+            if (party == null) {
+                tell(server, c, "The trip to Tartaros is called off.");
+                CALLS.remove(c.leader);
+                continue;
+            }
+            c.asked.removeIf(id -> server.getPlayerList().getPlayer(id) == null || Parties.of(id) != party);
+            c.ready.removeIf(id -> server.getPlayerList().getPlayer(id) == null || Parties.of(id) != party);
             if (c.leaves < 0) {
                 if (c.ready.size() > c.asked.size() || now >= c.until) count(server, c);
                 continue;
@@ -174,7 +167,8 @@ public final class CubeGather {
             long left = c.leaves - now;
             if (left > 0) {
                 for (ServerPlayer p : those(server, c.ready))
-                    p.displayClientMessage(Component.literal("Into Tartaros in " + (left + 19) / 20 + "...").withStyle(s -> s.withColor(EMBER)), true);
+                    if (p.isShiftKeyDown()) stay(p, c);
+                    else p.displayClientMessage(Component.literal("Into Tartaros in " + (left + 19) / 20 + "... Sneak to stay.").withStyle(s -> s.withColor(EMBER)), true);
                 continue;
             }
             CALLS.remove(c.leader);

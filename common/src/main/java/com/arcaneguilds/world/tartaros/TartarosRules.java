@@ -10,15 +10,12 @@ public final class TartarosRules {
 
     /** The prestige a mage needs to go in (Brad, Dec 26: anyone past Prestige IV, no staff needed). At any level. */
     public static final int MIN_PRESTIGE = 4;
-    /** Below this height a falling player is caught by the Cube's chains. */
-    public static final int RESCUE_Y = 40;
-    /** What being caught costs, in health points (half hearts). */
-    public static final float RESCUE_COST = 6f;
+    /** Below this height somebody who jumped or fell is out of Tartaros and goes home. */
+    public static final int VOID_Y = 40;
 
     public static final String CLOSED = "The Cube is sealed. Staff have closed Tartaros for now.",
             NO_MAGIC = "Only mages can find the Cube. Choose your magic first.",
-            ALREADY_THERE = "You are already inside the Cube.",
-            NOT_THERE = "You are not in Tartaros.";
+            ALREADY_THERE = "You are already inside the Cube.";
 
     public static String tooWeak(int prestige) {
         return "The Cube would swallow you whole. It opens to mages of Prestige IV (you have "
@@ -52,11 +49,6 @@ public final class TartarosRules {
     /** The subtitle shown on reaching a floor, e.g. "Floor 3 of 6". The Crown is the roof. */
     public static String floorLine(int floor) {
         return floor == FLOOR_NAMES.size() - 1 ? "The roof of the Cube" : "Floor " + (floor + 1) + " of " + (FLOOR_NAMES.size() - 1);
-    }
-
-    /** How much a rescue hurts: never enough to kill, always leaves at least one heart. */
-    public static float rescueDamage(float health) {
-        return Math.max(0f, Math.min(RESCUE_COST, health - 2f));
     }
 
     // ---- Barrier Particle clouds (T1.3) ----

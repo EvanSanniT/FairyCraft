@@ -39,11 +39,11 @@ public class PetTests {
         h.assertTrue(out(p).equals("fox"), "a given pet comes when called");
         Pets.act(p, "name|§cBolt");
         h.assertTrue(Pets.shown(p).getString("name").equals("cBolt"), "no colour codes in names");
-        console(p, "pet names " + name + " block");
+        console(p, "staff names pet " + name + " block");
         h.assertTrue(Pets.shown(p).getString("name").isEmpty() && !Pets.name(p, "Again"), "staff can take names away");
-        console(p, "pet names " + name + " clear");
+        console(p, "staff names pet " + name + " clear");
         h.assertFalse(Pets.name(p, "Again"), "clearing doesn't lift the block");
-        console(p, "pet names " + name + " allow");
+        console(p, "staff names pet " + name + " allow");
         h.assertTrue(Pets.name(p, "Again"), "and allow does");
         for (String bad : new String[]{"", "|", "out", "out|", "out|x", "name", "trick|", "trick|x", "trick|-1", "|||"}) Pets.act(p, bad);
         Pets.act(p, "name|Again");

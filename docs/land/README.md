@@ -78,12 +78,13 @@ Not covered yet:
 
 - **No friendly fire:** party mates can't hurt each other outside a duel, and magic treats them as allies.
 - **Tartaros:** `/tartaros enter` asks the whole party, wherever they are, and takes everyone who is ready in together. The party shares every drop evenly.
+- **Bring everyone:** in Edolas or Tartaros, the leader's `/party warp` brings the party there after a 5-second countdown. Sneak to stay. The usual rules on who may go in still count.
 - **Leadership:** if the leader logs out, another online member takes over.
 - **Lifetime:** parties last until the server restarts.
 
 ## Duels
 
-`/duel <player> [wager]` (or `/dual`) challenges someone within 32 blocks in the same world. They have 60 seconds to accept.
+`/duel <player> [wager]` challenges someone within 32 blocks in the same world. They have 60 seconds to accept.
 
 - **Start:** both are healed to full. A 5-second countdown follows, during which nobody can hurt the other.
 - **Fair duels:** `/duel fair <player> [wager]` brings both to the lower level and prestige of the two, with no armour. Damage, health and Mana are evened out; schools, spells, mastery and skill still count.

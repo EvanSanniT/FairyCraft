@@ -42,10 +42,13 @@ public class TartarosTests {
                 "damage is real in Tartaros (no peace rule like the Spirit World's)");
 
         h.runAfterDelay(5, () -> {
-            run(p, "tartaros leave");
-            h.assertFalse(Tartaros.contains(p), "/tartaros leave must take the player back");
-            h.assertTrue(p.position().distanceTo(from) < 1, "back where the player came from");
-            h.succeed();
+            p.teleportTo(p.serverLevel(), 60.5, 20, 60.5, 0, 0);
+            h.runAfterDelay(15, () -> {
+                h.assertFalse(Tartaros.contains(p), "jumping into the void takes the player home");
+                h.assertTrue(p.position().distanceTo(from) < 1.5, "back where the player came from, not " + p.position());
+                h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth(), "unhurt");
+                h.succeed();
+            });
         });
     }
 
@@ -107,20 +110,6 @@ public class TartarosTests {
         h.assertFalse(level.getBlockState(tower.below()).isAir(), "the tower's ground landing");
         Tartaros.leave(p);
         h.succeed();
-    }
-
-    @GameTest(template = "empty", batch = "tartaros", timeoutTicks = 200)
-    public static void fallingPlayersAreDraggedBack(GameTestHelper h) {
-        var p = veteran(h);
-        Tartaros.enter(p);
-        p.teleportTo(p.serverLevel(), 60.5, 20, 60.5, 0, 0);
-        h.runAfterDelay(15, () -> {
-            h.assertTrue(Tartaros.contains(p), "still in Tartaros");
-            h.assertTrue(p.position().distanceTo(Tartaros.ARRIVAL.getCenter()) < 2, "dragged back to the ledge, at " + p.position());
-            h.assertTrue(p.getHealth() > 0 && p.getHealth() < p.getMaxHealth(), "hurt but alive: " + p.getHealth());
-            Tartaros.leave(p);
-            h.succeed();
-        });
     }
 
     /** Puts a player in the middle of cloud {@code index}, wherever it has drifted to. */

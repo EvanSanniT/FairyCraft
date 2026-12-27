@@ -38,11 +38,15 @@ public final class PetCommands {
                 .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString())
                         .executes(c -> Pets.name(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name")) ? 1 : 0)))
                 .then(Commands.literal("give").requires(staff).then(Moderation.playerArg().then(pet(true).executes(c -> staff(c, true)))))
-                .then(Commands.literal("take").requires(staff).then(Moderation.playerArg().then(pet(true).executes(c -> staff(c, false)))))
-                .then(Commands.literal("names").requires(staff).then(Moderation.playerArg()
-                        .then(Commands.literal("clear").executes(c -> names(c, false, "names_cleared")))
-                        .then(Commands.literal("block").executes(c -> names(c, true, "names_blocked")))
-                        .then(Commands.literal("allow").executes(c -> names(c, false, "names_allowed"))))));
+                .then(Commands.literal("take").requires(staff).then(Moderation.playerArg().then(pet(true).executes(c -> staff(c, false))))));
+    }
+
+    /** {@code /staff names pet}. */
+    public static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> staffNames() {
+        return Commands.literal("pet").then(Moderation.playerArg()
+                .then(Commands.literal("clear").executes(c -> names(c, false, "names_cleared")))
+                .then(Commands.literal("block").executes(c -> names(c, true, "names_blocked")))
+                .then(Commands.literal("allow").executes(c -> names(c, false, "names_allowed"))));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> pet(boolean all) {

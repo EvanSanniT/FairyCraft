@@ -434,14 +434,8 @@ public final class Wanted {
 
     // ---- commands ----
 
-    public static void playerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("wanted").executes(c -> {
-            show(c.getSource(), c.getSource().getPlayerOrException());
-            return 1;
-        }));
-    }
-
-    static void show(CommandSourceStack to, ServerPlayer p) {
+    /** {@code /reputation wanted}. */
+    public static void show(CommandSourceStack to, ServerPlayer p) {
         int stars = stars(p);
         long left = (long) (WantedRules.timerLeft(lastSeen(p), now(p.server)) * WantedRules.DECAY_TICKS);
         to.sendSuccess(() -> stars == 0 ? Component.literal(p.getGameProfile().getName() + " isn't Wanted.").withStyle(ChatFormatting.GREEN)

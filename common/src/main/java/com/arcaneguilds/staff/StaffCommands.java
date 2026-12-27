@@ -76,6 +76,10 @@ public final class StaffCommands {
                     StaffPanel.open(c.getSource().getPlayerOrException());
                     return 1;
                 })
+                .then(Commands.literal("names")
+                        .then(com.arcaneguilds.pet.PetCommands.staffNames())
+                        .then(com.arcaneguilds.magic.cosmetic.ExceedLooks.staffNames())
+                        .then(com.arcaneguilds.land.GuildClaims.staffNames()))
                 .then(number("level", "level", 1, 100, (c, p) -> {
                     needMagic(p);
                     Progression.setLevel(p, IntegerArgumentType.getInteger(c, "level"));

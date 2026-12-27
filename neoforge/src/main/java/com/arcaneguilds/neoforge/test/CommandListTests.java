@@ -17,12 +17,12 @@ import java.util.List;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class CommandListTests {
-    static final List<String> ROOTS = List.of("edolas", "warp", "spawn", "journey", "parkour", "rep", "wanted", "counterpart");
+    static final List<String> ROOTS = List.of("edolas", "warp", "spawn", "journey", "parkour", "counterpart");
 
     /** Every root the mod registers on the server (the client-only settings under /fc are listed by hand). */
     static final List<String> MOD_ROOTS = List.of("guild", "ledger", "fc", "port", "spiritworld", "tartaros",
-            "edolas", "warp", "spawn", "journey", "parkour", "rep", "wanted", "counterpart", "firsts", "bounty", "guide",
-            "zone", "party", "duel", "dual", "skybank", "quests", "trial", "top", "stats", "titles", "season", "cup",
+            "edolas", "warp", "spawn", "journey", "parkour", "counterpart", "firsts", "bounty", "guide",
+            "zone", "party", "duel", "skybank", "quests", "trial", "top", "stats", "titles", "season", "cup",
             "request", "saints", "ah", "crate", "vote", "pet", "shop", "gems", "home", "sethome", "delhome", "guildhall", "staff", "report");
 
     /** The whole mod's list, docs/COMMANDS.md, names every server command path too. */
@@ -49,6 +49,30 @@ public class CommandListTests {
         String text = Files.readString(doc);
         List<String> missing = paths.stream().filter(p -> !text.contains("`" + p + "`")).toList();
         h.assertTrue(missing.isEmpty(), missing.size() + " command paths missing from docs/COMMANDS.md, e.g. " + missing.stream().limit(5).toList());
+        h.succeed();
+    }
+
+    /** Commands taken away on Dec 26 2026 stay gone, and nothing in the game still tells players to type them. */
+    @GameTest(template = "empty", batch = "commands", timeoutTicks = 100)
+    public static void oldCommandsAreGoneAndNotRecommended(GameTestHelper h) throws Exception {
+        var root = h.getLevel().getServer().getCommands().getDispatcher().getRoot();
+        for (String gone : List.of("dual", "create", "invite", "join", "leave", "rep", "wanted", "exceed"))
+            h.assertTrue(root.getChild(gone) == null, "/" + gone + " is gone");
+        var old = java.util.regex.Pattern.compile("(?<![\\w/>])/(dual|create|invite|join|leave|rep|wanted|party list|warp earthland|parkour quit"
+                + "|edolas parkour top|edolas city where|pet names|exceed name|guild admin mark|tartaros (run(?! end)|leave|seals(?! <)))(?![\\w-])");
+        Path repo = null;
+        for (Path dir = Path.of("").toAbsolutePath(); dir != null && repo == null; dir = dir.getParent())
+            if (Files.exists(dir.resolve("docs/COMMANDS.md"))) repo = dir;
+        h.assertTrue(repo != null, "the repository is found");
+        List<String> found = new ArrayList<>();
+        for (String part : List.of("common/src/main", "fabric/src/main", "docs/COMMANDS.md", "docs/PLAYER-GUIDE.md", "docs/edolas/COMMANDS.md", "server/README.md"))
+            try (var files = Files.walk(repo.resolve(part))) {
+                for (Path f : files.filter(Files::isRegularFile).filter(f -> f.toString().matches(".*\\.(java|json|md)")).toList()) {
+                    var m = old.matcher(Files.readString(f));
+                    while (m.find()) found.add(f.getFileName() + ": " + m.group());
+                }
+            }
+        h.assertTrue(found.isEmpty(), "old commands still written: " + found);
         h.succeed();
     }
 

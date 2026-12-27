@@ -41,10 +41,10 @@ Asked for by Evan on Dec 25 2026. The numbers are Claude's and all sit in `LawRu
 
 ## The Magic Council
 There is one, and players rise in it (Evan). Its page of missions is [below](#council-missions).
-- `/join`, or talk to the clerk in its hall: no guild (see [one side only](#one-side-only)), level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
+- `/council join`, or talk to the clerk in its hall: no guild (see [one side only](#one-side-only)), level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
 - Trust from missions (3 to 6, 10 for an S-rank one, 2 more without a mistake) and arrests (4 to 12) makes a Recruit into a Rune Knight (15), a Captain (60) and a Council Member (160). The rank shows over the head, in chat and in the player list.
 - Officers earn trust for whoever they bring in, on top of the bounty, and hear when somebody gets their first star.
-- **The hall** stands a street southeast of the plaza where everybody starts, on the old walled PvP yard (Evan: very close to spawn, and not in front of Fairy Tail). It is the only landmark in the city, 51 x 54 blocks and 73 high. Below is the great hall with the clerk's desk, the archive in the east wing, and the Rune Knights' quarters and cells in the west wing. Stairs in both wings lead to the terrace on the roof and into the rotunda: the assembly, rings of seats under a copper dome with nine seats for the Council. Its furniture is from Fiore Living, or plain blocks without that mod. Two bell towers and two round towers stand at the corners. Lights nobody sees keep it bright, so no monster appears in it. `/fc quest setup` builds it in place of the yard and changes the welcome board on the plaza; `/fc quest setup undo council_hall` brings the yard back. On other maps only the clerk is missing: `/join` works everywhere.
+- **The hall** stands a street southeast of the plaza where everybody starts, on the old walled PvP yard (Evan: very close to spawn, and not in front of Fairy Tail). It is the only landmark in the city, 51 x 54 blocks and 73 high. Below is the great hall with the clerk's desk, the archive in the east wing, and the Rune Knights' quarters and cells in the west wing. Stairs in both wings lead to the terrace on the roof and into the rotunda: the assembly, rings of seats under a copper dome with nine seats for the Council. Its furniture is from Fiore Living, or plain blocks without that mod. Two bell towers and two round towers stand at the corners. Lights nobody sees keep it bright, so no monster appears in it. `/fc quest setup` builds it in place of the yard and changes the welcome board on the plaza; `/fc quest setup undo council_hall` brings the yard back. On other maps only the clerk is missing: `/council join` works everywhere.
 
 ### The nine seats
 The nine Council Members with the most Trust sit at the head of the Council (Evan, Dec 26 2026; `CouncilSeats`): the first is the **Chairman**, the other eight are **Councillors**, and those words stand before their names. Over each chair in the rotunda stands a hologram of its owner in their own skin (`SeatHologram`), and an empty shape over a free one. A right-click tells how much Trust the seat takes. Whoever earns more takes it, and chat tells everybody.
@@ -52,7 +52,7 @@ The nine Council Members with the most Trust sit at the head of the Council (Eva
 ![The seats of the Council](media/reputation/seats.jpg)
 
 ## One side only
-A player is in a guild, in a dark guild or in the Magic Council (Evan). `/create`, `/create dark`, `/invite`, `/join <guild>`, `/join` (the Council) and `/leave`; whoever wants to change sides leaves first.
+A player is in a guild, in a dark guild or in the Magic Council (Evan). `/guild create`, `/guild dark`, `/guild invite`, `/guild join`, `/guild leave`, `/council join` and `/council leave`; whoever wants to change sides leaves first.
 
 ## Guild wars
 Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept` within 10 minutes. One war at a time. Until one side claims defeat (`/war surrender`) or both type `/war peace`:
@@ -87,7 +87,7 @@ A mistake never fails the mission, it only costs the extra trust. Captains and C
 ![The hall of the Magic Council, its missions, and officers at work](media/reputation/council.jpg)
 
 ## Dark guilds
-A Guild Master can take the guild over to the dark side with `/guild dark` (it asks first), or found one with `/create dark`. Numbers are in `DarkRules`.
+A Guild Master can take the guild over to the dark side with `/guild dark` (it asks first). Numbers are in `DarkRules`.
 - **It has to be earned** (Evan, Dec 26 2026): the Guild Master is C-Class (level 50) or has a Prestige, has finished 25 quests, and pays 200,000 J of tribute. Both commands list what is still missing. Staff can skip it with `/guild admin dark`.
 - **What it is good for:** a job nobody saw pays 25% more, on top of the usual pay.
 - The guild shows as `[☠ Name]` and goes by its **infamy** instead of its reputation, which waits until it comes back. The six ranks and what they give are the same, with other names: Dark, Wicked, Feared, Dreaded, Infamous, Terror of Fiore. Good deeds don't count for a dark guild, crimes do.

@@ -69,7 +69,7 @@ public final class CubeClimb {
         for (int k = 1; k <= CubeRunRules.MAX_RUNS; k++) {
             CubeRuns.Run r = CubeRuns.run(k);
             if (r == null) continue;
-            pullBack(server, level, r, now);
+            wiped(level, r, now);
             step(server, level, r, now);
             countDown(server, level, r, now);
         }
@@ -110,52 +110,19 @@ public final class CubeClimb {
 
     // ---- the fallen ----
 
-    /** Whether a run still waits for a member who died and is on the server. */
-    static boolean waitsForFallen(MinecraftServer server, CubeRuns.Run r) {
-        for (UUID id : r.fallen.keySet()) if (server.getPlayerList().getPlayer(id) != null) return true;
-        return false;
-    }
-
-    /** Pulls members who died back to their party's fight once their time is up. With everyone down, the fight starts over. */
-    private static void pullBack(MinecraftServer server, ServerLevel level, CubeRuns.Run r, long now) {
-        if (r.fallen.isEmpty()) return;
+    /** With the whole party down or gone, the fight starts over for whoever comes back. */
+    private static void wiped(ServerLevel level, CubeRuns.Run r, long now) {
         State s = r.climb;
-        r.fallen.values().removeIf(t -> now > t[1]);
-        if (s.phase == Phase.DONE) {
-            r.fallen.clear();
-            return;
-        }
-        boolean wiped = party(level, r).isEmpty();
-        if (wiped && s.phase == Phase.FIGHTING) {
-            GateDemon d = GateBosses.active(r.instance, ClimbRules.stage(s.stage).kind());
-            if (d != null) d.discard();
-            s.wait(Phase.RISING, now, ClimbRules.RISE_TICKS);
-        }
-        for (UUID id : List.copyOf(r.fallen.keySet())) {
-            long[] t = r.fallen.get(id);
-            if (wiped) t[0] = Math.min(t[0], now + ClimbRules.WIPED_TICKS);
-            ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p == null || !p.isAlive()) continue;
-            if (Tartaros.contains(p) && Tartaros.instanceOf(p) == r.instance) {
-                r.fallen.remove(id);
-                continue;
-            }
-            if (now < t[0]) {
-                p.displayClientMessage(Component.literal("Back to your party in " + ClimbRules.seconds(t[0] - now) + "...")
-                        .withStyle(st -> st.withColor(EMBER)), true);
-                continue;
-            }
-            if (com.arcaneguilds.land.Duels.inDuel(p) || com.arcaneguilds.magic.PracticeArena.active(p)) continue;
-            r.fallen.remove(id);
-            if (!Tartaros.enter(p, r.instance, false)) continue;
-            p.setHealth(p.getMaxHealth());
-            rejoined(p, r);
-        }
+        if (s.phase != Phase.FIGHTING || r.fallen.isEmpty() || !party(level, r).isEmpty()) return;
+        GateDemon d = GateBosses.active(r.instance, ClimbRules.stage(s.stage).kind());
+        if (d != null) d.discard();
+        s.wait(Phase.RISING, now, ClimbRules.RISE_TICKS);
+        r.left.addAll(r.fallen);                     // nobody shares in a new fight from home
+        r.fallen.clear();
     }
 
-    /** Between fights the party gets its breath back: health, Ethernano, and its fallen. */
-    private static void rest(ServerLevel level, CubeRuns.Run r, long now) {
-        for (long[] t : r.fallen.values()) t[0] = Math.min(t[0], now + 20);
+    /** Between fights the party gets its breath back: health and Ethernano. */
+    private static void rest(ServerLevel level, CubeRuns.Run r) {
         for (ServerPlayer p : party(level, r)) {
             p.setHealth(p.getMaxHealth());
             p.clearFire();
@@ -175,7 +142,10 @@ public final class CubeClimb {
 
     static void step(MinecraftServer server, ServerLevel level, CubeRuns.Run r, long now) {
         State s = r.climb;
-        if (s.phase == Phase.DONE) return;
+        if (s.phase == Phase.DONE) {                  // the Crown is walled: nobody has to walk down to find the void
+            if (now >= s.due) CubeRuns.end(server, r.instance);
+            return;
+        }
         List<ServerPlayer> party = party(level, r);
         if (party.isEmpty()) {
             if (s.phase == Phase.RISING) s.wait(Phase.RISING, now, ClimbRules.RISE_TICKS);     // nothing rises to an empty floor
@@ -239,13 +209,16 @@ public final class CubeClimb {
         State s = r.climb;
         ClimbRules.Stage stage = ClimbRules.stage(s.stage);
         long now = level.getGameTime();
-        rest(level, r, now);
+        rest(level, r);
+        r.left.addAll(r.fallen);                     // paid for this fight; the next one pays those who come back
+        r.fallen.clear();
         boolean cleared = ClimbRules.floorClearedAfter(s.stage), lifts = ClimbRules.liftsAfter(s.stage);
         int left = ClimbRules.leftOnFloor(s.stage);
         s.stage++;
         if (ClimbRules.done(s.stage)) {
-            s.phase = Phase.DONE;
-            tell(level, r, "The Cube is conquered. /tartaros leave takes you home when you're ready.");
+            s.wait(Phase.DONE, now, ClimbRules.HOME_TICKS);
+            tell(level, r, "The Cube is conquered. It lets you go in " + ClimbRules.HOME_TICKS / 20
+                    + " seconds, or jump into the void to go home now.");
             return;
         }
         ClimbRules.Stage next = ClimbRules.stage(s.stage);
@@ -262,7 +235,7 @@ public final class CubeClimb {
         }
     }
 
-    /** A member going back in ({@code /tartaros run join}) is set down at the fight their party is on. */
+    /** A member going back in ({@code /tartaros enter}) is set down at the fight their party is on. */
     static void rejoined(ServerPlayer p, CubeRuns.Run r) {
         State s = r.climb;
         if (s.phase == Phase.WAITING || s.phase == Phase.DONE) return;

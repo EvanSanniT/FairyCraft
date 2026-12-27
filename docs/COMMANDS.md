@@ -24,6 +24,9 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff level <level>`, `/staff level <level> <player>` | Sets the level (1 to 100), keeping the prestige. |
 | `/staff prestige <prestige>`, `/staff prestige <prestige> <player>` | Sets the prestige (0 to 5). |
 | `/staff school <school>`, `/staff school <school> <player>` | Switches magic, Lost Magic too. |
+| `/staff names mark <guild> clear`, `/staff names mark <guild> block`, `/staff names mark <guild> allow` | Removes the mark a guild's leader drew, also stops new ones, or allows them again. |
+| `/staff names pet <player> clear`, `/staff names pet <player> block`, `/staff names pet <player> allow` | The same for the names a player gave their pets. |
+| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon Slayer gave their Exceeds. |
 | `/staff heal`, `/staff heal <player>` | Full health, food and Mana, and no cooldowns. |
 | `/staff xp <amount>`, `/staff xp <amount> <player>` | Gives magic XP. |
 | `/staff jewel <amount>`, `/staff jewel <amount> <player>` | Gives Jewel; a minus number takes it. |
@@ -100,22 +103,16 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger` | Opens the Ledger: choose your magic. |
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
-| `/create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. |
-| `/create dark <name>` | Founds a dark guild. Takes level 50 (or a Prestige), 25 finished quests and 200,000 J; it lists what is missing. |
-| `/invite <player>` | Invites a player to your guild (Guild Master only). The invite lasts 5 minutes. |
-| `/join <name>` | Joins a guild that invited you. |
-| `/join` | Joins the Magic Council (clean record, level 20, no guild). |
-| `/leave` | Leaves your guild, or the Magic Council. |
 | `/war` | How your guild's war stands, and every other one. |
 | `/war declare <guild>` | Guild Master: challenges another guild. The war starts when its Guild Master accepts within 10 minutes. |
 | `/war accept`, `/war decline` | Guild Master: answers a challenge. |
 | `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
 | `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
 | `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
-| `/guild create <name>` | Same as `/create`. |
+| `/guild create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. For a dark guild, use `/guild dark` afterwards. |
 | `/guild invite <player>` | Invites a player (Guild Master). |
 | `/guild join <name>` | Joins a guild that invited you. |
-| `/guild leave` | Leaves your guild. |
+| `/guild leave`, `/guild leave confirm` | Leaves your guild, after asking once more. |
 | `/guild kick <player>` | Removes a member (leader), online or not. |
 | `/guild master <player>` | Makes another member the Guild Master (leader). The title, the Coat, the Crown and the golden aura go with it. |
 | `/guild disband` | Asks if you are sure (leader). |
@@ -134,13 +131,13 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guild claims` | Your guild's land: chunks held, allowance, next price, the table. |
 | `/guild claims map` | A map of the land around you: yours, other guilds', protected. |
 | `/party` | Your party: members, health and where they are. Up to 4 members within 64 blocks share a quest, and each gets the full quest reward. |
-| `/party list` | The same. |
 | `/party create` | Starts a party (up to 6). |
 | `/party invite <player>` | Invites a player (starts a party if you have none; leader). |
 | `/party join <leader>` | Joins a party that invited you (60 s). |
 | `/party leave` | Leaves your party. |
 | `/party kick <player>` | Removes a member (leader). |
 | `/party leader <player>` | Hands the party to another member (leader). |
+| `/party warp` | From Edolas or Tartaros: brings your party to you there (leader). Everyone sees a 5-second countdown and can sneak to stay. They need to be allowed in themselves, and nobody is taken out of a fight. In Edolas they arrive at the arrival point, in Tartaros at your party's fight. Every 30 seconds at most. |
 | `/party disband` | Ends the party (leader). |
 | `/party chat <message>` | Talks to your party only. |
 | `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. Not within 15 seconds of a fight. |
@@ -154,7 +151,6 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
-| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual fair <player>`, `/dual fair <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
 | `/port join` | Joins your guild's contract crew. |
@@ -177,12 +173,14 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/bounty check <player>` | The bounty on a player. |
 | `/reputation` | Your reputation, bounty, stars and debt, your guild's rank, the top guilds and the most wanted. Also on the Character page of the mage menu and on every quest board. |
 | `/reputation <name>` | The same in one line for another mage or guild. |
+| `/reputation edolas` | Your reputation with each Edolas faction. |
+| `/reputation wanted` | Your Wanted level with the Royal Army in Edolas. |
 | `/reputation pay` | Pays your whole bounty to the Magic Council, in the city. |
 | `/council` | Officers: the Magic Council's missions for your rank, anywhere. |
-| `/council join`, `/council leave` | Same as `/join` and `/leave`: join (clean record, level 20, no guild) or leave the Magic Council. |
+| `/council join`, `/council leave` | Joins the Magic Council (clean record, level 20, no guild), or leaves it. |
 | `/council list` | Who serves the Council, highest rank first. |
 | `/council staff trust <player> <amount>` | Staff: sets an officer's trust and so their rank (0, 15, 60, 160). -1 takes them out. |
-| `/guild dark` | Guild Master: makes the guild a dark guild, on the same terms as `/create dark`, after asking once more (`/guild dark confirm`). |
+| `/guild dark` | Guild Master: makes the guild a dark guild, which takes level 50 (or a Prestige), 25 finished quests and 200,000 J (it lists what is missing), after asking once more (`/guild dark confirm`). |
 | `/guild market` | Dark guilds and outlaws: where the Black Market Broker trades. |
 | `/guild admin dark <guild> <dark>` | Staff: makes a guild dark (`true`) or lawful (`false`). |
 | `/reputation staff clear <player>` | Staff: takes the law's bounty, the debt and the record off a player. |
@@ -244,7 +242,6 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/pet out <pet>`, `/pet away` | Calls that pet, or puts yours away. |
 | `/pet name <name>` | Names the pet that is out. |
 | `/pet give <player> <pet>`, `/pet take <player> <pet>` | Staff: gives or takes a pet (`cat`, `sprout`, `rabbit`, `snail`, `fox`, `owl`, `drake`, `jelly` or `all`). Works for offline players. |
-| `/pet names <player> clear`, `/pet names <player> block`, `/pet names <player> allow` | Staff: removes the names this player gave their pets, also stops new ones, or allows them again. |
 | `/vote` | Links to the vote sites, your votes today and your streak. Each vote gives a Vote Key. |
 | `/crate vote <player>`, `/crate vote <player> <site>` | Server console only: what the vote listener runs for each vote it has checked. |
 | `/crate reload` | Staff: reads the prize tables and the list of vote sites again and says if one has a mistake. A crate with a mistake stays shut and takes no keys. |
@@ -266,18 +263,11 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
-| `/tartaros` | Tartaros's status. |
-| `/tartaros enter` | Takes you and your `/party` into Tartaros (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. |
-| `/tartaros leave` | Goes back to where you came from. After you fall, it keeps you out instead of being pulled back. |
-| `/tartaros run` | The same as `/tartaros enter`. Your party gets its own copy of the Cube and climbs it floor by floor, with a 10-second countdown between fights. Without a `/party`, players within 8 blocks get an invitation. |
-| `/tartaros run ready` | Says you are ready when your party is gathering. |
-| `/tartaros run go` | Whoever called the party: go now with those who are ready. |
-| `/tartaros run cancel` | Calls the trip off, or stays behind if someone else called it. |
-| `/tartaros run invite <player>` | Invites someone else to your run. |
-| `/tartaros run join` | Goes back into your run (after dying, say), at the fight your party is on. |
-| `/tartaros run status` | Shows which floor and boss your party's climb is on. |
-| `/tartaros run join <leader>` | Accepts an invitation. |
-| `/tartaros seals` | Your gate seals. |
+| `/tartaros` | Whether Tartaros is open, where your party's climb is, and your gate seals. |
+| `/tartaros enter` | Takes you and your `/party` into Tartaros (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
+| `/tartaros enter <leader>` | The button of an invitation: joins that player's run. Without a `/party`, players within 8 blocks get one. |
+
+To go home, jump into the void, or die. Your place in the run is kept while it lasts: it ends once nobody has been inside for 5 minutes. A conquered Cube sends everyone home after a minute.
 
 Client settings (only on your own screen):
 
@@ -314,12 +304,6 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/guild admin unclaim` | Frees the chunk you stand in from any guild (no refund). |
 | `/guild admin release <guild>` | Frees all of a guild's land, or a disbanded guild's held land (no refund). |
 | `/guild admin review` | Land held by disbanded guilds, and guilds nobody has played in for 90 days. |
-| `/guild admin mark <guild> clear` | Removes the mark a guild's leader drew. The leader can draw a new one. |
-| `/guild admin mark <guild> block` | Removes it and stops the leader from saving a new one. |
-| `/guild admin mark <guild> allow` | Lets a blocked guild draw again. |
-| `/exceed name <player> clear` | Removes the names a Dragon Slayer gave their Exceeds. They can give new ones. |
-| `/exceed name <player> block` | Removes them and stops new ones. |
-| `/exceed name <player> allow` | Lets them name their Exceed again. |
 | `/guild admin range` | Shows where guild land may be claimed. |
 | `/guild admin range <min> <max>` | Guild land only between these distances from spawn (0 = no limit). |
 | `/guild admin buffer <chunks>` | Chunks kept clear between guild estates (default 1). |
@@ -390,7 +374,6 @@ The boss commands act on the copy of the Cube you stand in.
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
 | `/warp edolas` | Goes to Edolas after a 1-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. See the teleport rules below. Staff skip the unlock. |
-| `/warp earthland` | The same as `/spawn`. |
 | `/warp bank` | Goes to the Sky Bank's arrival plaza after a 1-second warm-up, from anywhere in the Overworld. Same fight block, wait and spam limit as the other warps. |
 | `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
@@ -398,10 +381,8 @@ The boss commands act on the copy of the Cube you stand in.
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
-| `/parkour leave` | Leaves the Capital Parkour run you are on and takes you back beside its start. No time is recorded. (`/parkour quit` does the same.) |
+| `/parkour leave` | Leaves the Capital Parkour run you are on and takes you back beside its start. No time is recorded. |
 | `/parkour top` | The parkour leaderboard: this week's best times. |
-| `/rep` | Your reputation with each Edolas faction. |
-| `/wanted` | Your Wanted level with the Royal Army. |
 | `/counterpart help` | Agrees to help your Edolas double, once you have found them. |
 | `/counterpart fight` | Challenges your Edolas double instead. |
 
@@ -451,7 +432,6 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas parkour build` | Builds the 8-stage Capital Parkour where you stand. |
 | `/edolas parkour board` | Places the leaderboard where you stand. |
 | `/edolas parkour stages <n>` | How many checkpoints a run needs. |
-| `/edolas parkour top` | The leaderboard. |
 | `/edolas parkour reset week` | Clears this week's times. |
 | `/edolas parkour reset all` | Clears every time. |
 | `/edolas dealer` | Places a Black Market Dealer where you stand. |
@@ -469,7 +449,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas city build` | Raises the Royal City (E2.1) on the nearest wide, flat Royal Plains to the arrival point, a step a tick (about 20 s), then sets the city box and hands its spots to the captains, the raid hangar, the parkour and the sky islands. `build confirm` re-places a built city (or replaces a hand-marked box). |
 | `/edolas city build confirm` / `/edolas city build here confirm` | Builds it again over the one that stands, or replaces a city box that staff marked by hand. The plain command says when this is needed. |
 | `/edolas city build here` | Raises the Royal City centred on you instead. |
-| `/edolas city where` / `/edolas city status` / `/edolas city tp` | Where the city's gate is; how far a build has got (and whether Extalia clears the spire); go to the gate. |
+| `/edolas city status` / `/edolas city tp` | How far a build has got (and whether Extalia clears the spire); go to the gate. |
 | `/edolas city residents` | Tops up the city's posts now (guards, the Royal Quartermaster, the black market dealer); they also top up every 10 s while a player is near. |
 | `/royalcity` | Anyone: where the Royal City's gate is, and how far and which way from you in Edolas. |
 | `/edolas faction city <from> <to>` | Marks the Royal City area by hand (the box includes both corners). `/edolas city build` sets it for you. |

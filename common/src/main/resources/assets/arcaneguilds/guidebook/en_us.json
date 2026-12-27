@@ -694,9 +694,9 @@
         {
           "title": "Join or found one",
           "lines": [
-            "- Join: `/guild list` shows them all. Ask a Guild Master for an invite, then type `/join <name>` within 5 minutes.",
-            "- Found: `/create <name>` is free, `/create dark <name>` founds a dark guild. The name is 3 to 16 letters or numbers with no spaces, and no rude words or names from the staff. Add people with `/invite <player>`. After founding one you wait a day before you can found another.",
-            "- You are on one side only: a guild, a dark guild or the Magic Council (`/join`). `/leave` first to change sides.",
+            "- Join: `/guild list` shows them all. Ask a Guild Master for an invite, then type `/guild join <name>` within 5 minutes.",
+            "- Found: `/guild create <name>` is free. `/guild dark` then makes it a dark guild. The name is 3 to 16 letters or numbers with no spaces, and no rude words or names from the staff. Add people with `/guild invite <player>`. After founding one you wait a day before you can found another.",
+            "- You are on one side only: a guild, a dark guild or the Magic Council (`/council join`). `/guild leave` or `/council leave` first to change sides.",
             "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
           ],
           "commands": [
@@ -966,7 +966,7 @@
           "lines": [
             "A world that is losing its magic. From mage level 20, find the Masked Wanderer in the Overworld and follow the rifts to open the Anima Gate.",
             "Your spells don't work there. An X-Ball lets them answer for a while, and Edolas weapons work for everyone. `/journey` shows what to do on your first visit.",
-            "Watch out for the Royal Army: `/wanted` shows how badly they want you."
+            "Watch out for the Royal Army: `/reputation wanted` shows how badly they want you, and `/reputation edolas` where you stand with each faction."
           ],
           "commands": [
             {"label": "Travel there", "command": "/warp edolas"},
@@ -989,16 +989,16 @@
           "title": "Tartaros",
           "lines": [
             "The Cube of the demons: a raid for four to six strong mages. You need Prestige {fact:tartaros_prestige}.",
-            "- Make a `/party`, then `/tartaros enter`. Your friends press **I'm ready**, and you all go in together.",
+            "- Make a `/party`, then `/tartaros enter`. Your friends press **I'm ready**, and you all go in together. `/party warp` from inside brings the rest.",
             "- Ten fights, floor by floor, with ten seconds between them. The Underworld King waits on the Crown.",
             "- When a demon calls its great attack, the title says where to stand. Get there before the last bell.",
             "- Demons call soldiers. While a Captain stands, its demon is warded: bring the Captain down first.",
-            "- If you fall, the Cube pulls you back after 30 seconds, or when the demon is beaten.",
+            "- Dying takes you home, and so does jumping into the void. `/tartaros enter` takes you back to your party while its run lasts.",
             "Everyone in the party gets the same drops, straight into their inventory."
           ],
           "commands": [
             {"label": "Enter the Cube", "command": "/tartaros enter"},
-            {"label": "My seals", "command": "/tartaros seals"}
+            {"label": "My climb and seals", "command": "/tartaros"}
           ]
         }
       ]
@@ -1140,7 +1140,7 @@
         {
           "title": "Serving the Magic Council",
           "lines": [
-            "The Council's great hall with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
+            "The Council's great hall with its dome and bell towers stands a street southeast of the plaza where everybody starts. Join with `/council join`, or talk to the Council Clerk inside. You need a clean record, level {fact:new_level} and no guild.",
             "Type `/council` anywhere to see your missions. They never run out, and new ones go up at any time. All of them happen outside the city.",
             "- Cases: find the clues, hear the suspects out, then sneak and right-click the one who did it.",
             "- Prisoners: walk them to the wagon and catch them if they run.",
@@ -1172,7 +1172,7 @@
         {
           "title": "Dark guilds",
           "lines": [
-            "A Guild Master can turn the guild away from the law with `/guild dark`, or found a new one with `/create dark <name>`. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
+            "A Guild Master can turn the guild away from the law with `/guild dark`. From then on the guild goes by its infamy, and its quest board only has jobs for villains.",
             "- It has to be earned: be level {fact:dark_level} or have a Prestige, finish {fact:dark_quests} quests and pay {fact:dark_tribute} J.",
             "- A job nobody saw pays {fact:dark_unseen}% more.",
             "- Crack a vault: right-click when the needle is in the green. Three slips wake the guards.",
