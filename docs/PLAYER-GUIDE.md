@@ -77,6 +77,8 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 
 **Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 9,000 to 140,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
 
+**Upgrade your armour** up to +10 with materials from boss rematches: break parts of the Hakobe Ape King, the Reaper of Eisenwald and the Phantom Lord Master. At +5 a piece gets a power of your choice, at +10 an aura. Mage menu → Armour → Upgrade.
+
 People with a **!** over their head have quests.
 
 ## Crates and keys
