@@ -66,14 +66,14 @@ SCALE = load(DATA / "magic/power.json")["display_scale"]
 # ---------------------------------------------------------------- facts read from the Java source
 
 def school_texts():
-    """School.java holds each school's name, mage and how its first two moves play."""
+    """School.java holds each school's name, style and how its first two moves play."""
     text = (JAVA / "magic/School.java").read_text(encoding="utf-8")
     string = r'"((?:[^"\\]|\\.)*)"'
     out = {}
-    for m in re.finditer(r"^    ([A-Z_]+)\(\s*Path\.[A-Z]+,\s*" + r",\s*".join([string] * 5), text, re.M):
-        out[m.group(1).lower()] = {"label": m.group(2), "mage": m.group(3), "help": m.group(6)}
+    for m in re.finditer(r"^    ([A-Z_]+)\(\s*Path\.[A-Z]+,\s*" + r",\s*".join([string] * 4), text, re.M):
+        out[m.group(1).lower()] = {"label": m.group(2), "style": m.group(3), "help": m.group(5)}
     for m in re.finditer(r"^    ([A-Z_]+)\(" + string + r"\)", text, re.M):
-        out[m.group(1).lower()] = {"label": m.group(2), "mage": "", "help": ""}
+        out[m.group(1).lower()] = {"label": m.group(2), "style": "", "help": ""}
     missing = set(SCHOOLS) - set(out)
     if missing:
         raise SystemExit(f"School.java no longer reads as expected, missing: {sorted(missing)}")
@@ -383,9 +383,9 @@ def school_pages(site):
     for i in sorted(SCHOOLS, key=lambda i: (SCHOOLS[i]["lost_magic"], TEXTS[i]["label"])):
         s, t, c = SCHOOLS[i], TEXTS[i], colour(i)
         rows, count = spell_table(i)
-        mage = f"The magic of {esc(t['mage'])}. " if t["mage"] else ""
+        style = esc(t["style"]) + ". " if t["style"] else ""
         art = "" if s["lost_magic"] else f'<img src="img/{i}.png" width=144 height=34 alt="How {esc(t["label"])} looks">'
-        body = [f'<div class=band style="--c:{c};--t:{ink(c)}"><div><h1>{esc(t["label"])}</h1><p>{mage}'
+        body = [f'<div class=band style="--c:{c};--t:{ink(c)}"><div><h1>{esc(t["label"])}</h1><p>{style}'
                 f'{"Lost Magic" if s["lost_magic"] else PATHS[s["path"]]}, plays as {ROLES[s["role"]].lower()}.</p></div>'
                 f'{art}</div>']
         if t["help"]:
