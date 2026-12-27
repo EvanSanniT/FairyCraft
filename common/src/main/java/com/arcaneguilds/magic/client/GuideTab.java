@@ -28,7 +28,7 @@ public final class GuideTab {
     private GuideTab() {}
 
     private static final String STEPS = "";
-    private static final int ROW = 13, LINE = 10, COMMAND = 0xff2f5f8a, DONE = 0xff4e8a3a;
+    private static final int ROW = 13, LINE = 10, COMMAND = 0xff2f5f8a, DONE = 0xff2f6f2a;
 
     private static CompoundTag goals = new CompoundTag();
     /** What the reader has open; kept while the game runs, so the book reopens where they left it. */
@@ -237,7 +237,7 @@ public final class GuideTab {
         }
         for (var row : p.keys()) {
             int keyWidth = (right - left) * 2 / 5;
-            int a = wrap(g, font, book.rich(row.get(0), COMMAND).withStyle(s -> s.withBold(true)), left, y, keyWidth - 6);
+            int a = wrap(g, font, book.rich(row.get(0), COMMAND), left, y, keyWidth - 6);
             int b = wrap(g, font, book.rich(row.get(1), COMMAND), left + keyWidth, y, right - left - keyWidth);
             y = Math.max(a, b) + 3;
         }
