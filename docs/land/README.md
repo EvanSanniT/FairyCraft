@@ -138,6 +138,16 @@ Instead of naming two fighters, staff can let anyone sign up and draw the pairs 
 - **Own level:** it is saved with the player before the loan and comes back when the round ends, when they leave, or at their next login. XP earned meanwhile is added then. Moves chosen for the round don't replace the player's own.
 - **Locker rooms on another map:** they are looked for 8 blocks past the arena's radius, to the west and east. Staff can set their own with `/fc quest place duel_room_a` and `duel_room_b`. Without any, both start on the floor.
 
+### Champion of the month
+
+`DuelChampions` counts tournament duels: rounds from a sign-up sheet and Magic Cup fights. Fighters staff name with `/duelevent start` and ordinary `/duel` fights don't count, so nobody can farm wins with a friend.
+
+- **When:** each calendar month, in UTC. If the server is off when the month turns, the Champion is crowned at the next start.
+- **Who:** the most wins. Between equals, fewer losses, then whoever got there first. A month without duels crowns nobody.
+- **Prize:** 500 gems, paid once even if they are offline, and a gold, bold "Champion" before their name in chat, the player list and over their head. They wear it until the next Champion is crowned.
+- **Kept:** `/titles` lists "Duel Champion, December 2026" for good.
+- **Standings:** `/duelevent champion`.
+
 ### Why parimutuel
 
 - **The server can't lose money:** payouts come only from stakes, and nobody needs to set odds by hand.

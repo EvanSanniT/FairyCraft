@@ -421,7 +421,10 @@ public final class DuelEvents {
         if (now != e) return;                                        // voided
         settle(s, e, winner);
         giveBack(s, e);
-        if (s.getTickCount() - e.began > DuelRules.COUNTDOWN_SECONDS * 20L) fought(s, e);
+        if (s.getTickCount() - e.began > DuelRules.COUNTDOWN_SECONDS * 20L) {
+            if (winner != null && e.round > 0) DuelChampions.won(s, winner, winner.equals(e.a) ? e.b : e.a);
+            fought(s, e);
+        }
     }
 
     private static void settle(MinecraftServer s, Event e, UUID winner) {
@@ -563,6 +566,7 @@ public final class DuelEvents {
                                                         Math.max(DEFAULT_MAX, LongArgumentType.getLong(c, "min"))))
                                                 .then(Commands.argument("max", LongArgumentType.longArg(1, DuelRules.MAX_WAGER))
                                                         .executes(c -> start(c, LongArgumentType.getLong(c, "min"), LongArgumentType.getLong(c, "max"))))))))
+                .then(Commands.literal("champion").executes(c -> DuelChampions.show(c.getSource())))
                 .then(Commands.literal("signup").requires(s -> s.hasPermission(2)).executes(c -> signUp(c.getSource())))
                 .then(Commands.literal("fight").requires(s -> s.hasPermission(2)).executes(c -> fight(c.getSource())))
                 .then(Commands.literal("void").requires(s -> s.hasPermission(2)).executes(c -> voided(c.getSource())))

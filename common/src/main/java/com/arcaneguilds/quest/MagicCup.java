@@ -154,6 +154,7 @@ public final class MagicCup {
                 }
                 UUID w = winner;
                 if (w == null) w = ahead(server, pair);
+                com.arcaneguilds.land.DuelChampions.won(server, w, w.equals(pair.a()) ? pair.b() : pair.a());
                 won(server, w, w.equals(pair.a()) ? pair.b() : pair.a(), true);
             });
             if (fighting) return;

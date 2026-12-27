@@ -62,6 +62,7 @@ public final class LandHooks {
 
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.magic.EvenLevel::giveBack);     // a crash mid-round
         PlayerEvent.PLAYER_JOIN.register(Land::login);
+        PlayerEvent.PLAYER_JOIN.register(DuelChampions::greet);
         PlayerEvent.PLAYER_QUIT.register(p -> {
             Duels.quit(p);
             DuelEvents.quit(p);
@@ -73,6 +74,7 @@ public final class LandHooks {
             Land.tick(server);
             Duels.tick(server);
             DuelEvents.tick(server);
+            DuelChampions.tick(server);
         });
         LifecycleEvent.SERVER_STARTED.register(Duels::started);
         LifecycleEvent.SERVER_STOPPING.register(DuelEvents::stopping);     // before the duel under it ends as a draw
