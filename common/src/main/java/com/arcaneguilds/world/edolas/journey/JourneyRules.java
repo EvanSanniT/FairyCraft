@@ -15,7 +15,7 @@ public final class JourneyRules {
     private JourneyRules() {}
 
     public enum Step {
-        ARRIVE("Arrive in Edolas", "Step through the Anima Gate.", null, false),
+        ARRIVE("Arrive in Edolas", "Step through the Rift Gate.", null, false),
         GUILD_HALL("Find the guild hall", "The guild hides in the Hollow Woods and moves every few hours. Follow the marker.", "hall", false),
         STARTER("Get a starter weapon", "Talk to the Guild Barkeep inside the hall.", "barkeep", false),
         MINE("Mine lacrima", "Lacrima Ore glows in the highlands and under the islands. Mine one.", "louen", false),
@@ -26,7 +26,7 @@ public final class JourneyRules {
         PARKOUR("Run the Capital Parkour (optional)", "Clear the course over the Royal City, or type /journey skip.", "parkour", true),
         LEGION("Tame a Legion", "Feed a wild Legion Refined Cores until it lowers its head. They roost on the sky isles.", "legion", false),
         EXTALIA("Reach Extalia", "The Exstallians' island floats high above the city. Fly or ride up.", "extalia", false),
-        COUNTERPART("Meet your counterpart", "Somewhere in Edolas is someone with your face. Listen for rumours.", null, false);
+        COUNTERPART("Meet your Rift Double", "Somewhere in Edolas is someone with your face. Listen for rumours.", null, false);
 
         public final String title, hint;
         /** The landmark the marker points at (see {@code Journey#target}), or null for none. */

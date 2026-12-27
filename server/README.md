@@ -61,13 +61,13 @@ Every player and staff command Edolas adds is listed in [docs/edolas/COMMANDS.md
 
 ## Warping to Edolas
 
-Players who have unlocked the Anima Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 3 seconds without moving, then arrive at the Edolas arrival point. `/spawn` brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
+Players who have unlocked the Rift Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 3 seconds without moving, then arrive at the Edolas arrival point. `/spawn` brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
 
-Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There is no cooldown between warps, but after 15 warp commands in a minute the next one starts a 60-second wait. Operators can close it, for example during the Anima Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Anima Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
+Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There is no cooldown between warps, but after 15 warp commands in a minute the next one starts a 60-second wait. Operators can close it, for example during the Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Rift Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
 
 ## The Edolas finale
 
-The finale (Reverse Anima) changes the world for good, so it only runs when staff run it:
+The finale (The Rift Reversal) changes the world for good, so it only runs when staff run it:
 
 1. When the Magic Reserves fall to 5%, everyone is told it's about a day away; at 0% staff are told it's ready. To pick a date instead, `/edolas finale schedule <hours>` (everyone hears a day before; `unschedule` hands it back to the reserves).
 2. Stand where the Exstallian Village should go, in the Overworld and clear of the hub, with about 56×56 blocks of open ground, and run `/edolas finale village`.

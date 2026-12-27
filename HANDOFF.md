@@ -1,7 +1,7 @@
 # Handoff: original names (`magic/original-names`)
 
-Brad asked for this on Dec 26 2026: replace names and art that come from the series with our own. Brad reviews every
-entry and talks to Evan about it. **Don't push this branch or open a pull request until Brad says so.**
+Brad asked for this on Dec 26 2026: give the game names and art of its own. Brad reviews every entry and talks to Evan
+about it. Brad asked for the pull request on Dec 27. **Merging waits for a yes.**
 
 ## Done here
 - Items, spells and cosmetics named after characters have new names (ids unchanged, so saves load).
@@ -18,17 +18,33 @@ entry and talks to Evan about it. **Don't push this branch or open a pull reques
 - 35 traders have new names (`data/arcaneguilds/trader_names/fiore_traders.json`). `TraderNames` renames the hub map's
   shopkeepers as they load, and `tools/art/fiore_traders/rename_traders.py` puts the names in a copy of the trader mod's
   jar. The bundled jar is untouched.
+- Brad's Yes answers from the review page: towns and islands (Fiore is Brightmarch, Magnolia is Rosehaven and so on),
+  bosses, crates, some food and fish, and the schools (Fire Dragon, Fire God, Frostforge, Memory Forge, Dark Runes).
+  Anima is the Rift and Ethernano is Mana. Only words players read changed: ids, commands and saves are the same.
+- `/spawn` now works from the Dark Cube (Brad, Dec 27). The usual rules hold: not within 15 seconds of a fight, a
+  1-second warm-up, and the 5-second wait. A place in the run is kept, as when jumping into the void. `/home` and FTB
+  teleports still don't work from there (`EdolasSpawn.refusal`, not `spawnRefusal`).
+- `/fc quest setup banners` hangs our crests on the hub map's seven guild halls, and `banners undo` puts the old ones
+  back (`HallBanners`, `data/arcaneguilds/hub/hall_banners.json`). Nothing runs by itself. The list was made from Brad's
+  copy of the hub map; a block that isn't what the list expects is left alone and counted.
 
 ## Decided by Brad (Dec 26 and 27 2026)
+- Guild halls: new banners on all seven, and no new fronts.
+- Spell names stay exactly as they are for now, including the "Ice-Make:" and "Dark Écriture:" openings.
+- A No on the review page means no change. So some armour and food still carry old town names on purpose, such as
+  Magnolia Strawberry Cake and Crocus Royal Guard Armour. Don't tidy them up.
+- The main world is called "the main world" or `/spawn`, not a new name.
 - The Exstallians keep their own names (Happy, Carla and so on) and looks for now. Edolas stays. The quest stories stay.
 - The name FairyCraft stays. All eight guild flags are approved.
-- The hub's south guild hall becomes The Ember Fox Hall. Its crest and signs are in the hub map, not in this repository.
+- The hub's south guild hall becomes The Ember Fox Hall. Its signs are in the hub map, not in this repository.
 - Traders get new names and keep today's skins. Happy, Carla and Panther Lily keep their names.
 
 ## Waiting for Brad
+- Evan's yes before anyone runs `/fc quest setup banners` on the live server.
 - One redrawn coat, and what to do with the other 14 cosmetic looks. No cosmetic art has been changed in the game.
 - `AGENTS.md` rule 5 and `CLAUDE.md` still say canon names only. They change once Evan agrees.
-- Everything else (places, story, magic, shared words) is on Brad's review list and not renamed yet.
+- The other entries still open on the review list: hub signs and builds, public wording, credits, listings and old
+  releases. None are changed.
 
 ## Next
 - Look at the flag jar and the trader jar in a client: they load on the test server, but nobody has seen them in the game.

@@ -56,7 +56,7 @@ def crates(s, x, z, y=None, n=5, things=("barrel[facing=up]", "spruce_planks", "
 def worth_woodsea():
     """Worth Woodsea: trees as tall as towers over a drowned-in-moss old city, black roots arching over the road, and a
     sealed cave shrine whose purple light has got into the ground."""
-    s = Site("worth_woodsea", "Worth Woodsea", (98, 98), 76, 29)
+    s = Site("worth_woodsea", "The Deepwood", (98, 98), 76, 29)
     s.isle(78, 5, 5, .2, hills=[(0, -48, 32, 26, .55), (-54, 16, 22, 12, .4), (56, -6, 22, 14, .5)], flats=[(0, 14, 17, 5)], stacks=8,
            top=("podzol", "moss_block", "grass_block", "moss_block", "podzol"), rock=("deepslate", "tuff", "deepslate", "cobbled_deepslate"), beach=("gravel", "coarse_dirt", "gravel"))
     GLOW = ("purple_stained_glass", "crying_obsidian", "amethyst_block")
@@ -935,8 +935,8 @@ def wizards_crater():
 
 @site
 def east_bridge():
-    """Magnolia's east bridge: a long stone bridge with crooked shop houses built on it, a gate tower at each side and boats under its arches."""
-    s = Site("east_bridge", "Magnolia's East Bridge", (62, 24), 48, 67)
+    """Rosehaven's east bridge: a long stone bridge with crooked shop houses built on it, a gate tower at each side and boats under its arches."""
+    s = Site("east_bridge", "Rosehaven's East Bridge", (62, 24), 48, 67)
     top = lambda x: 2 + round(6 * COS(min(1, abs(x) / 58) * 1.5708))
     for x in range(-62, 63):
         y, u = top(x), (x + 62) % 20 - 10

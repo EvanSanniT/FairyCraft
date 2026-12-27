@@ -156,7 +156,18 @@ public final class Tartaros {
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, .6f);
         leave(p);
         p.resetFallDistance();
-        if (run) p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.fell").withStyle(s -> s.withColor(EMBER))
+        if (run) placeKept(p);
+    }
+
+    /** /spawn is about to take this player out of the Cube: like the void, their party's run stays open to them. */
+    public static void leavingBySpawn(ServerPlayer p) {
+        if (!contains(p)) return;
+        PlayerStore.INSTANCE.extra(p).remove(RETURN);    // they chose spawn over the place they came in from
+        if (CubeRuns.walkedOut(p)) placeKept(p);
+    }
+
+    private static void placeKept(ServerPlayer p) {
+        p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.fell").withStyle(s -> s.withColor(EMBER))
                 .append(" ").append(com.arcaneguilds.core.launch.Welcome.button(
                         Component.translatable("message.arcaneguilds.tartaros.back_in"), "/tartaros enter")));
     }
@@ -205,7 +216,7 @@ public final class Tartaros {
         title(p, "THE DARK CUBE", first ? "The Cube is watching." : "");
         if (first)
             p.sendSystemMessage(Component.literal(
-                    "You stand before the Cube. Here, battles are real and so is death. To go home, jump into the void."));
+                    "You stand before the Cube. Here, battles are real and so is death. To go home, use /spawn or jump into the void."));
         return true;
     }
 
@@ -420,7 +431,7 @@ public final class Tartaros {
         var data = Data.get(c.getSource().getServer());
         c.getSource().sendSuccess(() -> Component.literal("The Dark Cube is " + (data.open ? "open" : "sealed")
                 + ". Mages of Prestige IV and up can go in with /tartaros enter, four to six together: your party climbs its own copy of the Cube, "
-                + "a boss on every floor. Jump into the void to go home."),
+                + "a boss on every floor. Use /spawn or jump into the void to go home."),
                 false);
         if (c.getSource().getEntity() instanceof ServerPlayer p) {
             CubeRuns.Run r = CubeRuns.runOf(p.getUUID());

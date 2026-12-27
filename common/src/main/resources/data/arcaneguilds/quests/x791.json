@@ -6,7 +6,7 @@
   "requires": [
     "tenrou"
   ],
-  "summary": "Seven years after Tenrou Island vanished, a shrunken guild struggles under Twilight Ogre's debts until the sleepers return and train to reclaim their strength.",
+  "summary": "Seven years after Elderleaf Isle vanished, a shrunken guild struggles under Twilight Ogre's debts until the sleepers return and train to reclaim their strength.",
   "quests": [
     {
       "id": "seven_years_gone",
@@ -15,7 +15,7 @@
       "turn_in": "seven_years_caretaker",
       "size": 1,
       "summary": "Hear how the town changed during the seven missing years.",
-      "start": "Everyone thought the island was gone for good. Walk with me and see what's left of Magnolia's strongest hall.",
+      "start": "Everyone thought the island was gone for good. Walk with me and see what's left of Rosehaven's strongest hall.",
       "done": "We never closed the doors, even when the crowd stopped coming.",
       "tasks": [
         {
@@ -151,13 +151,13 @@
     },
     {
       "id": "home_from_tenrou",
-      "title": "Home from Tenrou",
+      "title": "Home from Elderleaf",
       "giver": "seven_years_caretaker",
       "turn_in": "guild_master",
       "size": 3,
       "summary": "Storm Twilight Ogre's hall and send their boss packing when the sleepers finally walk home.",
       "start": "The islanders are back—every last one of them! Head to Twilight Ogre's hall and settle our debt with their boss once and for all.",
-      "done": "The bullying ends today. Magnolia remembers who we are.",
+      "done": "The bullying ends today. Rosehaven remembers who we are.",
       "tasks": [
         {
           "type": "defeat",

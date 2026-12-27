@@ -77,7 +77,7 @@ npc("harbour_lamplighter", "Harbour Lamplighter", "sailor", "7FB8D4",
     ["The lamp on the point burns every night. Nobody lights it."])
 npc("road_warden", "Rune Knight Road Warden", "rune_knight", "4E6A8E",
     ["Stay on the marked road. Lacrima carts go missing off it."])
-npc("theatre_owner", "Onibus Theatre Owner", "townsfolk", "C9922A",
+npc("theatre_owner", "Playhouse Row Theatre Owner", "townsfolk", "C9922A",
     ["The show must go on, even a mage short."])
 npc("carnival_barker", "Carnival Barker", "townsfolk", "E05A47",
     ["Step right up! Mind the gears."])
@@ -89,7 +89,7 @@ npc("worried_archivist", "Worried Archivist", "village_elder", "6B5B95",
 # ---------------------------------------------------------------- side arcs
 R = 20
 chapter("side_lighthouse", "The Lighthouse That Wouldn't Go Out", R,
-        "A lighthouse on Hargeon's point keeps burning with no keeper. The harbour wants to know why.", [
+        "A lighthouse on Saltmere's point keeps burning with no keeper. The harbour wants to know why.", [
     quest("strange_light", "A Light With No Keeper", "harbour_lamplighter",
           "Ask around the docks about the lighthouse that lights itself.",
           "Every night the point lights up, and the boats that follow it end on the rocks. Clear the shore first.",
@@ -131,13 +131,13 @@ chapter("side_lacrima_road", "Smugglers of the Lacrima Road", R,
 ], 22)
 
 R = 65
-chapter("side_onibus", "The Missing Mage of Onibus", R,
-        "The star of Onibus's theatre vanished before opening night, and someone wearing her face took the stage.", [
+chapter("side_onibus", "The Missing Mage of Playhouse Row", R,
+        "The star of Playhouse Row's theatre vanished before opening night, and someone wearing her face took the stage.", [
     quest("empty_stage", "An Empty Stage", "theatre_owner",
           "Help the theatre while the owner looks for the missing mage.",
           "My lead illusion mage is gone, and the show opens tonight. Keep the crowd safe from what's been prowling outside.",
           "Thank you. And... she was seen backstage after she vanished.",
-          [kill("any", 10, "Defeat 10 monsters around Onibus")], pay(R, .6)),
+          [kill("any", 10, "Defeat 10 monsters around Playhouse Row")], pay(R, .6)),
     quest("two_faces", "Two of Her", "theatre_owner",
           "Unmask the impostor during the show.",
           "There are two of her now. Only one is real. Hit the fake with real magic and watch the mask slip.",
@@ -195,7 +195,7 @@ chapter("side_wyvern_egg", "The Wyvern Egg Escort", R,
 
 R = 200
 chapter("side_falling_stars", "Festival of Falling Stars", R,
-        "Magnolia's star festival brings a meteor shower, and this year something is eating the stars.", [
+        "Rosehaven's star festival brings a meteor shower, and this year something is eating the stars.", [
     quest("star_shards", "Star Shards", "town_festival_steward",
           "Collect the fallen star shards before the crowd does.",
           "The shards are hot and some of them move. Clear the ones that bite.",
@@ -209,7 +209,7 @@ chapter("side_falling_stars", "Festival of Falling Stars", R,
     quest("star_eater", "The Star-Eater Golem", "town_festival_steward",
           "Stop the golem eating the meteor shower.",
           "It came down with the meteors and it's swallowing them. The festival ends if it gets them all.",
-          "The sky is full again. Magnolia will talk about this for years.",
+          "The sky is full again. Rosehaven will talk about this for years.",
           [defeat("minecraft:wither_skeleton", "Star-Eater Golem", "boss", scale=2.0, tint="F5D76E")],
           pay(R, 1.6), size=3, cache="epic"),
 ], 26)

@@ -1,4 +1,4 @@
-"""Puts the eight original guild crests on the Fiore Living flags, in a copy of its jar.
+"""Puts the eight original guild crests on the Fiore Living flags, and our own names on its menu, in a copy of its jar.
 
     python make_flags.py <fioreliving jar> <new jar> [version]
 
@@ -118,6 +118,14 @@ l...lllll...l"""),
 ..wgwwgwwgw..
 ...wwwwwww...
 ....oo.oo....""")}
+# Food, drink and fish Brad renamed on Dec 27 2026. Everything else on the menu keeps its name.
+MENU = {"Happy\u2019s Harbor Platter": "Fishmonger\u2019s Harbor Platter", "Galuna Moonlit Sushi": "Moonfall Sushi",
+        "Ice Make Sorbet": "Frostforge Sorbet", "Ice-Make Berry Parfait": "Frostforge Berry Parfait",
+        "Celestial Champagne": "Starlight Champagne", "Celestial Cheesecake": "Starlight Cheesecake",
+        "Celestial Fruit Tart": "Starlight Fruit Tart", "Dark Guild Stout": "Outlaw Stout",
+        "Magnolia Koi": "Rosehaven Koi", "Iron Dragon Sturgeon": "Ironwyrm Sturgeon", "Master Angler of Fiore": "Master Angler of Brightmarch"}
+
+
 def rects(g):
     """The drawing as few boxes as possible."""
     g=[list(r.lower().ljust(13,'.')) for r in g.strip('\n').split('\n')];o=[]
@@ -212,6 +220,9 @@ def main(source, target, version="1.2.1-flagtest"):
                 for guild, art in FLAGS.items():
                     for n in "35":
                         lang[f"block.fioreliving.{guild}_flag_{n}"] = f"{art[0]} Flag {n}\u00d7{n}"
+                for old, name in MENU.items():
+                    assert any(old in text for text in lang.values()), old
+                    lang = {key: text.replace(old, name) for key, text in lang.items()}
                 data = json.dumps(lang, ensure_ascii=False, separators=(",", ":"))
             elif path == "dev/fioreliving/Piece.class":
                 data = swap_text(data, {f"{OLD_CLOTH[g]}_BANNER".upper().encode(): f"{a[1]}_BANNER".upper().encode()

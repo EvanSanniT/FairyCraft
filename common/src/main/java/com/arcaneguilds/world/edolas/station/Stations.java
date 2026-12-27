@@ -170,8 +170,8 @@ public final class Stations {
                 "A Chronicle of Edolas\n\nCopied from the sealed shelf of the Exstallian palace.",
                 "In Edolas, magic is not born in people. It sleeps in lacrima, and lacrima runs out.\n\nThe kingdom learned to drink it from the earth, then from the sky.",
                 "The Exstallians built their city on a floating island and called it the heart of the world. Below, the Royal Army built engines and guns that ran on stolen light.",
-                "Every Anima opened toward Earth Land pulled more magic home. Every one left a hole somewhere.\n\nThe reserves fell a little each year.",
-                "Some say the day will come when the Anima turns back on itself, the islands fall, and Edolas learns to live without magic.\n\nThe shelf does not say who wrote that.");
+                "Every rift opened toward our world pulled more magic home. Every one left a hole somewhere.\n\nThe reserves fell a little each year.",
+                "Some say the day will come when the Rift turns back on itself, the islands fall, and Edolas learns to live without magic.\n\nThe shelf does not say who wrote that.");
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("A Chronicle of Edolas"), "Palace Archivist", 0,
                 pages.stream().map(t -> Filterable.passThrough((Component) Component.literal(t))).toList(), true));
         return book;

@@ -24,8 +24,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * E1.5: getting home. {@code /spawn} takes you to the Overworld spawn from Earth Land, Edolas or the Sky
- * Bank after a 1-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
+ * E1.5: getting home. {@code /spawn} takes you to the Overworld spawn from Earth Land, Edolas, the Sky
+ * Bank or the Dark Cube after a 1-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
  * of a fight. Every teleport shares a 5-second wait and a spam limit ({@link WarpLimiter}). Dying in Edolas brings you
  * back at the Edolas arrival point, not your bed.
  */
@@ -185,7 +185,13 @@ public final class EdolasSpawn {
                         })));
     }
 
-    /** Why /spawn can't start right now, or null if it can. It works from anywhere in the Overworld and from Edolas. */
+    /** Why /spawn can't start right now, or null if it can: the travel rules, and it also gets you out of the Dark Cube. */
+    public static String spawnRefusal(ServerPlayer p) {
+        return com.arcaneguilds.world.tartaros.Tartaros.contains(p)
+                ? WarpRules.spawn(true, false, warmingUp(p), combatLeft(p), waitLeft(p)) : refusal(p);
+    }
+
+    /** Why /home and other mods' teleports can't start right now, or null if they can: from the Overworld and Edolas only. */
     public static String refusal(ServerPlayer p) {
         return WarpRules.spawn(p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD || Edolas.contains(p),
                 com.arcaneguilds.magic.PracticeArena.active(p), warmingUp(p), combatLeft(p), waitLeft(p));
@@ -244,7 +250,7 @@ public final class EdolasSpawn {
 
     public static int spawn(ServerPlayer p) {
         if (attempt(p)) return 0;
-        String no = refusal(p);
+        String no = spawnRefusal(p);
         if (no != null) {
             bar(p, no);
             return 0;
@@ -258,12 +264,12 @@ public final class EdolasSpawn {
 
     private static int setWarp(CommandSourceStack source, boolean open) {
         EdolasData.get(source.getServer()).setWarpOpen(open);
-        source.sendSuccess(() -> Component.literal("/warp edolas is now " + (open ? "open." : "closed (the Anima Gate still works).")), true);
+        source.sendSuccess(() -> Component.literal("/warp edolas is now " + (open ? "open." : "closed (the Rift Gate still works).")), true);
         return 1;
     }
 
     private static int listWarps(ServerPlayer p) {
-        String edolas = edolasRefusal(p), home = refusal(p);
+        String edolas = edolasRefusal(p), home = spawnRefusal(p);
         p.sendSystemMessage(Component.literal("Warps:"));
         p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
         p.sendSystemMessage(Component.literal(" /spawn - " + (home == null ? "ready" : home)));
@@ -560,12 +566,12 @@ public final class EdolasSpawn {
     }
 
     private static void home(ServerPlayer p) {
-        boolean fromEdolas = Edolas.contains(p);
         var to = destination(p.server);
+        com.arcaneguilds.world.tartaros.Tartaros.leavingBySpawn(p);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
         p.resetFallDistance();
         bar(p, ""); // clear the countdown
-        p.sendSystemMessage(Component.literal(fromEdolas ? "You're back in Earth Land." : "You're back at spawn."));
+        p.sendSystemMessage(Component.literal("You're back at spawn."));
     }
 
     /** Whether the player has exchanged a hit with a hostile mob or another player recently. */

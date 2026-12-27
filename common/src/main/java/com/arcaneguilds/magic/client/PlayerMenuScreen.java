@@ -250,7 +250,7 @@ public final class PlayerMenuScreen extends Screen {
                     (gx, gy, gw, gh, ga) -> clicks.add(new Click(gx, gy, gw, gh, ga)));
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
-            centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
+            centred(g, "Pick your magic first: sign the Rosehaven Guild Ledger.", (top + bottom) / 2 - 4, INK);
         } else {
             tooltip = switch (tab) {
                 case CHARACTER -> character(g, school, top, bottom - 3, mx, my);

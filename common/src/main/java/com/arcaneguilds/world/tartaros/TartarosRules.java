@@ -69,8 +69,8 @@ public final class TartarosRules {
     /** The reward for clearing a cloud, in progression XP. */
     public static final long INHALE_XP = 400;
 
-    public static final String CLOUD_WARNING = "Barrier Particles! Your Ethernano is draining away.";
-    public static final String CLOUD_HINT = "A Dragon Slayer could breathe this in. Crouch in the cloud to try.";
+    public static final String CLOUD_WARNING = "Barrier Particles! Your Mana is draining away.";
+    public static final String CLOUD_HINT = "A Dragon mage could breathe this in. Crouch in the cloud to try.";
 
     /** Where cloud {@code index} has drifted to at {@code gameTime}: an offset (dx, dz) on a slow circle. */
     public static double[] drift(int index, long gameTime) {

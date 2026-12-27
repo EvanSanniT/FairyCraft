@@ -11,9 +11,9 @@ import java.util.Locale;
 public enum School {
     ICE_MAKE(
             Path.CASTER,
-            "Ice-Make",
+            "Frostforge",
             "Beasts and walls of ice",
-            "Ice-Make",
+            "Frostforge",
             "Move 1: a flock of ice eagles swoops onto one foe. Move 2: an ice wall (hold for wider); solid, stands until two hits break it."),
     WATER(
             Path.CASTER,
@@ -89,9 +89,9 @@ public enum School {
             "Move 1: hurls blazing FIRE letters at one foe. Move 2: GUARD solidifies into a solid letter wall (hold for wider)."),
     SCRIPT_MAGIC(
             Path.MISC,
-            "Dark Écriture",
+            "Dark Runes",
             "Dark runes and wards",
-            "Letter Magic · Dark Écriture",
+            "Letter Magic · Dark Runes",
             "Move 1: Pain pulses damage over 2 s on one foe. Move 2: Reflection raises a solid wall that returns projectiles and spells (hold for wider)."),
     ANIMAL_SOUL(
             Path.TRANSFORMATION,
@@ -107,10 +107,10 @@ public enum School {
             "Hold soul dolls. Move 1: Line Formation fires a crescent beam. Move 2: X Formation raises a solid doll wall (hold for wider)."),
     EDOLAS_STAVES(
             Path.HOLDER,
-            "Edolas Staves",
+            "Wayfarer Staves",
             "Five spell staves",
-            "Edolas Staves",
-            "Hold Edolas staves. Move 1: purple waves erupt under one foe. Move 2: Sacred Song blasts through five circles."),
+            "Wayfarer Staves",
+            "Hold Wayfarer staves. Move 1: purple waves erupt under one foe. Move 2: Sacred Song blasts through five circles."),
     GRAVITY_SWORD(
             Path.HOLDER,
             "Gravity Sword",
@@ -150,18 +150,18 @@ public enum School {
     ARC_OF_EMBODIMENT("Arc of Embodiment"),
     ARC_OF_TIME("Arc of Time"),
     CRASH("Crash"),
-    FIRE_DRAGON_SLAYER("Fire Dragon Slayer"),
-    FIRE_GOD_SLAYER("Fire God Slayer"),
+    FIRE_DRAGON_SLAYER("Fire Dragon"),
+    FIRE_GOD_SLAYER("Fire God"),
     ICE_DEVIL_SLAYER("Ice Devil Slayer"),
-    IRON_DRAGON_SLAYER("Iron Dragon Slayer"),
-    LIGHTNING_DRAGON_SLAYER("Lightning Dragon Slayer"),
-    LIGHTNING_GOD_SLAYER("Lightning God Slayer"),
-    MEMORY_MAKE("Memory-Make"),
-    POISON_DRAGON_SLAYER("Poison Dragon Slayer"),
-    SHADOW_DRAGON_SLAYER("Shadow Dragon Slayer"),
-    SKY_DRAGON_SLAYER("Sky Dragon Slayer"),
-    SKY_GOD_SLAYER("Sky God Slayer"),
-    WHITE_DRAGON_SLAYER("White Dragon Slayer");
+    IRON_DRAGON_SLAYER("Iron Dragon"),
+    LIGHTNING_DRAGON_SLAYER("Lightning Dragon"),
+    LIGHTNING_GOD_SLAYER("Lightning God"),
+    MEMORY_MAKE("Memory Forge"),
+    POISON_DRAGON_SLAYER("Poison Dragon"),
+    SHADOW_DRAGON_SLAYER("Shadow Dragon"),
+    SKY_DRAGON_SLAYER("Sky Dragon"),
+    SKY_GOD_SLAYER("Sky God"),
+    WHITE_DRAGON_SLAYER("White Dragon");
 
     public enum Path {
         CASTER,

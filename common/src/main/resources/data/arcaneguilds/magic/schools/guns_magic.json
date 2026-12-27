@@ -171,9 +171,9 @@
     },
     {
       "id": "arcaneguilds:gun_royal_fiore",
-      "title": "Royal Fiore Rifle",
+      "title": "Royal Brightmarch Rifle",
       "rarity": "legendary",
-      "source": "A royal rifle of Fiore",
+      "source": "A royal rifle of Brightmarch",
       "icon": "arcaneguilds:bisca_focus",
       "weapon": {
         "kind": "rifle",

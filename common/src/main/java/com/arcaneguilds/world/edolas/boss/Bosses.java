@@ -174,7 +174,7 @@ public final class Bosses {
         if (!(spawn(level, Boss.FAIRY_HUNTER, new BlockPos(x, y, z), challengers(level, quarry.blockPosition())) instanceof FairyHunterBoss e))
             return null;
         e.setTarget(quarry);
-        quarry.sendSystemMessage(Component.literal("Your bounty has grown too large. The Fairy Hunter is coming for you.")
+        quarry.sendSystemMessage(Component.literal("Your bounty has grown too large. The Crimson Huntress is coming for you.")
                 .withStyle(ChatFormatting.DARK_RED));
         return e;
     }
@@ -200,11 +200,11 @@ public final class Bosses {
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(e) < 64 * 64)
                 p.sendSystemMessage(Component.literal(switch (b) {
-                    case ROSE_CAPTAIN -> "The Rose Captain steps into the street, sword drawn. Petals drift around him.";
+                    case ROSE_CAPTAIN -> "The Thorn Captain steps into the street, sword drawn. Petals drift around him.";
                     case CONDUCTOR -> "The Conductor raises his baton. Every cart in E-Land turns your way.";
-                    case CHIEF_OF_STAFF -> "The Chief of Staff blocks the palace hall. \"Your orders are cancelled.\"";
-                    case PANTHER_CAPTAIN -> "The Panther Captain lands beside the crystal, greatsword on his shoulder.";
-                    case FAIRY_HUNTER -> "A Legion screams overhead. The Fairy Hunter rides it, spear lowered.";
+                    case CHIEF_OF_STAFF -> "The Lord Steward blocks the palace hall. \"Your orders are cancelled.\"";
+                    case PANTHER_CAPTAIN -> "The Ironclaw Captain lands beside the crystal, greatsword on his shoulder.";
+                    case FAIRY_HUNTER -> "A Legion screams overhead. The Crimson Huntress rides it, spear lowered.";
                 }).withStyle(ChatFormatting.RED));
         LOG.info("[Boss] {} woke at {} for {} player(s)", b.id, at.toShortString(), players);
         return e;
@@ -252,7 +252,7 @@ public final class Bosses {
             return;
         }
         give(p, new ItemStack(VehicleRegistry.blueprint(EngineTier.SKY).get()));
-        p.sendSystemMessage(Component.literal("You take the Chief of Staff's Tier III engine blueprint.").withStyle(ChatFormatting.LIGHT_PURPLE));
+        p.sendSystemMessage(Component.literal("You take the Lord Steward's Tier III engine blueprint.").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
     private static void give(ServerPlayer p, ItemStack s) {
@@ -334,7 +334,7 @@ public final class Bosses {
                             ServerPlayer p = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player");
                             var e = callHunter(p.serverLevel(), p);
                             if (e == null) return 0;
-                            c.getSource().sendSuccess(() -> Component.literal("The Fairy Hunter is after " + p.getGameProfile().getName()), true);
+                            c.getSource().sendSuccess(() -> Component.literal("The Crimson Huntress is after " + p.getGameProfile().getName()), true);
                             return 1;
                         })))
                 .then(Commands.literal("ready").then(Commands.argument("boss", StringArgumentType.word())

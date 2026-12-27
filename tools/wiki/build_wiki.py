@@ -292,10 +292,10 @@ def lines(texts):
 # Pictures taken in the game (tools/wiki/img): under the guide page they show, "chapter-page title".
 PICTURES = {
     "start-your-first-hour": ("quest-village", "The gate of the Quest Village"),
-    "world-who-lives-there": ("monsters", "Some of the monsters of Fiore"),
+    "world-who-lives-there": ("monsters", "Some of the monsters of Brightmarch"),
     "world-along-the-roads": ("roads", "Towns, farms, inns, caravans and shrines"),
-    "world-towns": ("towns", "Margaret, Clover, Freesia, Balsam, Oak and Malba"),
-    "world-the-fiore-railway": ("train", "A train at Crocus station"),
+    "world-towns": ("towns", "Serpent Canals, Greenhollow, Scentwater, Teahill, Oak and Noonreach"),
+    "world-the-fiore-railway": ("train", "A train at Kingsbloom station"),
     "gear-your-exstallian-s-look": ("exceeds", "Exstallians in some of what they can wear"),
     "gear-guild-marks": ("guild-mark", "Drawing a guild's mark, and where members put it"),
     "gear-vehicles": ("vehicles", "The Party Airship, the Submarine and the Dune Glider"),
@@ -535,22 +535,22 @@ def town_page(site):
         rows.append([esc(t["title"]), f"{way_to(x, z)}, {round(math.hypot(x, z), -2):,.0f} blocks", esc(looks.get(t["title"], "").capitalize()
                      or "One of the first towns, close to the city"), esc(t["festival"]), "<br>".join(story) or "See <a href=\"#all-quests\">every quest</a>"])
     stops = [(towns[i]["title"], *spots[i]) for i in order] + [("Eisenwald", *spots["eisenwald_station"]),
-                                                               ("Oshibana", *spots["oshibana_station"])]
+                                                               ("Railford", *spots["oshibana_station"])]
     at = [(t, 400 + x * .088, 360 + z * .088) for t, x, z in stops]
     line = " ".join(f"{x:.0f},{y:.0f}" for _, x, y in at)
-    aside = {"Shirotsume": (-12, -12), "Freesia": (0, 32), "Margaret": (0, 32), "Hosenka": (16, 7)}  # Clear of the line.
+    aside = {"Snowbell": (-12, -12), "Scentwater": (0, 32), "Serpent Canals": (0, 32), "Lanternspring": (16, 7)}  # Clear of the line.
     dots = ""
     for t, x, y in at:
         dx, dy = aside.get(t, (-15 if x < 380 else 15, 7))
         dots += (f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8"/><text x="{x + dx:.0f}" y="{y + dy:.0f}" text-anchor='
                  f'{"end" if dx < 0 else "start" if dx else "middle"}>{esc(t)}</text>')
-    chart = (f'<svg class=line viewBox="20 40 760 660" role=img aria-label="Map of the Fiore Railway"><polygon points="{line}"/>'
+    chart = (f'<svg class=line viewBox="20 40 760 660" role=img aria-label="Map of the Brightmarch Railway"><polygon points="{line}"/>'
              f'{dots}<rect x="391" y="351" width="18" height="18"/><text x="400" y="392" text-anchor=middle>The city</text></svg>')
     site.add("Look it up", "towns", "Every town and the railway",
              "<h2>The line</h2><p>North is up. The real track bends round hills and water between the stops. There is no "
-             "station in the city: walk east to Oshibana or Eisenwald, or meet the train anywhere else.</p>" + chart
+             "station in the city: walk east to Railford or Eisenwald, or meet the train anywhere else.</p>" + chart
              + "<h2>The towns</h2>" + table(["Town", "From the city", "What it is", "Festival", "Its story"], rows)
-             + picture("towns-inner", "Shirotsume, Hosenka, Onibus and Acalypha")
+             + picture("towns-inner", "Snowbell, Lanternspring, Playhouse Row and Copperlane")
              + '<p><a href="#world-towns">How festivals and attacks work</a> and <a href="#world-the-fiore-railway">how to '
              'ride</a>.</p>', "Seventeen towns where people live, thirteen stations, and free trains between them.")
 
@@ -570,8 +570,8 @@ def vehicle_page(site):
     site.add("Look it up", "vehicles", "Every vehicle", picture("vehicles", "The Party Airship, the Submarine and the Dune Glider")
              + table(["Vehicle", "Seats", "Goes on", "Weakest engine it takes"], rows)
              + '<p>There are three engines, from weak to strong: Spark, Flame and Sky. The blueprints of the Dune Glider, the '
-             'Submarine and the Party Airship come from the stories of <a href="#quest-side-malba">Malba</a>, <a '
-             'href="#quest-side-margaret">Margaret</a> and <a href="#quest-side-clover">Clover</a>. <a href="#gear-vehicles">How '
+             'Submarine and the Party Airship come from the stories of <a href="#quest-side-malba">Noonreach</a>, <a '
+             'href="#quest-side-margaret">Serpent Canals</a> and <a href="#quest-side-clover">Greenhollow</a>. <a href="#gear-vehicles">How '
              'vehicles work</a> and <a href="#recipes">every recipe</a>.</p>',
              "What you can build at an Engineering Bench.")
 
@@ -599,7 +599,7 @@ def country_page(site):
              + f"<p>In normal Minecraft country the lord is the {lords['']}.</p>"
              + '<p><a href="#world-who-lives-there">How each monster fights</a> and <a href="#world-lords-of-the-wild">how '
              'the lords work</a>.</p>',
-             "The twelve provinces of Fiore lie round the city, and the marches beyond them have the same countries again. All of them, and two seas, are out in the wilds.")
+             "The twelve provinces of Brightmarch lie round the city, and the marches beyond them have the same countries again. All of them, and two seas, are out in the wilds.")
 
 
 def recipe_page(site):
@@ -712,7 +712,7 @@ def home_page(site):
     body = (f'<div class=hero><h1>Pick your magic</h1><p>{sum(not s["lost_magic"] for s in schools)} schools to choose '
             f'from, {sum(s["lost_magic"] for s in schools)} more to find, {len(MOVES):,} spells between them. '
             f'<a href="#start">New here? Start with your first hour</a>.</p>{school_tiles(False)}</div>'
-            '<div class=shots>' + picture("train", "Ride the Fiore Railway", "towns")
+            '<div class=shots>' + picture("train", "Ride the Brightmarch Railway", "towns")
             + picture("council", "Serve the Magic Council, or run from it", "law") + picture("quest-village", "Find work in the Quest Village", "quests")
             + f'</div><h2>How the game works</h2><div class=cards>{chapters}</div>'
             f'<h2 id=install>Install it</h2>{install_steps()}')

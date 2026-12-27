@@ -84,7 +84,7 @@ public final class MagicCup {
     }
 
     private static void invite(MinecraftServer server, long seconds) {
-        say(server, Component.literal("The Magnolia Magic Cup starts in " + (seconds >= 120 ? seconds / 60 + " minutes" : seconds + " seconds")
+        say(server, Component.literal("The Rosehaven Cup starts in " + (seconds >= 120 ? seconds / 60 + " minutes" : seconds + " seconds")
                 + ". " + ENTRANTS.size() + " of " + CupRules.MAX + " mages are in. ").withStyle(ChatFormatting.YELLOW)
                 .append(Component.literal("[Join]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cup join")))));
@@ -103,7 +103,7 @@ public final class MagicCup {
     static void begin(MinecraftServer server) {
         ENTRANTS.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         if (ENTRANTS.size() < CupRules.MIN) {
-            say(server, Component.literal("The Magnolia Magic Cup is off this time: it needs " + CupRules.MIN + " mages.")
+            say(server, Component.literal("The Rosehaven Cup is off this time: it needs " + CupRules.MIN + " mages.")
                     .withStyle(ChatFormatting.GRAY));
             reset();
             return;
@@ -191,9 +191,9 @@ public final class MagicCup {
 
     private static void crown(MinecraftServer server, UUID winner) {
         long prize = Math.round(WorldEvents.jewel(rating) * CupRules.PAY_PER_ENTRANT * ENTRANTS.size());
-        say(server, Component.literal(name(winner) + " wins the Magnolia Magic Cup!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        Jewels.pay(server, winner, prize, "FairyCraft: Magnolia Magic Cup winner");
-        if (lastLoser != null) Jewels.pay(server, lastLoser, prize / 3, "FairyCraft: Magnolia Magic Cup runner-up");
+        say(server, Component.literal(name(winner) + " wins the Rosehaven Cup!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        Jewels.pay(server, winner, prize, "FairyCraft: Rosehaven Cup winner");
+        if (lastLoser != null) Jewels.pay(server, lastLoser, prize / 3, "FairyCraft: Rosehaven Cup runner-up");
         com.arcaneguilds.crate.Crates.rewardKey(server, winner, com.arcaneguilds.crate.CrateKind.LEGENDARY);
         var p = server.getPlayerList().getPlayer(winner);
         if (p != null) {
@@ -234,7 +234,7 @@ public final class MagicCup {
                         c.getSource().sendFailure(Component.literal(no));
                         return 0;
                     }
-                    c.getSource().sendSuccess(() -> Component.literal("You're in the Magnolia Magic Cup. You'll be brought to the arena when it's your fight."), false);
+                    c.getSource().sendSuccess(() -> Component.literal("You're in the Rosehaven Cup. You'll be brought to the arena when it's your fight."), false);
                     return 1;
                 }))
                 .then(Commands.literal("leave").executes(c -> {

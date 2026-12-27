@@ -279,7 +279,7 @@ def autumn(s, x, z):
 @site
 def oshibana_line():
     """The railway between the two stations: a tall stone viaduct arching over the open sea, with a road beside the track."""
-    s = Site("oshibana_line", "The Oshibana Line", (14, 74), 26, 12)
+    s = Site("oshibana_line", "The Railford Line", (14, 74), 26, 12)
     level = lambda z: 2 + round(11 * COS(z / 74 * math.pi / 2) ** 1.5)
     viaduct(s, -74, 74, level)
     s.box(6, level(2) + 1, 1, 6, level(2) + 3, 3, "air"), s.box(7, level(2), 0, 10, level(2), 4, "stone_bricks"), s.walls(7, level(2) + 1, 0, 10, level(2) + 1, 4, "stone_brick_wall"), s.box(7, level(2) + 1, 1, 9, level(2) + 4, 3, "air")
@@ -292,8 +292,8 @@ def oshibana_line():
 
 @site
 def oshibana_station():
-    """Oshibana: a small flower-filled town round its station. Four broken anchors still hold scraps of the wind wall."""
-    s = Site("oshibana_station", "Oshibana Station", (88, 80), 66, 13)
+    """Railford: a small flower-filled town round its station. Four broken anchors still hold scraps of the wind wall."""
+    s = Site("oshibana_station", "Railford Station", (88, 80), 66, 13)
     s.isle(68, 3, 5, .15, hills=[(-62, 22, 20, 16, .5), (60, -34, 20, 14, .5)], flats=[(-54, -48, 50, 48, 2)], bays=[(74, 30, 14)], stacks=7)
     s.town = 2
     for x in range(-54, 51):
@@ -329,7 +329,7 @@ def oshibana_station():
 @site
 def clover_canyon():
     """The railway leaps a deep red canyon on one long timber trestle, between stacked mesas, with a river running to the sea."""
-    s = Site("clover_canyon", "Clover Canyon", (84, 84), 66, 14)
+    s = Site("clover_canyon", "Greenhollow Canyon", (84, 84), 66, 14)
     X, Z = s.XZ
     n = s.fbm(30, 9)
     bands = ("terracotta", "orange_terracotta", "terracotta", "red_sandstone", "brown_terracotta", "white_terracotta", "terracotta", "yellow_terracotta")
@@ -376,7 +376,7 @@ def clover_canyon():
 @site
 def clover_valley():
     """Hills, wild flowers and great oaks round the guild masters' meeting hall, and the torn field where something woke."""
-    s = Site("clover_valley", "Clover Valley", (94, 92), 60, 15)
+    s = Site("clover_valley", "Greenhollow Valley", (94, 92), 60, 15)
     s.isle(76, 4, 6, .16, hills=[(-54, 26, 30, 26, .3), (52, -44, 30, 28, .3), (-10, -58, 26, 20, .3), (60, 30, 18, 12, .3)], flats=[(-42, -40, -4, -8, 6), (24, 24, 19, 4)], stacks=6, top=("grass_block", "moss_block", "grass_block", "grass_block"))
     roof, W, T = "dark_prismarine", "white_terracotta", "stripped_oak_log"
     s.box(-40, 3, -36, -8, 6, -16, STONE), s.box(-40, 7, -36, -8, 17, -16, "air"), s.walls(-40, 7, -36, -8, 17, -16, W), s.walls(-40, 7, -36, -8, 9, -16, STONE), s.box(-39, 6, -35, -9, 6, -17, ("oak_planks", "spruce_planks"))
@@ -412,7 +412,7 @@ def clover_valley():
 @site
 def galuna_village():
     """A palisaded village of tall straw roofs under jungle giants, beside the island of the temple. Purple moonlight pools in it."""
-    s = Site("galuna_village", "Galuna Village", (62, 56), 50, 17)
+    s = Site("galuna_village", "Moonfall Village", (62, 56), 50, 17)
     s.isle(38, 4, 8, .12, hills=[(-26, -18, 16, 14, .5)], flats=[(0, 0, 24, 4)], stacks=5, top=("grass_block", "moss_block", "podzol", "grass_block"))
     for i in range(230):                                                # palisade of sharpened logs with watch platforms
         a = i * TAU / 230
@@ -490,8 +490,8 @@ def spirit_grave():
 
 @site
 def akane_resort():
-    """Akane Resort: a white terraced hotel with a casino dome, a wheel, a water slide, a pool lagoon and a long pier of lights."""
-    s = Site("akane_resort", "Akane Resort", (100, 104), 82, 23)
+    """Sunset Cove: a white terraced hotel with a casino dome, a wheel, a water slide, a pool lagoon and a long pier of lights."""
+    s = Site("akane_resort", "Sunset Cove", (100, 104), 82, 23)
     s.isle(78, 4, 9, .14, hills=[(-56, -44, 24, 26, .5), (0, -72, 24, 18, .5)], flats=[(-46, -54, 48, 20, 4)], bays=[(-44, 56, 18)], stacks=7, top=("grass_block", "sand", "grass_block"))
     for (x, z), h in list(s.ground.items()):
         if h >= 1 and z > 14 + 5 * SIN(x * .09): s.set(x, h, z, "sand"), s.set(x, h - 1, z, "sand")

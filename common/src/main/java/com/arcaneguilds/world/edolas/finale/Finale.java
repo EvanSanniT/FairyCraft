@@ -170,7 +170,7 @@ public final class Finale {
             case WARN -> {
                 d.warned = true;
                 d.setDirty();
-                everyone(server, Component.literal("[Edolas] The lacrima is almost gone. Within a day the Anima will turn back on itself, "
+                everyone(server, Component.literal("[Edolas] The lacrima is almost gone. Within a day the Rift will turn back on itself, "
                         + "and Edolas will lose its magic for good.").withStyle(ChatFormatting.DARK_AQUA));
             }
             case READY -> {
@@ -215,8 +215,8 @@ public final class Finale {
                 MagicReserves.get(server).set(server, 0);
                 Charges.setOver(true);
                 drainOnline(server);
-                everyone(server, Component.literal("[Edolas] Reverse Anima. Edolas's magic is gone. Extalia stands in ruins, "
-                        + "and the Exstallians have come to Earth Land to start again.").withStyle(ChatFormatting.GOLD));
+                everyone(server, Component.literal("[Edolas] The Rift has reversed. Edolas's magic is gone. Extalia stands in ruins, "
+                        + "and the Exstallians have come to our world to start again.").withStyle(ChatFormatting.GOLD));
                 LOG.info("[Finale] Done: {} Exstallians moved, {} settled at {}", j.moved, d.settled, d.village);
             }
         }
@@ -239,7 +239,7 @@ public final class Finale {
         job = j;
         for (ServerPlayer p : edolas.players())
             edolas.playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.AMBIENT, 0.6f, 0.5f);
-        everyone(server, Component.literal("[Edolas] The Anima is reversing. The lacrima is draining out of Edolas.").withStyle(ChatFormatting.AQUA));
+        everyone(server, Component.literal("[Edolas] The Rift is reversing. The lacrima is draining out of Edolas.").withStyle(ChatFormatting.AQUA));
         LOG.info("[Finale] Started by {}", by == null ? "the server" : by.getGameProfile().getName());
         return true;
     }
@@ -651,7 +651,7 @@ public final class Finale {
                         for (String w : why) src.sendFailure(Component.literal(w));
                         return 0;
                     }
-                    src.sendSuccess(() -> Component.literal("Reverse Anima has begun."), true);
+                    src.sendSuccess(() -> Component.literal("The Rift is reversing."), true);
                     return 1;
                 })))
                 .then(Commands.literal("settle").executes(c -> {

@@ -446,7 +446,7 @@ public final class StaffPanel {
             }
             case "edolas" -> {
                 for (var b : BossRules.Boss.values()) g.row(b.title, "Appears where you stand", RED).button("Summon", "edolas boss summon " + b.id, "close");
-                g.row("Dorma Anim raid", "", RED).button("Start", "edolas raid start force", "close").button("Stop", "edolas raid stop");
+                g.row("Dread Engine raid", "", RED).button("Start", "edolas raid start force", "close").button("Stop", "edolas raid stop");
             }
             case "isles" -> {
                 for (String id : ZodiacRules.IDS) g.row(Character.toUpperCase(id.charAt(0)) + id.substring(1), "", BLUE)

@@ -32,7 +32,7 @@ public final class SchoolMenu {
                     "New runes to write: traps, barriers and self-enchantments.", "2.7");
             case SEITH_MAGIC -> new Arsenal("Doll Shelf", "Souls bound into totems and dolls.", "Each one has its own spells: carry four.", "2.7");
             case ICE_MAKE -> new Arsenal("Creature Studies", "Creatures you study or defeat.",
-                    "Ice-Make that creature.", "2.7");
+                    "Freeze that creature.", "2.7");
             case HEAVENLY_BODY -> new Arsenal("Star Chart", "Constellations seen from high places at night.",
                     "New star spells.", "2.7");
             case EDOLAS_STAVES -> new Arsenal("Staff Rack", "Spell staves, found, won and bought.", "Each staff has its own spells: carry four.", "2.7");

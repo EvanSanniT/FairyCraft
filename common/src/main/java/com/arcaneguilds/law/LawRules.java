@@ -82,7 +82,7 @@ public final class LawRules {
     public enum Name {
         ENEMY(-2_500, "Public Enemy", 0xA01020), VILLAIN(-1_000, "Villain", 0xC03030), OUTLAW(-300, "Outlaw", 0xD86A3A),
         TROUBLE(-50, "Troublemaker", 0xC89A5A), UNKNOWN(-49, "Unknown Mage", 0x8C8478), KNOWN(50, "Known Mage", 0x4E8A5A),
-        TRUSTED(300, "Trusted Mage", 0x3A8AA8), RENOWNED(1_000, "Renowned Mage", 0x4A68C8), HERO(2_500, "Hero of Fiore", 0xC8921E),
+        TRUSTED(300, "Trusted Mage", 0x3A8AA8), RENOWNED(1_000, "Renowned Mage", 0x4A68C8), HERO(2_500, "Hero of Brightmarch", 0xC8921E),
         LEGEND(6_000, "Living Legend", 0xB04AC8);
 
         public final int from;
@@ -124,7 +124,7 @@ public final class LawRules {
     /** How far a guild's name carries. Each step makes quests from the board teach more and lets the guild hold more land. */
     public enum GuildRank {
         UNKNOWN(0, "Unknown Guild", "Dark Guild"), LOCAL(150, "Local Guild", "Wicked Guild"), KNOWN(600, "Known Guild", "Feared Guild"),
-        RESPECTED(2_000, "Respected Guild", "Dreaded Guild"), RENOWNED(6_000, "Renowned Guild", "Infamous Guild"), LEGENDARY(15_000, "Legendary Guild", "Terror of Fiore");
+        RESPECTED(2_000, "Respected Guild", "Dreaded Guild"), RENOWNED(6_000, "Renowned Guild", "Infamous Guild"), LEGENDARY(15_000, "Legendary Guild", "Terror of Brightmarch");
 
         public final int from;
         private final String title, dark;

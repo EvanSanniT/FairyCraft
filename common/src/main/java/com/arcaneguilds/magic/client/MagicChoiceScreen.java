@@ -27,7 +27,7 @@ public final class MagicChoiceScreen extends Screen {
     private boolean atTrial;
 
     public MagicChoiceScreen() {
-        super(Component.literal("Magnolia Guild Ledger"));
+        super(Component.literal("Rosehaven Guild Ledger"));
         if (!ClientEvents.schoolTrial()) return;
         // Trying a school out: open at it, where Sign the Ledger and End Try are.
         school = School.find(ClientPayloads.state.getString("school"));
@@ -154,7 +154,7 @@ public final class MagicChoiceScreen extends Screen {
     public Component getNarrationMessage() {
         if (school == null)
             return Component.literal(
-                    "Magnolia Guild Ledger. "
+                    "Rosehaven Guild Ledger. "
                             + path(tab)
                             + ". Select a school to inspect its practice request.");
         String techniques =
@@ -462,14 +462,14 @@ public final class MagicChoiceScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         g.blit(ArcaneGuilds.id("textures/gui/magnolia.png"), x, y, w, h, 0, 0, 480, 256, 480, 256);
-        g.drawString(font, "Magnolia Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
+        g.drawString(font, "Rosehaven Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
         int pb = y + h - 29;
         g.fill(x + 8, pb + 1, x + w - 8, pb + 2, FRAME);
         com.arcaneguilds.magic.kit.MoveDef hoveredMove = null;
         int hoverLeft = 0, hoverRight = 0, hoverTop = 0;
         if (page == Page.SIGN || page == Page.RECEIPT) {
             int left = x + 17, wide = w - 34;
-            int top = panel(g, x + 8, y + 28, x + w - 8, pb - 3, page == Page.SIGN ? "Sign your enrollment" : "Enrolled in Magnolia");
+            int top = panel(g, x + 8, y + 28, x + w - 8, pb - 3, page == Page.SIGN ? "Sign your enrollment" : "Enrolled in Rosehaven");
             if (page == Page.RECEIPT) {
                 int sx = x + w - 40, sy = top + 18;
                 g.fill(sx - 14, sy - 14, sx + 14, sy + 13, 0xff914833);

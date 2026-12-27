@@ -3,6 +3,7 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.progress.Progression;
+import com.arcaneguilds.world.edolas.EdolasSpawn;
 import com.arcaneguilds.world.tartaros.ClimbRules;
 import com.arcaneguilds.world.tartaros.CubeRunRules;
 import com.arcaneguilds.world.tartaros.CubeRuns;
@@ -36,6 +37,31 @@ public class CubeRunTests {
         GateBosses.reset();
         var level = server.getLevel(Tartaros.LEVEL);
         if (level != null) for (var p : java.util.List.copyOf(level.players())) Tartaros.leave(p);
+    }
+
+    @GameTest(template = "empty", batch = "cube_runs_spawn", timeoutTicks = 400)
+    public static void spawnLeavesTheCubeAndKeepsYourPlace(GameTestHelper h) {
+        clear(h);
+        var p = veteran(h, .5);
+        int k = CubeRuns.start(p);
+        h.assertTrue(k >= 1 && Tartaros.contains(p), "the player is on a run");
+        p.hasChangedDimension();
+        h.assertTrue(EdolasSpawn.refusal(p) != null, "/home still doesn't work from the Cube");
+        var foe = net.minecraft.world.entity.EntityType.ZOMBIE.create(p.serverLevel());
+        EdolasSpawn.hurt(p, p.damageSources().mobAttack(foe));
+        String why = EdolasSpawn.spawnRefusal(p);
+        h.assertTrue(why != null && why.contains("fight"), "/spawn is no way out of a fight: " + why);
+        h.assertTrue(EdolasSpawn.spawn(p) == 0, "and does nothing");
+        EdolasSpawn.clearTimers(p);
+        h.assertTrue(EdolasSpawn.spawn(p) == 1, "/spawn starts in the Cube: " + EdolasSpawn.spawnRefusal(p));
+        h.succeedWhen(() -> {
+            h.assertTrue(p.level() == p.server.overworld(), "the player is out of the Cube");
+            var to = EdolasSpawn.destination(p.server);
+            h.assertTrue(p.position().distanceTo(to.getBottomCenter()) < 3, "at spawn: " + p.position());
+            p.hasChangedDimension();
+            h.assertTrue(CubeRuns.rejoin(p) && Tartaros.instanceOf(p) == k, "and may go back into the same run");
+            clear(h);
+        });
     }
 
     @GameTest(template = "empty", batch = "cube_runs_1", timeoutTicks = 400)

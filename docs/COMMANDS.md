@@ -26,7 +26,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff school <school>`, `/staff school <school> <player>` | Switches magic, Lost Magic too. |
 | `/staff names mark <guild> clear`, `/staff names mark <guild> block`, `/staff names mark <guild> allow` | Removes the mark a guild's leader drew, also stops new ones, or allows them again. |
 | `/staff names pet <player> clear`, `/staff names pet <player> block`, `/staff names pet <player> allow` | The same for the names a player gave their pets. |
-| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon Slayer gave their Exstallians. |
+| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon mage gave their Exstallians. |
 | `/staff heal`, `/staff heal <player>` | Full health, food and Mana, and no cooldowns. |
 | `/staff xp <amount>`, `/staff xp <amount> <player>` | Gives magic XP. |
 | `/staff jewel <amount>`, `/staff jewel <amount> <player>` | Gives Jewel; a minus number takes it. |
@@ -203,7 +203,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/titles` | Every title you have earned. |
 | `/season` | This week's theme, the season, and your Season Marks. |
 | `/season top` | The ten mages with the most Season Marks. |
-| `/cup` | The Magnolia Magic Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
+| `/cup` | The Rosehaven Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
 | `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC). |
 | `/cup leave` | Leaves before it starts. |
 | `/request` | The Player Request Board. |
@@ -273,7 +273,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/tartaros enter` | Takes you and your `/party` into the Dark Cube (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
 | `/tartaros enter <leader>` | The button of an invitation: joins that player's run. Without a `/party`, players within 8 blocks get one. |
 
-To go home, jump into the void, or die. Your place in the run is kept while it lasts: it ends once nobody has been inside for 5 minutes. A conquered Cube sends everyone home after a minute.
+To leave, use `/spawn` (not within 15 seconds of a fight), jump into the void, or die. Your place in the run is kept while it lasts: it ends once nobody has been inside for 5 minutes. A conquered Cube sends everyone home after a minute.
 
 Client settings (only on your own screen):
 
@@ -387,7 +387,7 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
-| `/warp edolas` | Goes to Edolas after a 1-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. See the teleport rules below. Staff skip the unlock. |
+| `/warp edolas` | Goes to Edolas after a 1-second warm-up. Moving, being hurt or fighting cancels it. Needs the Rift Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. See the teleport rules below. Staff skip the unlock. |
 | `/warp bank` | Goes to the Sky Bank's arrival plaza after a 1-second warm-up, from anywhere in the Overworld. Same fight block, wait and spam limit as the other warps. |
 | `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
@@ -405,7 +405,7 @@ The boss commands act on the copy of the Cube you stand in.
 - 5 seconds between teleports, whichever command you use.
 - No teleporting for 15 seconds after a fight with a player or hostile mob.
 - 10 tries in 45 seconds kicks the player, with the reason; a warning comes at the 7th. Tries during a fight are refused but not counted, so a kick is never a way out. Staff are not kicked.
-- `/rtp`: 3 every 5 minutes for each player. Cancelled ones don't count, and joining again doesn't refill them. On the Fiore map it lands at least 5,000 blocks from the middle of the world and inside the world border, so never in Fiore. Everywhere in the Overworld it keeps 150 blocks away from quest places and landmarks, every `/zone` (safe or PvP) and guild land, and off the open sea. It doesn't start from Edolas or our other realms.
+- `/rtp`: 3 every 5 minutes for each player. Cancelled ones don't count, and joining again doesn't refill them. On the Brightmarch map it lands at least 5,000 blocks from the middle of the world and inside the world border, so never in Brightmarch. Everywhere in the Overworld it keeps 150 blocks away from quest places and landmarks, every `/zone` (safe or PvP) and guild land, and off the open sea. It doesn't start from Edolas or our other realms.
 - For FTB Essentials these replace the warm-up and cooldown in `ftbessentials.snbt`, except that `/back` keeps its own cooldown on top.
 
 ### Edolas staff: setting up Edolas
@@ -414,8 +414,8 @@ The boss commands act on the copy of the Cube you stand in.
 |---|---|
 | `/edolas arrival` | Shows where players arrive in Edolas. |
 | `/edolas arrival set` | Makes where you stand (in Edolas) the arrival point. |
-| `/edolas gate` | Shows the Anima Gate's state. |
-| `/edolas gate set` | Builds the Anima Gate ring where you stand, in the Overworld. |
+| `/edolas gate` | Shows the Rift Gate's state. |
+| `/edolas gate set` | Builds the Rift Gate ring where you stand, in the Overworld. |
 | `/edolas gate clear` | Turns the gate off (its blocks stay). |
 | `/edolas gate level <level>` | The mage level the gate needs (default 20). |
 | `/edolas gate unlock <player>` | Completes the gate questline for a player. |
@@ -504,9 +504,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas boss summon <boss>` | Summons a boss where you stand. |
 | `/edolas boss anchor <boss>` | Makes where you stand a boss's home. |
 | `/edolas boss anchor <boss> clear` | Removes a boss's home. |
-| `/edolas boss hunt <player>` | Sends the Fairy Hunter after a player. |
+| `/edolas boss hunt <player>` | Sends the Crimson Huntress after a player. |
 | `/edolas boss ready <boss>` | Lets a boss wake again now. |
-| `/edolas raid status` | The Dorma Anim raid's state and lockouts. |
+| `/edolas raid status` | The Dread Engine raid's state and lockouts. |
 | `/edolas raid anchor` | Makes where you stand the raid arena (the palace hangar). |
 | `/edolas raid anchor clear` | Removes the raid arena. |
 | `/edolas raid start` | Starts the raid, if enough players are there. |
@@ -515,7 +515,7 @@ The boss commands act on the copy of the Cube you stand in.
 
 ### Edolas staff: events
 
-**The Anima Rift.** This is the launch event that takes everyone in the guild building to Edolas.
+**The Rift.** This is the launch event that takes everyone in the guild building to Edolas.
 
 | Command | What it does |
 |---|---|
@@ -528,7 +528,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas rift cancel` | Calls it off. |
 | `/edolas rift status` | The region, the time left, and who is inside. |
 
-**The finale (Reverse Anima).** It changes the world for good. Run `./backup.sh` first and read `server/README.md`.
+**The finale (The Rift Reversal).** It changes the world for good. Run `./backup.sh` first and read `server/README.md`.
 
 | Command | What it does |
 |---|---|
@@ -586,14 +586,16 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
-| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. A landmark that got a better shape in an update is rebuilt in the same place. It also builds the eleven outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. A landmark that got a better shape in an update is rebuilt in the same place. It also builds the eleven outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
 | `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
-| `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
-| `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
+| `/fc quest setup lock` | Staff: says whether Brightmarch is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
+| `/fc quest setup lock auto` | Staff: locks Brightmarch when this is the hub map (the default). |
 | `/fc quest setup lock on` | Staff: locks it on any map. |
 | `/fc quest setup lock off` | Staff: unlocks it. |
+| `/fc quest setup banners` | Staff: hangs our own crests on the flags and banners of the hub map's seven guild halls. The buildings don't change, and anything built there since stays. |
+| `/fc quest setup banners undo` | Staff: puts the map's old banners back. |
 | `/fc quest setup site <name>` | Staff: builds one landmark round you, e.g. `hakobe`, and sets its people and places. |
-| `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `railway` takes the Fiore Railway's track, `all` undoes the whole setup. Spots staff set stay. |
+| `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `railway` takes the Brightmarch Railway's track, `all` undoes the whole setup. Spots staff set stay. |
 | `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
 | `/fc event start` | Staff: starts a random world event near you (step 4.11). |
 | `/fc event start <kind>` | Staff: starts that world event: dragon_sighting, dark_guild_raid, lacrima_meteor, rune_knight_call, monster_stampede, edolas_rift. |

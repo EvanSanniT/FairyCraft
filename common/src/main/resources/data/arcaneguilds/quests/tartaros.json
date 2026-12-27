@@ -82,7 +82,7 @@
     },
     {
       "id": "poison_over_magnolia",
-      "title": "Poison over Magnolia",
+      "title": "Poison over Rosehaven",
       "giver": "last_council_survivor",
       "turn_in": "last_council_survivor",
       "size": 1,
@@ -190,7 +190,7 @@
       "turn_in": "last_council_survivor",
       "size": 2,
       "summary": "Stop the first Face before it wakes.",
-      "start": "It's a stone head as tall as a house. When it opens its eyes, all Ethernano near it dies. Something stands guard at its feet.",
+      "start": "It's a stone head as tall as a house. When it opens its eyes, all Mana near it dies. Something stands guard at its feet.",
       "done": "It cracked from chin to crown. One down.",
       "tasks": [
         {

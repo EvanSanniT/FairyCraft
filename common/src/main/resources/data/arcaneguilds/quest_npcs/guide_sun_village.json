@@ -1,9 +1,9 @@
 {
-  "title": "Sun Village Traveller",
+  "title": "Emberhearth Traveller",
   "look": "village_elder",
   "colour": "A8E87F",
   "arc": "sun_village",
   "idle": [
-    "The giants of the Sun Village stand frozen, and so does their flame. No cold can do that by itself."
+    "The giants of Emberhearth stand frozen, and so does their flame. No cold can do that by itself."
   ]
 }

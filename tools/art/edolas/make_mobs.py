@@ -70,7 +70,7 @@ def kingdom_crest(t, face, cx, cy, r, gold, gem=(110, 230, 240)):
 
 
 def broken_wing(t, face, cx, cy, r, red):
-    """The Fairy Hunters' mark (original): a fairy wing cut through by a jagged slash."""
+    """The Crimson Huntresss' mark (original): a fairy wing cut through by a jagged slash."""
     t.disc(face, cx - r * .25, cy - r * .3, r * .7, red, ry=r * .45)
     t.disc(face, cx - r * .1, cy + r * .35, r * .5, shade(red, .8), ry=r * .32)
     for i in range(int(r * 2)):

@@ -68,7 +68,7 @@ public final class CouncilMissions {
     private static final List<List<Tale>> MORE = List.of(CouncilTales.RECRUIT, CouncilTales.KNIGHT, CouncilTales.CAPTAIN, CouncilTales.MEMBER);
     private static final List<List<Tale>> TALES = List.of(
             List.of(        // Recruit
-                    new Tale("The Missing Medal", "Mayor of Magnolia", "The medal of the harvest festival is gone, and three people had a key. Find out who it was, and don't arrest the wrong one.", "Case closed. The festival has its medal back.",
+                    new Tale("The Missing Medal", "Mayor of Rosehaven", "The medal of the harvest festival is gone, and three people had a key. Find out who it was, and don't arrest the wrong one.", "Case closed. The festival has its medal back.",
                             w -> w.solve("the missing medal").arrest(1, "Catch the thief")),
                     new Tale("Riot Duty", "Rune Knight Captain", "Two guilds disagree about who won the Magic Cup, and the losers are throwing barrels. Calm them down. Alive, please.", "Quiet again. The barrels are being repaired.",
                             w -> w.arrest(4, "Bring in the rioters alive")),
@@ -81,20 +81,20 @@ public final class CouncilMissions {
             List.of(        // Rune Knight
                     new Tale("The Hooded Guest", "Council Spymaster", "A dark guild is hiring. Put on a hood, walk into the camp and take what they are planning. Nobody may see who you are.", "Three plans, and they still don't know. Excellent.",
                             w -> w.travel("oshibana_woods").sneak("Take the plans from the camp unseen")),
-                    new Tale("The Poisoned Banquet", "Crocus Castle", "The whole banquet fell asleep in the soup, and a crown is missing. Three guests stayed awake. One of them mixed the soup.", "The guests are awake, and very embarrassed.",
+                    new Tale("The Poisoned Banquet", "Kingsbloom Castle", "The whole banquet fell asleep in the soup, and a crown is missing. Three guests stayed awake. One of them mixed the soup.", "The guests are awake, and very embarrassed.",
                             w -> w.solve("the poisoned soup").alive(13, "Master Poisoner")),
                     new Tale("Black Market Night", "Council Prosecutor", "Tonight the black market sells things that should not exist. Break it up, save the goods from the fire, and bring in the seller.", "The market is closed for good. Until next month, I fear.",
                             w -> w.travel("crocus_fields").crooks(4, "Beat the market's guards").crates("Save the banned goods from the fire").alive(8, "Black Market Dealer")),
-                    new Tale("The Flute Nobody May Play", "Archive of Crocus", "A flute lies in a ruin, and everybody who hears it falls down. It has begun to play by itself. Seal it.", "Silence. Lovely, lovely silence.",
+                    new Tale("The Flute Nobody May Play", "Archive of Kingsbloom", "A flute lies in a ruin, and everybody who hears it falls down. It has begun to play by itself. Seal it.", "Silence. Lovely, lovely silence.",
                             w -> w.find("ruin", "Search a ruin in the wilds for the way to the flute").seal("Cursed Flute", "minecraft:bone")),
                     new Tale("The Long Road to the Cells", "Prison Warden", "This prisoner knows the names of forty dark mages, and forty dark mages know that. Expect company.", "They sing like a bird. We have ordered forty beds.",
                             w -> w.travel("clover_canyonlands").escort("Dark Guild Bookkeeper").mage(7, "Hired Shadow", false))),
             List.of(        // Captain
-                    new Tale("Break Out at the Black Cells", "Magic Council", "The strongest prison of Fiore has a hole in the wall, and the worst of the worst went through it. Take your squad.", "Every bed is taken again. Well led, Captain.",
+                    new Tale("Break Out at the Black Cells", "Magic Council", "The strongest prison of Brightmarch has a hole in the wall, and the worst of the worst went through it. Take your squad.", "Every bed is taken again. Well led, Captain.",
                             w -> w.travel("ashen_wastes").arrest(5, "Bring back the convicts of the Black Cells").mage(12, "Architect of the Escape", true)),
                     new Tale("Two Faces", "Council Spymaster", "A dark guild knows our plans before we do. Get their letters, then find out who writes them.", "One of our own. It always hurts. Thank you.",
                             w -> w.sneak("Take the letters from the camp unseen").solve("the traitor").alive(9, "Two-Faced Clerk")),
-                    new Tale("The Book of the Demon", "Archive of Crocus", "Somebody opened a book that was chained shut for a reason. What is on page one is already outside.", "Chained again. With more chains.",
+                    new Tale("The Book of the Demon", "Archive of Kingsbloom", "Somebody opened a book that was chained shut for a reason. What is on page one is already outside.", "Chained again. With more chains.",
                             w -> w.travel("moonlit_glade").seal("Demon's Book", "minecraft:enchanted_book").giant(5, "Demon of Page One", "C02F2F")),
                     new Tale("The Siege of the Masked Guild", "Magic Council", "They wear masks, they have walls, and they have hostages. You have a squad. Go.", "The masks are off, and the hostages are home.",
                             w -> w.travel("worth_woodsea").crooks(5, "Break the outer guard").crooks(4, "Break the inner guard").mage(11, "Master of the Masked Guild", true))),
@@ -115,18 +115,18 @@ public final class CouncilMissions {
     /** S-rank missions: for S-Class mages, then for Prestige I to V. */
     private static final List<List<Tale>> GREAT = List.of(
             List.of(
-                    new Tale("The Night of the Long Chains", "Prison Warden", "Every prison in Fiore was opened at the same minute, by the same hand. Bring back the worst of them, and then the hand.", "Every cell is full, and every key is new.",
+                    new Tale("The Night of the Long Chains", "Prison Warden", "Every prison in Brightmarch was opened at the same minute, by the same hand. Bring back the worst of them, and then the hand.", "Every cell is full, and every key is new.",
                             w -> w.travel("ashen_wastes").arrest(6, "Bring back the worst of the worst").alive(12, "Hand That Opened the Doors").mage(7, "Voice Behind the Escape", true)),
-                    new Tale("The King Who Wasn't", "Crocus Castle", "The king has given three strange orders today, and his dog growls at him. One of three people at court knows why.", "The real king was in the pantry the whole time. He is fine. The pantry isn't.",
+                    new Tale("The King Who Wasn't", "Kingsbloom Castle", "The king has given three strange orders today, and his dog growls at him. One of three people at court knows why.", "The real king was in the pantry the whole time. He is fine. The pantry isn't.",
                             w -> w.travel("crocus_fields").solve("the king's strange orders").arrest(2, "Arrest the helpers at court").mage(12, "Face of the King", true)),
-                    new Tale("Lullaby for a Demon", "Archive of Crocus", "Under the glade sleeps something that has never been awake for more than an hour. The last time cost us a city.", "Sleep well. Sleep very, very well.",
+                    new Tale("Lullaby for a Demon", "Archive of Kingsbloom", "Under the glade sleeps something that has never been awake for more than an hour. The last time cost us a city.", "Sleep well. Sleep very, very well.",
                             w -> w.travel("moonlit_glade").crooks(6, "Beat those who came to wake it").seal("Cradle of the Demon", "minecraft:sculk_catalyst").giant(6, "Sleeper under the Glade", "C02F2F"))),
             List.of(
                     new Tale("The Guild That Never Was", "Council Spymaster", "A dark guild is on no list, has no name and sits in every town. We have found one door. Go through it.", "Forty names, forty warrants. You have no idea what you have done. Well done.",
                             w -> w.travel("oshibana_woods").sneak("Take the book of names unseen").crooks(6, "Fight your way out").mage(7, "Guild Master Without a Name", true)),
                     new Tale("The Trial That Burned", "Judge of the High Court", "Somebody set fire to the court in the middle of the verdict. Save the files, find the one who did it, and finish the trial.", "Guilty. I have waited a week to say that.",
                             w -> w.travel("clover_hills").crates("Save the court files from the fire").solve("the fire in the courtroom").alive(0, "Fire Mage in the Gallery").crooks(6, "Beat the friends of the accused")),
-                    new Tale("Storm over the Black Fleet", "Harbour Watch of Hargeon", "Twelve ships under black sails, and one captain who has sworn to burn the harbour. Meet them on the beach.", "Twelve ships less. The fish are very interested.",
+                    new Tale("Storm over the Black Fleet", "Harbour Watch of Saltmere", "Twelve ships under black sails, and one captain who has sworn to burn the harbour. Meet them on the beach.", "Twelve ships less. The fish are very interested.",
                             w -> w.travel("tenrou_jungle").crooks(7, "Beat the first landing").crooks(6, "Beat the second landing").mage(3, "Admiral of the Black Fleet", true))),
             List.of(
                     new Tale("The Weapon That Chose a Master", "Chair of the Magic Council", "A weapon of the old war has woken and picked somebody to carry it. They were a baker. They aren't any more.", "The baker is a baker again. The bread is still a little threatening.",
@@ -138,21 +138,21 @@ public final class CouncilMissions {
             List.of(
                     new Tale("The Alliance Breaks Tonight", "Chair of the Magic Council", "The great dark guilds have signed a treaty for the first time in history. Take the treaty, then take the ones who signed.", "The first alliance in history, and the shortest.",
                             w -> w.travel("moonlit_glade").sneak("Take the treaty unseen").alive(1, "First Who Signed").alive(0, "Second Who Signed").mage(11, "Third Who Signed", true)),
-                    new Tale("The Prisoner in the Glass", "Archive of Crocus", "Four hundred years ago the Council locked a mage into a mirror. Today the mirror was found empty.", "Back in the glass, and very rude about it.",
+                    new Tale("The Prisoner in the Glass", "Archive of Kingsbloom", "Four hundred years ago the Council locked a mage into a mirror. Today the mirror was found empty.", "Back in the glass, and very rude about it.",
                             w -> w.travel("hakobe_snowfields").crooks(7, "Beat those who broke the glass").mage(1, "Mage out of the Mirror", true).seal("Empty Mirror", "minecraft:glass")),
-                    new Tale("A City Held for Ransom", "Mayor of Magnolia", "Somebody has buried five lacrimas under a city and asks for a crown. You have less than a minute for each, I'm afraid.", "Not one window broken! I had already written the speech.",
+                    new Tale("A City Held for Ransom", "Mayor of Rosehaven", "Somebody has buried five lacrimas under a city and asks for a crown. You have less than a minute for each, I'm afraid.", "Not one window broken! I had already written the speech.",
                             w -> w.travel("crocus_fields").crooks(6, "Break through to the lacrimas").crates("Pull the lacrimas out before they blow").alive(8, "One with the Fuse").mage(2, "One Who Wanted a Crown", true))),
             List.of(
-                    new Tale("The Emperor of Thieves", "Council Prosecutor", "Every thief in Fiore pays a tenth to one person, and today that person moves house. It takes sixty carts. Stop them all.", "Sixty carts of proof. We shall be reading until spring.",
+                    new Tale("The Emperor of Thieves", "Council Prosecutor", "Every thief in Brightmarch pays a tenth to one person, and today that person moves house. It takes sixty carts. Stop them all.", "Sixty carts of proof. We shall be reading until spring.",
                             w -> w.travel("worth_woodsea").crooks(8, "Stop the carts").crates("Save the account books from the fire").alive(5, "Right Hand of the Emperor").mage(12, "Emperor of Thieves", true)),
-                    new Tale("The Day Magic Stopped", "Archive of Crocus", "All over the vale spells go out like candles. Something is drinking them, and it is still thirsty.", "I have just lit my pipe with a finger. You did it!",
+                    new Tale("The Day Magic Stopped", "Archive of Kingsbloom", "All over the vale spells go out like candles. Something is drinking them, and it is still thirsty.", "I have just lit my pipe with a finger. You did it!",
                             w -> w.travel("lacrima_vale").seal("Well of Lost Spells", "minecraft:echo_shard").crooks(7, "Beat the priests of the well").giant(6, "Drinker of Magic", "3AA0D0")),
                     new Tale("Two Hundred Years of Lies", "Retired Inspector", "The one case I never solved. The culprit should be long dead. This morning they sent me a birthday card.", "Two hundred years! And I had their name on the first page.",
                             w -> w.travel("oshibana_woods").solve("the oldest case in the archive").crooks(7, "Beat the culprit's great-grandchildren").mage(12, "One Who Doesn't Age", true))),
             List.of(
-                    new Tale("The Last Stand of the Law", "Chair of the Magic Council", "Every dark guild in Fiore marches on the same hill tonight, and the only one on that hill is you. We are on our way. We are very far away.", "We came as fast as we could. Is that all of them? By yourself?",
+                    new Tale("The Last Stand of the Law", "Chair of the Magic Council", "Every dark guild in Brightmarch marches on the same hill tonight, and the only one on that hill is you. We are on our way. We are very far away.", "We came as fast as we could. Is that all of them? By yourself?",
                             w -> w.travel("clover_hills").crooks(9, "Hold the hill").crooks(9, "Hold the hill again").alive(10, "Herald of the Dark Guilds").mage(11, "Warlord of the Dark Guilds", true)),
-                    new Tale("The Door at the End of the World", "Archive of Crocus", "In the ash stands a door with no house round it. It has been opened from the other side, about the width of a hand.", "Closed. Bolted. We have put a wardrobe in front of it.",
+                    new Tale("The Door at the End of the World", "Archive of Kingsbloom", "In the ash stands a door with no house round it. It has been opened from the other side, about the width of a hand.", "Closed. Bolted. We have put a wardrobe in front of it.",
                             w -> w.travel("ashen_wastes").crooks(8, "Beat those who came through").seal("Door at the End of the World", "minecraft:crying_obsidian").giant(8, "Guardian of the Door", "E0B030")),
                     new Tale("The Judge of Judges", "Judge of the High Court", "Somebody passes sentence on us, one judge a night, and is always right about what we did. It has to stop. After that, we have to talk.", "They were right about me as well. I have resigned. You should apply.",
                             w -> w.travel("crocus_fields").solve("the sentences on the judges").sneak("Take the list of the next names unseen").alive(5, "Sword of the Judge").mage(9, "Judge of Judges", true))));

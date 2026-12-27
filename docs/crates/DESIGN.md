@@ -42,7 +42,7 @@ All six share one body: a chest-sized, chunky low-poly trunk with ink outlines, 
 |---|---|---|---|---|---|
 | **Vote Crate** (voting) | `crate_vote` | `crate_key_vote` | Teal and gold ballot box with a big tick, a ballot in its slot and a request board behind it. `#1F8F86`, `#F0C040` | Tick, teal | The ballot drops into the slot, the lid lifts, paper confetti bursts out to a bell and a cheer |
 | **Harvest Festival Crate** (town festivals) | `crate_harvest` | `crate_key_harvest` | Orange and cream market crate with bunting and paper lanterns. `#E2712E`, `#F4E4BA` | Lantern, orange | Lanterns light one by one, confetti, a festival drum and flute |
-| **Galuna Moon Chest** (rare) | `crate_rare` | `crate_key_rare` | Pale stone chest with a crescent lid and dripping moonlight. `#3A6FC4`, `#CFE0F8` | Crescent, blue | A moonbeam falls on the lid, which melts open to soft chimes |
+| **Moonfall Chest** (rare) | `crate_rare` | `crate_key_rare` | Pale stone chest with a crescent lid and dripping moonlight. `#3A6FC4`, `#CFE0F8` | Crescent, blue | A moonbeam falls on the lid, which melts open to soft chimes |
 | **Grand Magic Games Chest** (epic) | `crate_epic` | `crate_key_epic` | Violet and gold trophy case shaped like an arena, with pennants. `#8A3FC0`, `#E8BD45` | Laurel, purple | Pennants snap up, a crowd roars, a drum roll and a brass hit |
 | **Dragon's Hoard** (legendary) | `crate_legendary` | `crate_key_legendary` | Dark scaled chest held in a claw, with a shut eye for a lock. `#D49A1A`, `#3A1F1A` | Dragon eye, gold | The eye opens, embers rise, a low growl, then a roar with the lid |
 | **Cosmetic Trunk** (cosmetic) | `crate_cosmetic` | `crate_key_cosmetic` | Rose and white travelling wardrobe with stickers and a mirror. `#E86EA0`, `#FFFDF4` | Camera, pink | Doors swing open, camera flashes, the look turns on a stand |
@@ -53,7 +53,7 @@ Each crate except the Vote Crate and the Harvest Festival Crate has its own frag
 
 **Rare drops**
 
-| From | Galuna Moon | Grand Magic Games | Dragon's Hoard | Cosmetic |
+| From | Moonfall | Grand Magic Games | Dragon's Hoard | Cosmetic |
 |---|---|---|---|---|
 | Ordinary monster | 1.5% | - | - | 0.25% |
 | Mini-boss | - | 20% | - | 5% |
@@ -65,10 +65,10 @@ Each chance is for one fragment. Drops follow the rules satchels already use: th
 
 | Reward | For |
 |---|---|
-| 6 Galuna Moon fragments | The weekly `/bounty` |
-| 6 Galuna Moon fragments | Voting 7 days in a row |
-| 1 Galuna Moon fragment | Each treasure map dug up |
-| 6 Grand Magic Games fragments | Fighting a match in the Magnolia Magic Cup (once a week) |
+| 6 Moonfall fragments | The weekly `/bounty` |
+| 6 Moonfall fragments | Voting 7 days in a row |
+| 1 Moonfall fragment | Each treasure map dug up |
+| 6 Grand Magic Games fragments | Fighting a match in the Rosehaven Cup (once a week) |
 | 3 Dragon's Hoard fragments | Beating the Underworld King (once a week) |
 | 1 whole Dragon's Hoard key | Winning the Cup |
 | 6 Cosmetic fragments | A party's first finished Dark Cube run each week |
@@ -76,7 +76,7 @@ Each chance is for one fragment. Drops follow the rules satchels already use: th
 | 1 whole Vote key | Each vote |
 | 1 whole Harvest Festival key | Winning a game at a town festival, once a week. Festivals bought with gems don't count (section 4b) |
 
-**What that adds up to:** someone who does the bounty, votes daily and has 300 counted kills in a week gets about 16 Galuna Moon fragments, a little over one key. With the weekly Dark Cube run they also get about 10 Cosmetic fragments a week, close to one key. The 300 kills are a guess, to be tuned from real play.
+**What that adds up to:** someone who does the bounty, votes daily and has 300 counted kills in a week gets about 16 Moonfall fragments, a little over one key. With the weekly Dark Cube run they also get about 10 Cosmetic fragments a week, close to one key. The 300 kills are a guess, to be tuned from real play.
 
 **Missing a few?** Fragments can be traded and sold in `/ah`, so a player with 9 can buy the last 3 from someone else for Jewel. The finished key is locked to whoever joined it. Crates and kits still give whole keys where the tables say so.
 
@@ -100,10 +100,10 @@ Both use this table for now. Each has its own file, so they can differ later.
 | Common armour cache | `arcaneguilds:armour_cache_common` | 1 | 6% |
 | Common Magic Item Satchel | `arcaneguilds:item_satchel_common` | 1 | 4% |
 | Treasure map | `arcaneguilds:treasure_map` | 1 | 3% |
-| Galuna Moon key | `arcaneguilds:crate_key_rare` | 1 | 2.5% |
+| Moonfall key | `arcaneguilds:crate_key_rare` | 1 | 2.5% |
 | Cosmetic key | `arcaneguilds:crate_key_cosmetic` | 1 | 0.5% |
 
-**Galuna Moon Chest (rare)**
+**Moonfall Chest (rare)**
 
 | Prize | Id | Amount | Chance |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Both use this table for now. Each has its own file, so they can differ later.
 | Treasure maps | `arcaneguilds:treasure_map` | 2 | 10% |
 | Uncommon Magic Item Satchel | `arcaneguilds:item_satchel_uncommon` | 1 | 9% |
 | Rare armour cache | `arcaneguilds:armour_cache_rare` | 1 | 5% |
-| Galuna Moonlit Sushi | `fioreliving:galuna_moonlit_sushi` | 2 | 4% |
+| Moonfall Sushi | `fioreliving:galuna_moonlit_sushi` | 2 | 4% |
 | Rare Magic Item Satchel | `arcaneguilds:item_satchel_rare` | 1 | 3% |
 | Grand Magic Games key | `arcaneguilds:crate_key_epic` | 1 | 2% |
 | Cosmetic key | `arcaneguilds:crate_key_cosmetic` | 1 | 1% |
@@ -260,7 +260,7 @@ The free Guild Uniform already covers starting armour, and Jewel Economy already
 | Rank | Homes | Auction listings | New command | Weekly kit |
 |---|---|---|---|---|
 | D | 2 | 10 (as now) | None | 5,000 Jewel |
-| C | 3 | 12 | `/craft` | 10,000 Jewel, 1 Galuna Moon fragment |
+| C | 3 | 12 | `/craft` | 10,000 Jewel, 1 Moonfall fragment |
 | B | 3 | 14 | `/trash` | 15,000 Jewel, 1 fragment |
 | A | 4 | 17 | `/ec` | 20,000 Jewel, 2 fragments |
 | S | 5 | 20 | `/hat` | 30,000 Jewel, 3 fragments |

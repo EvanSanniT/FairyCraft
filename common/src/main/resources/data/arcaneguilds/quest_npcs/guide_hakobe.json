@@ -1,9 +1,9 @@
 {
-  "title": "Hakobe Mountain Guide",
+  "title": "Frostspine Mountain Guide",
   "look": "ranger",
   "colour": "B5D6E8",
   "arc": "hakobe",
   "idle": [
-    "Mt. Hakobe. Vulcans live up there, and a mage of the guild who went to hunt them never came down."
+    "Mt. Frostspine. Vulcans live up there, and a mage of the guild who went to hunt them never came down."
   ]
 }

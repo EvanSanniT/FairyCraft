@@ -172,7 +172,7 @@ public final class AnimaRift {
         extra.putBoolean(AnimaGate.UNLOCKED, true);  // the Gate questline, completed
         var ball = new ItemStack(ModRegistry.X_BALL.get());
         if (!p.getInventory().add(ball)) p.drop(ball, false);
-        p.sendSystemMessage(Component.literal("The rift spits you out in Hollow Woods. The Anima Gate will open for you from now on, "
+        p.sendSystemMessage(Component.literal("The rift spits you out in Hollow Woods. The Rift Gate will open for you from now on, "
                 + "and a stray X-Ball rolls to your feet.").withStyle(ChatFormatting.GREEN));
         return true;
     }
@@ -242,7 +242,7 @@ public final class AnimaRift {
         d.opensAt = server.overworld().getGameTime() + minutes * 20L * 60;
         d.rehearsal = rehearsal;
         d.setDirty();
-        src.sendSuccess(() -> Component.literal((rehearsal ? "Rehearsal: the" : "The") + " Anima rift opens in " + minutes + " minute(s)"), true);
+        src.sendSuccess(() -> Component.literal((rehearsal ? "Rehearsal: the" : "The") + " rift opens in " + minutes + " minute(s)"), true);
         return 1;
     }
 
