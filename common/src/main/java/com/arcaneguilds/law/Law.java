@@ -346,6 +346,12 @@ public final class Law {
         return out;
     }
 
+    /** The same with the month's duel Champion in gold and bold in front. */
+    public static Component dress(Component name, boolean master, int council, int stars, boolean champion) {
+        var out = dress(name, master, council, stars);
+        return champion ? Component.empty().append(com.arcaneguilds.land.DuelChampions.title()).append(" ").append(out) : out;
+    }
+
     public static boolean master(ServerPlayer p) {
         var g = GuildData.get(p.server).of(p.getUUID());
         return g != null && g.leader.equals(p.getUUID());

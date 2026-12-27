@@ -159,6 +159,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/duelevent` | The same as `/bet`. |
 | `/duelevent accept` | Fighters: agrees to the duel staff asked you to. |
 | `/duelevent decline` | Fighters: says no, or backs out before the fight begins. |
+| `/duelevent champion` | The duel Champion, and who has won the most tournament duels this month. |
 | `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual fair <player>`, `/dual fair <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |

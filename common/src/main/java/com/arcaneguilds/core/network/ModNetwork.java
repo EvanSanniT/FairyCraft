@@ -665,6 +665,7 @@ public final class ModNetwork {
         t.putInt("stars", com.arcaneguilds.law.Law.stars(target));
         t.putBoolean("guild_master", com.arcaneguilds.law.Law.master(target));
         t.putInt("council", com.arcaneguilds.law.CouncilSeats.sign(target));
+        t.putBoolean("champion", com.arcaneguilds.land.DuelChampions.is(target));
         // Step 3.2 (3.1 rec 2): Lost Magic mages wear a gold-trimmed seal.
         t.putBoolean("lost", d.school != null && d.school.lostMagic);
         // Evan (Dec 13): prestiged mages shed their element's motes; viewers need the school to draw them.

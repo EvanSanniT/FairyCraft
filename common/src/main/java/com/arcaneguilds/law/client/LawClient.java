@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 public final class LawClient {
     private LawClient() {}
 
-    private record Sign(boolean master, int council, int stars) {}
+    private record Sign(boolean master, int council, int stars, boolean champion) {}
 
     private static final Map<Integer, Sign> SIGNS = new HashMap<>();
     /** Loaders that remember a player's name forget it here. */
@@ -26,7 +26,7 @@ public final class LawClient {
     public static void receive(CompoundTag t) {
         var mc = Minecraft.getInstance();
         int id = t.getInt("owner");
-        var is = new Sign(t.getBoolean("guild_master"), t.contains("council") ? t.getInt("council") : -1, t.getInt("stars"));
+        var is = new Sign(t.getBoolean("guild_master"), t.contains("council") ? t.getInt("council") : -1, t.getInt("stars"), t.getBoolean("champion"));
         var was = SIGNS.put(id, is);
         if (is.equals(was) || mc.level == null) return;
         if (mc.player != null && mc.player.getId() == id && was != null && is.stars != was.stars) changed = mc.level.getGameTime();
@@ -40,7 +40,7 @@ public final class LawClient {
     /** The name over a player's head. */
     public static Component name(Player p, Component name) {
         var s = SIGNS.get(p.getId());
-        return s == null || name == null ? name : Law.dress(name, s.master, s.council, s.stars);
+        return s == null || name == null ? name : Law.dress(name, s.master, s.council, s.stars, s.champion);
     }
 
     /** The wanted stars at the top right, under the effects. */

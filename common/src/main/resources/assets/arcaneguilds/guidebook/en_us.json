@@ -1032,7 +1032,8 @@
             "Now and then staff put two mages in front of a crowd, on fair terms. While betting is open, `/bet <fighter> <amount>` backs one of them.",
             "Everyone who backed the winner shares the pot. The bar at the top shows what each side would pay, and it changes with every bet. A draw or a duel that is called off gives every bet back.",
             "Sometimes staff open a sign-up sheet. Type event join in public chat, and two names are drawn at random for each round, up to five rounds.",
-            "Both fight as a Prestige II, Rank S mage with even stats and no armour. You get two minutes to set up your moves, then you start in your locker room. Your own level comes back afterwards."
+            "Both fight as a Prestige II, Rank S mage with even stats and no armour. You get two minutes to set up your moves, then you start in your locker room. Your own level comes back afterwards.",
+            "Whoever wins the most sign-up rounds and Magic Cup fights in a month gets 500 gems and a gold Champion title before their name. `/duelevent champion` shows the standings."
           ],
           "commands": [
             {"label": "The bets", "command": "/bet"}

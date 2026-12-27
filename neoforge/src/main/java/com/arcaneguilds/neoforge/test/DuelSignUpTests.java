@@ -1,6 +1,7 @@
 package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.land.DuelChampions;
 import com.arcaneguilds.land.DuelEvents;
 import com.arcaneguilds.land.DuelRules;
 import com.arcaneguilds.land.Duels;
@@ -140,6 +141,8 @@ public class DuelSignUpTests {
             h.assertTrue(Duels.state(a, b) == 1, "fighting");
             Progression.addXp(a, 10);
             h.assertTrue(Duels.intercept(b, b.damageSources().playerAttack(a)), "b is beaten");
+            h.assertTrue(DuelChampions.wins(l.getServer(), a.getUUID()) == 1 && DuelChampions.wins(l.getServer(), b.getUUID()) == 0,
+                    "the round counts for the month's Champion");
             for (int i = 0; i < 3; i++) h.assertTrue(level(all.get(i)) == levels[i] && prestige(all.get(i)) == prestiges[i],
                     "their own level is back, was " + prestige(all.get(i)) + "/" + level(all.get(i)));
             staff(h, "duelround 2");
