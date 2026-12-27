@@ -120,6 +120,24 @@ Staff put two players in front of a crowd, and everyone can bet their own Jewels
    - **Refunds in full, no cut:** a draw, a staff void, a fighter who backs out, logs out or gives up before the bell, or nobody having backed the winner.
 6. **Results:** posted in chat, with the three biggest winners and the fighters' duel records.
 
+### Sign-up sheet
+
+Instead of naming two fighters, staff can let anyone sign up and draw the pairs at random. `SignUpRules` holds the numbers.
+
+1. **Open:** `/duelevent signup` tells everyone how it works before they sign up: random pairs, the even level, the two minutes. It needs the `cup_arena` place.
+2. **Sign up:** players type `event join` in public chat (`event leave` takes the name off). The sheet stays open between and during rounds. A muted player's line doesn't count, and logging out takes the name off.
+3. **Round:** `/duelround 1`, then 2, up to 5, in order. Two ready players are drawn; each fights once per event.
+   - **Even level:** both get Prestige II, level 100 (rank S), automatic stats and four move slots (`EvenLevel`), so health, Mana and speed match too. Armour and item upgrades don't count.
+   - **Setup:** two minutes in which the two may change moves anywhere. Bets are open meanwhile, and no other player can fight them.
+   - **Backing out:** `/duelevent decline`, a log-out or `/duelevent void` calls the round off. The other fighter stays on the sheet, and staff run the same round again.
+4. **Fight:** both are brought to their locker rooms, west and east of the floor, facing it.
+   - **Walls:** iron bars close the doorway behind each fighter. An invisible roof (barrier blocks) covers the arena, with a wall down to the parapet. `ArenaWalls` saves what stood there first and puts it back 4 seconds after the round, or at the next start after a crash.
+   - **Everyone else:** anyone found inside is moved to the stands. Creative staff and spectators may stay.
+5. **End:** after round 5, or when fewer than two names are left, so an odd name sits out. `/duelevent void` with no round on closes the sheet early.
+
+- **Own level:** it is saved with the player before the loan and comes back when the round ends, when they leave, or at their next login. XP earned meanwhile is added then. Moves chosen for the round don't replace the player's own.
+- **Locker rooms on another map:** they are looked for 8 blocks past the arena's radius, to the west and east. Staff can set their own with `/fc quest place duel_room_a` and `duel_room_b`. Without any, both start on the floor.
+
 ### Why parimutuel
 
 - **The server can't lose money:** payouts come only from stakes, and nobody needs to set odds by hand.

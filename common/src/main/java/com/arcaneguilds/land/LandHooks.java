@@ -3,6 +3,7 @@ package com.arcaneguilds.land;
 import dev.architectury.event.CompoundEventResult;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.BlockEvent;
+import dev.architectury.event.events.common.ChatEvent;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.ExplosionEvent;
@@ -33,6 +34,12 @@ public final class LandHooks {
             DuelEvents.commands(d);
         });
 
+        ChatEvent.RECEIVED.register((p, line) -> {
+            DuelEvents.heard(p, line.getString());
+            return EventResult.pass();
+        });
+        com.arcaneguilds.magic.LoadoutRules.registerSwapArea(DuelEvents::settingUp);
+
         BlockEvent.BREAK.register((level, pos, state, p, xp) ->
                 Land.blocksBreak(level, pos, p) ? EventResult.interruptFalse() : EventResult.pass());
         BlockEvent.PLACE.register((level, pos, state, entity) ->
@@ -53,6 +60,7 @@ public final class LandHooks {
                         && Land.blocksSpawn(entity, level, x, y, z) ? EventResult.interruptFalse() : EventResult.pass());
         ExplosionEvent.DETONATE.register((level, explosion, entities) -> Land.explosion(level, explosion));
 
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.magic.EvenLevel::giveBack);     // a crash mid-round
         PlayerEvent.PLAYER_JOIN.register(Land::login);
         PlayerEvent.PLAYER_QUIT.register(p -> {
             Duels.quit(p);

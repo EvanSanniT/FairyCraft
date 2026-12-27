@@ -195,6 +195,7 @@ public final class Progression {
 
     public static int addXp(ServerPlayer player, long amount) {
         if (player == null || amount <= 0) return 0;
+        if (com.arcaneguilds.magic.EvenLevel.bank(player, amount)) return (int) Math.min(Integer.MAX_VALUE, amount);
         double boost = xpBoost.applyAsDouble(player);
         if (boost != 1.0) amount = Math.round(amount * boost);
         ProgressionConfig cfg = config();
@@ -228,7 +229,7 @@ public final class Progression {
      * place your own stat points: the run starts from the level 1 spread and each level-up adds points to spend.
      */
     public static boolean prestigeUp(ServerPlayer player) {
-        if (player == null) return false;
+        if (player == null || com.arcaneguilds.magic.EvenLevel.lent(player)) return false;
         ProgressionConfig cfg = config();
         MagicData d = PlayerStore.INSTANCE.magic(player);
         if (!d.hasChosen() || d.level() < cfg.maxLevel() || d.prestige() >= cfg.prestigeMax()) return false;
