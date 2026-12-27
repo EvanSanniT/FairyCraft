@@ -2328,7 +2328,9 @@ public final class Casting {
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             reactionDamage = dealt;
+            finishing = e.isDeadOrDying();
             hitFx(p, m, body(e), com.arcaneguilds.quest.StoryFights.shown(e, dealt), bonus, false);
+            finishing = false;
             MobWeight.react(p, m, e);  // Part 5: small mobs fly, bosses barely move, big hits stagger
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
             if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, m, e, dealt);
@@ -3655,17 +3657,22 @@ public final class Casting {
     private static void recordClashWin(ServerPlayer winner, MoveDef move, Vec3 point, Vec3 dir) {
         if (winner == null || !winner.isAlive()) return;
         PlayerStore.INSTANCE.magic(winner).recordClashWin();
+        com.arcaneguilds.magic.cosmetic.SpellStyles.did(winner, com.arcaneguilds.magic.cosmetic.SpellStyles.Feat.CLASHES);
         com.arcaneguilds.magic.progress.PersonalBests.onClashWin(winner);
         ModNetwork.sync(winner);
         if (move != null) send(winner, packet(winner, move, "clash_won", point, point.add(dir), 30, 1));
         com.arcaneguilds.magic.progress.Progression.awardClashWin(winner);
     }
 
+    /** Whether the hit being shown finished its target; everyone near then sees the mage's finishing burst. */
+    private static boolean finishing;
+
     private static void hitFx(ServerPlayer p, MoveDef m, Vec3 at, float dmg, boolean bonus, boolean dmgOnly) {
         CompoundTag t = packetTag(p, m, "hit", at, at, 1, dmg >= 10f ? 1 : 0);
         t.putFloat("dmg", dmg);
         t.putBoolean("bonus", bonus);
         t.putBoolean("dmg_only", dmgOnly);
+        if (finishing) t.putBoolean("finish", true);
         var fx = new ModNetwork.Effect(t);
         if (dmgOnly) {
             send(p, fx);

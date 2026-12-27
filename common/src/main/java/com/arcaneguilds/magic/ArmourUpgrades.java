@@ -5,6 +5,7 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.balance.FairFights;
+import com.arcaneguilds.magic.cosmetic.SpellStyles;
 import com.arcaneguilds.magic.gear.FairyArmourItem;
 import com.arcaneguilds.magic.gear.GearSlots;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
@@ -295,6 +296,8 @@ public final class ArmourUpgrades {
         p.level().playSound(null, p.blockPosition(), level + 1 == MAX ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.SMITHING_TABLE_USE,
                 SoundSource.PLAYERS, .8f, level + 1 == POWER_AT ? .8f : 1.1f);
         p.displayClientMessage(better.getHoverName().copy().append(level + 1 == POWER_AT ? ": pick its power!" : "!"), true);
+        if (level + 1 == POWER_AT) SpellStyles.did(p, SpellStyles.Feat.FIVES);
+        if (level + 1 == MAX) SpellStyles.did(p, SpellStyles.Feat.TENS);
         ModNetwork.sync(p);
         return true;
     }

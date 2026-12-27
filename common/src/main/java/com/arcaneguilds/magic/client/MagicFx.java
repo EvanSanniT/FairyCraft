@@ -58,6 +58,11 @@ public final class MagicFx {
         return m == null ? look.ordinal() : SchoolFx.seal(m.school(), m.fx().resolvedTint(0, look.primary), look);
     }
 
+    /** The circle of a whole school. */
+    static int sealOf(String schoolId, SchoolFx look) {
+        return SchoolFx.seal(schoolId, look.primary, look);
+    }
+
     static SchoolFx school(String schoolId) {
         SchoolFx fx = schoolId == null ? null : SchoolFx.of(schoolId);
         return fx == null ? SchoolFx.ICE_MAKE : fx;
@@ -68,7 +73,14 @@ public final class MagicFx {
         int fallback = school(m).primary;
         if (m == null) return fallback;
         var fx = m.fx();
-        return fx.hasTint() ? fx.resolvedTint(tick, fallback) : fallback;
+        return painted(fx.hasTint() ? fx.resolvedTint(tick, fallback) : fallback);
+    }
+
+    /** The spell style of whoever's effect just arrived, so rings, marks and shards that outlast it keep its colours. */
+    static com.arcaneguilds.magic.client.fx.SpellPaint arriving;
+
+    static int painted(int rgb) {
+        return arriving == null ? rgb : arriving.apply(rgb) & 0xFFFFFF;
     }
 
     /** Applies the caster's optional Wardrobe gentle spell trail tint shift on top of {@link #tint(MoveDef, long)}. */
@@ -193,8 +205,16 @@ public final class MagicFx {
         if (rank != null && rank.prestige() > 0) count = Math.round(count * (1 + .12f * Math.min(5, rank.prestige())));
         var mc = Minecraft.getInstance();
         long tick = mc.level == null ? cast : mc.level.getGameTime();
-        return PARTICLES.burst(s, count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, cast,
-                mine(owner), heavy, particleOverride(m, tick, owner));
+        // the burst's own colours first, then the style once over all of them
+        var arrived = arriving;
+        arriving = null;
+        int override = particleOverride(m, tick, owner);
+        arriving = arrived;
+        PARTICLES.paint(StyleFx.paint(owner));
+        int added = PARTICLES.burst(s, count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, cast,
+                mine(owner), heavy, override);
+        PARTICLES.paint(null);
+        return added;
     }
 
     /** Evan (Dec 13): one of a prestiged mage's element motes, drifting along {@code dir}. */

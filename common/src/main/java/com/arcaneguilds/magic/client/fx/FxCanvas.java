@@ -18,9 +18,11 @@ public final class FxCanvas implements FxTarget {
     private static FxCanvas instance;
 
     private final MultiBufferSource.BufferSource source;
-    private final Adapter solid, translucent, ink, glow, seal, sealGlow, particle, particleGlow, decal;
+    private final Adapter solid, translucent, ink, glow, seal, sealGlow, plainSeal, plainSealGlow, particle, particleGlow, decal;
     private PoseStack.Pose pose;
     private int light = MeshFx.FULL_BRIGHT;
+    private SpellPaint paint;
+    private int unpainted, painted;
 
     private FxCanvas() {
         var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
@@ -32,6 +34,8 @@ public final class FxCanvas implements FxTarget {
         glow = new Adapter(FxRenderTypes.ADDITIVE_GLOW);
         seal = new Adapter(FxRenderTypes.SEAL);
         sealGlow = new Adapter(FxRenderTypes.SEAL_GLOW);
+        plainSeal = new Adapter(FxRenderTypes.PLAIN_SEAL);
+        plainSealGlow = new Adapter(FxRenderTypes.PLAIN_SEAL_GLOW);
         particle = new Adapter(FxRenderTypes.PARTICLE);
         particleGlow = new Adapter(FxRenderTypes.PARTICLE_GLOW);
         decal = new Adapter(FxRenderTypes.DECAL);
@@ -42,6 +46,7 @@ public final class FxCanvas implements FxTarget {
         if (instance == null) instance = new FxCanvas();
         instance.pose = pose;
         instance.light = MeshFx.FULL_BRIGHT;
+        instance.paint(null);
         MeshFx.outlines = com.arcaneguilds.magic.client.MagicFx.level() != FxBudget.Level.MINIMAL;
         return instance;
     }
@@ -55,6 +60,35 @@ public final class FxCanvas implements FxTarget {
     public FxCanvas light(int packed) {
         light = packed;
         return this;
+    }
+
+    /** Everything drawn from here on gets the colours of this spell style; null for its own colours. */
+    public FxCanvas paint(SpellPaint paint) {
+        this.paint = paint;
+        unpainted = painted = 0;
+        return this;
+    }
+
+    public SpellPaint paint() {
+        return paint;
+    }
+
+    /** One colour at a time stays the same for hundreds of corners, so only the last one is kept. */
+    private int painted(int argb) {
+        if (argb != unpainted) {
+            unpainted = argb;
+            painted = paint.apply(argb);
+        }
+        return painted;
+    }
+
+    /** The colourless circles, which take whatever colour they are drawn in. */
+    public MeshFx.Sink plainSeal() {
+        return plainSeal;
+    }
+
+    public MeshFx.Sink plainSealGlow() {
+        return plainSealGlow;
     }
 
     public FxCanvas pose(PoseStack.Pose pose) {
@@ -94,7 +128,7 @@ public final class FxCanvas implements FxTarget {
         @Override
         public void vertex(float x, float y, float z, int argb, float u, float v, int packedLight) {
             VertexConsumer out = source.getBuffer(type);
-            out.addVertex(pose, x, y, z).setColor(argb).setUv(u, v).setLight(packedLight);
+            out.addVertex(pose, x, y, z).setColor(paint == null ? argb : painted(argb)).setUv(u, v).setLight(packedLight);
         }
     }
 }

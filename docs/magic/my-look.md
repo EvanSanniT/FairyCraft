@@ -9,6 +9,8 @@ Everything about how a mage looks is on one page: **My Look** in the player menu
 - The guild's **leader** chooses it ("Change our mark"): one of eleven emblems, or their own drawing on a 32 x 32 grid. An emblem can be drawn on. Members see the change at once.
 - **Exceed** (Dragon Slayers only, from Prestige II): its name, 20 colours for the coat, belly, eyes, pattern, clothes and wings, eight coat patterns, five pairs of wings, and hats, glasses, scarves and outfits. Most are open at once, the grander ones at Prestige III, IV and V. Every Exceed keeps its own look, so changing magic loses nothing. The page shows one part at a time, with everything to pick for it in view; what this Exceed wears or lacks anyway is not offered, so every click changes something (`ExceedChoicesTest`; Evan, Dec 27 2026: "I picked one and it stayed the same").
 
+- **Spells**: a mage's own spell style, see [Spell styles](spell-styles.md).
+
 ## For staff
 `/staff names mark <guild> clear` removes a drawing, `block` also stops new ones, `allow` lifts the block. The server log keeps who did it. `/staff names exceed <player> clear`, `block` and `allow` do the same for the name of an Exceed, and the log keeps every name given.
 

@@ -41,6 +41,10 @@ class WardrobeTest {
         assertEquals(10, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());
         assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.AURA_COLOUR).size());
         assertEquals(6, Wardrobe.byCategory(Wardrobe.Category.SPELL_TINT).size());
+        assertEquals(10, Wardrobe.byCategory(Wardrobe.Category.STYLE_COLOUR).size());
+        assertEquals(7, Wardrobe.byCategory(Wardrobe.Category.STYLE_CIRCLE).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.STYLE_TRAIL).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.STYLE_BURST).size());
     }
 
     @Test

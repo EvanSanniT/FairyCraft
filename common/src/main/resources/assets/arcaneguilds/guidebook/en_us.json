@@ -945,6 +945,15 @@
           ]
         },
         {
+          "title": "Spell styles",
+          "lines": [
+            "Make your spells your own. In My Look, open Spells and mix four parts: the colour, the magic circle, what trails behind a spell, and the burst when it finishes a foe.",
+            "- Every part is earned with a feat, such as breaking boss parts, winning rematches or fighting at night. Point at a grey one to see the feat and how far you are.",
+            "- Some colours change by themselves: Last Stand burns hotter the less health you have, Starlight turns to a night sky after dark, and Seven Lacrima runs through every colour.",
+            "- They are looks only: a spell hits just as hard. Would you rather see other mages' spells in their school's own colours? Click Others there."
+          ]
+        },
+        {
           "title": "Your Exceed's look",
           "lines": [
             "Only Dragon Slayers have an Exceed, from Prestige {fact:form_prestige} on. In My Look, open Exceed to name it and to pick its colours, coat pattern, wings, hat and clothes.",

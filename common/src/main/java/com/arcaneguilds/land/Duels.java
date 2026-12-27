@@ -366,6 +366,7 @@ public final class Duels {
             boolean counts = winner.equals(f.a) ? f.aCounts : f.bCounts;
             if (counts) {
                 d.addResult(winner, 0);
+                com.arcaneguilds.magic.cosmetic.SpellStyles.did(s.getPlayerList().getPlayer(winner), com.arcaneguilds.magic.cosmetic.SpellStyles.Feat.DUELS);
                 d.addResult(loser, 1);
             }
             com.arcaneguilds.magic.progress.Leaderboards.get(s).invalidateCache();

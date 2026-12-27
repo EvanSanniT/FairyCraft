@@ -43,7 +43,11 @@ public final class Wardrobe {
         OUTFIT("Outfits"),
         ACCESSORY("Accessories"),
         AURA_COLOUR("Aura"),
-        SPELL_TINT("Spell Tint");
+        SPELL_TINT("Spell Tint"),
+        STYLE_COLOUR("Spell Colour"),
+        STYLE_CIRCLE("Magic Circle"),
+        STYLE_TRAIL("Trail"),
+        STYLE_BURST("Finishing Burst");
 
         public final String label;
 
@@ -100,7 +104,8 @@ public final class Wardrobe {
             String markArt,
             int markSize,
             int markDx,
-            int markDy
+            int markDy,
+            SpellStyles.Picks style
     ) {
         public static final Look DEFAULT = new Look(
                 "right_shoulder", "crest_guild", "mark_guild", "", "", "", "aura_default", "tint_natural", 0);
@@ -112,13 +117,20 @@ public final class Wardrobe {
         /** A mark of the usual size, in the middle of its spot, with a ready-made crest. */
         public Look(String markSpot, String markMotif, String markColour, String cape, String outfit, String accessory,
                     String auraColour, String spellTint, int guildColourArgb) {
-            this(markSpot, markMotif, markColour, cape, outfit, accessory, auraColour, spellTint, guildColourArgb, "", 1, 0, 0);
+            this(markSpot, markMotif, markColour, cape, outfit, accessory, auraColour, spellTint, guildColourArgb, "", 1, 0, 0,
+                    SpellStyles.Picks.NONE);
         }
 
         /** The same picks with this drawing as the guild's mark. */
         public Look withArt(String art) {
             return new Look(markSpot, markMotif, markColour, cape, outfit, accessory, auraColour, spellTint,
-                    guildColourArgb, art, markSize, markDx, markDy);
+                    guildColourArgb, art, markSize, markDx, markDy, style);
+        }
+
+        /** The same picks with these spell styles. */
+        public Look withStyle(SpellStyles.Picks style) {
+            return new Look(markSpot, markMotif, markColour, cape, outfit, accessory, auraColour, spellTint,
+                    guildColourArgb, markArt, markSize, markDx, markDy, style);
         }
 
         /** What the guild's leader drew or picked, or "" for the plain crest. */
@@ -141,6 +153,7 @@ public final class Wardrobe {
             t.putInt("mark_size", markSize);
             t.putInt("mark_dx", markDx);
             t.putInt("mark_dy", markDy);
+            if (!style.plain()) t.putString("style", style.save());
             return t;
         }
 
@@ -159,7 +172,8 @@ public final class Wardrobe {
                     GuildMark.clean(t.getString("mark_art")),
                     t.contains("mark_size") ? Math.clamp(t.getInt("mark_size"), 0, 2) : 1,
                     GuildMark.clampNudge(t.getInt("mark_dx")),
-                    GuildMark.clampNudge(t.getInt("mark_dy"))
+                    GuildMark.clampNudge(t.getInt("mark_dy")),
+                    SpellStyles.Picks.read(t.getString("style"))
             );
         }
 
@@ -269,6 +283,12 @@ public final class Wardrobe {
         reg("tint_dusk_indigo", Category.SPELL_TINT, "Midnight Ink", "Tower of Heaven / boss defeat milestone", 0xFFB8C4FF, 0xFF6E7EE6, false, 0);
     }
 
+    static {
+        // 6. Spell styles, each for a feat
+        for (var s : SpellStyles.all())
+            reg(s.id(), s.category(), s.title(), s.hint(), 0xFF000000 | s.light(), 0xFF000000 | s.mid(), false, 0);
+    }
+
     private static void reg(String id, Category category, String title, String hint,
                             int primary, int secondary, boolean defaultUnlocked, int minPrestige) {
         var e = new Entry(id, category, title, hint, primary, secondary, defaultUnlocked, minPrestige);
@@ -295,7 +315,7 @@ public final class Wardrobe {
         return extra.contains(SAVE_KEY, Tag.TAG_COMPOUND) ? extra.getCompound(SAVE_KEY).copy() : new CompoundTag();
     }
 
-    private static void writeTag(ServerPlayer player, CompoundTag tag) {
+    static void writeTag(ServerPlayer player, CompoundTag tag) {
         PlayerStore.INSTANCE.extra(player).put(SAVE_KEY, tag);
     }
 
@@ -441,7 +461,7 @@ public final class Wardrobe {
         return new Look(mark ? p.markSpot() : "hidden", Look.DEFAULT.markMotif(), p.markColour(),
                 hides(player, Part.CAPE) ? "" : p.cape(), hides(player, Part.OUTFIT) ? "" : p.outfit(),
                 hides(player, Part.ACCESSORY) ? "" : p.accessory(), p.auraColour(), p.spellTint(),
-                p.guildColourArgb(), p.markArt(), p.markSize(), p.markDx(), p.markDy());
+                p.guildColourArgb(), p.markArt(), p.markSize(), p.markDx(), p.markDy(), p.style());
     }
 
     /** Hides or shows one part ("cape"), or everything ("all": shows it all when nothing is on show). */
@@ -543,6 +563,8 @@ public final class Wardrobe {
             case ACCESSORY -> wear(eq, "accessory", e.id(), "", wasHidden);
             case AURA_COLOUR -> wear(eq, "aura", e.id(), "aura_default", false);
             case SPELL_TINT -> wear(eq, "tint", e.id(), "tint_natural", false);
+            case STYLE_COLOUR, STYLE_CIRCLE, STYLE_TRAIL, STYLE_BURST ->
+                    eq.putString("style", SpellStyles.Picks.read(eq.getString("style")).toggle(SpellStyles.get(e.id())).save());
         }
         int bits = hidden(player);
         tag.put("equipped", eq);
@@ -576,6 +598,7 @@ public final class Wardrobe {
             wt.putBoolean("leader", guild.leader.equals(player.getUUID()));
             wt.putBoolean("mark_blocked", guild.markBlocked);
         }
+        SpellStyles.writeState(player, wt);
         out.put("wardrobe", wt);
     }
 
