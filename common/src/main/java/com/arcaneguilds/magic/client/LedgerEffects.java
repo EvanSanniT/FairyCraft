@@ -280,6 +280,7 @@ public final class LedgerEffects {
             RequipFx.clear();
             CrateFx.clear();
             ShowPieceFx.clear();
+            BossFightFx.clear();
             EatFx.clear();
             ReactionFx.clear();
             world = level;
@@ -381,6 +382,8 @@ public final class LedgerEffects {
         }
         PrestigeMotes.tick(mc, now);
         ShowPieceFx.tick(mc, now);
+        BossFightFx.tick(mc);
+        ArmourTrim.tick(mc, now);
         SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
         CrateFx.tick(mc);
@@ -786,13 +789,14 @@ public final class LedgerEffects {
 
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
+        BossFightFx.labels(pose, camera, partial);
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
                 && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle() && PetFx.idle() && WayfarerFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle() && BossFightFx.idle() && PetFx.idle() && WayfarerFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -1008,6 +1012,7 @@ public final class LedgerEffects {
         CrateFx.render(canvas, camera, partial);
         PetFx.render(canvas, camera, partial);
         ShowPieceFx.render(canvas, camera, partial);
+        BossFightFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {
             Entity owner = level.getEntity(entry.getKey());
             if (owner == null || owner.isInvisible() || ownFirstPerson(owner)) continue;

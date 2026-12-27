@@ -41,11 +41,12 @@ public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
 
     @Override
     protected float getShadowRadius(StoryBeast e) {
-        return e.getBbWidth() * .6f;
+        return e.look().equals("jupiter_core") ? 0 : e.getBbWidth() * .6f;
     }
 
     @Override
     public void render(StoryBeast e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (e.look().equals("jupiter_core")) return;                       // BossFightFx draws it
         look(e).render(e, yaw, partial, pose, buffers, light);
     }
 

@@ -57,6 +57,7 @@ public final class PlayerMenuScreen extends Screen {
     private Screen previousScreen;
     private Slot armourSlot = Slot.HEAD;
     private int armourScroll, armourMaxScroll;
+    private boolean armourUpgrade;
     /** The magic's own colour, for stripes and chips (never for text). */
     private int accent = ACCENT;
     private record Click(int x, int y, int w, int h, Runnable action) {}
@@ -1591,7 +1592,20 @@ public final class PlayerMenuScreen extends Screen {
             String slotId = armourSlot.id();
             clicks.add(new Click(left, cy, bw, 14, () -> ClientPayloads.intent("gear_show", slotId)));
             if (hover) tip = gear("show.tip");
+            var worn = armour.getCompound(armourSlot.id());
+            if (worn.getString("equipped").isEmpty()) armourUpgrade = false;
+            if (!worn.getString("equipped").isEmpty() && requip.isEmpty()) {
+                String text = armourUpgrade ? "Back" : worn.getInt("up") == 0 ? "Upgrade" : "Upgrade +" + worn.getInt("up");
+                smallButton(g, left + bw + 5, cy, font.width(text) + 14, text, true, mx, my, () -> armourUpgrade = !armourUpgrade);
+            }
+            String all = "Upgrades: " + com.arcaneguilds.magic.ArmourUpgrades.percent(armour.getInt("levels")) + "% less from monsters";
+            if (armour.getInt("levels") > 0 && bw + 90 + font.width(all) < room)
+                g.drawString(font, all, left + room - font.width(all), cy + 3, MUTED, false);
             cy += 18;
+        }
+        if (requip.isEmpty() && armourUpgrade) {
+            var up = armourUpgrade(g, armour, left, cy, room, bottom, mx, my);
+            return up == null ? tip : up;
         }
         if (!requip.isEmpty()) {
             int previewW = 64;
@@ -1654,6 +1668,67 @@ public final class PlayerMenuScreen extends Screen {
                         owned ? "armour_equip" : "armour_buy", payload)));
             }
             cy += 15;
+        }
+        return tip;
+    }
+
+    /** One worn piece: its level, what the next one costs, and from +5 its power. */
+    private Component armourUpgrade(GuiGraphics g, CompoundTag armour, int left, int cy, int room, int bottom, int mx, int my) {
+        var row = armour.getCompound(armourSlot.id());
+        String set = row.getString("equipped"), slot = armourSlot.id();
+        int level = row.getInt("up");
+        var family = com.arcaneguilds.magic.ArmourUpgrades.family(set);
+        Component tip = null;
+        drawArmourText(g, Armour.title(set).copy().append(" +" + level), left, cy, room, accent);
+        cy += 13;
+        var cost = row.getIntArray("cost");
+        if (cost.length == 4) {
+            var have = armour.getCompound("materials");
+            var wallet = state().getCompound("upgrades");
+            var items = List.of(family.basic(), family.core(), com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_SHARD.get());
+            int[] owned = {have.getInt(family.ids()[0]), have.getInt(family.ids()[1]), wallet.getInt("shards")};
+            boolean can = true;
+            int cx = left;
+            for (int i = 0; i < 3; i++) {
+                if (cost[i] == 0) continue;
+                boolean enough = owned[i] >= cost[i];
+                can &= enough;
+                String text = owned[i] + "/" + cost[i];
+                g.renderItem(new net.minecraft.world.item.ItemStack(items.get(i)), cx, cy);
+                g.drawString(font, text, cx + 18, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
+                if (inside(mx, my, cx, cy, 20 + font.width(text), 16)) tip = items.get(i).getDescription().copy().append(i == 2 ? "" : "\n")
+                        .append(i == 2 ? Component.empty() : Component.translatable("item.arcaneguilds.boss_material." + family.name().toLowerCase(java.util.Locale.ROOT) + ".from"));
+                cx += 26 + font.width(text);
+            }
+            if (cost[3] > 0) {
+                boolean enough = wallet.getLong("jewel") >= cost[3];
+                can &= enough;
+                g.drawString(font, String.format(java.util.Locale.ROOT, "%,d Jewel", cost[3]), cx, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
+            }
+            cy += 20;
+            if (minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild) can = true;
+            String label = "Upgrade to +" + (level + 1);
+            smallButton(g, left, cy, font.width(label) + 14, label, can, mx, my, () -> ClientPayloads.intent("armour_up", slot));
+            String next = level + 1 == 5 ? "New look and a power of your choice" : level + 1 == 10 ? "Aura and double power" : "Less damage from monsters";
+            drawArmourText(g, Component.literal(next), left + font.width(label) + 20, cy + 3, room - font.width(label) - 20, MUTED);
+            cy += 19;
+        } else {
+            g.drawString(font, "As strong as it gets.", left, cy, INK, false);
+            cy += 14;
+        }
+        if (level < 5) return tip;
+        g.drawString(font, "Power of this piece (change it whenever you like)", left, cy, MUTED, false);
+        cy += 11;
+        for (var power : com.arcaneguilds.magic.ArmourUpgrades.Power.values()) {
+            if (cy + 13 > bottom - 3) break;
+            boolean on = power.id().equals(row.getString("power")), hover = inside(mx, my, left, cy, room, 13);
+            g.fill(left, cy, left + room, cy + 13, on ? STRIP : hover ? 0xffffebbc : ROW);
+            g.fill(left, cy, left + 4, cy + 13, 0xff000000 | power.color);
+            String text = power.title + ": " + power.tells(com.arcaneguilds.magic.ArmourUpgrades.points(level));
+            g.drawString(font, MenuLayout.fit(text, room - 12, font::width), left + 8, cy + 3, INK, false);
+            if (hover) tip = Component.literal(text + "\nPieces with the same power add up. Only against monsters.");
+            if (!on) clicks.add(new Click(left, cy, room, 13, () -> ClientPayloads.intent("armour_power", slot + "|" + power.id())));
+            cy += 14;
         }
         return tip;
     }

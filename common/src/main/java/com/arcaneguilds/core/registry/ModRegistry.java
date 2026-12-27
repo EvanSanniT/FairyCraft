@@ -402,6 +402,16 @@ public final class ModRegistry {
         }
     }
 
+    /** What bosses drop to upgrade armour with: the usual material of each family and its rare one. */
+    public static final java.util.Map<com.arcaneguilds.magic.ArmourUpgrades.Family, java.util.List<Supplier<Item>>> BOSS_MATERIALS =
+            new java.util.EnumMap<>(com.arcaneguilds.magic.ArmourUpgrades.Family.class);
+
+    static {
+        for (var f : com.arcaneguilds.magic.ArmourUpgrades.Family.values()) BOSS_MATERIALS.put(f, java.util.List.of(
+                ITEMS.register(f.ids()[0], () -> new com.arcaneguilds.magic.BossMaterial(f, new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON))),
+                ITEMS.register(f.ids()[1], () -> new com.arcaneguilds.magic.BossMaterial(f, new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)))));
+    }
+
     /** Leads to something buried in the wild. */
     public static final Supplier<Item> TREASURE_MAP = ITEMS.register("treasure_map", () -> new com.arcaneguilds.quest.TreasureMap(new Item.Properties().stacksTo(16)));
 
@@ -448,6 +458,7 @@ public final class ModRegistry {
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
+                                                                BOSS_MATERIALS.values().forEach(l -> l.forEach(i -> out.accept(i.get())));
                                                                 out.accept(TREASURE_MAP.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));

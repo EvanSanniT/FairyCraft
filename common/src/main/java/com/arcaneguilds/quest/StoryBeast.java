@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 /**
  * A beast, demon or dragon of the story, with its own model chosen by {@link #look()}:
  * {@code snow_vulcan}, {@code white_fur_alpha}, {@code hakobe_ape_king}, {@code lullaby_demon},
- * {@code ice_demon}, {@code giant_temple_rat}, {@code eclipse_dragon}, {@code dorma_anim}.
+ * {@code ice_demon}, {@code giant_temple_rat}, {@code eclipse_dragon}, {@code dorma_anim}. {@code jupiter_core} is a lacrima core of the {@link JupiterCannon}.
  */
 public class StoryBeast extends Monster {
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(StoryBeast.class,
@@ -75,6 +75,12 @@ public class StoryBeast extends Monster {
             hp.setBaseValue(baseHp);
             setHealth(getMaxHealth());
         }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide && JupiterCannon.core(this) && !JupiterCannon.live(getUUID())) discard();
     }
 
     @Override

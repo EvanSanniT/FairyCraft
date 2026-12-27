@@ -182,13 +182,15 @@ public final class Armour {
         return false;
     }
 
+    /** The best {@code slot} piece of {@code id} in the bag. */
     private static ItemStack takeHeld(ServerPlayer player, Slot slot, String id) {
         var inv = player.getInventory();
+        int best = -1;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             var stack = inv.getItem(i);
-            if (FairyArmourItem.is(stack, slot, id)) return inv.removeItem(i, 1);
+            if (FairyArmourItem.is(stack, slot, id) && (best < 0 || ArmourUpgrades.level(stack) > ArmourUpgrades.level(inv.getItem(best)))) best = i;
         }
-        return ItemStack.EMPTY;
+        return best < 0 ? ItemStack.EMPTY : inv.removeItem(best, 1);
     }
 
     private static void give(ServerPlayer player, ItemStack stack) {
@@ -432,6 +434,7 @@ public final class Armour {
             putPiece(row, activePiece(player, rating, requip, slot));
             armour.put(slot.id(), row);
         }
+        ArmourUpgrades.writeState(player, armour);
         state.put("armour", armour);
     }
 

@@ -800,6 +800,7 @@ public final class StoryBattles {
             }
 
             showBars(storyLevel, b);
+            BossFights.tick(storyLevel, b);
             if (now % 10 == 0 && b.started && !b.won) for (UUID id : b.foeIds)
                 if (storyLevel.getEntity(id) instanceof Mob foe && foe.isAlive()) closeIn(storyLevel, b, foe, now);
 
@@ -871,6 +872,7 @@ public final class StoryBattles {
             }
         }
         b.needed = Math.max(1, totalNeeded);
+        BossFights.begin(level, b);
         level.playSound(null, b.origin.offset(b.arena.bossSpawn()), SoundEvents.RAID_HORN.value(),
                 SoundSource.HOSTILE, 0.9f, 1.0f);
     }
@@ -1008,7 +1010,10 @@ public final class StoryBattles {
             for (UUID pid : new ArrayList<>(b.inside)) {
                 ServerPlayer sp = victim.getServer().getPlayerList().getPlayer(pid);
                 if (sp == null) continue;
-                if (q != null && b.rematchLevel > 0) BossRematches.onWin(sp, q, b.rematchLevel);
+                if (q != null && b.rematchLevel > 0) {
+                    BossRematches.onWin(sp, q, b.rematchLevel);
+                    BossFights.win(sp, b);
+                }
                 sp.sendSystemMessage(Component.literal("Victory! Returning home in 8 seconds (/quests leave to leave now).")
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
                 sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
@@ -1045,6 +1050,7 @@ public final class StoryBattles {
         if (storyLevel == null) return;
         if (b != null) {
             hold(storyLevel, slot, false);
+            BossFights.end(storyLevel, b);
             b.bars.values().forEach(ServerBossEvent::removeAllPlayers);
             b.bars.clear();
         }
@@ -1147,6 +1153,7 @@ public final class StoryBattles {
 
     public static void reset() {
         BATTLES.clear();
+        BossFights.reset();
         LINE.clear();
         WARP_IDS.clear();
     }

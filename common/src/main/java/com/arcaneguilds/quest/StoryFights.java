@@ -178,6 +178,7 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
 
     /** What a hit of {@code amount} counts for on {@code victim}. */
     public static float taken(LivingEntity victim, DamageSource source, float amount) {
+        if (JupiterCannon.core(victim)) return amount <= 0 ? amount : 1;
         if (!(victim instanceof Mob foe) || amount <= 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || !PlayerStore.INSTANCE.extra(foe).contains(ROLE_RATING) || !tuned(foe) && !PlayerStore.INSTANCE.extra(foe).contains(WildLords.TAG)) return amount;
         double max = foe.getMaxHealth(), now = foe.getHealth() / max;
@@ -190,7 +191,7 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
         var extra = PlayerStore.INSTANCE.extra(foe);
         double lasts = active().dials.get(Role.valueOf(extra.getString(QuestFoeAi.FOE_ROLE))).lasts
                 * active().ease(extra.getInt(ROLE_RATING));
-        return (float) (max * braced(amount / tough(foe) / max, pace.recent, RECENT_TICKS / 20 / lasts));
+        return BossFights.hit(foe, source, (float) (max * braced(amount / tough(foe) / max, pace.recent, RECENT_TICKS / 20 / lasts)));
     }
 
     /**
