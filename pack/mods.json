@@ -82,6 +82,29 @@
       "why": "Draws the world faster on every player's own game. Our spells look the same with it (Lag test workflow, Dec 22)."
     },
     {
+      "name": "Lithium",
+      "projectID": 360438,
+      "fileID": 8330365,
+      "fileName": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "why": "Lightens the game's own work each tick (mobs, hoppers, collisions) without changing how it plays, on the server and in single player (Brad, Dec 26)."
+    },
+    {
+      "name": "Entity Culling",
+      "projectID": 448233,
+      "fileID": 10144400,
+      "fileName": "entityculling-neoforge-1.12.3-mc1.21.1.jar",
+      "clientOnly": true,
+      "why": "Doesn't draw players, mobs and chests hidden behind walls, for crowded places like the Coliseum (Brad, Dec 26)."
+    },
+    {
+      "name": "ImmediatelyFast",
+      "projectID": 686911,
+      "fileID": 9165518,
+      "fileName": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+      "clientOnly": true,
+      "why": "Draws entities, text and the HUD in fewer steps, for better frame rates in a crowd (Brad, Dec 26)."
+    },
+    {
       "name": "Controlling",
       "projectID": 250398,
       "fileID": 9874881,
