@@ -6,7 +6,7 @@ Everything about how a mage looks is on one page: **My Look** in the player menu
 - One click wears a thing, a second click takes it off. Grey things are locked; the tooltip says how to get them.
 - **Shown/Hidden** for each part (mark, cape, outfit, extras, armour) and **Hide all**. Picks are kept while hidden, and picking something in a hidden part shows that part again.
 - **Guild mark**: every member wears the same mark, on one of 16 places on the body, in one of three sizes and nine inks, all free. Only guild members have a mark.
-- The guild's **leader** chooses it ("Change our mark"): one of eleven emblems, or their own drawing on a 32 x 32 grid. An emblem can be drawn on. Members see the change at once.
+- The guild's **leader** chooses it ("Change our mark"): one of twelve emblems, or their own drawing on a 32 x 32 grid. An emblem can be drawn on. Members see the change at once.
 - **Exceed** (Dragon Slayers only, from Prestige II): its name, 20 colours for the coat, belly, eyes, pattern, clothes and wings, eight coat patterns, five pairs of wings, and hats, glasses, scarves and outfits. Most are open at once, the grander ones at Prestige III, IV and V. Every Exceed keeps its own look, so changing magic loses nothing. The page shows one part at a time, with everything to pick for it in view; what this Exceed wears or lacks anyway is not offered, so every click changes something (`ExceedChoicesTest`; Evan, Dec 27 2026: "I picked one and it stayed the same").
 
 ## For staff
