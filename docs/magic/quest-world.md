@@ -73,6 +73,10 @@ Evan's wish (Dec 24 2026): towns from the show in the outer provinces, linked by
 - **Undo:** `/fc quest setup undo railway` takes the track away. Undoing one of the towns takes the track along; run setup again to lay it anew.
 - On other worlds the outer towns stand a third as far from the spawn, without a railway.
 
+## The map's signs
+
+The hub map's own signs came in small bold dark letters on dark wood. `HubSigns` writes each one again when a player first comes near: the same words, not bold, in a light shade of the same colour with a dark outline. It is saved with the world. Signs players wrote have no styling and are left alone.
+
 ## Fiore is locked
 
 On the hub map players can walk, ride, fight, quest, sit down, open doors and chests everywhere in Fiore, but they can't change it: everything within 1,240 blocks of the middle of the world, the mainland and its islands, and the outer provinces (except land that was explored before they came). That covers breaking and placing, buckets, fire, TNT and creepers, endermen and withers (NeoForge), trampled fields, item frames, paintings, armour stands, flower pots, signs, candles, and arrows shot at pots. Fire goes out and never spreads. The code is `Land.lockedBlocks` and `QuestWorld.inFiore`.
