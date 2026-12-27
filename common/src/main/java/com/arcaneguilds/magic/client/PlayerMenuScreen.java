@@ -224,9 +224,9 @@ public final class PlayerMenuScreen extends Screen {
         title = MenuLayout.fit(title, w - 24, font::width);
         g.drawString(font, title, x + 12, y + 9, 0xffffe3ac, true);
         if (school != null) {
-            // "Caster · Gray Fullbuster & Lyon Vastia" on the right of the title bar.
+            // "Caster · Beasts and walls of ice" on the right of the title bar.
             int roomRight = w - 24 - font.width(title) - 12;
-            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
+            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.style, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
         int top = (school == null ? 3 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;

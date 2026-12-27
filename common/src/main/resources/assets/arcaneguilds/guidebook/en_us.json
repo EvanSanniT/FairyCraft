@@ -549,13 +549,13 @@
           "lines": [
             "- Fiore belongs to everyone. On the FairyCraft hub map it reaches {fact:fiore_edge} blocks from the city, and nobody can break or build anything there.",
             "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
-            "- Land nobody has explored yet is a mix of normal Minecraft country and Fairy Tail country, with landmarks and quest givers of its own."
+            "- Land nobody has explored yet is a mix of normal Minecraft country and Fiore country, with landmarks and quest givers of its own."
           ]
         },
         {
           "title": "The twelve provinces",
           "lines": [
-            "Round the city lies one province for each kind of Fairy Tail country. To the south-west is the sea. Beyond the provinces lie the marches, where the same countries come once more in another order, out to Fiore's border. You'll find them in the wilds too."
+            "Round the city lies one province for each kind of Fiore country. To the south-west is the sea. Beyond the provinces lie the marches, where the same countries come once more in another order, out to Fiore's border. You'll find them in the wilds too."
           ],
           "table": {
             "head": ["Province", "Way from the city"],

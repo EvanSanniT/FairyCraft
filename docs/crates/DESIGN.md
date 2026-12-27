@@ -158,21 +158,21 @@ These chances are for someone who owns none of the pieces. Evan gave them no rar
 
 | Prize | Id | Amount | Chance |
 |---|---|---|---|
-| Laxus's Sound Pod | `acc_sound_pod` | 1 | 9% |
+| Humming Headphones | `acc_sound_pod` | 1 | 9% |
 | Gale-Force Reading Glasses | `acc_gale_glasses` | 1 | 9% |
-| Happy's Bundle | `acc_happy_bundle` | 1 | 9% |
-| Juvia's Rain Doll | `acc_rain_doll` | 1 | 9% |
-| Loke's Sunglasses | `acc_loke_shades` | 1 | 9% |
-| Gray's Necklace | `acc_gray_necklace` | 1 | 9% |
-| Lucy's Key Ring | `acc_lucy_keys` | 1 | 6% |
-| Mavis's Wing Ornaments | `acc_mavis_wings` | 1 | 6% |
-| Mato's Pumpkin Head | `acc_mato_head` | 1 | 6% |
-| Frosch's Frog Suit | `outfit_frosch_suit` | 1 | 6% |
-| Mystogan's Cloak | `cape_mystogan_cloak` | 1 | 6% |
-| Natsu's Travel Cloak | `cape_natsu_cloak` | 1 | 4% |
-| Laxus's Fur Coat | `cape_laxus_coat` | 1 | 4% |
-| Gildarts's Tattered Cloak | `cape_gildarts_cloak` | 1 | 4% |
-| Zeref's Robes | `outfit_zeref_robe` | 1 | 4% |
+| Angler's Bundle | `acc_happy_bundle` | 1 | 9% |
+| Rain Charm | `acc_rain_doll` | 1 | 9% |
+| Sunflare Shades | `acc_loke_shades` | 1 | 9% |
+| Frostbite Pendant | `acc_gray_necklace` | 1 | 9% |
+| Stargazer's Key Ring | `acc_lucy_keys` | 1 | 6% |
+| Petal Wing Clips | `acc_mavis_wings` | 1 | 6% |
+| Harvest Pumpkin Head | `acc_mato_head` | 1 | 6% |
+| Pond Frog Suit | `outfit_frosch_suit` | 1 | 6% |
+| Mistwalker's Cloak | `cape_mystogan_cloak` | 1 | 6% |
+| Wanderer's Torn Cloak | `cape_natsu_cloak` | 1 | 4% |
+| Storm Coat | `cape_laxus_coat` | 1 | 4% |
+| Faultline Cloak | `cape_gildarts_cloak` | 1 | 4% |
+| Ashen Petal Robes | `outfit_zeref_robe` | 1 | 4% |
 
 **Duplicates never happen.** A piece the player owns drops out and the others share its chance. Fifteen keys complete the set, roughly four months for a steady player. After that each key pays 25,000 Jewel.
 

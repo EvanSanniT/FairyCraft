@@ -216,7 +216,7 @@ public final class GuideTab {
 
     private static Guidebook.Page schoolPage(School s) {
         var lines = new ArrayList<String>();
-        lines.add(SchoolMenu.pathLabel(s) + " · " + s.character);
+        lines.add(SchoolMenu.pathLabel(s) + " · " + s.style);
         lines.add(Component.translatable("school.role." + s.id.replace(':', '.')).getString());
         lines.add(s.help);
         var starters = s.starterDefs();

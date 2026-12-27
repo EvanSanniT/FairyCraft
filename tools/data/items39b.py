@@ -107,7 +107,7 @@ spell('pyxis_needle', 'Pyxis: Needle', 'key_pyxis', 'rare', 'thin', '#D8F0D8', '
 key('key_caelum', "Caelum's Key", 'rare', 'Silver key of the Chisel', SILVER)
 spell('caelum_beam', 'Caelum: Beam', 'key_caelum', 'rare', 'lane', '#C8D8F0', 'celestial', character=AN)
 spell('caelum_blade', 'Caelum: Blade', 'key_caelum', 'rare', 'dash', '#B8C8E8', 'celestial', character=AN)
-key('key_ophiuchus', "Ophiuchus's Key", 'rare', "Yukino's 13th key, the Serpent Bearer", SILVER)
+key('key_ophiuchus', "Ophiuchus's Key", 'rare', "The 13th key, the Serpent Bearer", SILVER)
 spell('ophiuchus_snake_strike', 'Ophiuchus: Snake Strike', 'key_ophiuchus', 'rare', 'dash', '#7A9A5A', 'poison', extra={'effects': 'poison:40:0'}, character=Y)
 spell('ophiuchus_coil', 'Ophiuchus: Coil', 'key_ophiuchus', 'rare', 'bind', '#8AAA6A', 'poison', character=Y)
 key('key_corvus', "Corvus's Key", 'rare', 'Silver key of the Crow', SILVER)
