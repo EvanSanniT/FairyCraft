@@ -53,6 +53,7 @@ final class BossFightFx {
                 heard = ticks;
             }
             case "boss_star" -> STARS.add(new Star(new Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z")), ticks, t.getInt("ticks")));
+            case "boss_spark" -> spray(new Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z")), 40, GOLD);
             default -> {
                 shot = t;
                 shotAt = ticks;

@@ -12,7 +12,6 @@ import com.arcaneguilds.magic.kit.ArmourCatalog.TownSet;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -125,6 +124,16 @@ public final class ArmourUpgrades {
         return LEATHER.contains(s) ? Family.HIDE : CLOTH.contains(s) ? Family.THREAD : Family.STEEL;
     }
 
+    /** Golden sparks as the Guard barrier goes up, for everybody near. */
+    private static void sparks(ServerPlayer p) {
+        var t = new CompoundTag();
+        t.putString("phase", "boss_spark");
+        t.putDouble("x", p.getX());
+        t.putDouble("y", p.getY() + 1);
+        t.putDouble("z", p.getZ());
+        for (var viewer : p.serverLevel().players()) if (viewer.distanceToSqr(p) <= 48 * 48) ModNetwork.sendEffect(viewer, t.copy());
+    }
+
     /** What the next level of a piece costs. */
     public record Cost(int basic, int core, int shards, int jewel) {}
 
@@ -219,7 +228,7 @@ public final class ArmourUpgrades {
                 GUARDED.put(p, now);
                 since = 0;
                 p.level().playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1, 1.4f);
-                p.serverLevel().sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getY() + 1, p.getZ(), 40, .6, .8, .6, .1);
+                sparks(p);
             }
             if (since < GUARD_TICKS) left *= 1 - GUARD * guard;
         }

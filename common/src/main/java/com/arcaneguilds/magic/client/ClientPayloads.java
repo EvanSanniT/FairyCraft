@@ -123,7 +123,7 @@ public final class ClientPayloads {
             StaffScreen.receive(t);
             return;
         }
-        if (phase.equals("boss_fight") || phase.equals("boss_star") || phase.equals("boss_cannon")) {
+        if (phase.equals("boss_fight") || phase.equals("boss_star") || phase.equals("boss_spark") || phase.equals("boss_cannon")) {
             BossFightFx.receive(t);
             return;
         }
