@@ -365,7 +365,6 @@ public final class RoyalCity {
     /** {@code /edolas city ...} (staff). */
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("city")
-                .then(Commands.literal("where").executes(c -> where(c.getSource())))
                 .then(Commands.literal("status").executes(RoyalCity::status))
                 .then(Commands.literal("tp").executes(c -> tp(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("residents").executes(RoyalCity::residents))

@@ -35,6 +35,14 @@ final class LawCommands {
                     if (no != null) c.getSource().sendFailure(no);
                     return no == null ? 1 : 0;
                 }))
+                .then(Commands.literal("edolas").executes(c -> {
+                    com.arcaneguilds.world.edolas.faction.Factions.show(c.getSource(), c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("wanted").executes(c -> {
+                    com.arcaneguilds.world.edolas.wanted.Wanted.show(c.getSource(), c.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(Commands.literal("staff").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("clear").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                             var p = EntityArgument.getPlayer(c, "player");

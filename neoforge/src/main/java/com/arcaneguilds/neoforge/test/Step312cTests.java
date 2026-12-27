@@ -91,7 +91,7 @@ public class Step312cTests {
         h.assertTrue("Carla".equals(ExceedLooks.name(p, Exceeds.forSchool(d.schoolId()))), "Another Exceed has its own look");
         h.assertTrue(ExceedLooks.of(p, fire).hat().equals("straw"), "The first one keeps its hat");
 
-        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "exceed name " + p.getScoreboardName() + " block");
+        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "staff names exceed " + p.getScoreboardName() + " block");
         h.assertTrue("Happy".equals(ExceedLooks.name(p, fire)) && ExceedLooks.of(p, fire).hat().equals("straw"), "Staff take only the name");
         h.assertFalse(ExceedLooks.set(p, "name=Again"), "A blocked player gives no names");
 

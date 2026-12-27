@@ -108,9 +108,7 @@ public final class EdolasSpawn {
                 .then(Commands.literal(WarpRules.TRAINING)
                         .executes(c -> warpTraining(c.getSource().getPlayerOrException())))
                 .then(Commands.literal(WarpRules.QUESTS)
-                        .executes(c -> warpQuests(c.getSource().getPlayerOrException())))
-                .then(Commands.literal(WarpRules.EARTHLAND)
-                        .executes(c -> spawn(c.getSource().getPlayerOrException()))));
+                        .executes(c -> warpQuests(c.getSource().getPlayerOrException()))));
         dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
                 .then(AnimaGate.command())
                 .then(Commands.literal("warp")
@@ -268,7 +266,7 @@ public final class EdolasSpawn {
         String edolas = edolasRefusal(p), home = refusal(p);
         p.sendSystemMessage(Component.literal("Warps:"));
         p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
-        p.sendSystemMessage(Component.literal(" /warp earthland - " + (home == null ? "ready (same as /spawn)" : home)));
+        p.sendSystemMessage(Component.literal(" /spawn - " + (home == null ? "ready" : home)));
         String bank = bankRefusal(p);
         p.sendSystemMessage(Component.literal(" /warp bank - " + (bank == null ? "ready" : bank)));
         String training = trainingRefusal(p, waitLeft(p));

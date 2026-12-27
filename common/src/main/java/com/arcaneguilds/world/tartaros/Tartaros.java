@@ -32,11 +32,11 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * Tartaros (docs/tartaros/PLAN.md, step T1.1): the Cube, a black fortress hanging in a dark void. The first time
- * anyone arrives its builds are placed from {@link TartarosBuilds}. Combat is real here; the only mercy is the void
- * (fall and the chains drag you back to the ledge, hurt).
+ * anyone arrives its builds are placed from {@link TartarosBuilds}. Combat is real here; the void below is the way out:
+ * jump, or die, and you are home.
  *
  * <p>Who may enter: staff, and any mage of Prestige {@link TartarosRules#MIN_PRESTIGE} or more.
- * {@code /tartaros leave} takes you back where you came from.
+ * {@code /tartaros enter} is the only command a player needs (Brad, Dec 26 2026).
  */
 public final class Tartaros {
     private Tartaros() {}
@@ -76,14 +76,18 @@ public final class Tartaros {
     /** Once the server has settled after starting, the copies of the Cube are raised before anyone asks for one. */
     private static final int PREPARE_AT = 205;
 
-    /** Catches players who fall off the ledge or bridge, and names each floor of the Cube as players reach it. */
+    /** Sends players who jump or fall into the void home, and names each floor of the Cube as players reach it. */
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 10 != 5) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
         if (SlowBuild.BEFOREHAND && server.getTickCount() == PREPARE_AT) prepare(level);
         for (ServerPlayer p : java.util.List.copyOf(level.players())) {
-            if (!p.isSpectator() && !p.isCreative() && p.getY() < TartarosRules.RESCUE_Y) rescue(p);
+            if (!p.isSpectator() && !p.isCreative() && p.isAlive() && p.getY() < TartarosRules.VOID_Y) {
+                fell(p);
+                FLOOR.remove(p.getUUID());
+                continue;
+            }
             int floor = floorOf(server, p);
             Integer was = FLOOR.put(p.getUUID(), floor);
             if (floor >= 0 && (was == null || was != floor)) announceFloor(p, floor);
@@ -144,19 +148,17 @@ public final class Tartaros {
         CubeGather.reset();
     }
 
-    static void rescue(ServerPlayer p) {
-        ServerLevel level = p.server.getLevel(LEVEL);
-        if (level == null) return;
-        p.fallDistance = 0;
-        BlockPos at = arrival(instanceOf(p));
-        p.teleportTo(level, at.getX() + .5, at.getY(), at.getZ() + .5, p.getYRot(), 0);
-        float hurt = TartarosRules.rescueDamage(p.getHealth());
-        if (hurt > 0) p.setHealth(p.getHealth() - hurt);
-        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
-        level.playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, .6f);
-        CubeRuns.Run run = CubeRuns.runOf(p.getUUID());
-        if (run != null && run.instance == instanceOf(p)) CubeClimb.rejoined(p, run);       // back to their party's fight
-        p.displayClientMessage(Component.literal("Chains drag you out of the dark and throw you back."), true);
+    /** A player jumped or fell into the void: that is the way home. Their party's run stays open to them. */
+    static void fell(ServerPlayer p) {
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        p.resetFallDistance();
+        boolean run = CubeRuns.walkedOut(p);
+        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, .6f);
+        leave(p);
+        p.resetFallDistance();
+        if (run) p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.fell").withStyle(s -> s.withColor(EMBER))
+                .append(" ").append(com.arcaneguilds.core.launch.Welcome.button(
+                        Component.translatable("message.arcaneguilds.tartaros.back_in"), "/tartaros enter")));
     }
 
     // ---- travel ----
@@ -178,7 +180,7 @@ public final class Tartaros {
         return enter(p, instance, true);
     }
 
-    /** {@code remember}: whether {@code /tartaros leave} should bring them back to where they stand now. */
+    /** {@code remember}: whether leaving should bring them back to where they stand now. */
     static boolean enter(ServerPlayer p, int instance, boolean remember) {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) {
@@ -203,7 +205,7 @@ public final class Tartaros {
         title(p, "TARTAROS", first ? "The Cube is watching." : "");
         if (first)
             p.sendSystemMessage(Component.literal(
-                    "You stand before the Cube. Here, battles are real and so is death. /tartaros leave takes you back."));
+                    "You stand before the Cube. Here, battles are real and so is death. To go home, jump into the void."));
         return true;
     }
 
@@ -312,16 +314,9 @@ public final class Tartaros {
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("tartaros")
                 .executes(Tartaros::status)
-                .then(Commands.literal("enter").executes(c -> tryEnter(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("leave").executes(c -> {
-                    var p = c.getSource().getPlayerOrException();
-                    if (CubeRuns.stayOut(p)) return 1;
-                    if (!contains(p)) {
-                        p.sendSystemMessage(Component.literal(TartarosRules.NOT_THERE));
-                        return 0;
-                    }
-                    return leave(p) ? 1 : 0;
-                }))
+                .then(Commands.literal("enter").executes(c -> tryEnter(c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("leader", EntityArgument.player()).executes(c ->
+                                CubeRuns.join(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "leader")) ? 1 : 0)))
                 .then(Commands.literal("send").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                             var t = EntityArgument.getPlayer(c, "player");
@@ -388,12 +383,13 @@ public final class Tartaros {
      * goes back to it; a /party gathers and goes in together ({@link CubeGather}). Only when every copy is taken does it fall back to the shared Cube and its walk-in keepers.
      */
     static int tryEnter(ServerPlayer p) {
-        String no = refusal(p);
+        String no = p.isAlive() ? refusal(p) : "Respawn first.";
         if (no != null) {
             p.sendSystemMessage(Component.literal(no));
             return 0;
         }
         if (CubeRuns.runOf(p.getUUID()) != null) return CubeRuns.rejoin(p) ? 1 : 0;
+        if (CubeGather.matesRun(p) != null) return CubeGather.begin(p);
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level != null && !CubeRuns.hasRoom(level)) {
             p.sendSystemMessage(Component.literal(CubeRunRules.SHARED_FALLBACK).withStyle(s -> s.withColor(EMBER)));
@@ -424,8 +420,13 @@ public final class Tartaros {
         var data = Data.get(c.getSource().getServer());
         c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
                 + ". Mages of Prestige IV and up can go in with /tartaros enter, four to six together: your party climbs its own copy of the Cube, "
-                + "a boss on every floor. /tartaros leave brings you back."),
+                + "a boss on every floor. Jump into the void to go home."),
                 false);
+        if (c.getSource().getEntity() instanceof ServerPlayer p) {
+            CubeRuns.Run r = CubeRuns.runOf(p.getUUID());
+            if (r != null) p.sendSystemMessage(Component.literal(CubeClimb.status(r)).withStyle(s -> s.withColor(EMBER)));
+            p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.seals", GateBossRules.sealsLine(GateBosses.seals(p))));
+        }
         return 1;
     }
 

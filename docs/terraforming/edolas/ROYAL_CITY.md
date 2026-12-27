@@ -85,7 +85,7 @@ their feet. The build sets the city box itself (ground - 12 to ground + 64), so 
   the sky islands, then `FactionWorld.setCity` from the build's bounds. A layout version, so live servers re-place
   once after an update. It never builds over a box staff already set without `build confirm`.
 - `RoyalCityRules.java` (pure) and JUnit: site scoring, the box from the bounds, district lookup by position.
-- `/edolas city where` answers "where is the Royal City?" in game, with the coordinates and the direction.
+- `/royalcity` answers "where is the Royal City?" in game, with the coordinates and the direction.
 
 **Phase B: blockout. Done (local), Dec 21; see "Phase B as built" below.** Walls, gates, main streets, plaza, palace massing and terraces, district footprints and the
 undercity tunnels, in plain blocks. Walk it in game for scale and travel time (gate to palace in about 40 s on foot).
@@ -119,7 +119,7 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
   A build resumes after a restart; a higher layout version re-places the city.
 - Protection (decision 3): breaking and placing blocks in the build, and explosions, are blocked except for staff in
   creative.
-- `/royalcity` for everyone, `/edolas city where|status|tp` for staff. `RoyalCityRulesTest`: 8 tests.
+- `/royalcity` for everyone, `/edolas city status|tp` for staff. `RoyalCityRulesTest`: 8 tests.
 
 ## Phase B as built
 
@@ -258,8 +258,7 @@ part of it. This section replaces "The Spire Climb" and the "3 checkpoints" abov
   one can't be made, is down to luck, or a section has no hard jump. The generator's own check was only distances.
 - **The Chief of Staff:** the start pad (62, 0, 42) is out of his wake range, and bosses neither wake for, target nor
   countermand someone on a run (hit one and it still fights back).
-- **`/parkour leave`** ends the run and puts you beside the start pad, with no time recorded (`/parkour quit` is kept as
-  another name for it).
+- **`/parkour leave`** ends the run and puts you beside the start pad, with no time recorded.
 - Times already on the boards are kept; `/edolas parkour reset all` clears them if they came from the placeholder course.
 - Brad tried it on Dec 25 and couldn't get past the opening jump, so section 1 was eased (next section).
 

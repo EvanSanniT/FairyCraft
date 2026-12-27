@@ -3,11 +3,11 @@ package com.arcaneguilds.world.edolas.warp;
 /**
  * E4.5: the rules for {@code /warp}, kept free of Minecraft types so they can be unit-tested.
  * {@code /warp edolas} is a shortcut for the Anima Gate: the same unlock, a 1-second warm-up,
- * no fights, and the same wait and spam limit as {@code /spawn} ({@link WarpLimiter}). {@code /warp earthland} is {@code /spawn}. {@code /warp bank}
+ * no fights, and the same wait and spam limit as {@code /spawn} ({@link WarpLimiter}). {@code /warp bank}
  * goes to the Sky Bank from anywhere in the Overworld, with the same warm-up and timers.
  */
 public final class WarpRules {
-    public static final String EDOLAS = "edolas", EARTHLAND = "earthland", BANK = "bank", TRAINING = "training", QUESTS = "quests";
+    public static final String EDOLAS = "edolas", BANK = "bank", TRAINING = "training", QUESTS = "quests";
     public static final String CLOSED = "/warp edolas is closed right now. Use the Anima Gate in the guild hall.";
     public static final String ALREADY_THERE = "You're already in Edolas.";
     public static final String NO_SPAWN_HERE = "/spawn works from Earth Land, Edolas and the Sky Bank. Use the way out of here first.";
@@ -29,7 +29,7 @@ public final class WarpRules {
 
     /** Warp names a player can type, in the order /warp lists them. */
     public static java.util.List<String> names() {
-        return java.util.List.of(EDOLAS, EARTHLAND, BANK, TRAINING, QUESTS);
+        return java.util.List.of(EDOLAS, BANK, TRAINING, QUESTS);
     }
 
     /**

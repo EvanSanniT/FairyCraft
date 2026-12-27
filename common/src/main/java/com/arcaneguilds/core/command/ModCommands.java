@@ -206,11 +206,12 @@ public final class ModCommands {
                Commands.literal("join")
                   .then(
                      Commands.argument("name", StringArgumentType.word())
-                        .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b))
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || g.invited(c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
                         .executes(ModCommands::join)
                   )
             )
-            .then(Commands.literal("leave").executes(ModCommands::leave))
+            .then(Commands.literal("leave").executes(ModCommands::askLeave)
+                  .then(Commands.literal("confirm").executes(ModCommands::leave)))
             .then(Commands.literal("kick").then(Commands.argument("player", StringArgumentType.word())
                   .suggests((c, b) -> {
                      var g = c.getSource().getPlayer() == null ? null : GuildData.get(c.getSource().getServer()).of(c.getSource().getPlayer().getUUID());
@@ -235,35 +236,6 @@ public final class ModCommands {
             .then(Commands.literal("defend").executes(c ->
                requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
       );
-      // The short ones (Evan, Dec 25 2026): a light guild, a dark guild or the Magic Council, and only one of them.
-      d.register(Commands.literal("create")
-            .then(Commands.literal("dark").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
-               var missing = com.arcaneguilds.law.Dark.missing(c.getSource().getPlayerOrException());
-               if (missing != null) {
-                  c.getSource().sendFailure(missing);
-                  return 0;
-               }
-               if (create(c) == 0) return 0;
-               var no = com.arcaneguilds.law.Dark.turn(c.getSource().getPlayerOrException());
-               if (no != null) c.getSource().sendFailure(no);
-               return no == null ? 1 : 0;
-            })))
-            .then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)));
-      d.register(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::invite)));
-      d.register(Commands.literal("join")
-            .executes(c -> {
-               var no = com.arcaneguilds.law.Council.join(c.getSource().getPlayerOrException());
-               if (no != null) c.getSource().sendFailure(no);
-               return no == null ? 1 : 0;
-            })
-            .then(Commands.argument("name", StringArgumentType.word())
-                  .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || g.invited(c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
-                  .executes(ModCommands::join)));
-      d.register(Commands.literal("leave").executes(c -> {
-         var p = c.getSource().getPlayerOrException();
-         if (!com.arcaneguilds.law.Council.member(p)) return leave(c);
-         return com.arcaneguilds.law.Council.resign(p) == null ? 1 : 0;
-      }));
       com.arcaneguilds.guild.Wars.commands(d);
       d.register(
          Commands.literal("ledger")
@@ -697,8 +669,8 @@ public final class ModCommands {
             .withStyle(
                s -> s.withColor(ChatFormatting.GREEN)
                   .withUnderlined(true)
-                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/join " + g.name))
-                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/join " + g.name)))
+                  .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/guild join " + g.name))
+                  .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("/guild join " + g.name)))
             );
          target.sendSystemMessage(Component.translatable("message.arcaneguilds.guild.invited", p.getDisplayName(), tag(g)).append(" ").append(join));
          c.getSource().sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.invite_sent", target.getDisplayName()), false);
@@ -730,6 +702,16 @@ public final class ModCommands {
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.joined", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GREEN));
          return 1;
       }
+   }
+
+   private static int askLeave(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      ServerPlayer p = c.getSource().getPlayerOrException();
+      GuildData.Guild g = GuildData.get(p.server).of(p.getUUID());
+      if (g == null) return fail(c, "message.arcaneguilds.guild.not_in");
+      String ask = g.members.size() == 1 ? "ask_leave_last" : g.leader.equals(p.getUUID()) ? "ask_leave_master" : "ask_leave";
+      p.sendSystemMessage(Component.translatable("message.arcaneguilds.guild." + ask, g.name).withStyle(ChatFormatting.RED)
+            .append(" ").append(com.arcaneguilds.law.Council.click("/guild leave confirm")));
+      return 1;
    }
 
    private static int leave(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

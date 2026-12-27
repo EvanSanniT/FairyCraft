@@ -520,15 +520,8 @@ public final class Factions {
 
     // ---- commands ----
 
-    public static void playerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("rep").executes(c -> {
-            var p = c.getSource().getPlayerOrException();
-            show(c.getSource(), p);
-            return 1;
-        }));
-    }
-
-    static void show(CommandSourceStack to, ServerPlayer p) {
+    /** {@code /reputation edolas}. */
+    public static void show(CommandSourceStack to, ServerPlayer p) {
         var rep = rep(p);
         to.sendSuccess(() -> Component.literal("Edolas standing of " + p.getGameProfile().getName() + ":").withStyle(ChatFormatting.GOLD), false);
         for (Faction f : Faction.values()) {

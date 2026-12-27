@@ -9,6 +9,8 @@ An extra dimension for the FairyCraft server, built to match Phase 5 steps 5.4 a
 - The tick and frame budgets hold.
 - Bosses and NPCs have descriptive titles (never character names), move names are canon, and all art is original.
 
+**Commands since Dec 26 2026 (Brad):** `/tartaros enter` is the only one a player needs. It starts or joins the run, says "ready", says "go", and goes back in. Jumping into the void or dying takes you home; nobody is pulled back any more. `/party warp` brings the party in. The step table below still names the older `/tartaros run ...` and `/tartaros leave`, which are gone.
+
 ## Canon it follows
 - Tartaros is the demon guild of the Books of Zeref, based in Cube, a floating cube-shaped fortress.
 - Etherious use Curses, which draw on emotion rather than magic.

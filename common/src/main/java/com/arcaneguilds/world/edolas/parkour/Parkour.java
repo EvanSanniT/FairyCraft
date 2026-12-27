@@ -476,7 +476,6 @@ public final class Parkour {
                     c.getSource().sendSuccess(() -> Component.literal("The course has " + data.stages + " stages."), true);
                     return 1;
                 })))
-                .then(Commands.literal("top").executes(c -> top(c.getSource())))
                 .then(Commands.literal("reset")
                         .then(Commands.literal("week").executes(c -> {
                             var data = ParkourData.get(c.getSource().getServer());
@@ -501,7 +500,6 @@ public final class Parkour {
     public static void playerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("parkour")
                 .then(Commands.literal("leave").executes(c -> leaveCommand(c.getSource())))
-                .then(Commands.literal("quit").executes(c -> leaveCommand(c.getSource())))
                 .then(Commands.literal("top").executes(c -> top(c.getSource()))));
     }
 

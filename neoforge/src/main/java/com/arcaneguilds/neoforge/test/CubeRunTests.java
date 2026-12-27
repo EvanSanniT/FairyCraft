@@ -75,9 +75,10 @@ public class CubeRunTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "cube_runs_2", timeoutTicks = CubeRunRules.EMPTY_GRACE_TICKS + 300)
+    @GameTest(template = "empty", batch = "cube_runs_2", timeoutTicks = 400)
     public static void anEmptyRunEndsAndFreesItsCopy(GameTestHelper h) {
         clear(h);
+        CubeRuns.grace = 100;                         // five minutes in the game
         var a = veteran(h, .5);
         int k = CubeRuns.start(a);
         h.assertTrue(k >= 1, "the run starts");
@@ -87,7 +88,8 @@ public class CubeRunTests {
             h.assertTrue(CubeRuns.rejoin(a) && Tartaros.instanceOf(a) == k, "a member can go back in");
             Tartaros.leave(a);
         });
-        h.runAfterDelay(CubeRunRules.EMPTY_GRACE_TICKS + 200, () -> {
+        h.runAfterDelay(250, () -> {
+            CubeRuns.grace = CubeRunRules.EMPTY_GRACE_TICKS;
             h.assertTrue(!CubeRuns.claimed(k), "an empty run ends");
             int again = CubeRuns.start(a);
             h.assertTrue(again == k, "and its copy is free for the next party: " + again);

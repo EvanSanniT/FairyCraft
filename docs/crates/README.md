@@ -46,7 +46,7 @@ Each crate reads `data/arcaneguilds/crates/<crate>.json`, and a datapack can rep
 ## Pets
 
 - **To try them:** `/pet give <player> all`, then `/pet` or the Pets part of the My Look page (K menu). Pets are not items, so they are not in the creative tab.
-- **A bad name:** `/pet names <player> clear` removes it, `block` also stops new ones, `allow` lifts that.
+- **A bad name:** `/staff names pet <player> clear` removes it, `block` also stops new ones, `allow` lifts that.
 - A pet is not an entity. The server only says whose pet is out; each player's game walks and draws it. So a pet can't be hit, block an arrow, set off a pressure plate or slow the server down, and two players may see it stand a little differently.
 
 ## Where things are

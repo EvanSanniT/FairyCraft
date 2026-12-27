@@ -92,7 +92,7 @@ public final class AnimaGate {
     private static final int NEAR = 24;
 
     /** Whether the arrival point in Edolas is loaded; asks for it if it isn't. */
-    private static boolean beyond(MinecraftServer server) {
+    public static boolean beyond(MinecraftServer server) {
         ServerLevel edolas = server.getLevel(Edolas.LEVEL);
         if (edolas == null) return true;
         var at = EdolasData.get(server).arrival(edolas);

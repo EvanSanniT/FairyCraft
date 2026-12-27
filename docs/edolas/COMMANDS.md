@@ -11,7 +11,6 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
 | `/warp edolas` | Goes to Edolas after a 3-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. No cooldown, but after 15 warp commands (including `/spawn`) in a minute the next one starts a 60 s wait. Staff skip the unlock. |
-| `/warp earthland` | The same as `/spawn`. |
 | `/warp bank` | Goes to the Sky Bank's arrival plaza after a 3-second warm-up, from anywhere in the Overworld. Same fight block and spam limit as the other warps. |
 | `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 3-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
@@ -19,10 +18,10 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
-| `/parkour leave` | Leaves the Capital Parkour run you are on and takes you back beside its start. No time is recorded. (`/parkour quit` does the same.) |
+| `/parkour leave` | Leaves the Capital Parkour run you are on and takes you back beside its start. No time is recorded. |
 | `/parkour top` | The parkour leaderboard: this week's best times. |
-| `/rep` | Your reputation with each Edolas faction. |
-| `/wanted` | Your Wanted level with the Royal Army. |
+| `/reputation edolas` | Your reputation with each Edolas faction. |
+| `/reputation wanted` | Your Wanted level with the Royal Army. |
 | `/counterpart help` | Agrees to help your Edolas double, once you have found them. |
 | `/counterpart fight` | Challenges your Edolas double instead. |
 
@@ -64,7 +63,6 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 | `/edolas parkour build` | Builds the 8-stage Capital Parkour where you stand. |
 | `/edolas parkour board` | Places the leaderboard where you stand. |
 | `/edolas parkour stages <n>` | How many checkpoints a run needs. |
-| `/edolas parkour top` | The leaderboard. |
 | `/edolas parkour reset week` | Clears this week's times. |
 | `/edolas parkour reset all` | Clears every time. |
 | `/edolas dealer` | Places a Black Market Dealer where you stand. |
@@ -82,7 +80,7 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 | `/edolas city build` | Raises the Royal City (E2.1) on the nearest wide, flat Royal Plains to the arrival point (it looks for the site first, a few seconds, and tells you where), a step a tick (about 20 s), then sets the city box and hands its spots to the captains, the raid hangar, the parkour and the sky islands. `build confirm` re-places a built city (or replaces a hand-marked box). |
 | `/edolas city build confirm` / `/edolas city build here confirm` | Builds it again over the one that stands, or replaces a city box that staff marked by hand. The plain command says when this is needed. |
 | `/edolas city build here` | Raises the Royal City centred on you instead: on the mainland, or on a floating island if you stand on one. |
-| `/edolas city where` / `/edolas city status` / `/edolas city tp` | Where the city's gate is; how far a build has got (and whether Extalia clears the spire); go to the gate. |
+| `/edolas city status` / `/edolas city tp` | How far a build has got (and whether Extalia clears the spire); go to the gate. |
 | `/edolas city residents` | Tops up the city's posts now (guards, the Royal Quartermaster, the black market dealer); they also top up every 10 s while a player is near. |
 | `/royalcity` | Anyone: where the Royal City's gate is, and how far and which way from you in Edolas. |
 | `/edolas faction city <from> <to>` | Marks the Royal City area by hand (the box includes both corners). `/edolas city build` sets it for you. |

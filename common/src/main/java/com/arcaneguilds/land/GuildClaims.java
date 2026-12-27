@@ -304,13 +304,6 @@ public final class GuildClaims {
                                 .then(Commands.argument("guild", StringArgumentType.greedyString())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(LandData.get(c.getSource().getServer()).holders(), b))
                                         .executes(c -> adminRelease(c.getSource(), StringArgumentType.getString(c, "guild")))))
-                        .then(Commands.literal("mark")
-                                .then(Commands.argument("guild", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(
-                                                GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b))
-                                        .then(Commands.literal("clear").executes(c -> adminMark(c, "clear")))
-                                        .then(Commands.literal("block").executes(c -> adminMark(c, "block")))
-                                        .then(Commands.literal("allow").executes(c -> adminMark(c, "allow")))))
                         .then(Commands.literal("review").executes(c -> review(c.getSource())))
                         .then(Commands.literal("range")
                                 .executes(c -> range(c.getSource()))
@@ -336,6 +329,16 @@ public final class GuildClaims {
         d.unclaim(k);
         src.sendSuccess(() -> Component.literal("Released this chunk from " + name + " (no refund)."), true);
         return 1;
+    }
+
+    /** {@code /staff names mark}. */
+    public static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> staffNames() {
+        return Commands.literal("mark").then(Commands.argument("guild", StringArgumentType.word())
+                .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                        GuildData.get(c.getSource().getServer()).all().stream().map(g -> g.name), b))
+                .then(Commands.literal("clear").executes(c -> adminMark(c, "clear")))
+                .then(Commands.literal("block").executes(c -> adminMark(c, "block")))
+                .then(Commands.literal("allow").executes(c -> adminMark(c, "allow"))));
     }
 
     /** Staff take a guild's drawing away, for good or until the leader draws a better one. The server log keeps who did it. */
