@@ -3,6 +3,7 @@ package com.arcaneguilds.magic.client;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.magic.Exceeds;
 import com.arcaneguilds.magic.TravelModes;
+import com.arcaneguilds.magic.client.fx.ExceedShapes;
 import com.arcaneguilds.magic.cosmetic.ExceedLook;
 import com.arcaneguilds.magic.cosmetic.GuildMark;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
@@ -57,8 +58,25 @@ final class LookTab {
     }
 
     static Section section = Section.MARK;
-    private static ExceedLook.Tint tint = ExceedLook.Tint.COAT;
-    private static ExceedLook.Slot slot = ExceedLook.Slot.HAT;
+    private static ExceedPart part = ExceedPart.COAT;
+
+    /** A part of an Exceed: what can be picked for it, and which colour is its own. Either can be missing. */
+    private enum ExceedPart {
+        COAT("Coat", null, ExceedLook.Tint.COAT), BELLY("Belly", null, ExceedLook.Tint.BELLY), EYES("Eyes", null, ExceedLook.Tint.EYES),
+        PATTERN("Pattern", ExceedLook.Slot.PATTERN, ExceedLook.Tint.MARKING), WINGS("Wings", ExceedLook.Slot.WINGS, ExceedLook.Tint.WINGS),
+        CLOTHES("Clothes", ExceedLook.Slot.OUTFIT, ExceedLook.Tint.CLOTHES), HAT("Hat", ExceedLook.Slot.HAT, ExceedLook.Tint.CLOTHES),
+        FACE("Face", ExceedLook.Slot.FACE, null), NECK("Neck", ExceedLook.Slot.NECK, ExceedLook.Tint.CLOTHES);
+
+        final String title;
+        final ExceedLook.Slot slot;
+        final ExceedLook.Tint tint;
+
+        ExceedPart(String title, ExceedLook.Slot slot, ExceedLook.Tint tint) {
+            this.title = title;
+            this.slot = slot;
+            this.tint = tint;
+        }
+    }
 
     /** The Exceed of the player's magic, or null: only Dragon Slayers have one. */
     private static Exceeds.ExceedDef exceed() {
@@ -135,7 +153,12 @@ final class LookTab {
         g.fill(left - 1, top + 1, x1 - 1, bottom - 1, SHEET);
         left += 4;
         room -= 10;
-        int[] widths = MenuLayout.tabWidths(room, Section.values().length - (exceed == null ? 1 : 0));
+        // Every tab gets its name's width and an equal share of what is left over.
+        var tabs = Section.values();
+        int spare = room;
+        for (Section s : tabs) if (s != Section.EXCEED || exceed != null) spare -= font.width(s.label);
+        int[] share = MenuLayout.tabWidths(spare, tabs.length - (exceed == null ? 1 : 0)), widths = new int[tabs.length];
+        for (int i = 0; i < share.length; i++) widths[i] = font.width(tabs[i].label) + share[i];
         int bx = left;
         for (Section s : Section.values()) {
             if (s == Section.EXCEED && exceed == null) continue;
@@ -345,45 +368,49 @@ final class LookTab {
             return y + 4;
         }
 
-        int[] widths = MenuLayout.tabWidths(room - 2, ExceedLook.Tint.values().length);
-        int bx = left;
-        for (var t : ExceedLook.Tint.values()) {
-            button(bx, y, widths[t.ordinal()] - 2, 15, t.title, t == tint ? 0xffe0b96d : ROW, null, () -> tint = t);
-            bx += widths[t.ordinal()];
+        // One part at a time, so that everything there is to pick for it fits on the page without scrolling.
+        int[] widths = MenuLayout.tabWidths(room - 2, 5);
+        for (var p : ExceedPart.values()) {
+            int col = p.ordinal() % 5, bx = left;
+            for (int k = 0; k < col; k++) bx += widths[k];
+            button(bx, y + p.ordinal() / 5 * 17, widths[col] - 2, 15, p.title, p == part ? 0xffe0b96d : ROW, null, () -> {
+                part = p;
+                scroll = 0;
+            });
         }
-        y += 19;
-        int cols = Math.max(1, (room - 2) / 16);
+        y += 36;
+        if (part.slot != null) {
+            var slot = part.slot;
+            String now = ExceedShapes.changes(exceed.slug(), look, slot, look.pick(slot)) ? look.pick(slot) : ExceedLook.OWN;
+            int cols = Math.max(1, room / 104), w = room / cols, i = 0;
+            for (var c : slot.choices) {
+                // "No hat" for an Exceed without one would be a click that does nothing (Evan, Dec 27: "it stayed the same").
+                if (!c.id().equals(ExceedLook.OWN) && !ExceedShapes.changes(exceed.slug(), look, slot, c.id())) continue;
+                int cx = left + i % cols * w, cy = y + i / cols * 18;
+                boolean locked = prestige < c.prestige(), on = now.equals(c.id());
+                box(cx, cy, w - 3, 16, on ? WORN : locked ? LOCKED : hover(cx, cy, w - 3, 16) ? HOVER : ROW, on);
+                // What is still closed says so in the list: a grey row that ignores a click looks broken.
+                String opens = locked ? com.arcaneguilds.magic.progress.MageRank.prestigeRoman(c.prestige()) : "";
+                g.drawString(font, MenuLayout.fit(c.title(), w - 13 - (locked ? font.width(opens) + 4 : 0), font::width), cx + 5, cy + 4, locked ? MUTED : INK, false);
+                if (locked) g.drawString(font, opens, cx + w - 8 - font.width(opens), cy + 4, MUTED, false);
+                if (locked && hover(cx, cy, w - 3, 16)) tip = Component.literal("Opens at Prestige " + opens);
+                if (!locked) click(cx, cy, w - 3, 16, () -> wish(slot.key(), c.id()));
+                i++;
+            }
+            y += (i + cols - 1) / cols * 18 + 4;
+        }
+        if (part.tint == null) return y;
+        var tint = part.tint;
+        int step = (room - 2) / 15 >= ExceedLook.COLOURS.size() ? 15 : 16, cols = Math.max(1, (room - 2) / step);
         for (int i = 0; i < ExceedLook.COLOURS.size(); i++) {
             var c = ExceedLook.COLOURS.get(i);
-            int cx = left + i % cols * 16, cy = y + i / cols * 16, pick = i;
+            int cx = left + i % cols * step, cy = y + i / cols * 16, pick = i;
             box(cx, cy, 14, 14, i == 0 ? SHEET : 0xff000000 | c.rgb(), look.tint(tint) == i);
             if (i == 0) g.drawString(font, "x", cx + 4, cy + 3, INK, false);
             if (hover(cx, cy, 14, 14)) tip = Component.literal(c.title());
             click(cx, cy, 14, 14, () -> wish(tint.key(), String.valueOf(pick)));
         }
-        y += (ExceedLook.COLOURS.size() + cols - 1) / cols * 16 + 6;
-
-        widths = MenuLayout.tabWidths(room - 2, 3);
-        for (var s : ExceedLook.Slot.values()) {
-            int col = s.ordinal() % 3, bw = widths[col], sx = left + (col > 0 ? widths[0] : 0) + (col > 1 ? widths[1] : 0);
-            button(sx, y + s.ordinal() / 3 * 17, bw - 2, 15, s.title, s == slot ? 0xffe0b96d : ROW, null, () -> slot = s);
-        }
-        y += 38;
-        cols = Math.max(1, room / 104);
-        int w = room / cols, i = 0;
-        for (var c : slot.choices) {
-            int cx = left + i % cols * w, cy = y + i / cols * 19;
-            boolean locked = prestige < c.prestige(), on = look.pick(slot).equals(c.id());
-            box(cx, cy, w - 3, 16, on ? WORN : locked ? LOCKED : hover(cx, cy, w - 3, 16) ? HOVER : ROW, on);
-            // What is still closed says so in the list: a grey row that ignores a click looks broken.
-            String opens = locked ? com.arcaneguilds.magic.progress.MageRank.prestigeRoman(c.prestige()) : "";
-            g.drawString(font, MenuLayout.fit(c.title(), w - 13 - (locked ? font.width(opens) + 4 : 0), font::width), cx + 5, cy + 4, locked ? MUTED : INK, false);
-            if (locked) g.drawString(font, opens, cx + w - 8 - font.width(opens), cy + 4, MUTED, false);
-            if (locked && hover(cx, cy, w - 3, 16)) tip = Component.literal("Opens at Prestige " + opens);
-            if (!locked) click(cx, cy, w - 3, 16, () -> wish(slot.key(), c.id()));
-            i++;
-        }
-        return y + (i + cols - 1) / cols * 19;
+        return y + (ExceedLook.COLOURS.size() + cols - 1) / cols * 16 + 4;
     }
 
     private static void wish(String key, String value) {

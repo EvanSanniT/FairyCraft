@@ -83,8 +83,23 @@ public final class ExceedShapes {
                 own.scar && suit, own.waistcoat && suit || look.outfit().equals("waistcoat"), hood, own.goggles && hat, own.vial && suit);
     }
 
+    /**
+     * Whether picking {@code id} instead of the Exceed's own shows, with the rest of {@code look} on. Happy wears a travel
+     * pack anyway, and most have no hat to take off.
+     */
+    public static boolean changes(String slug, ExceedLook look, ExceedLook.Slot slot, String id) {
+        if (id.equals(ExceedLook.OWN)) return false;
+        if (!id.equals(ExceedLook.NONE) && !(slot == ExceedLook.Slot.OUTFIT && (id.equals("pack") || id.equals("waistcoat")))) return true;
+        ExceedLook own = look.with(slot, ExceedLook.OWN);
+        Palette with = dressed(slug, own.with(slot, id)), without = dressed(slug, own);
+        boolean bow = without.ribbon && own.hat().equals(ExceedLook.OWN), hood = own.outfit().equals("bunny") || without.frogHood;
+        return with.pack != without.pack || with.scar != without.scar || with.vial != without.vial || with.frogHood != without.frogHood
+                || with.goggles != without.goggles && !hood || (with.waistcoat || with.ribbon) != (without.waistcoat || without.ribbon)
+                || bow && !hood;
+    }
+
     /** Draws an Exceed on its own with its feet at {@code frame}, for the My Look page. */
-    public static void portrait(FxCanvas out, Frame frame, String slug, ExceedLook look, double age, int light) {
+    public static void portrait(FxTarget out, Frame frame, String slug, ExceedLook look, double age, int light) {
         drawBody(out, frame, slug, dressed(slug, look), look, false, true, age, light);
     }
 
@@ -140,14 +155,14 @@ public final class ExceedShapes {
     private static final double PX = .0243;
     private static final double[] AX = new double[3], AY = new double[3], AZ = new double[3], HINT = new double[3];
 
-    private static void drawBody(FxCanvas out, Frame fr, String slug, Palette pal, ExceedLook look, boolean carry,
+    private static void drawBody(FxTarget out, Frame fr, String slug, Palette pal, ExceedLook look, boolean carry,
                                  boolean flying, double age, int light) {
         double s = "pantherlily".equals(slug) ? 1.1 : 1.0;
         double px = PX * s;
         // A frog or bunny suit covers the body in its own colour.
         boolean bunny = look.outfit().equals("bunny"), suited = bunny || look.outfit().equals("frog");
         int coat = suited ? pal.outfit : pal.coat, belly = pal.belly;
-        String pattern = suited ? ExceedLook.OWN : look.pattern();
+        String pattern = look.pattern();
         int mark = look.rgb(Tint.MARKING, contrast(coat));
         boolean socks = pattern.equals("socks") || pattern.equals("mask");
 
@@ -203,7 +218,8 @@ public final class ExceedShapes {
         box(out, fr, px, 0, hy, 0, 7, 6, 6, FUR, headColor, light);
         box(out, fr, px, 0, hy - 1.6, 3.2, 3, 1.8, .9, BELLY, belly, light);
         box(out, fr, px, 0, hy - .8, 3.7, 1, .7, .3, CLOTH, pal.earInner, light);
-        if (!pal.frogHood && !bunny) coatOnHead(out, fr, px, hy, pattern, mark, light);
+        // Inside a hood only the face shows it.
+        coatOnHead(out, fr, px, hy, pattern, suited ? look.rgb(Tint.MARKING, contrast(headColor)) : mark, light);
         for (int side = -1; side <= 1; side += 2) {
             box(out, fr, px, side * 1.8, hy + .5, 3.05, 1.2, 1.8, .2, CLOTH, pal.eye, light);
             box(out, fr, px, side * 1.6, hy + 1, 3.12, .5, .5, .1, BELLY, 0xFFFFFF, light);
