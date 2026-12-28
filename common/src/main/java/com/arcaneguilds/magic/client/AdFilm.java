@@ -74,6 +74,11 @@ public final class AdFilm {
     private static boolean god, aimLocked;
     private static float yaw, pitch;
     private static String aimAt = "";
+    /** Played by a person: held keys, and a hand on the mouse that overshoots a little and never sits quite still. */
+    private static boolean hand;
+    private static java.util.Set<String> keys = java.util.Set.of();
+    private static float turning, nodding;
+    private static double handheld, shake, shakeAt;
 
     private AdFilm() {}
 
@@ -358,6 +363,11 @@ public final class AdFilm {
             case "face" -> { yaw = Float.parseFloat(a[1]); pitch = Float.parseFloat(a[2]); aimAt = ""; aimLocked = true; }
             case "aim" -> { aimAt = a[1]; aimLocked = true; }
             case "free" -> { aimLocked = false; aimAt = ""; }
+            case "hand" -> { hand = a[1].equals("on"); turning = nodding = 0; if (!hand) keys = java.util.Set.of(); }
+            case "keys" -> { keys = java.util.Set.of(Arrays.copyOfRange(a, 1, a.length)); hand = true; }
+            case "look" -> { yaw += Float.parseFloat(a[1]); pitch += Float.parseFloat(a[2]); aimAt = ""; aimLocked = true; }
+            case "handheld" -> handheld = Double.parseDouble(a[1]);
+            case "shake" -> { shake = Double.parseDouble(a[1]); shakeAt = clock(); }
             case "walk" -> forward = Integer.parseInt(a[1]);
             case "jump" -> jump = Integer.parseInt(a[1]);
             case "sneak" -> mc.options.keyShift.setDown(a[1].equals("on"));
@@ -380,7 +390,7 @@ public final class AdFilm {
                 CastFx.callouts(labels);
             }
             case "numbers" -> CastFx.damageNumbers(a[1].equals("on"));
-            case "shader" -> shader(a[1].equals("on"));
+            case "shader" -> shader(a[1].equals("on"), a.length > 2 ? a[2] : null);
             case "cam" -> view(a);
             case "fly" -> fly(a);
             case "camoff" -> shots.clear();
@@ -406,14 +416,15 @@ public final class AdFilm {
         }
     }
 
-    private static void shader(boolean on) {
+    private static void shader(boolean on, String pack) {
         try {
             var iris = Class.forName("net.irisshaders.iris.Iris");
             var config = iris.getMethod("getIrisConfig").invoke(null);
             config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, on);
+            if (pack != null) config.getClass().getMethod("setShaderPackName", String.class).invoke(config, pack);
             config.getClass().getMethod("save").invoke(config);
             iris.getMethod("reload").invoke(null);
-            log("shaders " + on);
+            log("shaders " + on + (pack == null ? "" : " " + pack));
         } catch (Throwable e) {
             log("shaders: " + e + " " + e.getCause());
         }
@@ -430,12 +441,29 @@ public final class AdFilm {
                     pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
                 }
             }
-            p.setYRot(p.getYRot() + Mth.wrapDegrees(yaw - p.getYRot()) * .5f);
-            p.setXRot(p.getXRot() + (pitch - p.getXRot()) * .5f);
+            if (hand) {
+                double c = ticks;
+                float wantYaw = yaw + (float) (.9 * Math.sin(c * .13) + .55 * Math.sin(c * .31 + 1.3) + .35 * Math.sin(c * .83 + .4));
+                float wantPitch = pitch + (float) (.6 * Math.sin(c * .11 + 2) + .35 * Math.sin(c * .37) + .25 * Math.sin(c * .71 + 1));
+                turning = turning * .42f + Mth.wrapDegrees(wantYaw - p.getYRot()) * .34f;
+                nodding = nodding * .42f + (wantPitch - p.getXRot()) * .34f;
+                p.setYRot(p.getYRot() + turning);
+                p.setXRot(Mth.clamp(p.getXRot() + nodding, -89, 89));
+            } else {
+                p.setYRot(p.getYRot() + Mth.wrapDegrees(yaw - p.getYRot()) * .5f);
+                p.setXRot(p.getXRot() + (pitch - p.getXRot()) * .5f);
+            }
         }
         boolean held = look >= 0 || take != null;
-        mc.options.keyUp.setDown(forward > 0 && !held);
-        mc.options.keyJump.setDown(jump > 0);
+        mc.options.keyUp.setDown((forward > 0 || keys.contains("w")) && !held);
+        mc.options.keyJump.setDown(jump > 0 || keys.contains("jump") && !held);
+        if (hand) {
+            mc.options.keyDown.setDown(keys.contains("s") && !held);
+            mc.options.keyLeft.setDown(keys.contains("a") && !held);
+            mc.options.keyRight.setDown(keys.contains("d") && !held);
+            mc.options.keyShift.setDown(keys.contains("sneak"));
+            mc.options.keySprint.setDown(keys.contains("sprint"));
+        }
         if (forward > 0 && !held) forward--;
         if (jump > 0) jump--;
         if (!shots.isEmpty() && mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -559,6 +587,14 @@ at = smooth.lerp(at, near);
     }
 
     private static double[] aimed(Vec3 at, Vec3 look) {
+        double c = clock(), big = shake * Math.exp(-Math.max(0, c - shakeAt) * 6);
+        if (handheld > 0 || big > .002) {
+            double d = look.length();
+            at = at.add(handheld * .07 * Math.sin(c * 2.9), handheld * .045 * Math.sin(c * 4.6 + 1), 0)
+                    .add(Math.sin(c * 71) * big, Math.sin(c * 87 + 1) * big, Math.sin(c * 59 + 2) * big);
+            look = look.add(d * handheld * .012 * (Math.sin(c * 3.7 + 2) + .4 * Math.sin(c * 9.4)), d * handheld * .009 * (Math.sin(c * 2.4) + .4 * Math.sin(c * 11.2 + 1)),
+                    d * handheld * .010 * Math.sin(c * 3.3)).add(Math.sin(c * 83 + 1) * big, Math.sin(c * 67) * big, 0);
+        }
         return new double[] {at.x, at.y, at.z, Math.toDegrees(Math.atan2(-look.x, look.z)), -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)))};
     }
 
