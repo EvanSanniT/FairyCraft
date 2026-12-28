@@ -453,6 +453,102 @@ def master_crown():
     ]
 
 
+# ---- Looks that grow with their wearer (GrowingLooks.java), stage 1 to 5 --------------------------------------
+
+def burnt(base, depth, seed, patch=None):
+    """Torn cloth whose hem still glows."""
+    rag = torn(base, patch, depth, seed)
+    hot = [rgb("#ffe08a"), rgb("#ff9a3c"), rgb("#d8432c"), rgb("#6e2230")]
+
+    def paint(face, x, y, w, h):
+        c = rag(face, x, y, w, h)
+        if c is None or face in ("top", "bottom"):
+            return c
+        for i in range(4):
+            if rag(face, x, y + i + 1, w, h) is None or y + i + 1 >= h:
+                return hot[i]
+        return mul(c, .8) if noise(x, y, seed + 5) > .8 else c
+    paint.edge = False
+    return paint
+
+
+def battle_cloak(stage):
+    base = ["#8c4038", "#81382f", "#702f2c", "#5c2628", "#452026"][stage - 1]
+    hem = (lambda depth, seed, patch=None: burnt(base, depth, seed, patch)) if stage >= 4 else (lambda depth, seed, patch=None: torn(base, patch, depth, seed)) if stage > 1 \
+        else (lambda depth, seed, patch=None: cloth(base, trim="#d9b45c", rows=2))
+    long = [16, 18, 20, 21, 22][stage - 1]
+    out = [
+        (BODY, -6, -1, -3, 12, 4, 6, .5, cloth(base) if stage < 3 else torn(base, depth=2, seed=31)),
+        (SWING, -6, 0, 0, 12, long, 1, .3, hem([0, 4, 7, 9, 11][stage - 1], 33, "#b58a5a" if stage > 1 else None)),
+        (BODY, -2, 0, -4, 4, 2, 1, .1, solid(GOLD if stage < 5 else "#f2efe2")),
+    ]
+    if stage >= 2:
+        out += [(BODY, -5, 2, -3, 2, 9 + stage, 1, .2, hem(4, 35)), (BODY, 3, 2, -3, 2, 8 + stage, 1, .2, hem(5, 36))]
+    if stage >= 3:                                                  # a trophy on the shoulder: plate, then bone
+        out += [(LARM, -1, -3, -3, 5, 3, 6, .35, solid(STEEL)), (LARM, 1, -6, -1, 2, 3, 2, .1, solid("#efe4cc"))]
+    if stage >= 4:
+        out += [(RARM, -4, -3, -3, 5, 3, 6, .35, solid("#4c4650")), (RARM, -3, -6, -1, 2, 3, 2, .1, solid("#efe4cc"))]
+    if stage >= 5:
+        out += [(LARM, 3, -5, -1, 2, 2, 2, .1, solid("#efe4cc")), (RARM, -5, -5, -1, 2, 2, 2, .1, solid("#efe4cc")),
+                (SWING, -9, 1, 0, 3, 15, 1, .25, burnt(base, 9, 41)), (SWING, 6, 1, 0, 3, 14, 1, .25, burnt(base, 9, 42))]
+    return out
+
+
+def scale_scarf(stage):
+    wool = rgb("#e9dcc4")
+    tints = [rgb(c) for c in ("#c8433a", "#3f7fc4", "#3f9a5c", "#d8a13a", "#7c55b8")]
+    share = [.12, .35, .6, .85, 1][stage - 1]
+
+    def paint(face, x, y, w, h):
+        row, col = y // 2, (x + (y // 2 % 2)) // 2
+        if noise(col, row, 50 + len(face)) >= share:
+            return mul(wool, .9 if y % 2 else 1)
+        c = tints[int(noise(col, row, 60) * 4.99)]
+        return mul(c, .62) if y % 2 and (x + row % 2) % 2 else mul(c, 1.25) if stage == 5 and noise(x, y, 70) > .85 else c
+    paint.edge = False
+    long = [5, 8, 11, 14, 17][stage - 1]
+    out = [(BODY, -5, -1, -4, 10, 3, 8, .5 + .1 * stage, paint), (SWING, 0, 1, 2, 4, long, 1, .2, paint)]
+    if stage >= 3:
+        out += [(SWING, -5, 1, 2, 4, long - 4, 1, .2, paint)]
+    if stage >= 2:
+        out += [(BODY, -4, 2, -5, 4, 3 + stage, 1, .2, paint)]
+    if stage >= 4:                                                  # claws hold it shut
+        out += [(BODY, 1, 1, -6, 1, 3, 1, .1, solid("#efe4cc")), (BODY, 3, 1, -6, 1, 3, 1, .1, solid("#efe4cc")), (BODY, 1, 0, -6, 3, 1, 1, .25, solid(GOLD))]
+    if stage >= 5:                                                  # and a crest of spines runs down the back
+        out += [(SWING, 2, 2 + 4 * i, 3, 1, 2, 2, .1, solid(GOLD)) for i in range(4)]
+    return out
+
+
+def courier_hat(stage):
+    felt, band = "#7a5a3c", ["#4d3826", "#a03a34", "#a03a34", "#2f5fa0", "#2f5fa0"][stage - 1]
+    out = [(HEAD, -6, -8, -6, 12, 1, 12, .1, cloth(felt, .05)), (HEAD, -4, -12, -4, 8, 4, 8, .3, cloth(felt, .06)), (HEAD, -4, -9, -4, 8, 1, 8, .5, solid(band, False))]
+    pins = [((-3, -10, -5), GOLD), ((1, -10, -5), "#5aa9e0"), ((-1, -11, -5), "#d8374f"), ((3, -11, -5), "#6cb84a"), ((-4, -12, -5), "#c9a0dc")]
+    out += [(HEAD, *at, 1, 1, 1, .15, solid(c)) for at, c in pins[:stage]]
+    if stage >= 2:
+        out += [(HEAD, 4, -14, -1, 1, 5, 2, .05, rows("a.", "aa", "aa", "aa", ".a", a="#f4efe4", on=("left", "right"), rest=flat("#f4efe4")))]
+    if stage >= 3:
+        out += [(HEAD, 5, -10, -2, 1, 2, 2, .1, solid("#fff8e4")), (HEAD, -5, -10, 0, 1, 1, 1, .2, solid(GOLD)), (HEAD, -5, -11, -2, 1, 1, 1, .2, solid("#e86ea0"))]
+    if stage >= 4:
+        out += [(HEAD, 4, -17, 0, 1, 8, 2, .05, rows("a.", "aa", "aa", "aa", "aa", "aa", ".a", ".a", a="#d8374f", on=("left", "right"), rest=flat("#d8374f"))),
+                (HEAD, -4, -13, -4, 8, 1, 8, .1, cloth("#6b4d32", .05))]
+    if stage >= 5:                                                  # a golden letter on the front, and gold round the brim
+        out += [(HEAD, -2, -13, -6, 4, 3, 1, .1, rows("gwwg", "wggw", "wwww", g="#c8433a", w="#fff8e4", rest=flat("#e8dcc0"))), (HEAD, -6, -8, -6, 12, 1, 12, .35, rows(
+            *["gggggggggggg"], g=GOLD, on=("front", "back", "left", "right"), rest=lambda *a: None))]
+    return out
+
+
+# id: (title, how to get it, what it does, model by stage)
+GROWING = {
+    "cape_battle_cloak": ("Battle-Worn Cloak", "Beat a boss. It grows with every boss you beat",
+                          "Every boss leaves a mark on it, until its hem never stops burning", battle_cloak),
+    "acc_scale_scarf": ("Scarf of Broken Scales", "Break a part off a boss in a rematch. It grows with every part you break",
+                        "Whatever you break off a boss is sewn on, scale by scale", scale_scarf),
+    "acc_courier_hat": ("Courier's Hat", "Finish 5 quests. It grows with every quest you finish",
+                        "Grateful people keep pinning things to it", courier_hat),
+}
+STAGES = 5
+
+
 # id: (title, how to get it, what it does, model, icon rows/palette)
 HINT = "Found in the Cosmetic Trunk"
 
@@ -495,6 +591,24 @@ MASTER_HINT = "Lead a guild. It is yours for as long as you are its Guild Master
 MASTER = {
     "cape_guild_master": ("Guild Master's Coat", MASTER_HINT, "", master_coat),
     "acc_guild_crown": ("Guild Master's Crown", MASTER_HINT, "", master_crown),
+}
+
+def vault_key():
+    """A key as long as a sword, slung across the back on a chain."""
+    dark, gem = "#b8862a", "#9a5ad0"
+    return [
+        (SWING, -1, 2, 1, 2, 14, 2, .1, solid(GOLD)), (SWING, -1, 5, 1, 2, 1, 2, .35, solid(dark)), (SWING, -1, 12, 1, 2, 1, 2, .35, solid(dark)),
+        (SWING, -4, -5, 1, 8, 2, 2, 0, solid(GOLD)), (SWING, -4, 0, 1, 8, 2, 2, 0, solid(GOLD)), (SWING, -4, -3, 1, 2, 3, 2, 0, solid(GOLD)), (SWING, 2, -3, 1, 2, 3, 2, 0, solid(GOLD)),
+        (SWING, -1, -3, 1, 2, 3, 2, .2, solid(gem)), (SWING, -1, -7, 1, 2, 2, 2, 0, solid(dark)),
+        (SWING, 1, 13, 1, 4, 3, 2, -.1, solid(GOLD)), (SWING, 1, 10, 1, 3, 2, 2, -.1, solid(GOLD)),
+        (BODY, -4, 0, -3, 8, 2, 1, .1, rows("g.......", ".gg.....", g=GOLD, on=("front",), rest=lambda *a: None)),
+        (BODY, -4, 2, -3, 8, 6, 1, .1, rows("...g....", "....gg..", "......g.", ".......g", "........", "........", g=GOLD, on=("front",), rest=lambda *a: None)),
+    ]
+
+
+# Won in the game, not found in a crate, and always the same.
+WON = {
+    "acc_vault_key": ("Key of the Last Vault", "Empty a hidden vault. Five torn map pieces lead to one", "It has nothing left to open", vault_key),
 }
 
 TRICKS = {
@@ -617,22 +731,31 @@ def main():
            "     */",
            "    static final Map<String, int[][]> PIECES = Map.ofEntries("]
     entries = {}
-    models = PIECES | MASTER
+    models = PIECES | MASTER | WON
+    for pid, (title, hint, effect, build) in GROWING.items():
+        for stage in range(1, STAGES + 1):
+            models[f"{pid}_{stage}"] = (title, hint, effect, lambda build=build, stage=stage: build(stage))
     for n, (pid, (title, hint, effect, build)) in enumerate(models.items()):
         cubes = build()
         spots = pack(cubes)
         tex = texture(cubes, spots)
         tex.save(ASSETS / f"textures/entity/wardrobe/{pid}.png")
+        grown = next((g for g in GROWING if pid.startswith(g)), None)
         icon(cubes, spots, tex).save(ASSETS / f"textures/gui/wardrobe/{pid}.png")
         out.append(f'            Map.entry("{pid}", new int[][] {{')
         for (part, x, y, z, w, h, d, grow, _), (u, v) in zip(cubes, spots):
             out.append(f"                    {{{part}, {x}, {y}, {z}, {w}, {h}, {d}, {u}, {v}, {round(grow * 100)}}},")
         out.append("            })" + ("," if n < len(models) - 1 else ""))
+        if grown:
+            continue
         key = f"cosmetic.arcaneguilds.{pid}"
         entries[key] = title
         entries[key + ".hint"] = hint
         if pid in PIECES:
             entries[key + ".effect"] = f"{effect}. Sneak twice: {TRICKS[pid]}."
+    for pid, (title, hint, effect, _) in GROWING.items():
+        key = f"cosmetic.arcaneguilds.{pid}"
+        entries |= {key: title, key + ".hint": hint, key + ".effect": effect + "."}
     out += ["    );", "}", ""]
     JAVA.write_text("\n".join(out), encoding="utf-8")
     lang(entries)

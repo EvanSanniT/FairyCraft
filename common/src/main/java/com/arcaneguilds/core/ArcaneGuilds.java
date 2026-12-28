@@ -52,6 +52,10 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
         com.arcaneguilds.crate.Crates.init();
         com.arcaneguilds.pet.Pets.init();
+        com.arcaneguilds.pet.MysteryEggs.init();
+        com.arcaneguilds.magic.cosmetic.GrowingLooks.init();
+        com.arcaneguilds.curse.Curses.init();
+        com.arcaneguilds.magic.cosmetic.Entrances.init();
         com.arcaneguilds.gem.Gems.init();
         NightSight.init();
         com.arcaneguilds.quest.Quests.init();

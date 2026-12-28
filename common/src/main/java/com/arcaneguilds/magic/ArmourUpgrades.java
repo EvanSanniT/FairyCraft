@@ -207,7 +207,7 @@ public final class ArmourUpgrades {
         return set != null && magic.prestige() * 100 + magic.level() >= set.rating() ? piece : ItemStack.EMPTY;
     }
 
-    private static boolean off(ServerPlayer p) {
+    public static boolean off(ServerPlayer p) {
         return PracticeArena.active(p) || p.isSpectator() || com.arcaneguilds.land.Duels.fairTerms(p) != null;
     }
 

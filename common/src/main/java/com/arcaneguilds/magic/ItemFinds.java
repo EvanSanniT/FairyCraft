@@ -141,6 +141,7 @@ public final class ItemFinds {
         if (!boss && !mini && !(mob instanceof Enemy)) return null;
         if (!countsAsHunt(killer, mob)) return null;
         float share = repeatShare(killer, mob);
+        com.arcaneguilds.pet.MysteryEggs.hunted(killer, mob, boss, share);
         com.arcaneguilds.crate.Crates.hunted(killer, mob, boss ? com.arcaneguilds.crate.CrateRules.Foe.BOSS
                 : mini ? com.arcaneguilds.crate.CrateRules.Foe.MINI_BOSS : com.arcaneguilds.crate.CrateRules.Foe.MONSTER, share);  // crate key fragments
         float chance = (boss ? BOSS_CHANCE : mini ? MINI_BOSS_CHANCE : MONSTER_CHANCE) * share;

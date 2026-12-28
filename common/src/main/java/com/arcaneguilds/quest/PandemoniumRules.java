@@ -15,6 +15,8 @@ public final class PandemoniumRules {
     private PandemoniumRules() {}
 
     public static final int TOTAL = 100;
+    /** Leaving with this many beaten warms a Mystery Egg, and may turn one up. */
+    public static final int EGG = 30;
     /** From this Level on (or with any Prestige) the castle lets you in. */
     public static final int LEVEL = 20;
     /** So many times as much for each monster when all hundred come at once. */
