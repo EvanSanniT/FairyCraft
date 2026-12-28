@@ -140,6 +140,9 @@ def butterfly(f):
     for s in (-1, 1):
         poly(g, [(8, 7), (8 + s * w, 2.5), (8 + s * (w + .8), 6.5), (8, 9)]); poly(g, [(8, 8), (8 + s * w * .85, 9), (8 + s * w * .6, 13), (8, 10)], 2)
     return g
+def blade(f):
+    g = blank(); poly(g, [(8, 15.5), (7, 13), (6.8, 6), (9.2, 6), (9, 13)]); seg(g, 8, 7, 8, 13, 2)
+    seg(g, 5, 5, 11, 5); poly(g, [(7.2, 1), (8.8, 1), (8.8, 4), (7.2, 4)]); return g
 
 SPRITES = [("glint", glint, 2), ("flake", flake, 1), ("shard", shard, 1), ("flame", flame, 4),
            ("ember", ember, 2), ("rune", rune, 2), ("chip", chip, 1), ("puff", puff, 4),
@@ -147,7 +150,7 @@ SPRITES = [("glint", glint, 2), ("flake", flake, 1), ("shard", shard, 1), ("flam
            ("ring", ring, 3), ("drop", drop, 1), ("streak", streak, 2),
            ("zed", zed, 1), ("note", note, 1), ("leaf", leaf, 1), ("moon", moon, 1), ("bolt", bolt, 1), ("page", page, 1), ("lamp", lamp, 1),
            ("petal", petal, 2), ("feather", feather, 1), ("heart", heart, 1), ("bubble", bubble, 1), ("coin", coin, 2),
-           ("confetti", confetti, 2), ("butterfly", butterfly, 2)]
+           ("confetti", confetti, 2), ("butterfly", butterfly, 2), ("blade", blade, 1)]
 
 def render(g):
     img = Image.new("RGBA", (T, T), (0, 0, 0, 0))

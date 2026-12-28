@@ -201,6 +201,7 @@ public final class ModNetwork {
                                         case "quest_take" -> com.arcaneguilds.quest.Quests.take(p, m.school);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
+                                        case "pandemonium" -> com.arcaneguilds.quest.Pandemonium.act(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
                                         case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
                                         case "gems" -> com.arcaneguilds.gem.Gems.act(p, m.school);

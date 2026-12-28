@@ -151,6 +151,7 @@ final class StyleFx {
             case "coins", "jackpot" -> Sprite.COIN;
             case "confetti" -> Sprite.CONFETTI;
             case "feathers" -> Sprite.FEATHER;
+            case "blades" -> Sprite.BLADE;
             case "thunderclap" -> Sprite.BOLT;
             case "fireworks" -> Sprite.SPARK;
             default -> Sprite.STAR;
@@ -162,7 +163,7 @@ final class StyleFx {
     private static Style trail(String shape) {
         return TRAILS.computeIfAbsent(shape, s -> {
             boolean rises = s.equals("bubbles") || s.equals("notes") || s.equals("hearts") || s.equals("butterflies");
-            return sprites(sprite(s), .035, 1, rises ? .5 : 0, rises ? -.0012f : s.equals("coins") ? .012f : .0025f, .93f, .3f, 18, 30);
+            return sprites(sprite(s), .035, 1, rises ? .5 : 0, rises ? -.0012f : s.equals("coins") || s.equals("blades") ? .012f : .0025f, .93f, .3f, 18, 30);
         });
     }
 

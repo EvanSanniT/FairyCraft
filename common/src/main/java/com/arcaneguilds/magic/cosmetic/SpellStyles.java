@@ -34,7 +34,9 @@ public final class SpellStyles {
         FIVES("Upgrade %d pieces of armour to +5"),
         TENS("Upgrade %d pieces of armour to +10"),
         CLASHES("Win %d spell clashes"),
-        DUELS("Win %d duels");
+        DUELS("Win %d duels"),
+        PANDEMONIUM("Beat all hundred monsters of Pandemonium"),
+        HUNDRED("Beat all hundred monsters of Pandemonium in a single round");
 
         private final String tells;
 
@@ -97,6 +99,7 @@ public final class SpellStyles {
         circle("dragon_eye", "Dragon's Eye", Feat.NIGHTMARES, 1);
         circle("crystal", "Crystal", Feat.FINISHED, 50);
         circle("score", "Written Music", Feat.CLASHES, 10);
+        circle("castle", "Castle Gate", Feat.PANDEMONIUM, 1);
 
         trail("petals", "Petals", Feat.FINISHED, 100, 0xFFA6CC);
         trail("snow", "Snowfall", Feat.REMATCHES, 1, 0xE8F8FF);
@@ -107,6 +110,7 @@ public final class SpellStyles {
         trail("hearts", "Hearts", Feat.CLUTCH, 1, 0xFF6E92);
         trail("butterflies", "Butterflies", Feat.REMATCHES, 15, 0x9FD0FF);
         trail("coins", "Pocket Change", Feat.TENS, 4, 0xFFCB3C);
+        trail("blades", "Falling Swords", Feat.HUNDRED, 1, 0xDCE6F4);
 
         burst("confetti", "Confetti", Feat.FINISHED, 10, 0xFF7A5C);
         burst("fireworks", "Fireworks", Feat.FINISHED, 250, 0xFFC94A);

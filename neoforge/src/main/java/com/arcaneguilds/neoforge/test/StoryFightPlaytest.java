@@ -117,6 +117,10 @@ public final class StoryFightPlaytest {
     public static void everyStoryFight(GameTestHelper h) {
         h.assertTrue(Boolean.getBoolean("fairycraft.fightPlaytest"), "Run via :neoforge:runFightPlaytestServer");
         var server = h.getLevel().getServer();
+        if (!System.getProperty("fairycraft.fightSizes", "").isBlank()) {
+            h.succeed();
+            return;
+        }
         int party = Integer.getInteger("fairycraft.fightParty", 1);
         Deque<Fight> todo = plan();
         int all = todo.size();
@@ -159,6 +163,83 @@ public final class StoryFightPlaytest {
                 Files.writeString(Path.of("fights.tsv"), String.join("\n", rows) + "\n");
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not write the fights", e);
+            }
+            h.succeed();
+        });
+    }
+
+    private record Visit(int rating, int size, School school) {}
+
+    /**
+     * One round of Pandemonium for each of several sizes, ratings and schools, alone; {@code -PfightSizes=10,25,50,100}
+     * turns it on instead of the story fights. The table lands in {@code pandemonium.tsv}.
+     */
+    @GameTest(template = "empty", batch = "fight-playtest", timeoutTicks = 2_000_000)
+    public static void roundsOfPandemonium(GameTestHelper h) {
+        String sizes = System.getProperty("fairycraft.fightSizes", "");
+        if (sizes.isBlank()) {
+            h.succeed();
+            return;
+        }
+        var server = h.getLevel().getServer();
+        Deque<Visit> todo = new ArrayDeque<>();
+        for (int rating : new int[] {25, 60, 110, 180}) for (String size : sizes.split(","))
+            for (String s : System.getProperty("fairycraft.fightSchools", "fire,water,sword_magic,titan,wind").split(","))
+                todo.add(new Visit(rating, Integer.parseInt(size), School.find("arcaneguilds:" + s)));
+        var visits = new java.util.HashMap<Lane, Visit>();
+        var rows = new ArrayList<>(List.of("rating\tsize\tschool\tresult\tseconds\thealth_left\tbeaten_points\ttaken_share"));
+        h.onEachTick(() -> {
+            long now = h.getTick();
+            while (visits.size() < LANES && !todo.isEmpty()) {
+                var v = todo.poll();
+                var lane = new Lane();
+                lane.fight = new Fight(com.arcaneguilds.quest.Pandemonium.quest(v.rating), 0, v.school);
+                lane.bots.add(bot(h, lane.fight, v.size));
+                lane.slot = com.arcaneguilds.quest.Pandemonium.enter(lane.bots.getFirst().player);
+                h.assertTrue(lane.slot >= 0, "Let in at " + v.rating);
+                lane.began = now;
+                visits.put(lane, v);
+            }
+            for (var lane : List.copyOf(visits.keySet())) {
+                var v = visits.get(lane);
+                var bot = lane.bots.getFirst();
+                var p = bot.player;
+                p.connection.chunkSender.onChunkBatchReceivedByClient(9);
+                if (p.isChangingDimension()) p.hasChangedDimension();
+                p.doTick();
+                int[] pot = com.arcaneguilds.quest.Pandemonium.pot(p);
+                String result = "";
+                if (lane.met == 0) {
+                    if (com.arcaneguilds.quest.Pandemonium.pick(p, v.size)) lane.met = now;
+                    bot.last = p.getHealth();
+                    continue;
+                }
+                var story = server.getLevel(StoryBattles.LEVEL);
+                List<Mob> foes = new ArrayList<>();
+                var battle = StoryBattles.battleAtSlot(lane.slot);
+                if (battle != null) for (var id : battle.foeIds) if (story.getEntity(id) instanceof Mob m && m.isAlive()) foes.add(m);
+                if (!StoryBattles.contains(p)) result = "LOST";
+                else if (com.arcaneguilds.quest.Pandemonium.between(p) || battle != null && foes.isEmpty() && now - lane.met > 100 && v.size == 100) result = "won";
+                else if (now - lane.met > 20 * 900) result = "TOO_LONG";
+                else {
+                    bot.taken += Math.max(0, bot.last - p.getHealth());
+                    bot.last = p.getHealth();
+                    lane.foes = pot[0];
+                    if (!foes.isEmpty()) drive(bot, foes, now);
+                    continue;
+                }
+                rows.add(String.format(Locale.ROOT, "%d\t%d\t%s\t%s\t%.0f\t%.2f\t%d\t%.2f", v.rating, v.size, v.school.name().toLowerCase(Locale.ROOT), result,
+                        (now - lane.met) / 20., result.equals("won") ? p.getHealth() / p.getMaxHealth() : 0, lane.foes, bot.taken / p.getMaxHealth()));
+                visits.remove(lane);
+                StoryBattles.end(server, lane.slot);
+                Casting.clear(p);
+                server.getPlayerList().remove(p);
+            }
+            if (!visits.isEmpty() || !todo.isEmpty()) return;
+            try {
+                Files.writeString(Path.of("pandemonium.tsv"), String.join("\n", rows) + "\n");
+            } catch (IOException e) {
+                throw new UncheckedIOException("Could not write the rounds", e);
             }
             h.succeed();
         });

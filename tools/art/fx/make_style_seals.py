@@ -144,7 +144,19 @@ def score(o, m, e):
     line(e, [(-.055, .2), (-.055, -.22)], W, 3.6); line(e, [(.225, .14), (.225, -.28)], W, 3.6)
     poly(e, [(-.075, -.24), (.245, -.31), (.245, -.2), (-.075, -.13)], W)
 
-STYLES = [clockwork, moons, rose_window, star_map, dragon_eye, crystal, score]
+def castle(o, m, e):
+    circle(o, .98, G, 2); circle(o, .72, W, 2)
+    for i in range(20):
+        a = i * TAU / 20; line(o, [at(a - .07, .74), at(a - .07, .9), at(a + .07, .9), at(a + .07, .74)], W if i % 2 else G, 2.2)
+    for i in range(5):
+        a = i * TAU / 5 - math.pi / 2
+        poly(m, [at(a - .22, .4), at(a - .2, .56), at(a, .68), at(a + .2, .56), at(a + .22, .4)], W if i % 2 else G); dot(m, *at(a, .52), .035, (22, 18, 31, 255))
+    circle(m, .38, W, 1.8)
+    for x, h in ((-.2, .02), (0, -.2), (.2, .02)):
+        poly(e, [(x - .075, .24), (x - .075, h), (x + .075, h), (x + .075, .24)], W); poly(e, [(x - .11, h), (x, h - .15), (x + .11, h)], G)
+    poly(e, [(-.27, .24), (-.27, .13), (.27, .13), (.27, .24)], W); poly(e, [(-.05, .24), (-.05, .14), (0, .08), (.05, .14), (.05, .24)], (22, 18, 31, 255))
+
+STYLES = [clockwork, moons, rose_window, star_map, dragon_eye, crystal, score, castle]
 
 def plain(img):
     """The brightest channel as grey, so ink stays dark and pale lines stay the lightest."""
