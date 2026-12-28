@@ -1,0 +1,20 @@
+place 0 0 -2.5
+face 0
+prep arcaneguilds:fire_dragons_roar
+cam 1 -1.5 0.7 -5.4 0.5 2.4 4 64
+wait 30
+rec final
+cam 90 -1.5 0.6 -5.8 1.0 2.2 4 66 -1.8 0.9 -6.6 1.0 2.3 4 64
+cast arcaneguilds:fire_dragons_roar
+wait 13
+shake 0.12
+mobhurt
+wait 6
+shake 0.25
+mobhurt
+wait 8
+cmd data merge entity @e[tag=actor,limit=1] {Invulnerable:0b}
+cmd kill @e[tag=actor]
+wait 63
+cut
+poweroff

@@ -23,7 +23,8 @@
     "WingTakeOffMixin",
     "GearMenuMixin",
     "MenuSlotInvoker",
-    "PlaytestBlockWritesMixin"
+    "PlaytestBlockWritesMixin",
+    "FilmServerMixin"
   ],
   "client": [
     "WeaponClickMixin",
@@ -39,7 +40,12 @@
     "ArmourLayerMixin",
     "GearScreenMixin",
     "ActionBarMixin",
-    "ChatLinesMixin"
+    "ChatLinesMixin",
+    "FilmClockMixin",
+    "FilmShaderClockMixin",
+    "FilmCameraMixin",
+    "FilmGameMixin",
+    "FilmSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 1

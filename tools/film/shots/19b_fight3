@@ -1,0 +1,15 @@
+place 0 0 2.6
+face 0
+prep arcaneguilds:crimson_lotus_exploding_flame_blade
+cam 1 5.4 2.2 -2.4 0 2.4 4.6 64
+wait 30
+rec fight3
+cam 40 5.4 2.0 -2.4 0 2.2 4.8 64 4.6 2.4 -3.4 0 2.4 5 64
+cast arcaneguilds:crimson_lotus_exploding_flame_blade
+wait 16
+mobhurt
+shake 0.16
+wait 10
+mobhurt
+wait 17
+cut

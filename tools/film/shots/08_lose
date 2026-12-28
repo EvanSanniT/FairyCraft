@@ -1,0 +1,18 @@
+place 0 0 4.6
+face 0
+cam 1 -6.5 1.6 1.5 0.5 2.2 6.4 62
+wait 20
+rec lose
+camf 44 -6.6 1.4 0.6 0 1.2 1.6 64 -5.4 1.6 2.2 0 0.9 0.6 60
+wait 4
+mobleap 0 0 0.01 0
+mobswing
+wait 3
+ouch
+shake 0.22
+free
+push 0 -0.7 0.55
+wait 12
+ouch
+wait 21
+cut

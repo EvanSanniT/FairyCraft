@@ -1,0 +1,15 @@
+cmd kill @e[tag=actor]
+base -88.5 83 -802.5 180
+place 0 0 -11
+wait 70
+cmd kill @e[type=item]
+cmd summon arcaneguilds:vulcan @{0 0 9} {NoAI:1b,Silent:1b,Invulnerable:1b,Rotation:[@back,0f],coat:1,Tags:["actor"],attributes:[{id:"minecraft:generic.scale",base:2.2}]}
+wait 20
+power arcaneguilds:dragon_force
+wait 30
+rec revenge
+walk 0 -4 0.17
+camf 36 1.3 1.1 -4.4 0 2.6 9 62 -1.1 1.4 -3.6 0 2.8 9 58
+wait 36
+cut
+stop

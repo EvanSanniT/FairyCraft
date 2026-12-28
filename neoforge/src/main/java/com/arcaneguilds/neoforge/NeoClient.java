@@ -18,7 +18,18 @@ public final class NeoClient {
     public NeoClient(IEventBus modBus) {
         modBus.addListener(NeoClient::layers);
         ClientEvents.init();
+        if (com.arcaneguilds.neoforge.film.Film.ON) film();
         com.arcaneguilds.law.client.LawClient.forgetName = net.minecraft.world.entity.player.Player::refreshDisplayName;
+    }
+
+    /** Trailer camera; only in film mode ({@code runFilmClient}). */
+    private static void film() {
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener((ClientTickEvent.Pre e) ->
+                com.arcaneguilds.neoforge.film.Film.clientTickStart(net.minecraft.client.Minecraft.getInstance()));
+        bus.addListener((ClientTickEvent.Post e) -> com.arcaneguilds.neoforge.film.Film.clientTickEnd());
+        bus.addListener((ViewportEvent.ComputeFov e) ->
+                e.setFOV(com.arcaneguilds.neoforge.film.Film.fov(e.getFOV(), (float) e.getPartialTick())));
     }
 
     private static void layers(EntityRenderersEvent.AddLayers event) {

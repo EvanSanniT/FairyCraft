@@ -1,0 +1,13 @@
+base 135.5 64 -17.5 0
+place 0 0 0
+face 180
+cam 1 0.8 0.9 -5.5 0 3 2 62
+wait 90
+power arcaneguilds:dragon_force
+wait 45
+rec now
+cam 62 1.8 0.7 -5.2 0 2.7 2 64 -1.0 1.1 -4.2 0 2.1 1 58
+wait 62
+cut
+poweroff
+free

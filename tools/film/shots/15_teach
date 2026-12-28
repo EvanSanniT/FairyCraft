@@ -1,0 +1,16 @@
+place 0 0 -2.4
+face 0
+cam 1 -5 2.2 -9 0 3 0.8 68
+wait 20
+rec teach
+cam 34 -5 1.6 -8.6 0 3 -0.4 68 -4.4 2.2 -8.6 0 3.2 -0.4 66
+swing
+train
+wait 9
+swing
+train
+wait 9
+train
+swing
+wait 16
+cut

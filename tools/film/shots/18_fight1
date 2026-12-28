@@ -1,0 +1,13 @@
+place 0 0 5.4
+face 0
+prep arcaneguilds:fire_dragons_iron_fist
+cam 1 -6 1.6 2.6 0.4 2.2 7 60
+wait 30
+rec fight1
+cam 26 -5.6 1.5 2.2 0.3 2.0 7 60 -4.8 1.7 2.6 0.2 2.2 7.4 56
+cast arcaneguilds:fire_dragons_iron_fist
+wait 8
+mobhurt
+shake 0.14
+wait 18
+cut

@@ -53,6 +53,18 @@ loom.runs {
 }
 tasks.named('runServer') { standardInput = System.in }
 
+// Trailer camera (tools/film/README.md): opens the world in run-film and films the scripts dropped into film/.
+loom.runs {
+    filmClient {
+        client()
+        runDir 'run-film'
+        vmArg '-Dfairycraft.film=' + (System.getenv('FC_FILM_DIR') ?: 'film')
+        vmArg '-Xmx7g'
+        programArgs '--width', (System.getenv('FC_FILM_W') ?: '1080'), '--height', (System.getenv('FC_FILM_H') ?: '1920'),
+                '--username', 'Kairo', '--quickPlaySingleplayer', 'FioreHub'
+    }
+}
+
 // Unattended look-dev bench (CI): makes a flat world, captures the bench scenes, then quits.
 loom.runs {
     benchClient {
