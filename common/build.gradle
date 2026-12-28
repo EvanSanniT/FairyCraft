@@ -9,6 +9,8 @@ test {
     useJUnitPlatform()
     // Cloud agents can't open the HTML report, so failures print their full message in the CI log.
     testLogging { exceptionFormat 'full'; events 'failed' }
+    // The per-school win rates from EvenSchoolsTest, in the CI log, for whoever writes docs/magic/balance.
+    onOutput { descriptor, event -> if (event.message.startsWith('EVEN_SCHOOLS')) logger.lifecycle(event.message.trim()) }
 }
 tasks.register('checkCommonImports') {
     def sources = files(sourceSets.main.allJava, sourceSets.test.allJava)
