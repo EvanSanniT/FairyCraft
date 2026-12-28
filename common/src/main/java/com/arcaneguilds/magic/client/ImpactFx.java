@@ -527,7 +527,7 @@ public final class ImpactFx {
             double age = now - flashBorn[i];
             Impacts.Status s = flashStatus[i];
             if (s == null) continue;
-            float a = Impacts.flashAlpha(s, age);
+            float a = Impacts.flashAlpha(s, age) * AdFilm.flashes;
             if (a <= 0) continue;
             Entity e = level.getEntity(flashEntity[i]);
             if (e == null) continue;

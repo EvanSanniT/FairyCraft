@@ -143,6 +143,8 @@ public final class AdFilm {
     private static String take;
     /** False while filming without names: also hides the labels on a boss's parts. */
     static boolean labels = true;
+    /** How bright the flash on a struck foe is while filming: a big foe's fills a phone screen with white. */
+    static float flashes = 1;
 
     /** Freezes the game and looks all round from the start, middle and end of the camera's path, until every part of the world is drawn. */
     private static void settle() {
@@ -288,7 +290,7 @@ public final class AdFilm {
     }
 
     private static void boss(ServerPlayer p, Consumer<Mob> what) {
-        for (var e : p.serverLevel().getAllEntities()) if (e instanceof Mob m && m.isAlive() && BossFights.fighting(m)) what.accept(m);
+        for (var e : p.serverLevel().getAllEntities()) if (e instanceof Mob m && m.isAlive() && (BossFights.fighting(m) || m == com.arcaneguilds.quest.WildLords.foe())) what.accept(m);
     }
 
     private static void run(Minecraft mc, String line) {
@@ -347,7 +349,20 @@ public final class AdFilm {
                 Quests.forceComplete(p, q);
                 log("boss " + a[1] + " slot " + com.arcaneguilds.quest.BossRematches.start(p, a[1], Integer.parseInt(a[2])));
             });
-            case "leave" -> server(StoryBattles::leave);
+            // lord <land> <x> <y> <z>: the giant of that land, with its own attacks
+            case "lord" -> server(p -> log("lord " + a[1] + " " + com.arcaneguilds.quest.WildLords.call(p, a[1].equals("any") ? "" : a[1],
+                    net.minecraft.core.BlockPos.containing(Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4])))));
+            // hurt <share of its health>: a real hit, so it flinches; it never dies from this
+            case "hurt" -> server(p -> boss(p, m -> {
+                m.invulnerableTime = 0;
+                m.hurt(p.damageSources().playerAttack(p), .01f);
+                m.setHealth(Math.max(1, m.getHealth() - m.getMaxHealth() * Float.parseFloat(a[1])));
+            }));
+            case "slay" -> server(p -> boss(p, m -> { m.setHealth(.01f); m.invulnerableTime = 0; m.hurt(p.damageSources().playerAttack(p), 1000); }));
+            // foecast <spell> <phase> <ticks> <size>: the boss shows a spell, aimed at the player
+            case "foecast" -> server(p -> boss(p, m -> com.arcaneguilds.quest.BossSpells.broadcast(p.serverLevel(), m, a[1].contains(":") ? a[1] : "arcaneguilds:" + a[1], a[2],
+                    a[2].equals("impact") ? p.position() : m.getEyePosition(), a[2].equals("impact") ? p.position() : p.getEyePosition(), Integer.parseInt(a[3]), Double.parseDouble(a[4]))));
+            case "leave" -> server(p -> { StoryBattles.leave(p); com.arcaneguilds.quest.WildLords.stop(); });
             case "bossinfo" -> server(p -> boss(p, m -> log("boss " + m.getName().getString() + " at " + m.position() + " hp " + m.getHealth() + "/" + m.getMaxHealth() + " me " + p.position())));
             case "bosshp" -> server(p -> boss(p, m -> m.setHealth(m.getMaxHealth() * Float.parseFloat(a[1]))));
             case "bossai" -> server(p -> boss(p, m -> {
@@ -389,6 +404,7 @@ public final class AdFilm {
                 labels = a[1].equals("on");
                 CastFx.callouts(labels);
             }
+            case "flashes" -> flashes = Float.parseFloat(a[1]);
             case "numbers" -> CastFx.damageNumbers(a[1].equals("on"));
             case "shader" -> shader(a[1].equals("on"), a.length > 2 ? a[2] : null);
             case "cam" -> view(a);

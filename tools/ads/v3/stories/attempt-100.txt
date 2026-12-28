@@ -1,0 +1,55 @@
+@ 21 150 38 dragon
+> 0.05 | This player has lost to the same boss *ninety-nine* times!
+a-hit1 0.55 1 - battle | bar:0:The Colossus:100:100:0:in;hurt:0.95;dmg:0.95:640:1000:FF4A3D:-9,999
+a-hit3 1.0 1 - battle @5 | count:0:1:99:LOSSES;hurt:0.45
+> 0.12 | And today, he's going back for *one* more.
+a-walk 0.2 1 - tense
+> 0.18 | This is the *Colossus!* A walking mountain that *flattens* everybody!
+a-low 0.1 1 push tense | bar:0.2:The Colossus:100:100:0:in;sound:0.1:boom:0.8
+a-hit2 0.4 1 - battle @3 | bar:0:The Colossus:100:100
+> 0.12 | The first time, he lasted *two* seconds!
+a-hit3 0.1 1 - battle | watch:0.1:0:2;hearts:0:10:0:1.4;hurt:1.4
+> 0.45 | So he tried *fire!*
+a-fire 0.1 1 - battle | panel:0:FFB02E:TRIED/FIRE
+> 0.10 | Stone doesn't *burn.*
+a-stone 0.2 1 - sad | dmg:0.2:560:700:FFFFFF:0 DAMAGE;sound:0.2:sad:0.6
+> 0.15 | He tried ice! He tried lightning! He even tried *running!*
+a-ice 0.1 1 - battle | panel:0:6FD6FF:TRIED/ICE
+a-bolt 0.1 1 - battle @3 | panel:0:FFE34A:TRIED/LIGHTNING
+a-run 0.3 1 - battle @6 | panel:0:FF6A5A:TRIED/RUNNING
+> 0.55 | Nothing worked!
+a-beat 0.4 1 grey sad | stamp:0.05:FF3B30:DEFEAT
+> 0.35 0.9 | But on attempt ninety-nine, he finally *noticed* something.
+a-beat 1.0 1 push tense | panel:0.2:B9A6FF:ATTEMPT/99
+b-core 0.0 0.6 - tense @5 | glow:0.2:510:930:330:4DFFA0:560:930
+> 0.18 0.92 | Right before it strikes, its core lights up, for *one* second!
+b-core2 0.05 0.5 grey tense | glow:0.7:470:1030:300:4DFFA0:500:1030;ring:0.8:480:1030:150;watch:1.7:0:1;sound:0.8:ding:0.9
+> 0.18 | So he trained for that *one* second!
+t-1 0.2 1 - battle | panel:0:7CFF9B:DAY/1
+> 0.06 | Day, after day, after day!
+t-2 0.2 1 - battle | panel:0:7CFF9B:DAY/3
+t-3 0.2 1 - battle @2 | panel:0:7CFF9B:DAY/7
+> 0.45 | Attempt *one hundred!*
+b-100 0.95 1 - battle | panel:0.1:FFB02E:ATTEMPT/100;sound:0.1:boom:1
+> 0.18 | He dodged the fists! He dodged the quake!
+b-dodge1 0.7 1 - battle | bar:0:The Colossus:100:100:0:in;hearts:0:10:10:9
+b-dodge2 2.6 1 - battle @3 | bar:0:The Colossus:100:100;hearts:0:10:7:0.5
+> 0.15 1.0 | He waited! And waited! And...
+b-wait 1.4 0.7 - tense
+> 0.30 | *Now!*
+b-now 0.1 1 - battle | bar:0:The Colossus:100:4:0.7;dmg:0.75:560:640:FFD23F:-9,999
+> 0.75 0.92 | But the Colossus was still *standing!* And he had *one* heart left!
+b-up 0.3 1 - tense | bar:0:The Colossus:4:4;hearts:1.6:7:1:1.8
+> 0.25 | So he gave it *everything!*
+b-power 0.2 1 - battle | hearts:0:1:1:9
+b-all 0.1 1 - battle @4 | bar:0:The Colossus:4:1:0.8
+> 1.75 | Ninety-nine losses! One *win!*
+b-end 0.1 1 - battle -1.65 | bar:0:The Colossus:1:0:0.7;stamp:1.05:FFC93C:VICTORY
+b-win 0.2 1 - end | panel:0.1:FFC93C:WINS/1
+> 0.35 0.98 | And then, he turned around.
+b-turn 0.1 1 push tense
+> 0.6 1.0 | Attempt... *one.*
+b-one 0.1 1 - tense | panel:0.1:FF3B30:ATTEMPT/1
+> 0.5 0.88 | Think you can beat it in fewer? Join *FairyCraft!*
+b-smash 0.5 1 - battle | bar:0:His Dad:100:100
+end 0.1 1 - end @7 | end:0

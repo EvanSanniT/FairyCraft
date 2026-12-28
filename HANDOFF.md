@@ -13,7 +13,12 @@ No pull request yet. **Merging waits for a yes.**
 - Everything lives on Brad's D drive, his default for anything we make: finished videos in `D:/FairyCraft/ad-videos`,
   clips and scripts in `D:/FairyCraft/workshop`, the narrator's voice in `D:/FairyCraft/voice`.
 
+- Third version (Dec 28): Brad wants better narration, picture, bosses and stories, no flicker, one sample to approve first.
+  The sample is "Attempt 100"; tools and how-to are in `tools/ads/v3`. AdFilm gained hand-played movement, shaders, the
+  wild giants (`lord`), `hurt`, `slay`, `foecast` and `flashes`.
+
 ## Not done
+- The other eleven third-version videos: they wait for Brad's yes on the sample.
 - The end cards say JOIN THE SERVER without an address, because none is written down in the repository.
 - GameTests and JUnit were not run on this branch.
 - Crates are not advertised: random prizes in an ad are Brad's decision.
@@ -26,8 +31,9 @@ No pull request yet. **Merging waits for a yes.**
   Dec 28. The end cards have no server address yet; Brad will send it. The first version is in `D:/FairyCraft/first version videos`.
 - Takes n33 and up in `tools/ads/takes` are retakes: they replace the shots of the same name filmed by n01 to n32.
 - Finishing quests while filming can hatch a Mystery Egg, and the pet then sits in every shot: `cmd pet away`.
-- Seen in the game, not fixed: a boss that casts a Titan fist or foot (the Frostspine Ape King) is drawn with a default
+- Fixed on its own branch, `magic/fix-boss-titan-limbs`: a boss that casts a Titan fist or foot (the Frostspine Ape King) was drawn with a default
   player skin's sleeve and leg, because `OwnLimb.draw` falls back to `DefaultPlayerSkin` for casters that are not players.
 - `exceed off` in a filming script sends a Dragon Slayer's companion away; it hovers in front of the hero otherwise.
 - OneDrive turns files in `neoforge/build/resources` into placeholders, and the client then fails to start. Delete that folder.
 - The hub map has a floating "BradFord" label on the avenue. It was removed only from the filming copy.
+- Small teal flakes drift round the hero in some takes. Not the armour sparks or an effect; the source wasn't found.
