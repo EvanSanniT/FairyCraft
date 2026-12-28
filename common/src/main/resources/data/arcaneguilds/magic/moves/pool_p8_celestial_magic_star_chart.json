@@ -24,7 +24,7 @@
   },
   "slot": 2,
   "cost": 4,
-  "damage": 15.5,
+  "damage": 16,
   "cooldown_ticks": 70,
   "cast": {
     "type": "instant",

@@ -9,7 +9,7 @@
   },
   "cost": 7,
   "cooldown_ticks": 32,
-  "damage": 12.5,
+  "damage": 12,
   "range": 10,
   "radius": 3,
   "max_targets": 6,
