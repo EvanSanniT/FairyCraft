@@ -1,0 +1,15 @@
+@ 47 152 36
+c-cube 0.2 2.4 1 in tense | A cube / full of *demons* | place:Raid:THE DARK CUBE
+6-gate 0.1 2.0 1 - tense | No one / ever *came back* |
+6-d1 1.4 1.5 1 shake battle | So he / *knocked* | place:Keeper:BOMB DEMON
+6-d3 1.6 1.4 1 shake battle | *Storm* | place:Keeper:STORM DEMON
+6-d2 1.7 1.5 1 shake battle | *Wings* | place:Keeper:WINGED DEMON
+6-kingmeet 0.1 2.1 1 - tense | Then he met / *the King* | place:Final boss:UNDERWORLD KING
+6-crush 0.8 1.8 1 shake,red battle | | boss:Underworld King:100:100
+6-kneel 0.2 1.8 0.9 grey sad | *Kneel* / said the King |
+6-power 0.15 1.8 1 flash,shake build | He / *didn't* | place:Power up:DRAGON FORCE
+6-king 1.6 2.3 1 shake battle | | boss:Underworld King:100:40
+6-kill 0.2 1.3 1 shake battle | | boss:Underworld King:40:5
+6-kill 1.6 2.2 0.8 flash,shake hit | | stamp:DEFEATED:0.5:ffd24a
+6-out 0.1 2.0 1 - win | Now someone / *came back* |
+c-gate 0.2 3.4 0.6 blur end | | end:Bring your *guild*:JOIN THE SERVER

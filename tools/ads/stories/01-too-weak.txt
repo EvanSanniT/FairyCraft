@@ -1,0 +1,18 @@
+@ 11 146 38
+1-walk 0.1 1.9 0.72 in calm | This mage / *never* lost |
+1-meet 0.2 2.0 1 - tense | Until he met / the *Ape King* | boss:Frostspine Ape King:100:100
+1-lose 0.55 1.6 1 shake tense | He gave it / *everything* | boss:Frostspine Ape King:100:99
+1-lose 3.6 1.5 1 shake,red hit | It wasn't / enough | boss:Frostspine Ape King:99:99
+1-kneel 0.0 1.5 0.6 grey sad | | stamp:DEFEATED:0.3
+1-train1 0.2 1.5 1 - build | So he trained |
+1-train2 0.4 1.5 1 - build | day and night |
+1-train3 0.3 1.7 1 - build | until his fire / *woke up* |
+1-power 0.1 2.5 1 flash win | Dragon / *Force* |
+1-win 0.1 1.5 1 shake battle | *Round two* | boss:Frostspine Ape King:100:74
+1-win 1.5 1.4 1 - battle | | boss:Frostspine Ape King:74:52
+1-win 2.8 1.4 1 shake battle | Faster | boss:Frostspine Ape King:52:31
+1-win 4.2 1.3 1 - battle | *Stronger* | boss:Frostspine Ape King:31:9
+1-end 0.0 0.5 1 - battle | One | boss:Frostspine Ape King:9:9
+1-end 0.4 1.6 0.4 shake,flash battle | *last punch* | boss:Frostspine Ape King:9:0
+1-end 1.5 1.9 1 - win | | stamp:VICTORY:0.15:FFC23D
+c-gate 0.2 3.4 0.6 blur end | | end:What will *your* story be?:JOIN THE SERVER

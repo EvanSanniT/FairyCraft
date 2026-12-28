@@ -1,0 +1,14 @@
+@ 21 144 38
+4-meet 0.1 2.4 1 in tense | The night / a *dragon* / came down | place:Boss fight:DRAGON OF THE ECLIPSE
+4-face 0.1 1.9 1 - tense | Everyone *ran* |
+4-lose 0.6 1.5 1 - battle | One mage / *stayed* | boss:Dragon of the Eclipse:100:100
+4-lose 2.6 1.7 0.9 shake,red battle | It wasn't / *enough* | boss:Dragon of the Eclipse:100:97
+4-kneel 0.1 1.9 0.8 grey sad | Stay down / *or*... |
+4-power 0.1 1.9 1 flash,shake build | *Get up* | place:Power up:DRAGON FORCE
+4-fight 0.1 2.2 1 shake battle | | boss:Dragon of the Eclipse:97:60
+4-fight 2.4 2.0 1 shake battle | *Lightning* / against *scales* | boss:Dragon of the Eclipse:60:30
+4-fight 4.5 1.7 1 shake battle | | boss:Dragon of the Eclipse:30:5
+4-end 0.1 0.8 0.5 - build | One last / *roar* | boss:Dragon of the Eclipse:5:2
+4-end 0.7 2.1 0.8 flash,shake hit | | stamp:DEFEATED:0.5:ffd24a
+4-after 0.1 2.0 0.9 - win | The city / *still stands* |
+4-face 0.4 3.4 0.5 blur end | | end:Would *you* have stayed?:JOIN THE SERVER

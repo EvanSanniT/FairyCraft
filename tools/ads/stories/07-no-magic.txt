@@ -1,0 +1,15 @@
+@ 58 132 45
+7-door 0.1 2.4 1 in calm | He asked / to join the *guild* |
+7-sad 0.1 2.0 0.9 grey sad | No magic / no *guild* | stamp:REFUSED:0.3
+7-leave 0.1 2.2 1 - sad | So he walked / until he found |
+7-dragon 0.1 2.4 1 - tense | A *teacher* |
+7-dface 0.2 1.9 1 - tense | |
+7-learn 0.05 1.4 0.9 shake build | *Breathe* / said the dragon |
+7-learn 1.4 1.7 0.9 flash,shake build | | place:New magic:FIRE DRAGON
+7-siege 0.1 2.4 1 - tense | One night / the guild / was *surrounded* |
+7-power 0.2 1.9 1 flash,shake build | The boy with / *no magic* | place:Power up:DRAGON FORCE
+7-fight 0.15 2.0 1 shake battle | came *back* |
+7-fight 2.2 2.1 1 shake battle | |
+7-win 0.1 2.5 1 - win | They asked him / to *join* |
+7-win 1.2 1.4 0.8 - win | He / *smiled* |
+7-dragon 0.8 3.4 0.6 blur end | | end:Find *your* teacher:JOIN THE SERVER

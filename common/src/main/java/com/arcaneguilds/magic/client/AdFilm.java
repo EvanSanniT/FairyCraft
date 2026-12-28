@@ -257,6 +257,7 @@ public final class AdFilm {
             case "free" -> { aimLocked = false; aimAt = ""; }
             case "walk" -> forward = Integer.parseInt(a[1]);
             case "jump" -> jump = Integer.parseInt(a[1]);
+            case "sneak" -> mc.options.keyShift.setDown(a[1].equals("on"));
             case "sprint" -> mc.options.keySprint.setDown(a[1].equals("on"));
             case "swing" -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
             case "attack" -> server(p -> boss(p, p::attack));
@@ -269,6 +270,7 @@ public final class AdFilm {
             case "numbers" -> CastFx.damageNumbers(a[1].equals("on"));
             case "shader" -> shader(a[1].equals("on"));
             case "cam" -> view(a);
+            case "fly" -> fly(a);
             case "camoff" -> shots.clear();
             case "rec" -> Recorder.start(a[1]);
             case "stop" -> Recorder.stop();
@@ -322,7 +324,8 @@ public final class AdFilm {
     private static long shotStart;
     private static Vec3 smooth;
     private static long smoothAt;
-    private static double fov = 70;
+    private static double fov = 70, duel = Double.NaN, near = 1;
+    private static long duelAt, nearAt;
 
     /** {@code cam <target> <ticks> turn dist height fov up  turn dist height fov up}; "+" as a last word queues it after the one before. */
     private static void view(String[] a) {
@@ -333,11 +336,25 @@ public final class AdFilm {
             shots.clear();
             shotStart = System.nanoTime();
             smooth = null;
+            duel = Double.NaN;
+            near = 1;
         }
         shots.add(new Shot(a[1], Integer.parseInt(a[2]) / 20.0, from, to, aimLocked ? yaw : Minecraft.getInstance().player.getYRot()));
     }
 
-    private static Vec3 focus(Minecraft mc, String target, float partial) {
+/** {@code fly <ticks> x y z lookX lookY lookZ fov  x y z lookX lookY lookZ fov}: a camera on its own, even paced; "+" queues it. */
+private static void fly(String[] a) {
+    boolean add = a[a.length - 1].equals("+");
+    double[] n = Arrays.stream(a, 2, add ? a.length - 1 : a.length).mapToDouble(Double::parseDouble).toArray();
+    double[] from = Arrays.copyOfRange(n, 0, 7), to = n.length >= 14 ? Arrays.copyOfRange(n, 7, 14) : from;
+    if (!add) {
+        shots.clear();
+        shotStart = System.nanoTime();
+    }
+    shots.add(new Shot("fly", Integer.parseInt(a[1]) / 20.0, from, to, 0));
+}
+
+private static Vec3 focus(Minecraft mc, String target, float partial) {
         if (target.contains(",")) {
             var n = Arrays.stream(target.split(",")).mapToDouble(Double::parseDouble).toArray();
             return new Vec3(n[0], n[1], n[2]);
@@ -350,7 +367,7 @@ public final class AdFilm {
                     || m.getMaxHealth() == foe.getMaxHealth() && m.distanceToSqr(mc.player) < foe.distanceToSqr(mc.player)) && m.distanceTo(mc.player) < 60) foe = m;
         if (foe == null) return me;
         Vec3 at = foe.getPosition(partial).add(0, foe.getBbHeight() * .55, 0);
-        return target.equals("mid") ? me.lerp(at, .5) : at;
+        return target.equals("mid") ? me.lerp(at, .5) : target.equals("duel") ? me.lerp(at, .3) : at;
     }
 
     /** From the camera mixin: where to look from this frame, or null to leave the game's own camera. */
@@ -363,18 +380,42 @@ public final class AdFilm {
         while (i < shots.size() - 1 && t > shots.get(i).seconds()) t -= shots.get(i++).seconds();
         var s = shots.get(i);
         double u = Mth.clamp(t / Math.max(.01, s.seconds()), 0, 1);
-        u = u * u * (3 - 2 * u);
-        double[] v = new double[5];
-        for (int k = 0; k < 5; k++) v[k] = s.from()[k] + (s.to()[k] - s.from()[k]) * u;
+if (s.target().equals("fly")) {
+    double[] v = new double[7];
+    for (int k = 0; k < 7; k++) v[k] = s.from()[k] + (s.to()[k] - s.from()[k]) * u;
+    fov = v[6];
+    return aimed(new Vec3(v[0], v[1], v[2]), new Vec3(v[3] - v[0], v[4] - v[1], v[5] - v[2]));
+}
+u = u * u * (3 - 2 * u);
+double[] v = new double[5];
+for (int k = 0; k < 5; k++) v[k] = s.from()[k] + (s.to()[k] - s.from()[k]) * u;
         Vec3 f = focus(mc, s.target(), partial);
         long now = System.nanoTime();
         if (smooth == null || smooth.distanceToSqr(f) > 400) smooth = f;
         else smooth = smooth.lerp(f, 1 - Math.exp(-(now - smoothAt) / 1e9 * 9));
         smoothAt = now;
-        double r = Math.toRadians(s.base() + 180 + v[0]);
-        Vec3 at = smooth.add(-Math.sin(r) * v[1], v[2], Math.cos(r) * v[1]);
+double base = s.base();
+if (s.target().equals("duel")) {    // behind the player, looking past them at the foe
+    Vec3 foe = focus(mc, "boss", partial), me = focus(mc, "me", partial);
+    double want = foe.distanceToSqr(me) < 1 ? duel : Math.toDegrees(Math.atan2(-(foe.x - me.x), foe.z - me.z));
+    duel = Double.isNaN(duel) ? want : duel + Mth.wrapDegrees(want - duel) * (1 - Math.exp(-(now - duelAt) / 1e9 * 3.5));
+    duelAt = now;
+    base = duel;
+}
+double r = Math.toRadians(base + 180 + v[0]);
+Vec3 at = smooth.add(-Math.sin(r) * v[1], v[2], Math.cos(r) * v[1]);
+// a wall in between: come in front of it
+var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(smooth, at, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+double share = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : Math.max(.65, hit.getLocation().distanceTo(smooth) / at.distanceTo(smooth) - .06);
+near = share < near ? share : near + (share - near) * (1 - Math.exp(-(now - nearAt) / 1e9 * 2));
+nearAt = now;
+at = smooth.lerp(at, near);
         Vec3 look = smooth.add(0, v[4], 0).subtract(at);
         fov = v[3];
+        return aimed(at, look);
+    }
+
+    private static double[] aimed(Vec3 at, Vec3 look) {
         return new double[] {at.x, at.y, at.z, Math.toDegrees(Math.atan2(-look.x, look.z)), -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)))};
     }
 

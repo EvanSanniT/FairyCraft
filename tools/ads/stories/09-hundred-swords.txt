@@ -1,0 +1,17 @@
+@ 83 154 40
+9-army 0.1 2.4 1 in tense | An *army* / came for / the city |
+9-face 0.1 1.9 1 - tense | It had / one *guard* |
+9-army 1.4 1.3 0.8 grey tense | They *laughed* |
+9-w1 0.15 1.5 1 flash build | He *changed* | place:Requip:HEAVEN'S WHEEL
+9-w2 0.15 1.3 1 flash build | | place:Requip:FLAME EMPRESS
+9-w3 0.15 1.2 1 flash build | | place:Requip:LIGHTNING EMPRESS
+9-w4 0.15 1.2 1 flash build | | place:Requip:BLACK WING
+9-w5 0.15 1.3 1 flash,shake build | They *stopped* / laughing | place:Requip:PURGATORY
+9-c 0.15 1.3 1 shake battle | | 
+9-a 0.2 1.3 0.9 shake battle | One guard | 
+9-c 1.45 1.3 1 shake battle | *One hundred* / swords |
+9-d 0.2 1.2 1 shake battle | |
+9-d 1.35 1.4 0.8 flash,shake hit | |
+9-end 0.1 2.6 1 - win | An army / came for / the city |
+9-end 1.6 1.2 0.8 - win | *Once* |
+9-w1 0.6 3.4 0.35 blur end | | end:What will *you* wear?:JOIN THE SERVER

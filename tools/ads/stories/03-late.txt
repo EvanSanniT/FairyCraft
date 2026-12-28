@@ -1,0 +1,15 @@
+@ 13 156 41
+3-run 0.1 1.9 1 in build | He had / *60 seconds* / to reach his guild |
+3-car 0.0 1.8 1 - build | So he took / *the car* |
+3-bike 0.0 1.6 1 - build | Then / *the bike* |
+3-ship 0.1 2.4 1 - win | Then he took / the *airship* |
+3-vulcan 0.0 1.5 1 - tense | Not *now* / big guy | place:Wild monster:VULCAN
+3-blast 0.3 1.7 1 shake,flash battle | |
+3-hatchling 0.1 2.3 1 - calm | He picked / a *grand* / entrance |
+3-hatchling 0.4 0.6 0.4 grey hit | *Wrong one* |
+3-lightning 0.05 1.0 0.7 shake,flash battle | *Lightning?* |
+3-star 0.35 1.9 0.9 shake,flash win | *Fallen star* / perfect |
+3-door 0.2 1.8 1 - calm | And the guild / was... |
+3-sad 0.1 2.2 1 grey sad | | stamp:CLOSED:0.25
+3-sad 0.3 1.6 1 grey sad | on *Sundays* |
+3-ship 0.6 3.4 0.7 blur end | | end:Your guild is *open*:JOIN THE SERVER
