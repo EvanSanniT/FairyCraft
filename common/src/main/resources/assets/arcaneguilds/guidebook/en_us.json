@@ -516,6 +516,18 @@
           ]
         },
         {
+          "title": "Numbered relics",
+          "lines": [
+            "Ten kinds of relic are hidden in the world, and only ten of each will ever exist on this server. Each one has a number and the name of whoever found it.",
+            "- Each kind hides in its own place: in a dungeon, with a boss, on a treasure map. The relics' page has a riddle for every one.",
+            "- You can find each kind once. For more, trade with other mages.",
+            "- Use a relic to show it to everyone near you. It gives no strength at all."
+          ],
+          "commands": [
+            {"label": "Who found which", "command": "/relics"}
+          ]
+        },
+        {
           "title": "Sky Labyrinth",
           "lines": [
             "The maze in the sky over Kingsbloom from the Grand Magic Games, for you and up to three party members, from Level {fact:labyrinth_level} on. Its portal is by the arena in Kingsbloom, or use the command from anywhere.",

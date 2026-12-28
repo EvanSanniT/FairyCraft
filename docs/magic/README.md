@@ -13,6 +13,7 @@ Covers schools, spells, the Ledger, casting and Holder equipment. Every Caster, 
 - [Spell styles](spell-styles.md)
 - [Pandemonium, the castle of a hundred monsters](pandemonium.md)
 - [Sky Labyrinth, the maze of doors](sky-labyrinth.md)
+- [Numbered relics, ten of each](relics.md)
 - [Mystery Egg, and the pets that hatch from it](mystery-egg.md)
 - [Magic research](magic-research.md)
 - [Magnolia Guild Ledger, Phase 1](magnolia-phase-one.md)

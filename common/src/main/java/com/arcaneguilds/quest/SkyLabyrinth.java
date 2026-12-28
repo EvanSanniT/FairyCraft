@@ -630,6 +630,7 @@ public final class SkyLabyrinth {
             if (whole) {
                 SpellStyles.did(p, SpellStyles.Feat.LABYRINTH);
                 com.arcaneguilds.pet.MysteryEggs.finishedDungeon(p);
+                com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.COMPASS, 1);
             }
             if (whole && run.beaten == run.done) SpellStyles.did(p, SpellStyles.Feat.FLAWLESS);
         }

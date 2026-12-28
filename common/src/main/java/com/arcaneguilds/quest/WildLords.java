@@ -213,6 +213,7 @@ public final class WildLords {
             long xp = Math.round(WorldEvents.xp(h.rating) * share);
             Jewels.pay(p, jewel, "FairyCraft: " + h.lord.name);
             Progression.addXp(p, xp);
+            com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAR, 1);
             var map = TreasureMap.stack();
             if (!p.getInventory().add(map)) p.drop(map, false);
             if (p == top) com.arcaneguilds.magic.ItemFinds.grantReward(p, WorldEvents.satchel(h.rating));

@@ -94,6 +94,14 @@ public final class ClientPayloads {
             PetFx.trick(t.getInt("owner"));
             return;
         }
+        if (phase.equals(com.arcaneguilds.relic.Relics.SHOWING)) {
+            RelicFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.relic.Relics.PAGE)) {
+            com.arcaneguilds.relic.client.RelicScreen.open(t);
+            return;
+        }
         if (phase.equals(com.arcaneguilds.pet.MysteryEggs.HATCHING)) {
             PetFx.hatch(t.getInt("owner"));
             return;

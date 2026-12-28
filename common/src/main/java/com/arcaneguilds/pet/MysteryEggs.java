@@ -82,6 +82,7 @@ public final class MysteryEggs {
         boolean fresh = !walk.patches.remove(patch), first = walk.patches.isEmpty() && fresh;
         walk.patches.add(patch);
         if (walk.patches.size() > REMEMBERED) walk.patches.remove(walk.patches.iterator().next());
+        if (caught > 0) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.BOOT, caught);
         var egg = carried(p);
         if (egg.isEmpty() || p.isSpectator() || !p.isAlive()) return;
         if (caught > 0) did(p, Deed.FISH, caught);
@@ -126,7 +127,11 @@ public final class MysteryEggs {
         if (boss) {
             did(p, Deed.BOSS, share);
             search(p, EggRules.FROM_BOSS * share);
-        } else did(p, level.isNight() && level.canSeeSky(mob.blockPosition().above()) ? Deed.NIGHT : Deed.FIGHT, share);
+            return;
+        }
+        boolean night = level.isNight() && level.canSeeSky(mob.blockPosition().above());
+        did(p, night ? Deed.NIGHT : Deed.FIGHT, share);
+        if (night) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.MOON, share);
     }
 
     /** A story boss or a rematch was won. */

@@ -417,6 +417,14 @@ public final class ModRegistry {
     /** Warms in the bag and hatches into a pet. */
     public static final Supplier<Item> MYSTERY_EGG = ITEMS.register("mystery_egg", () -> new com.arcaneguilds.pet.MysteryEgg(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
+    /** Ten of each on a server, numbered. */
+    public static final java.util.Map<com.arcaneguilds.relic.Relic, Supplier<Item>> RELICS = new java.util.EnumMap<>(com.arcaneguilds.relic.Relic.class);
+
+    static {
+        for (var r : com.arcaneguilds.relic.Relic.values())
+            RELICS.put(r, ITEMS.register("relic_" + r.id(), () -> new com.arcaneguilds.relic.RelicItem(r, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC))));
+    }
+
     /** Step 4.9: school magic items come in sealed satchels, one per rarity. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ITEM_SATCHELS =
             new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);

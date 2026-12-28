@@ -343,6 +343,7 @@ public final class Pandemonium {
         for (var p : here) {
             pay(p, run, run.pot(), true);
             if (run.beaten() >= PandemoniumRules.EGG) com.arcaneguilds.pet.MysteryEggs.finishedDungeon(p);
+            if (run.beaten() == PandemoniumRules.TOTAL) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.CROWN, 1);
         }
         StoryBattles.wonDungeon(server, b);
     }
