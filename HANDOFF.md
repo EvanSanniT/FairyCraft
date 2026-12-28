@@ -22,5 +22,10 @@ player." **Merging waits for a yes.**
   `common/build/fx-preview/`.
 - `FC_BENCH_EXCEEDS=1 FC_BENCH_EXCEED_MOVES=1 ./gradlew :neoforge:runBenchClient` takes pictures in the game.
 
-## Tests
-- See the pull request or the last commit.
+## Tests (Dec 27 2026)
+- CI on 087a876b: build, JUnit and the load test pass. GameTests: 1 failed, `questsAreTakenAndHandedInAtTheBoard`. It wants
+  a fresh request on the quest board, and the board fills by the real clock. Nothing here touches quests. CI runs again on
+  the pull request.
+- After merging main: both loaders compile and the Exceed tests pass.
+- NeoForge client: all 21 movements were captured by day and looked at. Not played by hand, and not looked at on Fabric, at
+  night or with reduced motion on (a test covers that one).
