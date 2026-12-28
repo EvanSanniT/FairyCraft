@@ -1028,6 +1028,7 @@ public final class StoryBattles {
                     com.arcaneguilds.magic.cosmetic.SpellStyles.rematch(sp, b.rematchLevel, sp.getHealth() / sp.getMaxHealth());
                     BossFights.win(sp, b);
                 }
+                com.arcaneguilds.pet.MysteryEggs.beatBoss(sp);
                 sp.sendSystemMessage(Component.literal("Victory! Returning home in 8 seconds (/quests leave to leave now).")
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
                 sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,

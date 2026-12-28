@@ -111,6 +111,15 @@ public final class WardrobeClient {
         return com.arcaneguilds.magic.cosmetic.SpellStyles.progress(told, style);
     }
 
+    static int grown(com.arcaneguilds.magic.cosmetic.GrowingLooks.Kind kind) {
+        return com.arcaneguilds.magic.cosmetic.GrowingLooks.progress(told, kind);
+    }
+
+    /** The picture of a look: a growing one is shown as it is now. */
+    static String icon(com.arcaneguilds.magic.cosmetic.Wardrobe.Entry e) {
+        return "textures/gui/wardrobe/" + com.arcaneguilds.magic.cosmetic.GrowingLooks.shown(told, e.id()) + ".png";
+    }
+
     static boolean leader() {
         return leader;
     }

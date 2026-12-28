@@ -627,7 +627,11 @@ public final class SkyLabyrinth {
         for (var p : here) {
             lighten(p, false);
             pay(p, run, run.points, run.parts, true);
-            if (whole) SpellStyles.did(p, SpellStyles.Feat.LABYRINTH);
+            if (whole) {
+                SpellStyles.did(p, SpellStyles.Feat.LABYRINTH);
+                com.arcaneguilds.pet.MysteryEggs.finishedDungeon(p);
+                com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.COMPASS, 1);
+            }
             if (whole && run.beaten == run.done) SpellStyles.did(p, SpellStyles.Feat.FLAWLESS);
         }
         if (!here.isEmpty()) StoryBattles.wonDungeon(here.getFirst().server, b);
@@ -645,7 +649,7 @@ public final class SkyLabyrinth {
             return;
         }
         int jewel = jewel(p, points);
-        if (jewel > 0) Jewels.pay(p, jewel, "FairyCraft: Sky Labyrinth");
+        if (jewel > 0) com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: Sky Labyrinth");
         Dungeon.materials(p, parts + SkyLabyrinthRules.materials(points), SkyLabyrinthRules.cores(points));
         p.sendSystemMessage(Component.literal("Sky Labyrinth: " + run.beaten + (run.beaten == 1 ? " room" : " rooms") + ", " + points + " points, +" + Jewels.amount(jewel)
                 + (whole ? "" : ". You fell, so half of the pot is gone")).withStyle(ChatFormatting.LIGHT_PURPLE));

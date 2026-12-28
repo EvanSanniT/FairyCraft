@@ -340,7 +340,11 @@ public final class Pandemonium {
 
     private static void finish(MinecraftServer server, StoryBattles.Battle b, Run run, List<ServerPlayer> here) {
         run.over = true;
-        for (var p : here) pay(p, run, run.pot(), true);
+        for (var p : here) {
+            pay(p, run, run.pot(), true);
+            if (run.beaten() >= PandemoniumRules.EGG) com.arcaneguilds.pet.MysteryEggs.finishedDungeon(p);
+            if (run.beaten() == PandemoniumRules.TOTAL) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.CROWN, 1);
+        }
         StoryBattles.wonDungeon(server, b);
     }
 
@@ -360,7 +364,7 @@ public final class Pandemonium {
             p.sendSystemMessage(Component.literal("You leave Pandemonium with empty hands.").withStyle(ChatFormatting.GRAY));
             return;
         }
-        if (jewel > 0) Jewels.pay(p, jewel, "FairyCraft: Pandemonium");
+        if (jewel > 0) com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: Pandemonium");
         Dungeon.materials(p, basic, core);
         p.sendSystemMessage(Component.literal("Pandemonium: " + run.beaten() + " monsters, " + points + " points, +" + Jewels.amount(jewel)
                 + (whole || run.bonus == 0 ? "" : ". You fell, so the bonus of " + Jewels.amount(jewel(p, run.bonus)) + " is gone")).withStyle(ChatFormatting.LIGHT_PURPLE));

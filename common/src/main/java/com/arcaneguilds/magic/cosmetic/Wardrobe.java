@@ -47,7 +47,8 @@ public final class Wardrobe {
         STYLE_COLOUR("Spell Colour"),
         STYLE_CIRCLE("Magic Circle"),
         STYLE_TRAIL("Trail"),
-        STYLE_BURST("Finishing Burst");
+        STYLE_BURST("Finishing Burst"),
+        STYLE_ENTRANCE("Grand Entrance");
 
         public final String label;
 
@@ -73,17 +74,22 @@ public final class Wardrobe {
             return "cosmetic.arcaneguilds." + id;
         }
 
+        /** A growing look has pictures for every stage and none without one. */
+        private String art() {
+            return GrowingLooks.of(id) == null ? id : id + "_1";
+        }
+
         public String hintKey() {
             return "cosmetic.arcaneguilds." + id + ".hint";
         }
 
         public String iconTexture() {
-            return "textures/gui/wardrobe/" + id + ".png";
+            return "textures/gui/wardrobe/" + art() + ".png";
         }
 
         public String entityTexture() {
             return switch (category) {
-                case CAPE, OUTFIT, ACCESSORY -> "textures/entity/wardrobe/" + id + ".png";
+                case CAPE, OUTFIT, ACCESSORY -> "textures/entity/wardrobe/" + art() + ".png";
                 case MARK_MOTIF -> "textures/cosmetic/" + id + ".png";
                 default -> null;
             };
@@ -258,6 +264,14 @@ public final class Wardrobe {
         for (var piece : ShowPieces.ALL.values())
             reg(piece.id(), piece.category(), piece.title(), ShowPieces.HINT, piece.primary(), piece.secondary(), false, 0);
 
+        // 3d. Looks that grow with their wearer
+        reg("cape_battle_cloak", Category.CAPE, "Battle-Worn Cloak", "Beat a boss. It grows with every boss you beat", 0xFF8C4038, 0xFFFF9A3C, false, 0);
+        reg("acc_scale_scarf", Category.ACCESSORY, "Scarf of Broken Scales", "Break a part off a boss in a rematch. It grows with every part you break", 0xFFE9DCC4, 0xFFC8433A, false, 0);
+        reg("acc_courier_hat", Category.ACCESSORY, "Courier's Hat", "Finish 5 quests. It grows with every quest you finish", 0xFF7A5A3C, 0xFFE8BD45, false, 0);
+
+        // 3e. For whoever empties a hidden vault
+        reg("acc_vault_key", Category.ACCESSORY, "Key of the Last Vault", "Empty a hidden vault. Five torn map pieces lead to one", 0xFFE8BD45, 0xFF7E4AA8, false, 0);
+
         // 3c. Only for whoever leads a guild
         reg("cape_guild_master", Category.CAPE, "Guild Master's Coat", MASTER_HINT, 0xFFF1ECE0, 0xFFE8BD45, false, 0);
         reg("acc_guild_crown", Category.ACCESSORY, "Guild Master's Crown", MASTER_HINT, 0xFFE8BD45, 0xFFD8344A, false, 0);
@@ -315,7 +329,7 @@ public final class Wardrobe {
         return extra.contains(SAVE_KEY, Tag.TAG_COMPOUND) ? extra.getCompound(SAVE_KEY).copy() : new CompoundTag();
     }
 
-    static void writeTag(ServerPlayer player, CompoundTag tag) {
+    public static void writeTag(ServerPlayer player, CompoundTag tag) {
         PlayerStore.INSTANCE.extra(player).put(SAVE_KEY, tag);
     }
 
@@ -330,6 +344,7 @@ public final class Wardrobe {
             Entry e = get(list.getString(i));
             if (e != null) out.add(e.id());
         }
+        GrowingLooks.unlocked(player, out);
         if (Law.master(player)) out.addAll(MASTER_ONLY);
         else out.removeAll(MASTER_ONLY);
         return out;
@@ -459,8 +474,8 @@ public final class Wardrobe {
         boolean mark = !hides(player, Part.MARK)
                 && player.server != null && GuildData.get(player.server).of(player.getUUID()) != null;
         return new Look(mark ? p.markSpot() : "hidden", Look.DEFAULT.markMotif(), p.markColour(),
-                hides(player, Part.CAPE) ? "" : p.cape(), hides(player, Part.OUTFIT) ? "" : p.outfit(),
-                hides(player, Part.ACCESSORY) ? "" : p.accessory(), p.auraColour(), p.spellTint(),
+                hides(player, Part.CAPE) ? "" : GrowingLooks.worn(player, p.cape()), hides(player, Part.OUTFIT) ? "" : p.outfit(),
+                hides(player, Part.ACCESSORY) ? "" : GrowingLooks.worn(player, p.accessory()), p.auraColour(), p.spellTint(),
                 p.guildColourArgb(), p.markArt(), p.markSize(), p.markDx(), p.markDy(), p.style());
     }
 
@@ -563,7 +578,7 @@ public final class Wardrobe {
             case ACCESSORY -> wear(eq, "accessory", e.id(), "", wasHidden);
             case AURA_COLOUR -> wear(eq, "aura", e.id(), "aura_default", false);
             case SPELL_TINT -> wear(eq, "tint", e.id(), "tint_natural", false);
-            case STYLE_COLOUR, STYLE_CIRCLE, STYLE_TRAIL, STYLE_BURST ->
+            case STYLE_COLOUR, STYLE_CIRCLE, STYLE_TRAIL, STYLE_BURST, STYLE_ENTRANCE ->
                     eq.putString("style", SpellStyles.Picks.read(eq.getString("style")).toggle(SpellStyles.get(e.id())).save());
         }
         int bits = hidden(player);
@@ -599,6 +614,7 @@ public final class Wardrobe {
             wt.putBoolean("mark_blocked", guild.markBlocked);
         }
         SpellStyles.writeState(player, wt);
+        GrowingLooks.writeState(player, wt);
         out.put("wardrobe", wt);
     }
 

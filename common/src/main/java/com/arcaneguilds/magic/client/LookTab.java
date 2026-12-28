@@ -215,6 +215,8 @@ final class LookTab {
                 next = cards(left, next, room, Category.STYLE_TRAIL, style.trail(), prestige);
                 next = heading(left, next + 2, "Finishing burst");
                 next = cards(left, next, room, Category.STYLE_BURST, style.burst(), prestige);
+                next = heading(left, next + 2, "Grand entrance, when you arrive from a warp");
+                next = cards(left, next, room, Category.STYLE_ENTRANCE, style.entrance(), prestige);
                 next = heading(left, next + 2, "Gentle tint");
                 yield cards(left, next, room, Category.SPELL_TINT, picks.spellTint(), prestige);
             }
@@ -311,7 +313,7 @@ final class LookTab {
             boolean locked = !WardrobeClient.hasUnlocked(e.id()) || prestige < e.minPrestige();
             boolean on = e.id().equals(worn), hover = hover(cx, cy, w - 3, 28);
             box(cx, cy, w - 3, 28, on ? WORN : locked ? LOCKED : hover ? HOVER : ROW, on);
-            icon(ArcaneGuilds.id(e.iconTexture()), cx + 3, cy + 2, 24, 24, locked ? 0x70FFFFFF : -1);
+            icon(ArcaneGuilds.id(WardrobeClient.icon(e)), cx + 3, cy + 2, 24, 24, locked ? 0x70FFFFFF : -1);
             var lines = MenuLayout.wrap(name(e), w - 34, font::width);
             int shown = Math.min(2, lines.size());
             for (int l = 0; l < shown; l++)
@@ -350,7 +352,7 @@ final class LookTab {
             icon(ArcaneGuilds.id("textures/gui/pet/" + kind.id() + ".png"), cx + 3, cy + 2, 24, 24, mine ? -1 : 0x70FFFFFF);
             g.drawString(font, MenuLayout.fit(name, w - 34, font::width), cx + 30, cy + 10, mine ? INK : MUTED, false);
             if (hover) tip = Component.literal(name + "\n").append(Component.translatable(kind.key() + ".about")).append("\n")
-                    .append(Component.translatable("pet.arcaneguilds." + (!mine ? "locked" : on ? "put_away" : "call_it")));
+                    .append(Component.translatable(!mine && kind.hatches() ? kind.key() + ".clue" : "pet.arcaneguilds." + (!mine ? "locked" : on ? "put_away" : "call_it")));
             if (mine) click(cx, cy, w - 3, 28, () -> ClientPayloads.intent("pet", on ? "away" : "out|" + kind.id()));
         }
         y += (kinds.length + cols - 1) / cols * 31 + 2;
@@ -477,6 +479,11 @@ final class LookTab {
         if (style != null && locked) {
             hint += ".";
             if (style.need() > 1) hint += "\nYou have " + WardrobeClient.progress(style) + " of " + style.need() + ".";
+        }
+        var grows = com.arcaneguilds.magic.cosmetic.GrowingLooks.of(e.id());
+        if (grows != null) {
+            int n = WardrobeClient.grown(grows), next = grows.next(n);
+            effect += "\nStage " + grows.stage(n) + " of " + com.arcaneguilds.magic.cosmetic.GrowingLooks.STAGES + (next == 0 ? ", fully grown: " + n + " " + grows.what : ": " + n + " of " + next + " " + grows.what) + ".";
         }
         return Component.literal(name(e) + "\n" + (effect.isEmpty() ? "" : effect + "\n")
                 + (locked ? "Locked. How to get it: " + hint : free ? hint : on ? "Click to take it off." : "Click to wear it."));

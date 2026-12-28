@@ -516,6 +516,58 @@
           ]
         },
         {
+          "title": "Torn maps and hidden vaults",
+          "lines": [
+            "Five torn pieces make one map to a hidden vault. Each piece comes from another kind of adventure: bosses, dungeons, the great beasts of the wild, finished quests and treasure maps.",
+            "- Trade for the pieces you miss. With all five in your bag, use one and they join.",
+            "- The map leads far out. Use it there to open the vault, with your party if you like. A vault opens once and is gone.",
+            "- Inside stand five chests. Walk up to one and what it holds is yours at once, but each one wakes stronger guards.",
+            "- The last chest wakes the Keeper. Beat it for the Key of the Last Vault, a look nobody can buy.",
+            "- If you fall you keep what you opened, and lose the rest."
+          ]
+        },
+        {
+          "title": "Cursed treasures",
+          "lines": [
+            "Six treasures make you stronger against monsters, and each one has a catch. Bosses, dungeons, treasure maps and the great beasts of the wild hold them.",
+            "- Use one to wake it. It works from anywhere in your bag and hovers by your shoulder. Only one can be awake.",
+            "- Once awake it won't sleep again for 10 minutes, so think before you wake the gloves.",
+            "- None of them helps against players, and they sleep in fair duels.",
+            "- You can trade them. Read what the red line on each one says first."
+          ]
+        },
+        {
+          "title": "Grand entrances",
+          "lines": [
+            "Arrive like a legend. Wear an entrance and everyone near sees it whenever you come out of a warp, a trip home or a town ride.",
+            "- There are eight: a bolt of lightning, a magic circle, a fallen star, a door of your own and more. Each is earned with a feat.",
+            "- Pick yours in My Look, Spells, at the bottom. Point at a locked one to see how to get it.",
+            "- It is only a show. It hurts nobody and breaks nothing."
+          ]
+        },
+        {
+          "title": "Looks that grow",
+          "lines": [
+            "Three looks remember what you have done. Each has five stages, and everyone near you sees how far you are.",
+            "- Battle-Worn Cloak: beat a boss. The more bosses, the more torn it gets, until its hem burns.",
+            "- Scarf of Broken Scales: break a part off a boss in a rematch. Every part is sewn on.",
+            "- Courier's Hat: finish 5 quests. Grateful people keep pinning things to it.",
+            "- Point at one on the My Look page to see how far the next stage is."
+          ]
+        },
+        {
+          "title": "Numbered relics",
+          "lines": [
+            "Ten kinds of relic are hidden in the world, and only ten of each will ever exist on this server. Each one has a number and the name of whoever found it.",
+            "- Each kind hides in its own place: in a dungeon, with a boss, on a treasure map. The relics' page has a riddle for every one.",
+            "- You can find each kind once. For more, trade with other mages.",
+            "- Use a relic to show it to everyone near you. It gives no strength at all."
+          ],
+          "commands": [
+            {"label": "Who found which", "command": "/relics"}
+          ]
+        },
+        {
           "title": "Sky Labyrinth",
           "lines": [
             "The maze in the sky over Kingsbloom from the Grand Magic Games, for you and up to three party members, from Level {fact:labyrinth_level} on. Its portal is by the arena in Kingsbloom, or use the command from anywhere.",
@@ -863,7 +915,12 @@
           "lines": [
             "Pets follow you and only look nice: they can't fight, carry things or be hurt. Call one on the My Look page or with `/pet`.",
             "Sneak twice quickly while looking at a pet to see its trick.",
-            "A pet hides during a duel and in PvP zones, and comes back a few seconds after."
+            "A pet hides during a duel and in PvP zones, and comes back a few seconds after.",
+            "Some pets can't be bought. They hatch from a Mystery Egg, which big bosses, finished dungeons and treasure maps turn up now and then.",
+            "- Carry the egg in your bag while you play. It warms up with everything you do: fights, bosses, dungeons, quests, new ground, water and fishing.",
+            "- What you did most decides who hatches. Look at the egg for a hint, and at the locked pets on the My Look page for a rumour.",
+            "- Only one egg warms at a time, and no pet hatches twice. You can trade an egg, warm or cold.",
+            "- And now and then, after all that care, it is a chicken."
           ],
           "commands": [
             {"label": "My pets", "command": "/pet"}
