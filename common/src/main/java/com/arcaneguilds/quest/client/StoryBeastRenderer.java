@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
@@ -48,6 +49,11 @@ public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
     public void render(StoryBeast e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (e.look().equals("jupiter_core")) return;                       // BossFightFx draws it
         look(e).render(e, yaw, partial, pose, buffers, light);
+    }
+
+    /** The renderer behind this beast's look: its own model and skin. */
+    public LivingEntityRenderer<StoryBeast, ?> drawnBy(StoryBeast e) {
+        return look(e);
     }
 
     private static ModelPart mesh(String look) {

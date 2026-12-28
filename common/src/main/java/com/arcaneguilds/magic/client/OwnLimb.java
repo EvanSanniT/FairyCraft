@@ -1,24 +1,34 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.quest.StoryBeast;
+import com.arcaneguilds.quest.client.StoryBeastRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Vector3f;
 
-import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Titan Magic makes the mage's own body huge: Makarov's arm shoots across a battlefield, sleeve and all. So a Titan's
- * fists and feet are the caster's own arm and leg, in their own skin, blown up.
+ * fists and feet are the caster's own arm and leg, in their own skin, blown up. A foe that throws such a spell (the Ape
+ * King, a brawler) uses the arm and leg of its own model the same way.
  *
  * <p>Drawn in a voxel model's space, like the things {@link ConjureFx} calls up:
  * <pre>
@@ -55,29 +65,18 @@ final class OwnLimb {
     }
 
     static void draw(PoseStack stack, String name, Entity owner, int light, float alpha, double age) {
-        PlayerSkin skin = owner instanceof AbstractClientPlayer p ? p.getSkin() : DefaultPlayerSkin.get(owner == null ? new UUID(0, 0) : owner.getUUID());
+        if (!(owner instanceof AbstractClientPlayer mage)) {
+            foe(stack, name, owner, light, alpha, age);
+            return;
+        }
+        PlayerSkin skin = mage.getSkin();
         var m = model(skin.model() == PlayerSkin.Model.SLIM);
         boolean foot = name.equals("own_foot");
         stack.pushPose();
-        // An arm hangs down from its shoulder: the hand is at y 10, a leg's foot at y 12.
-        switch (name) {
-            case "own_arm" -> stack.mulPose(Axis.XP.rotationDegrees(-90));
-            case "own_palm" -> {
-                stack.mulPose(Axis.XP.rotationDegrees(-90));
-                stack.mulPose(Axis.YP.rotationDegrees(90));
-            }
-            case "own_club" -> stack.mulPose(Axis.XP.rotationDegrees(180));
-            case "own_fist" -> stack.translate(0, 14 / 16f, 0);
-            case "own_foot" -> stack.translate(0, 12 / 16f, 0);
-            case "own_up" -> {
-                stack.translate(0, 22 / 16f, 0);
-                stack.mulPose(Axis.XP.rotationDegrees(180));
-            }
-            default -> { }
-        }
+        place(stack, name);
         var type = alpha >= .99f ? RenderType.entityCutoutNoCull(skin.texture()) : RenderType.entityTranslucent(skin.texture());
         var out = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(type);
-        int argb = (int) (Math.clamp(alpha, 0, 1) * 255) << 24 | (name.equals("own_shadow") ? 0x14101C : 0xFFFFFF);
+        int argb = tint(name, alpha);
         if (whole(name)) {
             body(stack, m, name, out, light, argb, age);
             stack.popPose();
@@ -94,16 +93,125 @@ final class OwnLimb {
         SpiritFx.used(type);
     }
 
+    /** Turns an arm or leg the way this thing is held. An arm hangs down from its shoulder: the hand is at y 10, a leg's foot at y 12. */
+    private static void place(PoseStack stack, String name) {
+        switch (name) {
+            case "own_arm" -> stack.mulPose(Axis.XP.rotationDegrees(-90));
+            case "own_palm" -> {
+                stack.mulPose(Axis.XP.rotationDegrees(-90));
+                stack.mulPose(Axis.YP.rotationDegrees(90));
+            }
+            case "own_club" -> stack.mulPose(Axis.XP.rotationDegrees(180));
+            case "own_fist" -> stack.translate(0, 14 / 16f, 0);
+            case "own_foot" -> stack.translate(0, 12 / 16f, 0);
+            case "own_up" -> {
+                stack.translate(0, 22 / 16f, 0);
+                stack.mulPose(Axis.XP.rotationDegrees(180));
+            }
+            default -> { }
+        }
+    }
+
+    // ------------------------------------------------------------------ a foe's own limbs
+
+    /** Whether this caster has the limb a spell makes huge: every player, and every foe whose model has one. */
+    static boolean has(Entity owner, String name) {
+        return owner instanceof AbstractClientPlayer || !parts(renderer(owner), name).isEmpty();
+    }
+
+    /** What draws a foe, or null when it isn't drawn on a model with limbs. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static LivingEntityRenderer<LivingEntity, ?> renderer(Entity owner) {
+        if (!(owner instanceof LivingEntity)) return null;
+        Object r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(owner);
+        if (r instanceof StoryBeastRenderer beasts && owner instanceof StoryBeast beast) r = beasts.drawnBy(beast);
+        return r instanceof LivingEntityRenderer living ? living : null;
+    }
+
+    /** The parts of a foe's model that make up the arm, the leg or, for the big shadows and guards, all of it. */
+    private static List<ModelPart> parts(LivingEntityRenderer<LivingEntity, ?> renderer, String name) {
+        if (renderer == null) return List.of();
+        boolean foot = name.equals("own_foot");
+        if (renderer.getModel() instanceof HumanoidModel<?> h) {
+            return whole(name) ? List.of(h.head, h.body, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg) : List.of(foot ? h.rightLeg : h.rightArm);
+        }
+        if (renderer.getModel() instanceof HierarchicalModel<?> h) {
+            if (whole(name)) return List.of(h.root());
+            for (String part : foot ? new String[] {"leg_r", "right_leg", "hind_r"} : new String[] {"arm_r", "right_arm", "fore_r"}) {
+                var found = h.getAnyDescendantWithName(part);
+                if (found.isPresent()) return List.of(found.get());
+            }
+        }
+        return List.of();
+    }
+
+    /** Draws a foe's limb where a mage's would be: straight, and as long as a mage's arm or leg, whatever its model's size. */
+    private static void foe(PoseStack stack, String name, Entity owner, int light, float alpha, double age) {
+        var renderer = renderer(owner);
+        var parts = parts(renderer, name);
+        if (parts.isEmpty()) return;
+        // The foe itself is drawn from the same parts, so they go back the way they were.
+        var all = parts.stream().flatMap(ModelPart::getAllParts).toList();
+        var poses = new ArrayList<PartPose>();
+        for (var part : all) {
+            poses.add(part.storePose());
+            part.resetPose();
+        }
+        boolean whole = whole(name), foot = name.equals("own_foot");
+        if (!whole) parts.get(0).loadPose(PartPose.ZERO);
+        var box = new Box();
+        for (var part : parts) part.visit(new PoseStack(), box);
+        stack.pushPose();
+        place(stack, name);
+        if (whole) lean(stack, name);
+        float top = whole ? -8 : foot ? 0 : name.equals("own_club") || stands(name) ? -2 : 0, length = whole ? 32 : 12;
+        float fit = length / 16 / Math.max(.01f, box.max.y - box.min.y);
+        stack.translate(0, top / 16, 0);
+        stack.scale(fit, fit, fit);
+        stack.translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+        ResourceLocation skin = renderer.getTextureLocation((LivingEntity) owner);
+        var type = alpha >= .99f ? RenderType.entityCutoutNoCull(skin) : RenderType.entityTranslucent(skin);
+        var out = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(type);
+        for (var part : parts) part.render(stack, out, light, OverlayTexture.NO_OVERLAY, tint(name, alpha));
+        stack.popPose();
+        SpiritFx.used(type);
+        for (int i = 0; i < all.size(); i++) all.get(i).loadPose(poses.get(i));
+    }
+
+    /** How much room the parts take up, in blocks. */
+    private static final class Box implements ModelPart.Visitor {
+        private final Vector3f min = new Vector3f(Float.MAX_VALUE), max = new Vector3f(-Float.MAX_VALUE);
+
+        @Override
+        public void visit(PoseStack.Pose pose, String path, int index, ModelPart.Cube c) {
+            for (int i = 0; i < 8; i++) {
+                var v = pose.pose().transformPosition(new Vector3f((i & 1) == 0 ? c.minX : c.maxX, (i & 2) == 0 ? c.minY : c.maxY, (i & 4) == 0 ? c.minZ : c.maxZ).div(16));
+                min.min(v);
+                max.max(v);
+            }
+        }
+    }
+
+    private static int tint(String name, float alpha) {
+        return (int) (Math.clamp(alpha, 0, 1) * 255) << 24 | (name.equals("own_shadow") ? 0x14101C : 0xFFFFFF);
+    }
+
+    /** Running with a shoulder first. */
+    private static void lean(PoseStack stack, String name) {
+        if (!name.equals("own_body")) return;
+        stack.translate(0, 24 / 16f, 0);
+        stack.mulPose(Axis.XP.rotationDegrees(16));
+        stack.mulPose(Axis.YP.rotationDegrees(28));
+        stack.translate(0, -24 / 16f, 0);
+    }
+
     private static void body(PoseStack stack, PlayerModel<AbstractClientPlayer> m, String name, com.mojang.blaze3d.vertex.VertexConsumer out,
                              int light, int argb, double age) {
         var parts = new ModelPart[] {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
         var over = new ModelPart[] {m.hat, m.jacket, m.rightSleeve, m.leftSleeve, m.rightPants, m.leftPants};
         for (var part : parts) part.resetPose();
+        lean(stack, name);
         if (name.equals("own_body")) {
-            stack.translate(0, 24 / 16f, 0);
-            stack.mulPose(Axis.XP.rotationDegrees(16));
-            stack.mulPose(Axis.YP.rotationDegrees(28));
-            stack.translate(0, -24 / 16f, 0);
             float step = (float) Math.sin(age * .7);
             m.rightLeg.xRot = step;
             m.leftLeg.xRot = -step;

@@ -438,14 +438,16 @@ final class ConjureFx {
     }
 
     private static boolean drawThing(Line line, Mesh m, Track t, double u, double len, boolean tell, Vec3 camera, double partialAge) {
-        // A Titan's own limb is drawn from the mage's skin; a rock of the same kind stands in for its flags.
-        ownLimb = OwnLimb.is(line.model) ? line.model : null;
-        var model = VoxelModel.get("conjure", ownLimb == null ? line.model : OwnLimb.stands(ownLimb) ? "earth_knuckle" : OwnLimb.swung(ownLimb) ? "ice_hammer" : "earth_fist");
+        var level = Minecraft.getInstance().level;
+        Entity owner = level == null ? null : level.getEntity(t.owner());
+        // A Titan's own limb is drawn from the caster's own look; a rock of the same kind stands in for its flags, and for
+        // the limb itself when the caster has none to make huge.
+        boolean limb = OwnLimb.is(line.model);
+        ownLimb = limb && OwnLimb.has(owner, line.model) ? line.model : null;
+        var model = VoxelModel.get("conjure", !limb ? line.model : OwnLimb.stands(line.model) ? "earth_knuckle" : OwnLimb.swung(line.model) ? "ice_hammer" : "earth_fist");
         if (model == null) return false;
         mesh = m;
         age = partialAge;
-        var level = Minecraft.getInstance().level;
-        Entity owner = level == null ? null : level.getEntity(t.owner());
         caster = owner;
         // A spell that swings or throws the item in hand takes it out of the hand.
         if (owner != null && (line.model.endsWith("_sword") || line.model.equals("edolas_staff") && line.motion.equals("sweep"))) HeldItems.away(owner.getId());
