@@ -425,6 +425,14 @@ public final class ModRegistry {
             RELICS.put(r, ITEMS.register("relic_" + r.id(), () -> new com.arcaneguilds.relic.RelicItem(r, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC))));
     }
 
+    /** Strong against monsters, each with a catch. */
+    public static final java.util.Map<com.arcaneguilds.curse.Curse, Supplier<Item>> CURSES = new java.util.EnumMap<>(com.arcaneguilds.curse.Curse.class);
+
+    static {
+        for (var c : com.arcaneguilds.curse.Curse.values())
+            CURSES.put(c, ITEMS.register("curse_" + c.id(), () -> new com.arcaneguilds.curse.CurseItem(c, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE))));
+    }
+
     /** Step 4.9: school magic items come in sealed satchels, one per rarity. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ITEM_SATCHELS =
             new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);

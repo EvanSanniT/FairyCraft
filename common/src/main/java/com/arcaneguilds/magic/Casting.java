@@ -2257,7 +2257,8 @@ public final class Casting {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = Part8Combat.damage(p, e, m, damage);
         damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage))
-                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m) * ArmourUpgrades.damage(p, e);
+                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m) * ArmourUpgrades.damage(p, e)
+                * com.arcaneguilds.curse.Curses.damage(p, e);
         long time = now(p);
         var casterData = state(p);
         boolean chainEligible = ChainTracker.counts(casterData, m);

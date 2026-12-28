@@ -516,6 +516,26 @@
           ]
         },
         {
+          "title": "Cursed treasures",
+          "lines": [
+            "Six treasures make you stronger against monsters, and each one has a catch. Bosses, dungeons, treasure maps and the great beasts of the wild hold them.",
+            "- Use one to wake it. It works from anywhere in your bag and hovers by your shoulder. Only one can be awake.",
+            "- Once awake it won't sleep again for 10 minutes, so think before you wake the gloves.",
+            "- None of them helps against players, and they sleep in fair duels.",
+            "- You can trade them. Read what the red line on each one says first."
+          ]
+        },
+        {
+          "title": "Looks that grow",
+          "lines": [
+            "Three looks remember what you have done. Each has five stages, and everyone near you sees how far you are.",
+            "- Battle-Worn Cloak: beat a boss. The more bosses, the more torn it gets, until its hem burns.",
+            "- Scarf of Broken Scales: break a part off a boss in a rematch. Every part is sewn on.",
+            "- Courier's Hat: finish 5 quests. Grateful people keep pinning things to it.",
+            "- Point at one on the My Look page to see how far the next stage is."
+          ]
+        },
+        {
           "title": "Numbered relics",
           "lines": [
             "Ten kinds of relic are hidden in the world, and only ten of each will ever exist on this server. Each one has a number and the name of whoever found it.",

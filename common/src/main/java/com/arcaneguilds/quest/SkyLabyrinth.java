@@ -649,7 +649,7 @@ public final class SkyLabyrinth {
             return;
         }
         int jewel = jewel(p, points);
-        if (jewel > 0) Jewels.pay(p, jewel, "FairyCraft: Sky Labyrinth");
+        if (jewel > 0) com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: Sky Labyrinth");
         Dungeon.materials(p, parts + SkyLabyrinthRules.materials(points), SkyLabyrinthRules.cores(points));
         p.sendSystemMessage(Component.literal("Sky Labyrinth: " + run.beaten + (run.beaten == 1 ? " room" : " rooms") + ", " + points + " points, +" + Jewels.amount(jewel)
                 + (whole ? "" : ". You fell, so half of the pot is gone")).withStyle(ChatFormatting.LIGHT_PURPLE));

@@ -256,7 +256,7 @@ public final class BossRematches {
         int jewel = BossRematchRules.jewelPay(Math.max(0, q.reward().jewel()), dailyFirst);
 
         int gained = Progression.addXp(p, xp);
-        if (jewel > 0) Jewels.pay(p, jewel, "FairyCraft: rematch " + q.title() + " (" + BossRematchRules.label(level) + ")");
+        if (jewel > 0) com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: rematch " + q.title() + " (" + BossRematchRules.label(level) + ")");
 
         // First-win Hard & Nightmare bonus cache/satchel
         int mask = firstTag.getInt(q.id());

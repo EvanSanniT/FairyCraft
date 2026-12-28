@@ -125,22 +125,29 @@ public final class MysteryEggs {
     public static void hunted(ServerPlayer p, LivingEntity mob, boolean boss, float share) {
         var level = mob.level();
         if (boss) {
+            com.arcaneguilds.magic.cosmetic.GrowingLooks.beatBoss(p);
             did(p, Deed.BOSS, share);
             search(p, EggRules.FROM_BOSS * share);
+            com.arcaneguilds.curse.Curses.beat(p, share);
+            com.arcaneguilds.curse.Curses.search(p, com.arcaneguilds.curse.Curses.BOSS * share);
             return;
         }
         boolean night = level.isNight() && level.canSeeSky(mob.blockPosition().above());
         did(p, night ? Deed.NIGHT : Deed.FIGHT, share);
+        com.arcaneguilds.curse.Curses.beat(p, share);
         if (night) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.MOON, share);
     }
 
     /** A story boss or a rematch was won. */
     public static void beatBoss(ServerPlayer p) {
+        com.arcaneguilds.magic.cosmetic.GrowingLooks.beatBoss(p);
         did(p, Deed.BOSS);
         search(p, EggRules.FROM_BOSS);
+        com.arcaneguilds.curse.Curses.search(p, com.arcaneguilds.curse.Curses.BOSS);
     }
 
     public static void finishedDungeon(ServerPlayer p) {
+        com.arcaneguilds.curse.Curses.search(p, com.arcaneguilds.curse.Curses.DUNGEON);
         did(p, Deed.DUNGEON);
         search(p, EggRules.FROM_DUNGEON);
     }

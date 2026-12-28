@@ -98,6 +98,10 @@ public final class ClientPayloads {
             RelicFx.receive(t);
             return;
         }
+        if (phase.equals(com.arcaneguilds.curse.Curses.WORN)) {
+            CurseFx.receive(t);
+            return;
+        }
         if (phase.equals(com.arcaneguilds.relic.Relics.PAGE)) {
             com.arcaneguilds.relic.client.RelicScreen.open(t);
             return;

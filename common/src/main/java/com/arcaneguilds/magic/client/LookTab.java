@@ -311,7 +311,7 @@ final class LookTab {
             boolean locked = !WardrobeClient.hasUnlocked(e.id()) || prestige < e.minPrestige();
             boolean on = e.id().equals(worn), hover = hover(cx, cy, w - 3, 28);
             box(cx, cy, w - 3, 28, on ? WORN : locked ? LOCKED : hover ? HOVER : ROW, on);
-            icon(ArcaneGuilds.id(e.iconTexture()), cx + 3, cy + 2, 24, 24, locked ? 0x70FFFFFF : -1);
+            icon(ArcaneGuilds.id(WardrobeClient.icon(e)), cx + 3, cy + 2, 24, 24, locked ? 0x70FFFFFF : -1);
             var lines = MenuLayout.wrap(name(e), w - 34, font::width);
             int shown = Math.min(2, lines.size());
             for (int l = 0; l < shown; l++)
@@ -477,6 +477,11 @@ final class LookTab {
         if (style != null && locked) {
             hint += ".";
             if (style.need() > 1) hint += "\nYou have " + WardrobeClient.progress(style) + " of " + style.need() + ".";
+        }
+        var grows = com.arcaneguilds.magic.cosmetic.GrowingLooks.of(e.id());
+        if (grows != null) {
+            int n = WardrobeClient.grown(grows), next = grows.next(n);
+            effect += "\nStage " + grows.stage(n) + " of " + com.arcaneguilds.magic.cosmetic.GrowingLooks.STAGES + (next == 0 ? ", fully grown: " + n + " " + grows.what : ": " + n + " of " + next + " " + grows.what) + ".";
         }
         return Component.literal(name(e) + "\n" + (effect.isEmpty() ? "" : effect + "\n")
                 + (locked ? "Locked. How to get it: " + hint : free ? hint : on ? "Click to take it off." : "Click to wear it."));

@@ -388,7 +388,7 @@ public final class Trials {
 
         // Pay Jewel & XP
         if (pay.jewel() > 0) {
-            com.arcaneguilds.land.Jewels.pay(p, pay.jewel(), "FairyCraft: trial " + s.trial.title);
+            com.arcaneguilds.curse.Curses.earn(p, pay.jewel(), "FairyCraft: trial " + s.trial.title);
         }
         int xpGained = pay.xp() > 0 ? Progression.addXp(p, pay.xp()) : 0;
 

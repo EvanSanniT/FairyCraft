@@ -675,7 +675,7 @@ public final class Quests {
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
         if ((first || repeats) && r.jewel() > 0) {
-            com.arcaneguilds.land.Jewels.pay(p, jewel, "FairyCraft: quest " + q.title());
+            com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());

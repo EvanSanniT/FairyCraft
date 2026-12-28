@@ -364,7 +364,7 @@ public final class Pandemonium {
             p.sendSystemMessage(Component.literal("You leave Pandemonium with empty hands.").withStyle(ChatFormatting.GRAY));
             return;
         }
-        if (jewel > 0) Jewels.pay(p, jewel, "FairyCraft: Pandemonium");
+        if (jewel > 0) com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: Pandemonium");
         Dungeon.materials(p, basic, core);
         p.sendSystemMessage(Component.literal("Pandemonium: " + run.beaten() + " monsters, " + points + " points, +" + Jewels.amount(jewel)
                 + (whole || run.bonus == 0 ? "" : ". You fell, so the bonus of " + Jewels.amount(jewel(p, run.bonus)) + " is gone")).withStyle(ChatFormatting.LIGHT_PURPLE));

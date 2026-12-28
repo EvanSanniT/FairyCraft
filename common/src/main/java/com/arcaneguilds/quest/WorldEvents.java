@@ -312,7 +312,7 @@ public final class WorldEvents {
             double share = share(h.getValue(), total, helpers.size()) * (won ? 1 : 0.5);
             int jewel = (int) Math.round(Math.min(QuestRating.PAY_MAX, jewel(e.rating) * e.kind.pay) * share);
             long xp = Math.round(xp(e.rating) * share);
-            Jewels.pay(p, jewel, "FairyCraft: " + e.kind.title);
+            com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: " + e.kind.title);
             Progression.addXp(p, xp);
             if (won) Seasons.add(p, SeasonRules.EVENT_MARKS);
             if (won) com.arcaneguilds.law.Law.good(p, "Helped against the " + e.kind.title, 15);
