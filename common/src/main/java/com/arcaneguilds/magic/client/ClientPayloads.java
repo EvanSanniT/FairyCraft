@@ -94,6 +94,10 @@ public final class ClientPayloads {
             PetFx.trick(t.getInt("owner"));
             return;
         }
+        if (phase.equals(com.arcaneguilds.pet.MysteryEggs.HATCHING)) {
+            PetFx.hatch(t.getInt("owner"));
+            return;
+        }
         if (phase.equals("mana")) {
             state.putFloat("mana", t.getFloat("mana"));
             state.putFloat("max", t.getFloat("max"));

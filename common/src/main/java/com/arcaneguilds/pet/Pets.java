@@ -77,7 +77,7 @@ public final class Pets {
         return t;
     }
 
-    private static boolean fighting(ServerPlayer p) {
+    static boolean fighting(ServerPlayer p) {
         return p.getLastHurtMob() != null && p.tickCount - p.getLastHurtMobTimestamp() < FIGHT_TICKS
                 || p.getLastHurtByMob() != null && p.tickCount - p.getLastHurtByMobTimestamp() < FIGHT_TICKS;
     }

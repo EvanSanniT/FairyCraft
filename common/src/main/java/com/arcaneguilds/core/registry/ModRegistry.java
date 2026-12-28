@@ -414,6 +414,8 @@ public final class ModRegistry {
 
     /** Leads to something buried in the wild. */
     public static final Supplier<Item> TREASURE_MAP = ITEMS.register("treasure_map", () -> new com.arcaneguilds.quest.TreasureMap(new Item.Properties().stacksTo(16)));
+    /** Warms in the bag and hatches into a pet. */
+    public static final Supplier<Item> MYSTERY_EGG = ITEMS.register("mystery_egg", () -> new com.arcaneguilds.pet.MysteryEgg(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     /** Step 4.9: school magic items come in sealed satchels, one per rarity. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ITEM_SATCHELS =
@@ -460,6 +462,7 @@ public final class ModRegistry {
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
                                                                 BOSS_MATERIALS.values().forEach(l -> l.forEach(i -> out.accept(i.get())));
                                                                 out.accept(TREASURE_MAP.get());
+                                                                out.accept(MYSTERY_EGG.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.KEYS.values().forEach(i -> out.accept(i.get()));

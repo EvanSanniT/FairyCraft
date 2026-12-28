@@ -659,6 +659,7 @@ public final class Quests {
         store(p, log);
         var turnIn = catalog.npcs().get(q.turnIn());
         if (turnIn != null && !shared) say(p, turnIn, q.doneText());
+        com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
         double catchUp = kind != Kind.STORY && kind != Kind.TUTORIAL
                 ? QuestRating.catchUp(rating(p), storyTarget(log, catalog)) : 1;
         // Evan (PR 159): repeatable chapters (job board, dailies, weeklies) pay full XP and Jewel on every new reset

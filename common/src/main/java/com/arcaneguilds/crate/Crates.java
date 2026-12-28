@@ -156,7 +156,7 @@ public final class Crates {
     }
 
     /** Puts a stack in a player's inventory; what doesn't fit, or all of it when they are away, waits for them. */
-    static boolean hand(MinecraftServer server, UUID who, ItemStack stack) {
+    public static boolean hand(MinecraftServer server, UUID who, ItemStack stack) {
         var p = server.getPlayerList().getPlayer(who);
         var rest = stack.copy();
         // a test character's bag is thrown away afterwards, so their real one gets it later

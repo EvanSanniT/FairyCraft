@@ -340,7 +340,10 @@ public final class Pandemonium {
 
     private static void finish(MinecraftServer server, StoryBattles.Battle b, Run run, List<ServerPlayer> here) {
         run.over = true;
-        for (var p : here) pay(p, run, run.pot(), true);
+        for (var p : here) {
+            pay(p, run, run.pot(), true);
+            if (run.beaten() >= PandemoniumRules.EGG) com.arcaneguilds.pet.MysteryEggs.finishedDungeon(p);
+        }
         StoryBattles.wonDungeon(server, b);
     }
 

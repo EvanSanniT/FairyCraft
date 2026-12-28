@@ -627,7 +627,10 @@ public final class SkyLabyrinth {
         for (var p : here) {
             lighten(p, false);
             pay(p, run, run.points, run.parts, true);
-            if (whole) SpellStyles.did(p, SpellStyles.Feat.LABYRINTH);
+            if (whole) {
+                SpellStyles.did(p, SpellStyles.Feat.LABYRINTH);
+                com.arcaneguilds.pet.MysteryEggs.finishedDungeon(p);
+            }
             if (whole && run.beaten == run.done) SpellStyles.did(p, SpellStyles.Feat.FLAWLESS);
         }
         if (!here.isEmpty()) StoryBattles.wonDungeon(here.getFirst().server, b);

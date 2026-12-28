@@ -350,7 +350,7 @@ final class LookTab {
             icon(ArcaneGuilds.id("textures/gui/pet/" + kind.id() + ".png"), cx + 3, cy + 2, 24, 24, mine ? -1 : 0x70FFFFFF);
             g.drawString(font, MenuLayout.fit(name, w - 34, font::width), cx + 30, cy + 10, mine ? INK : MUTED, false);
             if (hover) tip = Component.literal(name + "\n").append(Component.translatable(kind.key() + ".about")).append("\n")
-                    .append(Component.translatable("pet.arcaneguilds." + (!mine ? "locked" : on ? "put_away" : "call_it")));
+                    .append(Component.translatable(!mine && kind.hatches() ? kind.key() + ".clue" : "pet.arcaneguilds." + (!mine ? "locked" : on ? "put_away" : "call_it")));
             if (mine) click(cx, cy, w - 3, 28, () -> ClientPayloads.intent("pet", on ? "away" : "out|" + kind.id()));
         }
         y += (kinds.length + cols - 1) / cols * 31 + 2;

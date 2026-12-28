@@ -863,7 +863,12 @@
           "lines": [
             "Pets follow you and only look nice: they can't fight, carry things or be hurt. Call one on the My Look page or with `/pet`.",
             "Sneak twice quickly while looking at a pet to see its trick.",
-            "A pet hides during a duel and in PvP zones, and comes back a few seconds after."
+            "A pet hides during a duel and in PvP zones, and comes back a few seconds after.",
+            "Some pets can't be bought. They hatch from a Mystery Egg, which big bosses, finished dungeons and treasure maps turn up now and then.",
+            "- Carry the egg in your bag while you play. It warms up with everything you do: fights, bosses, dungeons, quests, new ground, water and fishing.",
+            "- What you did most decides who hatches. Look at the egg for a hint, and at the locked pets on the My Look page for a rumour.",
+            "- Only one egg warms at a time, and no pet hatches twice. You can trade an egg, warm or cold.",
+            "- And now and then, after all that care, it is a chicken."
           ],
           "commands": [
             {"label": "My pets", "command": "/pet"}
