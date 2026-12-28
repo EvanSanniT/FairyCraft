@@ -393,6 +393,7 @@ public final class LedgerEffects {
         PetFx.tick(mc);
         RelicFx.tick(mc);
         CurseFx.tick(mc);
+        EntranceFx.tick(mc);
         GrownFx.tick(mc);
         WayfarerFx.tick(mc);
         StyleFx.tick(mc);
@@ -818,7 +819,7 @@ public final class LedgerEffects {
                 && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && GearLook.requips().isEmpty() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
-                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle() && BossFightFx.idle() && PetFx.idle() && RelicFx.idle() && CurseFx.idle() && WayfarerFx.idle()
+                && CompanionFx.idle() && TeacherFx.idle() && ShowPieceFx.idle() && BossFightFx.idle() && PetFx.idle() && RelicFx.idle() && CurseFx.idle() && EntranceFx.idle() && WayfarerFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) {
             if (LookScenes.crowd20 != null) LookScenes.crowd20.rendered(0, 0, 0, 0);
             return;
@@ -1034,6 +1035,7 @@ public final class LedgerEffects {
         PetFx.render(canvas, camera, partial);
         RelicFx.render(canvas, camera, partial);
         CurseFx.render(canvas, camera, partial);
+        EntranceFx.render(canvas, camera, partial);
         ShowPieceFx.render(canvas, camera, partial);
         BossFightFx.render(canvas, camera, partial);
         for (var entry : PlayerFormLayer.visibleExceedPoses()) {

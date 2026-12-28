@@ -98,6 +98,10 @@ public final class ClientPayloads {
             RelicFx.receive(t);
             return;
         }
+        if (phase.equals(com.arcaneguilds.magic.cosmetic.Entrances.PHASE)) {
+            EntranceFx.receive(t);
+            return;
+        }
         if (phase.equals(com.arcaneguilds.curse.Curses.WORN)) {
             CurseFx.receive(t);
             return;

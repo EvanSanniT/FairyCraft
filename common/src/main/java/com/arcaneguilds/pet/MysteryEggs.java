@@ -186,6 +186,7 @@ public final class MysteryEggs {
         for (var k : PetKind.values()) if (Pets.owns(p.server, p.getUUID(), k)) owned.add(k);
         var kind = EggRules.hatch(MysteryEgg.warmth(egg), owned, roll);
         egg.shrink(1);
+        com.arcaneguilds.magic.cosmetic.SpellStyles.did(p, com.arcaneguilds.magic.cosmetic.SpellStyles.Feat.HATCHED);
         if (kind == null) {
             Jewels.pay(p, EggRules.NOBODY_NEW, "FairyCraft: Mystery Egg");
             p.sendSystemMessage(Component.translatable("item.arcaneguilds.mystery_egg.nobody", Jewels.amount(EggRules.NOBODY_NEW)).withColor(Crates.GOLD));

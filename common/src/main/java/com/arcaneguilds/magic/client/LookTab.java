@@ -215,6 +215,8 @@ final class LookTab {
                 next = cards(left, next, room, Category.STYLE_TRAIL, style.trail(), prestige);
                 next = heading(left, next + 2, "Finishing burst");
                 next = cards(left, next, room, Category.STYLE_BURST, style.burst(), prestige);
+                next = heading(left, next + 2, "Grand entrance, when you arrive from a warp");
+                next = cards(left, next, room, Category.STYLE_ENTRANCE, style.entrance(), prestige);
                 next = heading(left, next + 2, "Gentle tint");
                 yield cards(left, next, room, Category.SPELL_TINT, picks.spellTint(), prestige);
             }

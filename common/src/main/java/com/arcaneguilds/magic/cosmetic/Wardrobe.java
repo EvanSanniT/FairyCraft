@@ -47,7 +47,8 @@ public final class Wardrobe {
         STYLE_COLOUR("Spell Colour"),
         STYLE_CIRCLE("Magic Circle"),
         STYLE_TRAIL("Trail"),
-        STYLE_BURST("Finishing Burst");
+        STYLE_BURST("Finishing Burst"),
+        STYLE_ENTRANCE("Grand Entrance");
 
         public final String label;
 
@@ -574,7 +575,7 @@ public final class Wardrobe {
             case ACCESSORY -> wear(eq, "accessory", e.id(), "", wasHidden);
             case AURA_COLOUR -> wear(eq, "aura", e.id(), "aura_default", false);
             case SPELL_TINT -> wear(eq, "tint", e.id(), "tint_natural", false);
-            case STYLE_COLOUR, STYLE_CIRCLE, STYLE_TRAIL, STYLE_BURST ->
+            case STYLE_COLOUR, STYLE_CIRCLE, STYLE_TRAIL, STYLE_BURST, STYLE_ENTRANCE ->
                     eq.putString("style", SpellStyles.Picks.read(eq.getString("style")).toggle(SpellStyles.get(e.id())).save());
         }
         int bits = hidden(player);

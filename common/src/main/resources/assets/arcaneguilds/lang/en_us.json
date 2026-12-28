@@ -2997,5 +2997,21 @@
   "cosmetic.arcaneguilds.acc_scale_scarf.effect": "Whatever you break off a boss is sewn on, scale by scale.",
   "cosmetic.arcaneguilds.acc_courier_hat": "Courier's Hat",
   "cosmetic.arcaneguilds.acc_courier_hat.hint": "Finish 5 quests. It grows with every quest you finish",
-  "cosmetic.arcaneguilds.acc_courier_hat.effect": "Grateful people keep pinning things to it."
+  "cosmetic.arcaneguilds.acc_courier_hat.effect": "Grateful people keep pinning things to it.",
+  "cosmetic.arcaneguilds.style_entrance_circle": "Through the Circle",
+  "cosmetic.arcaneguilds.style_entrance_circle.hint": "Win 2 boss rematches",
+  "cosmetic.arcaneguilds.style_entrance_blossom": "Blossom Wind",
+  "cosmetic.arcaneguilds.style_entrance_blossom.hint": "Finish 150 monsters with your magic",
+  "cosmetic.arcaneguilds.style_entrance_lightning": "Bolt from the Blue",
+  "cosmetic.arcaneguilds.style_entrance_lightning.hint": "Win 5 spell clashes",
+  "cosmetic.arcaneguilds.style_entrance_glacier": "Out of the Ice",
+  "cosmetic.arcaneguilds.style_entrance_glacier.hint": "Break 20 boss parts",
+  "cosmetic.arcaneguilds.style_entrance_hatchling": "Hatched",
+  "cosmetic.arcaneguilds.style_entrance_hatchling.hint": "Hatch a Mystery Egg",
+  "cosmetic.arcaneguilds.style_entrance_riches": "Making It Rain",
+  "cosmetic.arcaneguilds.style_entrance_riches.hint": "Upgrade 2 pieces of armour to +10",
+  "cosmetic.arcaneguilds.style_entrance_star": "Fallen Star",
+  "cosmetic.arcaneguilds.style_entrance_star.hint": "Win 2 Nightmare rematches",
+  "cosmetic.arcaneguilds.style_entrance_front_door": "The Front Door",
+  "cosmetic.arcaneguilds.style_entrance_front_door.hint": "Reach the end of the Sky Labyrinth 2 times"
 }

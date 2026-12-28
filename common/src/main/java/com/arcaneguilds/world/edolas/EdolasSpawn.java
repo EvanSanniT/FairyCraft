@@ -237,6 +237,7 @@ public final class EdolasSpawn {
     /** A teleport of any kind just took this player somewhere: the wait before the next one starts. */
     public static void arrived(ServerPlayer p) {
         limiter(p).arrived(now(p.server));
+        com.arcaneguilds.magic.cosmetic.Entrances.arrived(p);
     }
 
     /** Counts a teleport that isn't one of the warps here (/port, another mod's). Why it can't start, or null if it can. */

@@ -56,6 +56,9 @@ class SpellStylesTest {
         assertEquals(new SpellStyles.Picks("style_colour_sunset", "style_circle_moons", "style_trail_coins", "style_burst_jackpot"), picks);
         assertEquals(picks, SpellStyles.Picks.read(picks.save()));
         assertEquals("", picks.toggle(SpellStyles.get("style_trail_coins")).trail(), "A second click takes it off");
+        var withEntrance = picks.toggle(SpellStyles.get("style_entrance_star"));
+        assertEquals("style_entrance_star", SpellStyles.Picks.read(withEntrance.save()).entrance());
+        assertEquals(picks, SpellStyles.Picks.read("style_colour_sunset,style_circle_moons,style_trail_coins,style_burst_jackpot"), "Saved before there were entrances");
         assertEquals(SpellStyles.Picks.NONE, SpellStyles.Picks.read("rubbish"));
         assertEquals(SpellStyles.Picks.NONE, SpellStyles.Picks.read("style_trail_coins,nothing,,cape_scarlet_mantle"));
     }

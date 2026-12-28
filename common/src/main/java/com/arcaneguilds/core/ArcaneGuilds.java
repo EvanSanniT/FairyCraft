@@ -55,6 +55,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.pet.MysteryEggs.init();
         com.arcaneguilds.magic.cosmetic.GrowingLooks.init();
         com.arcaneguilds.curse.Curses.init();
+        com.arcaneguilds.magic.cosmetic.Entrances.init();
         com.arcaneguilds.gem.Gems.init();
         NightSight.init();
         com.arcaneguilds.quest.Quests.init();
