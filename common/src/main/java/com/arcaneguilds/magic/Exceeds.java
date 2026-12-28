@@ -50,6 +50,7 @@ public final class Exceeds {
     public static final int RUSH_TICKS = 40, RUSH_COOLDOWN_TICKS = 100;
     /** How fast a rush is, in blocks a tick: about a firework-driven elytra. */
     public static final double RUSH_SPEED = 1.7;
+    private static final int RUSH_TRAIL_TICKS = 4;
     public static final int LAUNCH_GRACE_TICKS = 8, SAFE_LANDING_TICKS = 160;
     public static final int FORESIGHT_TICKS = 40;
     public static final double FORESIGHT_RADIUS = 10.0, FORESIGHT_SLOW = 0.30;
@@ -258,9 +259,14 @@ public final class Exceeds {
 
     /** The white path its wings cut, in the Exceed's own element, over and over while the rush lasts. */
     private static void rushTrail(ServerPlayer p, ExceedDef def, long time) {
-        if (time % 4 != 0) return;
+        if (time % RUSH_TRAIL_TICKS != 0) return;
         Vec3 at = p.position();
-        ModNetwork.broadcastTravelTap(p, "exceed_" + def.slug(), at.subtract(p.getLookAngle().scale(RUSH_SPEED * 4)), at);
+        ModNetwork.broadcastTravelTap(p, "exceed_" + def.slug(), at.subtract(p.getLookAngle().scale(RUSH_SPEED * RUSH_TRAIL_TICKS)), at);
+    }
+
+    /** Whether what was drawn from {@code from} to {@code to} is a piece of a rush's trail, not an ability: it is just that long. */
+    public static boolean rushTrail(Vec3 from, Vec3 to) {
+        return Math.abs(from.distanceTo(to) - RUSH_SPEED * RUSH_TRAIL_TICKS) < 1e-3;
     }
 
     /** Triggers the carried Exceed's unique tap effect without hurting the caster. */

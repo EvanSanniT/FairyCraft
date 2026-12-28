@@ -614,6 +614,7 @@ public final class LedgerEffects {
             MagicFx.release(m, owner, t.stamp, a, b.subtract(a));
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
+            ExceedClient.cast(owner);
             TakeOverWorn.cast(owner, m, level.getGameTime());
             CastWorn.cast(owner, m, level.getGameTime() - aged);
         }

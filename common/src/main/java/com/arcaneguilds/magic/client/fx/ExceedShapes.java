@@ -26,7 +26,9 @@ public final class ExceedShapes {
     static final double K = 1.75;
 
     private static final FxPose POSE = new FxPose();
-    private static final Frame BASE = new Frame();
+    private static final Frame BASE = new Frame(), BODY = new Frame(), HEAD = new Frame();
+    private static final ExceedMotion PORTRAIT = new ExceedMotion(3);
+    private static final ExceedMotion.Input ALONE = new ExceedMotion.Input();
     private static final double[] P = new double[3], D = new double[3], RX = new double[3], UY = new double[3],
             FZ = new double[3];
 
@@ -100,52 +102,66 @@ public final class ExceedShapes {
 
     /** Draws an Exceed on its own with its feet at {@code frame}, for the My Look page. */
     public static void portrait(FxTarget out, Frame frame, String slug, ExceedLook look, double age, int light) {
-        drawBody(out, frame, slug, dressed(slug, look), look, false, true, age, light);
+        PORTRAIT.step(slug, ALONE, age);
+        portrait(out, frame, slug, look, PORTRAIT, age, light);
+    }
+
+    /** The same in the middle of any movement. */
+    static void portrait(FxTarget out, Frame frame, String slug, ExceedLook look, ExceedMotion m, double age, int light) {
+        // Only its turns and hops: where it would be beside its Slayer doesn't matter here.
+        place(frame, BASE, 0, 0, Math.max(0, m.y - 1.17) * (1 - m.low()), 0, m.pitch + .06, m.yaw + .25, m.roll);
+        drawBody(out, turned(BASE, slug, m), slug, dressed(slug, look), look, m, age, light);
     }
 
     /**
-     * Draws one Exceed either carrying its Slayer behind the shoulders ({@code carry == true}) or accompanying them
-     * perched on the shoulder / trotting beside ({@code carry == false}). {@code out.pose(...)} must already be set to
-     * the matching captured {@code torso} (when {@code carry || !walking}) or {@code root} pose, with {@code frame} in
-     * FairyCraft body coordinates (+Y up from feet at 0, shoulder ~1.46, +Z forward).
+     * Draws one Exceed where {@code m} has it: behind its Slayer's shoulders, beside or round them, or on the ground.
+     * {@code out}'s pose must already be the Slayer's body (or root), with {@code frame} in FairyCraft body coordinates
+     * (+Y up from feet at 0, shoulder ~1.46, +Z forward).
      */
-    public static void draw(FxCanvas out, Frame frame, String slug, ExceedLook look, boolean carry,
-                            boolean flying, boolean walking, double age, int light) {
+    public static void draw(FxTarget out, Frame frame, String slug, ExceedLook look, ExceedMotion m, double age, int light) {
         if (out == null || frame == null || slug == null) return;
-        Palette pal = dressed(slug, look);
-        if (carry) {
-            // Behind the back, paws gripping the shoulders, head just over the Slayer's shoulder line.
-            double pitch = flying ? .18 : .08;
-            double bob = Math.sin(age * .28) * .03;
-            Frame bodyAnchor = tiltedFrame(frame, 0, 1.06 + bob, -.45, pitch, 0);
-            drawBody(out, bodyAnchor, slug, pal, look, true, flying, age, light);
-        } else if (walking) {
-            double hop = Math.abs(Math.sin(age * .42)) * .08;
-            double stride = Math.sin(age * .42) * .03;
-            Frame besideAnchor = tiltedFrame(frame, .78, .02 + hop, -.06 + stride, -.05, 0);
-            drawBody(out, besideAnchor, slug, pal, look, false, false, age, light);
-        } else {
-            // Hovers beside the shoulder on small flapping wings, like the Exceeds do next to their Slayers,
-            // instead of sitting inside the shoulder.
-            double bob = Math.sin(age * .11) * .05;
-            Frame hoverAnchor = tiltedFrame(frame, .80, 1.12 + bob, -.12, -.06, -.25);
-            drawBody(out, hoverAnchor, slug, pal, look, false, true, age, light);
-        }
+        place(frame, BASE, 0, m.x, m.y, m.z, m.pitch, m.yaw, m.roll);
+        drawBody(out, turned(BASE, slug, m), slug, dressed(slug, look), look, m, age, light);
+        if (m.doze > .5) zs(out, BASE, m, age);
     }
 
-    private static Frame tiltedFrame(Frame src, double ox, double oy, double oz, double pitch, double yaw) {
-        src.at(ox, oy, oz, P);
-        double cp = Math.cos(pitch), sp = Math.sin(pitch);
-        double cy = Math.cos(yaw), sy = Math.sin(yaw);
+    /** Flips, spins and rolls, about the middle of the body. */
+    private static Frame turned(Frame at, String slug, ExceedMotion m) {
+        if (m.flip == 0 && m.spin == 0 && m.tumble == 0) return at;
+        return place(at, BODY, 6.5 * PX * size(slug) * K, 0, 0, 0, m.flip, m.spin, m.tumble);
+    }
+
+    /**
+     * {@code src} moved by (x, y, z) and then turned about the point {@code pivot} above its new origin. Pitch lifts the
+     * nose, yaw turns towards +x and roll lowers the +x side.
+     */
+    private static Frame place(Frame src, Frame out, double pivot, double x, double y, double z, double pitch, double yaw, double roll) {
+        src.at(x, y + pivot, z, P);
+        double cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll);
         for (int k = 0; k < 3; k++) {
-            double r = src.r[k], u = src.u[k], f = src.f[k];
-            double uf = u * cp - f * sp;
-            double ff = u * sp + f * cp;
-            RX[k] = r * cy + ff * sy;
-            UY[k] = uf;
-            FZ[k] = -r * sy + ff * cy;
+            double r = src.r[k] * cy - src.f[k] * sy, f = src.f[k] * cy + src.r[k] * sy, u = src.u[k];
+            double up = u * cp - f * sp;
+            FZ[k] = f * cp + u * sp;
+            RX[k] = r * cr - up * sr;
+            UY[k] = up * cr + r * sr;
         }
-        return BASE.set(P[0], P[1], P[2], RX, UY, FZ);
+        return out.set(P[0] - UY[0] * pivot, P[1] - UY[1] * pivot, P[2] - UY[2] * pivot, RX, UY, FZ);
+    }
+
+    /** Two little Zs that float up from one that sleeps. */
+    private static void zs(FxTarget out, Frame fr, ExceedMotion m, double age) {
+        double px = PX;
+        thin = .4f;
+        for (int i = 0; i < 2; i++) {
+            double t = age / 70 + i * .5;
+            t -= Math.floor(t);
+            double s = Math.sin(Math.PI * Math.min(1, t * 1.15)) * (.9 + .9 * t) * Math.min(1, (m.doze - .5) * 4);
+            if (s < .08) continue;
+            double x = 4.2 + t * 2.4 + Math.sin(t * 7) * .6, y = 15 + t * 8, z = 2;
+            for (int e = -1; e <= 1; e += 2) box(out, fr, px, x, y + e * 1.1 * s, z, 2.4 * s, .55 * s, .5 * s, BELLY, 0xDCEBFF, MeshFx.FULL_BRIGHT);
+            limb(out, fr, px, x + .9 * s, y - .9 * s, z, -1, 1, 0, .55 * s, 2.5 * s, .5 * s, BELLY, 0xDCEBFF, MeshFx.FULL_BRIGHT);
+        }
+        thin = 1;
     }
 
     // ---- Evan (Dec 16): "more like Minecraft". Every part is a box in pixel units, like vanilla mob models
@@ -155,10 +171,12 @@ public final class ExceedShapes {
     private static final double PX = .0243;
     private static final double[] AX = new double[3], AY = new double[3], AZ = new double[3], HINT = new double[3];
 
-    private static void drawBody(FxTarget out, Frame fr, String slug, Palette pal, ExceedLook look, boolean carry,
-                                 boolean flying, double age, int light) {
-        double s = "pantherlily".equals(slug) ? 1.1 : 1.0;
-        double px = PX * s;
+    private static double size(String slug) {
+        return "pantherlily".equals(slug) ? 1.1 : 1.0;
+    }
+
+    private static void drawBody(FxTarget out, Frame fr, String slug, Palette pal, ExceedLook look, ExceedMotion m, double age, int light) {
+        double px = PX * size(slug);
         // A frog or bunny suit covers the body in its own colour.
         boolean bunny = look.outfit().equals("bunny"), suited = bunny || look.outfit().equals("frog");
         int coat = suited ? pal.outfit : pal.coat, belly = pal.belly;
@@ -167,11 +185,12 @@ public final class ExceedShapes {
         boolean socks = pattern.equals("socks") || pattern.equals("mask");
 
         // Legs (2x3x2), body (5x5x4) with a belly patch.
-        double legSwing = carry ? .35 : 0;
         for (int side = -1; side <= 1; side += 2) {
-            limb(out, fr, px, side * 1.25, 3, 0, side * .1, -1, carry ? -legSwing : 0, 2, 3, 2, FUR,
+            int i = side < 0 ? 0 : 1;
+            reach(m.legPitch[i], m.legSpread[i], side);
+            limb(out, fr, px, side * 1.25, 3, 0, REACH[0], REACH[1], REACH[2], 2, 3, 2, FUR,
                     pattern.equals("patches") && side > 0 || pattern.equals("half") && side > 0 ? mark : coat, light);
-            if (socks) tip(out, fr, px, side * 1.25, 3, 0, side * .1, -1, carry ? -legSwing : 0, 2.2, 1.6, 3.1, 2.2, mark, light);
+            if (socks) tip(out, fr, px, side * 1.25, 3, 0, REACH[0], REACH[1], REACH[2], 2.2, 1.6, 3.1, 2.2, mark, light);
         }
         box(out, fr, px, 0, 5.5, 0, 5, 5, 4, FUR, coat, light);
         box(out, fr, px, 0, 5.2, 2.05, 3, 3.2, .2, BELLY, bunny ? pal.outfitTrim : belly, light);
@@ -201,82 +220,101 @@ public final class ExceedShapes {
             box(out, fr, px, 1, 4.6, 2.1, 1, 1, .2, BELLY, pal.outfitTrim, light);
         }
 
-        // Arms (1.5x4x1.5): reach forward over the Slayer's shoulders when carrying, hang when not.
-        double armSwing = Math.sin(age * .2) * .12;
+        // Arms (1.5x4x1.5), from the shoulders.
         for (int side = -1; side <= 1; side += 2) {
-            int arm = pattern.equals("patches") && side < 0 || pattern.equals("half") && side > 0 ? mark : coat;
-            if (carry) limb(out, fr, px, side * 3.2, 7.6, .4, side * .05, .15, 1, 1.5, 4, 1.5, FUR, arm, light);
-            else limb(out, fr, px, side * 3.2, 7.8, 0, side * .15, -1, armSwing * side, 1.5, 4, 1.5, FUR, arm, light);
-            if (!socks) continue;
-            if (carry) tip(out, fr, px, side * 3.2, 7.6, .4, side * .05, .15, 1, 1.7, 2.6, 4.1, 1.7, mark, light);
-            else tip(out, fr, px, side * 3.2, 7.8, 0, side * .15, -1, armSwing * side, 1.7, 2.6, 4.1, 1.7, mark, light);
+            int i = side < 0 ? 0 : 1, arm = pattern.equals("patches") && side < 0 || pattern.equals("half") && side > 0 ? mark : coat;
+            double y = 7.8 - .2 * m.carry, z = .4 * m.carry;
+            reach(m.armPitch[i], m.armSpread[i], side);
+            limb(out, fr, px, side * 3.2, y, z, REACH[0], REACH[1], REACH[2], 1.5, 4, 1.5, FUR, arm, light);
+            if (socks) tip(out, fr, px, side * 3.2, y, z, REACH[0], REACH[1], REACH[2], 1.7, 2.6, 4.1, 1.7, mark, light);
+        }
+        if (m.fish > 0) {
+            // Held up to the mouth, tail to the side, and shorter with every bite.
+            double left = 4.6 * m.fish, x = 2.3 - left / 2;
+            box(out, fr, px, x, 8.3, 4.9, left, 1.9, 1, CLOTH, 0xF08A5A, light);
+            box(out, fr, px, x, 7.8, 4.95, left * .9, .7, 1.05, BELLY, 0xF2F4EE, light);
+            box(out, fr, px, 2.8, 8.3, 4.9, .9, 2.8, .7, CLOTH, 0xC8603C, light);
         }
 
         // Head (7x6x6), muzzle, nose, eyes.
         int headColor = suited ? pal.coat : pal.frogHood && look.coat() == 0 ? 0xFADEC8 : coat;
-        double hy = 11;
-        box(out, fr, px, 0, hy, 0, 7, 6, 6, FUR, headColor, light);
-        box(out, fr, px, 0, hy - 1.6, 3.2, 3, 1.8, .9, BELLY, belly, light);
-        box(out, fr, px, 0, hy - .8, 3.7, 1, .7, .3, CLOTH, pal.earInner, light);
+        double hy = 11, neck = 8.2 * px * K;
+        Frame hd = place(fr, HEAD, neck, 0, 0, 0, m.headPitch, m.headYaw, m.headRoll);
+        box(out, hd, px, 0, hy, 0, 7, 6, 6, FUR, headColor, light);
+        box(out, hd, px, 0, hy - 1.6, 3.2, 3, 1.8, .9, BELLY, belly, light);
+        box(out, hd, px, 0, hy - .8, 3.7, 1, .7, .3, CLOTH, pal.earInner, light);
         // Inside a hood only the face shows it.
-        coatOnHead(out, fr, px, hy, pattern, suited ? look.rgb(Tint.MARKING, contrast(headColor)) : mark, light);
+        coatOnHead(out, hd, px, hy, pattern, suited ? look.rgb(Tint.MARKING, contrast(headColor)) : mark, light);
         for (int side = -1; side <= 1; side += 2) {
-            box(out, fr, px, side * 1.8, hy + .5, 3.05, 1.2, 1.8, .2, CLOTH, pal.eye, light);
-            box(out, fr, px, side * 1.6, hy + 1, 3.12, .5, .5, .1, BELLY, 0xFFFFFF, light);
+            // A shut eye is a line, a little lower.
+            box(out, hd, px, side * 1.8, hy + .2 + .3 * m.eyes, 3.05, 1.2 + .3 * Math.max(0, .5 - m.eyes), Math.max(.4, 1.8 * m.eyes), .2, CLOTH,
+                    m.eyes < .3 ? Materials.darken(pal.eye, .7f) : pal.eye, light);
+            if (m.eyes > .55) box(out, hd, px, side * 1.6, hy + .4 + .6 * m.eyes, 3.12, .5, .5, .1, BELLY, 0xFFFFFF, light);
         }
-        if (pal.scar) box(out, fr, px, 1.8, hy + .4, 3.2, .4, 2.8, .1, CLOTH, pal.outfitTrim, light);
+        if (pal.scar) box(out, hd, px, 1.8, hy + .4, 3.2, .4, 2.8, .1, CLOTH, pal.outfitTrim, light);
 
         if (pal.frogHood) {
             // Frosch's frog suit: a hood box over the head with two frog eyes on top.
-            box(out, fr, px, 0, hy + .7, -.4, 7.8, 6.4, 6, CLOTH, suited ? pal.outfit : pal.coat, light);
+            box(out, hd, px, 0, hy + .7, -.4, 7.8, 6.4, 6, CLOTH, suited ? pal.outfit : pal.coat, light);
             for (int side = -1; side <= 1; side += 2) {
-                box(out, fr, px, side * 2.2, hy + 4.4, 1, 2.2, 2, 2.2, BELLY, 0xFFFCE0, light);
-                box(out, fr, px, side * 2.2, hy + 4.4, 2.15, 1, 1, .1, CLOTH, 0x1A2018, light);
+                box(out, hd, px, side * 2.2, hy + 4.4, 1, 2.2, 2, 2.2, BELLY, 0xFFFCE0, light);
+                box(out, hd, px, side * 2.2, hy + 4.4, 2.15, 1, 1, .1, CLOTH, 0x1A2018, light);
             }
         } else if (bunny) {
-            bunnyHood(out, fr, px, hy, look, pal, age, light);
+            bunnyHood(out, hd, px, hy, look, pal, age, light);
         } else {
             // Ears (2x2x1), Volt's are taller, with a lighter inside.
             double earH = "volt".equals(slug) ? 3 : 2;
             int earColor = "volt".equals(slug) && look.coat() == 0 ? 0xFFE65A : coat;
             for (int side = -1; side <= 1; side += 2) {
                 boolean marked = pattern.equals("mask") || (pattern.equals("patches") || pattern.equals("half")) && side > 0;
-                box(out, fr, px, side * 2.4, hy + 3 + earH / 2, 0, 2, earH, 1.2, FUR, marked ? mark : earColor, light);
-                box(out, fr, px, side * 2.4, hy + 3 + earH / 2 - .2, .65, 1, earH - .8, .1, BELLY, pal.earInner, light);
+                int i = side < 0 ? 0 : 1;
+                double lean = side * m.earOut[i], back = -m.earBack[i];
+                limb(out, hd, px, side * 2.4, hy + 3, 0, lean, 1, back, 2, earH, 1.2, FUR, marked ? mark : earColor, light);
+                limb(out, hd, px, side * 2.4, hy + 3.2, .65, lean, 1, back, 1, earH - .8, .1, BELLY, pal.earInner, light);
             }
             if (pal.goggles) {
-                box(out, fr, px, 0, hy + 2.2, 0, 7.4, 1, 6.4, CLOTH, pal.outfit, light);
+                box(out, hd, px, 0, hy + 2.2, 0, 7.4, 1, 6.4, CLOTH, pal.outfit, light);
                 for (int side = -1; side <= 1; side += 2) {
-                    box(out, fr, px, side * 1.7, hy + 2.3, 3.2, 2, 1.6, .6, METAL, 0xC8A038, light);
-                    box(out, fr, px, side * 1.7, hy + 2.3, 3.5, 1.3, 1, .1, CLOTH, pal.outfitTrim, light);
+                    box(out, hd, px, side * 1.7, hy + 2.3, 3.2, 2, 1.6, .6, METAL, 0xC8A038, light);
+                    box(out, hd, px, side * 1.7, hy + 2.3, 3.5, 1.3, 1, .1, CLOTH, pal.outfitTrim, light);
                 }
             }
             if (pal.ribbon && look.hat().equals(ExceedLook.OWN)) {
-                box(out, fr, px, 2.6, hy + 2.8, .6, 1.6, 1.2, .6, CLOTH, pal.outfitTrim, light);
-                box(out, fr, px, 3.9, hy + 2.8, .6, 1.2, 1.4, .6, CLOTH, pal.outfitTrim, light);
+                box(out, hd, px, 2.6, hy + 2.8, .6, 1.6, 1.2, .6, CLOTH, pal.outfitTrim, light);
+                box(out, hd, px, 3.9, hy + 2.8, .6, 1.2, 1.4, .6, CLOTH, pal.outfitTrim, light);
             }
         }
 
         thin = .55f;
-        hat(out, fr, px, hy, look, light);
+        hat(out, hd, px, hy, look, light);
         neck(out, fr, px, look, light);
         thin = .3f;
-        face(out, fr, px, hy, look, light);
+        face(out, hd, px, hy, look, light);
         thin = 1;
 
         // Tail: three 1x1 cubes curling up behind, the last one in the accent colour.
-        double wag = Math.sin(age * (carry ? .36 : .18)) * .6;
+        double wag = Math.sin(m.tailPhase) * m.tailWag;
         if (bunny) box(out, fr, px, wag * .2, 4.2, -2.9, 2.6, 2.6, 2.2, BELLY, pal.outfitTrim, light);       // a cotton tail over its own
         for (int i = 0; i < 3 && !bunny; i++) {
             int c = i == 2 ? (pal.frogHood ? pal.outfitTrim : "volt".equals(slug) && look.coat() == 0 ? 0xFFE65A : belly) : coat;
             if (pattern.equals("mask") || pattern.equals("stripes") && i != 1 || pattern.equals("half") && i > 0) c = mark;
-            box(out, fr, px, wag * i * .5, 4 + i * 1.3, -2.6 - i * 1.1, 1.1, 1.1, 1.6, FUR, c, light);
+            // Each piece follows the one before it.
+            box(out, fr, px, Math.sin(m.tailPhase - i * .5) * m.tailWag * i * .7, 4 + i * (1.3 + m.tailLift), -2.6 - i * (1.1 - .25 * Math.max(0, m.tailLift)), 1.1, 1.1, 1.6, FUR, c, light);
         }
 
-        // Aera. Wide and beating when carrying, open and fluttering while hovering, folded when walking.
-        boolean open = carry || flying;
-        double beat = open ? Math.sin(age * (carry ? .5 : .3)) * (carry ? .45 : .3) : 0;
-        wings(out, fr, px, look, carry, open, beat, light);
+        // Aera. Wide and beating when carrying, open and fluttering while hovering, folded on the ground.
+        wings(out, fr, px, look, m, light);
+    }
+
+    private static final double[] REACH = new double[3];
+
+    /** Which way an arm or a leg points: 0 hangs down, half pi is ahead, pi is up; spread goes out to its side. */
+    private static void reach(double pitch, double spread, int side) {
+        double c = Math.cos(spread);
+        REACH[0] = side * Math.sin(spread);
+        REACH[1] = -c * Math.cos(pitch);
+        REACH[2] = c * Math.sin(pitch);
     }
 
     /** The hood of a bunny suit: two long ears, one with a fold in it, buttons down the front and big soft feet. */
@@ -301,31 +339,32 @@ public final class ExceedShapes {
         limb(out, fr, px, tipX, hy + 6.9, -.6, .75, -.55, .35, 1.8, 2.8, 1.1, CLOTH, c, light);
     }
 
-    private static void wings(FxTarget out, Frame fr, double px, ExceedLook look, boolean carry, boolean open, double beat, int light) {
-        boolean grand = look.wings().equals("grand");
-        double span = carry ? 16 : open ? grand ? 11 : 9 : 5;
+    private static void wings(FxTarget out, Frame fr, double px, ExceedLook look, ExceedMotion m, int light) {
+        boolean grand = look.wings().equals("grand"), carry = m.wingSize > .5, open = m.wingOpen > .5;
+        double o = Math.clamp(m.wingOpen, 0, 1), big = Math.clamp(m.wingSize, 0, 1), back = m.wingSweep, beat = m.beat(0) * o;
+        double span = ExceedMotion.mix(5, ExceedMotion.mix(grand ? 11 : 9, 16, big), o);
         for (int side = -1; side <= 1; side += 2) {
             switch (look.wings()) {
                 case "butterfly" -> {
                     // A tall upper wing and a round lower one, with a pale spot on each.
                     int c = look.rgb(Tint.WINGS, 0x8A6BE8), pale = Materials.lighten(c, .55f);
-                    double up = open ? .75 + beat * .8 : .9, out1 = open ? .9 : .25;
-                    panel(out, fr, px, side, 8.5, out1, up, -.4, span * .5, span * .72, c, light);
-                    panel(out, fr, px, side, 8.6, out1, up, -.42, span * .2, span * .5, pale, light);
-                    panel(out, fr, px, side, 7, out1, -.45 + beat * .6, -.4, span * .4, span * .5, Materials.darken(c, .85f), light);
-                    panel(out, fr, px, side, 7, out1, -.45 + beat * .6, -.42, span * .16, span * .34, pale, light);
+                    double up = .9 - .15 * o + beat * .8, out1 = .25 + .65 * o, z = -.4 - back, low = -.45 + m.beat(.6) * o * .6;
+                    panel(out, fr, px, side, 8.5, out1, up, z, span * .5, span * .72, c, light);
+                    panel(out, fr, px, side, 8.6, out1, up, z - .02, span * .2, span * .5, pale, light);
+                    panel(out, fr, px, side, 7, out1, low, z, span * .4, span * .5, Materials.darken(c, .85f), light);
+                    panel(out, fr, px, side, 7, out1, low, z - .02, span * .16, span * .34, pale, light);
                 }
                 case "dragonfly" -> {
                     int c = look.rgb(Tint.WINGS, 0xBFF3EE);
                     for (int f = 0; f < 2; f++)
-                        panel(out, fr, px, side, 8 - f * 1.2, open ? 1 : .2, (open ? .35 : -.5) - f * .55 + (f == 0 ? beat : -beat), open ? -.3 : -1,
+                        panel(out, fr, px, side, 8 - f * 1.2, ExceedMotion.mix(.2, 1, o), ExceedMotion.mix(-.5, .35, o) - f * .55 + (f == 0 ? beat : -beat), ExceedMotion.mix(-1, -.3, o) - back,
                                 carry ? 2.6 : 2, span * (1 - f * .18), f == 0 ? c : Materials.darken(c, .9f), light);
                 }
                 case "dragon" -> {
                     // Three fingers of bone with skin between them.
                     int c = look.rgb(Tint.WINGS, 0xA83240), bone = Materials.darken(c, .6f);
                     for (int f = 0; f < 3; f++) {
-                        double dx = open ? .95 - f * .12 : .25, dy = (open ? .7 : -.2) + beat - f * .55, dz = open ? -.35 : -1;
+                        double dx = ExceedMotion.mix(.25, .95 - f * .12, o), dy = ExceedMotion.mix(-.2, .7, o) + m.beat(f * .35) * o - f * .55, dz = ExceedMotion.mix(-1, -.35, o) - back;
                         panel(out, fr, px, side, 8.4 - f * .5, dx, dy - .2, dz, (carry ? 5 : 3.4), span * (.86 - f * .14), c, light);
                         limb(out, fr, px, side * 1.2, 8.8 - f * .5, -2.35, side * dx, dy + .12, dz, .9, span * (1 - f * .14), .9, BELLY, bone, light);
                     }
@@ -336,9 +375,10 @@ public final class ExceedShapes {
                     int panels = (carry ? 3 : open ? 2 : 1) + (grand ? 2 : 0);
                     for (int f = 0; f < panels; f++) {
                         double frac = panels == 1 ? 0 : f / (double) (panels - 1);
-                        double dx = side * (open ? .9 - frac * .25 : .25);
-                        double dy = open ? (grand ? .75 : .45) + beat - frac * (grand ? 1.2 : .55) : -.4 - (grand ? frac * .4 : 0);
-                        double dz = open ? -.35 - frac * .15 : -1;
+                        double dx = side * ExceedMotion.mix(.25, .9 - frac * .25, o);
+                        // The outer feathers follow the first.
+                        double dy = ExceedMotion.mix(-.4 - (grand ? frac * .4 : 0), (grand ? .75 : .45) + m.beat(frac * .7) - frac * (grand ? 1.2 : .55), o);
+                        double dz = ExceedMotion.mix(-1, -.35 - frac * .15, o) - back;
                         double len = span * (1 - frac * (grand ? .45 : .25)) * (grand ? 1.12 : 1);
                         feather(out, fr, px, side * 1.2, 8 - frac, -2.3, dx, dy, dz, (carry ? 4 : 3) - frac, len, f == 0 ? c : under, light);
                     }

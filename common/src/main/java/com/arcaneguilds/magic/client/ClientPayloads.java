@@ -196,6 +196,9 @@ public final class ClientPayloads {
                     new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
                     new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")), 0,
                     t.getInt("owner"));
+            if (t.getString("kind").startsWith("exceed_")) ExceedClient.tapped(t.getInt("owner"),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")));
             return;
         }
         if (phase.equals("slayer_meal")) {
