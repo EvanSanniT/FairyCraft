@@ -110,6 +110,23 @@ public final class QuestRating {
     }
 
     /**
+     * Repeatable chores (the job board and the dailies) come back every day, so they pay this share of their listed
+     * Jewel. Weeklies pay in full. Content review, Dec 28 2026: before this the job board alone paid about 398,000 J a
+     * day, more in nine days than the whole story.
+     */
+    public static final double CHORE_JEWEL_SHARE = .5;
+    public static final java.util.Set<String> CHORES = java.util.Set.of("job_board", "dailies");
+
+    /**
+     * Jewel paid for one clear of a repeatable quest: the chore share, then the same fall-off as its XP, so a mage far
+     * over the quest's rating no longer earns full pay for an easy job. Rounded to 100 J.
+     */
+    public static int repeatJewel(int listed, String chapter, int player, int quest) {
+        double share = CHORES.contains(chapter) ? CHORE_JEWEL_SHARE : 1;
+        return (int) Math.round(Math.max(0, listed) * share * falloff(player, quest) / 100.0) * 100;
+    }
+
+    /**
      * Catch-up XP multiplier for non-story jobs while the player is below their next story chapter's rating
      * (plan section 2b: up to 2x XP until reaching it).
      */

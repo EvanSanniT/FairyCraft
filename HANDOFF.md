@@ -1,3 +1,18 @@
+# Handoff: content review fixes (`guilds/content-review-fixes`)
+
+Evan asked on Dec 28 2026 for every fix in the "FairyCraft content review" (12 ranked content problems), with free rein to
+add rewards. His limits: Lost Magic stays very rare; dungeons and regions need things to do outside the story; quest givers
+should stand in more places. He wants pictures before anything merges. **Merging waits for his yes.**
+
+- **Last agent:** Claude, Dec 28 2026
+- **Done:** (filled in as checkpoints land)
+- **In progress:** repeat Jewel (chore share + fall-off), quest givers, landmark finds
+- **Tests:** this sandbox can't reach maven.architectury.dev or maven.neoforged.net, so Gradle can't run here. CI (`ci.yml`
+  runs on `guilds/**`) is the build and JUnit check for every push.
+- **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `python3 tools/art/quest_world/make_sites.py <site>`
+
+---
+
 # Handoff: original names (`magic/original-names`)
 
 Brad asked for this on Dec 26 2026: give the game names and art of its own. Brad reviews every entry and talks to Evan

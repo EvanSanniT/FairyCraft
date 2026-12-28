@@ -671,11 +671,11 @@ public final class Quests {
         boolean themed = repeats && Seasons.theme().covers(q);        // step 4.14: this week's theme pays more
         long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult * falloff * catchUp
                 * (themed ? SeasonRules.THEME_XP : 1) * (kind == Kind.STORY || kind == Kind.TUTORIAL ? 1 : guildXp(p)));
-        int jewel = q.reward().jewel();
+        int jewel = repeats ? QuestRating.repeatJewel(q.reward().jewel(), q.chapter(), rating(p), q.rating()) : q.reward().jewel();
         if (themed) jewel = Math.max(jewel, (int) Math.min(QuestRating.PAY_MAX, Math.round(jewel * SeasonRules.THEME_JEWEL)));
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
-        if ((first || repeats) && r.jewel() > 0) {
+        if ((first || repeats) && jewel > 0) {
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
         if (first) {
@@ -704,7 +704,8 @@ public final class Quests {
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
         var paid = new StringBuilder();
         if (gained > 0) paid.append(" +").append(gained).append(" XP");
-        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(com.arcaneguilds.land.Jewels.amount(jewel));
+        if ((first || repeats) && jewel > 0) paid.append(" +").append(com.arcaneguilds.land.Jewels.amount(jewel));
+        if (repeats && falloff < .99) paid.append(" (well over this job's rank: ").append(Math.round(falloff * 100)).append("% pay)");
         if (themed) paid.append(" (").append(Seasons.theme().title).append(")");
         if (!first && !repeats) paid.append(" (repeat ").append(runs + 1).append(": ")
                 .append(Math.round(QuestRating.repeatShare(runs) * 100)).append("% XP, rewards only come once)");
@@ -1721,7 +1722,10 @@ public final class Quests {
         var parts = new ArrayList<String>();
         long xp = QuestRating.xp(catalog, q);
         if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
-        if (r.jewel() > 0) parts.add(com.arcaneguilds.land.Jewels.amount(r.jewel()));
+        var chapter = catalog.chapter(q.chapter());
+        int listed = chapter != null && chapter.repeats() && QuestRating.CHORES.contains(q.chapter())
+                ? (int) Math.round(r.jewel() * QuestRating.CHORE_JEWEL_SHARE / 100.0) * 100 : r.jewel();
+        if (listed > 0) parts.add(com.arcaneguilds.land.Jewels.amount(listed));
         if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
         if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel (an item of your magic)");
         for (var it : r.items())
