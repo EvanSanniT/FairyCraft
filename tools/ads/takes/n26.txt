@@ -1,0 +1,52 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+cmd time set 18000
+school celestial_spirit
+wait 20
+face 0 50
+face 0 0
+cam me 60 160 6 1.2 82 1.6 195 5 1 82 1.6
+wait 3
+rec 10-open
+wait 4
+entrance style_entrance_circle
+wait 46
+stop
+cmd execute in arcaneguilds:spirit_world run tp @p 0.5 101 0.5 180 0
+face 180 0
+wait 40
+cmd execute at @p as @e[type=!player,distance=..24] at @s run tp @s ~ -250 ~
+wait 26
+cam me 80 170 5 .8 82 1.4 10 6 1.4 84 1.8
+wait 3
+rec 10-arrive
+wait 66
+stop
+fly 80 34 118 30 0 100 0 80 -10 122 38 0 101 -10 80
+wait 3
+rec 10-world
+wait 62
+stop
+cmd execute in arcaneguilds:spirit_world run tp @p 0.5 104 -76 180 0
+wait 10
+cmd execute at @p as @e[type=!player,distance=..12] at @s run tp @s ~ -250 ~
+wait 10
+cam me 70 20 6 1.4 84 2.4 -8 5 1.2 84 2.6
+walk 50
+wait 3
+rec 10-throne
+wait 52
+stop

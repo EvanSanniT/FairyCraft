@@ -1,0 +1,13 @@
+clear
+cmd gamemode spectator @p
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 160 34.5 180 14
+wait 90
+fly 90 62 140 34 0 112 -60 82 -20 128 50 0 112 -60 82
+rec c-cube
+wait 84
+stop
+fly 70 0 103 8 0 108 -50 84 0 104 -40 0 108 -70 84
+rec c-gate
+wait 60
+stop
+cmd gamemode creative @p

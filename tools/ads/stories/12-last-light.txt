@@ -1,14 +1,14 @@
-@ 112 134 42
-12-city 0.1 2.5 1 in calm | Every night / the city / *waited* |
-12-foes 0.1 2.3 1 - tense | Every night / they *came* |
-12-face 0.1 1.9 1 - sad | The other mages / were *gone* |
-12-face 1.3 1.1 0.6 grey sad | Only *him* |
-12-body 0.05 0.8 0.7 - build | Then I'll be |
-12-body 0.6 1.7 0.9 flash,shake build | the *light* | place:Heavenly Body Magic:ASTRAL BODY
-12-a 0.2 1.4 1 shake battle | *Seven stars* | place:Spell:GRAND CHARIOT
-12-a 1.5 1.3 1 shake battle | |
-12-b 0.2 1.2 1 shake battle | | place:Spell:PLEIADES
-12-b 1.4 1.6 0.8 flash,shake hit | And one / *falling star* | place:Spell:SEMA
-12-sun 0.35 2.5 0.9 - win | He held / until / *morning* |
-12-end 0.1 2.4 1 - win | Tonight / he won't be / *alone* |
-12-body 0.9 3.4 0.4 blur end | | end:Because *you'll* be there:JOIN THE SERVER
+@ 112 134 42 dawn
+12-city 0.1 2.5 1 in calm | Every night / the city / *waited* |  | Every night, the city waited.
+12-foes 0.1 2.3 1 - tense | Every night / they *came* |  | Every night, they came.
+12-face 0.1 1.9 1 - sad | The other mages / were *gone* |  | The other mages were gone.
+12-face 1.3 1.1 0.6 grey sad | Only *him* |  | Only him.
+12-body 0.05 0.8 0.7 - build | Then I'll be |  | Then I'll be the light!
+12-body 0.6 1.7 0.9 flash,shake build | the *light* | place:Heavenly Body Magic:ASTRAL BODY |
+12-a 0.2 1.4 1 shake battle | *Seven stars* | place:Spell:GRAND CHARIOT | Seven stars!
+12-a 1.5 1.3 1 shake battle |  |  |
+12-b 0.2 1.2 1 shake battle |  | place:Spell:PLEIADES |
+12-b 1.4 1.6 0.8 flash,shake hit | And one / *falling star* | place:Spell:SEMA | And one falling star!
+12-sun 0.35 2.5 0.9 - win | He held / until / *morning* |  | He held, until morning.
+12-end 0.1 2.4 1 - win | Tonight / he won't be / *alone* |  | Tonight, he won't be alone.
+12-body 0.9 3.4 0.4 blur end |  | end:Because *you'll* be there:JOIN THE SERVER | Because you'll be there. Join the server!

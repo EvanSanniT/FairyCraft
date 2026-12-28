@@ -1,17 +1,17 @@
-@ 6 150 40
-2-circle 0.1 2.0 1 in tense | Five bandits / *one mage* |
-2-shove 1.0 1.6 1 shake tense | They thought / he was *easy* |
-2-kneel 0.1 1.7 0.8 grey sad | They asked / for his *lunch money* |
-2-demon 0.05 0.7 0.7 - build | *Bad* |
-2-demon 0.55 1.7 0.9 flash,shake win | *idea* | place:Satan Soul:SITRI
-2-roar 0.15 1.35 1 shake battle | |
-2-roar 1.5 1.4 1 - battle | He said / *no* |
-2-army 0.1 1.9 1 - tense | So they called / *everyone* |
-2-beast 0.1 1.6 1 flash battle | *Beast* | place:Full Take Over:BEAST SOUL
-2-storm 0.1 1.35 1 shake battle | *Wyvern* | place:Take Over:WYVERN
-2-storm 1.4 1.35 1 - battle | |
-2-alegria 0.3 1.3 1 flash battle | *And this one* | place:Satan Soul:ALEGRIA
-2-laugh 0.2 1.25 1 shake battle | is *not* / sorry |
-2-laugh 1.45 1.3 0.9 shake battle | |
-2-end 0.2 2.2 1 - calm | Any more / *questions?* |
-2-wyvern 0.6 3.4 0.35 blur end | | end:Which form will *you* unlock?:JOIN THE SERVER
+@ 6 150 40 mischief
+2-circle 0.1 2.0 1 in tense | Five bandits / *one mage* |  | Five bandits. One mage.
+2-shove 1.0 1.6 1 shake tense | They thought / he was *easy* |  | They thought he was easy.
+2-kneel 0.1 1.7 0.8 grey sad | They asked / for his *lunch money* |  | They asked for his lunch money.
+2-demon 0.05 0.7 0.7 - build | *Bad* |  | Bad idea.
+2-demon 0.55 1.7 0.9 flash,shake win | *idea* | place:Satan Soul:SITRI |
+2-roar 0.15 1.35 1 shake battle |  |  |
+2-roar 1.5 1.4 1 - battle | He said / *no* |  | He said no.
+2-army 0.1 1.9 1 - tense | So they called / *everyone* |  | So they called everyone.
+2-beast 0.1 1.6 1 flash battle | *Beast* | place:Full Take Over:BEAST SOUL | He turned into a beast!
+2-storm 0.1 1.35 1 shake battle | *Wyvern* | place:Take Over:WYVERN | Then a wyvern!
+2-storm 1.4 1.35 1 - battle |  |  |
+2-alegria 0.3 1.3 1 flash battle | *And this one* | place:Satan Soul:ALEGRIA | And then, this thing!
+2-laugh 0.2 1.25 1 shake battle | is *not* / sorry |  | And he is not sorry.
+2-laugh 1.45 1.3 0.9 shake battle |  |  |
+2-end 0.2 2.2 1 - calm | Any more / *questions?* |  | Any more questions?
+2-wyvern 0.6 3.4 0.35 blur end |  | end:Which form will *you* unlock?:JOIN THE SERVER | Which form will you unlock? Join the server!

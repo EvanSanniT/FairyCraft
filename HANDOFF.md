@@ -7,8 +7,11 @@ No pull request yet. **Merging waits for a yes.**
 - `AdFilm`, a scripted camera and recorder inside a dev client, with two small client mixins and a `filmClient` run in
   `neoforge/build.gradle`. It does nothing unless `-Dfairycraft.film=<folder>` is set.
 - `tools/ads`: the video editor, the music, the hero's skin and the twelve stories. See its README.
-- All 12 videos are cut and checked (picture, captions, sound levels). They are on Brad's computer in `ad-videos/` in the
-  main checkout, which git ignores. The clips are in `Videos/FairyCraft ad clips`.
+- Second version (Dec 28): Brad asked for a TikTok-style narrator, quieter music that fits each story, the highest quality,
+  no lag and a fully loaded world. All takes were filmed again with true slow motion and double resolution, after every
+  chunk was drawn; the narrator, twelve music themes and a better export were added. How it works is in the README.
+- Everything lives on Brad's D drive, his default for anything we make: finished videos in `D:/FairyCraft/ad-videos`,
+  clips and scripts in `D:/FairyCraft/workshop`, the narrator's voice in `D:/FairyCraft/voice`.
 
 ## Not done
 - The end cards say JOIN THE SERVER without an address, because none is written down in the repository.
@@ -19,4 +22,12 @@ No pull request yet. **Merging waits for a yes.**
 - Story bosses such as the dragon, the Lullaby Demon and the Ice Demon are `story_beast`. `bosshp` and `bossai` in AdFilm
   don't reach them; use `/data merge entity` and `/kill` instead.
 - The final blows are staged: the boss is felled by command as the spell lands.
+- All 12 second-version videos were cut, checked (loudness, silence, black frames, zero repeated frames) and sent to Brad on
+  Dec 28. The end cards have no server address yet; Brad will send it. The first version is in `D:/FairyCraft/first version videos`.
+- Takes n33 and up in `tools/ads/takes` are retakes: they replace the shots of the same name filmed by n01 to n32.
+- Finishing quests while filming can hatch a Mystery Egg, and the pet then sits in every shot: `cmd pet away`.
+- Seen in the game, not fixed: a boss that casts a Titan fist or foot (the Frostspine Ape King) is drawn with a default
+  player skin's sleeve and leg, because `OwnLimb.draw` falls back to `DefaultPlayerSkin` for casters that are not players.
+- `exceed off` in a filming script sends a Dragon Slayer's companion away; it hovers in front of the hero otherwise.
+- OneDrive turns files in `neoforge/build/resources` into placeholders, and the client then fails to start. Delete that folder.
 - The hub map has a floating "BradFord" label on the avenue. It was removed only from the filming copy.

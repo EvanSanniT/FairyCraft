@@ -1,0 +1,19 @@
+leave
+wait 20
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -46 180 0
+face 180 0
+wait 3
+cmd time set 22700
+wait 6
+fly 90 0.5 102 -40 40 98 -43 74 0.5 97 -52 40 95.5 -52 74
+wait 3
+sun 22700 24110 84
+rec 12-sun
+wait 84
+stop

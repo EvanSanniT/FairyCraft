@@ -1,0 +1,39 @@
+clear
+clear
+cmd gamemode creative @p
+cmd execute in arcaneguilds:tartaros run tp @p -17.5 122 -79.8 180 0
+school fire_dragon_slayer
+wait 8
+cmd tartaros boss 1
+wait 12
+aim boss
+cam duel 110 -30 6.5 1.7 86 1.5 24 5.5 1.4 86 1.7
+wait 6
+rec 6-d1
+cmd tartaros boss 1 curse 0
+wait 34
+cast crimson_lotus_exploding_flame_blade
+wait 26
+cast pool_b_crimson_lotus_caldera_burst
+wait 28
+stop
+wait 2
+clear
+cmd gamemode creative @p
+cmd execute in arcaneguilds:tartaros run tp @p 17.5 122 -79.8 180 0
+school ice_make
+wait 8
+cmd tartaros boss 3
+wait 12
+aim boss
+cam duel 110 -30 6.5 1.7 86 1.5 24 5.5 1.4 86 1.7
+wait 6
+rec 6-d2
+cmd tartaros boss 3 curse 0
+wait 34
+cast pool_p8_ice_make_snow_tiger
+wait 26
+cast pool_b_ice_make_death_scythe
+wait 28
+stop
+wait 2

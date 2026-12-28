@@ -324,7 +324,7 @@ public final class TakeOverWorn {
         swim(model, false, 0, 0);
         if (look.part == Part.ARM)
             for (var b : model.roots) b.visible = b.name.equals("right_arm");
-        sway(model, System.currentTimeMillis() % 3_600_000L / 50.0, 0, false, 0);
+        sway(model, AdFilm.millis() % 3_600_000L / 50.0, 0, false, 0);
         var player = Minecraft.getInstance().player;
         Runnable face = null;
         if (look.part == Part.FULL && model.flags.contains("face") && player != null) {

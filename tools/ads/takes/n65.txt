@@ -1,0 +1,97 @@
+cmd pet away
+wait 20
+shader off
+wait 40
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+cmd pet away
+names off
+god on
+cmd gamemode creative @p
+leave
+wait 10
+clear
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+wait 30
+where
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+wait 8
+cmd tartaros boss king
+wait 12
+aim boss
+cmd execute at @p run say near @e[type=!player,distance=..40]
+cmd execute at @p run data get entity @e[type=!player,distance=..40,sort=nearest,limit=1] Health
+cmd execute at @p run say near @e[type=!player,distance=..40,name=!"Underworld King"]
+cmd execute at @p as @e[type=!player,distance=..40,name=!"Underworld King"] at @s run tp @s ~ -250 ~
+wait 6
+exceed off
+cmd pet away
+wait 6
+cam duel 60 -24 6 1.4 84 1.8 -6 5 1.2 84 2.2
+wait 4
+rec 6-kingmeet
+wait 46
+stop
+clear
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+cmd tartaros boss king
+wait 10
+aim boss
+god off
+cmd gamemode survival @p
+cmd execute at @p run say near @e[type=!player,distance=..40,name=!"Underworld King"]
+cmd execute at @p as @e[type=!player,distance=..40,name=!"Underworld King"] at @s run tp @s ~ -250 ~
+wait 6
+exceed off
+cmd pet away
+wait 6
+cam duel 80 28 7 2 86 1.6 0 6 1.6 86 1.8
+wait 3
+rec 6-crush
+cmd tartaros boss king curse 4
+wait 62
+stop
+god on
+cmd gamemode creative @p
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+face 180 60
+sneak on
+cmd execute at @p run say near @e[type=!player,distance=..40,name=!"Underworld King"]
+cmd execute at @p as @e[type=!player,distance=..40,name=!"Underworld King"] at @s run tp @s ~ -250 ~
+wait 6
+exceed off
+cmd pet away
+wait 6
+cam me 60 28 5 .8 78 1.2 -6 4 .7 78 1.4
+wait 5
+rec 6-kneel
+wait 40
+stop
+sneak off
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+school fire_dragon_slayer
+face 0 0
+wait 8
+cmd execute at @p run say near @e[type=!player,distance=..40,name=!"Underworld King"]
+cmd execute at @p as @e[type=!player,distance=..40,name=!"Underworld King"] at @s run tp @s ~ -250 ~
+wait 6
+exceed off
+cmd pet away
+wait 6
+cam me 60 165 4.6 .6 80 1 195 3.6 .4 80 1
+wait 3
+rec 6-power
+wait 3
+power dragon_force
+wait 44
+stop
+cmd execute at @p as @e[type=!player,distance=..40,name=!"Underworld King"] at @s run tp @s ~ -250 ~
+cmd execute as @e[name="Underworld King"] at @s run tp @s ~ -250 ~
+wait 5

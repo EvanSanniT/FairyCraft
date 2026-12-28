@@ -1,0 +1,30 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -52 180 0
+face 180 0
+wait 3
+cmd time set 12300
+wait 130
+cmd execute in minecraft:overworld run summon arcaneguilds:dragon_teacher 0.5 64 -60 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+face 0 0
+school fire_dragon_slayer
+wait 6
+cam me 80 200 6 1.3 86 3 165 7 1.4 86 3.2
+wait 4
+rec 7-learn
+wait 4
+cast fire_dragons_roar
+wait 30
+cast pool_b_crimson_lotus_caldera_burst
+wait 32
+stop

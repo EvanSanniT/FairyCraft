@@ -62,6 +62,8 @@ public final class AdFilm {
     public static final boolean ENABLED = !DIR.isEmpty();
     private static final int W = Integer.getInteger("fairycraft.film.width", 1080), H = Integer.getInteger("fairycraft.film.height", 1920);
     private static final int FPS = 60;
+    /** Drawn this many times larger, then shrunk: smooth edges instead of jagged ones. */
+    private static final int SHARP = Integer.getInteger("fairycraft.film.sharp", 2);
 
     private static final Deque<String> script = new ArrayDeque<>();
     private static int wait, ticks;
@@ -86,6 +88,103 @@ public final class AdFilm {
             Files.writeString(Path.of(DIR, "log.txt"), System.currentTimeMillis() + " " + s + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException ignored) {
         }
+    }
+
+    // ---- the film's clock ----------------------------------------------------------------------------------------------
+
+    /** How many times slower than life a take is played while it is recorded: slow motion then has real frames to show. */
+    private static final int SLOW = Integer.getInteger("fairycraft.film.slow", 4);
+    private static double clock;
+    private static long clockAt;
+
+    /** Seconds of game time: runs slower when the game does ({@code /tick rate}), so camera, sounds and world stay together. */
+    private static double clock() {
+        long now = System.nanoTime();
+        var level = Minecraft.getInstance().level;
+        double speed = level == null ? 1 : Math.min(1, level.tickRateManager().tickrate() / 20.0);
+        if (clockAt != 0) clock += (now - clockAt) / 1e9 * speed;
+        clockAt = now;
+        return clock;
+    }
+
+    /** For models that sway by the wall clock: the same milliseconds in a normal game, the film's clock while filming. */
+    public static long millis() {
+        return ENABLED ? 1_000_000L + (long) (clock() * 1000) : System.currentTimeMillis();
+    }
+
+    /** Shader packs move water and leaves by the wall clock too: keep them on the film's. */
+    private static void shaderClock() {
+        try {
+            if (shaderTimer == null) {
+                shaderTimer = Class.forName("net.irisshaders.iris.uniforms.SystemTimeUniforms").getField("TIMER").get(null);
+                shaderTime = shaderTimer.getClass().getDeclaredField("frameTimeCounter");
+                shaderTime.setAccessible(true);
+            }
+            if (shaderTime != null) shaderTime.setFloat(shaderTimer, (float) (clock() % 3600));
+        } catch (Throwable e) {
+            if (shaderTimer == null) shaderTimer = e;
+            shaderTime = null;
+        }
+    }
+
+    private static Object shaderTimer;
+    private static java.lang.reflect.Field shaderTime;
+
+    // ---- waiting for the world -------------------------------------------------------------------------------------------
+
+    private static final int LOOKS = 24;
+    private static int look = -1, calm, lookFrames;
+    private static long lookSince, settleSince;
+    private static String take;
+    /** False while filming without names: also hides the labels on a boss's parts. */
+    static boolean labels = true;
+
+    /** Freezes the game and looks all round from the start, middle and end of the camera's path, until every part of the world is drawn. */
+    private static void settle() {
+        command("tick freeze");
+        look = 0;
+        calm = lookFrames = 0;
+        lookSince = settleSince = System.nanoTime();
+    }
+
+    private static void settling(Minecraft mc) {
+        long now = System.nanoTime();
+        lookFrames++;
+        calm = drawn(mc) ? calm + 1 : 0;
+        boolean late = now - lookSince > 30_000_000_000L;
+        if (calm < 4 && !late) return;
+        if (late) log("  look " + look + " still loading, " + missing(mc) + " chunks missing");
+        calm = 0;
+        lookSince = now;
+        if (++look < LOOKS) return;
+        look = -1;
+        smooth = null;
+        duel = Double.NaN;
+        near = 1;
+        shotStart = clock();
+        command("tick unfreeze");
+        log("  world drawn in " + (now - settleSince) / 1_000_000 + " ms");
+    }
+
+    private static boolean drawn(Minecraft mc) {
+        return mc.levelRenderer.hasRenderedAllSections() && missing(mc) == 0;
+    }
+
+    private static int missing(Minecraft mc) {
+        int r = mc.options.getEffectiveRenderDistance() - 1, none = 0;
+        var at = mc.player.chunkPosition();
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++)
+            if (x * x + z * z < r * r && !mc.level.getChunkSource().hasChunk(at.x + x, at.z + z)) none++;
+        return none;
+    }
+
+    // ---- a smooth sunrise ------------------------------------------------------------------------------------------------
+
+    private static long sunFrom, sunTo;
+    private static double sunStart, sunSeconds;
+
+    private static void sun(Minecraft mc) {
+        if (sunSeconds > 0) mc.level.setDayTime(sunFrom + Math.round((sunTo - sunFrom) * Mth.clamp((clock() - sunStart) / sunSeconds, 0, 1)));
     }
 
     private static void tick(Minecraft mc) {
@@ -125,9 +224,10 @@ public final class AdFilm {
             p.setHealth(p.getMaxHealth());
             p.getFoodData().setFoodLevel(20);
         });
+        if (look >= 0 || take != null) return;
         if (script.isEmpty() && wait <= 0) inbox();
         if (wait > 0 && --wait > 0) return;
-        while (wait <= 0 && !script.isEmpty()) {
+        while (wait <= 0 && look < 0 && take == null && !script.isEmpty()) {
             String line = script.poll().trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
             try {
@@ -245,7 +345,10 @@ public final class AdFilm {
             case "leave" -> server(StoryBattles::leave);
             case "bossinfo" -> server(p -> boss(p, m -> log("boss " + m.getName().getString() + " at " + m.position() + " hp " + m.getHealth() + "/" + m.getMaxHealth() + " me " + p.position())));
             case "bosshp" -> server(p -> boss(p, m -> m.setHealth(m.getMaxHealth() * Float.parseFloat(a[1]))));
-            case "bossai" -> server(p -> boss(p, m -> m.setNoAi(!a[1].equals("on"))));
+            case "bossai" -> server(p -> boss(p, m -> {
+                m.setNoAi(!a[1].equals("on"));
+                m.setTarget(a[1].equals("on") ? p : null);    // a still boss that remembers its target keeps casting
+            }));
             // stands the boss this far in front of the player, facing them
             case "bossfront" -> server(p -> boss(p, m -> {
                 double d = Double.parseDouble(a[1]), r = Math.toRadians(yaw);
@@ -266,14 +369,36 @@ public final class AdFilm {
                 else if (a[1].equals("menu")) mc.setScreen(new PlayerMenuScreen());
             }
             case "entrance" -> EntranceFx.play(mc.player.getId(), a[1], mc.player.position(), mc.player.getYRot());
-            case "names" -> CastFx.callouts(a[1].equals("on"));
+            case "exceed" -> server(p -> {
+                var d = Casting.state(p);
+                d.setLost(d.lost().withHideExceed(a[1].equals("off")));
+                com.arcaneguilds.core.network.ModNetwork.sync(p);
+                com.arcaneguilds.core.network.ModNetwork.broadcastRank(p, false);
+            });
+            case "names" -> {
+                labels = a[1].equals("on");
+                CastFx.callouts(labels);
+            }
             case "numbers" -> CastFx.damageNumbers(a[1].equals("on"));
             case "shader" -> shader(a[1].equals("on"));
             case "cam" -> view(a);
             case "fly" -> fly(a);
             case "camoff" -> shots.clear();
-            case "rec" -> Recorder.start(a[1]);
-            case "stop" -> Recorder.stop();
+            case "rec" -> {
+                take = a[1];
+                command("tick rate " + 20.0 / SLOW);
+            }
+            case "stop" -> {
+                Recorder.stop();
+                sunSeconds = 0;
+                command("tick rate 20");
+            }
+            case "sun" -> {
+                sunFrom = Long.parseLong(a[1]);
+                sunTo = Long.parseLong(a[2]);
+                sunSeconds = Integer.parseInt(a[3]) / 20.0;
+                sunStart = clock();
+            }
             case "still" -> still = a[1];
             case "where" -> log("me " + mc.player.position() + " yaw " + mc.player.getYRot() + " in " + mc.level.dimension().location() + " fps " + mc.getFps());
             case "quit" -> { Recorder.stop(); mc.stop(); }
@@ -308,9 +433,10 @@ public final class AdFilm {
             p.setYRot(p.getYRot() + Mth.wrapDegrees(yaw - p.getYRot()) * .5f);
             p.setXRot(p.getXRot() + (pitch - p.getXRot()) * .5f);
         }
-        mc.options.keyUp.setDown(forward > 0);
+        boolean held = look >= 0 || take != null;
+        mc.options.keyUp.setDown(forward > 0 && !held);
         mc.options.keyJump.setDown(jump > 0);
-        if (forward > 0) forward--;
+        if (forward > 0 && !held) forward--;
         if (jump > 0) jump--;
         if (!shots.isEmpty() && mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
     }
@@ -321,11 +447,11 @@ public final class AdFilm {
     private record Shot(String target, double seconds, double[] from, double[] to, double base) {}
 
     private static final List<Shot> shots = new ArrayList<>();
-    private static long shotStart;
+    private static double shotStart;
     private static Vec3 smooth;
-    private static long smoothAt;
+    private static double smoothAt;
     private static double fov = 70, duel = Double.NaN, near = 1;
-    private static long duelAt, nearAt;
+    private static double duelAt, nearAt;
 
     /** {@code cam <target> <ticks> turn dist height fov up  turn dist height fov up}; "+" as a last word queues it after the one before. */
     private static void view(String[] a) {
@@ -334,12 +460,13 @@ public final class AdFilm {
         double[] from = Arrays.copyOfRange(n, 0, 5), to = n.length >= 10 ? Arrays.copyOfRange(n, 5, 10) : from;
         if (!add) {
             shots.clear();
-            shotStart = System.nanoTime();
+            shotStart = clock();
             smooth = null;
             duel = Double.NaN;
             near = 1;
         }
         shots.add(new Shot(a[1], Integer.parseInt(a[2]) / 20.0, from, to, aimLocked ? yaw : Minecraft.getInstance().player.getYRot()));
+        if (!add) settle();
     }
 
 /** {@code fly <ticks> x y z lookX lookY lookZ fov  x y z lookX lookY lookZ fov}: a camera on its own, even paced; "+" queues it. */
@@ -349,9 +476,10 @@ private static void fly(String[] a) {
     double[] from = Arrays.copyOfRange(n, 0, 7), to = n.length >= 14 ? Arrays.copyOfRange(n, 7, 14) : from;
     if (!add) {
         shots.clear();
-        shotStart = System.nanoTime();
+        shotStart = clock();
     }
     shots.add(new Shot("fly", Integer.parseInt(a[1]) / 20.0, from, to, 0));
+    if (!add) settle();
 }
 
 private static Vec3 focus(Minecraft mc, String target, float partial) {
@@ -375,7 +503,22 @@ private static Vec3 focus(Minecraft mc, String target, float partial) {
         if (!ENABLED || shots.isEmpty()) return null;
         var mc = Minecraft.getInstance();
         if (mc.player == null) return null;
-        double t = (System.nanoTime() - shotStart) / 1e9;
+        sun(mc);
+        if (look < 0) return path(mc, partial, clock() - shotStart);
+        double all = shots.stream().mapToDouble(Shot::seconds).sum();
+        smooth = null;
+        duel = Double.NaN;
+        near = 1;
+        double[] at = path(mc, partial, all * (look / 8) / 2);
+        fov = 100;
+        if (at != null && look % 8 != 0) {
+            at[3] += look % 8 * 45;
+            at[4] = 10;
+        }
+        return at;
+    }
+
+    private static double[] path(Minecraft mc, float partial, double t) {
         int i = 0;
         while (i < shots.size() - 1 && t > shots.get(i).seconds()) t -= shots.get(i++).seconds();
         var s = shots.get(i);
@@ -390,24 +533,24 @@ u = u * u * (3 - 2 * u);
 double[] v = new double[5];
 for (int k = 0; k < 5; k++) v[k] = s.from()[k] + (s.to()[k] - s.from()[k]) * u;
         Vec3 f = focus(mc, s.target(), partial);
-        long now = System.nanoTime();
+        double now = clock();
         if (smooth == null || smooth.distanceToSqr(f) > 400) smooth = f;
-        else smooth = smooth.lerp(f, 1 - Math.exp(-(now - smoothAt) / 1e9 * 9));
+        else smooth = smooth.lerp(f, 1 - Math.exp(-(now - smoothAt) * 9));
         smoothAt = now;
 double base = s.base();
 if (s.target().equals("duel")) {    // behind the player, looking past them at the foe
     Vec3 foe = focus(mc, "boss", partial), me = focus(mc, "me", partial);
     double want = foe.distanceToSqr(me) < 1 ? duel : Math.toDegrees(Math.atan2(-(foe.x - me.x), foe.z - me.z));
-    duel = Double.isNaN(duel) ? want : duel + Mth.wrapDegrees(want - duel) * (1 - Math.exp(-(now - duelAt) / 1e9 * 3.5));
+    duel = Double.isNaN(duel) ? want : duel + Mth.wrapDegrees(want - duel) * (1 - Math.exp(-(now - duelAt) * 3.5));
     duelAt = now;
-    base = duel;
+    if (!Double.isNaN(duel)) base = duel;    // no foe yet: a camera at nowhere would hang the game
 }
 double r = Math.toRadians(base + 180 + v[0]);
 Vec3 at = smooth.add(-Math.sin(r) * v[1], v[2], Math.cos(r) * v[1]);
 // a wall in between: come in front of it
 var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(smooth, at, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
 double share = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : Math.max(.65, hit.getLocation().distanceTo(smooth) / at.distanceTo(smooth) - .06);
-near = share < near ? share : near + (share - near) * (1 - Math.exp(-(now - nearAt) / 1e9 * 2));
+near = share < near ? share : near + (share - near) * (1 - Math.exp(-(now - nearAt) * 2));
 nearAt = now;
 at = smooth.lerp(at, near);
         Vec3 look = smooth.add(0, v[4], 0).subtract(at);
@@ -434,9 +577,9 @@ at = smooth.lerp(at, near);
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         var window = mc.getWindow();
-        if (window.getWidth() != W || window.getHeight() != H) {
-            window.setWidth(W);
-            window.setHeight(H);
+        if (window.getWidth() != W * SHARP || window.getHeight() != H * SHARP) {
+            window.setWidth(W * SHARP);
+            window.setHeight(H * SHARP);
             mc.resizeDisplay();
             return;
         }
@@ -449,6 +592,12 @@ at = smooth.lerp(at, near);
             } catch (IOException e) {
                 log("still: " + e);
             }
+        }
+        shaderClock();
+        if (look >= 0) settling(mc);
+        else if (take != null && mc.level.tickRateManager().tickrate() < 20.0 / SLOW + .01) {
+            Recorder.start(take);
+            take = null;
         }
         Recorder.frame(mc);
     }
@@ -469,14 +618,16 @@ at = smooth.lerp(at, near);
         private static ArrayBlockingQueue<ByteBuffer> free;
         private static final int[] pbo = new int[3];
         private static final long[] due = new long[3];
-        private static int at, late;
-        private static long start, written;
+        private static int at, late, small;
+        private static long written;
+        private static double start;
+        private static int bare, longest;
         private static volatile boolean on;
         private static String name;
         private static final StringBuilder sounds = new StringBuilder();
 
         static void sound(String line) {
-            if (on) sounds.append(String.format(Locale.ROOT, "%.3f\t%s\n", (System.nanoTime() - start) / 1e9, line));
+            if (on) sounds.append(String.format(Locale.ROOT, "%.3f\t%s\n", clock() - start, line));
         }
 
         static void start(String clip) {
@@ -493,7 +644,8 @@ at = smooth.lerp(at, near);
             var pool = free;
             var thread = new Thread(() -> write(clip, queue, pool), "film-" + clip);
             thread.start();
-            start = System.nanoTime();
+            start = clock();
+            bare = longest = 0;
             on = true;
             log("rec " + clip);
         }
@@ -507,15 +659,15 @@ at = smooth.lerp(at, near);
             } catch (IOException | InterruptedException e) {
                 log("stop: " + e);
             }
-            log("cut " + name + ", " + written + " frames, " + late + " dropped, fps " + Minecraft.getInstance().getFps());
+            log("cut " + name + ", " + written + " frames, " + late + " dropped, longest hold " + longest + ", world unfinished in " + bare + ", fps " + Minecraft.getInstance().getFps());
         }
 
         private static void write(String clip, ArrayBlockingQueue<Frame> queue, ArrayBlockingQueue<ByteBuffer> pool) {
             try {
                 Files.createDirectories(Path.of(DIR, "clips"));
                 var process = new ProcessBuilder(System.getProperty("fairycraft.film.ffmpeg"), "-hide_banner", "-loglevel", "error", "-y",
-                        "-f", "rawvideo", "-pix_fmt", "bgra", "-s", W + "x" + H, "-r", "" + FPS, "-i", "-", "-vf", "vflip",
-                        "-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "16", "-b:v", "0", "-pix_fmt", "yuv420p", Path.of(DIR, "clips", clip + ".mp4").toString())
+                        "-f", "rawvideo", "-pix_fmt", "bgra", "-s", W + "x" + H, "-r", "" + FPS * SLOW, "-i", "-", "-vf", "vflip",
+                        "-c:v", "h264_nvenc", "-preset", "p4", "-profile:v", "high", "-rc", "vbr", "-cq", "14", "-b:v", "0", "-pix_fmt", "yuv420p", Path.of(DIR, "clips", clip + ".mp4").toString())
                         .redirectErrorStream(true).redirectOutput(Path.of(DIR, "clips", clip + ".log").toFile()).start();
                 try (WritableByteChannel to = Channels.newChannel(process.getOutputStream())) {
                     for (Frame f = queue.take(); f != END; f = queue.take()) {
@@ -535,7 +687,7 @@ at = smooth.lerp(at, near);
         static void frame(Minecraft mc) {
             if (!on) return;
             RenderSystem.assertOnRenderThread();
-            long now = (System.nanoTime() - start) * FPS / 1_000_000_000L;
+            long now = (long) ((clock() - start) * FPS * SLOW);
             int prev = (at + pbo.length - 1) % pbo.length;
             if (due[prev] == now) return;
             if (pbo[0] == 0) for (int i = 0; i < pbo.length; i++) {
@@ -556,11 +708,34 @@ at = smooth.lerp(at, near);
                     }
                     int times = (int) Math.max(1, due[at] + 1 - written);
                     written += times;
+                    longest = Math.max(longest, times);
+                    if (!drawn(mc)) bare++;
                     if (!out.offer(new Frame(to, times))) { late++; free.add(to); written -= times; }
                 }
             }
             int old = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, mc.getMainRenderTarget().frameBufferId);
+            int source = mc.getMainRenderTarget().frameBufferId;
+            if (SHARP > 1) {
+                if (small == 0) {
+                    small = GL30.glGenFramebuffers();
+                    int picture = GL30.glGenRenderbuffers();
+                    GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, picture);
+                    GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, GL11.GL_RGBA8, W, H);
+                    GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, 0);
+                    GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, small);
+                    GL30.glFramebufferRenderbuffer(GL30.GL_READ_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL30.GL_RENDERBUFFER, picture);
+                }
+                int drawing = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+                boolean scissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, source);
+                GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, small);
+                GL30.glBlitFramebuffer(0, 0, W * SHARP, H * SHARP, 0, 0, W, H, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_LINEAR);
+                GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawing);
+                if (scissor) GL11.glEnable(GL11.GL_SCISSOR_TEST);
+                source = small;
+            }
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, source);
             GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 4);
             GL11.glPixelStorei(GL11.GL_PACK_ROW_LENGTH, 0);
             GL11.glReadPixels(0, 0, W, H, GL12.GL_BGRA, GL11.GL_UNSIGNED_BYTE, 0L);

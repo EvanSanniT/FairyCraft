@@ -1,0 +1,74 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -54 180 0
+face 180 0
+wait 3
+cmd time set 13600
+cmd execute in minecraft:overworld run summon arcaneguilds:rune_knight -1 64 -74 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:rune_knight 2 64 -74 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem -4 64 -67 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem -1.5 64 -67 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 1 64 -67 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 3.5 64 -67 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 6 64 -67 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:wyvern -3 69 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:wyvern 4 70 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+wait 6
+fly 70 5 67.5 -58 .5 66 -72 80 -3 66.5 -60 .5 66 -72 80
+wait 3
+rec 7-siege
+wait 52
+stop
+cam me 60 160 5.5 .8 82 2 195 4 .4 82 1.8
+face 180 0
+school fire_dragon_slayer
+wait 4
+rec 7-power
+wait 4
+power dragon_force
+wait 44
+stop
+cmd execute in minecraft:overworld run tp @p 0.5 64 -60 180 0
+face 180 0
+cam me 90 -28 7 1.8 86 2 10 6 1.4 86 2
+wait 4
+rec 7-fight
+wait 3
+cast fire_dragons_roar
+wait 26
+cast crimson_lotus_exploding_flame_blade
+wait 26
+cast pool_b_crimson_lotus_caldera_burst
+wait 26
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -70 0 0
+face 0 0
+wait 3
+clear
+cmd execute in minecraft:overworld run summon arcaneguilds:rune_knight -1.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:rune_knight 2.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:scene_mage 4.5 64 -73 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:scene_mage -3.5 64 -73 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+cmd time set 23200
+wait 24
+cam me 70 200 7 1.6 80 1.4 165 5.5 1.2 80 1.4
+wait 3
+rec 7-win
+wait 52
+stop

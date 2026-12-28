@@ -1,0 +1,106 @@
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossai off
+bossfront 9
+aim boss
+cam duel 200 -32 7.5 1.8 84 1.4 -6 6 1.5 84 1.4
+wait 6
+rec 1-win
+cast crimson_lotus_exploding_flame_blade
+wait 26
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 8
+aim boss
+cast pool_b_crimson_lotus_caldera_burst
+wait 26
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 8
+aim boss
+cast fire_dragons_roar
+wait 26
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 8
+aim boss
+cast hidden_fire_form_crimson_lotus_phoenix_blade
+wait 26
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 8
+aim boss
+stop
+bosshp 0.01
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 5
+aim boss
+cam me 90 -35 6 1 82 1.2 10 5 .8 82 1.2
+wait 6
+rec 1-end
+wait 6
+cast crimson_lotus_fire_dragons_fist
+wait 60
+stop
+leave
+wait 20
+clear
+cmd time set 12600
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 2
+school fire_dragon_slayer
+wait 4
+cmd execute at @p rotated ~ 0 positioned ^-2 ^ ^5 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^0 ^ ^3 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^2 ^ ^5 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+wait 6
+cam me 42 120 5 1.2 80 1.2 100 4 1 80 1.2
+wait 2
+rec 1-train1
+wait 8
+cast fire_dragons_iron_fist
+wait 26
+stop
+cmd kill @e[tag=film]
+clear
+wait 4
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 2
+school fire_dragon_slayer
+wait 4
+cmd execute at @p rotated ~ 0 positioned ^-4 ^ ^8 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^-2 ^ ^6 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^0 ^ ^8 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^2 ^ ^6 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+wait 6
+cam me 44 -60 5.5 1.2 80 1.2 -30 5 1 80 1.2
+wait 2
+rec 1-train2
+wait 8
+cast fire_dragons_roar
+wait 28
+stop
+cmd kill @e[tag=film]
+clear
+wait 4
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 2
+school fire_dragon_slayer
+wait 4
+cmd execute at @p rotated ~ 0 positioned ^-4 ^ ^5 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^-2 ^ ^3 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^0 ^ ^5 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^2 ^ ^3 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+cmd execute at @p rotated ~ 0 positioned ^4 ^ ^5 run summon arcaneguilds:goblin ~ ~ ~ {Silent:1b,Tags:["film"],PersistenceRequired:1b}
+wait 6
+cam me 44 150 5.5 1.2 80 1.2 200 5 1 80 1.2
+wait 2
+rec 1-train3
+wait 8
+cast fire_dragons_wing_attack
+wait 28
+stop
+cmd kill @e[tag=film]
+clear
+wait 4

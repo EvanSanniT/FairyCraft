@@ -1,13 +1,13 @@
-@ 104 142 39
-11-meet 0.1 2.4 1 in tense | It *froze* / a whole island | place:Boss fight:THE ICE DEMON
-11-lose 1.7 1.4 1 shake battle | Every mage / *failed* | boss:The Ice Demon:100:100
-11-lose 3.0 1.2 0.9 shake,red battle | | boss:The Ice Demon:100:99
-11-kneel 0.1 2.1 0.9 grey sad | Fire can't / *melt* it |
-11-power 0.1 0.6 0.6 - build | *Normal* fire |
-11-power 0.5 1.8 0.9 flash,shake build | can't | place:Fire God:GOD'S WRATH
-11-fight 0.2 1.4 1 shake battle | *Black* / fire | boss:The Ice Demon:99:75
-11-fight 1.6 1.9 1 shake battle | | boss:The Ice Demon:75:35
-11-end 1.45 0.8 0.7 - build | burns / *everything* | boss:The Ice Demon:35:6
-11-end 2.05 2.3 0.85 flash,shake hit | | stamp:DEFEATED:0.6:ffd24a
-11-after 0.1 2.2 1 - win | The island / is *warm* again |
-11-meet 0.6 3.4 0.5 blur end | | end:Which magic will *you* master?:JOIN THE SERVER
+@ 104 142 39 frost
+11-meet 0.1 2.4 1 in tense | It *froze* / a whole island | place:Boss fight:THE ICE DEMON | It froze a whole island.
+11-lose 1.7 1.4 1 shake battle | Every mage / *failed* | boss:The Ice Demon:100:100 | Every mage who came, failed.
+11-lose 3.0 1.2 0.9 shake,red battle |  | boss:The Ice Demon:100:99 |
+11-kneel 0.1 2.1 0.9 grey sad | Fire can't / *melt* it |  | Fire can't melt it.
+11-power 0.1 0.6 0.6 - build | *Normal* fire |  | Normal fire, can't.
+11-power 0.5 1.8 0.9 flash,shake build | can't | place:Fire God:GOD'S WRATH |
+11-fight 0.2 1.4 1 shake battle | *Black* / fire | boss:The Ice Demon:99:75 | But black fire,
+11-fight 1.6 1.9 1 shake battle |  | boss:The Ice Demon:75:35 |
+11-end 1.45 0.8 0.7 - build | burns / *everything* | boss:The Ice Demon:35:6 | burns everything!
+11-end 2.05 2.3 0.85 flash,shake hit |  | stamp:DEFEATED:0.6:ffd24a |
+11-after 0.1 2.2 1 - win | The island / is *warm* again |  | The island is warm again.
+11-meet 0.6 3.4 0.5 blur end |  | end:Which magic will *you* master?:JOIN THE SERVER | Which magic will you master? Join the server!

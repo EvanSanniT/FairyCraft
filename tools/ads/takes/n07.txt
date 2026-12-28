@@ -1,0 +1,108 @@
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -32 180 0
+face 180 0
+wait 3
+cmd effect give @p speed 20 2 true
+cam me 60 165 5 1 80 .9 200 4.6 .8 80 .9
+sprint on
+walk 50
+wait 5
+rec 3-run
+wait 40
+stop
+sprint off
+cmd effect clear @p speed
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -60 180 0
+face 180 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan 0.5 64 -67 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+aim boss
+wait 5
+cam duel 60 26 6 1.6 84 1.3 -8 4.8 1.2 84 1.3
+rec 3-vulcan
+wait 34
+stop
+school fire
+wait 3
+cam me 50 30 6.4 1.8 84 1.6 10 6 1.6 84 1.6
+rec 3-blast
+wait 4
+cast pool_b_crimson_firestorm
+wait 40
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -70 0 0
+face 0 0
+wait 3
+cam me 60 200 6 1.3 80 1.5 165 4.6 .8 80 1.2
+wait 3
+rec 3-star
+wait 3
+entrance style_entrance_star
+wait 46
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -70 0 0
+face 0 0
+wait 3
+cam me 60 200 6 1.3 80 1.5 165 4.6 .8 80 1.2
+wait 3
+rec 3-lightning
+wait 3
+entrance style_entrance_lightning
+wait 46
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -70 0 0
+face 0 0
+wait 3
+cam me 60 200 6 1.3 80 1.5 165 4.6 .8 80 1.2
+wait 3
+rec 3-hatchling
+wait 3
+entrance style_entrance_hatchling
+wait 46
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -74 180 0
+face 180 0
+wait 3
+where
+cam me 60 20 7 1.6 80 1.6 0 5 1.2 80 1.6
+wait 3
+rec 3-door
+wait 40
+stop
+face 0 60
+sneak on
+cam me 60 160 5 .8 78 1 185 4.4 .6 78 1
+wait 6
+rec 3-sad
+wait 40
+stop
+sneak off

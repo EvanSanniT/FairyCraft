@@ -1,0 +1,41 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+cmd time set 18000
+school sound_magic
+boss eisenwald/the_lullaby_awakens 1
+wait 262
+bossinfo
+bossai off
+where
+face 180 0
+bossfront 12
+aim boss
+wait 6
+cam duel 70 28 8 1.6 88 4 -14 6 1.2 88 4.6
+wait 3
+rec 8-meet
+wait 56
+stop
+cmd execute in arcaneguilds:story run tp @p 47.5 72 61.5 180 0
+face 180 0
+bossfront 11
+aim boss
+school fire_dragon_slayer
+god off
+cmd gamemode survival @p
+bossai on
+cam duel 90 -30 8 1.8 88 3 14 7 1.4 88 3.6
+wait 3
+rec 8-lose
+wait 76
+stop
+bossai off
+god on

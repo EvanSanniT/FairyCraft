@@ -1,0 +1,82 @@
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -46 180 0
+face 180 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:goblin -4.5 64 -53 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:lizardman -2.5 64 -53 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dire_wolf 0.5 64 -53 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:lizardman 2.5 64 -53 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:goblin 4.5 64 -53 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:lizardman -4.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem -2.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:weretiger 0.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 2.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dire_wolf 4.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:wyvern -3 68 -57 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:wyvern 4 69 -57 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+cam me 60 24 5.5 1.7 86 2 -8 4.6 1.4 86 2
+wait 2
+rec 12-foes
+wait 46
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -46 180 0
+face 180 0
+wait 3
+school heavenly_body
+cast astral_body_full
+wait 24
+cmd execute in minecraft:overworld run summon arcaneguilds:goblin -4.5 64 -55 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:lizardman -2.5 64 -55 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 0.5 64 -55 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:lizardman 2.5 64 -55 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:goblin 4.5 64 -55 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 -26 7.5 2 88 2 8 7 1.7 88 2.8
+wait 1
+rec 12-b
+wait 4
+cast pleiades
+wait 24
+cast heavenly_body_sema
+wait 26
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -46 180 0
+face 180 0
+wait 3
+cmd time set 22700
+wait 6
+fly 90 0.5 88 -40 40 80 -44 80 0.5 80 -52 40 82 -52 80
+wait 3
+sun 22700 24110 84
+rec 12-sun
+wait 84
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -46 180 0
+face 180 0
+wait 3
+clear
+cmd time set 800
+wait 24
+cam me 60 160 6 1 80 1.4 195 4.4 .8 80 1.2
+wait 2
+rec 12-end
+wait 46
+stop

@@ -1,14 +1,14 @@
-@ 71 138 37
-8-meet 0.1 2.4 1 in tense | In this forest / something *sings* | 
-8-meet 1.5 1.2 0.8 - tense | | place:Boss fight:LULLABY DEMON
-8-lose 0.1 2.0 1 shake battle | Hear the song / *never wake up* | boss:Lullaby Demon:100:100
-8-lose 2.2 1.6 0.9 shake,red battle | | boss:Lullaby Demon:100:99
-8-kneel 0.1 2.0 0.8 grey sad | So *tired* / so... |
-8-kneel 1.0 0.9 0.6 dark sad | *sleep* |
-8-power 0.15 2.0 1 flash,shake build | *No* | place:White Dragon:DRAGON FORCE
-8-fight 0.2 1.7 1 shake battle | Sing *louder* | boss:Lullaby Demon:99:70
-8-fight 1.8 1.9 1 shake battle | | boss:Lullaby Demon:70:25
-8-end 0.1 0.8 0.7 - build | *Good night* | boss:Lullaby Demon:25:4
-8-end 0.65 2.3 0.8 flash,shake hit | | stamp:DEFEATED:0.6:ffd24a
-8-end 2.5 1.7 1 - win | The forest / is *quiet* |
-8-meet 0.5 3.4 0.5 blur end | | end:What waits for *you*?:JOIN THE SERVER
+@ 71 138 37 lullaby
+8-meet 0.1 2.4 1 in tense | In this forest / something *sings* |  | In this forest, something sings.
+8-meet 1.5 1.2 0.8 - tense |  | place:Boss fight:LULLABY DEMON |
+8-lose 0.1 2.0 1 shake battle | Hear the song / *never wake up* | boss:Lullaby Demon:100:100 | Hear the song, and you never wake up.
+8-lose 2.2 1.6 0.9 shake,red battle |  | boss:Lullaby Demon:100:99 |
+8-kneel 0.1 2.0 0.8 grey sad | So *tired* / so... |  | He was so tired.
+8-kneel 1.0 0.9 0.6 dark sad | *sleep* |  | Sleep.
+8-power 0.15 2.0 1 flash,shake build | *No* | place:White Dragon:DRAGON FORCE | No. Not today!
+8-fight 0.2 1.7 1 shake battle | Sing *louder* | boss:Lullaby Demon:99:70 | Sing louder!
+8-fight 1.8 1.9 1 shake battle |  | boss:Lullaby Demon:70:25 |
+8-end 0.1 0.8 0.7 - build | *Good night* | boss:Lullaby Demon:25:4 | Good night.
+8-end 0.65 2.3 0.8 flash,shake hit |  | stamp:DEFEATED:0.6:ffd24a |
+8-end 2.5 1.7 1 - win | The forest / is *quiet* |  | The forest is quiet.
+8-meet 0.5 3.4 0.5 blur end |  | end:What waits for *you*?:JOIN THE SERVER | What waits for you? Join the server!

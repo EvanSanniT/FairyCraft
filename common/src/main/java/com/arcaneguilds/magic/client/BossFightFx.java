@@ -108,6 +108,7 @@ final class BossFightFx {
     // ------------------------------------------------------------------ names and bars
 
     static void labels(PoseStack pose, Vec3 camera, float partial) {
+        if (!AdFilm.labels) return;
         var mc = Minecraft.getInstance();
         if (fight == null || mc.level == null || !(mc.level.getEntity(fight.getInt("foe")) instanceof LivingEntity foe)) return;
         var parts = fight.getList("parts", Tag.TAG_COMPOUND);

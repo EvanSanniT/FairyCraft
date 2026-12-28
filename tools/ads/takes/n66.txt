@@ -1,0 +1,77 @@
+shader on
+wait 160
+cmd pet away
+wait 20
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+cmd pet away
+names off
+god on
+cmd gamemode creative @p
+leave
+wait 10
+clear
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+wait 30
+school fire_god_slayer
+boss galuna_island/the_ice_demon 1
+wait 262
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run data remove entity @s CustomName
+cmd execute in arcaneguilds:story run tp @p 27.5 69 41 0 0
+face 0 60
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run data merge entity @s {NoAI:1b}
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run tp @s 27.5 69 28 0 0
+sneak on
+wait 40
+exceed off
+cmd pet away
+wait 6
+cam me 60 160 4.6 .5 74 1 190 3.8 .4 74 1
+wait 5
+rec 11-kneel
+wait 40
+stop
+sneak off
+face 0 0
+wait 8
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run tp @s 27.5 69 28 0 0
+exceed off
+cmd pet away
+wait 6
+cam me 60 165 5 .8 82 1.4 195 4 .5 82 1.4
+wait 3
+rec 11-power
+wait 4
+power god_slayer_state
+wait 42
+stop
+cmd execute in arcaneguilds:story run tp @p 27.5 69 39 180 0
+face 180 0
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run tp @s 27.5 69 29 0 0
+wait 12
+exceed off
+cmd pet away
+wait 6
+fly 110 25 71 46 27.5 72 30 84 30 70.8 45.4 27.5 71.6 32 78
+wait 3
+rec 11-end
+wait 3
+cast fire_gods_bellow
+wait 26
+cast pool_b_fire_gods_sunless_furnace
+wait 14
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..80,sort=nearest,limit=1] run kill @s
+wait 48
+stop
+exceed off
+cmd pet away
+wait 6
+fly 60 26 70.2 33.5 27.5 70.4 39 80 29.6 70 34.6 27.5 70.2 39 74
+wait 3
+rec 11-after
+wait 46
+stop
+shader off

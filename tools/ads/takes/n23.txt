@@ -1,0 +1,57 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+clear
+school white_dragon_slayer
+cmd execute in arcaneguilds:story run tp @p 47.5 72 61.5 180 0
+face 180 0
+bossfront 17
+face 180 60
+sneak on
+wait 40
+cam me 60 160 4.6 .5 74 .5 190 3.8 .4 74 .5
+wait 5
+rec 8-kneel
+wait 40
+stop
+sneak off
+cmd execute in arcaneguilds:story run tp @p 47.5 72 61.5 180 0
+face 180 0
+bossfront 17
+cam me 60 165 5 .8 82 1.4 195 4 .5 82 1.4
+wait 3
+rec 8-power
+wait 4
+power dragon_force
+wait 42
+stop
+cmd execute in arcaneguilds:story run tp @p 47.5 72 61.5 180 0
+face 180 0
+bossfront 10
+aim boss
+cam duel 120 -30 8 1.6 88 3.4 16 7 1.3 88 4
+wait 4
+rec 8-fight
+cast white_dragons_roar
+wait 28
+cast white_dragons_light_rain
+wait 28
+cast white_dragons_claw
+wait 28
+stop
+cmd execute in arcaneguilds:story run tp @p 47.5 72 61.5 180 0
+face 180 0
+bossfront 9
+aim boss
+cam duel 110 28 8.5 1.6 88 3.4 -10 7.5 1.3 88 2.6
+wait 4
+rec 8-end
+wait 3
+cast white_dragons_roar
+wait 12
+cmd execute at @p run kill @e[type=arcaneguilds:story_beast,distance=..60]
+wait 60
+stop

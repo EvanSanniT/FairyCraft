@@ -1,0 +1,70 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+cmd gamemode creative @p
+leave
+clear
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -52 180 0
+face 180 0
+wait 3
+cmd time set 12300
+wait 12
+school sword_magic
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -66 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -2.5 64 -66 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -66 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 2.5 64 -66 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 4.5 64 -66 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -2.5 64 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 2.5 64 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 4.5 64 -69 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -2.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 2.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 4.5 64 -72 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+wait 2
+cam me 70 26 6 2 84 2 -10 5 1.5 84 2
+wait 2
+rec 9-army
+wait 56
+stop
+cam me 60 165 5 1 80 1 195 3.8 .6 80 1
+wait 2
+rec 9-face
+wait 42
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -52 180 0
+face 180 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -2.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 0.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 2.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 4.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 28 6.5 1.8 86 1.8 -8 6 1.5 86 1.8
+wait 1
+rec 9-a
+wait 4
+cast requip_sword_storm
+wait 24
+cast trinity_sword
+wait 26
+stop

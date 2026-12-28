@@ -1,0 +1,31 @@
+leave
+clear
+cmd gamemode creative @p
+cmd kill @e[tag=film]
+cmd time set 6000
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+school fire
+wait 15
+face 0 0
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -46.6 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 3.4 64 -47.6 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[135f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -2.4 64 -47.6 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[225f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 3 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[45f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -2 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[315f,0f],NoAI:1b}
+wait 10
+cam me 66 60 8 3.5 78 .6 20 6 2.2 78 .6
+wait 3
+rec 2-circle
+wait 50
+stop
+god off
+cmd gamemode survival @p
+cmd execute as @e[tag=film] run data merge entity @s {NoAI:0b}
+cam me 70 200 6 1.6 80 .8 170 5 1.2 80 .8
+rec 2-shove
+wait 56
+stop
+god on
+cmd kill @e[tag=film]
+cmd gamemode creative @p
+clear

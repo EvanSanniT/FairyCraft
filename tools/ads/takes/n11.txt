@@ -1,0 +1,133 @@
+numbers off
+cmd time set 6000
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+school wind
+cam me 60 205 6.5 1.4 82 1.6 170 6 1.2 82 1.6
+wait 4
+rec 5-try1
+wait 6
+cast pool_b_rising_jetstream
+wait 42
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+school lightning
+cam me 60 205 6.5 1.4 82 1.6 170 6 1.2 82 1.6
+wait 4
+rec 5-try2
+wait 6
+cast pool_b_branching_current
+wait 42
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+school fire
+cam me 60 205 6.5 1.4 82 1.6 170 6 1.2 82 1.6
+wait 4
+rec 5-try3
+wait 6
+cast pool_b_crimson_firestorm
+wait 42
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+face 0 60
+sneak on
+cam me 60 150 4.6 .5 74 .4 185 3.6 .3 74 .3
+wait 5
+rec 5-sad
+wait 42
+stop
+sneak off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan -4.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan -2.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan 0.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan 2.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 60 24 6 2 84 1.6 -10 5 1.6 84 1.6
+wait 1
+rec 5-attack
+wait 44
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 0
+wait 3
+school ice_make
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan -4.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem -2.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan 0.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:vulcan 2.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 -30 6.5 1.8 84 1.6 10 6 1.6 84 1.6
+wait 1
+rec 5-ice
+wait 4
+cast pool_p8_ice_make_snow_tiger
+wait 24
+cast pool_b_ice_make_death_scythe
+wait 26
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 0
+wait 3
+face 180 0
+cam me 60 160 6.5 1.4 84 1.6 195 6 1.4 84 1.6
+rec 5-knights
+wait 4
+cast pool_b_ice_make_heavy_knights
+wait 46
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+wait 6
+cam me 60 200 6 1.2 78 1 165 4 .8 78 1
+rec 5-end
+wait 46
+stop

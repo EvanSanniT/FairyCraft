@@ -1,0 +1,46 @@
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+leave
+clear
+sneak off
+cmd time set 18000
+school lightning_dragon_slayer
+boss grand_magic_games/night_of_seven_dragons 1
+wait 258
+bossinfo
+bossai off
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+face 0 0
+bossfront 14
+aim boss
+wait 5
+cam duel 70 30 9 3 86 3 -16 5 1.0 86 4
+rec 4-meet
+wait 56
+stop
+cam boss 60 160 11 -2 84 1 200 9 -2.6 84 1.4
+wait 2
+rec 4-face
+wait 44
+stop
+bossfront 9
+god off
+cmd gamemode survival @p
+bossai on
+cam duel 100 -32 9 2.4 86 2 20 8 1.8 86 2
+rec 4-lose
+wait 90
+stop
+bossai off
+god on
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+face 180 60
+bossfront 14
+sneak on
+cam me 60 160 4.4 .4 72 .3 190 3.6 .3 72 .3
+wait 4
+rec 4-kneel
+wait 46
+stop
+sneak off

@@ -1,0 +1,84 @@
+gui 2
+hud off
+god on
+names off
+exceed off
+numbers off
+dist 20
+shader off
+cmd gamemode creative @a
+cmd gamerule doMobLoot false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 6000
+clear
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+wait 60
+clear
+cmd clear @p
+cmd kill @e[type=item]
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p regeneration infinite 4 true
+cmd effect give @p saturation infinite 4 true
+cmd time set 6000
+cmd execute in minecraft:overworld run tp @p 0.5 64 -62 0 0
+wait 10
+face 0 0
+fly 70 1.8 65.2 -50 .5 65.6 -62 60 1.6 65 -52.5 .5 65.6 -57 60
+wait 4
+rec 1-walk
+walk 60
+wait 56
+stop
+school fire
+boss hakobe/the_ape_king 1
+wait 262
+cmd execute in arcaneguilds:story run fill 6 69 24 50 82 66 air replace minecraft:packed_ice
+cmd execute in arcaneguilds:story run fill 6 69 24 50 82 66 air replace minecraft:blue_ice
+bossai off
+cmd gamemode survival @p
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 10
+aim boss
+cam duel 60 22 7 1.8 80 1.2 -14 4.2 1 80 1.6
+wait 14
+rec 1-meet
+wait 42
+stop
+god off
+cam duel 170 -30 8.5 2 82 1 24 7.5 1.6 82 1
+bossai on
+rec 1-lose
+wait 12
+cast fire_blast
+wait 86
+stop
+bossai off
+god on
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 9
+face 0 60
+sneak on
+wait 3
+cam me 60 160 4.4 .4 70 .2 190 3.4 .2 70 .2
+wait 3
+rec 1-kneel
+wait 46
+stop
+sneak off
+school fire_dragon_slayer
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 10
+face 0 0
+wait 2
+cam me 80 205 5 0.8 80 1 165 3.4 0.5 80 1
+wait 5
+rec 1-power
+wait 6
+power dragon_force
+wait 46
+stop

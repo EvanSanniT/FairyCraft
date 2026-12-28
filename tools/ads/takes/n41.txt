@@ -1,0 +1,20 @@
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -45.5 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 3 64 -46 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[155f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -2 64 -46 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[205f,0f],NoAI:1b}
+face 0 60
+sneak on
+wait 3
+cam me 60 235 4.4 .5 72 .4 215 3.4 .3 72 .3
+wait 2
+rec 2-kneel
+wait 40
+stop

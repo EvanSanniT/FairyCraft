@@ -1,0 +1,24 @@
+bossai off
+cmd execute in arcaneguilds:story run tp @p 27.5 69 39 180 0
+face 180 0
+wait 2
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..80,sort=nearest,limit=1] run tp @s 27.5 69 29 0 0
+wait 12
+power god_slayer_state
+wait 20
+fly 110 25 71 46 27.5 72 30 84 30 70.8 45.4 27.5 71.6 32 78
+wait 3
+rec 11-end
+wait 3
+cast fire_gods_bellow
+wait 26
+cast pool_b_fire_gods_sunless_furnace
+wait 14
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..80,sort=nearest,limit=1] run kill @s
+wait 48
+stop
+fly 60 26 70.2 33.5 27.5 70.4 39 80 29.6 70 34.6 27.5 70.2 39 74
+wait 3
+rec 11-after
+wait 46
+stop

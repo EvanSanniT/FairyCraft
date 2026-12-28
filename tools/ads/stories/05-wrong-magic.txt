@@ -1,13 +1,13 @@
-@ 34 148 43
-5-sad 0.1 1.9 1 in calm | He tried / *every magic* |
-5-try1 0.25 1.7 1 flash build | *Wind* / nope | place:Try 1:WIND
-5-try2 0.25 1.6 1 flash build | *Lightning* / ouch | place:Try 2:LIGHTNING
-5-try3 0.25 1.7 1 flash,shake build | *Fire* / too much | place:Try 3:FIRE
-5-sad 0.3 1.8 0.9 grey sad | Maybe magic / isn't for *him* |
-5-attack 0.1 2.0 1 - tense | Then *they* / showed up | place:Wild monsters:VULCANS
-5-ice 0.05 0.8 0.5 - build | One magic / *left* |
-5-ice 0.45 1.0 0.8 flash,shake hit | *Ice* | place:Found it:FROSTFORGE
-5-ice 1.3 1.35 0.9 shake battle | | 
-5-knights 0.05 1.6 0.6 flash,shake win | Not a wall / an *army* |
-5-end 0.1 2.3 1 - win | He was never *weak* / just the *wrong magic* |
-5-end 0.6 3.4 0.4 blur end | | end:Which magic is *yours*?:JOIN THE SERVER
+@ 34 148 43 toybox
+5-sad 0.1 1.9 1 in calm | He tried / *every magic* |  | He tried every kind of magic.
+5-try1 0.25 1.7 1 flash build | *Wind* / nope | place:Try 1:WIND | Wind? Nope.
+5-try2 0.25 1.6 1 flash build | *Lightning* / ouch | place:Try 2:LIGHTNING | Lightning? Ouch!
+5-try3 0.25 1.7 1 flash,shake build | *Fire* / too much | place:Try 3:FIRE | Fire? Too much!
+5-sad 0.3 1.8 0.9 grey sad | Maybe magic / isn't for *him* |  | Maybe magic isn't for him.
+5-attack 0.1 2.0 1 - tense | Then *they* / showed up | place:Wild monsters:VULCANS | Then the monsters showed up.
+5-ice 0.05 0.8 0.5 - build | One magic / *left* |  | One magic left.
+5-ice 0.45 1.0 0.8 flash,shake hit | *Ice* | place:Found it:FROSTFORGE | Ice!
+5-ice 1.3 1.35 0.9 shake battle |  |  |
+5-knights 0.05 1.6 0.6 flash,shake win | Not a wall / an *army* |  | Not a wall. An army!
+5-end 0.1 2.3 1 - win | He was never *weak* / just the *wrong magic* |  | He was never weak. Just the wrong magic.
+5-end 0.6 3.4 0.4 blur end |  | end:Which magic is *yours*?:JOIN THE SERVER | Which magic is yours? Join the server!

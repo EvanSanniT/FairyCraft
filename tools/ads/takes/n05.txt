@@ -1,0 +1,121 @@
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -45.5 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[180f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 3 64 -46 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[155f,0f],NoAI:1b}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -2 64 -46 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[205f,0f],NoAI:1b}
+face 0 60
+sneak on
+wait 3
+cam me 60 235 4.4 .5 72 .4 215 3.4 .3 72 .3
+wait 2
+rec 2-kneel
+wait 40
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+school demon
+cam me 52 205 5 .6 80 1 165 3.5 .3 80 .9
+wait 5
+rec 2-demon
+wait 5
+cast sitri_full
+wait 40
+stop
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -43 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -2.5 64 -43 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -43 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 2.5 64 -43 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 4.5 64 -43 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 28 6 1.8 84 1.4 0 5 1.4 84 1.4
+wait 1
+rec 2-roar
+wait 4
+cast sitri_full_demon_lord_s_roar
+wait 24
+cast sitri_full_crimson_wings
+wait 26
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 0
+wait 3
+school beast
+cam me 32 0 5 1 80 1 0 5 1 80 1
+wait 5
+# unused x
+wait 5
+cast wyvern_full
+wait 20
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -2.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 2.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 4.5 64 -52 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 32 6 1.6 84 1.4 -8 5.4 1.4 84 1.4
+wait 1
+rec 2-storm
+wait 4
+cast wyvern_full_poison_breath
+wait 24
+cast wyvern_full_wing_storm
+wait 26
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -45 180 0
+face 180 0
+wait 3
+school demon
+cam me 32 0 5 1 80 1 0 5 1 80 1
+wait 5
+# unused x
+wait 5
+cast alegria_full
+wait 20
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -4.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -2.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 0.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 2.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 4.5 64 -51 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 -32 6.5 1.6 84 1.6 8 6 1.4 84 1.6
+wait 1
+rec 2-laugh
+wait 4
+cast alegria_full_carnival
+wait 24
+cast alegria_full_final_laugh
+wait 26
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+wait 10
+cam me 60 200 6 1.2 78 1 165 4 .8 78 1
+wait 2
+rec 2-end
+wait 46
+stop

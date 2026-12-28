@@ -1,0 +1,104 @@
+gui 2
+hud off
+numbers off
+dist 20
+shader off
+cmd gamerule doMobLoot false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 6000
+wait 60
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+god on
+cmd gamemode creative @p
+leave
+wait 10
+clear
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+wait 30
+school fire
+boss hakobe/the_ape_king 1
+wait 262
+cmd execute in arcaneguilds:story run fill 6 69 24 50 82 66 air replace minecraft:packed_ice
+cmd execute in arcaneguilds:story run fill 6 69 24 50 82 66 air replace minecraft:blue_ice
+cmd gamemode survival @p
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 7
+aim boss
+bossai on
+wait 75
+bossai off
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 9
+aim boss
+wait 20
+exceed off
+cmd pet away
+wait 6
+cam duel 170 -30 8.5 2 82 1 24 7.5 1.6 82 1
+wait 4
+rec 1-lose
+wait 12
+cast fire_blast
+wait 30
+bossai on
+wait 56
+stop
+bossai off
+god on
+bossai off
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 0 0
+face 0 60
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run data merge entity @s {NoAI:1b}
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run tp @s 28.5 69 27 0 0
+sneak on
+wait 40
+exceed off
+cmd pet away
+wait 6
+cam me 60 160 4.6 .5 74 .6 190 3.8 .4 74 .6
+wait 5
+rec 1-kneel
+wait 46
+stop
+sneak off
+school fire_dragon_slayer
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 0 0
+face 0 0
+wait 8
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run tp @s 28.5 69 27 0 0
+exceed off
+cmd pet away
+wait 6
+cam me 80 165 5 .8 82 1.2 195 4 .5 82 1.2
+wait 5
+rec 1-power
+wait 6
+power dragon_force
+wait 46
+stop
+cmd gamemode creative @p
+bossai off
+bosshp 0.01
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 5
+aim boss
+exceed off
+cmd pet away
+wait 6
+cam me 90 -35 6 1 82 1.2 10 5 .8 82 1.2
+wait 6
+rec 1-end
+wait 6
+cast crimson_lotus_fire_dragons_fist
+wait 60
+stop

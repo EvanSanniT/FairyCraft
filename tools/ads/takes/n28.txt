@@ -1,0 +1,46 @@
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+cmd time set 18000
+cmd data get entity @p SelectedItem.id
+cmd item replace entity @p weapon.mainhand with arcaneguilds:celestial_key_leo
+wait 6
+face 0 50
+cam me 60 205 3.8 .5 72 .9 175 2.9 .4 72 .9
+wait 3
+rec 10-key
+wait 46
+stop
+face 0 0
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -52 180 0
+face 180 0
+wait 3
+school celestial_spirit
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage -4.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit -2.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 0.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:bandit 2.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dark_mage 4.5 64 -58 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 24 7.5 2 88 2 -8 7 1.7 88 2
+wait 1
+rec 10-d
+wait 4
+cast aquarius_tidal_wave
+wait 24
+cast lion_brilliance
+wait 26
+stop
+clear
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]

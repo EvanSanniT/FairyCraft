@@ -1,0 +1,59 @@
+cmd effect clear @p
+cmd effect give @p resistance infinite 3 true
+cmd effect give @p saturation infinite 4 true
+cmd item replace entity @p weapon.mainhand with minecraft:air
+exceed off
+names off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -76 180 0
+face 180 0
+wait 3
+face 180 60
+sneak on
+cam me 60 160 4.6 .5 74 .6 190 3.8 .4 74 .6
+wait 4
+rec 7-sad
+wait 42
+stop
+sneak off
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -30 180 0
+face 180 0
+wait 3
+cam me 70 165 5.5 1 80 1 200 5 .8 80 1
+walk 60
+wait 3
+rec 7-leave
+wait 50
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+wait 26
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -52 180 0
+face 180 0
+wait 3
+cmd execute in minecraft:overworld run summon arcaneguilds:dragon_teacher 0.5 64 -66 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f],NoAI:1b}
+wait 10
+cam me 80 26 7 1.0 88 3.4 -8 5.6 .8 88 4
+wait 4
+rec 7-dragon
+wait 62
+stop
+cam 0.5,69,-62 60 0 9 -2 80 0 20 7 -2.4 80 0
+wait 2
+rec 7-dface
+wait 44
+stop

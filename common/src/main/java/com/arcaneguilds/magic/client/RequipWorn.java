@@ -108,7 +108,7 @@ public final class RequipWorn {
     static void renderSpiritPreview(GuiGraphics g, int x0, int y0, int x1, int y1, String spirit) {
         var model = VoxelModel.get("spirit", spirit);
         if (model == null) return;
-        SpiritFx.pose(model, spirit, System.currentTimeMillis() % 3_600_000L / 50.0, 0, 0, 0);
+        SpiritFx.pose(model, spirit, AdFilm.millis() % 3_600_000L / 50.0, 0, 0, 0);
         preview(g, x0, y0, x1, y1, model, switch (spirit) {
             case "ophiuchus", "hydra", "draco", "pegasus", "cygnus", "phoenix" -> .62f;
             case "pisces", "taurus", "grus" -> .75f;
@@ -123,7 +123,7 @@ public final class RequipWorn {
     /** {@code also} draws something more in the model's own space (a mage's face). */
     static void preview(GuiGraphics g, int x0, int y0, int x1, int y1, VoxelModel model, float size, Runnable also) {
         float scale = Math.max(11f, (y1 - y0) * .42f) * size;
-        float angle = AutoBench.running() ? 205f : (System.currentTimeMillis() % 7200L) * .05f;
+        float angle = AutoBench.running() ? 205f : (AdFilm.millis() % 7200L) * .05f;
         g.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
         g.flush();
         Lighting.setupForEntityInInventory();

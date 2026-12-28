@@ -1,0 +1,24 @@
+clear
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+wait 100
+cmd execute as @e[name="Underworld King"] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[name="Underworld King"]
+wait 25
+school fire_dragon_slayer
+cmd tartaros boss king
+power dragon_force
+wait 24
+aim boss
+cam duel 120 -28 6.5 1.5 86 1.8 16 5.6 1.3 86 2
+wait 3
+rec 6-kill
+wait 3
+cast crimson_lotus_exploding_flame_blade
+wait 28
+cast pool_b_crimson_lotus_caldera_burst
+wait 11
+cmd kill @e[name="Underworld King"]
+wait 50
+stop

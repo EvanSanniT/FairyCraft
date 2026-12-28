@@ -1,0 +1,30 @@
+leave
+wait 40
+clear
+school lightning_dragon_slayer
+boss grand_magic_games/night_of_seven_dragons 1
+wait 255
+cmd execute in arcaneguilds:story run tp @p 55 72 59 0 0
+face 0 0
+power dragon_force
+wait 30
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..60,sort=nearest,limit=1] run data merge entity @s {NoAI:1b,Health:1f}
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..60,sort=nearest,limit=1] run tp @s 55 72 69 180 0
+aim boss
+cam me 110 -34 9 1.4 88 2.8 14 7 1 88 2.8
+wait 6
+rec 4-end
+wait 4
+cast lightning_dragons_roar
+wait 60
+stop
+face 180 0
+wait 2
+cam me 70 165 5 .8 80 1 190 7 2.2 80 1.4
+wait 3
+rec 4-after
+wait 46
+stop
+leave
+clear
+wait 20

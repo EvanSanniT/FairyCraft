@@ -1,0 +1,46 @@
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+face 180 0
+bossfront -30
+cam me 60 160 5 .8 80 1 195 3.6 .4 80 1
+wait 4
+rec 4-power
+wait 5
+power dragon_force
+wait 46
+stop
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+face 0 0
+bossfront 11
+aim boss
+cam duel 220 -34 8.5 2 88 2.4 24 7.5 1.6 88 2.6
+wait 5
+rec 4-fight
+cast pool_b_lightning_dragons_thunderwing
+wait 26
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+bossfront 11
+aim boss
+cast raging_bolt
+wait 26
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+bossfront 11
+aim boss
+cast lightning_dragons_roar
+wait 26
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+bossfront 11
+aim boss
+cast lightning_dragons_breakdown_fist
+wait 26
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+bossfront 11
+aim boss
+cast heavenward_halberd
+wait 26
+cmd execute in arcaneguilds:story run tp @p 55 72 59  0 0
+bossfront 11
+aim boss
+stop
+clear
+leave
+wait 10

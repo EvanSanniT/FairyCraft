@@ -1,0 +1,49 @@
+clear
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+cmd tartaros boss king
+wait 10
+aim boss
+god off
+cmd gamemode survival @p
+cam duel 80 28 7 2 86 1.6 0 6 1.6 86 1.8
+wait 3
+rec 6-crush
+cmd tartaros boss king curse 4
+wait 62
+stop
+god on
+cmd gamemode creative @p
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+face 180 60
+sneak on
+cam me 60 28 5 .8 78 1.2 -6 4 .7 78 1.4
+wait 5
+rec 6-kneel
+wait 40
+stop
+sneak off
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+school fire_dragon_slayer
+cam me 60 165 4.6 .6 80 1 195 3.6 .4 80 1
+wait 3
+rec 6-power
+wait 3
+power dragon_force
+wait 44
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+face 0 0
+wait 3
+wait 16
+cam me 60 200 6 1.2 78 1 165 4 .8 78 1
+rec 6-out
+wait 46
+stop

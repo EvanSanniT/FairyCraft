@@ -1,0 +1,25 @@
+clear
+cmd gamemode creative @p
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 103 8 180 0
+face 180 0
+wait 10
+cam me 70 14 6 1.4 84 2.4 -6 4.8 1.2 84 2.6
+walk 50
+wait 3
+rec 6-gate
+wait 48
+stop
+where
+cmd execute in arcaneguilds:tartaros run tp @p 0.5 159.5 -61.5 180 0
+face 180 0
+wait 8
+cmd tartaros boss king
+wait 12
+aim boss
+cmd execute at @p run say near @e[type=!player,distance=..40]
+cmd execute at @p run data get entity @e[type=!player,distance=..40,sort=nearest,limit=1] Health
+cam duel 60 -24 6 1.4 84 1.8 -6 5 1.2 84 2.2
+wait 4
+rec 6-kingmeet
+wait 46
+stop

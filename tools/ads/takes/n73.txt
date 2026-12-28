@@ -1,0 +1,34 @@
+cmd gamemode creative @p
+god on
+leave
+wait 10
+clear
+cmd clear @p
+cmd execute in minecraft:overworld run tp @p 0.5 64 -50 0 0
+wait 30
+school fire_dragon_slayer
+boss hakobe/the_ape_king 1
+wait 262
+cmd execute in arcaneguilds:story run fill 6 69 24 50 82 66 air replace minecraft:packed_ice
+cmd execute in arcaneguilds:story run fill 6 69 24 50 82 66 air replace minecraft:blue_ice
+cmd clear @p
+cmd kill @e[type=item]
+cmd pet away
+exceed off
+bossai off
+cmd execute in arcaneguilds:story run tp @p 28.5 69 41 180 0
+face 180 0
+bossfront 5
+aim boss
+cmd execute at @p as @e[type=arcaneguilds:story_beast,distance=..90,sort=nearest,limit=1] run data merge entity @s {NoAI:1b,Health:1f}
+power dragon_force
+wait 60
+cmd kill @e[type=item]
+cam me 90 -35 6 1 82 1.2 10 5 .8 82 1.2
+wait 6
+rec 1-end
+wait 6
+cast crimson_lotus_fire_dragons_fist
+wait 60
+stop
+cmd kill @e[type=item]

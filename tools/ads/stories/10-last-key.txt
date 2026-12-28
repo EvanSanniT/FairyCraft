@@ -1,15 +1,15 @@
-@ 97 128 46
-10-key 0.1 2.4 1 in calm | He found / an old *key* |
-10-open 0.1 2.0 0.9 - build | He *turned* it |
-10-arrive 0.2 2.8 1.1 flash calm | And the / *sky* / opened | place:Another world:THE SPIRIT WORLD
-10-world 0.1 2.4 1 - win | A city / of *stars* |
-10-throne 0.1 2.4 1 - calm | They asked / one thing |
-10-throne 1.4 1.2 0.7 - sad | *Don't fight alone* |
-10-foes 0.1 2.0 1 - tense | So when / they came | 
-10-a 0.2 1.3 1 shake battle | he *wasn't* | place:Celestial Spirit:TAURUS
-10-a 1.45 1.2 1 shake battle | | place:Celestial Spirit:CANCER
-10-b 0.2 1.3 1 shake battle | | place:Celestial Spirit:PISCES
-10-d 0.2 1.2 1 shake battle | | place:Celestial Spirit:AQUARIUS
-10-d 1.4 1.7 0.8 flash,shake hit | *Lion* / *light* | place:Celestial Spirit:LEO
-10-end 0.1 2.2 1 - win | Never / *alone* |
-10-world 0.6 3.4 0.5 blur end | | end:Who will answer *your* call?:JOIN THE SERVER
+@ 97 128 46 stars
+10-key 0.1 2.4 1 in calm | He found / an old *key* |  | He found an old key.
+10-open 0.1 2.0 0.9 - build | He *turned* it |  | And he turned it.
+10-arrive 0.2 2.8 1.1 flash calm | And the / *sky* / opened | place:Another world:THE SPIRIT WORLD | And the sky opened.
+10-world 0.1 2.4 1 - win | A city / of *stars* |  | A city, made of stars.
+10-throne 0.1 2.4 1 - calm | They asked / one thing |  | They asked only one thing.
+10-throne 1.4 1.2 0.7 - sad | *Don't fight alone* |  | Don't fight alone.
+10-foes 0.1 2.0 1 - tense | So when / they came |  | So when the enemy came,
+10-a 0.2 1.3 1 shake battle | he *wasn't* | place:Celestial Spirit:TAURUS | he wasn't alone.
+10-a 1.45 1.2 1 shake battle |  | place:Celestial Spirit:CANCER |
+10-b 0.2 1.3 1 shake battle |  | place:Celestial Spirit:PISCES | The stars came with him!
+10-d 0.2 1.2 1 shake battle |  | place:Celestial Spirit:AQUARIUS |
+10-d 1.4 1.7 0.8 flash,shake hit | *Lion* / *light* | place:Celestial Spirit:LEO | Lion light!
+10-end 0.1 2.2 1 - win | Never / *alone* |  | Never alone.
+10-world 0.6 3.4 0.5 blur end |  | end:Who will answer *your* call?:JOIN THE SERVER | Who will answer your call? Join the server!

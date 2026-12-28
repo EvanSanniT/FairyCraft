@@ -1,0 +1,57 @@
+leave
+clear
+cmd item replace entity @p weapon.mainhand with minecraft:air
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -34 0 0
+face 0 0
+wait 3
+cmd time set 18000
+wait 10
+fly 70 0.5 84 -20 0.5 66 -60 80 6 74 -34 0.5 66 -70 80
+wait 3
+rec 12-city
+wait 54
+stop
+cam me 60 160 5 .9 80 1.2 195 4 .7 80 1.2
+wait 3
+rec 12-face
+wait 42
+stop
+cmd execute as @e[tag=film] at @s run tp @s ~ -250 ~
+wait 1
+cmd kill @e[tag=film]
+clear
+sneak off
+cmd execute in minecraft:overworld run tp @p 0.5 64 -46 180 0
+face 180 0
+wait 3
+school heavenly_body
+wait 2
+cam me 60 160 5.4 .8 82 1.4 195 4.4 .5 82 1.4
+wait 3
+rec 12-body
+wait 4
+cast astral_body_full
+wait 44
+stop
+cmd execute in minecraft:overworld run summon arcaneguilds:goblin -4.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:dire_wolf -2.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:golem 0.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:goblin 2.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd execute in minecraft:overworld run summon arcaneguilds:lizardman 4.5 64 -56 {Silent:1b,Tags:["film"],PersistenceRequired:1b,Rotation:[0f,0f]}
+cam me 64 26 7.5 2 88 2 -8 7 1.7 88 2.4
+wait 1
+rec 12-a
+wait 4
+cast grand_chariot
+wait 24
+cast meteor
+wait 26
+stop
