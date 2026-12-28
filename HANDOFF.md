@@ -17,7 +17,12 @@ Evan asked on Dec 28 to fix the problems a repo review found. **Last agent:** Cl
 - Version bump after a release (main still says 0.9.8.5 with 7 PRs on top), off-host backups, release ZIPs out of git.
 
 ## Tests
-- Sandbox can't reach the Maven hosts; CI on this branch is the build. Release playtest and soak test dispatched by hand.
+- Sandbox can't reach the Maven hosts; CI on this branch is the build (Dec 28): Build and test passed.
+- Release playtest on this branch: 4,781 PASS, 39 WARN, 1 LOCKED (King Mode, on purpose), 0 FAIL. WARNs: Star Dress
+  Gemini and Libra spells don't hurt the dummy; 24 schools' travel doesn't move the bot (it presses no keys, so likely
+  the test); 15 schools' travel is refused (all Dragon and God Slayers, Crash, Arc of Time, Arc of Embodiment, Memory-Make).
+- Server soak test on 0.9.8.5 (with Lithium): passed, ends at 20 TPS, no "Can't keep up". ModernFix and Lithium both
+  patch two of the same methods (mixin overwrite warnings); harmless so far.
 
 ---
 
