@@ -19,11 +19,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:magma_cube",
+          "target": "arcaneguilds:crystal_beetle",
           "name": "Star Shard",
           "role": "minion",
           "count": 6,
-          "tint": "F5D76E"
+          "tint": "F5D76E",
+          "scale": 0.9
         }
       ],
       "rewards": {
@@ -46,10 +47,17 @@
           "type": "collect",
           "target": "minecraft:lantern",
           "count": 8
+        },
+        {
+          "type": "scene",
+          "target": "horde",
+          "count": 3,
+          "text": "Guard the lanterns for 3 waves",
+          "look": "crystal_beetle"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 31500
       },
       "requires": [
         "star_shards"
@@ -69,12 +77,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:golem",
           "name": "Star-Eater Golem",
           "role": "boss",
           "count": 1,
-          "scale": 2.0,
-          "tint": "F5D76E"
+          "scale": 2,
+          "tint": "F5D76E",
+          "style": "holy"
         }
       ],
       "rewards": {

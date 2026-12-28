@@ -1,0 +1,9 @@
+{
+  "title": "Flame Altar Apprentice",
+  "look": "flame_altar_apprentice",
+  "colour": "FF8A4A",
+  "idle": [
+    "The big fire is asleep. The little ones still need feeding.",
+    "I burned my eyebrows off on my first day. It is tradition."
+  ]
+}

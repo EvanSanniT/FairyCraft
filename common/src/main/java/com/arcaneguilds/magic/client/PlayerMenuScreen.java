@@ -75,6 +75,12 @@ public final class PlayerMenuScreen extends Screen {
     private int x, y, w, h;
     private boolean compact;
 
+    static PlayerMenuScreen openQuests() {
+        var screen = new PlayerMenuScreen();
+        screen.tab = Tab.QUESTS;
+        return screen;
+    }
+
     public PlayerMenuScreen() {
         super(Component.literal("Mage Record"));
     }

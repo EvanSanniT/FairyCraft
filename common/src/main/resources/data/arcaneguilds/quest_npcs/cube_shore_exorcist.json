@@ -1,0 +1,9 @@
+{
+  "title": "Shore Exorcist",
+  "look": "cube_shore_exorcist",
+  "colour": "E8E0C0",
+  "idle": [
+    "When the shadow falls on the water, the fish swim backwards.",
+    "Salt, a bell and a very hard punch. In that order."
+  ]
+}

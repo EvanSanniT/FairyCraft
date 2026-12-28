@@ -27,7 +27,7 @@
     "third_gen": {
       "generation": 3,
       "steps": [
-        {"type": "kill_tag", "tag": "minecraft:undead", "count": 40},
+        {"type": "kill_tag", "tag": "arcaneguilds:prey_unquiet", "count": 40},
         {"type": "bring_item", "item": "minecraft:glowstone", "count": 16},
         {"type": "duel", "power": 0.4},
         {"type": "kill_strong", "count": 3},

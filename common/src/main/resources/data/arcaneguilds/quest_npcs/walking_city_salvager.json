@@ -1,0 +1,9 @@
+{
+  "title": "Walking City Salvager",
+  "look": "walking_city_salvager",
+  "colour": "7AC0A8",
+  "idle": [
+    "The city walks no more, but its cellars still grumble.",
+    "Everything here belonged to somebody. I only ask nicely before I take it."
+  ]
+}

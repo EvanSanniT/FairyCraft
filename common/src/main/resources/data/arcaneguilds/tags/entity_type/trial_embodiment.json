@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:arthropod",
+    "minecraft:slime",
+    "minecraft:phantom",
+    "arcaneguilds:harpy",
+    "arcaneguilds:weretiger",
+    "arcaneguilds:mandragora",
+    "arcaneguilds:dire_wolf",
+    "arcaneguilds:sand_beast"
+  ]
+}

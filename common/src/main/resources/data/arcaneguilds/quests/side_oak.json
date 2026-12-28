@@ -43,10 +43,24 @@
           "type": "reach",
           "target": "oak_castle",
           "text": "Look round the castle's hall"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Hollow Watchman",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "A0A0C0",
+          "look": "oak_castle_watchman",
+          "extra": "helm,shoulder,sword",
+          "style": "sword",
+          "text": "Defeat the Hollow Watchman",
+          "at": "oak_castle"
         }
       ],
       "rewards": {
-        "jewel": 21500
+        "jewel": 31500
       },
       "requires": [
         "who_lit_them"
@@ -66,11 +80,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Carved Guildsman",
           "role": "minion",
           "count": 9,
-          "tint": "7A5CA0"
+          "tint": "7A5CA0",
+          "look": "guild_mage",
+          "extra": "cape",
+          "style": "brawler"
         }
       ],
       "rewards": {
@@ -94,12 +111,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Master of the Carved Guild",
           "role": "boss",
           "count": 1,
-          "scale": 1.3,
-          "tint": "8048C8"
+          "scale": 1.4,
+          "tint": "8048C8",
+          "look": "grimoires_master",
+          "extra": "cape,staff",
+          "style": "runes"
         }
       ],
       "rewards": {

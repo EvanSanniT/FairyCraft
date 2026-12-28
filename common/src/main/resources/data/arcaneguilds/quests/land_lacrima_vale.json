@@ -1,0 +1,190 @@
+{
+  "title": "The Crystal That Sang Back",
+  "kind": "side",
+  "order": 47,
+  "rating": 265,
+  "summary": "The crystals of the Aetherglass Vale sing at night. Lately they answer when someone sings first.",
+  "quests": [
+    {
+      "id": "off_key",
+      "title": "Off Key",
+      "giver": "lacrima_vale_foreman",
+      "turn_in": "lacrima_vale_foreman",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Deal with the beetles that follow the song.",
+      "start": "The crystals went off key on Monday. By Wednesday the beetles came. Big ones. With opinions.",
+      "done": "Shiny shells. The canteen will use them as plates.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:lacrima_vale",
+          "count": 1,
+          "text": "Travel to the Aetherglass Vale"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:crystal_beetle",
+          "name": "Choir Beetle",
+          "count": 5,
+          "text": "Defeat 5 Choir Beetles"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "name": "Chorus Golem",
+          "count": 3,
+          "text": "Defeat 3 Chorus Golems"
+        }
+      ],
+      "rewards": {
+        "jewel": 30500
+      }
+    },
+    {
+      "id": "the_lost_shift",
+      "title": "The Lost Shift",
+      "giver": "lacrima_vale_foreman",
+      "turn_in": "lacrima_vale_foreman",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "A whole shift walked into the vale, singing. Bring back their leader.",
+      "start": "The night shift walked off singing, straight into the vale. Somebody is keeping them there. Start with the shift leader. The others follow anything with a helmet.",
+      "done": "All home. They can't stop humming. We gave them soup.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:lacrima_vale",
+          "count": 1,
+          "text": "Travel to the Aetherglass Vale"
+        },
+        {
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the shift leader and bring them to the camp",
+          "name": "Shift Leader",
+          "look": "town_miner"
+        }
+      ],
+      "rewards": {
+        "jewel": 33000,
+        "cache": "epic"
+      },
+      "requires": [
+        "off_key"
+      ]
+    },
+    {
+      "id": "silence_the_choir",
+      "title": "Silence the Choir",
+      "giver": "lacrima_vale_foreman",
+      "turn_in": "lacrima_vale_foreman",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Seal the heart of the song.",
+      "start": "There is one crystal that leads the rest. Put a seal on it. Bring wool for your ears.",
+      "done": "Pardon? Speak up! Oh. Yes. Quiet. Lovely.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:lacrima_vale",
+          "count": 1,
+          "text": "Travel to the Aetherglass Vale"
+        },
+        {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the Leading Crystal",
+          "name": "Leading Crystal",
+          "extra": "minecraft:amethyst_cluster"
+        },
+        {
+          "type": "scene",
+          "target": "horde",
+          "count": 2,
+          "text": "Hold out through 2 waves",
+          "look": "golem"
+        }
+      ],
+      "rewards": {
+        "jewel": 34500,
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 5
+          }
+        ]
+      },
+      "requires": [
+        "the_lost_shift"
+      ]
+    },
+    {
+      "id": "the_conductor_of_crystal",
+      "title": "The Last Encore",
+      "giver": "lacrima_vale_foreman",
+      "turn_in": "lacrima_vale_foreman",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "The singer behind the crystals wants an encore.",
+      "start": "It was a singer all along. Nobody came to her concerts, so she grew an audience. Give her a short one.",
+      "done": "She bowed, you say? At the end? Well. That is something.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:lacrima_vale",
+          "count": 1,
+          "text": "Travel to the Aetherglass Vale"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "name": "First Violin",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.5,
+          "tint": "9AE0F0",
+          "text": "Defeat the First Violin",
+          "style": "wind"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Singer of the Vale",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "7AF0F0",
+          "look": "rock_siren",
+          "extra": "crown,cape,staff",
+          "style": "wind",
+          "text": "Defeat the Singer of the Vale"
+        }
+      ],
+      "rewards": {
+        "jewel": 44500,
+        "cache": "epic",
+        "item_satchel": "epic",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:treasure_map",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "silence_the_choir"
+      ]
+    }
+  ]
+}

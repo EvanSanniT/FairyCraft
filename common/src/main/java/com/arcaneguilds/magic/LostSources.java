@@ -254,7 +254,8 @@ public final class LostSources {
                 if (count >= step.count()) advance(pr, s, route);
                 else pr.put(s, "count", count);
             }
-            case "kill_tag" -> say(p, "hunt", count, step.count(), step.tag());
+            case "kill_tag" -> say(p, "hunt", count, step.count(),
+                    Component.translatableWithFallback("lost.arcaneguilds.prey." + step.tag().substring(step.tag().indexOf(':') + 1), step.tag()));
             case "kill_strong" -> say(p, "strong", count, step.count());
             case "survive_element" -> say(p, "survive." + step.element(), count, step.count());
             case "receive_lacrima" -> {

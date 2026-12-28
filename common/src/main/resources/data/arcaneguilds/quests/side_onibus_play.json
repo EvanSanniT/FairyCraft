@@ -53,10 +53,17 @@
           "type": "collect",
           "target": "minecraft:glowstone_dust",
           "count": 12
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "name": "Prop Thief",
+          "count": 4,
+          "text": "Defeat 4 Prop Thieves"
         }
       ],
       "rewards": {
-        "jewel": 24500
+        "jewel": 28000
       },
       "requires": [
         "cast_wanted"
@@ -104,12 +111,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:ravager",
+          "target": "arcaneguilds:wyvern",
           "name": "The Paper Dragon",
           "role": "boss",
           "count": 1,
-          "scale": 1.6,
-          "tint": "F0E0B0"
+          "scale": 1.9,
+          "tint": "F0E0B0",
+          "style": "fire"
         }
       ],
       "rewards": {

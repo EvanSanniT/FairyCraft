@@ -1,0 +1,192 @@
+{
+  "title": "The Second Moon",
+  "kind": "side",
+  "order": 48,
+  "rating": 320,
+  "summary": "Two moons stand over the Moonlit Glade. The shrine only ever prayed to one.",
+  "quests": [
+    {
+      "id": "double_shadows",
+      "title": "Double Shadows",
+      "giver": "moon_shrine_novice",
+      "turn_in": "moon_shrine_novice",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Everybody in the glade has two shadows. One of them bites.",
+      "start": "Two moons, two shadows. My second one stole my lunch. Go to the glade and teach them some manners!",
+      "done": "They dissolve? Oh good. Mine is hiding behind the bell. I'll handle it.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:moonlit_glade",
+          "count": 1,
+          "text": "Travel to the Moonlit Glade"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Second Shadow",
+          "count": 7,
+          "text": "Defeat 7 Second Shadows",
+          "look": "shade_soldier",
+          "extra": "hood",
+          "style": "shades"
+        }
+      ],
+      "rewards": {
+        "jewel": 30500
+      }
+    },
+    {
+      "id": "who_hung_the_moon",
+      "title": "Who Hung the Moon?",
+      "giver": "moon_shrine_novice",
+      "turn_in": "moon_shrine_novice",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Find out who put the second moon up there.",
+      "start": "A moon doesn't hang itself. The priestess says so. She has three suspects and a headache.",
+      "done": "The moon cult! They were on my list. Everybody was on my list.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:moonlit_glade",
+          "count": 1,
+          "text": "Travel to the Moonlit Glade"
+        },
+        {
+          "type": "scene",
+          "target": "clues",
+          "count": 3,
+          "text": "Look for clues about the second moon"
+        },
+        {
+          "type": "scene",
+          "target": "accuse",
+          "count": 1,
+          "text": "Find out which of the three did it"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Moon Cultist",
+          "count": 5,
+          "text": "Defeat 5 Moon Cultists",
+          "look": "moon_drip_cultist",
+          "extra": "hood",
+          "style": "ice"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000,
+        "cache": "epic"
+      },
+      "requires": [
+        "double_shadows"
+      ]
+    },
+    {
+      "id": "moonfall",
+      "title": "Moonfall",
+      "giver": "moon_shrine_novice",
+      "turn_in": "moon_shrine_novice",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Break the ropes of light, and hold on while the moon comes down.",
+      "start": "It is tied up there with ropes of light. Cut them and it comes down. Slowly, I hope. Things will fall out of it.",
+      "done": "I counted forty things. One was a cow. The cow is fine.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:moonlit_glade",
+          "count": 1,
+          "text": "Travel to the Moonlit Glade"
+        },
+        {
+          "type": "scene",
+          "target": "horde",
+          "count": 4,
+          "text": "Survive 4 waves from the falling moon",
+          "name": "Moon Howler",
+          "look": "weretiger",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 39000,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 6
+          }
+        ]
+      },
+      "requires": [
+        "who_hung_the_moon"
+      ]
+    },
+    {
+      "id": "the_lady_in_the_moon",
+      "title": "The Lady in the False Moon",
+      "giver": "moon_shrine_novice",
+      "turn_in": "moon_shrine_novice",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Someone lives in the second moon. She isn't happy about the landing.",
+      "start": "She stepped out of it like out of a coach. She asked who is in charge. I pointed at you.",
+      "done": "One moon. One! And she left you this. She said you dance well. Was there dancing?",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:moonlit_glade",
+          "count": 1,
+          "text": "Travel to the Moonlit Glade"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "High Moon Cultist",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "A0A8FF",
+          "look": "moon_drip_cultist",
+          "extra": "hood,cape,staff",
+          "style": "ice_demon",
+          "text": "Defeat the High Moon Cultist"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Lady of the False Moon",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "D8D0FF",
+          "look": "succubus_warlord",
+          "extra": "halo,cape,wings",
+          "style": "ice",
+          "text": "Defeat the Lady of the False Moon"
+        }
+      ],
+      "rewards": {
+        "jewel": 45500,
+        "cache": "legendary",
+        "item_satchel": "epic",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "moonfall"
+      ]
+    }
+  ]
+}

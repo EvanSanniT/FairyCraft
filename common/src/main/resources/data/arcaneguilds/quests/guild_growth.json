@@ -98,27 +98,25 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Hall Challenger",
           "role": "miniboss",
           "count": 1,
           "scale": 1.2,
-          "tint": "D4A843"
+          "tint": "D4A843",
+          "look": "crimson_duelist",
+          "extra": "cape,sword",
+          "style": "sword"
         },
         {
           "type": "collect",
           "target": "minecraft:emerald",
           "count": 2,
           "text": "Bring 2 emeralds"
-        },
-        {
-          "type": "hit",
-          "count": 15,
-          "text": "Land 15 spells"
         }
       ],
       "rewards": {
-        "jewel": 32000,
+        "jewel": 31500,
         "cache": "rare"
       }
     },

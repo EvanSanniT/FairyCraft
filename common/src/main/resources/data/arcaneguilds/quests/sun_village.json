@@ -98,6 +98,17 @@
         {
           "type": "defeat",
           "target": "arcaneguilds:story_mage",
+          "name": "Hired Digger",
+          "count": 5,
+          "text": "Defeat 5 Hired Diggers",
+          "look": "hammer_hunter",
+          "extra": "hat,hammer",
+          "style": "earth",
+          "at": "sun_village_hall"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
           "name": "Tomb Raider Chief",
           "role": "miniboss",
           "count": 1,
@@ -107,16 +118,10 @@
           "look": "tomb_raider_chief",
           "extra": "hat,cape",
           "style": "earth"
-        },
-        {
-          "type": "kill",
-          "target": "any",
-          "count": 22,
-          "text": "Clear 22 raiders lurking through the frozen halls"
         }
       ],
       "rewards": {
-        "jewel": 38000,
+        "jewel": 37000,
         "cache": "epic"
       },
       "x": 2,
@@ -177,6 +182,17 @@
         {
           "type": "defeat",
           "target": "arcaneguilds:story_mage",
+          "name": "Succubus Eye Raider",
+          "count": 6,
+          "text": "Defeat 6 Succubus Eye Raiders",
+          "look": "cult_raider",
+          "extra": "hood",
+          "style": "shades",
+          "at": "sun_village_square"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
           "name": "Succubus Eye Warlord",
           "role": "miniboss",
           "count": 1,
@@ -186,16 +202,10 @@
           "look": "succubus_warlord",
           "extra": "wings,cape",
           "style": "dark_demon"
-        },
-        {
-          "type": "kill",
-          "target": "any",
-          "count": 24,
-          "text": "Drive off 24 shadows around the village square"
         }
       ],
       "rewards": {
-        "jewel": 38000,
+        "jewel": 37000,
         "cache": "epic"
       },
       "x": 4,
@@ -208,11 +218,11 @@
       "id": "the_eternal_flame",
       "title": "The Eternal Flame",
       "giver": "forest_saint",
-      "turn_in": "forest_saint",
+      "turn_in": "flame_altar_apprentice",
       "size": 1,
       "summary": "Reach the cold altar of the Eternal Flame and feed it fresh sparks.",
       "start": "Climb to the frozen altar at the heart of Emberhearth. Gather ember dust and steady your Mana beside the extinguished brazier.",
-      "done": "Wait—the embers aren't just fire. A voice is waking inside the ash.",
+      "done": "It is warm! It is WARM! And... did the ashes just say something?",
       "tasks": [
         {
           "type": "reach",
@@ -230,10 +240,21 @@
           "target": "charge_mana",
           "count": 5,
           "text": "Channel steady warmth into the altar (charge Mana 5 times)"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Ember Thief",
+          "count": 4,
+          "text": "Defeat 4 Ember Thieves",
+          "look": "frozen_echo",
+          "extra": "hood",
+          "style": "ice",
+          "at": "eternal_flame_altar"
         }
       ],
       "rewards": {
-        "jewel": 26000
+        "jewel": 31000
       },
       "x": 5,
       "y": 1,
@@ -244,12 +265,12 @@
     {
       "id": "memory_of_the_flame_dragon",
       "title": "Memory of the Flame Dragon",
-      "giver": "forest_saint",
-      "turn_in": "forest_saint",
+      "giver": "flame_altar_apprentice",
+      "turn_in": "flame_altar_apprentice",
       "size": 2,
       "summary": "Clear the frozen echoes guarding the flame dragon's waking memory.",
-      "start": "The Eternal Flame is the lingering memory of a flame dragon! Shatter the frost echoes locking it down so the ice can finally melt.",
-      "done": "The village thaws in a single golden wave—and a furious shadow drops onto the altar!",
+      "start": "The Eternal Flame is the memory of a flame dragon! Shatter the frost that holds it. Then it will want to know if you are worth waking up for.",
+      "done": "The whole village is thawing in one golden wave! And, um, something furious just landed on the altar behind you.",
       "tasks": [
         {
           "type": "defeat",
@@ -266,13 +287,22 @@
           "style": "ice"
         },
         {
-          "type": "hit",
-          "count": 60,
-          "text": "Melt the lingering frost seal (land 60 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Memory of the Flame",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "FF7A30",
+          "look": "fire_element_mage",
+          "extra": "wings,horns",
+          "style": "fire",
+          "text": "Defeat the Memory of the Flame",
+          "at": "eternal_flame_altar"
         }
       ],
       "rewards": {
-        "jewel": 30500
+        "jewel": 37000
       },
       "x": 6,
       "y": 0,
@@ -283,11 +313,11 @@
     {
       "id": "the_demon_of_regression",
       "title": "The Demon of Regression",
-      "giver": "forest_saint",
+      "giver": "flame_altar_apprentice",
       "turn_in": "forest_saint",
       "size": 3,
       "summary": "Defeat the Demon of Regression behind the curse on Emberhearth.",
-      "start": "A demon linked to the Dark Cube steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
+      "start": "It is a demon from the Dark Cube. It wants to put the flame out for good. I would help, but I have just been turned four years old. PLEASE hurry!",
       "done": "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in the Dark Cube.",
       "tasks": [
         {

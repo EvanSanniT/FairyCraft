@@ -300,6 +300,12 @@ public final class QuestGen {
             tasks.add(t);
         }
 
+        void scene(String kind, int count, String text, String look) {
+            var t = task("scene", kind, count, text, "", "");
+            look(t, look, "");
+            tasks.add(t);
+        }
+
         void find(String what, int count, String text) {
             tasks.add(task("find", what, count, text, "", ""));
         }
@@ -375,6 +381,15 @@ public final class QuestGen {
             default -> {}
         }
         if (rare) bonus = 1.6;
+        if (!fight(m.tasks)) {                                                // a guild's work is dangerous work: something always gets in the way
+            if (r.nextBoolean()) {
+                m.fight(m.fit(CROOKS), m.some(3), "Fight off those who don't want this done");
+                m.tale += " Somebody doesn't want this done, so come ready to fight.";
+            } else {
+                m.fight(m.fit(BEASTS), m.some(3), "Beat the beasts that come for you");
+                m.tale += " The last one who tried was chased off by beasts.";
+            }
+        }
 
         // A step on the way with the clerk, where talking is part of the story, was put in by the job itself.
         int rating = band == 0 ? 3 + r.nextInt(12) : Math.min(QuestRating.MAX, (int) Math.round(BANDS[band] * (.94 + r.nextDouble() * .12)));
@@ -411,6 +426,16 @@ public final class QuestGen {
         }
         q.add("rewards", rewards);
         return q;
+    }
+
+    /** Whether any of these steps is a fight. */
+    static boolean fight(JsonArray tasks) {
+        for (var e : tasks) {
+            var t = e.getAsJsonObject();
+            String type = t.get("type").getAsString();
+            if (type.equals("defeat") || type.equals("kill") || type.equals("scene") && QuestScenes.FIGHTS.contains(t.get("target").getAsString())) return true;
+        }
+        return false;
     }
 
     /** The story and the steps of one kind of job. */
@@ -455,7 +480,7 @@ public final class QuestGen {
             }
             case RESCUE -> {
                 m.say(m.word("My Apprentice Is Missing", "Bring Them Home", "Held for Ransom"), "Somebody never came home, and " + crook.many + " were seen on the same road. Fight your way through and report back.", "They're home, thanks to you.");
-                m.fight(crook, m.some(4), "Break through to the captive");
+                m.scene("rescue", 1, "Free the captive and bring them to the camp", "");
                 m.rival(rival, "Defeat the " + rival.name + " who guards the captive");
             }
             case DUEL -> {
@@ -515,7 +540,7 @@ public final class QuestGen {
             case NIGHT_WATCH -> {
                 m.say("The Night Watch", "Things move in the dark outside the walls. Keep watch out there for one night, or most of one.", "The sun is up and so are we. Well done.");
                 m.find("night", 120, "Keep watch outside at night");
-                m.fight(beast, m.some(3), "Face what comes out of the dark");
+                m.scene("horde", 3, "Hold your post for 3 waves", beast.mob.substring("arcaneguilds:".length()));
             }
             case SUPPLIES -> {
                 String[] good = m.fit(List.of(GOODS)), more = m.fit(List.of(GOODS));
@@ -543,14 +568,14 @@ public final class QuestGen {
                 m.say("The Great Migration", "", "A whole herd! I'd have run the other way.");
                 String land = m.travel();
                 m.tale = "A herd is on the move through " + land + ", and a town lies right in its way. Turn it around.";
-                m.fight(beast, m.some(7), "Turn back the " + low);
+                m.scene("horde", 3, "Turn back 3 waves of " + low, beast.mob.substring("arcaneguilds:".length()));
                 m.chief(beast, "Herd Leader", false);
             }
             case CARAVAN -> {
                 m.say(m.word("Guard the Caravan", "The Night Coach", "Precious Cargo"), "The caravan carries " + loot + ". Three gangs know about it. Clear the way in front of it.", "Not a wheel lost. You're hired for life.");
                 m.fight(CROOKS.getFirst(), m.some(3), "Beat the first gang");
                 m.fight(crook, m.some(3), "Beat the second gang");
-                m.fight(m.fit(CROOKS), m.some(3), "Beat the last gang");
+                m.scene("hold", 2, "Guard the camp for 2 waves", "");
             }
             case CURSE -> {
                 m.say("The Cursed Lacrima", "Since a strange lacrima turned up, shadows walk at night and the milk goes sour. Break the curse.", "The milk is fresh again!");

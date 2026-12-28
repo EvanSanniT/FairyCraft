@@ -103,6 +103,7 @@ public final class Quests {
         TickEvent.SERVER_POST.register(Quests::tick);
         WorldEvents.init();
         FindChests.init();
+        Discoveries.init();
         Waysides.init();
         WildLords.init();
         TownLife.init();
@@ -671,7 +672,7 @@ public final class Quests {
         boolean themed = repeats && Seasons.theme().covers(q);        // step 4.14: this week's theme pays more
         long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult * falloff * catchUp
                 * (themed ? SeasonRules.THEME_XP : 1) * (kind == Kind.STORY || kind == Kind.TUTORIAL ? 1 : guildXp(p)));
-        int jewel = q.reward().jewel();
+        int jewel = repeats ? (int) (Math.round(q.reward().jewel() * QuestRating.payShare(rating(p), q.rating()) / 500) * 500) : q.reward().jewel();
         if (themed) jewel = Math.max(jewel, (int) Math.min(QuestRating.PAY_MAX, Math.round(jewel * SeasonRules.THEME_JEWEL)));
         int gained = Progression.addXp(p, xp);
         var r = q.reward();

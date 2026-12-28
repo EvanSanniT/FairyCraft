@@ -19,7 +19,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Lacrima Smuggler",
           "role": "minion",
           "count": 4
@@ -42,14 +42,20 @@
       "done": "Raw shards, cut for black-market staves. Good haul.",
       "tasks": [
         {
-          "type": "collect",
-          "target": "minecraft:amethyst_shard",
-          "count": 8,
-          "text": "Recover 8 lacrima shards (amethyst)"
+          "type": "scene",
+          "target": "sneak",
+          "count": 3,
+          "text": "Take 3 crates of lacrima back out of the camp"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 2,
+          "text": "Hold the road for 2 waves"
         }
       ],
       "rewards": {
-        "jewel": 22500
+        "jewel": 29500
       },
       "requires": [
         "missing_carts"

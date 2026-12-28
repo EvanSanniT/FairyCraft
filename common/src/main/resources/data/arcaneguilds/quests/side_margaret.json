@@ -21,10 +21,17 @@
           "type": "talk",
           "target": "margaret_gondolier",
           "text": "Ask the Gondolier about the night"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:reef_crab",
+          "name": "Canal Crab",
+          "count": 4,
+          "text": "Defeat 4 Canal Crabs"
         }
       ],
       "rewards": {
-        "jewel": 21000
+        "jewel": 26000
       }
     },
     {
@@ -71,11 +78,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:story_mage",
           "name": "Canal Singer",
           "role": "minion",
           "count": 9,
-          "tint": "58C8E0"
+          "tint": "58C8E0",
+          "look": "water_element_mage",
+          "extra": "hood",
+          "style": "water",
+          "scale": 0.9
         }
       ],
       "rewards": {
@@ -103,12 +114,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "The Voice Under the Bridge",
           "role": "boss",
           "count": 1,
-          "scale": 1.35,
-          "tint": "38A8C8"
+          "scale": 1.4,
+          "tint": "38A8C8",
+          "look": "rock_siren",
+          "extra": "crown,cape,staff",
+          "style": "water"
         }
       ],
       "rewards": {

@@ -6,32 +6,217 @@
   "summary": "Bigger contracts that reset every Monday at 00:00 UTC, including this week's server-wide bounty.",
   "quests": [
     {
-      "id": "weekly_bounty_contract", "title": "Weekly Bounty Contract", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
-      "rating": 1, "x": 0, "y": 0, "size": 3,
+      "id": "weekly_bounty_contract",
+      "title": "Weekly Bounty Contract",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 1,
+      "x": 0,
+      "y": 0,
+      "size": 3,
       "summary": "Complete this week's server-wide hunt (/bounty) for bonus XP and Jewel.",
       "start": "Check /bounty for this week's mark. Bring proof when the hunt is done.",
       "done": "Confirmed on the bounty ledger. Clean work this week.",
-      "tasks": [{"type": "bounty"}],
-      "rewards": {"jewel": 29500, "cache": "uncommon"}
+      "tasks": [
+        {
+          "type": "bounty"
+        }
+      ],
+      "rewards": {
+        "jewel": 29500,
+        "cache": "uncommon"
+      }
     },
     {
-      "id": "weekly_dungeon_cull", "title": "Weekly Clear: Dark Remnants", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
-      "rating": 15, "x": 1, "y": 0, "size": 2,
+      "id": "weekly_dungeon_cull",
+      "title": "Weekly Clear: Dark Remnants",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 15,
+      "x": 1,
+      "y": 0,
+      "size": 2,
       "summary": "Cull twenty-five monsters threatening trade routes before Monday.",
       "start": "Clear twenty-five monsters off the trade roads this week.",
       "done": "That keeps the roads clear through the weekend.",
-      "tasks": [{"type": "kill", "target": "any", "count": 25, "text": "Defeat 25 monsters"}],
-      "rewards": {"jewel": 31000, "cache": "rare"}
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 15,
+          "text": "Defeat 15 monsters"
+        },
+        {
+          "type": "scene",
+          "target": "horde",
+          "count": 4,
+          "text": "Survive 4 waves",
+          "name": "Weekly Terror",
+          "look": "ogre",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 32500,
+        "cache": "rare"
+      }
     },
     {
-      "id": "weekly_outlaw_chief", "title": "Weekly Hunt: Rogue Captain", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
-      "rating": 43, "x": 2, "y": 0, "size": 3,
+      "id": "weekly_outlaw_chief",
+      "title": "Weekly Hunt: Rogue Captain",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 43,
+      "x": 2,
+      "y": 0,
+      "size": 3,
       "summary": "Track down and defeat a rogue dark-guild captain this week.",
       "start": "A Rogue Captain is rallying stragglers beyond town. Put an end to it.",
       "done": "Without a leader, their band will scatter. Strong work.",
-      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Rogue Captain", "role": "miniboss",
-                 "text": "Defeat the Rogue Captain"}],
-      "rewards": {"jewel": 32000, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Rogue Guard",
+          "count": 5,
+          "text": "Defeat 5 Rogue Guards",
+          "look": "dark_guild_brawler",
+          "extra": "shoulder",
+          "style": "brawler"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Rogue Captain",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F07050",
+          "look": "blade_assassin",
+          "extra": "cape,sword",
+          "style": "sword",
+          "text": "Defeat the Rogue Captain"
+        }
+      ],
+      "rewards": {
+        "jewel": 32000,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "scrolls": [
+          "pool"
+        ]
+      }
+    },
+    {
+      "id": "weekly_three_duels",
+      "title": "Three Duels",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 100,
+      "x": 3,
+      "y": 0,
+      "size": 3,
+      "summary": "Beat three champions, one after the other.",
+      "start": "Three champions, one week, one of you. The hall has placed its bets. I bet on you. Don't tell anyone.",
+      "done": "I am RICH. I mean: well fought.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Champion of Fire",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "FF6A2A",
+          "look": "fire_element_mage",
+          "extra": "crown,cape",
+          "style": "fire",
+          "text": "Defeat the Champion of Fire"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Champion of Blades",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "D8E0E8",
+          "look": "blade_assassin",
+          "extra": "crown,cape,sword",
+          "style": "sword",
+          "text": "Defeat the Champion of Blades"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Champion of Storms",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F0E040",
+          "look": "lightning_heir",
+          "extra": "crown,cape",
+          "style": "lightning",
+          "text": "Defeat the Champion of Storms"
+        }
+      ],
+      "rewards": {
+        "jewel": 34500,
+        "cache": "epic",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "weekly_giant",
+      "title": "The Giant of the Week",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 250,
+      "x": 4,
+      "y": 0,
+      "size": 3,
+      "summary": "One giant, too large for one ballad.",
+      "start": "It stepped over the wall. OVER. Please make it step back.",
+      "done": "It fell? I felt that. My soup felt that.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "name": "Giant's Nephew",
+          "count": 2,
+          "text": "Defeat 2 Giant's Nephews"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "name": "The Giant of the Week",
+          "role": "boss",
+          "count": 1,
+          "scale": 2.1,
+          "tint": "B05A3A",
+          "text": "Defeat the Giant of the Week",
+          "style": "crash"
+        }
+      ],
+      "rewards": {
+        "jewel": 41500,
+        "cache": "legendary",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          }
+        ]
+      }
     }
   ]
 }

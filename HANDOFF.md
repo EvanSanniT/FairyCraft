@@ -1,52 +1,28 @@
-# Handoff: original names (`magic/original-names`)
+# Handoff: second content pass (`guilds/content-pass-two`)
 
-Brad asked for this on Dec 26 2026: give the game names and art of its own. Brad reviews every entry and talks to Evan
-about it. Brad asked for the pull request on Dec 27. **Merging waits for a yes.**
+Evan asked on Dec 28 2026 for the content review and its fixes to be done again from scratch, to compare with pull request
+#295 (`guilds/content-review-fixes`, open). This branch starts from main and has nothing from that one. **No pull request
+until Evan says so, and merging waits for a yes.**
 
 ## Done here
-- Items, spells and cosmetics named after characters have new names (ids unchanged, so saves load).
-- `School.character` is now `School.style`: a short line about what the magic does. The episode notes are gone.
-- README, guidebook, wiki footer and the Arsenal descriptions no longer name characters.
-- `OriginalNamesTest` keeps it that way.
-- The armour pieces are Guildsworn (Helmet, Chest Piece, Leggings, Boots). Ids are still `fairy_armour_*`.
-- New `fox` guild emblem (the Ember Fox), drawn by `tools/art/wardrobe/make_marks.py`. It is the twelfth, and fills the
-  picker's last row.
-- `tools/art/guild_flags/make_flags.py` puts the eight approved crests into a copy of the Fiore Living jar: models,
-  names, recipes and the banner colour a plain flag falls back to. Flag ids don't change. The bundled jar is untouched.
-- Exceeds are Exstallians and Tartaros is the Dark Cube in everything players and staff read. Ids, saves, class names,
-  tests and the `/tartaros` commands keep the old words.
-- 35 traders have new names (`data/arcaneguilds/trader_names/fiore_traders.json`). `TraderNames` renames the hub map's
-  shopkeepers as they load, and `tools/art/fiore_traders/rename_traders.py` puts the names in a copy of the trader mod's
-  jar. The bundled jar is untouched.
-- Brad's Yes answers from the review page: towns and islands (Fiore is Brightmarch, Magnolia is Rosehaven and so on),
-  bosses, crates, some food and fish, and the schools (Fire Dragon, Fire God, Frostforge, Memory Forge, Dark Runes).
-  Anima is the Rift and Ethernano is Mana. Only words players read changed: ids, commands and saves are the same.
-- `/spawn` now works from the Dark Cube (Brad, Dec 27). The usual rules hold: not within 15 seconds of a fight, a
-  1-second warm-up, and the 5-second wait. A place in the run is kept, as when jumping into the void. `/home` and FTB
-  teleports still don't work from there (`EdolasSpawn.refusal`, not `spawnRefusal`).
-- `/fc quest setup banners` hangs our crests on the hub map's seven guild halls, and `banners undo` puts the old ones
-  back (`HallBanners`, `data/arcaneguilds/hub/hall_banners.json`). Nothing runs by itself. The list was made from Brad's
-  copy of the hub map; a block that isn't what the list expects is left alone and counted.
+- Three new kinds of quest scene: `rescue`, `hold` and `horde` (`QuestScenes`).
+- Twelve province stories (`quests/land_*.json`) and a rival who comes back six times (`side_rival.json`).
+- Thirteen new quest givers with skins of their own, at landmarks of the story that had nobody to talk to. Several take or
+  hand in the story quests that happen there.
+- The late story arcs: "defeat any monster" and "land spells" steps became fights with people of the story. The Black Dragon
+  is a boss with a look of its own, twice.
+- Side arcs, job board (now up to rating 560), dailies, weeklies, requests and world events use the pack's own foes, and
+  every request has a fight.
+- `/discoveries` (`Discoveries`): the first visit to a landmark, town or province pays, and so do 5, 12, 24, 36 and all.
+- Chests in ruins and dungeons hold something from their province.
+- Lost Magic is as rare as before. Its hunts count the pack's own creatures, and the four tomes ask for different ones.
+- Repeatable work far below a mage pays less Jewel (`QuestRating.payShare`).
 
-## Decided by Brad (Dec 26 and 27 2026)
-- Guild halls: new banners on all seven, and no new fronts.
-- Spell names stay exactly as they are for now, including the "Ice-Make:" and "Dark Écriture:" openings.
-- A No on the review page means no change. So some armour and food still carry old town names on purpose, such as
-  Magnolia Strawberry Cake and Crocus Royal Guard Armour. Don't tidy them up.
-- The main world is called "the main world" or `/spawn`, not a new name.
-- The Exstallians keep their own names (Happy, Carla and so on) and looks for now. Edolas stays. The quest stories stay.
-- The name FairyCraft stays. All eight guild flags are approved.
-- The hub's south guild hall becomes The Ember Fox Hall. Its signs are in the hub map, not in this repository.
-- Traders get new names and keep today's skins. Happy, Carla and Panther Lily keep their names.
-
-## Waiting for Brad
-- Evan's yes before anyone runs `/fc quest setup banners` on the live server.
-- One redrawn coat, and what to do with the other 14 cosmetic looks. No cosmetic art has been changed in the game.
-- `AGENTS.md` rule 5 and `CLAUDE.md` still say canon names only. They change once Evan agrees.
-- The other entries still open on the review list: hub signs and builds, public wording, credits, listings and old
-  releases. None are changed.
+## To know
+- After the update staff run `/fc quest setup` once, so the new people appear.
+- `ContentBench` takes the pictures (`FC_BENCH_CONTENT=1`, the job `content-pictures` in `ci.yml` on this branch).
+- Maven hosts can't be reached from the cloud sandboxes: the build and all tests run in CI.
 
 ## Next
-- Look at the flag jar and the trader jar in a client: they load on the test server, but nobody has seen them in the game.
-- Release the trader jar together with the mod: `pack/bundled/fiorecast-1.8.3.jar` still has the old names.
-- Release the flag jar only with a yes: it replaces `pack/bundled/fioreliving-1.21.1-1.2.0.jar` and needs a version number.
+- Power balance across the magic schools.
+- Evan looks at the pictures and says whether to open a pull request.

@@ -48,12 +48,18 @@
           "count": 10
         },
         {
-          "type": "hit",
-          "count": 25
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Reader of Blank Pages",
+          "count": 6,
+          "text": "Defeat 6 Readers of Blank Pages",
+          "look": "graveyard_specter",
+          "extra": "hood",
+          "style": "shades"
         }
       ],
       "rewards": {
-        "jewel": 25000
+        "jewel": 29000
       },
       "requires": [
         "vanished"
@@ -73,12 +79,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:breeze",
+          "target": "arcaneguilds:wyvern",
           "name": "Ink Wyrm",
           "role": "boss",
           "count": 1,
-          "scale": 2.5,
-          "tint": "1B1B2F"
+          "scale": 2,
+          "tint": "1B1B2F",
+          "style": "shades"
         }
       ],
       "rewards": {

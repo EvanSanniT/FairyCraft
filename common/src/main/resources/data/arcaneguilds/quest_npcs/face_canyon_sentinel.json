@@ -1,0 +1,9 @@
+{
+  "title": "Canyon Sentinel",
+  "look": "face_canyon_sentinel",
+  "colour": "E070B0",
+  "idle": [
+    "That stone face blinked once. I have watched it ever since.",
+    "I don't sleep. I take turns with myself."
+  ]
+}

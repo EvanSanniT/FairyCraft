@@ -18,14 +18,24 @@
       "done": "Thank you. And... she was seen backstage after she vanished.",
       "tasks": [
         {
-          "type": "kill",
-          "target": "any",
-          "count": 10,
-          "text": "Defeat 10 monsters around Playhouse Row"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Understudy",
+          "count": 6,
+          "text": "Defeat 6 Understudies",
+          "look": "cult_raider",
+          "extra": "hood",
+          "style": "brawler"
+        },
+        {
+          "type": "scene",
+          "target": "clues",
+          "count": 3,
+          "text": "Look for clues about the missing mage"
         }
       ],
       "rewards": {
-        "jewel": 27000
+        "jewel": 29500
       }
     },
     {
@@ -41,12 +51,27 @@
       "done": "The mask cracked! It ran for the old crater.",
       "tasks": [
         {
-          "type": "hit",
-          "count": 20
+          "type": "scene",
+          "target": "accuse",
+          "count": 1,
+          "text": "Find out which of the three did it"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "False Leading Actor",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "C090F0",
+          "look": "raven_cheater",
+          "extra": "hat,cape",
+          "style": "cards",
+          "text": "Defeat the False Leading Actor"
         }
       ],
       "rewards": {
-        "jewel": 22500
+        "jewel": 31500
       },
       "requires": [
         "empty_stage"
@@ -66,13 +91,16 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:illusioner",
+          "target": "arcaneguilds:story_mage",
           "name": "Masked Face-Thief",
           "role": "boss",
           "count": 1,
-          "scale": 1.1,
+          "scale": 1.35,
           "tint": "9B59B6",
-          "at": "wizards_crater"
+          "at": "wizards_crater",
+          "look": "masked_time_mage",
+          "extra": "hood,cape",
+          "style": "shades"
         }
       ],
       "rewards": {

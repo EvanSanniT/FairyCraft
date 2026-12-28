@@ -203,10 +203,23 @@
           "type": "hit",
           "count": 20,
           "text": "Shatter the Thunder Palace lacrima (20 spell hits)"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Thunder Palace Guardian",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F0E060",
+          "look": "rune_bound_mate",
+          "extra": "cape,staff",
+          "style": "lightning",
+          "text": "Defeat the Thunder Palace Guardian"
         }
       ],
       "rewards": {
-        "jewel": 22500,
+        "jewel": 31000,
         "cache": "epic"
       }
     },

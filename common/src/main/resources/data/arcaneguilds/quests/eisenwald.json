@@ -132,13 +132,13 @@
       "id": "trapped_by_the_wind",
       "title": "Trapped by the Wind Barrier",
       "giver": "guild_master_envoy",
-      "turn_in": "guild_master_envoy",
+      "turn_in": "railford_signal_keeper",
       "requires": [
         "the_magic_mobile_chase"
       ],
       "summary": "Fight through the wind-trapped station to force open the barrier guarding the Reaper.",
-      "start": "Their wind wall cuts off every exit. Shatter the outer guards holding the spell anchors.",
-      "done": "The barrier is thinning. He's waiting at the far platform with the flute.",
+      "start": "Their wind wall cuts off every exit. Shatter the outer guards holding the spell anchors. The signal keeper is still inside, find them.",
+      "done": "You came through THAT? The barrier is thinning. He is waiting at the far platform with the flute.",
       "x": 3,
       "y": 0,
       "size": 1,
@@ -162,13 +162,13 @@
     {
       "id": "reaper_of_eisenwald",
       "title": "Reaper of Eisenwald",
-      "giver": "guild_master_envoy",
+      "giver": "railford_signal_keeper",
       "turn_in": "guild_master_envoy",
       "requires": [
         "trapped_by_the_wind"
       ],
       "summary": "Defeat the scythe-wielding leader of Eisenwald before he leaves with Lullaby.",
-      "start": "His wind scythe slices through steel. Break his stance and stop him!",
+      "start": "I saw his wind scythe slice through a steel rail. Break his stance and stop him, before he blows that flute into my loudspeakers!",
       "done": "He dropped the flute—no, someone grabbed it and ran toward the Greenhollow canyon!",
       "x": 4,
       "y": 1,

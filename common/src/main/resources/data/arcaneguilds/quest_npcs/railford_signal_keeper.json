@@ -1,0 +1,9 @@
+{
+  "title": "Signal Keeper",
+  "look": "railford_signal_keeper",
+  "colour": "D8A840",
+  "idle": [
+    "Red means stop. Green means I fell asleep.",
+    "If you hear a whistle out of the woods, that was no train."
+  ]
+}
