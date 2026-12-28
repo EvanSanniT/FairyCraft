@@ -16,3 +16,5 @@ Scripts must be moved into `film/inbox` whole: one that is still being written i
 ## Narrator, second try
 
 Brad said the first narrator (`speak3.py`) didn't sound human. `speak4.py` reads several lines in one go, so the melody carries across sentences, and never bends the pitch afterwards (`Hype` is no longer used for the voice). `voice4/mix.py` blends the Kokoro voices, `voice4/Align.java` cuts a passage back into its lines and times the words. The spoken script is in `voice4/attempt-100n.txt`, the cut in `stories/attempt-100n.txt`. Three voices were sent to Brad to choose from: slot 1 (A), slot 4 (B), slot 5 (C).
+
+Brad chose voice B (slot 4): `speak4.py attempt-100vb 4`, with the script of `voice4/attempt-100n.txt` copied to `voice4/attempt-100vb.txt`; cut in `stories/attempt-100vb.txt`.
