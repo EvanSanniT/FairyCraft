@@ -1,31 +1,3 @@
-# Handoff: fixes from the Dec 28 review (`build/fix-review-findings`)
-
-Evan asked on Dec 28 to fix the problems a repo review found. **Last agent:** Claude, Dec 28 2026. Merging waits for his yes.
-
-## Done
-- README's first line named 0.9.2.2 as the current release; it now says 0.9.8.5, and the Release workflow updates that line too.
-- Build and test now runs on pushes to `main`, so main is tested after merges.
-- `actions/setup-java` v4 (deprecated) is v5 in every workflow.
-- Release playtest: a travel that starts but moves the mage less than half a block is WARN, not PASS.
-- `server/README.md`: releases are NeoForge only; the mod table points at `pack/mods.json`.
-- Checked, already fixed on main since the Dec 26 playtest: Star Dress now gets its key and star mark in the playtest
-  (`SpellPlaytest.readyFor`), Fire Dragon King Mode is locked on purpose (`locked: phase4`), and FAIL rows fail the run.
-
-## Waiting for Evan
-- Force encrypted FTP (or SFTP) for the Apex upload: needs to know what Apex offers, or the deploy could break.
-- Track FTB Essentials (version on the live server) in `pack/mods.json` and add it to the GameTests.
-- Version bump after a release (main still says 0.9.8.5 with 7 PRs on top), off-host backups, release ZIPs out of git.
-
-## Tests
-- Sandbox can't reach the Maven hosts; CI on this branch is the build (Dec 28): Build and test passed.
-- Release playtest on this branch: 4,781 PASS, 39 WARN, 1 LOCKED (King Mode, on purpose), 0 FAIL. WARNs: Star Dress
-  Gemini and Libra spells don't hurt the dummy; 24 schools' travel doesn't move the bot (it presses no keys, so likely
-  the test); 15 schools' travel is refused (all Dragon and God Slayers, Crash, Arc of Time, Arc of Embodiment, Memory-Make).
-- Server soak test on 0.9.8.5 (with Lithium): passed, ends at 20 TPS, no "Can't keep up". ModernFix and Lithium both
-  patch two of the same methods (mixin overwrite warnings); harmless so far.
-
----
-
 # Handoff: original names (`magic/original-names`)
 
 Brad asked for this on Dec 26 2026: give the game names and art of its own. Brad reviews every entry and talks to Evan
