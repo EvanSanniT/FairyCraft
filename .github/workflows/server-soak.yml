@@ -49,7 +49,7 @@ jobs:
           else
           say 'say MARK chunky'
           say 'chunky center 6000 6000'; say 'chunky radius 600'; say 'chunky start' 150; say 'spark tps' 3; say 'chunky pause'
-          for c in 'fc wild' 'fc town' 'quests' 'zone list' 'guild admin review' 'council list' 'bounty list' 'season' 'cup' 'saints' 'faces' 'top' 'reputation' 'ah' 'event' 'reports' 'fc lights 32'; do say "say MARK cmd $c" 1; say "$c" 2; done
+          for c in 'fc wild stop' 'fc town stop' 'quests' 'zone list' 'guild admin review' 'council list' 'bounty list' 'season' 'cup' 'saints' 'fc faces stop' 'reputation' 'ah' 'staff reports' 'fc lights 32'; do say "say MARK cmd $c" 1; say "$c" 2; done
           fi
           say 'spark healthreport --memory' 8
           say 'stop' 1

@@ -132,19 +132,21 @@ jobs:
           test -f "$NEO_JAR" && test -f "$ARCH_JAR"
           BUNDLED=$(python3 -I tools/pack/modlist.py bundled-paths)
           BUNDLED_OLD=$(python3 -I tools/pack/modlist.py bundled-globs)
-          PUT_BUNDLED=""; for j in $BUNDLED; do PUT_BUNDLED="$PUT_BUNDLED
-          put $j"; done
+          # Upload under another name first, and swap only once every file is there: an upload that breaks off halfway
+          # must not leave the server without the mod (it would start and drop our blocks and items from the world).
+          PUT=""; SWAP=""; for j in "$NEO_JAR" "$ARCH_JAR" $BUNDLED; do n=$(basename "$j"); PUT="$PUT
+          put $j -o $n.uploading"; SWAP="$SWAP
+          mv $n.uploading $n"; done
           # Apex's FTP uses its own certificate, so TLS is used when offered but not verified.
           lftp -p "${APEX_FTP_PORT:-21}" -u "$APEX_FTP_USER" --env-password "$APEX_FTP_HOST" <<LFTP
           set ftp:ssl-allow yes
           set ssl:verify-certificate no
           set net:max-retries 3
-          cd mods
+          set cmd:fail-exit yes
+          cd mods$PUT
           set cmd:fail-exit no
           mrm arcaneguilds-neoforge-*.jar architectury-neoforge-*.jar $BUNDLED_OLD
-          set cmd:fail-exit yes
-          put $NEO_JAR
-          put $ARCH_JAR$PUT_BUNDLED
+          set cmd:fail-exit yes$SWAP
           cls -1 *.jar
           bye
           LFTP
