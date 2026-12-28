@@ -658,7 +658,10 @@ public final class QuestWorld {
             if (spot.contains(QuestPlaces.COPY)) e.setSpot(spot.substring(QuestPlaces.NPC.length()));
             level.addFreshEntity(e);
             QuestPlaces.of(server).noteNpc(e.spot(), level, at);
-        } else QuestPlaces.of(server).set(spot, level.dimension(), at, radius);
+        } else {
+            QuestPlaces.of(server).set(spot, level.dimension(), at, radius);
+            if (spot.startsWith(FindChests.LANDMARK_SPOT)) FindChests.placeLandmark(level, at, level.getRandom());
+        }
         var data = Data.get(server);
         data.ours.put(spot, new Spot(level.dimension(), at));
         data.setDirty();

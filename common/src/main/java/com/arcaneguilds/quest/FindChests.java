@@ -43,7 +43,10 @@ import java.util.UUID;
 public final class FindChests {
     private FindChests() {}
 
-    public static final ResourceKey<LootTable> RUIN = table("ruin"), DUNGEON = table("dungeon"), TREASURE = table("treasure"), KEY = table("key");
+    public static final ResourceKey<LootTable> RUIN = table("ruin"), DUNGEON = table("dungeon"), TREASURE = table("treasure"), KEY = table("key"),
+            LANDMARK = table("landmark");
+    /** A landmark's place with this name start is where its chest stands (sites_more.FINDS). */
+    public static final String LANDMARK_SPOT = "find_";
 
     private static ResourceKey<LootTable> table(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE, ArcaneGuilds.id("finds/" + name));
@@ -57,6 +60,21 @@ public final class FindChests {
             return EventResult.interruptTrue();
         });
         BlockEvent.BREAK.register((level, pos, state, p, xp) -> !p.isCreative() && at(level, pos) != null ? EventResult.interruptFalse() : EventResult.pass());
+    }
+
+    /**
+     * Puts a landmark's chest on its spot, unless something already stands there (content review, Dec 28 2026: every
+     * story landmark, in the shared world and in the wild, has a chest that waits for each player).
+     */
+    public static void placeLandmark(net.minecraft.world.level.LevelAccessor level, BlockPos at, net.minecraft.util.RandomSource random) {
+        var here = level.getBlockState(at);
+        if (!here.isAir() && !here.canBeReplaced()) {
+            if (level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity c && c.getLootTable() == null && here.is(net.minecraft.world.level.block.Blocks.CHEST))
+                c.setLootTable(LANDMARK, random.nextLong());
+            return;
+        }
+        level.setBlock(at, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, random, at, LANDMARK);
     }
 
     /** The loot table of the find's chest at a spot, or null. Only the server knows. */
@@ -80,7 +98,7 @@ public final class FindChests {
     }
 
     private static int jewel(ResourceKey<LootTable> key, ServerPlayer p) {
-        int most = key.equals(RUIN) ? 3000 : key.equals(TREASURE) ? 7000 : 10_000;
+        int most = key.equals(RUIN) ? 3000 : key.equals(LANDMARK) ? 5000 : key.equals(TREASURE) ? 7000 : 10_000;
         return most / 2 + 100 * p.getRandom().nextInt(most / 200 + 1);
     }
 
@@ -89,7 +107,7 @@ public final class FindChests {
         var level = p.serverLevel();
         List<ItemStack> all = new ArrayList<>(level.getServer().reloadableRegistries().getLootTable(key).getRandomItems(
                 new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withLuck(p.getLuck()).create(LootContextParamSets.CHEST)));
-        Quests.found(p, key.equals(RUIN) ? "ruin" : key.equals(TREASURE) ? "treasure" : "dungeon");
+        Quests.found(p, key.equals(RUIN) ? "ruin" : key.equals(TREASURE) ? "treasure" : key.equals(LANDMARK) ? "landmark" : "dungeon");
         var line = Component.literal("You find ").withStyle(ChatFormatting.GOLD);
         for (var s : all) {
             if (s.isEmpty()) continue;

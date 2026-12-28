@@ -25,6 +25,43 @@ REVISION["council_hall"] = 1                                        # Dec 26 202
 REVISION["quest_village"] = 1                                       # Dec 26 2026: the way on to the Story Quarters
 
 
+#: A chest at every story landmark that waits for each player (FindChests, loot table finds/landmark): Evan, Dec 28 2026,
+#: places to explore outside the story. It stands in the shared world and in every copy in the wild. The spot is a place
+#: named find_<landmark>; setup puts the chest there. name -> (x, y, z).
+FINDS = {
+    "hakobe": (-24, 5, 57),
+    "daybreak": (4, 5, 56),
+    "eisenwald_station": (-4, 3, 0),
+    "oshibana_station": (-20, 3, 12),
+    "clover_canyon": (7, 25, 0),
+    "clover_valley": (28, 5, 24),
+    "galuna_village": (13, 5, 0),
+    "phantom_lord": (4, 89, -14),
+    "spirit_grave": (4, 27, -20),
+    "akane_resort": (4, 4, 78),
+    "tower_of_heaven": (5, 5, 0),
+    "eclipse_gate": (4, 5, 6),
+    "worth_woodsea": (4, 6, 14),
+    "nirvana": (4, 46, 52),
+    "windmill_hall": (-6, 5, 16),
+    "twilight_ogre": (4, 5, 22),
+    "sky_labyrinth": (0, 130, 30),
+    "sun_village": (4, 5, -38),
+    "councillor_house": (4, 6, 10),
+    "face_canyon": (4, 4, 8),
+    "cube_shadow": (4, 4, 2),
+    "tenrou_airship": (4, 47, 26),
+    "old_guild_ruins": (4, 6, 10),
+    "lacrima_mine": (4, 5, -18),
+    "dragon_grave": (4, 6, 6),
+    "rune_tower": (6, 4, 18),
+    "exceed_lookout": (4, 53, 6),
+    "dark_guild_hideout": (4, 5, 26),
+    "moonlit_shrine": (4, 5, 2),
+    "wizards_crater": (4, 5, 0)
+}
+
+
 def more(revision):
     def add(f):
         MORE[f.__name__], REVISION[f.__name__] = f, revision

@@ -752,7 +752,7 @@ public final class Quests {
     }
 
     /** False if there is no such spell, or no scroll left to roll. "pool" rolls an older school scroll. Fixed-source moves are granted only at their assigned quest or chest. */
-    static boolean scroll(ServerPlayer p, String spec) {
+    public static boolean scroll(ServerPlayer p, String spec) {
         String id = spec;
         if ("pool".equals(spec)) {
             var d = PlayerStore.INSTANCE.magic(p);

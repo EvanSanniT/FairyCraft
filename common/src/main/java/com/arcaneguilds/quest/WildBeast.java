@@ -215,7 +215,7 @@ public class WildBeast extends Monster {
 
     @Override
     protected int getBaseExperienceReward() {
-        return super.getBaseExperienceReward() * WildSize.worth(this);
+        return WildDanger.xp(this, super.getBaseExperienceReward() * WildSize.worth(this));
     }
 
     @Override

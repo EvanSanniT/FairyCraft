@@ -243,6 +243,7 @@ public final class WildMobs {
 
     /** One of them has appeared. */
     public static void arrived(Mob m, MobSpawnType why) {
+        WildDanger.apply(m, why);
         if (why == MobSpawnType.NATURAL) PACKS.add(new Pack(m.blockPosition(), m.level().getGameTime(), m.getType()));
     }
 }

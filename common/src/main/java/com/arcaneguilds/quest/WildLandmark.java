@@ -158,6 +158,10 @@ public final class WildLandmark extends Structure {
                         if (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock)
                             level.getChunk(p).markPosForPostprocessing(p);
                     }
+            stand.site().places().forEach((id, q) -> {
+                var spot = at.offset(q[0], q[1], q[2]);
+                if (id.startsWith(FindChests.LANDMARK_SPOT) && area.isInside(spot)) FindChests.placeLandmark(level, spot, level.getRandom());
+            });
             stand.site().people().forEach((id, q) -> {
                 var spot = at.offset(q[0], q[1], q[2]);
                 var npc = QuestCatalog.active().npcs().get(id);
