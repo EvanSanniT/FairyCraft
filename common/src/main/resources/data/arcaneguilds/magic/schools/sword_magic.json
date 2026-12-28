@@ -53,7 +53,7 @@
       "id": "arcaneguilds:armor_heavens_wheel",
       "title": "Heaven's Wheel Armor",
       "rarity": "rare",
-      "source": "Erza's armour of a hundred blades",
+      "source": "Armour of a hundred blades",
       "icon": "arcaneguilds:heavens_wheel_blade",
       "weapon": {
         "kind": "sword",
@@ -65,7 +65,7 @@
       "id": "arcaneguilds:armor_morning_star",
       "title": "Morning Star Armor",
       "rarity": "epic",
-      "source": "Erza's armour of light",
+      "source": "Armour of light",
       "icon": "minecraft:golden_chestplate",
       "weapon": {
         "kind": "sword",
@@ -77,7 +77,7 @@
       "id": "arcaneguilds:armor_black_wing",
       "title": "Black Wing Armor",
       "rarity": "rare",
-      "source": "Erza's winged armour",
+      "source": "Winged armour",
       "icon": "minecraft:netherite_chestplate",
       "weapon": {
         "kind": "sword",
@@ -89,7 +89,7 @@
       "id": "arcaneguilds:armor_flame_empress",
       "title": "Flame Empress Armor",
       "rarity": "rare",
-      "source": "Erza's fire-proof armour",
+      "source": "Fire-proof armour",
       "icon": "minecraft:golden_chestplate",
       "weapon": {
         "kind": "sword",
@@ -101,7 +101,7 @@
       "id": "arcaneguilds:armor_sea_empress",
       "title": "Sea Empress Armor",
       "rarity": "rare",
-      "source": "Erza's water armour",
+      "source": "Water armour",
       "icon": "minecraft:diamond_chestplate",
       "weapon": {
         "kind": "sword",
@@ -113,7 +113,7 @@
       "id": "arcaneguilds:armor_lightning_empress",
       "title": "Lightning Empress Armor",
       "rarity": "rare",
-      "source": "Erza's lightning armour",
+      "source": "Lightning armour",
       "icon": "minecraft:chainmail_chestplate",
       "weapon": {
         "kind": "spear",
@@ -125,7 +125,7 @@
       "id": "arcaneguilds:armor_adamantine",
       "title": "Adamantine Armor",
       "rarity": "rare",
-      "source": "Erza's shield armour",
+      "source": "Shield armour",
       "icon": "minecraft:iron_chestplate",
       "weapon": {
         "kind": "hammer",
@@ -137,7 +137,7 @@
       "id": "arcaneguilds:armor_purgatory",
       "title": "Purgatory Armor",
       "rarity": "epic",
-      "source": "Erza's spiked armour",
+      "source": "Spiked armour",
       "icon": "minecraft:netherite_chestplate",
       "weapon": {
         "kind": "hammer",
@@ -149,7 +149,7 @@
       "id": "arcaneguilds:clothing_clear_heart",
       "title": "Clear Heart Clothing",
       "rarity": "epic",
-      "source": "Erza's two-sword clothing",
+      "source": "Two-sword clothing",
       "icon": "minecraft:leather_chestplate",
       "weapon": {
         "kind": "sword",
@@ -161,7 +161,7 @@
       "id": "arcaneguilds:armor_ataraxia",
       "title": "Ataraxia Armor",
       "rarity": "epic",
-      "source": "Erza's calm armour",
+      "source": "Calm armour",
       "icon": "minecraft:diamond_chestplate",
       "weapon": {
         "kind": "spear",
@@ -173,7 +173,7 @@
       "id": "arcaneguilds:armor_nakagami",
       "title": "Nakagami Armor",
       "rarity": "legendary",
-      "source": "Erza's armour that cuts magic itself",
+      "source": "Armour that cuts magic itself",
       "icon": "minecraft:netherite_chestplate",
       "weapon": {
         "kind": "axe",
@@ -185,7 +185,7 @@
       "id": "arcaneguilds:armor_armadura_fairy",
       "title": "Armadura Fairy",
       "rarity": "legendary",
-      "source": "Erza's strongest fairy armour",
+      "source": "Strongest fairy armour",
       "icon": "minecraft:golden_chestplate",
       "weapon": {
         "kind": "sword",
@@ -197,7 +197,7 @@
       "id": "arcaneguilds:armor_heart_kreuz",
       "title": "Heart Kreuz Armor",
       "rarity": "common",
-      "source": "Erza's everyday steel-plate armour",
+      "source": "Everyday steel-plate armour",
       "icon": "minecraft:iron_chestplate",
       "kind": "sword",
       "weapon": {
@@ -210,7 +210,7 @@
       "id": "arcaneguilds:armor_piercing",
       "title": "Piercing Armor",
       "rarity": "common",
-      "source": "Erza's jousting knight armour",
+      "source": "Jousting knight armour",
       "icon": "minecraft:iron_chestplate",
       "kind": "spear",
       "weapon": {
@@ -223,7 +223,7 @@
       "id": "arcaneguilds:armor_rabbit",
       "title": "Rabbit Armor",
       "rarity": "common",
-      "source": "Erza's agile rabbit-themed armour",
+      "source": "Agile rabbit-themed armour",
       "icon": "minecraft:leather_chestplate",
       "kind": "sword",
       "weapon": {
@@ -236,7 +236,7 @@
       "id": "arcaneguilds:weapon_knight_halberd",
       "title": "Knight's Halberd",
       "rarity": "common",
-      "source": "A sturdy poleaxe from Erza's Requip stock",
+      "source": "A sturdy poleaxe from a knight's armoury",
       "icon": "minecraft:iron_axe",
       "kind": "axe",
       "weapon": {
@@ -275,7 +275,7 @@
       "id": "arcaneguilds:armor_giants",
       "title": "Giant's Armor",
       "rarity": "uncommon",
-      "source": "Erza's golden throwing armour",
+      "source": "Golden throwing armour",
       "icon": "minecraft:golden_chestplate",
       "kind": "spear",
       "weapon": {
@@ -288,7 +288,7 @@
       "id": "arcaneguilds:armor_wind_god",
       "title": "Wind God's Armor",
       "rarity": "uncommon",
-      "source": "Erza's feathered wind armour",
+      "source": "Feathered wind armour",
       "icon": "minecraft:chainmail_chestplate",
       "kind": "axe",
       "weapon": {
@@ -301,7 +301,7 @@
       "id": "arcaneguilds:armor_robe_of_yuen",
       "title": "Robe of Yūen",
       "rarity": "uncommon",
-      "source": "Erza's elastic kimono and katanas",
+      "source": "Elastic kimono and katanas",
       "icon": "minecraft:leather_chestplate",
       "kind": "sword",
       "weapon": {
@@ -314,7 +314,7 @@
       "id": "arcaneguilds:armor_thousand_arms",
       "title": "Thousand Arms Armor",
       "rarity": "uncommon",
-      "source": "Erza's multi-armed combat armour",
+      "source": "Multi-armed combat armour",
       "icon": "minecraft:golden_chestplate",
       "kind": "hammer",
       "weapon": {
@@ -327,7 +327,7 @@
       "id": "arcaneguilds:blade_benizakura",
       "title": "Demon Blade Benizakura",
       "rarity": "uncommon",
-      "source": "Erza's armorless crimson katana",
+      "source": "Armorless crimson katana",
       "icon": "minecraft:netherite_sword",
       "kind": "sword",
       "weapon": {
@@ -340,7 +340,7 @@
       "id": "arcaneguilds:armor_seduction",
       "title": "Seduction Armor",
       "rarity": "uncommon",
-      "source": "Erza's flashy, light armour built for speed and distraction",
+      "source": "Flashy, light armour built for speed and distraction",
       "icon": "minecraft:leather_chestplate",
       "kind": "sword",
       "weapon": {

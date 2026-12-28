@@ -18,7 +18,7 @@ ARC12_QUEST_TITLES = {
     "windmill_guild_hall": "The Windmill Guild Hall",
     "debts_to_twilight_ogre": "Debts to Twilight Ogre",
     "collectors_at_the_door": "Collectors at the Door",
-    "home_from_tenrou": "Home from Tenrou",
+    "home_from_tenrou": "Home from Elderleaf",
     "three_months_in_one_day": "Three Months in One Day",
     "unlocking_second_origin": "Unlocking the Second Origin",
 }
@@ -43,7 +43,7 @@ ARC13_QUEST_TITLES = {
     "night_of_seven_dragons": "Night of Seven Dragons",
 }
 
-ARC14_TITLE = "Sun Village"
+ARC14_TITLE = "Emberhearth"
 ARC14_GIVER_ID = "forest_saint"
 ARC14_GIVER_TITLE = "Forest Saint"
 ARC14_MINIBOSS_CHIEF = "Tomb Raider Chief"
@@ -110,10 +110,10 @@ def build_arc12():
          "We may be working out of a windmill, but nobody takes our emblem."])
     C = ARC12_GIVER_ID
     chapter("x791", ARC12_TITLE, 12, 354, "tenrou",
-            "Seven years after Tenrou Island vanished, a shrunken guild struggles under Twilight Ogre's debts until the sleepers return and train to reclaim their strength.", [
+            "Seven years after Elderleaf Isle vanished, a shrunken guild struggles under Twilight Ogre's debts until the sleepers return and train to reclaim their strength.", [
         Q("seven_years_gone", ARC12_QUEST_TITLES["seven_years_gone"], C,
           "Hear how the town changed during the seven missing years.",
-          "Everyone thought the island was gone for good. Walk with me and see what's left of Magnolia's strongest hall.",
+          "Everyone thought the island was gone for good. Walk with me and see what's left of Rosehaven's strongest hall.",
           "We never closed the doors, even when the crowd stopped coming.",
           [T("talk", target=C, text="Hear what seven years changed"),
            T("reach", target="magnolia_windmill_hall", text="Visit the small windmill guild hall")],
@@ -143,7 +143,7 @@ def build_arc12():
         Q("home_from_tenrou", ARC12_QUEST_TITLES["home_from_tenrou"], C,
           "Storm Twilight Ogre's hall and send their boss packing when the sleepers finally walk home.",
           "The islanders are back—every last one of them! Head to Twilight Ogre's hall and settle our debt with their boss once and for all.",
-          "The bullying ends today. Magnolia remembers who we are.",
+          "The bullying ends today. Rosehaven remembers who we are.",
           [boss("minecraft:zombified_piglin", ARC12_BOSS_NAME, "boss", 1.45, "9E3D22", at="twilight_ogre_hall"),
            T("talk", target="guild_master", text="Welcome the Guild Master back home")],
           50000, size=3, turn_in="guild_master", cache="legendary", item_satchel="epic", scrolls=["pool"]),
@@ -169,23 +169,23 @@ def build_arc12():
 # ---------------------------------------------------------------- Arc 13: Grand Magic Games (rating 394)
 def build_arc13():
     npc(ARC13_GIVER_ID, ARC13_GIVER_TITLE, "rune_knight", "F0C850",
-        ["Welcome to Crocus, the Flower Capital. Only the sharpest eight guilds reach Domus Flau.",
+        ["Welcome to Kingsbloom, the Flower Capital. Only the sharpest eight guilds reach Domus Flau.",
          "Five days of trials, one banner at the summit."])
     H = ARC13_GIVER_ID
     chapter("grand_magic_games", ARC13_TITLE, 13, 394, "x791",
-            "In Crocus's Domus Flau arena, Fiore's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.", [
+            "In Kingsbloom's Domus Flau arena, Brightmarch's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.", [
         Q("the_flower_capital", ARC13_QUEST_TITLES["the_flower_capital"], H,
-          "Register your guild in Crocus before the midnight preliminary begins.",
-          "Every banner in Fiore flies above Crocus tonight. Sign the roll at the capital gate and be ready when the horn blows.",
+          "Register your guild in Kingsbloom before the midnight preliminary begins.",
+          "Every banner in Brightmarch flies above Kingsbloom tonight. Sign the roll at the capital gate and be ready when the horn blows.",
           "You're on the roster. Stay sharp—midnight comes fast.",
           [T("talk", target=H, text="Register with the Games Herald"),
-           T("reach", target="crocus_capital", text="Go to the gate to Crocus, the Flower Capital")],
+           T("reach", target="crocus_capital", text="Go to the gate to Kingsbloom, the Flower Capital")],
           50000),
         Q("the_sky_labyrinth", ARC13_QUEST_TITLES["the_sky_labyrinth"], H,
           "Survive the shifting corridors of the Sky Labyrinth preliminary to earn a top-eight seat.",
           "A spinning maze hangs high above the city. Race the other guilds through the Sky Labyrinth before the final eight slots close.",
           "Top eight! Domus Flau opens for you at sunrise.",
-          [T("reach", target="sky_labyrinth", text="Enter the Sky Labyrinth above Crocus"),
+          [T("reach", target="sky_labyrinth", text="Enter the Sky Labyrinth above Kingsbloom"),
            T("kill", target="any", count=20, text="Clear 20 labyrinth guardians blocking the exit"),
            T("action", target="dodge", count=8, text="Slip through the shifting walls (dodge 8 times)")],
           50000, size=2),
@@ -208,7 +208,7 @@ def build_arc13():
         Q("day_three_pandemonium", ARC13_QUEST_TITLES["day_three_pandemonium"], H,
           "Enter the monster-filled castle of Pandemonium and clear a hundred beasts at once.",
           "One hundred monsters pack the castle walls of Domus Flau. Tear through the swarm until only its gatekeeper still stands.",
-          "Silence in the stands—then a roar that shakes all of Crocus! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
+          "Silence in the stands—then a roar that shakes all of Kingsbloom! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
           [boss("minecraft:skeleton", "Pandemonium Monster", "minion", 1.0, "5A4A6A", count=12, at="domus_flau_arena",
                 text="Cut down the Pandemonium swarm (12 named monsters)"),
            boss("minecraft:wither_skeleton", ARC13_MINIBOSS_GATEKEEPER, "miniboss", 1.45, "2E2338", at="domus_flau_arena")],
@@ -222,7 +222,7 @@ def build_arc13():
            T("action", target="dodge", count=12, text="Ride clear of incoming waves (dodge 12 times)")],
           50000),
         Q("day_five_last_team", ARC13_QUEST_TITLES["day_five_last_team"], H,
-          "Defeat the reigning champions in the grand final across the streets of Crocus.",
+          "Defeat the reigning champions in the grand final across the streets of Kingsbloom.",
           "Five days come down to one final battle. Bring down the Tiger Guild Champion and claim the banner over Domus Flau.",
           "Victory! Wait—why is the palace sky turning violet?",
           [boss("minecraft:vindicator", ARC13_MINIBOSS_TIGER, "miniboss", 1.35, "F2D45C", at="crocus_capital"),
@@ -237,8 +237,8 @@ def build_arc13():
            T("collect", target="arcaneguilds:lacrima_shard", count=10, text="Gather 10 lacrima shards to jam the gate locks")],
           50000, size=2),
         Q("night_of_seven_dragons", ARC13_QUEST_TITLES["night_of_seven_dragons"], H,
-          "Repel the Dragon of the Eclipse and slam the gate shut before Crocus burns.",
-          "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Crocus and bring down the Dragon of the Eclipse!",
+          "Repel the Dragon of the Eclipse and slam the gate shut before Kingsbloom burns.",
+          "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Kingsbloom and bring down the Dragon of the Eclipse!",
           "The gate shuts with a thunderclap. Dawn breaks over the Flower Capital, and the banner is yours.",
           [boss("minecraft:hoglin", ARC13_BOSS_NAME, "boss", 2.2, "4A2A7A", at="eclipse_gate_plaza"),
            T("talk", target=H, text="Report back to the Games Herald")],
@@ -263,10 +263,10 @@ def build_arc14():
            T("rating", count=473, text="Reach power rating 473")],
           50000),
         Q("a_village_under_ice", ARC14_QUEST_TITLES["a_village_under_ice"], S,
-          "Survey the frozen halls of Sun Village and gather loose samples of the strange frost.",
-          "Nothing natural freezes giants mid-stride. Scoop up loose frost from the ground around Sun Village and test how it reacts to your magic.",
+          "Survey the frozen halls of Emberhearth and gather loose samples of the strange frost.",
+          "Nothing natural freezes giants mid-stride. Scoop up loose frost from the ground around Emberhearth and test how it reacts to your magic.",
           "This frost smells like demon-touched ice—and treasure hunters already broke inside.",
-          [T("reach", target="sun_village_hall", text="Enter the frozen halls of Sun Village"),
+          [T("reach", target="sun_village_hall", text="Enter the frozen halls of Emberhearth"),
            T("collect", target="minecraft:snowball", count=16, text="Scoop up 16 handfuls of the strange frost"),
            T("hit", count=25, text="Test the strange frost with your magic (land 25 spells)")],
           50000),
@@ -286,14 +286,14 @@ def build_arc14():
           50000, size=2),
         Q("shadows_of_succubus_eye", ARC14_QUEST_TITLES["shadows_of_succubus_eye"], S,
           "Push back the dark guild Succubus Eye before they claim the village square.",
-          "The dark guild Succubus Eye pulled the strings behind the raiders. Break their warlord holding Sun Village's square!",
-          "Succubus Eye scatters, whispering about a demon from Tartaros who cursed the flame.",
+          "The dark guild Succubus Eye pulled the strings behind the raiders. Break their warlord holding Emberhearth's square!",
+          "Succubus Eye scatters, whispering about a demon from the Dark Cube who cursed the flame.",
           [boss("minecraft:witch", ARC14_MINIBOSS_WARLORD, "miniboss", 1.35, "8A1E5A", at="sun_village_square"),
            T("kill", target="any", count=24, text="Drive off 24 shadows around the village square")],
           50000, size=2, cache="epic"),
         Q("the_eternal_flame", ARC14_QUEST_TITLES["the_eternal_flame"], S,
           "Reach the cold altar of the Eternal Flame and feed it fresh sparks.",
-          "Climb to the frozen altar at the heart of Sun Village. Gather ember dust and steady your Mana beside the extinguished brazier.",
+          "Climb to the frozen altar at the heart of Emberhearth. Gather ember dust and steady your Mana beside the extinguished brazier.",
           "Wait—the embers aren't just fire. A voice is waking inside the ash.",
           [T("reach", target="eternal_flame_altar", text="Climb to the Eternal Flame altar"),
            T("collect", target="minecraft:blaze_powder", count=8, text="Bring 8 blaze powder to feed the brazier"),
@@ -308,9 +308,9 @@ def build_arc14():
            T("hit", count=60, text="Melt the lingering frost seal (land 60 spells)")],
           50000, size=2),
         Q("the_demon_of_regression", ARC14_QUEST_TITLES["the_demon_of_regression"], S,
-          "Defeat the Demon of Regression behind the curse on Sun Village.",
-          "A demon linked to Tartaros steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
-          "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in Tartaros.",
+          "Defeat the Demon of Regression behind the curse on Emberhearth.",
+          "A demon linked to the Dark Cube steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
+          "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in the Dark Cube.",
           [boss("minecraft:piglin_brute", ARC14_BOSS_NAME, "boss", 1.65, "5A1838", at="eternal_flame_altar"),
            T("talk", target=S, text="Return to the Forest Saint")],
           50000, size=3, cache="legendary", item_satchel="legendary", scrolls=["pool"],

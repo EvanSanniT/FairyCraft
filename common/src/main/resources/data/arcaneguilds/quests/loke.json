@@ -181,8 +181,8 @@
       "requires": [
         "spirits_trial"
       ],
-      "summary": "Return to Earth Land with news that the Lion Spirit has returned to his rightful place.",
-      "start": "Step back through the gate. A friend in Magnolia is waiting to hear the good news.",
+      "summary": "Return home with news that the Lion Spirit has returned to his rightful place.",
+      "start": "Step back through the gate. A friend in Rosehaven is waiting to hear the good news.",
       "done": "He left this promise behind: whenever the stars call, the Lion answers. Thank you for saving him.",
       "x": 5,
       "y": 0,

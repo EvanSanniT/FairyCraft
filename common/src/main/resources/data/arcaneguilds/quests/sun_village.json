@@ -1,5 +1,5 @@
 {
-  "title": "Sun Village",
+  "title": "Emberhearth",
   "kind": "story",
   "order": 14,
   "rating": 473,
@@ -41,14 +41,14 @@
       "giver": "forest_saint",
       "turn_in": "forest_saint",
       "size": 1,
-      "summary": "Survey the frozen halls of Sun Village and gather loose samples of the strange frost.",
-      "start": "Nothing natural freezes giants mid-stride. Scoop up loose frost from the ground around Sun Village and test how it reacts to your magic.",
+      "summary": "Survey the frozen halls of Emberhearth and gather loose samples of the strange frost.",
+      "start": "Nothing natural freezes giants mid-stride. Scoop up loose frost from the ground around Emberhearth and test how it reacts to your magic.",
       "done": "This frost smells like demon-touched ice—and treasure hunters already broke inside.",
       "tasks": [
         {
           "type": "reach",
           "target": "sun_village_hall",
-          "text": "Enter the frozen halls of Sun Village"
+          "text": "Enter the frozen halls of Emberhearth"
         },
         {
           "type": "defeat",
@@ -171,8 +171,8 @@
       "turn_in": "forest_saint",
       "size": 2,
       "summary": "Push back the dark guild Succubus Eye before they claim the village square.",
-      "start": "The dark guild Succubus Eye pulled the strings behind the raiders. Break their warlord holding Sun Village's square!",
-      "done": "Succubus Eye scatters, whispering about a demon from Tartaros who cursed the flame.",
+      "start": "The dark guild Succubus Eye pulled the strings behind the raiders. Break their warlord holding Emberhearth's square!",
+      "done": "Succubus Eye scatters, whispering about a demon from the Dark Cube who cursed the flame.",
       "tasks": [
         {
           "type": "defeat",
@@ -211,7 +211,7 @@
       "turn_in": "forest_saint",
       "size": 1,
       "summary": "Reach the cold altar of the Eternal Flame and feed it fresh sparks.",
-      "start": "Climb to the frozen altar at the heart of Sun Village. Gather ember dust and steady your Mana beside the extinguished brazier.",
+      "start": "Climb to the frozen altar at the heart of Emberhearth. Gather ember dust and steady your Mana beside the extinguished brazier.",
       "done": "Wait—the embers aren't just fire. A voice is waking inside the ash.",
       "tasks": [
         {
@@ -286,9 +286,9 @@
       "giver": "forest_saint",
       "turn_in": "forest_saint",
       "size": 3,
-      "summary": "Defeat the Demon of Regression behind the curse on Sun Village.",
-      "start": "A demon linked to Tartaros steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
-      "done": "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in Tartaros.",
+      "summary": "Defeat the Demon of Regression behind the curse on Emberhearth.",
+      "start": "A demon linked to the Dark Cube steps onto the altar to snuff the dragon's memory for good. End the Demon of Regression right here!",
+      "done": "The Eternal Flame blazes tall again, and the giants wake free. Yet a darker shadow waits in the Dark Cube.",
       "tasks": [
         {
           "type": "defeat",

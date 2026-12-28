@@ -117,7 +117,7 @@ public final class CubeRuns {
         }
         ServerLevel level = leader.server.getLevel(Tartaros.LEVEL);
         if (level == null) {
-            leader.sendSystemMessage(Component.literal("Tartaros is unavailable on this server."));
+            leader.sendSystemMessage(Component.literal("The Dark Cube is unavailable on this server."));
             return -1;
         }
         Run old = runOf(leader.getUUID());
@@ -327,7 +327,7 @@ public final class CubeRuns {
 
     /** Why a party mate can't be brought to the leader, or null. */
     public static String bringRefusal(ServerPlayer leader, ServerPlayer mate) {
-        String no = Tartaros.contains(mate) ? "is elsewhere in Tartaros" : Tartaros.refusal(mate);
+        String no = Tartaros.contains(mate) ? "is elsewhere in the Dark Cube" : Tartaros.refusal(mate);
         if (no != null || Tartaros.instanceOf(leader) == 0) return no;
         Run r = runOf(leader.getUUID()), own = runOf(mate.getUUID());
         if (own != null && own != r) return "is on another party's run";

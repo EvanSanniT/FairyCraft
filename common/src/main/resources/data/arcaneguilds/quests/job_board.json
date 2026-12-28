@@ -143,9 +143,9 @@
     {
       "id": "band_88_s_rank_sweep", "title": "S-Rank Outlaw Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
       "rating": 88, "x": 7, "y": 0, "size": 3,
-      "summary": "An S-rank sweep against a dangerous outlaw squad camping outside Magnolia.",
+      "summary": "An S-rank sweep against a dangerous outlaw squad camping outside Rosehaven.",
       "start": "Four heavy enforcers refused to surrender. Take this posting only if you're ready.",
-      "done": "Magnolia stays quiet tonight because of you.",
+      "done": "Rosehaven stays quiet tonight because of you.",
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 4, "name": "S-Rank Outlaw",
                  "text": "Defeat 4 S-Rank Outlaws"}],
       "rewards": {"jewel": 25500, "cache": "epic"}

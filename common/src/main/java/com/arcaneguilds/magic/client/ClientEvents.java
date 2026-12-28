@@ -492,7 +492,7 @@ public final class ClientEvents {
                 actionHints.append("Charging Mana (hold ").append(glyph(CHARGE)).append(")");
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
-                actionHints.append(glyph(RUSH)).append(" rush · ").append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
+                actionHints.append(glyph(RUSH)).append(" rush · ").append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exstallian Tap" : tap)
                         .append(" · ").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");

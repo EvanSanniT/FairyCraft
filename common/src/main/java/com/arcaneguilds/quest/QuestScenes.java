@@ -535,7 +535,7 @@ public final class QuestScenes {
                 if (prisoner.getNavigation().isDone()) prisoner.getNavigation().moveTo(prisoner.getX() + away.x, prisoner.getY(), prisoner.getZ() + away.z, 1.05);
                 if (fleeing <= 0) {
                     sloppy();
-                    say(dark ? "They come back, pale, after shouting your name through half of Fiore. That will be in the newspaper." : "The prisoner stumbles, and a passing patrol brings them back. That will be in the report.", ChatFormatting.RED);
+                    say(dark ? "They come back, pale, after shouting your name through half of Brightmarch. That will be in the newspaper." : "The prisoner stumbles, and a passing patrol brings them back. That will be in the report.", ChatFormatting.RED);
                     calm = 300;
                     back(p);
                 }

@@ -1,6 +1,6 @@
 # Setting up voting
 
-Players type `/vote`, click a site and vote with their Minecraft name. Each vote gives a Vote Key, locked to them. Seven days in a row also gives 6 Galuna Moon fragments, and fourteen gives 6 Cosmetic fragments.
+Players type `/vote`, click a site and vote with their Minecraft name. Each vote gives a Vote Key, locked to them. Seven days in a row also gives 6 Moonfall fragments, and fourteen gives 6 Cosmetic fragments.
 
 FairyCraft counts the votes and gives the rewards. A small server mod, [Modded Votifier](https://www.curseforge.com/minecraft/mc-mods/modded-votifier), receives them from the sites. It hasn't been tried with our pack yet.
 

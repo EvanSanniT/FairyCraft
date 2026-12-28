@@ -269,7 +269,7 @@ public final class GuildBoard {
         }
         for (var job : MagicRequests.jobsFor(day)) {
             int have = MagicRequests.progress(p, day, job);
-            var n = note("magic|" + job.index(), "guild", job.description(), "Show Fiore what your guild's magic can do. This one counts by itself while you fight and train.",
+            var n = note("magic|" + job.index(), "guild", job.description(), "Show Brightmarch what your guild's magic can do. This one counts by itself while you fight and train.",
                     guilds.hasCompleted(id, day, MagicRequests.completionSlot(job)) ? DONE : have >= job.goal() ? READY : TAKEN);
             n.putString("reward", Jewels.amount(job.jewel()) + ", " + job.guildXp() + " Guild XP");
             n.putInt("jewel", job.jewel());

@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 26,
   "rating": 200,
-  "summary": "Magnolia's star festival brings a meteor shower, and this year something is eating the stars.",
+  "summary": "Rosehaven's star festival brings a meteor shower, and this year something is eating the stars.",
   "quests": [
     {
       "id": "star_shards",
@@ -65,7 +65,7 @@
       "y": 0,
       "summary": "Stop the golem eating the meteor shower.",
       "start": "It came down with the meteors and it's swallowing them. The festival ends if it gets them all.",
-      "done": "The sky is full again. Magnolia will talk about this for years.",
+      "done": "The sky is full again. Rosehaven will talk about this for years.",
       "tasks": [
         {
           "type": "defeat",

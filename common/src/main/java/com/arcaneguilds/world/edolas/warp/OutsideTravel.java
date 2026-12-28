@@ -98,7 +98,7 @@ public final class OutsideTravel {
     /** Why this player can't teleport to a random place, or null if they can. Our own worlds are built by hand, so not there. */
     private static String randomRefusal(ServerPlayer p) {
         if (p.level().dimension().location().getNamespace().equals(com.arcaneguilds.core.ArcaneGuilds.MODID))
-            return "/rtp works from Earth Land. Head home first.";
+            return "/rtp works from the main world. Use /spawn first.";
         var limiter = randoms.get(p.getUUID());
         return limiter == null ? null : limiter.refusal(p.server.overworld().getGameTime());
     }

@@ -114,7 +114,7 @@ public final class Wanted {
         p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 0.8F, 0.7F);
         if (stars >= WantedRules.HUNTER_STARS && !d.getBoolean("squad_told")) {
             d.putBoolean("squad_told", true);
-            p.sendSystemMessage(Component.literal("A Fairy Hunter squad has been sent after you.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+            p.sendSystemMessage(Component.literal("A Crimson Huntress squad has been sent after you.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         }
         updateBar(p);
         return true;

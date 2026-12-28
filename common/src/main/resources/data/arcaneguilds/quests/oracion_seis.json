@@ -16,7 +16,7 @@
       "size": 1,
       "summary": "Join the alliance meeting at the guild mansion.",
       "start": "The Council wants four guilds working as one. Meet the others and prove ours belongs.",
-      "done": "Agreed, then. We march into Worth Woodsea at dawn.",
+      "done": "Agreed, then. We march into the Deepwood at dawn.",
       "tasks": [
         {
           "type": "talk",
@@ -37,7 +37,7 @@
     },
     {
       "id": "ambush_in_worth_woodsea",
-      "title": "Ambush in Worth Woodsea",
+      "title": "Ambush in the Deepwood",
       "giver": "guild_alliance_envoy",
       "turn_in": "guild_alliance_envoy",
       "size": 2,

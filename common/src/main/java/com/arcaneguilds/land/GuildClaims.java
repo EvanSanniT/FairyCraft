@@ -47,7 +47,7 @@ public final class GuildClaims {
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
     /** The whole of Fiore is locked on the hub map, so a guild has to go past it. */
-    private static final String WHERE_FREE = "Fiore itself is protected. Land you can claim starts past its edge, about "
+    private static final String WHERE_FREE = "Brightmarch itself is protected. Land you can claim starts past its edge, about "
             + String.format(java.util.Locale.ROOT, "%,d", com.arcaneguilds.quest.QuestWorld.FIORE_EDGE) + " blocks from the middle.";
 
     // ---- checks ----

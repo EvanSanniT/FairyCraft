@@ -32,10 +32,10 @@ public final class SchoolMenu {
                     "New runes to write: traps, barriers and self-enchantments.", "2.7");
             case SEITH_MAGIC -> new Arsenal("Doll Shelf", "Souls bound into totems and dolls.", "Each one has its own spells: carry four.", "2.7");
             case ICE_MAKE -> new Arsenal("Creature Studies", "Creatures you study or defeat.",
-                    "Ice-Make that creature, as Lyon does.", "2.7");
+                    "Freeze that creature.", "2.7");
             case HEAVENLY_BODY -> new Arsenal("Star Chart", "Constellations seen from high places at night.",
                     "New star spells.", "2.7");
-            case EDOLAS_STAVES -> new Arsenal("Staff Rack", "Mystogan's staves.", "Each staff has its own spells: carry four.", "2.7");
+            case EDOLAS_STAVES -> new Arsenal("Staff Rack", "Spell staves, found, won and bought.", "Each staff has its own spells: carry four.", "2.7");
             case TELEPORT -> new Arsenal("Waypoints", "Marks of places you've been.", "Direct Line jumps to them.", "2.7");
             case FIRE, WATER, WIND, LIGHTNING, EARTH -> new Arsenal("Places of Power",
                     "Trials at a volcano, ocean, storm and mountain.", "New spells and stronger passives.", "2.7");
@@ -59,8 +59,8 @@ public final class SchoolMenu {
                     new FullForm("Clear Heart Clothing", 1), new FullForm("Armadura Fairy", 2),
                     new FullForm("Robe of Yuen", 2), new FullForm("Nakagami Armour", 3), new FullForm("Morning Star Armour", 5));
             case DEMON -> List.of(new FullForm("Satan Soul (full body)", 1), new FullForm("Satan Soul: Halphas", 2),
-                    new FullForm("Satan Soul: Sitri", 3), new FullForm("Satan Soul: Mirajane Seilah", 4),
-                    new FullForm("Satan Soul: Mirajane Alegria", 5));
+                    new FullForm("Satan Soul: Sitri", 3), new FullForm("Satan Soul: Seilah", 4),
+                    new FullForm("Satan Soul: Alegria", 5));
             case BEAST -> List.of(new FullForm("Full-Body Take Over: Beast Soul", 1), new FullForm("Weretiger", 2),
                     new FullForm("Lizardman (full body)", 3));
             case ANIMAL_SOUL -> List.of(new FullForm("Animal Soul: Harpy", 1), new FullForm("Animal Soul: Cat (full body)", 2),

@@ -30,7 +30,7 @@ public final class GuildMark {
 
     /** The emblems a leader can pick ({@code tools/art/wardrobe/make_marks.py}). The shield is what a guild starts with. */
     public static final List<String> EMBLEMS = List.of("phoenix", "dragon", "wolf", "winged", "moon", "flame", "rose", "swords",
-            "crown", "scales", "spark");
+            "crown", "scales", "spark", "fox");
 
     /** The emblem {@code art} stands for, or null when it is a drawing or nothing. */
     public static String emblem(String art) {

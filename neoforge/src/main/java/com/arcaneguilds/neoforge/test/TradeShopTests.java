@@ -122,12 +122,13 @@ public class TradeShopTests {
         h.succeed();
     }
 
-    /** Kagura and Yukino sell the real items of a mage's magic at the prices already set, not stand-ins. */
+    /** Ingrid and Iris sell the real items of a mage's magic at the prices already set, not stand-ins. */
     @GameTest(template = "empty", batch = "trade_shop_3", timeoutTicks = 100)
     public static void holderMagesBuyTheirOwnItems(GameTestHelper h) {
         var p = shopper(h, 25_000);
         h.assertTrue(ModNetwork.bindSchool(p, School.CELESTIAL_SPIRIT, PlayerStore.INSTANCE.magic(p).revision), "a Celestial mage");
         var yukino = keeper(h, p, "Yukino Agria", new MerchantOffer(new ItemCost(Items.GOLD_INGOT, 3), new ItemStack(Items.TRIPWIRE_HOOK), 9999, 0, 0));
+        h.assertTrue(yukino.getCustomName().getString().equals("Iris Opaline"), "the map's old name is replaced: " + yukino.getCustomName().getString());
         var menu = open(h, p, yukino);
         h.assertTrue(place(menu, o -> o.stack().is(Items.TRIPWIRE_HOOK) || o.stack().is(Items.POTION)) < 0, "no stand-in key or tonic");
         h.assertTrue(place(menu, o -> o.stack().is(Items.ENCHANTED_BOOK) && o.price() == 12_000) >= 0, "her books are still there");
@@ -145,9 +146,10 @@ public class TradeShopTests {
 
         var other = shopper(h, 0);
         h.assertTrue(ModNetwork.bindSchool(other, School.FIRE, PlayerStore.INSTANCE.magic(other).revision), "a Fire mage");
-        var kagura = keeper(h, other, WeaponsMarket.KEEPER);
+        var kagura = keeper(h, other, "Kagura Mikazuchi");
+        h.assertTrue(kagura.getCustomName().getString().equals(WeaponsMarket.KEEPER), "she keeps her counter under her new name");
         var market = open(h, other, kagura);
-        h.assertTrue(market.offers().size() == 178 && place(market, o -> !o.entry().isEmpty()) < 0, "Kagura: 178 trades, no items for other magic");
+        h.assertTrue(market.offers().size() == 178 && place(market, o -> !o.entry().isEmpty()) < 0, "Ingrid: 178 trades, no items for other magic");
         kagura.discard();
         h.succeed();
     }

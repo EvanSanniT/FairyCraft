@@ -156,7 +156,18 @@ public final class Tartaros {
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, .6f);
         leave(p);
         p.resetFallDistance();
-        if (run) p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.fell").withStyle(s -> s.withColor(EMBER))
+        if (run) placeKept(p);
+    }
+
+    /** /spawn is about to take this player out of the Cube: like the void, their party's run stays open to them. */
+    public static void leavingBySpawn(ServerPlayer p) {
+        if (!contains(p)) return;
+        PlayerStore.INSTANCE.extra(p).remove(RETURN);    // they chose spawn over the place they came in from
+        if (CubeRuns.walkedOut(p)) placeKept(p);
+    }
+
+    private static void placeKept(ServerPlayer p) {
+        p.sendSystemMessage(Component.translatable("message.arcaneguilds.tartaros.fell").withStyle(s -> s.withColor(EMBER))
                 .append(" ").append(com.arcaneguilds.core.launch.Welcome.button(
                         Component.translatable("message.arcaneguilds.tartaros.back_in"), "/tartaros enter")));
     }
@@ -184,7 +195,7 @@ public final class Tartaros {
     static boolean enter(ServerPlayer p, int instance, boolean remember) {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) {
-            p.displayClientMessage(Component.literal("Tartaros is unavailable on this server."), true);
+            p.displayClientMessage(Component.literal("The Dark Cube is unavailable on this server."), true);
             return false;
         }
         ensureBuilds(level, instance);
@@ -202,10 +213,10 @@ public final class Tartaros {
         p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, false));
         p.teleportTo(level, at.getX() + .5, at.getY(), at.getZ() + .5, 180f, 0);
         level.playSound(null, at, SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 2f, .5f);
-        title(p, "TARTAROS", first ? "The Cube is watching." : "");
+        title(p, "THE DARK CUBE", first ? "The Cube is watching." : "");
         if (first)
             p.sendSystemMessage(Component.literal(
-                    "You stand before the Cube. Here, battles are real and so is death. To go home, jump into the void."));
+                    "You stand before the Cube. Here, battles are real and so is death. To go home, use /spawn or jump into the void."));
         return true;
     }
 
@@ -400,7 +411,7 @@ public final class Tartaros {
 
     /** A mage has just reached the prestige the Cube opens to. */
     public static void opened(ServerPlayer p) {
-        p.sendSystemMessage(Component.literal("The Cube of Tartaros is open to you now. Gather four to six mages with /party, then ")
+        p.sendSystemMessage(Component.literal("The Dark Cube is open to you now. Gather four to six mages with /party, then ")
                 .withStyle(s -> s.withColor(EMBER))
                 .append(com.arcaneguilds.core.launch.Welcome.button(Component.literal("Enter the Cube"), "/tartaros enter")));
     }
@@ -418,9 +429,9 @@ public final class Tartaros {
 
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
-        c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
+        c.getSource().sendSuccess(() -> Component.literal("The Dark Cube is " + (data.open ? "open" : "sealed")
                 + ". Mages of Prestige IV and up can go in with /tartaros enter, four to six together: your party climbs its own copy of the Cube, "
-                + "a boss on every floor. Jump into the void to go home."),
+                + "a boss on every floor. Use /spawn or jump into the void to go home."),
                 false);
         if (c.getSource().getEntity() instanceof ServerPlayer p) {
             CubeRuns.Run r = CubeRuns.runOf(p.getUUID());
@@ -434,7 +445,7 @@ public final class Tartaros {
         var data = Data.get(c.getSource().getServer());
         data.open = open;
         data.setDirty();
-        c.getSource().sendSuccess(() -> Component.literal("Tartaros is now " + (open ? "open." : "sealed.")), true);
+        c.getSource().sendSuccess(() -> Component.literal("The Dark Cube is now " + (open ? "open." : "sealed.")), true);
         return 1;
     }
 

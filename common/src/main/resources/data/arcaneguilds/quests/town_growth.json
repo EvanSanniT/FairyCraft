@@ -1,9 +1,9 @@
 {
-  "title": "Growing Magnolia",
+  "title": "Growing Rosehaven",
   "kind": "side",
   "order": 30,
   "rating": 10,
-  "summary": "Help Magnolia expand its market, light the canals, and prepare for a grander festival.",
+  "summary": "Help Rosehaven expand its market, light the canals, and prepare for a grander festival.",
   "quests": [
     {
       "id": "raise_the_rafters",
@@ -161,7 +161,7 @@
     },
     {
       "id": "a_bell_for_kardia",
-      "title": "A Bell for Kardia",
+      "title": "A Bell for the Cathedral",
       "giver": "magnolia_town_planner",
       "turn_in": "magnolia_town_planner",
       "rating": 70,
@@ -172,7 +172,7 @@
         "watch_over_the_night_market"
       ],
       "summary": "Deliver bronze-bright gold for the cathedral chime and drive off trespassers.",
-      "start": "Kardia's chime cracked last winter. Bring gold up to the cathedral and chase off the intruders hanging around the steps.",
+      "start": "The Bell Cathedral's chime cracked last winter. Bring gold up to it and chase off the intruders hanging around the steps.",
       "done": "Listen to that ring—you can hear it down by the station.",
       "tasks": [
         {
@@ -184,7 +184,7 @@
         {
           "type": "reach",
           "target": "kardia_cathedral",
-          "text": "Go to the Kardia Cathedral gate"
+          "text": "Go to the Bell Cathedral gate"
         },
         {
           "type": "defeat",
@@ -211,7 +211,7 @@
         "a_bell_for_kardia"
       ],
       "summary": "Finish the town's grand festival preparations.",
-      "start": "Magnolia is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
+      "start": "Rosehaven is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
       "done": "Take this festival haori—you helped build every street it marches down.",
       "tasks": [
         {

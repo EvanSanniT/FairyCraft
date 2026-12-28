@@ -345,7 +345,7 @@ public final class StaffCommands {
                 return "In the Celestial Spirit World";
             }
             case "tartaros" -> {
-                if (!Tartaros.enter(p)) throw new Refusal("Tartaros isn't on this server");
+                if (!Tartaros.enter(p)) throw new Refusal("The Dark Cube isn't on this server");
                 return "In the Cube";
             }
             case "sky_bank" -> {

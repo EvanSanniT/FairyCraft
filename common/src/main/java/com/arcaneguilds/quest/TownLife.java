@@ -436,7 +436,7 @@ public final class TownLife {
     }
 
     static void tell(MinecraftServer server, String text, ChatFormatting colour, boolean button) {
-        var line = Component.literal("[Fiore] ").withStyle(ChatFormatting.GOLD).append(Component.literal(text).withStyle(colour));
+        var line = Component.literal("[Brightmarch] ").withStyle(ChatFormatting.GOLD).append(Component.literal(text).withStyle(colour));
         if (button) line.append(" ").append(button());
         server.getPlayerList().broadcastSystemMessage(line, false);
     }
@@ -449,7 +449,7 @@ public final class TownLife {
     public static @Nullable String refusal(ServerPlayer p) {
         String town = goingOn();
         if (town == null) return "No town has a festival or needs help right now. Chat says when one does.";
-        if (p.level().dimension() != Level.OVERWORLD) return "/town works from Earth Land. Head home first.";
+        if (p.level().dimension() != Level.OVERWORLD) return "/town works from the main world. Use /spawn first.";
         if (com.arcaneguilds.magic.PracticeArena.active(p)) return "Finish your practice first.";
         if (streets(p.serverLevel(), town) == null) return "Give them a moment and try again.";
         var stand = stand(p.server, town);

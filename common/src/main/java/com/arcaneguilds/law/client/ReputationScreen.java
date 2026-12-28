@@ -179,7 +179,7 @@ public final class ReputationScreen extends Screen {
         g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 14, wanted ? 0xff7c2a1c : 0xff7a5a22);
         g.drawString(font, title, x0 + (x1 - x0 - font.width(title)) / 2, y0 + 4, 0xffffe9c0, false);
         int ly = y0 + 18, i = 0;
-        if (rows.isEmpty()) line(g, wanted ? "Nobody. Fiore is at peace." : "No guilds yet.", x0 + 7, ly, room, MUTED);
+        if (rows.isEmpty()) line(g, wanted ? "Nobody. Brightmarch is at peace." : "No guilds yet.", x0 + 7, ly, room, MUTED);
         for (var r : rows) {
             if (ly + 9 > y1 - 2) break;
             var t = (CompoundTag) r;

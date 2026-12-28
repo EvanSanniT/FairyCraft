@@ -1,6 +1,6 @@
 # Weapons market
 
-Kagura Mikazuchi's counter at Mermaid Heel in Fiore Hub sells armour as well as weapons. Every armour set is there, piece by piece: the 32 sets you otherwise find in the world and the 10 the towns already sold. FairyCraft runs the shop (`TradeShops`): the trades open like a villager's, and the price comes from the bank first, then the purse, then any bills you carry. It works without Jewel Economy too, with FairyCraft's own wallet.
+Ingrid Holt's counter at Mermaid Heel in Fiore Hub sells armour as well as weapons. Every armour set is there, piece by piece: the 32 sets you otherwise find in the world and the 10 the towns already sold. FairyCraft runs the shop (`TradeShops`): the trades open like a villager's, and the price comes from the bank first, then the purse, then any bills you carry. It works without Jewel Economy too, with FairyCraft's own wallet.
 
 Holder mages also see the items of their own magic here, at the prices in `HolderShop`.
 
@@ -15,4 +15,4 @@ The towns' own armour in the K menu uses the same prices, about double what it w
 ## Changing it
 
 - Change the dials in `tools/data/make_weapons_market.py` and run it. It writes `data/arcaneguilds/jewel_shops/weapons_market.json` and the town prices in `magic/armour.json`. `WeaponsMarketTest` checks that every set is sold and that a better or rarer set never costs less.
-- `WeaponsMarket` points Kagura at this shop when she loads. To make someone else sell it too, run `/tag <entity> add jewelshop.arcaneguilds.weapons_market`. If staff give Kagura a different `jewelshop` tag, she keeps theirs.
+- `WeaponsMarket` points Ingrid at this shop when she loads. To make someone else sell it too, run `/tag <entity> add jewelshop.arcaneguilds.weapons_market`. If staff give Ingrid a different `jewelshop` tag, she keeps theirs.

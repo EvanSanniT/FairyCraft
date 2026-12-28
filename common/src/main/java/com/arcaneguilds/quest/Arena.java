@@ -90,7 +90,7 @@ public final class Arena {
         if (p.isCreative() || p.isSpectator()) return "isn't in survival mode";
         if (Duels.inDuel(p)) return "is in another duel";
         if (PracticeArena.active(p)) return "is in the practice arena";
-        if (Tartaros.contains(p)) return "is in Tartaros";
+        if (Tartaros.contains(p)) return "is in the Dark Cube";
         if (SpiritWorld.contains(p)) return "is in the Spirit World";
         return null;
     }
