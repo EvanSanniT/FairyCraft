@@ -39,4 +39,20 @@ class AutoBackupTest {
             assertEquals(0, left.count());
         }
     }
+
+    @Test
+    void halfWrittenBackupsGoAndTheNewestIsFound(@TempDir Path dir) throws IOException {
+        assertEquals(0, AutoBackup.newest(dir.resolve("none")));
+        AutoBackup.sweep(dir.resolve("none"));
+        for (String n : new String[] {"auto-world-1.zip", "auto-world-2.zip", "auto-world-3.zip.part", "world-9.zip", "mine.part"})
+            Files.writeString(dir.resolve(n), n);
+        Files.setLastModifiedTime(dir.resolve("auto-world-1.zip"), java.nio.file.attribute.FileTime.fromMillis(1_000_000));
+        Files.setLastModifiedTime(dir.resolve("auto-world-2.zip"), java.nio.file.attribute.FileTime.fromMillis(2_000_000));
+        assertEquals(2_000_000, AutoBackup.newest(dir));
+        AutoBackup.sweep(dir);
+        assertFalse(Files.exists(dir.resolve("auto-world-3.zip.part")));
+        try (var left = Files.list(dir)) {
+            assertEquals(4, left.count(), "nobody else's files go");
+        }
+    }
 }

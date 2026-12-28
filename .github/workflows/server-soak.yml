@@ -77,3 +77,21 @@ jobs:
             echo "== traces"; grep -nE '^(Caused by|[a-z.]+Exception|java\.|net\.)' $f | cut -c1-260 | sort -k2 -t: -u | head -40
           done
           echo "##### commands"; sed -n '/MARK cmd/,$p' run1.log | cut -c1-240 | head -200
+      # The report alone never turned the run red, so a server that didn't come back up still looked fine.
+      - name: Check
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/srv"; bad=0
+          no() { echo "::error::$1"; bad=1; }
+          for f in run1.log run2.log; do
+            grep -q 'Done (' "$f" 2>/dev/null || no "$f: the server never finished starting"
+            grep -qE '/FATAL\]' "$f" 2>/dev/null && no "$f: a FATAL line"
+            # The game's own stop ends with this line; without it the server hung or was killed.
+            grep -q 'All dimensions are saved' "$f" 2>/dev/null || no "$f: the server didn't stop cleanly"
+          done
+          ls crash-reports/*.txt >/dev/null 2>&1 && no "there are crash reports"
+          if [ '${{ matrix.part }}' = world ]; then
+            ls backups/auto-*.zip >/dev/null 2>&1 || no "the automatic backup made no file"
+            ls backups/auto-*.part >/dev/null 2>&1 && no "a half-written backup was left behind"
+          fi
+          exit $bad

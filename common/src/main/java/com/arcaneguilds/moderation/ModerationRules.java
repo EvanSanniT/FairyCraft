@@ -170,6 +170,7 @@ public final class ModerationRules {
             if (radius >= 0 && !c.near(dim, cx, cy, cz, radius)) continue;
             out.add(c);
         }
+        java.util.Collections.reverse(out);                 // two changes in the same millisecond: the later one first too
         out.sort((a, b) -> Long.compare(b.time(), a.time()));
         return out;
     }
@@ -201,6 +202,15 @@ public final class ModerationRules {
     }
 
     // ---- automatic backups ----
+
+    /** The first automatic backup after a start waits at least this long, so players can get in first. */
+    public static final long FIRST_BACKUP = 10 * MINUTE;
+
+    /** When the next automatic backup is due: {@code hours} after the newest one, or after now with none. */
+    public static long nextBackup(long newest, int hours, long now) {
+        long due = (newest <= 0 || newest > now ? now : newest) + hours * HOUR;
+        return Math.max(due, now + FIRST_BACKUP);
+    }
 
     /** Backups to delete so that only the newest {@code keep} stay, given names that sort by time. */
     public static List<String> oldBackups(List<String> names, int keep) {

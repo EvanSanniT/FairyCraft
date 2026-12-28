@@ -58,7 +58,7 @@ public final class SpellPlaytest {
 
     /** The spell in the first slot once this power-up is on, so a dummy can stand where that spell reaches. */
     public static MoveDef firstPowered(ServerPlayer mage, String powerUp) {
-        var spirit = StarDress.is(powerUp) ? SpiritCompanions.moves(StarDress.key(StarDress.sign(powerUp))) : List.<MoveDef>of();
+        var spirit = StarDress.is(powerUp) ? StarDress.spells(StarDress.sign(powerUp)) : List.<MoveDef>of();
         if (!spirit.isEmpty()) return spirit.getFirst();
         var bar = LoadoutRules.active(MagicKits.active(), Casting.state(mage));
         return bar.isEmpty() ? null : bar.getFirst();

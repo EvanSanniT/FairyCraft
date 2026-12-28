@@ -84,7 +84,7 @@ If no village spot was set, set one afterwards and run `/edolas finale settle`.
 ## Updating to a new FairyCraft version
 
 1. Tell players, then stop the server and run `./backup.sh`.
-2. Replace the old `arcaneguilds-*.jar` in `mods/` with the new one, plus any library version the release notes name. Keep your `world/`, `config/` and `server.properties`.
+2. Replace the old `arcaneguilds-*.jar` in `mods/` with the new one, plus any library version the release notes name. Copy `mods/required-mods.txt` from the new server ZIP too: the start script downloads what it lists, but never removes an older version of the same mod, so delete that one yourself. Keep your `world/`, `config/` and `server.properties`.
 3. Start the server. Every player updates to the same version before joining.
 4. To roll back, stop the server, put back the old JAR and restore the backup.
 

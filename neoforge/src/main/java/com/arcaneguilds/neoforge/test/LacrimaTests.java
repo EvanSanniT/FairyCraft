@@ -46,6 +46,28 @@ public class LacrimaTests {
         });
     }
 
+    /** One ore, picked up with Silk Touch and placed again, must not fill the reserves over and over. */
+    @GameTest(template = "empty", batch = "lacrima-ore-silk", timeoutTicks = 40)
+    public static void silkTouchedOreDoesNotCount(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var reserves = MagicReserves.get(server);
+        reserves.set(server, 50);
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var pick = new ItemStack(Items.IRON_PICKAXE);
+        pick.enchant(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        p.setItemInHand(InteractionHand.MAIN_HAND, pick);
+        BlockPos rel = new BlockPos(2, 1, 2);
+        h.setBlock(rel, EdolasRegistry.LACRIMA_ORE.get());
+        h.assertTrue(p.gameMode.destroyBlock(h.absolutePos(rel)), "the ore breaks");
+        h.assertTrue(Math.abs(reserves.percent() - 50) < 1e-9, "the ore itself was taken, so nothing is given back yet: " + reserves.percent());
+        h.runAfterDelay(2, () -> {
+            h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(rel)).inflate(2)).forEach(ItemEntity::discard);
+            reserves.set(server, 100);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "lacrima-charge", timeoutTicks = 20)
     public static void spendingAChargeLowersReserves(GameTestHelper h) {
         var server = h.getLevel().getServer();

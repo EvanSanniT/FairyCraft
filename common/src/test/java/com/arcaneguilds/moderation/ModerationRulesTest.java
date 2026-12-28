@@ -64,6 +64,22 @@ class ModerationRulesTest {
         assertTrue(ModerationRules.toUndo(log, a, 90, "minecraft:the_nether", 0, 64, 0, 10).isEmpty());
     }
 
+    @Test
+    void rollbackTakesTheLaterOfTwoChangesInOneMillisecondFirst() {
+        UUID a = UUID.randomUUID();
+        var log = List.of(change(100, a, 1, 64, 0), change(100, a, 2, 64, 0), change(90, a, 3, 64, 0));
+        assertEquals(List.of(2, 1, 3), ModerationRules.toUndo(log, a, 0, "minecraft:overworld", 0, 64, 0, -1).stream().map(Change::x).toList());
+    }
+
+    @Test
+    void theNextBackupCountsFromTheLastOneNotFromTheStart() {
+        long now = 1_000 * ModerationRules.HOUR;
+        assertEquals(now + 6 * ModerationRules.HOUR, ModerationRules.nextBackup(0, 6, now), "none yet");
+        assertEquals(now + ModerationRules.HOUR, ModerationRules.nextBackup(now - 5 * ModerationRules.HOUR, 6, now), "a restart doesn't start over");
+        assertEquals(now + ModerationRules.FIRST_BACKUP, ModerationRules.nextBackup(now - 50 * ModerationRules.HOUR, 6, now), "overdue: soon, not at once");
+        assertEquals(now + 6 * ModerationRules.HOUR, ModerationRules.nextBackup(now + ModerationRules.DAY, 6, now), "a clock that was set back");
+    }
+
     private static Change change(long t, UUID who, int x, int y, int z) {
         return new Change(t, who, "p", "minecraft:overworld", x, y, z, Action.PLACE, "minecraft:air", "minecraft:stone", "");
     }

@@ -48,6 +48,7 @@ final class LawCommands {
                             var p = EntityArgument.getPlayer(c, "player");
                             var f = Law.file(p);
                             f.debt = 0;
+                            f.owed.clear();                 // or a later debt would first pay the hunter of this one
                             f.crimes.clear();
                             Law.clear(p);
                             c.getSource().sendSuccess(() -> Component.literal("Cleared the bounty, the debt and the record of " + f.name + "."), true);

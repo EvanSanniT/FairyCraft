@@ -58,7 +58,37 @@ public final class AutoBackup {
             return;
         }
         int hours = Settings.get(server).hours;
-        nextAt = hours <= 0 ? Long.MAX_VALUE : System.currentTimeMillis() + hours * ModerationRules.HOUR;
+        if (!running) sweep(folder(server));
+        nextAt = hours <= 0 ? Long.MAX_VALUE
+                : ModerationRules.nextBackup(newest(folder(server)), hours, System.currentTimeMillis());
+    }
+
+    /** When the newest automatic backup was made, or 0 with none. Counting from it, a server that restarts often still backs up. */
+    static long newest(Path dir) {
+        long at = 0;
+        try (var list = Files.list(dir)) {
+            for (Path p : (Iterable<Path>) list::iterator)
+                if (ours(p, ".zip")) at = Math.max(at, Files.getLastModifiedTime(p).toMillis());
+        } catch (IOException | java.io.UncheckedIOException e) {
+            return at;                                       // no folder yet: no backups yet
+        }
+        return at;
+    }
+
+    /** Half-written backups from a server that stopped in the middle of one: nothing else ever removes them. */
+    static void sweep(Path dir) {
+        try (var list = Files.list(dir)) {
+            for (Path p : (Iterable<Path>) list::iterator) if (ours(p, ".zip.part")) Files.deleteIfExists(p);
+        } catch (java.nio.file.NoSuchFileException e) {
+            return;
+        } catch (IOException | java.io.UncheckedIOException e) {
+            LOG.warn("FairyCraft backup: couldn't clear half-written backups ({})", e.toString());
+        }
+    }
+
+    private static boolean ours(Path p, String ending) {
+        String name = p.getFileName().toString();
+        return name.startsWith("auto-") && name.endsWith(ending);
     }
 
     public static void reset() {
