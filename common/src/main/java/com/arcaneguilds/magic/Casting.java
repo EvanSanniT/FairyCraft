@@ -3666,6 +3666,12 @@ public final class Casting {
 
     /** Whether the hit being shown finished its target; everyone near then sees the mage's finishing burst. */
     private static boolean finishing;
+    private static java.util.function.BiConsumer<ServerPlayer, CompoundTag> hitSinkForTest;
+
+    /** Tests see every hit effect before it is queued. */
+    public static void setHitSinkForTest(java.util.function.BiConsumer<ServerPlayer, CompoundTag> sink) {
+        hitSinkForTest = sink;
+    }
 
     private static void hitFx(ServerPlayer p, MoveDef m, Vec3 at, float dmg, boolean bonus, boolean dmgOnly) {
         CompoundTag t = packetTag(p, m, "hit", at, at, 1, dmg >= 10f ? 1 : 0);
@@ -3673,6 +3679,7 @@ public final class Casting {
         t.putBoolean("bonus", bonus);
         t.putBoolean("dmg_only", dmgOnly);
         if (finishing) t.putBoolean("finish", true);
+        if (hitSinkForTest != null) hitSinkForTest.accept(p, t);
         var fx = new ModNetwork.Effect(t);
         if (dmgOnly) {
             send(p, fx);

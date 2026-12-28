@@ -1,6 +1,5 @@
 package com.arcaneguilds.neoforge.test;
 
-import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
@@ -16,6 +15,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -29,6 +29,7 @@ public class SpellStyleTests {
     @GameTest(template = "empty", batch = "spell_styles")
     public static void featsUnlockStylesAndTheFourPartsMix(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        Casting.state(p).rebind(School.FIRE);
         h.assertFalse(Wardrobe.equip(p, "style_burst_confetti"), "Locked before the feat");
         for (int i = 0; i < 25; i++) {
             var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, 2, 2, 2);
@@ -79,10 +80,12 @@ public class SpellStyleTests {
         var m = MagicKits.def("arcaneguilds:ember_whip");
         var foe = h.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(1, 44, 3));
         foe.setNoGravity(true);
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        foe.setHealth(1000);
         foe.moveTo(p.getX(), p.getY(), p.getZ() + 2.5);
         var hits = new ArrayList<Boolean>();
-        ModNetwork.setEffectSinkForTest((viewer, tag) -> {
-            if (viewer == p && tag.getString("phase").equals("hit")) hits.add(tag.getBoolean("finish"));
+        Casting.setHitSinkForTest((caster, tag) -> {
+            if (caster == p && !tag.getBoolean("dmg_only")) hits.add(tag.getBoolean("finish"));
         });
         Runnable cast = () -> {
             Casting.clear(p);
@@ -92,19 +95,19 @@ public class SpellStyleTests {
         cast.run();
         h.runAfterDelay(50, () -> {
             boolean plain = !hits.isEmpty() && !hits.contains(true);
+            String first = hits + ", foe at " + foe.getHealth();
             hits.clear();
             foe.setHealth(.1f);
             foe.invulnerableTime = 0;
             if (plain) cast.run();
             h.runAfterDelay(50, () -> {
-                ModNetwork.setEffectSinkForTest(null);
+                Casting.setHitSinkForTest(null);
                 Casting.clear(p);
                 h.getLevel().getServer().getPlayerList().remove(p);
-                h.assertTrue(plain, "A hit that leaves its foe standing has no burst");
+                h.assertTrue(plain, "A hit that leaves its foe standing has no burst: " + first);
                 h.assertTrue(hits.contains(true), "The hit that finishes it has: " + hits);
                 h.succeed();
             });
         });
-        return;
     }
 }
