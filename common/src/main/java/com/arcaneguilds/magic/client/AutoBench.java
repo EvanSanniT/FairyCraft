@@ -341,7 +341,7 @@ final class AutoBench {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
             if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(mc.screen instanceof StaffScreen) && !(mc.screen instanceof com.arcaneguilds.crate.client.CrateScreen)
-                    && !BossFightBench.ONLY && !StyleBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
+                    && !BossFightBench.ONLY && !StyleBench.ONLY && !PandemoniumBench.ONLY && !SkyLabyrinthBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -414,6 +414,10 @@ final class AutoBench {
                     if (GemBench.tick(mc, root().resolve("gems"))) finish(mc);
                 } else if (PetBench.ONLY) {
                     if (PetBench.tick(mc, root().resolve("pets"))) finish(mc);
+                } else if (SkyLabyrinthBench.ONLY) {
+                    if (SkyLabyrinthBench.tick(mc, root().resolve("labyrinth"))) finish(mc);
+                } else if (PandemoniumBench.ONLY) {
+                    if (PandemoniumBench.tick(mc, root().resolve("pandemonium"))) finish(mc);
                 } else if (StyleBench.ONLY) {
                     if (StyleBench.tick(mc, root().resolve("styles"))) finish(mc);
                 } else if (BossFightBench.ONLY) {

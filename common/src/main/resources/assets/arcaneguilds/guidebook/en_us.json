@@ -71,6 +71,10 @@
     "festival_minutes": 15,
     "festival_wishes": 8,
     "festival_ogres": 10,
+    "pandemonium_level": 20,
+    "pandemonium_most": 3,
+    "labyrinth_level": 30,
+    "labyrinth_rooms": 8,
     "rematch_hard_health": 50,
     "rematch_hard_damage": 25,
     "rematch_nightmare_health": 100,
@@ -494,6 +498,36 @@
             "- Every rematch has two twists, such as ice underfoot, falling stars or a boss that copies your last spell. The portal's window shows them before you go in. They stay until you win, then you get new ones.",
             "- Harder rematches and more dangerous twists drop more. The materials are for upgrading armour.",
             "- Phantom Lord's Jupiter cannon starts charging when its master is hurt. Break its lacrima cores before the bar is full and it blows up in his face. If you don't, it fires at you."
+          ]
+        },
+        {
+          "title": "Pandemonium",
+          "lines": [
+            "The castle of a hundred monsters from the Grand Magic Games, for you and up to three party members, from Level {fact:pandemonium_level} on. Its portal is by the arena in Kingsbloom, or use the command from anywhere.",
+            "- Fifty monsters are Class D, thirty C, fifteen B, four A and one S. Their glow tells you which: grey, green, blue, gold and red.",
+            "- Each round you pick how many come out, but not which. The more at once, the more each is worth: up to {fact:pandemonium_most} times as much for all hundred. A cleared round heals a quarter of your health.",
+            "- Between rounds you can take the pot home. If you fall, you keep what the beaten monsters are worth and lose the bonus.",
+            "- Now and then a golden monster runs in with the others. Beat it before it slips away.",
+            "- Your first visit each day pays its Jewel in full. Materials for upgrading armour come every time.",
+            "- Beat all hundred for the Castle Gate magic circle, and all hundred in one round for the Falling Swords trail. The best run of the week is on the castle's page for everyone to see."
+          ],
+          "commands": [
+            {"label": "Go to Pandemonium", "command": "/pandemonium"}
+          ]
+        },
+        {
+          "title": "Sky Labyrinth",
+          "lines": [
+            "The maze in the sky over Kingsbloom from the Grand Magic Games, for you and up to three party members, from Level {fact:labyrinth_level} on. Its portal is by the arena in Kingsbloom, or use the command from anywhere.",
+            "- In the hall, three doors tell you what is behind them, how dangerous it is and what it brings: more Jewel, armour materials or a rest that heals half your health. Walk into the one you want.",
+            "- There are fights, races over floating stones, runes to step on in the right order, a floor that falls away and a tower to climb while you weigh little. In the last four your magic sleeps.",
+            "- After every room the labyrinth turns and there are three new doors. A room you lose brings nothing, but you go on.",
+            "- Now and then a door only says ???. Nothing dangerous is behind it.",
+            "- Room {fact:labyrinth_rooms} is the last, and the Keeper waits there. From the hall you can go home with your pot at any time. If you are beaten in a fight, half of it is gone.",
+            "- Reach the end for the Maze magic circle. Beat every room on the way for the Little Clouds trail. Your first visit each day pays in full."
+          ],
+          "commands": [
+            {"label": "Go to the Sky Labyrinth", "command": "/labyrinth"}
           ]
         },
         {
