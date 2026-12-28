@@ -1474,6 +1474,17 @@ final class LookScenes {
     }
 
     static boolean exceedCarry;
+    /** What every Exceed on the bench does (see ExceedMotion.show), or nothing in particular. */
+    static String exceedShow = "";
+
+    /** How far into it, in ticks, for the beat being captured. */
+    static double exceedAge() {
+        int beat = Math.max(0, LookBench.beat());
+        var acts = com.arcaneguilds.magic.client.fx.ExceedMotion.Act.values();
+        for (var act : acts) if (act.name().equalsIgnoreCase(exceedShow)) return act.ticks * (beat * .2 + .1);
+        return exceedShow.equals("circle") ? 6 + beat * 12 : 40 + beat * 5;
+    }
+
     /** 0: every Exceed as it came. Otherwise one of the sets of picks below (Evan, Dec 25). */
     static int exceedSet;
     private static final String[][] EXCEED_SETS = {
@@ -1507,6 +1518,7 @@ final class LookScenes {
             EXCEEDERS[k] = null;
         }
         exceedCarry = false;
+        exceedShow = "";
         exceedSet = 0;
     }
 

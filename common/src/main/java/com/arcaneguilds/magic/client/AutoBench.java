@@ -518,7 +518,8 @@ final class AutoBench {
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_EXCEEDS"))) {
-            exceedLooks(root);
+            exceedMoves(root);
+            if (!"1".equals(System.getenv("FC_BENCH_EXCEED_MOVES"))) exceedLooks(root);
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {
@@ -1140,6 +1141,20 @@ final class AutoBench {
     }
 
     /** Evan (Dec 25): Exceeds in clothes and colours their Slayers can pick, from the front, the back and in the air. */
+    /** Everything the Exceeds do, five moments of each (Brad, Dec 27 2026). */
+    private static void exceedMoves(Path root) {
+        for (String what : new String[] {"idle", "signature", "wash", "stretch", "wave", "dance", "walk", "run", "circle", "sit", "doze", "cheer", "flinch",
+                "carry", "climb", "dive", "bank", "rush", "summon", "land", "tap"}) {
+            boolean air = java.util.Set.of("carry", "climb", "dive", "bank", "rush", "tap").contains(what);
+            jobs.add(new Job("exceeds-move-" + what, air ? "exceeds-flight-back" : "exceeds", () -> {
+                LookScenes.removeExceeders();
+                LookScenes.exceedCarry = air;
+                LookScenes.exceedShow = what;
+                LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-move-" + what));
+            }));
+        }
+    }
+
     private static void exceedLooks(Path root) {
         for (int i = 1; i <= 2; i++) {
             int set = i;

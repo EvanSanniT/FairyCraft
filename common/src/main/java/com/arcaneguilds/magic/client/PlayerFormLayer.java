@@ -37,20 +37,47 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         String slug = "";
         com.arcaneguilds.magic.cosmetic.ExceedLook look = com.arcaneguilds.magic.cosmetic.ExceedLook.DEFAULT;
-        boolean carry, flying;
-        double walkSpeed;
+        final com.arcaneguilds.magic.client.fx.ExceedMotion motion;
+        final com.arcaneguilds.magic.client.fx.ExceedMotion.Input in = new com.arcaneguilds.magic.client.fx.ExceedMotion.Input();
+        private int hurtWas;
         long frameSeen = -1;
 
+        ExceedPose(long seed) {
+            motion = new com.arcaneguilds.magic.client.fx.ExceedMotion(seed);
+        }
+
+        /** What its Slayer is doing this tick. */
+        void watch(AbstractClientPlayer player, boolean carry, double now) {
+            in.carry = carry;
+            in.flying = WingsClient.flying(player);
+            in.ground = player.onGround();
+            in.asleep = player.isSleeping();
+            in.calm = LedgerEffects.low();
+            // Position change, not delta movement: other players' velocity isn't synced to this client.
+            in.speed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
+            in.rise = player.getY() - player.yo;
+            in.turn = net.minecraft.util.Mth.wrapDegrees(player.getYRot() - player.yRotO);
+            if (player.hurtTime > hurtWas) motion.flinch(now);
+            hurtWas = player.hurtTime;
+        }
+
         void draw(FxCanvas canvas, double age, int light) {
-            boolean walking = !carry && walkSpeed > 0.025;
-            canvas.pose(walking ? root : torso);
-            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, look, carry, flying, walking, age, light);
+            if (LookBench.active() && !LookScenes.exceedShow.isEmpty()) motion.show(slug, LookScenes.exceedShow, LookScenes.exceedAge());
+            else motion.step(slug, in, age);
+            canvas.pose(in.carry ? torso : root);
+            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, look, motion, age, light);
         }
     }
 
     private static final java.util.Map<Integer, ExceedPose> EXCEED_POSES = new java.util.HashMap<>();
 
     static void clearExceedPoses() { EXCEED_POSES.clear(); }
+
+    /** The moves of the Exceed with this player, or null while none is shown. */
+    static com.arcaneguilds.magic.client.fx.ExceedMotion exceedMotion(int owner) {
+        ExceedPose pose = EXCEED_POSES.get(owner);
+        return pose == null || frame - pose.frameSeen > 2 ? null : pose.motion;
+    }
 
     static java.util.Collection<java.util.Map.Entry<Integer, ExceedPose>> visibleExceedPoses() {
         var out = new java.util.ArrayList<java.util.Map.Entry<Integer, ExceedPose>>();
@@ -149,12 +176,10 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     private static void captureExceed(PoseStack stack, PlayerModel<?> model, AbstractClientPlayer player) {
         var display = LedgerEffects.exceedDisplay(player);
         if (display == null) return;
-        ExceedPose pose = EXCEED_POSES.computeIfAbsent(player.getId(), ignored -> new ExceedPose());
+        ExceedPose pose = EXCEED_POSES.computeIfAbsent(player.getId(), ignored -> new ExceedPose(player.getUUID().getLeastSignificantBits() >>> 44));
         pose.slug = display.slug();
         pose.look = ExceedClient.look(player.getId());
-        pose.carry = display.carry();
-        pose.flying = WingsClient.flying(player);
-        pose.walkSpeed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
+        pose.watch(player, display.carry(), player.level().getGameTime());
         copyFrame(stack, pose.root);
         stack.pushPose();
         model.body.translateAndRotate(stack);
