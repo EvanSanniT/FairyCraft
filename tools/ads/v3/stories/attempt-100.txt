@@ -51,5 +51,5 @@ b-turn 0.1 1 push tense
 > 0.6 1.0 | Attempt... *one.*
 b-one 0.1 1 - tense | panel:0.1:FF3B30:ATTEMPT/1
 > 0.5 0.88 | Think you can beat it in fewer? Join *FairyCraft!*
-b-smash 0.5 1 - battle | bar:0:His Dad:100:100
+b-smash 0.15 0.5 - battle | bar:0:His Dad:100:100
 end 0.1 1 - end @7 | end:0

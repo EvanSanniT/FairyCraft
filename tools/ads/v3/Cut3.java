@@ -282,7 +282,7 @@ public class Cut3 {
         var g = g(to); double z = 1, dx = 0, dy = 0;
         if (!s.fx.contains("still")) z += .06 * Math.pow(Math.max(0, 1 - u / .2), 2);
         if (s.fx.contains("push")) z += .10 * u / s.dur;
-        for (var e : s.extras) if (Set.of("dmg", "hurt", "stamp").contains(e.kind) && u >= e.at) { double q = u - e.at, k = Math.exp(-q * 9) * (e.kind.equals("stamp") ? 16 : 26); dx += k * Math.sin(q * 95); dy += k * Math.cos(q * 78); z += .03 * Math.exp(-q * 9); }
+        for (var e : s.extras) if (Set.of("dmg", "hurt", "stamp").contains(e.kind) && u >= e.at) { double q = u - e.at, k = Math.exp(-q * 9) * (e.kind.equals("stamp") ? 9 : 13) * Math.min(1, q / .05); dx += k * Math.sin(q * 38); dy += k * Math.sin(q * 31 + 1); z += .02 * Math.exp(-q * 9) * Math.min(1, q / .05); }
         z += (Math.abs(dx) + Math.abs(dy)) / 500;
         if (z > 1.0005) { g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR); g.drawImage(from, new AffineTransform(z, 0, 0, z, W * (1 - z) / 2 + dx, H * (1 - z) / 2 + dy), null); }
         else g.drawImage(from, 0, 0, null);

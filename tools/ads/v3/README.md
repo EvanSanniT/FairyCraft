@@ -7,7 +7,7 @@ Brad found the second version's narration flat, its picture poor and its stories
   stopwatch, glow, sound effects, music that ducks under the voice. The story format is explained at the top of the file.
 - `Flicker <video>`: lists every moment a part of the picture jumps in brightness and jumps straight back.
 - `Hero`: paints our own fire mage's skin.
-- `takes/*.py` write the film scripts. `film100c.py` and `film100d.py` replace the shots of the same name from the first two.
+- `takes/*.py` write the film scripts. `film100c.py`, `film100d.py` and `film100e.py` replace the shots of the same name from the ones before. Don't use `shake` in a take: it blurs into double images, and `Cut3` adds its own.
 
 Film on a copy of the hub where `/fc quest setup` has run, with the server's texture pack and BSL shaders, `flashes .22`,
 `lord any <x y z>` as the boss with its scale raised to 3.1, and the camera on `me` at a small angle: wide angles lose the boss in a tall picture.

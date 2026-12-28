@@ -517,7 +517,7 @@ public final class ImpactFx {
         }
         for (int i = 0; i < DOMES; i++) {
             double age = now - domeBorn[i];
-            if (age < 0 || age >= com.arcaneguilds.magic.client.fx.HeroShapes.DOME_TICKS) continue;
+            if (AdFilm.flashes < 1 || age < 0 || age >= com.arcaneguilds.magic.client.fx.HeroShapes.DOME_TICKS) continue;
             com.arcaneguilds.magic.client.fx.HeroShapes.dome(canvas, domeX[i] - camera.x, domeY[i] - camera.y,
                     domeZ[i] - camera.z, 2.6, age, FxCanvas.magicLight(LevelRenderer.getLightColor(level,
                             BlockPos.containing(domeX[i], domeY[i] + 1, domeZ[i]))));
@@ -527,7 +527,7 @@ public final class ImpactFx {
             double age = now - flashBorn[i];
             Impacts.Status s = flashStatus[i];
             if (s == null) continue;
-            float a = Impacts.flashAlpha(s, age) * AdFilm.flashes;
+            float a = Impacts.flashAlpha(s, AdFilm.flashes < 1 && age > 2 && ((int) age & 1) == 1 ? age - 1 : age) * AdFilm.flashes;    // filmed flashes don't flicker
             if (a <= 0) continue;
             Entity e = level.getEntity(flashEntity[i]);
             if (e == null) continue;
