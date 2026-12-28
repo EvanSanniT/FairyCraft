@@ -37,6 +37,11 @@ public final class LoadTestMeter {
         hitsTime = new long[ticks];
     }
 
+    /** A bot that joined as a player: the server already ticks its magic, so it is only counted here. */
+    public void addConnected(ServerPlayer bot) {
+        bots.add(bot.getId());
+    }
+
     public void addBot(ServerPlayer bot) {
         bots.add(bot.getId());
         players.add(bot);

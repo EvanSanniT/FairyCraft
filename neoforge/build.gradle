@@ -137,3 +137,44 @@ tasks.register('prepareFightPlaytestSettings', Copy) {
 tasks.named('runFightPlaytestServer') {
     dependsOn 'prepareFightPlaytestWorld', 'prepareFightPlaytestSettings'
 }
+
+// How many players one server holds: 50, 100 and 200 simulated players on a normal world. See docs/CROWD-TEST.md.
+loom.runs {
+    crowdTestServer {
+        server()
+        runDir 'build/crowd-test'
+        vmArg '-Dneoforge.gameTestServer=true'
+        vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_crowd'
+        vmArg '-Dfairycraft.loadTest=true'
+        vmArg '-Dfairycraft.prepareRealms=false'
+        vmArg "-Dfairycraft.crowd.players=${project.findProperty('crowdPlayers') ?: '50,100,200'}"
+        vmArg "-Dfairycraft.crowd.seconds=${project.findProperty('crowdSeconds') ?: '60'}"
+        if (project.hasProperty('crowdPrepare')) {
+            vmArg '-Dfairycraft.crowd.prepare=true'
+            vmArg '-Dfairycraft.buildBudget=1000000000'
+        }
+        vmArg "-Xms${project.findProperty('crowdMemory') ?: '6G'}"
+        vmArg "-Xmx${project.findProperty('crowdMemory') ?: '6G'}"
+        // A Java Flight Recorder profile of the whole run
+        if (project.hasProperty('crowdProfile')) vmArg "-XX:StartFlightRecording=filename=crowd.jfr,settings=profile,dumponexit=true"
+        // The server's own memory settings, so its pauses are in the numbers. The test asks for clean-ups between stages itself.
+        rootProject.file('server/jvm-flags.txt').text.trim().split(/\s+/)
+                .findAll { !it.contains('DisableExplicitGC') && !it.contains('AlwaysPreTouch') }.each { vmArg it }
+        programArgs '--world', 'world'
+    }
+}
+tasks.register('prepareCrowdTestWorld', Sync) {
+    if (project.hasProperty('crowdWorld')) from(project.property('crowdWorld')) {
+        exclude 'level.dat*', 'session.lock', 'playerdata', 'advancements', 'stats', '*.zip', 'datapacks'
+    }
+    from(rootProject.file('tools/test/crowd')) { into 'datapacks/crowd_test' }
+    into layout.buildDirectory.dir('crowd-test/world')
+    outputs.upToDateWhen { false }
+}
+tasks.register('prepareCrowdTestSettings', Copy) {
+    from rootProject.file('tools/test/server.properties')
+    into layout.buildDirectory.dir('crowd-test')
+}
+tasks.named('runCrowdTestServer') {
+    dependsOn 'prepareCrowdTestWorld', 'prepareCrowdTestSettings'
+}

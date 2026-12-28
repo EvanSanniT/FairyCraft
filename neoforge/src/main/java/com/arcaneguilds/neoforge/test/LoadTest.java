@@ -49,7 +49,7 @@ import java.util.stream.Stream;
 public final class LoadTest {
     private static final int TICKS = 1200;
     private static final int WARMUP = 100;
-    private static final List<School> SCHOOLS = List.of(
+    static final List<School> SCHOOLS = List.of(
             School.ICE_MAKE, School.WATER, School.FIRE, School.WIND, School.LIGHTNING, School.EARTH,
             School.SWORD_MAGIC, School.CARD_MAGIC, School.GUNS_MAGIC, School.BEAST, School.DEMON,
             School.CELESTIAL_SPIRIT, School.ANIMAL_SOUL, School.HEAVENLY_BODY, School.HIGH_SPEED,
@@ -151,13 +151,18 @@ public final class LoadTest {
 
     /** Makes {@code player} a level 100, Prestige V mage of {@code school} with a full deck. */
     static void arm(GameTestHelper helper, ServerPlayer player, School school) {
+        arm(player, school);
+        var magic = Casting.state(player);
+        helper.assertTrue(magic.level() == 100 && magic.prestige() == 5, "Expected a level 100, Prestige V mage");
+    }
+
+    static void arm(ServerPlayer player, School school) {
         var catalog = MagicKits.active();
         var kit = catalog.enabled().get(school.id);
-        helper.assertTrue(kit != null && !kit.wip(), "Load-test school is enabled: " + school.id);
+        if (kit == null || kit.wip()) throw new IllegalStateException("Load-test school is not enabled: " + school.id);
         var magic = Casting.state(player);
         magic.setProgress(100, Long.MAX_VALUE, 5);
         magic.rebind(school);
-        helper.assertTrue(magic.level() == 100 && magic.prestige() == 5, "Expected a level 100, Prestige V mage");
         magic.regen(magic.maxMana());
         ModNetwork.claim(player);
         var pool = Stream.concat(kit.starterMoves().stream(), kit.poolMoves().stream())
@@ -205,6 +210,12 @@ public final class LoadTest {
             else if (FormSlots.equipped(MagicKits.active(), mage.magic) != null) Casting.input(player, "exit");
             else TravelModes.use(player, mage.magic);
         }
+        cast(mage, targets, tick);
+    }
+
+    /** Casts a random ready spell at the nearest target, every one to three seconds. */
+    static void cast(Mage mage, List<? extends LivingEntity> targets, long tick) {
+        var player = mage.player;
         if (tick < mage.nextCast) return;
         mage.nextCast = tick + 20 + mage.random.nextInt(41);
         var target = targets.stream().filter(LivingEntity::isAlive)

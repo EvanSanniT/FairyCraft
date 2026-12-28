@@ -28,6 +28,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Ten connected mages in four parties, each fighting a live gate boss in its own copy of the Cube, while a fifth party
@@ -177,7 +178,7 @@ public final class PrivateBattleLoadTest {
     public static void tenMagesInFourPrivateBattles(GameTestHelper helper) {
         helper.assertTrue(Boolean.getBoolean("fairycraft.loadTest"), "Run via :neoforge:runLoadTestServer");
         var fight = new Fight(helper);
-        keepTime(fight.server, helper);
+        keepTime(fight.server, helper::onEachTick);
         helper.onEachTick(fight::tick);
     }
 
@@ -186,10 +187,10 @@ public final class PrivateBattleLoadTest {
      * to a real server's 20 ticks a second, waiting between ticks so the wait is in no measurement. The server also has to
      * believe it: it only spreads chunk saving over ticks when it thinks the next tick is due.
      */
-    private static void keepTime(MinecraftServer server, GameTestHelper helper) {
+    static void keepTime(MinecraftServer server, Consumer<Runnable> eachTick) {
         long[] due = {System.nanoTime()};
         var nextTick = ObfuscationReflectionHelper.findField(MinecraftServer.class, "nextTickTimeNanos");
-        helper.onEachTick(() -> server.tell(new TickTask(server.getTickCount(), () -> {
+        eachTick.accept(() -> server.tell(new TickTask(server.getTickCount(), () -> {
             due[0] = Math.max(due[0] + 50_000_000, System.nanoTime() - 50_000_000);
             server.managedBlock(() -> System.nanoTime() >= due[0]);
             try {
