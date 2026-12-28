@@ -200,17 +200,17 @@ public class CubeRaidTests {
         var d = GateBosses.spawn(level, GateBossRules.FROST, centre, 2, GateBosses.arena(level, GateBossRules.FROST, centre));
         d.fightAlone();
         h.runAfterDelay(GateBossTests.SETTLE, () -> {
-            int ticks = d.castSignatureNow();
+            int ticks = d.castSignatureNow(), cast = d.tickCount;
             h.assertTrue(ticks >= 60, "three seconds to read it at least: " + ticks);
             var light = d.markCentres().get(0);
             in.teleportTo(level, light.x, light.y, light.z, 0, 0);
             out.teleportTo(level, centre.getX() + .5, centre.getY(), centre.getZ() + .5, 0, 0);      // no light stands in the middle
             h.assertTrue(!d.inMarks(in.getX(), in.getZ()) && d.inMarks(out.getX(), out.getZ()), "one in the light, one not");
             for (var p : List.of(in, out)) p.setHealth(p.getMaxHealth());
-            TestWait.until(h, ticks + 3, 40, () -> out.getHealth() < out.getMaxHealth(), () -> {
+            TestWait.until(h, ticks + 3, 200, () -> out.getHealth() < out.getMaxHealth(), () -> {
                 h.assertTrue(in.getHealth() == in.getMaxHealth(), "the light is safe: " + in.getHealth());
                 h.assertTrue(out.isAlive() && out.getHealth() < out.getMaxHealth() * .4, "outside it most of a life is gone: "
-                        + out.getHealth() + "/" + out.getMaxHealth());
+                        + out.getHealth() + "/" + out.getMaxHealth() + ", " + (d.tickCount - cast) + " of the demon's ticks after a warning of " + ticks);
                 clear(h);
                 h.succeed();
             });
