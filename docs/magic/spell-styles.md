@@ -5,8 +5,8 @@ Evan (Dec 27) liked coloured spells but wanted something more creative. A style 
 | Part | How many | What it changes |
 |---|---|---|
 | Colour | 10 | everything a spell draws, from its white core to its shadows |
-| Magic circle | 7 | the drawing of the circle; its size, timing and place stay |
-| Trail | 9 | what falls behind a spell in flight, such as petals, coins or butterflies |
+| Magic circle | 9 | the drawing of the circle; its size, timing and place stay |
+| Trail | 11 | what falls behind a spell in flight, such as petals, coins or butterflies |
 | Finishing burst | 9 | what goes off when a spell finishes a foe |
 
 ## Rules
