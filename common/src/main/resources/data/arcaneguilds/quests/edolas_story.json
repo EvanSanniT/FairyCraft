@@ -116,7 +116,7 @@
       "id": "escape_from_the_royal_city",
       "title": "Escape from the Royal City",
       "giver": "anima_survivor",
-      "turn_in": "anima_survivor",
+      "turn_in": "lost_exceed_scout",
       "size": 3,
       "summary": "Break out of the Royal City and beat the king's hunter.",
       "start": "The Crimson Huntress is on your trail. Her spear smothers magic. Beat her before she catches you.",
@@ -149,8 +149,8 @@
     {
       "id": "the_dragon_chain_cannon",
       "title": "The Harpoon Cannon",
-      "giver": "anima_survivor",
-      "turn_in": "anima_survivor",
+      "giver": "lost_exceed_scout",
+      "turn_in": "lost_exceed_scout",
       "size": 2,
       "summary": "Stop the cannon before it fires on the crystal.",
       "start": "The cannon chains the crystal to the floating island. If they collide, everyone inside is lost.",
@@ -186,7 +186,7 @@
     {
       "id": "fall_of_the_mechanical_guardian",
       "title": "Fall of the Mechanical Guardian",
-      "giver": "anima_survivor",
+      "giver": "lost_exceed_scout",
       "turn_in": "anima_survivor",
       "size": 3,
       "summary": "Bring down the king's mechanical guardian.",

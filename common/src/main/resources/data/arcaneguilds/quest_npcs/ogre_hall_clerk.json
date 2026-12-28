@@ -1,0 +1,10 @@
+{
+  "title": "Ogre Hall Bookkeeper",
+  "look": "ogre_collector",
+  "colour": "7A6A4A",
+  "arc": "x791",
+  "idle": [
+    "Twilight Ogre keeps a ledger for every guild in Rosehaven.",
+    "Pay on time and nobody gets hurt. That's the whole rule."
+  ]
+}

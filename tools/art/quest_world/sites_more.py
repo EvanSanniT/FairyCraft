@@ -8,6 +8,19 @@ from sites_towns import COBBLE, ROAD, STONE, stall, town_houses
 
 COS, SIN, TAU = math.cos, math.sin, math.tau
 MORE, REVISION = {}, {}
+#: Quest people added to a landmark that already stands, with no change to its blocks (Evan, Dec 28 2026: quest givers
+#: where each story happens). Setup brings a missing person to a standing landmark, so no REVISION is needed. Only the
+#: landmark in the shared world gets them, not its copies in the wild. name -> [(person, x, y, z, yaw)].
+PEOPLE = {
+    "cube_shadow": [("cube_shore_lookout", 3, 4, 2, 180)],
+    "face_canyon": [("face_canyon_surveyor", 3, 4, 8, 180)],
+    "sky_labyrinth": [("labyrinth_gatekeeper", 0, 130, 37, 180)],
+    "eclipse_gate": [("eclipse_gate_scholar", 3, 5, 6, 180)],
+    "nirvana": [("nirvana_survivor", 3, 45, 52, 180)],
+    "tenrou_airship": [("airship_deserter", 3, 47, 26, 180)],
+    "sun_village": [("flame_keeper", 3, 13, 45, 180)],
+    "twilight_ogre": [("ogre_hall_clerk", 3, 5, 22, 180)],
+}
 REVISION["council_hall"] = 1                                        # Dec 26 2026: seats, boards and furniture
 REVISION["quest_village"] = 1                                       # Dec 26 2026: the way on to the Story Quarters
 

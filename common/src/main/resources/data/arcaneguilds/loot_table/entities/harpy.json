@@ -121,6 +121,54 @@
           "chance": 0.3
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.06,
+          "enchanted_chance": {
+            "type": "minecraft:linear",
+            "base": 0.075,
+            "per_level_above_first": 0.015
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:beast_hide"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.005,
+          "enchanted_chance": {
+            "type": "minecraft:linear",
+            "base": 0.00625,
+            "per_level_above_first": 0.00125
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:beast_heart"
+        }
+      ]
     }
   ]
 }

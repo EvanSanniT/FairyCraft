@@ -147,7 +147,7 @@
       "id": "kin_of_purgatory",
       "title": "Kin of Purgatory",
       "giver": "s_class_trial_proctor",
-      "turn_in": "s_class_trial_proctor",
+      "turn_in": "airship_deserter",
       "size": 2,
       "summary": "Defeat the dark guild's sorceress before she burns the great tree.",
       "start": "If the great tree falls, our marks stop protecting us. Stop her.",
@@ -179,11 +179,11 @@
     {
       "id": "grimoires_master",
       "title": "The Grimoire's Master",
-      "giver": "s_class_trial_proctor",
-      "turn_in": "s_class_trial_proctor",
+      "giver": "airship_deserter",
+      "turn_in": "airship_deserter",
       "size": 3,
       "summary": "Board the airship and beat the dark guild's master.",
-      "start": "He was one of us, long ago. Finish it.",
+      "start": "He led a guild once, long before he built this ship. I saw his book up close. Finish it.",
       "done": "His heart engine stops. And then the sky goes black.",
       "tasks": [
         {
@@ -214,7 +214,7 @@
     {
       "id": "the_black_dragon_descends",
       "title": "The Black Dragon Descends",
-      "giver": "s_class_trial_proctor",
+      "giver": "airship_deserter",
       "turn_in": "s_class_trial_proctor",
       "size": 2,
       "summary": "Survive the black dragon's attack.",

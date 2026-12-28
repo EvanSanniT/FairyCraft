@@ -1,0 +1,10 @@
+{
+  "title": "Nirvana Survivor",
+  "look": "townsfolk",
+  "colour": "8FA37A",
+  "arc": "oracion_seis",
+  "idle": [
+    "The city walks on legs of stone. I watched it stand up.",
+    "The light it shoots turns kind hearts cruel. I've seen it happen."
+  ]
+}

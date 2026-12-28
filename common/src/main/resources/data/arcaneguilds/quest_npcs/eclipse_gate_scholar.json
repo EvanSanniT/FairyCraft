@@ -1,0 +1,10 @@
+{
+  "title": "Gate Scholar",
+  "look": "village_elder",
+  "colour": "D9B45A",
+  "arc": "grand_magic_games",
+  "idle": [
+    "Twelve keys built this gate. Nobody remembers who held them last.",
+    "When the sun goes dark over this plaza, stand well back."
+  ]
+}

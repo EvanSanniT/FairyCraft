@@ -1,0 +1,10 @@
+{
+  "title": "Labyrinth Gatekeeper",
+  "look": "guild_clerk",
+  "colour": "9FB4D9",
+  "arc": "grand_magic_games",
+  "idle": [
+    "Every path up here turns twice before it goes anywhere.",
+    "Teams who rush the first stair are usually the last to come down."
+  ]
+}

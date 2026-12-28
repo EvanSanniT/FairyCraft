@@ -1,0 +1,10 @@
+{
+  "title": "Keeper of the Eternal Flame",
+  "look": "village_elder",
+  "colour": "E0703A",
+  "arc": "sun_village",
+  "idle": [
+    "The flame on this altar has burned since before the giants slept.",
+    "If it goes out, the village forgets how to wake."
+  ]
+}

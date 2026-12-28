@@ -1,0 +1,10 @@
+{
+  "title": "Canyon Surveyor",
+  "look": "ranger",
+  "colour": "B5895A",
+  "arc": "tartaros",
+  "idle": [
+    "That stone face was here before any map of Brightmarch.",
+    "Its eyes opened last night. I've been counting the hours since."
+  ]
+}
