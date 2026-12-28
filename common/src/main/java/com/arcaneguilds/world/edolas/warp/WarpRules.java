@@ -8,18 +8,18 @@ package com.arcaneguilds.world.edolas.warp;
  */
 public final class WarpRules {
     public static final String EDOLAS = "edolas", BANK = "bank", TRAINING = "training", QUESTS = "quests";
-    public static final String CLOSED = "/warp edolas is closed right now. Use the Anima Gate in the guild hall.";
+    public static final String CLOSED = "/warp edolas is closed right now. Use the Rift Gate in the guild hall.";
     public static final String ALREADY_THERE = "You're already in Edolas.";
-    public static final String NO_SPAWN_HERE = "/spawn works from Earth Land, Edolas and the Sky Bank. Use the way out of here first.";
+    public static final String NO_SPAWN_HERE = "That works from the main world, Edolas and the Sky Bank. Use the way out of here first.";
     public static final String PRACTICING = "Leave the practice arena first.";
     public static final String BANK_NOT_BUILT = "The Sky Bank hasn't been built on this server yet.";
-    public static final String BANK_FROM_EARTH = "/warp bank works from Earth Land. Head home first.";
+    public static final String BANK_FROM_EARTH = "/warp bank works from the main world. Use /spawn first.";
     public static final String AT_BANK = "You're already at the Sky Bank.";
 
     public static final String TRAINING_NOT_BUILT = "The Training Grounds haven't been built on this server yet.";
-    public static final String TRAINING_FROM_EARTH = "/warp training works from Earth Land. Head home first.";
+    public static final String TRAINING_FROM_EARTH = "/warp training works from the main world. Use /spawn first.";
     public static final String QUESTS_NOT_BUILT = "The Quest Village hasn't been built on this server yet.";
-    public static final String QUESTS_FROM_EARTH = "/warp quests works from Earth Land. Head home first.";
+    public static final String QUESTS_FROM_EARTH = "/warp quests works from the main world. Use /spawn first.";
 
     public static final String KICKED = "You were kicked for trying to teleport 10 times in 45 seconds.\n"
             + "This limit prevents teleport abuse and lag. You can join again now.";

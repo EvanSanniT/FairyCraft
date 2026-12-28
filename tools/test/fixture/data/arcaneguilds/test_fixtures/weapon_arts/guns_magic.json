@@ -26,9 +26,9 @@
   "arsenal": [
     {
       "id": "arcaneguilds:gun_bisca_rifle",
-      "title": "Bisca's Rifle",
+      "title": "Longshot Rifle",
       "rarity": "rare",
-      "source": "Bisca's long-range rifle",
+      "source": "Long-range rifle",
       "icon": "arcaneguilds:bisca_focus",
       "weapon": {
         "kind": "rifle",
@@ -38,9 +38,9 @@
     },
     {
       "id": "arcaneguilds:gun_alzack_revolvers",
-      "title": "Alzack's Revolvers",
+      "title": "Twin Revolvers",
       "rarity": "uncommon",
-      "source": "Alzack's twin revolvers",
+      "source": "Twin revolvers",
       "icon": "arcaneguilds:alzack_focus",
       "weapon": {
         "kind": "pistol",

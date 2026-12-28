@@ -1525,7 +1525,7 @@ public final class QuestWorld {
         for (var e : Data.get(level.getServer()).stands.entrySet()) if (e.getValue().contains(pos)) {
             String title = TITLES.computeIfAbsent(e.getKey(), k -> {
                 var site = sites(level.getServer()).get(k);
-                return site != null ? site.title() : k.startsWith(Railway.PIECE) ? "The Fiore Railway" : "";
+                return site != null ? site.title() : k.startsWith(Railway.PIECE) ? "The Brightmarch Railway" : "";
             });
             return title.isEmpty() ? null : Component.literal(title);
         }
@@ -1573,7 +1573,7 @@ public final class QuestWorld {
                     boolean hub = fiore(src.getServer()) != null;
                     int n = start(src.getServer(), src.getPlayer());
                     src.sendSuccess(() -> Component.literal(n == 0 ? "Every quest person and place is already set. Checking the landmarks."
-                            : (hub ? "This is the Fiore hub map. The sea round the city becomes the mainland first, which takes a while; anything built stays. " : "This isn't the Fiore hub map, so spots are searched for. ")
+                            : (hub ? "This is the hub map. The sea round the city becomes the mainland first, which takes a while; anything built stays. " : "This isn't the hub map, so spots are searched for. ")
                             + "Setting " + n + (hub ? " quest people and places after that. You" : " quest people and places over the next few minutes. You") + " can keep playing."), true);
                     return Math.max(1, n);
                 })
@@ -1592,6 +1592,9 @@ public final class QuestWorld {
                         .then(Commands.literal("auto").executes(c -> lock(c.getSource(), 0)))
                         .then(Commands.literal("on").executes(c -> lock(c.getSource(), 1)))
                         .then(Commands.literal("off").executes(c -> lock(c.getSource(), 2))))
+                .then(Commands.literal("banners")
+                        .executes(c -> banners(c.getSource(), false))
+                        .then(Commands.literal("undo").executes(c -> banners(c.getSource(), true))))
                 .then(Commands.literal("site").then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(sites(c.getSource().getServer()).keySet(), b))
                         .executes(c -> {
@@ -1637,10 +1640,21 @@ public final class QuestWorld {
             data.setDirty();
         }
         boolean on = data.lock == 1 || data.lock == 0 && hub;
-        src.sendSuccess(() -> Component.literal(on ? "Fiore is locked: within " + (hub ? Provinces.OUTER : WildLands.WILDS) + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold"
+        src.sendSuccess(() -> Component.literal(on ? "Brightmarch is locked: within " + (hub ? Provinces.OUTER : WildLands.WILDS) + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold"
                 + (hub ? ", and land beyond " + WildLands.WILDS + " blocks that was explored before the provinces came stays open." : ".")
-                : "Fiore isn't locked" + (data.lock == 0 ? ", because this isn't the Fiore hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
+                : "Brightmarch isn't locked" + (data.lock == 0 ? ", because this isn't the hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
         return on ? 1 : 0;
+    }
+
+    /** Our crests on the hub map's guild halls, or the map's own banners back. */
+    private static int banners(CommandSourceStack src, boolean undo) {
+        if (fiore(src.getServer()) == null) return fail(src, "This isn't the hub map, so there are no guild halls to hang banners on.");
+        var r = HallBanners.hang(src.getServer().overworld(), BlockPos.ZERO, undo);
+        src.sendSuccess(() -> Component.literal((r.changed() == 0 ? "Nothing to change on the guild halls."
+                : undo ? "The guild halls have the map's old banners again (" + r.changed() + " blocks)."
+                : "The new banners hang on all seven guild halls (" + r.changed() + " blocks). /fc quest setup banners undo takes them back.")
+                + (r.kept() == 0 ? "" : " " + r.kept() + " spots were left alone, because something else has been built there.")), true);
+        return r.changed();
     }
 
     private static int fail(CommandSourceStack src, String why) {

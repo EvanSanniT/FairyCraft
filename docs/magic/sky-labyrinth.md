@@ -1,9 +1,9 @@
 # Sky Labyrinth
 
-The maze in the sky over Crocus from the Grand Magic Games, as a dungeon to do again and again (Evan, Dec 27: rooms that shuffle, and doors you choose by their danger and prize). It is the second dungeon of [the grind](grind.md), after [Pandemonium](pandemonium.md).
+The maze in the sky over Kingsbloom from the Grand Magic Games, as a dungeon to do again and again (Evan, Dec 27: rooms that shuffle, and doors you choose by their danger and prize). It is the second dungeon of [the grind](grind.md), after [Pandemonium](pandemonium.md).
 
 ## How it plays
-- `/labyrinth` from anywhere, or the portal beside the arena in Crocus, from Level 30. Up to four from one party.
+- `/labyrinth` from anywhere, or the portal beside the arena in Kingsbloom, from Level 30. Up to four from one party.
 - In the hall three doors say what is behind them, how dangerous it is (one of each: green, yellow, red) and what it brings. The first mage to walk into one takes the party along.
 - After every room the labyrinth turns: three new doors, and never the same room twice in a row. The eighth room is the Keeper's.
 

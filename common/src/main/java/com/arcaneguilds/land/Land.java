@@ -171,7 +171,7 @@ public final class Land {
     public static boolean blocksBreak(Level level, BlockPos pos, Player p) {
         if (p.isCreative()) return false;
         if (level instanceof ServerLevel sl && com.arcaneguilds.quest.QuestWorld.inFiore(sl, pos) && lockedBlocks(level, pos))
-            p.displayClientMessage(Component.literal("Fiore is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
+            p.displayClientMessage(Component.literal("Brightmarch is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
         boolean stranger = outsider(p, level, pos);
         if (stranger && p instanceof ServerPlayer sp && com.arcaneguilds.guild.Wars.atWar(sp, claimOwner(level, pos)))
             p.displayClientMessage(Component.literal("None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
@@ -204,7 +204,7 @@ public final class Land {
         boolean stranger = outsider(sp, level, pos);
         if (!zone && !stranger) {
             if (!spills(sp.serverLevel(), pos, sp.getItemInHand(hand).getItem())) return false;
-            sp.displayClientMessage(Component.literal("Too close to Fiore: that would run over its border.").withStyle(ChatFormatting.RED), true);
+            sp.displayClientMessage(Component.literal("Too close to Brightmarch: that would run over its border.").withStyle(ChatFormatting.RED), true);
             return true;
         }
         BlockEntity be = level.getBlockEntity(pos);

@@ -48,7 +48,7 @@ import static com.arcaneguilds.quest.Dungeon.inside;
 import static com.arcaneguilds.quest.Dungeon.title;
 
 /**
- * The Sky Labyrinth (Evan, Dec 27: "engaging", not "just repetitive"): the maze over Crocus from the Grand Magic Games, as a
+ * The Sky Labyrinth (Evan, Dec 27: "engaging", not "just repetitive"): the maze over Kingsbloom from the Grand Magic Games, as a
  * {@link Dungeon}. In a hall in the sky three doors say what waits behind them, how dangerous it is and what it brings. After
  * every room the labyrinth turns and there are three new ones; the eighth room is the Keeper's. The pot can be taken home from
  * the hall at any time. The numbers are in {@link SkyLabyrinthRules}, the islands in {@code tools/art/sky_labyrinth_arena.py}.

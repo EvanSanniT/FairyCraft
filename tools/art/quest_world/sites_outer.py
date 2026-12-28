@@ -104,7 +104,7 @@ def fountain(s, x, z, r, stone, top="sea_lantern", y=1):
 @site
 def crocus():
     """The flower capital: the palace on an island in a round lake, two bridges, ring streets of bright pointed houses, flowers everywhere."""
-    s = Site("crocus", "Crocus, the Flower Capital", 74, 74, 61, -6)
+    s = Site("crocus", "Kingsbloom, the Flower Capital", 74, 74, 61, -6)
     ground(s, ("grass_block",), seed=61)
     L = (0, 6)                                                          # the middle of the lake
     far = lambda x, z: math.hypot(x - L[0], z - L[1])
@@ -230,7 +230,7 @@ def tracks(s, name, roof): track(s, *TRACKS[name], roof=roof)
 @site
 def shirotsume():
     """A small town in the snow: steep white roofs, warm windows, a great lit fir in the square, an ice rink and a bell tower."""
-    s = Site("shirotsume", "Shirotsume, the Snow Town", 54, 50, 62, -6)
+    s = Site("shirotsume", "Snowbell, the Snow Town", 54, 50, 62, -6)
     ground(s, ("snow_block",), "dirt", seed=62)
     way = ("stone_bricks", "cobblestone", "andesite", "snow_block", "stone_bricks")
     s.path([(0, 26), (0, 8)], way, 2.6), s.path([(-46, 4), (46, 4)], way, 2.2), s.path([(0, 8), (0, -44)], way, 2.2), s.path([(-26, 4), (-26, -30)], way, 1.6), s.path([(27, 4), (27, -26)], way, 1.6), s.path([(-24, 25), (24, 25)], way, 2)
@@ -391,7 +391,7 @@ def gate(s, x, z, axis="x", w=4, h=8):
 @site
 def hosenka():
     """The hot spring town: wooden inns with glowing paper windows, steaming pools behind bamboo, red bridges and lanterns over a stream."""
-    s = Site("hosenka", "Hosenka, the Hot Spring Town", 54, 46, 63, -6)
+    s = Site("hosenka", "Lanternspring, the Hot Spring Town", 54, 46, 63, -6)
     ground(s, ("grass_block", "moss_block", "grass_block"), seed=63)
     way = ("polished_andesite", "stone_bricks", "andesite", "gravel")
     bed = lambda z: -4 + 7 * SIN(z / 17)                                # the stream through the middle of town
@@ -475,7 +475,7 @@ def warehouse(s, x0, z0, x1, z1, colour, door):
 @site
 def acalypha():
     """The merchants' town: a market hall of iron and glass over rows of stalls, brick warehouses with hoists, the traders' tower with its scales."""
-    s = Site("acalypha", "Acalypha, the Merchants' Town", 58, 56, 64, -6)
+    s = Site("acalypha", "Copperlane, the Merchants' Town", 58, 56, 64, -6)
     ground(s, ("grass_block",), seed=64)
     way = ("stone_bricks", "polished_andesite", "granite", "stone_bricks", "andesite", "bricks")
     s.path([(-30, 0), (52, 0)], way, 3.2), s.path([(-26, -48), (-26, 48)], way, 2.4), s.path([(31, -48), (31, 48)], way, 2.6), s.path([(-26, -34), (31, -34)], way, 2.4), s.path([(-26, 34), (31, 34)], way, 2.4)
@@ -542,7 +542,7 @@ def mask(s, x, y, z, glad, face="smooth_quartz", dark="black_concrete", r=4.4):
 @site
 def onibus():
     """The theatre town: a grand playhouse with two masks over its doors, an open stage and rows of seats, posters on every wall."""
-    s = Site("onibus", "Onibus, the Theatre Town", 56, 58, 65, -6)
+    s = Site("onibus", "Playhouse Row, the Theatre Town", 56, 58, 65, -6)
     ground(s, ("grass_block",), seed=65)
     way = ("polished_granite", "stone_bricks", "polished_andesite", "stone_bricks")
     for x in range(-16, 17):                                            # the station square, tiled like a star

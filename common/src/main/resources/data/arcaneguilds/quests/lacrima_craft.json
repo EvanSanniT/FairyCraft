@@ -22,7 +22,7 @@
           "type": "craft",
           "target": "arcaneguilds:lacrima_bread",
           "count": 1,
-          "text": "Craft 1 Lacrima Bread"
+          "text": "Craft 1 Aetherglass Bread"
         },
         {
           "type": "collect",
@@ -129,7 +129,7 @@
         "built_to_roll"
       ],
       "summary": "Build a Charging Station and pack ether stew for long trips.",
-      "start": "Empty tanks strand mages miles from home. Build a Charging Station, cook a bowl of Ether Stew, and keep six shards on hand.",
+      "start": "Empty tanks strand mages miles from home. Build a Charging Station, cook a bowl of Mana Stew, and keep six shards on hand.",
       "done": "You are ready for the heavy workshop line now.",
       "tasks": [
         {
@@ -142,7 +142,7 @@
           "type": "craft",
           "target": "arcaneguilds:ether_stew",
           "count": 1,
-          "text": "Craft 1 Ether Stew"
+          "text": "Craft 1 Mana Stew"
         },
         {
           "type": "collect",
@@ -170,7 +170,7 @@
       ],
       "summary": "Build a Magic Four-Wheel and a mounted cannon while stopping a saboteur.",
       "start": "A rival smith sent a saboteur after our plans. Drive them off, then finish a Magic Four-Wheel and a Mounted Lacrima Cannon.",
-      "done": "That is masterwork steel and clean crystal. Every road in Fiore is yours.",
+      "done": "That is masterwork steel and clean crystal. Every road in Brightmarch is yours.",
       "tasks": [
         {
           "type": "craft",

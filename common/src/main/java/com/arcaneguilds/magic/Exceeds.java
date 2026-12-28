@@ -58,25 +58,25 @@ public final class Exceeds {
     public static final List<ExceedDef> ALL = List.of(
             new ExceedDef(School.FIRE_DRAGON_SLAYER.id, "happy", "Happy", true,
                     "Max Speed", true, 0x5CA8EE, 0x44A858,
-                    "Sky-blue tabby Exceed with cream tummy, green pack and white Aera wings"),
+                    "Sky-blue tabby Exstallian with cream tummy, green pack and white Aera wings"),
             new ExceedDef(School.SKY_DRAGON_SLAYER.id, "carla", "Carla", true,
                     "Premonition", false, 0xFAF7F2, 0xE06090,
-                    "Ivory-white Exceed with pink ear ribbon, maroon vest trim and white Aera wings"),
+                    "Ivory-white Exstallian with pink ear ribbon, maroon vest trim and white Aera wings"),
             new ExceedDef(School.IRON_DRAGON_SLAYER.id, "pantherlily", "Pantherlily", true,
                     "Buster Drop", false, 0x2D2D36, 0xE0A830,
-                    "Charcoal panther Exceed with gold eye scar, navy iron armor vest and white Aera wings"),
+                    "Charcoal panther Exstallian with gold eye scar, navy iron armor vest and white Aera wings"),
             new ExceedDef(School.WHITE_DRAGON_SLAYER.id, "lector", "Lector", true,
                     "Halo Switch", false, 0xB83848, 0x2B4478,
-                    "Crimson-maroon Exceed with cream muzzle, navy waistcoat and white Aera wings"),
+                    "Crimson-maroon Exstallian with cream muzzle, navy waistcoat and white Aera wings"),
             new ExceedDef(School.SHADOW_DRAGON_SLAYER.id, "frosch", "Frosch", true,
                     "Ribbit Switch", false, 0x48A848, 0xF08CB0,
-                    "Emerald frog-hooded Exceed with pink dotted belly and white Aera wings"),
+                    "Emerald frog-hooded Exstallian with pink dotted belly and white Aera wings"),
             new ExceedDef(School.LIGHTNING_DRAGON_SLAYER.id, "volt", "Volt", false,
                     "Static Snap", false, 0xF4C842, 0x4CE0FF,
-                    "Warm gold and cream Exceed with thunderbolt ears, cyan goggles and white Aera wings"),
+                    "Warm gold and cream Exstallian with thunderbolt ears, cyan goggles and white Aera wings"),
             new ExceedDef(School.POISON_DRAGON_SLAYER.id, "nox", "Nox", false,
                     "Venom Haze", false, 0x5E2B7A, 0x6AD868,
-                    "Deep plum-violet Exceed with amber eyes, snake scarf, vial satchel and white Aera wings"));
+                    "Deep plum-violet Exstallian with amber eyes, snake scarf, vial satchel and white Aera wings"));
 
     public static final Map<String, ExceedDef> BY_SCHOOL;
     public static final Map<String, ExceedDef> BY_SLUG;

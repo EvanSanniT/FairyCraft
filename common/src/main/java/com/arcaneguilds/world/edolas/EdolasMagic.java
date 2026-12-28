@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class EdolasMagic {
     public static final String SUPPRESSED = "Your magic won't answer here.";
-    public static final String HUNTER_SUPPRESSED = "The Fairy Hunter's spear smothers your X-Ball.";
+    public static final String HUNTER_SUPPRESSED = "The Crimson Huntress's spear smothers your X-Ball.";
     public static final String ALREADY_ACTIVE = "An X-Ball is already working.";
     /** The story chapter (arc 10) whose active quests let a mage cast in Edolas without an X-Ball. */
     public static final String STORY_CHAPTER = "edolas_story";

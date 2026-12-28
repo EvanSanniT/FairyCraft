@@ -56,7 +56,7 @@
       },
       "title": "The Lovers Card",
       "rarity": "rare",
-      "source": "Cana's binding card",
+      "source": "Binding card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -66,7 +66,7 @@
       },
       "title": "Lightning Card",
       "rarity": "uncommon",
-      "source": "Cana's thunder card",
+      "source": "Thunder card",
       "icon": "arcaneguilds:cana_magic_deck",
       "kind": "storm"
     },
@@ -77,7 +77,7 @@
       },
       "title": "Wind Card",
       "rarity": "rare",
-      "source": "Cana's wind card",
+      "source": "Wind card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -87,7 +87,7 @@
       },
       "title": "Ice Card",
       "rarity": "rare",
-      "source": "Cana's ice card",
+      "source": "Ice card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -97,7 +97,7 @@
       },
       "title": "The Sun Card",
       "rarity": "rare",
-      "source": "Cana's sun card",
+      "source": "Sun card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -107,7 +107,7 @@
       },
       "title": "The Tower Card",
       "rarity": "rare",
-      "source": "Cana's tower card",
+      "source": "Tower card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -117,7 +117,7 @@
       },
       "title": "Fortune Card",
       "rarity": "epic",
-      "source": "Cana's wheel of fortune",
+      "source": "Wheel of fortune",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -127,7 +127,7 @@
       },
       "title": "Fountain Card",
       "rarity": "epic",
-      "source": "Cana's fountain card",
+      "source": "Fountain card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -137,7 +137,7 @@
       },
       "title": "The Star Card",
       "rarity": "epic",
-      "source": "Cana's star card",
+      "source": "Star card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -147,7 +147,7 @@
       },
       "title": "The Moon Card",
       "rarity": "epic",
-      "source": "Cana's moon card",
+      "source": "Moon card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {
@@ -157,7 +157,7 @@
       },
       "title": "The World Card",
       "rarity": "legendary",
-      "source": "Cana's highest card",
+      "source": "Highest card",
       "icon": "arcaneguilds:cana_magic_deck"
     },
     {

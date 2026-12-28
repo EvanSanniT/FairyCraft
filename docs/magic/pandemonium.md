@@ -3,7 +3,7 @@
 The castle of a hundred monsters from the Grand Magic Games, as a dungeon to do again and again (Evan, Dec 27: repeated fights must be "entertaining but also engaging"). It is the third part of [the grind](grind.md).
 
 ## How it plays
-- `/pandemonium` from anywhere, or the portal beside the arena in Crocus, from Level 20. Up to four from one party.
+- `/pandemonium` from anywhere, or the portal beside the arena in Kingsbloom, from Level 20. Up to four from one party.
 - A hundred monsters: 50 of Class D (1 point), 30 C (2), 15 B (5), 4 A (12) and 1 S (40). Their glow shows the class.
 - Each round one mage says how many come out. Which ones is luck, so the Class S monster can come at any time; the page shows the chance.
 - Each monster is worth `1 + 2 x (n - 1) / 99` times its points when n come at once: 1.2 times for 10, 2 for 50, 3 for all hundred. That bonus goes in the pot when the round is cleared, and clearing heals a quarter.

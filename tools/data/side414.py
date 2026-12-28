@@ -35,7 +35,7 @@ def verify_mod_recipe(item_id: str) -> None:
 def npcs() -> dict[str, dict]:
     return {
         "magnolia_town_planner": {
-            "title": "Magnolia Town Planner",
+            "title": "Rosehaven Town Planner",
             "look": "townsfolk",
             "colour": "F2B233",
             "idle": [
@@ -66,11 +66,11 @@ def npcs() -> dict[str, dict]:
 
 def town_growth() -> dict:
     return {
-        "title": "Growing Magnolia",
+        "title": "Growing Rosehaven",
         "kind": "side",
         "order": 30,
         "rating": 10,
-        "summary": "Help Magnolia expand its market, light the canals, and prepare for a grander festival.",
+        "summary": "Help Rosehaven expand its market, light the canals, and prepare for a grander festival.",
         "quests": [
             {
                 "id": "raise_the_rafters",
@@ -153,7 +153,7 @@ def town_growth() -> dict:
             },
             {
                 "id": "a_bell_for_kardia",
-                "title": "A Bell for Kardia",
+                "title": "A Bell for the Cathedral",
                 "giver": "magnolia_town_planner",
                 "turn_in": "magnolia_town_planner",
                 "rating": 70,
@@ -162,11 +162,11 @@ def town_growth() -> dict:
                 "y": 0,
                 "requires": ["watch_over_the_night_market"],
                 "summary": "Deliver bronze-bright gold for the cathedral chime and drive off trespassers.",
-                "start": "Kardia's chime cracked last winter. Bring gold up to the cathedral and chase off the intruders hanging around the steps.",
+                "start": "The Bell Cathedral's chime cracked last winter. Bring gold up to it and chase off the intruders hanging around the steps.",
                 "done": "Listen to that ring—you can hear it down by the station.",
                 "tasks": [
                     {"type": "collect", "target": "minecraft:gold_ingot", "count": 8, "text": "Bring 8 gold ingots"},
-                    {"type": "reach", "target": "kardia_cathedral", "text": "Go to the Kardia Cathedral gate"},
+                    {"type": "reach", "target": "kardia_cathedral", "text": "Go to the Bell Cathedral gate"},
                     {"type": "defeat", "target": "minecraft:stray", "name": "Cathedral Trespasser", "role": "minion", "count": 3},
                 ],
                 "rewards": {"jewel": 28000},
@@ -182,7 +182,7 @@ def town_growth() -> dict:
                 "y": 0,
                 "requires": ["a_bell_for_kardia"],
                 "summary": "Finish the town's grand festival preparations.",
-                "start": "Magnolia is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
+                "start": "Rosehaven is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
                 "done": "Take this festival haori—you helped build every street it marches down.",
                 "tasks": [
                     {"type": "craft", "target": "minecraft:white_banner", "count": 1, "text": "Craft a parade banner"},
@@ -319,7 +319,7 @@ def lacrima_craft() -> dict:
                 "start": "Start small before touching heavy gear. Bake a loaf of lacrima bread and gather four iron ingots.",
                 "done": "Feel that faint hum in the crust? Now you know what live lacrima feels like.",
                 "tasks": [
-                    {"type": "craft", "target": "arcaneguilds:lacrima_bread", "count": 1, "text": "Craft 1 Lacrima Bread"},
+                    {"type": "craft", "target": "arcaneguilds:lacrima_bread", "count": 1, "text": "Craft 1 Aetherglass Bread"},
                     {"type": "collect", "target": "minecraft:iron_ingot", "count": 4, "text": "Bring 4 iron ingots"},
                 ],
                 "rewards": {"jewel": 22500, "items": [{"id": "arcaneguilds:lacrima_shard", "count": 4}]},
@@ -374,11 +374,11 @@ def lacrima_craft() -> dict:
                 "y": 0,
                 "requires": ["built_to_roll"],
                 "summary": "Build a Charging Station and pack ether stew for long trips.",
-                "start": "Empty tanks strand mages miles from home. Build a Charging Station, cook a bowl of Ether Stew, and keep six shards on hand.",
+                "start": "Empty tanks strand mages miles from home. Build a Charging Station, cook a bowl of Mana Stew, and keep six shards on hand.",
                 "done": "You are ready for the heavy workshop line now.",
                 "tasks": [
                     {"type": "craft", "target": "arcaneguilds:charging_station", "count": 1, "text": "Craft 1 Charging Station"},
-                    {"type": "craft", "target": "arcaneguilds:ether_stew", "count": 1, "text": "Craft 1 Ether Stew"},
+                    {"type": "craft", "target": "arcaneguilds:ether_stew", "count": 1, "text": "Craft 1 Mana Stew"},
                     {"type": "collect", "target": "arcaneguilds:lacrima_shard", "count": 6, "text": "Bring 6 Lacrima Shards"},
                 ],
                 "rewards": {"jewel": 31000, "item_satchel": "rare"},
@@ -395,7 +395,7 @@ def lacrima_craft() -> dict:
                 "requires": ["fuel_for_the_road"],
                 "summary": "Build a Magic Four-Wheel and a mounted cannon while stopping a saboteur.",
                 "start": "A rival smith sent a saboteur after our plans. Drive them off, then finish a Magic Four-Wheel and a Mounted Lacrima Cannon.",
-                "done": "That is masterwork steel and clean crystal. Every road in Fiore is yours.",
+                "done": "That is masterwork steel and clean crystal. Every road in Brightmarch is yours.",
                 "tasks": [
                     {"type": "craft", "target": "arcaneguilds:magic_four_wheel", "count": 1, "text": "Craft 1 Magic Four-Wheel"},
                     {"type": "defeat", "target": "minecraft:vindicator", "name": "Workshop Saboteur", "role": "miniboss", "count": 1, "scale": 1.25, "tint": "44CCFF"},

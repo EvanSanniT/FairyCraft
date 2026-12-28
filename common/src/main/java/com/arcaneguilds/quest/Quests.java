@@ -712,7 +712,7 @@ public final class Quests {
         p.sendSystemMessage(line);
         if (kind != Kind.TUTORIAL) Seasons.add(p, SeasonRules.marksFor(repeats, first, q.size(), falloff, themed));
         int job = DarkJobs.tier(q.id());
-        if ((first || repeats) && job < 0) com.arcaneguilds.law.Law.good(p, kind == Kind.STORY ? "Took part in the story of Fiore" : "Finished quests", fame(kind, q.id(), q.boss()));
+        if ((first || repeats) && job < 0) com.arcaneguilds.law.Law.good(p, kind == Kind.STORY ? "Took part in the story of Brightmarch" : "Finished quests", fame(kind, q.id(), q.boss()));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
         ModNetwork.sync(p);
         changed(p);

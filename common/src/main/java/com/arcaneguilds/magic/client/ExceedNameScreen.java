@@ -18,7 +18,7 @@ final class ExceedNameScreen extends Screen {
     private int x, y;
 
     ExceedNameScreen(Screen back, String own) {
-        this(back, Component.literal("Name your Exceed"), own, ExceedClient.own().name(), name -> ClientPayloads.intent("exceed_look", "name=" + name));
+        this(back, Component.literal("Name your Exstallian"), own, ExceedClient.own().name(), name -> ClientPayloads.intent("exceed_look", "name=" + name));
     }
 
     /** {@code own}: what it is called without a name. {@code given}: the name it has now, or "". */

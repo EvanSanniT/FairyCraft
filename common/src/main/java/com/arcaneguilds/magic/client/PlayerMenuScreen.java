@@ -233,9 +233,9 @@ public final class PlayerMenuScreen extends Screen {
         title = MenuLayout.fit(title, w - 24, font::width);
         g.drawString(font, title, x + 12, y + 9, 0xffffe3ac, true);
         if (school != null) {
-            // "Caster · Gray Fullbuster & Lyon Vastia" on the right of the title bar.
+            // "Caster · Beasts and walls of ice" on the right of the title bar.
             int roomRight = w - 24 - font.width(title) - 12;
-            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
+            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.style, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
         int top = (school == null ? 3 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
@@ -259,7 +259,7 @@ public final class PlayerMenuScreen extends Screen {
                     (gx, gy, gw, gh, ga) -> clicks.add(new Click(gx, gy, gw, gh, ga)));
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
-            centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
+            centred(g, "Pick your magic first: sign the Rosehaven Guild Ledger.", (top + bottom) / 2 - 4, INK);
         } else {
             tooltip = switch (tab) {
                 case CHARACTER -> character(g, school, top, bottom - 3, mx, my);
@@ -1369,7 +1369,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
             boolean hidden = state().getBoolean("exceed_hidden");
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Exceed companion · " + ClientEvents.formKey()
+                g.drawString(font, MenuLayout.fit("Exstallian companion · " + ClientEvents.formKey()
                         + " flies with Aera (Prestige II), " + ClientEvents.glyph(ClientEvents.DODGE) + " uses tap while carried",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
@@ -1801,7 +1801,7 @@ public final class PlayerMenuScreen extends Screen {
             if (shopPage) return shop(g, def, tag, ids, capacity, top, bottom, mx, my);
             smallButton(g, x + w - 8 - 44, top + 2, 38, "Shop", true, mx, my, () -> {
                 shopPage = true;
-                ClientPayloads.intent("state", "");   // are we beside Kagura right now?
+                ClientPayloads.intent("state", "");   // are we beside Ingrid right now?
             });
         }
         entries.sort(java.util.Comparator
@@ -1908,7 +1908,7 @@ public final class PlayerMenuScreen extends Screen {
                         : school.path == School.Path.TRANSFORMATION ? "Defeat monsters to take their souls."
                         : "Entries come from bosses, loot caches and quests.")
                 : itemsOnly ? "You carry the numbered items: " + ClientEvents.glyph(ClientEvents.ITEM) + " draws the next one, Shift + "
-                        + ClientEvents.glyph(ClientEvents.ITEM) + " the one before. Find more by exploring and in quests, or buy them from Kagura."
+                        + ClientEvents.glyph(ClientEvents.ITEM) + " the one before. Find more by exploring and in quests, or buy them from Ingrid."
                 : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
                         + " to draw one, and set its loadout in Techniques."
                 : "Point at an entry to see what it is and where it comes from.";
@@ -1950,18 +1950,18 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
-    /** Holder items: the Arsenal tab shows Kagura's stock instead of the shelf. */
+    /** Holder items: the Arsenal tab shows Ingrid's stock instead of the shelf. */
     private boolean shopPage;
 
     /** Evan (Dec 24): Common and Uncommon items of the player's own magic, and one Rare a day, at the weapons market. */
     private Component shop(GuiGraphics g, com.arcaneguilds.magic.kit.SchoolDef def, CompoundTag tag, List<String> owned,
                            int capacity, int top, int bottom, int mx, int my) {
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Kagura's weapons market");
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Ingrid's weapons market");
         smallButton(g, x + w - 8 - 44, top + 2, 38, "Back", true, mx, my, () -> shopPage = false);
         int left = x + 16, room = w - 32, cy = top2;
         boolean open = tag.getBoolean("shop_open"), full = owned.size() >= capacity;
         long jewel = state().getLong("jewel");
-        String line = !open ? "Buy these from Kagura at the weapons market in the city. You have " + com.arcaneguilds.land.Jewels.amount(jewel) + "."
+        String line = !open ? "Buy these from Ingrid at the weapons market in the city. You have " + com.arcaneguilds.land.Jewels.amount(jewel) + "."
                 : full ? "Your Arsenal is full. It grows with your rank."
                 : "You have " + com.arcaneguilds.land.Jewels.amount(jewel) + ". The Rare one changes every day.";
         g.drawString(font, MenuLayout.fit(line, room, font::width), left, cy, open && full ? 0xffa02a2a : MUTED, false);

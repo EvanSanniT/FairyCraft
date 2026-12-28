@@ -1,5 +1,5 @@
 {
-  "title": "Galuna Island",
+  "title": "Moonfall Isle",
   "kind": "story",
   "order": 4,
   "rating": 43,
@@ -13,9 +13,9 @@
       "title": "The Unsanctioned Crossing",
       "giver": "island_boatman",
       "turn_in": "island_boatman",
-      "summary": "Meet the boatman waiting at the docks for the forbidden voyage to Galuna Island.",
-      "start": "Nobody takes an S-class flyer without permission—but if you're set on Galuna, grab rations and board before the fog closes.",
-      "done": "We're through the squall. The pier ahead belongs to Galuna Island. Watch yourself once the moon rises.",
+      "summary": "Meet the boatman waiting at the docks for the forbidden voyage to Moonfall Isle.",
+      "start": "Nobody takes an S-class flyer without permission—but if you're set on Moonfall Isle, grab rations and board before the fog closes.",
+      "done": "We're through the squall. The pier ahead belongs to Moonfall Isle. Watch yourself once the moon rises.",
       "x": 0,
       "y": 1,
       "size": 1,
@@ -29,7 +29,7 @@
         {
           "type": "reach",
           "target": "galuna_shore",
-          "text": "Land on Galuna Island's shore"
+          "text": "Land on Moonfall Isle's shore"
         }
       ],
       "rewards": {
@@ -54,7 +54,7 @@
         {
           "type": "reach",
           "target": "galuna_village",
-          "text": "Reach Galuna Village"
+          "text": "Reach Moonfall Village"
         },
         {
           "type": "defeat",
@@ -72,7 +72,7 @@
         {
           "type": "talk",
           "target": "galuna_village_chief",
-          "text": "Speak to the Galuna Village Chief"
+          "text": "Speak to the Moonfall Village Chief"
         }
       ],
       "rewards": {
@@ -135,7 +135,7 @@
       "requires": [
         "ruins_of_the_moon_drip"
       ],
-      "summary": "Protect Galuna Village from the cult's retaliatory attack.",
+      "summary": "Protect Moonfall Village from the cult's retaliatory attack.",
       "start": "Hold the village gate! A scaled warrior leads their raiders out of the jungle!",
       "done": "The villagers are safe—for now. But the temple beam just flared bright purple.",
       "x": 3,
@@ -281,7 +281,7 @@
       ],
       "summary": "The curse was a spell hiding the sky above the island. Sail home under a clear moon.",
       "start": "Thank you for lifting the veil from our eyes. Go back to your boatman—and tell your guild we owe you everything.",
-      "done": "First clear sky over Galuna in years. Climb aboard; the Guild Master is going to have plenty to say about this trip.",
+      "done": "First clear sky over Moonfall Isle in years. Climb aboard; the Guild Master is going to have plenty to say about this trip.",
       "x": 6,
       "y": 1,
       "size": 1,

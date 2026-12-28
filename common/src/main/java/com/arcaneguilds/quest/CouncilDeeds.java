@@ -14,8 +14,8 @@ import java.util.Random;
 final class CouncilDeeds {
     private CouncilDeeds() {}
 
-    static final List<String> CLIENTS = List.of("Council Prosecutor", "Council Spymaster", "Prison Warden", "Archive of Crocus", "Rune Knight Captain", "Chair of the Magic Council",
-            "Crocus Castle", "Mayor of Magnolia", "Judge of the High Court", "Council Archivist", "Harbour Watch of Hargeon", "Railway Police", "Night Clerk of the Council", "Retired Inspector");
+    static final List<String> CLIENTS = List.of("Council Prosecutor", "Council Spymaster", "Prison Warden", "Archive of Kingsbloom", "Rune Knight Captain", "Chair of the Magic Council",
+            "Kingsbloom Castle", "Mayor of Rosehaven", "Judge of the High Court", "Council Archivist", "Harbour Watch of Saltmere", "Railway Police", "Night Clerk of the Council", "Retired Inspector");
 
     /** Somebody the Council looks for: {@code rival} is a place in {@link QuestGen#RIVALS}. */
     private record Wanted(String name, int rival, String why) {}

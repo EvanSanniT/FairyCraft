@@ -54,7 +54,7 @@ public class DormaAnim extends PathfinderMob implements net.minecraft.world.enti
     private static final EntityDataAccessor<Boolean> SHIELD = SynchedEntityData.defineId(DormaAnim.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SKY = SynchedEntityData.defineId(DormaAnim.class, EntityDataSerializers.BOOLEAN);
 
-    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Dorma Anim"), BossEvent.BossBarColor.BLUE,
+    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Dread Engine"), BossEvent.BossBarColor.BLUE,
             BossEvent.BossBarOverlay.NOTCHED_10);
     private @Nullable BlockPos hangar;
     private int raiders = RaidRules.MIN_PLAYERS;
@@ -132,7 +132,7 @@ public class DormaAnim extends PathfinderMob implements net.minecraft.world.enti
         shieldLeft = RaidRules.shieldHits(raiders);
         entityData.set(SHIELD, true);
         if (level() instanceof ServerLevel level) {
-            tell(level, "The Dorma Anim raises a lacrima shield. Man the turrets!", ChatFormatting.AQUA);
+            tell(level, "The Dread Engine raises a lacrima shield. Man the turrets!", ChatFormatting.AQUA);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 4f, 0.5f);
         }
     }
@@ -144,7 +144,7 @@ public class DormaAnim extends PathfinderMob implements net.minecraft.world.enti
         entityData.set(SHIELD, false);
         shieldTimer = 0;
         if (level() instanceof ServerLevel level) {
-            tell(level, "The shield shatters! Slayers, strike now!", ChatFormatting.GOLD);
+            tell(level, "The shield shatters! Dragon mages, strike now!", ChatFormatting.GOLD);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 4f, 0.5f);
             Arms.fxAt(level, this, "countermand", position().add(0, 2.5, 0), getLookAngle(), 8);
         }
@@ -158,7 +158,7 @@ public class DormaAnim extends PathfinderMob implements net.minecraft.world.enti
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (level().isClientSide) return false;
         if (!(source.getEntity() instanceof ServerPlayer p) || !EdolasMagic.slayerHit(p)) {
-            if (source.getEntity() instanceof ServerPlayer p) warn(p, "Only a Dragon Slayer's blow can crack the Dorma Anim's hull.");
+            if (source.getEntity() instanceof ServerPlayer p) warn(p, "Only a Dragon mage's blow can crack the Dread Engine's hull.");
             return false;
         }
         if (shielded()) {
@@ -272,7 +272,7 @@ public class DormaAnim extends PathfinderMob implements net.minecraft.world.enti
         bar.setDarkenScreen(true).setCreateWorldFog(true);
         for (int i = 0; i < RaidRules.NODES; i++) nodeRespawn.add(1);  // the first nodes appear at once
         bar.setColor(BossEvent.BossBarColor.PURPLE);
-        tell(level, "The Dorma Anim tears into the sky. Black Sky! It drinks the lacrima from your gear. Break the floating nodes!",
+        tell(level, "The Dread Engine tears into the sky. Black Sky! It drinks the lacrima from your gear. Break the floating nodes!",
                 ChatFormatting.DARK_PURPLE);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 4f, 0.6f);
         Raid.blackSky(level, this);

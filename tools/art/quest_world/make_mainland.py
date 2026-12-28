@@ -211,7 +211,7 @@ def main():
     raw = np.stack([np.diff(y.astype(np.uint8), axis=1, prepend=np.uint8(0)), code.astype(np.uint8)]).astype(np.uint8).tobytes()
     (DATA / "quest_world/mainland.bin").write_bytes(gzip.compress(raw, 9, mtime=0))
     (DATA / "quest_world/mainland.json").write_text(json.dumps({
-        "about": "The mainland of the Fiore hub map, drawn by tools/art/quest_world/make_mainland.py. mainland.bin holds a height and a kind for every column of the square.",
+        "about": "The mainland of the hub map, drawn by tools/art/quest_world/make_mainland.py. mainland.bin holds a height and a kind for every column of the square.",
         "half": HALF, "kinds": KINDS, "beach": BEACH, "road": ROAD, "edge": EDGE, "pad": PAD,
         "land": {k: v[:3] for k, v in LAND.items()}, "sea": AT_SEA}, indent=1) + "\n")
     print("columns raised", int((y > SEA).sum()), "sea bed raised", int(((y > 0) & (y <= SEA)).sum()), "blocks", int(np.where(y > 0, np.maximum(y - bed, 0), 0).sum()), "highest", y.max(),

@@ -326,7 +326,7 @@ public final class Factions {
         return switch (f) {
             case ROYAL_ARMY -> "Royal Quartermaster";
             case FAIRY_TAIL -> "Guild Barkeep";
-            case EXCEEDS -> "Exceed Envoy";
+            case EXCEEDS -> "Exstallian Envoy";
         };
     }
 
@@ -581,7 +581,7 @@ public final class Factions {
                             w.extaliaRadius = IntegerArgumentType.getInteger(c, "radius");
                             w.setDirty();
                             c.getSource().sendSuccess(() -> Component.literal("Extalia set at " + w.extalia.toShortString()
-                                    + ", radius " + w.extaliaRadius + ". Mining Lacrima Ore inside it angers the Exceeds."), true);
+                                    + ", radius " + w.extaliaRadius + ". Mining Lacrima Ore inside it angers the Exstallians."), true);
                             return 1;
                         }))
                         .then(Commands.literal("clear").executes(c -> {

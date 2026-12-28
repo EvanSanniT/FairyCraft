@@ -157,7 +157,7 @@ class QuestPaceTest {
         assertEquals("Phantom Lord Master", CATALOG.quest("phantom_lord/phantom_lord_master").title());
         assertEquals("The Lion Spirit's Trial", CATALOG.quest("loke/spirits_trial").title());
         assertEquals("Key Bearer", CATALOG.npcs().get("celestial_mage_ally").title());
-        assertEquals("Magnolia Steward", CATALOG.npcs().get("town_festival_steward").title());
+        assertEquals("Rosehaven Steward", CATALOG.npcs().get("town_festival_steward").title());
         assertEquals("Song of the Keep", CATALOG.quest("tower_of_heaven/song_of_the_keep").title());
         assertEquals("Souls in the Square", CATALOG.quest("battle_of_fairy_tail/souls_in_the_square").title());
     }
@@ -202,8 +202,8 @@ class QuestPaceTest {
             assertTrue(bossBases.add(key),
                     c.id() + " reuses boss look " + key);
             if ("hakobe".equals(c.id())) {
-                assertEquals("arcaneguilds:story_beast", bossTask.target(), "Hakobe Ape King uses custom StoryBeast model");
-                assertEquals("hakobe_ape_king", bossTask.look(), "Hakobe Ape King uses hakobe_ape_king model");
+                assertEquals("arcaneguilds:story_beast", bossTask.target(), "Frostspine Ape King uses custom StoryBeast model");
+                assertEquals("hakobe_ape_king", bossTask.look(), "Frostspine Ape King uses hakobe_ape_king model");
             } else {
                 assertTrue(bossTask.scale() > 1.0, c.id() + " boss should be scaled up: " + bossTask.scale());
                 assertTrue(bossTask.tint() >= 0, c.id() + " boss should define a tint colour");

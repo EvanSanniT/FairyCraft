@@ -42,10 +42,10 @@ public final class QuestGen {
     /** The Council's S-rank missions, with the other S-rank quests. */
     static final int COUNCIL_S = DARK + DarkJobs.ALL, ALL = COUNCIL_S + SRankQuests.PLACES;
 
-    static final List<String> CLIENTS = List.of("Magnolia Baker", "Hargeon Fisher", "Onibus Theatre Owner",
-            "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith",
-            "Crocus Jeweller", "Hosenka Bathhouse Keeper", "Acalypha Trader", "Balsam Innkeeper", "Magic Council Archivist", "Lacrima Miner",
-            "Hakobe Mountain Guide", "Oshibana Stationmaster", "Retired Treasure Hunter", "Lost Cartographer", "Weekly Magazine Reporter", "Nervous Nobleman");
+    static final List<String> CLIENTS = List.of("Rosehaven Baker", "Saltmere Fisher", "Playhouse Row Theatre Owner",
+            "Greenhollow Farmer", "Rune Knight Clerk", "Travelling Merchant", "Snowbell Innkeeper", "Timberkeep Blacksmith",
+            "Kingsbloom Jeweller", "Lanternspring Bathhouse Keeper", "Copperlane Trader", "Teahill Innkeeper", "Magic Council Archivist", "Lacrima Miner",
+            "Frostspine Mountain Guide", "Railford Stationmaster", "Retired Treasure Hunter", "Lost Cartographer", "Weekly Magazine Reporter", "Nervous Nobleman");
 
     // ---- when ----
 
@@ -215,10 +215,10 @@ public final class QuestGen {
             new Rival("Poison Alchemist", "venom_serpent_rider", "hood,staff", "poison", "9AD040"));
 
     /** The outer provinces, as a request names them. */
-    static final String[][] LANDS = {{"hakobe_snowfields", "the Hakobe Snowfields"}, {"lacrima_vale", "the Lacrima Vale"}, {"ashen_wastes", "the Ashen Wastes"},
-            {"desierto", "the Desierto sands"}, {"clover_canyonlands", "the Clover Canyonlands"}, {"clover_hills", "the Clover Hills"},
-            {"tenrou_jungle", "the Tenrou Jungle"}, {"crocus_fields", "the Crocus Fields"}, {"oshibana_woods", "the Oshibana Woods"},
-            {"worth_woodsea", "the Worth Woodsea"}, {"east_forest", "the East Forest"}, {"moonlit_glade", "the Moonlit Glade"}};
+    static final String[][] LANDS = {{"hakobe_snowfields", "the Frostspine Snowfields"}, {"lacrima_vale", "the Aetherglass Vale"}, {"ashen_wastes", "the Ashen Wastes"},
+            {"desierto", "the Glasswind sands"}, {"clover_canyonlands", "the Greenhollow Canyons"}, {"clover_hills", "the Greenhollow Hills"},
+            {"tenrou_jungle", "the Elderleaf Jungle"}, {"crocus_fields", "the Kingsbloom Fields"}, {"oshibana_woods", "the Railford Woods"},
+            {"worth_woodsea", "the Deepwood"}, {"east_forest", "the Eastern Pines"}, {"moonlit_glade", "the Moonlit Glade"}};
 
     static final String[][] GOODS = {{"minecraft:wheat", "16"}, {"minecraft:cod", "8"}, {"minecraft:oak_log", "24"}, {"minecraft:leather", "8"},
             {"minecraft:honey_bottle", "4"}, {"minecraft:iron_ingot", "8"}, {"minecraft:gold_ingot", "6"}, {"minecraft:amethyst_shard", "12"},
@@ -484,7 +484,7 @@ public final class QuestGen {
                 if (r.nextBoolean()) m.find("ruin", 1, "Find a ruin and open its chest");
             }
             case SURVEY -> {
-                m.say(m.word("Blank Spots on the Map", "Paint Me a Horizon", "Postcards from Fiore"), "The old maps are wrong. Go and look with your own eyes, and tell the clerk what is really there.", "So that's what it looks like out there!");
+                m.say(m.word("Blank Spots on the Map", "Paint Me a Horizon", "Postcards from Brightmarch"), "The old maps are wrong. Go and look with your own eyes, and tell the clerk what is really there.", "So that's what it looks like out there!");
                 m.travel();
                 if (m.band > 0) m.travel();
             }

@@ -1,9 +1,9 @@
 {
-  "title": "The Missing Mage of Onibus",
+  "title": "The Missing Mage of Playhouse Row",
   "kind": "side",
   "order": 23,
   "rating": 65,
-  "summary": "The star of Onibus's theatre vanished before opening night, and someone wearing her face took the stage.",
+  "summary": "The star of Playhouse Row's theatre vanished before opening night, and someone wearing her face took the stage.",
   "quests": [
     {
       "id": "empty_stage",
@@ -21,7 +21,7 @@
           "type": "kill",
           "target": "any",
           "count": 10,
-          "text": "Defeat 10 monsters around Onibus"
+          "text": "Defeat 10 monsters around Playhouse Row"
         }
       ],
       "rewards": {

@@ -19,7 +19,7 @@ Y = 5                                                            # the street's 
 
 
 def peak(s, x, z):
-    """Mt. Hakobe: a snowy peak with a cave, firs, and the hut on the way up."""
+    """Mt. Frostspine: a snowy peak with a cave, firs, and the hut on the way up."""
     s.disc(x, Y, z, 9.5, ("snow_block", "snow_block", "packed_ice", "snow_block"))
     for i in range(19):
         r = 7.2 * (1 - i / 19) ** .8 + .5
@@ -63,7 +63,7 @@ def train(s, x, z):
 
 
 def moon(s, x, z):
-    """Galuna Island: a palm island in its lagoon under the purple moon, with the demon in the ice."""
+    """Moonfall Isle: a palm island in its lagoon under the purple moon, with the demon in the ice."""
     s.disc(x, Y, z, 9.6, "sand"), s.disc(x, Y, z, 8, "water", 5.2), s.disc(x, Y - 1, z, 9, "sand"), s.disc(x, Y, z, 5.4, "sand"), s.box(x - 1, Y, z - 9, x + 1, Y, z - 4, "spruce_planks")
     s.palm(x - 4, z - 1, 9, Y), s.palm(x + 7, z + 7, 10, Y), s.palm(x - 7, z + 7, 8, Y)
     for h in range(9):
@@ -136,7 +136,7 @@ def festival(s, x, z):
 
 
 def nirvana(s, x, z):
-    """Oración Seis: light and darkness winding up out of the Worth Woodsea."""
+    """Oración Seis: light and darkness winding up out of the Deepwood."""
     s.disc(x, Y, z, 9.5, ("moss_block", "podzol", "moss_block")), s.disc(x, Y, z, 4.5, ("white_concrete",)), s.disc(x + .5, Y, z, 2.3, "black_concrete")
     for i in range(110):
         a, h = i * .2, i * .22
@@ -160,7 +160,7 @@ def edolas(s, x, z):
 
 
 def tenrou(s, x, z):
-    """Tenrou Island: the island on the island, held up by its great tree."""
+    """Elderleaf Isle: the island on the island, held up by its great tree."""
     s.disc(x, Y, z, 9.6, "sand"), s.disc(x, Y, z, 8.2, ("grass_block", "moss_block", "podzol"))
     s.curve([(x, Y, z), (x + 1, Y + 8, z), (x, Y + 15, z)], "jungle_wood", 2.6, 1.7)
     for a in range(7): t = a * TAU / 7; s.curve([(x, Y + 5, z), (x + 3.5 * COS(t), Y + 2, z + 3.5 * SIN(t)), (x + 7 * COS(t), Y - 1, z + 7 * SIN(t))], "jungle_wood", 1.1, .6), s.curve([(x, Y + 13, z), (x + 4 * COS(t), Y + 15, z + 4 * SIN(t)), (x + 6.5 * COS(t), Y + 16, z + 6.5 * SIN(t))], "jungle_wood", .9, .5)
@@ -196,7 +196,7 @@ def games(s, x, z):
 
 
 def giants(s, x, z):
-    """Sun Village: a giant's table and stool round the Eternal Flame, half of it still in ice."""
+    """Emberhearth: a giant's table and stool round the Eternal Flame, half of it still in ice."""
     s.disc(x, Y, z, 9.6, ("grass_block", "packed_ice", "snow_block", "packed_ice"))
     for q in (-1, 1): [s.box(x - 6 + q * 2, Y + 1, z + d, x - 6 + q * 2, Y + 8, z + d, "stripped_oak_log") for d in (1, 6)]
     s.box(x - 9, Y + 9, z, x - 3, Y + 10, z + 7, "oak_planks"), s.cyl(x - 6, Y + 11, Y + 14, z + 3, 1.7, "bricks"), s.cyl(x - 6, Y + 13, Y + 14, z + 3, .8, "water")
