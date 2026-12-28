@@ -77,13 +77,15 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Smuggler Guild Ringleader",
           "role": "boss",
           "count": 1,
-          "scale": 1.25,
           "tint": "7FE8F0",
-          "at": "dark_guild_hideout"
+          "at": "dark_guild_hideout",
+          "look": "treasure_sniper",
+          "extra": "hat,cape",
+          "style": "sniper"
         }
       ],
       "rewards": {

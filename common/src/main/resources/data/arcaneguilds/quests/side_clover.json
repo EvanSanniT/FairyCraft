@@ -104,12 +104,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Master of the Hollow Hive",
           "role": "boss",
           "count": 1,
-          "scale": 1.3,
-          "tint": "E8A820"
+          "tint": "E8A820",
+          "look": "venom_serpent_rider",
+          "extra": "hood,staff",
+          "style": "poison"
         }
       ],
       "rewards": {

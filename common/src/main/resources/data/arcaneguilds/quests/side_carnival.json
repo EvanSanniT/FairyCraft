@@ -74,12 +74,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Ringmaster of Gears",
           "role": "boss",
           "count": 1,
-          "scale": 1.5,
-          "tint": "B87333"
+          "tint": "B87333",
+          "look": "tiger_champion",
+          "extra": "crown,cape",
+          "style": "brawler"
         }
       ],
       "rewards": {

@@ -222,6 +222,7 @@ public final class Quests {
         var c = catalog.chapter(q.chapter());
         if (c == null || !chapterOpen(log, catalog, c)) return false;
         if (c.id().equals(QuestGen.CHAPTER) && !c.questIds().contains(q.id())) return false;       // its note came down
+        if (c.kind() == Kind.DAILY && !QuestRotation.today(c.questIds(), today()).contains(q.id())) return false;
         for (String r : q.requires()) if (!everDone(log, r)) return false;
         return true;
     }
@@ -678,6 +679,8 @@ public final class Quests {
         if ((first || repeats) && jewel > 0) {
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
+        if (!first && repeats)                          // content review, Dec 28 2026: a repeat job's materials come every time
+            for (var it : r.items()) give(p, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id())), Math.max(1, it.count())));
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
             if (r.satchel() != null) com.arcaneguilds.magic.ItemFinds.grantReward(p, r.satchel(),

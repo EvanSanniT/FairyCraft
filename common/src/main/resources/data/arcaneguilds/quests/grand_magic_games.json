@@ -108,13 +108,19 @@
           "text": "Slip past rival ambushes (dodge 12 times)"
         },
         {
-          "type": "hit",
-          "count": 30,
-          "text": "Score clean strikes in the mirage (land 30 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 4,
+          "role": "minion",
+          "name": "Mirage Copy",
+          "look": "green_rune_trickster",
+          "extra": "cape,sword",
+          "style": "runes",
+          "text": "Find and strike down the mirage copies"
         }
       ],
       "rewards": {
-        "jewel": 37000
+        "jewel": 37500
       },
       "x": 2,
       "y": 0,
@@ -259,9 +265,15 @@
           "extra": "cape"
         },
         {
-          "type": "hit",
-          "count": 40,
-          "text": "Force rivals past the boundary (land 40 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 3,
+          "role": "minion",
+          "name": "Rival Swimmer",
+          "look": "water_element_mage",
+          "extra": "cape,staff",
+          "style": "water",
+          "text": "Force the rival swimmers past the boundary"
         },
         {
           "type": "action",
@@ -271,7 +283,7 @@
         }
       ],
       "rewards": {
-        "jewel": 39000
+        "jewel": 39500
       },
       "x": 5,
       "y": 1,
@@ -303,13 +315,19 @@
           "style": "fire"
         },
         {
-          "type": "hit",
-          "count": 45,
-          "text": "Outlast the reigning champions (land 45 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 3,
+          "role": "minion",
+          "name": "Reigning Champion",
+          "look": "tiger_champion",
+          "extra": "crown,cape",
+          "style": "brawler",
+          "text": "Outlast the reigning champions"
         }
       ],
       "rewards": {
-        "jewel": 35500,
+        "jewel": 36000,
         "cache": "epic"
       },
       "x": 6,
@@ -402,7 +420,8 @@
         ],
         "flags": [
           "arc_grand_magic_games_done"
-        ]
+        ],
+        "title": "Champion of the Games"
       },
       "x": 8,
       "y": 0,

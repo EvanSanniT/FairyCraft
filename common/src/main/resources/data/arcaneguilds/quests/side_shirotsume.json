@@ -105,12 +105,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:iron_golem",
+          "target": "arcaneguilds:golem",
           "name": "The Winter Walker",
           "role": "boss",
           "count": 1,
-          "scale": 1.5,
-          "tint": "9CD4F0"
+          "scale": 2.0,
+          "tint": "B0C8E0"
         }
       ],
       "rewards": {

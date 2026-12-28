@@ -103,12 +103,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:iron_golem",
+          "target": "arcaneguilds:golem",
           "name": "The King of Dusk",
           "role": "boss",
           "count": 1,
-          "scale": 1.6,
-          "tint": "4A3068"
+          "scale": 1.9,
+          "tint": "D9B45A"
         }
       ],
       "rewards": {

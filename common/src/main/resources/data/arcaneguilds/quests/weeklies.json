@@ -6,32 +6,246 @@
   "summary": "Bigger contracts that reset every Monday at 00:00 UTC, including this week's server-wide bounty.",
   "quests": [
     {
-      "id": "weekly_bounty_contract", "title": "Weekly Bounty Contract", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
-      "rating": 1, "x": 0, "y": 0, "size": 3,
+      "id": "weekly_bounty_contract",
+      "title": "Weekly Bounty Contract",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 1,
+      "x": 0,
+      "y": 0,
+      "size": 3,
       "summary": "Complete this week's server-wide hunt (/bounty) for bonus XP and Jewel.",
       "start": "Check /bounty for this week's mark. Bring proof when the hunt is done.",
       "done": "Confirmed on the bounty ledger. Clean work this week.",
-      "tasks": [{"type": "bounty"}],
-      "rewards": {"jewel": 29500, "cache": "uncommon"}
+      "tasks": [
+        {
+          "type": "bounty"
+        }
+      ],
+      "rewards": {
+        "jewel": 29500,
+        "cache": "uncommon"
+      }
     },
     {
-      "id": "weekly_dungeon_cull", "title": "Weekly Clear: Dark Remnants", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
-      "rating": 15, "x": 1, "y": 0, "size": 2,
+      "id": "weekly_dungeon_cull",
+      "title": "Weekly Clear: Dark Remnants",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 15,
+      "x": 1,
+      "y": 0,
+      "size": 2,
       "summary": "Cull twenty-five monsters threatening trade routes before Monday.",
       "start": "Clear twenty-five monsters off the trade roads this week.",
       "done": "That keeps the roads clear through the weekend.",
-      "tasks": [{"type": "kill", "target": "any", "count": 25, "text": "Defeat 25 monsters"}],
-      "rewards": {"jewel": 31000, "cache": "rare"}
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 25,
+          "text": "Defeat 25 monsters"
+        }
+      ],
+      "rewards": {
+        "jewel": 31000,
+        "cache": "rare"
+      }
     },
     {
-      "id": "weekly_outlaw_chief", "title": "Weekly Hunt: Rogue Captain", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
-      "rating": 43, "x": 2, "y": 0, "size": 3,
+      "id": "weekly_outlaw_chief",
+      "title": "Weekly Hunt: Rogue Captain",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 43,
+      "x": 2,
+      "y": 0,
+      "size": 3,
       "summary": "Track down and defeat a rogue dark-guild captain this week.",
       "start": "A Rogue Captain is rallying stragglers beyond town. Put an end to it.",
       "done": "Without a leader, their band will scatter. Strong work.",
-      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Rogue Captain", "role": "miniboss",
-                 "text": "Defeat the Rogue Captain"}],
-      "rewards": {"jewel": 32000, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "count": 1,
+          "name": "Rogue Captain",
+          "role": "miniboss",
+          "text": "Defeat the Rogue Captain"
+        }
+      ],
+      "rewards": {
+        "jewel": 32000,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "scrolls": [
+          "pool"
+        ]
+      }
+    },
+    {
+      "id": "weekly_wyvern_lord",
+      "title": "Bounty: The Sky Tyrant",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 150,
+      "x": 3,
+      "y": 0,
+      "size": 3,
+      "summary": "A great wyvern is raiding three provinces.",
+      "start": "It has burned two farms a night all week. It roosts high, and it's never alone.",
+      "done": "The tyrant is down. The bounty board cheers.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "count": 3,
+          "role": "minion",
+          "name": "Tyrant's Brood"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "count": 1,
+          "role": "boss",
+          "name": "The Sky Tyrant",
+          "scale": 2.2,
+          "tint": "C04A2A"
+        }
+      ],
+      "rewards": {
+        "jewel": 39500,
+        "cache": "epic",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "weekly_rogue_guild",
+      "title": "Bounty: A Guild Gone Rogue",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 300,
+      "x": 4,
+      "y": 0,
+      "size": 3,
+      "summary": "A whole guild has turned outlaw.",
+      "start": "A small guild went rogue and now robs the guilds it used to work with. Bring down its master.",
+      "done": "Its master is in chains. The others scattered.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 6,
+          "role": "minion",
+          "name": "Rogue Guild Mage"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "boss",
+          "name": "Rogue Guild Master",
+          "look": "fire_element_mage",
+          "extra": "cape",
+          "style": "fire"
+        }
+      ],
+      "rewards": {
+        "jewel": 43000,
+        "cache": "epic",
+        "item_satchel": "epic",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "weekly_ogre_king",
+      "title": "Bounty: The Ogre King",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 450,
+      "x": 5,
+      "y": 0,
+      "size": 3,
+      "summary": "An ogre has crowned itself king of the wilds.",
+      "start": "An ogre with a crown is leading the others against the outer towns. Take the crown off.",
+      "done": "The crown is cracked and the ogres went home.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "count": 3,
+          "role": "minion",
+          "name": "Ogre Guard"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "count": 1,
+          "role": "boss",
+          "name": "The Ogre King",
+          "scale": 2.0,
+          "tint": "7A6A4A"
+        }
+      ],
+      "rewards": {
+        "jewel": 45000,
+        "cache": "legendary",
+        "item_satchel": "epic",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "weekly_saint_trial",
+      "title": "Bounty: The Wandering Saint",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "rating": 560,
+      "x": 6,
+      "y": 0,
+      "size": 3,
+      "summary": "A rogue Wizard Saint challenges anyone who dares.",
+      "start": "A Saint who left the Council fights anyone who asks, and nobody has won yet.",
+      "done": "You won. The Saint laughed and said to come back next week.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "boss",
+          "name": "Wandering Saint",
+          "tint": "9FE0FF",
+          "look": "rival_ice_mage",
+          "extra": "cape",
+          "style": "ice"
+        }
+      ],
+      "rewards": {
+        "jewel": 45000,
+        "cache": "legendary",
+        "item_satchel": "legendary",
+        "items": [
+          {
+            "id": "arcaneguilds:key_fragment_epic",
+            "count": 1
+          }
+        ]
+      }
     }
   ]
 }

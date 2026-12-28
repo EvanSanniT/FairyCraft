@@ -19,18 +19,19 @@
       "done": "You're on the list. Pick a partner; nobody takes the trial alone.",
       "tasks": [
         {
-          "type": "rating",
-          "count": 279,
-          "text": "Reach power rating 279"
-        },
-        {
-          "type": "hit",
-          "count": 40,
-          "text": "Prove it (land 40 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "miniboss",
+          "name": "Trial Examiner",
+          "look": "blade_assassin",
+          "extra": "cape,sword",
+          "style": "sword",
+          "text": "Prove yourself against the trial examiner"
         }
       ],
       "rewards": {
-        "jewel": 24500
+        "jewel": 33500
       },
       "x": 0,
       "y": 0
@@ -228,13 +229,19 @@
           "text": "Hold the line (30 monsters)"
         },
         {
-          "type": "hit",
-          "count": 50,
-          "text": "Give everything (land 50 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "count": 3,
+          "role": "minion",
+          "name": "Black Dragon's Spawn",
+          "scale": 1.5,
+          "tint": "1A1A2A",
+          "text": "Hold the line against the dragon's spawn"
         }
       ],
       "rewards": {
-        "jewel": 34500
+        "jewel": 34500,
+        "title": "Survivor of Elderleaf"
       },
       "x": 6,
       "y": 0,
@@ -249,7 +256,7 @@
       "turn_in": "guild_master",
       "size": 1,
       "summary": "Wake up, seven years later.",
-      "start": "...",
+      "start": "The island went white, and then there was nothing. Wake up. Someone has been waiting a long time to see you.",
       "done": "Seven years. The town grew up without us. Time to catch up.",
       "tasks": [
         {

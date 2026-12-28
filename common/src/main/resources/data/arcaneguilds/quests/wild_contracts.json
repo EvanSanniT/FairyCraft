@@ -1,0 +1,724 @@
+{
+  "title": "Wild Contracts",
+  "kind": "side",
+  "repeatable": true,
+  "order": 4,
+  "rating": 100,
+  "summary": "Fights for the people who live at the landmarks: the same contracts come back every day, and pay upgrade materials on every clear. Your first clear of each earns a title.",
+  "quests": [
+    {
+      "id": "grave_robbers",
+      "title": "Robbers at the Dragon Grave",
+      "giver": "dragon_grave_watcher",
+      "turn_in": "dragon_grave_watcher",
+      "rating": 100,
+      "x": 0,
+      "y": 0,
+      "size": 2,
+      "summary": "Grave robbers are digging up dragon bones to sell.",
+      "start": "Robbers dig at the bones every night. The bones aren't theirs to sell, and they aren't the only thing down there.",
+      "done": "They ran. The bones stay where they lie.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 5,
+          "role": "minion",
+          "name": "Bone Digger",
+          "at": "dragon_grave"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 1,
+          "role": "miniboss",
+          "name": "Grave Robber Chief",
+          "at": "dragon_grave",
+          "scale": 1.4
+        }
+      ],
+      "rewards": {
+        "jewel": 32000,
+        "cache": "rare",
+        "title": "Gravewarden",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "beetles_in_the_seam",
+      "title": "Beetles in the Seam",
+      "giver": "caravan_ghost",
+      "turn_in": "caravan_ghost",
+      "rating": 130,
+      "x": 1,
+      "y": 0,
+      "size": 2,
+      "summary": "Crystal beetles crawled up out of the old seam.",
+      "start": "The beetles came up the seam the night the caravan died. They're eating what's left of the lacrima. Clear the mouth of the mine.",
+      "done": "Quiet down there now. Thank you, from all of us who never left.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:crystal_beetle",
+          "count": 5,
+          "role": "minion",
+          "name": "Seam Beetle",
+          "at": "abandoned_lacrima_mine"
+        },
+        {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the cracked seam",
+          "name": "cracked seam"
+        }
+      ],
+      "rewards": {
+        "jewel": 36000,
+        "cache": "rare",
+        "title": "Minekeeper",
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "night_at_the_shrine",
+      "title": "Night at the Moonlit Shrine",
+      "giver": "sunken_shrine_priestess",
+      "turn_in": "sunken_shrine_priestess",
+      "rating": 160,
+      "x": 2,
+      "y": 0,
+      "size": 2,
+      "summary": "Mandragoras scream at the shrine every full moon.",
+      "start": "When the moon is full the mandragoras pull themselves out of the shrine garden. Their mother is the loudest.",
+      "done": "The garden is silent. The moon looks kinder for it.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:mandragora",
+          "count": 5,
+          "role": "minion",
+          "name": "Shrine Mandragora",
+          "at": "moonlit_shrine"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:mandragora",
+          "count": 1,
+          "role": "miniboss",
+          "name": "Moonroot Matriarch",
+          "at": "moonlit_shrine",
+          "scale": 2.0,
+          "tint": "C07AE0"
+        }
+      ],
+      "rewards": {
+        "jewel": 33000,
+        "cache": "rare",
+        "title": "Moonward",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "the_tower_thief",
+      "title": "The Tower Thief",
+      "giver": "worried_archivist",
+      "turn_in": "worried_archivist",
+      "rating": 190,
+      "x": 3,
+      "y": 0,
+      "size": 2,
+      "summary": "Someone is stealing rune books from the fallen tower.",
+      "start": "Books keep vanishing from the tower, and the thief leaves runes behind like a signature. Find them, then stop them.",
+      "done": "Every book is back on its shelf. Mostly in order.",
+      "tasks": [
+        {
+          "type": "scene",
+          "target": "clues",
+          "count": 3,
+          "text": "Look for clues about the thief"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "miniboss",
+          "name": "Rune Trickster",
+          "at": "fallen_rune_tower",
+          "look": "green_rune_trickster",
+          "extra": "cape,sword",
+          "style": "runes"
+        }
+      ],
+      "rewards": {
+        "jewel": 38000,
+        "cache": "rare",
+        "title": "Archive Guard",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "harpy_roost",
+      "title": "The Harpy Roost",
+      "giver": "lost_exceed_scout",
+      "turn_in": "lost_exceed_scout",
+      "rating": 220,
+      "x": 4,
+      "y": 0,
+      "size": 3,
+      "summary": "Harpies took over the Exstallian lookout.",
+      "start": "A whole flock moved into the lookout while I was out scouting. Their roost mother won't leave unless she's made to.",
+      "done": "My lookout is mine again. Thank you, really.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:harpy",
+          "count": 6,
+          "role": "minion",
+          "name": "Roost Harpy",
+          "at": "exceed_lookout"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:harpy",
+          "count": 1,
+          "role": "boss",
+          "name": "Roost Mother",
+          "at": "exceed_lookout",
+          "scale": 2.0,
+          "tint": "3A3648"
+        }
+      ],
+      "rewards": {
+        "jewel": 41500,
+        "cache": "rare",
+        "title": "Skywatch",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "collections",
+      "title": "Collections",
+      "giver": "ogre_hall_clerk",
+      "turn_in": "ogre_hall_clerk",
+      "rating": 250,
+      "x": 0,
+      "y": 1,
+      "size": 2,
+      "summary": "A debtor skipped town with the hall's money.",
+      "start": "A debtor skipped town, and the bandits he hired are covering for him. Bring him back. Breathing, please.",
+      "done": "Ledger's square. The boss says you have a future in collections.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 4,
+          "role": "minion",
+          "name": "Hired Guard",
+          "at": "twilight_ogre_hall"
+        },
+        {
+          "type": "scene",
+          "target": "escort",
+          "count": 1,
+          "text": "Bring the debtor back to the hall",
+          "name": "the runaway debtor"
+        }
+      ],
+      "rewards": {
+        "jewel": 38000,
+        "cache": "epic",
+        "title": "Debt Collector",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:lacrima_shard",
+            "count": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "frostfang",
+      "title": "Frostfang",
+      "giver": "mountain_cave_hermit",
+      "turn_in": "mountain_cave_hermit",
+      "rating": 280,
+      "x": 1,
+      "y": 1,
+      "size": 3,
+      "summary": "A giant frost wolf leads a pack down the ridge.",
+      "start": "There's a wolf up there the size of a cart. The pack follows it down every storm. End the storms of teeth, at least.",
+      "done": "The ridge howls less tonight.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "count": 6,
+          "role": "minion",
+          "name": "Ridge Wolf",
+          "at": "hakobe_ridge"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "count": 1,
+          "role": "boss",
+          "name": "Frostfang",
+          "at": "hakobe_ridge",
+          "scale": 2.2,
+          "tint": "B0C8E0"
+        }
+      ],
+      "rewards": {
+        "jewel": 42500,
+        "cache": "epic",
+        "title": "Frostfang's Bane",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tide_raiders",
+      "title": "Tide Raiders",
+      "giver": "galuna_village_chief",
+      "turn_in": "galuna_village_chief",
+      "rating": 310,
+      "x": 2,
+      "y": 1,
+      "size": 3,
+      "summary": "Reef crabs are raiding the village at low tide.",
+      "start": "At every low tide the crabs come up the beach, and the biggest one breaks our boats. Our people can't fight it alone.",
+      "done": "The boats are safe. The village will sing about you.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:reef_crab",
+          "count": 5,
+          "role": "minion",
+          "name": "Tide Raider",
+          "at": "galuna_village"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:reef_crab",
+          "count": 1,
+          "role": "boss",
+          "name": "Breaker of Boats",
+          "at": "galuna_village",
+          "scale": 2.0,
+          "tint": "E4684E"
+        }
+      ],
+      "rewards": {
+        "jewel": 43000,
+        "cache": "epic",
+        "title": "Tideguard",
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "wild_wyverns",
+      "title": "Wild Wyverns",
+      "giver": "wyvern_ranch_keeper",
+      "turn_in": "wyvern_ranch_keeper",
+      "rating": 340,
+      "x": 3,
+      "y": 1,
+      "size": 3,
+      "summary": "Wild wyverns are fighting the ranch's own.",
+      "start": "A wild flock moved into the canyon and they're tearing into my herd. Their matriarch has to go.",
+      "done": "My herd's safe. Come by any time for a ride.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "count": 3,
+          "role": "minion",
+          "name": "Wild Wyvern",
+          "at": "clover_canyon"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "count": 1,
+          "role": "boss",
+          "name": "Canyon Matriarch",
+          "at": "clover_canyon",
+          "scale": 2.0,
+          "tint": "54924A"
+        }
+      ],
+      "rewards": {
+        "jewel": 43500,
+        "cache": "epic",
+        "title": "Wyvern Rider",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone_watchers",
+      "title": "Stone Watchers",
+      "giver": "face_canyon_surveyor",
+      "turn_in": "face_canyon_surveyor",
+      "rating": 380,
+      "x": 4,
+      "y": 1,
+      "size": 3,
+      "summary": "Golems wake around the old stone face.",
+      "start": "Ever since the face cracked, the rocks round it get up and walk. The biggest one hasn't got a face at all.",
+      "done": "The canyon is still again. I'll update my maps.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "count": 4,
+          "role": "minion",
+          "name": "Canyon Watcher",
+          "at": "first_face_canyon"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "count": 1,
+          "role": "boss",
+          "name": "Faceless Colossus",
+          "at": "first_face_canyon",
+          "scale": 2.3,
+          "tint": "8E908E"
+        }
+      ],
+      "rewards": {
+        "jewel": 44000,
+        "cache": "epic",
+        "title": "Facebreaker",
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "echoes_of_the_gate",
+      "title": "Echoes of the Gate",
+      "giver": "eclipse_gate_scholar",
+      "turn_in": "eclipse_gate_scholar",
+      "rating": 420,
+      "x": 0,
+      "y": 2,
+      "size": 3,
+      "summary": "The gate keeps leaking moments from other times.",
+      "start": "The gate leaks moments that never happened. Something stepped out of one of them, and it's stealing time from the city.",
+      "done": "The gate is quiet. For now.",
+      "tasks": [
+        {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the leaking gate",
+          "name": "leaking gate"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "boss",
+          "name": "Echo of the Time Thief",
+          "at": "eclipse_gate_plaza",
+          "tint": "B090F0",
+          "look": "masked_time_mage",
+          "extra": "hood,cape",
+          "style": "time"
+        }
+      ],
+      "rewards": {
+        "jewel": 46500,
+        "cache": "epic",
+        "title": "Timekeeper",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_turned_dark",
+      "title": "Light Turned Dark",
+      "giver": "nirvana_survivor",
+      "turn_in": "nirvana_survivor",
+      "rating": 460,
+      "x": 1,
+      "y": 2,
+      "size": 3,
+      "summary": "Dark mages gather in the ruins of Nirvana.",
+      "start": "Dark mages are back in the ruins, trying to wake what's left of the city. Their leader hides in shadow.",
+      "done": "The ruins are empty again. I hope it stays that way.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dark_mage",
+          "count": 6,
+          "role": "minion",
+          "name": "Nirvana Cultist",
+          "at": "nirvana_ruins"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "boss",
+          "name": "Shadow of Nirvana",
+          "at": "nirvana_ruins",
+          "tint": "7A4AA0",
+          "look": "eisenwald_shadow_mage",
+          "extra": "hood,cape",
+          "style": "shades"
+        }
+      ],
+      "rewards": {
+        "jewel": 45500,
+        "cache": "legendary",
+        "title": "Lightbringer",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "salvage_rights",
+      "title": "Salvage Rights",
+      "giver": "airship_deserter",
+      "turn_in": "airship_deserter",
+      "rating": 500,
+      "x": 2,
+      "y": 2,
+      "size": 3,
+      "summary": "Salvagers fight over the wrecked airship.",
+      "start": "Every crew on the coast wants a piece of that ship. Get past them, then deal with the one who calls himself its captain now.",
+      "done": "The ship's ours. Well, mine. You can have the engine.",
+      "tasks": [
+        {
+          "type": "scene",
+          "target": "sneak",
+          "count": 3,
+          "text": "Get past the salvage crews unseen"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 4,
+          "role": "minion",
+          "name": "Salvager",
+          "at": "tenrou_airship"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "boss",
+          "name": "Self-Made Captain",
+          "at": "tenrou_airship",
+          "look": "tiger_champion",
+          "extra": "crown,cape",
+          "style": "brawler"
+        }
+      ],
+      "rewards": {
+        "jewel": 48500,
+        "cache": "legendary",
+        "title": "Sky Pirate",
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:key_fragment_rare",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "things_that_fell",
+      "title": "Things That Fell",
+      "giver": "cube_shore_lookout",
+      "turn_in": "cube_shore_lookout",
+      "rating": 540,
+      "x": 3,
+      "y": 2,
+      "size": 3,
+      "summary": "Things keep falling out of the Cube's shadow.",
+      "start": "When the Cube flew over, things fell out of it. Some of them are still alive, and one of them is huge.",
+      "done": "Nothing else has fallen today. I'll take it.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "count": 3,
+          "role": "minion",
+          "name": "Fallen Brute",
+          "at": "cube_shadow"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:doscadon",
+          "count": 1,
+          "role": "boss",
+          "name": "Cubeborn Doscadon",
+          "at": "cube_shadow",
+          "scale": 2.2,
+          "tint": "322C42"
+        }
+      ],
+      "rewards": {
+        "jewel": 46500,
+        "cache": "legendary",
+        "title": "Shadowwalker",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:key_fragment_rare",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "keep_the_flame",
+      "title": "Keep the Flame",
+      "giver": "flame_keeper",
+      "turn_in": "flame_keeper",
+      "rating": 580,
+      "x": 4,
+      "y": 2,
+      "size": 3,
+      "summary": "Vulcans try to steal the Eternal Flame.",
+      "start": "The Vulcans want the flame for their own fire. They come every night now, led by an ogre that burns.",
+      "done": "The flame burns tall. The giants slept well.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:vulcan",
+          "count": 6,
+          "role": "minion",
+          "name": "Flame Thief",
+          "at": "eternal_flame_altar"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "count": 1,
+          "role": "boss",
+          "name": "Ember Ogre",
+          "at": "eternal_flame_altar",
+          "scale": 2.0,
+          "tint": "E0703A"
+        }
+      ],
+      "rewards": {
+        "jewel": 47000,
+        "cache": "legendary",
+        "title": "Flamekeeper",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:key_fragment_epic",
+            "count": 1
+          }
+        ]
+      }
+    }
+  ]
+}

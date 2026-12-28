@@ -135,13 +135,16 @@
           "style": "brawler"
         },
         {
-          "type": "hit",
-          "count": 35,
-          "text": "Keep them off the threshold (land 35 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 4,
+          "role": "minion",
+          "name": "Ogre Collector",
+          "text": "Keep the collectors off the threshold"
         }
       ],
       "rewards": {
-        "jewel": 36000
+        "jewel": 36500
       },
       "x": 3,
       "y": 1,
@@ -241,14 +244,15 @@
       "done": "It's wide open now—no ceiling left. The Flower Capital is waiting.",
       "tasks": [
         {
-          "type": "rating",
-          "count": 354,
-          "text": "Reach power rating 354"
-        },
-        {
-          "type": "hit",
-          "count": 50,
-          "text": "Pour everything into opening it all the way (land 50 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "miniboss",
+          "name": "The Guild's Strongest",
+          "look": "tiger_champion",
+          "extra": "crown,cape",
+          "style": "brawler",
+          "text": "Pour everything into a fight with the guild's strongest"
         },
         {
           "type": "collect",
@@ -258,13 +262,14 @@
         }
       ],
       "rewards": {
-        "jewel": 26000,
+        "jewel": 35000,
         "scrolls": [
           "pool"
         ],
         "flags": [
           "arc_x791_done"
-        ]
+        ],
+        "title": "Second Origin"
       },
       "x": 6,
       "y": 0,

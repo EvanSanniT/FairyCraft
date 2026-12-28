@@ -24,13 +24,16 @@
           "text": "Hear the survivor out"
         },
         {
-          "type": "hit",
-          "count": 50,
-          "text": "Warm up for war (land 50 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:dark_mage",
+          "count": 6,
+          "role": "minion",
+          "name": "Cube Cultist",
+          "text": "Drive off the cultists combing the ruins"
         }
       ],
       "rewards": {
-        "jewel": 25500
+        "jewel": 30500
       },
       "x": 0,
       "y": 0
@@ -255,9 +258,13 @@
       "done": "A king from the stars answered, and the stone broke. He won't answer twice.",
       "tasks": [
         {
-          "type": "hit",
-          "count": 70,
-          "text": "Break the living stone (land 70 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "count": 4,
+          "role": "minion",
+          "name": "Living Stone",
+          "tint": "544278",
+          "text": "Break the living stone"
         },
         {
           "type": "defeat",
@@ -273,7 +280,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 38500
       },
       "x": 7,
       "y": 1,
@@ -359,13 +366,18 @@
           "text": "Drive off what the dragons stirred up (40 monsters)"
         },
         {
-          "type": "hit",
-          "count": 80,
-          "text": "Throw everything at the falling rock (land 80 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "count": 3,
+          "role": "minion",
+          "name": "Scale of the Black Dragon",
+          "scale": 1.6,
+          "tint": "1A1A2A",
+          "text": "Bring down what falls from the black dragon's wings"
         }
       ],
       "rewards": {
-        "jewel": 37500
+        "jewel": 38000
       },
       "rating": 600,
       "x": 10,

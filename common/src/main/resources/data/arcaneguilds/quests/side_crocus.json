@@ -78,12 +78,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Queen of Thorns",
           "role": "boss",
           "count": 1,
-          "scale": 1.15,
-          "tint": "5A1E5A"
+          "tint": "5A1E5A",
+          "look": "ribbon_mage",
+          "extra": "cape",
+          "style": "ribbons"
         }
       ],
       "rewards": {

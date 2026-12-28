@@ -15,7 +15,7 @@
       "turn_in": "anima_survivor",
       "size": 1,
       "summary": "Find a way through the Rift Gate.",
-      "start": "The sky took everyone. There's a gate. If you go through, your magic only answers while you're on this hunt.",
+      "start": "You've been through the Rift Gate before, but this time the sky took a whole town. Go back through. Your magic only answers there while you're on this hunt.",
       "done": "You made it back with news: they're alive, on the other side.",
       "tasks": [
         {
@@ -169,13 +169,19 @@
           "extra": "shoulder"
         },
         {
-          "type": "hit",
-          "count": 35,
-          "text": "Break the cannon's chain (land 35 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 5,
+          "role": "minion",
+          "name": "Royal Army Lancer",
+          "look": "rune_knight",
+          "extra": "helm,shoulder,tabard,glaive",
+          "style": "holy",
+          "text": "Break the soldiers guarding the cannon's chain"
         }
       ],
       "rewards": {
-        "jewel": 28000
+        "jewel": 28500
       },
       "x": 4,
       "y": 0,
@@ -215,7 +221,8 @@
             "id": "arcaneguilds:crystal_honey_tart",
             "count": 4
           }
-        ]
+        ],
+        "title": "Hero of the Other World"
       },
       "x": 5,
       "y": 1,

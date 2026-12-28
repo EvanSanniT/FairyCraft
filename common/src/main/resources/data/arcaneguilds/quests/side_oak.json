@@ -94,12 +94,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Master of the Carved Guild",
           "role": "boss",
           "count": 1,
-          "scale": 1.3,
-          "tint": "8048C8"
+          "tint": "8048C8",
+          "look": "earth_element_mage",
+          "extra": "shoulder,hammer",
+          "style": "earth"
         }
       ],
       "rewards": {

@@ -22,15 +22,10 @@
           "type": "talk",
           "target": "forest_saint",
           "text": "Listen to the Forest Saint's request"
-        },
-        {
-          "type": "rating",
-          "count": 473,
-          "text": "Reach power rating 473"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 22500
       },
       "x": 0,
       "y": 0
@@ -266,13 +261,17 @@
           "style": "ice"
         },
         {
-          "type": "hit",
-          "count": 60,
-          "text": "Melt the lingering frost seal (land 60 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "count": 5,
+          "role": "minion",
+          "name": "Frost Echo",
+          "tint": "B0C8E0",
+          "text": "Shatter the frost echoes on the altar"
         }
       ],
       "rewards": {
-        "jewel": 30500
+        "jewel": 31000
       },
       "x": 6,
       "y": 0,
@@ -318,7 +317,8 @@
         ],
         "flags": [
           "arc_sun_village_done"
-        ]
+        ],
+        "title": "Flame of Emberhearth"
       },
       "x": 7,
       "y": 1,

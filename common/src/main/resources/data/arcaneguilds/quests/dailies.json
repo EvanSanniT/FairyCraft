@@ -3,34 +3,286 @@
   "kind": "daily",
   "order": 2,
   "rating": 1,
-  "summary": "Short guild chores and hunts that reset every day at 00:00 UTC.",
+  "summary": "Short guild jobs that change every day at 00:00 UTC: four from the pool are up at a time.",
   "quests": [
     {
-      "id": "daily_monster_sweep", "title": "Daily Hunt: Guild Perimeter", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
-      "x": 0, "y": 0, "size": 1,
+      "id": "daily_monster_sweep",
+      "title": "Daily Hunt: Guild Perimeter",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 0,
+      "y": 0,
+      "size": 1,
       "summary": "Clear ten monsters roaming outside town.",
       "start": "Same morning routine: keep ten monsters off the outer paths.",
       "done": "Perimeter clear for today. Check back tomorrow morning.",
-      "tasks": [{"type": "kill", "target": "any", "count": 10, "text": "Defeat 10 monsters"}],
-      "rewards": {"jewel": 25000}
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 10,
+          "text": "Defeat 10 monsters"
+        }
+      ],
+      "rewards": {
+        "jewel": 25000
+      }
     },
     {
-      "id": "daily_spell_practice", "title": "Daily Drill: Spell Control", "giver": "job_board_clerk", "turn_in": "guild_trainer",
-      "x": 1, "y": 0, "size": 1,
+      "id": "daily_spell_practice",
+      "title": "Daily Drill: Spell Control",
+      "giver": "job_board_clerk",
+      "turn_in": "guild_trainer",
+      "x": 1,
+      "y": 0,
+      "size": 1,
       "summary": "Keep your casting sharp by landing fifteen spell hits.",
       "start": "The trainer wants fifteen clean spell hits logged before sundown.",
       "done": "Crisp aim. Keep practicing like that and your rank will climb fast.",
-      "tasks": [{"type": "hit", "count": 15, "text": "Land 15 spells"}],
-      "rewards": {"jewel": 21500, "cache": "common"}
+      "tasks": [
+        {
+          "type": "hit",
+          "count": 15,
+          "text": "Land 15 spells"
+        }
+      ],
+      "rewards": {
+        "jewel": 21500,
+        "cache": "common"
+      }
     },
     {
-      "id": "daily_supply_gather", "title": "Daily Chore: Guild Provisions", "giver": "job_board_clerk", "turn_in": "guild_barkeep",
-      "x": 2, "y": 0, "size": 1,
+      "id": "daily_supply_gather",
+      "title": "Daily Chore: Guild Provisions",
+      "giver": "job_board_clerk",
+      "turn_in": "guild_barkeep",
+      "x": 2,
+      "y": 0,
+      "size": 1,
       "summary": "Bring bread to keep the guild hall tables stocked.",
       "start": "Barkeep needs eight loaves before the evening rush.",
       "done": "Right on time—every mage eats twice as much after a hunt.",
-      "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 8}],
-      "rewards": {"jewel": 21500}
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:bread",
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "jewel": 21500
+      }
+    },
+    {
+      "id": "daily_wolf_cull",
+      "title": "Daily Hunt: Wolves at the Fences",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 3,
+      "y": 0,
+      "size": 1,
+      "summary": "Dire wolves are circling the farms again.",
+      "start": "Thin the pack before it finds the sheep.",
+      "done": "The farmers can sleep tonight.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "count": 4,
+          "role": "minion",
+          "name": "Fence Wolf"
+        }
+      ],
+      "rewards": {
+        "jewel": 23500,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "daily_goblin_raid",
+      "title": "Daily Hunt: Goblin Raiders",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 4,
+      "y": 0,
+      "size": 1,
+      "summary": "Goblins keep raiding the roads out of town.",
+      "start": "A goblin band is stripping carts on the road. Send them running.",
+      "done": "The carts are rolling again.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:goblin",
+          "count": 6,
+          "role": "minion",
+          "name": "Goblin Raider"
+        }
+      ],
+      "rewards": {
+        "jewel": 24000
+      }
+    },
+    {
+      "id": "daily_bandit_toll",
+      "title": "Daily Hunt: Road Tolls",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "x": 5,
+      "y": 0,
+      "size": 1,
+      "summary": "Bandits are charging travellers a toll they never earned.",
+      "start": "Somebody set up a toll on the king's road. Take it down.",
+      "done": "Toll's lifted. The road warden owes us one.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "count": 5,
+          "role": "minion",
+          "name": "Toll Bandit"
+        }
+      ],
+      "rewards": {
+        "jewel": 23500,
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "daily_sparring",
+      "title": "Daily Drill: Sparring Partner",
+      "giver": "guild_trainer",
+      "turn_in": "guild_trainer",
+      "x": 6,
+      "y": 0,
+      "size": 1,
+      "summary": "Spar with a visiting mage and show the trainer your form.",
+      "start": "A travelling mage wants a match. Don't hold back.",
+      "done": "Good bout. You both learned something.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "miniboss",
+          "name": "Visiting Duelist",
+          "look": "fire_element_mage",
+          "extra": "cape",
+          "style": "fire"
+        }
+      ],
+      "rewards": {
+        "jewel": 27000
+      }
+    },
+    {
+      "id": "daily_harpy_nests",
+      "title": "Daily Hunt: Harpy Nests",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 7,
+      "y": 0,
+      "size": 1,
+      "summary": "Harpies are nesting on the watchtowers.",
+      "start": "Clear the harpies off the towers before they foul the bells.",
+      "done": "Towers are quiet. The bell ringers thank you.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:harpy",
+          "count": 5,
+          "role": "minion",
+          "name": "Tower Harpy"
+        }
+      ],
+      "rewards": {
+        "jewel": 23500,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "daily_dark_mage",
+      "title": "Daily Hunt: The Hedge Witch",
+      "giver": "guild_bounty_warden",
+      "turn_in": "guild_bounty_warden",
+      "x": 8,
+      "y": 0,
+      "size": 1,
+      "summary": "A dark mage is cursing travellers by the crossroads.",
+      "start": "There's a dark mage working curses at the crossroads. End it.",
+      "done": "Curses lifted. Good work.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dark_mage",
+          "count": 3,
+          "role": "minion",
+          "name": "Crossroads Cultist"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "count": 1,
+          "role": "miniboss",
+          "name": "Hedge Witch",
+          "look": "eisenwald_shadow_mage",
+          "extra": "hood,cape",
+          "style": "shades"
+        }
+      ],
+      "rewards": {
+        "jewel": 28000,
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "daily_boar_hunt",
+      "title": "Daily Hunt: Iron Boars",
+      "giver": "job_board_clerk",
+      "turn_in": "guild_barkeep",
+      "x": 9,
+      "y": 0,
+      "size": 1,
+      "summary": "The barkeep wants boar for tonight's stew.",
+      "start": "Iron boars are tearing up the fields, and the barkeep needs meat. Two birds.",
+      "done": "Stew's on. You eat first.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:iron_boar",
+          "count": 4,
+          "role": "minion",
+          "name": "Field Boar"
+        }
+      ],
+      "rewards": {
+        "jewel": 23500,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 1
+          }
+        ]
+      }
     }
   ]
 }

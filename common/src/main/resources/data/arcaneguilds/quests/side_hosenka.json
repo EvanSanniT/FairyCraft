@@ -99,12 +99,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:polar_bear",
+          "target": "arcaneguilds:dire_wolf",
           "name": "Frost Spirit of the Spring",
           "role": "boss",
           "count": 1,
-          "scale": 1.9,
-          "tint": "A8E8FF"
+          "scale": 2.4,
+          "tint": "B0C8E0"
         }
       ],
       "rewards": {

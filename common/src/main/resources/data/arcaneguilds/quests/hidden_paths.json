@@ -15,25 +15,32 @@
       "x": 0,
       "y": 0,
       "summary": "Clear the ruins the hermit once guarded.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "Nobody climbs this far for the view. The old guild ruins below have a guard that won't let my memories rest. Break it, and I'll show you how the old masters fought.",
+      "done": "The way they fought? Never stand still, and never stop listening. Now go, and keep my cave a secret.",
       "tasks": [
         {
+          "type": "scene",
+          "target": "clues",
+          "count": 3,
+          "text": "Search the ruins for the old masters' notes"
+        },
+        {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:golem",
           "name": "Ruin Sentinel",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.4,
           "at": "old_guild_hall_ruins"
         }
       ],
       "rewards": {
-        "jewel": 29000,
+        "jewel": 33500,
         "scrolls": [
           "pool"
         ],
-        "item_satchel": "rare"
+        "item_satchel": "rare",
+        "title": "Hermit's Student"
       }
     },
     {
@@ -46,25 +53,35 @@
       "x": 1,
       "y": 0,
       "summary": "Cleanse the moonlit shrine.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "The shrine drowned the night someone tried to steal its light. They came back, wearing the water like a cloak. Send them off.",
+      "done": "The light is yours to carry for a while. The tide remembers kindness.",
       "tasks": [
         {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the drowned altar",
+          "name": "drowned altar"
+        },
+        {
           "type": "defeat",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:story_mage",
           "name": "Shrine Defiler",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
-          "at": "moonlit_shrine"
+          "at": "moonlit_shrine",
+          "look": "water_element_mage",
+          "extra": "cape,staff",
+          "style": "water"
         }
       ],
       "rewards": {
-        "jewel": 30000,
+        "jewel": 34500,
         "scrolls": [
           "pool"
         ],
-        "item_satchel": "rare"
+        "item_satchel": "rare",
+        "title": "Shrine-Blessed"
       }
     },
     {
@@ -77,25 +94,33 @@
       "x": 2,
       "y": 0,
       "summary": "Help a lost Exstallian get back to the lookout.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "I flew too far chasing a storm, and something with silent wings has been hunting me since. Please. I just want to get home.",
+      "done": "Home! You found the way back for me. Every Exstallian at the lookout will know your name.",
       "tasks": [
         {
+          "type": "scene",
+          "target": "escort",
+          "count": 1,
+          "text": "Bring the scout back to the lookout",
+          "name": "the lost scout"
+        },
+        {
           "type": "defeat",
-          "target": "minecraft:phantom",
+          "target": "arcaneguilds:harpy",
           "name": "Night Glider",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.6,
           "at": "exceed_lookout"
         }
       ],
       "rewards": {
-        "jewel": 30500,
+        "jewel": 35500,
         "scrolls": [
           "pool"
         ],
-        "item_satchel": "rare"
+        "item_satchel": "rare",
+        "title": "Friend of the Exstallians"
       }
     },
     {
@@ -108,25 +133,32 @@
       "x": 3,
       "y": 0,
       "summary": "Finish the delivery a ghost never made.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "My caravan never made it out of the mine. Something down there still guards our last cart. I can't rest while it does.",
+      "done": "The cart's free. My people can rest now, and so can I. Take what we carried.",
       "tasks": [
         {
+          "type": "scene",
+          "target": "crates",
+          "count": 5,
+          "text": "Carry the caravan's crates out of the mine"
+        },
+        {
           "type": "defeat",
-          "target": "minecraft:zombie",
+          "target": "arcaneguilds:crystal_beetle",
           "name": "Mine Ghoul",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.4,
           "at": "abandoned_lacrima_mine"
         }
       ],
       "rewards": {
-        "jewel": 31500,
+        "jewel": 37000,
         "scrolls": [
           "pool"
         ],
-        "item_satchel": "epic"
+        "item_satchel": "epic",
+        "title": "Caravan's Rest"
       }
     },
     {
@@ -139,25 +171,33 @@
       "x": 4,
       "y": 0,
       "summary": "Keep grave robbers out of the Dragon Grave.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "I watch the bones so nobody digs them up. One got past me and he's still out there with a sack of them. Bring them back.",
+      "done": "Every bone back where it belongs. The dragons would thank you, if they could.",
       "tasks": [
         {
+          "type": "scene",
+          "target": "arrest",
+          "count": 1,
+          "text": "Bring the grave robber in alive",
+          "name": "Grave Robber"
+        },
+        {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:bandit",
           "name": "Grave Robber",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.3,
           "at": "dragon_grave"
         }
       ],
       "rewards": {
-        "jewel": 33000,
+        "jewel": 39000,
         "scrolls": [
           "pool"
         ],
-        "item_satchel": "epic"
+        "item_satchel": "epic",
+        "title": "Bonekeeper"
       }
     },
     {
@@ -170,25 +210,32 @@
       "x": 5,
       "y": 0,
       "summary": "Fetch what the hag wants from the fallen rune tower.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "Hee hee. A mage at my door. There's a hexer in the tower who stole my best curses. Get them back and I'll let you keep one.",
+      "done": "My curses, home again. Here, take this one. It only bites people who deserve it.",
       "tasks": [
         {
+          "type": "scene",
+          "target": "clues",
+          "count": 3,
+          "text": "Follow the stolen curses through the tower"
+        },
+        {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:dark_mage",
           "name": "Tower Hexer",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.3,
           "at": "fallen_rune_tower"
         }
       ],
       "rewards": {
-        "jewel": 34500,
+        "jewel": 41000,
         "scrolls": [
           "pool"
         ],
-        "item_satchel": "legendary"
+        "item_satchel": "rare",
+        "title": "Hag's Favourite"
       }
     }
   ]

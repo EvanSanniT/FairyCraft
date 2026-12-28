@@ -248,13 +248,17 @@
           "style": "wind"
         },
         {
-          "type": "hit",
-          "count": 30,
-          "text": "Break the six lacrima (land 30 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "count": 6,
+          "role": "minion",
+          "name": "Lacrima Guardian",
+          "tint": "8CEC96",
+          "text": "Break the six lacrima guardians"
         }
       ],
       "rewards": {
-        "jewel": 32000,
+        "jewel": 32500,
         "cache": "epic"
       },
       "x": 6,
@@ -293,7 +297,8 @@
         "item_satchel": "epic",
         "scrolls": [
           "pool"
-        ]
+        ],
+        "title": "Prayerbreaker"
       },
       "x": 7,
       "y": 1,

@@ -73,12 +73,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:breeze",
+          "target": "arcaneguilds:wyvern",
           "name": "Ink Wyrm",
           "role": "boss",
           "count": 1,
-          "scale": 2.5,
-          "tint": "1B1B2F"
+          "scale": 2.0,
+          "tint": "1A1A2A"
         }
       ],
       "rewards": {

@@ -73,7 +73,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:zoglin",
+          "target": "arcaneguilds:wyvern",
           "name": "Mother Wyvern",
           "role": "boss",
           "count": 1,

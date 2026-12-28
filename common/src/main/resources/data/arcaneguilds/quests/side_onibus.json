@@ -66,13 +66,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:illusioner",
+          "target": "arcaneguilds:story_mage",
           "name": "Masked Face-Thief",
           "role": "boss",
           "count": 1,
-          "scale": 1.1,
           "tint": "9B59B6",
-          "at": "wizards_crater"
+          "at": "wizards_crater",
+          "look": "green_rune_trickster",
+          "extra": "cape,sword",
+          "style": "runes"
         }
       ],
       "rewards": {

@@ -69,12 +69,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:golem",
           "name": "Star-Eater Golem",
           "role": "boss",
           "count": 1,
           "scale": 2.0,
-          "tint": "F5D76E"
+          "tint": "544278"
         }
       ],
       "rewards": {

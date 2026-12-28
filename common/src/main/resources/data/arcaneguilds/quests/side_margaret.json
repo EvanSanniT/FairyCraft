@@ -103,12 +103,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "The Voice Under the Bridge",
           "role": "boss",
           "count": 1,
-          "scale": 1.35,
-          "tint": "38A8C8"
+          "tint": "38A8C8",
+          "look": "water_element_mage",
+          "extra": "cape,staff",
+          "style": "water"
         }
       ],
       "rewards": {

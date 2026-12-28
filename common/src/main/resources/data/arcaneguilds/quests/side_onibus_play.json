@@ -104,12 +104,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:ravager",
+          "target": "arcaneguilds:wyvern",
           "name": "The Paper Dragon",
           "role": "boss",
           "count": 1,
-          "scale": 1.6,
-          "tint": "F0E0B0"
+          "scale": 2.0,
+          "tint": "F0E6D2"
         }
       ],
       "rewards": {

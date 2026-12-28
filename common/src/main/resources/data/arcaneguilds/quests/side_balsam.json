@@ -104,11 +104,11 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:iron_golem",
+          "target": "arcaneguilds:golem",
           "name": "Guardian of the Hill",
           "role": "boss",
           "count": 1,
-          "scale": 1.9,
+          "scale": 2.0,
           "tint": "7C9870"
         }
       ],

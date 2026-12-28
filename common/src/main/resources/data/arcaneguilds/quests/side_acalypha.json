@@ -98,12 +98,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Black Goose Boss",
           "role": "boss",
           "count": 1,
-          "scale": 1.3,
-          "tint": "2A2A38"
+          "tint": "2A2A38",
+          "look": "blade_assassin",
+          "extra": "cape,sword",
+          "style": "sword"
         }
       ],
       "rewards": {
