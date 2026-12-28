@@ -2852,5 +2852,9 @@
   "cosmetic.arcaneguilds.style_circle_castle": "Castle Gate",
   "cosmetic.arcaneguilds.style_circle_castle.hint": "Beat all hundred monsters of Pandemonium",
   "cosmetic.arcaneguilds.style_trail_blades": "Falling Swords",
-  "cosmetic.arcaneguilds.style_trail_blades.hint": "Beat all hundred monsters of Pandemonium in a single round"
+  "cosmetic.arcaneguilds.style_trail_blades.hint": "Beat all hundred monsters of Pandemonium in a single round",
+  "cosmetic.arcaneguilds.style_circle_maze": "The Maze",
+  "cosmetic.arcaneguilds.style_circle_maze.hint": "Reach the end of the Sky Labyrinth",
+  "cosmetic.arcaneguilds.style_trail_clouds": "Little Clouds",
+  "cosmetic.arcaneguilds.style_trail_clouds.hint": "Beat all eight rooms of one Sky Labyrinth run"
 }

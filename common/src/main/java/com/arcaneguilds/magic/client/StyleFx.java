@@ -152,6 +152,7 @@ final class StyleFx {
             case "confetti" -> Sprite.CONFETTI;
             case "feathers" -> Sprite.FEATHER;
             case "blades" -> Sprite.BLADE;
+            case "clouds" -> Sprite.CLOUD;
             case "thunderclap" -> Sprite.BOLT;
             case "fireworks" -> Sprite.SPARK;
             default -> Sprite.STAR;

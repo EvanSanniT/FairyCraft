@@ -409,7 +409,7 @@ public final class StoryBattles {
                 }
             }
         }
-        if (Pandemonium.refusal(p) == null) out.putInt(Pandemonium.PLACE, 2);
+        for (var d : Dungeon.ALL) if (d.refusal(p) == null) out.putInt(d.place(), 2);
         return out;
     }
 
@@ -418,7 +418,8 @@ public final class StoryBattles {
     /** Called when {@code p} right-clicks a {@link StoryWarp} at {@code placeId}. */
     public static boolean onWarpClick(ServerPlayer p, String placeId) {
         if (p == null || placeId == null || placeId.isBlank()) return false;
-        if (placeId.equals(Pandemonium.PLACE)) return Pandemonium.open(p);
+        var dungeon = Dungeon.at(placeId);
+        if (dungeon != null) return dungeon.open(p);
         // 1. Check live story defeat step at this place
         var live = findLiveStep(p, placeId);
         if (live != null) {
@@ -518,7 +519,7 @@ public final class StoryBattles {
             if (battleOf(mate.getUUID()) != null) continue;
             boolean eligible = rematchLevel == 0
                     ? (isOnStep(mate, q.id(), taskIndex) || Quests.done(mate, q.id()))
-                    : Pandemonium.is(b) ? Pandemonium.refusal(mate) == null : BossRematches.canJoin(mate, q.id(), rematchLevel);
+                    : Dungeon.of(b) != null ? Dungeon.of(b).refusal(mate) == null : BossRematches.canJoin(mate, q.id(), rematchLevel);
             if (!eligible) continue;
             b.invited.put(mate.getUUID(), now + StoryBattleRules.INVITE_TICKS);
             String ownerName = owner.getGameProfile().getName();
@@ -583,7 +584,7 @@ public final class StoryBattles {
         long now = p.server.overworld().getGameTime();
         String no = StoryBattleRules.joinRefusal(b.members.contains(p.getUUID()), b.invited.containsKey(p.getUUID()),
                 now, b.invited.getOrDefault(p.getUUID(), 0L), b.members.size());
-        if (no == null && Pandemonium.is(b)) no = Pandemonium.refusal(p);
+        if (no == null && Dungeon.of(b) != null) no = Dungeon.of(b).refusal(p);
         if (no == null && b.rematchLevel > 0) no = BossRematches.refusal(p, b.questId, b.rematchLevel);
         if (no == null && Arena.refusal(p) != null) no = "You cannot join right now (" + Arena.refusal(p) + ").";
         if (no == null && battleOf(p.getUUID()) != null && battleOf(p.getUUID()) != b)
@@ -804,7 +805,7 @@ public final class StoryBattles {
 
             showBars(storyLevel, b);
             BossFights.tick(storyLevel, b);
-            if (Pandemonium.is(b)) Pandemonium.tick(storyLevel, b, now);
+            if (Dungeon.of(b) != null && b.started && !b.won) Dungeon.of(b).tick(storyLevel, b, now);
             if (now % 10 == 0 && b.started && !b.won) for (UUID id : b.foeIds)
                 if (storyLevel.getEntity(id) instanceof Mob foe && foe.isAlive()) closeIn(storyLevel, b, foe, now);
 
@@ -830,8 +831,8 @@ public final class StoryBattles {
 
     @SuppressWarnings("unchecked")
     private static void spawnBattleFoes(ServerLevel level, Battle b) {
-        if (Pandemonium.is(b)) {
-            Pandemonium.begin(level, b);
+        if (Dungeon.of(b) != null) {
+            Dungeon.of(b).begin(level, b);
             return;
         }
         Quest q = QuestCatalog.active().quest(b.questId);
@@ -996,8 +997,8 @@ public final class StoryBattles {
         if (b == null) return;
         b.foeIds.remove(victim.getUUID());
         if (b.won) return;
-        if (Pandemonium.is(b)) {
-            Pandemonium.fell(b, victim);
+        if (Dungeon.of(b) != null) {
+            Dungeon.of(b).fell(b, victim);
             return;
         }
 
@@ -1080,7 +1081,7 @@ public final class StoryBattles {
         if (b != null) {
             hold(storyLevel, slot, false);
             BossFights.end(storyLevel, b);
-            Pandemonium.end(b);
+            if (Dungeon.of(b) != null) Dungeon.of(b).end(storyLevel, b);
             b.bars.values().forEach(ServerBossEvent::removeAllPlayers);
             b.bars.clear();
         }
@@ -1126,7 +1127,7 @@ public final class StoryBattles {
         p.clearFire();
         p.removeAllEffects();
         if (b != null) {
-            if (Pandemonium.is(b)) Pandemonium.down(p, b);
+            if (Dungeon.of(b) != null) Dungeon.of(b).down(p, b);
             b.inside.remove(p.getUUID());
             b.members.remove(p.getUUID());
             if (b.inside.isEmpty()) b.emptySinceTick = p.server.getTickCount();
@@ -1185,7 +1186,7 @@ public final class StoryBattles {
     public static void reset() {
         BATTLES.clear();
         BossFights.reset();
-        Pandemonium.reset();
+        Dungeon.ALL.forEach(Dungeon::reset);
         LINE.clear();
         WARP_IDS.clear();
     }

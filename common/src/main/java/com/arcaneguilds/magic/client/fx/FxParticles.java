@@ -15,7 +15,7 @@ public final class FxParticles {
         RUNE(2, true), CHIP(1, false), PUFF(4, false), SPARK(2, true), WISP(4, false),
         STAR(2, true), CARD(2, false), RING(3, true), DROP(1, false), STREAK(2, true),
         ZED(1, false), NOTE(1, false), LEAF(1, false), MOON(1, false), BOLT(1, false), PAGE(1, false), LAMP(1, false),
-        PETAL(2, false), FEATHER(1, false), HEART(1, false), BUBBLE(1, false), COIN(2, false), CONFETTI(2, false), BUTTERFLY(2, false), BLADE(1, false);
+        PETAL(2, false), FEATHER(1, false), HEART(1, false), BUBBLE(1, false), COIN(2, false), CONFETTI(2, false), BUTTERFLY(2, false), BLADE(1, false), CLOUD(1, false);
 
         public final int frames;
         public final boolean glow;

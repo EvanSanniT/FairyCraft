@@ -58,6 +58,8 @@ class GuidebookTest {
         var progression = json("/data/arcaneguilds/magic/progression.json");
         var stats = json("/data/arcaneguilds/magic/stats.json");
         var code = new HashMap<String, String>();
+        code.put("labyrinth_level", "" + com.arcaneguilds.quest.SkyLabyrinthRules.LEVEL);
+        code.put("labyrinth_rooms", "" + com.arcaneguilds.quest.SkyLabyrinthRules.ROOMS);
         code.put("pandemonium_level", "" + com.arcaneguilds.quest.PandemoniumRules.LEVEL);
         code.put("pandemonium_most", "" + (int) com.arcaneguilds.quest.PandemoniumRules.MOST);
         code.put("level_c", "" + MageRank.C.minLevel);
