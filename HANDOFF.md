@@ -11,7 +11,7 @@
 ## Tests (Dec 28 2026)
 - Both loaders build. GameTests: 889 of 889.
 - Unit tests: two fail on Brad's Windows PC for reasons outside this change: `WikiTest` can't find `python`, `AutoBackupTest` may not make symbolic links.
-- In game: see the last commit message.
+- In game (NeoForge, Dec 28): filmed the Ape King casting Giant Clap. The arm is his own, grey with its dark bands. Fabric was built but not run. Brawler mages and Mirror Magic bosses use the same code and were not filmed.
 
 ## Next
 - Evan's or Brad's yes for a pull request. Remove this file before the merge.
