@@ -195,7 +195,7 @@ public final class Land {
     /**
      * InteractionEvent.RIGHT_CLICK_BLOCK. In zones every block can be used; only land-changing items are stopped
      * (unless the click opens a container or other block with a menu). On guild land strangers can't open
-     * containers either, nor change small things (signs, flower pots, repeaters, note blocks); the ender chest is always fine.
+     * containers either; the ender chest is always fine.
      */
     public static boolean blocksUse(Player p, InteractionHand hand, BlockPos pos) {
         if (!(p instanceof ServerPlayer sp) || sp.isCreative()) return false;
@@ -219,7 +219,7 @@ public final class Land {
             sp.displayClientMessage(Component.literal("You can't change the land here.").withStyle(ChatFormatting.RED), true);
             return true;
         }
-        if ((stranger || com.arcaneguilds.quest.QuestWorld.protects(level, pos)) && altering(sp, level.getBlockState(pos), be, sp.getItemInHand(hand))) {
+        if (com.arcaneguilds.quest.QuestWorld.protects(level, pos) && altering(sp, level.getBlockState(pos), be, sp.getItemInHand(hand))) {
             sp.displayClientMessage(Component.literal("You can't change that here.").withStyle(ChatFormatting.RED), true);
             return true;
         }

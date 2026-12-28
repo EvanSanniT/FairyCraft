@@ -1253,7 +1253,6 @@ public final class Casting {
             hint(p, "This magic is turned off on this server.");
             return;
         }
-        if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) return;   // a movement spell is a spell too
         if (Exceeds.isCarrying(p)) {
             hint(p, "You can't cast while carried.");
             return;
@@ -3292,27 +3291,27 @@ public final class Casting {
         forwardingLink = true;
         try {
             var sender = source.getEntity() instanceof ServerPlayer sp ? sp : null;
-            // A shared hit can add or drop caster states and holds (a linked mage who never cast, a death), so the
-            // hits are worked out first and land after the walk.
-            record Echo(LivingEntity target, MoveDef move, float amount) {}
-            var echoes = new ArrayList<Echo>();
-            for (var st : casters.values()) {
+            for (var s : casters.entrySet()) {
+                CasterState st = s.getValue();
                 if (st.holds == null) continue;
+                boolean linkedVictim = false;
                 Hold sourceHold = null;
-                for (Hold h : st.holds) if (h.linkShare && h.target == victim) {
-                    sourceHold = h;
-                    break;
+                for (Hold h : st.holds) {
+                    if (h.linkShare && h.target == victim) {
+                        linkedVictim = true;
+                        sourceHold = h;
+                        break;
+                    }
                 }
-                if (sourceHold == null) continue;
+                if (!linkedVictim || sourceHold == null) continue;
                 float shared = BehaviorMath.linkedDamage(amount, sourceHold.move.behavior().num("link_share_ratio", 0.5));
                 if (shared <= 0) continue;
-                for (Hold h : st.holds)
-                    if (h.linkShare && h.target != victim) echoes.add(new Echo(h.target, sourceHold.move, shared));
-            }
-            for (Echo e : echoes) {
-                if (!e.target.isAlive()) continue;
-                e.target.hurt(victim.damageSources().magic(), e.amount);
-                if (sender != null) fx(sender, e.move, "hit", body(e.target), body(e.target), 1, 0);
+                for (Hold h : st.holds) {
+                    if (h.linkShare && h.target != victim && h.target.isAlive()) {
+                        h.target.hurt(victim.damageSources().magic(), shared);
+                        if (sender != null) fx(sender, sourceHold.move, "hit", body(h.target), body(h.target), 1, 0);
+                    }
+                }
             }
         } finally {
             forwardingLink = false;
