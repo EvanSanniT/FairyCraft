@@ -73,7 +73,7 @@ def flat_house(s, x0, z0, x1, z1, floors, wall, trim, door, awning, dome=None):
 @site
 def malba():
     """The desert city: flat-roofed houses round an oasis, a sun temple with a golden dome, wind towers, a covered bazaar and camel pens."""
-    s = Site("malba", "Malba, the City of the Sun", 58, 60, 71, -6)
+    s = Site("malba", "Noonreach, the City of the Sun", 58, 60, 71, -6)
     ground(s, ("sand", "sand", "smooth_sandstone", "sand"), "sandstone", ("sandstone", "smooth_sandstone", "cut_sandstone"), 71)
     way = ("smooth_sandstone", "cut_sandstone", "smooth_sandstone", "terracotta")
     s.path([(26, 0), (-50, 0)], way, 3), s.path([(14, -50), (14, 50)], way, 2.4), s.path([(-34, -48), (-34, 48)], way, 2.2), s.path([(-34, -30), (14, -30)], way, 1.8), s.path([(-34, 32), (14, 32)], way, 1.8)
@@ -134,7 +134,7 @@ def malba():
 @site
 def clover():
     """The meadow town: a square shaped like a four-leaf clover, a round meeting hall under a leaf-green roof, dairies, beehives and a brook."""
-    s = Site("clover", "Clover, the Meeting Town", 56, 54, 72, -6)
+    s = Site("clover", "Greenhollow, the Meeting Town", 56, 54, 72, -6)
     ground(s, ("grass_block", "grass_block", "moss_block"), seed=72)
     way = ("cobblestone", "mossy_cobblestone", "stone_bricks", "andesite", "gravel")
     s.path([(26, 0), (0, 0)], way, 2.8), s.path([(-8, 0), (-50, 0)], way, 2.2), s.path([(-4, -12), (-4, -50)], way, 2), s.path([(-4, 12), (-4, 50)], way, 2), s.path([(18, -44), (18, 44)], way, 2), s.path([(-36, -40), (-36, 40)], way, 1.8), s.path([(-36, 40), (18, 40)], way, 1.8), s.path([(-36, -40), (18, -40)], way, 1.8)
@@ -183,7 +183,7 @@ def clover():
 @site
 def margaret():
     """The town of canals and arches: a great stone serpent coiled round the fountain, blue roofs, an aqueduct and stepped gardens."""
-    s = Site("margaret", "Margaret, the Serpent's Town", 58, 58, 73, -6)
+    s = Site("margaret", "Serpent Canals, the Water Town", 58, 58, 73, -6)
     ground(s, ("grass_block",), seed=73)
     way = ("calcite", "polished_diorite", "smooth_quartz", "polished_diorite")
     WATER = [(x, 0) for x in (-30, 26)]
@@ -245,7 +245,7 @@ def margaret():
 @site
 def freesia():
     """The perfume town: striped flower fields, glass houses, copper stills under a giant freesia, and drying lofts hung with petals."""
-    s = Site("freesia", "Freesia, the Perfume Town", 56, 54, 74, -6)
+    s = Site("freesia", "Scentwater, the Perfume Town", 56, 54, 74, -6)
     ground(s, ("grass_block",), seed=74)
     way = ("polished_granite", "smooth_sandstone", "brick_slab[type=double]", "smooth_sandstone")
     s.path([(0, 26), (0, -50)], way, 2.6), s.path([(-50, 0), (50, 0)], way, 2.4), s.path([(-50, 25), (50, 25)], way, 2), s.path([(-50, -28), (50, -28)], way, 2)
@@ -302,7 +302,7 @@ def freesia():
 @site
 def balsam():
     """The terrace village: baths and tea houses on green steps under a waterfall, rice pools, red gates and a rainbow-leaved cherry."""
-    s = Site("balsam", "Balsam, the Terrace Village", 56, 62, 75, -6)
+    s = Site("balsam", "Teahill, the Terrace Village", 56, 62, 75, -6)
     ground(s, ("grass_block", "moss_block"), seed=75)
     way = ("polished_andesite", "stone_bricks", "andesite", "mossy_stone_bricks")
     # a hill in four steps, each step a street, going down again to the edge of town
@@ -381,7 +381,7 @@ def balsam():
 @site
 def oak():
     """The town under the oaks: dark timber houses between giant trees, walks high in the branches, and the empty castle of a fallen guild."""
-    s = Site("oak", "Oak, the Town Under the Trees", 58, 66, 76, -6)
+    s = Site("oak", "Timberkeep, the Town Under the Trees", 58, 66, 76, -6)
     ground(s, ("grass_block", "podzol", "grass_block", "moss_block"), seed=76)
     way = ("cobblestone", "gravel", "coarse_dirt", "mossy_cobblestone")
     s.path([(0, -26), (0, 20)], way, 2.8), s.path([(-50, 0), (50, 0)], way, 2.4), s.path([(-50, -24), (50, -24)], way, 2), s.path([(-30, 0), (-30, 44)], way, 1.8), s.path([(32, 0), (32, 44)], way, 1.8), s.disc(0, 1, 0, 12, ("cobblestone", "stone_bricks", "mossy_cobblestone")), s.disc(0, 1, 0, 12, "polished_deepslate", 11)

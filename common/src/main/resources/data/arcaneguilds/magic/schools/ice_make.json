@@ -1,5 +1,5 @@
 {
-  "chain_name": "Ice-Make Combo!",
+  "chain_name": "Frostforge Combo!",
   "path": "caster",
   "lost_magic": false,
   "role": "attacker",
@@ -51,13 +51,13 @@
       "id": "arcaneguilds:creature_ape",
       "title": "Ape",
       "rarity": "uncommon",
-      "source": "Lyon's Ice-Make: Ape"
+      "source": "Ice-Make: Ape"
     },
     {
       "id": "arcaneguilds:creature_snow_tiger",
       "title": "Snow Tiger",
       "rarity": "rare",
-      "source": "Lyon's Ice-Make: Snow Tiger"
+      "source": "Ice-Make: Snow Tiger"
     }
   ],
   "stat_weights": {

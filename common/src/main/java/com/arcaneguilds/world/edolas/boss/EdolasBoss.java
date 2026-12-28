@@ -224,12 +224,12 @@ public class EdolasBoss extends RoyalSoldier {
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(this) < 48 * 48)
                 p.displayClientMessage(Component.literal(switch (boss()) {
-                    case ROSE_CAPTAIN -> "The Rose Captain's petals quicken.";
+                    case ROSE_CAPTAIN -> "The Thorn Captain's petals quicken.";
                     case CONDUCTOR -> "The Conductor picks up the tempo.";
-                    case CHIEF_OF_STAFF -> "The Chief of Staff calls for reinforcements!";
-                    case PANTHER_CAPTAIN -> "The Panther Captain's blade grows longer.";
-                    case FAIRY_HUNTER -> now == 1 ? "The Fairy Hunter's spear turns grey. Your X-Balls go quiet near it."
-                            : "The Fairy Hunter's spear blazes gold: its ultimate form!";
+                    case CHIEF_OF_STAFF -> "The Lord Steward calls for reinforcements!";
+                    case PANTHER_CAPTAIN -> "The Ironclaw Captain's blade grows longer.";
+                    case FAIRY_HUNTER -> now == 1 ? "The Crimson Huntress's spear turns grey. Your X-Balls go quiet near it."
+                            : "The Crimson Huntress's spear blazes gold: its ultimate form!";
                 }).withStyle(ChatFormatting.GOLD), true);
         switch (boss()) {
             case CHIEF_OF_STAFF -> {
@@ -348,7 +348,7 @@ public class EdolasBoss extends RoyalSoldier {
                     .map(e -> e.getEffect()).toList();
             boons.forEach(p::removeEffect);
             if (!boons.isEmpty())
-                p.displayClientMessage(Component.literal("The Chief of Staff countermands your boons ("
+                p.displayClientMessage(Component.literal("The Lord Steward countermands your boons ("
                         + boons.size() + " lifted).").withStyle(ChatFormatting.YELLOW), true);
         }
         Arms.fxAt(level, this, "countermand", position().add(0, 1, 0), getLookAngle(), (int) BossRules.COUNTERMAND_RADIUS);

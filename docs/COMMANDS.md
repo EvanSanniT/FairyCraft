@@ -1,6 +1,6 @@
 # FairyCraft commands
 
-Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Celestial Spirit World and Tartaros). The GameTest `CommandListTests.fullCommandListIsComplete` reads the live command tree and fails if any server command path is missing here, so this list stays complete.
+Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Celestial Spirit World and the Dark Cube). The GameTest `CommandListTests.fullCommandListIsComplete` reads the live command tree and fails if any server command path is missing here, so this list stays complete.
 
 - **Players:** commands in a "players" table need no permission.
 - **Staff:** everything else needs operator level 2 (`/op <name>`); the console and command blocks can run them too. The server no longer uses LuckPerms, so the `arcaneguilds.command.*` permission nodes are not needed.
@@ -26,7 +26,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff school <school>`, `/staff school <school> <player>` | Switches magic, Lost Magic too. |
 | `/staff names mark <guild> clear`, `/staff names mark <guild> block`, `/staff names mark <guild> allow` | Removes the mark a guild's leader drew, also stops new ones, or allows them again. |
 | `/staff names pet <player> clear`, `/staff names pet <player> block`, `/staff names pet <player> allow` | The same for the names a player gave their pets. |
-| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon Slayer gave their Exceeds. |
+| `/staff names exceed <player> clear`, `/staff names exceed <player> block`, `/staff names exceed <player> allow` | The same for the names a Dragon mage gave their Exstallians. |
 | `/staff heal`, `/staff heal <player>` | Full health, food and Mana, and no cooldowns. |
 | `/staff xp <amount>`, `/staff xp <amount> <player>` | Gives magic XP. |
 | `/staff jewel <amount>`, `/staff jewel <amount> <player>` | Gives Jewel; a minus number takes it. |
@@ -42,7 +42,7 @@ Built for playtesting. `/staff` alone opens a menu that does all of this with bu
 | `/staff goto <spot>`, `/staff goto <spot> <player>` | Teleports to `spawn`, `edolas`, `spirit_world`, `tartaros`, `sky_bank` or any placed quest spot. |
 | `/staff test new`, `/staff test new <player>` | Test character: a new mage with nothing. The real character is saved first. |
 | `/staff test mid`, `/staff test mid <player>` | Test character: Level 50. |
-| `/staff test tartaros`, `/staff test tartaros <player>` | Test character: ready for Tartaros (Prestige V Level 29). |
+| `/staff test tartaros`, `/staff test tartaros <player>` | Test character: ready for the Dark Cube (Prestige V Level 29). |
 | `/staff test max`, `/staff test max <player>` | Test character: Prestige V Level 100 with every spell, item and look. |
 | `/staff restore`, `/staff restore <player>` | Brings the real character back. |
 | `/staff place <spot>` | Puts a quest person or place where you stand (radius 6). |
@@ -88,7 +88,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
 3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
 4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-5. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
+5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
@@ -137,7 +137,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/party leave` | Leaves your party. |
 | `/party kick <player>` | Removes a member (leader). |
 | `/party leader <player>` | Hands the party to another member (leader). |
-| `/party warp` | From Edolas or Tartaros: brings your party to you there (leader). Everyone sees a 5-second countdown and can sneak to stay. They need to be allowed in themselves, and nobody is taken out of a fight. In Edolas they arrive at the arrival point, in Tartaros at your party's fight. Every 30 seconds at most. |
+| `/party warp` | From Edolas or the Dark Cube: brings your party to you there (leader). Everyone sees a 5-second countdown and can sneak to stay. They need to be allowed in themselves, and nobody is taken out of a fight. In Edolas they arrive at the arrival point, in the Dark Cube at your party's fight. Every 30 seconds at most. |
 | `/party disband` | Ends the party (leader). |
 | `/party chat <message>` | Talks to your party only. |
 | `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. Not within 15 seconds of a fight. |
@@ -203,7 +203,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/titles` | Every title you have earned. |
 | `/season` | This week's theme, the season, and your Season Marks. |
 | `/season top` | The ten mages with the most Season Marks. |
-| `/cup` | The Magnolia Magic Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
+| `/cup` | The Rosehaven Cup: when it is, who is in, or which fight is on. Fights are on fair terms, like `/duel fair`. |
 | `/cup join` | Joins the Cup while sign-up is open (Saturdays from 19:30 UTC). |
 | `/cup leave` | Leaves before it starts. |
 | `/request` | The Player Request Board. |
@@ -259,7 +259,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guide magic` | Casting, Mana, dodging, transformations and Spell Scrolls, with your own keys. |
 | `/guide guilds` | Joining or founding a guild, and guild jobs. |
 | `/guide money` | Earning and spending Jewels. |
-| `/guide realms` | Edolas, the Celestial Spirit World, Tartaros and Lost Magic. |
+| `/guide realms` | Edolas, the Celestial Spirit World, the Dark Cube and Lost Magic. |
 | `/guide tutorial` | Repeats your current tutorial step, or starts the next lesson when no Guild Trainer has been placed. New mages start it by themselves; finishing it pays 50,000 Jewel. |
 | `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
 | `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
@@ -269,11 +269,11 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
-| `/tartaros` | Whether Tartaros is open, where your party's climb is, and your gate seals. |
-| `/tartaros enter` | Takes you and your `/party` into Tartaros (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
+| `/tartaros` | Whether the Dark Cube is open, where your party's climb is, and your gate seals. |
+| `/tartaros enter` | Takes you and your `/party` into the Dark Cube (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
 | `/tartaros enter <leader>` | The button of an invitation: joins that player's run. Without a `/party`, players within 8 blocks get one. |
 
-To go home, jump into the void, or die. Your place in the run is kept while it lasts: it ends once nobody has been inside for 5 minutes. A conquered Cube sends everyone home after a minute.
+To leave, use `/spawn` (not within 15 seconds of a fight), jump into the void, or die. Your place in the run is kept while it lasts: it ends once nobody has been inside for 5 minutes. A conquered Cube sends everyone home after a minute.
 
 Client settings (only on your own screen):
 
@@ -350,14 +350,14 @@ A domed bank on a floating island in the Overworld sky, far from spawn. Players 
 | `/skybank tellers` | Puts the five tellers back behind the counter (after a `/kill`, say). |
 | `/skybank tp` | Takes you to the arrival plaza at once. |
 
-## Staff: Tartaros
+## Staff: The Dark Cube
 
 The boss commands act on the copy of the Cube you stand in.
 
 | Command | What it does |
 |---|---|
 | `/tartaros send <player>` | Sends a player into the shared Cube. |
-| `/tartaros open` | Opens Tartaros (the default). |
+| `/tartaros open` | Opens the Dark Cube (the default). |
 | `/tartaros close` | Closes it to players. |
 | `/tartaros rebuild` | Re-places the Cube; party copies refresh on their next run. |
 | `/tartaros runs` | Lists the party runs. |
@@ -387,7 +387,7 @@ The boss commands act on the copy of the Cube you stand in.
 | Command | What it does |
 |---|---|
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
-| `/warp edolas` | Goes to Edolas after a 1-second warm-up. Moving, being hurt or fighting cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. See the teleport rules below. Staff skip the unlock. |
+| `/warp edolas` | Goes to Edolas after a 1-second warm-up. Moving, being hurt or fighting cancels it. Needs the Rift Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight with a player or hostile mob. See the teleport rules below. Staff skip the unlock. |
 | `/warp bank` | Goes to the Sky Bank's arrival plaza after a 1-second warm-up, from anywhere in the Overworld. Same fight block, wait and spam limit as the other warps. |
 | `/warp training` | Goes to the Training Grounds, where the tutorial has a stop for each lesson. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
@@ -405,7 +405,7 @@ The boss commands act on the copy of the Cube you stand in.
 - 5 seconds between teleports, whichever command you use.
 - No teleporting for 15 seconds after a fight with a player or hostile mob.
 - 10 tries in 45 seconds kicks the player, with the reason; a warning comes at the 7th. Tries during a fight are refused but not counted, so a kick is never a way out. Staff are not kicked.
-- `/rtp`: 3 every 5 minutes for each player. Cancelled ones don't count, and joining again doesn't refill them. On the Fiore map it lands at least 5,000 blocks from the middle of the world and inside the world border, so never in Fiore. Everywhere in the Overworld it keeps 150 blocks away from quest places and landmarks, every `/zone` (safe or PvP) and guild land, and off the open sea. It doesn't start from Edolas or our other realms.
+- `/rtp`: 3 every 5 minutes for each player. Cancelled ones don't count, and joining again doesn't refill them. On the Brightmarch map it lands at least 5,000 blocks from the middle of the world and inside the world border, so never in Brightmarch. Everywhere in the Overworld it keeps 150 blocks away from quest places and landmarks, every `/zone` (safe or PvP) and guild land, and off the open sea. It doesn't start from Edolas or our other realms.
 - For FTB Essentials these replace the warm-up and cooldown in `ftbessentials.snbt`, except that `/back` keeps its own cooldown on top.
 
 ### Edolas staff: setting up Edolas
@@ -414,8 +414,8 @@ The boss commands act on the copy of the Cube you stand in.
 |---|---|
 | `/edolas arrival` | Shows where players arrive in Edolas. |
 | `/edolas arrival set` | Makes where you stand (in Edolas) the arrival point. |
-| `/edolas gate` | Shows the Anima Gate's state. |
-| `/edolas gate set` | Builds the Anima Gate ring where you stand, in the Overworld. |
+| `/edolas gate` | Shows the Rift Gate's state. |
+| `/edolas gate set` | Builds the Rift Gate ring where you stand, in the Overworld. |
 | `/edolas gate clear` | Turns the gate off (its blocks stay). |
 | `/edolas gate level <level>` | The mage level the gate needs (default 20). |
 | `/edolas gate unlock <player>` | Completes the gate questline for a player. |
@@ -504,9 +504,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas boss summon <boss>` | Summons a boss where you stand. |
 | `/edolas boss anchor <boss>` | Makes where you stand a boss's home. |
 | `/edolas boss anchor <boss> clear` | Removes a boss's home. |
-| `/edolas boss hunt <player>` | Sends the Fairy Hunter after a player. |
+| `/edolas boss hunt <player>` | Sends the Crimson Huntress after a player. |
 | `/edolas boss ready <boss>` | Lets a boss wake again now. |
-| `/edolas raid status` | The Dorma Anim raid's state and lockouts. |
+| `/edolas raid status` | The Dread Engine raid's state and lockouts. |
 | `/edolas raid anchor` | Makes where you stand the raid arena (the palace hangar). |
 | `/edolas raid anchor clear` | Removes the raid arena. |
 | `/edolas raid start` | Starts the raid, if enough players are there. |
@@ -515,7 +515,7 @@ The boss commands act on the copy of the Cube you stand in.
 
 ### Edolas staff: events
 
-**The Anima Rift.** This is the launch event that takes everyone in the guild building to Edolas.
+**The Rift.** This is the launch event that takes everyone in the guild building to Edolas.
 
 | Command | What it does |
 |---|---|
@@ -528,19 +528,19 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas rift cancel` | Calls it off. |
 | `/edolas rift status` | The region, the time left, and who is inside. |
 
-**The finale (Reverse Anima).** It changes the world for good. Run `./backup.sh` first and read `server/README.md`.
+**The finale (The Rift Reversal).** It changes the world for good. Run `./backup.sh` first and read `server/README.md`.
 
 | Command | What it does |
 |---|---|
 | `/edolas finale status` | Whether it has been warned, is ready, or is done, and how far a run has got. |
-| `/edolas finale village` | Makes where you stand (Overworld) the Exceed Village site. |
+| `/edolas finale village` | Makes where you stand (Overworld) the Exstallian Village site. |
 | `/edolas finale village clear` | Removes the village site. |
 | `/edolas finale schedule <hours>` | Sets a date instead of waiting for the reserves. |
 | `/edolas finale unschedule` | Hands the timing back to the reserves. |
 | `/edolas finale dryrun` | Lists what would change. It changes nothing. |
 | `/edolas finale run` | Asks to run it. |
 | `/edolas finale run confirm` | Runs it (within 60 s of `run`). |
-| `/edolas finale settle` | Moves the Exceed to the village afterwards, if no site was set before. |
+| `/edolas finale settle` | Moves the Exstallians to the village afterwards, if no site was set before. |
 
 ## Staff: magic and progress (`/fc`)
 
@@ -575,7 +575,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |
-| `/fc lost tartaros <player>` | Sets the "reached Tartaros" story flag (opens the Ice Devil Slayer's mirror duel). |
+| `/fc lost tartaros <player>` | Sets the "reached the Dark Cube" story flag (opens the Ice Devil Slayer's mirror duel). |
 | `/fc quest npc <person>` | Staff: puts a quest giver (from `data/arcaneguilds/quest_npcs`) where you stand, facing your way. Saved with the world. |
 | `/fc quest place <id>` | Staff: names the spot you stand on as a quest place (radius 6), e.g. `hakobe_cave`. |
 | `/fc quest place <id> <radius>` | Staff: the same with a radius (2 to 128 blocks). |
@@ -586,14 +586,16 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
-| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the Fiore hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. A landmark that got a better shape in an update is rebuilt in the same place. It also builds the eleven outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
+| `/fc quest setup` | Staff: puts every quest person and place that isn't set yet into the world, over a few minutes, while people keep playing. On the hub map the quest people go to the Quest Village outside the West Gate, none of them into the city (people an earlier setup put in the city move there), the sea round the city becomes the mainland (no undo, so back up first), and the places the map lacks are built as landmarks on it. On any other world the landmarks find open sea or flat ground and the townsfolk stand round the world spawn. Spots staff set are never moved, builds are never covered, and it goes on after a restart. Run it again any time to fill gaps. A landmark that got a better shape in an update is rebuilt in the same place. It also builds the eleven outer towns and the railway between them ([quest-world.md](magic/quest-world.md#the-outer-towns-and-the-fiore-railway)). |
 | `/fc quest setup status` | Staff: how far it is, which landmarks stand, what isn't set, and anything that went wrong. |
-| `/fc quest setup lock` | Staff: says whether Fiore is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
-| `/fc quest setup lock auto` | Staff: locks Fiore when this is the Fiore hub map (the default). |
+| `/fc quest setup lock` | Staff: says whether Brightmarch is locked, so players in survival can walk, fight and quest there but change nothing. Creative players can always build. |
+| `/fc quest setup lock auto` | Staff: locks Brightmarch when this is the hub map (the default). |
 | `/fc quest setup lock on` | Staff: locks it on any map. |
 | `/fc quest setup lock off` | Staff: unlocks it. |
+| `/fc quest setup banners` | Staff: hangs our own crests on the flags and banners of the hub map's seven guild halls. The buildings don't change, and anything built there since stays. |
+| `/fc quest setup banners undo` | Staff: puts the map's old banners back. |
 | `/fc quest setup site <name>` | Staff: builds one landmark round you, e.g. `hakobe`, and sets its people and places. |
-| `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `railway` takes the Fiore Railway's track, `all` undoes the whole setup. Spots staff set stay. |
+| `/fc quest setup undo <name>` | Staff: takes one landmark away and puts the ground back as it was. `railway` takes the Brightmarch Railway's track, `all` undoes the whole setup. Spots staff set stay. |
 | `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
 | `/fc event start` | Staff: starts a random world event near you (step 4.11). |
 | `/fc event start <kind>` | Staff: starts that world event: dragon_sighting, dark_guild_raid, lacrima_meteor, rune_knight_call, monster_stampede, edolas_rift. |

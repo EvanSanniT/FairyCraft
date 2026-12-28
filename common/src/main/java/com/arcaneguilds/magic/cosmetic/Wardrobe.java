@@ -215,27 +215,27 @@ public final class Wardrobe {
         // 2. 12 Original Chunky 3D Capes
         reg("cape_travellers_drape", Category.CAPE, "Traveller's Drape", "Early quest: The Quest Book", 0xFF8C6B4A, 0xFFC8A679, false, 0);
         reg("cape_scarlet_mantle", Category.CAPE, "Scarlet Guild Mantle", "Complete 5 guild job-board tasks", 0xFFB82935, 0xFFE8C466, false, 0);
-        reg("cape_frostweave_shawl", Category.CAPE, "Frostweave Shawl", "Mt. Hakobe quest chapter", 0xFF8AC4E8, 0xFFF2F8FC, false, 0);
-        reg("cape_moonlit_cloak", Category.CAPE, "Moonlit Half-Cloak", "Galuna Island quest clear", 0xFF35457A, 0xFFCFE0F8, false, 0);
+        reg("cape_frostweave_shawl", Category.CAPE, "Frostweave Shawl", "Mt. Frostspine quest chapter", 0xFF8AC4E8, 0xFFF2F8FC, false, 0);
+        reg("cape_moonlit_cloak", Category.CAPE, "Moonlit Half-Cloak", "Moonfall Isle quest clear", 0xFF35457A, 0xFFCFE0F8, false, 0);
         reg("cape_stormguard_cape", Category.CAPE, "Stormguard Cape", "Phantom Lord chapter clear", 0xFF4B627D, 0xFFD2A44E, false, 0);
         reg("cape_starlight_shroud", Category.CAPE, "Starlight Shroud", "Loke / Celestial Spirit trial clear", 0xFF1E2952, 0xFFF0CB62, false, 0);
         reg("cape_drakewing_cape", Category.CAPE, "Drakewing Mantle", "Defeat 5 bosses", 0xFF9C262E, 0xFF2D2832, false, 0);
-        reg("cape_tenrou_breeze", Category.CAPE, "Tenrou Leaf Mantle", "Reach Rank B or clear S-Class trial", 0xFF3C8A52, 0xFFE8C663, false, 0);
+        reg("cape_tenrou_breeze", Category.CAPE, "Elderleaf Mantle", "Reach Rank B or clear S-Class trial", 0xFF3C8A52, 0xFFE8C663, false, 0);
         reg("cape_royal_herald", Category.CAPE, "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", 0xFFEDE4D2, 0xFF3666B5, false, 0);
         reg("cape_thunderbolt_drape", Category.CAPE, "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", 0xFF22222C, 0xFFF2C84B, false, 0);
-        reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", 0xFF383542, 0xFF9E64E8, false, 0);
-        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Win the Magnolia Magic Cup", 0xFFF5F3EC, 0xFFD9A638, false, 0);
+        reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Dark Cube gate", 0xFF383542, 0xFF9E64E8, false, 0);
+        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Win the Rosehaven Cup", 0xFFF5F3EC, 0xFFD9A638, false, 0);
 
         // 3. 12 Original Chunky 3D Outfits
-        reg("outfit_guild_tunic", Category.OUTFIT, "Magnolia Apprentice Tunic", "Join any guild", 0xFFEADCC2, 0xFF8C362D, false, 0);
-        reg("outfit_alpine_parka", Category.OUTFIT, "Alpine Scout Parka", "Mt. Hakobe quest chapter", 0xFF536B82, 0xFFEDEFF2, false, 0);
+        reg("outfit_guild_tunic", Category.OUTFIT, "Rosehaven Apprentice Tunic", "Join any guild", 0xFFEADCC2, 0xFF8C362D, false, 0);
+        reg("outfit_alpine_parka", Category.OUTFIT, "Alpine Scout Parka", "Mt. Frostspine quest chapter", 0xFF536B82, 0xFFEDEFF2, false, 0);
         reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Season Legend in the Season of the Harvest Festival", 0xFFF2B233, 0xFF2B3D75, false, 0);
         reg("outfit_astronomer_coat", Category.OUTFIT, "Starwatcher Coat", "Loke quest chapter clear", 0xFF24345C, 0xFFD9A84E, false, 0);
-        reg("outfit_port_buccaneer", Category.OUTFIT, "Hargeon Sailor Coat", "Complete 3 guild job-board tasks, or sail a River Skiff or River Boat 1,000 blocks without stopping", 0xFF264978, 0xFFF2EBDC, false, 0);
+        reg("outfit_port_buccaneer", Category.OUTFIT, "Saltmere Sailor Coat", "Complete 3 guild job-board tasks, or sail a River Skiff or River Boat 1,000 blocks without stopping", 0xFF264978, 0xFFF2EBDC, false, 0);
         reg("outfit_library_scholar", Category.OUTFIT, "Archive Scholar Robes", "Unlock 15 spells in Move Dex", 0xFF477858, 0xFF8C5B38, false, 0);
         reg("outfit_sandstorm_wrap", Category.OUTFIT, "Oasis Nomad Wrap", "Daybreak chapter clear", 0xFFD6B47E, 0xFFC26A38, false, 0);
         reg("outfit_tower_monk", Category.OUTFIT, "Sky-Spire Battledress", "Tower of Heaven chapter clear", 0xFF4C5566, 0xFFE0B850, false, 0);
-        reg("outfit_royal_mechanist", Category.OUTFIT, "Workshop Mechanist Suit", "Craft an Earth Land vehicle", 0xFF3A3C42, 0xFFD48844, false, 0);
+        reg("outfit_royal_mechanist", Category.OUTFIT, "Workshop Mechanist Suit", "Craft a vehicle outside Edolas", 0xFF3A3C42, 0xFFD48844, false, 0);
         reg("outfit_banquet_attire", Category.OUTFIT, "Grand Banquet Attire", "Reach Rank A or S", 0xFFF4EFE4, 0xFF8F2838, false, 0);
         reg("outfit_nightwatch_cloak", Category.OUTFIT, "Shadowed Watch Garb", "Defeat 10 quest bosses", 0xFF2B2E36, 0xFF4FA89C, false, 0);
         reg(SAINT_VESTMENTS_ID, Category.OUTFIT, "Grand Mage Vestments", "Reach Prestige III", 0xFFF7F4EA, 0xFFE2B448, false, 3);
@@ -251,19 +251,19 @@ public final class Wardrobe {
         // 4. 8 Aura Colours (Second Origin + Power-Up aura; zero stat/hitbox changes)
         reg("aura_default", Category.AURA_COLOUR, "School True Colour", "Uses your school's palette", 0xFF8EC8F8, 0xFF4E86D8, true, 0);
         reg("aura_sunflare", Category.AURA_COLOUR, "Sunflare Gold", "Prestige I Second Origin awakening", 0xFFFFE880, 0xFFF0A830, false, 0);
-        reg("aura_astral_cyan", Category.AURA_COLOUR, "Astral Mist", "Galuna / Loke star mark milestone", 0xFFD8FFFF, 0xFF58C8F0, false, 0);
+        reg("aura_astral_cyan", Category.AURA_COLOUR, "Astral Mist", "Moonfall Isle / Loke star mark milestone", 0xFFD8FFFF, 0xFF58C8F0, false, 0);
         reg("aura_crimson_ember", Category.AURA_COLOUR, "Crimson Flame", "Defeat 3 quest bosses", 0xFFFFCEB8, 0xFFD83A3A, false, 0);
         reg("aura_royal_violet", Category.AURA_COLOUR, "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", 0xFFF4D4FF, 0xFF9A4CE0, false, 0);
         reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Clear 10 mastery trials", 0xFFE8FFE8, 0xFF52D088, false, 0);
         reg("aura_starlight_ivory", Category.AURA_COLOUR, "Ivory Halo", "Reach Prestige II", 0xFFFFFFFF, 0xFFE6DCC0, false, 0);
-        reg("aura_abyss_plum", Category.AURA_COLOUR, "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
+        reg("aura_abyss_plum", Category.AURA_COLOUR, "Dark Cube Dusk", "Defeat 8 bosses / Dark Cube milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
 
         reg("aura_guild_master", Category.AURA_COLOUR, "Guild Master's Gold", MASTER_HINT, 0xFFFFF3C4, 0xFFE8A317, false, 0);
 
         // 5. 6 Spell Trail Tints (gentle shift keeping school readable)
         reg("tint_natural", Category.SPELL_TINT, "School Native", "Natural school colour", 0xFFD8DCE6, 0xFF94A0B8, true, 0);
         reg("tint_warm_amber", Category.SPELL_TINT, "Golden Edge", "Reach Move Level 3 on any spell", 0xFFFFE49E, 0xFFF0BA4E, false, 0);
-        reg("tint_frost_glaze", Category.SPELL_TINT, "Frost Glaze", "Hakobe / Galuna completion", 0xFFD6F4FF, 0xFF8CD6FA, false, 0);
+        reg("tint_frost_glaze", Category.SPELL_TINT, "Frost Glaze", "Frostspine / Moonfall Isle completion", 0xFFD6F4FF, 0xFF8CD6FA, false, 0);
         reg("tint_rose_spark", Category.SPELL_TINT, "Blossom Sheen", "Complete a guild daily job or party quest", 0xFFFFD0E4, 0xFFE886B0, false, 0);
         reg("tint_emerald_shine", Category.SPELL_TINT, "Jade Mist", "Complete 3 guild daily jobs", 0xFFC8FFD8, 0xFF6CD692, false, 0);
         reg("tint_dusk_indigo", Category.SPELL_TINT, "Midnight Ink", "Tower of Heaven / boss defeat milestone", 0xFFB8C4FF, 0xFF6E7EE6, false, 0);

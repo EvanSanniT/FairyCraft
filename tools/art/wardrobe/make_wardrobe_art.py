@@ -115,15 +115,15 @@ def paint_box_faces(
 CAPES = [
     ("cape_travellers_drape", "Traveller's Drape", "Early quest: The Quest Book", "half", "#8C6B4A", "#5C442E", "#E6B86C", "pleats"),
     ("cape_scarlet_mantle", "Scarlet Guild Mantle", "Complete 5 guild job-board tasks", "royal", "#B82935", "#E8C466", "#FFF0B0", "pleats"),
-    ("cape_frostweave_shawl", "Frostweave Shawl", "Mt. Hakobe quest chapter", "shawl", "#8AC4E8", "#F2F8FC", "#D4F0FF", "pleats"),
-    ("cape_moonlit_cloak", "Moonlit Half-Cloak", "Galuna Island quest clear", "half", "#35457A", "#CFE0F8", "#9EC0F8", "stars"),
+    ("cape_frostweave_shawl", "Frostweave Shawl", "Mt. Frostspine quest chapter", "shawl", "#8AC4E8", "#F2F8FC", "#D4F0FF", "pleats"),
+    ("cape_moonlit_cloak", "Moonlit Half-Cloak", "Moonfall Isle quest clear", "half", "#35457A", "#CFE0F8", "#9EC0F8", "stars"),
     ("cape_stormguard_cape", "Stormguard Cape", "Phantom Lord chapter clear", "clasped", "#4B627D", "#D2A44E", "#2C3B4E", "stripe"),
     ("cape_starlight_shroud", "Starlight Shroud", "Loke / Celestial Spirit trial clear", "royal", "#1E2952", "#F0CB62", "#FFF4AE", "stars"),
     ("cape_drakewing_cape", "Drakewing Mantle", "Defeat 5 bosses", "notched", "#9C262E", "#2D2832", "#E87042", "scales"),
-    ("cape_tenrou_breeze", "Tenrou Leaf Mantle", "Reach Rank B or clear S-Class trial", "notched", "#3C8A52", "#265734", "#E8C663", "leaf"),
+    ("cape_tenrou_breeze", "Elderleaf Mantle", "Reach Rank B or clear S-Class trial", "notched", "#3C8A52", "#265734", "#E8C663", "leaf"),
     ("cape_royal_herald", "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", "royal", "#EDE4D2", "#3666B5", "#C83842", "stripe"),
     ("cape_thunderbolt_drape", "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", "half", "#22222C", "#F2C84B", "#FFF090", "stripe"),
-    ("cape_obsidian_tattered", "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", "tattered", "#383542", "#9E64E8", "#D0A6FF", "tattered"),
+    ("cape_obsidian_tattered", "Abyssal Tattered Cloak", "Defeat 10 bosses / Dark Cube gate", "tattered", "#383542", "#9E64E8", "#D0A6FF", "tattered"),
     ("cape_grand_banner", "Grand Champion Banner", "Tournament victory (step 4.14; /fc cosmetic give)", "royal", "#F5F3EC", "#D9A638", "#C83232", "stripe"),
 ]
 
@@ -181,15 +181,15 @@ def cape_cubes_for_style(style: str) -> list[tuple[int, int, int, int, int, int,
 
 
 OUTFITS = [
-    ("outfit_guild_tunic", "Magnolia Apprentice Tunic", "Join any guild", "tunic", "#EADCC2", "#473B35", "#C8423A", "scarf"),
-    ("outfit_alpine_parka", "Alpine Scout Parka", "Mt. Hakobe quest chapter", "parka", "#536B82", "#354150", "#EDEFF2", "hood_rim"),
+    ("outfit_guild_tunic", "Rosehaven Apprentice Tunic", "Join any guild", "tunic", "#EADCC2", "#473B35", "#C8423A", "scarf"),
+    ("outfit_alpine_parka", "Alpine Scout Parka", "Mt. Frostspine quest chapter", "parka", "#536B82", "#354150", "#EDEFF2", "hood_rim"),
     ("outfit_festival_haori", "Harvest Festival Haori", "Town festival event (step 4.14; /fc cosmetic give)", "haori", "#F2B233", "#2B3D75", "#FFF5D6", "none"),
     ("outfit_astronomer_coat", "Starwatcher Coat", "Loke quest chapter clear", "greatcoat", "#24345C", "#192038", "#D9A84E", "none"),
-    ("outfit_port_buccaneer", "Hargeon Sailor Coat", "Complete 3 guild job-board tasks", "greatcoat", "#264978", "#202A3A", "#F2EBDC", "none"),
+    ("outfit_port_buccaneer", "Saltmere Sailor Coat", "Complete 3 guild job-board tasks", "greatcoat", "#264978", "#202A3A", "#F2EBDC", "none"),
     ("outfit_library_scholar", "Archive Scholar Robes", "Unlock 15 spells in Move Dex", "robes", "#477858", "#33483B", "#8C5B38", "none"),
     ("outfit_sandstorm_wrap", "Oasis Nomad Wrap", "Daybreak chapter clear", "tunic", "#D6B47E", "#8A6542", "#C26A38", "scarf"),
     ("outfit_tower_monk", "Sky-Spire Battledress", "Tower of Heaven chapter clear", "martial", "#4C5566", "#2A2E38", "#E0B850", "none"),
-    ("outfit_royal_mechanist", "Workshop Mechanist Suit", "Craft an Earth Land vehicle", "parka", "#3A3C42", "#26282E", "#D48844", "goggles"),
+    ("outfit_royal_mechanist", "Workshop Mechanist Suit", "Craft a vehicle outside Edolas", "parka", "#3A3C42", "#26282E", "#D48844", "goggles"),
     ("outfit_banquet_attire", "Grand Banquet Attire", "Reach Rank A or S", "greatcoat", "#F4EFE4", "#32242A", "#8F2838", "none"),
     ("outfit_nightwatch_cloak", "Shadowed Watch Garb", "Defeat 10 quest bosses", "greatcoat", "#2B2E36", "#1A1D24", "#4FA89C", "hood_rim"),
     ("outfit_saint_vestments", "Grand Mage Vestments", "Reach Prestige III", "vestments", "#F7F4EA", "#D8D4CE", "#E2B448", "crown"),
@@ -282,19 +282,19 @@ MARK_COLOURS = [
 AURAS = [
     ("aura_default", "School True Colour", "Uses your school's palette", "#8EC8F8", "#4E86D8"),
     ("aura_sunflare", "Sunflare Gold", "Prestige I Second Origin awakening", "#FFE880", "#F0A830"),
-    ("aura_astral_cyan", "Astral Mist", "Galuna / Loke star mark milestone", "#D8FFFF", "#58C8F0"),
+    ("aura_astral_cyan", "Astral Mist", "Moonfall Isle / Loke star mark milestone", "#D8FFFF", "#58C8F0"),
     ("aura_crimson_ember", "Crimson Flame", "Defeat 3 quest bosses", "#FFCEB8", "#D83A3A"),
     ("aura_royal_violet", "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", "#F4D4FF", "#9A4CE0"),
     ("aura_breeze_jade", "Breeze Jade", "Movement & mastery trials (step 4.14; /fc cosmetic give)", "#E8FFE8", "#52D088"),
     ("aura_starlight_ivory", "Ivory Halo", "Reach Prestige II", "#FFFFFF", "#E6DCC0"),
-    ("aura_abyss_plum", "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", "#E8B0FF", "#541B72"),
+    ("aura_abyss_plum", "Dark Cube Dusk", "Defeat 8 bosses / Dark Cube milestone", "#E8B0FF", "#541B72"),
     ("aura_guild_master", "Guild Master's Gold", "Lead a guild. It is yours for as long as you are its Guild Master", "#FFF3C4", "#E8A317"),
 ]
 
 TINTS = [
     ("tint_natural", "School Native", "Natural school colour", "#D8DCE6", "#94A0B8"),
     ("tint_warm_amber", "Golden Edge", "Reach Move Level 3 on any spell", "#FFE49E", "#F0BA4E"),
-    ("tint_frost_glaze", "Frost Glaze", "Hakobe / Galuna completion", "#D6F4FF", "#8CD6FA"),
+    ("tint_frost_glaze", "Frost Glaze", "Frostspine / Moonfall Isle completion", "#D6F4FF", "#8CD6FA"),
     ("tint_rose_spark", "Blossom Sheen", "Complete a guild daily job or party quest", "#FFD0E4", "#E886B0"),
     ("tint_emerald_shine", "Jade Mist", "Complete 3 guild daily jobs", "#C8FFD8", "#6CD692"),
     ("tint_dusk_indigo", "Midnight Ink", "Tower of Heaven / boss defeat milestone", "#B8C4FF", "#6E7EE6"),

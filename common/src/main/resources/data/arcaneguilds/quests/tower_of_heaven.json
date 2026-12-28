@@ -270,7 +270,7 @@
       "requires": [
         "the_towers_holy_mage"
       ],
-      "summary": "Regroup with the freed captives on the shoreline and sail back to Magnolia.",
+      "summary": "Regroup with the freed captives on the shoreline and sail back to Rosehaven.",
       "start": "The Council's ships are pulling back. Go find your friend down at the shoreline.",
       "done": "Everyone made it off the tower alive. I never thought I'd see a calm sea again.",
       "x": 7,

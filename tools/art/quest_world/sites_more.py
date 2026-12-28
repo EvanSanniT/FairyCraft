@@ -98,7 +98,7 @@ def cart(s, x, z, y, load=("hay_block", "pumpkin", "barrel")):
 # ---- the landmarks ----
 @more(1)
 def clover_valley(s):
-    """Clover Town below the guild masters' hall: a market square with a clover fountain, terraces of flowers, farms and an inn."""
+    """Greenhollow Town below the guild masters' hall: a market square with a clover fountain, terraces of flowers, farms and an inn."""
     y = 6
     square(s, 38, -34, 15, y), square(s, -30, 34, 9, 5)
     looks = (("white_terracotta", "stripped_oak_log", "dark_prismarine", "dark_prismarine", "spruce", "spruce_planks"), ("lime_terracotta", "dark_oak_log", "dark_oak", "dark_oak_planks", "oak", "oak_planks"),

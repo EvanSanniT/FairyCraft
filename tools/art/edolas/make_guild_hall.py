@@ -349,7 +349,7 @@ def build():
     for z in (13, 19):
         put(25, GROUND, z, "minecraft:polished_blackstone")
         put(25, GROUND + 1, z, "minecraft:sea_lantern")
-    sign(24, GROUND + 4, 16, "west", ["", "Back to", "Earth Land", ""])
+    sign(24, GROUND + 4, 16, "west", ["", "Back to", "the main world", ""])
 
 
 def sigil_icon():

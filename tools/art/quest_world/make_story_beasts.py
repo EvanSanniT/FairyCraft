@@ -261,7 +261,7 @@ def beast_paint(name):
     return kit
 
 
-SHAPES = {"ape": (ape, "An ape of Mount Hakobe: the Vulcan with horns, crown, beard, mantle and ice along its back; the renderer picks which."),
+SHAPES = {"ape": (ape, "An ape of Mount Frostspine: the Vulcan with horns, crown, beard, mantle and ice along its back; the renderer picks which."),
           "lullaby": (lullaby, "A demon of living wood: flute-holed limbs, ribs, a three-eyed skull, branching horns and twig claws."),
           "ice_demon": (ice_demon, "A demon of disaster: a hunched giant with a pale mane, heavy horns and frozen shoulders."),
           "temple_rat": (temple_rat, "A giant rat in a maid's dress; it flies by whirling its tail."),

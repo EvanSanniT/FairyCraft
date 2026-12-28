@@ -31,7 +31,7 @@ public final class Rides {
 
     public static final String NO_QUEST = "Pick a quest first: open your Quest Book and click one.";
     public static final String NO_PLACE = "This step can happen anywhere, so there's nowhere to ride to.";
-    public static final String OTHER_WORLD = "Your quest leads to another world. The ride only crosses Earth Land.";
+    public static final String OTHER_WORLD = "Your quest leads to another world. The ride can't take you there.";
     public static final String NEAR = "It's close by. Follow the arrow.";
 
     /** The step each player was last offered a ride for. */

@@ -42,7 +42,7 @@ All six share one body: a chest-sized, chunky low-poly trunk with ink outlines, 
 |---|---|---|---|---|---|
 | **Vote Crate** (voting) | `crate_vote` | `crate_key_vote` | Teal and gold ballot box with a big tick, a ballot in its slot and a request board behind it. `#1F8F86`, `#F0C040` | Tick, teal | The ballot drops into the slot, the lid lifts, paper confetti bursts out to a bell and a cheer |
 | **Harvest Festival Crate** (town festivals) | `crate_harvest` | `crate_key_harvest` | Orange and cream market crate with bunting and paper lanterns. `#E2712E`, `#F4E4BA` | Lantern, orange | Lanterns light one by one, confetti, a festival drum and flute |
-| **Galuna Moon Chest** (rare) | `crate_rare` | `crate_key_rare` | Pale stone chest with a crescent lid and dripping moonlight. `#3A6FC4`, `#CFE0F8` | Crescent, blue | A moonbeam falls on the lid, which melts open to soft chimes |
+| **Moonfall Chest** (rare) | `crate_rare` | `crate_key_rare` | Pale stone chest with a crescent lid and dripping moonlight. `#3A6FC4`, `#CFE0F8` | Crescent, blue | A moonbeam falls on the lid, which melts open to soft chimes |
 | **Grand Magic Games Chest** (epic) | `crate_epic` | `crate_key_epic` | Violet and gold trophy case shaped like an arena, with pennants. `#8A3FC0`, `#E8BD45` | Laurel, purple | Pennants snap up, a crowd roars, a drum roll and a brass hit |
 | **Dragon's Hoard** (legendary) | `crate_legendary` | `crate_key_legendary` | Dark scaled chest held in a claw, with a shut eye for a lock. `#D49A1A`, `#3A1F1A` | Dragon eye, gold | The eye opens, embers rise, a low growl, then a roar with the lid |
 | **Cosmetic Trunk** (cosmetic) | `crate_cosmetic` | `crate_key_cosmetic` | Rose and white travelling wardrobe with stickers and a mirror. `#E86EA0`, `#FFFDF4` | Camera, pink | Doors swing open, camera flashes, the look turns on a stand |
@@ -53,7 +53,7 @@ Each crate except the Vote Crate and the Harvest Festival Crate has its own frag
 
 **Rare drops**
 
-| From | Galuna Moon | Grand Magic Games | Dragon's Hoard | Cosmetic |
+| From | Moonfall | Grand Magic Games | Dragon's Hoard | Cosmetic |
 |---|---|---|---|---|
 | Ordinary monster | 1.5% | - | - | 0.25% |
 | Mini-boss | - | 20% | - | 5% |
@@ -65,18 +65,18 @@ Each chance is for one fragment. Drops follow the rules satchels already use: th
 
 | Reward | For |
 |---|---|
-| 6 Galuna Moon fragments | The weekly `/bounty` |
-| 6 Galuna Moon fragments | Voting 7 days in a row |
-| 1 Galuna Moon fragment | Each treasure map dug up |
-| 6 Grand Magic Games fragments | Fighting a match in the Magnolia Magic Cup (once a week) |
+| 6 Moonfall fragments | The weekly `/bounty` |
+| 6 Moonfall fragments | Voting 7 days in a row |
+| 1 Moonfall fragment | Each treasure map dug up |
+| 6 Grand Magic Games fragments | Fighting a match in the Rosehaven Cup (once a week) |
 | 3 Dragon's Hoard fragments | Beating the Underworld King (once a week) |
 | 1 whole Dragon's Hoard key | Winning the Cup |
-| 6 Cosmetic fragments | A party's first finished Tartaros run each week |
+| 6 Cosmetic fragments | A party's first finished Dark Cube run each week |
 | 6 Cosmetic fragments | Voting 14 days in a row |
 | 1 whole Vote key | Each vote |
 | 1 whole Harvest Festival key | Winning a game at a town festival, once a week. Festivals bought with gems don't count (section 4b) |
 
-**What that adds up to:** someone who does the bounty, votes daily and has 300 counted kills in a week gets about 16 Galuna Moon fragments, a little over one key. With the weekly Tartaros run they also get about 10 Cosmetic fragments a week, close to one key. The 300 kills are a guess, to be tuned from real play.
+**What that adds up to:** someone who does the bounty, votes daily and has 300 counted kills in a week gets about 16 Moonfall fragments, a little over one key. With the weekly Dark Cube run they also get about 10 Cosmetic fragments a week, close to one key. The 300 kills are a guess, to be tuned from real play.
 
 **Missing a few?** Fragments can be traded and sold in `/ah`, so a player with 9 can buy the last 3 from someone else for Jewel. The finished key is locked to whoever joined it. Crates and kits still give whole keys where the tables say so.
 
@@ -100,10 +100,10 @@ Both use this table for now. Each has its own file, so they can differ later.
 | Common armour cache | `arcaneguilds:armour_cache_common` | 1 | 6% |
 | Common Magic Item Satchel | `arcaneguilds:item_satchel_common` | 1 | 4% |
 | Treasure map | `arcaneguilds:treasure_map` | 1 | 3% |
-| Galuna Moon key | `arcaneguilds:crate_key_rare` | 1 | 2.5% |
+| Moonfall key | `arcaneguilds:crate_key_rare` | 1 | 2.5% |
 | Cosmetic key | `arcaneguilds:crate_key_cosmetic` | 1 | 0.5% |
 
-**Galuna Moon Chest (rare)**
+**Moonfall Chest (rare)**
 
 | Prize | Id | Amount | Chance |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Both use this table for now. Each has its own file, so they can differ later.
 | Treasure maps | `arcaneguilds:treasure_map` | 2 | 10% |
 | Uncommon Magic Item Satchel | `arcaneguilds:item_satchel_uncommon` | 1 | 9% |
 | Rare armour cache | `arcaneguilds:armour_cache_rare` | 1 | 5% |
-| Galuna Moonlit Sushi | `fioreliving:galuna_moonlit_sushi` | 2 | 4% |
+| Moonfall Sushi | `fioreliving:galuna_moonlit_sushi` | 2 | 4% |
 | Rare Magic Item Satchel | `arcaneguilds:item_satchel_rare` | 1 | 3% |
 | Grand Magic Games key | `arcaneguilds:crate_key_epic` | 1 | 2% |
 | Cosmetic key | `arcaneguilds:crate_key_cosmetic` | 1 | 1% |
@@ -158,21 +158,21 @@ These chances are for someone who owns none of the pieces. Evan gave them no rar
 
 | Prize | Id | Amount | Chance |
 |---|---|---|---|
-| Laxus's Sound Pod | `acc_sound_pod` | 1 | 9% |
+| Humming Headphones | `acc_sound_pod` | 1 | 9% |
 | Gale-Force Reading Glasses | `acc_gale_glasses` | 1 | 9% |
-| Happy's Bundle | `acc_happy_bundle` | 1 | 9% |
-| Juvia's Rain Doll | `acc_rain_doll` | 1 | 9% |
-| Loke's Sunglasses | `acc_loke_shades` | 1 | 9% |
-| Gray's Necklace | `acc_gray_necklace` | 1 | 9% |
-| Lucy's Key Ring | `acc_lucy_keys` | 1 | 6% |
-| Mavis's Wing Ornaments | `acc_mavis_wings` | 1 | 6% |
-| Mato's Pumpkin Head | `acc_mato_head` | 1 | 6% |
-| Frosch's Frog Suit | `outfit_frosch_suit` | 1 | 6% |
-| Mystogan's Cloak | `cape_mystogan_cloak` | 1 | 6% |
-| Natsu's Travel Cloak | `cape_natsu_cloak` | 1 | 4% |
-| Laxus's Fur Coat | `cape_laxus_coat` | 1 | 4% |
-| Gildarts's Tattered Cloak | `cape_gildarts_cloak` | 1 | 4% |
-| Zeref's Robes | `outfit_zeref_robe` | 1 | 4% |
+| Angler's Bundle | `acc_happy_bundle` | 1 | 9% |
+| Rain Charm | `acc_rain_doll` | 1 | 9% |
+| Sunflare Shades | `acc_loke_shades` | 1 | 9% |
+| Frostbite Pendant | `acc_gray_necklace` | 1 | 9% |
+| Stargazer's Key Ring | `acc_lucy_keys` | 1 | 6% |
+| Petal Wing Clips | `acc_mavis_wings` | 1 | 6% |
+| Harvest Pumpkin Head | `acc_mato_head` | 1 | 6% |
+| Pond Frog Suit | `outfit_frosch_suit` | 1 | 6% |
+| Mistwalker's Cloak | `cape_mystogan_cloak` | 1 | 6% |
+| Wanderer's Torn Cloak | `cape_natsu_cloak` | 1 | 4% |
+| Storm Coat | `cape_laxus_coat` | 1 | 4% |
+| Faultline Cloak | `cape_gildarts_cloak` | 1 | 4% |
+| Ashen Petal Robes | `outfit_zeref_robe` | 1 | 4% |
 
 **Duplicates never happen.** A piece the player owns drops out and the others share its chance. Fifteen keys complete the set, roughly four months for a steady player. After that each key pays 25,000 Jewel.
 
@@ -243,7 +243,7 @@ The free Guild Uniform already covers starting armour, and Jewel Economy already
 | **Apprentice** | 10 | `arcaneguilds:armour_cache_common`, 8 `minecraft:cooked_beef` |
 | **Gate** | 20 (Edolas opens) | `arcaneguilds:treasure_map`, 3 `arcaneguilds:key_fragment_rare` |
 | **Job Board** | 30 | `arcaneguilds:item_satchel_common`, 3 `arcaneguilds:key_fragment_rare` |
-| **Cube** | 40 (Tartaros opens) | `arcaneguilds:armour_cache_uncommon`, 4 `minecraft:golden_apple` |
+| **Cube** | 40 (the Dark Cube opens) | `arcaneguilds:armour_cache_uncommon`, 4 `minecraft:golden_apple` |
 
 **Mage rank kits, free, once each.** They reward reaching a rank and can't be bought.
 
@@ -260,7 +260,7 @@ The free Guild Uniform already covers starting armour, and Jewel Economy already
 | Rank | Homes | Auction listings | New command | Weekly kit |
 |---|---|---|---|---|
 | D | 2 | 10 (as now) | None | 5,000 Jewel |
-| C | 3 | 12 | `/craft` | 10,000 Jewel, 1 Galuna Moon fragment |
+| C | 3 | 12 | `/craft` | 10,000 Jewel, 1 Moonfall fragment |
 | B | 3 | 14 | `/trash` | 15,000 Jewel, 1 fragment |
 | A | 4 | 17 | `/ec` | 20,000 Jewel, 2 fragments |
 | S | 5 | 20 | `/hat` | 30,000 Jewel, 3 fragments |
@@ -332,7 +332,7 @@ Gems are a balance on the account, not an item. They can't be traded, sold in `/
 |---|---|---|---|
 | **Town festival** | 500 | Starts a 15-minute festival for the whole server, in a town the buyer picks, with their name in the announcement | One at a time, and one bought festival every 2 hours. Free food, dancing and games as usual, but **the games pay no Jewel, XP, Season Marks or keys.** Otherwise gems would buy all of those |
 | **Pet** | 500 to 800 | A small companion that follows you. Eight original designs, below | Looks only: no fighting, carrying, picking up or blocking hits. Hidden in duels and PvP zones |
-| **Extra home** | 300 each | One more `/home` | Up to 3 bought, on top of the 2 to 5 earned by mage rank and up to 3 from a patron rank. A 3-second warm-up, and blocked for 15 seconds after a fight, like `/warp`. Not in Tartaros, story battles or land you can't build on |
+| **Extra home** | 300 each | One more `/home` | Up to 3 bought, on top of the 2 to 5 earned by mage rank and up to 3 from a patron rank. A 3-second warm-up, and blocked for 15 seconds after a fight, like `/warp`. Not in the Dark Cube, story battles or land you can't build on |
 | **Guild hall upgrade** | 500 to 1,000 | A hall theme (furniture set), hall music, a trophy room or a welcome message | Belongs to the guild. No stats, land, fame or extra members |
 | **Wayfarer's Lacrima** | 1,000 | The gem-only magic item, below | One per player, locked to its owner |
 
@@ -403,7 +403,7 @@ Particles are our own 16×16 pixel sprites with an ink outline, about 1 to 7 a s
 
 **"Between fights"** means 10 seconds since you last hit a monster or were hit by one. Any hit stops the health buff at once. In a fight with a player the whole item is off, Mana included. The Mana buff doesn't add to holding C to charge, which every player can do for free and is already 4 times faster than normal. It also does nothing where Mana doesn't come back by itself, such as Edolas.
 
-**Known risk: Mana during fights.** Brad chose this on Dec 25, against my advice. More Mana means more spells against monsters, so more loot, Jewel and leaderboard progress. It is as large as the Mana recovery bonus from Second Origin, which players earn. Sold only for gems, it probably counts as a paid advantage under Mojang's rules. Brad also decided that it stays gems only, with no version to earn by playing. The risk could still be lowered by switching the Mana buff off in Tartaros, raids, trials and boss rematches.
+**Known risk: Mana during fights.** Brad chose this on Dec 25, against my advice. More Mana means more spells against monsters, so more loot, Jewel and leaderboard progress. It is as large as the Mana recovery bonus from Second Origin, which players earn. Sold only for gems, it probably counts as a paid advantage under Mojang's rules. Brad also decided that it stays gems only, with no version to earn by playing. The risk could still be lowered by switching the Mana buff off in the Dark Cube, raids, trials and boss rematches.
 
 The item gives no extra damage or defence.
 

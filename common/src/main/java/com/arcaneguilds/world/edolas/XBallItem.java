@@ -50,6 +50,6 @@ public final class XBallItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatableWithFallback("item.arcaneguilds.x_ball.desc",
-                "Lets Earth Land magic work in Edolas for 10 minutes.").withStyle(net.minecraft.ChatFormatting.GRAY));
+                "Lets your own magic work in Edolas for 10 minutes.").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

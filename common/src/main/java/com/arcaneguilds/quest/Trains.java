@@ -227,7 +227,7 @@ public final class Trains {
         seat.told = at.leg();
         SEATS.put(p.getUUID(), seat);
         var next = table.next(at.leg());
-        p.sendSystemMessage(Component.literal("Welcome aboard the Fiore Railway. Next stop: ").withStyle(ChatFormatting.AQUA)
+        p.sendSystemMessage(Component.literal("Welcome aboard the Brightmarch Railway. Next stop: ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal(next == null ? "?" : name(next)).withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(". Walk around as you like, or push towards a seat to sit down. Sneak at a station to get off.")));
     }

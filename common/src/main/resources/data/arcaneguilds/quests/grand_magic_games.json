@@ -6,7 +6,7 @@
   "requires": [
     "x791"
   ],
-  "summary": "In Crocus's Domus Flau arena, Fiore's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.",
+  "summary": "In Kingsbloom's Domus Flau arena, Brightmarch's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.",
   "quests": [
     {
       "id": "the_flower_capital",
@@ -14,8 +14,8 @@
       "giver": "games_herald",
       "turn_in": "games_herald",
       "size": 1,
-      "summary": "Register your guild in Crocus before the midnight preliminary begins.",
-      "start": "Every banner in Fiore flies above Crocus tonight. Sign the roll at the capital gate and be ready when the horn blows.",
+      "summary": "Register your guild in Kingsbloom before the midnight preliminary begins.",
+      "start": "Every banner in Brightmarch flies above Kingsbloom tonight. Sign the roll at the capital gate and be ready when the horn blows.",
       "done": "You're on the roster. Stay sharp—midnight comes fast.",
       "tasks": [
         {
@@ -26,7 +26,7 @@
         {
           "type": "reach",
           "target": "crocus_capital",
-          "text": "Go to the gate to Crocus, the Flower Capital"
+          "text": "Go to the gate to Kingsbloom, the Flower Capital"
         }
       ],
       "rewards": {
@@ -48,7 +48,7 @@
         {
           "type": "reach",
           "target": "sky_labyrinth",
-          "text": "Enter the Sky Labyrinth above Crocus"
+          "text": "Enter the Sky Labyrinth above Kingsbloom"
         },
         {
           "type": "kill",
@@ -175,7 +175,7 @@
       "size": 2,
       "summary": "Enter the monster-filled castle of Pandemonium and clear a hundred beasts at once.",
       "start": "One hundred monsters pack the castle walls of Domus Flau. Tear through the swarm until only its gatekeeper still stands.",
-      "done": "Silence in the stands—then a roar that shakes all of Crocus! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
+      "done": "Silence in the stands—then a roar that shakes all of Kingsbloom! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
       "tasks": [
         {
           "type": "defeat",
@@ -285,7 +285,7 @@
       "giver": "games_herald",
       "turn_in": "games_herald",
       "size": 2,
-      "summary": "Defeat the reigning champions in the grand final across the streets of Crocus.",
+      "summary": "Defeat the reigning champions in the grand final across the streets of Kingsbloom.",
       "start": "Five days come down to one final battle. Bring down the Tiger Guild Champion and claim the banner over Domus Flau.",
       "done": "Victory! Wait—why is the palace sky turning violet?",
       "tasks": [
@@ -368,8 +368,8 @@
       "giver": "games_herald",
       "turn_in": "games_herald",
       "size": 3,
-      "summary": "Repel the Dragon of the Eclipse and slam the gate shut before Crocus burns.",
-      "start": "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Crocus and bring down the Dragon of the Eclipse!",
+      "summary": "Repel the Dragon of the Eclipse and slam the gate shut before Kingsbloom burns.",
+      "start": "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Kingsbloom and bring down the Dragon of the Eclipse!",
       "done": "The gate shuts with a thunderclap. Dawn breaks over the Flower Capital, and the banner is yours.",
       "tasks": [
         {

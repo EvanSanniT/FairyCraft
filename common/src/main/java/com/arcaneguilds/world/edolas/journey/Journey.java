@@ -92,7 +92,7 @@ public final class Journey {
         p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         if (JourneyRules.finished(now)) {
             give(p, new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), JourneyRules.FINISH_SHARDS));
-            p.sendSystemMessage(Component.literal("You've seen Edolas: the guild, the kingdom, the Exceeds and your other self. "
+            p.sendSystemMessage(Component.literal("You've seen Edolas: the guild, the kingdom, the Exstallians and your other self. "
                     + JourneyRules.FINISH_SHARDS + " Lacrima Shards from the guild.").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         sync(p, true);

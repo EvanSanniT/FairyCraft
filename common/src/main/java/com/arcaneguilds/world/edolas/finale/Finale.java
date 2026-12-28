@@ -170,7 +170,7 @@ public final class Finale {
             case WARN -> {
                 d.warned = true;
                 d.setDirty();
-                everyone(server, Component.literal("[Edolas] The lacrima is almost gone. Within a day the Anima will turn back on itself, "
+                everyone(server, Component.literal("[Edolas] The lacrima is almost gone. Within a day the Rift will turn back on itself, "
                         + "and Edolas will lose its magic for good.").withStyle(ChatFormatting.DARK_AQUA));
             }
             case READY -> {
@@ -197,7 +197,7 @@ public final class Finale {
             }
             case VILLAGE -> {
                 if (d.village != null) buildVillage(server.overworld(), d.village);
-                else staff(server, "[Edolas] No village spot set (/edolas finale village), so the Exceed won't settle. Set one and run /edolas finale settle.");
+                else staff(server, "[Edolas] No village spot set (/edolas finale village), so the Exstallians won't settle. Set one and run /edolas finale settle.");
                 j.stage = Stage.SETTLE;
             }
             case SETTLE -> {
@@ -215,9 +215,9 @@ public final class Finale {
                 MagicReserves.get(server).set(server, 0);
                 Charges.setOver(true);
                 drainOnline(server);
-                everyone(server, Component.literal("[Edolas] Reverse Anima. Edolas's magic is gone. Extalia stands in ruins, "
-                        + "and the Exceed have come to Earth Land to start again.").withStyle(ChatFormatting.GOLD));
-                LOG.info("[Finale] Done: {} Exceed moved, {} settled at {}", j.moved, d.settled, d.village);
+                everyone(server, Component.literal("[Edolas] The Rift has reversed. Edolas's magic is gone. Extalia stands in ruins, "
+                        + "and the Exstallians have come to our world to start again.").withStyle(ChatFormatting.GOLD));
+                LOG.info("[Finale] Done: {} Exstallians moved, {} settled at {}", j.moved, d.settled, d.village);
             }
         }
     }
@@ -239,7 +239,7 @@ public final class Finale {
         job = j;
         for (ServerPlayer p : edolas.players())
             edolas.playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.AMBIENT, 0.6f, 0.5f);
-        everyone(server, Component.literal("[Edolas] The Anima is reversing. The lacrima is draining out of Edolas.").withStyle(ChatFormatting.AQUA));
+        everyone(server, Component.literal("[Edolas] The Rift is reversing. The lacrima is draining out of Edolas.").withStyle(ChatFormatting.AQUA));
         LOG.info("[Finale] Started by {}", by == null ? "the server" : by.getGameProfile().getName());
         return true;
     }
@@ -574,7 +574,7 @@ public final class Finale {
                             + String.format(java.util.Locale.ROOT, "; reserves %.1f%%", MagicReserves.get(server).percent())
                             + (d.date >= 0 ? "; scheduled in " + Math.max(0, (d.date - now) / (20 * 60)) + " min" : "")
                             + "; village " + (d.village == null ? "not set" : d.village.toShortString())
-                            + (d.done ? "; " + d.settled + " Exceed settled" : "");
+                            + (d.done ? "; " + d.settled + " Exstallians settled" : "");
                     c.getSource().sendSuccess(() -> Component.literal(line), false);
                     return 1;
                 }))
@@ -587,7 +587,7 @@ public final class Finale {
                     var d = FinaleData.get(c.getSource().getServer());
                     d.village = p.blockPosition();
                     d.setDirty();
-                    c.getSource().sendSuccess(() -> Component.literal("The Exceed Village will be built at " + d.village.toShortString()
+                    c.getSource().sendSuccess(() -> Component.literal("The Exstallian Village will be built at " + d.village.toShortString()
                             + ". It needs about 56x56 blocks of open ground."), true);
                     return 1;
                 }).then(Commands.literal("clear").executes(c -> {
@@ -651,7 +651,7 @@ public final class Finale {
                         for (String w : why) src.sendFailure(Component.literal(w));
                         return 0;
                     }
-                    src.sendSuccess(() -> Component.literal("Reverse Anima has begun."), true);
+                    src.sendSuccess(() -> Component.literal("The Rift is reversing."), true);
                     return 1;
                 })))
                 .then(Commands.literal("settle").executes(c -> {
@@ -664,7 +664,7 @@ public final class Finale {
                     buildVillage(server.overworld(), d.village);
                     d.settled += settle(server.overworld(), d.village, FinaleRules.MIN_SETTLERS);
                     d.setDirty();
-                    c.getSource().sendSuccess(() -> Component.literal("Built the Exceed Village at " + d.village.toShortString() + " and settled its Exceed."), true);
+                    c.getSource().sendSuccess(() -> Component.literal("Built the Exstallian Village at " + d.village.toShortString() + " and settled its Exstallians."), true);
                     return 1;
                 }));
     }
@@ -691,7 +691,7 @@ public final class Finale {
             out.add(i.kind() + " at " + i.centre().toShortString() + (i.kind() == SkyIslands.Kind.EXTALIA ? ": ruined in place" : ": falls"));
         }
         out.add("About " + columns + " columns of world to work through: ~" + (ticks / 20) + " s");
-        out.add("Exceed Village: " + (d.village == null ? "NOT SET (/edolas finale village); the Exceed won't settle" : d.village.toShortString()));
+        out.add("Exstallian Village: " + (d.village == null ? "NOT SET (/edolas finale village); the Exstallians won't settle" : d.village.toShortString()));
         int relics = 0;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (relic(p.getInventory().getItem(i))) relics++;

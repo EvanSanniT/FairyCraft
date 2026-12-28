@@ -69,7 +69,7 @@ public final class LaunchRules {
 
     /** The server-wide line for a first. {@code who} is one or more player names. */
     public static String firstLine(String who, String title) {
-        return "\u2605 FIRST IN FIORE \u2605 " + who + (who.contains(", ") ? " are the first " : " is the first ") + title + "!";
+        return "\u2605 FIRST IN BRIGHTMARCH \u2605 " + who + (who.contains(", ") ? " are the first " : " is the first ") + title + "!";
     }
 
     /** The line for a founding guild, or null once all the founding places are taken. */

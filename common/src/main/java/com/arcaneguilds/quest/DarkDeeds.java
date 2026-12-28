@@ -14,21 +14,21 @@ import java.util.Random;
 final class DarkDeeds {
     private DarkDeeds() {}
 
-    static final List<String> CLIENTS = List.of("Masked Client", "Voice Behind the Curtain", "Black Market Broker", "Fence of Oak Town", "Captain of the Black Ship",
-            "Retired Pickpocket", "Debt Collector", "Railway Bandit", "Sore Loser", "Poison Alchemist", "Disgraced Nobleman", "Forger of Hargeon", "Crooked Stationmaster",
-            "Smuggler Queen", "Gambler of Akane Beach", "Former Rune Knight");
+    static final List<String> CLIENTS = List.of("Masked Client", "Voice Behind the Curtain", "Black Market Broker", "Fence of Timberkeep", "Captain of the Black Ship",
+            "Retired Pickpocket", "Debt Collector", "Railway Bandit", "Sore Loser", "Poison Alchemist", "Disgraced Nobleman", "Forger of Saltmere", "Crooked Stationmaster",
+            "Smuggler Queen", "Gambler of Sunset Cove", "Former Rune Knight");
 
     /** Somebody worth robbing, and what they are like. */
     private record Victim(String name, String why) {}
 
-    private static final List<Victim> VICTIMS = List.of(new Victim("Baron of Crocus", "counts money for fun and reads the numbers aloud"),
-            new Victim("Mayor of Shirotsume", "taxes everything, even naps"), new Victim("Jeweller of Crocus", "says nobody could ever rob them"),
-            new Victim("Tax Office of Magnolia", "took our last hideout for unpaid taxes"), new Victim("Lacrima Company", "sells the same lacrima twice"),
+    private static final List<Victim> VICTIMS = List.of(new Victim("Baron of Kingsbloom", "counts money for fun and reads the numbers aloud"),
+            new Victim("Mayor of Snowbell", "taxes everything, even naps"), new Victim("Jeweller of Kingsbloom", "says nobody could ever rob them"),
+            new Victim("Tax Office of Rosehaven", "took our last hideout for unpaid taxes"), new Victim("Lacrima Company", "sells the same lacrima twice"),
             new Victim("Duke of the Eastern Hills", "has eleven houses and sleeps in none of them"), new Victim("Weekly Magazine", "called us the third-best villains of the year"),
-            new Victim("Bank of Hargeon", "closed our account"), new Victim("Collector of Onibus", "owns forty clocks and is always late"),
-            new Victim("Merchants' League", "hired a guild to get rid of us"), new Victim("Opera House of Crocus", "threw me out for humming"),
-            new Victim("Museum of Fiore", "keeps the good things in the cellar"), new Victim("Countess of the Coast", "feeds her swans better than her servants"),
-            new Victim("Railway Office", "charges extra for windows"), new Victim("Vineyard of the Clover Hills", "waters the wine"));
+            new Victim("Bank of Saltmere", "closed our account"), new Victim("Collector of Playhouse Row", "owns forty clocks and is always late"),
+            new Victim("Merchants' League", "hired a guild to get rid of us"), new Victim("Opera House of Kingsbloom", "threw me out for humming"),
+            new Victim("Museum of Brightmarch", "keeps the good things in the cellar"), new Victim("Countess of the Coast", "feeds her swans better than her servants"),
+            new Victim("Railway Office", "charges extra for windows"), new Victim("Vineyard of the Greenhollow Hills", "waters the wine"));
 
     /** Something worth taking: its name, what it looks like when it is carried, and what is said about it. */
     private record Loot(String name, String item, String said) {}

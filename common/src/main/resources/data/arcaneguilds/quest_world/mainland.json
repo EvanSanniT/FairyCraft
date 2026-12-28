@@ -1,5 +1,5 @@
 {
- "about": "The mainland of the Fiore hub map, drawn by tools/art/quest_world/make_mainland.py. mainland.bin holds a height and a kind for every column of the square.",
+ "about": "The mainland of the hub map, drawn by tools/art/quest_world/make_mainland.py. mainland.bin holds a height and a kind for every column of the square.",
  "half": 1264,
  "kinds": [
   "magnolia",

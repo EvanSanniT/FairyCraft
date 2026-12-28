@@ -33,12 +33,12 @@ public final class BossRules {
     }
 
     public enum Boss {
-        ROSE_CAPTAIN("rose_captain", "Rose Captain", Arena.CITY_STREETS, 260, 8, 8, Kind.ROSE_SWORD),
+        ROSE_CAPTAIN("rose_captain", "Thorn Captain", Arena.CITY_STREETS, 260, 8, 8, Kind.ROSE_SWORD),
         CONDUCTOR("conductor", "The Conductor", Arena.E_LAND, 240, 7, 6, Kind.CONDUCTORS_BATON),
-        CHIEF_OF_STAFF("chief_of_staff", "Chief of Staff", Arena.PALACE, 220, 6, 10, null),
-        PANTHER_CAPTAIN("panther_captain", "Panther Captain", Arena.LACRIMA_ISLE, 320, 10, 12, Kind.SHIFTING_GREATSWORD),
+        CHIEF_OF_STAFF("chief_of_staff", "Lord Steward", Arena.PALACE, 220, 6, 10, null),
+        PANTHER_CAPTAIN("panther_captain", "Ironclaw Captain", Arena.LACRIMA_ISLE, 320, 10, 12, Kind.SHIFTING_GREATSWORD),
         /** E4.1: the roaming boss, on a Legion. */
-        FAIRY_HUNTER("fairy_hunter_boss", "The Fairy Hunter", Arena.SKY_BAND, 360, 9, 12, Kind.TEN_FORM_SPEAR);
+        FAIRY_HUNTER("fairy_hunter_boss", "The Crimson Huntress", Arena.SKY_BAND, 360, 9, 12, Kind.TEN_FORM_SPEAR);
 
         public final String id, title;
         public final Arena arena;

@@ -1,5 +1,5 @@
 {
-  "title": "Tenrou Island",
+  "title": "Elderleaf Isle",
   "kind": "story",
   "order": 11,
   "rating": 279,
@@ -63,7 +63,7 @@
     },
     {
       "id": "eight_paths_of_tenrou",
-      "title": "Eight Paths of Tenrou",
+      "title": "Eight Paths of Elderleaf",
       "giver": "s_class_trial_proctor",
       "turn_in": "s_class_trial_proctor",
       "size": 2,
@@ -255,7 +255,7 @@
         {
           "type": "talk",
           "target": "guild_master",
-          "text": "Find the Guild Master back in Magnolia"
+          "text": "Find the Guild Master back in Rosehaven"
         }
       ],
       "rewards": {

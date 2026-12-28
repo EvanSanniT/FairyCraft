@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 36,
   "rating": 75,
-  "summary": "In Malba the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
+  "summary": "In Noonreach the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
   "quests": [
     {
       "id": "long_shadows",
@@ -99,7 +99,7 @@
       "y": 0,
       "summary": "Take back the mirror's last piece from whoever wears it as a crown.",
       "start": "There! On the big dune. It's wearing our noon on its head!",
-      "done": "Look down. No shadow at all. It is noon in Malba, thanks to you.",
+      "done": "Look down. No shadow at all. It is noon in Noonreach, thanks to you.",
       "tasks": [
         {
           "type": "defeat",

@@ -218,7 +218,7 @@ public final class CubeClimb {
         if (ClimbRules.done(s.stage)) {
             s.wait(Phase.DONE, now, ClimbRules.HOME_TICKS);
             tell(level, r, "The Cube is conquered. It lets you go in " + ClimbRules.HOME_TICKS / 20
-                    + " seconds, or jump into the void to go home now.");
+                    + " seconds, or use /spawn to go home now.");
             return;
         }
         ClimbRules.Stage next = ClimbRules.stage(s.stage);

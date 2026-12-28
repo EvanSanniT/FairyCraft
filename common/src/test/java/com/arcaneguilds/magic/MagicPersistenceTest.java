@@ -242,7 +242,7 @@ class MagicPersistenceTest {
                 assertTrue(
                         ids.add(m.id())
                                 && m.cost() > 0
-                                && (s.scene.startsWith("E") || s == School.LIGHTNING),
+                                && !s.style.isBlank(),
                         "Catalog metadata");
         }
         assertTrue(

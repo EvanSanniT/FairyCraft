@@ -171,7 +171,17 @@ def flame(m):
     m.disc(0, .62, .38), m.blade([(.02, .92), (-.36, .52), (.2, .3), (.04, -.12)], .3, False, peak=.38)
 
 
-MARKS = {f.__name__: f for f in (guild, winged, scales, spark, phoenix, dragon, wolf, rose, moon, swords, crown, flame)}
+def fox(m):
+    """The Ember Fox: a broad face with tall ears, pale cheeks and a small dark nose."""
+    m.poly([(0, -.3), (.26, -.4), (.8, -1), (.92, -.3), (.98, .12), (.62, .42), (.2, .9), (0, 1)], both=True)
+    m.poly([(.44, -.4), (.74, -.74), (.79, -.26)], False, True)
+    m.poly([(.3, .06), (.66, -.12), (.56, .1), (.4, .14)], False, True)
+    m.poly([(.86, .16), (.56, .36), (.2, .76), (.13, .62), (.4, .3)], False, True)
+    m.blade([(0, -.24), (.02, -.02), (0, .2)], .13, False, peak=.35)
+    m.poly([(0, .74), (.11, .74), (0, .88)], False, True)
+
+
+MARKS = {f.__name__: f for f in (guild, winged, scales, spark, phoenix, dragon, wolf, rose, moon, swords, crown, flame, fox)}
 
 
 def main():
@@ -184,7 +194,7 @@ def main():
         im.putalpha(drawn[name])
         im.save(OUT / f"crest_{name}.png")
     if len(sys.argv) > 1:
-        sheet = Image.new("RGB", (6 * 180, 2 * 180), "#caa07a")
+        sheet = Image.new("RGB", (6 * 180, 3 * 180), "#caa07a")
         for i, (name, a) in enumerate(drawn.items()): sheet.paste(Image.new("RGB", (SIZE, SIZE), "#7a1f2b"), (i % 6 * 180 + 26, i // 6 * 180 + 26), a)
         sheet.save(sys.argv[1])
 
