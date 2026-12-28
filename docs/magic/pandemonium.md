@@ -18,6 +18,7 @@ The castle of a hundred monsters from the Grand Magic Games, as a dungeon to do 
 - The best run of the week is on the page and is announced.
 
 ## In the code
+- `Dungeon`: what it shares with the [Sky Labyrinth](sky-labyrinth.md).
 - `PandemoniumRules`: every number, tested by `PandemoniumRulesTest`. `Pandemonium`: the visit, its pot and the week's record. `PandemoniumScreen`: the page.
 - It is a `StoryBattles` battle with `rematchLevel` -1, so building the hall, waking up outside, leaving, joining (`/quests join`) and cleaning up are the story battles' own.
 - `tools/art/pandemonium_arena.py` builds the hall.

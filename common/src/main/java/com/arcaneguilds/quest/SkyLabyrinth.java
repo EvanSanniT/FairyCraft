@@ -17,6 +17,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -54,7 +56,7 @@ import static com.arcaneguilds.quest.Dungeon.title;
 public final class SkyLabyrinth {
     private SkyLabyrinth() {}
 
-    public static final String PLACE = "sky_labyrinth", PHASE = "sky_labyrinth";
+    public static final String PLACE = "labyrinth", PHASE = "sky_labyrinth";
     private static final int NUMBER = -2;
     private static final String SAVE = "arcaneguilds.sky_labyrinth";
     private static final ResourceLocation LIGHT = ArcaneGuilds.id("sky_labyrinth");
@@ -233,9 +235,9 @@ public final class SkyLabyrinth {
                 default -> (door.danger() == 1 ? Blocks.LIME_CONCRETE : door.danger() == 2 ? Blocks.YELLOW_CONCRETE : Blocks.RED_CONCRETE).defaultBlockState();
             };
             for (int x = -1; x <= 1; x++) for (int y = 0; y < 5; y++) level.setBlock(foot.offset(x, y, 0), back, Block.UPDATE_CLIENTS);
-            if (door != null) sign(level, run, text(door), Vec3.atBottomCenterOf(foot).add(0, 1.7, 1.6));
+            if (door != null) sign(level, run, text(door), Vec3.atBottomCenterOf(foot).add(0, 6.3, 1));
         }
-        sign(level, run, Component.literal("The way home").withStyle(ChatFormatting.AQUA), Vec3.atBottomCenterOf(middle.offset(HOME)).add(0, 2.4, -.6));
+        sign(level, run, Component.literal("The way home").withStyle(ChatFormatting.AQUA), Vec3.atBottomCenterOf(middle.offset(HOME)).add(0, 6.3, 0));
     }
 
     private static Door door(Run run, int spot) {
@@ -258,6 +260,12 @@ public final class SkyLabyrinth {
         t.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
         t.putString("billboard", "vertical");
         t.putInt("line_width", 120);
+        var shape = new CompoundTag();
+        shape.put("translation", floats(0, 0, 0));
+        shape.put("scale", floats(2, 2, 2));
+        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        t.put("transformation", shape);
         var light = new CompoundTag();
         light.putInt("sky", 15);
         light.putInt("block", 15);
@@ -266,6 +274,12 @@ public final class SkyLabyrinth {
         sign.setPos(at);
         level.addFreshEntity(sign);
         run.signs.add(sign);
+    }
+
+    private static ListTag floats(float... of) {
+        var l = new ListTag();
+        for (float v : of) l.add(FloatTag.valueOf(v));
+        return l;
     }
 
     private static void inHall(ServerLevel level, StoryBattles.Battle b, Run run, List<ServerPlayer> here, long now) {
@@ -463,6 +477,9 @@ public final class SkyLabyrinth {
             if (show % SHINE == 0) {
                 rune(level, b, run.order.get(at), SHINING[run.order.get(at)]);
                 sing(here, run.order.get(at));
+                // a column of light, so the far ones are easy to see too
+                var over = Vec3.atBottomCenterOf(b.origin.offset(middle(Room.RUNES)).offset(pad(run.order.get(at))));
+                for (int y = 0; y < 12; y++) level.sendParticles(ParticleTypes.END_ROD, over.x, over.y + y * .5, over.z, 1, .1, .1, .1, 0);
             } else if (show % SHINE == SHINE - 3) rune(level, b, run.order.get(at), Blocks.GRAY_CONCRETE);
             if (show == 0) here.forEach(p -> p.displayClientMessage(Component.literal("Watch the runes.").withStyle(ChatFormatting.GOLD), true));
             for (var p : here) run.step.put(p.getUUID(), under(b, p));

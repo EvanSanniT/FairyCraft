@@ -12,5 +12,6 @@ Covers schools, spells, the Ledger, casting and Holder equipment. Every Caster, 
 - [Boss parts, twists and armour upgrades](grind.md)
 - [Spell styles](spell-styles.md)
 - [Pandemonium, the castle of a hundred monsters](pandemonium.md)
+- [Sky Labyrinth, the maze of doors](sky-labyrinth.md)
 - [Magic research](magic-research.md)
 - [Magnolia Guild Ledger, Phase 1](magnolia-phase-one.md)

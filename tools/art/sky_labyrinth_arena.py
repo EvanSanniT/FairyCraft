@@ -227,9 +227,9 @@ def main():
             for j in range(-n // 2, n // 2 + 1):
                 if (i / n) ** 2 + (j / (n / 2 + .5)) ** 2 < 1.1 and b.get(x + i, y, z + j) is None: b.set(x + i, y, z + j, M + "white_stained_glass" if r.random() < .3 else M + "snow_block")
     feet = [(c[1], F + 1, c[1] + 4), (c[2], F + 1, c[2] - 8)]
-    n = b.save(STRUCT_DIR / "sky_labyrinth.nbt")
+    n = b.save(STRUCT_DIR / "labyrinth.nbt")
     spawns = [(c[0] + round(math.cos(a * math.tau / 8 + .4) * 6), F + 1, c[0] + round(math.sin(a * math.tau / 8 + .4) * 6)) for a in range(8)]
-    write_arena_json("sky_labyrinth", "Sky Labyrinth", feet[0], feet[1], spawns, 6000, 1)
+    write_arena_json("labyrinth", "Sky Labyrinth", feet[0], feet[1], spawns, 6000, 1)
     print(n, "blocks;", all(b.get(*p) is None and b.get(p[0], F, p[2]) for p in spawns + feet))
 
 
