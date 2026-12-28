@@ -64,14 +64,17 @@ class QuestGenTest {
             free.addAll(up);
             for (int rating : new int[]{1, 5, 9, 10, 29, 59, 90, 300, 560}) {
                 var few = GuildBoard.pick(free, rating);
-                assertEquals(GuildBoard.papers(rating), few.size());
-                assertTrue(few.stream().filter(GuildBoard::fresh).count() >= 2, "fresh requests at rating " + rating);
+                var best = Quests.few(free, rating, GuildBoard.papers(rating));
+                var asked = few.stream().filter(q -> q.chapter().equals(QuestGen.CHAPTER)).toList();
+                assertEquals(GuildBoard.papers(rating), best.size());
+                assertTrue(few.containsAll(best) && few.size() <= best.size() + 1, "nothing that suits them goes missing, one more at most");
+                assertFalse(asked.isEmpty(), "a fresh request at rating " + rating);
                 if (rating == 1) {
-                    assertTrue(few.stream().filter(GuildBoard::fresh).allMatch(q -> q.rating() < 20), "ones that suit a new mage");
-                    assertTrue(few.stream().anyMatch(q -> q.id().equals("job_board/band_1_herb_run")), "and the first jobs");
+                    assertTrue(asked.stream().allMatch(q -> q.rating() < 20), "one that suits a new mage");
+                    assertTrue(few.containsAll(others.stream().filter(q -> q.rating() == 1).toList()), "and all the first jobs and dailies");
                 }
             }
-            assertEquals(5, GuildBoard.pick(others, 1).size(), "without any request the others take the places");
+            assertEquals(5, GuildBoard.pick(others, 1).size(), "without any request the others are up alone");
         }
         assertTrue(withoutRare > 10, "also while no rare one is up: " + withoutRare);
     }

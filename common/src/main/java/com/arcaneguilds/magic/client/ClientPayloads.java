@@ -131,6 +131,14 @@ public final class ClientPayloads {
             com.arcaneguilds.quest.client.RematchScreen.open(t);
             return;
         }
+        if (phase.equals(com.arcaneguilds.quest.SkyLabyrinth.PHASE)) {
+            com.arcaneguilds.quest.client.SkyLabyrinthScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.quest.Pandemonium.PHASE)) {
+            com.arcaneguilds.quest.client.PandemoniumScreen.open(t);
+            return;
+        }
         if (phase.equals(com.arcaneguilds.quest.GuildBoard.PHASE)) {
             com.arcaneguilds.quest.client.GuildBoardScreen.receive(t);
             return;
