@@ -239,6 +239,7 @@ public final class Power {
             if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
         }
         amount = com.arcaneguilds.quest.StoryFights.taken(victim, source, amount);
+        if (victim instanceof ServerPlayer hurt) com.arcaneguilds.quest.BossFights.struck(hurt, source, amount);
         return new IncomingResult(amount, fistHit, fistMonster);
     }
 

@@ -291,6 +291,8 @@ public final class ModNetwork {
                                                 send(p, false, false);
                                             }
                                         }
+                                        case "armour_up" -> com.arcaneguilds.magic.ArmourUpgrades.upgrade(p, m.school);
+                                        case "armour_power" -> com.arcaneguilds.magic.ArmourUpgrades.pick(p, m.school);
                                         case "item_upgrade" -> com.arcaneguilds.magic.ItemUpgrades.upgrade(p, m.school);
                                         case "item_carry" -> {
                                             // "<place 0-3>|<item id>"

@@ -83,7 +83,9 @@
     "item_common": "20,000",
     "item_uncommon": "60,000",
     "item_rare": "200,000",
-    "scroll_worth": "10,000"
+    "scroll_worth": "10,000",
+    "upgrade_max": 10,
+    "upgrade_power": 5
   },
   "chapters": [
     {
@@ -481,6 +483,17 @@
           ],
           "commands": [
             {"label": "Leave the battle", "command": "/quests leave"}
+          ]
+        },
+        {
+          "title": "Boss parts and twists",
+          "lines": [
+            "The Hakobe Ape King, the Reaper of Eisenwald and the Phantom Lord Master have parts you can break. Their names and bars float on the boss. Aim at one until its bar is empty.",
+            "- Every broken part drops a material and weakens the boss: lighter hits, slower attacks, no more leaping, or it takes more damage. The part with the purple bar can drop the rare one.",
+            "- A part on a boss's back can only be hit from behind.",
+            "- Every rematch has two twists, such as ice underfoot, falling stars or a boss that copies your last spell. The portal's window shows them before you go in. They stay until you win, then you get new ones.",
+            "- Harder rematches and more dangerous twists drop more. The materials are for upgrading armour.",
+            "- Phantom Lord's Jupiter cannon starts charging when its master is hurt. Break its lacrima cores before the bar is full and it blows up in his face. If you don't, it fires at you."
           ]
         },
         {
@@ -882,6 +895,17 @@
             "- Kagura's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
             "- Armour Caches hold those sets as well. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
             "- The second column is only for looks."
+          ]
+        },
+        {
+          "title": "Upgrading armour",
+          "lines": [
+            "Any piece you wear can go up to +{fact:upgrade_max}. Open the mage menu ({key:ledger}), go to the Armour tab and click Upgrade. It never fails.",
+            "- Each level takes boss materials, Lacrima Shards and Jewels, and makes monsters' hits weaker. Rarer armour costs more Jewels.",
+            "- Leather and fur need Beast Hide (Hakobe Ape King), robes and coats need Spell Thread (Reaper of Eisenwald), and metal needs Magic Steel (Phantom Lord Master). From +{fact:upgrade_power} on they need the rare one too.",
+            "- At +{fact:upgrade_power} crystals grow on the piece and you pick a power. Fury: hit harder after a dodge. Flow: hits give Mana back. Guard: a barrier when you are nearly down.",
+            "- At +{fact:upgrade_max} it gets an aura and its power doubles.",
+            "- The level stays on the piece, so you can trade or sell it. Against other mages upgrades hardly count, and in fair duels not at all."
           ]
         },
         {

@@ -1621,6 +1621,8 @@ public final class Casting {
         } else if (!Part8Combat.direct(ctx) && !behavior.execute(ctx)) return;
         Part8Combat.cast(ctx);
         Openings.cast(p, m, time, dodgeDirs.containsKey(p.getUUID()));
+        com.arcaneguilds.quest.BossFights.cast(p, m);
+        ArmourUpgrades.cast(p, m, dodgeDirs.containsKey(p.getUUID()), time);
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
         SpiritCompanions.perform(p, m, t.target);
@@ -2255,7 +2257,7 @@ public final class Casting {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = Part8Combat.damage(p, e, m, damage);
         damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage))
-                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m);
+                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m) * ArmourUpgrades.damage(p, e);
         long time = now(p);
         var casterData = state(p);
         boolean chainEligible = ChainTracker.counts(casterData, m);
@@ -2296,6 +2298,7 @@ public final class Casting {
         if (accepted) {
             spellHurts.put(e, new SpellHurt(p.getUUID(), m.id(), time));
             Part8Combat.contact(p, e, m);
+            ArmourUpgrades.landed(p, e, time);
             String technique = m.behavior().text("technique", "");
             if (technique.equals("keg") || technique.equals("toll")) {
                 var state = casters.computeIfAbsent(p.getUUID(), k -> new CasterState());
@@ -3433,7 +3436,8 @@ public final class Casting {
 
     private static float finishGuard(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
         return amount * (1 + PowerUps.mods(p).damageTaken())
-                * ItemUpgrades.taken(p, source.getEntity() instanceof ServerPlayer);
+                * ItemUpgrades.taken(p, source.getEntity() instanceof ServerPlayer)
+                * ArmourUpgrades.taken(p, source, amount);
     }
 
     static boolean standing(IceWallPart part) {

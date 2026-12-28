@@ -99,6 +99,7 @@ public final class ArmourWorn {
             root.getChild("left_leg").copyFrom(parent.leftLeg);
             var buffer = buffers.getBuffer(RenderType.armorCutoutNoCull(TEXTURES[set]));
             root.render(stack, buffer, light, OverlayTexture.NO_OVERLAY);
+            ArmourTrim.render(stack, buffers, GearLook.look(player.getId(), slot), slot, parent);
         }
     }
 }

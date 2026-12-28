@@ -9,5 +9,6 @@ Covers schools, spells, the Ledger, casting and Holder equipment. Every Caster, 
 - [Visual style guide](visual-style-guide.md) · [Per-move VFX specs](vfx-specs.md) · [Look update and performance budget](look-update.md)
 - [Research: mods and games](research/mods-and-games.md) · [Fairy Tail reference](research/fairy-tail-reference.md)
 - [When a spell hurts](spell-hits.md)
+- [Boss parts, twists and armour upgrades](grind.md)
 - [Magic research](magic-research.md)
 - [Magnolia Guild Ledger, Phase 1](magnolia-phase-one.md)
