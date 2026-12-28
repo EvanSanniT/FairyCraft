@@ -38,4 +38,6 @@ A private round treasury for the finder and their party. Walking up to one of it
 ## Checking it
 `FC_BENCH_VAULT=1 ./gradlew :neoforge:runBenchClient` takes pictures of the vault. `HiddenVaultTests` joins the pieces and empties a vault.
 
+`./gradlew :neoforge:runFightPlaytestServer -PfightSizes=0` lets bots clear whole vaults. One bot alone, five magics at four ratings (Dec 28): 15 of 20 emptied it, in 85 to 136 seconds. Four of the five losses were the sword bot, which stands in every blow, and everybody opened at least three chests. No person has tried it yet.
+
 ![The hidden vault](media/hidden-vault.jpg)
