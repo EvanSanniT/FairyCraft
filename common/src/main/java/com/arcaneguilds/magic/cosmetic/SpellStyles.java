@@ -34,7 +34,12 @@ public final class SpellStyles {
         FIVES("Upgrade %d pieces of armour to +5"),
         TENS("Upgrade %d pieces of armour to +10"),
         CLASHES("Win %d spell clashes"),
-        DUELS("Win %d duels");
+        DUELS("Win %d duels"),
+        PANDEMONIUM("Beat all hundred monsters of Pandemonium"),
+        HUNDRED("Beat all hundred monsters of Pandemonium in a single round"),
+        LABYRINTH("Reach the end of the Sky Labyrinth %d times"),
+        FLAWLESS("Beat all eight rooms of one Sky Labyrinth run"),
+        HATCHED("Hatch a Mystery Egg");
 
         private final String tells;
 
@@ -45,7 +50,8 @@ public final class SpellStyles {
         String hint(int need) {
             return String.format(Locale.ROOT, tells, need).replace(" 1 boss rematches", " a boss rematch")
                     .replace(" 1 Nightmare rematches", " a Nightmare rematch").replace(" 1 pieces of armour", " a piece of armour")
-                    .replace(" 1 rematches", " a rematch").replace(" 1 spell clashes", " a spell clash");
+                    .replace(" 1 rematches", " a rematch").replace(" 1 spell clashes", " a spell clash")
+                    .replace(" 1 times", "");
         }
 
         String key() {
@@ -97,6 +103,8 @@ public final class SpellStyles {
         circle("dragon_eye", "Dragon's Eye", Feat.NIGHTMARES, 1);
         circle("crystal", "Crystal", Feat.FINISHED, 50);
         circle("score", "Written Music", Feat.CLASHES, 10);
+        circle("castle", "Castle Gate", Feat.PANDEMONIUM, 1);
+        circle("maze", "The Maze", Feat.LABYRINTH, 1);
 
         trail("petals", "Petals", Feat.FINISHED, 100, 0xFFA6CC);
         trail("snow", "Snowfall", Feat.REMATCHES, 1, 0xE8F8FF);
@@ -107,6 +115,8 @@ public final class SpellStyles {
         trail("hearts", "Hearts", Feat.CLUTCH, 1, 0xFF6E92);
         trail("butterflies", "Butterflies", Feat.REMATCHES, 15, 0x9FD0FF);
         trail("coins", "Pocket Change", Feat.TENS, 4, 0xFFCB3C);
+        trail("blades", "Falling Swords", Feat.HUNDRED, 1, 0xDCE6F4);
+        trail("clouds", "Little Clouds", Feat.FLAWLESS, 1, 0xF4F8FF);
 
         burst("confetti", "Confetti", Feat.FINISHED, 10, 0xFF7A5C);
         burst("fireworks", "Fireworks", Feat.FINISHED, 250, 0xFFC94A);
@@ -117,6 +127,20 @@ public final class SpellStyles {
         burst("night_moths", "Night Butterflies", Feat.NIGHT, 100, 0x8C9CFF);
         burst("thunderclap", "Thunderclap", Feat.REMATCHES, 20, 0xFFE95C);
         burst("jackpot", "Jackpot", Feat.FIVES, 8, 0xFFCB3C);
+
+        // grand entrances: what a mage arrives with after a warp (EntranceFx)
+        entrance("circle", "Through the Circle", Feat.REMATCHES, 2, 0x8FC8FF);
+        entrance("blossom", "Blossom Wind", Feat.FINISHED, 150, 0xFFA6CC);
+        entrance("lightning", "Bolt from the Blue", Feat.CLASHES, 5, 0xFFE95C);
+        entrance("glacier", "Out of the Ice", Feat.PARTS, 20, 0x8FD6F8);
+        entrance("hatchling", "Hatched", Feat.HATCHED, 1, 0xFFE9A0);
+        entrance("riches", "Making It Rain", Feat.TENS, 2, 0xFFCB3C);
+        entrance("star", "Fallen Star", Feat.NIGHTMARES, 2, 0xFFD88A);
+        entrance("front_door", "The Front Door", Feat.LABYRINTH, 2, 0xC98A5A);
+    }
+
+    private static void entrance(String id, String title, Feat feat, int need, int rgb) {
+        add("style_entrance_" + id, Category.STYLE_ENTRANCE, title, feat, need, 0xFFFFFF, rgb, 0x2E2842, Mood.STILL);
     }
 
     private static void colour(String id, String title, Feat feat, int need, int light, int mid, int dark, Mood mood) {
@@ -152,23 +176,29 @@ public final class SpellStyles {
     public static final List<String> CIRCLES = STYLES.values().stream().filter(s -> s.category == Category.STYLE_CIRCLE).map(Style::shape).toList();
 
     /** What a mage picked; "" for a part left as their school has it. */
-    public record Picks(String colour, String circle, String trail, String burst) {
+    public record Picks(String colour, String circle, String trail, String burst, String entrance) {
         public static final Picks NONE = new Picks("", "", "", "");
+
+        public Picks(String colour, String circle, String trail, String burst) {
+            this(colour, circle, trail, burst, "");
+        }
+
 
         public boolean plain() {
             return equals(NONE);
         }
 
         String save() {
-            return plain() ? "" : String.join(",", colour, circle, trail, burst);
+            return plain() ? "" : String.join(",", colour, circle, trail, burst, entrance);
         }
 
         /** What {@link #save} wrote. Anything that isn't a style of that kind is left out. */
         static Picks read(String saved) {
             if (saved.isEmpty()) return NONE;
             String[] s = saved.split(",", -1);
-            return s.length != 4 ? NONE : new Picks(clean(s[0], Category.STYLE_COLOUR), clean(s[1], Category.STYLE_CIRCLE),
-                    clean(s[2], Category.STYLE_TRAIL), clean(s[3], Category.STYLE_BURST));
+            // four from before there were entrances
+            return s.length < 4 ? NONE : new Picks(clean(s[0], Category.STYLE_COLOUR), clean(s[1], Category.STYLE_CIRCLE),
+                    clean(s[2], Category.STYLE_TRAIL), clean(s[3], Category.STYLE_BURST), s.length < 5 ? "" : clean(s[4], Category.STYLE_ENTRANCE));
         }
 
         private static String clean(String id, Category category) {
@@ -179,10 +209,11 @@ public final class SpellStyles {
         /** The same with this style on, or off if it was on. */
         Picks toggle(Style s) {
             return switch (s.category) {
-                case STYLE_COLOUR -> new Picks(s.id.equals(colour) ? "" : s.id, circle, trail, burst);
-                case STYLE_CIRCLE -> new Picks(colour, s.id.equals(circle) ? "" : s.id, trail, burst);
-                case STYLE_TRAIL -> new Picks(colour, circle, s.id.equals(trail) ? "" : s.id, burst);
-                case STYLE_BURST -> new Picks(colour, circle, trail, s.id.equals(burst) ? "" : s.id);
+                case STYLE_COLOUR -> new Picks(s.id.equals(colour) ? "" : s.id, circle, trail, burst, entrance);
+                case STYLE_CIRCLE -> new Picks(colour, s.id.equals(circle) ? "" : s.id, trail, burst, entrance);
+                case STYLE_TRAIL -> new Picks(colour, circle, s.id.equals(trail) ? "" : s.id, burst, entrance);
+                case STYLE_BURST -> new Picks(colour, circle, trail, s.id.equals(burst) ? "" : s.id, entrance);
+                case STYLE_ENTRANCE -> new Picks(colour, circle, trail, burst, s.id.equals(entrance) ? "" : s.id);
                 default -> this;
             };
         }

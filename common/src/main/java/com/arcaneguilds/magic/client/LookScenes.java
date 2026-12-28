@@ -692,7 +692,7 @@ final class LookScenes {
     }
 
     private static double wardrobeSlotX(int idx, int count) {
-        double spacing = wardrobeBench.startsWith("show-") || wardrobeBench.startsWith("trick-") ? 2.6 : count == 4 ? 1.55 : 1.75;
+        double spacing = wardrobeBench.startsWith("show-") || wardrobeBench.startsWith("trick-") || wardrobeBench.startsWith("grow-") ? 2.6 : count == 4 ? 1.55 : 1.75;
         return spacing * ((count - 1) * 0.5 - idx);
     }
 
@@ -738,6 +738,13 @@ final class LookScenes {
             int j = page * 3 + idx;
             String armId = j < REQUIPS_BENCH.size() ? REQUIPS_BENCH.get(j) : "";
             GearLook.benchRequip(entityId, armId);
+            return;
+        }
+        if (wardrobeBench.startsWith("grow-")) {
+            var kinds = com.arcaneguilds.magic.cosmetic.GrowingLooks.Kind.values();
+            String id = kinds[idx % kinds.length].id + wardrobeBench.substring("grow".length()).replace('-', '_');
+            WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look("hidden", def.markMotif(), def.markColour(),
+                    id.startsWith("cape_") ? id : "", "", id.startsWith("acc_") ? id : "", "aura_default", "tint_natural", 0));
             return;
         }
         if (wardrobeBench.startsWith("show-") || wardrobeBench.startsWith("trick-")) {

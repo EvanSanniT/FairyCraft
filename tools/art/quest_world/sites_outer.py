@@ -215,7 +215,7 @@ def crocus():
         a = i * TAU / 16 + .1
         x, z = L[0] + 35.6 * COS(a), L[1] + 35.6 * SIN(a)
         if s.g(x, z, None) is not None and not s.solid(x, 2, z): s.lamp(round(x), round(z), 4, 1, "birch_fence", "smooth_quartz")
-    s.place("crocus_capital", 0, 2, -25, 6), s.place("domus_flau_arena", 50, 2, 6, 6), s.person("games_herald", 46, 2, 9, 180)     # the Games: before the palace and on the east mosaic
+    s.place("crocus_capital", 0, 2, -25, 6), s.place("domus_flau_arena", 50, 2, 6, 6), s.place("pandemonium", 50, 2, 0, 5), s.place("labyrinth", 50, 2, 12, 5), s.person("games_herald", 46, 2, 9, 180)     # the Games: before the palace and on the east mosaic
     s.place("crocus_square", 0, 2, 38, 14), s.place("crocus_station", 0, 3, -62, 12)
     P = lambda who, x, z, yaw: s.person(who, x, 2, z, yaw)
     P("crocus_gardener", 5, 39, 90), P("crocus_palace_guard", -5, 39, -90), P("job_board_clerk#1", 5, -30, 90)

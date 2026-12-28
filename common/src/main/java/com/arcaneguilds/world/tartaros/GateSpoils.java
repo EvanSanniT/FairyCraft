@@ -84,7 +84,7 @@ public final class GateSpoils {
         if (first && !king && GateBossRules.kingAwaits(seals | 1 << kind) && !GateBossRules.kingAwaits(seals))
             p.sendSystemMessage(Component.literal("The seals of the first five gates burn in your hand. Something waits on the Crown.")
                     .withStyle(s -> s.withColor(0xD2452B)));
-        Jewels.pay(p, jewels(kind), "The Dark Cube: " + GateBossRules.title(kind));
+        com.arcaneguilds.curse.Curses.earn(p, jewels(kind), "The Dark Cube: " + GateBossRules.title(kind));
         List<ItemStack> items = new ArrayList<>();
         if (king || !drop.cache()) items.add(ItemFinds.satchel(drop.rarity()));
         if (king || drop.cache()) items.add(ArmourFinds.cache(drop.rarity()));

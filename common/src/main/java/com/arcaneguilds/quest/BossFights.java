@@ -445,6 +445,7 @@ public final class BossFights {
         var f = in(b);
         if (f == null || b.rematchLevel <= 0) return;
         SpellStyles.twists(p, f.twists);
+        com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.ofBoss(b.questId), 1);
         give(p, f.boss.family(), BossTwists.pay(b.rematchLevel, f.twists),
                 p.getRandom().nextDouble() < BossTwists.coreChance(b.rematchLevel, f.twists) ? 1 : 0);
         if (p.getUUID().equals(b.owner)) roll(p, b.questId);

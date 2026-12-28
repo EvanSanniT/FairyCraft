@@ -11,11 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Bench pictures of the pets: following, standing still, their tricks, names, hiding and their page; {@code FC_BENCH_PETS=1}. */
+/** Bench pictures of the pets: following, standing still, their tricks, names, hiding and their page; {@code FC_BENCH_PETS=1}, or {@code egg} for those of the Mystery Egg. */
 final class PetBench {
     private PetBench() {}
 
-    static final boolean ONLY = "1".equals(System.getenv("FC_BENCH_PETS"));
+    private static final boolean EGG = "egg".equals(System.getenv("FC_BENCH_PETS"));
+    static final boolean ONLY = EGG || "1".equals(System.getenv("FC_BENCH_PETS"));
 
     private static List<Step> steps;
     private static int at = -1, wait;
@@ -49,7 +50,20 @@ final class PetBench {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
         }, 20, null));
+        if (EGG) {
+            out.add(new Step(() -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, "pet take " + me + " bat");
+                look(mc, 0, 0, 0, 0, 24);
+                server(mc, "give " + me + " arcaneguilds:mystery_egg[custom_data={warmth:{night:1000}}]");
+            }, 1, null));
+            for (int i = 0; i < 24; i++) {
+                int shot = i;
+                out.add(new Step(() -> {}, 5, String.format(Locale.ROOT, "egg-%02d", shot)));
+            }
+        }
         for (var kind : PetKind.values()) {
+            if (EGG && !kind.hatches()) continue;
             boolean night = kind.ordinal() % 2 == 1;
             out.add(new Step(() -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -65,6 +79,7 @@ final class PetBench {
             out.add(new Step(() -> {}, 18, kind.id() + "-4-trick"));
             out.add(new Step(() -> {}, 40, null));
         }
+        if (EGG) return page(mc, out);
         // from behind, with a name; then the PvP zone takes it away and gives it back
         out.add(new Step(() -> {
             server(mc, "time set 6000");
@@ -78,6 +93,10 @@ final class PetBench {
         out.add(new Step(() -> {}, 45, "zone-back"));
         out.add(new Step(() -> LedgerEffects.setLow(true), 90, "reduced-motion"));
         out.add(new Step(() -> LedgerEffects.setLow(false), 5, null));
+        return page(mc, out);
+    }
+
+    private static List<Step> page(Minecraft mc, List<Step> out) {
         int[][] sizes = {{1280, 720, 2}, {1280, 720, 3}, {1280, 720, 4}, {740, 480, 2}};
         for (int[] s : sizes) {
             out.add(new Step(() -> {

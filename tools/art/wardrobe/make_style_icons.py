@@ -45,10 +45,10 @@ lang_file = RES / "lang/en_us.json"
 text = {}
 def hint(feat, need):
     out = feats[feat].replace("%d", need)
-    for a, b in re.findall(r'replace\("([^"]+)", "([^"]+)"\)', JAVA): out = out.replace(a, b)
+    for a, b in re.findall(r'replace\("([^"]+)", "([^"]*)"\)', JAVA): out = out.replace(a, b)
     return out
 
-for kind, name, title, feat, need, rest in re.findall(r'^        (colour|circle|trail|burst)\("(\w+)", "([^"]+)", Feat\.(\w+), (\d+)(.*)\);', JAVA, re.M):
+for kind, name, title, feat, need, rest in re.findall(r'^        (colour|circle|trail|burst|entrance)\("(\w+)", "([^"]+)", Feat\.(\w+), (\d+)(.*)\);', JAVA, re.M):
     key = f"style_{kind}_{name}"
     text[f"cosmetic.arcaneguilds.{key}"] = title
     text[f"cosmetic.arcaneguilds.{key}.hint"] = hint(feat, need)
@@ -72,6 +72,18 @@ for kind, name, title, feat, need, rest in re.findall(r'^        (colour|circle|
         one = sprite(sprite_of(name), rgb(colours[0])).resize((10, 10), 0)
         for x, y in ((7, 0), (13, 4), (13, 12), (7, 14), (1, 12), (1, 4)): img.alpha_composite(one, (x, y))
         img.alpha_composite(sprite("GLINT", (255, 255, 255, 255)).resize((10, 10), 0), (7, 7))
+    elif kind == "entrance":
+        d = ImageDraw.Draw(img)
+        d.ellipse([3, 17, 20, 22], fill=rgb(colours[0]), outline=INK)
+        if name == "front_door":
+            d.rectangle([6, 2, 17, 19], fill=(143, 134, 152, 255), outline=INK); d.rectangle([8, 5, 15, 19], fill=rgb(colours[0]), outline=INK)
+            d.line([12, 5, 12, 19], fill=INK); d.point([(10, 12), (14, 12)], fill=rgb(0xFFCB3C))
+        elif name == "circle":
+            for y in (3, 9): d.ellipse([5, y, 18, y + 6], outline=rgb(colours[0]))
+            d.line([11, 2, 11, 19], fill=(255, 255, 255, 255))
+        else:
+            kinds = {"blossom": "PETAL", "lightning": "BOLT", "glacier": "SHARD", "hatchling": "FEATHER", "riches": "COIN", "star": "STAR"}
+            img.alpha_composite(sprite(kinds[name], rgb(colours[0])).resize((20, 20), 0), (2, 0))
     else: continue
     img.save(RES / f"textures/gui/wardrobe/{key}.png")
 

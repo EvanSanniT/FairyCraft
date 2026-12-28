@@ -659,6 +659,9 @@ public final class Quests {
         store(p, log);
         var turnIn = catalog.npcs().get(q.turnIn());
         if (turnIn != null && !shared) say(p, turnIn, q.doneText());
+        com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
+        if (!force) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAMP, 1);
+        if (!force) MapPiece.search(p, MapPiece.Part.QUEST, 1);
         double catchUp = kind != Kind.STORY && kind != Kind.TUTORIAL
                 ? QuestRating.catchUp(rating(p), storyTarget(log, catalog)) : 1;
         // Evan (PR 159): repeatable chapters (job board, dailies, weeklies) pay full XP and Jewel on every new reset
@@ -673,7 +676,7 @@ public final class Quests {
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
         if ((first || repeats) && r.jewel() > 0) {
-            com.arcaneguilds.land.Jewels.pay(p, jewel, "FairyCraft: quest " + q.title());
+            com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());

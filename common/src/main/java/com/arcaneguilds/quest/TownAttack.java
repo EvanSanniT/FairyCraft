@@ -243,7 +243,7 @@ public final class TownAttack {
             double share = WorldEvents.share(e.getValue(), total, fought.size()) * (won ? 1 : .5);
             int jewel = (int) Math.round(WorldEvents.jewel(f.rating) * share);
             long xp = Math.round(WorldEvents.xp(f.rating) * 1.2 * share);
-            Jewels.pay(p, jewel, "FairyCraft: defending " + town.title());
+            com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: defending " + town.title());
             Progression.addXp(p, xp);
             p.sendSystemMessage(Component.literal((won ? "You helped to save " : "You stood up for ") + town.name() + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
             if (!won) continue;

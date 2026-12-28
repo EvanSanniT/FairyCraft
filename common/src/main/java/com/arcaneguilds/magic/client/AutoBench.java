@@ -341,7 +341,7 @@ final class AutoBench {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
             if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(mc.screen instanceof StaffScreen) && !(mc.screen instanceof com.arcaneguilds.crate.client.CrateScreen)
-                    && !BossFightBench.ONLY && !StyleBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
+                    && !BossFightBench.ONLY && !RelicBench.ONLY && !CurseBench.ONLY && !EntranceBench.ONLY && !StyleBench.ONLY && !PandemoniumBench.ONLY && !VaultBench.ONLY && !SkyLabyrinthBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -412,8 +412,20 @@ final class AutoBench {
                     finish(mc);
                 } else if (GemBench.ONLY) {
                     if (GemBench.tick(mc, root().resolve("gems"))) finish(mc);
+                } else if (VaultBench.ONLY) {
+                    if (VaultBench.tick(mc, root().resolve("vault"))) finish(mc);
+                } else if (EntranceBench.ONLY) {
+                    if (EntranceBench.tick(mc, root().resolve("entrances"))) finish(mc);
+                } else if (CurseBench.ONLY) {
+                    if (CurseBench.tick(mc, root().resolve("curses"))) finish(mc);
+                } else if (RelicBench.ONLY) {
+                    if (RelicBench.tick(mc, root().resolve("relics"))) finish(mc);
                 } else if (PetBench.ONLY) {
                     if (PetBench.tick(mc, root().resolve("pets"))) finish(mc);
+                } else if (SkyLabyrinthBench.ONLY) {
+                    if (SkyLabyrinthBench.tick(mc, root().resolve("labyrinth"))) finish(mc);
+                } else if (PandemoniumBench.ONLY) {
+                    if (PandemoniumBench.tick(mc, root().resolve("pandemonium"))) finish(mc);
                 } else if (StyleBench.ONLY) {
                     if (StyleBench.tick(mc, root().resolve("styles"))) finish(mc);
                 } else if (BossFightBench.ONLY) {
@@ -522,6 +534,14 @@ final class AutoBench {
         if ("1".equals(System.getenv("FC_BENCH_EXCEEDS"))) {
             exceedMoves(root);
             if (!"1".equals(System.getenv("FC_BENCH_EXCEED_MOVES"))) exceedLooks(root);
+            return;
+        }
+        if ("1".equals(System.getenv("FC_BENCH_GROW"))) {
+            jobs.add(new Job("grow-clear", "show-front", () -> server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]")));
+            for (int stage = 1; stage <= com.arcaneguilds.magic.cosmetic.GrowingLooks.STAGES; stage++) {
+                addWardrobeJob(jobs, root, "grow-" + stage, "show-front", "grow-" + stage);
+                addWardrobeJob(jobs, root, "grow-" + stage + "-back", "show-back", "grow-" + stage);
+            }
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {

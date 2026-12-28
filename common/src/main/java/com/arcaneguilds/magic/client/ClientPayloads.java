@@ -94,6 +94,26 @@ public final class ClientPayloads {
             PetFx.trick(t.getInt("owner"));
             return;
         }
+        if (phase.equals(com.arcaneguilds.relic.Relics.SHOWING)) {
+            RelicFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.magic.cosmetic.Entrances.PHASE)) {
+            EntranceFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.curse.Curses.WORN)) {
+            CurseFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.relic.Relics.PAGE)) {
+            com.arcaneguilds.relic.client.RelicScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.pet.MysteryEggs.HATCHING)) {
+            PetFx.hatch(t.getInt("owner"));
+            return;
+        }
         if (phase.equals("mana")) {
             state.putFloat("mana", t.getFloat("mana"));
             state.putFloat("max", t.getFloat("max"));
@@ -129,6 +149,14 @@ public final class ClientPayloads {
         }
         if (phase.equals("rematch_window")) {
             com.arcaneguilds.quest.client.RematchScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.quest.SkyLabyrinth.PHASE)) {
+            com.arcaneguilds.quest.client.SkyLabyrinthScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.quest.Pandemonium.PHASE)) {
+            com.arcaneguilds.quest.client.PandemoniumScreen.open(t);
             return;
         }
         if (phase.equals(com.arcaneguilds.quest.GuildBoard.PHASE)) {

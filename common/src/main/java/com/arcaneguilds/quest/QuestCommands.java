@@ -27,6 +27,9 @@ public final class QuestCommands {
     private QuestCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        Pandemonium.register(d);
+        com.arcaneguilds.relic.Relics.register(d);
+        SkyLabyrinth.register(d);
         QuestBridge.register(d);                                       // step 4.11: FTB Quests rewards
         Seasons.commands(d);                                           // step 4.14
         MagicCup.commands(d);

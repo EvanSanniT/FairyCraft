@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 
 /**
- * Makes the eight pets with the kit of MakeCrates.java: models, textures and the pictures on the My Look page. The shapes
+ * Makes the eight pets of the gem shop, the eight of the Mystery Egg and the egg with the kit of MakeCrates.java: models, textures and the pictures on the My Look page. The shapes
  * are those of docs/crates/preview.html, with crystals, yarn and the paper plane built from boxes. All art is made here by code.
  *
  *   javac -d build/art tools/art/crates/MakeCrates.java tools/art/crates/MakePets.java
@@ -236,27 +236,205 @@ public class MakePets extends MakeCrates {
         return m;
     }
 
+    // ---------------------------------------------------------------- the pets of the Mystery Egg
+
+    static Model pup() {
+        var m = model("pup");
+        String c = "#8d6f58", l = "#d9bf9c", iron = "#9aa4b2", dark = "#5d6675", red = "#c8433a";
+        var g = m.root.bone("g", 0, 0, 0);
+        g.box(0, 3.6, -1, 6, 5.5, 9.5, c, o().front(p().a(2, 4, 8, 7, l)).side(p().a(0, 8, 19, 3, l)));
+        legs(g, at(-1.9, 1.9), at(2.4, -4.4), 3.8, 2.4, 3.8, l, l, c, c);
+        g.box(0, 8.8, -.6, 6.6, 1, 6, iron, o().top(p().a(1, 1, 1, 1, dark).a(11, 1, 1, 1, dark).a(1, 10, 1, 1, dark).a(11, 10, 1, 1, dark)));
+        g.box(0, 6.6, 3.9, 6.6, 1.6, 1.6, red).box(0, 5.4, 4.9, 1.6, 1.6, .8, "#f0c040");
+        var h = g.bone("head", 0, 7.6, 4.4);
+        h.box(0, 0, 1, 7.5, 6.5, 6, c, o().front(eye(eye(p().a(5, 0, 5, 13, l), 2, 4), 11, 4)))
+                .box(0, .2, 4.8, 3.6, 2.6, 2.4, l, o().front(p().a(2, 0, 3, 2, INK).a(3, 3, 1, 2, INK)));
+        h.box(0, 5.4, .6, 8.1, 2, 6.6, iron, o().front(p().a(7, 0, 2, 4, dark)).top(p().a(7, 0, 2, 13, dark)));
+        for (int q = -1; q <= 1; q += 2) h.bone(q < 0 ? "ear0" : "ear1", q * 3.6, 6, .2, at(0, 0, -q * 2.5)).box(0, 0, 0, 1.4, 4, 2.6, "#6b5140");
+        var t = g.bone("tail1", 0, 8, -5.4, at(-.7, 0, 0));
+        t.box(0, 0, 0, 1.6, 4.2, 1.6, c).box(0, 4, 0, 1.4, 1.4, 1.4, l);
+        lids(h, 7.5, 6.5, 0, 4, c, at(2, 4), at(11, 4));
+        return m;
+    }
+
+    static Model golem() {
+        var m = model("golem");
+        String c = "#9b9488", d = "#746e66", moss = "#7da352", glow = "#7fe0f0";
+        var g = m.root.bone("g", 0, 0, 0);
+        for (int q = -1; q <= 1; q += 2) g.bone(q < 0 ? "leg0" : "leg1", q * 2.2, 3, 0).box(0, -3, 0, 3, 3.4, 3.4, d);
+        var b = g.bone("b", 0, 3, 0);
+        b.box(0, 0, 0, 9, 7, 6.5, c, o().front(p().a(0, 11, 4, 3, d).a(13, 1, 4, 2, d)).side(p().a(2, 3, 5, 2, d)).back(p().a(3, 5, 7, 3, d)).top(p().a(0, 0, 8, 7, moss).a(8, 0, 5, 4, moss)));
+        lit(b.bone("core", 0, 2.2, 3.2)).box(0, 0, 0, 2.6, 2.6, .8, glow, o().all(p().a(1, 1, 2, 2, "#ffffff")));
+        var h = b.bone("head", 0, 7, .6);
+        h.box(0, 0, 0, 6, 4.6, 5.4, c, o().front(p().a(1, 1, 10, 1, d)).top(p().a(0, 4, 7, 6, moss)));
+        lit(h.bone("eyes", 0, 1.8, 2.7)).box(-1.5, 0, 0, 1.3, 1.3, .5, glow).box(1.5, 0, 0, 1.3, 1.3, .5, glow);
+        var s = h.bone("sprig", 1.2, 4.4, -.4);
+        s.box(0, 0, 0, .8, 2, .8, "#4e8a3a").box(-.9, 1.6, 0, 2, 1, 1, moss).box(.9, 2, 0, 2, 1, 1, "#97c066");
+        for (int q = -1; q <= 1; q += 2) {
+            var a = b.bone(q < 0 ? "arm0" : "arm1", q * 5.4, 6, 0);
+            a.box(q * .5, -4, 0, 2.6, 4.6, 3, d).box(q * .7, -7.4, 0, 3.6, 3.8, 4, c, o().top(p().a(0, 0, 4, 3, moss)));
+        }
+        for (int i = 0; i < 2; i++) h.bone("lid" + i, i == 0 ? -1.5 : 1.5, 1.7, 3).box(0, 0, 0, 1.6, 1.6, .35, d, o().noink());
+        return m;
+    }
+
+    static Model mimic() {
+        var m = model("mimic");
+        String wood = "#a4622f", dark = "#6f3f1d", gold = "#e8bd45", tongue = "#e0607a", tooth = "#fff8e4";
+        var g = m.root.bone("g", 0, 0, 0);
+        legs(g, at(-3, 3), at(2, -2), 1.8, 1.8, 1.8, dark);
+        var b = g.bone("b", 0, 1.6, 0);
+        var planks = p();
+        for (int y = 3; y < 10; y += 3) planks.a(0, y, 22, 1, dark);
+        b.box(0, 0, 0, 10, 5, 7.5, wood, o().all(planks).top(p().a(1, 1, 18, 13, "#3a1c22")));
+        for (int q = -1; q <= 1; q += 2) b.box(q * 4.6, -.1, 0, 1.4, 5.3, 7.9, gold);
+        for (int i = 0; i < 4; i++) b.box(-3 + i * 2, 4.9, 3.3, 1, 1.2, .7, tooth);
+        b.bone("tongue", 0, 4.9, 1.5).box(0, 0, 1.6, 3.4, .8, 5, tongue, o().top(p().a(3, 0, 1, 10, "#b8425c"))).box(0, -2.4, 3.9, 3.4, 2.8, .8, tongue, o().front(p().a(3, 0, 1, 5, "#b8425c")));
+        var l = b.bone("lid", 0, 5.4, -3.6, at(-.35, 0, 0));
+        l.box(0, 0, 3.6, 10, 3.2, 7.5, wood, o().all(p().a(0, 3, 22, 1, dark)).front(eye(eye(p(), 5, 1), 13, 1))).box(0, 3, 3.6, 8.4, 1.2, 6, wood);
+        for (int q = -1; q <= 1; q += 2) l.box(q * 4.6, -.1, 3.6, 1.4, 3.5, 7.9, gold);
+        for (int i = 0; i < 3; i++) l.box(-2 + i * 2, -1.1, 6.9, 1, 1.2, .7, tooth);
+        l.box(0, 0, 7.4, 1.8, 1.8, .8, gold);
+        for (int i = 0; i < 3; i++) b.bone("coin" + i, 0, 5, 0).box(0, 0, 0, 2, 2, .6, "#ffd75a", o().mid().all(p().a(1, 1, 1, 2, "#c98f1e")));
+        lids(l, 10, 3.2, 0, 7.35, wood, at(5, 1), at(13, 1));
+        return m;
+    }
+
+    static Model lamb() {
+        var m = model("lamb");
+        String w = "#f7fbff", s = "#d5e6f6", face = "#5b6a86", gold = "#f0c040";
+        var b = m.root.bone("g", 0, 0, 0).bone("b", 0, 4.4, 0);
+        b.box(0, 0, -.6, 8, 6, 9, w, o().side(p().a(0, 9, 18, 3, s)).front(p().a(0, 9, 16, 3, s)).back(p().a(0, 9, 16, 3, s)));
+        double[][] puffs = {{-3.4, 3.4, 2}, {3.4, 3.4, 2}, {-3.4, 3, -3}, {3.4, 3, -3}, {0, 4.6, -.4}, {-4, .8, -.6}, {4, .8, -.6}, {0, 1.6, -5}};
+        for (int i = 0; i < puffs.length; i++) b.box(puffs[i][0], puffs[i][1], puffs[i][2], 3.8, 3.4, 4.2, i % 2 == 0 ? w : "#eaf4fd");
+        for (int i = 0; i < 4; i++) b.bone("leg" + i, i % 2 == 0 ? -2.2 : 2.2, .4, i < 2 ? 2 : -3).box(0, -2.8, 0, 1.6, 3, 1.6, face);
+        var h = b.bone("head", 0, 4, 4.4);
+        h.box(0, -1.4, 1.2, 5.5, 5.5, 4, face, o().front(p().a(1, 4, 3, 4, "#ffffff").a(2, 5, 2, 3, INK).a(7, 4, 3, 4, "#ffffff").a(7, 5, 2, 3, INK).a(5, 8, 1, 1, "#f3b6cb").a(1, 8, 2, 1, "#c98fae").a(8, 8, 2, 1, "#c98fae")))
+                .box(0, 3, 1, 6.4, 2.6, 4.8, w).box(-1.6, 4.8, 1.2, 2.6, 1.6, 3, w).box(1.6, 5, .8, 2.6, 1.6, 3, "#eaf4fd");
+        for (int q = -1; q <= 1; q += 2) h.bone(q < 0 ? "ear0" : "ear1", q * 2.8, 2.6, .8, at(0, 0, -q * 1.9)).box(0, 0, 0, 1.6, 3, 1, face);
+        h.box(0, -2.4, 1.6, 2, 2, 2, gold);
+        lids(h, 5.5, 5.5, -1.4, 3.2, face, at(1.4, 4.4), at(7, 4.4));
+        return m;
+    }
+
+    static Model turtle() {
+        var m = model("turtle");
+        String skin = "#6fc3b0", sd = "#4a9c8c", shell = "#2f6fa8", rim = "#e9dcb0", light = "#58a7d6";
+        var g = m.root.bone("g", 0, 0, 0);
+        g.box(0, 1.2, -.4, 8.6, 2, 9.4, rim);
+        var top = p().a(5, 5, 7, 7, light).a(1, 1, 3, 5, light).a(13, 1, 3, 5, light).a(1, 12, 3, 4, light).a(13, 12, 3, 4, light);
+        var s = g.bone("shell", 0, 3, -.4);
+        s.box(0, 0, 0, 8, 2.6, 8.6, shell, o().side(p().a(2, 1, 4, 3, light).a(10, 1, 4, 3, light)).top(top)).box(0, 2.4, 0, 5.6, 1.8, 6, shell, o().top(p().a(3, 3, 5, 6, light)));
+        s.box(-1.4, 4, .6, 1.4, 1.6, 1.4, "#f58fa5").box(-1.4, 5.4, .6, 2.4, 1, 1.2, "#ffb3c2").box(1.6, 4, -1.2, 1.6, 1.2, 1.6, "#f6d36a");
+        for (int i = 0; i < 4; i++) g.bone("leg" + i, i % 2 == 0 ? -3.8 : 3.8, 1.8, i < 2 ? 3 : -3.4).box(i % 2 == 0 ? -.8 : .8, -1.8, 0, 3, 1.6, 2.4, skin, o().top(p().a(1, 1, 2, 2, sd)));
+        var h = g.bone("head", 0, 2.6, 4.2);
+        h.box(0, -.4, 1.8, 5, 4.6, 4.4, skin, o().front(eye(eye(p().a(4, 7, 2, 1, INK).a(1, 6, 2, 1, "#f3a5ae").a(8, 6, 1, 1, "#f3a5ae"), 1, 2), 7, 2)).top(p().a(3, 2, 4, 4, sd)));
+        g.bone("tail1", 0, 2, -5, at(-1.9, 0, 0)).box(0, 0, 0, 1.4, 2.4, 1, skin);
+        var b = lit(m.root.bone("bubble", 0, 0, 0));
+        b.box(0, 0, 0, 3.4, 3.4, 3.4, "#bfeaff", o().mid().all(p().a(1, 1, 2, 1, "#ffffff").a(1, 2, 1, 1, "#ffffff")));
+        lids(h, 5, 4.6, -.4, 4, skin, at(1, 2), at(7, 2));
+        return m;
+    }
+
+    static Model penguin() {
+        var m = model("penguin");
+        String c = "#2f3c58", w = "#f6f3ea", beak = "#f0a030", bag = "#b0713a", red = "#c8433a";
+        var g = m.root.bone("g", 0, 0, 0);
+        for (int q = -1; q <= 1; q += 2) g.bone(q < 0 ? "leg0" : "leg1", q * 1.9, 1, .4).box(0, -1, .5, 2.6, 1.1, 3.6, beak);
+        var b = g.bone("b", 0, .9, 0);
+        b.box(0, 0, 0, 7.4, 7.4, 6, c, o().front(p().a(2, 1, 11, 13, w)));
+        b.box(0, 6.6, 0, 7.9, 1.6, 6.6, red).box(2.2, 4.2, 3.4, 1.8, 3, .8, red);
+        var bg = b.bone("bag", -3.9, 1, -.2);
+        bg.box(-1, 0, 0, 2.2, 3.6, 4.4, bag, o().side(p().a(0, 0, 9, 3, "#8a5528").a(4, 3, 1, 2, "#f0c040")));
+        b.box(0, 3.4, 0, 7.7, 1, 6.3, "#8a5528", o().r(0, 0, -.5).noink());
+        var h = b.bone("head", 0, 7.8, 0);
+        h.box(0, 0, .3, 7, 6, 6, c, o().front(eye(eye(p().a(1, 3, 12, 8, w).a(6, 2, 2, 3, c), 3, 5), 9, 5).a(1, 9, 2, 1, "#f3b6a0").a(11, 9, 2, 1, "#f3b6a0")))
+                .box(0, 1.4, 3.8, 2.6, 1.5, 1.8, beak);
+        h.box(0, 5.8, .1, 6, 1.8, 5.4, "#3a6fc4", o().front(p().a(5, 0, 2, 3, "#f0c040"))).box(0, 5.6, 3.4, 5, .8, 1.8, "#2b549a");
+        for (int q = -1; q <= 1; q += 2) b.bone(q < 0 ? "wing0" : "wing1", q * 3.7, 6.4, 0, at(0, 0, q * .15)).box(q * .5, -5, 0, 1, 5.2, 3, c);
+        var letter = m.root.bone("letter", 0, 8, 7);
+        letter.box(0, 0, 0, 4, 2.8, .5, "#fffaf0", o().mid().front(p().a(3, 2, 2, 2, red)));
+        lids(h, 7, 6, 0, 3.3, w, at(3, 5), at(9, 5));
+        return m;
+    }
+
+    static Model bat() {
+        var m = model("bat");
+        String c = "#4b3a78", l = "#6a54a4", in = "#e59ac0", star = "#ffe38a";
+        var b = m.root.bone("g", 0, 0, 0).bone("b", 0, 7, 0);
+        b.box(0, 0, 0, 7.5, 7, 6, c, o().front(eye(eye(p().a(3, 8, 9, 6, l).a(6, 7, 3, 1, INK).a(5, 8, 1, 2, "#ffffff").a(9, 8, 1, 2, "#ffffff"), 2, 3), 11, 3)).back(p().a(4, 4, 2, 2, star).a(9, 7, 1, 1, star).a(6, 10, 1, 1, star)).top(p().a(3, 5, 1, 1, star).a(10, 8, 1, 1, star)));
+        for (int q = -1; q <= 1; q += 2) {
+            b.bone(q < 0 ? "ear0" : "ear1", q * 2.4, 6.6, 0, at(0, 0, -q * .25)).box(0, 0, 0, 2.6, 4, 1.4, c, o().front(p().a(1, 3, 3, 5, in)));
+            b.box(q * 1.6, -1.2, 0, 1.2, 1.4, 1.6, l);
+            var a = b.bone(q < 0 ? "wing0" : "wing1", q * 3.6, 5, -.6);
+            var bones = p().a(q < 0 ? 5 : 4, 0, 1, 10, c);
+            a.box(q * 2.4, -3.6, 0, 5, 5, .8, l, o().front(bones).back(bones));
+            a.bone(q < 0 ? "tip0" : "tip1", q * 4.8, 0, 0).box(q * 2.2, -2.6, 0, 4.6, 4, .7, l, o().front(bones).back(bones)).box(q * .2, 1.2, 0, 1, 1.4, 1, "#f1e6c8");
+        }
+        var s = lit(b.bone("moon", 0, 12, 0));
+        s.box(0, 0, 0, 1.4, 4, 1.2, star).box(1.1, 3.2, 0, 1.6, 1.4, 1.2, star).box(1.1, -.6, 0, 1.6, 1.4, 1.2, star);
+        lids(b, 7.5, 7, 0, 3, c, at(2, 3), at(11, 3));
+        return m;
+    }
+
+    static Model chicken() {
+        var m = model("chicken");
+        String w = "#fbf8ef", s = "#e4dccb", red = "#d2382f", beak = "#f0b03a";
+        var g = m.root.bone("g", 0, 0, 0);
+        for (int q = -1; q <= 1; q += 2) g.bone(q < 0 ? "leg0" : "leg1", q * 1.5, 3, 0).box(0, -3, 0, 1, 3.2, 1, beak).box(0, -3, .8, 2, .7, 2.4, beak);
+        var b = g.bone("b", 0, 2.8, 0);
+        b.box(0, 0, -.6, 6, 5.6, 7.5, w, o().side(p().a(0, 8, 15, 3, s)).front(p().a(0, 9, 12, 2, s)));
+        var h = b.bone("head", 0, 4.4, 2.8);
+        h.box(0, 0, .4, 4.4, 5.4, 4, w, o().front(p().a(1, 3, 2, 3, INK).a(1, 3, 1, 1, "#ffffff").a(6, 3, 2, 3, INK).a(6, 3, 1, 1, "#ffffff")))
+                .box(0, 1.8, 2.9, 2.4, 1.3, 1.8, beak).box(0, .4, 2.7, 1.4, 1.6, .8, red);
+        for (int i = 0; i < 3; i++) h.box(0, 5.2, 1.6 - i * 1.3, 1, i == 1 ? 2 : 1.4, 1.2, red);
+        for (int q = -1; q <= 1; q += 2) b.bone(q < 0 ? "wing0" : "wing1", q * 3, 4.6, -.4).box(q * .5, -3.4, 0, 1, 3.6, 5, s);
+        var t = b.bone("tail1", 0, 4.6, -4, at(-.7, 0, 0));
+        t.box(0, 0, 0, 3.6, 3.6, 1.2, w).box(0, 3, 0, 2.2, 1.6, 1.2, s);
+        lit(m.root.bone("crown", 0, 0, 0)).box(0, 0, 0, 3.6, 1, 3.4, "#ffd75a", o().mid()).box(-1.4, .9, 1.2, .9, 1.2, .9, "#ffd75a").box(1.4, .9, 1.2, .9, 1.2, .9, "#ffd75a").box(0, .9, 1.2, .9, 1.7, .9, "#ffd75a");
+        lids(h, 4.4, 5.4, 0, 2.4, w, at(1, 3), at(6, 3));
+        return m;
+    }
+
+    /** The Mystery Egg itself, for the moment it hatches: a bowl and a cap that part along a jagged crack. */
+    static Model egg() {
+        var m = model("egg");
+        String c = "#f3e6cf", spot = "#8e6fd0", spot2 = "#4fb6a8", in = "#fffaf0";
+        var g = m.root.bone("g", 0, 0, 0);
+        g.box(0, 0, 0, 5, 1.2, 5, c).box(0, 1, 0, 7.6, 5.2, 7.6, c, o().all(p().a(2, 3, 4, 3, spot).a(9, 5, 3, 3, spot2)).top(p().a(1, 1, 13, 13, in)));
+        for (int i = 0; i < 4; i++) g.box(-2.85 + i * 1.9, 6, 3.3, 1, .9, 1, c).box(-2.85 + i * 1.9, 6, -3.3, 1, .9, 1, c);
+        var cap = m.root.bone("cap", 0, 6.15, 0);
+        cap.box(0, 0, 0, 7.8, 2.6, 7.8, c, o().all(p().a(8, 0, 4, 3, spot))).box(0, 2.4, 0, 6, 1.8, 6, c, o().all(p().a(2, 1, 3, 2, spot2))).box(0, 4, 0, 3.6, 1, 3.6, c, o().top(p().a(2, 2, 3, 3, spot)));
+        return m;
+    }
+
     /** Bones that only show during a trick or an idle, so not in the pictures. */
     static boolean extra(Bone b) {
-        for (var up = b; up != null; up = up.parent) if (up.name.matches("lid\\d|yarn|flower|page|plane|mini\\d")) return true;
+        for (var up = b; up != null; up = up.parent) if (up.name.matches("lid\\d|yarn|flower|page|plane|mini\\d|coin\\d|bubble|letter|crown")) return true;
         return false;
     }
 
     public static void main(String[] args) throws Exception {
         var all = new ArrayList<BufferedImage>();
-        for (Supplier<Model> make : List.<Supplier<Model>>of(MakePets::cat, MakePets::sprout, MakePets::rabbit, MakePets::snail, MakePets::fox, MakePets::owl, MakePets::drake, MakePets::jelly)) {
+        for (Supplier<Model> make : List.<Supplier<Model>>of(MakePets::cat, MakePets::sprout, MakePets::rabbit, MakePets::snail, MakePets::fox, MakePets::owl, MakePets::drake, MakePets::jelly,
+                MakePets::pup, MakePets::golem, MakePets::mimic, MakePets::lamb, MakePets::turtle, MakePets::penguin, MakePets::bat, MakePets::chicken, MakePets::egg)) {
             var m = make.get().pack();
             m.export();
+            if (m.name.equals("egg")) {
+                png(m.picture(32, -28, 14, 12, true), ASSETS.resolve("textures/item/mystery_egg.png"));
+                all.add(m.picture(400, -32, 14, 0, false));
+                continue;
+            }
             m.bones.removeIf(MakePets::extra);
             png(m.picture(48, -32, 14, 0, true), ASSETS.resolve("textures/gui/pet/" + m.name + ".png"));
             all.add(m.picture(400, -32, 14, 0, false));
         }
         if (args.length == 0) return;
-        var sheet = new BufferedImage(1680, 840, BufferedImage.TYPE_INT_RGB);
+        var sheet = new BufferedImage(1680, 2100, BufferedImage.TYPE_INT_RGB);
         var g = sheet.createGraphics();
         g.setColor(new Color(0x9db8a0));
-        g.fillRect(0, 0, 1680, 840);
-        for (int i = 0; i < 8; i++) g.drawImage(all.get(i), i % 4 * 420 + 10, i / 4 * 420 + 10, null);
+        g.fillRect(0, 0, 1680, 2100);
+        for (int i = 0; i < all.size(); i++) g.drawImage(all.get(i), i % 4 * 420 + 10, i / 4 * 420 + 10, null);
         ImageIO.write(sheet, "png", new File(args[0]));
     }
 }

@@ -36,14 +36,14 @@ class WardrobeTest {
         assertEquals(17, Wardrobe.byCategory(Wardrobe.Category.MARK_SPOT).size());
         assertEquals(4, Wardrobe.byCategory(Wardrobe.Category.MARK_MOTIF).size());
         assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.MARK_COLOUR).size());
-        assertEquals(17, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
+        assertEquals(18, Wardrobe.byCategory(Wardrobe.Category.CAPE).size());
         assertEquals(14, Wardrobe.byCategory(Wardrobe.Category.OUTFIT).size());
-        assertEquals(10, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());
+        assertEquals(13, Wardrobe.byCategory(Wardrobe.Category.ACCESSORY).size());
         assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.AURA_COLOUR).size());
         assertEquals(6, Wardrobe.byCategory(Wardrobe.Category.SPELL_TINT).size());
         assertEquals(10, Wardrobe.byCategory(Wardrobe.Category.STYLE_COLOUR).size());
-        assertEquals(7, Wardrobe.byCategory(Wardrobe.Category.STYLE_CIRCLE).size());
-        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.STYLE_TRAIL).size());
+        assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.STYLE_CIRCLE).size());
+        assertEquals(11, Wardrobe.byCategory(Wardrobe.Category.STYLE_TRAIL).size());
         assertEquals(9, Wardrobe.byCategory(Wardrobe.Category.STYLE_BURST).size());
     }
 

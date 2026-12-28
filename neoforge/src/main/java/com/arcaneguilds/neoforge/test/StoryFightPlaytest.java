@@ -117,6 +117,10 @@ public final class StoryFightPlaytest {
     public static void everyStoryFight(GameTestHelper h) {
         h.assertTrue(Boolean.getBoolean("fairycraft.fightPlaytest"), "Run via :neoforge:runFightPlaytestServer");
         var server = h.getLevel().getServer();
+        if (!System.getProperty("fairycraft.fightSizes", "").isBlank() || !System.getProperty("fairycraft.fightRooms", "").isBlank()) {
+            h.succeed();
+            return;
+        }
         int party = Integer.getInteger("fairycraft.fightParty", 1);
         Deque<Fight> todo = plan();
         int all = todo.size();
@@ -159,6 +163,100 @@ public final class StoryFightPlaytest {
                 Files.writeString(Path.of("fights.tsv"), String.join("\n", rows) + "\n");
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not write the fights", e);
+            }
+            h.succeed();
+        });
+    }
+
+    /** One round of {@code size} monsters in Pandemonium, or with a {@code room} one of the Sky Labyrinth's with that danger. */
+    private record Visit(int rating, int size, School school, com.arcaneguilds.quest.SkyLabyrinthRules.Room room) {
+        boolean vault() {
+            return room == null && size == 0;
+        }
+    }
+
+    /**
+     * One round of Pandemonium for each of several sizes, ratings and schools, alone; {@code -PfightSizes=10,25,50,100}
+     * turns it on instead of the story fights. {@code -PfightRooms=guards,beast,keeper} plays those rooms of the Sky Labyrinth
+     * at each danger instead, and size 0 empties a whole hidden vault. The table lands in {@code dungeons.tsv}.
+     */
+    @GameTest(template = "empty", batch = "fight-playtest", timeoutTicks = 2_000_000)
+    public static void roundsInTheDungeons(GameTestHelper h) {
+        String sizes = System.getProperty("fairycraft.fightSizes", "");
+        String rooms = System.getProperty("fairycraft.fightRooms", "");
+        if (sizes.isBlank() && rooms.isBlank()) {
+            h.succeed();
+            return;
+        }
+        var server = h.getLevel().getServer();
+        Deque<Visit> todo = new ArrayDeque<>();
+        for (int rating : new int[] {rooms.isBlank() ? 25 : 45, 60, 110, 180}) for (String s : System.getProperty("fairycraft.fightSchools", "fire,water,sword_magic,titan,wind").split(",")) {
+            var school = School.find("arcaneguilds:" + s);
+            if (!sizes.isBlank()) for (String size : sizes.split(",")) todo.add(new Visit(rating, Integer.parseInt(size), school, null));
+            if (!rooms.isBlank()) for (String room : rooms.split(",")) for (int danger = 1; danger <= (room.equals("keeper") ? 1 : 3); danger++)
+                todo.add(new Visit(rating, danger, school, com.arcaneguilds.quest.SkyLabyrinthRules.Room.valueOf(room.toUpperCase(Locale.ROOT))));
+        }
+        var visits = new java.util.HashMap<Lane, Visit>();
+        var rows = new ArrayList<>(List.of("rating\troom\tsize\tschool\tresult\tseconds\thealth_left\tbeaten_points\ttaken_share"));
+        h.onEachTick(() -> {
+            long now = h.getTick();
+            while (visits.size() < LANES && !todo.isEmpty()) {
+                var v = todo.poll();
+                var lane = new Lane();
+                lane.fight = new Fight(com.arcaneguilds.quest.Pandemonium.quest(v.rating), 0, v.school);
+                lane.bots.add(bot(h, lane.fight, v.size));
+                if (v.vault()) {
+                    var map = new net.minecraft.world.item.ItemStack(com.arcaneguilds.core.registry.ModRegistry.VAULT_MAP.get());
+                    com.arcaneguilds.quest.TreasureMap.mark(map, lane.bots.getFirst().player.blockPosition());
+                    lane.bots.getFirst().player.getInventory().setItem(20, map);
+                }
+                lane.slot = v.vault() ? com.arcaneguilds.quest.HiddenVault.enter(lane.bots.getFirst().player) : v.room == null ? com.arcaneguilds.quest.Pandemonium.enter(lane.bots.getFirst().player) : com.arcaneguilds.quest.SkyLabyrinth.enter(lane.bots.getFirst().player);
+                h.assertTrue(lane.slot >= 0, "Let in at " + v.rating);
+                lane.began = now;
+                visits.put(lane, v);
+            }
+            for (var lane : List.copyOf(visits.keySet())) {
+                var v = visits.get(lane);
+                var bot = lane.bots.getFirst();
+                var p = bot.player;
+                p.connection.chunkSender.onChunkBatchReceivedByClient(9);
+                if (p.isChangingDimension()) p.hasChangedDimension();
+                p.doTick();
+                int[] pot = v.vault() ? new int[] {com.arcaneguilds.quest.HiddenVault.opened(p)} : v.room == null ? com.arcaneguilds.quest.Pandemonium.pot(p) : com.arcaneguilds.quest.SkyLabyrinth.pot(p);
+                String result = "";
+                if (lane.met == 0) {
+                    if (v.vault() ? com.arcaneguilds.quest.HiddenVault.opened(p) == 0 : v.room == null ? com.arcaneguilds.quest.Pandemonium.pick(p, v.size) : com.arcaneguilds.quest.SkyLabyrinth.test(p, v.room, v.size)) lane.met = now;
+                    bot.last = p.getHealth();
+                    continue;
+                }
+                var story = server.getLevel(StoryBattles.LEVEL);
+                List<Mob> foes = new ArrayList<>();
+                var battle = StoryBattles.battleAtSlot(lane.slot);
+                if (battle != null) for (var id : battle.foeIds) if (story.getEntity(id) instanceof Mob m && m.isAlive()) foes.add(m);
+                if (!StoryBattles.contains(p)) result = "LOST";
+                else if (v.vault() && com.arcaneguilds.magic.cosmetic.Wardrobe.unlockedIds(p).contains(com.arcaneguilds.quest.HiddenVault.KEY) || v.room != null && pot.length > 1 && pot[1] == 1 || com.arcaneguilds.quest.Pandemonium.between(p) || v.room == null && battle != null && foes.isEmpty() && now - lane.met > 100 && v.size == 100) result = "won";
+                else if (now - lane.met > 20 * 900) result = "TOO_LONG";
+                else {
+                    bot.taken += Math.max(0, bot.last - p.getHealth());
+                    bot.last = p.getHealth();
+                    lane.foes = pot.length == 0 ? 0 : pot[0];
+                    if (!foes.isEmpty()) drive(bot, foes, now);
+                    else if (v.vault()) com.arcaneguilds.quest.HiddenVault.step(p);
+                    continue;
+                }
+                rows.add(String.format(Locale.ROOT, "%d\t%s\t%d\t%s\t%s\t%.0f\t%.2f\t%d\t%.2f", v.rating, v.vault() ? "vault" : v.room == null ? "pandemonium" : v.room.name().toLowerCase(Locale.ROOT), v.size, v.school.name().toLowerCase(Locale.ROOT), result,
+                        (now - lane.met) / 20., result.equals("won") ? p.getHealth() / p.getMaxHealth() : 0, lane.foes, bot.taken / p.getMaxHealth()));
+                com.mojang.logging.LogUtils.getLogger().info("ROUND {}", rows.getLast());
+                visits.remove(lane);
+                StoryBattles.end(server, lane.slot);
+                Casting.clear(p);
+                server.getPlayerList().remove(p);
+            }
+            if (!visits.isEmpty() || !todo.isEmpty()) return;
+            try {
+                Files.writeString(Path.of("dungeons.tsv"), String.join("\n", rows) + "\n");
+            } catch (IOException e) {
+                throw new UncheckedIOException("Could not write the rounds", e);
             }
             h.succeed();
         });
