@@ -214,11 +214,17 @@ public final class GuildBoard {
                 notes.add(n);
             }
         }
-        var few = Quests.few(free, rating, papers(rating));
+        var few = pick(free, rating);
+        for (var q : free) if (!few.contains(q) && !QuestGen.rare(q.id())) notes.removeIf(n -> ((CompoundTag) n).getString("key").equals("quest|" + q.id()));
+    }
+
+    /** The papers a mage finds on the board, out of all they could take. */
+    static java.util.Set<Quest> pick(List<Quest> free, int rating) {
+        var few = new java.util.HashSet<>(Quests.few(free, rating, papers(rating)));
         // on some days the dailies suit a newcomer so well that they would take every place: the closest request always hangs too
         var asked = free.stream().filter(q -> q.chapter().equals(QuestGen.CHAPTER)).toList();
         if (asked.stream().noneMatch(few::contains)) few.addAll(Quests.few(asked, rating, 1));
-        for (var q : free) if (!few.contains(q) && !QuestGen.rare(q.id())) notes.removeIf(n -> ((CompoundTag) n).getString("key").equals("quest|" + q.id()));
+        return few;
     }
 
     /** How many papers a mage finds on the board that nobody took yet: few at first, more as they grow. */

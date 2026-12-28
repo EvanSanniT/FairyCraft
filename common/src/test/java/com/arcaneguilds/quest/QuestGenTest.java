@@ -51,6 +51,35 @@ class QuestGenTest {
     }
 
     @Test
+    void theBoardHasFreshRequestsForEveryMageAtAnyTime() {
+        var bundled = QuestCatalog.bundled();
+        var others = new ArrayList<QuestCatalog.Quest>();
+        for (String c : List.of("job_board", "dailies")) others.addAll(bundled.quests(bundled.chapter(c)));
+        int withoutRare = 0;
+        for (int i = 0; i < 400; i++) {
+            var c = at(START + i * 97L);
+            var up = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) < 0 && CouncilMissions.tier(q.id()) < 0 && DarkJobs.tier(q.id()) < 0).toList();
+            if (up.stream().noneMatch(q -> QuestGen.rare(q.id()))) withoutRare++;
+            var free = new ArrayList<>(others);
+            free.addAll(up);
+            for (int rating : new int[]{1, 5, 9, 10, 29, 59, 90, 300, 560}) {
+                var few = GuildBoard.pick(free, rating);
+                var best = Quests.few(free, rating, GuildBoard.papers(rating));
+                var asked = few.stream().filter(q -> q.chapter().equals(QuestGen.CHAPTER)).toList();
+                assertEquals(GuildBoard.papers(rating), best.size());
+                assertTrue(few.containsAll(best) && few.size() <= best.size() + 1, "nothing that suits them goes missing, one more at most");
+                assertFalse(asked.isEmpty(), "a fresh request at rating " + rating);
+                if (rating == 1) {
+                    assertTrue(asked.stream().allMatch(q -> q.rating() < 20), "one that suits a new mage");
+                    assertTrue(few.containsAll(others.stream().filter(q -> q.rating() == 1).toList()), "and all the first jobs and dailies");
+                }
+            }
+            assertEquals(5, GuildBoard.pick(others, 1).size(), "without any request the others are up alone");
+        }
+        assertTrue(withoutRare > 10, "also while no rare one is up: " + withoutRare);
+    }
+
+    @Test
     void requestsGoUpOneByOneAtRandomTimes() {
         var changes = new ArrayList<Long>();
         long state = QuestGen.state(START);
