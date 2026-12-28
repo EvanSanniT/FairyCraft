@@ -1,4 +1,20 @@
+cmd kill @e[tag=actor]
+wait 26
+cmd kill @e[type=item]
+place 0 0 -2
+cmd summon arcaneguilds:vulcan @{0 0 6} {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[@back,0f],coat:1,Tags:["actor"],attributes:[{id:"minecraft:generic.scale",base:2.2},{id:"minecraft:generic.movement_speed",base:0.16},{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+aimoff 0
+view first
+aimboss 0
+wait 6
+cmd data merge entity @e[tag=actor,limit=1,sort=nearest] {NoAI:0b}
 rec boss2
-cam 40 1.6 1.4 1.6 0 4.6 9 50 0.8 2.0 2.8 0 5.3 9 42
-wait 40
+keys s
+wait 10
+mobswing
+wait 8
+keys s d
+wait 12
+mobswing
+wait 14
 cut

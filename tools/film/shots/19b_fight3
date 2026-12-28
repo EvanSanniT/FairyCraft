@@ -1,15 +1,26 @@
-place 0 0 2.6
-face 0
+cmd kill @e[tag=actor]
+wait 26
+cmd kill @e[type=item]
+place 0 0 -1.5
+cmd summon arcaneguilds:vulcan @{0 0 9} {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[@back,0f],coat:1,Tags:["actor"],attributes:[{id:"minecraft:generic.scale",base:2.2},{id:"minecraft:generic.movement_speed",base:0.16},{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 prep arcaneguilds:crimson_lotus_exploding_flame_blade
-cam 1 5.4 2.2 -2.4 0 2.4 4.6 64
-wait 30
+view back
+aimoff -8
+aimboss 0
+wait 10
+cmd data merge entity @e[tag=actor,limit=1,sort=nearest] {NoAI:0b}
 rec fight3
-cam 40 5.4 2.0 -2.4 0 2.2 4.8 64 4.6 2.4 -3.4 0 2.4 5 64
+keys a
 cast arcaneguilds:crimson_lotus_exploding_flame_blade
-wait 16
+wait 9
+keys d
+wait 7
 mobhurt
 shake 0.16
-wait 10
+wait 6
+keys d jump
+wait 4
 mobhurt
-wait 17
+keys a
+wait 18
 cut

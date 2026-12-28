@@ -1,10 +1,19 @@
 base -289.5 66 -0.5 0
-place 0 0 2
-cam 1 0 2.4 -4 0 3 14 70
-wait 90
+place 1.2 0 0
+view back
+ready 200
+look 0 -2 0
+wait 5
 rec quest
-walk 0 12 0.17
-cam 38 0.9 2.2 -3.2 0 3.6 16 66 0.6 2.4 1.2 0 3.4 16 60
-wait 38
+keys w sprint
+wait 7
+look 9 -10 5
+keys w sprint jump
+wait 13
+look -6 -14 6
+keys w
+wait 8
+keys
+swing
+wait 10
 cut
-stop

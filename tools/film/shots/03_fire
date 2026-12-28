@@ -1,16 +1,27 @@
 base -370.5 64 -60.5 0
 place 0 0 0
 school arcaneguilds:fire
-wait 90
-cmd summon arcaneguilds:goblin @{-0.6 0 8} {NoAI:1b,Silent:1b,Rotation:[@back,0f],Tags:["actor"]}
-cmd summon arcaneguilds:goblin @{1.6 0 9.5} {NoAI:1b,Silent:1b,Rotation:[@back,0f],Tags:["actor"]}
-face 0
+view back
+ready 200
+cmd gamemode survival @s
 prep arcaneguilds:fire_blast
-cam 1 -1.3 1.9 -4.4 0.3 1.2 7 64
-wait 30
+cmd summon arcaneguilds:goblin @{-0.8 0 11} {Silent:1b,Rotation:[@back,0f],Tags:["actor"]}
+cmd summon arcaneguilds:goblin @{1.4 0 12.5} {Silent:1b,Rotation:[@back,0f],Tags:["actor"]}
+look 0 6 0
+wait 8
 rec fire
-cam 44 -1.4 1.8 -4.6 0.3 1.3 7 64 -1.0 1.6 -3.6 0.3 1.3 7 60
+keys w a
+look 8 7 4
+wait 5
+aim 0.2 0.6 8 4
+keys d
 cast arcaneguilds:fire_blast
-wait 44
+swing
+wait 14
+keys d jump
+wait 6
+keys a
+look -14 6 5
+wait 16
 cut
 cmd kill @e[tag=actor]

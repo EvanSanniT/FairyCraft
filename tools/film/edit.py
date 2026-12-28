@@ -4,27 +4,27 @@ sys.path.insert(0,'/tmp/ed')
 from ui import *
 from PIL import ImageFilter,ImageEnhance,ImageChops
 D,OUT=sys.argv[1:3]; ST=[float(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else None
-FPS=30; V={l['id']:l for l in json.load(open('/tmp/ed/voice.json'))}; END=39.94
+FPS=30; V={l['id']:l for l in json.load(open('/tmp/ed/voice.json'))}; END=round(V['join']['end']+.75,2)
 s=lambda k:V[k]['start']
 def w(k,i): return V[k]['words'][i][1]
 # clip, start, first source second, speed
 CUT=[('hook',0,0,1),('rare',s('rare')-.1,0,1),('fire',s('fire')-.1,0.05,1),('guild',s('guild')-.05,0.05,1),('quest',s('quest')-.05,0,1),
- ('boss1',s('boss')-.1,0,1),('boss2',w('boss',5) ,0,1),('lose',s('lose')-.08,0,1),('down',w('lose',4)+.05,0,1),('need',s('need')-.12,0,1),
+ ('boss1',s('boss')-.1,0,1),('boss2',w('boss',5) ,0,1),('lose',s('lose')-.08,.2,1),('down',w('lose',4)+.05,0,1),('need',s('need')-.12,0,1),
  ('train',s('train')-.08,0.1,1),('search',s('search')-.06,0.05,1),('dragon1',s('dragon')-.05,0,1),('dragon2',w('dragon',6),0,1),
- ('teach',s('teach')-.12,0,1),('unlock',s('unlock')-.1,0,1),('revenge',s('revenge')-.12,0,1),('fight1',s('fight')-.1,.05,1),('fight3',s('fight')+.62,.1,1),
+ ('teach',s('teach')-.12,0,1),('unlock',s('unlock')-.1,0,1),('revenge',s('revenge')-.12,0,1),('fight1',s('fight')-.1,.05,1),('fight3',s('fight')+.78,.1,1),
  ('final',s('final')-.1,0,1),('now',s('now')-.15,0,1),('join',s('join')-.1,0,1),('',END,0,1)]
 CUES=[]
 def cue(n,t,g=.6): CUES.append([n,round(t,3),g])
 at={c[0]:c[1] for c in CUT}
 for c in CUT[1:-1]: cue('whoosh',c[1]-.16,.28)
-WHITE=[(at['lose']+.23,.5),(at['need'],.35),(at['unlock']+.12,.8),(at['revenge'],.35),(at['fight1']+.33,.45),(at['fight3']+.38,.4),(at['fight3']+1.0,.35),(at['final']+.62,.5),(at['final']+1.0,.9),(at['now'],.5),(at['join'],.5)]
+WHITE=[(at['lose']+.23,.5),(at['need'],.35),(at['unlock']+.12,.8),(at['revenge'],.35),(at['fight1']+.33,.45),(at['fight3']+.38,.4),(at['fight3']+.9,.35),(at['final']+.62,.5),(at['final']+1.0,.9),(at['now'],.5),(at['join'],.5)]
 # sounds that go with the picture
 cue('ding',at['hook']+1.5,.5); cue('riser',at['rare']+.2,.3); cue('pop',w('rare',3),.5); cue('tick',w('rare',7),.5)
 cue('fire',at['fire']+.3,.6); cue('hit',at['fire']+.62,.6); cue('pop',at['guild']+.18,.6); [cue('pop',at['quest']+.15+.38*i,.5) for i in range(3)]
 cue('boom',at['boss1']+.05,.7); cue('roar',at['boss2'],.65); cue('boom',at['lose']+.2,1); cue('hit',at['lose']+.2,.9); cue('sad',at['down']+.05,.7)
 cue('train',at['train'],.6); cue('boom',at['dragon1']+.1,.5); cue('roar',at['dragon2'],.9); [cue('levelup' if i==2 else 'tick',at['teach']+.25+.33*i,.45) for i in range(3)]
 cue('riser',at['unlock']-1.1,.5); cue('boom',at['unlock']+.1,.9); cue('fire',at['unlock']+.1,.7); cue('levelup',at['unlock']+.75,.7)
-cue('riser',at['revenge']-.3,.4); cue('hit',at['fight1']+.33,1); cue('boom',at['fight1']+.33,.6); cue('fire',at['fight3']+.35,1); cue('hit',at['fight3']+.55,.8); cue('hit',at['fight3']+.98,1)
+cue('riser',at['revenge']-.3,.4); cue('hit',at['fight1']+.33,1); cue('boom',at['fight1']+.33,.6); cue('fire',at['fight3']+.35,1); cue('hit',at['fight3']+.55,.8); cue('hit',at['fight3']+.9,1)
 cue('roar',at['final']+.5,.8); cue('fire',at['final']+.55,1); cue('boom',at['final']+1.0,1); cue('levelup',at['final']+2.0,.8); cue('ding',at['now']+.3,.6); cue('pop',at['join']+.5,.6); cue('ding',at['join']+2.1,.7)
 json.dump(CUES,open('/tmp/ed/cues.json','w'))
 GOLD=(255,196,64); WH=(255,255,255); GR=(170,176,190); RED=(255,84,72)
@@ -58,7 +58,7 @@ ARR=arrow()
 def pp(im,k,t,t0,t1,cy,cx=W//2,sc=1): 
     if t0<=t<t1: put(im,P(k),cx,cy,pop(t-t0)*sc*(1 if t1-t>.1 else max(.05,(t1-t)/.1)))
 def frac(t):
-    ev=[(at['fight1']+.33,.7),(at['fight3']+.55,.5),(at['fight3']+.98,.27),(at['final']+.62,.12),(at['final']+1.0,0)]
+    ev=[(at['fight1']+.33,.7),(at['fight3']+.55,.5),(at['fight3']+.9,.27),(at['final']+.62,.12),(at['final']+1.0,0)]
     f=tr=1
     for e,v in ev:
         if t>=e: tr=f+(v-f)*min(1,max(0,(t-e-.12)/.25)); f=v
@@ -98,11 +98,11 @@ def base(im,t,c):
     # quarter-size glow, a little more colour, a punch-in on each cut
     q=im.resize((W//4,H//4),2); g=q.point(lambda v:max(0,v-190)*3 if v>190 else 0).filter(ImageFilter.GaussianBlur(9)).resize((W,H),2)
     if GLOW: im=ImageChops.screen(im,g.point(lambda v:int(v*.28)))
-    im=ImageEnhance.Color(im).enhance(1.16 if GLOW else 1.06); im=ImageEnhance.Contrast(im).enhance(1.05)
+    im=ImageEnhance.Color(im).enhance(1.16 if GLOW else 1.2); im=ImageEnhance.Contrast(im).enhance(1.05 if GLOW else 1.14)
     u=t-c[1]; z=1+.07*max(0,1-u/.18)**2
     if z>1.002: x=W*(1-1/z)/2; y=H*(1-1/z)/2; im=im.resize((W,H),2,box=(x,y,W-x,H-y))
     return im
-GLOW='b' != D.rstrip('/')[-1]
+GLOW='/b' not in D
 def cutat(t): return next(c for c,n in zip(CUT,CUT[1:]) if t<n[1])
 if __name__=='__main__':
     if ST:

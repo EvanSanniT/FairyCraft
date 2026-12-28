@@ -75,6 +75,17 @@ public final class Film {
     private static Float holdYaw, holdPitch;
     private static ResourceLocation skin;
     private static boolean slim;
+    // played by hand: held keys, and a mouse that flicks, overshoots a little and never sits quite still
+    private static boolean human;
+    private static String[] keys = {};
+    private static double yawFrom, pitchFrom, yawTo, pitchTo;
+    private static int lookAge, lookTicks;
+    private static Vec3 aim;
+    private static boolean aimActor;
+    private static double aimOff;
+    private static double handheld;
+    // hold the script until the world around the player is loaded and drawn
+    private static int readyLeft, readyFor;
 
     private Film() {}
 
@@ -137,6 +148,12 @@ public final class Film {
             eye = eye.add(p);
             at = at.add(p);
         }
+        if (handheld > 0) {
+            double s = (camAge + partial) * 0.11;
+            eye = eye.add(handheld * 0.10 * Math.sin(s * 1.3), handheld * 0.06 * Math.sin(s * 2.1 + 1), 0);
+            at = at.add(handheld * (0.16 * Math.sin(s * 1.7 + 2) + 0.07 * Math.sin(s * 4.3)),
+                    handheld * (0.12 * Math.sin(s * 1.1) + 0.05 * Math.sin(s * 5.1 + 1)), handheld * 0.14 * Math.sin(s * 1.5));
+        }
         if (shake > 0) {
             double s = (camAge + partial) * 1.9;
             eye = eye.add(Math.sin(s * 1.7) * shake, Math.sin(s * 2.3 + 1) * shake, Math.sin(s * 1.3 + 2) * shake);
@@ -154,6 +171,7 @@ public final class Film {
         if (recording) SERVER_GO.release();
         if (mc.player == null || mc.level == null) return;
         mc.getToasts().clear();
+        noTutorial();
         camAge++;
         if (shake > 0) shake = Math.max(0, shake - 0.012);
         if (awaitType != null) {
@@ -161,7 +179,15 @@ public final class Film {
             for (var e : mc.level.entitiesForRendering()) here |= is(e, awaitType) && e.distanceToSqr(base) < awaitRadius * awaitRadius;
             if (here) awaitType = null;
         }
-        while (wait <= 0 && awaitType == null) {
+        if (readyLeft > 0) {
+            readyLeft--;
+            readyFor = drawn(mc) ? readyFor + 1 : 0;
+            if (readyFor > 15 || readyLeft == 0) {
+                LogUtils.getLogger().info("[film] world {}", readyFor > 15 ? "ready" : "NOT ready");
+                readyLeft = 0;
+            }
+        }
+        while (wait <= 0 && awaitType == null && readyLeft == 0) {
             if (LINES.isEmpty() && !load()) break;
             String[] w = LINES.poll();
             if (w == null) break;
@@ -187,6 +213,7 @@ public final class Film {
 
     private static void act(Minecraft mc) {
         var p = mc.player;
+        if (human) play(mc);
         if (holdYaw != null) {
             p.setYRot(holdYaw);
             p.setYHeadRot(holdYaw);
@@ -207,6 +234,76 @@ public final class Film {
                 p.setXRot(0);
             }
         }
+    }
+
+    /** The hero is no beginner, so the tutorial panel stays off the screen. */
+    private static void noTutorial() {
+        try {
+            var f = Class.forName("com.arcaneguilds.magic.client.ClientPayloads").getDeclaredField("state");
+            f.setAccessible(true);
+            var tag = (net.minecraft.nbt.CompoundTag) f.get(null);
+            tag.remove("quest");
+            tag.remove("quest_next");
+        } catch (ReflectiveOperationException ignored) {
+        }
+    }
+
+    /** Everything in view distance has arrived and is built. */
+    private static boolean drawn(Minecraft mc) {
+        int r = mc.options.getEffectiveRenderDistance() - 1;
+        var at = mc.player.chunkPosition();
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++)
+            if (x * x + z * z <= r * r && !mc.level.getChunkSource().hasChunk(at.x + x, at.z + z)) return false;
+        return mc.levelRenderer.hasRenderedAllSections();
+    }
+
+    private static void play(Minecraft mc) {
+        var p = mc.player;
+        var o = mc.options;
+        var held = List.of(keys);
+        o.keyUp.setDown(held.contains("w"));
+        o.keyDown.setDown(held.contains("s"));
+        o.keyLeft.setDown(held.contains("a"));
+        o.keyRight.setDown(held.contains("d"));
+        o.keyJump.setDown(held.contains("jump"));
+        o.keyShift.setDown(held.contains("sneak"));
+        o.keySprint.setDown(held.contains("sprint"));
+        if (aimActor) {
+            net.minecraft.world.entity.Entity best = null;
+            for (var e : mc.level.entitiesForRendering())
+                if (e instanceof net.minecraft.world.entity.Mob m && m.getBbHeight() > 3 && e.distanceTo(p) < 40
+                        && (best == null || e.distanceTo(p) < best.distanceTo(p))) best = e;
+            if (best != null) aim = best.position().add(0, best.getBbHeight() * 0.55, 0);
+        }
+        lookAge++;
+        if (aim != null) {
+            Vec3 d = aim.subtract(p.getEyePosition());
+            yawTo = Math.toDegrees(Math.atan2(-d.x, d.z)) + aimOff;
+            pitchTo = -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        }
+        double t = lookTicks <= 0 ? 1 : Mth.clamp((double) lookAge / lookTicks, 0, 1);
+        double ease = t * t * t * (10 - 15 * t + 6 * t * t);
+        // a hand goes a few degrees too far, then comes back
+        double after = Math.max(0, lookAge - lookTicks);
+        double over = t < 1 ? 0.07 * Math.sin(Math.PI * t * 0.5) : 0.07 * Math.exp(-after / 3.0);
+        double turn = Mth.wrapDegrees(yawTo - yawFrom);
+        double c = lookAge + 40;
+        double wob = 0.9 * Math.sin(c * 0.13) + 0.55 * Math.sin(c * 0.31 + 1.3) + 0.35 * Math.sin(c * 0.83 + 0.4);
+        double nod = 0.6 * Math.sin(c * 0.11 + 2) + 0.35 * Math.sin(c * 0.37) + 0.25 * Math.sin(c * 0.71 + 1);
+        p.setYRot((float) (yawFrom + turn * (ease + (Math.abs(turn) > 6 ? over : 0)) + wob));
+        p.setXRot((float) Mth.clamp(pitchFrom + (pitchTo - pitchFrom) * ease + nod, -89, 89));
+    }
+
+    private static void turnTo(net.minecraft.world.entity.player.Player p, double yaw, double pitch, int ticks) {
+        yawFrom = p.getYRot();
+        pitchFrom = p.getXRot();
+        yawTo = yaw;
+        pitchTo = pitch;
+        lookTicks = ticks;
+        lookAge = 0;
+        human = true;
+        holdYaw = null;
+        walkTo = null;
     }
 
     private static boolean load() {
@@ -267,7 +364,7 @@ public final class Film {
                 String line = text.replace("@yaw", String.format(Locale.ROOT, "%.1ff", baseYaw))
                         .replace("@back", String.format(Locale.ROOT, "%.1ff", Mth.wrapDegrees(baseYaw + 180)));
                 onServer(sp -> sp.server.getCommands().performPrefixedCommand(
-                        sp.createCommandSourceStack().withPermission(4), line));
+                        sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(), line));
             }
             case "base" -> {
                 base = new Vec3(num(w[1]), num(w[2]), num(w[3]));
@@ -278,14 +375,61 @@ public final class Film {
                 float yaw = Mth.wrapDegrees(baseYaw + (w.length > 4 ? (float) num(w[4]) : 0));
                 walkTo = null;
                 holdYaw = null;
+                human = false;
+                aim = null;
+                aimActor = false;
+                keys = new String[0];
+                for (var k : List.of(mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight,
+                        mc.options.keyJump, mc.options.keyShift, mc.options.keySprint)) k.setDown(false);
                 onServer(sp -> sp.teleportTo(sp.serverLevel(), v.x, v.y, v.z, yaw, 0));
                 p.setDeltaMovement(Vec3.ZERO);
             }
             case "face" -> {
+                human = false;
                 holdYaw = Mth.wrapDegrees(baseYaw + (float) num(w[1]));
                 holdPitch = w.length > 2 ? (float) num(w[2]) : 0;
                 p.setYBodyRot(holdYaw);
             }
+            // ready [seconds]: wait until every chunk in view has loaded and been drawn
+            case "ready" -> {
+                readyLeft = 20 * (w.length > 1 ? Integer.parseInt(w[1]) : 90);
+                readyFor = 0;
+            }
+            // keys w sprint jump ...: hold these keys (none: let go). look, aim, aimboss: move the mouse there in n ticks
+            case "keys" -> {
+                if (!human) turnTo(p, p.getYRot(), p.getXRot(), 0);
+                keys = java.util.Arrays.copyOfRange(w, 1, w.length);
+            }
+            case "look" -> {
+                aim = null;
+                aimActor = false;
+                turnTo(p, baseYaw + num(w[1]), num(w[2]), Integer.parseInt(w[3]));
+            }
+            case "aim" -> {
+                aimActor = false;
+                aim = stage(num(w[1]), num(w[2]), num(w[3]));
+                turnTo(p, 0, 0, Integer.parseInt(w[4]));
+            }
+            case "aimboss" -> {
+                aimActor = true;
+                turnTo(p, p.getYRot(), p.getXRot(), Integer.parseInt(w[1]));
+            }
+            // view first|back|front: the game's own camera, with the HUD
+            case "view" -> {
+                camA = null;
+                mc.options.hideGui = w.length > 2;
+                mc.options.setCameraType(switch (w[1]) {
+                    case "first" -> CameraType.FIRST_PERSON;
+                    case "front" -> CameraType.THIRD_PERSON_FRONT;
+                    default -> CameraType.THIRD_PERSON_BACK;
+                });
+            }
+            // aimoff <degrees>: aim that far beside the target, so the player does not cover it
+            case "aimoff" -> aimOff = num(w[1]);
+            case "handheld" -> handheld = num(w[1]);
+            case "fight" -> onServer(sp -> actor(sp).ifPresent(m -> m.setTarget(sp)));
+            case "ride" -> onServer(sp -> sp.serverLevel().getEntities(sp, sp.getBoundingBox().inflate(80), e -> is(e, w[1]))
+                    .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(sp))).ifPresent(e -> sp.startRiding(e, true)));
             case "free" -> holdYaw = null;
             case "walk" -> {
                 holdYaw = null;

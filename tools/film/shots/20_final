@@ -1,10 +1,16 @@
+cmd kill @e[tag=actor]
+wait 26
+cmd kill @e[type=item]
 place 0 0 -2.5
-face 0
+cmd summon arcaneguilds:vulcan @{0 0 8} {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[@back,0f],coat:1,Tags:["actor"],attributes:[{id:"minecraft:generic.scale",base:2.2},{id:"minecraft:generic.movement_speed",base:0.16},{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 prep arcaneguilds:fire_dragons_roar
-cam 1 -1.5 0.7 -5.4 0.5 2.4 4 64
-wait 30
+aimboss 0
+aimoff 0
+cam 1 -1.5 0.7 -5.8 1.0 2.4 4 66
+wait 10
+cmd data merge entity @e[tag=actor,limit=1,sort=nearest] {NoAI:0b}
 rec final
-cam 90 -1.5 0.6 -5.8 1.0 2.2 4 66 -1.8 0.9 -6.6 1.0 2.3 4 64
+cam 90 -1.5 0.6 -6.0 0.9 2.2 4 66 -1.8 0.9 -6.8 0.9 2.3 4 64
 cast arcaneguilds:fire_dragons_roar
 wait 13
 shake 0.12
@@ -13,8 +19,22 @@ wait 6
 shake 0.25
 mobhurt
 wait 8
-cmd data merge entity @e[tag=actor,limit=1] {Invulnerable:0b}
 cmd kill @e[tag=actor]
-wait 63
+wait 16
+look 8 4 6
+wait 8
+keys jump
+wait 3
+keys
+swing
+wait 9
+keys jump
+look -10 0 6
+wait 3
+keys sneak
+wait 4
+keys
+swing
+wait 20
 cut
 poweroff

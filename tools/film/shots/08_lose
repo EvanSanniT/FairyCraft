@@ -1,18 +1,24 @@
-place 0 0 4.6
-face 0
-cam 1 -6.5 1.6 1.5 0.5 2.2 6.4 62
-wait 20
+cmd kill @e[tag=actor]
+wait 26
+cmd kill @e[type=item]
+place 0 0 3.2
+cmd summon arcaneguilds:vulcan @{0 0 8} {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[@back,0f],coat:1,Tags:["actor"],attributes:[{id:"minecraft:generic.scale",base:2.2},{id:"minecraft:generic.movement_speed",base:0.16},{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+aimboss 0
+cam 1 -6.4 1.5 0.6 0.2 2.2 5.0 70
+wait 8
+cmd data merge entity @e[tag=actor,limit=1,sort=nearest] {NoAI:0b}
 rec lose
-camf 44 -6.6 1.4 0.6 0 1.2 1.6 64 -5.4 1.6 2.2 0 0.9 0.6 60
-wait 4
-mobleap 0 0 0.01 0
-mobswing
+cam 14 -6.4 1.5 0.6 0.2 2.2 5.0 70
+keys w
 wait 3
+keys
+mobswing
+wait 6
 ouch
-shake 0.22
-free
-push 0 -0.7 0.55
-wait 12
-ouch
-wait 21
+shake 0.24
+cmd attribute @s minecraft:generic.knockback_resistance base set 0
+push 0 -0.78 0.55
+wait 3
+camf 34 -6.0 1.3 -0.4 0 1.3 1.8 68 -4.6 1.6 1.6 0 1.0 0.4 60
+wait 34
 cut

@@ -1,10 +1,14 @@
 base 135.5 64 -17.5 0
-place 0 0 0
-cam 1 0 1.2 -5 0 7 14 70
-wait 90
+place 0.6 0 0
+view back
+ready 200
+look 0 -4 0
+wait 5
 rec guild
-walk 0 14 0.24
-camf 26 0.8 1.1 -4.6 0 3.6 10 72 0.4 1.5 -3.6 0 3.4 10 72
-wait 26
+keys w sprint jump
+wait 8
+look -7 -8 5
+wait 8
+look 3 -2 5
+wait 8
 cut
-stop

@@ -1,14 +1,24 @@
 base 440.5 79 -917.5 180
-place 0 0 -7.2
-wait 110
+place 2.2 0 -7.6
+view back
+ready 200
 cmd kill @e[tag=actor]
-cmd summon arcaneguilds:dragon_teacher @{0 0 6} {lost_source:"arcaneguilds:fire_dragon",NoAI:1b,Silent:1b,Rotation:[@back,0f],Tags:["actor"]}
-cam 1 1.6 1.2 -13 0 4 6 68
-wait 30
+cmd summon arcaneguilds:dragon_teacher @{0 0 7} {lost_source:"arcaneguilds:fire_dragon",NoAI:1b,Silent:1b,Rotation:[@back,0f],Tags:["actor"]}
+wait 25
 teacher 1
+look 3 -6 0
 wait 20
 rec dragon1
-walk 0 -3 0.12
-cam 34 1.5 1.0 -10.3 0 3.4 6 68 1.0 1.3 -8.6 0 4.8 6 64
-wait 34
+keys w
+wait 6
+look 6 -12 6
+wait 8
+keys
+aimoff 7
+aim 0 5.5 7 8
+wait 9
+keys s
+wait 5
+keys
+wait 6
 cut

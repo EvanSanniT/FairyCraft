@@ -1,13 +1,22 @@
 school arcaneguilds:fire_dragon_slayer
-place 0 0 -4
-face 180
+place 0 0 -4 180
+look 180 2 0
 cam 1 0.6 0.7 -9 0 1.6 -4 58
-wait 20
+wait 25
 rec unlock
-cam 58 1.2 0.5 -9.4 0 1.8 -4 60 -0.6 0.9 -7.4 0 1.5 -4 52
+cam 58 1.2 0.6 -9.4 0 1.8 -4 60 -0.6 0.9 -7.4 0 1.5 -4 52
 wait 5
 power arcaneguilds:dragon_force
 shake 0.12
-wait 53
+wait 14
+look 150 24 8
+wait 11
+look 204 18 8
+wait 11
+look 180 -4 8
+keys jump
+wait 4
+keys
+swing
+wait 12
 cut
-free

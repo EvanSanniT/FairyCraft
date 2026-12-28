@@ -1,10 +1,14 @@
-place 0 0 -4
-cmd kill @e[type=item]
-face 180 -8
-cam 1 0.5 1.5 -6.6 0 1.6 -4 50
+place 0 0 -4 180
+look 180 38 0
+cam 1 0.5 1.4 -6.7 0 1.5 -4 52
 wait 30
 rec need
-cam 28 0.7 1.35 -6.9 0 1.62 -4 50 0.4 1.5 -6.0 0 1.62 -4 46
-wait 28
+cam 30 0.6 1.35 -6.9 0 1.55 -4 52 0.4 1.45 -6.2 0 1.6 -4 48
+wait 7
+look 196 6 6
+wait 9
+look 176 -4 6
+wait 5
+swing
+wait 9
 cut
-free

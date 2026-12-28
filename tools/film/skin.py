@@ -1,55 +1,59 @@
-# original hero: messy dark-crimson hair, amber eyes, open white-and-black mage coat, orange sash
+# Natsu skin, painted here: pink spiky hair, scaled scarf, open black waistcoat with gold trim, white trousers, sandals
 from PIL import Image
 import random
-random.seed(4)
+random.seed(7)
 im=Image.new('RGBA',(64,64),(0,0,0,0)); P=im.putpixel
 def c(h,j=0):
-    r,g,b=int(h[:2],16),int(h[2:4],16),int(h[4:],16); d=random.randint(-j,j); return tuple(max(0,min(255,v+d)) for v in(r,g,b))+(255,)
-def rect(x,y,w,h,col,j=5):
+    d=random.randint(-j,j); return tuple(max(0,min(255,int(h[i:i+2],16)+d)) for i in(0,2,4))+(255,)
+def rect(x,y,w,h,col,j=4):
     for a in range(x,x+w):
         for b in range(y,y+h): P((a,b),c(col,j))
-SK='f0c3a0';SK2='dba883';H='6e1f2a';H2='8e2c36';H3='4d141e';CO='232738';CO2='2f354b';TR='e8a33a';SH='f2efe8';SA='e8622a';PA='3a3f52';BO='5a3a28';BO2='43291b'
-# head: top 8,0 bottom 16,0; right 0,8 front 8,8 left 16,8 back 24,8
-rect(8,0,8,8,H,10); rect(16,0,8,8,SK2,3)
-for x in (0,8,16,24): rect(x,8,8,8,SK if x!=24 else H,4)
-rect(24,8,8,8,H,10); rect(0,8,8,4,H,9); rect(16,8,8,4,H,9); rect(0,12,3,4,H3,6); rect(21,12,3,4,H3,6)
-rect(8,8,8,2,H,9)
-for x,y in ((8,10),(9,10),(11,10),(13,10),(15,10),(8,11),(15,11),(12,10)): P((x,y),c(H2,6))
-for y,k,w in((12,'d98a1c','ffffff'),(13,'a85f12','f0ebe6')):
-    P((9,y),c(w));P((10,y),c(k));P((13,y),c(k));P((14,y),c(w))
-for x in (9,10,13,14): P((x,11),c(H3))
-rect(11,14,2,1,'b9745a',2); rect(8,15,8,1,SK2,3)
-# hat layer: spiky fringe
+SK='f3c39c';SK2='dda67d';H='f0849e';H1='ff9fb4';H2='cf5f7e';BK='1f1f27';BK2='2d2d38';GO='e3b04b';SC='f4efdf';SC2='c9c0aa';WH='f3f0e8';WH2='d6d1c4';SA='6b4630'
+# head
+rect(8,0,8,8,H,9); rect(16,0,8,8,SK2,2)
+for x in (0,16): rect(x,8,8,8,SK,3); rect(x,8,8,4,H,8)
+rect(0,12,3,2,H,8); rect(21,12,3,2,H,8); rect(24,8,8,8,H,9); rect(8,8,8,8,SK,2)
+rect(8,8,8,2,H,8)
+for x in (8,10,11,13,15): P((x,10),c(H,6))
+for x in (9,10,13,14): P((x,11),c('b5496a'))
+for y in (12,13): 
+    P((9,y),c('ffffff'));P((10,y),c('2b2a1f' if y==12 else '4b4a2f'));P((13,y),c('2b2a1f' if y==12 else '4b4a2f'));P((14,y),c('ffffff'))
+rect(10,14,4,1,'fffaf2',1); P((10,14),c('b06a50')); P((13,14),c('b06a50')); rect(8,15,8,1,SK2,2)
+# hair layer: big spikes on every side
 for x in range(40,48):
-    for y in range(0,8):
-        if random.random()<.75: P((x,y),c(H2,10))
-for ox in (32,40,48,56):
-    for x in range(ox,ox+8):
-        n={32:5,40:2,48:5,56:7}[ox]+random.randint(-1,1)
-        for y in range(8,8+n): P((x,y),c(H2 if random.random()<.45 else H,8))
-for x,y in ((41,11),(44,10),(44,11),(47,11),(47,12),(40,12)): P((x,y),c(H2,6))
-# body 16,16: right16,20 front20,20 left28,20 back32,20
-rect(20,16,8,4,CO); rect(28,16,8,4,PA)
-rect(16,20,4,12,CO); rect(28,20,4,12,CO); rect(32,20,8,12,CO)
-rect(20,20,8,12,SH,4); rect(23,20,2,3,SK,3)
-rect(20,20,2,12,CO2); rect(26,20,2,12,CO2)
-for y in range(20,32): P((21,y),c(TR,5)); P((26,y),c(TR,5))
-rect(16,28,4,2,SA,8); rect(20,28,8,2,SA,8); rect(28,28,4,2,SA,8); rect(32,28,8,2,SA,8); P((23,28),c(TR));P((24,28),c(TR));P((23,29),c(TR));P((24,29),c(TR))
-rect(20,30,8,2,PA); 
-# back emblem: flame drop
-for x,y in ((35,21),(36,21),(35,22),(36,22),(34,23),(35,23),(36,23),(37,23),(34,24),(35,24),(36,24),(37,24),(34,25),(37,25),(35,26),(36,26)): P((x,y),c(SA if (x+y)%3 else TR,6))
-P((35,25),c(TR));P((36,25),c(TR))
-# jacket layer body 16,36: coat tails + collar
-for ox,w in ((16,4),(28,4),(32,8)):
-    rect(ox,46,w,2,CO2,4)
-rect(20,36,2,4,CO2,4); rect(26,36,2,4,CO2,4); rect(32,36,8,1,TR,5); rect(20,36,2,1,TR,5); rect(26,36,2,1,TR,5)
-def arm(x,y,ly):
-    rect(x+4,y,4,4,CO2); rect(x+8,y,4,4,SK)
-    rect(x,y+4,16,12,CO2,5); rect(x,y+9,16,1,TR,6); rect(x,y+10,16,6,SK,4); rect(x,y+13,16,1,SA,6)
-arm(40,16,0); arm(32,48,0)
-def leg(x,y):
-    rect(x+4,y,4,4,PA); rect(x+8,y,4,4,BO2); rect(x,y+4,16,12,PA,5); rect(x,y+12,16,4,BO,6); rect(x,y+12,16,1,TR,6)
-leg(0,16); leg(16,48)
-# trouser layer: coat tails over the thighs
-rect(12,36,4,5,CO,4); rect(0,36,4,5,CO,4); rect(12,52,4,5,CO,4); rect(8,52,4,5,CO,4)
+    for y in range(8): 
+        if (x*3+y*5)%7!=0: P((x,y),c(H1 if (x+y)%3==0 else H,8))
+F=[3,4,2,1,3,2,4,3]; S=[5,4,6,5,4,6,5,4]; B=[7,6,8,7,6,8,7,6]
+for ox,L in ((32,S),(40,F),(48,S[::-1]),(56,B)):
+    for i,n in enumerate(L):
+        for k in range(n): P((ox+i,8+k),c(H2 if k==n-1 else H1 if (i+k)%4==0 else H,6))
+# body: bare chest under an open waistcoat
+rect(20,16,8,4,BK); rect(28,16,8,4,BK); rect(16,20,4,12,BK); rect(28,20,4,12,BK); rect(32,20,8,12,BK)
+rect(20,20,8,12,SK,3); rect(20,20,2,10,BK); rect(26,20,2,10,BK)
+for y in range(20,30): P((21,y),c(GO,5)); P((26,y),c(GO,5))
+P((23,25),c(SK2));P((24,25),c(SK2)); 
+for y in (24,26,28): P((22,y),c(SK2)); P((25,y),c(SK2))
+P((23,27),c(SK2));P((24,27),c(SK2)); rect(16,29,24,1,GO,5); rect(20,29,8,1,SK2,2); rect(16,30,24,2,SA,5); rect(23,30,2,2,GO,4)
+# scarf on the outer layer, with a long end down the back
+def scale(x,y): P((x,y),c(SC2 if (x+2*y)%4==0 else SC,4))
+for x in range(16,40):
+    for y in range(36,39): scale(x,y)
+for x in range(20,36):
+    for y in range(32,36): scale(x,y)
+for x in (33,34):
+    for y in range(39,47): scale(x,y)
+for x in (25,26):
+    for y in range(39,42): scale(x,y)
+# waistcoat tails
+def leg(x,y,ox,oy):
+    rect(x+4,y,4,4,WH); rect(x+8,y,4,4,SA); rect(x,y+4,16,8,WH,4)
+    for a in range(x,x+16,3): rect(a,y+5,1,6,WH2,3)
+    rect(x,y+11,16,1,BK,3); rect(x,y+12,16,2,SK,3); rect(x,y+14,16,2,SA,5); P((x+5,y+14),c(SK)); P((x+6,y+14),c(SK))
+    rect(ox,oy+4,16,4,BK2,3); rect(ox,oy+8,16,1,GO,5); rect(ox+5,oy+4,2,5,WH,3)
+leg(0,16,0,32); leg(16,48,0,48)
+def arm(x,y):
+    rect(x+4,y,4,4,SK); rect(x+8,y,4,4,SK2); rect(x,y+4,16,12,SK,3); rect(x,y+15,16,1,SK2,2)
+arm(40,16); arm(32,48)
+rect(40,28,16,2,BK,3)          # wristband, right arm
+for x,y in ((41,21),(42,21),(41,22),(42,22),(43,22),(42,23),(41,24)): P((x,y),c('c23a34',5))   # red mark on the shoulder
 im.save('/home/user/FairyCraft/neoforge/run-film/hero.png')

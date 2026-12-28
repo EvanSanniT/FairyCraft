@@ -1,13 +1,31 @@
 base 135.5 64 -17.5 0
-place 0 0 0
-face 180
-cam 1 0.8 0.9 -5.5 0 3 2 62
-wait 90
-power arcaneguilds:dragon_force
-wait 45
+place 0 0 1.5 180
+cmd gamemode creative @s
+look 180 3 0
+cam 1 0.8 1.1 -4.6 0 2.4 2 62
+ready 200
 rec now
-cam 62 1.8 0.7 -5.2 0 2.7 2 64 -1.0 1.1 -4.2 0 2.1 1 58
-wait 62
+cam 62 1.4 1.0 -4.8 0 2.5 2 64 -0.6 1.3 -4.0 0 2.1 1 58
+keys w
+wait 9
+keys
+look 205 -6 6
+wait 10
+look 178 4 6
+wait 5
+keys jump
+wait 3
+keys
+wait 6
+keys sneak
+wait 3
+keys
+wait 3
+keys sneak
+wait 3
+keys
+swing
+wait 7
+swing
+wait 20
 cut
-poweroff
-free

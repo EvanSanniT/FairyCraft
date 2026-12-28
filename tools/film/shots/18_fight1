@@ -1,13 +1,24 @@
-place 0 0 5.4
-face 0
+cmd kill @e[tag=actor]
+wait 26
+cmd kill @e[type=item]
+place 0 0 4.4
+cmd summon arcaneguilds:vulcan @{0 0 8.6} {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[@back,0f],coat:1,Tags:["actor"],attributes:[{id:"minecraft:generic.scale",base:2.2},{id:"minecraft:generic.movement_speed",base:0.16},{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 prep arcaneguilds:fire_dragons_iron_fist
-cam 1 -6 1.6 2.6 0.4 2.2 7 60
-wait 30
+aimoff 0
+aimboss 0
+cam 1 -6.2 1.6 1.6 0.4 2.2 6.6 66
+wait 10
+cmd data merge entity @e[tag=actor,limit=1,sort=nearest] {NoAI:0b}
 rec fight1
-cam 26 -5.6 1.5 2.2 0.3 2.0 7 60 -4.8 1.7 2.6 0.2 2.2 7.4 56
+cam 34 -6.4 1.5 1.4 0.3 2.0 6.4 66 -5.4 1.7 1.6 0.2 2.2 6.6 62
+keys w
 cast arcaneguilds:fire_dragons_iron_fist
 wait 8
 mobhurt
 shake 0.14
-wait 18
+keys s a
+wait 6
+keys s
+swing
+wait 20
 cut

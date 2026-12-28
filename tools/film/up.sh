@@ -15,6 +15,6 @@ close
 log ready
 X
 setsid nohup /tmp/start.sh > /tmp/film.log 2>&1 &
-for i in $(seq 1 110); do sleep 2; grep -qE 'BUILD|\[film\] log ready|\.java:.*error:' /tmp/film.log && break
+for i in $(seq 1 130); do sleep 2; grep -qE 'BUILD|\[film\] log ready|\.java:.*error:' /tmp/film.log && break
  if grep -q 'Quests: 43\|quests: 43 chapters' /tmp/film.log && [ $((i%8)) = 0 ] && ! grep -q 'joined the game' /tmp/film.log; then export DISPLAY=:99 XAUTHORITY=$(ls -t /tmp/xvfb-run*/Xauthority|head -1); python3 /tmp/click.py $((${FC_FILM_W:-1080}/2+80)) 155; fi; done
 grep -E 'BUILD|error:|\[film\]|FATAL' /tmp/film.log | tail -5 | cut -c1-200

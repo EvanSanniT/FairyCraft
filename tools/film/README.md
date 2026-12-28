@@ -4,6 +4,11 @@ Makes story videos for social media from the real game: a camera that follows a 
 
 The game part only exists when the game starts with `-Dfairycraft.film=<folder>` (the `filmClient` run in `neoforge/build.gradle`). Players never see it.
 
+## Make it look like the server and like a person
+- Use the server's texture pack (`resourcepacks/market-workshop`) with Nuit + Nuit Interop for its sky. Leave out the pack's `assets/arcaneguilds` folder: it holds old copies of our pictures and turns the dragons black.
+- Start every shot with `ready`, which waits until the whole view has loaded.
+- Move the hero with `keys`, `look`, `aim` and `aimboss` (held keys and a hand on the mouse) and film with `view back` or `view first`. Use `cam` with `handheld 1` for shots from outside. `walk` and `face` look like a robot.
+
 ## Steps
 1. Put a copy of the hub world (with `/fc quest setup` done) in `neoforge/run-film/saves/FioreHub`. The boss shots need a cleared, flat snow field at Hakobe: x -106..-70, z -828..-786, y 83..96. Only change a copy, never the live world.
 2. `up.sh` starts the game. `run.sh <name> <seconds>` sends it a script on stdin and waits. Clips land in `neoforge/run-film/film/out`.
