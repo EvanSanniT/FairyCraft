@@ -215,6 +215,9 @@ public final class GuildBoard {
             }
         }
         var few = Quests.few(free, rating, papers(rating));
+        // on some days the dailies suit a newcomer so well that they would take every place: the closest request always hangs too
+        var asked = free.stream().filter(q -> q.chapter().equals(QuestGen.CHAPTER)).toList();
+        if (asked.stream().noneMatch(few::contains)) few.addAll(Quests.few(asked, rating, 1));
         for (var q : free) if (!few.contains(q) && !QuestGen.rare(q.id())) notes.removeIf(n -> ((CompoundTag) n).getString("key").equals("quest|" + q.id()));
     }
 
