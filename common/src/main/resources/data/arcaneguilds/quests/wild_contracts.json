@@ -79,7 +79,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000,
+        "jewel": 31000,
         "cache": "rare",
         "title": "Minekeeper",
         "items": [
@@ -166,7 +166,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000,
+        "jewel": 34000,
         "cache": "rare",
         "title": "Archive Guard",
         "items": [
@@ -251,7 +251,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000,
+        "jewel": 32500,
         "cache": "epic",
         "title": "Debt Collector",
         "items": [
@@ -492,7 +492,7 @@
         }
       ],
       "rewards": {
-        "jewel": 46500,
+        "jewel": 45500,
         "cache": "epic",
         "title": "Timekeeper",
         "items": [
@@ -597,7 +597,7 @@
         }
       ],
       "rewards": {
-        "jewel": 48500,
+        "jewel": 48000,
         "cache": "legendary",
         "title": "Sky Pirate",
         "items": [

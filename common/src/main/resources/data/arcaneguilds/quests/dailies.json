@@ -94,14 +94,15 @@
         }
       ],
       "rewards": {
-        "jewel": 23500,
+        "jewel": 24000,
         "items": [
           {
             "id": "arcaneguilds:beast_hide",
             "count": 1
           }
         ]
-      }
+      },
+      "rating": 10
     },
     {
       "id": "daily_goblin_raid",
@@ -125,7 +126,8 @@
       ],
       "rewards": {
         "jewel": 24000
-      }
+      },
+      "rating": 5
     },
     {
       "id": "daily_bandit_toll",
@@ -148,14 +150,15 @@
         }
       ],
       "rewards": {
-        "jewel": 23500,
+        "jewel": 24500,
         "items": [
           {
             "id": "arcaneguilds:spell_thread",
             "count": 1
           }
         ]
-      }
+      },
+      "rating": 15
     },
     {
       "id": "daily_sparring",
@@ -181,8 +184,9 @@
         }
       ],
       "rewards": {
-        "jewel": 27000
-      }
+        "jewel": 28500
+      },
+      "rating": 20
     },
     {
       "id": "daily_harpy_nests",
@@ -205,14 +209,15 @@
         }
       ],
       "rewards": {
-        "jewel": 23500,
+        "jewel": 24500,
         "items": [
           {
             "id": "arcaneguilds:beast_hide",
             "count": 1
           }
         ]
-      }
+      },
+      "rating": 25
     },
     {
       "id": "daily_dark_mage",
@@ -245,14 +250,15 @@
         }
       ],
       "rewards": {
-        "jewel": 28000,
+        "jewel": 30000,
         "items": [
           {
             "id": "arcaneguilds:spell_thread",
             "count": 1
           }
         ]
-      }
+      },
+      "rating": 30
     },
     {
       "id": "daily_boar_hunt",
@@ -275,14 +281,15 @@
         }
       ],
       "rewards": {
-        "jewel": 23500,
+        "jewel": 24000,
         "items": [
           {
             "id": "arcaneguilds:beast_hide",
             "count": 1
           }
         ]
-      }
+      },
+      "rating": 12
     }
   ]
 }

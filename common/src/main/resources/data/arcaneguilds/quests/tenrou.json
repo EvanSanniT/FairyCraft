@@ -230,13 +230,13 @@
         },
         {
           "type": "defeat",
-          "target": "arcaneguilds:wyvern",
+          "target": "arcaneguilds:story_mage",
           "count": 3,
           "role": "minion",
-          "name": "Black Dragon's Spawn",
-          "scale": 1.5,
-          "tint": "1A1A2A",
-          "text": "Hold the line against the dragon's spawn"
+          "name": "Grimoire Heart Remnant",
+          "text": "Hold the line against the dragon's spawn",
+          "look": "cult_raider",
+          "style": "shades"
         }
       ],
       "rewards": {

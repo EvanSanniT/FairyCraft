@@ -174,8 +174,7 @@
           "count": 5,
           "role": "minion",
           "name": "Royal Army Lancer",
-          "look": "rune_knight",
-          "extra": "helm,shoulder,tabard,glaive",
+          "look": "royal_army_soldier",
           "style": "holy",
           "text": "Break the soldiers guarding the cannon's chain"
         }

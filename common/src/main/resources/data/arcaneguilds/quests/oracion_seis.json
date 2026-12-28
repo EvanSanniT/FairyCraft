@@ -249,12 +249,13 @@
         },
         {
           "type": "defeat",
-          "target": "arcaneguilds:golem",
+          "target": "arcaneguilds:story_mage",
           "count": 6,
           "role": "minion",
           "name": "Lacrima Guardian",
-          "tint": "8CEC96",
-          "text": "Break the six lacrima guardians"
+          "text": "Break the six lacrima guardians",
+          "look": "shade_soldier",
+          "style": "shades"
         }
       ],
       "rewards": {

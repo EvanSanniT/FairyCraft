@@ -136,11 +136,13 @@
         },
         {
           "type": "defeat",
-          "target": "arcaneguilds:bandit",
+          "target": "arcaneguilds:story_mage",
           "count": 4,
           "role": "minion",
           "name": "Ogre Collector",
-          "text": "Keep the collectors off the threshold"
+          "text": "Keep the collectors off the threshold",
+          "look": "ogre_collector",
+          "style": "brawler"
         }
       ],
       "rewards": {
@@ -249,8 +251,7 @@
           "count": 1,
           "role": "miniboss",
           "name": "The Guild's Strongest",
-          "look": "tiger_champion",
-          "extra": "crown,cape",
+          "look": "guilds_strongest",
           "style": "brawler",
           "text": "Pour everything into a fight with the guild's strongest"
         },

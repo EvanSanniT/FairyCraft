@@ -25,11 +25,13 @@
         },
         {
           "type": "defeat",
-          "target": "arcaneguilds:dark_mage",
+          "target": "arcaneguilds:story_mage",
           "count": 6,
           "role": "minion",
-          "name": "Cube Cultist",
-          "text": "Drive off the cultists combing the ruins"
+          "name": "Cube Scout",
+          "text": "Drive off the cultists combing the ruins",
+          "look": "cube_scout",
+          "style": "dark_demon"
         }
       ],
       "rewards": {
@@ -259,12 +261,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "arcaneguilds:golem",
+          "target": "arcaneguilds:story_mage",
           "count": 4,
           "role": "minion",
-          "name": "Living Stone",
-          "tint": "544278",
-          "text": "Break the living stone"
+          "name": "Living Stone Soldier",
+          "text": "Break the living stone",
+          "look": "cube_soldier",
+          "style": "earth"
         },
         {
           "type": "defeat",
@@ -367,13 +370,13 @@
         },
         {
           "type": "defeat",
-          "target": "arcaneguilds:wyvern",
+          "target": "arcaneguilds:story_mage",
           "count": 3,
           "role": "minion",
-          "name": "Scale of the Black Dragon",
-          "scale": 1.6,
-          "tint": "1A1A2A",
-          "text": "Bring down what falls from the black dragon's wings"
+          "name": "Black Dragon's Shade",
+          "text": "Bring down what falls from the black dragon's wings",
+          "look": "shade_soldier",
+          "style": "shades"
         }
       ],
       "rewards": {

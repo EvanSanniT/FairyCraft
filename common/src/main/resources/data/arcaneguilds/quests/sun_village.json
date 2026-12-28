@@ -262,12 +262,13 @@
         },
         {
           "type": "defeat",
-          "target": "arcaneguilds:golem",
+          "target": "arcaneguilds:story_mage",
           "count": 5,
           "role": "minion",
           "name": "Frost Echo",
-          "tint": "B0C8E0",
-          "text": "Shatter the frost echoes on the altar"
+          "text": "Shatter the frost echoes on the altar",
+          "look": "frozen_echo",
+          "style": "ice"
         }
       ],
       "rewards": {
