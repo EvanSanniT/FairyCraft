@@ -45,6 +45,7 @@ final class LookTab {
         ACCESSORIES("Extras", Part.ACCESSORY),
         ARMOUR("Armour", Part.ARMOUR),
         AURAS("Auras", null),
+        SPELLS("Spells", null),
         PETS("Pets", null),
         EXCEED("Exstallian", null);
 
@@ -135,14 +136,17 @@ final class LookTab {
         g.fill(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 1, SHEET);
         if (companion) ExceedClient.portrait(g, modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, exceed.slug(), ExceedClient.own());
         else if (pet != null) PetFx.portrait(g, modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, pet);
+        else if (section == Section.SPELLS) StylePreview.draw(g, modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 1, WardrobeClient.picks().style());
         else character(modelX0 + 1, modelY0 + 1, modelX1 - 1, modelY1 - 11, turn, WardrobeClient.localLook());
-        centred("Drag to turn", modelX0, modelX1, modelY1 - 11, MUTED);
+        if (section != Section.SPELLS) centred("Drag to turn", modelX0, modelX1, modelY1 - 11, MUTED);
         boolean none = WardrobeClient.allHidden();
         boolean away = ClientPayloads.state.getBoolean("exceed_hidden");
         if (companion) button(x0, bottom - 16, modelW, 16, away ? "Show it" : "Hide it", away ? OFF : ROW,
                 away ? "Let it hover beside you again." : "It still carries you when you fly.", () -> ClientPayloads.intent("exceed_toggle", ""));
         else if (section == Section.PETS) button(x0, bottom - 16, modelW, 16, PetFx.others() ? "Others: shown" : "Others: hidden", PetFx.others() ? ROW : OFF,
                 "Whether you see other players' pets. It changes only your own screen.", () -> PetFx.setOthers(!PetFx.others()));
+        else if (section == Section.SPELLS) button(x0, bottom - 16, modelW, 16, StyleFx.others() ? "Others: shown" : "Others: hidden", StyleFx.others() ? ROW : OFF,
+                "Whether you see other players' spell styles. It changes only your own screen.", () -> StyleFx.setOthers(!StyleFx.others()));
         else button(x0, bottom - 16, modelW, 16, none ? "Show all" : "Hide all", none ? OFF : ROW,
                 none ? "Show everything you picked again." : "Hide every part of your look. Your picks are kept.",
                 () -> ClientPayloads.intent("look_hide", "all"));
@@ -153,26 +157,31 @@ final class LookTab {
         g.fill(left - 1, top + 1, x1 - 1, bottom - 1, SHEET);
         left += 4;
         room -= 10;
-        // Every tab gets its name's width and an equal share of what is left over.
-        var tabs = Section.values();
-        int spare = room;
-        for (Section s : tabs) if (s != Section.EXCEED || exceed != null) spare -= font.width(s.label);
-        int[] share = MenuLayout.tabWidths(spare, tabs.length - (exceed == null ? 1 : 0)), widths = new int[tabs.length];
-        for (int i = 0; i < share.length; i++) widths[i] = font.width(tabs[i].label) + share[i];
-        int bx = left;
-        for (Section s : Section.values()) {
-            if (s == Section.EXCEED && exceed == null) continue;
-            button(bx, top + 4, widths[s.ordinal()] - 2, 15, s.label, s == section ? 0xffe0b96d : ROW, null, () -> {
-                section = s;
-                scroll = 0;
-                if (s == Section.MARK) face(WardrobeClient.picks().markSpot());
-                else turn = s == Section.CAPES ? 150 : -25;
-            });
-            if (s == section) g.fill(bx + 1, top + 17, bx + widths[s.ordinal()] - 3, top + 18, accent);
-            bx += widths[s.ordinal()];
+        // Every tab gets its name's width and an equal share of what is left over; two rows where one is too narrow.
+        var tabs = java.util.Arrays.stream(Section.values()).filter(t -> t != Section.EXCEED || exceed != null).toList();
+        int need = tabs.size() * 8;
+        for (Section s : tabs) need += font.width(s.label);
+        int rows = need > room ? 2 : 1, each = (tabs.size() + rows - 1) / rows;
+        for (int row = 0; row < rows; row++) {
+            var line = tabs.subList(row * each, Math.min(tabs.size(), (row + 1) * each));
+            int spare = room, bx = left, by = top + 4 + row * 16;
+            for (Section s : line) spare -= font.width(s.label);
+            int[] share = MenuLayout.tabWidths(spare, line.size());
+            for (int i = 0; i < line.size(); i++) {
+                Section s = line.get(i);
+                int width = font.width(s.label) + share[i];
+                button(bx, by, width - 2, 15, s.label, s == section ? 0xffe0b96d : ROW, null, () -> {
+                    section = s;
+                    scroll = 0;
+                    if (s == Section.MARK) face(WardrobeClient.picks().markSpot());
+                    else turn = s == Section.CAPES ? 150 : -25;
+                });
+                if (s == section) g.fill(bx + 1, by + 13, bx + width - 3, by + 14, accent);
+                bx += width;
+            }
         }
 
-        int y = top + 23;
+        int y = top + 7 + rows * 16;
         g.drawString(font, MenuLayout.fit(hint(), room - 62, font::width), left, y + 3, MUTED, false);
         if (section.part != null) {
             boolean shown = section == Section.ARMOUR ? WardrobeClient.armourShowing() : !WardrobeClient.hides(section.part);
@@ -194,8 +203,19 @@ final class LookTab {
             case ARMOUR -> armour(left, start, room);
             case AURAS -> {
                 int next = heading(left, start, "Power-up aura");
-                next = cards(left, next, room, Category.AURA_COLOUR, picks.auraColour(), prestige);
-                next = heading(left, next + 2, "Spell tint");
+                yield cards(left, next, room, Category.AURA_COLOUR, picks.auraColour(), prestige);
+            }
+            case SPELLS -> {
+                var style = picks.style();
+                int next = heading(left, start, "Colour");
+                next = cards(left, next, room, Category.STYLE_COLOUR, style.colour(), prestige);
+                next = heading(left, next + 2, "Magic circle");
+                next = cards(left, next, room, Category.STYLE_CIRCLE, style.circle(), prestige);
+                next = heading(left, next + 2, "Trail");
+                next = cards(left, next, room, Category.STYLE_TRAIL, style.trail(), prestige);
+                next = heading(left, next + 2, "Finishing burst");
+                next = cards(left, next, room, Category.STYLE_BURST, style.burst(), prestige);
+                next = heading(left, next + 2, "Gentle tint");
                 yield cards(left, next, room, Category.SPELL_TINT, picks.spellTint(), prestige);
             }
             case EXCEED -> exceed(left, start, room, exceed, prestige);
@@ -219,6 +239,7 @@ final class LookTab {
             case ARMOUR -> "What others see you wear.";
             case EXCEED -> "Changes how it looks, not what it can do.";
             case PETS -> "Click one to call it. Pets only look nice.";
+            case SPELLS -> "Mix the four parts. Looks only.";
             default -> "Click to wear, click again to take off.";
         };
     }
@@ -452,6 +473,11 @@ final class LookTab {
         String effect = Component.translatableWithFallback(e.translationKey() + ".effect", "").getString();
         String hint = Component.translatableWithFallback(e.hintKey(), e.sourceHint()).getString();
         boolean free = e.id().endsWith("_default") || e.id().equals("tint_natural");
+        var style = com.arcaneguilds.magic.cosmetic.SpellStyles.get(e.id());
+        if (style != null && locked) {
+            hint += ".";
+            if (style.need() > 1) hint += "\nYou have " + WardrobeClient.progress(style) + " of " + style.need() + ".";
+        }
         return Component.literal(name(e) + "\n" + (effect.isEmpty() ? "" : effect + "\n")
                 + (locked ? "Locked. How to get it: " + hint : free ? hint : on ? "Click to take it off." : "Click to wear it."));
     }

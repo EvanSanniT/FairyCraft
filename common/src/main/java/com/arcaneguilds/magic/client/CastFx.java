@@ -316,11 +316,13 @@ public final class CastFx {
             Vec3 c = box.getCenter().add(e.getPosition(partial).subtract(e.position())).subtract(camera);
             SchoolFx school = MagicFx.school(s.move);
             int primary = MagicFx.tint(s.move, Math.round(now));
+            canvas.paint(StyleFx.paint(e.getId()));
             POSE.origin(c.x, c.y, c.z).axes(R, U, F).scale(box.getXsize() * .78, box.getYsize() * .6, box.getZsize() * .78);
             MeshFx.glow(sphere, POSE, Materials.argb(a, primary), canvas.glow());
             POSE.scale(box.getXsize() * .95, box.getYsize() * .68, box.getZsize() * .95);
             MeshFx.glow(sphere, POSE, Materials.argb(a * .45f, school.edge), canvas.glow());
         }
+        canvas.paint(null);
         renderRankFlashes(canvas, camera, now, partial, sphere);
     }
 

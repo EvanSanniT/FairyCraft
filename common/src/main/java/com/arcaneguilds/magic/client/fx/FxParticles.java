@@ -14,7 +14,8 @@ public final class FxParticles {
         GLINT(2, true), FLAKE(1, false), SHARD(1, false), FLAME(4, false), EMBER(2, true),
         RUNE(2, true), CHIP(1, false), PUFF(4, false), SPARK(2, true), WISP(4, false),
         STAR(2, true), CARD(2, false), RING(3, true), DROP(1, false), STREAK(2, true),
-        ZED(1, false), NOTE(1, false), LEAF(1, false), MOON(1, false), BOLT(1, false), PAGE(1, false), LAMP(1, false);
+        ZED(1, false), NOTE(1, false), LEAF(1, false), MOON(1, false), BOLT(1, false), PAGE(1, false), LAMP(1, false),
+        PETAL(2, false), FEATHER(1, false), HEART(1, false), BUBBLE(1, false), COIN(2, false), CONFETTI(2, false), BUTTERFLY(2, false);
 
         public final int frames;
         public final boolean glow;
@@ -35,6 +36,11 @@ public final class FxParticles {
 
         public static final int COLUMNS = 16, ROWS = 4;
         private static final float INSET = 0.25f / 16;
+
+        /** Where a frame is on the sheet. */
+        public int tile(int frame) {
+            return first + frame;
+        }
 
         float u(int frame, boolean right) {
             int k = first + frame;
@@ -141,6 +147,13 @@ public final class FxParticles {
         return burst(s, requested, px, py, pz, dx, dy, dz, distance, player, castId, mine, heavy, -1);
     }
 
+    /** The colours of a mage's spell style, for every particle until it is set back to null. */
+    private SpellPaint paint;
+
+    public void paint(SpellPaint paint) {
+        this.paint = paint;
+    }
+
     /** Zero-allocation per-move tint override ({@code rgbOverride >= 0}) on top of {@link Style}. */
     public int burst(Style s, int requested, double px, double py, double pz, double dx, double dy, double dz,
                      double distance, int player, long castId, boolean mine, boolean heavy, int rgbOverride) {
@@ -173,6 +186,7 @@ public final class FxParticles {
             Sprite sp2 = s.only() != null ? s.only() : s.school().sprite(k);
             sprite[slot] = (byte) sp2.ordinal();
             color[slot] = rgbOverride >= 0 ? rgbOverride : s.rgb() >= 0 ? s.rgb() : s.school().tint(sp2, k);
+            if (paint != null) color[slot] = paint.apply(color[slot]) & 0xFFFFFF;
             priority[slot] = mine;
             added++;
         }
@@ -258,7 +272,7 @@ public final class FxParticles {
             if (away > FxBudget.RANGE) continue;
             Sprite s = Sprite.values()[sprite[i]];
             float t = (age[i] + partial) / life[i];
-            int frame = s.frames == 1 ? 0 : s == Sprite.FLAME || s == Sprite.WISP
+            int frame = s.frames == 1 ? 0 : s == Sprite.FLAME || s == Sprite.WISP || s.ordinal() >= Sprite.PETAL.ordinal()
                     ? (age[i] / 2) % s.frames : Math.min(s.frames - 1, (int) (t * s.frames));
             float alpha = t < 0.7f ? 1f : Math.max(0f, (1 - t) / 0.3f);
             int argb = Materials.argb(alpha, color[i]);

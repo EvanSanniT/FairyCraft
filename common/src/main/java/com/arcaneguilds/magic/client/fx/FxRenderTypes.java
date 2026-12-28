@@ -148,6 +148,14 @@ public final class FxRenderTypes extends RenderStateShard {
 
     public static final RenderType SEAL_GLOW = flat("arcaneguilds_fx_seal_glow", SEALS, true, true);
 
+    /** Every circle in white and grey, and the circles of the spell styles (tools/art/fx/make_style_seals.py). */
+    public static final ResourceLocation PLAIN_SEALS =
+            ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/fx/seals_plain.png");
+
+    public static final RenderType PLAIN_SEAL = flat("arcaneguilds_fx_plain_seal", PLAIN_SEALS, false, true);
+
+    public static final RenderType PLAIN_SEAL_GLOW = flat("arcaneguilds_fx_plain_seal_glow", PLAIN_SEALS, true, true);
+
     /** Our particle sprites: pixel-sharp, blended. */
     public static final RenderType PARTICLE = flat("arcaneguilds_fx_particle", PARTICLES, false, false);
 
@@ -181,7 +189,7 @@ public final class FxRenderTypes extends RenderStateShard {
     /** Draw order for one frame of spell visuals. */
     public static RenderType[] passes() {
         return new RenderType[] {
-            CEL, TRANSLUCENT_WORLD, INK, DECAL, SEAL, PARTICLE, ADDITIVE_GLOW, SEAL_GLOW, PARTICLE_GLOW
+            CEL, TRANSLUCENT_WORLD, INK, DECAL, SEAL, PLAIN_SEAL, PARTICLE, ADDITIVE_GLOW, SEAL_GLOW, PLAIN_SEAL_GLOW, PARTICLE_GLOW
         };
     }
 }

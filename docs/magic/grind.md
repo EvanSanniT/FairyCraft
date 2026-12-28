@@ -1,6 +1,6 @@
 # Boss parts, twists and armour upgrades
 
-Evan (Dec 27) asked for drops people play for again and again, repeated fights that don't feel the same, and a grind such as upgrading armour. This is the first of three parts; spell styles and the two dungeons (Pandaemonium and the Sky Labyrinth) follow.
+Evan (Dec 27) asked for drops people play for again and again, repeated fights that don't feel the same, and a grind such as upgrading armour. This is the first of three parts; [spell styles](spell-styles.md) are the second, and the two dungeons (Pandaemonium and the Sky Labyrinth) follow.
 
 ## The loop
 

@@ -4,6 +4,7 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.cosmetic.SpellStyles;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
@@ -147,6 +148,8 @@ public final class Progression {
         if (killer == null || !(victim instanceof Mob) || PracticeArena.isDummy(victim)) return;
         MagicData d = PlayerStore.INSTANCE.magic(killer);
         if (!d.hasChosen()) return;
+        SpellStyles.did(killer, SpellStyles.Feat.FINISHED);
+        if (killer.serverLevel().isNight()) SpellStyles.did(killer, SpellStyles.Feat.NIGHT);
         ProgressionConfig cfg = config();
         if (victim.getType().is(Power.BOSSES)) {
             PersonalBests.onBossKill(killer);
