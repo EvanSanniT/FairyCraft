@@ -46,6 +46,21 @@ the Edolas story. Run `/fc quest setup` once: standing landmarks get their new p
 Still exactly as rare: teacher and shrine spawn chances are unchanged. Dragon hunts now count the pack's own mobs as well
 as Minecraft's (`tags/entity_type/hunt_*.json`), and each tome has its own trial instead of four copies of one.
 
+## Power balance (Dec 28)
+`EvenSchoolsTest` fights every school against every other at Level 50 (600 fights a pair) and prints each school's
+average into the CI log (`EVEN_SCHOOLS_ROW`). Before this pass nine school-and-prestige rows sat below 42%; after it, five.
+
+- **Raised:** Teleport (+7%), Requip/Sword Magic (+6%), Memory-Make (+4%), Ice Devil Slayer (+5%), Shadow Dragon Slayer
+  and Sky Dragon Slayer (+3%) on attack damage, rounded to 0.5. Teleport went from 40% to 53% at Prestige 0 and Requip from
+  48% to 56% at Prestige III.
+- **Kept inside their power bands:** 33 moves that the raise pushed past their tier's band (`balance.json`) stayed at
+  their old damage.
+- **Tried and taken back:** Lightning +5% let it draw level with the Lightning Dragon Slayer, which must win; Wind +6% fed
+  the Sky God Slayer until Wind had under a 20% chance; High Speed +4% drew level with the Iron Dragon Slayer, which wins
+  in the show; Celestial Spirit -4% dropped it below its floor against Titan. Those four stay as they were. Wind,
+  High Speed and Lightning sit at 39–41% at some prestiges, inside the allowed 36–63%.
+- Every balance rule test passes (EvenSchools, AnswerSpells, FairFights, ShowMatchups, the band tests).
+
 ## Left as they were, on purpose
 - The Dark Cube stays Prestige IV (Brad, Dec 26).
 - Town armour stays on sale beside its boss-reward copy: it is the armour ladder, not a leak.

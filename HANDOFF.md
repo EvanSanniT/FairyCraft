@@ -6,7 +6,9 @@ should stand in more places. He wants pictures before anything merges. **Merging
 
 - **Last agent:** Claude, Dec 28 2026
 - **Done:** everything in [docs/content-review.md](docs/content-review.md).
-- **In progress:** power balance across schools (EvenSchoolsTest prints the table into the CI log), pictures for Evan.
+- **Done too:** power balance (see the doc's Power balance section). Pictures for Evan are in the channel folder.
+- **Next:** Evan looks at the pictures and says whether to open a pull request. After merge, run `/fc quest setup` on the
+  server so the new givers and landmark chests appear in an existing world.
 - **Tests:** this sandbox can't reach maven.architectury.dev or maven.neoforged.net, so Gradle can't run here. CI (`ci.yml`
   runs on `guilds/**`) is the build and JUnit check for every push.
 - **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `python3 tools/art/quest_world/make_sites.py <site>`
