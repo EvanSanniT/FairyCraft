@@ -18,3 +18,15 @@ Scripts must be moved into `film/inbox` whole: one that is still being written i
 Brad said the first narrator (`speak3.py`) didn't sound human. `speak4.py` reads several lines in one go, so the melody carries across sentences, and never bends the pitch afterwards (`Hype` is no longer used for the voice). `voice4/mix.py` blends the Kokoro voices, `voice4/Align.java` cuts a passage back into its lines and times the words. The spoken script is in `voice4/attempt-100n.txt`, the cut in `stories/attempt-100n.txt`. Three voices were sent to Brad to choose from: slot 1 (A), slot 4 (B), slot 5 (C).
 
 Brad chose voice B (slot 4): `speak4.py attempt-100vb 4`, with the script of `voice4/attempt-100n.txt` copied to `voice4/attempt-100vb.txt`; cut in `stories/attempt-100vb.txt`.
+
+## Wide, twelve stories
+
+Brad asked for whole flowing sentences, the best picture possible, and videos made for desktop with the upright version cropped out. So:
+
+- Film with `-PfilmWide`: 3840 x 2160, 120 pictures for every second of game time, the game at a quarter of its speed. Set `maxFps:60` in `run-film/options.txt`:
+  faster drawing only takes the graphics card away from the encoder. `AdFilm` hands the pictures to ffmpeg over a local connection, because a pipe manages 9 a second at this size and 30 are needed.
+  Keep other heavy work off the computer while filming, and refilm every take whose log line says more than a few pictures were dropped.
+- Keep the hero and the boss in the middle third: that part is the upright video.
+- `wide/texts.py`: what the narrator says (voice B, `speak4.py <story> 4`). `wide/lib.py`: places, bosses and camera moves. `wide/film12.py <script> <stories>`: the takes. `wide/cuts.py`: which take runs under which words.
+- `Cut4` cuts them like `Cut3` did, in 4K, with the lettering inside the upright part. With a `.png` and a list of seconds it only draws stills.
+- A giant's coat depends on the biome it spawns in, and the filming map has none of those biomes, so `lib.py` sets the coat it would have at home.

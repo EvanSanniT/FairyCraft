@@ -18,7 +18,7 @@ No pull request yet. **Merging waits for a yes.**
   wild giants (`lord`), `hurt`, `slay`, `foecast` and `flashes`.
 
 ## Not done
-- The other eleven third-version videos: they wait for Brad's yes on the sample.
+- All twelve third-version stories, being filmed in wide 4K since Brad's yes (voice B, whole sentences, no phone copies). Recipe and scripts: `tools/ads/v3/README.md`, `tools/ads/v3/wide`.
 - The end cards say JOIN THE SERVER without an address, because none is written down in the repository.
 - GameTests and JUnit were not run on this branch.
 - Crates are not advertised: random prizes in an ad are Brad's decision.

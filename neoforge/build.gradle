@@ -148,7 +148,9 @@ if (project.hasProperty('filmDir')) {
             vmArg "-Dfairycraft.film=${project.property('filmDir')}"
             vmArg "-Dfairycraft.film.ffmpeg=${project.property('filmFfmpeg')}"
             vmArg '-Xmx7G'
-            programArgs '--width', '540', '--height', '960'
+            // -PfilmWide: 4K for desktop, 120 pictures a second; the upright version is cropped out of the middle
+            if (project.hasProperty('filmWide')) ['width=3840', 'height=2160', 'sharp=1', 'rate=120'].each { vmArg "-Dfairycraft.film.${it}" }
+            programArgs '--width', project.hasProperty('filmWide') ? '1280' : '540', '--height', project.hasProperty('filmWide') ? '720' : '960'
         }
     }
 }

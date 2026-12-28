@@ -37,7 +37,6 @@ import org.lwjgl.opengl.GL30;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -78,6 +77,8 @@ public final class AdFilm {
     private static boolean hand;
     private static java.util.Set<String> keys = java.util.Set.of();
     private static float turning, nodding;
+    /** Nobody but the hero and the one tagged {@code foe}: passers-by walk into the picture and draw the boss away. */
+    private static volatile boolean empty;
     private static double handheld, shake, shakeAt;
 
     private AdFilm() {}
@@ -85,6 +86,12 @@ public final class AdFilm {
     public static void init() {
         if (!ENABLED) return;
         ClientTickEvent.CLIENT_POST.register(AdFilm::tick);
+        dev.architectury.event.events.common.EntityEvent.ADD.register((e, level) -> empty && e instanceof com.arcaneguilds.quest.Townsperson
+                ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
+        dev.architectury.event.events.common.TickEvent.SERVER_POST.register(server -> {
+            if (empty && server.getTickCount() % 3 == 0) for (var p : server.getPlayerList().getPlayers())
+                for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(110), m -> m.tickCount > 20 && !m.getTags().contains("foe"))) m.discard();
+        });
     }
 
     private static void log(String s) {
@@ -99,6 +106,8 @@ public final class AdFilm {
 
     /** How many times slower than life a take is played while it is recorded: slow motion then has real frames to show. */
     private static final int SLOW = Integer.getInteger("fairycraft.film.slow", 4);
+    /** Pictures for every second of game time: a wide 4K take keeps 120, which the computer can write without dropping any. */
+    private static final int RATE = Integer.getInteger("fairycraft.film.rate", FPS * SLOW);
     private static double clock;
     private static long clockAt;
 
@@ -388,6 +397,7 @@ public final class AdFilm {
             case "sneak" -> mc.options.keyShift.setDown(a[1].equals("on"));
             case "sprint" -> mc.options.keySprint.setDown(a[1].equals("on"));
             case "swing" -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            case "use" -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
             case "attack" -> server(p -> boss(p, p::attack));
             case "screen" -> {
                 if (a[1].equals("off")) mc.setScreen(null);
@@ -400,6 +410,7 @@ public final class AdFilm {
                 com.arcaneguilds.core.network.ModNetwork.sync(p);
                 com.arcaneguilds.core.network.ModNetwork.broadcastRank(p, false);
             });
+            case "empty" -> empty = a[1].equals("on");
             case "names" -> {
                 labels = a[1].equals("on");
                 CastFx.callouts(labels);
@@ -675,6 +686,7 @@ at = smooth.lerp(at, near);
         private static double start;
         private static int bare, longest;
         private static volatile boolean on;
+        private static Thread writer;
         private static String name;
         private static final StringBuilder sounds = new StringBuilder();
 
@@ -685,9 +697,17 @@ at = smooth.lerp(at, near);
         static void start(String clip) {
             stop();
             name = clip;
-            out = new ArrayBlockingQueue<>(24);
-            free = new ArrayBlockingQueue<>(26);
-            for (int i = 0; i < 26; i++) free.add(ByteBuffer.allocateDirect(W * H * 4));
+            try {
+                if (writer != null) writer.join();
+            } catch (InterruptedException e) {
+                log("start: " + e);
+            }
+            int many = W * H > 4_000_000 ? 48 : 26;
+            out = new ArrayBlockingQueue<>(many);
+            if (free == null) {
+                free = new ArrayBlockingQueue<>(many);
+                for (int i = 0; i < many; i++) free.add(ByteBuffer.allocateDirect(W * H * 4));
+            }
             sounds.setLength(0);
             Arrays.fill(due, -1);
             at = late = 0;
@@ -695,6 +715,7 @@ at = smooth.lerp(at, near);
             var queue = out;
             var pool = free;
             var thread = new Thread(() -> write(clip, queue, pool), "film-" + clip);
+            writer = thread;
             thread.start();
             start = clock();
             bare = longest = 0;
@@ -715,17 +736,21 @@ at = smooth.lerp(at, near);
         }
 
         private static void write(String clip, ArrayBlockingQueue<Frame> queue, ArrayBlockingQueue<ByteBuffer> pool) {
-            try {
+            // a local connection: a pipe to another program is nine times slower, too slow for 4K pictures
+            try (var door = java.nio.channels.ServerSocketChannel.open().bind(new java.net.InetSocketAddress("127.0.0.1", 0))) {
                 Files.createDirectories(Path.of(DIR, "clips"));
+                String from = "tcp://127.0.0.1:" + ((java.net.InetSocketAddress) door.getLocalAddress()).getPort() + "?recv_buffer_size=8388608";
                 var process = new ProcessBuilder(System.getProperty("fairycraft.film.ffmpeg"), "-hide_banner", "-loglevel", "error", "-y",
-                        "-f", "rawvideo", "-pix_fmt", "bgra", "-s", W + "x" + H, "-r", "" + FPS * SLOW, "-i", "-", "-vf", "vflip",
-                        "-c:v", "h264_nvenc", "-preset", "p4", "-profile:v", "high", "-rc", "vbr", "-cq", "14", "-b:v", "0", "-pix_fmt", "yuv420p", Path.of(DIR, "clips", clip + ".mp4").toString())
+                        "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", W + "x" + H, "-r", "" + RATE, "-i", from, "-vf", "vflip",
+                        "-c:v", "h264_nvenc", "-preset", "p4", "-profile:v", "high", "-rc", "vbr", "-cq", "14", "-b:v", "0", Path.of(DIR, "clips", clip + ".mp4").toString())
                         .redirectErrorStream(true).redirectOutput(Path.of(DIR, "clips", clip + ".log").toFile()).start();
-                try (WritableByteChannel to = Channels.newChannel(process.getOutputStream())) {
+                try (WritableByteChannel to = door.accept().setOption(java.net.StandardSocketOptions.SO_SNDBUF, 1 << 23)) {
                     for (Frame f = queue.take(); f != END; f = queue.take()) {
                         for (int i = 0; i < f.times(); i++) {
-                            f.data().rewind();
-                            while (f.data().hasRemaining()) to.write(f.data());
+                            for (int part = 0, all = f.data().capacity(); part < all; ) {
+                                f.data().limit(Math.min(all, part + (1 << 22))).position(part);
+                                part += to.write(f.data());
+                            }
                         }
                         pool.add(f.data());
                     }
@@ -739,7 +764,7 @@ at = smooth.lerp(at, near);
         static void frame(Minecraft mc) {
             if (!on) return;
             RenderSystem.assertOnRenderThread();
-            long now = (long) ((clock() - start) * FPS * SLOW);
+            long now = (long) ((clock() - start) * RATE);
             int prev = (at + pbo.length - 1) % pbo.length;
             if (due[prev] == now) return;
             if (pbo[0] == 0) for (int i = 0; i < pbo.length; i++) {
