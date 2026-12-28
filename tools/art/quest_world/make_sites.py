@@ -54,7 +54,7 @@ def build(name, land, draw_it, out):
     kit.LAND = land or name in sites_outer.SITES or name in sites_ring.SITES or name in sites_city.SITES
     s = SITES[name]()
     if name in sites_more.MORE: sites_more.MORE[name](s)
-    if not land: [s.person(*who) for who in sites_more.PEOPLE.get(name, ())]
+    for who in sites_more.PEOPLE.get(name, ()): s.person(*who)
     if name in sites_more.FINDS: s.place("find_" + name, *sites_more.FINDS[name], 2)
     row = s.save(out)
     if name in sites_more.REVISION: row["revision"] = sites_more.REVISION[name]

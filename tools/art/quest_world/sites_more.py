@@ -9,8 +9,8 @@ from sites_towns import COBBLE, ROAD, STONE, stall, town_houses
 COS, SIN, TAU = math.cos, math.sin, math.tau
 MORE, REVISION = {}, {}
 #: Quest people added to a landmark that already stands, with no change to its blocks (Evan, Dec 28 2026: quest givers
-#: where each story happens). Setup brings a missing person to a standing landmark, so no REVISION is needed. Only the
-#: landmark in the shared world gets them, not its copies in the wild. name -> [(person, x, y, z, yaw)].
+#: where each story happens). Setup brings a missing person to a standing landmark, so no REVISION is needed. Like
+#: everyone else at a landmark they also stand in its copies in the wild. name -> [(person, x, y, z, yaw)].
 PEOPLE = {
     "cube_shadow": [("cube_shore_lookout", 3, 4, 2, 180)],
     "face_canyon": [("face_canyon_surveyor", 3, 4, 8, 180)],
