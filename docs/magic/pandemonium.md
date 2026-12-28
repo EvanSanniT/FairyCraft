@@ -26,7 +26,7 @@ The castle of a hundred monsters from the Grand Magic Games, as a dungeon to do 
 
 ## Checking it
 - `FC_BENCH_PANDEMONIUM=1 ./gradlew :neoforge:runBenchClient` takes pictures. `PandemoniumTests` plays it on a server.
-- `./gradlew :neoforge:runFightPlaytestServer -PfightSizes=10,25,50,100` lets bots play one round of each size and writes `neoforge/build/fight-playtest/pandemonium.tsv`.
+- `./gradlew :neoforge:runFightPlaytestServer -PfightSizes=10,25,50,100` lets bots play one round of each size and writes `neoforge/build/fight-playtest/dungeons.tsv`.
 
 One bot alone, five magics at four ratings (Dec 27, the last tuning; rounds of 10 and 100 from the run just before it, with ten out at once instead of eight). Bots stand and cast, they hardly dodge, so a person should do better:
 

@@ -422,11 +422,15 @@ public final class SkyLabyrinth {
             run.started = true;
             double strong = SkyLabyrinthRules.strength(run.done, danger);
             if (room == Room.GUARDS) {
+                int waves = SkyLabyrinthRules.waves(danger);
+                run.next++;
+                for (var p : inside(level.getServer(), b)) p.sendSystemMessage(Component.literal(run.next == waves ? "The last of the guards!" : "Guards, wave " + run.next + " of " + waves + ".").withStyle(ChatFormatting.GOLD));
+                level.playSound(null, middle, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 8, 1.2f);
                 int n = SkyLabyrinthRules.guards(danger, b.members.size());
                 String[] kinds = {"lizardman", "goblin", "dire_wolf", "weretiger"};
                 for (int i = 0; i < n; i++) {
                     double a = Math.TAU * i / n;
-                    Dungeon.spawn(level, b, new Dungeon.Foe(kinds[level.getRandom().nextInt(kinds.length)], "", Role.MINION, 1, 0x9FD0FF, "", "", "", strong, .45 * strong),
+                    Dungeon.spawn(level, b, new Dungeon.Foe(kinds[level.getRandom().nextInt(kinds.length)], "", Role.MINION, 1, 0x9FD0FF, "", "", "", 2.2 * strong, .75 * strong),
                             PLACE, middle.offset((int) Math.round(Math.cos(a) * 6), 0, (int) Math.round(Math.sin(a) * 6) - 2));
                 }
             } else if (room == Room.BEAST) {
@@ -439,7 +443,9 @@ public final class SkyLabyrinth {
         }
         // A foe that isn't there for a moment only counts as gone once it surely is.
         b.foeIds.removeIf(id -> level.getEntity(id) == null && run.lost.merge(id, 1, Integer::sum) > 100);
-        if (b.foeIds.isEmpty()) beaten(level, b, run, inside(level.getServer(), b));
+        if (!b.foeIds.isEmpty()) return;
+        if (room == Room.GUARDS && run.next < SkyLabyrinthRules.waves(danger)) run.started = false;
+        else beaten(level, b, run, inside(level.getServer(), b));
     }
 
     // ---- the runes

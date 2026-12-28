@@ -117,7 +117,7 @@ public final class StoryFightPlaytest {
     public static void everyStoryFight(GameTestHelper h) {
         h.assertTrue(Boolean.getBoolean("fairycraft.fightPlaytest"), "Run via :neoforge:runFightPlaytestServer");
         var server = h.getLevel().getServer();
-        if (!System.getProperty("fairycraft.fightSizes", "").isBlank()) {
+        if (!System.getProperty("fairycraft.fightSizes", "").isBlank() || !System.getProperty("fairycraft.fightRooms", "").isBlank()) {
             h.succeed();
             return;
         }
@@ -168,26 +168,32 @@ public final class StoryFightPlaytest {
         });
     }
 
-    private record Visit(int rating, int size, School school) {}
+    /** One round of {@code size} monsters in Pandemonium, or with a {@code room} one of the Sky Labyrinth's with that danger. */
+    private record Visit(int rating, int size, School school, com.arcaneguilds.quest.SkyLabyrinthRules.Room room) {}
 
     /**
      * One round of Pandemonium for each of several sizes, ratings and schools, alone; {@code -PfightSizes=10,25,50,100}
-     * turns it on instead of the story fights. The table lands in {@code pandemonium.tsv}.
+     * turns it on instead of the story fights. {@code -PfightRooms=guards,beast,keeper} plays those rooms of the Sky Labyrinth
+     * at each danger instead. The table lands in {@code dungeons.tsv}.
      */
     @GameTest(template = "empty", batch = "fight-playtest", timeoutTicks = 2_000_000)
-    public static void roundsOfPandemonium(GameTestHelper h) {
+    public static void roundsInTheDungeons(GameTestHelper h) {
         String sizes = System.getProperty("fairycraft.fightSizes", "");
-        if (sizes.isBlank()) {
+        String rooms = System.getProperty("fairycraft.fightRooms", "");
+        if (sizes.isBlank() && rooms.isBlank()) {
             h.succeed();
             return;
         }
         var server = h.getLevel().getServer();
         Deque<Visit> todo = new ArrayDeque<>();
-        for (int rating : new int[] {25, 60, 110, 180}) for (String size : sizes.split(","))
-            for (String s : System.getProperty("fairycraft.fightSchools", "fire,water,sword_magic,titan,wind").split(","))
-                todo.add(new Visit(rating, Integer.parseInt(size), School.find("arcaneguilds:" + s)));
+        for (int rating : new int[] {rooms.isBlank() ? 25 : 45, 60, 110, 180}) for (String s : System.getProperty("fairycraft.fightSchools", "fire,water,sword_magic,titan,wind").split(",")) {
+            var school = School.find("arcaneguilds:" + s);
+            if (!sizes.isBlank()) for (String size : sizes.split(",")) todo.add(new Visit(rating, Integer.parseInt(size), school, null));
+            if (!rooms.isBlank()) for (String room : rooms.split(",")) for (int danger = 1; danger <= (room.equals("keeper") ? 1 : 3); danger++)
+                todo.add(new Visit(rating, danger, school, com.arcaneguilds.quest.SkyLabyrinthRules.Room.valueOf(room.toUpperCase(Locale.ROOT))));
+        }
         var visits = new java.util.HashMap<Lane, Visit>();
-        var rows = new ArrayList<>(List.of("rating\tsize\tschool\tresult\tseconds\thealth_left\tbeaten_points\ttaken_share"));
+        var rows = new ArrayList<>(List.of("rating\troom\tsize\tschool\tresult\tseconds\thealth_left\tbeaten_points\ttaken_share"));
         h.onEachTick(() -> {
             long now = h.getTick();
             while (visits.size() < LANES && !todo.isEmpty()) {
@@ -195,7 +201,7 @@ public final class StoryFightPlaytest {
                 var lane = new Lane();
                 lane.fight = new Fight(com.arcaneguilds.quest.Pandemonium.quest(v.rating), 0, v.school);
                 lane.bots.add(bot(h, lane.fight, v.size));
-                lane.slot = com.arcaneguilds.quest.Pandemonium.enter(lane.bots.getFirst().player);
+                lane.slot = v.room == null ? com.arcaneguilds.quest.Pandemonium.enter(lane.bots.getFirst().player) : com.arcaneguilds.quest.SkyLabyrinth.enter(lane.bots.getFirst().player);
                 h.assertTrue(lane.slot >= 0, "Let in at " + v.rating);
                 lane.began = now;
                 visits.put(lane, v);
@@ -207,10 +213,10 @@ public final class StoryFightPlaytest {
                 p.connection.chunkSender.onChunkBatchReceivedByClient(9);
                 if (p.isChangingDimension()) p.hasChangedDimension();
                 p.doTick();
-                int[] pot = com.arcaneguilds.quest.Pandemonium.pot(p);
+                int[] pot = v.room == null ? com.arcaneguilds.quest.Pandemonium.pot(p) : com.arcaneguilds.quest.SkyLabyrinth.pot(p);
                 String result = "";
                 if (lane.met == 0) {
-                    if (com.arcaneguilds.quest.Pandemonium.pick(p, v.size)) lane.met = now;
+                    if (v.room == null ? com.arcaneguilds.quest.Pandemonium.pick(p, v.size) : com.arcaneguilds.quest.SkyLabyrinth.test(p, v.room, v.size)) lane.met = now;
                     bot.last = p.getHealth();
                     continue;
                 }
@@ -219,16 +225,16 @@ public final class StoryFightPlaytest {
                 var battle = StoryBattles.battleAtSlot(lane.slot);
                 if (battle != null) for (var id : battle.foeIds) if (story.getEntity(id) instanceof Mob m && m.isAlive()) foes.add(m);
                 if (!StoryBattles.contains(p)) result = "LOST";
-                else if (com.arcaneguilds.quest.Pandemonium.between(p) || battle != null && foes.isEmpty() && now - lane.met > 100 && v.size == 100) result = "won";
+                else if (v.room != null && pot.length > 1 && pot[1] == 1 || com.arcaneguilds.quest.Pandemonium.between(p) || v.room == null && battle != null && foes.isEmpty() && now - lane.met > 100 && v.size == 100) result = "won";
                 else if (now - lane.met > 20 * 900) result = "TOO_LONG";
                 else {
                     bot.taken += Math.max(0, bot.last - p.getHealth());
                     bot.last = p.getHealth();
-                    lane.foes = pot[0];
+                    lane.foes = pot.length == 0 ? 0 : pot[0];
                     if (!foes.isEmpty()) drive(bot, foes, now);
                     continue;
                 }
-                rows.add(String.format(Locale.ROOT, "%d\t%d\t%s\t%s\t%.0f\t%.2f\t%d\t%.2f", v.rating, v.size, v.school.name().toLowerCase(Locale.ROOT), result,
+                rows.add(String.format(Locale.ROOT, "%d\t%s\t%d\t%s\t%s\t%.0f\t%.2f\t%d\t%.2f", v.rating, v.room == null ? "pandemonium" : v.room.name().toLowerCase(Locale.ROOT), v.size, v.school.name().toLowerCase(Locale.ROOT), result,
                         (now - lane.met) / 20., result.equals("won") ? p.getHealth() / p.getMaxHealth() : 0, lane.foes, bot.taken / p.getMaxHealth()));
                 visits.remove(lane);
                 StoryBattles.end(server, lane.slot);
@@ -237,7 +243,7 @@ public final class StoryFightPlaytest {
             }
             if (!visits.isEmpty() || !todo.isEmpty()) return;
             try {
-                Files.writeString(Path.of("pandemonium.tsv"), String.join("\n", rows) + "\n");
+                Files.writeString(Path.of("dungeons.tsv"), String.join("\n", rows) + "\n");
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not write the rounds", e);
             }

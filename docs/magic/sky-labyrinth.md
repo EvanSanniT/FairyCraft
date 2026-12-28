@@ -9,7 +9,7 @@ The maze in the sky over Crocus from the Grand Magic Games, as a dungeon to do a
 
 | Room | What to do | Danger changes |
 |---|---|---|
-| Guards | beat everyone | how many, how strong |
+| Guards | beat every wave | 2, 3 or 4 waves, how many, how strong |
 | Beast | beat one big one | how strong |
 | Race | reach the flag over 17 floating stones | 33, 26 or 19 seconds |
 | Runes | step on them in the order they lit up; three mistakes lose it | 4, 5 or 6 runes |
@@ -35,6 +35,7 @@ The maze in the sky over Crocus from the Grand Magic Games, as a dungeon to do a
 
 ## Checking it
 - `FC_BENCH_LABYRINTH=1 ./gradlew :neoforge:runBenchClient` takes pictures of every room. `SkyLabyrinthTests` plays a whole run on a server.
+- `./gradlew :neoforge:runFightPlaytestServer -PfightRooms=guards,beast,keeper` lets bots fight in those rooms, each danger, first room of a run. Rooms won of 20 by bots alone (Dec 27; five magics, four ratings; nearly all lost ones are the sword bot, which stands in every blow): guards 20, 18 and 16, beast 17, 16 and 14, and the Keeper 11.
 - Not yet played by a person: the times of the race and the climb are worked out from jump heights and distances.
 
 ![The hall and some rooms](media/sky-labyrinth.jpg)

@@ -107,14 +107,18 @@ public final class SkyLabyrinthRules {
         return 3 + danger;
     }
 
-    /** How many guards wait. */
+    /** Guards come in this many waves, each of so many. */
+    public static int waves(int danger) {
+        return 1 + danger;
+    }
+
     public static int guards(int danger, int players) {
-        return 2 + 2 * danger + 2 * (Math.max(1, players) - 1);
+        return 3 + danger + 2 * (Math.max(1, players) - 1);
     }
 
     /** Foes get a little stronger behind every door. */
     public static double strength(int done, int danger) {
-        return (.75 + .2 * danger) * (1 + .05 * done);
+        return (.5 + .3 * danger) * (1 + .05 * done);
     }
 
     public static int afterFall(int pot) {
