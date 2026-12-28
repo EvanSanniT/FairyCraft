@@ -137,3 +137,18 @@ tasks.register('prepareFightPlaytestSettings', Copy) {
 tasks.named('runFightPlaytestServer') {
     dependsOn 'prepareFightPlaytestWorld', 'prepareFightPlaytestSettings'
 }
+
+// The advertisement videos: a client that plays the film director's scripts (AdFilm). -PfilmDir is its work folder,
+// -PfilmFfmpeg an ffmpeg.exe. Extra mods (Iris, Sodium, the hub map's own) go in run-film/mods.
+if (project.hasProperty('filmDir')) {
+    loom.runs {
+        filmClient {
+            client()
+            runDir 'run-film'
+            vmArg "-Dfairycraft.film=${project.property('filmDir')}"
+            vmArg "-Dfairycraft.film.ffmpeg=${project.property('filmFfmpeg')}"
+            vmArg '-Xmx7G'
+            programArgs '--width', '540', '--height', '960'
+        }
+    }
+}

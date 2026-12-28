@@ -39,7 +39,9 @@
     "ArmourLayerMixin",
     "GearScreenMixin",
     "ActionBarMixin",
-    "ChatLinesMixin"
+    "ChatLinesMixin",
+    "FilmCameraMixin",
+    "FilmFrameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

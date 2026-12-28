@@ -238,6 +238,7 @@ public final class ClientEvents {
                 .registerScreenFactory(type, com.arcaneguilds.land.client.TradeScreen::new));
         LookBench.init();
         AutoBench.init();
+        AdFilm.init();
         com.arcaneguilds.core.guide.GuidebookItem.opener = GuideTab::open;
         com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
