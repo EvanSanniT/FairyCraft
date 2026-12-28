@@ -1,0 +1,61 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "arcaneguilds:weretiger",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:lizardman",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:sand_beast",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:rollidillo",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:doscadon",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:harpy",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:wyvern",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:sea_serpent",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:dire_wolf",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:giant_scorpion",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:horned_toad",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:reef_crab",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:iron_boar",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:ogre",
+      "required": false
+    }
+  ]
+}

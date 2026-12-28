@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:arthropod",
+    {
+      "id": "arcaneguilds:giant_scorpion",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:horned_toad",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:mandragora",
+      "required": false
+    }
+  ]
+}

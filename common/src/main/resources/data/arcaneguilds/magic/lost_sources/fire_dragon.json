@@ -27,7 +27,7 @@
     "third_gen": {
       "generation": 3,
       "steps": [
-        {"type": "kill_tag", "tag": "minecraft:skeletons", "count": 30},
+        {"type": "kill_tag", "tag": "arcaneguilds:hunt_fire", "count": 30},
         {"type": "bring_item", "item": "minecraft:blaze_rod", "count": 16},
         {"type": "survive_element", "element": "fire", "seconds": 30},
         {"type": "duel", "power": 0.4},

@@ -28,7 +28,7 @@
     "third_gen": {
       "generation": 3,
       "steps": [
-        {"type": "kill_tag", "tag": "minecraft:zombies", "count": 30},
+        {"type": "kill_tag", "tag": "arcaneguilds:hunt_iron", "count": 30},
         {"type": "bring_item", "item": "minecraft:iron_block", "count": 8},
         {"type": "duel", "power": 0.4},
         {"type": "kill_strong", "count": 3},

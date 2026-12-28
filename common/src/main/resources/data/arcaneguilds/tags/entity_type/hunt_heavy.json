@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:undead",
+    {
+      "id": "arcaneguilds:golem",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:ogre",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:doscadon",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:vulcan",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:skeletons",
+    {
+      "id": "arcaneguilds:vulcan",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:sand_beast",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:iron_boar",
+      "required": false
+    }
+  ]
+}

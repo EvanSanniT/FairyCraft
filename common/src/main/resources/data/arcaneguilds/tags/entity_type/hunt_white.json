@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:undead",
+    {
+      "id": "arcaneguilds:golem",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:crystal_beetle",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:lizardman",
+      "required": false
+    }
+  ]
+}

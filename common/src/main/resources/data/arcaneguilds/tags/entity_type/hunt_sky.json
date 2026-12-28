@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:arthropod",
+    {
+      "id": "arcaneguilds:harpy",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:wyvern",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:rollidillo",
+      "required": false
+    }
+  ]
+}

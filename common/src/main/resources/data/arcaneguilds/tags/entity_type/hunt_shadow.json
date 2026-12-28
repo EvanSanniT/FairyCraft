@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:illager",
+    {
+      "id": "arcaneguilds:dark_mage",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:weretiger",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:dire_wolf",
+      "required": false
+    }
+  ]
+}

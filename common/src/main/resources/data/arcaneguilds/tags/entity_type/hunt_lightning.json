@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:raiders",
+    {
+      "id": "arcaneguilds:bandit",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:harpy",
+      "required": false
+    },
+    {
+      "id": "arcaneguilds:wyvern",
+      "required": false
+    }
+  ]
+}

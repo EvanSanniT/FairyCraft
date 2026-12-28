@@ -27,7 +27,7 @@
     "third_gen": {
       "generation": 3,
       "steps": [
-        {"type": "kill_tag", "tag": "minecraft:arthropod", "count": 30},
+        {"type": "kill_tag", "tag": "arcaneguilds:hunt_poison", "count": 30},
         {"type": "bring_item", "item": "minecraft:spider_eye", "count": 16},
         {"type": "survive_element", "element": "poison", "seconds": 30},
         {"type": "duel", "power": 0.4},
