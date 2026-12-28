@@ -197,7 +197,7 @@ Evan's wish (Dec 25 2026): nobody should have to feel their way through a dark r
 
 - **Starting one**: a click on a gold quest in the Quest Book (`Quests.take`, intent `quest_take`) doesn't start it but leads to its giver ("lead" in the quest log); talking there starts it. Requests are taken off the board at once. `/drive` and "Take me there" work from anywhere in the Overworld.
 - **No quest happens where it was taken** (`QuestSpots`): a step without a place of its own gets one, from its chapter's place (`HOMES`) or a landmark (`FIELDS`) picked per player and quest. Foes come up there, and what is asked for is delivered there. Only in worlds that were set up.
-- **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. Rare and S-rank papers are always up.
+- **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. On the board two in five places are kept for fresh requests (`GuildBoard.pick`), or the first jobs and the dailies would fill it for a new mage. Rare and S-rank papers are always up.
 
 ## The Story Quarters (Dec 26 2026)
 

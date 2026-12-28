@@ -51,6 +51,32 @@ class QuestGenTest {
     }
 
     @Test
+    void theBoardHasFreshRequestsForEveryMageAtAnyTime() {
+        var bundled = QuestCatalog.bundled();
+        var others = new ArrayList<QuestCatalog.Quest>();
+        for (String c : List.of("job_board", "dailies")) others.addAll(bundled.quests(bundled.chapter(c)));
+        int withoutRare = 0;
+        for (int i = 0; i < 400; i++) {
+            var c = at(START + i * 97L);
+            var up = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) < 0 && CouncilMissions.tier(q.id()) < 0 && DarkJobs.tier(q.id()) < 0).toList();
+            if (up.stream().noneMatch(q -> QuestGen.rare(q.id()))) withoutRare++;
+            var free = new ArrayList<>(others);
+            free.addAll(up);
+            for (int rating : new int[]{1, 5, 9, 10, 29, 59, 90, 300, 560}) {
+                var few = GuildBoard.pick(free, rating);
+                assertEquals(GuildBoard.papers(rating), few.size());
+                assertTrue(few.stream().filter(GuildBoard::fresh).count() >= 2, "fresh requests at rating " + rating);
+                if (rating == 1) {
+                    assertTrue(few.stream().filter(GuildBoard::fresh).allMatch(q -> q.rating() < 20), "ones that suit a new mage");
+                    assertTrue(few.stream().anyMatch(q -> q.id().equals("job_board/band_1_herb_run")), "and the first jobs");
+                }
+            }
+            assertEquals(5, GuildBoard.pick(others, 1).size(), "without any request the others take the places");
+        }
+        assertTrue(withoutRare > 10, "also while no rare one is up: " + withoutRare);
+    }
+
+    @Test
     void requestsGoUpOneByOneAtRandomTimes() {
         var changes = new ArrayList<Long>();
         long state = QuestGen.state(START);

@@ -118,7 +118,7 @@ public class GuildBoardTests {
         GuildBoard.open(p, at);
         var notes = GuildBoard.notes(p);
         h.assertTrue(notes.contains("1 " + key), "the job is up: " + notes);
-        h.assertTrue(notes.stream().filter(n -> n.contains("quest|contracts/")).count() >= 1 && notes.stream().filter(n -> n.contains("quest|") || n.contains("request|")).count() <= 24, "a few fresh requests for somebody new, not all thirty: " + notes);
+        h.assertTrue(notes.stream().filter(n -> n.contains("quest|contracts/")).count() >= 2 && notes.stream().filter(n -> n.contains("quest|") || n.contains("request|")).count() <= 24, "a few fresh requests for somebody new, not all thirty: " + notes);
         for (String n : notes) {
             var q = n.contains("quest|") ? QuestCatalog.active().quest(n.substring(n.indexOf('|') + 1)) : null;
             if (q == null) continue;

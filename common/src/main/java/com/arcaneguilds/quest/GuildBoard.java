@@ -214,8 +214,24 @@ public final class GuildBoard {
                 notes.add(n);
             }
         }
-        var few = Quests.few(free, rating, papers(rating));
+        var few = pick(free, rating);
         for (var q : free) if (!few.contains(q) && !QuestGen.rare(q.id())) notes.removeIf(n -> ((CompoundTag) n).getString("key").equals("quest|" + q.id()));
+    }
+
+    /**
+     * The papers a mage finds on the board out of all they could take. Two in five places are for the fresh requests: the first
+     * jobs and the dailies suit a new mage better than any request, and would take every place.
+     */
+    static java.util.Set<Quest> pick(List<Quest> free, int rating) {
+        int most = papers(rating);
+        var out = new java.util.HashSet<>(Quests.few(free.stream().filter(GuildBoard::fresh).toList(), rating, most * 2 / 5));
+        out.addAll(Quests.few(free.stream().filter(q -> !out.contains(q)).toList(), rating, most - out.size()));
+        return out;
+    }
+
+    /** A request anybody may take, rare or not. */
+    static boolean fresh(Quest q) {
+        return q.id().startsWith(QuestGen.CHAPTER + "/") && DarkJobs.tier(q.id()) < 0;
     }
 
     /** How many papers a mage finds on the board that nobody took yet: few at first, more as they grow. */
