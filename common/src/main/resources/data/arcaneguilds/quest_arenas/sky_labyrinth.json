@@ -1,0 +1,58 @@
+{
+  "title": "Sky Labyrinth",
+  "structure": "arcaneguilds:story/sky_labyrinth",
+  "player_spawn": [
+    48,
+    21,
+    52
+  ],
+  "boss_spawn": [
+    80,
+    21,
+    72
+  ],
+  "minion_spawns": [
+    [
+      22,
+      21,
+      18
+    ],
+    [
+      18,
+      21,
+      22
+    ],
+    [
+      14,
+      21,
+      22
+    ],
+    [
+      10,
+      21,
+      18
+    ],
+    [
+      10,
+      21,
+      14
+    ],
+    [
+      14,
+      21,
+      10
+    ],
+    [
+      18,
+      21,
+      10
+    ],
+    [
+      22,
+      21,
+      14
+    ]
+  ],
+  "time_of_day": 6000,
+  "version": 1
+}
