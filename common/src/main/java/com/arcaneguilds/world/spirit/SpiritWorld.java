@@ -120,7 +120,9 @@ public final class SpiritWorld {
 
     /** Why this player can't go in, or null. */
     public static String refusal(ServerPlayer p) {
-        return SpiritRules.entryRefusal(p.hasPermissions(2), celestialMage(p), Data.get(p.server).open, contains(p));
+        // Content review, Dec 28 2026: a Celestial Spirit mage can bring their party along as guests.
+        boolean guest = com.arcaneguilds.quest.Party.nearby(p).stream().anyMatch(SpiritWorld::celestialMage);
+        return SpiritRules.entryRefusal(p.hasPermissions(2), celestialMage(p) || guest, Data.get(p.server).open, contains(p));
     }
 
     /** Takes a player in, remembering where they came from. Checks nothing: callers check {@link #refusal}. */

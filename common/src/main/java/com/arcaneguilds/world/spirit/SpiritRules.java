@@ -19,7 +19,7 @@ public final class SpiritRules {
     public static final int RESCUE_Y = 40;
 
     public static final String CLOSED = "The Spirit World's gates are closed for now.";
-    public static final String NOT_CELESTIAL = "Only a Celestial Spirit mage can open the way to the Spirit World.";
+    public static final String NOT_CELESTIAL = "Only a Celestial Spirit mage, or the party they bring along, can open the way to the Spirit World.";
     public static final String ALREADY_THERE = "You are already in the Spirit World.";
     public static final String NOT_THERE = "You aren't in the Spirit World.";
 

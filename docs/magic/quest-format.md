@@ -56,6 +56,8 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
+| `find` | `target`: `ruin`, `treasure`, `dungeon` or `landmark` (a chest that waits for everyone), `far:<blocks>`, or `land:<province>`; `count` | The player opens that kind of chest, gets that far from the city, or reaches that province. |
+| `scene` | `target`: `clues`, `accuse`, `escort`, `sneak`, `seal`, `arrest`, `crates`, `vault` or `smuggle`; `count`; `name` (who or what, for `escort`, `seal` and `arrest`); optional `look`, `extra`, `style`, `role` | A small set piece plays out round the player once they are out in the open in the main world (never in town or on claimed land): clues to find, a suspect to pick, a prisoner to walk, a camp to sneak through, a relic to seal. `QuestScenes` runs them; the Council and dark-guild jobs are made of them. Story steps should still be fights first: use a scene beside a fight, not instead of one. |
 
 Places are named spots that staff set in the world with `/fc quest place <id> [radius]`. A place that isn't set yet doesn't block a quest: reach tasks pass, and foes gather around the player.
 
@@ -99,7 +101,9 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - When one member finishes a quest, every member there who is on it finishes too. Nothing is split: each member gets the full XP and rewards, by their own first-clear and repeat rules.
 - A member who already finished the quest and came to help gets the repeat XP for it.
 - Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, satchels, scrolls, blueprints and titles come only with the first clear.
-- Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
+- Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, satchels, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
+- Content review (Evan, Dec 28 2026): repeat **Jewel** takes the same falloff as XP, so a mage far above a job's rating earns down to a tenth of it. The job board and the dailies (`QuestRating.CHORES`) pay **half** their listed Jewel, because they come back every day; weeklies and the Wild Contracts pay in full. A repeatable job's `items` (upgrade materials) come on **every** clear, not only the first.
+- The dailies are a pool: four of them are up each UTC day (`QuestRotation`), the same four for everyone.
 
 ## The tutorial (`"kind": "tutorial"`)
 

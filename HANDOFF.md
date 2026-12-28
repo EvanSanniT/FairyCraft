@@ -5,8 +5,8 @@ add rewards. His limits: Lost Magic stays very rare; dungeons and regions need t
 should stand in more places. He wants pictures before anything merges. **Merging waits for his yes.**
 
 - **Last agent:** Claude, Dec 28 2026
-- **Done:** (filled in as checkpoints land)
-- **In progress:** repeat Jewel (chore share + fall-off), quest givers, landmark finds
+- **Done:** everything in [docs/content-review.md](docs/content-review.md).
+- **In progress:** power balance across schools (EvenSchoolsTest prints the table into the CI log), pictures for Evan.
 - **Tests:** this sandbox can't reach maven.architectury.dev or maven.neoforged.net, so Gradle can't run here. CI (`ci.yml`
   runs on `guilds/**`) is the build and JUnit check for every push.
 - **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `python3 tools/art/quest_world/make_sites.py <site>`
