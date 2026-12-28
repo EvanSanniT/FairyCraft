@@ -16,6 +16,7 @@ Everything about how a mage looks is on one page: **My Look** in the player menu
 - `Wardrobe`: the catalogue and the picks. `picks(player)` is what they chose, `look(player)` is what everyone else is told: hidden parts are left out, and so is the mark of a mage without a guild. Anything that others see must use `look`.
 - `GuildMark`: the mark (`@` and an emblem's name, or 1,024 cells as 256 hex characters, saved on `GuildData.Guild`), the server's checks when a leader saves, and where a mark sits on the body.
 - Client: `LookTab` (the page), `GuildMarkScreen` (emblems and drawing), `GuildMarkArt` (one smooth texture for each different mark, darker along its edges, like ink in skin), `WardrobeWorn` (worn on the body).
+- `ExceedMotion`: how an Exstallian moves. It gets what its Slayer does and works out a pose; `ExceedShapes` draws it.
 - `ExceedLook`: everything that can be picked for an Exstallian, the prestige it opens at and the server's checks (`wish`). A look is saved by name and by colour number, so only ever add to the end of `COLOURS`. `ExceedLooks` saves it, `ExceedShapes` draws it, `ExceedClient` shows its name and the picture on the page.
 - `PlayerFormLayer.preview` draws the player with their look inside a menu.
 - `tools/art/wardrobe/make_marks.py` draws the emblems. A new one also needs its name in `GuildMark.EMBLEMS`.

@@ -1150,6 +1150,7 @@ final class AutoBench {
                 LookScenes.removeExceeders();
                 LookScenes.exceedCarry = air;
                 LookScenes.exceedShow = what;
+                LookBench.dayOnly = true;
                 LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-move-" + what));
             }));
         }
@@ -1163,6 +1164,7 @@ final class AutoBench {
                 jobs.add(new Job(id, "exceeds" + view, () -> {
                     LookScenes.removeExceeders();
                     LookScenes.exceedSet = set;
+                    LookBench.dayOnly = false;
                     LookScenes.exceedCarry = view.startsWith("-flight");
                     LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve(id));
                 }));
