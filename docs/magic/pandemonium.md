@@ -9,7 +9,7 @@ The castle of a hundred monsters from the Grand Magic Games, as a dungeon to do 
 - Each monster is worth `1 + 2 x (n - 1) / 99` times its points when n come at once: 1.2 times for 10, 2 for 50, 3 for all hundred. That bonus goes in the pot when the round is cleared, and clearing heals a quarter.
 - Walk out between rounds with the whole pot. Fall and you keep the plain points of what was beaten; your party fights on.
 - About one round in three of five or more brings a golden monster: 25 points if you beat it within 25 seconds.
-- At most 10 are out at once (4 more for each other mage), so a hundred at once never slows the server down. The rest wait behind the gates.
+- At most 8 are out at once (4 more for each other mage), so a hundred at once never slows the server down. The rest wait behind the gates.
 
 ## What it pays
 - Jewel: a hundred monsters taken one by one are worth half a boss's pay at your own rating, the best run one and a half. Full on the first visit each UTC day, a quarter after that.
@@ -27,6 +27,13 @@ The castle of a hundred monsters from the Grand Magic Games, as a dungeon to do 
 - `FC_BENCH_PANDEMONIUM=1 ./gradlew :neoforge:runBenchClient` takes pictures. `PandemoniumTests` plays it on a server.
 - `./gradlew :neoforge:runFightPlaytestServer -PfightSizes=10,25,50,100` lets bots play one round of each size and writes `neoforge/build/fight-playtest/pandemonium.tsv`.
 
-PLAYTEST
+One bot alone, five magics at four ratings (Dec 27, the last tuning; rounds of 10 and 100 from the run just before it, with ten out at once instead of eight). Bots stand and cast, they hardly dodge, so a person should do better:
+
+| At once | Rounds won | How it feels |
+|---|---|---|
+| 10 | 17 of 20 | safe |
+| 30 | 9 of 20 | a gamble |
+| 60 | 1 of 20 | for a party or a very good mage |
+| 100 | 0 of 20 | a feat |
 
 ![The hall and the page](media/pandemonium.jpg)

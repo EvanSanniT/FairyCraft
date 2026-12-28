@@ -23,7 +23,7 @@ public final class PandemoniumRules {
     public static final int GOLDEN = 25, GOLDEN_TICKS = 20 * 25;
     public static final double GOLDEN_CHANCE = .35;
     /** At most so many stand in the hall at once; the others wait behind the gates. */
-    private static final int CROWD = 10, CROWD_EACH = 4;
+    private static final int CROWD = 8, CROWD_EACH = 4;
     /** Points for one material, and for one rare one. */
     private static final int BASIC = 20, CORE = 150;
     /** The first run of the day pays this share of a boss's Jewel for a hundred monsters taken one by one; later runs a quarter of it. */
@@ -32,8 +32,8 @@ public final class PandemoniumRules {
     /** {@code tint} is the glow that tells them apart. */
     public enum Rank {
         D(50, 1, Role.MINION, .55, 0xAAAAAA, "goblin", "mandragora", "horned_toad", "rollidillo"),
-        C(30, 2, Role.MINION, 1, 0x55FF55, "dire_wolf", "lizardman", "giant_scorpion"),
-        B(15, 5, Role.MINION, 2, 0x5555FF, "weretiger", "iron_boar", "sand_beast"),
+        C(30, 2, Role.MINION, .8, 0x55FF55, "dire_wolf", "lizardman", "giant_scorpion"),
+        B(15, 5, Role.MINION, 1.6, 0x5555FF, "weretiger", "iron_boar", "sand_beast"),
         A(4, 12, Role.MINIBOSS, .8, 0xFFAA00, "ogre", "golem", "doscadon"),
         S(1, 40, Role.BOSS, .8, 0xFF5555, "story_mage");
 

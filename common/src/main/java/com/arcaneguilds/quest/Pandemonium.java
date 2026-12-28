@@ -296,7 +296,7 @@ public final class Pandemonium {
         foe.setHealth(foe.getMaxHealth());
         // A goblin and a toad of the same class hit as hard.
         var hit = foe.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (hit != null) hit.setBaseValue(hit.getBaseValue() * blow(EntityType.byString(ArcaneGuilds.MODID + ":story_mage").orElseThrow()) / blow(foe.getType()) * (rank == Rank.D ? .55 : rank == Rank.C ? .7 : .85));
+        if (hit != null) hit.setBaseValue(hit.getBaseValue() * blow(EntityType.byString(ArcaneGuilds.MODID + ":story_mage").orElseThrow()) / blow(foe.getType()) * (rank == Rank.D ? .35 : rank == Rank.C ? .45 : .6));
         if (golden) foe.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(.42);
         var extra = PlayerStore.INSTANCE.extra(foe);
         extra.putInt(StoryBattles.FOE_SLOT, b.slot);
@@ -322,6 +322,7 @@ public final class Pandemonium {
         var run = RUNS.get(b);
         if (run == null || run.over) return;
         String rank = PlayerStore.INSTANCE.extra(foe).getString(RANK);
+        if (rank.isEmpty()) return;     // left over from a story battle that stood here before
         boolean gold = rank.equals(GOLDEN);
         int points = gold ? PandemoniumRules.GOLDEN : Rank.valueOf(rank).points;
         run.points += points;
