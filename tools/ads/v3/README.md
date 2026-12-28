@@ -12,3 +12,7 @@ Brad found the second version's narration flat, its picture poor and its stories
 Film on a copy of the hub where `/fc quest setup` has run, with the server's texture pack and BSL shaders, `flashes .22`,
 `lord any <x y z>` as the boss with its scale raised to 3.1, and the camera on `me` at a small angle: wide angles lose the boss in a tall picture.
 Scripts must be moved into `film/inbox` whole: one that is still being written is played as far as it got.
+
+## Narrator, second try
+
+Brad said the first narrator (`speak3.py`) didn't sound human. `speak4.py` reads several lines in one go, so the melody carries across sentences, and never bends the pitch afterwards (`Hype` is no longer used for the voice). `voice4/mix.py` blends the Kokoro voices, `voice4/Align.java` cuts a passage back into its lines and times the words. The spoken script is in `voice4/attempt-100n.txt`, the cut in `stories/attempt-100n.txt`. Three voices were sent to Brad to choose from: slot 1 (A), slot 4 (B), slot 5 (C).
