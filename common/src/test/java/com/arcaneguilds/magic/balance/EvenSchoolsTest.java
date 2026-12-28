@@ -37,6 +37,9 @@ class EvenSchoolsTest {
 
             // Target 1 (non-Slayer average: goal 42-58%; guard with noise margin around achieved 38-61%)
             // Target 2 (Slayer average: goal 50-65%; guard with noise margin around achieved 42-66%)
+            for (var s : report.schools())          // the table for docs/magic/balance: read it in the test report
+                System.out.printf(Locale.ROOT, "EVEN_SCHOOLS_ROW %s %s slayer=%b avg=%.1f best=%.1f worst=%.1f%n", label, s.school(),
+                        isSlayer(catalog, s.school()), 100 * s.avgWinRate(), 100 * s.bestWinRate(), 100 * s.worstWinRate());
             for (var s : report.schools()) {
                 if (isSlayer(catalog, s.school())) {
                     assertTrue(s.avgWinRate() >= 0.41 && s.avgWinRate() <= 0.66,
