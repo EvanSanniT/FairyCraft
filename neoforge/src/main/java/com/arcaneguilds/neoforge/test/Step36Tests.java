@@ -379,10 +379,21 @@ public class Step36Tests {
         for (String id : List.of("crash", "memory_make", "arc_of_time", "arc_of_embodiment")) {
             var p = mage(h, School.FIRE, 168, 1, 1);
             h.assertTrue(LostSources.useTome(p, id + "_tome"), "Read " + id);
-            var zombie = EntityType.ZOMBIE.create(h.getLevel());
-            for (int kill = 0; kill < 25; kill++) LostSources.onKill(p, zombie);
-            com.arcaneguilds.quest.QuestProbe.arm(zombie, p, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
-            for (int kill = 0; kill < 7; kill++) LostSources.onKill(p, zombie);
+            // Each tome has its own trial (content review, Dec 28 2026): walk its steps with a mob each hunt counts.
+            for (var step : LostSources.get(id + "_tome").routes().get("tome").steps()) {
+                if (step.type().equals("kill_tag")) {
+                    var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                            net.minecraft.resources.ResourceLocation.parse(step.tag()));
+                    var prey = java.util.stream.Stream.<EntityType<?>>of(EntityType.ZOMBIE, EntityType.PILLAGER,
+                                    com.arcaneguilds.quest.WildMobs.BEASTS.get(com.arcaneguilds.quest.WildBeast.Kind.OGRE).get())
+                            .filter(t -> t.is(tag)).findFirst().orElseThrow().create(h.getLevel());
+                    for (int kill = 0; kill < step.count(); kill++) LostSources.onKill(p, (net.minecraft.world.entity.LivingEntity) prey);
+                } else if (step.type().equals("kill_strong")) {
+                    var boss = EntityType.SKELETON.create(h.getLevel());
+                    com.arcaneguilds.quest.QuestProbe.arm(boss, p, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
+                    for (int kill = 0; kill < step.count(); kill++) LostSources.onKill(p, boss);
+                }
+            }
             h.assertTrue(PlayerStore.INSTANCE.magic(p).lost().offer().equals("arcaneguilds:" + id),
                     "Finishing the trial opens the " + id + " offer");
         }

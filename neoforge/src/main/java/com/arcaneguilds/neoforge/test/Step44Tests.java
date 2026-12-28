@@ -147,7 +147,9 @@ public class Step44Tests {
         int jewelGain1 = PlayerStore.INSTANCE.magic(p).jewel() - jewel1;
         int caches1 = p.getInventory().countItem(cacheItem);
         h.assertTrue(gain1 > 0, "First clear pays XP");
-        h.assertTrue(jewelGain1 == daily.reward().jewel(), "First clear pays Jewel: " + jewelGain1);
+        // Content review (Dec 28 2026): a daily pays half its listed Jewel, with the same fall-off as its XP
+        int pay = com.arcaneguilds.quest.QuestRating.repeatJewel(daily.reward().jewel(), daily.chapter(), Quests.rating(p), daily.rating());
+        h.assertTrue(jewelGain1 == pay, "First clear pays Jewel: " + jewelGain1 + " vs " + pay);
         h.assertTrue(caches1 == cachesBefore + 1, "First clear grants Common Armour Cache: " + caches1);
         // Same UTC stamp: must NOT be offered again.
         h.assertTrue(Quests.done(p, daily.id()), "Daily stays done on the same stamp");
@@ -166,7 +168,7 @@ public class Step44Tests {
         int jewelGain2 = PlayerStore.INSTANCE.magic(p).jewel() - jewel2;
         int caches2 = p.getInventory().countItem(cacheItem);
         h.assertTrue(gain2 == gain1, "Second clear on new stamp pays full XP: " + gain2 + " vs " + gain1);
-        h.assertTrue(jewelGain2 == daily.reward().jewel(), "Second clear pays Jewel again: " + jewelGain2);
+        h.assertTrue(jewelGain2 == pay, "Second clear pays Jewel again: " + jewelGain2);
         h.assertTrue(caches2 == cachesBefore + 1, "Armour Cache is granted only once: " + caches2);
         h.succeed();
     }

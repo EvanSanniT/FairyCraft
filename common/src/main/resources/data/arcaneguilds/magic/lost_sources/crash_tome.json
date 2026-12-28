@@ -12,16 +12,11 @@
         {
           "type": "kill_tag",
           "tag": "arcaneguilds:hunt_heavy",
-          "count": 20
+          "count": 25
         },
         {
           "type": "kill_strong",
           "count": 2
-        },
-        {
-          "type": "kill_tag",
-          "tag": "arcaneguilds:hunt_heavy",
-          "count": 15
         },
         {
           "type": "kill_strong",

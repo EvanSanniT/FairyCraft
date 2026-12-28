@@ -1,5 +1,5 @@
 {
-  "title": "Robe of Yūen: Silk Snare",
+  "title": "Robe of Y\u016ben: Silk Snare",
   "school": "arcaneguilds:sword_magic",
   "slot": 3,
   "role": "single_target",
@@ -10,7 +10,7 @@
   },
   "cost": 8,
   "cooldown_ticks": 25,
-  "damage": 5,
+  "damage": 5.5,
   "range": 16,
   "radius": 0,
   "max_targets": 1,

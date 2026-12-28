@@ -1,5 +1,5 @@
 {
-  "title": "Robe of Yūen: Elastic Slash",
+  "title": "Robe of Y\u016ben: Elastic Slash",
   "school": "arcaneguilds:sword_magic",
   "slot": 4,
   "role": "single_target",
@@ -10,7 +10,7 @@
   },
   "cost": 8,
   "cooldown_ticks": 30,
-  "damage": 16,
+  "damage": 17.0,
   "range": 12,
   "radius": 0,
   "max_targets": 1,

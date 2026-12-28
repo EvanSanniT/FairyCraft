@@ -1,5 +1,5 @@
 {
-  "title": "Fleuve d'étoiles",
+  "title": "Fleuve d'\u00e9toiles",
   "school": "arcaneguilds:celestial_spirit",
   "slot": 1,
   "role": "single_target",
@@ -10,7 +10,7 @@
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 4,
+  "damage": 3.5,
   "range": 16,
   "radius": 0,
   "max_targets": 1,

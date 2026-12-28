@@ -222,7 +222,7 @@ public final class Quests {
         var c = catalog.chapter(q.chapter());
         if (c == null || !chapterOpen(log, catalog, c)) return false;
         if (c.id().equals(QuestGen.CHAPTER) && !c.questIds().contains(q.id())) return false;       // its note came down
-        if (c.kind() == Kind.DAILY && !QuestRotation.today(c.questIds(), today()).contains(q.id())) return false;
+        if (c.id().equals(QuestRotation.POOL) && !QuestRotation.today(c.questIds(), today()).contains(q.id())) return false;
         for (String r : q.requires()) if (!everDone(log, r)) return false;
         return true;
     }

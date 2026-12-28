@@ -2,7 +2,6 @@
   "title": "Shadow Shore Lookout",
   "look": "rune_knight",
   "colour": "4A4F6B",
-  "arc": "tartaros",
   "idle": [
     "The Cube's shadow never moves, even when the sun does.",
     "Every gate inside that thing is a door someone locked on purpose."
