@@ -1,6 +1,6 @@
 # FairyCraft
 
-FairyCraft is an original magic-guild modpack and server for Minecraft. Current release: **[0.9.2.2](releases/0.9.2.2/)**, for Minecraft Java 1.21.1 on NeoForge 21.1.268. Choose one school of magic, learn its spells, and take on quests with a player-run guild. **New player? Start with the [player guide](docs/PLAYER-GUIDE.md).**
+FairyCraft is an original magic-guild modpack and server for Minecraft. Current release: **[0.9.8.5](releases/0.9.8.5/)**, for Minecraft Java 1.21.1 on NeoForge 21.1.268. Choose one school of magic, learn its spells, and take on quests with a player-run guild. **New player? Start with the [player guide](docs/PLAYER-GUIDE.md).**
 
 <p align="center">
   <img src="magic-update/mage-hud.png" width="49%" alt="In-game mage HUD showing school, level, mana and Jewel">

@@ -471,8 +471,9 @@ public final class ReleasePlaytest {
                 note.append("spell while powered up did not hurt the dummy; ");
             }
         } else if (task.kind() == Kind.TRAVEL) {
+            // A travel that starts but carries the mage nowhere is reported, not passed.
             if (lane.moved < 0.5 && note.indexOf("refused") < 0) note.append("no movement in 2.5 s; ");
-            if (note.indexOf("refused") >= 0) result = "WARN";
+            if (note.indexOf("refused") >= 0 || lane.moved < 0.5) result = "WARN";
         }
         if (selfHurt > 0.5f) note.append(String.format(Locale.ROOT, "caster lost %.1f HP; ", selfHurt));
         if (!result.equals("PASS") && !result.equals("LOCKED")) fails++;

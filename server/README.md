@@ -1,11 +1,11 @@
 # Hosting a FairyCraft server
 
-FairyCraft runs on Minecraft Java **1.21.1** with **Java 21**, on either loader. Every player must use the same FairyCraft version and loader as the server. A client with a different build is turned away with a message naming the version it needs.
+FairyCraft runs on Minecraft Java **1.21.1** with **Java 21**. Releases ship for **NeoForge only** since 0.8.9.1, and the live server runs NeoForge; the Fabric scripts here are kept for builds from source. Every player must use the same FairyCraft version and loader as the server. A client with a different build is turned away with a message naming the version it needs.
 
 | Loader | Put these in the server's `mods/` folder (and in every player's) |
 | --- | --- |
-| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.11 for NeoForge, and FTB Library 2101.1.41 |
-| Fabric Loader 0.16.14 | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.11 for Fabric, and Fabric API 0.116.19+1.21.1 |
+| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.11 for NeoForge, and every shared mod in [`pack/mods.json`](../pack/mods.json) (FTB Library, FTB Teams, FTB Quests, Lithium, JEI, the YUNG's mods, Dungeons and Taverns and the rest; `clientOnly` ones stay off the server) |
+| Fabric Loader 0.16.14 (source builds only) | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.11 for Fabric, and Fabric API 0.116.19+1.21.1 |
 
 The release's `FairyCraft-<version>-<loader>-Server.zip` already holds the right `mods/` folder plus everything in this folder. FTB Library's licence doesn't let us bundle it, so the Server ZIP lists it in `mods/required-mods.txt` and the start scripts download it from CurseForge on first start (`fetch-mods.sh` / `fetch-mods.ps1`). The player pack gets it the same way, through CurseForge.
 
