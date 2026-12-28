@@ -37,7 +37,7 @@ import java.util.UUID;
  * stories and rematches by a {@code rematchLevel} below zero.
  */
 interface Dungeon {
-    List<Dungeon> ALL = List.of(Pandemonium.DUNGEON, SkyLabyrinth.DUNGEON);
+    List<Dungeon> ALL = List.of(Pandemonium.DUNGEON, SkyLabyrinth.DUNGEON, HiddenVault.DUNGEON);
 
     /** Its portal and arena, and its number: below zero, another one for each dungeon. */
     String place();

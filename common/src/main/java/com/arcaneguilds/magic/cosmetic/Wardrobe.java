@@ -269,6 +269,9 @@ public final class Wardrobe {
         reg("acc_scale_scarf", Category.ACCESSORY, "Scarf of Broken Scales", "Break a part off a boss in a rematch. It grows with every part you break", 0xFFE9DCC4, 0xFFC8433A, false, 0);
         reg("acc_courier_hat", Category.ACCESSORY, "Courier's Hat", "Finish 5 quests. It grows with every quest you finish", 0xFF7A5A3C, 0xFFE8BD45, false, 0);
 
+        // 3e. For whoever empties a hidden vault
+        reg("acc_vault_key", Category.ACCESSORY, "Key of the Last Vault", "Empty a hidden vault. Five torn map pieces lead to one", 0xFFE8BD45, 0xFF7E4AA8, false, 0);
+
         // 3c. Only for whoever leads a guild
         reg("cape_guild_master", Category.CAPE, "Guild Master's Coat", MASTER_HINT, 0xFFF1ECE0, 0xFFE8BD45, false, 0);
         reg("acc_guild_crown", Category.ACCESSORY, "Guild Master's Crown", MASTER_HINT, 0xFFE8BD45, 0xFFD8344A, false, 0);

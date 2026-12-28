@@ -144,10 +144,12 @@ public final class MysteryEggs {
         did(p, Deed.BOSS);
         search(p, EggRules.FROM_BOSS);
         com.arcaneguilds.curse.Curses.search(p, com.arcaneguilds.curse.Curses.BOSS);
+        com.arcaneguilds.quest.MapPiece.search(p, com.arcaneguilds.quest.MapPiece.Part.BOSS, 1);
     }
 
     public static void finishedDungeon(ServerPlayer p) {
         com.arcaneguilds.curse.Curses.search(p, com.arcaneguilds.curse.Curses.DUNGEON);
+        com.arcaneguilds.quest.MapPiece.search(p, com.arcaneguilds.quest.MapPiece.Part.DUNGEON, 1);
         did(p, Deed.DUNGEON);
         search(p, EggRules.FROM_DUNGEON);
     }

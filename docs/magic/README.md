@@ -17,6 +17,7 @@ Covers schools, spells, the Ledger, casting and Holder equipment. Every Caster, 
 - [Looks that grow with you](growing-looks.md)
 - [Cursed treasures](cursed-treasures.md)
 - [Grand entrances](grand-entrances.md)
+- [Torn map pieces and hidden vaults](torn-maps.md)
 - [Mystery Egg, and the pets that hatch from it](mystery-egg.md)
 - [Magic research](magic-research.md)
 - [Magnolia Guild Ledger, Phase 1](magnolia-phase-one.md)

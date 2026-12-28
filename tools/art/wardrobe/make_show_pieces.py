@@ -593,6 +593,24 @@ MASTER = {
     "acc_guild_crown": ("Guild Master's Crown", MASTER_HINT, "", master_crown),
 }
 
+def vault_key():
+    """A key as long as a sword, slung across the back on a chain."""
+    dark, gem = "#b8862a", "#9a5ad0"
+    return [
+        (SWING, -1, 2, 1, 2, 14, 2, .1, solid(GOLD)), (SWING, -1, 5, 1, 2, 1, 2, .35, solid(dark)), (SWING, -1, 12, 1, 2, 1, 2, .35, solid(dark)),
+        (SWING, -4, -5, 1, 8, 2, 2, 0, solid(GOLD)), (SWING, -4, 0, 1, 8, 2, 2, 0, solid(GOLD)), (SWING, -4, -3, 1, 2, 3, 2, 0, solid(GOLD)), (SWING, 2, -3, 1, 2, 3, 2, 0, solid(GOLD)),
+        (SWING, -1, -3, 1, 2, 3, 2, .2, solid(gem)), (SWING, -1, -7, 1, 2, 2, 2, 0, solid(dark)),
+        (SWING, 1, 13, 1, 4, 3, 2, -.1, solid(GOLD)), (SWING, 1, 10, 1, 3, 2, 2, -.1, solid(GOLD)),
+        (BODY, -4, 0, -3, 8, 2, 1, .1, rows("g.......", ".gg.....", g=GOLD, on=("front",), rest=lambda *a: None)),
+        (BODY, -4, 2, -3, 8, 6, 1, .1, rows("...g....", "....gg..", "......g.", ".......g", "........", "........", g=GOLD, on=("front",), rest=lambda *a: None)),
+    ]
+
+
+# Won in the game, not found in a crate, and always the same.
+WON = {
+    "acc_vault_key": ("Key of the Last Vault", "Empty a hidden vault. Five torn map pieces lead to one", "It has nothing left to open", vault_key),
+}
+
 TRICKS = {
     "cape_natsu_cloak": "a whirl of fire, a pillar of flame or just a cough of smoke",
     "cape_laxus_coat": "lightning strikes you, a ball of static or a ring of sparks",
@@ -713,7 +731,7 @@ def main():
            "     */",
            "    static final Map<String, int[][]> PIECES = Map.ofEntries("]
     entries = {}
-    models = PIECES | MASTER
+    models = PIECES | MASTER | WON
     for pid, (title, hint, effect, build) in GROWING.items():
         for stage in range(1, STAGES + 1):
             models[f"{pid}_{stage}"] = (title, hint, effect, lambda build=build, stage=stage: build(stage))

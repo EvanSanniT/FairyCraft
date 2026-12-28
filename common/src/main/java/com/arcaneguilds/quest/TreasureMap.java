@@ -122,10 +122,14 @@ public final class TreasureMap extends Item {
 
     /** Dry land some way off, outside the city, going by what the world generator and the mainland's drawing say. */
     static @Nullable BlockPos pick(ServerLevel level, BlockPos from) {
+        return pick(level, from, NEAR, FAR);
+    }
+
+    static @Nullable BlockPos pick(ServerLevel level, BlockPos from, int near, int most) {
         var r = level.getRandom();
         var chunks = level.getChunkSource();
         for (int i = 0; i < 24; i++) {
-            double turn = r.nextDouble() * Math.PI * 2, far = Mth.lerp(r.nextDouble(), NEAR, FAR);
+            double turn = r.nextDouble() * Math.PI * 2, far = Mth.lerp(r.nextDouble(), near, most);
             var at = new BlockPos((int) (from.getX() + Math.cos(turn) * far), 0, (int) (from.getZ() + Math.sin(turn) * far));
             if (at.distSqr(level.getSharedSpawnPos().atY(0)) < CITY * CITY || !level.getWorldBorder().isWithinBounds(at)) continue;
             int sea = level.getSeaLevel(), drawn = Mainland.height(level.getServer(), at.getX(), at.getZ());
@@ -147,6 +151,7 @@ public final class TreasureMap extends Item {
         com.arcaneguilds.pet.MysteryEggs.search(p, com.arcaneguilds.pet.EggRules.FROM_TREASURE);
         com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.BELL, 1);
         com.arcaneguilds.curse.Curses.search(p, com.arcaneguilds.curse.Curses.TREASURE);
+        MapPiece.search(p, MapPiece.Part.TREASURE, 1);
         if (level.getRandom().nextInt(3) > 0 || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
         p.sendSystemMessage(Component.literal("Someone was watching this spot!").withStyle(ChatFormatting.RED));
         for (int i = 0; i < 3; i++) {

@@ -425,6 +425,15 @@ public final class ModRegistry {
             RELICS.put(r, ITEMS.register("relic_" + r.id(), () -> new com.arcaneguilds.relic.RelicItem(r, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC))));
     }
 
+    /** Five torn pieces make a map to a vault that opens once. */
+    public static final Supplier<Item> VAULT_MAP = ITEMS.register("vault_map", () -> new com.arcaneguilds.quest.VaultMap(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final java.util.Map<com.arcaneguilds.quest.MapPiece.Part, Supplier<Item>> MAP_PIECES = new java.util.EnumMap<>(com.arcaneguilds.quest.MapPiece.Part.class);
+
+    static {
+        for (var part : com.arcaneguilds.quest.MapPiece.Part.values())
+            MAP_PIECES.put(part, ITEMS.register("map_piece_" + (part.ordinal() + 1), () -> new com.arcaneguilds.quest.MapPiece(part, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON))));
+    }
+
     /** Strong against monsters, each with a catch. */
     public static final java.util.Map<com.arcaneguilds.curse.Curse, Supplier<Item>> CURSES = new java.util.EnumMap<>(com.arcaneguilds.curse.Curse.class);
 
