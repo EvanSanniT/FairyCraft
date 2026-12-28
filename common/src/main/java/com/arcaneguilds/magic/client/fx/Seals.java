@@ -16,6 +16,8 @@ public final class Seals {
 
     public static final int SPIN_IN = 5, FIZZLE = 8;
     static final int COLUMNS = 8, ROWS = 16;
+    /** The colourless sheet: the same circles in the same places, then those of the spell styles. */
+    public static final int PLAIN_ROWS = 20, STYLES = 42;
     private static final double[] U = new double[3], V = new double[3];
 
     /** Scale of a casting seal at {@code age} ticks: overshoots to 1.1, settles at 1, then pulses. */
@@ -51,6 +53,17 @@ public final class Seals {
      */
     public static void draw(int row, double cx, double cy, double cz, double[] normal, double[] up,
                             double radius, double age, int windupTicks, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
+        draw(row, ROWS, 0xFFFFFF, 0xFFFFFF, cx, cy, cz, normal, up, radius, age, windupTicks, mode, seal, glow);
+    }
+
+    /** A circle of the colourless sheet with its lines in {@code rgb} and its emblem in {@code emblem}. */
+    public static void plain(int row, int rgb, int emblem, double cx, double cy, double cz, double[] normal, double[] up,
+                             double radius, double age, int windupTicks, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
+        draw(row, PLAIN_ROWS, rgb, emblem, cx, cy, cz, normal, up, radius, age, windupTicks, mode, seal, glow);
+    }
+
+    private static void draw(int row, int rows, int rgb, int emblem, double cx, double cy, double cz, double[] normal, double[] up,
+                             double radius, double age, int windupTicks, Mode mode, MeshFx.Sink seal, MeshFx.Sink glow) {
         basis(normal, up);
         double scale, alpha, spin, chargeGlow = 0;
         if (mode == Mode.CAST) {
@@ -80,19 +93,19 @@ public final class Seals {
         float glowBoost = (float) Math.min(0.85, alpha * (.35 + chargeGlow));
         for (int layer = 0; layer < 3; layer++) {
             int tile = row * 3 + layer;
-            int a = Materials.argb((float) alpha, 0xFFFFFF);
-            quad(seal, cx, cy, cz, r, angles[layer], tile, a);
-            if (layer != 1) quad(glow, cx, cy, cz, r * 1.02, angles[layer], tile, Materials.argb(glowBoost, 0xFFFFFF));
+            int a = Materials.argb((float) alpha, layer == 2 ? emblem : rgb);
+            quad(seal, cx, cy, cz, r, angles[layer], tile, rows, a);
+            if (layer != 1) quad(glow, cx, cy, cz, r * 1.02, angles[layer], tile, rows, Materials.argb(glowBoost, layer == 2 ? emblem : rgb));
         }
     }
 
-    private static void quad(MeshFx.Sink out, double cx, double cy, double cz, double r, double angle, int tile, int argb) {
+    private static void quad(MeshFx.Sink out, double cx, double cy, double cz, double r, double angle, int tile, int rows, int argb) {
         double c = Math.cos(angle) * r, s = Math.sin(angle) * r;
         // Rotated in-plane axes.
         double ax = U[0] * c + V[0] * s, ay = U[1] * c + V[1] * s, az = U[2] * c + V[2] * s;
         double bx = V[0] * c - U[0] * s, by = V[1] * c - U[1] * s, bz = V[2] * c - U[2] * s;
         float u0 = (float) ((tile % COLUMNS) + .002) / COLUMNS, u1 = (float) ((tile % COLUMNS) + .998) / COLUMNS;
-        float v0 = (float) ((tile / COLUMNS) + .002) / ROWS, v1 = (float) ((tile / COLUMNS) + .998) / ROWS;
+        float v0 = (float) ((tile / COLUMNS) + .002) / rows, v1 = (float) ((tile / COLUMNS) + .998) / rows;
         out.vertex((float) (cx - ax - bx), (float) (cy - ay - by), (float) (cz - az - bz), argb, u0, v1, MeshFx.FULL_BRIGHT);
         out.vertex((float) (cx + ax - bx), (float) (cy + ay - by), (float) (cz + az - bz), argb, u1, v1, MeshFx.FULL_BRIGHT);
         out.vertex((float) (cx + ax + bx), (float) (cy + ay + by), (float) (cz + az + bz), argb, u1, v0, MeshFx.FULL_BRIGHT);

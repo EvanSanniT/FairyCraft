@@ -1,5 +1,6 @@
 package com.arcaneguilds.quest;
 
+import com.arcaneguilds.magic.cosmetic.SpellStyles;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
@@ -230,6 +231,7 @@ public final class BossFights {
         for (var p : inside) {
             p.sendSystemMessage(Component.literal(part.title() + " broken! ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                     .append(Component.literal(part.effect().tells).withStyle(s -> s.withBold(false).withColor(ChatFormatting.GRAY))));
+            SpellStyles.did(p, SpellStyles.Feat.PARTS);
             give(p, f.boss.family(), !part.core() ? 1 + f.battle.rematchLevel / 2 : 1,
                     part.core() && p.getRandom().nextDouble() < partCore(f.battle.rematchLevel) ? 1 : 0);
         }
@@ -414,6 +416,7 @@ public final class BossFights {
             for (var p : inside) {
                 p.sendSystemMessage(Component.literal("You stopped the Jupiter cannon! It blew up in his face.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
                 give(p, f.boss.family(), 2, 1);
+                SpellStyles.did(p, SpellStyles.Feat.CANNONS);
             }
             level.playSound(null, foe.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3, .6f);
         } else if (how == JupiterCannon.State.FIRED) {
@@ -441,6 +444,7 @@ public final class BossFights {
     static void win(ServerPlayer p, StoryBattles.Battle b) {
         var f = in(b);
         if (f == null || b.rematchLevel <= 0) return;
+        SpellStyles.twists(p, f.twists);
         give(p, f.boss.family(), BossTwists.pay(b.rematchLevel, f.twists),
                 p.getRandom().nextDouble() < BossTwists.coreChance(b.rematchLevel, f.twists) ? 1 : 0);
         if (p.getUUID().equals(b.owner)) roll(p, b.questId);

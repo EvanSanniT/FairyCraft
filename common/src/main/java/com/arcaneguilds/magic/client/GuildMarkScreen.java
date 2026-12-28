@@ -208,7 +208,7 @@ final class GuildMarkScreen extends Screen {
             g.fill(px0, gridY, px1, py1, PlayerMenuScreen.FRAME);
             g.fill(px0 + 1, gridY + 1, px1 - 1, py1 - 1, PlayerMenuScreen.SHEET);
             var look = new Wardrobe.Look(picks.markSpot(), "crest_guild", picks.markColour(), "", "", "", "aura_default",
-                    "tint_natural", picks.guildColourArgb(), GuildMark.clean(art), picks.markSize(), picks.markDx(), picks.markDy());
+                    "tint_natural", picks.guildColourArgb(), GuildMark.clean(art), picks.markSize(), picks.markDx(), picks.markDy(), picks.style());
             LookTab.character(g, px0 + 1, gridY + 1, px1 - 1, py1 - 1, turn, look);
         }
         g.drawString(font, MenuLayout.fit("Pick an emblem or draw: left button draws, right erases.", w - 200, font::width), x + 12, y + h - 25,

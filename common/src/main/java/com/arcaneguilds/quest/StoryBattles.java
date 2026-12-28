@@ -1012,6 +1012,7 @@ public final class StoryBattles {
                 if (sp == null) continue;
                 if (q != null && b.rematchLevel > 0) {
                     BossRematches.onWin(sp, q, b.rematchLevel);
+                    com.arcaneguilds.magic.cosmetic.SpellStyles.rematch(sp, b.rematchLevel, sp.getHealth() / sp.getMaxHealth());
                     BossFights.win(sp, b);
                 }
                 sp.sendSystemMessage(Component.literal("Victory! Returning home in 8 seconds (/quests leave to leave now).")
