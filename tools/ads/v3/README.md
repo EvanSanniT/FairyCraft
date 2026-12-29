@@ -30,3 +30,7 @@ Brad asked for whole flowing sentences, the best picture possible, and videos ma
 - `wide/texts.py`: what the narrator says (voice B, `speak4.py <story> 4`). `wide/lib.py`: places, bosses and camera moves. `wide/film12.py <script> <stories>`: the takes. `wide/cuts.py`: which take runs under which words.
 - `Cut4` cuts them like `Cut3` did, in 4K, with the lettering inside the upright part. With a `.png` and a list of seconds it only draws stills.
 - A giant's coat depends on the biome it spawns in, and the filming map has none of those biomes, so `lib.py` sets the coat it would have at home.
+- `render.sh <names>` makes the 4K video, the upright one (`upright.sh`) and all checks; `redo.sh <time>` renders again what is older than that time, because a
+  failed export leaves the old video in place; `deliver.sh <names>` copies them to Brad's folder. Always look at the last picture of each video.
+- An export needs about 16 GB of memory. With little room on C, Windows can't enlarge its page file and the encoder stops with "out of memory".
+- Keep the camera out of the way of bosses that charge: film those from the side (`at(f.spot(...))`), or it ends up inside them and flickers.

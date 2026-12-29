@@ -16,10 +16,11 @@ No pull request yet. **Merging waits for a yes.**
 - Third version (Dec 28): Brad wants better narration, picture, bosses and stories, no flicker, one sample to approve first.
   The sample is "Attempt 100"; tools and how-to are in `tools/ads/v3`. AdFilm gained hand-played movement, shaders, the
   wild giants (`lord`), `hurt`, `slay`, `foecast` and `flashes`.
+- Third version, all twelve stories (Dec 28): filmed in wide 4K with shaders, voice B, whole sentences. Each comes as a 4K desktop video and an upright
+  crop for TikTok, in `D:/FairyCraft/ad-videos/version 3`. Checked for repeated pictures, flicker, loudness and black frames. The end card shows Brad's
+  server address, `FairyCraft.apexmc.co` (`ADDRESS` in `Cut4`). Recipe and scripts: `tools/ads/v3/README.md`, `tools/ads/v3/wide`.
 
 ## Not done
-- All twelve third-version stories, being filmed in wide 4K since Brad's yes (voice B, whole sentences, no phone copies). Recipe and scripts: `tools/ads/v3/README.md`, `tools/ads/v3/wide`.
-- The end cards say JOIN THE SERVER without an address, because none is written down in the repository.
 - GameTests and JUnit were not run on this branch.
 - Crates are not advertised: random prizes in an ad are Brad's decision.
 
@@ -28,7 +29,7 @@ No pull request yet. **Merging waits for a yes.**
   don't reach them; use `/data merge entity` and `/kill` instead.
 - The final blows are staged: the boss is felled by command as the spell lands.
 - All 12 second-version videos were cut, checked (loudness, silence, black frames, zero repeated frames) and sent to Brad on
-  Dec 28. The end cards have no server address yet; Brad will send it. The first version is in `D:/FairyCraft/first version videos`.
+  Dec 28. Their end cards have no server address. The first version is in `D:/FairyCraft/first version videos`.
 - Takes n33 and up in `tools/ads/takes` are retakes: they replace the shots of the same name filmed by n01 to n32.
 - Finishing quests while filming can hatch a Mystery Egg, and the pet then sits in every shot: `cmd pet away`.
 - Fixed on its own branch, `magic/fix-boss-titan-limbs`: a boss that casts a Titan fist or foot (the Frostspine Ape King) was drawn with a default

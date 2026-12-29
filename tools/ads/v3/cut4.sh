@@ -1,0 +1,1 @@
+"C:/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot/bin/java" -Dads.resources="C:/Users/bradl/OneDrive/Documents/black clover minecraft modded server/FairyCraft/.claude/worktrees/ad-videos/common/src/main/resources" -Xmx5G -cp "D:/FairyCraft/workshop/edit4/bin3;D:/FairyCraft/workshop/edit3/bin" Cut4 "$@"

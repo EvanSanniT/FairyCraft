@@ -105,6 +105,9 @@ public class Cut4 {
         }
     };
 
+    /** Where players join: shown on the end card of every video. */
+    static final String ADDRESS = "FairyCraft.apexmc.co";
+
     /** Thick rounded lettering with an outline, drawn once and kept. */
     static BufferedImage text(String t, float size, Color c, float edge, String font, double max) {
         return made.computeIfAbsent(t + size + c + edge + font, k -> {
@@ -212,10 +215,10 @@ public class Cut4 {
             switch (e.kind) {
                 case "hurt" -> { if (v < .5) { float k = (float) (.42 * (1 - v / .5) * Math.min(1, .3 + v / .08)); g.setPaint(new RadialGradientPaint(new Point(VW / 2, VH / 2), 1500, new float[] {.4f, 1}, new Color[] {new Color(255, 0, 20, 0), new Color(1f, 0f, .05f, k)})); g.fillRect(-1300, 0, 3700, VH); } }
                 case "flash" -> { if (v < .22) { g.setColor(new Color(255, 255, 255, (int) (225 * (1 - v / .22)))); g.fillRect(-1300, 0, 3700, VH); } }
-                case "panel" -> put(g, panel(a[1], colour(a[0])), VW / 2.0, 430, pop(v, .22) * out, 1, 0);
+                case "panel" -> put(g, panel(a[1], colour(a[0])), VW / 2.0, s.extras.stream().anyMatch(x -> x.kind.equals("bar")) ? 480 : 430, pop(v, .22) * out, 1, 0);
                 case "bar" -> { double from = Double.parseDouble(a[1]) / 100, to = Double.parseDouble(a[2]) / 100, when = a.length > 3 ? Double.parseDouble(a[3]) : 0, x = u - when; boolean hit = x >= 0; bar(g, a[0], hit ? to : from, hit ? from + (to - from) * ease(x - .15, .3) : from, a.length > 4 ? pop(v, .25) : 1); }
                 case "hearts" -> { double from = Double.parseDouble(a[0]), to = Double.parseDouble(a[1]), x = u - Double.parseDouble(a[2]); hearts(g, x < 0 ? from : from + (to - from) * Math.min(1, x / .18), VW / 2.0 - 333 + (x > 0 && x < .5 ? 12 * Math.sin(x * 80) * (1 - x / .5) : 0)); }
-                case "stamp" -> { double z = 1 + 1.3 * Math.pow(Math.max(0, 1 - v / .13), 2); put(g, text(a[1], 410, colour(a[0]), 26, FAT, 1920), VW / 2.0, 800, z / 2, Math.min(1, v / .06), -.09); }
+                case "stamp" -> { double z = 1 + 1.3 * Math.pow(Math.max(0, 1 - v / .13), 2); put(g, text(a[1], 410, colour(a[0]), 26, FAT, 1700), VW / 2.0, 800, z / 2, Math.min(1, v / .06), -.09); }
                 case "dmg" -> { if (v < .85) put(g, text(a[3], 236, colour(a[2]), 18, FAT, 1400), Double.parseDouble(a[0]), Double.parseDouble(a[1]) - 150 * ease(v, .85), pop(v, .14) / 2, v < .55 ? 1 : (.85 - v) / .3, .05); }
                 case "count" -> { int from = Integer.parseInt(a[0]), to = Integer.parseInt(a[1]); double k = ease(v, Math.min(1.1, s.dur * .8)); int n = (int) Math.round(from + (to - from) * k); put(g, panel(a[2] + "/" + n, GOLD), VW / 2.0, 430, pop(v, .2) * out, 1, 0); }
                 case "watch" -> { double from = Double.parseDouble(a[0]), to = Double.parseDouble(a[1]), n = from + Math.min(Math.abs(to - from), v) * Math.signum(to - from); boolean done = v >= Math.abs(to - from); double z = pop(v, .2) * (done ? 1 + .06 * Math.max(0, 1 - (v - Math.abs(to - from)) / .15) : 1);
@@ -230,7 +233,8 @@ public class Cut4 {
                 case "end" -> {
                     put(g, logo(), VW / 2.0, 470, pop(v, .25), 1, 0);
                     if (v > .25) put(g, text("Your own magic. Your own guild.", 58, WHITE, 6, FAT, 960), VW / 2.0, 640, pop(v - .25, .2), 1, 0);
-                    if (v > .55) { var b = made.computeIfAbsent("join", k -> { var im = new BufferedImage(780, 190, BufferedImage.TYPE_INT_ARGB); var q = g(im); var box = new RoundRectangle2D.Double(20, 20, 740, 140, 60, 60); q.setPaint(new GradientPaint(0, 20, new Color(0xFFB02E), 0, 160, new Color(0xF2660F))); q.fill(box); q.setColor(INK); q.setStroke(new BasicStroke(12)); q.draw(box); var x = text("JOIN THE SERVER", 74, WHITE, 6, FAT, 660); q.drawImage(x, 390 - x.getWidth() / 2, 90 - x.getHeight() / 2, null); q.dispose(); return im; }); put(g, b, VW / 2.0, 1500, pop(v - .55, .22) * (1 + .025 * Math.sin(v * 7)), 1, 0); }
+                    if (v > .55) { var b = made.computeIfAbsent("join", k -> { var im = new BufferedImage(780, 190, BufferedImage.TYPE_INT_ARGB); var q = g(im); var box = new RoundRectangle2D.Double(20, 20, 740, 140, 60, 60); q.setPaint(new GradientPaint(0, 20, new Color(0xFFB02E), 0, 160, new Color(0xF2660F))); q.fill(box); q.setColor(INK); q.setStroke(new BasicStroke(12)); q.draw(box); var x = text("JOIN THE SERVER", 74, WHITE, 6, FAT, 660); q.drawImage(x, 390 - x.getWidth() / 2, 90 - x.getHeight() / 2, null); q.dispose(); return im; }); put(g, b, VW / 2.0, 830, pop(v - .55, .22) * (1 + .025 * Math.sin(v * 7)), 1, 0); }
+                    if (v > .3) put(g, panel(ADDRESS, GOLD), VW / 2.0, 1010, pop(v - .3, .22), 1, 0);
                     put(g, text("Minecraft Java 1.21.1  |  Not an official Minecraft product", 30, new Color(0xE6E0F2), 4, FAT, 980), VW / 2.0, 1850, 1, Math.min(1, v / .3), 0);
                 }
                 default -> { }
@@ -240,7 +244,7 @@ public class Cut4 {
             var w = l.words.get(i); double to = i + 1 < l.words.size() ? l.words.get(i + 1).from : Math.min(w.to + .22, nextLine(l));
             if (t < w.from || t >= to) continue;
             String x = w.text.replaceAll("[.,]$", "").toUpperCase();
-            put(g, text(x, w.key ? 300 : 260, w.key ? GOLD : WHITE, 26, FAT, 1880), VW / 2.0, 1395, .42 + .08 * pop(t - w.from, .1), 1, 0);
+            put(g, text(x, w.key ? 300 : 260, w.key ? GOLD : WHITE, 26, FAT, 1880), VW / 2.0, s.extras.stream().anyMatch(e -> e.kind.equals("end")) ? 1260 : 1395, .42 + .08 * pop(t - w.from, .1), 1, 0);
         }
     }
 
@@ -395,7 +399,7 @@ public class Cut4 {
             ImageIO.write(sheet, "png", new File(a[1])); return;
         }
         for (var s : shots) System.out.printf(Locale.ROOT, "%6.2f %5.2f s  %s%n", s.at, s.dur, s.clip);
-        var ex = Executors.newFixedThreadPool(4); var fs = new ArrayList<Future<?>>(); var wav = new File(work + "mix.wav");
+        var ex = Executors.newFixedThreadPool(3); var fs = new ArrayList<Future<?>>(); var wav = new File(work + "mix.wav");
         fs.add(ex.submit(() -> { audio(a[0], wav); return 0; })); for (int i = 0; i < shots.size(); i++) { int k = i; fs.add(ex.submit(() -> { video(shots.get(k), k); return 0; })); } for (var f : fs) f.get(); ex.shutdown();
         var sb = new StringBuilder(); for (int i = 0; i < shots.size(); i++) sb.append("file 'v" + i + ".mp4'\n"); Files.writeString(Path.of(work + "list.txt"), sb);
         run(new String[] {F, "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", work + "list.txt", "-i", wav.getPath()}, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", "-shortest", a[1]);

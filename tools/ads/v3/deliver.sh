@@ -1,0 +1,3 @@
+# deliver.sh <names...>: puts finished stories in Brad's folder under readable names
+d="D:/FairyCraft/ad-videos/version 3"; declare -A T=([w01-attempt-100]="01 Attempt 100" [w02-frostback]="02 The sleeping giant" [w03-delivery]="03 The easiest job" [w04-dishes]="04 The guy with the dishes" [w05-the-bet]="05 The bet" [w06-fishing]="06 Gone fishing" [w07-the-egg]="07 The egg" [w08-one-flower]="08 One flower" [w09-the-wall]="09 Something shiny" [w10-the-bags]="10 The guy with the bags" [w11-the-sandwich]="11 The sandwich" [w12-the-stalker]="12 The forest after dark")
+cd D:/FairyCraft/workshop; for n in "$@"; do cp out4/$n.mp4 "$d/desktop 4K/${T[$n]}.mp4" && cp out4/up/$n.mp4 "$d/TikTok/${T[$n]}.mp4" && cmp -s out4/up/$n.mp4 "$d/TikTok/${T[$n]}.mp4" && echo "$n ok"; done
