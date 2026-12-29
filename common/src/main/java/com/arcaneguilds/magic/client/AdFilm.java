@@ -89,6 +89,11 @@ public final class AdFilm {
         dev.architectury.event.events.common.EntityEvent.ADD.register((e, level) -> empty && !level.isClientSide() && e instanceof com.arcaneguilds.quest.Townsperson && !e.getTags().contains("folk")
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         dev.architectury.event.events.common.TickEvent.SERVER_POST.register(server -> {
+            tickRival(server);
+            if (stamina) for (var p : server.getPlayerList().getPlayers()) {    // forms burn mana: neither may drop out in the middle of a shot
+                Casting.state(p).regen(Casting.state(p).maxMana());
+                p.setHealth(p.getMaxHealth());
+            }
             if (empty && server.getTickCount() % 3 == 0) for (var p : server.getPlayerList().getPlayers())
                 for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(110), m -> m.tickCount > 20 && !m.getTags().contains("foe") && !m.getTags().contains("film") && !m.getTags().contains("folk"))) m.discard();
         });
@@ -303,15 +308,89 @@ public final class AdFilm {
     private static void server(Consumer<ServerPlayer> what) {
         var s = Minecraft.getInstance().getSingleplayerServer();
         if (s == null) return;
+        boolean second = forRival;
         s.execute(() -> {
             var all = s.getPlayerList().getPlayers();
-            if (all.isEmpty()) return;
+            if (all.isEmpty() || second && rival == null) return;
             try {
-                what.accept(all.getFirst());
+                what.accept(second ? rival : all.getFirst());
             } catch (Throwable e) {
                 log("server step failed: " + e);
             }
         });
+    }
+
+    // ---- the second fighter: a real player on this world whom the script plays, so forms and spells are the game's own ----
+
+    private static volatile ServerPlayer rival;
+    private static io.netty.channel.embedded.EmbeddedChannel rivalLine;
+    private static boolean forRival;
+    /** Where the rival glides to: from and to position, ticks in all and ticks done. */
+    private static Vec3 rivalFrom, rivalTo;
+    private static int rivalTicks, rivalDone;
+    private static volatile boolean rivalLooks = true, stamina;
+
+    /** {@code rival <default skin 0 to 17> <x> <y> <z>}, or {@code rival off}. */
+    private static void rival(ServerPlayer p, String[] a) {
+        if (rival != null) {
+            Casting.clear(rival);
+            p.server.getPlayerList().remove(rival);
+            rival = null;
+        }
+        if (a[1].equals("off")) return;
+        java.util.UUID id;
+        int n = 0;
+        do id = java.util.UUID.nameUUIDFromBytes(("fairycraft-film-rival-" + n++).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        while (Math.floorMod(id.hashCode(), 18) != Integer.parseInt(a[1]));
+        var profile = new com.mojang.authlib.GameProfile(id, "Rival" + a[1]);
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+        var all = new net.minecraft.server.level.ClientInformation("en_us", 12, net.minecraft.world.entity.player.ChatVisiblity.FULL, true, 127, net.minecraft.world.entity.HumanoidArm.RIGHT, false, false);
+        var r = new ServerPlayer(p.server, p.serverLevel(), profile, all);
+        var line = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        rivalLine = new io.netty.channel.embedded.EmbeddedChannel(line);
+        p.server.getPlayerList().placeNewPlayer(line, r, cookie);
+        try {    // a real client answers the version check with its own build; the rival runs this very one
+            var hello = com.arcaneguilds.core.network.Handshake.class.getDeclaredMethod("received", ServerPlayer.class, com.arcaneguilds.core.network.BuildCheck.Build.class);
+            hello.setAccessible(true);
+            hello.invoke(null, r, com.arcaneguilds.core.network.Handshake.local());
+        } catch (ReflectiveOperationException e) {
+            log("rival: no answer to the version check, " + e);
+        }
+        r.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        r.teleportTo(p.serverLevel(), Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]), p.getYRot() + 180, 0);
+        r.setNoGravity(true);
+        r.addTag("rival");
+        rivalTicks = 0;
+        rival = r;
+        log("rival " + r.getGameProfile().getName() + " at " + r.position());
+    }
+
+    /** Nobody sits behind the rival's connection, so the film ticks it, turns it to the hero and moves it along. */
+    private static void tickRival(net.minecraft.server.MinecraftServer server) {
+        var r = rival;
+        if (r == null || server.getPlayerList().getPlayers().isEmpty()) return;
+        var p = server.getPlayerList().getPlayers().getFirst();
+        Vec3 at = r.position();
+        if (rivalDone < rivalTicks) at = rivalFrom.lerp(rivalTo, ++rivalDone / (double) rivalTicks);
+        float turn = r.getYRot(), nod = r.getXRot();
+        if (rivalLooks) {
+            var d = p.getEyePosition().subtract(at.add(0, r.getEyeHeight(), 0));
+            turn = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            nod = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        }
+        r.absMoveTo(at.x, at.y, at.z, turn, nod);
+        r.setYHeadRot(turn);
+        r.setYBodyRot(turn);
+        r.setDeltaMovement(Vec3.ZERO);
+        r.doTick();
+        r.serverLevel().getChunkSource().move(r);
+        if (rivalLine != null)
+            for (Object m; (m = rivalLine.readOutbound()) != null; ) io.netty.util.ReferenceCountUtil.release(m);
+    }
+
+    private static net.minecraft.client.player.AbstractClientPlayer rivalSeen(Minecraft mc) {
+        for (var p : mc.level.players()) if (p != mc.player && p.getGameProfile().getName().startsWith("Rival")) return p;
+        return null;
     }
 
     private static void command(String text) {
@@ -338,6 +417,31 @@ public final class AdFilm {
         String rest = line.length() > a[0].length() ? line.substring(a[0].length()).trim() : "";
         switch (a[0]) {
             case "say" -> log(rest);
+            case "rival" -> server(p -> rival(p, a));
+            // r <command>: the same step, done by the rival
+            case "r" -> {
+                forRival = true;
+                try { run(mc, rest); } finally { forRival = false; }
+            }
+            case "rgo" -> server(p -> {    // rgo <x> <y> <z> <ticks>
+                if (rival == null) return;
+                rivalFrom = rival.position();
+                rivalTo = new Vec3(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]));
+                rivalDone = 0;
+                rivalTicks = Integer.parseInt(a[4]);
+            });
+            case "stamina" -> stamina = a[1].equals("on");
+            case "rlook" -> rivalLooks = a[1].equals("on");
+            case "rlie" -> server(p -> { if (rival != null) lie(rival, a[1].equals("on")); });
+            case "rswing" -> server(p -> { if (rival != null) rival.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); });
+            // flinch <me|rival>: a blow that shows, without the damage of one
+            case "flinch" -> server(p -> {
+                var hit = a[1].equals("me") ? p : rival;
+                if (hit == null) return;
+                hit.setHealth(hit.getMaxHealth());
+                hit.invulnerableTime = 0;
+                p.serverLevel().broadcastDamageEvent(hit, p.damageSources().magic());
+            });
             case "wait" -> wait = Integer.parseInt(a[1]);
             case "cmd" -> command(rest);
             case "hud" -> mc.options.hideGui = !a[1].equals("on");
@@ -681,6 +785,12 @@ private static Vec3 focus(Minecraft mc, String target, float partial) {
         }
         Vec3 me = mc.player.getPosition(partial).add(0, 1, 0);
         if (target.equals("me")) return me;
+        if (target.equals("rival") || target.equals("both")) {
+            var r = rivalSeen(mc);
+            if (r == null) return me;
+            Vec3 there = r.getPosition(partial).add(0, 1, 0);
+            return target.equals("both") ? me.lerp(there, .5) : there;
+        }
         LivingEntity foe = null;
         for (Entity e : mc.level.entitiesForRendering())
             if (e instanceof Mob m && m.isAlive() && (foe == null || m.getMaxHealth() > foe.getMaxHealth()

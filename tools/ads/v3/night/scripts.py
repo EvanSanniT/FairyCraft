@@ -140,6 +140,33 @@ And every time he lost, he learned something new about you, and you didn't learn
 So when you swung the hammer, he'd already moved.| And when you turned around, he was already there.
 
 Now you tell everyone that he's the fastest mage on FairyCraft.| He isn't fast.| He's just been here before."""
+# Dec 29: five short ones. Two forms fight while the narrator says what there is to do, in the order a player meets it.
+# Checked in the game: about 150 hours of story and side quests (Brad; the plan says 140 for the story with quests beside it), 121 side quests, guild wars, star falls and festivals, Edolas, Tartaros, the Spirit World.
+T["n15-dragon-vs-god"]="""You start FairyCraft with one spell.| Then there are about a hundred and fifty hours of story and side quests,| a guild to build with your friends, and wars to win together.
+
+There are events for the whole server,| and when you run out of world, there are other dimensions.
+
+This is what you look like by then."""
+T["n16-demon-vs-griffin"]="""Both of these are players.| One of them did the story and the side quests, which took him about a hundred and fifty hours.
+
+The other one started a guild with his friends,| went to war with another guild,| and somehow ended up in a different dimension.
+
+On FairyCraft, they're both doing it right."""
+T["n17-light-vs-shadow"]="""These two started a guild together.| They did the whole story, and all the side quests, about a hundred and fifty hours of it.
+
+They won the events, and they fought their way through other dimensions.| And then one of them went and started his own guild.
+
+So now it's a war."""
+T["n18-star-vs-devil"]="""On your first day, you pick your magic.| A week in, you've got a guild with your friends, and another guild wants a war.
+
+Then a star falls, and the whole server runs for it.| Then you find the other dimensions.
+
+And you've still got about a hundred and fifty hours of story and side quests to go."""
+T["n19-swords-vs-darkness"]="""People ask what there is to do on FairyCraft.| Well, there are about a hundred and fifty hours of story and side quests.
+
+There's a guild to build with your friends, and other guilds to go to war with.| There are events, and there are other dimensions.
+
+Or you can just do this all day."""
 if __name__=="__main__":
     import re
     for n,t in T.items():
