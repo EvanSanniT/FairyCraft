@@ -48,7 +48,13 @@ public final class EggRules {
     public static final int NOBODY_NEW = 15_000;
 
     /** Chances to find an egg; each eligible miss contributes to the next roll, so bad luck ends. */
-    public static final double FROM_BOSS = .02, FROM_DUNGEON = .07, FROM_TREASURE = .03, FROM_VAULT = .15;
+    public static final double FROM_BOSS = .005, FROM_DUNGEON = .02, FROM_TREASURE = .01, FROM_VAULT = .05;
+
+    public static final long FIND_INTERVAL = 4L * 60 * 60 * 20;
+
+    public static double afterMiss(double missed, double base) {
+        return Math.min(2, missed + base / 4);
+    }
 
     public static int total(Map<Deed, Integer> warmth) {
         return warmth.values().stream().mapToInt(Integer::intValue).sum();

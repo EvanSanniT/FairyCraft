@@ -15,7 +15,6 @@ final class EggOffers {
     private EggOffers() {}
 
     private static final String MODE = "egg_mode", PENDING = "egg_offer", NEXT = "egg_next";
-    private static final long INTERVAL = 60 * 60 * 20L;
 
     static String mode(ServerPlayer p) {
         return switch (PlayerStore.INSTANCE.extra(p).getString(MODE)) {
@@ -46,7 +45,7 @@ final class EggOffers {
 
     static void offer(ServerPlayer p) {
         var saved = PlayerStore.INSTANCE.extra(p);
-        saved.putLong(NEXT, p.server.overworld().getGameTime() + INTERVAL);
+        saved.putLong(NEXT, p.server.overworld().getGameTime() + EggRules.FIND_INTERVAL);
         saved.putBoolean(PENDING, true);
         if (!mode(p).equals("auto") || !claim(p)) show(p);
         ModNetwork.sync(p);
@@ -64,7 +63,7 @@ final class EggOffers {
             return false;
         }
         saved.remove(PENDING);
-        saved.putLong(NEXT, p.server.overworld().getGameTime() + INTERVAL);
+        saved.putLong(NEXT, p.server.overworld().getGameTime() + EggRules.FIND_INTERVAL);
         MysteryEggs.give(p);
         p.sendSystemMessage(Component.translatable("item.arcaneguilds.mystery_egg.found"));
         p.playNotifySound(SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1, .7f);

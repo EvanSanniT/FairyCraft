@@ -166,7 +166,7 @@ public final class MysteryEggs {
         var saved = PlayerStore.INSTANCE.extra(p);
         double missed = saved.getDouble(MISSED);
         if (roll >= EggRules.chance(chance, missed)) {
-            saved.putDouble(MISSED, missed + chance);
+            saved.putDouble(MISSED, EggRules.afterMiss(missed, chance));
             return false;
         }
         saved.putDouble(MISSED, 0);
