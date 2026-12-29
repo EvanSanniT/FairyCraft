@@ -21,7 +21,7 @@ No pull request yet. **Merging waits for a yes.**
   server address, `FairyCraft.apexmc.co` (`ADDRESS` in `Cut4`). Recipe and scripts: `tools/ads/v3/README.md`, `tools/ads/v3/wide`.
 
 - The Storm Eater (Dec 28): Brad's approved recipe, two versions each (voice 1, and no voice with a script to read). See `tools/ads/v3/storm`.
-- Empty Seats and 14 overnight stories (Dec 28, in progress): scripts, scenes, edits and tools are in `tools/ads/v3/night`. Finished ones land in `D:/FairyCraft/ad-videos/<title>`.
+- Empty Seats is finished (Dec 28). 14 overnight stories (Dec 29, in progress): scripts, scenes, edits and tools are in `tools/ads/v3/night`. Order: film all (`night.py`, queue in `film/inbox`), render the quiet versions, then record the voices with the client closed, then render the voice versions. Finished ones land in `D:/FairyCraft/ad-videos/<title>`. Camera shake is capped at a fifth in `night.py`; stronger shakes read as flicker.
 
 ## Not done
 - GameTests and JUnit were not run on this branch.

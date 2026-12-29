@@ -368,6 +368,7 @@ public final class AdFilm {
             case "power" -> server(p -> {
                 String id = a[1].contains(":") ? a[1] : "arcaneguilds:" + a[1];
                 var d = Casting.state(p);
+                if (PowerUps.active(p)) PowerUps.toggle(p);    // still on from the last take: start afresh
                 SpellPlaytest.readyFor(p, id);
                 d.setLost(d.lost().withPowerUp(d.lost().equippedPowerup(), 0));
                 log("power " + id + " unlock " + PowerUps.unlock(p, id) + " equip " + PowerUps.equip(p, id) + " on " + PowerUps.toggle(p));

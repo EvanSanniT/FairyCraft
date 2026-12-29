@@ -4,6 +4,7 @@ class Night(Film):
     dim="minecraft:overworld"; partner=0; near=.8
     def rec(s,n,cam,body,pre=3):
         """A shot from the side with somebody in front of the hero: the camera looks at the middle between them, far enough back that both are in the upright cut."""
+        import re; body=re.sub(r"(?m)^shake ([\d.]+)",lambda m:"shake %.2f"%(float(m[1])*.2),body)    # a nudge, not a jump
         c=cam.split()
         if c[:2]==["cam","me"] and s.partner>1.6 and len(c)>=13 and 45<=abs(float(c[3]))<=135:
             h=min(s.partner,9)/2; x,y,z=s.spot(h); need=(h+.55)/(math.tan(math.radians(float(c[6])/2))*.5625*.95); k=min(1.4,max(1,need/float(c[4]))); c[1]=f"{x},{y+1},{z}"
@@ -12,10 +13,18 @@ class Night(Film):
         elif c[:2]==["cam","me"] and len(c)>=13 and abs(float(c[3]))<45 and 5.4<float(c[4])<11 and s.near:    # from behind: close enough to see him
             for i in (4,9): c[i]=f"{float(c[i])*s.near:.2f}"
             cam=" ".join(c)
+        c=cam.split()
+        if c[:2]==["cam","me"] and len(c)>=13 and float(c[4])>=4 and float(c[7])<7:    # keep the hero inside the upright cut
+            for i in (3,8):
+                d,fov,lift=float(c[i+1]),float(c[i+3]),float(c[i+4]); d0=d; room=lambda:fov/2-math.degrees(math.atan2(lift,d)); need=lambda:math.degrees(math.atan2(1.1,d))*.8
+                while room()<need() and d<d0*1.45: d*=1.04
+                while room()<need() and lift>.5: lift*=.94
+                c[i+1],c[i+4]=f"{d:.2f}",f"{lift:.2f}"
+            cam=" ".join(c)
         super().rec(n,cam,body,pre)
     def w(s,*l): super().w(*[t.replace("minecraft:overworld",s.dim) for t in l])
     def start(s,key,at,yaw,time,school,dim="minecraft:overworld"):
-        s.w("leave","cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd kill @e[tag=folk]","carry off","travel off","cmd effect clear @p levitation","clear"); s.dim=dim; s.key=key; s.at,s.yaw,s.time=at,yaw,time
+        s.w("leave","cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd kill @e[tag=folk]","carry off","travel off","cmd effect clear @p levitation","cmd attribute @p minecraft:generic.gravity base set 0.08","clear"); s.dim=dim; s.key=key; s.at,s.yaw,s.time=at,yaw,time
         s.w("empty on","cmd weather clear","cmd gamemode survival @p"); s.arrive(); s.w(f"school {school}","exceed off","wait 6")
 _mob=mob
 def mob(f,kind,fwd,side=0,*a,**k): f.partner=f.partner or (fwd if abs(side)<2.3 else 0); _mob(f,kind,fwd,side,*a,**k)
@@ -50,6 +59,31 @@ def n01(f):
     f.rec("fly",low(100,-24,-10,6.4,.2,74,1),"wait 94"); f.rec("flyup",front(100,150,176,4.6,-.6,66,.8),"wait 94")
     f.rec("flyhit",side(100,-74,-60,13,.4,72,.6),"wait 6\ncast griffin_full_storm_talons\nwait 10\nhurt .5\nwait 14\ncast griffin_full_sun_screech\nwait 10\nslay\nwait 50"); f.w("cmd effect clear @p levitation")
     solo(f); t(f,12300); f.w("cmd gamemode spectator @p",f"cmd tp @p {f.at[0]} {f.at[1]+4} {f.at[2]-14}"); npc(f,"p","soul_pig",3,0,yaw=30); x,y,z=f.spot(3); f.rec("pigend",f"cam {x},{y+.9},{z} 110 160 4.6 .1 54 .6 178 4.2 .1 54 .6","wait 104"); f.w("cmd gamemode survival @p")
+def n01x(f):
+    """What he dreams of (his own griffin form, low sun behind it), and an ordinary pig for the last line."""
+    f.start("n01",(282.5,65,-372.5),0,12600,"animal_soul"); f.mow(16)
+    solo(f); f.w("face 0 -6","prepare griffin_full","wait 4","cast griffin_full","wait 44"); f.rec("dream",front(100,152,176,4.4,-.4,58,1.2),"wait 94"); f.rec("dream2",side(100,-64,-50,5.4,.2,60,1.2),"wait 84")
+    solo(f); t(f,2300); f.w("cmd gamemode spectator @p",f"cmd tp @p {f.at[0]} {f.at[1]+4} {f.at[2]-14}"); x,y,z=f.spot(3)
+    f.w(f'cmd summon minecraft:pig {x} {y} {z} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:["film","p"],Rotation:[30f,0f]}}',"wait 6"); f.rec("pigend2",f"cam {x},{y+.5},{z} 110 166 3.2 .1 50 .4 184 2.8 .1 50 .4","wait 104"); f.w("cmd gamemode survival @p")
+def n01y(f):
+    """The giant again, this time with its name, so the empty world keeps it."""
+    f.start("n01",(282.5,65,-372.5),0,2300,"animal_soul"); f.name="Wandering Colossus"; f.mow(20)
+    def form(m): f.w("school animal_soul",f"prepare {m}_full","wait 4",f"cast {m}_full","wait 44")
+    big(f,13,scale=4.4); form("pig"); f.rec("pigvs2",view(90,-26,-16,6.4,.8,76,4.6),"wait 84"); f.w("bossfront 9"); f.partner=9; f.rec("pigvs3",side(90,-68,-58,11,1.4,72,3.6),"wait 84")
+    form("pig"); f.w("bossfront 7","wait 4"); f.partner=7; f.rec("pigstomp2",side(90,-70,-60,11,1.6,72,4),smash("giant_stomp",2)+"\nlie on\nwait 50",1); f.rec("pigflat2","cam me 80 -30 3.8 2.2 62 .6 -22 3.5 2.1 62 .6","wait 74"); f.w("lie off")
+    solo(f); form("pig"); f.w("wait 20"); f.rec("pig2",front(80,160,180,3.6,.1,54,.5),"wait 74")
+    t(f,1000); big(f,13,scale=4.4); form("griffin"); f.w("cmd effect give @p levitation 4 5 true","wait 34","cmd effect give @p levitation 30 255 true"); f.w("face 0 -4"); f.rec("fly2",view(100,-26,-14,6.6,.5,76,1.4),"wait 94"); f.rec("flyup2",front(100,150,176,4.6,-.4,66,.8),"wait 94")
+    f.w("prepare griffin_full_storm_talons","prepare griffin_full_sun_screech"); f.rec("flyhit2",side(100,-74,-60,13,.4,72,.6),"wait 6\ncast griffin_full_storm_talons\nwait 10\nhurt .5\nwait 14\ncast griffin_full_sun_screech\nwait 10\nslay\nwait 50"); f.w("cmd effect clear @p levitation")
+def n01z(f):
+    """The griffin in the air: no gravity, so it hovers where it is put."""
+    f.start("n01",(282.5,65,-372.5),0,1000,"animal_soul"); f.name="Wandering Colossus"; f.mow(20); x,y,z=f.at
+    def up(d):
+        big(f,d,scale=4.4); f.w("school animal_soul","prepare griffin_full","wait 4","cast griffin_full","wait 44","cmd attribute @p minecraft:generic.gravity base set 0",O+f"tp @p {x} {y+6.5} {z} 0 0","wait 6","where","face 0 4")
+    up(13); f.rec("fly3",view(100,-26,-14,6.6,.3,76,1.2),"wait 84"); f.rec("flyup3",front(100,150,176,4.4,-.3,62,.8),"wait 84")
+    f.w("prepare griffin_full_storm_talons","prepare griffin_full_sun_screech")
+    f.rec("flyhit3",f"cam me 100 -74 12 -.6 74 .2 -60 11 -.6 74 .2","wait 6\ncast griffin_full_storm_talons\nwait 10\nhurt .5\nwait 14\ncast griffin_full_sun_screech\nwait 10\nslay\nwait 50")
+    up(11); f.w("prepare griffin_full_sun_screech"); f.rec("flyhit4",view(100,-28,-16,7.4,.6,78,1.4),"wait 6\ncast griffin_full_sun_screech\nwait 12\nslay\nwait 60")
+    f.w("cmd attribute @p minecraft:generic.gravity base set 0.08","wait 10")
 # ---- 2 Pick a Number
 PX,PY,PZ=4400,150,4000
 def n02(f):
@@ -82,6 +116,19 @@ def n02x(f):
     f.start("n02",(PX+31.5,PY+2,PZ+22.5),0,18000,"fire_dragon_slayer"); solo(f); npc(f,"k","pandemonium_keeper",8)
     f.rec("hall",f"fly 110 {PX+22} {PY+15} {PZ+8} {PX+32} {PY+5} {PZ+36} 74 {PX+27} {PY+8} {PZ+12} {PX+32} {PY+5} {PZ+36} 74","wait 104")
     f.rec("hall2",f"fly 110 {PX+31.5} {PY+4} {PZ+15} {PX+31.5} {PY+7} {PZ+40} 78 {PX+31.5} {PY+3.4} {PZ+18} {PX+31.5} {PY+6} {PZ+40} 74","wait 104")
+def n02y(f):
+    """The last one in the building: a real giant, and Dragon Force (King Mode is still locked in the game)."""
+    f.start("n02",(PX+31.5,PY+2,PZ+16.5),0,18000,"fire_dragon_slayer"); B=lambda d:npc(f,"last","ice_demon",d,0,kind="story_beast",scale=1.5)
+    solo(f); B(17); f.rec("last3",low(90,-20,-12,5.4,.3,76,3.4),"wait 84"); f.rec("last4",f"fly 110 {PX+25} {PY+4} {PZ+20} {PX+31.5} {PY+7} {PZ+33.5} 74 {PX+27} {PY+3.4} {PZ+22} {PX+31.5} {PY+8} {PZ+33.5} 70","wait 104")
+    solo(f); f.w("school fire_dragon_slayer"); B(12); f.w("face 0 0"); f.rec("king3",front(110,160,178,3.4,-.1,58,.6),"wait 26\npower dragon_force\nwait 78"); f.rec("king4",view(90,-26,-14,6.6,.4,76,3.4),"wait 84")
+    for n,mv,c in (("fin3","hidden_fire_form_crimson_lotus_phoenix_blade",view(100,-28,-14,8,.8,78,3.8)),("fin4","crimson_lotus_fire_dragons_fist",side(100,-72,-60,13,1.4,72,3.4)),("fin5","fire_dragons_roar",view(100,28,14,8,.8,78,3.8))):
+        solo(f); f.w("school fire_dragon_slayer"); B(9); f.w("power dragon_force","wait 40",f"prepare {mv}"); f.rec(n,c,f"wait 4\ncast {mv}\nwait 12\n{KILL}\nwait 78")
+def n02z(f):
+    """The demon again, a real giant this time."""
+    f.start("n02",(PX+31.5,PY+2,PZ+16.5),0,18000,"fire_dragon_slayer"); B=lambda d:npc(f,"last","ice_demon",d,0,kind="story_beast",scale=3.6)
+    solo(f); B(16); f.rec("last5",low(90,-20,-12,5.8,.3,78,5),"wait 84"); f.rec("last6",f"fly 110 {PX+26} {PY+3} {PZ+21} {PX+31.5} {PY+9} {PZ+32.5} 80 {PX+28} {PY+2.6} {PZ+22.5} {PX+31.5} {PY+10} {PZ+32.5} 76","wait 104")
+    for n,mv,c in (("fin6","hidden_fire_form_crimson_lotus_phoenix_blade",view(100,-28,-14,9.4,.8,80,5)),("fin7","fire_dragons_roar",view(100,28,14,9.4,.8,80,5)),("fin8","crimson_lotus_exploding_flame_blade",view(100,-28,-14,9.4,.8,80,5))):
+        solo(f); f.w("school fire_dragon_slayer"); B(8.5); f.w("power dragon_force","wait 40",f"prepare {mv}"); f.rec(n,c,f"wait 4\ncast {mv}\nwait 14\n{KILL}\nwait 76")
 # ---- 6 It Noticed
 def n06(f):
     f.start("n01",(-723.5,67,642.5),0,2300,"titan"); f.key="n06"; f.name="Wandering Colossus"; f.mow(18)
@@ -96,6 +143,35 @@ def n06(f):
     f.w("prepare giant_hammer_fist","prepare item_titan_colossus_uppercut")
     f.rec("punch",side(110,-72,-60,15,.4,72,3.4),"wait 6\ncast giant_hammer_fist\nwait 12\nhurt .4\nwait 14\ncast item_titan_colossus_uppercut\nwait 12\nslay\nwait 60")
     big(f,8.5,scale=4.6); f.w("travel on","wait 70","prepare giant_palm"); f.rec("punch2",view(110,-26,-14,12,0,76,4.4),"wait 6\ncast giant_palm\nwait 12\nhurt .5\nwait 14\ncast giant_fist\nwait 12\nslay\nwait 60"); f.w("travel off")
+def n06x(f):
+    """The stepping on, with him well inside the upright cut and a foot worth being stepped on by."""
+    f.start("n06",(-723.5,67,642.5),0,2300,"titan"); f.name="Wandering Colossus"; f.near=1; f.mow(18)
+    big(f,15,scale=5); f.rec("see2",view(90,-20,-12,8.6,.5,78,3.6),"wait 84")
+    for n,tm,a,b in (("stepa",2300,-26,-20),("stepb",7800,24,18),("stepc",11800,-14,-20)):
+        t(f,tm); big(f,8.5,scale=5); f.rec(n,view(100,a,b,8.8,1.6,78,3),"wait 8\n"+smash("giant_stomp",6)+"\nlie on\nwait 60",1); f.w("lie off")
+    t(f,4000); big(f,8.5,scale=5); f.w("prepare giant_knuckle_rain"); f.rec("hit3",view(100,-26,-16,8.8,.8,78,3),"wait 6\ncast giant_knuckle_rain\nwait 12\nhurt .01\nwait 70")
+def n06w(f):
+    f.start("n06",(-723.5,67,642.5),0,2300,"titan"); f.name="Wandering Colossus"; f.near=1; f.mow(18)
+    for n,tm,a,b in (("stepd",2300,-26,-20),("stepe",7800,24,18)):
+        t(f,tm); big(f,8.5,scale=5); f.rec(n,view(100,a,b,8.8,1.6,78,3),"wait 8\n"+smash("giant_stomp",6)+"\nlie on\nwait 60",1); f.w("lie off")
+def n01w(f):
+    f.start("n01",(282.5,65,-372.5),0,2300,"animal_soul"); f.name="Wandering Colossus"; f.mow(20)
+    big(f,13,scale=4.4); f.w("school animal_soul","prepare pig_full","wait 4","cast pig_full","wait 44"); f.w("bossfront 7","wait 4"); f.partner=7
+    f.rec("pigstomp3",side(90,-70,-60,11,1.6,72,4),smash("giant_stomp",2)+"\nlie on\nwait 50",1); f.w("lie off")
+def n06y(f):
+    """Eye to eye: the Titan and a giant he can look in the face."""
+    f.start("n06",(-723.5,67,642.5),0,1200,"titan"); f.name="Wandering Colossus"; f.near=1; f.mow(18)
+    def st(d): big(f,d,scale=2.5); f.w("face 0 -6","travel on","wait 70"); f.partner=0
+    x,y,z=f.at
+    st(11); f.rec("grown3",view(90,-22,-14,11,.6,74,3),"wait 84"); f.rec("notice2",f"cam {x},{y+3},{z+5.5} 90 -74 14.5 .4 66 .6 -62 13 .4 66 .6","wait 84"); f.rec("notice3",f"cam {x},{y+4.6},{z+11} 90 -28 6.4 .2 60 .4 -16 5.8 .2 60 .4","wait 84")
+    for n,m1,m2,c in (("punch3","giant_hammer_fist","item_titan_colossus_uppercut",f"cam {x},{y+3},{z+4} 110 -74 14 .4 70 .8 -60 13 .4 70 .8"),("punch4","giant_palm","giant_fist",view(110,-28,-16,12,.8,76,3))):
+        st(7.5); f.w(f"prepare {m1}",f"prepare {m2}"); f.rec(n,c,f"wait 6\ncast {m1}\nwait 12\nhurt .4\nwait 14\ncast {m2}\nwait 12\nslay\nwait 60")
+    f.w("travel off"); solo(f); t(f,4000); f.w("face 0 20"); f.rec("scratch2",front(90,166,180,3.2,.1,54,.4),"wait 40\nface 0 34\nwait 44")
+def n06z(f):
+    """The punch, thrown while he is still a Titan: spells ready first, then grow, then hit before the mana runs out."""
+    f.start("n06",(-723.5,67,642.5),0,1200,"titan"); f.name="Wandering Colossus"; f.near=1; f.mow(18); x,y,z=f.at
+    for n,m1,c in (("punch5","giant_fist",f"cam {x},{y+2.6},{z+3} 110 -74 11.5 .4 70 .8 -62 10.8 .4 70 .8"),("punch6","giant_hammer_fist",f"cam {x},{y+2.6},{z+3} 110 74 11.5 .4 70 .8 62 10.8 .4 70 .8"),("punch7","giant_palm",view(110,-30,-18,9.4,.6,78,2.4)),("punch8","item_titan_colossus_uppercut",f"cam {x},{y+2.6},{z+3} 110 -60 11 .4 70 .8 -48 10.4 .4 70 .8")):
+        big(f,6.6,scale=2.5); f.w("face 0 -6","school titan",f"prepare {m1}","wait 4","school titan","wait 2","travel on","wait 16"); f.partner=0; f.rec(n,c,f"wait 6\ncast {m1}\nwait 12\nhurt .4\nwait 6\nslay\nwait 60"); f.w("travel off")
 # ---- 7 Free Bread
 def crowdat(f,pts,mood="TALK"):
     for x,z,y in pts: f.w(f"folk {x:.2f} top {z:.2f} {y:.0f} {mood}")
@@ -227,7 +303,7 @@ def n13(f):
     x,y,z=f.at; STAR="amethyst_block"
     def star(dx,dy,dz,s=3): return O+f'summon block_display {x+dx} {y+dy} {z+dz} {{Tags:["film","star"],teleport_duration:2,brightness:{{sky:15,block:15}},block_state:{{Name:"minecraft:{STAR}"}},transformation:{{left_rotation:[.3f,.4f,.1f,.86f],right_rotation:[0f,0f,0f,1f],translation:[{-s/2}f,0f,{-s/2}f],scale:[{s}f,{s}f,{s}f]}}}}'
     step=lambda a,b,c: f"cmd execute as @e[tag=star] at @s run tp @s ~{a} ~{b} ~{c}\ncmd execute at @e[tag=star] run particle minecraft:end_rod ~ ~1 ~ 1 1 1 .06 26 force\ncmd execute at @e[tag=star] run particle minecraft:dragon_breath ~ ~2 ~ 1.2 1.2 1.2 .03 40 force\nwait 1"
-    solo(f); f.w("cmd kill @e[tag=star]",star(-44,64,-70,5),"face 200 -30","wait 4"); f.rec("star",view(110,-18,-10,6,.2,76,8),"\n".join([step(1.5,-1.7,.5)]*34)+"\nshake 1\nwait 64"); f.w("cmd kill @e[tag=star]")
+    solo(f); f.w("cmd kill @e[tag=star]",star(-44,64,-70,5),"face 200 -30","wait 4"); f.rec("star",view(110,-18,-10,9.4,.3,84,4.6),"\n".join([step(1.5,-1.7,.5)]*34)+"\nshake 1\nwait 64"); f.w("cmd kill @e[tag=star]")
     f.w(star(-30,60,-60,5),"wait 4"); f.rec("star2",f"fly 100 {x+16} {y+9} {z+26} {x} {y+20} {z-40} 74 {x+12} {y+8} {z+22} {x} {y+8} {z-40} 74","\n".join([step(.9,-1.75,.3)]*34)+"\nshake 1\nwait 60"); f.w("cmd kill @e[tag=star]")
     solo(f)
     for i in range(16): f.w(f"folk {x+random.uniform(-6,6):.2f} top {z-random.uniform(3,13):.2f} {random.uniform(-25,25):.0f} FLEE")

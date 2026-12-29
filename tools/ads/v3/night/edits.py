@@ -1,43 +1,43 @@
 G="FFC43A"; R="FF5A4A"; BL="7FD0FF"; W_="FFFFFF"
 P=.34; q=.1    # the pause before a new paragraph, and inside one
 ed("n01","Wrong Animal","51 122 45 mischief",None,[
-("The dream",.05,"griffin eagle, cool.",["want .3 1 - calm","want2 1.4 1 - calm @11"]),
+("The dream",.05,"griffin eagle, cool.",["want2 .3 1 - calm","dream .4 1 - calm @7","dream2 .4 1 - calm @13"]),
 ("The dream",q,"wrong",["goat .1 1 - calm|sound:.2:pop:.7"]),
 ("Wrong, wrong, wrong",P,"goat.",["goat 1.7 1 - calm|panel:0:FFC43A:GOAT;sound:0:ding:.6"]),
 ("Wrong, wrong, wrong",q,"crab,",["crab .2 1 - calm|panel:0:FFC43A:CRAB;sound:0:ding:.6"]),
 ("Wrong, wrong, wrong",q,"frog,",["frog .1 1 - calm|panel:0:FFC43A:FROG;sound:0:ding:.6"]),
-("Wrong, wrong, wrong",q,"enormous, pig.",["pigvs .3 1 - tense|sound:0:boom:.7","pigface .3 1 - tense @11|panel:0:FFC43A:PIG;sound:.05:ding:.6"]),
-("The pig fight",P,"pig.",["pigrun .5 1 - battle"]),
-("The pig fight",q,"well.",["pigstomp .55 1 - battle|sound:.55:boom:1;hurt:.55"]),
-("The right one",P,"kept old right",["pigflat .3 1 - sad","chest .3 1 - calm @4","chest2 .3 1 - calm @11"]),
+("Wrong, wrong, wrong",q,"enormous, pig.",["pigvs2 .3 1 - tense|sound:0:boom:.7","pigface .2 1 - tense @11|panel:0:FFC43A:PIG;sound:.05:ding:.6"]),
+("The pig fight",P,"pig.",["pigvs3 .3 1 - battle"]),
+("The pig fight",q,"well.",["pigstomp3 .55 1 - battle|sound:.55:boom:1;hurt:.55"]),
+("The right one",P,"kept old right",["pigflat2 .3 1 - sad","chest2 .3 1 - calm @4","chest 1.2 1 - calm @11"]),
 ("The right one",.1,None,["grif .55 1 - tense|hush:0:.35;sound:.6:boom:1;panel:.9:FFC43A:GRIFFIN"],2.0),
-("Look up",.15,"up.",["fly .3 1 - battle","flyhit .35 1 - battle @6|sound:.35:hit:1"]),
-("Look up",q,"pig nice",["pigend .3 1 - end","END pigend 3.2 @9"])])
+("Look up",.15,"up.",["fly3 .3 1 - battle","flyhit4 .35 1 - battle @6|sound:.35:hit:1"]),
+("Look up",q,"pig nice",["pigend2 .3 1 - end","END pigend2 3.2 @9"])])
 ed("n02","Pick a Number","52 128 38 dungeon",None,[
-("The castle",.05,"hundred many",["out .3 1 - calm|sound:.1:boom:.6","ask .3 1 - calm @9"]),
-("The castle",P,"three.",["ask2 .4 1 - calm|panel:.7:FFC43A:3"]),
-("The castle",q,"all",["all .4 1 - tense|panel:1.1:FF5A4A:100;sound:1.1:boom:.9"]),
-("A hundred",P,"fifty tired.",["many .4 1 - tense","f1 .35 1 - battle @4|count:0:100:50:LEFT","f2 .35 1 - battle @8"]),
+("The castle",.05,"hundred many",["hall2 .3 1 - calm|sound:.1:boom:.6","ask .3 1 - calm @9","ask2 .3 1 - calm @17"]),
+("The castle",P,"three.",["ask 2.2 1 - calm|panel:.7:FFC43A:3"]),
+("The castle",q,"all",["all 1.3 1 - tense|panel:1.1:FF5A4A:100;sound:1.1:boom:.9"]),
+("A hundred",P,"fifty tired.",["many .4 1 - tense","f1 .35 1 - battle @4|count:0:100:50:LEFT","f5 .35 1 - battle @8"]),
 ("A hundred",q,"forty nothing",["f3 .35 1 - battle|count:0:50:10:LEFT","f4 .35 1 - battle @4","tired .3 1 - sad @7|hearts:0:4:1:.4"]),
-("A hundred",q,"one, worst",["last .3 1 - tense|panel:.3:FF5A4A:1 LEFT;sound:.2:boom:1","last2 .3 1 - tense @7"]),
-("What he saved",P,"smiled, saving",["king .3 1 - tense"]),
-("What he saved",.05,None,["king 1.35 1 - tense|hush:0:.3;sound:.3:boom:1","fin .35 .8 - battle +1.3|sound:.6:boom:1;stamp:1.5:FFC43A:100 / 100"],3.4),
+("A hundred",q,"one, worst",["last5 .3 1 - tense|panel:.3:FF5A4A:1 LEFT;sound:.2:boom:1","last6 .3 1 - tense @7"]),
+("What he saved",P,"smiled, saving",["last5 2 1 - tense","king3 .1 .5 - tense @7"]),
+("What he saved",.05,None,["king3 1.1 1 - tense|hush:0:.3;sound:.3:boom:1","fin8 .35 .8 - battle +1.3|sound:.6:boom:1;stamp:1.5:FFC43A:100 / 100"],3.4),
 ("Your turn",P,"more worth.",["done .3 1 - end"]),
 ("Your turn",.18,"number?",["END done 2.6"])])
 ed("n06","It Noticed","56 112 38 dragon",None,[
-("Too small",.05,"worst stepped",["see .3 1 - tense|sound:.1:boom:.6"]),
-("Too small",q,"notice.",["step1 .2 1 - tense|sound:.75:boom:1;hurt:.8"]),
+("Too small",.05,"worst stepped",["see2 .3 1 - tense|sound:.1:boom:.6"]),
+("Too small",q,"notice.",["stepd .2 1 - tense|sound:.75:boom:1;hurt:.8"]),
 ("Three days",P,"Monday.",["step1b .3 1 - sad|panel:0:FFC43A:MONDAY"]),
-("Three days",q,"Tuesday.",["step2 .55 1 - battle|panel:0:FFC43A:TUESDAY;sound:.45:boom:1;hurt:.5"]),
-("Three days",q,"everything scratched",["hit .3 1 - battle|panel:0:FFC43A:WEDNESDAY;sound:.5:hit:1","scratch .4 1 - sad @9"]),
+("Three days",q,"Tuesday.",["stepe .55 1 - battle|panel:0:FFC43A:TUESDAY;sound:.45:boom:1;hurt:.5"]),
+("Three days",q,"everything scratched",["hit3 .3 1 - battle|panel:0:FFC43A:WEDNESDAY;sound:.5:hit:1","scratch2 .4 1 - sad @9"]),
 ("Something old",P,"angry",["step3b .3 1 - sad"]),
 ("Something old",q,"there.",["night .3 1 - sad"]),
 ("Something old",P,"giants",["learn .3 1 - tense"]),
 ("Something old",q,"Thursday",["grow .3 1 - tense|panel:0:FFC43A:THURSDAY;sound:.2:riser:.7"]),
-("It noticed",.1,None,["grown .3 1 - tense|hush:0:.4;sound:.3:boom:1","notice .3 1 - tense +1.5"],2.6),
-("It noticed",.05,"noticed.",["punch .25 1 - battle|sound:.45:boom:1"]),
-("Your turn",.95,"giant corner",["punch 1.7 1 - battle|sound:.35:boom:1","grown2 .4 1 - end @5"]),
-("Your turn",.15,"introduce",["END grown2 2.2"])])
+("It noticed",.1,None,["grown3 .3 1 - tense|hush:0:.4;sound:.3:boom:1","notice3 .1 1 - tense +1.4"],2.6),
+("It noticed",.05,"noticed.",["notice3 1.3 1 - tense"]),
+("Your turn",.95,"giant corner",["punch8 .2 1 - battle|sound:.55:boom:1"]),
+("Your turn",.15,"introduce",["END punch7 1.9"])])
 ed("n08","No Sword","58 124 45 blades",None,[
 ("The duel",.05,"without lost.",["meet .3 1 - calm","empty .3 1 - calm @8"]),
 ("The duel",P,"nice everything",["sword .3 1 - calm|sound:.2:ding:.6"]),
@@ -134,7 +134,7 @@ ed("n12","Level One","62 126 43 blades",None,[
 ("Lucky day",P,"three one lucky",["three3 .3 1 - tense","walk .3 1 - calm @7","three .3 1 - tense @13"]),
 ("Lucky day",.45,"wasn't.",["three2 .4 1 - tense|hush:0:.5"]),
 ("Lucky day",.05,None,["boom .6 1 - battle|sound:.3:riser:.7","boom2 1.6 .85 - battle +1.5|sound:.5:boom:1"],3.2),
-("Your turn",P,"one.",["boom3 1.8 1 - battle|sound:.3:boom:.9"]),
+("Your turn",P,"one.",["boom3 .55 1 - battle|sound:.05:boom:.8"]),
 ("Your turn",.12,"careful, before.",["END on .4"])])
 ed("n13","Falling Star","63 124 40 stars",None,[
 ("A star fell",.05,"star running.",["star .3 1 - tense|sound:.1:riser:.7","star2 .9 1 - tense @7|sound:.9:boom:1"]),
