@@ -784,7 +784,7 @@ public final class Quests {
     }
 
     public static void give(ServerPlayer p, ItemStack stack) {
-        if (!p.getInventory().add(stack)) p.drop(stack, false);
+        com.arcaneguilds.crate.Crates.deliver(p, stack);
     }
 
     static int count(ServerPlayer p, String item) {

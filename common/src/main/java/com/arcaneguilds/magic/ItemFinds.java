@@ -208,7 +208,7 @@ public final class ItemFinds {
         if (player == null || rarity == null) return false;
         var stack = satchel(rarity);
         if (quest) CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.putBoolean(QUEST_MARK, true));
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        com.arcaneguilds.crate.Crates.deliver(player, stack);
         return true;
     }
 

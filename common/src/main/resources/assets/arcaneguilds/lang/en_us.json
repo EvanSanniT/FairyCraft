@@ -1191,7 +1191,7 @@
   "crate.arcaneguilds.claim.some": "Collected %s. %s more still waiting: make room and use /crate claim again.",
   "crate.arcaneguilds.claim.all": "Collected %s.",
   "crate.arcaneguilds.claim.none": "Nothing is waiting for you.",
-  "crate.arcaneguilds.claim.login": "%s items from crates are waiting for you: /crate claim.",
+  "crate.arcaneguilds.claim.login": "%s reward items are waiting for you. Use /crate claim.",
   "crate.arcaneguilds.dropped": "A %s dropped!",
   "crate.arcaneguilds.earned": "You earned %sx %s!",
   "crate.arcaneguilds.vote.closed": "Voting for the server isn't open yet.",

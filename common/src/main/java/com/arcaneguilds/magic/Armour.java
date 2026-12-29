@@ -317,7 +317,8 @@ public final class Armour {
     public static boolean grantReward(ServerPlayer player, Rarity rarity) {
         if (player == null || rarity == null) return false;
         var stack = ArmourFinds.cache(rarity);
-        return player.getInventory().add(stack) || player.drop(stack, false) != null;
+        com.arcaneguilds.crate.Crates.deliver(player, stack);
+        return true;
     }
 
     /** Shared award path for authored quest rewards and the existing boss encounters. */
