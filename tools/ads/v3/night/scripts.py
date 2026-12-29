@@ -55,7 +55,7 @@ He wasn't even angry any more.| He just wanted it to know that he was there.
 
 So he went and found a very old kind of magic, the kind that giants use,| and on Thursday he came back.
 
-It noticed.
+This time, it noticed.
 
 There's a giant in every corner of FairyCraft.| Go and introduce yourself."""
 T["n07-free-bread"]="""Every morning, the baker in this town gives him a loaf of bread, and every morning he promises that he'll pay her back.| He never does, because he never has any money.
@@ -131,7 +131,7 @@ It was everybody else.
 They'd all turned around.
 
 When a star falls here, you've got twelve minutes.| So which way are you going to run?"""
-T["n14-ten-seconds"]="""You won't remember this, but you've already beaten him three times.
+T["n14-ten-seconds"]="""You don't remember this, but you have beaten him three times already.
 
 The first time, you got him with the hammer, and he went back ten seconds.| The second time, he dodged the hammer, and you got him with your foot, so he went back again.
 

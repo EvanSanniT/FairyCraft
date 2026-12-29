@@ -21,7 +21,7 @@ No pull request yet. **Merging waits for a yes.**
   server address, `FairyCraft.apexmc.co` (`ADDRESS` in `Cut4`). Recipe and scripts: `tools/ads/v3/README.md`, `tools/ads/v3/wide`.
 
 - The Storm Eater (Dec 28): Brad's approved recipe, two versions each (voice 1, and no voice with a script to read). See `tools/ads/v3/storm`.
-- Empty Seats is finished (Dec 28). 14 overnight stories (Dec 29): all filmed, all voices recorded, all quiet versions rendered. Narrated versions render with `pipeline.sh <story...>` (waits for the voice, `pick.py`, `cutsn.py`, render, checks). Use the editor build with the `lift` effect (`BIN=bin7`); n10 needs it. Look at flagged flicker moments with `flags.sh`, then `deliver.py <n01...>` saves a story and `overview.py` writes the overview page. The game client and the voice program can't run together (graphics card). Finished videos: `D:/FairyCraft/ad-videos`. Tools are in `tools/ads/v3/night`.
+- Empty Seats is finished (Dec 28). 14 overnight stories: finished Dec 29, both versions of each checked and saved. Next: Brad watches them and gives notes. Camera shake stays capped at a fifth in `night.py`; stronger shakes read as flicker. Narrated versions render with `pipeline.sh <story...>` (waits for the voice, `pick.py`, `cutsn.py`, render, checks). Use the editor build with the `lift` effect (`BIN=bin7`); n10 needs it. Look at flagged flicker moments with `flags.sh`, then `deliver.py <n01...>` saves a story and `overview.py` writes the overview page. The game client and the voice program can't run together (graphics card). Finished videos: `D:/FairyCraft/ad-videos`. Tools are in `tools/ads/v3/night`.
 
 ## Not done
 - GameTests and JUnit were not run on this branch.

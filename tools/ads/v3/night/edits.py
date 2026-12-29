@@ -34,8 +34,8 @@ ed("n06","It Noticed","56 112 38 dragon",None,[
 ("Something old",q,"there.",["night .3 1 - sad"]),
 ("Something old",P,"giants",["learn .3 1 - tense"]),
 ("Something old",q,"Thursday",["grow .3 1 - tense|panel:0:FFC43A:THURSDAY;sound:.2:riser:.7"]),
-("It noticed",.1,None,["grown3 .3 1 - tense|hush:0:.4;sound:.3:boom:1","notice3 .1 1 - tense +1.4"],2.6),
-("It noticed",.05,"noticed.",["notice3 1.3 1 - tense"]),
+("This time, it noticed",.1,None,["grown3 .3 1 - tense|hush:0:.4;sound:.3:boom:1","notice3 .1 1 - tense +1.4"],2.6),
+("This time, it noticed",.05,"noticed.",["notice3 1.3 1 - tense"]),
 ("Your turn",.95,"giant corner",["punch8 .2 1 - battle|sound:.55:boom:1"]),
 ("Your turn",.15,"introduce",["END punch7 1.9"])])
 ed("n08","No Sword","58 124 45 blades",None,[
@@ -149,7 +149,7 @@ ed("n13","Falling Star","63 124 40 stars",None,[
 ("Your turn",P,"twelve",["charge2 3.65 .55 - calm"]),
 ("Your turn",.12,"which",["END crater2 .3"])])
 ed("n14","Ten Seconds","64 126 41 piano",None,[
-("Three times",.05,"won't three",["face .3 1 - tense|sound:.1:boom:.6"]),
+("Three times",.05,"don't three",["face .3 1 - tense|sound:.1:boom:.6"]),
 ("Three times",P,"first hammer, back.",["ham1 .35 1 - battle|panel:0:FF5A4A:TRY 1;sound:.75:boom:1;hurt:.8","back6 .35 1 grey tense @9|sound:.3:riser:.6;panel:.1:7FD0FF:-10 SECONDS"]),
 ("Three times",q,"dodged foot, again.",["dodge .3 1 - battle|panel:0:FF5A4A:TRY 2;sound:.75:hit:.8","back1 1.45 1 grey tense @15|sound:.3:riser:.6;panel:.1:7FD0FF:-10 SECONDS"]),
 ("He learned",P,"learned didn't first",["study .3 1 - calm","back3 .3 1 - tense @11","face 1.6 1 - tense @20"]),
