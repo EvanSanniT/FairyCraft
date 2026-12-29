@@ -23,6 +23,8 @@ for st in A:
     paras=[" ".join(re.sub(r"\| ?"," ",x).split()) for x in scripts.T[st].split("\n\n")]; best=[]
     for i,t in enumerate(paras):
         r=sorted((score(f,t),f) for f in glob.glob(f"night/w/{st}-{i}-*.wav")); s,f=r[0]; best.append(f); print(f"{os.path.basename(f)} score {s[0]:.2f}: voice {s[1]:.2f}, wrong {s[2]:.0%}, {s[3]:.1f} w/s, pause {s[4]:.1f}"+("   <-- LISTEN: "+HEARD.get(os.path.basename(f),"") if s[1]>.5 or s[2]>.35 else ""))
+    with open(f"night/heard-{st}.txt","w",encoding="utf-8") as g:    # what was heard in each chosen take, next to what it should say
+        for t,f in zip(paras,best): g.write(f"{os.path.basename(f)}\n  text:  {t}\n  heard: {HEARD.get(os.path.basename(f),'')}\n")
     q=[]
     for f in best: o=f.replace("night/w","night/t"); os.makedirs("night/t",exist_ok=True); subprocess.run([P,"tight.py",f,o,".36"],check=True,capture_output=True); q.append(o)
     subprocess.run([P,"join6.py",f"night/{st}-0.wav",".34",*q],check=True,capture_output=True); subprocess.run([F,"-v","error","-y","-i",f"night/{st}-0.wav","-af","atempo=1.05",f"night/{st}.wav"],check=True)

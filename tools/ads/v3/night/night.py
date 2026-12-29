@@ -561,6 +561,13 @@ def n10y(f):
     solo(f); demon(f,5,9,scale=2.1); f.w("face 180 6",f"prepare {FULL}"); f.rec("turn",front(130,156,176,3.8,-.1,62,.9),f"wait 16\ncast {FULL}\nwait 24\nface 180 -6\nwait 84"); f.rec("turned",view(110,-26,-16,6.4,.5,76,2.6),"wait 104"); f.w("clear")
     for n,mv,c in (("fin","soul_extinctor",view(120,-24,-12,7,.6,78,2.8)),("fin2","evil_explosion",side(120,-62,-50,9,1,76,2.8)),("fin3","darkness_stream",view(120,24,12,7,.6,78,2.8))):
         solo(f); f.w(f"prepare {FULL}",f"cast {FULL}","wait 50"); demon(f,5,7,scale=2.1); f.w("face 180 0",f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 13\nshake 1.4\n{KILL}\nwait 94"); f.w("clear")
+def n10w(f):
+    # his friends show on both sides of his wings
+    X,Y,Z=0,112,44; FULL="satan_soul_full"
+    f.start("n10",(X+.5,Y,Z+1.5),180,18000,"demon",TA); f.w("cmd gamemode survival @p"); f.place(); f.w("wait 40")
+    for n,h,d,sides in (("behind",2.3,6.4,(-2.3,2.1,3.1)),("behind2",3.2,7,(-1.9,.2,2))):
+        solo(f); f.w("face 180 0","school demon",f"prepare {FULL}",f"cast {FULL}","wait 50"); [npc(f,t_,l,-4,sd,yaw=180) for (t_,l),sd in zip((("a","lightning_heir"),("b","rival_ice_mage"),("c","iron_dragon_mage")),sides)]
+        f.rec(n,f"cam me 130 166 {d} {h} 58 .7 178 {d*.94:.2f} {h} 58 .7","wait 50\nface 0 0\nwait 74"); f.w("clear")
 def n10(f):
     f.start("n10",(0.5,101,-30.5),180,18000,"demon",TA)
     f.w("cmd gamemode spectator @p"); f.rec("cube","fly 120 -70 128 60 0 120 -69 72 -52 122 40 0 120 -69 72","wait 114"); f.rec("cube2","fly 120 60 106 40 0 124 -69 72 44 104 26 0 126 -69 72","wait 114"); f.w("cmd gamemode survival @p")
@@ -594,8 +601,11 @@ def n11y(f):
 def n11z(f):
     # the hall with twelve of them lined up along the carpet, waiting
     f.start("n11",(0.5,101,-66.5),180,18000,"celestial_spirit",SW); solo(f)
-    for i in range(12): npc(f,f"s{i}","lion_spirit" if i in (0,1) else "spirit_herald" if i%4<2 else "celestial_mage" if False else "lion_spirit",20+(i//2)*3,(-3.4 if i%2 else 3.4),yaw=90 if i%2 else 270)
+    for i in range(12): npc(f,f"s{i}","lion_spirit" if i in (0,1) else "spirit_herald" if i%4<2 else "celestial_mage" if False else "lion_spirit",20+(i//2)*3,(-3.4 if i%2 else 3.4),yaw=305 if i%2 else 55)
     f.w("wait 10"); f.rec("hall3","fly 120 0.5 107 -76 0.5 103.5 -108 64 0.5 104.5 -83 0.5 103 -108 64","wait 114"); f.rec("hall4","fly 120 0.5 103.4 -80 0.5 103.6 -108 66 0.5 103.2 -86 0.5 103.4 -108 66","wait 114")
+def n11w(f):
+    f.start("n11",(286.5,65,-438.5),180,13200,"celestial_spirit"); solo(f); npc(f,"leo","lion_spirit",4,0,yaw=180); npc(f,"boss","dorma_anim",12,0,kind="story_beast",scale=2); f.w(sleep_(f,"leo",4),"wait 10")
+    for n,a,b in (("fallen",4.6,.9),("fallen2",4.6,-.9)): x,y,z=f.spot(a,b); f.rec(n,f"cam {x},{y+.4},{z} 100 30 4.6 1.5 60 .7 16 4.2 1.3 60 .7","wait 94")
 def n11(f):
     f.start("n11",(286.5,65,-438.5),180,12000,"celestial_spirit"); f.mow(14)
     solo(f); f.w("cmd item replace entity @p weapon.mainhand with arcaneguilds:key_leo"); f.rec("keys",front(100,164,180,2.8,0,52,.1),"wait 94"); f.w("cmd clear @p")

@@ -114,14 +114,14 @@ ed("n10","Three Friends","60 122 37 dragon",None,[
 ("Friends",P,"friends",["together .3 1 lift end"]),
 ("Friends",.12,"need",["END together 1.8"])])
 ed("n11","Twelve Keys","61 118 42 stars",None,[
-("Twelve keys",.05,"twelve fight",["keys .3 1 - calm|panel:.3:FFC43A:12 KEYS","hall .3 1 - calm @7"]),
+("Twelve keys",.05,"twelve fight",["keys .3 1 - calm","hall .3 1 - calm @7|panel:.1:FFC43A:12 KEYS"]),
 ("Twelve keys",P,"years,",["c1 .4 1 - battle|sound:.6:whoosh:.7"]),
 ("Twelve keys",q,"behind hurt.",["c2 .4 1 - battle|sound:.6:hit:.8","c3 .4 1 - battle @6|sound:.6:hit:.8"]),
-("Enough",P,"strongest finished behind",["falls .4 1 - tense|sound:.7:boom:1","fallen .3 1 - sad @8","decide .4 1 - sad @13"]),
+("Enough",P,"strongest finished behind",["falls .4 1 - tense|sound:.7:boom:1","fallen2 .3 1 - sad @8","decide .4 1 - sad @13"]),
 ("Borrowed",P,"didn't anyone.",["decide 2.2 1 - tense"]),
 ("Borrowed",q,"borrow",["borrow .3 1 - tense|sound:.8:win:.6"]),
 ("Borrowed",.05,None,["darie .3 1 - battle|sound:0:pop:.7","dtaur .3 1 - battle +0.34|sound:0:pop:.7","dgemi .3 1 - battle +0.68|sound:0:pop:.7","dcanc .3 1 - battle +1.02|sound:0:pop:.7","dvirg .3 1 - battle +1.36|sound:0:pop:.7","dlibr .3 1 - battle +1.70|sound:0:pop:.7","dscor .3 1 - battle +2.04|sound:0:pop:.7","dsagi .3 1 - battle +2.38|sound:0:pop:.7","dcapr .3 1 - battle +2.72|sound:0:pop:.7","daqua .3 1 - battle +3.06|sound:0:pop:.7","dpisc .3 1 - battle +3.40|sound:0:pop:.7"],3.75),
-("Together",.1,"all with",["w1 .4 1 - battle|sound:.6:boom:1","w3 .5 1 - battle @8|sound:.5:boom:1"]),
+("Together",.1,"all with",["dleo .3 1 - battle|sound:.1:whoosh:.8","w3 .3 1 - battle @5|sound:.5:boom:1"]),
 ("Your turn",P,"twelve",["hall3 .3 1 - end"]),
 ("Your turn",.12,"waiting",["END hall3 2.2"])])
 ed("n12","Level One","62 126 43 blades",None,[
