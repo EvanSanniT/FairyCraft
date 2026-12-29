@@ -10,6 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 import com.arcaneguilds.crate.CrateData;
 import com.arcaneguilds.crate.Crates;
 import com.arcaneguilds.land.Jewels;
+import com.arcaneguilds.magic.Armour;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
+import com.arcaneguilds.quest.LegendaryHunt;
 import com.arcaneguilds.quest.Quests;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -121,5 +124,29 @@ public class QuestRewardTests {
             });
         }
         h.runAtTickTime(fixed.size() + 2L, h::succeed);
+    }
+
+    @GameTest(template = "empty", batch = "quest-rewards")
+    public static void bossSetsAndTargetedPiecesMustBeEarned(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var id = "arcaneguilds:royal_army_plate";
+        for (Slot slot : Slot.values()) {
+            h.assertFalse(Armour.canPurchase(p, slot, id), "Cannot buy an unearned boss piece");
+            Armour.rewardBoss(p, "fairy_hunter", false);
+            h.assertTrue(Armour.collected(p, slot, id) && Armour.canPurchase(p, slot, id),
+                    "One new piece per clear, then replacements allowed");
+        }
+        String target = "arcaneguilds:galuna_moonstone_mail";
+        h.assertFalse(Armour.canPurchase(p, Slot.FEET, target), "No direct purchase of a target");
+        Step43Tests.run(p, "quests target galuna_moonstone_mail feet");
+        var extra = PlayerStore.INSTANCE.extra(p);
+        h.assertFalse(extra.getCompound("quest_legendary_hunt").contains("target"), "Rating check");
+        PlayerStore.INSTANCE.magic(p).setProgress(100, 0, 0);
+        Step43Tests.run(p, "quests target galuna_moonstone_mail feet");
+        for (int i = 0; i < 5; i++) LegendaryHunt.raidWin(p);
+        h.assertTrue(Armour.collected(p, Slot.FEET, target), "Selected piece by fifth victory");
+        h.assertFalse(Armour.collected(p, Slot.CHEST, target), "Only the chosen piece");
+        h.assertFalse(extra.getCompound("quest_legendary_hunt").contains("target"), "No pending duplicate");
+        h.succeed();
     }
 }

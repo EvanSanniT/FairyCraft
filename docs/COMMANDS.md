@@ -199,6 +199,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/reputation staff crime <player> <crime>` | Staff: records a crime, to try things out. |
 | `/reputation staff hunt <player>` | Staff: sends the Rune Knights now. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/quests target`, `/quests target <set> <slot>` | Pick a missing Legendary piece by clicking it, or use a set ID and head, chest, legs or feet. Progress stays with the piece. A qualifying Nightmare win per boss per UTC day or a Tartaros climb counts. The fifth clear guarantees it. |
 | `/quests rewards` | Lists up to ten pending choices. Click one box per quest. Choices survive logout and board rotation. |
 | `/quests rewards cache <quest>`, `/quests rewards satchel <quest>` | Picks the armour cache or magic item satchel for that quest ID. Collect overflow with `/crate claim`. |
 | `/quests toggle` | Hides or restores the top-right quest tracker. Your preference is saved and quest progress continues. |

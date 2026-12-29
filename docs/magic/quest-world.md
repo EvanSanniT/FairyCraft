@@ -249,3 +249,11 @@ Use `/quests` for your current objective. Use `/quests toggle` to hide or restor
 When a quest offers both an armour cache and a magic item satchel, each eligible player chooses one. Click the preferred reward in chat or use `/quests rewards` later. The choice stays available after logout and board rotation. The quest finishes immediately. XP, Jewels, scrolls, story flags, blueprints and other unlocks follow the existing rules. First-clear items do not return when a daily or weekly resets.
 
 Use `/crate claim` after making room for overflow items. This also covers the piece inside a cache and the boxes awarded by a Tartaros gate. A partial claim keeps only the remainder. An item already collected cannot be claimed again.
+
+## Earning high-end equipment
+
+59 of the 304 fixed quests offer a gear box. The seven Epic milestones and the Legendary finale are story boss wins. Early training and daily practice keep their Common starter rewards. Ordinary generated jobs focus on XP and Jewels. Rare jobs, S-rank bosses and the highest Prestige V S-rank bracket are the paths to stronger gear. Eligible boss, mini-boss and ordinary monster satchel odds start at 25%, 7.5% and 0.1% before local repeat reductions.
+
+The fourth and final fights of a Dark Cube climb offer one box each, Rare then Epic. Every stage still pays seals, XP and currency. Shares owed under the old system use their original rewards. The Fairy Hunter and Underworld King each grant one missing set piece per win. Boss sets and Legendary armour at the market are replacements for pieces earned by that character.
+
+Use `/quests target` to select a missing Legendary armour piece once you meet its rating. Each successful Tartaros climb counts, as does one Nightmare win per boss per UTC day at or above the rating shown. The first four qualifying wins have 5%, 10%, 15% and 20% chances. The fifth guarantees the piece. Switching targets preserves progress separately. No extra inventory token is required.

@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Snapshot both alternatives at completion so rotating jobs can leave the board safely. */
-final class QuestRewards {
+public final class QuestRewards {
     private static final String KEY = "quest_box_choices";
     private QuestRewards() {}
 
@@ -27,15 +27,24 @@ final class QuestRewards {
             if (r.satchel() != null) ItemFinds.grantReward(p, r.satchel(), marked);
             return;
         }
+        offer(p, q.id(), q.title(), r.cache(), r.satchel(), marked);
+    }
+
+    /** Separate receipt per run, including an owed share paid after reconnecting. */
+    public static void raid(ServerPlayer p, String title, Rarity rarity) {
+        offer(p, "raid/" + java.util.UUID.randomUUID(), title, rarity, rarity, false);
+    }
+
+    private static void offer(ServerPlayer p, String id, String title, Rarity cache, Rarity satchel, boolean marked) {
         var all = pending(p);
         var entry = new CompoundTag();
-        entry.putString("title", q.title());
-        entry.putString("cache", r.cache().name());
-        entry.putString("satchel", r.satchel().name());
+        entry.putString("title", title);
+        entry.putString("cache", cache.name());
+        entry.putString("satchel", satchel.name());
         entry.putBoolean("marked", marked);
-        all.put(q.id(), entry);
+        all.put(id, entry);
         PlayerStore.INSTANCE.extra(p).put(KEY, all);
-        prompt(p, q.id(), entry);
+        prompt(p, id, entry);
     }
 
     static void remind(ServerPlayer p) {

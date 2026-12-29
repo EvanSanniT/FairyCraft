@@ -23,27 +23,28 @@ import java.util.UUID;
 
 /**
  * What a fallen gate demon pays (Brad, Dec 26: even among everyone who goes in with the party, straight into their
- * inventory). The drop is rolled once, and every member of the run gets that same drop: Jewels, a satchel or an armour
- * cache, XP and the seal. A member who is down or logged off is owed theirs (saved) and gets it when they are back.
+ * inventory). Every member gets Jewels, XP and a seal. On two milestones each chooses a satchel or an armour
+ * cache. A member who is down or logged off is owed theirs (saved) and gets it when they are back.
  */
 public final class GateSpoils {
     private GateSpoils() {}
 
     /** One demon's drop, the same for the whole party. {@code run}: it fell to a party's climb, not to a staff spawn. */
-    public record Drop(int kind, boolean cache, Rarity rarity, boolean run) {
+    public record Drop(int kind, boolean cache, Rarity rarity, boolean run, boolean legacy) {
         CompoundTag save() {
             var t = new CompoundTag();
             t.putInt("kind", kind);
             t.putBoolean("cache", cache);
             t.putString("rarity", rarity.name());
             t.putBoolean("run", run);
+            t.putBoolean("legacy", legacy);
             return t;
         }
 
         static Drop load(CompoundTag t) {
             Rarity r = Rarity.RARE;
             for (Rarity x : Rarity.values()) if (x.name().equals(t.getString("rarity"))) r = x;
-            return new Drop(Math.floorMod(t.getInt("kind"), GateBossRules.KINDS), t.getBoolean("cache"), r, t.getBoolean("run"));
+            return new Drop(Math.floorMod(t.getInt("kind"), GateBossRules.KINDS), t.getBoolean("cache"), r, t.getBoolean("run"), !t.contains("legacy") || t.getBoolean("legacy"));
         }
     }
 
@@ -59,14 +60,12 @@ public final class GateSpoils {
         return 0;
     }
 
-    /** Rare on the way up, with a growing chance of Epic; the King's is always Legendary. {@code roll} is 0 to 1. */
-    public static Rarity rarity(int kind, double roll) {
-        if (kind == GateBossRules.KING) return Rarity.LEGENDARY;
-        return roll < .1 + .06 * stage(kind) ? Rarity.EPIC : Rarity.RARE;
+    public static boolean choiceGate(int kind) {
+        return kind == GateBossRules.SOUL || kind == GateBossRules.KING;
     }
 
-    static Drop roll(int kind, boolean run, net.minecraft.util.RandomSource rng) {
-        return new Drop(kind, rng.nextBoolean(), rarity(kind, rng.nextDouble()), run);
+    static Drop drop(int kind, boolean run) {
+        return new Drop(kind, false, kind == GateBossRules.KING ? Rarity.EPIC : Rarity.RARE, run, false);
     }
 
     /** Pays one player their share now. */
@@ -86,15 +85,24 @@ public final class GateSpoils {
                     .withStyle(s -> s.withColor(0xD2452B)));
         com.arcaneguilds.curse.Curses.earn(p, jewels(kind), "The Dark Cube: " + GateBossRules.title(kind));
         List<ItemStack> items = new ArrayList<>();
-        if (king || !drop.cache()) items.add(ItemFinds.satchel(drop.rarity()));
-        if (king || drop.cache()) items.add(ArmourFinds.cache(drop.rarity()));
+        if (drop.legacy()) {
+            // Already owed under the old loot rules. Do not reduce a saved payout.
+            if (king || !drop.cache()) items.add(ItemFinds.satchel(drop.rarity()));
+            if (king || drop.cache()) items.add(ArmourFinds.cache(drop.rarity()));
+        } else if (drop.run() && choiceGate(kind)) {
+            com.arcaneguilds.quest.QuestRewards.raid(p, GateBossRules.title(kind), drop.rarity());
+        }
         var line = Component.literal((late ? "Your party broke the " + GateBossRules.title(kind) + " without you. " : "")
                 + "Your share: " + Jewels.amount(jewels(kind)));
         for (ItemStack s : items) line.append(", ").append(s.getHoverName());
         line.append(" and " + String.format(java.util.Locale.ROOT, "%,d", xp) + " XP. Everyone in the party gets the same.");
         p.sendSystemMessage(line.withStyle(s -> s.withColor(0xFFD98A)));
         for (ItemStack s : items) Crates.deliver(p, s);
-        if (king) Armour.rewardBoss(p, "underworld_king", false);         // Tartaros Gear and the weapon for their magic
+        if (king && (drop.run() || drop.legacy())) {
+            if (drop.legacy()) Armour.grantSet(p, "arcaneguilds:tartaros_gear");
+            Armour.rewardBoss(p, "underworld_king", false);
+            if (!drop.legacy()) com.arcaneguilds.quest.LegendaryHunt.raidWin(p);
+        }
         if (king && !p.isCreative() && !p.isSpectator()) {                // crate fragments, each once a week
             Crates.weekly(p, "underworld_king", CrateKind.LEGENDARY, 3);
             if (drop.run()) Crates.weekly(p, "tartaros", CrateKind.COSMETIC, 6);     // the King ends the climb

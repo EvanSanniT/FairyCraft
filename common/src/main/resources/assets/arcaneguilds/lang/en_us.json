@@ -1,4 +1,9 @@
 {
+  "quest.arcaneguilds.set.complete": "Set collected! %s",
+  "quest.arcaneguilds.target.help": "Pick a missing Legendary piece below. The star marks your target. Win a Tartaros climb or qualifying Nightmare rematches (once per boss per UTC day). Odds rise from 5%% to guaranteed on clear five. Switching keeps progress.",
+  "quest.arcaneguilds.target.invalid": "Choose a missing piece within your power rating with /quests target.",
+  "quest.arcaneguilds.target.progress": "%s · %s · %s/5 clears. Beat the King in a Tartaros climb or a Nightmare boss rated %s or higher.",
+  "quest.arcaneguilds.target.won": "Legendary earned! %s · %s. Pick another piece with /quests target.",
   "quest.arcaneguilds.box.waiting": "%s quest rewards waiting. Click here or use /quests rewards.",
   "quest.arcaneguilds.box.none": "No quest choices waiting. For items that did not fit, use /crate claim.",
   "quest.arcaneguilds.box.choose": "%s · Choose one (/quests rewards)",

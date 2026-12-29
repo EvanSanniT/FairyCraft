@@ -136,6 +136,12 @@ public final class QuestCommands {
                             + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
                     return 1;
                 })
+                .then(Commands.literal("target")
+                        .executes(c -> LegendaryHunt.list(c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("set", StringArgumentType.word())
+                                .then(Commands.argument("slot", StringArgumentType.word())
+                                        .executes(c -> LegendaryHunt.choose(c.getSource().getPlayerOrException(),
+                                                StringArgumentType.getString(c, "set"), StringArgumentType.getString(c, "slot"))))))
                 .then(Commands.literal("rewards")
                         .executes(c -> QuestRewards.list(c.getSource().getPlayerOrException()))
                         .then(Commands.literal("cache").then(Commands.argument("quest", StringArgumentType.greedyString())
