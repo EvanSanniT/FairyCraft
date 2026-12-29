@@ -619,10 +619,14 @@ public final class Quests {
         var log = log(p);
         var active = log.getCompound("active");
         if (!active.contains(q.id())) return false;
+        var required = new java.util.HashMap<String, Integer>();
+        int[] prog = active.getIntArray(q.id());
         for (int i = 0; i < q.tasks().size(); i++) {
             Task t = q.tasks().get(i);
-            if (!force && t.type() == TaskType.COLLECT && count(p, t.target()) < t.need()) {
-                int[] prog = active.getIntArray(q.id());
+            if (force) continue;
+            if (t.type() != TaskType.COLLECT) {
+                if (i >= prog.length || prog[i] < t.need()) return false;
+            } else if (count(p, t.target()) < required.merge(t.target(), t.need(), Integer::sum)) {
                 if (i < prog.length) prog[i] = 0;
                 active.putIntArray(q.id(), prog);
                 log.put("active", active);
@@ -1037,7 +1041,8 @@ public final class Quests {
         int[] prog = progress(p, q.id());
         int at = current(q, prog);
         if (at < 0) {
-            if (active(p, q.id()) && selfServed(p, q, q.turnIn())) complete(p, q);
+            if (active(p, q.id()) && (q.turnIn().isBlank() || !QuestCatalog.active().npcs().containsKey(q.turnIn())
+                    || selfServed(p, q, q.turnIn()))) complete(p, q);
             return;
         }
         Task t = q.tasks().get(at);

@@ -54,6 +54,7 @@ public class SpellScrollItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(this) || stack.isEmpty()) return InteractionResultHolder.fail(stack);
         if (level.isClientSide || !(player instanceof ServerPlayer p)) return InteractionResultHolder.success(stack);
         var d = PlayerStore.INSTANCE.magic(p);
         MoveDef m = MagicKits.def(moveId(stack));
@@ -65,7 +66,7 @@ public class SpellScrollItem extends Item {
         }
         LoadoutRules.learn(MagicKits.active(), d, m.id());
         com.arcaneguilds.magic.cosmetic.Wardrobe.onLearnMove(p, d);
-        if (!p.getAbilities().instabuild) stack.shrink(1);
+        stack.shrink(1);
         Mastery.banner(p, "Learned " + Component.translatableWithFallback(m.translationKey(), m.title()).getString()
                 + (com.arcaneguilds.magic.HolderItems.linked(MagicKits.active(), d) ? "! It is open on its item."
                         : "! Add it at a Loadout Lacrima."));

@@ -27,9 +27,10 @@ public final class ItemSatchel extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
+        if (!stack.is(this) || stack.isEmpty()) return InteractionResultHolder.fail(stack);
         if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
         if (ItemFinds.open(sp, rarity, sp.getRandom(), ItemFinds.fromQuest(stack)) == null) return InteractionResultHolder.fail(stack);
-        stack.consume(1, player);
+        stack.shrink(1);
         return InteractionResultHolder.consume(stack);
     }
 
