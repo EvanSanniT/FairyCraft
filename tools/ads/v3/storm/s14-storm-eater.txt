@@ -1,0 +1,75 @@
+@ 47 124 40 dragon
+> 0.05 | This player had the *fastest* *lightning* on the whole server, and there was one boss that just *didn't* *care.*
+w14-open .25 1 - battle | sound:.4:boom:.6
+w14-grin .37 1 - battle @6
+w14-open3 .45 1 - battle @10 | bar:0.2:Thunderhoof:100:100:0;sound:.3:boom:.6
+w14-chew .1 1 - calm @15 | bar:0:Thunderhoof:100:100
+> 0.30 | It's called *Thunderhoof,* and its skull is so thick that his best spell slid *right* *off* it.
+w14-chew2 .1 1 push tense | bar:0:Thunderhoof:100:100;sound:.1:boom:.8
+w14-open2 .35 1 - battle @8 | bar:0:Thunderhoof:100:100;dmg:.5:560:700:FFFFFF:0 DAMAGE
+w14-hit2 1.05 1 - battle @14 | hearts:0:10:0:0.62;hurt:.62
+> 0.35 | So he tried being *faster,* and he tried hitting it from *behind,* and one time he even tried it at *night,* while it was *asleep.*
+w14-lost .1 1 grey sad | stamp:.05:FF3B30:LOST;panel:.1:FF6A5A:ATTEMPT/1
+w14-fast .3 1 - battle @3 | panel:0:FFB02E:ATTEMPT 9/BE FASTER
+w14-behind .2 1 - battle @7 | panel:0:FFB02E:ATTEMPT 17/HIT IT FROM BEHIND
+w14-lost2 .1 1 grey sad @10 | stamp:.05:FF3B30:LOST
+w14-night .3 1 - tense @13 | panel:0:FFB02E:ATTEMPT 30/WAIT UNTIL IT SLEEPS
+w14-night2 1.6 1 - tense @20 | sound:.9:stop:.7
+> 0.30 | But it always *ended* the same way, because he ran out of *magic,* and Thunderhoof *never* ran out of anything.
+w14-lost3 .1 1 grey sad | stamp:.05:FF3B30:LOST
+w14-fizz .1 1 - tense @7 | mana:0:30:0:0.4:0.6;sound:1.0:stop:.8
+w14-chew .4 1 - tense @13 | bar:0:Thunderhoof:100:100;mana:0:0:0:0:0.25
+> 0.60 | After *thirty* *losses* he went looking for help, and he found it *fast* *asleep,* at the bottom of the deepest cave on the map.
+w14-sky .1 1 push sad
+w14-walk .1 1 - tense @4
+w14-wface .3 1 - tense @8
+w14-asleep .1 1 push tense @11 | sound:.1:boom:.9
+> 0.40 | The dragon told him that his problem was simple: he had spent his whole life *throwing* lightning, and he'd never learned how to *catch* it.
+w14-awake .1 1 - tense | panel:.2:FFE34A:LOST MAGIC/LIGHTNING/DRAGON SLAYER;sound:.1:boom:.9
+w14-talk .1 1 push tense @9 | panel:.2:FFE34A:THE DRAGON SAYS/STOP THROWING IT
+w14-upface .1 1 push calm @17 | panel:.2:FFE34A:THE DRAGON SAYS/START CATCHING IT
+> 0.50 | So it sent him out into the worst *storm* of the year, and it told him to *stand* *still.*
+w14-wide .1 1 - tense | panel:.6:FFE34A:TRIAL 1/SURVIVE THE STORM
+w14-stand .2 1 push tense @12
+> 0.35 | The first bolt knocked him *flat,* and so did the next *twenty,* until one of them hit him and he was still *standing* there, and for some reason it was *delicious.*
+w14-b1 .35 1 - battle | flash:.4;sound:.4:boom:1;hearts:0:10:6:0.4
+w14-b2 .3 1 - battle @6 | sound:.32:boom:.9;hearts:0:6:4:0.32
+w14-b3 .45 1 - battle @9 | sound:.08:boom:.9;hearts:0:4:2:.08
+w14-flat .1 1 grey sad @11 | count:0:3:21:BOLTS
+w14-eat .35 1 - battle @13 | flash:.37;sound:.37:boom:1;mana:0:10:70:0.5:0.6
+w14-eat2 1.2 1 - calm @18
+w14-yum .1 1 push calm @24 | sound:.9:win:.5
+> 0.40 | Then he went back down and fought the *dragon,* over and over, until it finally *bowed* its head.
+w14-duel1 .2 1 - battle | panel:0:FFE34A:TRIAL 2/BEAT THE DRAGON
+w14-duel2 .1 1 - battle @6 | bar:0:Lightning Dragon:80:45:0.6
+w14-duel3 .1 1 - battle @9 | bar:0:Lightning Dragon:45:5:0.9
+w14-bow .1 1 push calm @12 | panel:.7:7CFF9B:MAGIC LEARNED/LIGHTNING/DRAGON SLAYER;sound:.7:win:.7
+> 0.60 | For attempt *thirty-one,* he waited for *rain.*
+w14-rwalk .1 1 push tense | panel:.2:FFB02E:ATTEMPT/31
+> 0.35 | He fought *better* than he ever had, and he still ran out of *magic,* just like every time before, and Thunderhoof put its head down to *finish* him.
+w14-rf4 .1 1 - battle | bar:0:Thunderhoof:100:100;mana:0:100:100:0:0.25
+w14-rf5 .3 1 - battle @2 | bar:0:Thunderhoof:100:70:0.35;mana:0:100:55:0.1:0.25;dmg:.35:560:680:FFE34A:-4,800
+w14-rf3 .2 1 - battle @5 | bar:0:Thunderhoof:70:40:0.5;mana:0:55:15:0.1:0.25;dmg:.5:560:680:FFE34A:-6,400
+w14-rfizz .1 1 - tense @8 | mana:0:15:0:0.4:0.6;sound:1.0:stop:.8
+w14-rf1 .95 1 - battle @14 | bar:0:Thunderhoof:40:40;mana:0:0:0:0:0.25;hearts:0:10:1:0.72;hurt:.72
+w14-rcharge .3 1 - tense @19 | bar:0:Thunderhoof:40:40;mana:0:0:0:0:0.25;hearts:0:1:1:9
+w14-rlow .3 1 push tense @24 | bar:0:Thunderhoof:40:40;mana:0:0:0:0:0.25;hearts:0:1:1:9
+> 0.55 | Then the sky *cracked* *open,* and a bolt of lightning came down right on top of him, and he *ate* *it.*
+w14-rbolt5 .05 .3 push tense | mana:0:0:0:0:0.25;hearts:0:1:1:9;hush:.3:1.3
+w14-rbolt5 .56 .4 - battle @5 | flash:.1;sound:.1:boom:1;mana:0:0:0:0:0.25;hearts:0:1:1:9
+w14-rbolt4 .56 .4 - battle @10 | mana:0:0:45:0.3:1.4;hearts:0:1:1:9
+w14-rbolt4 1.5 .9 push battle @17 | mana:0:45:100:0.1:0.3;hearts:0:1:10:0.3;sound:.05:riser:.8
+> 0.60 | One *punch* later it was *over,* and they heard the thunder three towns *away.*
+w14-reyes 1.2 1 push tense
+w14-rpunch .25 .45 - battle @3 | bar:0:Thunderhoof:40:0:0.95;sound:.95:boom:1
+w14-rfar .3 .8 - battle @6 | sound:.45:boom:.9
+w14-rfar2 .3 .8 - battle @9
+w14-rwin .1 1 - end +4.69 | stamp:.05:FFC93C:VICTORY;panel:.5:FFC93C:WINS/1
+> 2.60 | Now he checks the *weather* every single morning, and so does every *boss* on the server.
+w14-mlook .1 1 - calm | panel:.7:9FD8FF:TODAY/CHANCE OF RAIN 90%
+w14-mlook2 .1 1 push calm @5
+w14-mpeek2 .6 1 - calm @8 | sound:.8:sad:.5
+w14-mpeek0 .8 1 - calm @12
+> 0.50 | If you want a *magic* that almost *nobody* has, come and find it, on *FairyCraft.*
+w14-wide 3.0 1 - calm
+x-end 0.1 1 - end @9 | end:0
