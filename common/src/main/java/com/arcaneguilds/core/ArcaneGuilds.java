@@ -229,9 +229,13 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.journey.Journey::tick);  // E3.8
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
-        // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
+        // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative). Silk Touch takes the ore itself, which
+        // counts when it is mined for good; or one ore, placed and picked up again, would fill them.
         dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
-            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative()) {
+            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative()
+                    && net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(player.registryAccess()
+                            .registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                            .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), player.getMainHandItem()) == 0) {
                 com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(player.server).oreMined(player.server);
                 com.arcaneguilds.world.edolas.faction.Factions.oreMined(player, pos);  // E3.1
             }
@@ -359,6 +363,8 @@ public final class ArcaneGuilds {
                     if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.bank.SkyBank.inside(level, pos));
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.city.RoyalCity.inside(level, pos));
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.hall.GuildHall.protects(level, pos)
+                            || PracticeArena.inArena(level, pos));
                 });
     }
 

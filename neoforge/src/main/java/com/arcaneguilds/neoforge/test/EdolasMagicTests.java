@@ -78,6 +78,22 @@ public class EdolasMagicTests {
         castAndCheck(h, p, true, "Edolas cast with an X-Ball");
     }
 
+    /** A movement spell is a spell: it sleeps in Edolas like the rest and comes back with an X-Ball. */
+    @GameTest(template = "empty", batch = "edolas-magic", timeoutTicks = 40)
+    public static void movementSpellsSleepInEdolasToo(GameTestHelper h) {
+        var p = mage(h, true);
+        var d = PlayerStore.INSTANCE.magic(p);
+        float before = d.mana();
+        var from = p.position();
+        Casting.input(p, "dodge1");
+        h.assertTrue(d.mana() == before && p.position().distanceTo(from) < .01, "no movement spell without an X-Ball: Mana " + d.mana());
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(EdolasMagic.xBallEffect(), 200));
+        Casting.input(p, "dodge1");
+        h.assertTrue(d.mana() < before, "with an X-Ball it works");
+        Casting.clear(p);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "edolas-magic", timeoutTicks = 40)
     public static void onlyOneXBallAtATime(GameTestHelper h) {
         var p = mage(h, true);

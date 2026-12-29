@@ -375,7 +375,8 @@ public final class SpiritCompanions {
 
     /** Intercepts player chat while sheltered inside Horologium and broadcasts the clock's relay line. */
     public static boolean relayHorologiumChat(ServerPlayer player, Component message) {
-        if (!sheltered(player) || message == null || player.server == null) return false;
+        if (!sheltered(player) || message == null || player.server == null
+                || com.arcaneguilds.moderation.Moderation.mute(player.server, player.getUUID()) != null) return false;
         Component relayed = Component.literal(formatHorologiumRelay(player.getName().getString(), message.getString()));
         player.server.getPlayerList().broadcastSystemMessage(relayed, false);
         return true;

@@ -127,6 +127,15 @@ public class LandTests {
         h.assertTrue(Land.blocksUse(stranger, InteractionHand.MAIN_HAND, chest), "strangers can't open chests");
         h.assertFalse(Land.blocksBreak(h.getLevel(), chest, leader), "members can");
         h.assertFalse(Land.blocksUse(leader, InteractionHand.MAIN_HAND, chest), "members open chests");
+        BlockPos small = chest.above(2);
+        for (var b : new net.minecraft.world.level.block.Block[] {Blocks.REPEATER, Blocks.POTTED_POPPY, Blocks.NOTE_BLOCK, Blocks.CAKE}) {
+            h.getLevel().setBlock(small, b.defaultBlockState(), 2);
+            h.assertTrue(Land.blocksUse(stranger, InteractionHand.MAIN_HAND, small), "strangers can't change a guild's " + b);
+            h.assertFalse(Land.blocksUse(leader, InteractionHand.MAIN_HAND, small), "members can: " + b);
+        }
+        h.getLevel().setBlock(small, Blocks.STONE_BUTTON.defaultBlockState(), 2);
+        h.assertFalse(Land.blocksUse(stranger, InteractionHand.MAIN_HAND, small), "a visitor still rings the bell");
+        h.getLevel().setBlock(small, Blocks.AIR.defaultBlockState(), 2);
 
         // a rival guild can't settle next door (the buffer), and land under a new zone goes back with a refund
         money(stranger, 5000);

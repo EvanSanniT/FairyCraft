@@ -48,6 +48,7 @@ echo "Saved $OUT"
 if [ "$LIVE" = 1 ]; then send "save-on"; trap - EXIT; fi
 
 # Keep only the newest $KEEP backups of this world.
-ls -1t backups/"$WORLD"-*.zip backups/"$WORLD"-*.tar.gz 2>/dev/null | tail -n +"$((KEEP + 1))" | while read -r old; do
+# (With only one of the two kinds there, ls ends with an error; that must not make a good backup look failed.)
+{ ls -1t backups/"$WORLD"-*.zip backups/"$WORLD"-*.tar.gz 2>/dev/null || true; } | tail -n +"$((KEEP + 1))" | while read -r old; do
   rm -f -- "$old"; echo "Removed old $old"
 done

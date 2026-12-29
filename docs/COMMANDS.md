@@ -61,7 +61,7 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | `/staff reports` | The 10 newest open reports, with buttons to look up, mute or close. |
 | `/staff reports done <id>` | Closes one report. |
 | `/staff reports clear` | Closes every report. |
-| `/staff mute <player> <time>` | Stops their chat, whispers (`/msg`, `/tell`, `/w`, `/me`) and party chat. Time: `30m`, `2h`, `1d`, `1w`. |
+| `/staff mute <player> <time>` | Stops their chat, whispers (`/msg`, `/tell`, `/w`, `/me`), party chat and team chat. Time: `30m`, `2h`, `1d`, `1w`. |
 | `/staff mute <player> <time> <reason>` | The same, telling them why. |
 | `/staff unmute <player>` | Ends a mute early. |
 | `/staff tempban <player> <time> <reason>` | Kicks and bans them for that long (Minecraft's own ban list, so it lifts itself). Not for operators. Use `/ban` for good. |
@@ -77,7 +77,7 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | `/staff extinguish <radius>` | The same with another radius (up to 48). |
 | `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. |
 | `/staff backup status` | Shows how often backups run, how many are kept and where. |
-| `/staff backup every <hours>` | Automatic backup every so many hours (6 at first; 0 turns them off). |
+| `/staff backup every <hours>` | Automatic backup every so many hours, counted from the last one, also across restarts (6 at first; 0 turns them off). |
 | `/staff backup keep <count>` | How many automatic backups to keep (4 at first); older ones are deleted. |
 
 The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days. Automatic backups only run on a dedicated server, and pause saving for a moment while the world is copied.

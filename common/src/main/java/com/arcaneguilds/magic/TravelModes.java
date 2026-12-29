@@ -588,8 +588,13 @@ public final class TravelModes {
         Vec3 from = p.position();
         Vec3 to = from;
         int steps = (int) Math.round(m.distance(growth(p)) / 0.25);
+        Vec3 step = Vec3.ZERO;
         for (int i = 1; i <= steps; i++) {
-            Vec3 step = dir.scale(i * 0.25);
+            Vec3 next = step.add(dir.scale(0.25));
+            // Looking a little down while standing would end a blink in the floor at once: slide along it instead.
+            if (dir.y < 0 && !p.level().noCollision(p, p.getBoundingBox().move(next)))
+                next = step.add(dir.x * 0.25, 0, dir.z * 0.25);
+            step = next;
             if (!p.level().noCollision(p, p.getBoundingBox().move(step))
                     || !p.level().getWorldBorder().isWithinBounds(net.minecraft.core.BlockPos.containing(from.add(step)))
                     || Casting.wallBetween(p, p.getEyePosition(), p.getEyePosition().add(step))) break;

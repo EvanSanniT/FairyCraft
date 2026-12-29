@@ -304,6 +304,11 @@ public class Step48Tests {
                 "Horologium relays chat while sheltering");
         h.assertTrue(SpiritCompanions.formatHorologiumRelay("Lucy", "Get them!").equals("Horologium: \"Get them!,\" says Lucy"),
                 "Horologium relay format");
+        String staffed = p.getGameProfile().getName();
+        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "staff mute " + staffed + " 1h test");
+        h.assertFalse(SpiritCompanions.relayHorologiumChat(p, net.minecraft.network.chat.Component.literal("I am muted")),
+                "Horologium doesn't speak for a muted player");
+        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "staff unmute " + staffed);
 
         // X (item input) ends Shelter early without closing Horologium's gate
         Casting.input(p, "item");
