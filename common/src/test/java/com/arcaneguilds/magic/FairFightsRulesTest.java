@@ -276,6 +276,20 @@ class FairFightsRulesTest {
         }
     }
 
+    @Test
+    void theMonsterDialsNameRealSchoolsAndStaySmall() {
+        MagicKits.bundled();   // loads balance.json
+        var dials = FairFights.settings().monsterDials();
+        assertFalse(dials.isEmpty());
+        dials.forEach((school, dial) -> {
+            assertTrue(MagicKits.bundled().schools().containsKey(school), school);
+            assertTrue(dial >= .85 && dial <= 1.35, school + " " + dial);
+            assertEquals(dial, FairFights.monsterDealt(school), 1e-9);
+        });
+        assertEquals(1, FairFights.monsterDealt("arcaneguilds:fire"));
+        assertEquals(1, FairFights.monsterDealt(null));
+    }
+
     private static com.arcaneguilds.magic.kit.SchoolDef withWeights(com.arcaneguilds.magic.kit.SchoolDef s, double[] w) {
         return new com.arcaneguilds.magic.kit.SchoolDef(s.id(), s.path(), s.lostMagic(), s.starterMoves(), s.legacyKit(),
                 s.poolMoves(), new com.arcaneguilds.magic.progress.StatWeights(w), s.grows(), s.arsenal(), s.role(),

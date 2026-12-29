@@ -17,6 +17,8 @@ until Evan says so, and merging waits for a yes.**
 - Chests in ruins and dungeons hold something from their province.
 - Lost Magic is as rare as before. Its hunts count the pack's own creatures, and the four tomes ask for different ones.
 - Repeatable work far below a mage pays less Jewel (`QuestRating.payShare`).
+- Power balance: the PvP dials were tuned at six level and prestige steps together, and `monster_dials` is new. Numbers in
+  `docs/magic/balance/second-content-pass.md`.
 
 ## To know
 - After the update staff run `/fc quest setup` once, so the new people appear.
@@ -24,5 +26,4 @@ until Evan says so, and merging waits for a yes.**
 - Maven hosts can't be reached from the cloud sandboxes: the build and all tests run in CI.
 
 ## Next
-- Power balance across the magic schools.
 - Evan looks at the pictures and says whether to open a pull request.

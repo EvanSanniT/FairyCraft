@@ -154,7 +154,7 @@ public class Step32Tests {
 
         var reader = mage(h, School.EARTH);
         h.assertTrue(LostSources.useTome(reader, "crash_tome"), "Reading a lost tome starts its trial");
-        for (int i = 0; i < 25; i++) LostSources.onKill(reader, EntityType.ZOMBIE.create(h.getLevel()));
+        for (int i = 0; i < 25; i++) LostSources.onKill(reader, EntityType.IRON_GOLEM.create(h.getLevel()));
         for (int i = 0; i < 7; i++) LostSources.onKill(reader, boss(h, reader));
         h.assertTrue(PlayerStore.INSTANCE.magic(reader).lost().offer().equals(School.CRASH.id), "The tome trial ends in a Crash offer");
 

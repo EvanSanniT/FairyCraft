@@ -79,7 +79,8 @@ final class ContentBench {
         out.add(new Step(() -> {}, ticks, null, null));
         out.add(new Step(() -> server(mc, p -> {
             var middle = QuestProbe.middle(p);
-            aim(mc, p, middle.add(far * .75, far * .45, far * .7), middle.add(0, .5, 0));
+            QuestProbe.pose(p, middle);
+            aim(mc, p, middle.add(far * .7, far * .28, far * .7), middle.add(0, .8, 0));
         }), 24, name, null));
     }
 
@@ -101,9 +102,11 @@ final class ContentBench {
         }), 160, null, null));
         out.add(new Step(() -> run(mc, "execute as @p at @s positioned over motion_blocking run fc quest setup site " + site), 40, null, null));
         out.add(new Step(() -> {}, 6000, null, p -> !com.arcaneguilds.quest.QuestWorld.busy()));
-        out.add(new Step(() -> server(mc, p -> QuestProbe.person(p, person).ifPresentOrElse(e -> view(mc, p, e, far, turn, 1.2),
-                () -> com.mojang.logging.LogUtils.getLogger().warn("[FairyCraft bench] {} is missing at {}", person, site))), 200, "giver-" + site, null));
-        out.add(new Step(() -> server(mc, p -> QuestProbe.person(p, person).ifPresent(e -> view(mc, p, e, 30, turn + 25, 14))), 80, "place-" + site, null));
+        out.add(new Step(() -> server(mc, p -> QuestProbe.person(p, person).ifPresentOrElse(e -> {
+            QuestProbe.face(e, e.getYRot());
+            view(mc, p, e, far, turn, .6);
+        }, () -> com.mojang.logging.LogUtils.getLogger().warn("[FairyCraft bench] {} is missing at {}", person, site))), 100, "giver-" + site, null));
+        out.add(new Step(() -> server(mc, p -> QuestProbe.person(p, person).ifPresent(e -> aim(mc, p, e.position().add(58, 44, 58), e.position().add(0, 4, 0)))), 160, "place-" + site, null));
     }
 
     private static List<Step> plan(Minecraft mc) {
@@ -132,7 +135,7 @@ final class ContentBench {
             out.add(new Step(() -> server(mc, p -> {
                 QuestProbe.clear(p);
                 QuestProbe.lineUp(p, home, from, 7);
-                aim(mc, p, home.add(0, .6, 7.5), home.add(0, 1.3, 0));
+                aim(mc, p, home.add(0, .3, 7), home.add(0, 1.2, 0));
             }), 50, "people-" + (row + 1), null));
         }
         out.add(new Step(() -> server(mc, QuestProbe::clear), 5, null, null));
@@ -142,14 +145,17 @@ final class ContentBench {
         foe(out, mc, "land_moonlit_glade/the_lady_in_the_moon", "boss-false-moon", 5, 20);
         foe(out, mc, "land_clover_hills/the_hill_stands_up", "boss-twelfth-hill", 8, 25);
         foe(out, mc, "side_rival/the_greatest_duel", "rival", 4.5, 20);
-        scene(out, mc, "land_oshibana_woods/the_night_mail", "rescue", 40, "scene-rescue", 11);
-        scene(out, mc, "land_oshibana_woods/hold_the_crossing", "hold", 110, "scene-hold", 19);
-        scene(out, mc, "land_moonlit_glade/moonfall", "horde", 110, "scene-horde", 19);
+        scene(out, mc, "land_oshibana_woods/the_night_mail", "rescue", 40, "scene-rescue", 9);
+        scene(out, mc, "land_oshibana_woods/hold_the_crossing", "hold", 110, "scene-hold", 11);
+        scene(out, mc, "land_moonlit_glade/moonfall", "horde", 110, "scene-horde", 11);
         out.add(new Step(() -> server(mc, p -> {
             QuestProbe.leave(p);
             QuestProbe.clear(p);
             p.setGameMode(GameType.SURVIVAL);
-            p.teleportTo(p.serverLevel(), home.x, home.y, home.z, 0, 0);
+            aim(mc, p, home.add(0, 3, 20), home);
+            p.setGameMode(GameType.SURVIVAL);
+        }), 100, null, null));
+        out.add(new Step(() -> server(mc, p -> {
             QuestProbe.discover(p, "worth_woodsea");
             mc.execute(() -> mc.options.hideGui = false);
         }), 30, "discovery", null));
@@ -162,10 +168,18 @@ final class ContentBench {
             mc.setScreen(null);
             mc.options.hideGui = true;
         }, 5, null, null));
-        giver(out, mc, 1, "oshibana_station", "railford_signal_keeper", 5, 25);
-        giver(out, mc, 2, "twilight_ogre", "reformed_debt_collector", 5, 25);
-        giver(out, mc, 3, "eclipse_gate", "gate_clocksmith", 5, 25);
-        giver(out, mc, 4, "old_guild_ruins", "old_hall_sweeper", 5, 25);
+        giver(out, mc, 1, "oshibana_station", "railford_signal_keeper", 4.2, 22);
+        giver(out, mc, 2, "twilight_ogre", "reformed_debt_collector", 4.2, 22);
+        giver(out, mc, 3, "eclipse_gate", "gate_clocksmith", 4.2, 22);
+        giver(out, mc, 4, "old_guild_ruins", "old_hall_sweeper", 4.2, 22);
+        giver(out, mc, 5, "nirvana", "walking_city_salvager", 4.2, 22);
+        giver(out, mc, 6, "sun_village", "flame_altar_apprentice", 4.2, 22);
+        giver(out, mc, 7, "sky_labyrinth", "labyrinth_cartographer", 4.2, 22);
+        giver(out, mc, 8, "face_canyon", "face_canyon_sentinel", 4.2, 22);
+        giver(out, mc, 9, "cube_shadow", "cube_shore_exorcist", 4.2, 22);
+        giver(out, mc, 10, "moonlit_shrine", "moon_shrine_novice", 4.2, 22);
+        giver(out, mc, 11, "lacrima_mine", "lacrima_vale_foreman", 4.2, 22);
+        giver(out, mc, 12, "tenrou_airship", "airship_deserter", 4.2, 22);
         return out;
     }
 }

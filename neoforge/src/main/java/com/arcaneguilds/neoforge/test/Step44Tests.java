@@ -278,7 +278,7 @@ public class Step44Tests {
                 }
             }
         }
-        h.assertTrue(seenTypes.size() == 15, "Expected 15 distinct boss looks (arcs 1-14, Edolas has two), got " + seenTypes.size());
+        h.assertTrue(seenTypes.size() == 16, "Expected 16 distinct boss looks (arcs 1-14, Edolas has two, and the Black Dragon), got " + seenTypes.size());
         h.succeed();
     }
 }

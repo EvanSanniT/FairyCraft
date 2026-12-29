@@ -79,7 +79,31 @@ public final class QuestProbe {
     public static net.minecraft.world.entity.Mob boss(net.minecraft.server.level.ServerPlayer p, String id) {
         var q = QuestCatalog.active().quest(id);
         var t = q.tasks().stream().filter(x -> x.role() == QuestCatalog.Role.BOSS).reduce((a, b) -> b).orElseThrow();
-        return Quests.spawnFoe(p.serverLevel(), t, q, p.getUUID(), p.blockPosition());
+        var foe = Quests.spawnFoe(p.serverLevel(), t, q, p.getUUID(), p.blockPosition());
+        face(foe, 0);
+        return foe;
+    }
+
+    /** Stands somebody still, turned to {@code yaw}. */
+    public static void face(net.minecraft.world.entity.Mob m, float yaw) {
+        m.setNoAi(true);
+        m.setYRot(yaw);
+        m.setYBodyRot(yaw);
+        m.setYHeadRot(yaw);
+    }
+
+    /** The people and foes of the scene {@code p} is in, stood round its middle so that they fit in a picture. */
+    public static void pose(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.phys.Vec3 middle) {
+        int i = 0;
+        for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(90))) {
+            var tag = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(m);
+            if (m instanceof SceneMage) face(m, -45);
+            if (!tag.hasUUID(Quests.FOE_OWNER) || m instanceof SceneMage) continue;
+            double a = Math.toRadians(20 + i * 41), far = 3.6 + i % 2 * 1.8;
+            m.teleportTo(middle.x - Math.cos(a) * far, middle.y, middle.z - Math.sin(a) * far + 2);
+            face(m, -45 + i % 3 * 15);
+            i++;
+        }
     }
 
     /** Everything a quest or a picture put near {@code p} goes. */
@@ -116,6 +140,14 @@ public final class QuestProbe {
             if (high - low < least) {
                 least = high - low;
                 best = new net.minecraft.core.BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            }
+        }
+        for (int dx = -40; dx <= 40; dx++) for (int dz = -40; dz <= 40; dz++) {               // a lawn: the bench world is thrown away
+            if (Math.hypot(dx, dz) > 40) continue;
+            for (int y = -4; y < 26; y++) {
+                var at = best.offset(dx, y, dz);
+                level.setBlock(at, y >= 0 ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : y == -1 ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()
+                        : net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
             }
         }
         return net.minecraft.world.phys.Vec3.atBottomCenterOf(best);

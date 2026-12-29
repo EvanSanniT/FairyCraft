@@ -238,6 +238,9 @@ public final class Power {
                         fair != null ? fair.prestige() : from.prestige(), Stats.config());
             if (fair != null) amount *= (float) FairDuel.scale(attacker, hurt, fair, source.is(DamageTypes.PLAYER_ATTACK));
         }
+        if (!(victim instanceof ServerPlayer) && source.getEntity() instanceof ServerPlayer mage && !source.is(DamageTypes.PLAYER_ATTACK)
+                && PlayerStore.INSTANCE.magic(mage).hasChosen())
+            amount *= (float) FairFights.monsterDealt(PlayerStore.INSTANCE.magic(mage).schoolId());
         amount = com.arcaneguilds.quest.StoryFights.taken(victim, source, amount);
         if (victim instanceof ServerPlayer hurt) com.arcaneguilds.quest.BossFights.struck(hurt, source, amount);
         return new IncomingResult(amount, fistHit, fistMonster);

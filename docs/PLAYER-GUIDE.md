@@ -71,6 +71,7 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 | --- | --- |
 | Finishing the tutorial | 50,000 J, once |
 | Quests, fresh requests on the quest board, S-rank quests, job board | 20,000 to 50,000 J; harder quests pay more |
+| First visit to a landmark, town or province (`/discoveries` shows them all) | 4,000 J, once each, and prizes at 5, 12, 24, 36 and all of them |
 | Weekly `/bounty` hunt | 30,000 to 50,000 J, plus XP and a Rare armour cache |
 | Bellwake contracts (`/port`) | 25,000 to 40,000 J |
 | Guild board: defense fight | 25,000 J, once a day |
