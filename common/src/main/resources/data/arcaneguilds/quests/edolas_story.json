@@ -24,14 +24,18 @@
           "text": "Hear what the Rift took"
         },
         {
-          "type": "kill",
-          "target": "any",
-          "count": 15,
-          "text": "Clear the Rift Gate (15 monsters)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Rift Scout",
+          "count": 6,
+          "text": "Defeat 6 Rift Scouts",
+          "look": "royal_army_soldier",
+          "extra": "helm,glaive",
+          "style": "brawler"
         }
       ],
       "rewards": {
-        "jewel": 31000
+        "jewel": 28000
       },
       "x": 0,
       "y": 0
@@ -91,14 +95,33 @@
           "text": "Pack 4 Aetherglass Bread for the road"
         },
         {
-          "type": "kill",
-          "target": "any",
-          "count": 20,
-          "text": "Fight to the royal plaza (20 monsters)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Convoy Guard",
+          "count": 5,
+          "text": "Defeat 5 Convoy Guards",
+          "look": "royal_army_soldier",
+          "extra": "helm,glaive",
+          "style": "brawler",
+          "at": "edolas_royal_city"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Convoy Captain",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "E8C27A",
+          "look": "royal_army_soldier",
+          "extra": "plumed_helm,shoulder,sword",
+          "style": "sword",
+          "text": "Defeat the Convoy Captain",
+          "at": "edolas_royal_city"
         }
       ],
       "rewards": {
-        "jewel": 33000,
+        "jewel": 34500,
         "items": [
           {
             "id": "arcaneguilds:ether_stew",
@@ -169,13 +192,22 @@
           "extra": "shoulder"
         },
         {
-          "type": "hit",
-          "count": 35,
-          "text": "Break the cannon's chain (land 35 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Chain Cannon Gunner",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "80C8E0",
+          "look": "stone_eye_tactician",
+          "extra": "helm,cape",
+          "style": "sniper",
+          "text": "Defeat the Chain Cannon Gunner",
+          "at": "edolas_royal_city"
         }
       ],
       "rewards": {
-        "jewel": 28000
+        "jewel": 33500
       },
       "x": 4,
       "y": 0,

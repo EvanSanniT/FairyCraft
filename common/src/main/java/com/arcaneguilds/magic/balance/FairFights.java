@@ -61,8 +61,8 @@ public final class FairFights {
             Map<String, Double> highLevelDials,
             Map<String, Double> highLevelDialsPrestige,
             Map<String, Double> cooldownGrowth,
-            Map<String, Double> openings
-    ) {
+            Map<String, Double> openings,
+            Map<String, Double> monsterDials) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
                 30,  // 1.5 s post-hold free window
@@ -84,6 +84,7 @@ public final class FairFights {
                 1,
                 1,
                 1,
+                Map.of(),
                 Map.of(),
                 Map.of(),
                 Map.of(),
@@ -138,7 +139,8 @@ public final class FairFights {
                     numbers(ff, "pvp_dials_high_level", MIN_DIAL, MAX_DIAL),
                     numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL),
                     numbers(ff, "cooldown_growth", 0, MAX_COOLDOWN_CUT),
-                    numbers(ff, "openings", 0, 200)
+                    numbers(ff, "openings", 0, 200),
+                    numbers(ff, "monster_dials", MIN_DIAL, MAX_DIAL)
             );
         }
 
@@ -202,6 +204,15 @@ public final class FairFights {
      */
     public static double pvpDealt(String school) {
         return dialsOff || school == null ? 1 : active.pvpDials().getOrDefault(school, 1.0);
+    }
+
+    /**
+     * What a school's spells are multiplied by against anything that isn't a player ({@code monster_dials}). Another
+     * player's {@code StatPower.even} makes up for points spent on Speed or Health; a monster has no such thing, so the
+     * few schools that beat it far slower or faster than their role should are nudged here.
+     */
+    public static double monsterDealt(String school) {
+        return dialsOff || school == null ? 1 : active.monsterDials().getOrDefault(school, 1.0);
     }
 
     /**

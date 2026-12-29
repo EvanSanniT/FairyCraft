@@ -1,0 +1,9 @@
+{
+  "title": "Old Hall Sweeper",
+  "look": "old_hall_sweeper",
+  "colour": "C08A50",
+  "idle": [
+    "Forty years I have swept this hall. Thirty of them without a roof.",
+    "Mind the hole. And the other hole."
+  ]
+}

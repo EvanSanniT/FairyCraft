@@ -49,11 +49,29 @@ nirvana windmill_hall twilight_ogre sky_labyrinth sun_village councillor_house f
 lacrima_mine dragon_grave rune_tower exceed_lookout moonlit_shrine wizards_crater
 """.split()
 
+#: Quest givers added at the story's landmarks after these were drawn: no block changes, so no new revision.
+PEOPLE = {
+    "oshibana_station": [('railford_signal_keeper', -27, 3, 19, 180)],
+    "old_guild_ruins": [('old_hall_sweeper', -7, 6, 10, -90)],
+    "nirvana": [('walking_city_salvager', -7, 45, 48, -90)],
+    "eclipse_gate": [('gate_clocksmith', -7, 5, 1, -90)],
+    "sky_labyrinth": [('labyrinth_cartographer', 0, 130, 27, 180)],
+    "twilight_ogre": [('reformed_debt_collector', -7, 5, 17, -90)],
+    "lacrima_mine": [('lacrima_vale_foreman', -7, 5, -22, -90)],
+    "moonlit_shrine": [('moon_shrine_novice', -7, 5, -3, -90)],
+    "face_canyon": [('face_canyon_sentinel', -7, 4, 3, -90)],
+    "sun_village": [('flame_altar_apprentice', -7, 13, 49, -90)],
+    "tenrou_airship": [('airship_deserter', -7, 47, 21, -90)],
+    "cube_shadow": [('cube_shore_exorcist', -7, 4, -3, -90)],
+    "quest_village": [('duel_reporter', -7, 4, -41, -90)],
+}
+
 
 def build(name, land, draw_it, out):
     kit.LAND = land or name in sites_outer.SITES or name in sites_ring.SITES or name in sites_city.SITES
     s = SITES[name]()
     if name in sites_more.MORE: sites_more.MORE[name](s)
+    for who in PEOPLE.get(name, ()): s.person(*who)
     row = s.save(out)
     if name in sites_more.REVISION: row["revision"] = sites_more.REVISION[name]
     if draw_it:

@@ -49,31 +49,39 @@ public final class WorldEvents {
     static final String TAG = "arcaneguilds.world_event";
 
     /** A wave's foe: a mob type, a name, a role, a size, a tint (-1 none) and how many per helper. */
-    record Foe(String type, String name, Role role, double scale, int tint, double count) {}
+    record Foe(String type, String name, Role role, double scale, int tint, double count, String look, String extra, String style) {
+        Foe(String type, String name, Role role, double scale, int tint, double count) {
+            this(type, name, role, scale, tint, count, "", "", "");
+        }
+
+        static Foe mage(String look, String extra, String style, String name, Role role, double scale, int tint, double count) {
+            return new Foe("arcaneguilds:story_mage", name, role, scale, tint, count, look, extra, style);
+        }
+    }
 
     public enum Kind {
         DRAGON_SIGHTING("Dragon Sighting", "A wild drake has landed", "Bring it down", 1.0,
-                List.of(new Foe("minecraft:magma_cube", "Ember Spawn", Role.MINION, 1, -1, 3)),
-                new Foe("minecraft:zoglin", "Wild Drake", Role.BOSS, 2.4, 0xD8452B, 1)),
+                List.of(new Foe("arcaneguilds:horned_toad", "Ember Spawn", Role.MINION, .9, -1, 3)),
+                new Foe("arcaneguilds:wyvern", "Wild Drake", Role.BOSS, 2, 0xD8452B, 1, "", "", "fire")),
         DARK_GUILD_RAID("Dark Guild Raid", "A dark guild is raiding", "Drive them off", 1.0,
-                List.of(new Foe("minecraft:vindicator", "Dark Guild Thug", Role.MINION, 1, -1, 2),
-                        new Foe("minecraft:pillager", "Dark Guild Archer", Role.MINION, 1, -1, 1.5)),
-                new Foe("minecraft:evoker", "Dark Guild Captain", Role.BOSS, 1.3, 0x6A2C91, 1)),
+                List.of(Foe.mage("dark_guild_brawler", "hood", "brawler", "Dark Guild Thug", Role.MINION, 1, -1, 2),
+                        new Foe("arcaneguilds:dark_mage", "Dark Guild Mage", Role.MINION, 1, -1, 1.5)),
+                Foe.mage("eisenwald_shadow_mage", "hood,cape,sword", "shades", "Dark Guild Captain", Role.BOSS, 1.35, 0x6A2C91, 1)),
         LACRIMA_METEOR("Lacrima Meteor", "A lacrima meteor has fallen", "Clear out what came with it", 1.5,
                 List.of(new Foe("arcaneguilds:lacrima_mite", "Meteor Mite", Role.MINION, 1, -1, 4)),
-                new Foe("minecraft:wither_skeleton", "Crystal Knight", Role.BOSS, 1.5, 0x7FE8F0, 1)),
+                new Foe("arcaneguilds:golem", "Crystal Knight", Role.BOSS, 1.8, 0x7FE8F0, 1, "", "", "holy")),
         RUNE_KNIGHT_CALL("Rune Knight Call to Arms", "The Rune Knights call for help", "Beat back the monsters", 1.0,
-                List.of(new Foe("minecraft:zombie", "", Role.MINION, 1, -1, 2), new Foe("minecraft:skeleton", "", Role.MINION, 1, -1, 1.5),
-                        new Foe("minecraft:spider", "", Role.MINION, 1, -1, 1)),
-                new Foe("minecraft:vindicator", "Escaped Convict", Role.MINIBOSS, 1.15, 0xC9922A, 1)),
+                List.of(new Foe("arcaneguilds:goblin", "", Role.MINION, 1, -1, 2), new Foe("arcaneguilds:bandit", "", Role.MINION, 1, -1, 1.5),
+                        new Foe("arcaneguilds:dire_wolf", "", Role.MINION, 1, -1, 1)),
+                Foe.mage("prisoner_rags", "axe", "crash", "Escaped Convict", Role.MINIBOSS, 1.2, 0xC9922A, 1)),
         MONSTER_STAMPEDE("Monster Stampede", "A monster stampede is coming", "Stop it", 1.0,
-                List.of(new Foe("minecraft:zombie", "", Role.MINION, 1, -1, 3), new Foe("minecraft:husk", "", Role.MINION, 1, -1, 2),
-                        new Foe("minecraft:skeleton", "", Role.MINION, 1, -1, 2), new Foe("minecraft:spider", "", Role.MINION, 1, -1, 2)),
-                null),
+                List.of(new Foe("arcaneguilds:rollidillo", "", Role.MINION, 1, -1, 3), new Foe("arcaneguilds:iron_boar", "", Role.MINION, 1, -1, 2),
+                        new Foe("arcaneguilds:weretiger", "", Role.MINION, 1, -1, 2), new Foe("arcaneguilds:giant_scorpion", "", Role.MINION, 1, -1, 1.5)),
+                new Foe("arcaneguilds:ogre", "Stampede Leader", Role.MINIBOSS, 1.5, 0xB08040, 1, "", "", "crash")),
         EDOLAS_RIFT("Edolas Rift", "A rift to Edolas has torn open", "Defeat what comes through", 1.2,
                 List.of(new Foe("arcaneguilds:drained_husk", "Drained Husk", Role.MINION, 1, -1, 2),
-                        new Foe("minecraft:stray", "Royal Army Soldier", Role.MINION, 1, -1, 1.5)),
-                new Foe("minecraft:vindicator", "Rift Captain", Role.BOSS, 1.3, 0xE8C27A, 1));
+                        Foe.mage("royal_army_soldier", "helm,glaive", "brawler", "Royal Army Soldier", Role.MINION, 1, -1, 1.5)),
+                Foe.mage("royal_army_soldier", "plumed_helm,cape,shoulder,sword", "sword", "Rift Captain", Role.BOSS, 1.35, 0xE8C27A, 1));
 
         /** {@code goal}: what the announcement asks of players, before "within 12 minutes". */
         public final String title, news, goal;
@@ -250,7 +258,7 @@ public final class WorldEvents {
     }
 
     static void spawn(Event e, Quest quest, Foe foe, BlockPos at) {
-        var task = new Task(TaskType.DEFEAT, foe.type(), 1, "", foe.name(), foe.role(), "", foe.scale(), foe.tint(), "");
+        var task = new Task(TaskType.DEFEAT, foe.type(), 1, "", foe.name(), foe.role(), "", foe.scale(), foe.tint(), "", foe.style(), false, foe.look(), foe.extra());
         var mob = Quests.spawnFoe(e.level, task, quest, e.owner, at);
         if (mob == null) return;
         PlayerStore.INSTANCE.extra(mob).putString(TAG, e.kind.name());

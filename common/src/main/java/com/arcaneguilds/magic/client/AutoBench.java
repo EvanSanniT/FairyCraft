@@ -341,7 +341,7 @@ final class AutoBench {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
             if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(mc.screen instanceof StaffScreen) && !(mc.screen instanceof com.arcaneguilds.crate.client.CrateScreen)
-                    && !BossFightBench.ONLY && !RelicBench.ONLY && !CurseBench.ONLY && !EntranceBench.ONLY && !StyleBench.ONLY && !PandemoniumBench.ONLY && !VaultBench.ONLY && !SkyLabyrinthBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
+                    && !ContentBench.ONLY && !BossFightBench.ONLY && !RelicBench.ONLY && !CurseBench.ONLY && !EntranceBench.ONLY && !StyleBench.ONLY && !PandemoniumBench.ONLY && !VaultBench.ONLY && !SkyLabyrinthBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -432,6 +432,8 @@ final class AutoBench {
                     if (BossFightBench.tick(mc, root().resolve("boss"))) finish(mc);
                 } else if (CrateBench.ONLY) {
                     if (CrateBench.tick(mc, root().resolve("crates"))) finish(mc);
+                } else if (ContentBench.ONLY) {
+                    if (ContentBench.tick(mc, root().resolve("content"))) finish(mc);
                 } else if (EventsBench.ONLY) {
                     if (EventsBench.tick(mc, root().resolve("events"))) finish(mc);
                 } else if (engineeringStep >= 0) runEngineering(mc);
@@ -3160,7 +3162,7 @@ final class AutoBench {
                         WorldDataConfiguration.DEFAULT);
         var options = new WorldOptions(20261206L, false, false);
         Function<HolderLookup.Provider, WorldDimensions> dims =
-                p -> p.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
+                p -> p.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(ContentBench.ONLY ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions();
         // The parameter list of createFreshLevel moved between versions; match it by type.
         Object flows = mc.createWorldOpenFlows();
         for (Method m : flows.getClass().getMethods()) {

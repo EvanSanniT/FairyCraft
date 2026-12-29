@@ -1,0 +1,9 @@
+{
+  "title": "Labyrinth Cartographer",
+  "look": "labyrinth_cartographer",
+  "colour": "7AB8F0",
+  "idle": [
+    "I drew this maze eleven times. It has moved twelve.",
+    "Left, left, right, and don't look down."
+  ]
+}

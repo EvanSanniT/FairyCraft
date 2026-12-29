@@ -26,10 +26,17 @@
           "type": "collect",
           "target": "minecraft:blaze_powder",
           "count": 4
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:mandragora",
+          "name": "Black Thorn",
+          "count": 4,
+          "text": "Defeat 4 Black Thorns"
         }
       ],
       "rewards": {
-        "jewel": 23000
+        "jewel": 26000
       }
     },
     {
@@ -46,10 +53,11 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:cave_spider",
+          "target": "arcaneguilds:giant_scorpion",
           "name": "Thorn Crawler",
           "role": "minion",
-          "count": 8
+          "count": 8,
+          "scale": 0.8
         },
         {
           "type": "talk",
@@ -78,12 +86,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Queen of Thorns",
           "role": "boss",
           "count": 1,
-          "scale": 1.15,
-          "tint": "5A1E5A"
+          "scale": 1.35,
+          "tint": "A03060",
+          "look": "purgatory_sorceress",
+          "extra": "crown,cape,staff",
+          "style": "ribbons"
         }
       ],
       "rewards": {

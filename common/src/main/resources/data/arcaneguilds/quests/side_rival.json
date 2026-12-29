@@ -1,0 +1,272 @@
+{
+  "title": "The Rival Who Never Gives Up",
+  "kind": "side",
+  "order": 40,
+  "rating": 25,
+  "summary": "A mage from nowhere has decided that you are the one to beat. Win, and they train. Then they come back.",
+  "quests": [
+    {
+      "id": "a_letter_and_a_glove",
+      "title": "A Letter and a Glove",
+      "giver": "duel_reporter",
+      "turn_in": "duel_reporter",
+      "rating": 25,
+      "size": 2,
+      "x": 0,
+      "y": 0,
+      "summary": "Someone has thrown down a glove. Pick it up.",
+      "start": "A glove! For you! With a letter! \"I will be the strongest. You are in my way. Come to Greenhollow Valley.\" This will sell SO many copies.",
+      "done": "You won! \"This isn't over,\" the rival said. They always say that. I have it in print already.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Restless Rival",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.05,
+          "tint": "F05A7A",
+          "look": "rival_duelist",
+          "style": "brawler",
+          "text": "Defeat the Restless Rival",
+          "at": "clover_valley"
+        }
+      ],
+      "rewards": {
+        "jewel": 28500,
+        "cache": "common"
+      }
+    },
+    {
+      "id": "second_round",
+      "title": "Round Two",
+      "giver": "duel_reporter",
+      "turn_in": "duel_reporter",
+      "rating": 70,
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "The rival has learned a sword. Round two is at the old guild hall.",
+      "start": "They are back. With a sword! They trained under a waterfall, they say. It rained. Same thing, they say.",
+      "done": "Twice! The rival bowed. Then tripped. I left that out.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Eager Follower",
+          "count": 3,
+          "text": "Defeat 3 Eager Followers",
+          "look": "guild_mage",
+          "extra": "cape",
+          "style": "brawler"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Restless Rival",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.1,
+          "tint": "F05A7A",
+          "look": "rival_duelist",
+          "extra": "cape,sword",
+          "style": "sword",
+          "text": "Defeat the Restless Rival",
+          "at": "old_guild_hall_ruins"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000,
+        "cache": "uncommon",
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "a_letter_and_a_glove"
+      ]
+    },
+    {
+      "id": "the_rival_in_trouble",
+      "title": "Not Like This",
+      "giver": "duel_reporter",
+      "turn_in": "duel_reporter",
+      "rating": 120,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "The rival walked into a dark guild alone. Help them out of it.",
+      "start": "No duel today. The rival went after a dark guild alone, and the dark guild has a lot of friends. They would never ask for help. So I am asking.",
+      "done": "\"I had it under control,\" they told me. Then they fell asleep in the soup.",
+      "tasks": [
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 3,
+          "text": "Fight beside the rival's road for 3 waves",
+          "name": "Dark Guild Enforcer",
+          "look": "dark_guild_brawler",
+          "extra": "shoulder,hammer",
+          "style": "crash",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 34500,
+        "cache": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 3
+          }
+        ]
+      },
+      "requires": [
+        "second_round"
+      ]
+    },
+    {
+      "id": "lightning_in_the_blood",
+      "title": "Lightning in the Blood",
+      "giver": "duel_reporter",
+      "turn_in": "duel_reporter",
+      "rating": 220,
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "The rival mastered lightning. The Dragon Grave will do for an arena.",
+      "start": "Lightning! They have LIGHTNING now! They want the Dragon Grave, at noon, with a view. I am bringing sandwiches.",
+      "done": "The sandwiches are toast. What a fight. Front page, both of you.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Restless Rival",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.18,
+          "tint": "F05A7A",
+          "look": "rival_duelist",
+          "extra": "cape,sword,shoulder",
+          "style": "lightning",
+          "text": "Defeat the Restless Rival",
+          "at": "dragon_grave"
+        }
+      ],
+      "rewards": {
+        "jewel": 40000,
+        "cache": "epic",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "the_rival_in_trouble"
+      ]
+    },
+    {
+      "id": "nothing_left_to_prove",
+      "title": "Nothing Left to Prove",
+      "giver": "duel_reporter",
+      "turn_in": "duel_reporter",
+      "rating": 340,
+      "size": 3,
+      "x": 4,
+      "y": 0,
+      "summary": "A rival who can't stop is a danger to everyone. Stop them.",
+      "start": "I don't like this one. They took something from a dark mage to get stronger, and it talks to them at night. This isn't for the magazine. Bring them back.",
+      "done": "They cried, and then they laughed. They asked if you are free next month. That is our rival.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Borrowed Shadow",
+          "count": 4,
+          "text": "Defeat 4 Borrowed Shadows",
+          "look": "shade_soldier",
+          "extra": "hood",
+          "style": "shades"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Restless Rival",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.3,
+          "tint": "F05A7A",
+          "look": "rival_duelist",
+          "extra": "cape,sword,horns",
+          "style": "shadow_dragon",
+          "text": "Defeat the Restless Rival",
+          "at": "wizards_crater"
+        }
+      ],
+      "rewards": {
+        "jewel": 43500,
+        "cache": "legendary",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "lightning_in_the_blood"
+      ]
+    },
+    {
+      "id": "the_greatest_duel",
+      "title": "The Greatest Duel",
+      "giver": "duel_reporter",
+      "turn_in": "duel_reporter",
+      "rating": 500,
+      "size": 3,
+      "x": 5,
+      "y": 1,
+      "summary": "No tricks, no borrowed power. One last time, before a crowd.",
+      "start": "Clean magic, clean fight, one winner. Half the kingdom is here. Someone sells flags with your face. The nose is wrong. GO!",
+      "done": "I have no words. Me! No words! You two walked off arm in arm, and nobody saw it but me. That stays between us.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Restless Rival",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.4,
+          "tint": "F05A7A",
+          "look": "rival_duelist",
+          "extra": "cape,sword,shoulder,halo",
+          "style": "dragon",
+          "text": "Defeat the Restless Rival",
+          "at": "eclipse_gate_plaza"
+        }
+      ],
+      "rewards": {
+        "jewel": 44500,
+        "cache": "legendary",
+        "item_satchel": "legendary",
+        "items": [
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "nothing_left_to_prove"
+      ]
+    }
+  ]
+}

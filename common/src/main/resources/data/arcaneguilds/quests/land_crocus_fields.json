@@ -1,0 +1,194 @@
+{
+  "title": "Four Minutes to Midnight",
+  "kind": "side",
+  "order": 44,
+  "rating": 160,
+  "summary": "Every clock in the Kingsbloom Fields stopped at the same minute. The clocksmith knows of one thief who steals time.",
+  "quests": [
+    {
+      "id": "stopped_clocks",
+      "title": "Stopped Clocks",
+      "giver": "gate_clocksmith",
+      "turn_in": "gate_clocksmith",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ride out to the Kingsbloom Fields and see what stops the clocks.",
+      "start": "Every clock out there stopped at four to midnight. Birds hang in the air. A farmer has been sneezing since Tuesday. Go and look.",
+      "done": "So it is spreading. Did the farmer finish the sneeze?",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:crocus_fields",
+          "count": 1,
+          "text": "Travel to the Kingsbloom Fields"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:crystal_beetle",
+          "name": "Clock Beetle",
+          "count": 5,
+          "text": "Defeat 5 Clock Beetles"
+        }
+      ],
+      "rewards": {
+        "jewel": 28000
+      }
+    },
+    {
+      "id": "the_minute_hand",
+      "title": "The Minute Hand",
+      "giver": "gate_clocksmith",
+      "turn_in": "gate_clocksmith",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Steal back the minute hand from the thieves' camp without being seen.",
+      "start": "They took the minute hand from the tower. If they see you coming, they will just make it yesterday. So don't be seen.",
+      "done": "You were in and out before the kettle boiled. It is still boiling. That is the problem.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:crocus_fields",
+          "count": 1,
+          "text": "Travel to the Kingsbloom Fields"
+        },
+        {
+          "type": "scene",
+          "target": "sneak",
+          "count": 3,
+          "text": "Find the 3 pieces of the minute hand in the camp"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dark_mage",
+          "name": "Hour Thief",
+          "count": 3,
+          "text": "Defeat 3 Hour Thieves"
+        }
+      ],
+      "rewards": {
+        "jewel": 32500,
+        "cache": "rare"
+      },
+      "requires": [
+        "stopped_clocks"
+      ]
+    },
+    {
+      "id": "duel_at_the_same_time",
+      "title": "A Duel at the Same Time",
+      "giver": "gate_clocksmith",
+      "turn_in": "gate_clocksmith",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Two of the thieves fight in the same second. Beat both.",
+      "start": "They will fight you together, in the very same second. It is not fair. But nor are you, I hear.",
+      "done": "Both of them! In one second! I timed it, for what that is worth today.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:crocus_fields",
+          "count": 1,
+          "text": "Travel to the Kingsbloom Fields"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Second Hand",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "C0C8F8",
+          "look": "blade_assassin",
+          "extra": "cape,sword",
+          "style": "speed",
+          "text": "Defeat the Second Hand"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Hour Hand",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "9070E0",
+          "look": "masked_time_mage",
+          "extra": "hood,cape",
+          "style": "time",
+          "text": "Defeat the Hour Hand"
+        }
+      ],
+      "rewards": {
+        "jewel": 35000,
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 4
+          }
+        ]
+      },
+      "requires": [
+        "the_minute_hand"
+      ]
+    },
+    {
+      "id": "the_stolen_midnight",
+      "title": "The Stolen Midnight",
+      "giver": "gate_clocksmith",
+      "turn_in": "gate_clocksmith",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Take midnight back.",
+      "start": "The thief wears midnight like a coat. When you win, every clock in the fields will strike at once. Cover your ears.",
+      "done": "DONG. Did you hear? Did you HEAR? Beautiful. My ears will be fine by next week.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:crocus_fields",
+          "count": 1,
+          "text": "Travel to the Kingsbloom Fields"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 2,
+          "text": "Hold the sundial for 2 waves"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Thief of Midnight",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "6A5AF0",
+          "look": "dark_future_traveller",
+          "extra": "hood,cape,sword",
+          "style": "time",
+          "text": "Defeat the Thief of Midnight"
+        }
+      ],
+      "rewards": {
+        "jewel": 41500,
+        "cache": "epic",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:treasure_map",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "duel_at_the_same_time"
+      ]
+    }
+  ]
+}

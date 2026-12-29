@@ -55,7 +55,7 @@ public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
             case "lullaby_demon" -> StoryMeshes.lullaby();
             case "ice_demon" -> StoryMeshes.ice_demon();
             case "giant_temple_rat" -> StoryMeshes.temple_rat();
-            case "eclipse_dragon" -> StoryMeshes.jade_dragon();
+            case "eclipse_dragon", "black_dragon" -> StoryMeshes.jade_dragon();
             case "dorma_anim" -> DormaAnimModel.layer();
             default -> StoryMeshes.ape();
         }).bakeRoot();

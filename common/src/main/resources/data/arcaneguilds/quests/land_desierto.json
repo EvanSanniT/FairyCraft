@@ -1,0 +1,194 @@
+{
+  "title": "The Fire Under the Sand",
+  "kind": "side",
+  "order": 50,
+  "rating": 430,
+  "summary": "The Glasswind sands are melting into glass from below. Something down there breathes in and out.",
+  "quests": [
+    {
+      "id": "glass_footprints",
+      "title": "Glass Footprints",
+      "giver": "flame_altar_apprentice",
+      "turn_in": "flame_altar_apprentice",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Follow the footprints of glass across the sands.",
+      "start": "Our embers all lean south. South is sand. Now the sand is glass. Please look, my master says I am too flammable to go.",
+      "done": "It breathes? Sand doesn't breathe. I wrote that down in my first year.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:desierto",
+          "count": 1,
+          "text": "Travel to the Glasswind sands"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:giant_scorpion",
+          "name": "Glass Scorpion",
+          "count": 5,
+          "text": "Defeat 5 Glass Scorpions"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:sand_beast",
+          "name": "Kiln Beast",
+          "count": 3,
+          "text": "Defeat 3 Kiln Beasts"
+        }
+      ],
+      "rewards": {
+        "jewel": 32000
+      }
+    },
+    {
+      "id": "the_glassblowers",
+      "title": "The Glassblowers",
+      "giver": "flame_altar_apprentice",
+      "turn_in": "flame_altar_apprentice",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Bring in the bandits who sell the glass, alive.",
+      "start": "Someone is feeding it, to sell the glass. Imagine! Waking up a thing like that for WINDOWS. Bring them in.",
+      "done": "They cried? I would cry too. Windows!",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:desierto",
+          "count": 1,
+          "text": "Travel to the Glasswind sands"
+        },
+        {
+          "type": "scene",
+          "target": "arrest",
+          "count": 3,
+          "text": "Bring in 3 glassblowers alive"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Master Glassblower",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "FF8A3A",
+          "look": "fire_element_mage",
+          "extra": "shoulder,staff",
+          "style": "fire",
+          "text": "Defeat the Master Glassblower"
+        }
+      ],
+      "rewards": {
+        "jewel": 38500,
+        "cache": "epic"
+      },
+      "requires": [
+        "glass_footprints"
+      ]
+    },
+    {
+      "id": "feed_the_embers",
+      "title": "Feed the Embers",
+      "giver": "flame_altar_apprentice",
+      "turn_in": "flame_altar_apprentice",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Hold the well of fire while it cools.",
+      "start": "It needs an hour without food. The beasts that serve it will bring it some. Don't let them. Four waves, I think. Maths isn't my subject.",
+      "done": "Cooling! My master smiled. It looked painful.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:desierto",
+          "count": 1,
+          "text": "Travel to the Glasswind sands"
+        },
+        {
+          "type": "scene",
+          "target": "horde",
+          "count": 4,
+          "text": "Hold the well for 4 waves",
+          "name": "Furnace Tail",
+          "look": "giant_scorpion",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 40500,
+        "items": [
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "the_glassblowers"
+      ]
+    },
+    {
+      "id": "the_kiln_heart",
+      "title": "The Kiln Heart",
+      "giver": "flame_altar_apprentice",
+      "turn_in": "flame_altar_apprentice",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "What breathes under the sand is coming up.",
+      "start": "It is hungry and it is awake, and it knows your name. I may have mentioned it. Sorry!",
+      "done": "It went out like a candle. My master lit a new flame at the altar, and it leans your way.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:desierto",
+          "count": 1,
+          "text": "Travel to the Glasswind sands"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Kiln Priest",
+          "count": 4,
+          "text": "Defeat 4 Kiln Priests",
+          "look": "fire_element_mage",
+          "extra": "hood",
+          "style": "fire"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Kiln Heart",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.5,
+          "tint": "FF5A1A",
+          "look": "black_flame_god",
+          "extra": "horns,cape,halo",
+          "style": "black_flame",
+          "text": "Defeat the Kiln Heart"
+        }
+      ],
+      "rewards": {
+        "jewel": 46500,
+        "cache": "legendary",
+        "item_satchel": "legendary",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "feed_the_embers"
+      ]
+    }
+  ]
+}

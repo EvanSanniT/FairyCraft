@@ -95,14 +95,18 @@
           "look": "ogre_collector"
         },
         {
-          "type": "kill",
-          "target": "any",
-          "count": 18,
-          "text": "Clear 18 monsters off the road to the windmill"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Ogre Doorman",
+          "count": 5,
+          "text": "Defeat 5 Ogre Doormen",
+          "look": "ogre_collector",
+          "style": "brawler",
+          "at": "magnolia_windmill_hall"
         }
       ],
       "rewards": {
-        "jewel": 36500,
+        "jewel": 35500,
         "cache": "epic"
       },
       "x": 2,
@@ -115,11 +119,11 @@
       "id": "collectors_at_the_door",
       "title": "Collectors at the Door",
       "giver": "seven_years_caretaker",
-      "turn_in": "seven_years_caretaker",
+      "turn_in": "reformed_debt_collector",
       "size": 2,
       "summary": "Push back Twilight Ogre's heavy bruisers when they come knocking for the windmill hall.",
       "start": "They brought clubs to take the windmill deeds. Stand firm beside our banner and hold the doorstep.",
-      "done": "Bruisers sent packing. Still, their leader is waiting in person at Twilight Ogre's hall.",
+      "done": "You sent my old friends home without their clubs. I used to be one of them. Listen: their boss is right inside, and he hates surprises.",
       "tasks": [
         {
           "type": "defeat",
@@ -135,13 +139,19 @@
           "style": "brawler"
         },
         {
-          "type": "hit",
-          "count": 35,
-          "text": "Keep them off the threshold (land 35 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Club Carrier",
+          "count": 4,
+          "text": "Defeat 4 Club Carriers",
+          "look": "ogre_collector",
+          "extra": "hammer",
+          "style": "brawler",
+          "at": "magnolia_windmill_hall"
         }
       ],
       "rewards": {
-        "jewel": 36000
+        "jewel": 36500
       },
       "x": 3,
       "y": 1,
@@ -152,11 +162,11 @@
     {
       "id": "home_from_tenrou",
       "title": "Home from Elderleaf",
-      "giver": "seven_years_caretaker",
+      "giver": "reformed_debt_collector",
       "turn_in": "guild_master",
       "size": 3,
       "summary": "Storm Twilight Ogre's hall and send their boss packing when the sleepers finally walk home.",
-      "start": "The islanders are back—every last one of them! Head to Twilight Ogre's hall and settle our debt with their boss once and for all.",
+      "start": "Your islanders are back, every last one! And the boss is in there, counting your money. I'll hold the door. You settle the debt.",
       "done": "The bullying ends today. Rosehaven remembers who we are.",
       "tasks": [
         {
@@ -208,10 +218,27 @@
           "text": "Step onto the starlit training ground"
         },
         {
-          "type": "kill",
-          "target": "any",
-          "count": 30,
-          "text": "Spar through the starlight waves (30 monsters)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Starlight Sparring Partner",
+          "count": 5,
+          "text": "Defeat 5 Starlight Sparring Partners",
+          "look": "spirit_herald",
+          "extra": "halo",
+          "style": "spirit"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Echo of the Strongest",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F0C060",
+          "look": "guilds_strongest",
+          "extra": "cape",
+          "style": "crash",
+          "text": "Defeat the Echo of the Strongest"
         },
         {
           "type": "action",
@@ -221,7 +248,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35500,
+        "jewel": 37000,
         "cache": "epic"
       },
       "x": 5,
@@ -237,7 +264,7 @@
       "turn_in": "seven_years_caretaker",
       "size": 2,
       "summary": "Open your Second Origin all the way to recover the edge lost to seven missing years.",
-      "start": "Your Second Origin cracked open long ago; now open it all the way. Hold your focus until every drop answers cleanly.",
+      "start": "Your Second Origin cracked open long ago; now open it all the way. What stands in the door looks a lot like you. Go through it.",
       "done": "It's wide open now—no ceiling left. The Flower Capital is waiting.",
       "tasks": [
         {
@@ -246,9 +273,17 @@
           "text": "Reach power rating 354"
         },
         {
-          "type": "hit",
-          "count": 50,
-          "text": "Pour everything into opening it all the way (land 50 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Your Own Shadow",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "8070C0",
+          "look": "shadow_twin_dragon",
+          "extra": "hood,cape",
+          "style": "shades",
+          "text": "Defeat the Your Own Shadow"
         },
         {
           "type": "collect",
@@ -258,7 +293,7 @@
         }
       ],
       "rewards": {
-        "jewel": 26000,
+        "jewel": 35500,
         "scrolls": [
           "pool"
         ],

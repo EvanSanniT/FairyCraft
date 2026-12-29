@@ -72,10 +72,17 @@
           "type": "reach",
           "target": "magnolia_guild_hall",
           "text": "Take word to the guild hall gate"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:goblin",
+          "name": "Market Goblin",
+          "count": 4,
+          "text": "Defeat 4 Market Goblins"
         }
       ],
       "rewards": {
-        "jewel": 23000
+        "jewel": 26000
       }
     },
     {
@@ -107,13 +114,15 @@
           "text": "Bring 4 glass blocks"
         },
         {
-          "type": "hit",
-          "count": 6,
-          "text": "Land 6 spells to test the evening watch"
+          "type": "defeat",
+          "target": "arcaneguilds:reef_crab",
+          "name": "Lantern Crab",
+          "count": 4,
+          "text": "Defeat 4 Lantern Crabs"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 26000
       }
     },
     {
@@ -134,7 +143,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Canal Prowler",
           "role": "minion",
           "count": 4
@@ -147,15 +156,10 @@
           "count": 1,
           "scale": 1.15,
           "tint": "D97A2E"
-        },
-        {
-          "type": "hit",
-          "count": 8,
-          "text": "Land 8 spells"
         }
       ],
       "rewards": {
-        "jewel": 31500,
+        "jewel": 30500,
         "cache": "uncommon"
       }
     },
@@ -227,13 +231,14 @@
           "text": "Bring 8 glowstone dust"
         },
         {
-          "type": "hit",
-          "count": 12,
-          "text": "Land 12 spells"
+          "type": "scene",
+          "target": "hold",
+          "count": 3,
+          "text": "Guard the festival grounds for 3 waves"
         }
       ],
       "rewards": {
-        "jewel": 24000,
+        "jewel": 30500,
         "cache": "rare",
         "cosmetics": [
           "outfit_festival_haori"

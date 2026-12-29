@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:illager",
+    "minecraft:witch",
+    "arcaneguilds:bandit",
+    "arcaneguilds:dark_mage",
+    "arcaneguilds:story_mage",
+    "arcaneguilds:cube_guard"
+  ]
+}

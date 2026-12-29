@@ -1,0 +1,9 @@
+{
+  "title": "Shrine Novice",
+  "look": "moon_shrine_novice",
+  "colour": "C8C8F8",
+  "idle": [
+    "The priestess says I talk too much. The moon has never complained.",
+    "Bow twice, clap once, and wipe your boots."
+  ]
+}

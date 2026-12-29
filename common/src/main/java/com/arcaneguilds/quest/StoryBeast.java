@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 /**
  * A beast, demon or dragon of the story, with its own model chosen by {@link #look()}:
  * {@code snow_vulcan}, {@code white_fur_alpha}, {@code hakobe_ape_king}, {@code lullaby_demon},
- * {@code ice_demon}, {@code giant_temple_rat}, {@code eclipse_dragon}, {@code dorma_anim}. {@code jupiter_core} is a lacrima core of the {@link JupiterCannon}.
+ * {@code ice_demon}, {@code giant_temple_rat}, {@code eclipse_dragon}, {@code black_dragon}, {@code dorma_anim}. {@code jupiter_core} is a lacrima core of the {@link JupiterCannon}.
  */
 public class StoryBeast extends Monster {
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(StoryBeast.class,
@@ -67,7 +67,7 @@ public class StoryBeast extends Monster {
         if (look == null || look.isBlank()) return;
         entityData.set(LOOK, look);
         double baseHp = switch (look) {
-            case "hakobe_ape_king", "lullaby_demon", "ice_demon", "eclipse_dragon", "dorma_anim" -> 100.0;
+            case "hakobe_ape_king", "lullaby_demon", "ice_demon", "eclipse_dragon", "black_dragon", "dorma_anim" -> 100.0;
             default -> 20.0;
         };
         var hp = getAttribute(Attributes.MAX_HEALTH);

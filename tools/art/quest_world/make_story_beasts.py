@@ -97,7 +97,8 @@ APES = {"white_fur_alpha": dict(fur=(238, 242, 250), pale=(176, 206, 236), mark=
 COATS = {"lullaby_demon": dict(main=(104, 74, 56), alt=(164, 128, 92), mark=(58, 38, 38), eye=(255, 60, 74)),
          "ice_demon": dict(main=(98, 116, 160), alt=(178, 226, 255), mark=(54, 62, 104), mane=(214, 226, 244), eye=(150, 250, 255)),
          "giant_temple_rat": dict(main=(120, 176, 210), alt=(236, 228, 214), mark=(70, 118, 164), eye=(196, 60, 90)),
-         "eclipse_dragon": dict(main=(62, 156, 110), alt=(196, 240, 204), mark=(30, 98, 84), web=(150, 220, 168), eye=(255, 206, 60))}
+         "eclipse_dragon": dict(main=(62, 156, 110), alt=(196, 240, 204), mark=(30, 98, 84), web=(150, 220, 168), eye=(255, 206, 60)),
+         "black_dragon": dict(main=(40, 38, 48), alt=(196, 198, 214), mark=(18, 16, 24), web=(92, 40, 62), eye=(255, 74, 58))}
 
 
 def ape_paint(name):
@@ -116,7 +117,7 @@ def ape_paint(name):
 def beast_paint(name):
     q = COATS[name]
     main, alt, mark, eye = q["main"], q["alt"], q["mark"], q["eye"]
-    kit = painters({"ice_demon": "sand_beast", "giant_temple_rat": "goblin", "eclipse_dragon": "wyvern"}.get(name, "golem"), {**q, "glow": eye, "spine": alt})
+    kit = painters({"ice_demon": "sand_beast", "giant_temple_rat": "goblin", "eclipse_dragon": "wyvern", "black_dragon": "wyvern"}.get(name, "golem"), {**q, "glow": eye, "spine": alt})
 
     def glare(t, f, spots, w, h):
         """Lit eyes: only these pixels go on the glow texture too."""
@@ -257,7 +258,7 @@ def beast_paint(name):
         scaly = painters("lizardman", {**q})
         kit.update(scales=scaly["scales"])
         kit.update(chest=pecs, plate=plates, hull=frost, jaw=scaly["jaw"], belly=scaly["scales"], claw=scaly["claw"], fist=scaly["claw"])
-    if name == "eclipse_dragon": kit["plate"] = gemmed
+    if name in ("eclipse_dragon", "black_dragon"): kit["plate"] = gemmed
     return kit
 
 
@@ -266,7 +267,7 @@ SHAPES = {"ape": (ape, "An ape of Mount Frostspine: the Vulcan with horns, crown
           "ice_demon": (ice_demon, "A demon of disaster: a hunched giant with a pale mane, heavy horns and frozen shoulders."),
           "temple_rat": (temple_rat, "A giant rat in a maid's dress; it flies by whirling its tail."),
           "jade_dragon": (jade_dragon, "A four-legged dragon with jade plates down its back.")}
-LOOKS = {"snow_vulcan": "ape", "white_fur_alpha": "ape", "hakobe_ape_king": "ape", "lullaby_demon": "lullaby", "ice_demon": "ice_demon", "giant_temple_rat": "temple_rat", "eclipse_dragon": "jade_dragon"}
+LOOKS = {"snow_vulcan": "ape", "white_fur_alpha": "ape", "hakobe_ape_king": "ape", "lullaby_demon": "lullaby", "ice_demon": "ice_demon", "giant_temple_rat": "temple_rat", "eclipse_dragon": "jade_dragon", "black_dragon": "jade_dragon"}
 #: What each ape leaves off (StoryBeastRenderer hides the same parts).
 HIDDEN = {"snow_vulcan": {"horns", "crown", "beard", "mantle", "spikes"}, "white_fur_alpha": {"crown", "beard", "spikes"}}
 POSES = {"jade_dragon": {("wing_l",): (0, .1, -.45), ("wing_r",): (0, -.1, .45)}}

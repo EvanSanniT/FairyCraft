@@ -125,13 +125,19 @@
           "text": "Enter the Hall of the King"
         },
         {
-          "type": "hit",
-          "count": 12,
-          "text": "Demonstrate your resolve (12 spell hits)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Court Champion",
+          "count": 4,
+          "text": "Defeat 4 Court Champions",
+          "look": "spirit_herald",
+          "extra": "halo,sword",
+          "style": "holy",
+          "at": "spirit_king_hall"
         }
       ],
       "rewards": {
-        "jewel": 23000
+        "jewel": 25500
       }
     },
     {

@@ -54,6 +54,8 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book`, `guide` or `wear_armour`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, opens the Guide tab or a `/guide` topic, or wears a piece of FairyCraft armour. |
 | `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
 | `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
+| `find` | `target`: `land:` and an outer province, `far:` and blocks from the city, `ruin`, `dungeon`, `treasure`, `night`, `deep` or `peak`; `count` | The player gets there, or finds that many. Later steps then happen round them. |
+| `scene` | `target`: `clues`, `accuse`, `escort`, `sneak`, `seal`, `arrest`, `crates`, `vault`, `smuggle`, `rescue`, `hold` or `horde`; `count`; optional `name`, `look`, `extra`, `style`, `role` | The scene is played to its end (`QuestScenes`). It stands round the player in the open. `rescue`: beat the guards, free the captive (`name`, `look`) and walk them to the camp through two ambushes. `hold`: stand your ground for `count` waves of crooks; a `name` with a `look` leads the last one. `horde`: the same with beasts, `look` being the beast (`iron_boar`), `name` its leader. |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
@@ -139,6 +141,14 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - Eight original side arcs (`side_*.json`, made by `tools/data/sidearcs411.py`), each ending in its own boss. Their givers need placing with `/fc quest npc`: `harbour_lamplighter`, `road_warden`, `theatre_owner`, `carnival_barker`, `wyvern_ranch_keeper`, `worried_archivist` (the Falling Stars and Rival Guild arcs use `town_festival_steward` and `guild_master`).
 - Hidden givers (`"hidden": true` in `quest_npcs`) never get a "!" or "?" and are never pointed at; players find them by exploring. Brad places each one at its landmark: `mountain_cave_hermit`, `sunken_shrine_priestess`, `lost_exceed_scout`, `caravan_ghost`, `dragon_grave_watcher`, `swamp_hag_of_the_reeds` (chapter `hidden_paths`).
 - Landmark place ids (spawn-only, set with `/fc quest place <id> <radius>` once Brad builds them): `old_guild_hall_ruins`, `abandoned_lacrima_mine`, `dragon_grave`, `fallen_rune_tower`, `exceed_lookout`, `dark_guild_hideout`, `moonlit_shrine`, `wizards_crater`, plus `lighthouse_point`.
+
+## Province stories, the rival and discoveries (second content pass)
+
+- Twelve chapters `land_<biome>.json`, one for each outer province, ratings 35 to 560. Each giver stands at a landmark of the main story that had nobody to talk to (Railford Station, the old guild hall, Nirvana, the Eclipse Gate, the Sky Labyrinth, Twilight Ogre's hall, the mine, the shrine, the first Face, the flame altar, the airship, the Cube's shore), and several hand in or give the story quests that happen there.
+- `side_rival.json`: one rival who comes back stronger six times, ratings 25 to 500, from the Duel Reporter in the Quest Village.
+- Staff run `/fc quest setup` once after the update: it adds the new people to the landmarks that stand already.
+- `/discoveries` lists landmarks, towns and provinces. The first visit to each pays Jewel and XP; 5, 12, 24, 36 and all of them pay a prize (`Discoveries.PRIZES`).
+- Every request, daily and weekly on the board has a fight in it. Repeatable work far below a mage pays less Jewel, down to 40% (`QuestRating.payShare`).
 
 ## How hard story battles are (`quest_fights.json`)
 

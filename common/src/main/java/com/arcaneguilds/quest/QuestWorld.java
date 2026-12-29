@@ -1535,6 +1535,22 @@ public final class QuestWorld {
         return biome != null && biome.location().getNamespace().equals("arcaneguilds") ? Component.translatable(biome.location().toLanguageKey("biome")) : null;
     }
 
+    /** The id of the quest landmark or town at a spot, by the hub or in the wild, or null. */
+    static @Nullable String siteAt(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Level.OVERWORLD) return null;
+        for (var e : Data.get(level.getServer()).stands.entrySet())
+            if (e.getValue().contains(pos)) return e.getKey();
+        var wild = WildLands.standing(level, pos);
+        return wild == null ? null : wild.site().name();
+    }
+
+    /** Every quest landmark and town by its id, with what it is called. Reads the file: keep what it says. */
+    static Map<String, String> titles(MinecraftServer server) {
+        var out = new java.util.LinkedHashMap<String, String>();
+        for (var e : sites(server).entrySet()) out.put(e.getKey(), e.getValue().title());
+        return out;
+    }
+
     /** The walled training yard near the city's plaza, empty since the Training Grounds opened. The Council's hall takes its place (Evan, Dec 25 2026). */
     private static boolean yard(String site, BlockPos p) {
         return hub && site.equals(COUNCIL_HALL) && p.getX() >= 31 && p.getX() <= 81 && p.getZ() >= (Math.abs(p.getX() - 57) < 12 ? 26 : 32) && p.getZ() <= 79;

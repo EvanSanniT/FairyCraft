@@ -82,11 +82,11 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:phantom",
+          "target": "arcaneguilds:harpy",
           "name": "Night Glider",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.6,
           "at": "exceed_lookout"
         }
       ],
@@ -113,11 +113,11 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:zombie",
+          "target": "arcaneguilds:golem",
           "name": "Mine Ghoul",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
+          "scale": 1.4,
           "at": "abandoned_lacrima_mine"
         }
       ],
@@ -144,12 +144,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Grave Robber",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
-          "at": "dragon_grave"
+          "scale": 1.15,
+          "at": "dragon_grave",
+          "look": "tomb_raider_chief",
+          "extra": "hat,axe",
+          "style": "earth"
         }
       ],
       "rewards": {
@@ -175,12 +178,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:witch",
+          "target": "arcaneguilds:story_mage",
           "name": "Tower Hexer",
           "role": "miniboss",
           "count": 1,
-          "scale": 1.2,
-          "at": "fallen_rune_tower"
+          "scale": 1.15,
+          "at": "fallen_rune_tower",
+          "look": "soul_puppeteer",
+          "extra": "hood,staff",
+          "style": "spirit"
         }
       ],
       "rewards": {
