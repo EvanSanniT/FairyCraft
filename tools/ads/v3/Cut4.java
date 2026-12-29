@@ -41,6 +41,10 @@ public class Cut4 {
 
     // ------------------------------------------------------------------------------------------------ reading the story
 
+    /** True for the version without a narrator: no captions, and the music carries it. */
+    static boolean silent;
+    static double weight(String w) { return 1.6 + w.replaceAll("[^A-Za-z]", "").length() * .55 + (w.matches(".*[.!?]\\*?$") ? 3 : w.matches(".*[,:]\\*?$") ? 1.8 : 0); }
+
     static void read(String file) throws Exception {
         double end = 0; Line line = null; boolean first = true;
         List<Shot> open = new ArrayList<>();
@@ -50,6 +54,13 @@ public class Cut4 {
             if (raw.startsWith(">")) {
                 double gap = Double.parseDouble(p[0].substring(1).trim().split("\\s+")[0]), from = end + gap;
                 String base = S + "voices3/" + name + "-" + lines.size();
+                if (p.length > 2) {
+                    double len = Double.parseDouble(p[2].trim()), sum = 0, at = from; String[] ws = p[1].trim().split("\\s+"); var spoken = new ArrayList<Word>();
+                    for (String w : ws) sum += weight(w);
+                    for (String w : ws) { double d = weight(w) / sum * len; spoken.add(new Word(w.replace("*", ""), at, at + d, w.contains("*"))); at += d; }
+                    end = from + len; silent = true; lines.add(line = new Line(from, end, new float[0], spoken)); first = true;
+                    continue;
+                }
                 float[] v = wav(base + ".wav");
                 var words = new ArrayList<Word>(); String[] marked = p[1].trim().split("\\s+"); int i = 0;
                 for (String w : Files.readAllLines(Path.of(base + ".words"))) {
@@ -192,6 +203,16 @@ public class Cut4 {
         }
     }
 
+    /** The magic bar under the hearts. It shakes and turns red when it is empty and shines when it fills up. */
+    static void mana(Graphics2D g, double full, double x, boolean empty, boolean fed) {
+        double shake = empty && x < 1.1 ? 9 * Math.sin(x * 70) * (1 - x / 1.1) : 0; int w = 700, h = 46, px = (int) (VW / 2.0 - w / 2.0 + shake), y = 1676;
+        if (fed) { float k = (float) Math.max(0, .75 * (1 - x / 1.4)); if (k > 0) { g.setPaint(new RadialGradientPaint(new Point(VW / 2, y + h / 2), 560, new float[] {0, 1}, new Color[] {new Color(1f, .93f, .4f, k), new Color(1f, .85f, .2f, 0f)})); g.fillRect(VW / 2 - 600, y - 260, 1200, 560); } }
+        g.setColor(INK); g.fillRoundRect(px - 8, y - 8, w + 16, h + 16, 30, 30);
+        g.setColor(empty ? new Color(0x5A1420) : new Color(0x1B2440)); g.fillRoundRect(px, y, w, h, 22, 22);
+        if (full > .005) { g.setPaint(new GradientPaint(0, y, new Color(0xFFF27A), 0, y + h, new Color(0xE8A80C))); g.fillRoundRect(px, y, Math.max(20, (int) (w * full)), h, 22, 22); g.setColor(new Color(255, 255, 255, 110)); g.fillRoundRect(px + 8, y + 7, Math.max(0, (int) (w * full) - 16), 9, 8, 8); }
+        var t = text("MAGIC", 40, empty ? new Color(0xFF7A6A) : WHITE, 5, FAT, 400); g.drawImage(t, px + w / 2 - t.getWidth() / 2, y + h / 2 - t.getHeight() / 2, null);
+    }
+
     static BufferedImage logo() {
         return made.computeIfAbsent("logo", k -> {
             var im = new BufferedImage(1040, 280, BufferedImage.TYPE_INT_ARGB); var g = g(im);
@@ -218,6 +239,7 @@ public class Cut4 {
                 case "panel" -> put(g, panel(a[1], colour(a[0])), VW / 2.0, s.extras.stream().anyMatch(x -> x.kind.equals("bar")) ? 480 : 430, pop(v, .22) * out, 1, 0);
                 case "bar" -> { double from = Double.parseDouble(a[1]) / 100, to = Double.parseDouble(a[2]) / 100, when = a.length > 3 ? Double.parseDouble(a[3]) : 0, x = u - when; boolean hit = x >= 0; bar(g, a[0], hit ? to : from, hit ? from + (to - from) * ease(x - .15, .3) : from, a.length > 4 ? pop(v, .25) : 1); }
                 case "hearts" -> { double from = Double.parseDouble(a[0]), to = Double.parseDouble(a[1]), x = u - Double.parseDouble(a[2]); hearts(g, x < 0 ? from : from + (to - from) * Math.min(1, x / .18), VW / 2.0 - 333 + (x > 0 && x < .5 ? 12 * Math.sin(x * 80) * (1 - x / .5) : 0)); }
+                case "mana" -> { double from = Double.parseDouble(a[0]) / 100, to = Double.parseDouble(a[1]) / 100, when = a.length > 2 ? Double.parseDouble(a[2]) : 0, over = a.length > 3 ? Double.parseDouble(a[3]) : .25, x = u - when; mana(g, from + (to - from) * ease(x, over), x, to < .02 && x > over, to > .98 && from < .5 && x > 0); }
                 case "stamp" -> { double z = 1 + 1.3 * Math.pow(Math.max(0, 1 - v / .13), 2); put(g, text(a[1], 410, colour(a[0]), 26, FAT, 1700), VW / 2.0, 800, z / 2, Math.min(1, v / .06), -.09); }
                 case "dmg" -> { if (v < .85) put(g, text(a[3], 236, colour(a[2]), 18, FAT, 1400), Double.parseDouble(a[0]), Double.parseDouble(a[1]) - 150 * ease(v, .85), pop(v, .14) / 2, v < .55 ? 1 : (.85 - v) / .3, .05); }
                 case "count" -> { int from = Integer.parseInt(a[0]), to = Integer.parseInt(a[1]); double k = ease(v, Math.min(1.1, s.dur * .8)); int n = (int) Math.round(from + (to - from) * k); put(g, panel(a[2] + "/" + n, GOLD), VW / 2.0, 430, pop(v, .2) * out, 1, 0); }
@@ -240,7 +262,7 @@ public class Cut4 {
                 default -> { }
             }
         }
-        for (var l : lines) for (int i = 0; i < l.words.size(); i++) {
+        if (!silent) for (var l : lines) for (int i = 0; i < l.words.size(); i++) {
             var w = l.words.get(i); double to = i + 1 < l.words.size() ? l.words.get(i + 1).from : Math.min(w.to + .22, nextLine(l));
             if (t < w.from || t >= to) continue;
             String x = w.text.replaceAll("[.,]$", "").toUpperCase();
@@ -370,9 +392,11 @@ public class Cut4 {
         String[] h = Files.readAllLines(Path.of(file)).stream().filter(x -> x.startsWith("@")).findFirst().orElseThrow().substring(1).trim().split("\\s+");
         var moods = new ArrayList<Object[]>(); for (var s : shots) if (moods.isEmpty() || !moods.getLast()[1].equals(s.mood)) moods.add(new Object[] {s.at, s.mood});
         float[][] m = new Music().make(total, moods, Long.parseLong(h[0]), Double.parseDouble(h[1]), Integer.parseInt(h[2]), h[3]);
-        double sq = 0; for (int i = 0; i < n; i++) sq += m[0][i] * m[0][i]; double mg = .058 / Math.sqrt(sq / n + 1e-9);
+        double sq = 0; for (int i = 0; i < n; i++) sq += m[0][i] * m[0][i]; double mg = (silent ? .088 : .058) / Math.sqrt(sq / n + 1e-9);
         float[] v = new float[n], speak = new float[n];
         for (var x : lines) { double e = 0; int c = 0; for (float q : x.voice) if (Math.abs(q) > .02) { e += q * q; c++; } double g = .2 / Math.sqrt(e / Math.max(1, c)); int o = (int) (x.from * R); for (int i = 0; i < x.voice.length && o + i < n; i++) v[o + i] += x.voice[i] * g; for (int i = Math.max(0, o - R / 20); i < o + x.voice.length + R / 12 && i < n; i++) speak[i] = 1; }
+        float[] hush = new float[n]; Arrays.fill(hush, 1); for (var s : shots) for (var e : s.extras) if (e.kind.equals("hush")) { int from = (int) ((s.at + e.at) * R), to = from + (int) (Double.parseDouble(e.a[0]) * R); for (int i = Math.max(0, from); i < Math.min(n, to); i++) hush[i] = (float) Math.max(.03, 1 - (i - from) / (R * .12)); }
+        for (int i = 0; i < n; i++) { m[0][i] *= hush[i]; m[1][i] *= hush[i]; l[i] *= hush[i]; r[i] *= hush[i]; }
         double talk = 0, lv = 0, lm = 0, ls = 0; var raw = ByteBuffer.allocate(n * 8).order(ByteOrder.LITTLE_ENDIAN);
         for (int i = 0; i < n; i++) { talk += (speak[i] - talk) * (speak[i] > talk ? .0009 : .00008); double dm = 1 - .45 * talk, ds = 1 - .4 * talk, fo = Math.min(1, (n - i) / (R * .4)); double a = Math.tanh((l[i] * .6 + el[i] * .5) * 1.4) / 1.4 * ds, b = Math.tanh((r[i] * .6 + er[i] * .5) * 1.4) / 1.4 * ds, x = m[0][i] * mg * dm, y = m[1][i] * mg * dm; lv += v[i] * v[i]; lm += x * x; ls += a * a; raw.putFloat((float) ((a + x + v[i]) * fo)).putFloat((float) ((b + y + v[i]) * fo)); }
         System.out.printf(Locale.ROOT, "  levels: voice %.1f dB, music %.1f dB, sounds %.1f dB%n", 10 * Math.log10(lv / n), 10 * Math.log10(lm / n), 10 * Math.log10(ls / n));

@@ -299,7 +299,7 @@ public final class AdFilm {
     }
 
     private static void boss(ServerPlayer p, Consumer<Mob> what) {
-        for (var e : p.serverLevel().getAllEntities()) if (e instanceof Mob m && m.isAlive() && (BossFights.fighting(m) || m == com.arcaneguilds.quest.WildLords.foe())) what.accept(m);
+        for (var e : p.serverLevel().getAllEntities()) if (e instanceof Mob m && m.isAlive() && (BossFights.fighting(m) || m == com.arcaneguilds.quest.WildLords.foe() || m instanceof com.arcaneguilds.magic.LostTeacher)) what.accept(m);
     }
 
     private static void run(Minecraft mc, String line) {
@@ -398,6 +398,13 @@ public final class AdFilm {
             case "shake" -> { shake = Double.parseDouble(a[1]); shakeAt = clock(); }
             case "walk" -> forward = Integer.parseInt(a[1]);
             case "jump" -> jump = Integer.parseInt(a[1]);
+            // teacher <0 asleep | 1 awake | 2 duelling>: how the Lost Magic teacher in view holds itself
+            case "teacher" -> { for (Entity e : mc.level.entitiesForRendering()) if (e instanceof com.arcaneguilds.magic.LostTeacher t) {
+                t.benchState(Integer.parseInt(a[1]));
+                t.yBodyRot = t.yBodyRotO = t.yHeadRot = t.yHeadRotO = t.getYRot();
+            } }
+            // lie on|off: flat on the ground, knocked out
+            case "lie" -> lie(mc.player, a[1].equals("on"));
             case "sneak" -> mc.options.keyShift.setDown(a[1].equals("on"));
             case "sprint" -> mc.options.keySprint.setDown(a[1].equals("on"));
             case "swing" -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -444,6 +451,15 @@ public final class AdFilm {
             case "where" -> log("me " + mc.player.position() + " yaw " + mc.player.getYRot() + " in " + mc.level.dimension().location() + " fps " + mc.getFps());
             case "quit" -> { Recorder.stop(); mc.stop(); }
             default -> log("unknown step " + line);
+        }
+    }
+
+    /** The game stands a player up again every tick; NeoForge's forced pose is the way round it. */
+    private static void lie(net.minecraft.world.entity.player.Player p, boolean on) {
+        try {
+            net.minecraft.world.entity.player.Player.class.getMethod("setForcedPose", net.minecraft.world.entity.Pose.class).invoke(p, on ? net.minecraft.world.entity.Pose.SLEEPING : null);
+        } catch (ReflectiveOperationException e) {
+            log("lie: " + e);
         }
     }
 

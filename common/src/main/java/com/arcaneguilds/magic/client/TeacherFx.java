@@ -226,7 +226,7 @@ public final class TeacherFx {
         Material[] pal = palette(t.element(), l);
         Material body = pal[0], belly = pal[1], wing = pal[2], horn = pal[3];
         boolean sleep = t.asleep(), duel = t.duelling();
-        S = l.scale();
+        S = l.scale() * (AdFilm.ENABLED ? t.getScale() : 1);
         frame(FEET, YAW, S);
         double breathe = .05 * Math.sin(age * .07), low = sleep ? -.25 : 0;
         // Haunches, torso rising to a deep chest, cream belly plates down the front.
