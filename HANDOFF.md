@@ -20,6 +20,9 @@ No pull request yet. **Merging waits for a yes.**
   crop for TikTok, in `D:/FairyCraft/ad-videos/version 3`. Checked for repeated pictures, flicker, loudness and black frames. The end card shows Brad's
   server address, `FairyCraft.apexmc.co` (`ADDRESS` in `Cut4`). Recipe and scripts: `tools/ads/v3/README.md`, `tools/ads/v3/wide`.
 
+- The Storm Eater (Dec 28): Brad's approved recipe, two versions each (voice 1, and no voice with a script to read). See `tools/ads/v3/storm`.
+- Empty Seats and 14 overnight stories (Dec 28, in progress): scripts, scenes, edits and tools are in `tools/ads/v3/night`. Finished ones land in `D:/FairyCraft/ad-videos/<title>`.
+
 ## Not done
 - GameTests and JUnit were not run on this branch.
 - Crates are not advertised: random prizes in an ad are Brad's decision.

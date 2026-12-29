@@ -269,6 +269,31 @@ public final class AdFilm {
         }
     }
 
+    private static final String[] FOLK = {"townsfolk", "town_baker", "town_farmer", "town_fisher", "town_florist", "town_grandmother", "town_guest", "town_merchant", "town_miner", "town_smith", "town_student", "village_elder",
+            "festival_red", "festival_blue", "festival_green", "festival_plum", "festival_red", "festival_blue", "festival_green", "festival_plum"};
+
+    /** The town keeps these to itself. */
+    private static void town(Entity who, String what, Class<?> kind, Object value) {
+        try {
+            var m = com.arcaneguilds.quest.Townsperson.class.getDeclaredMethod(what, kind);
+            m.setAccessible(true);
+            m.invoke(who, value);
+        } catch (ReflectiveOperationException e) {
+            log("folk: " + e);
+        }
+    }
+
+    private static Entity tagged(ServerPlayer p, String tag) {
+        for (Entity e : p.serverLevel().getAllEntities()) if (e.getTags().contains(tag)) return e;
+        return null;
+    }
+
+    private static void put(net.minecraft.nbt.CompoundTag t, String name, Vec3 v) {
+        t.putDouble(name + "x", v.x);
+        t.putDouble(name + "y", v.y);
+        t.putDouble(name + "z", v.z);
+    }
+
     private static void server(Consumer<ServerPlayer> what) {
         var s = Minecraft.getInstance().getSingleplayerServer();
         if (s == null) return;
@@ -422,6 +447,86 @@ public final class AdFilm {
                 com.arcaneguilds.core.network.ModNetwork.broadcastRank(p, false);
             });
             case "empty" -> empty = a[1].equals("on");
+            // folk <x> <y, or top> <z> <yaw> <mood> [look]: somebody of the town who stays where they are put; mood <mood>: all of them at once
+            case "folk" -> server(p -> {
+                var f = com.arcaneguilds.core.registry.ModRegistry.TOWNSPERSON.get().create(p.serverLevel());
+                double x = Double.parseDouble(a[1]), z = Double.parseDouble(a[3]);
+                f.moveTo(x, a[2].equals("top") ? p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z)) : Double.parseDouble(a[2]), z, Float.parseFloat(a[4]), 0);
+                f.yBodyRot = f.yHeadRot = f.getYRot();
+                f.setNoAi(true);
+                f.addTag("folk");
+                town(f, "setLook", String.class, a.length > 6 ? a[6] : FOLK[p.getRandom().nextInt(FOLK.length)]);
+                town(f, "setMood", com.arcaneguilds.quest.Townsperson.Mood.class, com.arcaneguilds.quest.Townsperson.Mood.valueOf(a[5]));
+                p.serverLevel().addFreshEntity(f);
+            });
+            // travel / carry on|off: the way a school moves (a Titan grows), and an Exceed that takes its mage up
+            case "travel" -> server(p -> {
+                com.arcaneguilds.magic.TravelModes.clear(p);
+                if (a[1].equals("on")) log("travel " + com.arcaneguilds.magic.TravelModes.use(p, Casting.state(p)));
+            });
+            case "carry" -> server(p -> {
+                com.arcaneguilds.magic.Exceeds.clear(p);
+                if (a[1].equals("on")) log("carry " + com.arcaneguilds.magic.Exceeds.use(p, Casting.state(p)));
+            });
+            // demon <kind> <x> <y> <z> <yaw> <scale> <tag>: a keeper of the Dark Cube, or its King (5), standing still
+            case "demon" -> server(p -> {
+                var d = com.arcaneguilds.core.registry.ModRegistry.GATE_DEMON.get().create(p.serverLevel());
+                try {
+                    var setup = d.getClass().getDeclaredMethod("setup", int.class, net.minecraft.core.BlockPos.class, int.class);
+                    setup.setAccessible(true);
+                    setup.invoke(d, Integer.parseInt(a[1]), net.minecraft.core.BlockPos.containing(Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4])), 1);
+                } catch (ReflectiveOperationException e) { log("demon: " + e); }
+                d.moveTo(Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]), Float.parseFloat(a[5]), 0);
+                d.setYHeadRot(Float.parseFloat(a[5]));
+                d.setYBodyRot(Float.parseFloat(a[5]));
+                d.setNoAi(true);
+                d.setCustomNameVisible(false);
+                d.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(Double.parseDouble(a[6]));
+                d.addTag("foe");
+                d.addTag(a[7]);
+                p.serverLevel().addFreshEntity(d);
+            });
+            // double <x> <y> <z> <yaw>: the player's Edolas counterpart, standing still
+            case "double" -> server(p -> {
+                var c = com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART.get().create(p.serverLevel());
+                c.moveTo(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]), Float.parseFloat(a[4]), 0);
+                c.setOwner(p.getUUID(), "");
+                c.setCustomNameVisible(false);
+                c.setNoAi(true);
+                c.setYHeadRot(Float.parseFloat(a[4]));
+                c.setYBodyRot(Float.parseFloat(a[4]));
+                c.addTag("foe");
+                c.addTag("double");
+                p.serverLevel().addFreshEntity(c);
+            });
+            // npc <tag> <spell> <phase> <ticks> <size> [tag it aims at]: a tagged mob shows a spell, aimed at the player if nobody is named
+            case "npc" -> server(p -> {
+                Entity who = tagged(p, a[1]), at = a.length > 6 ? tagged(p, a[6]) : p;
+                if (!(who instanceof Mob m) || at == null) { log("npc: nobody is " + a[1]); return; }
+                boolean hit = a[3].equals("impact");
+                if (a[3].equals("release")) m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+                com.arcaneguilds.quest.BossSpells.broadcast(p.serverLevel(), m, a[2].contains(":") ? a[2] : "arcaneguilds:" + a[2], a[3],
+                        hit ? at.position() : m.getEyePosition(), hit ? at.position() : at.getEyePosition(), Integer.parseInt(a[4]), Double.parseDouble(a[5]));
+            });
+            // unison <shape> <school> <school> <radius> <tint> <tint> <ally's tag> <foe's tag>: the spell two mages cast together
+            case "unison" -> server(p -> {
+                Entity ally = tagged(p, a[7]), foe = tagged(p, a[8]);
+                if (ally == null || foe == null) { log("unison: somebody is missing"); return; }
+                var t = new net.minecraft.nbt.CompoundTag();
+                t.putString("shape", a[1]);
+                t.putString("school_a", "arcaneguilds:" + a[2]);
+                t.putString("school_b", "arcaneguilds:" + a[3]);
+                t.putDouble("radius", Double.parseDouble(a[4]));
+                t.putInt("tint_a", Integer.parseInt(a[5], 16));
+                t.putInt("tint_b", Integer.parseInt(a[6], 16));
+                put(t, "a", p.position());
+                put(t, "b", ally.position());
+                put(t, "from", p.position().lerp(ally.position(), .5).add(0, 1.2, 0));
+                put(t, "to", foe.position().add(0, foe.getBbHeight() * .4, 0));
+                mc.execute(() -> UnisonFx.receive(t));
+            });
+            case "mood" -> server(p -> { for (Entity e : p.serverLevel().getAllEntities()) if (e.getTags().contains("folk"))
+                town(e, "setMood", com.arcaneguilds.quest.Townsperson.Mood.class, com.arcaneguilds.quest.Townsperson.Mood.valueOf(a[1])); });
             case "names" -> {
                 labels = a[1].equals("on");
                 CastFx.callouts(labels);
