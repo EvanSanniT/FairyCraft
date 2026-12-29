@@ -47,6 +47,13 @@ public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
     @Override
     public void render(StoryBeast e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (e.look().equals("jupiter_core")) return;                       // BossFightFx draws it
+        if (e.look().equals("black_dragon") || e.look().equals("eclipse_dragon")) {
+            if (!e.isInvisible()) com.arcaneguilds.magic.client.TeacherFx.storyDragon(pose, light, e.look(),
+                    e.tickCount + partial, net.minecraft.util.Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot),
+                    e.getBbHeight(), e.isAggressive() || e.swinging);
+            super.render(e, yaw, partial, pose, buffers, light);
+            return;
+        }
         look(e).render(e, yaw, partial, pose, buffers, light);
     }
 

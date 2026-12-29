@@ -202,6 +202,8 @@ public final class TeacherFx {
             // Original: storm-yellow with navy membranes.
             "lightning", new Look(0xF2C833, 0x9C7A12, 0xFFF1B0, 0x2F3556, 0x2F3556, 0x9FE8FF, Materials.Tile.LIGHTNING, 0, 1.5),
             // Original: toxic green with purple membranes.
+            "black_dragon", new Look(0x232A44, 0x0D1021, 0x465579, 0x163968, 0x9DBCE0, 0x54F4FF, Materials.Tile.DEMON, 0, 1),
+            "eclipse_dragon", new Look(0x318573, 0x103631, 0xCAEDC0, 0x19555D, 0xF0D690, 0xF9F06B, Materials.Tile.EARTH, 0, 1),
             "poison", new Look(0x6FA83A, 0x3A5A1E, 0xC9E3A0, 0x7B3FA0, 0x4B2366, 0xD6FF5A, Materials.Tile.EARTH, 0, 1.5));
 
     private static final Map<String, Material[]> PALETTES = new HashMap<>();
@@ -222,11 +224,25 @@ public final class TeacherFx {
     private static final double[] P = new double[3], Q = new double[3], W = new double[3];
 
     private static void dragon(FxCanvas c, Material unused, double age, LostTeacher t) {
-        Look l = LOOKS.getOrDefault(t.element(), LOOKS.get("fire"));
-        Material[] pal = palette(t.element(), l);
+        dragon(c, age, t.element(), t.asleep(), t.duelling(), LOOKS.getOrDefault(t.element(), LOOKS.get("fire")).scale(), t.getId());
+    }
+
+    /** Story bosses use the teacher rig in entity-local coordinates, even with spell effects disabled. */
+    public static void storyDragon(com.mojang.blaze3d.vertex.PoseStack pose, int light, String look,
+                                   double age, float yaw, float height, boolean attacking) {
+        var canvas = FxCanvas.begin(pose.last());
+        canvas.light(FxCanvas.magicLight(light));
+        FEET = Vec3.ZERO;
+        YAW = yaw;
+        dragon(canvas, age, look, false, attacking, height / 5.4, null);
+        canvas.end();
+    }
+
+    private static void dragon(FxCanvas c, double age, String element, boolean sleep, boolean duel, double size, Integer lair) {
+        Look l = LOOKS.getOrDefault(element, LOOKS.get("fire"));
+        Material[] pal = palette(element, l);
         Material body = pal[0], belly = pal[1], wing = pal[2], horn = pal[3];
-        boolean sleep = t.asleep(), duel = t.duelling();
-        S = l.scale();
+        S = size;
         frame(FEET, YAW, S);
         double breathe = .05 * Math.sin(age * .07), low = sleep ? -.25 : 0;
         // Haunches, torso rising to a deep chest, cream belly plates down the front.
@@ -244,7 +260,7 @@ public final class TeacherFx {
             dorsal(c, l, horn, body, neck[k], neck[k + 1], .45 - k * .05, age);
         }
         double[] h = neck[neck.length - 1];
-        boolean igneel = t.element().equals("fire");
+        boolean igneel = element.equals("fire");
         // Igneel talks: the jaw works and his throat glows with fire.
         double talk = igneel && !sleep && !duel ? .06 * Math.max(0, Math.sin(age * .3)) : 0;
         head(c, l, body, belly, horn, h, sleep ? new double[] {0, -.15, 1} : new double[] {0, -.3, 1},
@@ -275,8 +291,9 @@ public final class TeacherFx {
         spike(c, horn, end[0], end[1], end[2], .6, .1, .8, .9, .22);
         dorsal(c, l, horn, body, new double[] {0, 3.2, .2}, new double[] {0, 1.9, -1.2}, .55, age);
         // Lair marks (rumour b): scorch, frost or static on the floor, visual only.
+        if (lair == null) return;
         for (int k = 0; k < 5; k++) {
-            double a = k * 1.3 + t.getId(), r = 5 + (k % 2) * 3;
+            double a = k * 1.3 + lair, r = 5 + (k % 2) * 3;
             FR.at(Math.cos(a) * r, .03, Math.sin(a) * r, A);
             Impacts.ring(A[0], A[1], A[2], (.6 + .25 * k) * S, .45 * S, Materials.darken(l.body(), .4f), .5f, c.glow());
         }
