@@ -243,3 +243,9 @@ A Guild Trainer stands at four stops and a Guild Master in the Library. They are
 Use `/guild bonuses` to switch random armour caches and item satchels on or off separately. Each completed guild delivery rolls once. With both enabled, 8% give a Common cache, 2% an Uncommon cache, 4% a Common satchel and 1% an Uncommon satchel. The other 85% have no such bonus. Turning one off skips it with no reroll or cash replacement. Promised job pay and named quest rewards stay unchanged.
 
 Use `/quests` for your current objective. Use `/quests toggle` to hide or restore the top-right tracker. This saves the same personal setting as the Quest Book button and `/guide hints`. Quests keep progressing while hidden.
+
+## First-clear rewards and full inventories
+
+When a quest offers both an armour cache and a magic item satchel, each eligible player chooses one. Click the preferred reward in chat or use `/quests rewards` later. The choice stays available after logout and board rotation. The quest finishes immediately. XP, Jewels, scrolls, story flags, blueprints and other unlocks follow the existing rules. First-clear items do not return when a daily or weekly resets.
+
+Use `/crate claim` after making room for overflow items. This also covers the piece inside a cache and the boxes awarded by a Tartaros gate. A partial claim keeps only the remainder. An item already collected cannot be claimed again.

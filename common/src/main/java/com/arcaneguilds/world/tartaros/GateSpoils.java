@@ -93,28 +93,13 @@ public final class GateSpoils {
         for (ItemStack s : items) line.append(", ").append(s.getHoverName());
         line.append(" and " + String.format(java.util.Locale.ROOT, "%,d", xp) + " XP. Everyone in the party gets the same.");
         p.sendSystemMessage(line.withStyle(s -> s.withColor(0xFFD98A)));
-        boolean full = false;
-        for (ItemStack s : items) full |= !fill(p, s);
+        for (ItemStack s : items) Crates.deliver(p, s);
         if (king) Armour.rewardBoss(p, "underworld_king", false);         // Tartaros Gear and the weapon for their magic
         if (king && !p.isCreative() && !p.isSpectator()) {                // crate fragments, each once a week
             Crates.weekly(p, "underworld_king", CrateKind.LEGENDARY, 3);
             if (drop.run()) Crates.weekly(p, "tartaros", CrateKind.COSMETIC, 6);     // the King ends the climb
         }
-        if (full) p.sendSystemMessage(Component.literal("Your inventory is full: the rest is at your feet, and only you can take it.")
-                .withStyle(s -> s.withColor(0xD2452B)));
         com.arcaneguilds.quest.Quests.onGateBroken(p, king);              // step 4.15
-    }
-
-    /** Puts a stack into the inventory; what doesn't fit lies at the player's feet for them alone. False if some didn't. */
-    static boolean fill(ServerPlayer p, ItemStack stack) {
-        if (p.getInventory().add(stack) && stack.isEmpty()) return true;
-        var left = p.drop(stack, false);
-        if (left != null) {
-            left.setTarget(p.getUUID());
-            left.setNoPickUpDelay();
-            left.setUnlimitedLifetime();
-        }
-        return false;
     }
 
     /** Keeps a share for a member who is down or away. */

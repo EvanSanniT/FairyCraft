@@ -201,7 +201,7 @@ public final class Armour {
     /** Hands out one piece as an item and records it as owned. */
     private static void handOut(ServerPlayer player, CompoundTag saved, Slot slot, String id) {
         addPiece(saved, slot, id);
-        give(player, FairyArmourItem.stack(slot, id));
+        com.arcaneguilds.crate.Crates.deliver(player, FairyArmourItem.stack(slot, id));
     }
 
     /**

@@ -68,6 +68,24 @@ public class QuestRewardTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "quest-rewards")
+    public static void openingACacheWithFullBagsSavesThePiece(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var inv = p.getInventory();
+        for (int i = 0; i < inv.items.size(); i++) inv.setItem(i, new ItemStack(Items.STONE, 64));
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var box = com.arcaneguilds.magic.ArmourFinds.cache(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON);
+        p.setItemInHand(hand, box);
+        var item = box.getItem();
+        item.use(p.level(), p, hand);
+        h.assertTrue(p.getItemInHand(hand).isEmpty(), "The opened cache is gone");
+        var waiting = CrateData.get(p.server).waiting(p.getUUID());
+        h.assertTrue(waiting.size() == 1 && waiting.getFirst().getItem() instanceof com.arcaneguilds.magic.gear.FairyArmourItem,
+                "The piece waits even though the cache occupied the last slot");
+        h.assertTrue(Crates.claim(p) == 1 && Crates.claim(p) == 0, "Recover the piece exactly once");
+        h.succeed();
+    }
+
     /** Seed objective counters only. Check the actual non-forced hand-in, inventory and saved receipt. */
     @GameTest(template = "empty", batch = "quest-reward-catalog", timeoutTicks = 600)
     public static void everyFixedQuestAcceptsExactlyOneTurnIn(GameTestHelper h) {
