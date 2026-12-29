@@ -159,3 +159,38 @@ ed("n14","Ten Seconds","64 126 41 piano",None,[
 ("Been here before",.15,"fastest",["fin2 .5 1 - battle|sound:.4:boom:.8"]),
 ("Been here before",q,"isn't",["walk .3 1 - end"]),
 ("Been here before",.12,"before.",["END walk 1.5"])])
+# ---- Dec 29: form against form, 15 to 20 s. What there is to do, in the order a player meets it.
+C=lambda t,at=.15: f"panel:{at}:FFC43A:{t}"
+HIT=lambda at=.75: f"sound:{at}:boom:1"
+ed("n15","Dragon vs God","65 128 38 dragon",None,[
+("One spell",.05,"one spell.",["up .15 1 - tense|sound:.4:whoosh:.8;sound:.9:boom:.8"]),
+("What there is to do",q,"hundred fifty hours",["a1 .3 1 - battle|"+HIT(0.91),"b1 .3 1 - battle @7|"+C("150 HOURS",0)+";"+HIT(0.91)]),
+("What there is to do",q,"guild friends, wars",["a2 .3 1 - battle|"+C("YOUR OWN GUILD")+";"+HIT(0.26),"b2 .3 1 - battle @7|"+C("GUILD WARS",0)+";"+HIT(0.54)]),
+("What there is to do",.2,"events whole",["a3 .3 1 - battle|"+C("EVENTS")+";"+HIT(0.36)]),
+("What there is to do",q,"other dimensions.",["b3 .3 1 - battle","air .3 1 - battle @8|"+C("OTHER DIMENSIONS",0)+";"+HIT(0.74)]),
+("By then",.25,"This you",["big .3 1 - battle|"+HIT(0.72),"END end .3 @5"])])
+ed("n16","Demon vs Griffin","66 126 41 blades",None,[
+("Two players",.05,"players.",["up .15 1 - tense|sound:.4:whoosh:.8;sound:1:boom:.8"]),
+("The first one",q,"story hundred fifty hours.",["b1 .3 1 - battle|"+HIT(0.36),"r .2 1 - tense @7","a1 .3 1 - battle @12|"+C("150 HOURS",0)+";"+HIT(0.51)]),
+("The second one",.2,"guild friends,",["a2 .3 1 - battle|"+C("YOUR OWN GUILD")+";"+HIT(0.25)]),
+("The second one",q,"war",["b2 .3 1 - battle|"+C("GUILD WARS")+";"+HIT(0.54)]),
+("The second one",q,"different dimension.",["a3 .3 1 - battle","air .3 1 - battle @5|"+C("OTHER DIMENSIONS",0)+";"+HIT(0.73)]),
+("Both right",.25,"both right.",["big .3 1 - battle|"+HIT(0.72),"END end2 .3 @4"])])
+ed("n17","Light vs Shadow","67 124 40 stars",None,[
+("One guild",.05,"guild together.",["up .15 1 - tense|sound:.4:whoosh:.8;sound:.9:boom:.8"]),
+("What they did",q,"whole story, hundred fifty hours",["a1 .3 1 - battle|"+HIT(0.41),"b1 .3 1 - battle @6","a3 .3 1 - battle @12|"+C("150 HOURS",0)+";"+HIT(0.35)]),
+("What they did",.2,"events, dimensions.",["a2 .3 1 - battle|"+C("EVENTS")+";"+HIT(0.35),"b2 .3 1 - battle @8|"+C("OTHER DIMENSIONS",.1)+";"+HIT(0.54)]),
+("The split",q,"own guild.",["h .2 1 - tense","r .2 1 - tense @6|"+C("YOUR OWN GUILD",.1)]),
+("War",.25,"war.",["big .3 1 - battle|"+C("GUILD WARS",.5)+";"+HIT(0.72),"END end .3 @4"])])
+ed("n18","Star vs Devil","68 126 39 frost",None,[
+("The first week",.05,"magic.",["up .15 1 - tense|sound:.4:whoosh:.8;sound:.9:boom:.8"]),
+("The first week",q,"guild friends, war.",["a1 .3 1 - battle|"+C("YOUR OWN GUILD",.5)+";"+HIT(0.86),"b1 .3 1 - battle @12|"+C("GUILD WARS",.1)+";"+HIT(0.91)]),
+("Then",.2,"star whole server",["a3 .3 1 - battle|"+C("EVENTS")+";"+HIT(1.6),"b2 .3 1 - battle @5|"+HIT(0.54)]),
+("Then",q,"other dimensions.",["a2 .3 1 - battle|"+C("OTHER DIMENSIONS")+";"+HIT(0.25)]),
+("Still to go",.25,"hundred fifty hours",["clash2 .3 1 - battle|"+C("150 HOURS",.9)+";"+HIT(0.95),"big .3 1 - battle @9|"+HIT(0.72),"END end .3 @15"])])
+ed("n19","Swords vs Darkness","69 122 42 blades",None,[
+("The question",.05,"FairyCraft.",["up .15 1 - tense|sound:.4:whoosh:.8;sound:1:boom:.8"]),
+("The answer",q,"hundred fifty hours side",["a1 .3 1 - battle|"+HIT(0.5),"b1 .3 1 - battle @6|"+C("150 HOURS",.1)+";"+HIT(0.54)]),
+("The answer",.2,"guild friends, war",["a2 .3 1 - battle|"+C("YOUR OWN GUILD")+";"+HIT(0.25),"b2 .3 1 - battle @10|"+C("GUILD WARS",.1)+";"+HIT(0.54)]),
+("The answer",q,"events, other dimensions.",["a3 .3 1 - battle|"+C("EVENTS",.1)+";"+HIT(0.41),"air .3 1 - battle @4|"+C("OTHER DIMENSIONS",.1)+";"+HIT(0.74)]),
+("Or this",.25,"this all day.",["big .3 1 - battle|"+HIT(0.72),"END end .3 @5"])])

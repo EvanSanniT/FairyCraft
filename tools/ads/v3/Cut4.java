@@ -308,14 +308,24 @@ public class Cut4 {
 
     static boolean fill(InputStream in, byte[] b) throws IOException { return in.readNBytes(b, 0, b.length) == b.length; }
 
+    /** For the upright cut of a duel (-Dupright=1): how far the picture slides sideways, so both fighters stand inside the middle. The wide video never moves. */
+    static final Map<String, Double> PAN = Map.ofEntries(Map.entry("up", .05), Map.entry("a1", .06), Map.entry("a3", -.045), Map.entry("b1", -.055), Map.entry("b3", .055), Map.entry("air", -.05),
+            Map.entry("clash2", -.06), Map.entry("end", .055), Map.entry("end2", .05), Map.entry("low", .055));
+    static double pan(Shot s, double u) {
+        if (System.getProperty("upright") == null || !s.clip.matches("n1[5-9]-.*")) return 0;
+        String take = s.clip.substring(4);
+        if (!take.equals("b2")) return W * PAN.getOrDefault(take, 0.0);
+        double k = Math.clamp((s.in + u * s.speed - .75) / .35, 0.0, 1.0); return W * (-.10 + .14 * k * k * (3 - 2 * k));    // too far apart for one picture: from the one who strikes to where it lands
+    }
+
     /** The finished picture: the clip, a punch-in on the cut, shakes, and everything over it. */
     static void paint(BufferedImage to, BufferedImage from, Shot s, double t, double u) {
         var g = g(to); double z = 1, dx = 0, dy = 0;
         if (!s.fx.contains("still")) z += .06 * Math.pow(Math.max(0, 1 - u / .2), 2);
         if (s.fx.contains("push")) z += .10 * u / s.dur;
         for (var e : s.extras) if (Set.of("dmg", "hurt", "stamp").contains(e.kind) && u >= e.at) { double q = u - e.at, k = Math.exp(-q * 9) * (e.kind.equals("stamp") ? 12 : 18) * Math.min(1, q / .05); dx += k * Math.sin(q * 38); dy += k * Math.sin(q * 31 + 1); z += .02 * Math.exp(-q * 9) * Math.min(1, q / .05); }
-        z += (Math.abs(dx) + Math.abs(dy)) / 1000;
-        if (z > 1.0005) { g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR); g.drawImage(from, new AffineTransform(z, 0, 0, z, W * (1 - z) / 2 + dx, H * (1 - z) / 2 + dy), null); }
+        z += (Math.abs(dx) + Math.abs(dy)) / 1000; double pan = pan(s, u); dx += pan;
+        if (z > 1.0005 || pan != 0) { g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR); g.drawImage(from, new AffineTransform(z, 0, 0, z, W * (1 - z) / 2 + dx, H * (1 - z) / 2 + dy), null); }
         else g.drawImage(from, 0, 0, null);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         // darker at the very top and bottom, so the lettering reads

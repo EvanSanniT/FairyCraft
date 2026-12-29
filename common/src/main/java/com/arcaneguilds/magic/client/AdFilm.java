@@ -90,6 +90,8 @@ public final class AdFilm {
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         dev.architectury.event.events.common.TickEvent.SERVER_POST.register(server -> {
             tickRival(server);
+            if (alone) for (var p : server.getPlayerList().getPlayers())
+                if (com.arcaneguilds.magic.SpiritCompanions.wantsOut(p)) com.arcaneguilds.magic.SpiritCompanions.toggle(p);
             if (stamina) for (var p : server.getPlayerList().getPlayers()) {    // forms burn mana: neither may drop out in the middle of a shot
                 Casting.state(p).regen(Casting.state(p).maxMana());
                 p.setHealth(p.getMaxHealth());
@@ -328,7 +330,7 @@ public final class AdFilm {
     /** Where the rival glides to: from and to position, ticks in all and ticks done. */
     private static Vec3 rivalFrom, rivalTo;
     private static int rivalTicks, rivalDone;
-    private static volatile boolean rivalLooks = true, stamina;
+    private static volatile boolean rivalLooks = true, stamina, alone;
 
     /** {@code rival <default skin 0 to 17> <x> <y> <z>}, or {@code rival off}. */
     private static void rival(ServerPlayer p, String[] a) {
@@ -431,6 +433,8 @@ public final class AdFilm {
                 rivalTicks = Integer.parseInt(a[4]);
             });
             case "stamina" -> stamina = a[1].equals("on");
+            // spirits off: drawing a celestial key calls its spirit out, right in front of the camera; send it home at once
+            case "spirits" -> alone = a[1].equals("off");
             case "rlook" -> rivalLooks = a[1].equals("on");
             case "rlie" -> server(p -> { if (rival != null) lie(rival, a[1].equals("on")); });
             case "rswing" -> server(p -> { if (rival != null) rival.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); });

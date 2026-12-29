@@ -146,3 +146,30 @@ The last spell again ~ Admiring.
 He walks away ~ Two short sentences.
 The logo ~ Slow and quiet."""
 P={}
+N["n15"]="""Two plain mages change at the same moment, one into a fire dragon and one into a black fire god ~ Easy and friendly, like the start of a story.
+They trade breath attacks. "150 HOURS" ~ A little impressed by the number.
+The dragon punches through, the god answers with a scythe. "YOUR OWN GUILD", then "GUILD WARS" ~ Warm on "friends", harder on "wars".
+A wave of fire. "EVENTS" ~ Pick up the pace.
+Black fire, then an attack from the air. "OTHER DIMENSIONS" ~ Slow down on "other dimensions".
+Both beams hit each other, then the logo ~ Short pause first. Calm and proud."""
+N["n16"]="""Two mages change, one into a griffin and one into a demon ~ Flat, as if it's obvious.
+The demon attacks, then the griffin. "150 HOURS" ~ Like you're introducing a serious person.
+The griffin's claws. "YOUR OWN GUILD" ~ Lighter. This is the fun one.
+The demon charges in. "GUILD WARS" ~ Keep going, a bit faster.
+The griffin screams, and the demon answers from the air. "OTHER DIMENSIONS" ~ Puzzled, like you don't know how it happened either.
+Everything collides, then the logo ~ Warm. Mean it."""
+N["n17"]="""A light mage and a shadow mage change ~ Fond, like you knew them.
+Light, shadow, light. "150 HOURS" ~ Steady, and proud of them.
+Two charges. "EVENTS", then "OTHER DIMENSIONS" ~ Build it up.
+Close on both faces. "YOUR OWN GUILD" ~ Slow down. This is where it goes wrong.
+Light and shadow hit each other. "GUILD WARS", then the logo ~ Pause first, then say it with a grin."""
+N["n18"]="""A star mage and an ice devil change ~ Simple and clear.
+They open fire. "YOUR OWN GUILD", then "GUILD WARS" ~ Casual, then raise an eyebrow at "wants a war".
+Stars rain down, and the devil charges. "EVENTS" ~ Quick and excited.
+The star mage strikes back. "OTHER DIMENSIONS" ~ Quieter, like a secret.
+Two big collisions. "150 HOURS", then the logo ~ Almost laughing at how much is left."""
+N["n19"]="""A sword mage and a dark mage change ~ Like you've been asked a hundred times.
+Swords, then darkness. "150 HOURS" ~ Matter-of-fact.
+Swords again, then black magic. "YOUR OWN GUILD", then "GUILD WARS" ~ Count them off, not too fast.
+More of both. "EVENTS", then "OTHER DIMENSIONS" ~ Keep counting.
+One last collision, then the logo ~ Pause, then shrug."""

@@ -23,7 +23,12 @@ V=[("es","Empty Seats","Sky God Slayer, the Grand Magic Games arena, seven monst
 ("n11","Twelve Keys","Celestial Spirits and Star Dress","Which of the twelve are you calling first?"),
 ("n12","Level One","Starting over at the top, and coming back stronger","Never laugh at a level one."),
 ("n13","Falling Star","The star fall event, fought together","Twelve minutes. Which way are you running?"),
-("n14","Ten Seconds","Time magic, told by the person losing to it","You've already seen this video three times.")]
+("n14","Ten Seconds","Time magic, told by the person losing to it","You've already seen this video three times."),
+("n15","Dragon vs God","Fire Dragon Force against a Fire God Slayer. The voice lists the story, guilds, wars, events and dimensions","Dragon or god. Pick one."),
+("n16","Demon vs Griffin","The full Satan Soul against the griffin form. The voice lists the story, guilds, wars and dimensions","Which one of these is you?"),
+("n17","Light vs Shadow","White Drive against Shadow Drive. The voice lists the story, events, dimensions, guilds and wars","Tag the friend you'd end up at war with."),
+("n18","Star vs Devil","The Leo star dress against an Ice Devil Slayer. The voice lists guilds, wars, events, dimensions and the story","What would you do first?"),
+("n19","Swords vs Darkness","The Heaven's Wheel armour against Dark Ecriture. The voice lists the story, guilds, wars, events and dimensions","Swords or darkness?")]
 o=[]; n=0; missing=[]
 for k,t,show,cap in V:
     vids=[f"{A}{t}/{t} - {v} - {f}.mp4" for v in ("voice 1","no narration") for f in ("4K wide","TikTok")]
