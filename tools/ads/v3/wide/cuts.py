@@ -23,7 +23,7 @@ story("w01-attempt-100","21 150 38 dragon","The Colossus",[
  (.25,"",["win 1.2 .7 - calm","turn .1 1 push tense @8"]),
  (.3,"7",["dad .3 .9 - battle|bar:.6:His Dad:100:100:0"]),
  (.5,"12",["one .1 1 - tense|panel:.1:FF3B30:ATTEMPT/1","END @7"])])
-story("w02-frostback","22 118 45 KEYS","Old Frostback",[
+story("w02-frostback","22 118 45 frost","Old Frostback",[
  (0,"8 14",["chest .1 .7 push tense","leap .5 1 - battle @16"]),
  (.15,"3",["sleep .2 .8 push tense|"+B(100,100,0,.5)]),
  (.1,"12 13 14",["plan .1 .8 - calm|panel:.7:7CFF9B:THE PLAN/BE QUIET"]),
@@ -35,10 +35,10 @@ story("w02-frostback","22 118 45 KEYS","Old Frostback",[
  (.2,"7",["stop .1 1 push tense","fire .3 1 - battle @9|panel:.2:FF8A2E:HE IS A/FIRE MAGE"]),
  (.1,"16",["leap .5 1 - tense","blast .1 1 - battle @11|"+B(100,35,.75)+";dmg:.75:560:640:FFD23F:-6,500"]),
  (.45,"13",["final .1 1 - battle|"+B(35,0,.75)+";stamp:1.6:FFC93C:VICTORY"]),
- (.35,"17 20",["open .1 .9 - calm","chest .3 .8 push calm @9|panel:1.7:BFE6FF:TREASURE/A BLANKET/AND A PILLOW"]),
+ (.35,"17 20",["open .1 .9 - calm","chest2 .1 1 push calm @9|panel:1.7:BFE6FF:TREASURE/A BLANKET/AND A PILLOW"]),
  (.35,"",["bad .1 1 push sad|sound:.2:sad:.6"]),
  (.45,"10",["END 0"])])
-story("w03-delivery","23 122 43 KEYS","King of the Dunes",[
+story("w03-delivery","23 122 43 training","King of the Dunes",[
  (0,"4",["walk .1 1 - calm|panel:.5:FFC93C:EASY JOB/DELIVERY/1 SMALL PACKAGE","walk2 .1 1 - calm @13"]),
  (.1,"16",["far .1 1 push tense","king .2 1 - tense @13|sound:0:boom:.8"]),
  (.1,"2",["king 1.0 .8 - tense|"+B(100,100,0,.2),"talk .2 1 push tense @6"]),
@@ -52,7 +52,7 @@ story("w03-delivery","23 122 43 KEYS","King of the Dunes",[
  (.45,"3",["cake2 .1 .9 push calm|sound:.1:win:.6"]),
  (.35,"4",["cake .1 1 - calm","cake2 2.0 .8 - calm @5"]),
  (.4,"13",["END 0"])])
-story("w04-dishes","24 124 40 film","Cinderwing",[
+story("w04-dishes","24 124 40 dawn","Cinderwing",[
  (0,"21",["w01-t1 .3 1 - battle","w01-bolt2 .3 1 - battle @14","magic .2 1 - calm @17|panel:.6:6FC8FF:HIS MAGIC/WATER"]),
  (.1,"12",["magic 1.6 1 grey sad|sound:.3:sad:.6","dishes .1 1 - calm @6"]),
  (0,"",["dishes 1.0 1 - calm","w01-t3 .2 1 - battle @7","dishes2 .3 1 - calm @11"]),
@@ -65,7 +65,7 @@ story("w04-dishes","24 124 40 film","Cinderwing",[
  (.6,"9",["ocean 2.6 .8 - calm","win .2 1 - end @7|stamp:.2:FFC93C:VICTORY"]),
  (.35,"15",["win 1.4 1 - end","win2 .2 1 push calm @9"]),
  (.4,"5",["END 0"])])
-story("w05-the-bet","25 126 41 KEYS","Ironshell",[
+story("w05-the-bet","25 126 41 mischief","Ironshell",[
  (0,"5 15 16",["walk .1 1 - calm|panel:.8:FFC93C:THE BET/1,000 JEWELS/DON'T TAKE A STEP","shell .2 1 - tense @11"]),
  (.15,"8",["shell .8 .8 push tense|"+B(100,100,0,.4),"charge .4 1 - battle @6","yes .1 1 push tense @14"]),
  (.25,"2",["yes 1.6 1 push calm|sound:.05:ding:.7"]),
@@ -79,7 +79,7 @@ story("w05-the-bet","25 126 41 KEYS","Ironshell",[
  (1.2,"6",["proud .1 1 - end|stamp:.1:FFC93C:VICTORY;count:1.4:0:1000:JEWELS"]),
  (.25,"22",["proud 1.6 .9 push calm|panel:1.9:7CFF9B:STEPS/0","legs .5 .9 - sad @16|sound:.5:sad:.6"]),
  (.6,"10",["END 0"])])
-story("w06-fishing","26 116 44 KEYS","Deepcoil",[
+story("w06-fishing","26 116 44 toybox","Deepcoil",[
  (0,"6 9",["fish .1 1 - calm","fish2 .4 1 - calm @10"]),
  (.1,"18",["fish .4 1 - calm","fish2 1.0 1 push calm @11"]),
  (.1,"4",["bite .7 .8 - tense|sound:.7:ding:.7","bite 1.4 .7 push tense @9"]),
@@ -92,7 +92,7 @@ story("w06-fishing","26 116 44 KEYS","Deepcoil",[
  (.4,"19 20",["home .1 1 - calm","home 1.6 1 - calm @9"]),
  (.35,"1",["nobody .1 1 push sad|sound:.2:sad:.6"]),
  (.45,"6",["END 0"])])
-story("w07-the-egg","27 120 42 KEYS","Emerald Tyrant",[
+story("w07-the-egg","27 120 42 lullaby","Emerald Tyrant",[
  (0,"4 5 16",["egg .1 1 push calm","egg2 .2 1 - calm @10"]),
  (0,"14",["carry .1 1 - calm","mum .1 1 - tense @7|sound:.1:boom:.9"]),
  (.2,"3 4",["mum .8 1 push tense|"+B(100,100,0,.1),"mum2 .2 1 - tense @7"]),
@@ -106,7 +106,7 @@ story("w07-the-egg","27 120 42 KEYS","Emerald Tyrant",[
  (.35,"7 8 14",["egg2 1.0 1 grey sad","baby .2 .9 push calm @8|sound:.8:win:.6"]),
  (.2,"",["baby2 .1 1 - end"]),
  (.4,"7",["END 0"])])
-story("w08-one-flower","28 112 45 KEYS","Queen of Petals",[
+story("w08-one-flower","28 112 45 blades","Queen of Petals",[
  (0,"4 5 15",["walk .1 1 - calm|panel:1.0:FF9AC8:HE NEEDS/1 FLOWER","field .1 1 - calm @11"]),
  (.1,"",["field 1.4 1 push calm","pick .2 1 - calm @9"]),
  (.1,"7",["behind .2 .8 push tense"]),
@@ -120,7 +120,7 @@ story("w08-one-flower","28 112 45 KEYS","Queen of Petals",[
  (.15,"15",["think .1 1 push tense","bunch .4 1 - calm @9|sound:.2:win:.6;panel:.5:FF9AC8:SHE GAVE HIM/THE BUNCH"]),
  (.2,"25",["bunch 1.6 .8 - calm","friend .2 1 push end @11"]),
  (.4,"7",["END 0"])])
-story("w09-the-wall","29 124 39 film","Lacrima Titan",[
+story("w09-the-wall","29 124 39 stars","Lacrima Titan",[
  (0,"10 11 17",["walk .1 1 - calm|panel:.9:C9A06A:DAY/3","dig2 .2 1 - calm @11"]),
  (.15,"4",["gem .1 1 push calm|sound:.6:ding:.7","dig .3 1 - calm @14"]),
  (.35,"4",["dig 1.9 .7 push tense|stamp:.55:FFFFFF:OW."]),
@@ -134,20 +134,20 @@ story("w09-the-wall","29 124 39 film","Lacrima Titan",[
  (1.0,"7 8",["rich .1 1 - end|stamp:.1:FFC93C:VICTORY","rich 1.9 .8 push calm @10"]),
  (.2,"14 16",["again .1 1 - calm","gem .4 1 push calm @7|sound:1.0:ding:.7"]),
  (.4,"8",["END 0"])])
-story("w10-the-bags","30 128 38 film","Moonfang",[
- (0,"0 26",["moon .1 1 push tense|"+B(100,100,0,.8),"bags .1 1 - calm @17|panel:1.2:FFC93C:HIS JOB/THE BAGS"]),
- (.15,"",["fall1 .4 1 - battle|hurt:.95;panel:.05:FF6A5A:MAGES LEFT/4","fall2 .5 1 - battle @11|hurt:.85;panel:.05:FF6A5A:MAGES LEFT/3"]),
- (.1,"",["fall3 .6 1 - battle|hurt:.75;panel:.05:FF6A5A:MAGES LEFT/2","fall1 1.3 .8 grey sad @5|panel:.05:FF6A5A:MAGES LEFT/1","fang .2 .8 push tense @9"]),
+story("w10-the-bags","30 128 38 piano","Moonfang",[
+ (0,"0 26",["five .1 1 - tense","moon .3 1 push tense @7|"+B(100,100,0,.2),"bags .1 1 - calm @17|panel:1.2:FFC93C:HIS JOB/THE BAGS"]),
+ (.15,"",["fall1 .4 1 - battle|sound:.95:hit:1;panel:.05:FF6A5A:MAGES LEFT/4","fall2 .5 1 - battle @11|sound:.85:hit:1;panel:.05:FF6A5A:MAGES LEFT/3"]),
+ (.1,"",["fall3 .6 1 - battle|sound:.75:hit:1;panel:.05:FF6A5A:MAGES LEFT/2","fall4 .8 1 - battle @5|sound:.55:hit:1;panel:.05:FF6A5A:MAGES LEFT/1","fang .2 .8 push tense @9"]),
  (.2,"6",["kid .1 1 - calm","quiet .2 1 push tense @9"]),
  (.1,"",["kid 1.6 .8 push sad"]),
- (.15,"21",["watch .1 1 - calm","fire .3 .8 grey calm @9","watch 1.9 .8 push tense @16"]),
+ (.15,"21",["watch .1 1 - calm","five2 .3 1 - calm @9","watch 1.9 .8 push tense @16"]),
  (.3,"8",["fire .1 1 - battle|"+B(100,75,.75)+";panel:.1:FF8A2E:MAGE 1/FIRE"]),
  (.35,"8 13",["ice .1 1 - battle|"+B(75,50,.75)+";panel:.1:6FD6FF:MAGE 2/ICE","bolt .1 1 - battle @9|"+B(50,25,.75)+";panel:.1:FFE34A:MAGE 3/LIGHTNING"]),
  (.45,"7",["sword .1 1 - battle|panel:.4:FFD35A:THE LEADER'S/SWORD","final .1 1 - battle @8|"+B(25,0,.75)]),
- (1.4,"",["final 2.0 .8 - end|stamp:.05:FFC93C:VICTORY","pack .2 1 - calm @9"]),
+ (1.4,"",["final 1.7 .8 - end -1.3|stamp:.5:FFC93C:VICTORY","friends .1 1 - calm","pack .2 1 - calm @9"]),
  (.2,"",["pack 1.8 1 push calm","carry .1 1 - calm @8"]),
  (.4,"6",["END 0"])])
-story("w11-the-sandwich","31 118 43 KEYS","Chief Grumbletusk",[
+story("w11-the-sandwich","31 118 43 chase","Chief Grumbletusk",[
  (0,"8",["lunch .1 1 push calm","lunch 2.2 1 - calm @11"]),
  (0,"6 11",["gone .1 1 - tense|sound:.6:sad:.6;panel:.6:FF6A5A:SANDWICHES/0","prints .2 1 push tense @7"]),
  (.15,"15",["gone 1.6 .9 push calm","prints 1.4 1 - tense @8"]),
@@ -160,7 +160,7 @@ story("w11-the-sandwich","31 118 43 KEYS","Chief Grumbletusk",[
  (.9,"11 12",["final 2.2 .8 - end|stamp:.05:FFC93C:VICTORY","pile .1 1 push calm @6|count:.2:1:40:SANDWICHES"]),
  (.2,"14",["eat .1 1 - calm"]),
  (.4,"8",["END 0"])])
-story("w12-the-stalker","32 104 37 dragon","Dusk Stalker",[
+story("w12-the-stalker","32 104 37 dungeon","Dusk Stalker",[
  (0,"17 18",["dusk .1 1 push tense","shape .2 1 - tense @14|sound:0:boom:.7"]),
  (.15,"7",["walk .1 1 push tense"]),
  (.1,"13",["walk 2.0 .9 - tense","lightout .9 1 push tense @9|sound:1.1:stop:.7"]),
@@ -174,10 +174,9 @@ story("w12-the-stalker","32 104 37 dragon","Dusk Stalker",[
  (.9,"",["final 2.4 .8 - end|stamp:.05:FFC93C:VICTORY","night .2 1 - calm @7"]),
  (.35,"7 8",["behind .1 1 push tense"]),
  (.5,"6",["END 0"])])
-KEYS={"w02":"film","w03":"film","w05":"film","w06":"film","w07":"film","w08":"film","w11":"film"}
 
-def write(k,styles):
-    name,music,boss,lines=A[k]; o=["@ "+music.replace("KEYS",styles.get(k,"film"))]
+def write(k):
+    name,music,boss,lines=A[k]; o=["@ "+music]
     pauses=[float(m.group(1)) for m in re.finditer(r"pause after ([\d.]+)",open(V+f"story12/{name}.voice",encoding="utf-8").read())]
     n=len(glob.glob(V+f"voices3/{name}-*.words"))
     if n!=len(lines): sys.exit(f"{name}: {n} spoken lines, {len(lines)} cut lines")
@@ -196,6 +195,5 @@ def write(k,styles):
             if len(h)>5 and h[5].startswith("@") and int(h[5][1:])>=len(w): sys.exit(f"{k} line {i}: no word {h[5]} of {len(w)}")
             o.append(" ".join([c]+h[1:])+(" | "+ex.replace("BOSS",boss) if ex else ""))
     open(V+f"stories3/{name}.txt","w",encoding="utf-8").write("\n".join(o)+"\n"); print(name,len(lines),"lines",sum(len(l[2]) for l in lines),"shots")
-STYLE={}
 if __name__=="__main__":
-    for k in (sys.argv[1:] or A): write(k,STYLE)
+    for k in (sys.argv[1:] or A): write(k)

@@ -77,7 +77,7 @@ public final class AdFilm {
     private static boolean hand;
     private static java.util.Set<String> keys = java.util.Set.of();
     private static float turning, nodding;
-    /** Nobody but the hero and the one tagged {@code foe}: passers-by walk into the picture and draw the boss away. */
+    /** Nobody but the hero and the one tagged {@code foe} or {@code film}: passers-by walk into the picture and draw the boss away. */
     private static volatile boolean empty;
     private static double handheld, shake, shakeAt;
 
@@ -90,7 +90,7 @@ public final class AdFilm {
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         dev.architectury.event.events.common.TickEvent.SERVER_POST.register(server -> {
             if (empty && server.getTickCount() % 3 == 0) for (var p : server.getPlayerList().getPlayers())
-                for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(110), m -> m.tickCount > 20 && !m.getTags().contains("foe"))) m.discard();
+                for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(110), m -> m.tickCount > 20 && !m.getTags().contains("foe") && !m.getTags().contains("film"))) m.discard();
         });
     }
 
@@ -387,7 +387,11 @@ public final class AdFilm {
             case "face" -> { yaw = Float.parseFloat(a[1]); pitch = Float.parseFloat(a[2]); aimAt = ""; aimLocked = true; }
             case "aim" -> { aimAt = a[1]; aimLocked = true; }
             case "free" -> { aimLocked = false; aimAt = ""; }
-            case "hand" -> { hand = a[1].equals("on"); turning = nodding = 0; if (!hand) keys = java.util.Set.of(); }
+            case "hand" -> { hand = a[1].equals("on"); turning = nodding = 0; if (!hand) {
+                keys = java.util.Set.of();
+                // let go of what is held: a key left down walks the hero out of every shot that follows
+                for (var k : List.of(mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight, mc.options.keyShift, mc.options.keySprint)) k.setDown(false);
+            } }
             case "keys" -> { keys = java.util.Set.of(Arrays.copyOfRange(a, 1, a.length)); hand = true; }
             case "look" -> { yaw += Float.parseFloat(a[1]); pitch += Float.parseFloat(a[2]); aimAt = ""; aimLocked = true; }
             case "handheld" -> handheld = Double.parseDouble(a[1]);
