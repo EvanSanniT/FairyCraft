@@ -120,8 +120,8 @@
       ],
       "rewards": {
         "jewel": 43000,
-        "cache": "legendary",
-        "item_satchel": "legendary"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "training"

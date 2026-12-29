@@ -23,8 +23,7 @@
         }
       ],
       "rewards": {
-        "jewel": 29500,
-        "cache": "uncommon"
+        "jewel": 29500
       }
     },
     {
@@ -162,7 +161,7 @@
       ],
       "rewards": {
         "jewel": 34500,
-        "cache": "epic",
+        "cache": "rare",
         "items": [
           {
             "id": "arcaneguilds:spell_core",
@@ -205,7 +204,7 @@
       ],
       "rewards": {
         "jewel": 41500,
-        "cache": "legendary",
+        "cache": "rare",
         "items": [
           {
             "id": "arcaneguilds:beast_heart",

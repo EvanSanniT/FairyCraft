@@ -70,8 +70,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33000,
-        "cache": "epic"
+        "jewel": 33000
       },
       "requires": [
         "off_key"
@@ -169,8 +168,8 @@
       ],
       "rewards": {
         "jewel": 44500,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:spell_core",

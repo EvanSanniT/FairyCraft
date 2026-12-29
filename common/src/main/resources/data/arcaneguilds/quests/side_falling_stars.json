@@ -88,7 +88,7 @@
       ],
       "rewards": {
         "jewel": 39500,
-        "cache": "epic"
+        "cache": "rare"
       },
       "requires": [
         "lanterns"

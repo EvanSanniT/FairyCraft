@@ -91,8 +91,8 @@
       ],
       "rewards": {
         "jewel": 37500,
-        "cache": "epic",
-        "item_satchel": "epic"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "warm_nest"

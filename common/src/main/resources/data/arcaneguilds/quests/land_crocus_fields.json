@@ -68,8 +68,7 @@
         }
       ],
       "rewards": {
-        "jewel": 32500,
-        "cache": "rare"
+        "jewel": 32500
       },
       "requires": [
         "stopped_clocks"
@@ -173,7 +172,7 @@
       ],
       "rewards": {
         "jewel": 41500,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare",
         "items": [
           {

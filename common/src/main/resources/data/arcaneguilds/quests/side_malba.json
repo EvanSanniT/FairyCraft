@@ -129,7 +129,7 @@
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare"
       },
       "requires": [

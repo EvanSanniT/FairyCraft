@@ -171,7 +171,7 @@ public final class DarkJobs {
 
     /** What a job is called on its paper. */
     private static final List<String> MARKS = List.of("SMALL JOB. ", "SERIOUS JOB. ", "GRAND JOB. ", "THE WAY BACK. Finish this as Guild Master and your guild is lawful again. ");
-    private static final List<String> SATCHELS = List.of("", "rare", "epic", "legendary");
+    private static final List<String> SATCHELS = List.of("uncommon", "uncommon", "rare");
 
     /** Fills in one job; {@link QuestGen} adds its id. A rare one pays better and hides a better satchel. */
     static JsonObject request(Random r, int place, long count, boolean rare) {
@@ -195,6 +195,6 @@ public final class DarkJobs {
         int tier = tierOf(place);
         boolean back = tier == REDEMPTION;
         return SceneWork.request(tale, (rare ? "RARE JOB. " : "") + MARKS.get(tier), r, CouncilMissions.band(place),
-                tier >= 2 ? 3 : 2, back ? 1 : rare ? 1.6 : 1.2 + .1 * tier, back ? "" : SATCHELS.get(tier + (rare ? 1 : 0)));
+                tier >= 2 ? 3 : 2, back ? 1 : rare ? 1.6 : 1.2 + .1 * tier, back || !rare ? "" : SATCHELS.get(tier));
     }
 }

@@ -33,8 +33,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28500,
-        "cache": "common"
+        "jewel": 28500
       }
     },
     {
@@ -116,7 +115,6 @@
       ],
       "rewards": {
         "jewel": 34500,
-        "cache": "rare",
         "items": [
           {
             "id": "arcaneguilds:spell_thread",
@@ -158,7 +156,7 @@
       ],
       "rewards": {
         "jewel": 40000,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare"
       },
       "requires": [
@@ -205,7 +203,7 @@
       ],
       "rewards": {
         "jewel": 43500,
-        "cache": "legendary",
+        "cache": "rare",
         "items": [
           {
             "id": "arcaneguilds:beast_heart",
@@ -251,8 +249,8 @@
       ],
       "rewards": {
         "jewel": 44500,
-        "cache": "legendary",
-        "item_satchel": "legendary",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:steel_core",

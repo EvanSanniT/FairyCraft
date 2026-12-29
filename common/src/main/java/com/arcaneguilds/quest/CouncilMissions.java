@@ -158,7 +158,7 @@ public final class CouncilMissions {
                             w -> w.travel("crocus_fields").solve("the sentences on the judges").sneak("Take the list of the next names unseen").alive(5, "Sword of the Judge").mage(9, "Judge of Judges", true))));
 
     /** What a rank's missions come with besides Jewel, and a rare one. */
-    private static final List<String> SATCHELS = List.of("", "", "rare", "epic"), RARE = List.of("rare", "rare", "epic", "legendary");
+    private static final List<String> SATCHELS = List.of("", "", "", ""), RARE = List.of("uncommon", "uncommon", "rare", "rare");
 
     /** Fills in one mission; {@link QuestGen} adds its id. A rare one pays better and comes with a better satchel. */
     static JsonObject request(Random r, int place, long count, boolean rare) {

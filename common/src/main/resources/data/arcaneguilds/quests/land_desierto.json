@@ -81,8 +81,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38500,
-        "cache": "epic"
+        "jewel": 38500
       },
       "requires": [
         "glass_footprints"
@@ -173,8 +172,8 @@
       ],
       "rewards": {
         "jewel": 46500,
-        "cache": "legendary",
-        "item_satchel": "legendary",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:spell_core",

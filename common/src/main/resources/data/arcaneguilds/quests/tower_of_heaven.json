@@ -72,8 +72,7 @@
         }
       ],
       "rewards": {
-        "jewel": 26000,
-        "cache": "rare"
+        "jewel": 26000
       }
     },
     {
@@ -105,8 +104,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000,
-        "cache": "rare"
+        "jewel": 30000
       }
     },
     {
@@ -175,8 +173,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30500,
-        "cache": "rare"
+        "jewel": 30500
       }
     },
     {
@@ -255,8 +252,8 @@
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "scrolls": [
           "pool"
         ]

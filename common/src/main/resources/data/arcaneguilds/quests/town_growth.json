@@ -159,8 +159,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30500,
-        "cache": "uncommon"
+        "jewel": 30500
       }
     },
     {
@@ -239,7 +238,6 @@
       ],
       "rewards": {
         "jewel": 30500,
-        "cache": "rare",
         "cosmetics": [
           "outfit_festival_haori"
         ]

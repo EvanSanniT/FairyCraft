@@ -70,8 +70,7 @@
         }
       ],
       "rewards": {
-        "jewel": 34000,
-        "cache": "epic"
+        "jewel": 34000
       },
       "requires": [
         "the_trees_are_watching"
@@ -168,8 +167,8 @@
       ],
       "rewards": {
         "jewel": 46000,
-        "cache": "legendary",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:beast_heart",

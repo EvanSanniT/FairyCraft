@@ -82,8 +82,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33500,
-        "cache": "uncommon"
+        "jewel": 33500
       },
       "requires": [
         "one_hill_too_many"

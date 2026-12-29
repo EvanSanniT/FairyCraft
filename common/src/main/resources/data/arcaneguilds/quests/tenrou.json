@@ -172,8 +172,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35500,
-        "cache": "epic"
+        "jewel": 35500
       },
       "x": 3,
       "y": 1,
@@ -240,8 +239,8 @@
       ],
       "rewards": {
         "jewel": 41000,
-        "cache": "legendary",
-        "item_satchel": "legendary"
+        "cache": "epic",
+        "item_satchel": "epic"
       },
       "x": 5,
       "y": 1,
@@ -275,7 +274,7 @@
       ],
       "rewards": {
         "jewel": 41000,
-        "cache": "legendary",
+        "cache": "epic",
         "items": [
           {
             "id": "arcaneguilds:beast_heart",

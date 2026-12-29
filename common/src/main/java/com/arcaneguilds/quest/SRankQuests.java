@@ -225,8 +225,8 @@ final class SRankQuests {
         int tier = tierOf(place), step = step(place);
         var rewards = new JsonObject();
         rewards.addProperty("jewel", JEWEL[tier] - 1_000 * (LEVELS.length - 1 - step));
-        rewards.addProperty("item_satchel", tier < 2 ? "epic" : "legendary");
-        if (tier >= 4) rewards.addProperty("cache", tier == 4 ? "epic" : "legendary");
+        rewards.addProperty("item_satchel", tier == 5 && step == LEVELS.length - 1 ? "legendary" : "epic");
+        if (tier >= 4) rewards.addProperty("cache", rewards.get("item_satchel").getAsString());
         var scrolls = new JsonArray();
         for (int i = 0; i < (tier == 5 ? 2 : tier % 2 == 1 || tier == 4 ? 1 : 0); i++) scrolls.add("pool");
         if (!scrolls.isEmpty()) rewards.add("scrolls", scrolls);

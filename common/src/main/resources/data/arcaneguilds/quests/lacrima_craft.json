@@ -112,8 +112,7 @@
         }
       ],
       "rewards": {
-        "jewel": 24000,
-        "cache": "uncommon"
+        "jewel": 24000
       }
     },
     {
@@ -152,8 +151,7 @@
         }
       ],
       "rewards": {
-        "jewel": 24500,
-        "item_satchel": "rare"
+        "jewel": 24500
       }
     },
     {
@@ -195,9 +193,7 @@
         }
       ],
       "rewards": {
-        "jewel": 34500,
-        "cache": "rare",
-        "item_satchel": "epic"
+        "jewel": 34500
       }
     }
   ]

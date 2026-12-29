@@ -63,8 +63,7 @@
         }
       ],
       "rewards": {
-        "jewel": 32500,
-        "cache": "rare"
+        "jewel": 32500
       },
       "requires": [
         "interest"
@@ -157,8 +156,8 @@
       ],
       "rewards": {
         "jewel": 42500,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:steel_core",

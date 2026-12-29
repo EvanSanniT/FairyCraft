@@ -139,8 +139,7 @@
         }
       ],
       "rewards": {
-        "jewel": 24000,
-        "cache": "common"
+        "jewel": 24000
       }
     },
     {
@@ -172,8 +171,7 @@
         }
       ],
       "rewards": {
-        "jewel": 27000,
-        "cache": "common"
+        "jewel": 27000
       }
     },
     {
