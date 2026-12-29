@@ -1,0 +1,111 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.land.Jewels;
+import com.arcaneguilds.land.Parties;
+import com.arcaneguilds.law.Council;
+import com.arcaneguilds.law.Dark;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
+import com.arcaneguilds.quest.QuestCatalog;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class QuestPassTests {
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void registeredQuestTargets(GameTestHelper h) {
+        for (var q : QuestCatalog.active().quests().values()) for (var task : q.tasks()) {
+            String target = task.target();
+            switch (task.type()) {
+                case COLLECT, CRAFT -> h.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(target)),
+                        q.id() + " missing item " + target);
+                case KILL, DEFEAT -> h.assertTrue(target.equals("any") ||
+                        BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(target)), q.id() + " missing foe " + target);
+                default -> {}
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void noReplayAfterOpeningLastReward(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        Casting.state(p).setProgress(80, 0, 0);
+        var hand = InteractionHand.MAIN_HAND;
+        p.getAbilities().instabuild = true;
+        for (var item : java.util.List.of(ModRegistry.ARMOUR_CACHES.get(Rarity.RARE).get(),
+                ModRegistry.ITEM_SATCHELS.get(Rarity.COMMON).get())) {
+            p.setItemInHand(hand, new ItemStack(item, 2));
+            item.use(p.level(), p, hand);
+            h.assertTrue(p.getItemInHand(hand).getCount() == 1, "One reward per use");
+            item.use(p.level(), p, hand);
+            h.assertTrue(p.getItemInHand(hand).isEmpty(), "Final reward disappears");
+            long paid = Jewels.balance(p);
+            h.assertFalse(item.use(p.level(), p, hand).getResult().consumesAction(), "Reject replay");
+            h.assertTrue(Jewels.balance(p) == paid, "No additional Jewel");
+        }
+        p.getAbilities().instabuild = false;
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void storageBelongsToThePack(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var item = ModRegistry.BACKPACK.get();
+        var hand = InteractionHand.OFF_HAND;
+        p.setItemInHand(hand, new ItemStack(item));
+        item.use(p.level(), p, hand);
+        var menu = p.containerMenu;
+        h.assertTrue(menu.slots.size() == 63, "27 storage slots plus inventory");
+        h.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(item)), "No nesting");
+        menu.getSlot(0).set(new ItemStack(Items.BREAD, 7));
+        menu.clicked(0, 40, ClickType.SWAP, p);
+        h.assertTrue(p.getItemInHand(hand).is(item), "Offhand swap locked");
+        p.closeContainer();
+        var saved = p.getItemInHand(hand).copy();
+        p.setItemInHand(hand, new ItemStack(item));
+        item.use(p.level(), p, hand);
+        h.assertFalse(p.containerMenu.getSlot(0).hasItem(), "Second bag is empty");
+        p.closeContainer();
+        p.setItemInHand(hand, saved);
+        item.use(p.level(), p, hand);
+        h.assertTrue(p.containerMenu.getSlot(0).getItem().getCount() == 7, "Contents travelled with first bag");
+        p.closeContainer();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void squadsAcrossAllPaths(GameTestHelper h) {
+        var leader = DarkTests.proven(h);
+        var mate = CouncilTests.officer(h);
+        var guilds = GuildData.get(leader.server);
+        var guild = guilds.create("SquadTest", leader.getUUID());
+        for (int path = 0; path < 3; path++) {
+            if (path == 1) h.assertTrue(Dark.turn(leader) == null, "Dark guild");
+            if (path == 2) {
+                guilds.disband(guild);
+                h.assertTrue(Council.join(mate) == null, "Council officer");
+            }
+            var a = path == 2 ? mate : leader;
+            var b = path == 2 ? leader : mate;
+            Step43Tests.run(a, "squad create");
+            Step43Tests.run(a, "squad invite " + b.getGameProfile().getName());
+            Step43Tests.run(b, "squad join " + a.getGameProfile().getName());
+            h.assertTrue(Parties.same(a, b), "Both in squad on path " + path);
+            Step43Tests.run(a, "squad disband");
+            h.assertFalse(Parties.same(a, b), "Disbanded");
+        }
+        h.succeed();
+    }
+}

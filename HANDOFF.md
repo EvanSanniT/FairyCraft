@@ -9,3 +9,5 @@ Reward and squad checkpoint. Successful caches, satchels, scrolls and Lost unloc
 Backpack checkpoint. Eight leather around a chest. Open either hand, 27 physical slots, saves on change, rejects nesting and moving the active pack. Original cuboid item model. Next shared dragon model, NPC equipment and tests.
 
 Visual checkpoint. Story bosses black_dragon and eclipse_dragon use the teacher rig with distinct palettes. Residents share the fighter equipment layer with additional books, packs and sashes. Original costumes only. Enabled the existing content-pictures bench for this branch. Waiting for CI. Next audit all quest chains, add inventory and squad tests.
+
+Coverage checkpoint. Java 21 common and new NeoForge GameTest sources compile directly against cached Loom libraries. 112/112 quest JUnit tests passed, including the prerequisite traversal and skin/recipe checks. GameTests cover the live target registry, last-use reward replay, bag identity/storage and light/dark/Council squads. CI, wider JUnit run and screenshots still to check. No claim of a complete manual playthrough.
