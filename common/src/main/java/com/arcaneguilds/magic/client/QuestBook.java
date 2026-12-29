@@ -75,10 +75,10 @@ public final class QuestBook {
         g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PlayerMenuScreen.SHEET);
         boolean hidden = ClientPayloads.state.getBoolean("quest_hidden");
         String toggle = hidden ? "[Show tracker]" : "[Hide tracker]";
-        int width = font.width(toggle), left = x1 - width - 6;
-        boolean hoverToggle = mx >= left && mx < left + width && my >= y1 - 15 && my < y1 - 4;
-        g.drawString(font, toggle, left, y1 - 14, hoverToggle ? PlayerMenuScreen.ACCENT : ink, false);
-        clicks.add(left, y1 - 15, width, 11, () -> {
+        int width = font.width(toggle), toggleX = x1 - width - 6;
+        boolean hoverToggle = mx >= toggleX && mx < toggleX + width && my >= y1 - 15 && my < y1 - 4;
+        g.drawString(font, toggle, toggleX, y1 - 14, hoverToggle ? PlayerMenuScreen.ACCENT : ink, false);
+        clicks.add(toggleX, y1 - 15, width, 11, () -> {
             var player = Minecraft.getInstance().player;
             if (player != null) player.connection.sendCommand("guide hints");
         });
@@ -254,7 +254,7 @@ public final class QuestBook {
             g.drawString(font, pin, px, py, over ? PlayerMenuScreen.ACCENT : 0xff7a5008, false);
             clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
         }
-        int footerWidth = Math.max(0, left - mx0 - 5);
+        int footerWidth = Math.max(0, toggleX - mx0 - 5);
         String rating = "Your power rating: " + book.getInt("rating");
         if (font.width(rating) > footerWidth) rating = "Power: " + book.getInt("rating");
         String foot = MenuLayout.fit(rating, footerWidth, font::width);

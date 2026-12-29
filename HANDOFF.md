@@ -11,3 +11,5 @@ Codex • 2026-12-28 • magic/quest-rewards-squads
 ## Verification and next steps
 Direct Java 21 compile with cached Loom libraries (Gradle wrapper lock denied). Local JUnit 899 passed, 1 skipped, 1 wiki failure on Python 3.9. Reran client package on Python 3.12, all 122 passed including wiki. Quest package 112/112 including dependency ordering, progression counters, skins, recipe and biome links. New QuestPassTests compiled. No full in-world playthrough yet.
 Check GitHub Actions build, GameTests, load test, Fabric and NeoForge benches, and content-pictures (people-3 and black-dragon). Review both hands and shift-click with a live client. No merge, tag or release. Evan reviews.
+
+Tracker follow-up. Fixed a local name collision in the first tracker checkpoint and confirmed compilation. K > Quests > Hide tracker / Show tracker uses /guide hints. Hides active and suggested panels and their onscreen marker, keeping world events and progress. Added a GameTest. Next: original custom looks for all 30 story residents based on narrative roles.
