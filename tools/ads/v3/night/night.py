@@ -321,6 +321,39 @@ def n03(f):
     solo(f); npc(f,"r","shadow_twin_dragon",0,2.2,yaw=90); drg(9,3); f.w("prepare holy_nova"); f.rec("both4",view(100,-20,-12,9.4,1,78,4.6),"npc r shadow_dragons_eclipse windup 10 1.6 boss\nwait 6\ncast holy_nova\nwait 5\nnpc r shadow_dragons_eclipse release 12 1.6 boss\nwait 5\nnpc r shadow_dragons_eclipse impact 14 2 boss\nwait 4\ncmd kill @e[tag=boss]\nwait 74")
     t(f,23600); solo(f); npc(f,"r","shadow_twin_dragon",0,2,yaw=0); f.w("face 180 0"); f.rec("notfriends",f"cam me 110 96 6 .4 58 .9 84 5.4 .4 58 .9","wait 104")
 # ---- 5 The Cat
+def n05w(f):
+    f.start("n05",(286.5,65,-438.5),180,2600,"fire_dragon_slayer"); f.mow(12); fx,fy,fz=[math.floor(v) for v in f.at]
+    for q in ("#minecraft:flowers","#minecraft:tall_flowers","minecraft:pink_petals","minecraft:pitcher_plant","minecraft:flowering_azalea_leaves","minecraft:azalea_leaves"): f.w(O+f"fill {fx-9} {fy-1} {fz-11} {fx+9} {fy+4} {fz+9} air replace {q}")
+    f.w("catlook tint_coat=8 tint_belly=2 pattern=stripes tint_marking=7 tint_eyes=13 outfit=waistcoat tint_clothes=15 neck=scarf")
+    def cat(fwd=2,side=1.2,sleep=True,yaw=None,coat=2): 
+        x,y,z=f.spot(fwd,side); f.w(O+f'summon arcaneguilds:exceed_citizen {x} {y} {z} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,coat:{coat},Tags:["film","foe","cat"],Rotation:[{yaws(f,180) if yaw is None else yaw}f,0f]}}',"cmd team join film @e[tag=foe]")
+        if sleep: f.w(sleep_(f,"cat",fwd,side),"wait 6")
+    TURN="look .3 0\nwait 1\n"
+    t(f,2600); solo(f); H=f.at; G=lambda v: f"cmd attribute @p minecraft:generic.gravity base set {v}"
+    for n,c in (("catch","cam me 120 -34 6 2 78 -.4 -14 6 1.2 78 -.2"),("catch2",front(120,150,172,5,.6,72,-.2))):
+        f.w(G(0),O+f"tp @p {H[0]} {H[1]+70} {H[2]} 180 30","face 180 20","wait 30"); f.rec(n,c,G(.04)+f"\nwait 22\ncarry on\n{G(.08)}\nface 180 -6\n"+(TURN*90).rstrip()); f.w("carry off",O+f"tp @p {H[0]} {H[1]} {H[2]} 180 0","wait 6")
+    f.w(G(.08))
+    t(f,12000)
+    for n,c in (("fly","cam me 120 -28 6 1.4 72 .4 -10 5.4 1 72 .4"),("fly2",front(120,146,170,5,.4,66,.3))):
+        f.w(O+f"tp @p {H[0]} {H[1]+60} {H[2]} 180 0","face 180 0","wait 4","carry on","wait 14"); f.rec(n,c,"face 180 -4\n"+(TURN*114).rstrip()); f.w("carry off",O+f"tp @p {H[0]} {H[1]} {H[2]} 180 0","wait 6")
+def n05x(f):
+    f.start("n05",(286.5,65,-438.5),180,2600,"fire_dragon_slayer"); f.mow(12); fx,fy,fz=[math.floor(v) for v in f.at]
+    for q in ("#minecraft:flowers","#minecraft:tall_flowers","minecraft:pink_petals","minecraft:pitcher_plant","minecraft:flowering_azalea_leaves","minecraft:azalea_leaves"): f.w(O+f"fill {fx-9} {fy-1} {fz-11} {fx+9} {fy+4} {fz+9} air replace {q}")
+    f.w("catlook tint_coat=8 tint_belly=2 pattern=stripes tint_marking=7 tint_eyes=13 outfit=waistcoat tint_clothes=15 neck=scarf")
+    def cat(fwd=2,side=1.2,sleep=True,yaw=None,coat=2): 
+        x,y,z=f.spot(fwd,side); f.w(O+f'summon arcaneguilds:exceed_citizen {x} {y} {z} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,coat:{coat},Tags:["film","foe","cat"],Rotation:[{yaws(f,180) if yaw is None else yaw}f,0f]}}',"cmd team join film @e[tag=foe]")
+        if sleep: f.w(sleep_(f,"cat",fwd,side),"wait 6")
+    x,y,z=f.spot(1.2,1.8); C=lambda a,b: f"cam {x-.35},{y+.5},{z} 90 {a} 4.2 .9 70 1 {b} 3.9 .9 70 1"
+    def sleeper(): solo(f,back=-5,side=1); cat(1.2,1.8)
+    sleeper(); [mob(f,"dire_wolf",8.6+i%2,-.6+i*1.3,scale=1.6,tag=f"w{i}",yaw=0) for i in range(3)]; f.w("prepare fire_dragons_roar"); f.rec("wolves",C(-14,-5),f"wait 4\ncast fire_dragons_roar\nwait 12\n{KILL.replace('tag=foe','type=arcaneguilds:dire_wolf')}\nwait 64")
+    t(f,6500); sleeper(); mob(f,"golem",9.8,1.2,scale=2.4,tag="g",yaw=0); f.w("prepare crimson_lotus_fire_dragons_fist"); f.rec("giant",C(12,4),"wait 4\ncast crimson_lotus_fire_dragons_fist\nwait 12\ncmd kill @e[tag=g]\nshake 1\nwait 64")
+    t(f,11500); sleeper(); f.rec("nap",f"cam {x-.5},{y+.3},{z} 100 -24 2.5 .6 50 .15 -10 2.3 .6 50 .15","wait 94")
+    t(f,2600); solo(f); H=f.at; G=lambda v: f"cmd attribute @p minecraft:generic.gravity base set {v}"
+    for n,c in (("fall",front(100,150,168,5,.8,74,-.9)),("fall2","cam me 100 -30 5.4 3.4 78 -2.4 -20 5.4 3.4 78 -2.4"),("fall3",side(100,-70,-60,6,.4,72,-.6))):
+        f.w(G(0),O+f"tp @p {H[0]} {H[1]+90} {H[2]} 180 30","face 180 30","wait 30"); f.rec(n,c,G(.04)+"\nwait 70"); f.w(G(.08),O+f"tp @p {H[0]} {H[1]} {H[2]} 180 0","wait 6")
+    for n,c in (("catch","cam me 120 -34 6 2 78 -.4 -14 6 1.2 78 -.2"),("catch2",front(120,150,172,5,.6,72,-.2))):
+        f.w(G(0),O+f"tp @p {H[0]} {H[1]+70} {H[2]} 180 30","face 180 20","wait 30"); f.rec(n,c,G(.04)+f"\nwait 22\ncarry on\n{G(.08)}\nface 180 -6\nwait 90"); f.w("carry off",O+f"tp @p {H[0]} {H[1]} {H[2]} 180 0","wait 6")
+    f.w(G(.08))
 def n05(f):
     f.start("n05",(286.5,65,-438.5),180,2600,"fire_dragon_slayer"); f.mow(12); fx,fy,fz=[math.floor(v) for v in f.at]
     for q in ("#minecraft:flowers","#minecraft:tall_flowers","minecraft:pink_petals","minecraft:pitcher_plant","minecraft:flowering_azalea_leaves","minecraft:azalea_leaves"): f.w(O+f"fill {fx-9} {fy-1} {fz-11} {fx+9} {fy+4} {fz+9} air replace {q}")
@@ -389,6 +422,37 @@ def demon(f,kind,fwd,side=0,scale=1.4,tag="boss",yaw=None):
 def build(f,name,x,y,z,ex,ey,ez): f.dim="minecraft:overworld"; f.w("cmd gamemode spectator @p",O+f"tp @p {ex} {ey} {ez} 0 20","wait 70",O+f"forceload add {x-16} {z-16} {x+128} {z+128}","wait 100",O+f"place template arcaneguilds:story/{name} {x} {y} {z}","wait 60",O+f"place template arcaneguilds:story/{name} {x} {y} {z}","wait 40","cmd gamemode survival @p")
 E1,TA,SW="arcaneguilds:edolas","arcaneguilds:tartaros","arcaneguilds:spirit_world"
 # ---- 4 The Other You
+def n04y(f):
+    # his own magic only answers in Edolas with an X-Ball
+    PL=(960.5,66,1007.5); f.start("n04",PL,180,3600,"fire_dragon_slayer",E1); XB="cmd effect give @p arcaneguilds:x_ball 900 0 true"
+    def dbl(d=5): f.partner=d; x,y,z=f.spot(d); f.w(f"double {x} {y} {z} {yaws(f,180)}","wait 2","cmd team join film @e[tag=foe]")
+    def two(d=5): solo(f); f.w("face 180 0"); dbl(d); f.w(XB,"wait 2")
+    f.w("cmd gamemode survival @p")
+    for n,mv,c in (("hit","crimson_lotus_fire_dragons_fist",side(100,-66,-54,7,.7,70,1.7)),("hit2","fire_dragons_roar",view(100,-26,-14,6.6,.6,74,2)),("hit3","fire_dragons_iron_fist",side(100,66,54,6.6,.7,70,1.6))):
+        two(4); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 11\n"+sleep_(f,"double",5)+"\nshake 1\nwait 70")
+    for n,d in (("lost",3.2),("lost2",4.2)):
+        solo(f); dbl(4); f.w(sleep_(f,"double",4)); x,y,z=f.spot(d); f.rec(n,f"cam {x},{y+.4},{z} 90 -40 4.6 1.7 56 .3 -26 4.2 1.5 56 .3","wait 84")
+def n04x(f):
+    # Edolas
+    def ed(at,yaw,time,school="fire_dragon_slayer"): f.start("n04",at,yaw,time,school,E1); f.w(f"cmd execute in {E1} positioned {at[0]} 0 {at[2]} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ {yaw} 0","wait 20","where")
+    ed((960.5,66,1008.5),180,4000); f.w("cmd gamemode spectator @p")
+    for n,a,b_ in (("world",(960,150,1262,960,98,1056),(960,122,1206,960,98,1056)),("world2",(930,316,1150,960,288,1056),(946,300,1112,960,288,1056)),("world3",(820,138,1300,980,212,1000),(850,142,1262,980,212,1000)),("world4",(960,69,1096,960,86,976),(960,69,1072,960,86,976))):
+        f.w(f"cmd execute in {E1} run tp @p {a[0]} {a[1]} {a[2]} 180 20","wait 130"); f.rec(n,"fly 120 "+" ".join(map(str,a))+" 72 "+" ".join(map(str,b_))+" 72","wait 114")
+    f.w("cmd gamemode survival @p")
+    PL=(960.5,66,1007.5)
+    ed(PL,180,3600)
+    def dbl(d=5,s=0,yaw=None): f.partner=d; x,y,z=f.spot(d,s); f.w(f"double {x} {y} {z} {yaws(f,180) if yaw is None else yaw}","wait 2","cmd team join film @e[tag=foe]")
+    def two(d=5): solo(f); f.w("face 180 0"); dbl(d)
+    solo(f); f.rec("look",front(100,150,174,4,.1,60,.8),"wait 20\nface 220 -10\nwait 24\nface 150 -12\nwait 54")
+    two(6); f.rec("met",side(110,-72,-58,8,.5,60,1.1),"wait 104"); f.rec("metme",front(90,168,180,2.6,.1,50,.4),"wait 84"); x,y,z=f.spot(6); f.rec("metyou",f"cam {x},{y+1.2},{z} 90 -12 2.6 .1 50 .2 0 2.4 .1 50 .2","wait 84")
+    DN="ice_make_lance"
+    for i,(mv,c) in enumerate((("water_slicer",side(90,-72,-62,7.4,.7,70,1.4)),("ice_make_eagle",view(90,-28,-18,6.6,.5,72,1.8)),("ice_make_hammer",side(90,70,60,7.6,.7,70,1.8)))):
+        two(4.6); f.rec(f"down{i}",c,play("double",mv,8,8,1.3)+"\nlie on\nshake .8\nwait 60",1)
+        f.w("lie on"); f.rec(f"up{i}","cam me 90 -34 4.6 2 62 1 -22 4.2 1.2 62 1","wait 30\nlie off\nwait 54"); f.w("lie off")
+    two(4); f.w("prepare fire_dragons_iron_fist"); f.rec("hit",side(100,-70,-58,7,.6,68,1.4),"wait 6\ncast fire_dragons_iron_fist\nwait 11\n"+sleep_(f,"double",5)+"\nshake 1\nwait 70")
+    two(4); f.w("prepare fire_dragons_roar"); f.rec("hit2",view(100,-26,-14,6.6,.6,74,2),"wait 6\ncast fire_dragons_roar\nwait 11\n"+sleep_(f,"double",5)+"\nshake 1\nwait 70")
+    x,y,z=f.spot(5); f.rec("lost",f"cam {x},{y+.4},{z} 90 -40 3.6 1.4 58 .2 -26 3.3 1.2 58 .2","wait 84")
+    two(2.2); f.w(sleep_(f,"double",2.2)); f.rec("hand",side(110,-64,-50,5.4,.8,58,.4),"wait 30\nswing\nwait 74"); solo(f); dbl(2.2); f.rec("friends","cam me 110 150 5 .6 56 .6 172 4.6 .6 56 .6","face 180 0\nwait 104")
 def n04(f):
     # the ring they jump through, in our world
     f.start("n04",(-723.5,67,642.5),0,12200,"fire"); f.mow(14); x,y,z=f.at; RZ=z+12
@@ -418,6 +482,14 @@ def n04(f):
     two(2.2); f.w(sleep_(f,"double",2.2)); f.rec("hand",side(110,-64,-50,5.4,.8,58,.4),"wait 30\nswing\nwait 74"); solo(f); dbl(2.2); f.rec("friends","cam me 110 150 5 .6 56 .6 172 4.6 .6 56 .6","face 0 0\nwait 104")
 # ---- 9 The Eighth Door
 LX,LY,LZ=5200,150,4000
+def n09x(f):
+    def isle(x,z,y=21,yaw=0,time=6000): f.at=(LX+x+.5,LY+y,LZ+z+.5); f.yaw=yaw; t(f,time); f.w("cmd gamemode survival @p"); f.place(); f.w("wait 20")
+    f.start("n09",(LX+48.5,LY+21,LZ+48.5),0,1500,"high_speed"); isle(48,50,21,180,1500); A=("townsfolk","guild_mage","ranger","sailor","guild_clerk","ribbon_mage","village_elder")
+    solo(f); [npc(f,f"a{i}",l,2.6+abs(i-3)*.12,(i-3)*1.15,yaw=(i-3)*14) for i,l in enumerate(A)]; f.w("face 180 0"); f.rec("ask",side(110,-60,-44,6.8,1,62,.8),"wait 104"); f.rec("ask2","cam me 110 20 5 1 62 1 6 4.6 1 62 1","wait 104")
+def n09y(f):
+    f.at=(LX+48.5,LY+21,LZ+50.5); f.yaw=180
+    f.start("n09",f.at,180,1500,"high_speed"); f.w("cmd gamemode survival @p"); f.place(); solo(f); f.w("face 180 0","wait 80")
+    for n in ("tell","tell2"): f.rec(n,front(100,164,178,2.6,.1,50,.4),"wait 94")
 def n09(f):
     build(f,"labyrinth",LX,LY,LZ,LX+48,LY+50,LZ-20)
     def isle(x,z,y=21,yaw=0,time=6000): f.at=(LX+x+.5,LY+y,LZ+z+.5); f.yaw=yaw; t(f,time); f.w("cmd gamemode survival @p"); f.place(); f.w("wait 20")
@@ -442,6 +514,53 @@ def n09(f):
     solo(f); [npc(f,f"a{i}",l,2.4+abs(i-3)*.12,(i-3)*1.15,yaw=(i-3)*14) for i,l in enumerate(A)]; f.w("face 180 0"); f.rec("ask",side(110,-60,-44,6.6,1,62,.8),"wait 104"); f.rec("ask2","cam me 110 20 5 1 62 1 6 4.6 1 62 1","wait 104"); f.rec("tell",front(100,164,178,2.6,.1,50,.4),"wait 94")
 # ---- 10 Three Friends
 FR=(("a","lightning_heir",-1.7),("b","rival_ice_mage",1.7),("c","iron_dragon_mage",-3.2))
+def n10x(f):
+    # open floors floating in front of the cube, bright enough to see everyone
+    T=f"cmd execute in {TA} run "; X,Y,Z=0,112,44
+    f.start("n10",(X+.5,Y,Z+.5),180,18000,"demon",TA); f.w("cmd gamemode spectator @p",T+f"tp @p {X} {Y+6} {Z} 180 10","wait 60")
+    def floor(a,b,rim,lamp,post):
+        f.w(T+f"fill {X-24} {Y-3} {Z-24} {X+24} {Y+12} {Z+24} air")
+        for r,y,m in ((22,Y-1,a),(19,Y-2,a),(14,Y-3,a)): f.w(T+f"fill {X-r} {y} {Z-r} {X+r} {y} {Z+r} {m}")
+        for r in (22,16,10,4): f.w(T+f"fill {X-r} {Y-1} {Z-r} {X+r} {Y-1} {Z+r} {rim if r==22 else b} outline" if False else T+f"fill {X-r} {Y-1} {Z-r} {X+r} {Y-1} {Z-r} {rim if r==22 else b}",T+f"fill {X-r} {Y-1} {Z+r} {X+r} {Y-1} {Z+r} {rim if r==22 else b}",T+f"fill {X-r} {Y-1} {Z-r} {X-r} {Y-1} {Z+r} {rim if r==22 else b}",T+f"fill {X+r} {Y-1} {Z-r} {X+r} {Y-1} {Z+r} {rim if r==22 else b}")
+        for k,(dx,dz) in enumerate(((-20,-20),(20,-20),(-20,-7),(20,-7),(-20,7),(20,7),(-20,20),(20,20))):
+            h=(9,8,5,7,8,4,6,9)[k]; f.w(T+f"fill {X+dx-1} {Y} {Z+dz-1} {X+dx+1} {Y+h-2} {Z+dz+1} {post}",T+f"fill {X+dx} {Y+h-1} {Z+dz} {X+dx} {Y+h} {Z+dz} {lamp}")
+        f.w(T+f"fill {X-18} {Y+10} {Z-18} {X+18} {Y+10} {Z+18} light[level=15] replace air",T+f"fill {X-18} {Y+4} {Z-18} {X+18} {Y+4} {Z+18} light[level=12] replace air","wait 30")
+    def at(z=0): f.at=(X+.5,Y,Z+z+.5); f.yaw=180; f.w("cmd gamemode survival @p"); f.place(); f.w("wait 20")
+    def team(n=3,back=0): [npc(f,tg,l,-back-.3*(i==2),s,yaw=f.yaw) for i,(tg,l,s) in enumerate(FR[:n])]
+    floor("polished_blackstone_bricks","gilded_blackstone","chiseled_polished_blackstone","shroomlight","polished_basalt")
+    at(6); solo(f); team(); f.rec("four",view(100,-14,-6,6.4,.5,72,2),"wait 94"); f.rec("four2",front(100,164,180,4.6,0,62,.6),"wait 94")
+    looks=dict(one=("red_nether_bricks","magma_block","chiseled_nether_bricks","shroomlight","nether_bricks"),two=("packed_ice","blue_ice","polished_diorite","sea_lantern","prismarine_bricks"),three=("polished_deepslate","iron_block","chiseled_deepslate","ochre_froglight","deepslate_bricks"))
+    for n,(k,left,who,mv) in dict(one=(0,3,"a","thunder_palace"),two=(1,2,"b","ice_make_snow_dragon"),three=(4,1,"c","iron_dragons_roar")).items():
+        floor(*looks[n]); at(5); solo(f); demon(f,k,10,scale=1.7); team(left); f.rec(n+"boss",view(100,-24,-14,6.4,.5,74,2),"wait 94")
+        solo(f); demon(f,k,8,scale=1.7); l=dict((a,b) for a,b,_ in FR)[who]; npc(f,who,l,2.4,0,yaw=f.yaw); f.rec(n+"hold",view(100,-30,-20,7,.8,72,1.9),f"npc {who} {mv} windup 10 1.4 boss\nwait 6\nkeys d sprint\nwait 6\nnpc {who} {mv} release 12 1.5 boss\nwait 6\nnpc {who} {mv} impact 12 1.5 boss\nshake 1\nwait 66",1)
+        at(5); solo(f); npc(f,who,l,2.4,0,yaw=f.yaw); x,y,z=f.spot(2.4); f.w(f"cmd tp @p {X+.5} {Y} {Z+21.5} 180 0"); f.rec(n+"go",f"cam {x},{y+1.2},{z} 100 168 3.6 .1 60 .6 180 3.3 .1 60 .6",f"cmd execute as @e[tag={who}] at @s run tp @s ~ ~ ~ {yaws(f,180)} 0\nwait 40\ncmd execute as @e[tag={who}] at @s run tp @s ~ ~ ~ {f.yaw} 0\nwait 54")
+    floor("obsidian","crying_obsidian","gold_block","pearlescent_froglight","purpur_pillar"); at(6)
+    solo(f); f.w("face 180 -4"); f.rec("alone",front(100,192,176,3.4,.1,58,.6),"wait 94")
+    solo(f); demon(f,5,15,scale=2.1); f.rec("king",view(120,-24,-14,6.8,.5,76,3),"wait 114"); demon(f,5,15,scale=2.1)
+    solo(f); demon(f,5,9,scale=2.1); f.rec("kinghit",side(100,-70,-60,11,1.2,72,2.8),play("boss","fire_blast",10,8,2.6)+"\nlie on\nshake 1.4\nwait 60",1); f.w("lie off")
+    solo(f); f.w("lie on","wait 4"); f.rec("downup",front(110,196,178,3.2,.4,56,.4),"wait 40\nlie off\nface 180 24\nwait 64"); f.w("lie off")
+    for p,sch in (("demonization","demon"),):
+        solo(f); demon(f,5,9,scale=2.1); f.w("face 180 6"); f.rec("turn",front(130,156,176,3.6,-.1,60,.9),f"wait 20\npower {p}\nwait 24\nface 180 -6\nwait 80"); f.rec("turned",view(110,-26,-16,6.4,.5,76,2.8),"wait 104")
+    for n,mv,c in (("fin","soul_extinctor",view(120,-26,-14,8,.6,78,3)),("fin2","evil_explosion",side(120,-70,-58,11,1.2,74,2.8)),("fin3","darkness_stream",view(120,24,12,8,.6,78,3))):
+        solo(f); demon(f,5,7.6,scale=2.1); f.w("power demonization","wait 40",f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 13\nshake 1.4\n{KILL}\nwait 94")
+    solo(f); f.w("power demonization","wait 40"); team(3,back=5); f.w("face 180 0"); f.rec("behind",f"cam me 130 150 4.6 .5 62 .7 176 4.2 .4 62 .7","wait 50\nface 0 0\nwait 74"); f.w("clear")
+    solo(f); team(3); f.w("face 180 0"); f.rec("together",front(110,164,182,4.4,0,60,.7),"wait 104")
+def n10z(f):
+    # the four of them close together, so the upright cut holds everyone
+    X,Y,Z=0,112,44; T=f"cmd execute in {TA} run "; FULL="satan_soul_full"
+    TEAM=(("a","lightning_heir",-1.05,0),("b","rival_ice_mage",1.05,0),("c","iron_dragon_mage",2.05,-.25))
+    f.start("n10",(X+.5,Y,Z+6.5),180,18000,"demon",TA); f.w("cmd gamemode survival @p"); f.place(); f.w("wait 40")
+    def team(back=0,yaw=None): [npc(f,t_,l,-back+d,s_,yaw=f.yaw if yaw is None else yaw) for t_,l,s_,d in TEAM]
+    def mid(n,t_,a,b,d,h,fov,up,act,mouse=0): x,y,z=f.spot(0,.5); f.rec(n,f"cam {x},{y+1.1},{z} {t_} {a} {d} {h} {fov} {up} {b} {d*.92:.2f} {h} {fov} {up}",act)
+    solo(f); team(); f.w("face 180 0"); mid("four",100,-14,-6,8.4,.5,56,1.5,"wait 94"); mid("four2",100,168,182,7.4,-.1,50,.5,"wait 94"); mid("together",110,170,182,7,-.1,50,.6,"wait 104")
+    solo(f); f.w("face 180 0",f"prepare {FULL}",f"cast {FULL}","wait 50"); team(back=4.5); f.rec("behind","cam me 130 158 5.6 .6 58 .7 176 5.2 .5 58 .7","wait 50\nface 0 0\nwait 74"); f.w("clear")
+def n10y(f):
+    # he turns into a demon himself to beat the king
+    X,Y,Z=0,112,44; FULL="satan_soul_full"
+    f.start("n10",(X+.5,Y,Z+6.5),180,18000,"demon",TA); f.w("cmd gamemode survival @p"); f.place(); f.w("wait 40")
+    solo(f); demon(f,5,9,scale=2.1); f.w("face 180 6",f"prepare {FULL}"); f.rec("turn",front(130,156,176,3.8,-.1,62,.9),f"wait 16\ncast {FULL}\nwait 24\nface 180 -6\nwait 84"); f.rec("turned",view(110,-26,-16,6.4,.5,76,2.6),"wait 104"); f.w("clear")
+    for n,mv,c in (("fin","soul_extinctor",view(120,-24,-12,7,.6,78,2.8)),("fin2","evil_explosion",side(120,-62,-50,9,1,76,2.8)),("fin3","darkness_stream",view(120,24,12,7,.6,78,2.8))):
+        solo(f); f.w(f"prepare {FULL}",f"cast {FULL}","wait 50"); demon(f,5,7,scale=2.1); f.w("face 180 0",f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 13\nshake 1.4\n{KILL}\nwait 94"); f.w("clear")
 def n10(f):
     f.start("n10",(0.5,101,-30.5),180,18000,"demon",TA)
     f.w("cmd gamemode spectator @p"); f.rec("cube","fly 120 -70 128 60 0 120 -69 72 -52 122 40 0 120 -69 72","wait 114"); f.rec("cube2","fly 120 60 106 40 0 124 -69 72 44 104 26 0 126 -69 72","wait 114"); f.w("cmd gamemode survival @p")
@@ -464,6 +583,19 @@ def n10(f):
     solo(f); f.w("power demonization","wait 40"); team(3,back=5); f.w("face 180 0"); f.rec("behind",f"cam me 130 150 4.6 .5 62 .7 176 4.2 .4 62 .7","wait 50\nface 0 0\nwait 74"); f.w("clear")
     solo(f); team(3); f.w("face 180 0"); f.rec("together",front(110,164,182,4.4,0,60,.7),"wait 104")
 # ---- 11 Twelve Keys
+def n11y(f):
+    # every star outfit again with full magic, so none of them runs out before the camera rolls
+    f.start("n11",(286.5,65,-438.5),180,12500,"celestial_spirit")
+    def dress(s_): f.w("school celestial_spirit","wait 4",f"power star_dress_{s_}","wait 30")
+    for i,s_ in enumerate("aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces".split()):
+        solo(f); t(f,12300+i*15); f.w("face 180 0"); dress(s_); f.rec("d"+s_[:4],front(50,166,176,3.6,0,56,.4),"swing\nwait 40"); f.w("clear")
+    for n,s_,mv,c in (("w1","leo","pool_b_lion_maiden",view(110,-26,-14,7.6,.7,76,2.8)),("w2","sagittarius","star_shot",side(110,-64,-52,8.6,1,74,2.6)),("w3","aquarius","urano_metria",view(120,24,12,8,.8,78,3.2))):
+        t(f,12900); solo(f); npc(f,"boss","dorma_anim",7,0,kind="story_beast",scale=2); dress(s_); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 16\n{KILL}\nshake 1.2\nwait 84"); f.w("clear")
+def n11z(f):
+    # the hall with twelve of them lined up along the carpet, waiting
+    f.start("n11",(0.5,101,-66.5),180,18000,"celestial_spirit",SW); solo(f)
+    for i in range(12): npc(f,f"s{i}","lion_spirit" if i in (0,1) else "spirit_herald" if i%4<2 else "celestial_mage" if False else "lion_spirit",20+(i//2)*3,(-3.4 if i%2 else 3.4),yaw=90 if i%2 else 270)
+    f.w("wait 10"); f.rec("hall3","fly 120 0.5 107 -76 0.5 103.5 -108 64 0.5 104.5 -83 0.5 103 -108 64","wait 114"); f.rec("hall4","fly 120 0.5 103.4 -80 0.5 103.6 -108 66 0.5 103.2 -86 0.5 103.4 -108 66","wait 114")
 def n11(f):
     f.start("n11",(286.5,65,-438.5),180,12000,"celestial_spirit"); f.mow(14)
     solo(f); f.w("cmd item replace entity @p weapon.mainhand with arcaneguilds:key_leo"); f.rec("keys",front(100,164,180,2.8,0,52,.1),"wait 94"); f.w("cmd clear @p")

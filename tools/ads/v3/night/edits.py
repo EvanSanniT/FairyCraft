@@ -64,9 +64,9 @@ ed("n04","The Other You","54 120 40 stars",None,[
 ("Another world",.05,"jump different islands",["ring .3 1 - tense|sound:.1:riser:.6","ring2 .5 1 - tense @5","world .3 1 - calm @10|sound:0:whoosh:.8","world2 .3 1 - calm @16"]),
 ("Another you",P,"another",["met .3 1 - tense"]),
 ("Another you",P,"found",["metme .3 1 - calm"]),
-("Another you",q,"same faster, stronger, never",["metyou .3 1 - tense","world3 .3 1 - calm @13"]),
+("Another you",q,"same faster, stronger, never",["metyou .3 1 - tense","world4 .5 .8 - calm @13"]),
 ("Down again",P,"down, again",["down0 .3 1 - battle|sound:.6:hit:1;hurt:.6;panel:0:FF5A4A:1","down1 .35 1 - battle @4|sound:.5:hit:1;hurt:.5;panel:0:FF5A4A:2","down2 .4 1 - battle @9|sound:.4:hit:1;hurt:.45;panel:0:FF5A4A:3"]),
-("Just once",q,"once,",["hit .35 1 - battle|sound:.5:boom:1","lost .3 1 - sad @9"]),
+("Just once",q,"once,",["hit .35 1 - battle|sound:.5:boom:1","lost .3 1 - sad +1.15"]),
 ("Just once",P,"never up",["hand .3 1 - calm"]),
 ("Yours",.4,"Yours FairyCraft.",["friends .3 1 - end","END friends 1.6 @4"])])
 ed("n05","The Cat","55 118 44 chase",None,[
@@ -79,8 +79,8 @@ ed("n05","The Cat","55 118 44 chase",None,[
 ("The fall",.2,"fell.",["fall .3 1 - tense|sound:0:whoosh:.9","fall2 .3 1 - tense @3"]),
 ("The fall",.05,None,["catch .3 1 - battle|hush:0:.5;sound:.9:boom:1"],1.9),
 ("Paying attention",.1,"whole",["catch2 1.2 1 - battle"]),
-("Useless",P,"useless.",["fly .3 1 - end"]),
-("Useless",q,"higher",["END fly2 .5"])])
+("Useless",P,"useless.",["fly2 .4 1 - end"]),
+("Useless",q,"higher",["END fly .2"])])
 ed("n07","Free Bread","57 116 42 dawn",None,[
 ("Free bread",.05,"bread, back.",["bread .5 1 - calm|panel:.6:FFC43A:MORNING 1","bread2 .5 1 - calm @12|panel:.2:FFC43A:MORNING 214"]),
 ("Free bread",q,"never money.",["shrug .5 1 - calm"]),
@@ -103,15 +103,15 @@ ed("n09","The Eighth Door","59 120 39 dungeon",None,[
 ("What was in there?",q,"same",["tell .4 1 - calm"]),
 ("What was in there?",.4,"gone",["END maze .4"])])
 ed("n10","Three Friends","60 122 37 dragon",None,[
-("The cube",.05,"black alone, four",["cube .3 1 - tense|sound:.1:boom:.8","four .3 1 - tense @11","four2 .3 1 - tense @17"]),
-("The climb",P,"first hold",["oneboss .3 1 - tense|panel:0:FFC43A:FLOOR 1;sound:0:boom:.7","onehold .35 1 - battle @6|sound:.6:hit:.9"]),
-("The climb",q,"second",["twohold .35 1 - battle|panel:0:FFC43A:FLOOR 2;sound:.6:boom:.9"]),
-("The climb",q,"third, not",["threeboss .3 1 - tense|panel:0:FFC43A:FLOOR 3","threego .5 1 - tense @5","threehold .4 1 - battle @9|sound:.5:hit:.9"]),
-("The king",P,"himself, never",["alone .3 1 - tense","king .3 1 - tense @4|sound:0:boom:1","kinghit .4 1 - battle @8|sound:.45:boom:1;hurt:.45;hearts:0:6:1:.45","downup .4 1 - sad @14"]),
-("The king",.05,None,["turn .9 1 - tense|hush:0:.3;sound:.35:boom:1","fin .3 .85 - battle +1.7|sound:.6:boom:1","fin2 .5 1 - battle +2.4|sound:.35:boom:1"],3.3),
-("Friends",.2,"there,",["behind .4 1 - calm"]),
-("Friends",q,"nobody horns.",["behind 3.4 1 - calm"]),
-("Friends",P,"friends",["together .3 1 - end"]),
+("The cube",.05,"black alone, four",["cube .3 1 lift tense|sound:.1:boom:.8","four .3 1 lift tense @11","four2 .3 1 lift tense @17"]),
+("The climb",P,"first hold",["oneboss .3 1 lift tense|panel:0:FFC43A:FLOOR 1;sound:0:boom:.7","onehold .35 1 lift battle @6|sound:.6:hit:.9"]),
+("The climb",q,"second",["twohold .35 1 lift battle|panel:0:FFC43A:FLOOR 2;sound:.6:boom:.9"]),
+("The climb",q,"third, not",["threeboss .3 1 lift tense|panel:0:FFC43A:FLOOR 3","threego .5 1 lift tense @5","threehold .4 1 lift battle @9|sound:.5:hit:.9"]),
+("The king",P,"himself, never",["alone .3 1 lift tense","king .3 1 lift tense @4|sound:0:boom:1","kinghit .4 1 lift battle @8|sound:.45:boom:1;hurt:.45;hearts:0:6:1:.45","downup .4 1 lift sad @14"]),
+("The king",.05,None,["turn .9 1 lift tense|hush:0:.3;sound:.35:boom:1","fin3 .3 .85 lift battle +2|sound:.7:boom:1"],3.6),
+("Friends",.2,"there,",["behind .4 1 lift calm"]),
+("Friends",q,"nobody horns.",["behind 3.4 1 lift calm"]),
+("Friends",P,"friends",["together .3 1 lift end"]),
 ("Friends",.12,"need",["END together 1.8"])])
 ed("n11","Twelve Keys","61 118 42 stars",None,[
 ("Twelve keys",.05,"twelve fight",["keys .3 1 - calm|panel:.3:FFC43A:12 KEYS","hall .3 1 - calm @7"]),
@@ -120,10 +120,10 @@ ed("n11","Twelve Keys","61 118 42 stars",None,[
 ("Enough",P,"strongest finished behind",["falls .4 1 - tense|sound:.7:boom:1","fallen .3 1 - sad @8","decide .4 1 - sad @13"]),
 ("Borrowed",P,"didn't anyone.",["decide 2.2 1 - tense"]),
 ("Borrowed",q,"borrow",["borrow .3 1 - tense|sound:.8:win:.6"]),
-("Borrowed",.05,None,["darie .3 1 - battle|sound:0:pop:.7","dtaur .3 1 - battle +.36|sound:0:pop:.7","dgemi .3 1 - battle +.72|sound:0:pop:.7","dcanc .3 1 - battle +1.08|sound:0:pop:.7","dvirg .3 1 - battle +1.44|sound:0:pop:.7","dscor .3 1 - battle +1.8|sound:0:pop:.7","dcapr .3 1 - battle +2.16|sound:0:pop:.7","dpisc .3 1 - battle +2.52|sound:0:pop:.7"],2.9),
+("Borrowed",.05,None,["darie .3 1 - battle|sound:0:pop:.7","dtaur .3 1 - battle +0.34|sound:0:pop:.7","dgemi .3 1 - battle +0.68|sound:0:pop:.7","dcanc .3 1 - battle +1.02|sound:0:pop:.7","dvirg .3 1 - battle +1.36|sound:0:pop:.7","dlibr .3 1 - battle +1.70|sound:0:pop:.7","dscor .3 1 - battle +2.04|sound:0:pop:.7","dsagi .3 1 - battle +2.38|sound:0:pop:.7","dcapr .3 1 - battle +2.72|sound:0:pop:.7","daqua .3 1 - battle +3.06|sound:0:pop:.7","dpisc .3 1 - battle +3.40|sound:0:pop:.7"],3.75),
 ("Together",.1,"all with",["w1 .4 1 - battle|sound:.6:boom:1","w3 .5 1 - battle @8|sound:.5:boom:1"]),
-("Your turn",P,"twelve",["hall2 .3 1 - end"]),
-("Your turn",.12,"waiting",["END hall2 2.2"])])
+("Your turn",P,"twelve",["hall3 .3 1 - end"]),
+("Your turn",.12,"waiting",["END hall3 2.2"])])
 ed("n12","Level One","62 126 43 blades",None,[
 ("Level one",.05,"hundred, one, purpose.",["hundred .3 1 - tense|panel:.2:FFC43A:LEVEL 100","calm .3 1 - calm @7|panel:.1:FFC43A:LEVEL 1;sound:.1:sad:.6"]),
 ("On purpose",P,"top, again",["hundred 2.4 1 - calm"]),
@@ -137,16 +137,16 @@ ed("n12","Level One","62 126 43 blades",None,[
 ("Your turn",P,"one.",["boom3 .55 1 - battle|sound:.05:boom:.8"]),
 ("Your turn",.12,"careful, before.",["END on .4"])])
 ed("n13","Falling Star","63 124 40 stars",None,[
-("A star fell",.05,"star running.",["star .3 1 - tense|sound:.1:riser:.7","star2 .9 1 - tense @7|sound:.9:boom:1"]),
-("A star fell",q,"away",["run .3 1 - tense"]),
-("The other way",P,"only",["run2 .3 1 - tense"]),
-("The other way",q,"crystal, hatching.",["crater .3 1 - tense","hatch .3 1 - tense @9|sound:.2:boom:.8"]),
+("A star fell",.05,"star running.",["star .2 1 - tense|sound:.1:riser:.7;sound:2.3:boom:1"]),
+("A star fell",q,"away",["star2 2.3 1 - tense"]),
+("The other way",P,"only",["run2 .1 .8 - tense"]),
+("The other way",q,"crystal, hatching.",["crater2 .3 1 - tense","hatch2 .3 1 - tense @9|sound:.2:boom:.8"]),
 ("By the dozen",P,"dozen,",["m1 .35 1 - battle|sound:.5:hit:.9","m2 .35 1 - battle @6|sound:.5:boom:.9"]),
 ("By the dozen",q,"out behind",["m3 .35 1 - battle|sound:.5:hit:.9;mana:0:30:3:.5:.6","low .3 1 - sad @7"]),
 ("Everybody",.4,"everybody",["all .3 1 - tense|hush:0:.4;sound:.4:win:.6"]),
 ("Everybody",.3,"turned",["all2 .3 1 - tense"]),
-("Everybody",.05,None,["charge .4 1 - battle|sound:.8:boom:1","charge2 .7 1 - battle +1.5|sound:.5:boom:1"],2.8),
-("Your turn",P,"twelve",["charge3 .5 1 - battle|sound:.7:boom:.9"]),
+("Everybody",.05,None,["charge .4 1 - battle|sound:.8:boom:1","charge3 .3 1 - battle +1.5|sound:.6:boom:1"],2.8),
+("Your turn",P,"twelve",["charge2 3.65 .55 - calm"]),
 ("Your turn",.12,"which",["END crater2 .3"])])
 ed("n14","Ten Seconds","64 126 41 piano",None,[
 ("Three times",.05,"won't three",["face .3 1 - tense|sound:.1:boom:.6"]),

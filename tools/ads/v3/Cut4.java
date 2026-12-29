@@ -297,6 +297,8 @@ public class Cut4 {
         if (s.fx.contains("grey")) v.append(",colorchannelmixer=.38:.42:.2:0:.34:.46:.2:0:.36:.42:.32:0");
         else if (s.fx.contains("red")) v.append(",colorchannelmixer=.95:.2:.1:0:.1:.5:.1:0:.1:.1:.5:0");
         else v.append(",colorchannelmixer=1.1260:-0.1144:-0.0116:0:-0.0340:1.0456:-0.0116:0:-0.0340:-0.1144:1.1484:0,lutrgb=r='clip((val-118)*1.06+118,0,255)':g='clip((val-118)*1.06+118,0,255)':b='clip((val-118)*1.06+118,0,255)'");
+        // lifts people and floors out of a dark place and leaves the black sky black
+        if (s.fx.contains("lift")) v.append(",lutrgb=r='clip(val+40*sin(PI*pow(clip((val-36)/219,0,1),0.62)),0,255)':g='clip(val+40*sin(PI*pow(clip((val-36)/219,0,1),0.62)),0,255)':b='clip(val+40*sin(PI*pow(clip((val-36)/219,0,1),0.62)),0,255)'");
         v.append(",unsharp=5:5:0.45:5:5:0");
         if (s.fx.contains("dark")) v.append(",colorchannelmixer=.6:0:0:0:0:.6:0:0:0:0:.68:0");
         if (s.fx.contains("mirror")) v.append(",hflip");
