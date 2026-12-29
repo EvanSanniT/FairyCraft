@@ -73,6 +73,15 @@ public final class QuestBook {
         int ink = PlayerMenuScreen.INK, muted = PlayerMenuScreen.MUTED;
         g.fill(x0, y0, x1, y1, PlayerMenuScreen.FRAME);
         g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PlayerMenuScreen.SHEET);
+        boolean hidden = ClientPayloads.state.getBoolean("quest_hidden");
+        String toggle = hidden ? "[Show tracker]" : "[Hide tracker]";
+        int width = font.width(toggle), left = x1 - width - 6;
+        boolean hoverToggle = mx >= left && mx < left + width && my >= y1 - 15 && my < y1 - 4;
+        g.drawString(font, toggle, left, y1 - 14, hoverToggle ? PlayerMenuScreen.ACCENT : ink, false);
+        clicks.add(left, y1 - 15, width, 11, () -> {
+            var player = Minecraft.getInstance().player;
+            if (player != null) player.connection.sendCommand("guide hints");
+        });
         var chapters = chapters();
         if (chapters.isEmpty()) {
             String msg = "No quests yet. Choose your magic first, then come back here.";
@@ -245,9 +254,12 @@ public final class QuestBook {
             g.drawString(font, pin, px, py, over ? PlayerMenuScreen.ACCENT : 0xff7a5008, false);
             clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
         }
-        String rating = "Your power rating: " + book.getInt("rating"), foot = rating;
+        int footerWidth = Math.max(0, left - mx0 - 5);
+        String rating = "Your power rating: " + book.getInt("rating");
+        if (font.width(rating) > footerWidth) rating = "Power: " + book.getInt("rating");
+        String foot = MenuLayout.fit(rating, footerWidth, font::width);
         for (String key : new String[] {" · click a gold quest", " · click a gold quest to go for it"})
-            if (font.width(rating + key) <= mx1 - mx0) foot = rating + key;
+            if (font.width(rating + key) <= footerWidth) foot = rating + key;
         g.drawString(font, foot, mx0, my1 - 8, muted, false);
         return tip == null ? full : tip;
     }
@@ -443,7 +455,7 @@ public final class QuestBook {
         var q = ClientPayloads.state.getCompound("quest");
         boolean next = q.isEmpty();
         if (next) q = ClientPayloads.state.getCompound("quest_next");
-        if (!q.isEmpty()) {
+        if (!ClientPayloads.state.getBoolean("quest_hidden") && !q.isEmpty()) {
             String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
             var lines = new ArrayList<>(font.split(com.arcaneguilds.core.KeyText.of(task), HudMath.rightPanelWrapWidth(g.guiWidth(), 150)));
             String way = direction(mc, q);

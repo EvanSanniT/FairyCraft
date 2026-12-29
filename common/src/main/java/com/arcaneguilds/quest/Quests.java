@@ -1389,6 +1389,7 @@ public final class Quests {
         var log = log(p);
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
+        t.putBoolean("quest_hidden", log.getBoolean(NO_HINTS));
         t.put("quest_marks", marks(catalog, log));
         t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
         WorldEvents.writeHud(p, t);                                       // step 4.11: world event panel

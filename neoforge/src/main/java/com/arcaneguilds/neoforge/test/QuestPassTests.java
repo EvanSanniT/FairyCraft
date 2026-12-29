@@ -26,6 +26,27 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class QuestPassTests {
     @GameTest(template = "empty", batch = "quest-pass")
+    public static void hidingTrackerKeepsQuestAndProgress(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var q = Step43Tests.quest("hakobe/a_worried_son");
+        Quests.start(p, q);
+        Step43Tests.run(p, "guide hints");
+        var hidden = new net.minecraft.nbt.CompoundTag();
+        Quests.writeHud(p, hidden);
+        h.assertTrue(hidden.getBoolean("quest_hidden") && Quests.active(p, q.id()), "Hide without dropping");
+        Quests.talk(p, "guild_master");
+        h.assertTrue(Quests.done(p, q.id()), "Progress continues while hidden");
+        var after = new net.minecraft.nbt.CompoundTag();
+        Quests.writeHud(p, after);
+        h.assertTrue(after.getBoolean("quest_hidden") && !after.contains("quest_next"), "No automatic next hint");
+        Step43Tests.run(p, "guide hints");
+        var visible = new net.minecraft.nbt.CompoundTag();
+        Quests.writeHud(p, visible);
+        h.assertFalse(visible.getBoolean("quest_hidden"), "Can show again");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-pass")
     public static void noEarlyOrRepeatedTurnIn(GameTestHelper h) {
         var p = Step43Tests.mage(h);
         var q = Step43Tests.quest("hakobe/a_worried_son");
