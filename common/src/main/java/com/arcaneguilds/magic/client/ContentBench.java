@@ -32,6 +32,7 @@ final class ContentBench {
         if (steps == null) steps = plan(mc);
         if (at >= 0) {
             var now = steps.get(at);
+            if (mc.screen != null && !"quest-book".equals(now.name)) mc.setScreen(null);   // the first join asks for a magic
             if (now.until != null && wait % 20 == 0) server(mc, p -> ready |= now.until.test(p));
             if (--wait > 0 && !(now.until != null && ready)) return false;
             if (now.name != null) CrateBench.shoot(mc, dir, String.format(Locale.ROOT, "%02d-%s", at, now.name));
@@ -101,7 +102,7 @@ final class ContentBench {
             p.teleportTo(p.serverLevel(), home.x + place * 700, home.y, home.z, 0, 0);
         }), 160, null, null));
         out.add(new Step(() -> run(mc, "execute as @p at @s positioned over motion_blocking run fc quest setup site " + site), 40, null, null));
-        out.add(new Step(() -> {}, 6000, null, p -> !com.arcaneguilds.quest.QuestWorld.busy()));
+        out.add(new Step(() -> {}, 1600, null, p -> !com.arcaneguilds.quest.QuestWorld.busy()));
         out.add(new Step(() -> server(mc, p -> QuestProbe.person(p, person).ifPresentOrElse(e -> {
             QuestProbe.face(e, e.getYRot());
             view(mc, p, e, far, turn, .6);
@@ -168,18 +169,11 @@ final class ContentBench {
             mc.setScreen(null);
             mc.options.hideGui = true;
         }, 5, null, null));
-        giver(out, mc, 1, "oshibana_station", "railford_signal_keeper", 4.2, 22);
-        giver(out, mc, 2, "twilight_ogre", "reformed_debt_collector", 4.2, 22);
-        giver(out, mc, 3, "eclipse_gate", "gate_clocksmith", 4.2, 22);
-        giver(out, mc, 4, "old_guild_ruins", "old_hall_sweeper", 4.2, 22);
-        giver(out, mc, 5, "nirvana", "walking_city_salvager", 4.2, 22);
-        giver(out, mc, 6, "sun_village", "flame_altar_apprentice", 4.2, 22);
-        giver(out, mc, 7, "sky_labyrinth", "labyrinth_cartographer", 4.2, 22);
-        giver(out, mc, 8, "face_canyon", "face_canyon_sentinel", 4.2, 22);
-        giver(out, mc, 9, "cube_shadow", "cube_shore_exorcist", 4.2, 22);
-        giver(out, mc, 10, "moonlit_shrine", "moon_shrine_novice", 4.2, 22);
-        giver(out, mc, 11, "lacrima_mine", "lacrima_vale_foreman", 4.2, 22);
-        giver(out, mc, 12, "tenrou_airship", "airship_deserter", 4.2, 22);
+        // FC_BENCH_SITES picks other landmarks: site=person,site=person
+        String sites = System.getenv().getOrDefault("FC_BENCH_SITES", "face_canyon=face_canyon_sentinel,cube_shadow=cube_shore_exorcist,"
+                + "moonlit_shrine=moon_shrine_novice,lacrima_mine=lacrima_vale_foreman,sun_village=flame_altar_apprentice");
+        int place = 0;
+        for (String pair : sites.split(",")) giver(out, mc, -++place, pair.split("=")[0], pair.split("=")[1], 4.2, 22);
         return out;
     }
 }
