@@ -47,8 +47,8 @@ public final class EggRules {
     /** Paid when its carrier has every pet it could hatch into. */
     public static final int NOBODY_NEW = 15_000;
 
-    /** Chances to find an egg; each search without one adds the chance again, so bad luck ends. */
-    public static final double FROM_BOSS = .04, FROM_DUNGEON = .15, FROM_TREASURE = .06;
+    /** Chances to find an egg; each eligible miss contributes to the next roll, so bad luck ends. */
+    public static final double FROM_BOSS = .02, FROM_DUNGEON = .07, FROM_TREASURE = .03, FROM_VAULT = .15;
 
     public static int total(Map<Deed, Integer> warmth) {
         return warmth.values().stream().mapToInt(Integer::intValue).sum();
@@ -82,6 +82,8 @@ public final class EggRules {
 
     /** The chance of a search after {@code misses} worth of chances came to nothing. */
     public static double chance(double base, double missed) {
-        return Math.min(1, base + missed * .5);
+        // A slower start than a linear bonus. Previously banked guaranteed finds remain guaranteed.
+        double progress = Math.clamp(missed / 2, 0, 1);
+        return Math.min(1, base + progress * progress);
     }
 }

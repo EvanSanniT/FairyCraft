@@ -193,7 +193,7 @@ public final class HiddenVault {
         if (!owner) return;
         switch (n) {
             case 1 -> Crates.reward(p, CrateKind.RARE, 1);
-            case 2 -> MysteryEggs.search(p, .5);
+            case 2 -> MysteryEggs.search(p, com.arcaneguilds.pet.EggRules.FROM_VAULT);
             case 3 -> Curses.find(p, Curse.values()[p.getRandom().nextInt(Curse.values().length)]);
             case 4 -> Crates.reward(p, CrateKind.RARE, 2);
             default -> {}

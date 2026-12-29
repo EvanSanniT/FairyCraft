@@ -36,6 +36,7 @@ public class MysteryEggTests {
     @GameTest(template = "empty", batch = "mystery_egg_1", timeoutTicks = 200)
     public static void anEggWarmsByWhatYouDoAndHatchesIntoThatPet(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        Step43Tests.run(p, "pet eggs auto");
         MysteryEggs.did(p, Deed.QUEST);
         h.assertTrue(eggs(p) == 0, "nothing happens without an egg");
         MysteryEggs.give(p);
@@ -58,6 +59,7 @@ public class MysteryEggTests {
     @GameTest(template = "empty", batch = "mystery_egg_2", timeoutTicks = 100)
     public static void badLuckEnds(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        Step43Tests.run(p, "pet eggs auto");
         PlayerStore.INSTANCE.extra(p).putDouble("egg_missed", 2);
         MysteryEggs.search(p, 0);
         h.assertTrue(eggs(p) == 0, "no chance, no egg");
