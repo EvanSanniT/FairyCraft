@@ -53,7 +53,7 @@ story("w03-delivery","23 122 43 training","King of the Dunes",[
  (.35,"4",["cake .1 1 - calm","cake2 2.0 .8 - calm @5"]),
  (.4,"13",["END 0"])])
 story("w04-dishes","24 124 40 dawn","Cinderwing",[
- (0,"21",["w01-t1 .3 1 - battle","w01-bolt2 .3 1 - battle @14","magic .2 1 - calm @17|panel:.6:6FC8FF:HIS MAGIC/WATER"]),
+ (0,"21",["w01-t1 .3 1 - battle","w01-bolt2 .3 1 - battle @14","magic .84 1 - calm @17|panel:.6:6FC8FF:HIS MAGIC/WATER"]),
  (.1,"12",["magic 1.6 1 grey sad|sound:.3:sad:.6","dishes .1 1 - calm @6"]),
  (0,"",["dishes 1.0 1 - calm","w01-t3 .2 1 - battle @7","dishes2 .3 1 - calm @11"]),
  (.2,"3",["wing .2 1 push tense|"+B(100,100,0,.8)+";sound:.4:boom:.8","wing2 .4 1 - battle @11"]),
