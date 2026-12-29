@@ -53,8 +53,9 @@ public final class TeacherSpawns {
         var rng = level.getRandom();
         for (var s : LostSources.all().values()) {
             if (!s.teacher() || s.spawn() == null || !world.free(s.id(), now)) continue;
-            ServerPlayer p = players.get(rng.nextInt(players.size()));
-            if (!LostSources.hasFlag(p, s.locked()) || p.isSpectator()) continue;
+            ServerPlayer p = s.kind().equals("mirror") ? mirrorStudent(players, s, rng)
+                    : players.get(rng.nextInt(players.size()));
+            if (p == null || !LostSources.hasFlag(p, s.locked()) || p.isSpectator()) continue;
             if (rng.nextDouble() >= s.spawn().chunkChance() * AREA_CHUNKS) continue;
             var pos = place(level, p.blockPosition(), s.spawn(), s.kind().equals("dragon"));
             if (pos != null && world.spentNear(s.id(), pos)) continue;
@@ -62,6 +63,53 @@ public final class TeacherSpawns {
             spawn(level, pos, s);
             return; // at most one a cycle
         }
+    }
+
+    /** One world roll even on a busy server. Players outside the story gate cannot consume it. */
+    static ServerPlayer mirrorStudent(java.util.List<ServerPlayer> players, LostSources.Source source,
+                                      net.minecraft.util.RandomSource random) {
+        ServerPlayer chosen = null;
+        int count = 0;
+        for (var p : players) {
+            if (!p.isAlive() || p.isSpectator() || !LostSources.hasFlag(p, source.locked())) continue;
+            var d = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p);
+            if (!d.hasChosen() || d.school == source.school() || d.lost().declined().contains(source.id())) continue;
+            if (random.nextInt(++count) == 0) chosen = p;
+        }
+        return chosen;
+    }
+
+    /** A personal Tartaros clue. No teleport, new spawn, or bypass of the trial. */
+    public static Component mirrorHint(ServerPlayer p) {
+        var source = LostSources.get("ice_devil_mirror");
+        if (source == null || source.spawn() == null) return Component.literal("The Mirror Demon is unavailable.");
+        if (!LostSources.hasFlag(p, source.locked()))
+            return Component.literal("Finish The Hidden Island in the Tartaros story and report to the Last Council Survivor.");
+        var d = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p);
+        if (d.school == source.school()) return Component.literal("You already know Ice Devil Slayer magic.");
+        if (d.lost().declined().contains(source.id())) return Component.literal("You declined the Mirror Demon's offer.");
+        if (d.lost().pending(p.server.overworld().getGameTime()) && d.lost().offer().equals(source.magic()))
+            return Component.literal("Your Ice Devil Slayer offer is waiting for your decision.");
+        var route = source.routes().get("mirror");
+        if (route == null || route.steps().isEmpty()) return Component.literal("The mirror trial is unavailable.");
+        String next;
+        if (LostSources.progress(p, source.id(), "path") == 0) {
+            next = "Talk to the Mirror Demon to begin the Ice Devil Slayer trial.";
+        } else if (LostSources.progress(p, source.id(), "step") == 0) {
+            next = "Defeat bosses or mini-bosses rated at least 90% of your power. "
+                    + LostSources.progress(p, source.id(), "count") + "/" + route.steps().getFirst().count() + " defeated.";
+        } else {
+            next = "Return to the Mirror Demon. Win both rounds of the solo duel for the Ice Devil Slayer offer.";
+        }
+        var at = awakeAt(p.server, source.id());
+        if (at == null) return Component.literal(next + (canSpawn(p.server, source.id())
+                ? " Explore deep Overworld caves at Y " + source.spawn().maxY() + " or lower. The demon is rare."
+                : " The demon is away after teaching another mage."));
+        if (p.serverLevel() != p.server.overworld()) return Component.literal(next + " The demon is in the Overworld.");
+        int dx = at.getX() - p.getBlockX(), dz = at.getZ() - p.getBlockZ();
+        String direction = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : (dz > 0 ? "south" : "north");
+        return Component.literal(next + (Math.abs(dx) + Math.abs(dz) < 16 ? " Search nearby" : " Search to the " + direction)
+                + " in the deep caves at Y " + at.getY() + ".");
     }
 
     public static LostTeacher spawn(ServerLevel level, BlockPos pos, LostSources.Source s) {
