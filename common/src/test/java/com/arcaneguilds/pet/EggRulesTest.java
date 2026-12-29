@@ -57,4 +57,13 @@ class EggRulesTest {
         assertEquals(.15, EggRules.chance(.15, 0), 1e-9);
         assertEquals(1, EggRules.chance(.04, 5));
     }
+
+    @Test void smallerFindsAndSlowerEarlyLuck() {
+        assertEquals(.02, EggRules.FROM_BOSS);
+        assertEquals(.03, EggRules.FROM_TREASURE);
+        assertEquals(.07, EggRules.FROM_DUNGEON);
+        assertEquals(.15, EggRules.FROM_VAULT);
+        assertEquals(.03, EggRules.chance(.02, .2), 1e-9);
+        assertEquals(1, EggRules.chance(.02, 2));
+    }
 }

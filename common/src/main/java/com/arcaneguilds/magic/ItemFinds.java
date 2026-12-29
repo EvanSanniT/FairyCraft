@@ -244,13 +244,6 @@ public final class ItemFinds {
         grantReward(player, roll(rating(player), bonus, player.getRandom()));
     }
 
-    /** Request-board jobs: a 10% chance of a Common satchel and a 3% chance of an Uncommon one. */
-    public static void boardJob(ServerPlayer p) {
-        float roll = p.getRandom().nextFloat();
-        if (roll < .03f) grantReward(p, Rarity.UNCOMMON);
-        else if (roll < .13f) grantReward(p, Rarity.COMMON);
-    }
-
     /** A Lost Magic teacher leaves a Rare (or better) satchel for its new student. */
     public static void lairGift(ServerPlayer p) {
         grantReward(p, roll(Math.max(rating(p), 100), 2, p.getRandom()));

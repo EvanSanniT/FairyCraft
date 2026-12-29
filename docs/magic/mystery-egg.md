@@ -3,7 +3,10 @@
 The first of the six things to chase that Evan picked on Dec 27. An egg you carry while you play, and which turns into a pet that suits what you did meanwhile. Evan: "not a chicken every time", only a low chance, "like 2%".
 
 ## How it plays
-- **Finding one:** a boss in the wild, a won story battle or rematch (4%), a finished Sky Labyrinth or a Pandemonium visit with 30 monsters or more (15%), a treasure map (6%). Every search without one adds half its chance to the next, so bad luck ends. Crates don't hold eggs.
+- **Choose in My Look → Pets or type `/pet eggs`.** Ask is the default. One offer waits until you take it, skip it or turn eggs off. Ignoring it costs no inventory space. Use `/pet eggs take` or `/pet eggs skip` later. Declining pays nothing and leaves other rewards alone.
+- **Ask** keeps hatchlings in your collection until called. **Auto** accepts future finds and calls a hatchling only if you have no pet out. **Off** dismisses offers and pauses warming and hatching without deleting eggs. Use `/pet away` to dismiss a pet already following you.
+- **Finding one** starts at 2% from a wild or story boss or rematch, 7% from Sky Labyrinth or a Pandemonium visit with at least 30 monsters, 3% from treasure and 15% from the third Hidden Vault chest for its owner. Eligible misses add their base rates to a running total. The next roll adds the square of half that total, capped at certainty.
+- **Limits.** At least 72,000 server ticks (one hour at 20 TPS) between finds and after claiming. No rolls or luck buildup with an offer waiting, an egg in your player inventory, a full hatchling collection or eggs off. An auto find waits if your bag is full. Crates don't hold eggs.
 - **Warming it:** it hatches at 1,000 warmth, an hour or two of play. Only one egg in the bag warms at a time. The item says how far it is and what it likes, never a number.
 - **Hatching:** once its carrier is out of a fight it stands before them, knocks three times and bursts. Everyone near sees it.
 - What was done most decides. A pet they already have is passed over for the next one. With all of them, the egg is full of Jewel (15,000).

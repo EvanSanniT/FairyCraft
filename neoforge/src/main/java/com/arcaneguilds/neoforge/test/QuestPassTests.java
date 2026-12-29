@@ -164,4 +164,19 @@ public class QuestPassTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void guildBonusChoicesAreIndependent(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var other = Step43Tests.mage(h);
+        var saved = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(p);
+        Step43Tests.run(p, "guild bonuses caches off");
+        h.assertTrue(saved.getBoolean("no_job_caches") && !saved.getBoolean("no_job_satchels"), "Only caches disabled");
+        Step43Tests.run(p, "guild bonuses satchels off");
+        Step43Tests.run(p, "guild bonuses caches on");
+        h.assertTrue(!saved.getBoolean("no_job_caches") && saved.getBoolean("no_job_satchels"), "Only satchels disabled");
+        h.assertFalse(com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(other).getBoolean("no_job_satchels"),
+                "Preferences are per player");
+        h.succeed();
+    }
 }

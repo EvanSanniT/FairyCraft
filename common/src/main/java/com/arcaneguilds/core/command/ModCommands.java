@@ -228,6 +228,7 @@ public final class ModCommands {
                   .then(Commands.argument("name", StringArgumentType.word()).executes(c -> info(c, StringArgumentType.getString(c, "name"))))
             )
             .then(Commands.literal("list").executes(ModCommands::list))
+            .then(com.arcaneguilds.guild.JobBonuses.command())
             .then(Commands.literal("request").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(ModCommands::request)))
             .then(Commands.literal("magic").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(c ->
                requestResult(c, com.arcaneguilds.guild.MagicRequests.turnIn(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "index"))))))
