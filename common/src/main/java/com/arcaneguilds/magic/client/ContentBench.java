@@ -131,7 +131,7 @@ final class ContentBench {
             });
         }, 300, null, null));
         // everybody new, side by side
-        for (int row = 0; row < 2; row++) {
+        for (int row = 0; row < 3; row++) {
             int from = row * 7;
             out.add(new Step(() -> server(mc, p -> {
                 QuestProbe.clear(p);

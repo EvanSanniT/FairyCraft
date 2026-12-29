@@ -154,7 +154,8 @@ public final class QuestProbe {
     }
 
     private static final java.util.List<String> NEW_PEOPLE = java.util.List.of("railford_signal_keeper", "old_hall_sweeper", "walking_city_salvager", "gate_clocksmith", "labyrinth_cartographer",
-            "reformed_debt_collector", "lacrima_vale_foreman", "moon_shrine_novice", "face_canyon_sentinel", "flame_altar_apprentice", "airship_deserter", "cube_shore_exorcist", "duel_reporter");
+            "reformed_debt_collector", "lacrima_vale_foreman", "moon_shrine_novice", "face_canyon_sentinel", "flame_altar_apprentice", "airship_deserter", "cube_shore_exorcist", "duel_reporter",
+            "guide_daybreak", "guide_eisenwald", "guide_hakobe", "guide_loke", "guide_tartaros", "guide_galuna_island", "guide_oracion_seis", "guide_tenrou");
 
     /** Some of the people of the province stories in a row, for a picture. */
     public static void lineUp(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.phys.Vec3 at, int from, int count) {

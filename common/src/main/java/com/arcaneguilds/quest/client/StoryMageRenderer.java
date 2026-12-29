@@ -56,6 +56,18 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
             String extra = equipment.apply(mage);
             if (extra == null || extra.isBlank()) return;
             VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(WHITE));
+            // Use the encounter's own colour on the costume, even when name tags are hidden.
+            var name = mage.getCustomName();
+            var colour = name == null ? null : name.getStyle().getColor();
+            int rgb = colour == null ? 0x70DCFF : colour.getValue();
+            int red = rgb >> 16 & 255, green = rgb >> 8 & 255, blue = rgb & 255;
+            if (mage instanceof StoryMage) {
+                pose.pushPose();
+                getParentModel().leftArm.translateAndRotate(pose);
+                box(pose, vc, light, -.09f, .31f, -.16f, .22f, .49f, .16f, 39, 37, 50);
+                box(pose, vc, light, -.10f, .36f, -.17f, .23f, .43f, .17f, red, green, blue);
+                pose.popPose();
+            }
             for (String raw : extra.split(",")) {
                 String part = raw.trim();
                 switch (part) {
@@ -84,7 +96,7 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                         getParentModel().body.translateAndRotate(pose);
                         box(pose, vc, light, -.28f, .5f, -.16f, .28f, .61f, .16f, 33, 99, 100);
                         box(pose, vc, light, -.25f, .58f, -.18f, -.13f, .94f, -.14f, 51, 137, 132);
-                        box(pose, vc, light, -.24f, .51f, -.19f, -.14f, .61f, -.16f, 244, 191, 91);
+                        box(pose, vc, light, -.24f, .51f, -.19f, -.14f, .61f, -.16f, red, green, blue);
                         pose.popPose();
                     }
                     case "cape" -> {
@@ -92,7 +104,8 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                         getParentModel().body.translateAndRotate(pose);
                         pose.translate(0.0f, 0.05f, 0.16f);
                         pose.mulPose(Axis.XP.rotationDegrees(10f + (float) Math.sin(ageInTicks * 0.08f) * 4f));
-                        box(pose, vc, light, -0.26f, 0.0f, -0.02f, 0.26f, 0.85f, 0.03f, 52, 26, 62);
+                        box(pose, vc, light, -0.26f, 0.0f, -0.02f, 0.26f, 0.85f, 0.03f, red / 3, green / 3, blue / 3);
+                        box(pose, vc, light, -.265f, .75f, -.025f, .265f, .81f, .035f, red, green, blue);
                         pose.popPose();
                     }
                     case "hat" -> {
@@ -100,6 +113,7 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                         getParentModel().head.translateAndRotate(pose);
                         box(pose, vc, light, -0.38f, -0.58f, -0.38f, 0.38f, -0.50f, 0.38f, 44, 34, 62);
                         box(pose, vc, light, -0.22f, -0.92f, -0.22f, 0.22f, -0.58f, 0.22f, 58, 42, 82);
+                        box(pose, vc, light, -.23f, -.68f, -.23f, .23f, -.61f, .23f, red, green, blue);
                         pose.popPose();
                     }
                     case "hood" -> {
@@ -220,7 +234,7 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                         pose.translate(-0.06f, 0.55f, -0.16f);
                         pose.mulPose(Axis.XP.rotationDegrees(-55f));
                         box(pose, vc, light, -0.03f, -1.05f, -0.03f, 0.03f, 0.35f, 0.03f, 112, 78, 42);
-                        box(pose, vc, 0xF000F0, -0.09f, -1.20f, -0.09f, 0.09f, -1.02f, 0.09f, 112, 220, 255);
+                        box(pose, vc, 0xF000F0, -0.09f, -1.20f, -0.09f, 0.09f, -1.02f, 0.09f, red, green, blue);
                         pose.popPose();
                     }
                     case "hammer" -> {

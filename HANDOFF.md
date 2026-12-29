@@ -1,13 +1,13 @@
-# Quest and faction playtest pass
+# Quest, rewards, backpacks and squads
+Codex • 2026-12-28 • magic/quest-rewards-squads
 
-Codex • 2026-12-28
+## Pushed
+- Successful armour caches, item satchels, scrolls and Lost unlocks consume one in creative too. Stale requests fail. Shared world finds remain once per player so visitors keep their own loot.
+- Verify non-collection objectives and cumulative deliveries at turn-in. Recover finished auto-turn-ins on resumed quests.
+- /squad shares /party commands and membership for Light, Dark and Council. Existing session lifetime and nearby quest-sharing limits apply.
+- Backpack, eight leather around a chest. 27 slots stored on the item. Right-click either hand. Reject nested packs and prevent moving the active pack.
+- Black and Eclipse bosses use TeacherFx geometry scaled to hitbox. Story residents and mages share gear, original accessories and encounter colours. No show replicas. Added guide lineup and enabled content-pictures on this branch.
 
-Created from main. Inspecting story encounters and rewards first. Next: single-use rewards, quest completion checks, portable storage, squads in all three factions, original NPC appearance variants and shared dragon appearance. Verify with build, GameTests and both client benches. Tests pending.
-
-Reward and squad checkpoint. Successful caches, satchels, scrolls and Lost unlocks consume one even in creative. Invalid hands fail. World finds remain private per player. /squad shares /party membership for all paths. Quests recheck non-collection tasks, cumulative deliveries and persisted auto-turn-ins. Next backpack, visual work and coverage. Local Gradle wrapper lock denied. Tests pending.
-
-Backpack checkpoint. Eight leather around a chest. Open either hand, 27 physical slots, saves on change, rejects nesting and moving the active pack. Original cuboid item model. Next shared dragon model, NPC equipment and tests.
-
-Visual checkpoint. Story bosses black_dragon and eclipse_dragon use the teacher rig with distinct palettes. Residents share the fighter equipment layer with additional books, packs and sashes. Original costumes only. Enabled the existing content-pictures bench for this branch. Waiting for CI. Next audit all quest chains, add inventory and squad tests.
-
-Coverage checkpoint. Java 21 common and new NeoForge GameTest sources compile directly against cached Loom libraries. 112/112 quest JUnit tests passed, including the prerequisite traversal and skin/recipe checks. GameTests cover the live target registry, last-use reward replay, bag identity/storage and light/dark/Council squads. CI, wider JUnit run and screenshots still to check. No claim of a complete manual playthrough.
+## Verification and next steps
+Direct Java 21 compile with cached Loom libraries (Gradle wrapper lock denied). Local JUnit 899 passed, 1 skipped, 1 wiki failure on Python 3.9. Reran client package on Python 3.12, all 122 passed including wiki. Quest package 112/112 including dependency ordering, progression counters, skins, recipe and biome links. New QuestPassTests compiled. No full in-world playthrough yet.
+Check GitHub Actions build, GameTests, load test, Fabric and NeoForge benches, and content-pictures (people-3 and black-dragon). Review both hands and shift-click with a live client. No merge, tag or release. Evan reviews.

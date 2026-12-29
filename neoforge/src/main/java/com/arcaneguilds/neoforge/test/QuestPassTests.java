@@ -8,7 +8,9 @@ import com.arcaneguilds.law.Council;
 import com.arcaneguilds.law.Dark;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
+import com.arcaneguilds.quest.FindChests;
 import com.arcaneguilds.quest.QuestCatalog;
+import com.arcaneguilds.quest.Quests;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,14 +26,47 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class QuestPassTests {
     @GameTest(template = "empty", batch = "quest-pass")
+    public static void noEarlyOrRepeatedTurnIn(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var q = Step43Tests.quest("hakobe/a_worried_son");
+        Quests.start(p, q);
+        h.assertFalse(Quests.complete(p, q), "Can't collect before speaking to the master");
+        Quests.talk(p, "guild_master");
+        h.assertTrue(Quests.done(p, q.id()), "Normal turn-in still works");
+        long paid = Jewels.balance(p);
+        h.assertFalse(Quests.complete(p, q), "No second claim");
+        h.assertTrue(Jewels.balance(p) == paid, "No second payout");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void worldFindPaysOncePerVisitor(GameTestHelper h) {
+        var visitor = Step43Tests.mage(h);
+        var spot = h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
+        h.assertTrue(FindChests.open(visitor, spot, FindChests.RUIN), "First search");
+        long paid = Jewels.balance(visitor);
+        h.assertFalse(FindChests.open(visitor, spot, FindChests.RUIN), "Already searched");
+        h.assertTrue(Jewels.balance(visitor) == paid, "No extra Jewel");
+        h.assertTrue(FindChests.open(Step43Tests.mage(h), spot, FindChests.RUIN), "Other visitor gets their own find");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-pass")
     public static void registeredQuestTargets(GameTestHelper h) {
+        var checked = new java.util.HashSet<String>();
         for (var q : QuestCatalog.active().quests().values()) for (var task : q.tasks()) {
             String target = task.target();
             switch (task.type()) {
                 case COLLECT, CRAFT -> h.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(target)),
                         q.id() + " missing item " + target);
-                case KILL, DEFEAT -> h.assertTrue(target.equals("any") ||
-                        BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(target)), q.id() + " missing foe " + target);
+                case KILL, DEFEAT -> {
+                    if (task.type() == QuestCatalog.TaskType.KILL && target.equals("any")) continue;
+                    if (checked.add(target)) {
+                        var type = net.minecraft.world.entity.EntityType.byString(target).orElseThrow();
+                        h.assertTrue(type.create(h.getLevel()) instanceof net.minecraft.world.entity.Mob,
+                                q.id() + " cannot create foe " + target);
+                    }
+                }
                 default -> {}
             }
         }

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class QuestCompletionTest {
     @Test void chapterAndQuestRequirementsCanBeSatisfiedTogether() {
         var catalog = QuestCatalog.bundled();
-        assertEquals(java.util.List.of(), catalog.check());
+        assertEquals(java.util.List.of(), catalog.errors());
         var pending = new LinkedHashMap<>(catalog.quests());
         var log = new CompoundTag();
         var done = new CompoundTag();
@@ -43,6 +43,8 @@ class QuestCompletionTest {
         for (var n : catalog.npcs().values())
             assertTrue(Files.exists(root.resolve("assets/arcaneguilds/textures/entity/quest/" + n.look() + ".png")), n.id());
         for (var q : catalog.quests().values()) for (var t : q.tasks()) {
+            if (t.type() == QuestCatalog.TaskType.FIND && t.target().startsWith("land:"))
+                assertTrue(Files.exists(root.resolve("data/arcaneguilds/worldgen/biome/" + t.target().substring(5) + ".json")), q.id());
             if (t.type() == QuestCatalog.TaskType.CRAFT && t.target().startsWith("arcaneguilds:"))
                 assertTrue(Files.exists(root.resolve("data/arcaneguilds/recipe/" + t.target().split(":")[1] + ".json")), q.id());
         }
