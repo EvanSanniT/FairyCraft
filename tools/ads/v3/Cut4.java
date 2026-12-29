@@ -309,13 +309,17 @@ public class Cut4 {
     static boolean fill(InputStream in, byte[] b) throws IOException { return in.readNBytes(b, 0, b.length) == b.length; }
 
     /** For the upright cut of a duel (-Dupright=1): how far the picture slides sideways, so both fighters stand inside the middle. The wide video never moves. */
-    static final Map<String, Double> PAN = Map.ofEntries(Map.entry("up", .05), Map.entry("a1", .06), Map.entry("a3", -.045), Map.entry("b1", -.055), Map.entry("b3", .055), Map.entry("air", -.05),
+    static final Map<String, Double> PAN = Map.ofEntries(Map.entry("a1", .06), Map.entry("a3", -.045), Map.entry("b1", -.055), Map.entry("b3", .055), Map.entry("air", -.05),
             Map.entry("clash2", -.06), Map.entry("end", .055), Map.entry("end2", .05), Map.entry("low", .055));
+    static double glide(double at, double from, double takes, double a, double b) { double k = Math.clamp((at - from) / takes, 0.0, 1.0); return a + (b - a) * k * k * (3 - 2 * k); }
     static double pan(Shot s, double u) {
         if (System.getProperty("upright") == null || !s.clip.matches("n1[5-9]-.*")) return 0;
         String take = s.clip.substring(4);
-        if (!take.equals("b2")) return W * PAN.getOrDefault(take, 0.0);
-        double k = Math.clamp((s.in + u * s.speed - .75) / .35, 0.0, 1.0); return W * (-.10 + .14 * k * k * (3 - 2 * k));    // too far apart for one picture: from the one who strikes to where it lands
+        double at = s.in + u * s.speed;
+        // too far apart for one picture: from the one who changes or strikes first to the other one
+        if (take.equals("up")) return W * glide(at, .85, .45, .105, .035);
+        if (take.equals("b2")) return W * glide(at, .75, .35, -.10, .04);
+        return W * PAN.getOrDefault(take, 0.0);
     }
 
     /** The finished picture: the clip, a punch-in on the cut, shakes, and everything over it. */
