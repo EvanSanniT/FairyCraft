@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["LLL", "LCL", "LLL"],
+  "key": {
+    "L": {"item": "minecraft:leather"},
+    "C": {"item": "minecraft:chest"}
+  },
+  "result": {"id": "arcaneguilds:backpack", "count": 1}
+}

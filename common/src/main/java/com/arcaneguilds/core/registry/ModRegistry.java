@@ -374,6 +374,8 @@ public final class ModRegistry {
                             new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE))));
     }
 
+    public static final Supplier<Item> BACKPACK = ITEMS.register("backpack", com.arcaneguilds.magic.gear.BackpackItem::new);
+
     /** Step 4.7 (Evan, Dec 19): found / quest armour comes in sealed caches, one per rarity. */
     /** Evan (Dec 20): FairyCraft armour pieces, one item per slot; the set is stored on the stack. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArmourCatalog.Slot, Supplier<Item>> FAIRY_ARMOUR =
@@ -484,6 +486,7 @@ public final class ModRegistry {
                                                                 out.accept(GUIDEBOOK.get());
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                out.accept(BACKPACK.get());
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
                                                                 BOSS_MATERIALS.values().forEach(l -> l.forEach(i -> out.accept(i.get())));
                                                                 out.accept(TREASURE_MAP.get());
