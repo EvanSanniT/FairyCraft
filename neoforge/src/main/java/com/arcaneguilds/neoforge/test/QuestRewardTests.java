@@ -1,6 +1,12 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.quest.QuestCatalog;
+import com.arcaneguilds.quest.QuestGen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import com.arcaneguilds.crate.CrateData;
 import com.arcaneguilds.crate.Crates;
 import com.arcaneguilds.land.Jewels;
@@ -60,5 +66,42 @@ public class QuestRewardTests {
             h.assertTrue(Crates.claim(p) == 0 && saved.waiting(p.getUUID()).isEmpty(), "No replay");
         }
         h.succeed();
+    }
+
+    /** Seed objective counters only. Check the actual non-forced hand-in, inventory and saved receipt. */
+    @GameTest(template = "empty", batch = "quest-reward-catalog", timeoutTicks = 600)
+    public static void everyFixedQuestAcceptsExactlyOneTurnIn(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var catalog = QuestCatalog.active();
+        var fixed = catalog.ordered().stream().filter(c -> !c.id().equals(QuestGen.CHAPTER))
+                .flatMap(c -> catalog.quests(c).stream()).toList();
+        h.assertFalse(fixed.isEmpty(), "Missing fixed quests");
+        for (int i = 0; i < fixed.size(); i++) {
+            var q = fixed.get(i);
+            h.runAtTickTime(i + 1L, () -> {
+                var inv = p.getInventory();
+                inv.clearContent();
+                var log = PlayerStore.INSTANCE.extra(p).getCompound(Quests.SAVE);
+                var active = new CompoundTag();
+                active.putIntArray(q.id(), q.tasks().stream().mapToInt(QuestCatalog.Task::need).toArray());
+                log.put("active", active);
+                PlayerStore.INSTANCE.extra(p).put(Quests.SAVE, log);
+                for (var task : q.tasks()) {
+                    if (task.type() != QuestCatalog.TaskType.COLLECT) continue;
+                    var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(task.target()));
+                    var stack = new ItemStack(item, task.need());
+                    inv.add(stack);
+                    h.assertTrue(stack.isEmpty(), q.id() + " collection does not fit");
+                }
+                h.assertTrue(Quests.complete(p, q), q.id() + " turn-in rejected");
+                h.assertTrue(Quests.done(p, q.id()) && !Quests.active(p, q.id()), q.id() + " missing receipt");
+                for (var flag : q.reward().flags())
+                    h.assertTrue(Quests.flag(p, flag), q.id() + " missing " + flag);
+                long paid = Jewels.balance(p);
+                h.assertFalse(Quests.complete(p, q), q.id() + " accepted twice");
+                h.assertTrue(Jewels.balance(p) == paid, q.id() + " replay changed balance");
+            });
+        }
+        h.runAtTickTime(fixed.size() + 2L, h::succeed);
     }
 }
