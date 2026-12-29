@@ -1,8 +1,8 @@
 # Handoff: second content pass (`guilds/content-pass-two`)
 
 Evan asked on Dec 28 2026 for the content review and its fixes to be done again from scratch, to compare with pull request
-#295 (`guilds/content-review-fixes`, open). This branch starts from main and has nothing from that one. **No pull request
-until Evan says so, and merging waits for a yes.**
+#295 (`guilds/content-review-fixes`, open). This branch starts from main and has nothing from that one. Evan said yes to the
+pull request on Dec 28 2026. **Merging waits for his yes**, and only one of the two can go in as it is.
 
 ## Done here
 - Three new kinds of quest scene: `rescue`, `hold` and `horde` (`QuestScenes`).
@@ -26,4 +26,4 @@ until Evan says so, and merging waits for a yes.**
 - Maven hosts can't be reached from the cloud sandboxes: the build and all tests run in CI.
 
 ## Next
-- Evan looks at the pictures and says whether to open a pull request.
+- Evan compares the two pull requests and merges one.
