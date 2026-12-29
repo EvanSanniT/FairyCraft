@@ -241,6 +241,12 @@ public final class AdFilm {
             p.getFoodData().setFoodLevel(20);
         });
         if (look >= 0 || take != null) return;
+        if (take == null && !script.isEmpty() && new java.io.File(DIR, "skip").delete()) {    // drop the rest of this script
+            script.clear();
+            wait = 0;
+            look = -1;
+            log("skipped the rest");
+        }
         if (script.isEmpty() && wait <= 0) inbox();
         if (wait > 0 && --wait > 0) return;
         while (wait <= 0 && look < 0 && take == null && !script.isEmpty()) {

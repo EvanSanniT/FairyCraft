@@ -1,17 +1,30 @@
 # night.py <out> <story parts...>: the takes of the overnight stories
 import sys; _a=sys.argv; sys.argv=["x","y"]; exec(open("D:/FairyCraft/workshop/games/film15.py",encoding="utf-8").read().split('if __name__=="__main__"')[0]); sys.argv=_a
 class Night(Film):
-    dim="minecraft:overworld"
+    dim="minecraft:overworld"; partner=0; near=.8
+    def rec(s,n,cam,body,pre=3):
+        """A shot from the side with somebody in front of the hero: the camera looks at the middle between them, far enough back that both are in the upright cut."""
+        c=cam.split()
+        if c[:2]==["cam","me"] and s.partner>1.6 and len(c)>=13 and 45<=abs(float(c[3]))<=135:
+            h=min(s.partner,9)/2; x,y,z=s.spot(h); need=(h+.55)/(math.tan(math.radians(float(c[6])/2))*.5625*.95); k=min(1.4,max(1,need/float(c[4]))); c[1]=f"{x},{y+1},{z}"
+            for i in (4,9): c[i]=f"{float(c[i])*k:.2f}"
+            cam=" ".join(c)
+        elif c[:2]==["cam","me"] and len(c)>=13 and abs(float(c[3]))<45 and 5.4<float(c[4])<11 and s.near:    # from behind: close enough to see him
+            for i in (4,9): c[i]=f"{float(c[i])*s.near:.2f}"
+            cam=" ".join(c)
+        super().rec(n,cam,body,pre)
     def w(s,*l): super().w(*[t.replace("minecraft:overworld",s.dim) for t in l])
     def start(s,key,at,yaw,time,school,dim="minecraft:overworld"):
         s.w("leave","cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd kill @e[tag=folk]","carry off","travel off","cmd effect clear @p levitation","clear"); s.dim=dim; s.key=key; s.at,s.yaw,s.time=at,yaw,time
         s.w("empty on","cmd weather clear","cmd gamemode survival @p"); s.arrive(); s.w(f"school {school}","exceed off","wait 6")
+_mob=mob
+def mob(f,kind,fwd,side=0,*a,**k): f.partner=f.partner or (fwd if abs(side)<2.3 else 0); _mob(f,kind,fwd,side,*a,**k)
 S["n"]=("any","x",1,(0,70,0),0,1500,None); S["n01"]=("any","Wandering Colossus",3.4,(282.5,65,-372.5),0,2300,0)
 def npc(f,tag,look,fwd,side=0,yaw=None,scale=1,up=0,kind="story_mage",ai=False):
-    x,y,z=f.spot(fwd,side,up); f.w(O+f'summon arcaneguilds:{kind} {x} {y} {z} {{{"" if ai else "NoAI:1b,"}Silent:1b,PersistenceRequired:1b,look:"{look}",Tags:["film","foe","{tag}"],Rotation:[{(f.yaw+180 if yaw is None else yaw)%360}f,0f]}}',f"cmd execute as @e[tag={tag}] run attribute @s minecraft:generic.scale base set {scale}","cmd team join film @e[tag=foe]")
-def gone(f): f.w("cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd kill @e[type=item]","cmd kill @e[type=experience_orb]","lie off","sneak off",*FEED)
+    f.partner=f.partner or (fwd if abs(side)<2.3 and fwd>0 else 0); x,y,z=f.spot(fwd,side,up); f.w(O+f'summon arcaneguilds:{kind} {x} {y} {z} {{{"" if ai else "NoAI:1b,"}Silent:1b,PersistenceRequired:1b,look:"{look}",Tags:["film","foe","{tag}"],Rotation:[{(f.yaw+180 if yaw is None else yaw)%360}f,0f]}}',f"cmd execute as @e[tag={tag}] run attribute @s minecraft:generic.scale base set {scale}","cmd team join film @e[tag=foe]")
+def gone(f): f.partner=0; f.w("cmd execute as @e[tag=foe] at @s run tp @s ~ 400 ~","cmd execute as @e[tag=film] at @s run tp @s ~ 400 ~","wait 1","cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd kill @e[type=item]","cmd kill @e[type=experience_orb]","lie off","sneak off",*FEED)
 def solo(f,back=0,side=0,yaw=None): gone(f); f.alone(back,side,yaw)
-def big(f,d=10,**k): gone(f); f.w(*FEED); f.boss(d,**k); f.w("face %g -6"%f.yaw,"free","wait 2")
+def big(f,d=10,**k): gone(f); f.w(*FEED); f.boss(d,**k); f.partner=d; f.w("face %g -6"%f.yaw,"free","wait 2")
 def play(tag,move,wind=12,rel=10,size=1.2,at=""): return f"npc {tag} {move} windup {wind} {size} {at}\nwait {wind}\nnpc {tag} {move} release {rel} {size} {at}\nwait {max(2,rel//2)}\nnpc {tag} {move} impact 12 {size} {at}"
 def smash(move="giant_clap",size=1.6): return f"foecast {move} windup 14 {size}\nwait 14\nfoecast {move} release 12 {size}\nwait 5\nfoecast {move} impact 12 {size}\nshake 1.4"
 KILL="cmd kill @e[tag=foe]"
@@ -28,7 +41,7 @@ def n01(f):
     f.w("cmd time set 2300"); big(f,17,scale=4.4); f.w("prepare pig_full","wait 4","cast pig_full","wait 44"); f.rec("pigvs",low(90,-16,-8,5.4,.1,72,5),"wait 84")
     f.rec("pigface",front(80,166,178,2.9,0,50,.3),"wait 74")
     f.w("bossfront 24"); f.rec("pigrun",low(80,-20,-14,5.4,.1,74,5),"wait 10\nkeys w sprint\nwait 54",1)
-    f.w("wait 4"); f.place(0); f.w("bossfront 7","wait 4"); f.rec("pigstomp",side(90,-70,-60,11,1.6,72,4),smash("giant_stomp",2)+"\nlie on\nwait 50",1)
+    f.w("wait 4"); f.place(0); f.w("bossfront 7","wait 4"); f.partner=7; f.rec("pigstomp",side(90,-70,-60,11,1.6,72,4),smash("giant_stomp",2)+"\nlie on\nwait 50",1)
     f.rec("pigflat","cam me 80 -30 3.6 2 60 .6 -22 3.3 1.9 60 .6","wait 74"); f.w("lie off")
     solo(f); t(f,17500); f.block("chest[facing=north]",2.2); f.block("lantern",2,2); f.block("lantern",3,-2); f.w("school animal_soul","face 0 34","sneak on"); f.rec("chest",front(90,196,176,3.2,.4,56,.5),"wait 84")
     f.rec("chest2","cam me 90 -30 4.2 1.6 58 .6 -18 3.8 1.5 58 .6","wait 84"); f.w("sneak off"); f.block("air",2.2); f.block("air",2,2); f.block("air",3,-2)
@@ -40,7 +53,7 @@ def n01(f):
 # ---- 2 Pick a Number
 PX,PY,PZ=4400,150,4000
 def n02(f):
-    f.w("cmd gamemode spectator @p",O+f"tp @p {PX+31} {PY+20} {PZ-30} 0 20","wait 60",O+f"place template arcaneguilds:story/pandemonium {PX} {PY} {PZ}","wait 40")
+    f.w("cmd gamemode spectator @p",O+f"tp @p {PX+31} {PY+20} {PZ-30} 0 20","wait 60",O+f"forceload add {PX-16} {PZ-16} {PX+80} {PZ+96}","wait 100",O+f"place template arcaneguilds:story/pandemonium {PX} {PY} {PZ}","wait 60",O+f"place template arcaneguilds:story/pandemonium {PX} {PY} {PZ}","wait 40")
     f.start("n02",(PX+31.5,PY+2,PZ+22.5),0,18000,"fire_dragon_slayer")
     f.w("cmd gamemode spectator @p"); f.rec("out",f"fly 110 {PX-26} {PY+30} {PZ-44} {PX+31} {PY+10} {PZ+30} 70 {PX-8} {PY+24} {PZ-40} {PX+31} {PY+10} {PZ+30} 70","wait 104"); f.w("cmd gamemode survival @p")
     solo(f); npc(f,"k","pandemonium_keeper",2.6); f.rec("ask",side(100,-66,-56,5.6,.5,58,.8),"wait 94"); f.rec("ask2","cam me 90 24 3.6 .6 56 .8 18 3.4 .6 56 .8","wait 84")
@@ -64,6 +77,11 @@ def n02(f):
     for n,mv,c in (("fin","hidden_fire_form_crimson_lotus_phoenix_blade",view(100,-26,-14,8,.6,76,3)),("fin2","crimson_lotus_fire_dragons_fist",side(100,-72,-60,11,1,72,2.4))):
         solo(f); npc(f,"last","pandemonium_monster",7,0,kind="story_beast",scale=1.5); f.w("power fire_dragon_king_mode","wait 40",f"prepare {mv}"); f.rec(n,c,f"wait 4\ncast {mv}\nwait 12\n{KILL}\nwait 78")
     solo(f); f.w("face 180 0"); f.rec("done",front(100,-10,10,5,-.1,60,1.4),"wait 94")
+def n02x(f):
+    """The hall from above, for the first line."""
+    f.start("n02",(PX+31.5,PY+2,PZ+22.5),0,18000,"fire_dragon_slayer"); solo(f); npc(f,"k","pandemonium_keeper",8)
+    f.rec("hall",f"fly 110 {PX+22} {PY+15} {PZ+8} {PX+32} {PY+5} {PZ+36} 74 {PX+27} {PY+8} {PZ+12} {PX+32} {PY+5} {PZ+36} 74","wait 104")
+    f.rec("hall2",f"fly 110 {PX+31.5} {PY+4} {PZ+15} {PX+31.5} {PY+7} {PZ+40} 78 {PX+31.5} {PY+3.4} {PZ+18} {PX+31.5} {PY+6} {PZ+40} 74","wait 104")
 # ---- 6 It Noticed
 def n06(f):
     f.start("n01",(-723.5,67,642.5),0,2300,"titan"); f.key="n06"; f.name="Wandering Colossus"; f.mow(18)
@@ -74,7 +92,7 @@ def n06(f):
     t(f,4000); big(f,8,scale=6); f.w("prepare giant_fist"); f.rec("hit",view(100,-28,-18,9,.6,76,5),"wait 6\ncast giant_fist\nwait 12\nhurt .01\nwait 70"); f.rec("hit2",side(100,70,60,12,1.4,72,4),"wait 6\ncast giant_knuckle_rain\nwait 12\nhurt .01\nwait 70"); f.rec("scratch",front(90,172,182,3,-.2,56,2.4),"wait 40\nface 0 30\nwait 44")
     solo(f); t(f,18000); f.w("face 0 -30"); f.rec("night",front(100,196,176,3.6,.2,56,.8),"wait 94"); f.w("face 0 0","prepare giant_shadow"); f.rec("learn",front(100,150,172,4.6,-.1,60,1.4),"wait 8\ncast giant_shadow\nwait 84")
     t(f,1200); big(f,17,scale=4.6); f.w("face 0 -4"); f.rec("grow",front(130,150,174,6.4,-.9,66,2.4),"wait 8\ntravel on\nwait 114"); f.rec("grown",low(90,-20,-12,9.5,-.2,74,4),"wait 84"); f.rec("grown2",side(90,-74,-64,16,.6,70,3),"wait 84")
-    f.w("bossfront 8.5"); f.rec("notice",side(90,-70,-60,13,.6,68,3),"wait 84")
+    f.w("bossfront 8.5"); f.partner=8.5; f.rec("notice",side(90,-70,-60,13,.6,68,3),"wait 84")
     f.w("prepare giant_hammer_fist","prepare item_titan_colossus_uppercut")
     f.rec("punch",side(110,-72,-60,15,.4,72,3.4),"wait 6\ncast giant_hammer_fist\nwait 12\nhurt .4\nwait 14\ncast item_titan_colossus_uppercut\nwait 12\nslay\nwait 60")
     big(f,8.5,scale=4.6); f.w("travel on","wait 70","prepare giant_palm"); f.rec("punch2",view(110,-26,-14,12,0,76,4.4),"wait 6\ncast giant_palm\nwait 12\nhurt .5\nwait 14\ncast giant_fist\nwait 12\nslay\nwait 60"); f.w("travel off")
@@ -85,7 +103,7 @@ def n07(f):
     f.w("cmd fc town stop"); f.start("n07",(TX+.5,66,TZ+.5),0,600,"heavenly_body"); f.w(O+f"execute positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 0 0","wait 10","where")
     here=O.replace("run ",f"positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run ")
     def me_(yaw=0,back=0,side=0): gone(f); f.w("clear","aim me",O+f"execute positioned {TX+.5+side} 0 {TZ+.5+back} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ {yaw} 0",f"face {yaw} 0","wait 6")
-    def near_(tag,look,dx,dz,yaw,extra="",kind="story_mage"): f.w(O+f'execute positioned {TX+.5+dx} 0 {TZ+.5+dz} positioned over motion_blocking_no_leaves run summon arcaneguilds:{kind} ~ ~ ~ {{NoAI:1b,Silent:1b,PersistenceRequired:1b,look:"{look}",Tags:["film","foe","{tag}"],Rotation:[{yaw}f,0f]{extra}}}',"cmd team join film @e[tag=foe]")
+    def near_(tag,look,dx,dz,yaw,extra="",kind="story_mage"): f.partner=f.partner or (dz if abs(dx)<1 else 0); f.w(O+f'execute positioned {TX+.5+dx} 0 {TZ+.5+dz} positioned over motion_blocking_no_leaves run summon arcaneguilds:{kind} ~ ~ ~ {{NoAI:1b,Silent:1b,PersistenceRequired:1b,look:"{look}",Tags:["film","foe","{tag}"],Rotation:[{yaw}f,0f]{extra}}}',"cmd team join film @e[tag=foe]")
     BAKER="balsam_tea_master"
     for n,tm in (("bread",700),("bread2",9800)):
         t(f,tm); me_(); near_("b",BAKER,0,2.1,180); f.w("cmd item replace entity @e[tag=b] weapon.mainhand with minecraft:bread"); f.rec(n,side(100,-68,-56,4.6,.5,56,.6),"wait 30\nswing\ncmd item replace entity @e[tag=b] weapon.mainhand with minecraft:air\ncmd item replace entity @p weapon.mainhand with minecraft:bread\nwait 64"); f.w("cmd clear @p")
@@ -108,15 +126,22 @@ def n07(f):
     f.rec("thanks","cam me 120 158 5.4 1.8 60 1 178 4.8 1.7 60 1","jump 2\nwait 114"); f.rec("thanks2",side(110,-60,-46,6.4,1.6,62,.8),"wait 104"); f.w("cmd kill @e[tag=folk]")
 # ---- 8 No Sword
 def n08(f):
-    f.start("n08",(AX+28,AY+2,AZ+24),0,11900,"sword_magic"); f.w("cmd kill @e[tag=folk]"); crowd(f,"TALK",.4)
-    def rival(d=5,**k): npc(f,"r","crimson_duelist",d,**k); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]")
-    def st(d=5): solo(f); f.w("cmd clear @p","face 0 0"); rival(d)
+    f.w("empty off","cmd fc town stop","cmd gamemode spectator @p",O+f"tp @p {TX-2} 80 {TZ+30} 90 30","wait 60"); f.start("n08",(TX-.5,66,TZ+30.5),90,11700,"sword_magic")
+    f.w(O+f"execute positioned {TX-.5} 0 {TZ+30.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 90 0","wait 10","where","empty off")
+    cx,cz=TX-3,TZ+30.5
+    for r,n in ((7.6,26),(8.9,30)):
+        for i in range(n):
+            a=360/n*i+random.uniform(-4,4)
+            if 150<a%360<214: continue      # where the camera stands, to the north
+            q=math.radians(a); x,z=cx+math.sin(q)*r,cz+math.cos(q)*r; f.w(f"folk {x:.2f} top {z:.2f} {math.degrees(math.atan2(-(cx-x),cz-z)):.0f} TALK")
+    def rival(d=3.8,**k): npc(f,"r","crimson_duelist",d,**k); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]")
+    def st(d=3.8): solo(f); f.w("cmd clear @p","face 90 0"); rival(d)
     st(); f.rec("meet",side(100,-72,-60,7.4,.6,60,1),"wait 94"); f.rec("empty",front(90,166,182,2.8,-.2,52,.1),"wait 84")
-    x,y,z=f.spot(5); f.rec("sword",f"cam {x},{y+1.1},{z} 90 -24 2.8 .1 52 .2 -12 2.5 .1 52 .2","wait 84"); f.rec("wait",side(90,60,48,6.4,.5,58,.9),"wait 20\nface 0 18\nwait 10\nface 0 0\nwait 54")
+    x,y,z=f.spot(3.8); f.rec("sword",f"cam {x},{y+1.1},{z} 90 -24 2.8 .1 52 .2 -12 2.5 .1 52 .2","wait 84"); f.rec("wait",side(90,-50,-40,6.4,.5,58,.9),"wait 20\nface 90 18\nwait 10\nface 90 0\nwait 54")
     f.rec("few",front(90,172,184,2.4,.2,48,.4),"wait 84")
-    for n,mv,c in (("s1","requip_sword_storm",front(110,150,172,6,-.3,74,2)),("s2","pool_b_requip_falling_arsenal",view(110,-24,-12,7.4,.6,78,3.4)),("s3","requip_blade_wheel",front(110,160,178,5.2,-.2,72,1.6)),("s4","heavens_wheel_circle_sword",view(110,24,12,7,.6,78,3)),("s5","heavens_wheel_pentagram_sword",side(110,-70,-60,9,1,72,2)),("s6","requip_spear_rain",side(110,70,60,9,1,72,2.4))):
-        st(5.4); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 98")
-    st(4.6); f.w("prepare pool_b_requip_greatsword_descent"); f.rec("lose",side(100,-74,-62,7.4,.7,64,1.4),"wait 6\ncast pool_b_requip_greatsword_descent\nwait 12\ncmd item replace entity @e[tag=r] weapon.mainhand with minecraft:air\ncmd kill @e[tag=r]\nwait 76")
+    for n,mv,c in (("s1","requip_sword_storm",view(110,-36,-24,5.6,.4,74,2)),("s2","pool_b_requip_falling_arsenal",view(110,-24,-12,7.4,.6,78,3.4)),("s3","requip_blade_wheel",side(110,-78,-64,6.6,.7,70,1.8)),("s4","heavens_wheel_circle_sword",view(110,24,12,7,.6,78,3)),("s5","heavens_wheel_pentagram_sword",side(110,-70,-60,9,1,72,2)),("s6","requip_spear_rain",side(110,-80,-70,9,1,72,2.4))):
+        st(4.1); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 98")
+    st(3.8); f.w("prepare pool_b_requip_greatsword_descent"); f.rec("lose",side(100,-74,-62,7.4,.7,64,1.4),"wait 6\ncast pool_b_requip_greatsword_descent\nwait 12\ncmd item replace entity @e[tag=r] weapon.mainhand with minecraft:air\ncmd kill @e[tag=r]\nwait 76")
     st(2.3); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:air","cmd item replace entity @p weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]"); f.rec("give",side(100,-66,-54,4.6,.5,56,.6),"wait 34\nswing\nwait 2\ncmd item replace entity @p weapon.mainhand with minecraft:air\ncmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]\nwait 58"); f.w("mood DANCE"); f.rec("bye",front(100,150,174,4.4,0,60,1),"wait 94"); f.w("cmd clear @p","cmd kill @e[tag=folk]")
 # ---- 12 Level 1
 def n12(f):
@@ -229,8 +254,8 @@ def n13(f):
         f.rec(n,c,"wait 4\n"+"\n".join(f"npc a{i} {m} windup 8 1.2 b{1+i%2}" for i,m in enumerate(M))+"\nwait 4\ncast ice_make_ice_geyser\nwait 4\n"+"\n".join(f"npc a{i} {m} release 10 1.3 b{1+i%2}" for i,m in enumerate(M))+"\nwait 5\n"+"\n".join(f"npc a{i} {m} impact 12 1.3 b{1+i%2}" for i,m in enumerate(M[:5]))+"\nshake 1\nwait 5\n"+"\n".join(f"cmd kill @e[tag=q{i}]" for i in range(20))+"\ncmd kill @e[tag=b1]\ncmd kill @e[tag=b2]\nwait 84")
     solo(f); f.w("cmd kill @e[tag=star]")
 def demon(f,kind,fwd,side=0,scale=1.4,tag="boss",yaw=None):
-    x,y,z=f.spot(fwd,side); f.w(f"demon {kind} {x} {y} {z} {yaws(f,180) if yaw is None else yaw} {scale} {tag}","wait 2","cmd team join film @e[tag=foe]")
-def build(f,name,x,y,z,ex,ey,ez): f.dim="minecraft:overworld"; f.w("cmd gamemode spectator @p",O+f"tp @p {ex} {ey} {ez} 0 20","wait 70",O+f"place template arcaneguilds:story/{name} {x} {y} {z}","wait 50","cmd gamemode survival @p")
+    f.partner=f.partner or fwd; x,y,z=f.spot(fwd,side); f.w(f"demon {kind} {x} {y} {z} {yaws(f,180) if yaw is None else yaw} {scale} {tag}","wait 2","cmd team join film @e[tag=foe]")
+def build(f,name,x,y,z,ex,ey,ez): f.dim="minecraft:overworld"; f.w("cmd gamemode spectator @p",O+f"tp @p {ex} {ey} {ez} 0 20","wait 70",O+f"forceload add {x-16} {z-16} {x+128} {z+128}","wait 100",O+f"place template arcaneguilds:story/{name} {x} {y} {z}","wait 60",O+f"place template arcaneguilds:story/{name} {x} {y} {z}","wait 40","cmd gamemode survival @p")
 E1,TA,SW="arcaneguilds:edolas","arcaneguilds:tartaros","arcaneguilds:spirit_world"
 # ---- 4 The Other You
 def n04(f):
@@ -248,7 +273,7 @@ def n04(f):
     f.w("cmd gamemode survival @p")
     PL=(320.5,69,-556.5)
     ed(PL,0,3600)
-    def dbl(d=5,s=0,yaw=None): x,y,z=f.spot(d,s); f.w(f"double {x} {y} {z} {yaws(f,180) if yaw is None else yaw}","wait 2","cmd team join film @e[tag=foe]")
+    def dbl(d=5,s=0,yaw=None): f.partner=d; x,y,z=f.spot(d,s); f.w(f"double {x} {y} {z} {yaws(f,180) if yaw is None else yaw}","wait 2","cmd team join film @e[tag=foe]")
     def two(d=5): solo(f); f.w("face 0 0"); dbl(d)
     solo(f); f.rec("look",front(100,150,174,4,.1,60,.8),"wait 20\nface 40 -10\nwait 24\nface -30 -12\nwait 54")
     two(6); f.rec("met",side(110,-72,-58,8,.5,60,1.1),"wait 104"); f.rec("metme",front(90,168,180,2.6,.1,50,.4),"wait 84"); x,y,z=f.spot(6); f.rec("metyou",f"cam {x},{y+1.2},{z} 90 -12 2.6 .1 50 .2 0 2.4 .1 50 .2","wait 84")
@@ -323,7 +348,7 @@ def n11(f):
     # the spirit world, where they wait
     f.start("n11",(0.5,101,-66.5),180,18000,"celestial_spirit",SW); [npc(f,f"s{i}",l,14+abs(i-3)*1.4,(i-3)*2.4) for i,l in enumerate(("lion_spirit","spirit_herald","saint","spirit_herald","lion_spirit","spirit_herald","lion_spirit")) if l!="saint"]
     f.rec("hall",low(120,-12,-4,5.6,.2,74,2),"wait 114"); f.rec("hall2","fly 120 0 112 -64 0 108 -120 72 0 107 -84 0 108 -124 72","wait 114")
-def saved(f): f.w("cmd save-all flush","wait 40")
+def saved(f): f.w("wait 10")
 if __name__=="__main__":
     f=Night("n"); f.setup()
     for p in sys.argv[2:]: globals()[p](f)

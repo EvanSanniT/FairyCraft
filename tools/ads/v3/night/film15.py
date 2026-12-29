@@ -128,6 +128,8 @@ def party3(f):
     f.rec("s2","cam me 120 172 9 1.6 60 1.2 184 7.6 1.4 60 1.2","jump 2\nwait 30\njump 2\nwait 84")
     f.rec("s3","cam me 120 164 3.4 .1 56 .6 178 3.1 .1 56 .6","jump 2\nwait 30\njump 2\nwait 84")
     f.w("cmd kill @e[tag=folk]","cmd fc town stop")
+def reopen(f):
+    f.w("cmd kill @e[tag=folk]","cmd kill @e[tag=film]","empty on"); t(f,1500); f.arrive(); me(f); f.w("face 0 -6","wait 60"); f.rec("open3",OPEN,"wait 104"); f.rec("open4",OPEN,"wait 104"); f.w("cmd gamemode survival @p")
 def saved(f): f.w("cmd save-all flush","wait 40")
 if __name__=="__main__":
     f=Film("es"); f.key="es"; f.setup(); arena(f)
