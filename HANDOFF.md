@@ -27,3 +27,9 @@ Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon sear
 Added /quests toggle alongside the existing /quests status command. Shares the Quest Book and /guide hints setting. QuestPassTests now exercises both toggle directions and hidden progress. Java compilation and 113 quest unit tests passed. Next verify live GameTests and client visuals in CI.
 
 CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
+
+## Quest reward safety follow-up to PR #299 (3cb3098)
+Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 untouched.
+- Audit: 304 fixed quests and 30,738 distinct rotating IDs across 672 snapshots passed catalog validation, prerequisite traversal and same-reset lockout. No claim of full manual playthrough. Direct cached Java tests 113 quest, 14 crate, 10 pet, 6 guild passed. Gemini unavailable.
+- Evan approved saving overflow, marking first-clear loot and offering one choice instead of both boxes. Preserve progression, XP and required unlocks.
+- Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
