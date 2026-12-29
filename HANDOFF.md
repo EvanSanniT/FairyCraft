@@ -35,3 +35,5 @@ Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 
 - Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
 
 Overflow checkpoint after 0a17206. Quest items, scrolls, caches, satchels and blueprint rewards use the existing saved /crate claim queue. Keep temporary staff setup rewards out of the regular save. Protect creative inventory insertion and partial claims. Direct compilation passed. Next implement selection and first-clear labels.
+
+Choice checkpoint after bbe3d21. Added /quests rewards, saved offers by quest ID, clickable buttons, login reminders and marked satchel preservation. Guild Board and Quest Book identify first-clear loot. Step49 now picks a satchel. New GameTests cover stale clicks, another player, replays and partial overflow in survival and creative. Direct Java 21 compilation passed. Next add catalog regression coverage, check CI and review reward display.

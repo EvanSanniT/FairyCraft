@@ -199,6 +199,8 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/reputation staff crime <player> <crime>` | Staff: records a crime, to try things out. |
 | `/reputation staff hunt <player>` | Staff: sends the Rune Knights now. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/quests rewards` | Lists up to ten pending choices. Click one box per quest. Choices survive logout and board rotation. |
+| `/quests rewards cache <quest>`, `/quests rewards satchel <quest>` | Picks the armour cache or magic item satchel for that quest ID. Collect overflow with `/crate claim`. |
 | `/quests toggle` | Hides or restores the top-right quest tracker. Your preference is saved and quest progress continues. |
 | `/drive` | The magic four-wheeler: a free ride from anywhere in the Overworld to where your tracked quest leads (or to the person who starts the one you picked in the Quest Book), if that is more than 160 blocks away. A 1-second warm-up. Chat and the Quest Book offer it as "Take me there". |
 | `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 1-second warm-up. |

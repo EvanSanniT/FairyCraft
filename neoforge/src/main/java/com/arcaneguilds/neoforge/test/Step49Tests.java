@@ -134,7 +134,11 @@ public class Step49Tests {
         int before = p.getInventory().countItem(satchel);
         com.arcaneguilds.quest.Quests.start(p, quest);
         h.assertTrue(com.arcaneguilds.quest.Quests.forceComplete(p, quest), "Finish the boss quest");
-        h.assertTrue(p.getInventory().countItem(satchel) == before + 1, "The first clear hands out the satchel");
+        h.assertTrue(p.getInventory().countItem(satchel) == before, "Wait for the player to choose");
+        Step43Tests.run(p, "quests rewards satchel " + quest.id());
+        h.assertTrue(p.getInventory().countItem(satchel) == before + 1, "The first clear hands out the chosen satchel");
+        h.assertTrue(p.getInventory().items.stream().anyMatch(s -> s.is(satchel) && ItemFinds.fromQuest(s)),
+                "Chosen story satchel keeps its quest mark");
         h.succeed();
     }
 

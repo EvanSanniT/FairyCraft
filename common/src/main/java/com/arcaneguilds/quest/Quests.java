@@ -81,6 +81,7 @@ public final class Quests {
     private static final Map<UUID, Long> confirmTime = new HashMap<>();
 
     public static void init() {
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(QuestRewards::remind);
         QuestFoes.init();
         dev.architectury.registry.ReloadListenerRegistry.register(PackType.SERVER_DATA,
                 (ResourceManagerReloadListener) QuestCatalog::reload);
@@ -684,9 +685,7 @@ public final class Quests {
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
         if (first) {
-            if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
-            if (r.satchel() != null) com.arcaneguilds.magic.ItemFinds.grantReward(p, r.satchel(),
-                    kind == Kind.STORY || QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0);
+            QuestRewards.award(p, q, kind == Kind.STORY || QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0);
             for (var it : r.items()) {
                 Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
                 give(p, new ItemStack(item, Math.max(1, it.count())));
@@ -1719,24 +1718,36 @@ public final class Quests {
         if (rematchBest != null && rematchBest.contains(q.id())) {
             n.putInt("rematch_best", rematchBest.getInt(q.id()));
         }
-        n.putString("reward", rewardText(catalog, q));
+        n.putString("reward", rewardText(catalog, q, runs(log, q.id()) > 0));
         return n;
     }
 
     static String rewardText(QuestCatalog catalog, Quest q) {
+        return rewardText(catalog, q, false);
+    }
+
+    static String rewardText(QuestCatalog catalog, Quest q, boolean cleared) {
         var r = q.reward();
         var parts = new ArrayList<String>();
         long xp = QuestRating.xp(catalog, q);
         if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
         if (r.jewel() > 0) parts.add(com.arcaneguilds.land.Jewels.amount(r.jewel()));
-        if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
-        if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel (an item of your magic)");
+        String base = String.join(", ", parts);
+        parts.clear();
+        if (r.cache() != null && r.satchel() != null)
+            parts.add(Component.translatableWithFallback("quest.arcaneguilds.box.either", "Choose one of %s Armour Cache or %s Magic Item Satchel", r.cache().label, r.satchel().label).getString());
+        else if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
+        else if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel (an item of your magic)");
         for (var it : r.items())
             parts.add(it.count() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id())).getDescription().getString());
         if (!r.scrolls().isEmpty()) parts.add(r.scrolls().size() + (r.scrolls().size() == 1 ? " Spell Scroll" : " Spell Scrolls"));
         for (String bp : r.blueprints()) parts.add(blueprintLabel(bp));
         if (!r.title().isBlank()) parts.add("title " + r.title());
-        return String.join(", ", parts);
+        if (parts.isEmpty()) return base;
+        String loot = Component.translatableWithFallback(cleared ? "quest.arcaneguilds.box.earned" : "quest.arcaneguilds.box.first",
+                cleared ? "Already earned · %s" : "First clear only · %s",
+                String.join(", ", parts)).getString();
+        return base.isEmpty() ? loot : base + " · " + loot;
     }
 
     static String blueprintLabel(String id) {

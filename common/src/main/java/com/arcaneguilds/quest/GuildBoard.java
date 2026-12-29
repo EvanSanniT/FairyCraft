@@ -102,7 +102,7 @@ public final class GuildBoard {
         }
         n.putInt("rating", q.rating());
         n.putBoolean("boss", q.boss());
-        n.putString("reward", Quests.rewardText(catalog, q));
+        n.putString("reward", Quests.rewardText(catalog, q, Quests.runs(log, q.id()) > 0));
         n.putInt("jewel", q.reward().jewel());
         n.put("tasks", Quests.node(catalog, log, q).getList("tasks", CompoundTag.TAG_COMPOUND));
         return n;
