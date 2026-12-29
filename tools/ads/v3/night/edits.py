@@ -40,24 +40,24 @@ ed("n06","It Noticed","56 112 38 dragon",None,[
 ("Your turn",.15,"introduce",["END punch7 1.9"])])
 ed("n08","No Sword","58 124 45 blades",None,[
 ("The duel",.05,"without lost.",["meet .3 1 - calm","empty .3 1 - calm @8"]),
-("The duel",P,"nice everything",["sword .3 1 - calm|sound:.2:ding:.6"]),
-("The duel",q,"wait, his.",["wait .3 1 - calm"]),
+("The duel",P,"nice everything",["sword .3 1 - calm|sound:.2:ding:.6","meet 2.5 1 - calm @13"]),
+("The duel",q,"wait, his.",["wait2 .3 1 - calm"]),
 ("He brought a few",P,"no, few.",["few .3 1 - tense"]),
 ("He brought a few",.1,None,["s1 .35 1 - battle|sound:.55:boom:1"],1.9),
 ("He brought a few",.15,"collecting",["s2 .4 1 - battle|sound:.4:hit:.8"]),
 ("Four seconds",P,"four",["s4 .4 1 - battle|sound:.4:hit:.9","lose .35 1 - battle @4|sound:.4:boom:1"]),
 ("Four seconds",q,"back already",["give .4 1 - calm","bye .3 1 - calm @6"]),
 ("Your turn",P,"anyone",["s5 .45 1 - battle|sound:.4:hit:.8"]),
-("Your turn",.15,"first.",["END bye 2.4"])])
+("Your turn",.15,"first.",["END empty 2.0"])])
 ed("n03","Forty Ties","53 124 41 frost",None,[
 ("Forty ties",.05,"forty nobody",["stand .3 1 - tense|panel:.3:FFC43A:0 WINS EACH","tie1 .35 1 - battle @5|sound:.4:hit:.9","both .3 1 - sad @9"]),
 ("Forty ties",P,"white shadow never",["whiteface .3 1 - calm","shadowface .3 1 - tense @11","tie2 .35 1 - battle @18|sound:.4:hit:.9","tie3 .35 1 - battle @23|sound:.4:hit:.9"]),
 ("Number 41",P,"bigger turn.",["land .5 1 - tense|sound:1.1:boom:1"]),
 ("Number 41",q,"white",["flat1 .35 1 - battle|sound:.55:boom:1;hurt:.55"]),
 ("Number 41",q,"shadow",["flat2 .35 1 - battle|sound:.55:boom:1"]),
-("Number 41",q,"accident, same",["both1 .1 .7 - tense|sound:.6:riser:.7"]),
+("Number 41",q,"accident, same",["land 2.6 1 - tense","both1 .1 .75 - tense @6|sound:0:riser:.7"]),
 ("Light and shadow",.05,None,["both2 .45 .8 - battle|hush:0:.25;sound:.3:boom:1","both3 .5 1 - battle +1.4|sound:.35:boom:.9"],2.7),
-("Light and shadow",.1,"never other.",["both4 .4 1 - battle|sound:.5:boom:.8"]),
+("Light and shadow",.1,"never other.",["both1 1.9 .7 - calm"]),
 ("Not friends",P,"not",["notfriends .3 1 - calm"]),
 ("Not friends",.2,"stand, bring",["END notfriends 2"])])
 ed("n04","The Other You","54 120 40 stars",None,[
@@ -150,8 +150,8 @@ ed("n13","Falling Star","63 124 40 stars",None,[
 ("Your turn",.12,"which",["END crater2 .3"])])
 ed("n14","Ten Seconds","64 126 41 piano",None,[
 ("Three times",.05,"won't three",["face .3 1 - tense|sound:.1:boom:.6"]),
-("Three times",P,"first hammer, back.",["ham1 .35 1 - battle|panel:0:FF5A4A:TRY 1;sound:.75:boom:1;hurt:.8","back1 .3 1 grey tense @9|sound:.3:riser:.6;panel:.1:7FD0FF:-10 SECONDS"]),
-("Three times",q,"dodged foot, again.",["dodge .3 1 - battle|panel:0:FF5A4A:TRY 2;sound:.75:hit:.8","back2 .3 1 grey tense @15|sound:.3:riser:.6;panel:.1:7FD0FF:-10 SECONDS"]),
+("Three times",P,"first hammer, back.",["ham1 .35 1 - battle|panel:0:FF5A4A:TRY 1;sound:.75:boom:1;hurt:.8","back6 .35 1 grey tense @9|sound:.3:riser:.6;panel:.1:7FD0FF:-10 SECONDS"]),
+("Three times",q,"dodged foot, again.",["dodge .3 1 - battle|panel:0:FF5A4A:TRY 2;sound:.75:hit:.8","back1 1.45 1 grey tense @15|sound:.3:riser:.6;panel:.1:7FD0FF:-10 SECONDS"]),
 ("He learned",P,"learned didn't first",["study .3 1 - calm","back3 .3 1 - tense @11","face 1.6 1 - tense @20"]),
 ("Try four",P,"already",["moved .3 1 - battle|panel:0:FF5A4A:TRY 4;sound:.75:hit:.8"]),
 ("Try four",q,"already",["behind .8 1 - tense"]),

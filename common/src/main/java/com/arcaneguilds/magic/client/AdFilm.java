@@ -86,11 +86,11 @@ public final class AdFilm {
     public static void init() {
         if (!ENABLED) return;
         ClientTickEvent.CLIENT_POST.register(AdFilm::tick);
-        dev.architectury.event.events.common.EntityEvent.ADD.register((e, level) -> empty && e instanceof com.arcaneguilds.quest.Townsperson
+        dev.architectury.event.events.common.EntityEvent.ADD.register((e, level) -> empty && !level.isClientSide() && e instanceof com.arcaneguilds.quest.Townsperson && !e.getTags().contains("folk")
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         dev.architectury.event.events.common.TickEvent.SERVER_POST.register(server -> {
             if (empty && server.getTickCount() % 3 == 0) for (var p : server.getPlayerList().getPlayers())
-                for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(110), m -> m.tickCount > 20 && !m.getTags().contains("foe") && !m.getTags().contains("film"))) m.discard();
+                for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(110), m -> m.tickCount > 20 && !m.getTags().contains("foe") && !m.getTags().contains("film") && !m.getTags().contains("folk"))) m.discard();
         });
     }
 
@@ -453,6 +453,11 @@ public final class AdFilm {
                 com.arcaneguilds.core.network.ModNetwork.sync(p);
                 com.arcaneguilds.core.network.ModNetwork.broadcastRank(p, false);
             });
+            // catlook <wish> [wish...]: the player's Exceed dressed as on the My Look page (tint_coat=8, outfit=waistcoat)
+            case "catlook" -> server(p -> { for (int i = 1; i < a.length; i++) log("look " + a[i] + " " + com.arcaneguilds.magic.cosmetic.ExceedLooks.set(p, a[i])); });
+            // down <tag> on|off: everybody with this tag lies on the ground (a slept-in pose needs a bed; a plain one does not)
+            case "down" -> server(p -> { for (Entity e : p.serverLevel().getAllEntities()) if (e.getTags().contains(a[1]))
+                e.setPose(a[2].equals("on") ? net.minecraft.world.entity.Pose.SLEEPING : net.minecraft.world.entity.Pose.STANDING); });
             case "empty" -> empty = a[1].equals("on");
             // folk <x> <y, or top> <z> <yaw> <mood> [look]: somebody of the town who stays where they are put; mood <mood>: all of them at once
             case "folk" -> server(p -> {

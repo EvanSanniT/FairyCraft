@@ -1,5 +1,5 @@
 # watch.sh: says when a story is finished, a take drops frames, a command fails, or the game goes quiet
-cd D:/FairyCraft/workshop; seen=0; quiet=""
+cd D:/FairyCraft/workshop; seen=$(wc -l < film/log.txt 2>/dev/null || echo 0); quiet=""
 while true; do
   n=$(wc -l < film/log.txt 2>/dev/null || echo 0); [ "$n" -lt "$seen" ] && seen=0
   if [ "$n" -gt "$seen" ]; then sed -n "$((seen+1)),${n}p" film/log.txt | grep -E "^[0-9]+ +finished |FAILED|, [1-9][0-9]* dropped|not loaded" | awk '{ $1=""; print substr($0,2,150) }'; seen=$n; fi

@@ -24,7 +24,7 @@ class Night(Film):
         super().rec(n,cam,body,pre)
     def w(s,*l): super().w(*[t.replace("minecraft:overworld",s.dim) for t in l])
     def start(s,key,at,yaw,time,school,dim="minecraft:overworld"):
-        s.w("leave","cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd kill @e[tag=folk]","carry off","travel off","cmd effect clear @p levitation","cmd attribute @p minecraft:generic.gravity base set 0.08","clear"); s.dim=dim; s.key=key; s.at,s.yaw,s.time=at,yaw,time
+        s.w("leave","cmd kill @e[tag=foe]","cmd kill @e[tag=film]","cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]","carry off","travel off","cmd effect clear @p levitation","cmd attribute @p minecraft:generic.gravity base set 0.08","clear"); s.dim=dim; s.key=key; s.at,s.yaw,s.time=at,yaw,time
         s.w("empty on","cmd weather clear","cmd gamemode survival @p"); s.arrive(); s.w(f"school {school}","exceed off","wait 6")
 _mob=mob
 def mob(f,kind,fwd,side=0,*a,**k): f.partner=f.partner or (fwd if abs(side)<2.3 else 0); _mob(f,kind,fwd,side,*a,**k)
@@ -175,6 +175,20 @@ def n06z(f):
 # ---- 7 Free Bread
 def crowdat(f,pts,mood="TALK"):
     for x,z,y in pts: f.w(f"folk {x:.2f} top {z:.2f} {y:.0f} {mood}")
+def n07x(f):
+    f.w("cmd fc town stop"); f.start("n07",(TX+.5,66,TZ+.5),0,600,"heavenly_body"); f.w(O+f"execute positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 0 0","wait 10","where")
+    here=O.replace("run ",f"positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run ")
+    def me_(yaw=0,back=0,side=0): gone(f); f.w("clear","aim me",O+f"execute positioned {TX+.5+side} 0 {TZ+.5+back} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ {yaw} 0",f"face {yaw} 0","wait 6")
+    def near_(tag,look,dx,dz,yaw,extra="",kind="story_mage"): f.partner=f.partner or (dz if abs(dx)<1 else 0); f.w(O+f'execute positioned {TX+.5+dx} 0 {TZ+.5+dz} positioned over motion_blocking_no_leaves run summon arcaneguilds:{kind} ~ ~ ~ {{NoAI:1b,Silent:1b,PersistenceRequired:1b,look:"{look}",Tags:["film","foe","{tag}"],Rotation:[{yaw}f,0f]{extra}}}',"cmd team join film @e[tag=foe]")
+    BAKER="balsam_tea_master"
+    t(f,13400); f.w("mood CALM"); R=[(sx,sz) for sz in (13,15,17) for sx in (-5,-2.6,0,2.6,5)]
+    def raid(z=0):
+        for i,(sx,sz) in enumerate(R): near_(f"r{i}",("dark_guild_brawler","cult_raider","eisenwald_grunt","phantom_raider")[i%4],sx,sz+z,180)
+        near_("cap","purgatory_captain",0,10.6+z,180)
+    me_(); f.w("cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]","empty on"); raid(-1.5); f.w("face 0 0","wait 50"); f.rec("stand",low(100,-14,-8,4.6,.2,70,1.6),"wait 94"); f.rec("stand2",front(90,166,180,3,.1,54,.4),"wait 84")
+    for n,mv,c in (("h1","grand_chariot",view(100,-26,-14,8.4,1,78,3.8)),("h2","altairis",side(100,-70,-58,10,1.4,76,2.6)),("h3","pleiades",view(100,26,14,7.4,.8,76,3)),("h4","pool_b_heavenly_body_sema",view(110,-20,-10,10,1.2,82,5))):
+        me_(); raid(-4); f.w("face 0 0",f"prepare {mv}"); f.rec(n,c,f"wait 4\ncast {mv}\nwait 14\n{KILL}\nwait 78")
+    t(f,23800); me_(); f.w("face 0 20"); f.rec("dawn",front(110,190,174,3.6,.1,56,.6),"wait 30\nface 0 -6\nwait 74"); f.rec("dawn2","cam me 110 -20 7 1.2 64 1.4 -10 6 1.2 64 1.4","wait 104")
 def n07(f):
     f.w("cmd fc town stop"); f.start("n07",(TX+.5,66,TZ+.5),0,600,"heavenly_body"); f.w(O+f"execute positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 0 0","wait 10","where")
     here=O.replace("run ",f"positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run ")
@@ -184,14 +198,14 @@ def n07(f):
     for n,tm in (("bread",700),("bread2",9800)):
         t(f,tm); me_(); near_("b",BAKER,0,2.1,180); f.w("cmd item replace entity @e[tag=b] weapon.mainhand with minecraft:bread"); f.rec(n,side(100,-68,-56,4.6,.5,56,.6),"wait 30\nswing\ncmd item replace entity @e[tag=b] weapon.mainhand with minecraft:air\ncmd item replace entity @p weapon.mainhand with minecraft:bread\nwait 64"); f.w("cmd clear @p")
     t(f,1500); me_(); near_("b",BAKER,0,2.1,180); f.rec("shrug","cam me 90 26 3.4 .6 54 .8 18 3.2 .6 54 .8","wait 20\nface 0 22\nwait 16\nface 0 0\nwait 40"); 
-    t(f,13400); me_(); f.w("empty off","mood CALM"); R=[(sx,sz) for sz in (13,15,17) for sx in (-5,-2.6,0,2.6,5)]
+    t(f,13400); me_(); f.w("empty on","mood CALM"); R=[(sx,sz) for sz in (13,15,17) for sx in (-5,-2.6,0,2.6,5)]
     def raid(z=0):
         for i,(sx,sz) in enumerate(R): near_(f"r{i}",("dark_guild_brawler","cult_raider","eisenwald_grunt","phantom_raider")[i%4],sx,sz+z,180)
         near_("cap","purgatory_captain",0,10.6+z,180)
     raid(3); f.rec("come","cam me 100 -24 6 1 66 2 -16 5.6 1 66 2","wait 94"); f.rec("come2",f"fly 100 {TX+5} 71 {TZ+3} {TX} 68 {TZ+16} 62 {TX+2.6} 70 {TZ+4} {TX} 68 {TZ+16} 58","wait 94")
     me_(); raid(3)
     for i in range(12): f.w(f"folk {TX+random.uniform(-6,6):.2f} top {TZ+random.uniform(-2,7):.2f} {random.uniform(-60,60)+180:.0f} FLEE")
-    f.rec("flee",f"fly 80 {TX-7} 72 {TZ-7} {TX+1} 67 {TZ+4} 72 {TX-5} 71 {TZ-6} {TX+1} 67 {TZ+4} 72","wait 74"); f.w("cmd kill @e[tag=folk]")
+    f.rec("flee",f"fly 80 {TX-7} 72 {TZ-7} {TX+1} 67 {TZ+4} 72 {TX-5} 71 {TZ-6} {TX+1} 67 {TZ+4} 72","wait 74"); f.w("cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]")
     me_(); raid(0); f.w("face 0 0"); f.rec("stand",low(100,-14,-8,4.6,.2,70,1.6),"wait 94"); f.rec("stand2",front(90,166,180,3,.1,54,.4),"wait 84")
     for n,mv,c in (("h1","grand_chariot",view(100,-26,-14,8.4,1,78,4.4)),("h2","altairis",side(100,-70,-58,10,1.4,76,2.6)),("h3","pleiades",view(100,26,14,7.4,.8,76,3.4)),("h4","pool_b_heavenly_body_sema",view(110,-20,-10,10,1.2,82,6))):
         me_(); raid(-4); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 4\ncast {mv}\nwait 14\n{KILL}\nwait 78")
@@ -199,26 +213,41 @@ def n07(f):
     t(f,900); me_(); near_("b",BAKER,0,2.2,180)
     for i in range(26):
         a=math.radians(-100+200/25*i); r=random.uniform(3.4,5.6); x,z=TX+.5+math.sin(a)*r,TZ+.5+math.cos(a)*r; f.w(f"folk {x:.2f} top {z:.2f} {math.degrees(math.atan2(-(TX+.5-x),TZ+.5-z)):.0f} DANCE")
-    f.rec("thanks","cam me 120 158 5.4 1.8 60 1 178 4.8 1.7 60 1","jump 2\nwait 114"); f.rec("thanks2",side(110,-60,-46,6.4,1.6,62,.8),"wait 104"); f.w("cmd kill @e[tag=folk]")
+    f.rec("thanks","cam me 120 158 5.4 1.8 60 1 178 4.8 1.7 60 1","jump 2\nwait 114"); f.rec("thanks2",side(110,-60,-46,6.4,1.6,62,.8),"wait 104"); f.w("cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]")
 # ---- 8 No Sword
-def n08(f):
-    f.w("empty off","cmd fc town stop","cmd gamemode spectator @p",O+f"tp @p {TX-2} 80 {TZ+30} 90 30","wait 60"); f.start("n08",(TX-.5,66,TZ+30.5),90,11700,"sword_magic")
-    f.w(O+f"execute positioned {TX-.5} 0 {TZ+30.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 90 0","wait 10","where","empty off")
-    cx,cz=TX-3,TZ+30.5
+def n08x(f):
+    f.w("empty on","cmd fc town stop","cmd gamemode spectator @p",O+f"tp @p {TX} 80 {TZ} 0 30","wait 60"); f.start("n08",(TX+.5,66,TZ+.5),0,11700,"sword_magic")
+    f.w(O+f"execute positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 0 0","wait 10","where","empty on")
+    OUT="@e[type=arcaneguilds:townsperson,tag=!folk,distance=..60]"; f.w(f"cmd execute at @p as {OUT} run data merge entity @s {{NoAI:1b,Invulnerable:1b,NoGravity:1b}}",f"cmd execute at @p as {OUT} at @s run tp @s ~ ~-45 ~","wait 10")
+    cx,cz=TX+.5,TZ+2.5
     for r,n in ((7.6,26),(8.9,30)):
         for i in range(n):
             a=360/n*i+random.uniform(-4,4)
-            if 150<a%360<214: continue      # where the camera stands, to the north
+            if 226<a%360<316 or 150<a%360<210: continue      # where the cameras stand: beside them and behind him
             q=math.radians(a); x,z=cx+math.sin(q)*r,cz+math.cos(q)*r; f.w(f"folk {x:.2f} top {z:.2f} {math.degrees(math.atan2(-(cx-x),cz-z)):.0f} TALK")
     def rival(d=3.8,**k): npc(f,"r","crimson_duelist",d,**k); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]")
-    def st(d=3.8): solo(f); f.w("cmd clear @p","face 90 0"); rival(d)
+    def st(d=3.8): solo(f); f.w("cmd clear @p","face 0 0"); rival(d)
+    st(); f.rec("wait2",side(100,-64,-54,4.9,.4,58,.8),"wait 20\nface 0 18\nwait 10\nface 0 0\nwait 64")
+    st(); f.rec("wait3",view(100,-30,-20,4.6,.4,64,1),"wait 20\nface 0 18\nwait 10\nface 0 0\nwait 64"); f.w("cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]")
+def n08(f):
+    f.w("empty on","cmd fc town stop","cmd gamemode spectator @p",O+f"tp @p {TX} 80 {TZ} 0 30","wait 60"); f.start("n08",(TX+.5,66,TZ+.5),0,11700,"sword_magic")
+    f.w(O+f"execute positioned {TX+.5} 0 {TZ+.5} positioned over motion_blocking_no_leaves run tp @p ~ ~ ~ 0 0","wait 10","where","empty on")
+    OUT="@e[type=arcaneguilds:townsperson,tag=!folk,distance=..60]"; f.w(f"cmd execute at @p as {OUT} run data merge entity @s {{NoAI:1b,Invulnerable:1b,NoGravity:1b}}",f"cmd execute at @p as {OUT} at @s run tp @s ~ ~-45 ~","wait 10")
+    cx,cz=TX+.5,TZ+2.5
+    for r,n in ((7.6,26),(8.9,30)):
+        for i in range(n):
+            a=360/n*i+random.uniform(-4,4)
+            if 226<a%360<316 or 150<a%360<210: continue      # where the cameras stand: beside them and behind him
+            q=math.radians(a); x,z=cx+math.sin(q)*r,cz+math.cos(q)*r; f.w(f"folk {x:.2f} top {z:.2f} {math.degrees(math.atan2(-(cx-x),cz-z)):.0f} TALK")
+    def rival(d=3.8,**k): npc(f,"r","crimson_duelist",d,**k); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]")
+    def st(d=3.8): solo(f); f.w("cmd clear @p","face 0 0"); rival(d)
     st(); f.rec("meet",side(100,-72,-60,7.4,.6,60,1),"wait 94"); f.rec("empty",front(90,166,182,2.8,-.2,52,.1),"wait 84")
-    x,y,z=f.spot(3.8); f.rec("sword",f"cam {x},{y+1.1},{z} 90 -24 2.8 .1 52 .2 -12 2.5 .1 52 .2","wait 84"); f.rec("wait",side(90,-50,-40,6.4,.5,58,.9),"wait 20\nface 90 18\nwait 10\nface 90 0\nwait 54")
+    x,y,z=f.spot(3.8); f.rec("sword",f"cam {x},{y+1.1},{z} 90 -24 2.8 .1 52 .2 -12 2.5 .1 52 .2","wait 84"); f.rec("wait",side(90,-50,-40,6.4,.5,58,.9),"wait 20\nface 0 18\nwait 10\nface 0 0\nwait 54")
     f.rec("few",front(90,172,184,2.4,.2,48,.4),"wait 84")
     for n,mv,c in (("s1","requip_sword_storm",view(110,-36,-24,5.6,.4,74,2)),("s2","pool_b_requip_falling_arsenal",view(110,-24,-12,7.4,.6,78,3.4)),("s3","requip_blade_wheel",side(110,-78,-64,6.6,.7,70,1.8)),("s4","heavens_wheel_circle_sword",view(110,24,12,7,.6,78,3)),("s5","heavens_wheel_pentagram_sword",side(110,-70,-60,9,1,72,2)),("s6","requip_spear_rain",side(110,-80,-70,9,1,72,2.4))):
         st(4.1); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 98")
     st(3.8); f.w("prepare pool_b_requip_greatsword_descent"); f.rec("lose",side(100,-74,-62,7.4,.7,64,1.4),"wait 6\ncast pool_b_requip_greatsword_descent\nwait 12\ncmd item replace entity @e[tag=r] weapon.mainhand with minecraft:air\ncmd kill @e[tag=r]\nwait 76")
-    st(2.3); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:air","cmd item replace entity @p weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]"); f.rec("give",side(100,-66,-54,4.6,.5,56,.6),"wait 34\nswing\nwait 2\ncmd item replace entity @p weapon.mainhand with minecraft:air\ncmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]\nwait 58"); f.w("mood DANCE"); f.rec("bye",front(100,150,174,4.4,0,60,1),"wait 94"); f.w("cmd clear @p","cmd kill @e[tag=folk]")
+    st(2.3); f.w("cmd item replace entity @e[tag=r] weapon.mainhand with minecraft:air","cmd item replace entity @p weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]"); f.rec("give",side(100,-66,-54,4.6,.5,56,.6),"wait 34\nswing\nwait 2\ncmd item replace entity @p weapon.mainhand with minecraft:air\ncmd item replace entity @e[tag=r] weapon.mainhand with minecraft:netherite_sword[enchantment_glint_override=true]\nwait 58"); f.w("mood DANCE"); f.rec("bye",front(100,150,174,4.4,0,60,1),"wait 94"); f.w("cmd clear @p","cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]")
 # ---- 12 Level 1
 def n12(f):
     f.start("n12",(-781.5,66,-1407.5),270,10800,"lightning_god_slayer"); f.mow(12)
@@ -239,26 +268,45 @@ def n12(f):
     three(5); f.w("cmd kill @e[tag=foe]","wait 20"); f.rec("on",'cam me 110 -20 6 .8 64 1 -8 7.4 .9 64 1.2',"walk 100\nwait 104")
 # ---- 14 Ten Seconds
 def n14(f):
-    f.start("n14",(617.5,64,240.5),90,11200,"arc_of_time"); f.mow(10)
+    f.start("n14",(617.5,64,240.5),90,11200,"arc_of_time"); f.mow(10); f.w(*["cmd execute at @p run fill ~-20 ~-2 ~-20 ~20 ~4 ~20 air replace %s"%c for c in ("cake","candle_cake","#minecraft:candle_cakes")])
     def st(d=5,s=0,yaw=None): solo(f); f.w("face 90 0"); npc(f,"g","hammer_hunter",d,s,scale=2.2,yaw=yaw); f.w("cmd item replace entity @e[tag=g] weapon.mainhand with minecraft:mace")
     st(6); f.rec("face","cam me 100 -26 5.6 .4 66 2.2 -16 5.2 .4 66 2.2","wait 94")
-    st(4.6); f.rec("ham1",side(90,-72,-62,8,.8,68,1.8),play("g","giant_hammer_fist",10,8,1.3)+"\nshake 1.2\nlie on\nwait 60",1); f.w("lie off")
+    st(4.6); f.rec("ham1",side(90,-72,-62,8,.8,68,1.8),play("g","requip_hammer_fall",10,8,1.3)+"\nshake 1.2\nlie on\nwait 60",1); f.w("lie off")
     st(4.6); f.w("prepare arc_of_time_rewind_strike"); f.rec("back1",front(90,160,176,3.4,.1,56,.6),"wait 6\ncast restore\nwait 80")
-    st(4.6); f.w("prepare flash_forward"); f.rec("dodge",side(90,-72,-62,8,.8,68,1.8),"npc g giant_hammer_fist windup 10 1.3\nkeys d sprint\nwait 10\nhand off\nnpc g giant_hammer_fist release 8 1.3\nwait 5\nnpc g giant_hammer_fist impact 10 1.3\nshake 1\nwait 12\n"+play("g","giant_stomp",8,8,1.3)+"\nlie on\nshake 1.2\nwait 40",1); f.w("lie off")
+    st(4.6); f.w("prepare flash_forward"); f.rec("dodge",side(90,-72,-62,8,.8,68,1.8),"npc g requip_hammer_fall windup 10 1.3\nkeys d sprint\nwait 10\nhand off\nnpc g requip_hammer_fall release 8 1.3\nwait 5\nnpc g requip_hammer_fall impact 10 1.3\nshake 1\nwait 12\n"+play("g","giant_stomp",8,8,1.3)+"\nlie on\nshake 1.2\nwait 40",1); f.w("lie off")
     for n,mv,c in (("back2","last_ages",front(100,196,178,3.8,.1,60,.8)),("back3","second_origin_release",front(100,150,172,4.2,-.1,62,1)),("back4","arc_of_time_stop",view(100,-24,-14,6.4,.5,72,2)),("back5","infinite_sphere",view(100,24,14,6.4,.5,72,2))):
         st(5.4); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 88")
     st(5); f.rec("study",front(90,170,182,2.4,.2,48,.4),"wait 84")
-    st(4.4); f.rec("moved",view(90,-30,-20,7,.6,72,2),"wait 6\nkeys d sprint\nnpc g giant_hammer_fist windup 10 1.3\nwait 12\nhand off\nnpc g giant_hammer_fist release 8 1.3\nwait 5\nnpc g giant_hammer_fist impact 10 1.3\nshake 1\nwait 54",1)
+    st(4.4); f.rec("moved",view(90,-30,-20,7,.6,72,2),"wait 6\nkeys d sprint\nnpc g requip_hammer_fall windup 10 1.3\nwait 12\nhand off\nnpc g requip_hammer_fall release 8 1.3\nwait 5\nnpc g requip_hammer_fall impact 10 1.3\nshake 1\nwait 54",1)
     st(-2.2,0,yaw=90); f.w("face 270 0"); f.rec("behind",side(90,-60,-48,6.4,.7,64,1.6),"wait 40\ncmd execute as @e[tag=g] at @s run tp @s ~ ~ ~ 270 0\nwait 44")
     for n,mv,c in (("fin","parallel_worlds",view(110,-24,-12,7.4,.6,78,3)),("fin2","arc_of_time_rewind_strike",side(110,-70,-58,8.6,.8,72,2.2)),("fin3","luminous_minutes",view(110,26,14,7.4,.6,78,3))):
         st(5); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 6\ncast {mv}\nwait 14\n{KILL}\nwait 78")
     solo(f); t(f,12200); f.w("face 90 0"); f.rec("walk",front(110,168,184,4.6,.2,60,.8),"walk 100\nwait 104")
-def sleep_(f,tag,fwd,side=0,up=0):
-    x,y,z=f.spot(fwd,side,up); return f"cmd execute as @e[tag={tag}] run data merge entity @s {{SleepingX:{math.floor(x)},SleepingY:{math.floor(y)},SleepingZ:{math.floor(z)}}}"
+def n14x(f):
+    """The big rewind from farther back: the clocks around him instead of through the camera."""
+    f.start("n14",(617.5,64,240.5),90,11200,"arc_of_time"); f.mow(10); f.w(*["cmd execute at @p run fill ~-20 ~-2 ~-20 ~20 ~4 ~20 air replace %s"%c for c in ("cake","candle_cake","#minecraft:candle_cakes")])
+    for n,d,h in (("back6",9,.8),("back7",12.5,1.2)): solo(f); f.w("face 90 0","prepare last_ages"); f.rec(n,front(100,194,178,d,h,60,1.4),"wait 6\ncast last_ages\nwait 88")
+def sleep_(f,tag,fwd=0,side=0,up=0): return f"down {tag} on"
 # ---- 3 Forty Ties
+def n03y(f):
+    f.start("n03",(861.5,68,-257.5),90,12000,"white_dragon_slayer"); f.mow(10); x,y,z=f.at; f.w(O+f"fill {math.floor(x)-16} {math.floor(y)} {math.floor(z)-11} {math.floor(x)+10} {math.floor(y)+8} {math.floor(z)+11} air")
+    TOUGH="cmd effect give @e[tag=r] minecraft:resistance infinite 4 true"
+    def riv(d=5,s=0,yaw=None): npc(f,"r","shadow_twin_dragon",d,s,yaw=yaw); f.w(TOUGH)
+    def drg(d=13,scale=2.6,up=0): npc(f,"boss","eclipse_dragon",d,0,kind="story_beast",scale=scale,up=up)
+    solo(f); riv(6); f.rec("stand",side(100,-72,-60,10,.6,62,1.2),"wait 94")
+    t(f,12300); solo(f); riv(2.4); f.w(sleep_(f,"r"),"lie on","wait 6"); f.rec("both","cam me 90 -40 6.4 3.6 64 .4 -30 6 3.4 64 .4","wait 84"); f.w("lie off")
+    t(f,13200); solo(f); npc(f,"r","shadow_twin_dragon",.4,2.2,yaw=90); f.w(TOUGH); drg(9,3); f.w("lie on"); f.rec("flat2",view(100,28,18,9,.8,76,4),play("boss","fire_blast",10,8,3,"r")+"\n"+sleep_(f,"r")+"\nshake 1.2\nwait 60",1); f.w("lie off")
+def n03x(f):
+    f.start("n03",(861.5,68,-257.5),90,12000,"white_dragon_slayer"); f.mow(10); x,y,z=f.at; f.w(O+f"fill {math.floor(x)-16} {math.floor(y)} {math.floor(z)-11} {math.floor(x)+10} {math.floor(y)+8} {math.floor(z)+11} air")
+    TOUGH="cmd effect give @e[tag=r] minecraft:resistance infinite 4 true"
+    def riv(d=5,s=0,yaw=None): npc(f,"r","shadow_twin_dragon",d,s,yaw=yaw); f.w(TOUGH)
+    def drg(d=13,scale=2.6,up=0): npc(f,"boss","eclipse_dragon",d,0,kind="story_beast",scale=scale,up=up)
+    t(f,12300); solo(f); riv(8); f.w("face 90 0"); f.rec("whiteface",front(90,164,176,3,.1,52,.4),"wait 84")
+    solo(f); riv(8); x,y,z=f.spot(8); f.rec("shadowface",f"cam {x},{y+1.2},{z} 90 -14 3 .1 52 .2 -4 2.8 .1 52 .2","wait 84")
 def n03(f):
-    f.start("n03",(861.5,68,-257.5),90,12000,"white_dragon_slayer"); f.mow(10)
-    def riv(d=5,s=0,yaw=None): npc(f,"r","shadow_twin_dragon",d,s,yaw=yaw)
+    f.start("n03",(861.5,68,-257.5),90,12000,"white_dragon_slayer"); f.mow(10); x,y,z=f.at; f.w(O+f"fill {math.floor(x)-16} {math.floor(y)} {math.floor(z)-11} {math.floor(x)+10} {math.floor(y)+8} {math.floor(z)+11} air")
+    TOUGH="cmd effect give @e[tag=r] minecraft:resistance infinite 4 true"
+    def riv(d=5,s=0,yaw=None): npc(f,"r","shadow_twin_dragon",d,s,yaw=yaw); f.w(TOUGH)
     def drg(d=13,scale=2.6,up=0): npc(f,"boss","eclipse_dragon",d,0,kind="story_beast",scale=scale,up=up)
     solo(f); riv(6.5); f.rec("stand",side(100,-72,-60,8,.6,62,1.2),"wait 94"); f.w("prepare white_dragons_roar")
     for n,mv,sv,tm,c in (("tie1","white_dragons_roar","shadow_dragons_roar",2300,side(90,-72,-62,10,1,72,1.8)),("tie2","white_dragons_iron_fist","shadow_dragons_slash",6000,view(90,-28,-18,7,.6,72,2)),("tie3","white_dragons_claw","shadow_dragons_dark_claw",17800,side(90,70,60,9,.8,70,1.8)),("tie4","holy_ray","shadow_dragons_eclipse",12700,view(90,26,16,7.4,.8,74,2.6))):
@@ -274,11 +322,12 @@ def n03(f):
     t(f,23600); solo(f); npc(f,"r","shadow_twin_dragon",0,2,yaw=0); f.w("face 180 0"); f.rec("notfriends",f"cam me 110 96 6 .4 58 .9 84 5.4 .4 58 .9","wait 104")
 # ---- 5 The Cat
 def n05(f):
-    f.start("n05",(286.5,65,-438.5),180,2600,"fire_dragon_slayer"); f.mow(12)
-    def cat(fwd=2,side=1.2,sleep=True,yaw=None,coat=0): 
+    f.start("n05",(286.5,65,-438.5),180,2600,"fire_dragon_slayer"); f.mow(12); fx,fy,fz=[math.floor(v) for v in f.at]
+    for q in ("#minecraft:flowers","#minecraft:tall_flowers","minecraft:pink_petals","minecraft:pitcher_plant","minecraft:flowering_azalea_leaves","minecraft:azalea_leaves"): f.w(O+f"fill {fx-9} {fy-1} {fz-11} {fx+9} {fy+4} {fz+9} air replace {q}")
+    f.w("catlook tint_coat=8 tint_belly=2 pattern=stripes tint_marking=7 tint_eyes=13 outfit=waistcoat tint_clothes=15 neck=scarf")
+    def cat(fwd=2,side=1.2,sleep=True,yaw=None,coat=2): 
         x,y,z=f.spot(fwd,side); f.w(O+f'summon arcaneguilds:exceed_citizen {x} {y} {z} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,coat:{coat},Tags:["film","foe","cat"],Rotation:[{yaws(f,180) if yaw is None else yaw}f,0f]}}',"cmd team join film @e[tag=foe]")
         if sleep: f.w(sleep_(f,"cat",fwd,side),"wait 6")
-    for c in range(8): solo(f); cat(2,0,False,coat=c); f.still(f"coat{c}","cam me 40 24 3.6 .4 50 0 24 3.6 .4 50 0")
     solo(f); f.w("exceed on","wait 40"); f.rec("float",front(100,160,176,3.6,.1,56,.7),"wait 94"); f.rec("float2","cam me 100 24 4.4 .6 58 1 14 4 .6 58 1","wait 94"); f.w("exceed off")
     solo(f); cat(2,0,False); f.rec("meet",side(100,-68,-56,4,.2,54,.4),"wait 24\nface 180 30\nwait 20\n"+sleep_(f,"cat",2,0)+"\nwait 50")
     x,y,z=f.spot(1.2,1.8); C=lambda a,b: f"cam {x},{y+.5},{z} 90 {a} 2.6 .1 66 1.2 {b} 2.4 .1 66 1.2"
@@ -299,24 +348,30 @@ def n05(f):
         f.w(O+f"tp @p {H[0]} {H[1]+60} {H[2]} 180 0","face 180 0","wait 4","carry on","wait 14"); f.rec(n,c,"face 180 -4\nwait 114"); f.w("carry off",O+f"tp @p {H[0]} {H[1]} {H[2]} 180 0","wait 6")
 # ---- 13 Falling Star
 def n13(f):
-    f.start("n13",(-872.5,67,-186.5),180,15500,"ice_make"); f.mow(12); f.w("empty off")
+    f.start("n13",(-872.5,67,-186.5),180,15500,"ice_make"); f.mow(12); f.w("empty on")
     x,y,z=f.at; STAR="amethyst_block"
     def star(dx,dy,dz,s=3): return O+f'summon block_display {x+dx} {y+dy} {z+dz} {{Tags:["film","star"],teleport_duration:2,brightness:{{sky:15,block:15}},block_state:{{Name:"minecraft:{STAR}"}},transformation:{{left_rotation:[.3f,.4f,.1f,.86f],right_rotation:[0f,0f,0f,1f],translation:[{-s/2}f,0f,{-s/2}f],scale:[{s}f,{s}f,{s}f]}}}}'
     step=lambda a,b,c: f"cmd execute as @e[tag=star] at @s run tp @s ~{a} ~{b} ~{c}\ncmd execute at @e[tag=star] run particle minecraft:end_rod ~ ~1 ~ 1 1 1 .06 26 force\ncmd execute at @e[tag=star] run particle minecraft:dragon_breath ~ ~2 ~ 1.2 1.2 1.2 .03 40 force\nwait 1"
-    solo(f); f.w("cmd kill @e[tag=star]",star(-44,64,-70,5),"face 200 -30","wait 4"); f.rec("star",view(110,-18,-10,9.4,.3,84,4.6),"\n".join([step(1.5,-1.7,.5)]*34)+"\nshake 1\nwait 64"); f.w("cmd kill @e[tag=star]")
-    f.w(star(-30,60,-60,5),"wait 4"); f.rec("star2",f"fly 100 {x+16} {y+9} {z+26} {x} {y+20} {z-40} 74 {x+12} {y+8} {z+22} {x} {y+8} {z-40} 74","\n".join([step(.9,-1.75,.3)]*34)+"\nshake 1\nwait 60"); f.w("cmd kill @e[tag=star]")
-    solo(f)
-    for i in range(16): f.w(f"folk {x+random.uniform(-6,6):.2f} top {z-random.uniform(3,13):.2f} {random.uniform(-25,25):.0f} FLEE")
-    f.w("face 180 0"); f.rec("run",f"cam {x},{y+1.4},{z-5} 90 160 9 1.4 70 1 172 8.4 1.4 70 1","walk 60\nwait 84"); f.rec("run2",low(90,-16,-8,6,.4,72,1.6),"walk 60\nwait 84"); f.w("cmd kill @e[tag=folk]")
+    fx,fy,fz=[math.floor(v) for v in f.at]; f.w(O+f"fill {fx-5} {fy} {fz-11} {fx+5} {fy+7} {fz-1} air")
+    def crowd():
+        for k in range(16): f.w(f"folk {x+random.choice((-1,1))*random.uniform(2.6,7):.2f} {y} {z-random.uniform(1,11):.2f} {random.uniform(-12,12):.0f} FLEE")
+    bye=("cmd execute as @e[tag=folk] at @s run tp @s ~ 400 ~","wait 2","cmd kill @e[tag=folk]","cmd kill @e[tag=star]")
+    RUN="cmd execute as @e[tag=folk] at @s run tp @s ^ ^ ^.17"
+    F2="\n".join([RUN+"\n"+step(.4,-.92,0)]*42)+"\nshake 1\n"+"\n".join([RUN+"\nwait 1"]*40)
+    solo(f); f.w("cmd kill @e[tag=star]",star(-17,39,-8,4),"face 180 -30","wait 4"); f.rec("star",view(110,-18,-10,8,.2,86,6),"\n".join([step(.4,-.92,0)]*42)+"\nshake 1\nwait 54"); f.w(*bye)
+    solo(f); crowd(); f.w(star(-17,39,-8,4),"face 180 -20","wait 8"); f.rec("star2",view(110,24,14,9,.6,84,5.4),F2); f.w(*bye)
+    solo(f); crowd(); f.w(star(0,.4,-8,4),"face 180 0","wait 8"); f.rec("run",front(100,150,166,5.4,.4,70,1),"walk 50\n"+"\n".join([RUN+"\nwait 1"]*84)); f.w(*bye)
+    solo(f); crowd(); f.w(star(0,.4,-8,4),"face 180 0","wait 8"); f.rec("run2",low(100,-16,-8,6,.4,72,1.6),"walk 60\n"+"\n".join([RUN+"\nwait 1"]*84)); f.w(*bye)
     # the crater
     solo(f); 
-    for dx,dy,dz,b in [(math.cos(a)*r,-1+(r>4),math.sin(a)*r-15,m) for r,m in ((0,"amethyst_block"),(2,"amethyst_block"),(4,"crying_obsidian"),(5.6,"smooth_basalt")) for a in [2*math.pi*k/max(1,round(r*5)) for k in range(max(1,round(r*5)))]]: f.w(O+f"setblock {math.floor(x+dx)} {math.floor(y+dy)} {math.floor(z+dz)} {b}")
-    def egg(s=4): f.w(star(0,-.6,-15,s).replace(STAR,"budding_amethyst"),star(1.4,-.4,-14.4,s*.6))
-    egg(); f.rec("crater",low(100,-18,-8,5.6,.2,72,2),"wait 94"); f.rec("crater2",f"cam {x},{y+1.6},{z-15} 100 -30 9 1 64 .4 -16 8 1 64 .4","\n".join(["cmd execute at @e[tag=star] run particle minecraft:end_rod ~ ~1.4 ~ 1.2 1 1.2 .05 14 force\nwait 8"]*12))
+    for dx,dy,dz,b in [(math.cos(a)*r,-1,math.sin(a)*r-8,m) for r,m in ((0,"amethyst_block"),(2,"amethyst_block"),(3.4,"crying_obsidian"),(4.6,"smooth_basalt")) for a in [2*math.pi*k/max(1,round(r*5)) for k in range(max(1,round(r*5)))]]: f.w(O+f"setblock {math.floor(x+dx)} {math.floor(y+dy)} {math.floor(z+dz)} {b}")
+    def egg(s=4): f.w(star(0,-.6,-8,s).replace(STAR,"budding_amethyst"),star(1.5,-.4,-7,s*.6))
+    egg(); f.rec("crater",low(100,-18,-8,5.6,.2,72,2),"wait 94"); f.rec("crater2",f"cam {x},{y+1.6},{z-8} 100 -34 8 1 64 .4 -20 7.2 1 64 .4","\n".join(["cmd execute at @e[tag=star] run particle minecraft:end_rod ~ ~1.4 ~ 1.2 1 1.2 .05 14 force\nwait 8"]*12))
     def mites(n=14,near=4): 
-        for i in range(n): mob(f,"lacrima_mite",near+random.uniform(0,6),random.uniform(-5,5),scale=2.6,tag=f"q{i}",yaw=0)
+        for i in range(n): mob(f,"lacrima_mite",near+random.uniform(0,6),random.uniform(-5,5),scale=3.4,tag=f"q{i}",yaw=0)
         mob(f,"crystal_beetle",near+4,-2.6,scale=1.8,tag="b1",yaw=0); mob(f,"crystal_beetle",near+4.6,2.6,scale=1.8,tag="b2",yaw=0)
-    solo(f); egg(); mites(18,5); f.rec("hatch",low(100,-20,-10,5.6,.2,74,2),"wait 94"); f.rec("hatch2",f"cam {x},{y+1},{z-9} 100 150 8 1.2 66 1 168 7.4 1.2 66 1","wait 94")
+        mob(f,"crystal_beetle",near+2,-4.4,scale=1.5,tag="b3",yaw=20); mob(f,"crystal_beetle",near+2.4,4.4,scale=1.5,tag="b4",yaw=-20)
+    solo(f); egg(); mites(18,5); f.rec("hatch",low(100,-20,-10,5.6,.2,74,2),"wait 94"); f.rec("hatch2",f"cam {x},{y+1},{z-6} 100 -58 7.4 1.4 66 .6 -44 6.8 1.4 66 .6","wait 94")
     for n,mv,c in (("m1","ice_make_ice_geyser",view(80,-26,-16,7.4,.8,76,2.6)),("m2","ice_make_snow_dragon",side(80,-70,-60,9,1,72,2.2)),("m3","ice_make_hammer",view(80,26,16,7,.6,76,2.8)),("m4","ice_make_battle_axe",side(80,70,60,8.4,.8,72,2))):
         solo(f); egg(); mites(12,3.4); f.w(f"prepare {mv}"); f.rec(n,c,f"wait 3\ncast {mv}\nwait 13\n{KILL}\nwait 58")
     solo(f); egg(); mites(22,4); f.w("sneak on","face 180 20"); f.rec("low",front(100,196,178,3.4,.1,60,.6),"wait 60\nsneak off\nface 0 0\nwait 34"); f.w("sneak off")
@@ -327,7 +382,7 @@ def n13(f):
     solo(f); all_(.4); egg(); mites(20,6); M=("fire_blast","water_slicer","iron_dragons_roar","lightning_magic_chain_bolt","storm_shred","shadow_dragons_roar","raging_bolt","iron_dragons_lance","holy_ray"); f.w("prepare ice_make_ice_geyser")
     for n,c in (("charge",view(120,-22,-10,10,1.6,78,2.6)),("charge2",front(120,150,170,6,.6,74,1.6)),("charge3",f"fly 120 {x+13} {y+6} {z+5} {x} {y+1} {z-7} 74 {x+11} {y+5} {z+1} {x} {y+1} {z-7} 74")):
         if n!="charge": solo(f); all_(.4); egg(); mites(20,6)
-        f.rec(n,c,"wait 4\n"+"\n".join(f"npc a{i} {m} windup 8 1.2 b{1+i%2}" for i,m in enumerate(M))+"\nwait 4\ncast ice_make_ice_geyser\nwait 4\n"+"\n".join(f"npc a{i} {m} release 10 1.3 b{1+i%2}" for i,m in enumerate(M))+"\nwait 5\n"+"\n".join(f"npc a{i} {m} impact 12 1.3 b{1+i%2}" for i,m in enumerate(M[:5]))+"\nshake 1\nwait 5\n"+"\n".join(f"cmd kill @e[tag=q{i}]" for i in range(20))+"\ncmd kill @e[tag=b1]\ncmd kill @e[tag=b2]\nwait 84")
+        f.rec(n,c,"wait 4\n"+"\n".join(f"npc a{i} {m} windup 8 1.2 b{1+i%2}" for i,m in enumerate(M))+"\nwait 4\ncast ice_make_ice_geyser\nwait 4\n"+"\n".join(f"npc a{i} {m} release 10 1.3 b{1+i%2}" for i,m in enumerate(M))+"\nwait 5\n"+"\n".join(f"npc a{i} {m} impact 12 1.3 b{1+i%2}" for i,m in enumerate(M[:5]))+"\nshake 1\nwait 5\n"+"\n".join(f"cmd kill @e[tag=q{i}]" for i in range(20))+"\ncmd kill @e[tag=b1]\ncmd kill @e[tag=b2]\ncmd kill @e[tag=b3]\ncmd kill @e[tag=b4]\nwait 84")
     solo(f); f.w("cmd kill @e[tag=star]")
 def demon(f,kind,fwd,side=0,scale=1.4,tag="boss",yaw=None):
     f.partner=f.partner or fwd; x,y,z=f.spot(fwd,side); f.w(f"demon {kind} {x} {y} {z} {yaws(f,180) if yaw is None else yaw} {scale} {tag}","wait 2","cmd team join film @e[tag=foe]")
