@@ -153,20 +153,17 @@ public final class QuestProbe {
         return net.minecraft.world.phys.Vec3.atBottomCenterOf(best);
     }
 
-    private static final java.util.List<String> NEW_PEOPLE = java.util.List.of("railford_signal_keeper", "old_hall_sweeper", "walking_city_salvager", "gate_clocksmith", "labyrinth_cartographer",
-            "reformed_debt_collector", "lacrima_vale_foreman", "moon_shrine_novice", "face_canyon_sentinel", "flame_altar_apprentice", "airship_deserter", "cube_shore_exorcist", "duel_reporter",
-            "guide_daybreak", "guide_eisenwald", "guide_hakobe", "guide_loke", "guide_tartaros", "guide_galuna_island", "guide_oracion_seis", "guide_tenrou");
-
-    /** Some of the people of the province stories in a row, for a picture. */
+    /** All quest residents, in stable ID order for comparing successive screenshot runs. */
     public static void lineUp(net.minecraft.server.level.ServerPlayer p, net.minecraft.world.phys.Vec3 at, int from, int count) {
-        for (int i = 0; i < count && from + i < NEW_PEOPLE.size(); i++) {
+        var people = QuestCatalog.active().npcs().keySet().stream().sorted().skip(from).limit(count).toList();
+        for (int i = 0; i < people.size(); i++) {
             var e = com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC.get().create(p.serverLevel());
-            double x = at.x + (i - (count - 1) / 2.) * 1.7;
+            double x = at.x + (i - (people.size() - 1) / 2.) * 1.7;
             int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(at.z));
             e.moveTo(x, y, at.z, 0, 0);
             e.setYHeadRot(0);
             e.setYBodyRot(0);
-            e.setPerson(QuestCatalog.active().npcs().get(NEW_PEOPLE.get(from + i)));
+            e.setPerson(QuestCatalog.active().npcs().get(people.get(i)));
             e.setNoAi(true);
             p.serverLevel().addFreshEntity(e);
         }

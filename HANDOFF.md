@@ -13,3 +13,5 @@ Direct Java 21 compile with cached Loom libraries (Gradle wrapper lock denied). 
 Check GitHub Actions build, GameTests, load test, Fabric and NeoForge benches, and content-pictures (people-3 and black-dragon). Review both hands and shift-click with a live client. No merge, tag or release. Evan reviews.
 
 Tracker follow-up. Fixed a local name collision in the first tracker checkpoint and confirmed compilation. K > Quests > Hide tracker / Show tracker uses /guide hints. Hides active and suggested panels and their onscreen marker, keeping world events and progress. Added a GameTest. Next: original custom looks for all 30 story residents based on narrative roles.
+
+NPC follow-up. All 97 bundled quest residents have original role-based costume profiles, including 30 story participants and 15 chapter guides. ResidentLayer adds head and torso pieces. StoryOutfits keeps compatible equipment. ContentBench now photographs all residents alphabetically in groups of five. Direct Java 21 compilation and 113/113 quest JUnit tests passed. Next review the latest content-pictures run for clipping, the K menu toggle, and live tests. No show artwork imported.

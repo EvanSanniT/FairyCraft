@@ -12,9 +12,10 @@ final class StoryOutfits {
             case "guide_eisenwald", "council_jailer" -> "helm,glaive";
             case "guide_galuna_island", "island_boatman", "margaret_gondolier" -> "staff,sash";
             case "guide_grand_magic_games", "carnival_barker" -> "hat,sash";
-            case "guide_hakobe", "mountain_cave_hermit" -> "hood,staff,pack";
+            case "guide_hakobe", "mountain_cave_hermit" -> "staff,pack";
             case "guide_loke", "celestial_mage_ally" -> "halo,book";
-            case "guide_oracion_seis", "guild_scout" -> "hood,pack";
+            case "guide_oracion_seis" -> "hood,pack";
+            case "guild_scout" -> "sword";
             case "guide_phantom_lord", "guild_bounty_warden" -> "shoulder,sword";
             case "guide_sun_village", "caravan_ghost" -> "cape,pack";
             case "guide_tartaros", "council_clerk" -> "tabard,book";
@@ -25,20 +26,23 @@ final class StoryOutfits {
             case "acalypha_porter", "walking_city_salvager", "reformed_debt_collector",
                     "guild_quartermaster", "acalypha_trader", "anima_survivor", "worried_boy" -> "pack";
             case "oak_lumberjack" -> "axe,pack";
-            case "council_watcher", "oak_castle_watchman", "face_canyon_sentinel" -> "helm,shoulder,glaive";
+            case "oak_castle_watchman" -> "helm,shoulder,glaive";
+            case "council_watcher", "face_canyon_sentinel" -> "glaive";
             case "crocus_palace_guard", "council_usher" -> "plumed_helm,glaive";
-            case "dragon_grave_watcher", "black_market_broker", "resort_captive", "airship_deserter" -> "hood";
+            case "dragon_grave_watcher", "black_market_broker" -> "hood";
+            case "resort_captive", "airship_deserter" -> "";
             case "lost_exceed_scout" -> "wings";
             case "guild_trainer", "trial_master", "ogre_collector" -> "shoulder,sash";
-            case "guild_alliance_envoy", "guild_master_envoy", "games_herald" -> "white_cape,tabard";
+            case "guild_alliance_envoy", "guild_master_envoy", "games_herald" -> "white_cape";
             case "forest_saint", "galuna_village_chief", "spirit_world_herald", "sunken_shrine_priestess",
                     "moon_shrine_novice", "malba_sun_priest" -> "halo,staff";
             case "swamp_hag_of_the_reeds", "freesia_perfumer" -> "hat,staff";
-            case "station_conductor", "railford_signal_keeper", "theatre_owner", "onibus_playwright" -> "hat,book";
+            case "theatre_owner", "onibus_playwright" -> "hat,book";
+            case "station_conductor", "railford_signal_keeper" -> "book";
             case "job_board_clerk", "magnolia_town_planner", "duel_reporter", "labyrinth_cartographer",
                     "clover_hall_steward", "gate_clocksmith", "last_council_survivor" -> "book,sash";
             case "harbour_lamplighter", "hakobe_hut_keeper", "wyvern_ranch_keeper", "cube_shore_exorcist" -> "staff,pack";
-            default -> "sash";
+            default -> "";
         };
     }
 
