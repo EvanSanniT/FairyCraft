@@ -30,7 +30,7 @@ public class QuestPassTests {
         var p = Step43Tests.mage(h);
         var q = Step43Tests.quest("hakobe/a_worried_son");
         Quests.start(p, q);
-        Step43Tests.run(p, "guide hints");
+        Step43Tests.run(p, "quests toggle");
         var hidden = new net.minecraft.nbt.CompoundTag();
         Quests.writeHud(p, hidden);
         h.assertTrue(hidden.getBoolean("quest_hidden") && Quests.active(p, q.id()), "Hide without dropping");
@@ -39,7 +39,7 @@ public class QuestPassTests {
         var after = new net.minecraft.nbt.CompoundTag();
         Quests.writeHud(p, after);
         h.assertTrue(after.getBoolean("quest_hidden") && !after.contains("quest_next"), "No automatic next hint");
-        Step43Tests.run(p, "guide hints");
+        Step43Tests.run(p, "quests toggle");
         var visible = new net.minecraft.nbt.CompoundTag();
         Quests.writeHud(p, visible);
         h.assertFalse(visible.getBoolean("quest_hidden"), "Can show again");

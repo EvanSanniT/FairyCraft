@@ -241,3 +241,5 @@ A Guild Trainer stands at four stops and a Guild Master in the Library. They are
 ## Optional guild delivery bonuses
 
 Use `/guild bonuses` to switch random armour caches and item satchels on or off separately. Each completed guild delivery rolls once. With both enabled, 8% give a Common cache, 2% an Uncommon cache, 4% a Common satchel and 1% an Uncommon satchel. The other 85% have no such bonus. Turning one off skips it with no reroll or cash replacement. Promised job pay and named quest rewards stay unchanged.
+
+Use `/quests` for your current objective. Use `/quests toggle` to hide or restore the top-right tracker. This saves the same personal setting as the Quest Book button and `/guide hints`. Quests keep progressing while hidden.

@@ -23,3 +23,5 @@ Reward checkpoint 2. /guild bonuses independently disables the two random delive
 Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Next audit Tartaros story access through Ice Devil Slayer acceptance.
 
 Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon search, independent of the raid. Eligible students now get the spawn roll even with ineligible players online. Added /tartaros mirror and Survivor guidance. Step32Tests exercises quest turn-in through offer acceptance. Direct compilation, 113 quest and 12 Lost Magic unit tests passed. Live GameTest pending CI. Next add the player tracker command.
+
+Added /quests toggle alongside the existing /quests status command. Shares the Quest Book and /guide hints setting. QuestPassTests now exercises both toggle directions and hidden progress. Java compilation and 113 quest unit tests passed. Next verify live GameTests and client visuals in CI.
