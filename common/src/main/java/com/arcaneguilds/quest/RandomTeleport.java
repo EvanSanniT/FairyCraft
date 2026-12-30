@@ -45,6 +45,8 @@ public final class RandomTeleport {
     private static final int ROOM = 3000;
     /** Ground this far below where the land was made is the floor of a ravine, a sinkhole or a pit. */
     private static final int SUNK = 4;
+    /** And a place this far above it is the top of a crystal, a rock or a roof: only if the chunk has nothing else. */
+    private static final int RAISED = 3;
 
     private static int chunks;
 
@@ -119,14 +121,17 @@ public final class RandomTeleport {
      */
     public static @Nullable BlockPos ground(ServerLevel level, BlockPos near) {
         chunks++;
+        BlockPos raised = null;
         for (var p : BlockPos.spiralAround(near, 15, Direction.EAST, Direction.SOUTH)) {
             // the outermost columns are left out: their neighbours lie in other chunks
             int x = p.getX() & 15, z = p.getZ() & 15;
             if (x == 0 || x == 15 || z == 0 || z == 15 || p.getX() >> 4 != near.getX() >> 4 || p.getZ() >> 4 != near.getZ() >> 4) continue;
             var ground = surface(level, p.getX(), p.getZ());
-            if (ground != null && level.getWorldBorder().isWithinBounds(ground) && allows(level, ground)) return ground;
+            if (ground == null || !level.getWorldBorder().isWithinBounds(ground) || !allows(level, ground)) continue;
+            if (ground.getY() + 1 <= made(level, p.getX(), p.getZ(), Heightmap.Types.OCEAN_FLOOR_WG) + RAISED) return ground;
+            if (raised == null) raised = ground;
         }
-        return null;
+        return raised;
     }
 
     /** The other mod's question, answered: the block to land on, at y 0 if there is none. Under a roof its own answer stands. */

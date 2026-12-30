@@ -216,6 +216,7 @@ public class FtbTravelTests {
         border.setSize(16000);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, hill);
         var sent = ((io.netty.channel.embedded.EmbeddedChannel) p.connection.getConnection().channel()).outboundMessages();
+        p.connection.resumeFlushing();                          // held back until the tick ends otherwise
         sent.clear();
         try {
             run(p, "rtp", 0);

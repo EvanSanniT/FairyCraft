@@ -183,6 +183,10 @@ public class RandomLandingTests {
         var land = Land.of(h, 4);
         var near = land.corner.offset(8, 0, 8);
         h.assertTrue(near.equals(RandomTeleport.ground(land.level, near)), "right where it was rolled");
+        land.fill(7, 1, 7, 9, 8, 9, Blocks.SEA_LANTERN.defaultBlockState());
+        var beside = RandomTeleport.ground(land.level, near);
+        h.assertTrue(beside != null && beside.getY() == GRASS, "on the ground beside a crystal, not on top, was: " + beside);
+        land.fill(7, 1, 7, 9, 8, 9, Blocks.AIR.defaultBlockState());
         land.fill(0, 0, 0, 15, 0, 15, Blocks.WATER.defaultBlockState());
         h.assertTrue(RandomTeleport.ground(land.level, near) == null, "nothing in open water");
         h.assertTrue(RandomTeleport.landing(land.level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near).getY() == 0, "which FTB Essentials reads as no");
