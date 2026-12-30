@@ -416,7 +416,7 @@ The boss commands act on the copy of the Cube you stand in.
 - 5 seconds between teleports, whichever command you use.
 - No teleporting for 15 seconds after a fight with a player or hostile mob.
 - 10 tries in 45 seconds kicks the player, with the reason; a warning comes at the 7th. Tries during a fight are refused but not counted, so a kick is never a way out. Staff are not kicked.
-- `/rtp`: 3 every 5 minutes for each player. Cancelled ones don't count, and joining again doesn't refill them. On the Brightmarch map it lands at least 5,000 blocks from the middle of the world and inside the world border, so never in Brightmarch. Everywhere in the Overworld it keeps 150 blocks away from quest places and landmarks, every `/zone` (safe or PvP) and guild land, and off the open sea. It doesn't start from Edolas or our other realms.
+- `/rtp`: 3 every 5 minutes for each player. Cancelled ones don't count, and joining again doesn't refill them. On the Brightmarch map it lands at least 5,000 blocks from the middle of the world and inside the world border, so never in Brightmarch. Everywhere in the Overworld it keeps 150 blocks away from quest places and landmarks, every `/zone` (safe or PvP), guild land, spawn, the Rift Gate and the Sky Bank. It always lands on solid ground under the open sky: never in a cave, a ravine or the ground, never in or on water or ice, never on a tree. If it finds no safe place, the player stays where they are, is told so, and it doesn't count. It doesn't start from Edolas or our other realms.
 - For FTB Essentials these replace the warm-up and cooldown in `ftbessentials.snbt`, except that `/back` keeps its own cooldown on top.
 
 ### Edolas staff: setting up Edolas

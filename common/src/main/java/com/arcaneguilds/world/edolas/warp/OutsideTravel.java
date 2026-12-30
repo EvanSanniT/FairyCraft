@@ -53,7 +53,7 @@ public final class OutsideTravel {
         }
 
         public static Trip wilds() {
-            return new Trip("Teleporting to a random place in the wilds", "You're somewhere in the wilds.", false, true);
+            return new Trip("Warp wild", "You're somewhere in the wilds.", false, true);
         }
     }
 
@@ -66,17 +66,21 @@ public final class OutsideTravel {
     /** The command running right now, and who typed it (for /tpaccept, not always the one who travels). */
     private static Trip command;
     private static ServerPlayer typedBy;
+    /** The random teleport running right now found nowhere safe. */
+    private static boolean nowhere;
     /** Being moved this moment. The other mod takes the change of dimension for an interruption. */
     private static UUID leaving;
 
     public static void begin(ServerPlayer by, Trip trip) {
         command = trip;
         typedBy = by;
+        nowhere = false;
     }
 
     public static void end() {
         command = null;
         typedBy = null;
+        nowhere = false;
     }
 
     public static boolean ownCooldown() {
@@ -101,6 +105,16 @@ public final class OutsideTravel {
             return "/rtp works from the main world. Use /spawn first.";
         var limiter = randoms.get(p.getUUID());
         return limiter == null ? null : limiter.refusal(p.server.overworld().getGameTime());
+    }
+
+    /** The other mod gave up looking for a random place. Left alone it would "teleport" the player to where they stand. */
+    public static void foundNowhere() {
+        nowhere = true;
+    }
+
+    /** Why the trip is off now that the other mod has looked for its place, or null. It then counts for nothing. */
+    public static String lost() {
+        return nowhere ? "No safe place turned up this time. You're still where you were and it didn't count, so try again." : null;
     }
 
     /** The other mod starts its warm-up. */
