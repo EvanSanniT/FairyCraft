@@ -61,3 +61,5 @@ Exceed landing follow-up. NeoForge client logged two multiplayer.disconnect.flyi
 Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Draft only. Read the implementation section first. A is the four-stage Greenhollow pilot, B covers two daily hunts and C needs separate route approval. No quest behavior changed.
 
 Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
+
+Visual draft clarification. Full base-skin replacement pilot for guild_master only, pending supplied artwork. Keep the trial proctor unchanged.

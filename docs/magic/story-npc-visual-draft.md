@@ -2,6 +2,16 @@
 
 Prepared for Gemini Helium (Medium). This is a draft. The companion [roster worksheet](story-visual-roster.md) is the work queue. No row is visually approved just because a file exists.
 
+## First deliverable — full Guild Master skin replacement
+
+Evan wants the entire base skin replaced for each confirmed story counterpart. Changing the hair, tint or costume accessories alone does not meet the request. Begin with one person. The other five actors in the first review set are comparison controls.
+
+1. Evan suggested Makarov for guild_master. This is a proposed identity. Use a skin or artwork Evan uploads for that role. Until then record **awaiting source**, keep the existing skin and continue auditing other roles. Do not substitute an invented design and mark the request complete.
+2. Once supplied, record the source filename and intended person ID. Check the Minecraft UV layout, arm width, alpha and outer layer. Adapt the complete face, hair, torso, arms, legs, boots and back from the supplied material. Use a dedicated 64×64 player texture for the standard-width model. Keep the asset outside the set overwritten by automatic regeneration.
+3. Select the replacement for person ID guild_master only. The trial proctor uses the same base texture. Preserve its appearance and that of guild_master_envoy. Check the existing BEARD and MANTLE overlays in ResidentLayer. Suppress any duplicate geometry only for the replacement while it is actually applied. Preserve the original fallback if the asset is unavailable.
+4. Show Evan the old and new Guild Master from the front, side and back beside the unchanged proctor. Verify all seven chapter references in the worksheet, including an existing saved NPC. Check quest markers and interactions. Do not scale the hitbox or change dialogue.
+5. After pilot approval, repeat with a separate source and confirmed mapping for each applicable resident and fighter. Record the asset, role, affected encounters and before/after captures per identity. Keep unrelated background characters unchanged.
+
 ## Assignment and boundaries
 
 Make the people in FairyCraft easy to identify by face, silhouette and role across conversations, combat and later appearances. Preserve the existing world's original visual language. Use original art. Do not recreate identifiable anime characters from web images, traced frames, downloaded skins or another mod. If Evan supplies character artwork for adaptation, inventory those attachments and identify exactly which rows they cover. Keep unprovided designs original. When a role is ambiguous, show Evan the in-game actor and quest context before changing that identity.
@@ -26,12 +36,12 @@ Paths for Java below start at common/src/main/java/com/arcaneguilds. Data starts
 
 ## 3. First review set
 
-Capture these six together and individually. The visual suggestions are starting points for original designs, subject to what the before images show. Use two distinguishing features per named role, including at least one readable without colour.
+Capture these six together and individually. Only change the Guild Master in the pilot. Other design ideas below are deferred. The visual suggestions are starting points for original designs, subject to what the before images show. Use two distinguishing features per named role, including at least one readable without colour.
 
 | Person or encounter | What to check | Candidate change if needed |
 | --- | --- | --- |
-| guild_master | Appears in seven chapters. Compare directly with s_class_trial_proctor, which also uses guild_master. | Keep a rounded mantle and weathered face for the leader. Give the official a sharp collar and asymmetric shoulder panel. |
-| s_class_trial_proctor | Compare front, side and back against the leader with name tags hidden. | Isolate the official's base face if the two still read as the same person. Preserve the trial equipment. |
+| guild_master | Appears in seven chapters. Compare directly with s_class_trial_proctor, which also uses guild_master. | Use the full replacement procedure above. Keep the official unchanged. |
+| s_class_trial_proctor | Compare front, side and back against the leader with name tags hidden. | Verify the official still uses the original base and trial equipment. |
 | celestial_mage_ally | Key Bearer in Loke uses guild_mage, shared by six people. Inspect book, halo and costume layers together. | Use a split hem and brass clasp pattern. Keep one readable focal accessory and remove visual overlap. |
 | author_son | Daybreak speaker shares townsfolk with nine others. Check the spectacles and book. | Separate brows from glasses, add an ink-stained cuff and clarify the book outline. |
 | daybreak / slip_past_the_patrol / Mansion Guard | Check the shoulder piece during an attack and compare with the captain. | Keep the patrol uniform simple and show an open neckline. |
