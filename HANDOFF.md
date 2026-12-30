@@ -10,6 +10,7 @@ No pull request yet. **Merging waits for a yes.**
 - Second version (Dec 28): Brad asked for a TikTok-style narrator, quieter music that fits each story, the highest quality,
   no lag and a fully loaded world. All takes were filmed again with true slow motion and double resolution, after every
   chunk was drawn; the narrator, twelve music themes and a better export were added. How it works is in the README.
+- **Dec 29, 2026: Brad had every finished video, script to read, master copy and all raw footage deleted (Brad saved the ones they wanted on their phone). Kept on purpose: the camera setup, editing tools and voice program, for making more. Any video named below has to be filmed again to change it.**
 - Everything lives on Brad's D drive, his default for anything we make: finished videos in `D:/FairyCraft/ad-videos`,
   clips and scripts in `D:/FairyCraft/workshop`, the narrator's voice in `D:/FairyCraft/voice`.
 
