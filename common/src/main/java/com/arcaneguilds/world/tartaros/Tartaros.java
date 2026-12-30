@@ -325,6 +325,11 @@ public final class Tartaros {
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("tartaros")
                 .executes(Tartaros::status)
+                .then(Commands.literal("mirror").executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    p.sendSystemMessage(com.arcaneguilds.magic.TeacherSpawns.mirrorHint(p));
+                    return 1;
+                }))
                 .then(Commands.literal("enter").executes(c -> tryEnter(c.getSource().getPlayerOrException()))
                         .then(Commands.argument("leader", EntityArgument.player()).executes(c ->
                                 CubeRuns.join(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "leader")) ? 1 : 0)))
@@ -418,6 +423,9 @@ public final class Tartaros {
 
     /** The council's last survivor shows the way in, to any mage who asks and is strong enough. */
     public static void showWay(ServerPlayer p) {
+        if (com.arcaneguilds.quest.Quests.flag(p, "tartaros_reached"))
+            p.sendSystemMessage(com.arcaneguilds.core.launch.Welcome.button(
+                    Component.literal("Ice Devil Slayer trial"), "/tartaros mirror"));
         if (PlayerStore.INSTANCE.magic(p).prestige() >= TartarosRules.MIN_PRESTIGE && !contains(p))
             p.sendSystemMessage(Component.literal("\"The Cube hangs over us still. I can show you and your party the way.\" ")
                     .withStyle(s -> s.withColor(EMBER))

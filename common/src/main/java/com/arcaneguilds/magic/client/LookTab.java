@@ -338,6 +338,23 @@ final class LookTab {
 
     private static int pets(int left, int y, int room) {
         var state = petState();
+        String mode = state.getString("egg_mode");
+        int third = room / 3;
+        for (int i = 0; i < 3; i++) {
+            String option = switch (i) { case 1 -> "auto"; case 2 -> "off"; default -> "ask"; };
+            String key = "pet.arcaneguilds.eggs.";
+            button(left + i * third, y, third - 3, 15, Component.translatable(key + "button." + option).getString(),
+                    mode.equals(option) ? ON : ROW, Component.translatable(key + option).getString(),
+                    () -> ClientPayloads.intent("pet", "eggs|" + option));
+        }
+        y += 18;
+        if (state.getBoolean("egg_offer")) {
+            button(left, y, room / 2 - 3, 15, "Take egg", ON, "Accept your waiting Mystery Egg.",
+                    () -> ClientPayloads.intent("pet", "eggs|take"));
+            button(left + room / 2, y, room / 2 - 3, 15, "Skip egg", ROW, "Decline this egg only.",
+                    () -> ClientPayloads.intent("pet", "eggs|skip"));
+            y += 18;
+        }
         var owned = new java.util.HashSet<String>();
         for (var id : state.getList("owned", net.minecraft.nbt.Tag.TAG_STRING)) owned.add(id.getAsString());
         String out = state.getString("out"), given = state.getString("name");

@@ -147,7 +147,7 @@
       "size": 1,
       "summary": "Find the Cube, the demons' flying island.",
       "start": "It isn't under us and it isn't beyond the sea. It flies. Follow the trail to where its shadow falls.",
-      "done": "There. That's no cloud.",
+      "done": "There. That's no cloud. The Mirror Demon can now test you for Ice Devil Slayer magic. Use /tartaros mirror for a clue.",
       "tasks": [
         {
           "type": "reach",

@@ -17,6 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 public class QuestNpcRenderer extends HumanoidMobRenderer<QuestNpc, PlayerModel<QuestNpc>> {
     public QuestNpcRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        addLayer(new ResidentLayer(this));
+        addLayer(new StoryMageRenderer.ExtraLayer<>(this, n -> StoryOutfits.resident(n.person())));
     }
 
     @Override

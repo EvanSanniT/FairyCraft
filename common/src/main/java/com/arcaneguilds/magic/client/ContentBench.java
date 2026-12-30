@@ -131,12 +131,13 @@ final class ContentBench {
             });
         }, 300, null, null));
         // everybody new, side by side
-        for (int row = 0; row < 2; row++) {
-            int from = row * 7;
+        int residents = com.arcaneguilds.quest.QuestCatalog.bundled().npcs().size();
+        for (int row = 0; row * 5 < residents; row++) {
+            int from = row * 5;
             out.add(new Step(() -> server(mc, p -> {
                 QuestProbe.clear(p);
-                QuestProbe.lineUp(p, home, from, 7);
-                aim(mc, p, home.add(0, .3, 7), home.add(0, 1.2, 0));
+                QuestProbe.lineUp(p, home, from, 5);
+                aim(mc, p, home.add(0, .3, 5), home.add(0, 1.2, 0));
             }), 50, "people-" + (row + 1), null));
         }
         out.add(new Step(() -> server(mc, QuestProbe::clear), 5, null, null));

@@ -237,3 +237,9 @@ A Guild Trainer stands at four stops and a Guild Master in the Library. They are
 - **Gold Zodiac keys** come only out of satchels from story, rare and S-rank quests. Those are marked on the item. Every other satchel gives a Celestial mage a silver key instead. A satchel always holds an item of the opener's own magic, and stays sealed while their shelf is full.
 - **Quest foes** in the world use the same numbers as story battles (`quest_fights.json`). At a quest's rating, test bots lose about half to two thirds of the boss fights from the second chapter on, and win again about ten levels later. The first chapter is softer. After a prestige, older quests come down to the mage's own strength (`QuestRating.foes`). Lords of the wild and town attack captains hit a third as hard as a quest's boss.
 - Check changes with `:neoforge:runFightPlaytestServer -Pfights=eisenwald -PfightSchools=fire,titan`; `-PfightAhead=15` sends mages 15% over the rating.
+
+## Optional guild delivery bonuses
+
+Use `/guild bonuses` to switch random armour caches and item satchels on or off separately. Each completed guild delivery rolls once. With both enabled, 8% give a Common cache, 2% an Uncommon cache, 4% a Common satchel and 1% an Uncommon satchel. The other 85% have no such bonus. Turning one off skips it with no reroll or cash replacement. Promised job pay and named quest rewards stay unchanged.
+
+Use `/quests` for your current objective. Use `/quests toggle` to hide or restore the top-right tracker. This saves the same personal setting as the Quest Book button and `/guide hints`. Quests keep progressing while hidden.

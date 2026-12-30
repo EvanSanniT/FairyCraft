@@ -123,6 +123,9 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guild list` | All guilds. |
 | `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
+| `/guild bonuses` | Shows your bonus reward settings for guild deliveries. |
+| `/guild bonuses caches on`, `/guild bonuses caches off` | Enables or disables bonus armour caches for you. |
+| `/guild bonuses satchels on`, `/guild bonuses satchels off` | Enables or disables bonus item satchels for you. |
 | `/guild magic <index>` | Claims one of today's three magic guild jobs (0, 1 or 2) for Guild XP, fame, and player XP. |
 | `/guild defend` | Joins the defense request nearby. |
 | `/guild claim` | Shows the price of the chunk you stand in and outlines it (leader). |
@@ -196,6 +199,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/reputation staff crime <player> <crime>` | Staff: records a crime, to try things out. |
 | `/reputation staff hunt <player>` | Staff: sends the Rune Knights now. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the mage menu (K by default), Quests tab. |
+| `/quests toggle` | Hides or restores the top-right quest tracker. Your preference is saved and quest progress continues. |
 | `/drive` | The magic four-wheeler: a free ride from anywhere in the Overworld to where your tracked quest leads (or to the person who starts the one you picked in the Quest Book), if that is more than 160 blocks away. A 1-second warm-up. Chat and the Quest Book offer it as "Take me there". |
 | `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 1-second warm-up. |
 | `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
@@ -245,6 +249,11 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guildhall welcome <text>`, `/guildhall music <song>` | Guild leader: the greeting and the music on your guild's land (`off` for none). |
 | `/guildhall clear <guild>` | Staff: removes a guild's welcome message. |
 | `/pet` | Your pets, with buttons to call one or put it away. |
+| `/pet eggs` | Shows your Mystery Egg settings and any pending offer. |
+| `/pet eggs ask` | Lets you decide whether to take each egg (default). |
+| `/pet eggs auto` | Accepts new egg rewards automatically. |
+| `/pet eggs off` | Declines any pending offer, stops new offers and pauses hatching. |
+| `/pet eggs take`, `/pet eggs skip` | Accepts or declines the pending egg without changing your preference. |
 | `/pet out <pet>`, `/pet away` | Calls that pet, or puts yours away. |
 | `/pet name <name>` | Names the pet that is out. |
 | `/pet give <player> <pet>`, `/pet take <player> <pet>` | Staff: gives or takes a pet (`cat`, `sprout`, `rabbit`, `snail`, `fox`, `owl`, `drake`, `jelly` or `all`). Works for offline players. |
@@ -270,6 +279,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
 | `/tartaros` | Whether the Dark Cube is open, where your party's climb is, and your gate seals. |
+| `/tartaros mirror` | Checks your Ice Devil Slayer trial progress and gives a clue to finding the Mirror Demon. Finish The Hidden Island in the Tartaros story to unlock the search. |
 | `/tartaros enter` | Takes you and your `/party` into the Dark Cube (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |
 | `/tartaros enter <leader>` | The button of an invitation: joins that player's run. Without a `/party`, players within 8 blocks get one. |
 

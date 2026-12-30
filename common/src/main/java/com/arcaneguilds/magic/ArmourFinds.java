@@ -6,7 +6,6 @@ import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import dev.architectury.event.events.common.LootEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
@@ -63,10 +62,4 @@ public final class ArmourFinds {
         return new ItemStack(ModRegistry.ARMOUR_CACHES.get(rarity).get());
     }
 
-    /** Request-board jobs have a 25% chance of a Common cache and a 5% chance of an Uncommon one. */
-    public static void boardJob(ServerPlayer p) {
-        float roll = p.getRandom().nextFloat();
-        if (roll < .05f) Armour.grantReward(p, Rarity.UNCOMMON);
-        else if (roll < .30f) Armour.grantReward(p, Rarity.COMMON);
-    }
 }

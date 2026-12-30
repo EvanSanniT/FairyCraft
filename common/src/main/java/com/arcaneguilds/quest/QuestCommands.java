@@ -136,6 +136,13 @@ public final class QuestCommands {
                             + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
                     return 1;
                 })
+                .then(Commands.literal("toggle").executes(c -> {
+                    boolean shown = Quests.switchHints(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> Component.literal(shown
+                            ? "Quest tracker shown."
+                            : "Quest tracker hidden. Progress continues. Use /quests toggle to show it again."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("leave").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (!StoryBattles.leave(p)) {

@@ -36,6 +36,7 @@ public class MysteryEggTests {
     @GameTest(template = "empty", batch = "mystery_egg_1", timeoutTicks = 200)
     public static void anEggWarmsByWhatYouDoAndHatchesIntoThatPet(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        Step43Tests.run(p, "pet eggs auto");
         MysteryEggs.did(p, Deed.QUEST);
         h.assertTrue(eggs(p) == 0, "nothing happens without an egg");
         MysteryEggs.give(p);
@@ -58,6 +59,7 @@ public class MysteryEggTests {
     @GameTest(template = "empty", batch = "mystery_egg_2", timeoutTicks = 100)
     public static void badLuckEnds(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        Step43Tests.run(p, "pet eggs auto");
         PlayerStore.INSTANCE.extra(p).putDouble("egg_missed", 2);
         MysteryEggs.search(p, 0);
         h.assertTrue(eggs(p) == 0, "no chance, no egg");
@@ -77,5 +79,49 @@ public class MysteryEggTests {
             h.assertTrue(Pets.shown(p).isEmpty(), "and no pet was called");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty", batch = "egg_preferences", timeoutTicks = 100)
+    public static void askOnceAndRespectOff(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var saved = PlayerStore.INSTANCE.extra(p);
+        MysteryEggs.search(p, 1);
+        h.assertTrue(eggs(p) == 0 && saved.getBoolean("egg_offer"), "Default is a choice, not an item");
+        Step43Tests.run(p, "pet eggs take");
+        Step43Tests.run(p, "pet eggs take");
+        h.assertTrue(eggs(p) == 1 && !saved.getBoolean("egg_offer"), "Only one claim");
+        saved.remove("egg_next");
+        MysteryEggs.search(p, 1);
+        h.assertFalse(saved.getBoolean("egg_offer"), "No second egg while carrying one");
+        Step43Tests.run(p, "pet eggs off");
+        MysteryEggs.did(p, Deed.QUEST, 20);
+        h.assertTrue(warmth(egg(p), Deed.QUEST) == 0, "Off pauses warmth");
+        Step43Tests.run(p, "pet eggs ask");
+        MysteryEggs.did(p, Deed.QUEST, 20);
+        h.runAfterDelay(42, () -> {
+            h.assertTrue(eggs(p) == 0 && Pets.shown(p).isEmpty(), "Ask hatches without summoning");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "egg_preferences")
+    public static void skipDoesNotRerollOrPay(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var saved = PlayerStore.INSTANCE.extra(p);
+        long balance = com.arcaneguilds.land.Jewels.balance(p);
+        MysteryEggs.search(p, 1);
+        Step43Tests.run(p, "pet eggs skip");
+        MysteryEggs.search(p, 1);
+        h.assertTrue(!saved.getBoolean("egg_offer") && eggs(p) == 0, "Skipping respects cooldown");
+        h.assertTrue(com.arcaneguilds.land.Jewels.balance(p) == balance, "No money for declining");
+        saved.remove("egg_next");
+        Step43Tests.run(p, "pet eggs off");
+        MysteryEggs.search(p, 1);
+        h.assertTrue(!saved.getBoolean("egg_offer") && eggs(p) == 0, "No egg while disabled");
+        Step43Tests.run(p, "pet eggs auto");
+        for (var k : PetKind.values()) if (k.hatches()) Pets.give(p.server, p.getUUID(), k);
+        MysteryEggs.search(p, 1);
+        h.assertTrue(eggs(p) == 0, "No farmable eggs for a complete collection");
+        h.succeed();
     }
 }

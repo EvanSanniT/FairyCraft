@@ -84,7 +84,7 @@ public final class MysteryEggs {
         if (walk.patches.size() > REMEMBERED) walk.patches.remove(walk.patches.iterator().next());
         if (caught > 0) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.BOOT, caught);
         var egg = carried(p);
-        if (egg.isEmpty() || p.isSpectator() || !p.isAlive()) return;
+        if (egg.isEmpty() || EggOffers.paused(p) || p.isSpectator() || !p.isAlive()) return;
         if (caught > 0) did(p, Deed.FISH, caught);
         if (fresh && !first) did(p, p.isInWater() || p.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat ? Deed.SWIM : Deed.TRAVEL, 1);
         if (EggRules.total(MysteryEgg.warmth(egg)) >= EggRules.HATCH && quiet(p)) hatch(p, egg, p.getRandom().nextDouble());
@@ -112,7 +112,7 @@ public final class MysteryEggs {
         double by = deed.warmth * times;
         // farmed monsters give parts of a point: the part decides the odds of a whole one
         int whole = (int) by + (p.getRandom().nextDouble() < by - (int) by ? 1 : 0);
-        if (egg.isEmpty() || whole <= 0) return;
+        if (egg.isEmpty() || whole <= 0 || EggOffers.paused(p)) return;
         int before = EggRules.stage(EggRules.total(MysteryEgg.warmth(egg)));
         MysteryEgg.warm(egg, deed, whole);
         int now = EggRules.stage(EggRules.total(MysteryEgg.warmth(egg)));
@@ -162,17 +162,15 @@ public final class MysteryEggs {
 
     /** Looks for an egg. {@code roll} is 0 to 1. */
     static boolean search(ServerPlayer p, double chance, double roll) {
-        if (chance <= 0 || StaffSetups.testing(p)) return false;
+        if (chance <= 0 || StaffSetups.testing(p) || !EggOffers.eligible(p)) return false;
         var saved = PlayerStore.INSTANCE.extra(p);
         double missed = saved.getDouble(MISSED);
         if (roll >= EggRules.chance(chance, missed)) {
-            saved.putDouble(MISSED, missed + chance);
+            saved.putDouble(MISSED, EggRules.afterMiss(missed, chance));
             return false;
         }
         saved.putDouble(MISSED, 0);
-        give(p);
-        p.sendSystemMessage(Component.translatable("item.arcaneguilds.mystery_egg.found").withColor(Crates.GOLD));
-        p.playNotifySound(SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1, .7f);
+        EggOffers.offer(p);
         return true;
     }
 
@@ -200,7 +198,7 @@ public final class MysteryEggs {
         t.putInt("owner", p.getId());
         for (var viewer : p.serverLevel().players()) if (viewer.distanceToSqr(p) < 64 * 64) ModNetwork.sendEffect(viewer, t.copy());
         Pets.give(p.server, p.getUUID(), kind);
-        Pets.call(p, kind);
+        if (EggOffers.mode(p).equals("auto") && PetData.get(p.server).of(p.getUUID()).out.isEmpty()) Pets.call(p, kind);
         NEWS.add(new News(p.server.getTickCount() + SHOW, p.getUUID(), kind));
         return kind;
     }
@@ -209,8 +207,10 @@ public final class MysteryEggs {
         var p = server.getPlayerList().getPlayer(n.who);
         if (p == null) return;
         var name = Component.translatable(n.kind.key()).withColor(n.kind.colour);
+        boolean out = PetData.get(server).of(n.who).out.equals(n.kind.id());
         p.sendSystemMessage(Component.translatable("item.arcaneguilds.mystery_egg.hatched", name).withColor(Crates.GOLD)
-                .append(" ").append(Welcome.button(Component.translatable("pet.arcaneguilds.cmd.away"), "/pet away")));
+                .append(" ").append(Welcome.button(Component.translatable("pet.arcaneguilds.cmd." + (out ? "away" : "call")),
+                        out ? "/pet away" : "/pet out " + n.kind.id())));
         if (n.kind == PetKind.CHICKEN)
             server.getPlayerList().broadcastSystemMessage(Component.translatable("item.arcaneguilds.mystery_egg.chicken", p.getDisplayName()).withColor(Crates.GOLD), false);
     }

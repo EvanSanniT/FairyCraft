@@ -681,7 +681,7 @@ jobs:
 
   # Pictures of the province stories, their people, scenes and bosses, on the branch that builds them.
   content-pictures:
-    if: (github.head_ref || github.ref_name) == 'guilds/content-pass-two'
+    if: (github.head_ref || github.ref_name) == 'guilds/content-pass-two' || (github.head_ref || github.ref_name) == 'magic/quest-rewards-squads'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

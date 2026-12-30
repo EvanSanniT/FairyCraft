@@ -57,4 +57,17 @@ class EggRulesTest {
         assertEquals(.15, EggRules.chance(.15, 0), 1e-9);
         assertEquals(1, EggRules.chance(.04, 5));
     }
+
+    @Test void smallerFindsAndSlowerEarlyLuck() {
+        assertEquals(.005, EggRules.FROM_BOSS);
+        assertEquals(.01, EggRules.FROM_TREASURE);
+        assertEquals(.02, EggRules.FROM_DUNGEON);
+        assertEquals(.05, EggRules.FROM_VAULT);
+        assertEquals(288_000L, EggRules.FIND_INTERVAL);
+        double missed = 0;
+        for (int i = 0; i < 100; i++) missed = EggRules.afterMiss(missed, EggRules.FROM_BOSS);
+        assertTrue(EggRules.chance(EggRules.FROM_BOSS, missed) < .01, "Even after 100 boss misses, still below 1%");
+        assertEquals(.03, EggRules.chance(.02, .2), 1e-9);
+        assertEquals(1, EggRules.chance(.02, 2));
+    }
 }

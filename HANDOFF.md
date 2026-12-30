@@ -1,29 +1,29 @@
-# Handoff: second content pass (`guilds/content-pass-two`)
+# Quest, rewards, backpacks and squads
+Codex • 2026-12-28 • magic/quest-rewards-squads
 
-Evan asked on Dec 28 2026 for the content review and its fixes to be done again from scratch, to compare with pull request
-#295 (`guilds/content-review-fixes`, open). This branch starts from main and has nothing from that one. Evan said yes to the
-pull request on Dec 28 2026. **Merging waits for his yes**, and only one of the two can go in as it is.
+## Pushed
+- Successful armour caches, item satchels, scrolls and Lost unlocks consume one in creative too. Stale requests fail. Shared world finds remain once per player so visitors keep their own loot.
+- Verify non-collection objectives and cumulative deliveries at turn-in. Recover finished auto-turn-ins on resumed quests.
+- /squad shares /party commands and membership for Light, Dark and Council. Existing session lifetime and nearby quest-sharing limits apply.
+- Backpack, eight leather around a chest. 27 slots stored on the item. Right-click either hand. Reject nested packs and prevent moving the active pack.
+- Black and Eclipse bosses use TeacherFx geometry scaled to hitbox. Story residents and mages share gear, original accessories and encounter colours. No show replicas. Added guide lineup and enabled content-pictures on this branch.
 
-## Done here
-- Three new kinds of quest scene: `rescue`, `hold` and `horde` (`QuestScenes`).
-- Twelve province stories (`quests/land_*.json`) and a rival who comes back six times (`side_rival.json`).
-- Thirteen new quest givers with skins of their own, at landmarks of the story that had nobody to talk to. Several take or
-  hand in the story quests that happen there.
-- The late story arcs: "defeat any monster" and "land spells" steps became fights with people of the story. The Black Dragon
-  is a boss with a look of its own, twice.
-- Side arcs, job board (now up to rating 560), dailies, weeklies, requests and world events use the pack's own foes, and
-  every request has a fight.
-- `/discoveries` (`Discoveries`): the first visit to a landmark, town or province pays, and so do 5, 12, 24, 36 and all.
-- Chests in ruins and dungeons hold something from their province.
-- Lost Magic is as rare as before. Its hunts count the pack's own creatures, and the four tomes ask for different ones.
-- Repeatable work far below a mage pays less Jewel (`QuestRating.payShare`).
-- Power balance: the PvP dials were tuned at six level and prestige steps together, and `monster_dials` is new. Numbers in
-  `docs/magic/balance/second-content-pass.md`.
+## Verification and next steps
+Direct Java 21 compile with cached Loom libraries (Gradle wrapper lock denied). Local JUnit 899 passed, 1 skipped, 1 wiki failure on Python 3.9. Reran client package on Python 3.12, all 122 passed including wiki. Quest package 112/112 including dependency ordering, progression counters, skins, recipe and biome links. New QuestPassTests compiled. No full in-world playthrough yet.
+Check GitHub Actions build, GameTests, load test, Fabric and NeoForge benches, and content-pictures (people-3 and black-dragon). Review both hands and shift-click with a live client. No merge, tag or release. Evan reviews.
 
-## To know
-- After the update staff run `/fc quest setup` once, so the new people appear.
-- `ContentBench` takes the pictures (`FC_BENCH_CONTENT=1`, the job `content-pictures` in `ci.yml` on this branch).
-- Maven hosts can't be reached from the cloud sandboxes: the build and all tests run in CI.
+Tracker follow-up. Fixed a local name collision in the first tracker checkpoint and confirmed compilation. K > Quests > Hide tracker / Show tracker uses /guide hints. Hides active and suggested panels and their onscreen marker, keeping world events and progress. Added a GameTest. Next: original custom looks for all 30 story residents based on narrative roles.
 
-## Next
-- Evan compares the two pull requests and merges one.
+NPC follow-up. All 97 bundled quest residents have original role-based costume profiles, including 30 story participants and 15 chapter guides. ResidentLayer adds head and torso pieces. StoryOutfits keeps compatible equipment. ContentBench now photographs all residents alphabetically in groups of five. Direct Java 21 compilation and 113/113 quest JUnit tests passed. Next review the latest content-pictures run for clipping, the K menu toggle, and live tests. No show artwork imported.
+
+Reward follow-up, first checkpoint. Mystery Egg rewards default to a single pending choice. /pet eggs ask|auto|off and My Look > Pets. Off pauses carried eggs, Ask never summons a hatchling automatically. No automatic repeat while holding an egg, with an offer waiting, during the 72,000 tick cooldown, or with a complete collection. Base chances 2/7/3/15% boss/dungeon/map/vault, slower bad-luck protection. Java 21 compilation and lang JSON pass. Next: request-board bonus rates, opt-outs and tests.
+
+Reward checkpoint 2. /guild bonuses independently disables the two random delivery bonuses. One 10% cache / 5% satchel roll replaces overlapping 30% and 13% rolls. Guaranteed payouts and progression unchanged. Tests cover every bonus roll, missing-pet and chance rules, Ask/Auto/Off and personal switches. Direct Java 21 compile and guild + pet JUnit 16/16 passed. New GameTests compile and need CI. See docs/magic/mystery-egg.md and quest-world.md.
+
+Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Next audit Tartaros story access through Ice Devil Slayer acceptance.
+
+Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon search, independent of the raid. Eligible students now get the spawn roll even with ineligible players online. Added /tartaros mirror and Survivor guidance. Step32Tests exercises quest turn-in through offer acceptance. Direct compilation, 113 quest and 12 Lost Magic unit tests passed. Live GameTest pending CI. Next add the player tracker command.
+
+Added /quests toggle alongside the existing /quests status command. Shares the Quest Book and /guide hints setting. QuestPassTests now exercises both toggle directions and hidden progress. Java compilation and 113 quest unit tests passed. Next verify live GameTests and client visuals in CI.
+
+CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
