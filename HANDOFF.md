@@ -59,3 +59,5 @@ Codex wild loot. Updated all 21 generated tables and removed giant rerolls from 
 Exceed landing follow-up. NeoForge client logged two multiplayer.disconnect.flying kicks. Server tick hooks in both loaders let vanilla clear its floating counter during a timed Exceed descent with Slow Falling. No flight permission changes. Changed sources and Step312cTests compile with Java 21. Run step312c on CI and verify dismissal and mana loss over a long drop on a dedicated server with allow-flight=false. Still needs a live client check.
 
 Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Draft only. Read the implementation section first. A is the four-stage Greenhollow pilot, B covers two daily hunts and C needs separate route approval. No quest behavior changed.
+
+Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
