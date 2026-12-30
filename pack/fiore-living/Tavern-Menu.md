@@ -1,4 +1,4 @@
-# The Lantern & Ladle · Fiore Living 1.2.2
+# The Lantern & Ladle · Fiore Living 1.2.3
 
 ## Merchant specials
 
@@ -8,14 +8,14 @@ One meal at a time, plus one drink. Replacing a meal ends the earlier benefit. T
 
 |Dish|Food points|Duration|Perk|Item ID suffix|
 |---|---:|---|---|---|
-|Magnolia Honey Roast|10|10 min|25% chance of one extra crop when breaking ripe wheat, beetroot, potatoes or carrots.|magnolia_honey_roast|
+|Rosehaven Honey Roast|10|10 min|25% chance of one extra crop when breaking ripe wheat, beetroot, potatoes or carrots.|magnolia_honey_roast|
 |Fishmonger’s Harbor Platter|9|10 min|25% chance to double a fish catch. Excludes treasure and junk.|happys_harbor_platter|
 |Blacksmith’s Beef Pie|9|5 min|Repair 1 durability on the held item every 10 seconds.|blacksmiths_beef_pie|
 |Starlight Cheesecake|6|10 min|10% more magic XP in FairyCraft.|celestial_cheesecake|
-|Tenrou Forest Stew|8|10 min|50% chance of one extra apple, stick or sapling from a qualifying leaf drop.|tenrou_forest_stew|
+|Elderleaf Forest Stew|8|10 min|50% chance of one extra apple, stick or sapling from a qualifying leaf drop.|tenrou_forest_stew|
 |Guildmaster’s Banquet|14|15 min|The next guild fame gain earns 1 extra fame in FairyCraft. Once per meal.|guildmasters_banquet|
 |Dragonfire Barbecue|10|5 min|Recover 10% of net mana spent when casting in FairyCraft.|dragonfire_barbecue|
-|Blue Pegasus Truffle Pasta|9|10 min|Get 1 emerald back per 10 spent on villager purchases. Maximum 5. Excludes Jewel shops.|blue_pegasus_truffle_pasta|
+|Breakwater Truffle Pasta|9|10 min|Get 1 emerald back per 10 spent on villager purchases. Maximum 5. Excludes Jewel shops.|blue_pegasus_truffle_pasta|
 |Mermaid’s Pearl Chowder|8|8 min|Recover 10 air each second underwater.|mermaids_pearl_chowder|
 |Moonfall Sushi|7|10 min|Gain 3 extra vanilla XP for each successful fish catch.|galuna_moonlit_sushi|
 |Iron Dragon Hotpot|10|5 min|Smelt up to 32 raw iron, copper or gold drops directly from ore. Whole stacks only.|iron_dragon_hotpot|
@@ -30,9 +30,9 @@ Fame is observed once a second from the current guild. The bonus applies once pe
 |Rosehaven Koi|10%|plains, river|magnolia_koi|
 |Harbor Bream|8%|ocean, beach|harbor_bream|
 |Emberfin Trout|6%|plains, river|emberfin_trout|
-|Tenrou Leafcarp|4%|swamp, mangrove swamp, plains|tenrou_leafcarp|
-|Galuna Moonperch|3%|ocean|galuna_moonperch|
-|Lacrima Glassfin|1%|river, ocean|lacrima_glassfin|
+|Elderleaf Carp|4%|swamp, mangrove swamp, plains|tenrou_leafcarp|
+|Moonfall Perch|3%|ocean|galuna_moonperch|
+|Crystal Glassfin|1%|river, ocean|lacrima_glassfin|
 
 ## Specialist fishing
 
@@ -47,13 +47,13 @@ Fame is observed once a second from the current guild. The bonus applies once pe
 |Ironwyrm Sturgeon|Iron Nugget|Find a water column at least 5 blocks deep.|iron_dragon_sturgeon|
 |Mermaid Pearlscale|Nautilus Shell|Cast close to seagrass or kelp.|mermaid_pearlscale|
 |Echo Cavefish|Amethyst Shard|Find covered water below Y 55.|echo_cavefish|
-|Tenrou Crownfish|Gold Ingot|Log 5 different specialist catches, then hit the chime.|tenrou_crownfish|
+|Elderleaf Crownfish|Gold Ingot|Log 5 different specialist catches, then hit the chime.|tenrou_crownfish|
 
 Use /fiorefish to see your records and the lure clues. Hold a vanilla rod in the main hand. Keep the same lure in the offhand until you reel in. Lures are reusable. Habitat is checked at splashdown, including a four-block radius for nearby features.
 
 After a valid splashdown wait for a white ring, chime and NOW prompt. Start sneaking or tilt your camera up at least 40 degrees within 1.75 seconds. Look up in boats to avoid dismounting. Green particles confirm success. Reel at the ordinary bite, even if it comes before the cue.
 
-On normal fish rolls with a valid lure and habitat, specialists have a 35% chance or 80% with the timing bonus. The third qualifying attempt for that species after two misses is guaranteed. The Tenrou Crownfish requires five distinct specialist species logged and a successful cue. It replaces the next eligible fish on that cast and cannot be doubled. Failed targeting rolls use the classic table. Treasure and junk never advance pity. Records use simulated lengths in cm, stored per player across deaths.
+On normal fish rolls with a valid lure and habitat, specialists have a 35% chance or 80% with the timing bonus. The third qualifying attempt for that species after two misses is guaranteed. The Elderleaf Crownfish requires five distinct specialist species logged and a successful cue. It replaces the next eligible fish on that cast and cannot be doubled. Failed targeting rolls use the classic table. Treasure and junk never advance pity. Records use simulated lengths in cm, stored per player across deaths.
 
 Use /fiorefish live to toggle live collection. A normal, unmodified water bucket in the ninth hotbar slot becomes a live bucket on a Fiore catch. Extra platter fish stay raw. Empty the bucket into a pond. The original six species also spawn naturally, the new ten require fishing or Creative access.
 

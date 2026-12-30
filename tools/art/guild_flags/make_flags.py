@@ -120,12 +120,20 @@ l...lllll...l"""),
 ..wgwwgwwgw..
 ...wwwwwww...
 ....oo.oo....""")}
-# Food, drink and fish Brad renamed on Dec 27 2026. Everything else on the menu keeps its name.
+# Food, drink and fish Brad renamed: the first 11 on Dec 27 2026, the last 16 on Dec 29. Everything else keeps its name.
 MENU = {"Happy\u2019s Harbor Platter": "Fishmonger\u2019s Harbor Platter", "Galuna Moonlit Sushi": "Moonfall Sushi",
         "Ice Make Sorbet": "Frostforge Sorbet", "Ice-Make Berry Parfait": "Frostforge Berry Parfait",
         "Celestial Champagne": "Starlight Champagne", "Celestial Cheesecake": "Starlight Cheesecake",
         "Celestial Fruit Tart": "Starlight Fruit Tart", "Dark Guild Stout": "Outlaw Stout",
-        "Magnolia Koi": "Rosehaven Koi", "Iron Dragon Sturgeon": "Ironwyrm Sturgeon", "Master Angler of Fiore": "Master Angler of Brightmarch"}
+        "Magnolia Koi": "Rosehaven Koi", "Iron Dragon Sturgeon": "Ironwyrm Sturgeon", "Master Angler of Fiore": "Master Angler of Brightmarch",
+        "Magnolia Strawberry Cake": "Rosehaven Strawberry Cake", "Magnolia Meat Pie": "Rosehaven Meat Pie",
+        "Magnolia Lager": "Rosehaven Lager", "Magnolia Coffee": "Rosehaven Coffee",
+        "Magnolia Honey Roast": "Rosehaven Honey Roast", "Tenrou Honey Bread": "Elderleaf Honey Bread",
+        "Tenrou Reserve": "Elderleaf Reserve", "Tenrou Forest Stew": "Elderleaf Forest Stew",
+        "Tenrou Leafcarp": "Elderleaf Carp", "Tenrou Crownfish": "Elderleaf Crownfish",
+        "Galuna Moonperch": "Moonfall Perch", "Sabertooth Ribs": "Dawntower Ribs",
+        "Blue Pegasus Wine": "Breakwater Wine", "Blue Pegasus Truffle Pasta": "Breakwater Truffle Pasta",
+        "Grand Magic Games Feast": "Rosehaven Cup Feast", "Lacrima Glassfin": "Crystal Glassfin"}
 
 
 def rects(g):

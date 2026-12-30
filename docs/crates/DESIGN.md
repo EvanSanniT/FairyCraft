@@ -95,7 +95,7 @@ Both use this table for now. Each has its own file, so they can differ later.
 | Emeralds | `minecraft:emerald` | 6 | 12% |
 | Gold ingots | `minecraft:gold_ingot` | 8 | 10% |
 | Lacrima shards | `arcaneguilds:lacrima_shard` | 4 | 10% |
-| Magnolia Strawberry Cake | `fioreliving:magnolia_strawberry_cake` | 2 | 10% |
+| Rosehaven Strawberry Cake | `fioreliving:magnolia_strawberry_cake` | 2 | 10% |
 | Bottles o' Enchanting | `minecraft:experience_bottle` | 12 | 8% |
 | Common armour cache | `arcaneguilds:armour_cache_common` | 1 | 6% |
 | Common Magic Item Satchel | `arcaneguilds:item_satchel_common` | 1 | 4% |
