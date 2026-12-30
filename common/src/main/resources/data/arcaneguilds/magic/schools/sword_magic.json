@@ -183,7 +183,7 @@
     },
     {
       "id": "arcaneguilds:armor_armadura_fairy",
-      "title": "Armadura Fairy",
+      "title": "Dewwing Plate",
       "rarity": "legendary",
       "source": "Strongest fairy armour",
       "icon": "minecraft:golden_chestplate",
@@ -195,7 +195,7 @@
     },
     {
       "id": "arcaneguilds:armor_heart_kreuz",
-      "title": "Heart Kreuz Armor",
+      "title": "Plain Steel Armor",
       "rarity": "common",
       "source": "Everyday steel-plate armour",
       "icon": "minecraft:iron_chestplate",

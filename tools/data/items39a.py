@@ -98,7 +98,7 @@ spell('nakagami_starlight', 'Nakagami Starlight', S, 'armor_nakagami', 'legendar
 spell('nakagami_heavens_divide', "Nakagami: Heaven's Divide", S, 'armor_nakagami', 'legendary', 'lane', '#D8D0F8', 'light', extra={'width': 1.0}, character=E)
 spell('nakagami_magic_sever', 'Nakagami: Magic Sever', S, 'armor_nakagami', 'legendary', 'dash', '#C8C0F0', 'light', extra={'effects': 'weakness:60:0'}, character=E)
 spell('nakagami_robe_guard', 'Nakagami: Robe Guard', S, 'armor_nakagami', 'legendary', 'shield', '#E0D8FF', 'light', character=E)
-item(S, 'armor_armadura_fairy', 'Armadura Fairy', 'legendary', "Strongest fairy armour", 'minecraft:golden_chestplate', 'sword', signature='arcaneguilds:armadura_fairy_blade_rain')
+item(S, 'armor_armadura_fairy', 'Dewwing Plate', 'legendary', "Strongest fairy armour", 'minecraft:golden_chestplate', 'sword', signature='arcaneguilds:armadura_fairy_blade_rain')
 spell('armadura_fairy_blade_rain', 'Armadura Fairy: Fairy Blade Rain', S, 'armor_armadura_fairy', 'legendary', 'rain', '#FFD0E8', 'light', extra={'waves': 5}, character=E, tweak={'dmg': 13, 'radius': 4.0, 'range': 14, 'cost': 16, 'cd': 100, 'targets': 8, 'preset': 'arcaneguilds:armadura_fairy_blade_rain'})
 spell('armadura_fairy_twin_swords', 'Armadura Fairy: Twin Fairy Swords', S, 'armor_armadura_fairy', 'legendary', 'volley', '#FFC0E0', 'light', extra={'count': 2, 'spread_rad': 0.1, 'speed': 2.8, 'max_hits_per_target': 2, 'reset_immunity': True}, character=E, tweak={'dmg': 10, 'targets': 2})
 spell('armadura_fairy_glow_charge', 'Armadura Fairy: Glow Charge', S, 'armor_armadura_fairy', 'legendary', 'dash', '#FFE0F0', 'light', character=E)

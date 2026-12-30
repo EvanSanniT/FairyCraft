@@ -1,10 +1,10 @@
-# Fiore Living 1.2.2
+# Fiore Living 1.2.3
 
 Minecraft Java Edition 1.21.1 • NeoForge 21.1.268 • Java 21
 
 ## Install
 
-1. Back up the world and stop the server. Move any old Fiore Living JAR to a backup outside mods. Put **fioreliving-1.21.1-1.2.2.jar** in the server's mods directory and in the mods directory of each player's matching CurseForge profile. For single player, use just the profile. The NeoForge release includes this JAR on both sides once the pack update ships.
+1. Back up the world and stop the server. Move any old Fiore Living JAR to a backup outside mods. Put **fioreliving-1.21.1-1.2.3.jar** in the server's mods directory and in the mods directory of each player's matching CurseForge profile. For single player, use just the profile. The NeoForge release includes this JAR on both sides once the pack update ships.
 2. Start with a test world. Open the Fiore Living creative tab or use `/give @s fioreliving:fairy_tail_flag_5`. The original 82 entries have shapeless recipes in [Recipes.md](Recipes.md). See [Tavern-Menu.md](Tavern-Menu.md) for the 12 merchant-only specials and sixteen fish species. Each fish has a raw item, a bucket, and a Creative spawn egg. There are 142 entries in total. Use the crafting table even if a recipe is not yet shown in the book.
 3. Enable the existing Fiore resource pack for its wood, wool and stone. The mod also runs with default materials. It does not place anything automatically in Fiore Hub.
 
@@ -46,8 +46,8 @@ With Arcane Guilds 0.9.3, tea restores 15% of max mana, regeneration dishes add 
 
 The [merchant catalogue](Merchant-IDs.csv) lists item IDs and leaves Jewel prices for server staff to choose. Installing this version does not create merchant offers.
 
-1.2.1 changes only the flags and 1.2.2 only 11 food, fish and journal names. Neither has been tried in game yet. 1.2.0 was verified with the FairyCraft 0.9.3 NeoForge server dependencies in isolated test worlds. All three Fiore Living suites passed, including 54 blocks, 142 entries, 12 specials, 16 fish bucket releases, fishing challenges, mana and guild fame. The bucket test needs an active chunk. Use a flat test world with spawn near the origin or place the test water near world spawn.
+1.2.1 changes only the flags, and 1.2.2 and 1.2.3 only food, fish and journal names and the author. None of the three has been tried in game yet. 1.2.0 was verified with the FairyCraft 0.9.3 NeoForge server dependencies in isolated test worlds. All three Fiore Living suites passed, including 54 blocks, 142 entries, 12 specials, 16 fish bucket releases, fishing challenges, mana and guild fame. The bucket test needs an active chunk. Use a flat test world with spawn near the origin or place the test water near world spawn.
 
 Before rollout, join a staging server with a matching client and check fish rendering, journal sync and existing furniture on a world copy.
 
-JAR SHA-256 `d0808ac3a9d579b4935098ceb1afa535579d38b053e8f32f1c1dbc1ebda9b9da`
+JAR SHA-256 `d0c041c4e058a9847e695277a821c1ab507b20c552808d3579acfc7bd7bd4a3b`
