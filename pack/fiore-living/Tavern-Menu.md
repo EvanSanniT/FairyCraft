@@ -1,4 +1,4 @@
-# The Lantern & Ladle · Fiore Living 1.2.1
+# The Lantern & Ladle · Fiore Living 1.2.2
 
 ## Merchant specials
 
@@ -9,17 +9,17 @@ One meal at a time, plus one drink. Replacing a meal ends the earlier benefit. T
 |Dish|Food points|Duration|Perk|Item ID suffix|
 |---|---:|---|---|---|
 |Magnolia Honey Roast|10|10 min|25% chance of one extra crop when breaking ripe wheat, beetroot, potatoes or carrots.|magnolia_honey_roast|
-|Happy’s Harbor Platter|9|10 min|25% chance to double a fish catch. Excludes treasure and junk.|happys_harbor_platter|
+|Fishmonger’s Harbor Platter|9|10 min|25% chance to double a fish catch. Excludes treasure and junk.|happys_harbor_platter|
 |Blacksmith’s Beef Pie|9|5 min|Repair 1 durability on the held item every 10 seconds.|blacksmiths_beef_pie|
-|Celestial Cheesecake|6|10 min|10% more magic XP in FairyCraft.|celestial_cheesecake|
+|Starlight Cheesecake|6|10 min|10% more magic XP in FairyCraft.|celestial_cheesecake|
 |Tenrou Forest Stew|8|10 min|50% chance of one extra apple, stick or sapling from a qualifying leaf drop.|tenrou_forest_stew|
 |Guildmaster’s Banquet|14|15 min|The next guild fame gain earns 1 extra fame in FairyCraft. Once per meal.|guildmasters_banquet|
 |Dragonfire Barbecue|10|5 min|Recover 10% of net mana spent when casting in FairyCraft.|dragonfire_barbecue|
 |Blue Pegasus Truffle Pasta|9|10 min|Get 1 emerald back per 10 spent on villager purchases. Maximum 5. Excludes Jewel shops.|blue_pegasus_truffle_pasta|
 |Mermaid’s Pearl Chowder|8|8 min|Recover 10 air each second underwater.|mermaids_pearl_chowder|
-|Galuna Moonlit Sushi|7|10 min|Gain 3 extra vanilla XP for each successful fish catch.|galuna_moonlit_sushi|
+|Moonfall Sushi|7|10 min|Gain 3 extra vanilla XP for each successful fish catch.|galuna_moonlit_sushi|
 |Iron Dragon Hotpot|10|5 min|Smelt up to 32 raw iron, copper or gold drops directly from ore. Whole stacks only.|iron_dragon_hotpot|
-|Ice-Make Berry Parfait|6|5 min|Extinguish yourself automatically up to three times.|ice_make_berry_parfait|
+|Frostforge Berry Parfait|6|5 min|Extinguish yourself automatically up to three times.|ice_make_berry_parfait|
 
 Fame is observed once a second from the current guild. The bonus applies once per participating diner. Dragonfire uses the measured mana decrease when the regeneration timer advances. Both depend on FairyCraft APIs verified with 0.9.3. Merchant rebates apply to vanilla emerald costs only. The Jewel merchant catalogue is unchanged.
 
@@ -27,7 +27,7 @@ Fame is observed once a second from the current guild. The bonus applies once pe
 
 |Catch|Chance|Natural water habitats|Item ID suffix|
 |---|---:|---|---|
-|Magnolia Koi|10%|plains, river|magnolia_koi|
+|Rosehaven Koi|10%|plains, river|magnolia_koi|
 |Harbor Bream|8%|ocean, beach|harbor_bream|
 |Emberfin Trout|6%|plains, river|emberfin_trout|
 |Tenrou Leafcarp|4%|swamp, mangrove swamp, plains|tenrou_leafcarp|
@@ -44,7 +44,7 @@ Fame is observed once a second from the current guild. The bonus applies once pe
 |Cinderjaw Snapper|Magma Cream|Land within 4 blocks of a lit campfire.|cinderjaw_snapper|
 |Pegasus Sailfin|Feather|Cast at least 8 horizontal blocks from a boat.|pegasus_sailfin|
 |Starlight Lanternfish|Glow Ink Sac|Fish under open sky at night.|starlight_lanternfish|
-|Iron Dragon Sturgeon|Iron Nugget|Find a water column at least 5 blocks deep.|iron_dragon_sturgeon|
+|Ironwyrm Sturgeon|Iron Nugget|Find a water column at least 5 blocks deep.|iron_dragon_sturgeon|
 |Mermaid Pearlscale|Nautilus Shell|Cast close to seagrass or kelp.|mermaid_pearlscale|
 |Echo Cavefish|Amethyst Shard|Find covered water below Y 55.|echo_cavefish|
 |Tenrou Crownfish|Gold Ingot|Log 5 different specialist catches, then hit the chime.|tenrou_crownfish|
