@@ -112,7 +112,7 @@ public final class FormShapes {
     /** The element's own bits round a form that is drawn elsewhere: snow and mist, or spray. */
     public static void extras(FxTarget target, Frame f, String kind, double age, double moving, boolean low, boolean first) {
         switch (kind) {
-            case "ice" -> {
+            case "ice", "devil_ice" -> {
                 begin(target, f, "ice_make", "ice", 0x9FD8F6, age, low, false);
                 spot(0, .2, 0, .9);
                 spot(.5, .4, -.6, .8);

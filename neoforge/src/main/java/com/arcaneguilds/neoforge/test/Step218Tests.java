@@ -314,6 +314,18 @@ public class Step218Tests {
     }
 
     @GameTest(template = "empty", batch = "step218")
+    public static void iceDevilSlayerSkatesLikeIceMakeFloor(GameTestHelper h) {
+        var devil = mage(h, School.ICE_MAKE, 1, 0);
+        com.arcaneguilds.magic.LostMagic.switchSchool(PlayerStore.INSTANCE.magic(devil), School.ICE_DEVIL_SLAYER);
+        double walk = devil.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        Casting.input(devil, "travel");
+        double gain = devil.getAttributeValue(Attributes.MOVEMENT_SPEED) / walk - 1;
+        h.assertTrue(gain > 0.1 && gain < TravelModes.RUN_START, "Ice Devil Slayer skates like Ice-Make: Floor: " + gain);
+        Casting.clear(devil);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
     public static void waterAndIceAreFasterThanRunningButBelowHighSpeed(GameTestHelper h) {
         // Evan (Dec 10): other magics' movement forms beat running but stay well below High Speed and Teleport.
         var ice = mage(h, School.ICE_MAKE, 1, 0);

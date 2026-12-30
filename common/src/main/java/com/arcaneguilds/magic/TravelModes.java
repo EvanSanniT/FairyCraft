@@ -111,6 +111,8 @@ public final class TravelModes {
             // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
             // only, never terrain).
             Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45, "ice")),
+            // Evan (Dec 29): Ice Devil Slayer uses the same ice-sheet movement form as Ice-Make: Floor (unique look id).
+            Map.entry("arcaneguilds:ice_devil_slayer", new Mode(Kind.RUN, "Frostforge Slide", 4, 5, 20, 0.15, 0.45, "devil_ice")),
             // Water Ride: faster on foot, and swims like a dolphin.
             Map.entry("arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4)),
             // Evan (Dec 11, 19:06 UTC): every school gets a movement form; he approved these 13. Held forms beat

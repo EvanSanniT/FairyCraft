@@ -119,6 +119,8 @@ final class TravelFx {
                     "entity.firework_rocket.twinkle@1.8*.16", 7, "block.respawn_anchor.deplete@1.9*.35")),
             Map.entry("ice", new Voice("block.glass.place@1.4*.6+block.amethyst_cluster.place@1.3*.6",
                     "block.glass.step@1.5*.35+block.powder_snow.step@1.4*.2", 9, "block.glass.break@1.4*.35")),
+            Map.entry("devil_ice", new Voice("block.glass.place@1.4*.6+block.amethyst_cluster.place@1.3*.6",
+                    "block.glass.step@1.5*.35+block.powder_snow.step@1.4*.2", 9, "block.glass.break@1.4*.35")),
             Map.entry("ride", new Voice("entity.breeze.wind_burst@1.2*.55+entity.breeze.inhale@1.3*.3",
                     "entity.phantom.flap@1.8*.15", 10, "entity.breeze.inhale@1.0*.3")),
             Map.entry("surf", new Voice("entity.player.splash@1.2*.6+ambient.underwater.exit@1.4*.4",
@@ -249,7 +251,7 @@ final class TravelFx {
             l.trailCount = Math.min(TRAIL, l.trailCount + 1);
             feel(l, owner, now, step);
             boolean moving = benchMoving || l.speed > .05;
-            if (l.kind.equals("ice") && moving
+            if ((l.kind.equals("ice") || l.kind.equals("devil_ice")) && moving
                     && (Double.isNaN(l.patchX) || Math.hypot(x - l.patchX, z - l.patchZ) > .8)) {
                 l.patchX = x;
                 l.patchZ = z;
@@ -375,7 +377,7 @@ final class TravelFx {
                     lightning(canvas, l, feet.subtract(camera), camera, now, moving, low, first);
                     frame(owner, feet.subtract(camera), partial, s);
                 }
-                case "ice" -> {
+                case "ice", "devil_ice" -> {
                     ice(canvas, l, camera, now, age, moving, low);
                     FormShapes.extras(canvas, FR, l.kind, age, moving, low, first);
                 }
@@ -406,7 +408,7 @@ final class TravelFx {
 
     private static int colour(String kind) {
         return switch (kind) {
-            case "ice" -> Materials.ICE_GLASS.glow();
+            case "ice", "devil_ice" -> Materials.ICE_GLASS.glow();
             case "bolt" -> Materials.LIGHTNING.lit();
             case "ride" -> Materials.WIND.lit();
             case "surf" -> Materials.WATER.lit();
