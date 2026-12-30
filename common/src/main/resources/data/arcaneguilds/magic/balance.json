@@ -171,6 +171,10 @@
       "arcaneguilds:white_dragon_slayer": 0.961,
       "arcaneguilds:wind": 1.141
     },
+    "pvp_dials_early_prestige": {
+      "arcaneguilds:script_magic": 1.251,
+      "arcaneguilds:crash": 0.984
+    },
     "pvp_dials_prestige": {
       "arcaneguilds:animal_soul": 1.192,
       "arcaneguilds:arc_of_embodiment": 1.01,
