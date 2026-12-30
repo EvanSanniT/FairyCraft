@@ -22,7 +22,7 @@ def main(source, target, version="1.8.4-nametest"):
             if info.filename == LANG:
                 lang = json.loads(data.decode("utf-8-sig"))
                 for who, one in names.items():
-                    assert lang[f"entity.fiorecast.{who}"] == one["was"], who
+                    assert lang[f"entity.fiorecast.{who}"] in (one["was"], one["name"]), who  # a jar may have some new names already
                     lang[f"entity.fiorecast.{who}"] = one["name"]
                     lang[f"item.fiorecast.{who}_spawn_egg"] = one["name"] + " Spawn Egg"
                 data = json.dumps(lang, ensure_ascii=False, indent=2)
