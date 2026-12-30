@@ -1,10 +1,10 @@
-# Fiore Living 1.2.0
+# Fiore Living 1.2.1
 
 Minecraft Java Edition 1.21.1 • NeoForge 21.1.268 • Java 21
 
 ## Install
 
-1. Back up the world and stop the server. Move any old Fiore Living JAR to a backup outside mods. Put **fioreliving-1.21.1-1.2.0.jar** in the server's mods directory and in the mods directory of each player's matching CurseForge profile. For single player, use just the profile. The NeoForge release includes this JAR on both sides once the pack update ships.
+1. Back up the world and stop the server. Move any old Fiore Living JAR to a backup outside mods. Put **fioreliving-1.21.1-1.2.1.jar** in the server's mods directory and in the mods directory of each player's matching CurseForge profile. For single player, use just the profile. The NeoForge release includes this JAR on both sides once the pack update ships.
 2. Start with a test world. Open the Fiore Living creative tab or use `/give @s fioreliving:fairy_tail_flag_5`. The original 82 entries have shapeless recipes in [Recipes.md](Recipes.md). See [Tavern-Menu.md](Tavern-Menu.md) for the 12 merchant-only specials and sixteen fish species. Each fish has a raw item, a bucket, and a Creative spawn egg. There are 142 entries in total. Use the crafting table even if a recipe is not yet shown in the book.
 3. Enable the existing Fiore resource pack for its wood, wool and stone. The mod also runs with default materials. It does not place anything automatically in Fiore Hub.
 
@@ -14,11 +14,12 @@ Use `/fiorefish` for your discovery list, record lengths and lure clues. Try pin
 
 ## Guild standards
 
-The 16 flag models use the eight crests from the map generator. Place the center block facing you with one clear block on every side for 3×3 or two for 5×5. Only the center occupies a block. Mount it against a wall or on a suspended support. Outer fabric is visual and can overlap neighboring blocks. Click the center to edit or break it.
+The 16 flag models use our own eight crests. Place the center block facing you with one clear block on every side for 3×3 or two for 5×5. Only the center occupies a block. Mount it against a wall or on a suspended support. Outer fabric is visual and can overlap neighboring blocks. Click the center to edit or break it.
 
-- Craft a colored banner + stick + gold nugget for 3×3. Add two strings for 5×5. A plain banner gives the map crest. A patterned banner consumes the banner and transfers its loom layers.
+- Craft a colored banner + stick + gold nugget for 3×3. Add two strings for 5×5. A plain banner gives that crest. A patterned banner consumes the banner and transfers its loom layers.
 - Right-click an installed flag with any vanilla banner to copy its base and layers without spending it. The cloth fits a square, so tall designs stretch. Use an empty hand to restore the default crest and a feather to toggle movement. Break and replace a customized flag to move its pattern.
-- Red gives Fairy Tail, light blue gives Blue Pegasus, green gives Lamia Scale, cyan gives Mermaid Heel, yellow gives Sabertooth, orange gives Quatro Cerberus, white gives Cait Shelter and purple gives Raven Tail.
+- Black gives Ember Fox, gray gives Iron Stag, blue gives Breakwater, purple gives Dawntower, brown gives Lantern Moth, white gives Thornwheel, red gives Oakhammer and light blue gives Frost Owl.
+- The item ids are unchanged from 1.2.0, so `fairy_tail_flag_5` is now the Ember Fox flag.
 
 ## Guild hall
 
@@ -45,8 +46,8 @@ With Arcane Guilds 0.9.3, tea restores 15% of max mana, regeneration dishes add 
 
 The [merchant catalogue](Merchant-IDs.csv) lists item IDs and leaves Jewel prices for server staff to choose. Installing this version does not create merchant offers.
 
-Verified with the FairyCraft 0.9.3 NeoForge server dependencies in isolated test worlds. All three Fiore Living suites passed, including 54 blocks, 142 entries, 12 specials, 16 fish bucket releases, fishing challenges, mana and guild fame. The bucket test needs an active chunk. Use a flat test world with spawn near the origin or place the test water near world spawn.
+1.2.1 changes only the flags and has not been tried in game yet. 1.2.0 was verified with the FairyCraft 0.9.3 NeoForge server dependencies in isolated test worlds. All three Fiore Living suites passed, including 54 blocks, 142 entries, 12 specials, 16 fish bucket releases, fishing challenges, mana and guild fame. The bucket test needs an active chunk. Use a flat test world with spawn near the origin or place the test water near world spawn.
 
 Before rollout, join a staging server with a matching client and check fish rendering, journal sync and existing furniture on a world copy.
 
-JAR SHA-256 `2b213083011785998205406d2e4c665ed2f8db67f3b784330d5438be0da4d7ed`
+JAR SHA-256 `e4e0895ad68a9395b9253ac9f36816b8b82713bb5bdcaecbde412159dd78bbf7`

@@ -1,4 +1,4 @@
-# The Lantern & Ladle · Fiore Living 1.2.0
+# The Lantern & Ladle · Fiore Living 1.2.1
 
 ## Merchant specials
 

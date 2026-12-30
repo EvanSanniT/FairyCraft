@@ -42,22 +42,22 @@ Craft in any order. Each row makes one.
 |Fountain Spout|Spruce Planks + Stick + Water Bucket||
 |Clock 3×3|Clock + Gold Ingot + Spruce Planks||
 |Clock 5×5|Clock + Gold Ingot + Gold Ingot + Spruce Planks||
-|Fairy Tail Flag 3×3|Gold Nugget + Red Banner + Stick||
-|Fairy Tail Flag 5×5|Gold Nugget + Red Banner + Stick + String + String||
-|Lamia Scale Flag 3×3|Gold Nugget + Green Banner + Stick||
-|Lamia Scale Flag 5×5|Gold Nugget + Green Banner + Stick + String + String||
-|Blue Pegasus Flag 3×3|Gold Nugget + Light Blue Banner + Stick||
-|Blue Pegasus Flag 5×5|Gold Nugget + Light Blue Banner + Stick + String + String||
-|Sabertooth Flag 3×3|Gold Nugget + Stick + Yellow Banner||
-|Sabertooth Flag 5×5|Gold Nugget + Stick + String + String + Yellow Banner||
-|Mermaid Heel Flag 3×3|Cyan Banner + Gold Nugget + Stick||
-|Mermaid Heel Flag 5×5|Cyan Banner + Gold Nugget + Stick + String + String||
-|Raven Tail Flag 3×3|Gold Nugget + Purple Banner + Stick||
-|Raven Tail Flag 5×5|Gold Nugget + Purple Banner + Stick + String + String||
-|Quatro Cerberus Flag 3×3|Gold Nugget + Orange Banner + Stick||
-|Quatro Cerberus Flag 5×5|Gold Nugget + Orange Banner + Stick + String + String||
-|Cait Shelter Flag 3×3|Gold Nugget + Stick + White Banner||
-|Cait Shelter Flag 5×5|Gold Nugget + Stick + String + String + White Banner||
+|Ember Fox Flag 3×3|Black Banner + Gold Nugget + Stick||
+|Ember Fox Flag 5×5|Black Banner + Gold Nugget + Stick + String + String||
+|Iron Stag Flag 3×3|Gold Nugget + Gray Banner + Stick||
+|Iron Stag Flag 5×5|Gold Nugget + Gray Banner + Stick + String + String||
+|Breakwater Flag 3×3|Blue Banner + Gold Nugget + Stick||
+|Breakwater Flag 5×5|Blue Banner + Gold Nugget + Stick + String + String||
+|Dawntower Flag 3×3|Gold Nugget + Purple Banner + Stick||
+|Dawntower Flag 5×5|Gold Nugget + Purple Banner + Stick + String + String||
+|Lantern Moth Flag 3×3|Brown Banner + Gold Nugget + Stick||
+|Lantern Moth Flag 5×5|Brown Banner + Gold Nugget + Stick + String + String||
+|Thornwheel Flag 3×3|Gold Nugget + Stick + White Banner||
+|Thornwheel Flag 5×5|Gold Nugget + Stick + String + String + White Banner||
+|Oakhammer Flag 3×3|Gold Nugget + Red Banner + Stick||
+|Oakhammer Flag 5×5|Gold Nugget + Red Banner + Stick + String + String||
+|Frost Owl Flag 3×3|Gold Nugget + Light Blue Banner + Stick||
+|Frost Owl Flag 5×5|Gold Nugget + Light Blue Banner + Stick + String + String||
 |Dragonfire Spiced Steak|Blaze Powder + Cooked Beef|10 food, Strength for 30s|
 |Magnolia Strawberry Cake|Cake + Sweet Berries|8 food, Regeneration for 10s|
 |Grilled Trout|Cooked Salmon + Dried Kelp|7 food, Water Breathing for 90s|
