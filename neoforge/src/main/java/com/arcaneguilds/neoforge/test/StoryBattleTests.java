@@ -81,6 +81,8 @@ public class StoryBattleTests {
             ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
             var boss = slotFoes(story, slot).get(0);
             var by = story.damageSources().playerAttack(p);
+            // An empty hand adds the fist bonuses, so hold something: the blow is then exactly what it says.
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
             boss.hurt(by, 1000f);
             float once = boss.getHealth() / boss.getMaxHealth();
             h.assertTrue(boss.isAlive() && once < 1 && once > .5, "One huge blow hurts the boss but doesn't end the fight: " + once);
