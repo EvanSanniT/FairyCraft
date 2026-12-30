@@ -62,8 +62,8 @@ Craft in any order. Each row makes one.
 |Magnolia Strawberry Cake|Cake + Sweet Berries|8 food, Regeneration for 10s|
 |Grilled Trout|Cooked Salmon + Dried Kelp|7 food, Water Breathing for 90s|
 |Titans Roast|Cooked Porkchop + Golden Carrot|12 food, +4 max HP for 180s|
-|Ice Make Sorbet|Milk Bucket + Snowball + Sugar|4 food, Fire Resistance for 45s|
-|Celestial Fruit Tart|Apple + Glow Berries + Wheat|6 food, Mana trickle (15% of 1% per second) for 120s|
+|Frostforge Sorbet|Milk Bucket + Snowball + Sugar|4 food, Fire Resistance for 45s|
+|Starlight Fruit Tart|Apple + Glow Berries + Wheat|6 food, Mana trickle (15% of 1% per second) for 120s|
 |Thunderpepper Chicken|Cooked Chicken + Redstone|8 food, Speed for 45s|
 |Iron Dragon Stew|Bowl + Cooked Beef + Iron Nugget|10 food, Resistance for 30s|
 |Tenrou Honey Bread|Bread + Honey Bottle|7 food, Absorption for 120s|
@@ -80,8 +80,8 @@ Craft in any order. Each row makes one.
 |Tenrou Reserve|Glass Bottle + Honey Bottle + Vine|Mana trickle (15% of 1% per second) for 300s|
 |Thunder God Cider|Apple + Glass Bottle + Redstone|Speed for 45s|
 |Mermaids Tears|Glass Bottle + Prismarine Shard + Sugar|Water Breathing for 90s|
-|Dark Guild Stout|Black Dye + Glass Bottle + Wheat|Resistance and Slowness for 30s|
-|Celestial Champagne|Glass Bottle + Glow Berries + Gold Nugget|+10% XP for 300s|
+|Outlaw Stout|Black Dye + Glass Bottle + Wheat|Resistance and Slowness for 30s|
+|Starlight Champagne|Glass Bottle + Glow Berries + Gold Nugget|+10% XP for 300s|
 |Magnolia Coffee|Cocoa Beans + Glass Bottle + Sugar|Haste for 120s|
 |Wizards Tea|Glass Bottle + Honeycomb + Oak Leaves|Restore 15% mana|
 |Dragonfruit Juice|Beetroot + Glass Bottle + Melon Slice|Heal 4 HP|
