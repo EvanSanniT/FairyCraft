@@ -59,3 +59,23 @@ Codex wild loot. Updated all 21 generated tables and removed giant rerolls from 
 Exceed landing follow-up. NeoForge client logged two multiplayer.disconnect.flying kicks. Server tick hooks in both loaders let vanilla clear its floating counter during a timed Exceed descent with Slow Falling. No flight permission changes. Changed sources and Step312cTests compile with Java 21. Run step312c on CI and verify dismissal and mana loss over a long drop on a dedicated server with allow-flight=false. Still needs a live client check.
 
 Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Draft only. Read the implementation section first. A is the four-stage Greenhollow pilot, B covers two daily hunts and C needs separate route approval. No quest behavior changed.
+
+## Milestone A: Greenhollow Hills continuous expedition (`magic/quest-flow-greenhollow`)
+Antigravity • 2026-12-29 • Stacked on `origin/magic/quest-reward-safety @ 334f572e` (PR #300, open).
+
+- **Scope:** Implemented Milestone A only (exact 3 directed links in `land_clover_hills.json`: `one_hill_too_many` → `the_missing_shepherd` → `the_drum_below` → `the_hill_stands_up`). No authored quest JSON, reward, rating, NPC, task array, combat, price, loot, or chapter map coordinate changed.
+- **Files:**
+  - `common/src/main/java/com/arcaneguilds/quest/QuestFlow.java` (pure link/layout/eligibility helpers)
+  - `common/src/main/java/com/arcaneguilds/quest/Quests.java` (`reportField`, `continueField`, journal text, HUD/arrow clearing on reportable stages 1–3, `node` flags)
+  - `common/src/main/java/com/arcaneguilds/core/network/ModNetwork.java` (`quest_report`, `quest_continue`)
+  - `common/src/main/java/com/arcaneguilds/magic/client/QuestBook.java` (compact non-blocking action strip, `Save for later` local dismissal, tooltips)
+  - `common/src/main/resources/assets/arcaneguilds/lang/en_us.json` (`quest.arcaneguilds.flow.*`)
+  - `common/src/test/java/com/arcaneguilds/quest/QuestFlowTest.java` (3 JUnit tests with registry bootstrap)
+  - `neoforge/src/main/java/com/arcaneguilds/neoforge/test/QuestFlowTests.java` (5 GameTests)
+- **Verification (macOS, `--offline` after clearing stale iCloud `compressed,dataless` `* 2` copies in gitignored `*/build/`):**
+  - `:common:test --tests 'com.arcaneguilds.quest.*'`: **122/122 passed** (including 3/3 `QuestFlowTest`).
+  - `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava`: **passed**.
+  - `:neoforge:runGameTestServer`: **5/5 `QuestFlowTests` passed** (`919/922` overall; unrelated `everyruinhasachestforeveryone` failed on all 3 runs, and `fourwheelexhaustburnsmobsbehindit` + `warptakesyoutoedolasandspawnbringsyouback` passed on the first two runs and flaked on the third).
+  - **Not run:** live client screenshots / GUI-scale QuestBook visual check, live two-player session, full `./gradlew build` packaging.
+- **Pre-existing quirk noticed (left untouched per Milestone A rules):** `QuestRating.between(100, 101)` returns `0` because `prestige(100)=0, level(100)=100` and `prestige(101)=1, level(101)=1` with `xpForLevel(1, 1)=0`, so `QuestRating.xp` returns `0` for rating-100 side quests (`land_clover_hills` included). `squadRulesAndNoForcedEnroll` asserts `runs == 2` and exact repeat XP delta rather than assuming `> 0`.
+- **Next:** Evan review/PR targeting `magic/quest-reward-safety`. Do not start Milestone B or C without Evan's go-ahead.

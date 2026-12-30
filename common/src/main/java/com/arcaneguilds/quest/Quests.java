@@ -385,7 +385,9 @@ public final class Quests {
         store(p, log);
         var catalog = QuestCatalog.active();
         var giver = catalog.npcs().get(q.giver());
-        if (giver != null) say(p, giver, q.startText());
+        if (giver != null && !reportingInField) say(p, giver, q.startText());
+        else if (reportingInField && q.startText() != null && !q.startText().isBlank())
+            p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.summary()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         p.sendSystemMessage(Component.literal("New quest: ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW)));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
@@ -558,7 +560,10 @@ public final class Quests {
             if (next < 0) {
                 var turnIn = catalog.npcs().get(q.turnIn());
                 if (q.turnIn().isBlank() || turnIn == null || selfServed(p, q, q.turnIn())) complete(p, q);
-                else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
+                else if (QuestFlow.allowsFieldReport(q)) {
+                    if (!log.getBoolean(NO_HINTS))
+                        p.displayClientMessage(Component.translatable("quest.arcaneguilds.flow.stage_ready", q.title()), true);
+                } else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
             } else {
                 if (!Lessons.is(q))
                     p.displayClientMessage(com.arcaneguilds.core.KeyText.of(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
@@ -570,6 +575,53 @@ public final class Quests {
             p.displayClientMessage(com.arcaneguilds.core.KeyText.of(taskText(catalog, t) + " " + prog[index] + "/" + t.need()), true);
         }
         changed(p);
+    }
+
+    /** True while {@link #reportField} runs on the server thread so distant completion reads as a journal entry. */
+    private static boolean reportingInField;
+
+    /** Server-thread action for {@code quest_report}: validates explicit eligibility, commits once, refreshes book. */
+    public static boolean reportField(ServerPlayer p, String questId) {
+        if (p == null || !p.isAlive() || p.isSpectator() || questId == null || questId.isBlank()) return false;
+        var catalog = QuestCatalog.active();
+        var q = catalog.quest(questId);
+        if (q == null || !QuestFlow.canReportNow(catalog, log(p), q)) {
+            changed(p);
+            return false;
+        }
+        boolean done;
+        reportingInField = true;
+        try {
+            done = complete(p, q);
+        } finally {
+            reportingInField = false;
+        }
+        if (!done) changed(p);
+        return done;
+    }
+
+    /** Server-thread action for {@code quest_continue}: validates explicit successor link, starts & tracks it. */
+    public static boolean continueField(ServerPlayer p, String nextId) {
+        if (p == null || !p.isAlive() || p.isSpectator() || nextId == null || nextId.isBlank()) return false;
+        var catalog = QuestCatalog.active();
+        var q = catalog.quest(nextId);
+        if (q == null || !QuestFlow.canStartNow(catalog, log(p), q)) {
+            changed(p);
+            return false;
+        }
+        var log = log(p);
+        log.putString("track", nextId);
+        log.remove(LEAD);
+        store(p, log);
+        boolean started;
+        reportingInField = true;
+        try {
+            started = start(p, q);
+        } finally {
+            reportingInField = false;
+        }
+        if (!started) changed(p);
+        return started;
     }
 
     /** Turns a finished quest in: takes collected items, pays the rewards. False when an item went missing. */
@@ -664,7 +716,13 @@ public final class Quests {
         }
         store(p, log);
         var turnIn = catalog.npcs().get(q.turnIn());
-        if (turnIn != null && !shared) say(p, turnIn, q.doneText());
+        if (reportingInField && !shared) {
+            if (q.doneText() != null && !q.doneText().isBlank())
+                p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.doneText()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+            var link = QuestFlow.after(q.id());
+            if (link != null)
+                p.sendSystemMessage(Component.translatable(link.leadKey()).withStyle(ChatFormatting.GOLD));
+        } else if (turnIn != null && !shared) say(p, turnIn, q.doneText());
         com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
         if (!force) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAMP, 1);
         if (!force) MapPiece.search(p, MapPiece.Part.QUEST, 1);
@@ -1417,8 +1475,16 @@ public final class Quests {
             hud.putInt("tz", where.pos().getZ());
         }
         if (at < 0) {
-            var turnIn = catalog.npcs().get(q.turnIn());
-            hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+            if (QuestFlow.allowsFieldReport(q)) {
+                hud.putString("task", Component.translatable("quest.arcaneguilds.flow.hud_ready").getString());
+                hud.remove("tdim");
+                hud.remove("tx");
+                hud.remove("ty");
+                hud.remove("tz");
+            } else {
+                var turnIn = catalog.npcs().get(q.turnIn());
+                hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+            }
         } else if (walk) {
             hud.putString("task", TrainingGrounds.walk(q));
         } else {
@@ -1535,6 +1601,7 @@ public final class Quests {
 
     /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+        if (at < 0 && QuestFlow.allowsFieldReport(q)) return null;
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;
         if (at >= 0 && q.tasks().get(at).type() == TaskType.SCENE) {
@@ -1550,7 +1617,7 @@ public final class Quests {
     /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */
     static String targetPlace(Quest q, int at) {
         if (at == TO_GIVER) return QuestPlaces.NPC + q.giver();
-        if (at < 0) return QuestPlaces.NPC + q.turnIn();
+        if (at < 0) return QuestFlow.allowsFieldReport(q) ? "" : QuestPlaces.NPC + q.turnIn();
         Task t = q.tasks().get(at);
         return switch (t.type()) {
             case TALK -> QuestPlaces.NPC + t.target();
@@ -1719,6 +1786,12 @@ public final class Quests {
         if (rematchBest != null && rematchBest.contains(q.id())) {
             n.putInt("rematch_best", rematchBest.getInt(q.id()));
         }
+        n.putBoolean("fieldReport", QuestFlow.canReportNow(catalog, log, q));
+        n.putBoolean("fieldStart", QuestFlow.canStartNow(catalog, log, q));
+        String actionKey = QuestFlow.actionKey(catalog, log, q);
+        if (!actionKey.isEmpty()) n.putString("actionKey", actionKey);
+        String leadKey = QuestFlow.leadKey(catalog, log, q);
+        if (!leadKey.isEmpty()) n.putString("leadKey", leadKey);
         n.putString("reward", rewardText(catalog, q, runs(log, q.id()) > 0));
         return n;
     }

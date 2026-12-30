@@ -200,6 +200,8 @@ public final class ModNetwork {
                                         case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
                                         case "quest_take" -> com.arcaneguilds.quest.Quests.take(p, m.school);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
+                                        case "quest_report" -> com.arcaneguilds.quest.Quests.reportField(p, m.school);
+                                        case "quest_continue" -> com.arcaneguilds.quest.Quests.continueField(p, m.school);
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
                                         case "pandemonium" -> com.arcaneguilds.quest.Pandemonium.act(p, m.school);
                                         case "sky_labyrinth" -> com.arcaneguilds.quest.SkyLabyrinth.act(p, m.school);
