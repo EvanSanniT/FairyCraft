@@ -1,4 +1,6 @@
 {
+  "quest.arcaneguilds.find.title": "Your loot · Take what you want",
+  "quest.arcaneguilds.find.jewel": "Click to claim %s",
   "quest.arcaneguilds.set.complete": "Set collected! %s",
   "quest.arcaneguilds.target.help": "Pick a missing Legendary piece below. The star marks your target. Win a Tartaros climb or qualifying Nightmare rematches (once per boss per UTC day). Odds rise from 5%% to guaranteed on clear five. Switching keeps progress.",
   "quest.arcaneguilds.target.invalid": "Choose a missing piece within your power rating with /quests target.",
