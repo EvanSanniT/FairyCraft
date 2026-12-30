@@ -42,3 +42,9 @@ Test old saves at every stage, reconnect after a payout, double-click Continue, 
 ## Decision after the pilot
 
 Compare the current and proposed Greenhollow routes solo and in a party. Record hand-ins, time retracing cleared ground, time spent playing objectives, payouts per hour and any unclear next step. Target four reports down to one, zero repeated objectives, identical total rewards and no forced continuation. If the route works, expand to the other eleven regions. Review the 89 combat-only candidates individually before enabling field reports. Track repeatable earnings separately so shorter travel does not accidentally create a money farm.
+
+## Recommended rollout for review
+
+1. **Connected regional adventures (first priority).** Pilot Greenhollow, then convert the other 11 chains if the playtest meets the targets above. Offer the next lead on site and let the player stop between stages.
+2. **Remote reports for routine combat (second priority).** Start with ordinary daily hunts. Show “Report from here” only after the server confirms the final objective. Keep a board option and a single receipt for both routes. Exclude promotions, physical deliveries and story resolutions.
+3. **Branching decisions and alternate objectives (later).** Pilot a choice after the shepherd rescue. Defend the camp through three waves or follow the drumbeats to interrupt the attack at its source. Both routes unlock the same finale. Give the shepherd different closing dialogue, store one route per run and pay the stage once. Let a squad agree on the route before starting. A choice must never lock a player out of a canon event, required item or magic unlock.
