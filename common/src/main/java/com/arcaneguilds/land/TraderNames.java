@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The traders' own names (Brad, Dec 27 2026). The hub map saved its shopkeepers under the names they had before, so each
+ * The traders' own names (Brad, Dec 27 2026, and the three cats on Dec 29). The hub map saved its shopkeepers under the names they had before, so each
  * one is given the new name as it loads, and saved with it. The look, the trades and the entity's id stay the same.
  * {@code tools/art/fiore_traders/rename_traders.py} puts the same names into the Fiore Character Traders jar.
  */
