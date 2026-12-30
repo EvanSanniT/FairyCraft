@@ -7,127 +7,42 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:cod",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 4
-              }
-            },
-            {
-              "function": "minecraft:enchanted_count_increase",
-              "enchantment": "minecraft:looting",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 0,
-                "max": 1
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
+          "weight": 350
+        },
         {
           "type": "minecraft:item",
           "name": "minecraft:salmon",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 0,
-                "max": 3
-              }
-            },
-            {
-              "function": "minecraft:enchanted_count_increase",
-              "enchantment": "minecraft:looting",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 0,
-                "max": 1
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
+          "weight": 300
+        },
         {
           "type": "minecraft:item",
           "name": "minecraft:prismarine_crystals",
-          "functions": [
+          "weight": 250,
+          "conditions": [
             {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            },
-            {
-              "function": "minecraft:enchanted_count_increase",
-              "enchantment": "minecraft:looting",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 0,
-                "max": 1
-              }
+              "condition": "minecraft:killed_by_player"
             }
           ]
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:killed_by_player"
         },
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.5
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
         {
           "type": "minecraft:item",
           "name": "arcaneguilds:lacrima_shard",
-          "functions": [
+          "weight": 70,
+          "conditions": [
             {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            },
-            {
-              "function": "minecraft:enchanted_count_increase",
-              "enchantment": "minecraft:looting",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 0,
-                "max": 1
-              }
+              "condition": "minecraft:killed_by_player"
             }
           ]
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:killed_by_player"
         },
         {
-          "condition": "minecraft:random_chance",
-          "chance": 0.3
+          "type": "minecraft:item",
+          "name": "minecraft:nautilus_shell",
+          "weight": 30,
+          "conditions": [
+            {
+              "condition": "minecraft:killed_by_player"
+            }
+          ]
         }
       ]
     },
@@ -136,26 +51,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:nautilus_shell",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 1
-              }
-            },
-            {
-              "function": "minecraft:enchanted_count_increase",
-              "enchantment": "minecraft:looting",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 0,
-                "max": 1
-              }
-            }
-          ]
+          "name": "minecraft:cod",
+          "weight": 350
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:salmon",
+          "weight": 300
         }
       ],
       "conditions": [
@@ -164,7 +66,7 @@
         },
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.1
+          "chance": 0.35
         }
       ]
     }

@@ -218,11 +218,6 @@ public class WildBeast extends Monster {
         return super.getBaseExperienceReward() * WildSize.worth(this);
     }
 
-    @Override
-    protected void dropFromLootTable(DamageSource source, boolean byPlayer) {
-        for (int i = WildSize.worth(this); i > 0; i--) super.dropFromLootTable(source, byPlayer);
-    }
-
     /** Some leave more than a bruise: a wolf's bite burns or chills, a scorpion's sting poisons. */
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity e) {

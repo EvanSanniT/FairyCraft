@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.core.Holder;
 
-/** Everyone in the wild comes in their own size: young ones are small, weak and quick, giants are slow to fall, hit hard, and leave more behind. */
+/** Everyone in the wild comes in their own size: young ones are small, weak and quick, giants are slow to fall, hit hard, and grant more XP. */
 public final class WildSize {
     private WildSize() {}
 
@@ -47,7 +47,7 @@ public final class WildSize {
         m.setHealth(m.getMaxHealth());
     }
 
-    /** How many times over it pays out. */
+    /** Experience multiplier only. Roll the entity loot table once at every size. */
     static int worth(Mob m) {
         return m.getScale() >= GIANT ? 4 : m.getScale() >= 1.25 ? 2 : 1;
     }

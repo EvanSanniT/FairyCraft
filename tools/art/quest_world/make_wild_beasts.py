@@ -10,12 +10,14 @@ import json
 import sys
 from pathlib import Path
 
+import wild_loot
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "edolas"))
 from make_mobs import paint_all  # noqa: E402
 from meshkit import B, INK, P, java_file, java_method, pack, shade  # noqa: E402
 
 ASSETS = Path("common/src/main/resources/assets/arcaneguilds")
-DATA = Path("common/src/main/resources/data/arcaneguilds")
+
 JAVA = Path("common/src/main/java/com/arcaneguilds/quest/client/BeastMeshes.java")
 SIDES = ("front", "back", "right", "left")
 BONE, HORN = (236, 226, 200), (196, 178, 140)
@@ -608,46 +610,6 @@ def painters(kind, q):
                 strap=rag)
 
 
-# ---------------------------------------------------------------- what they leave behind: (item, least, most, chance when a player did it, 1 = always)
-
-LOOT = {
-    "bandit": [("bread", 0, 2, 1), ("gold_nugget", 0, 4, 1), ("arrow", 0, 2, 1), ("leather", 0, 1, 1), ("lacrima_shard", 1, 1, .12), ("emerald", 1, 1, .1), ("treasure_map", 1, 1, .02)],
-    "dark_mage": [("lacrima_shard", 1, 2, .4), ("redstone", 0, 3, 1), ("glowstone_dust", 0, 2, 1), ("paper", 0, 2, 1), ("bread", 1, 1, .25), ("emerald", 1, 1, .1)],
-    "vulcan": [("leather", 0, 3, 1), ("bone", 0, 2, 1), ("mutton", 1, 2, 1), ("sweet_berries", 1, 3, .35)],
-    "goblin": [("apple", 0, 1, 1), ("stick", 0, 2, 1), ("gold_nugget", 0, 3, 1), ("sweet_berries", 1, 2, .3), ("lacrima_shard", 1, 1, .06)],
-    "lizardman": [("leather", 0, 2, 1), ("cod", 0, 2, 1), ("iron_nugget", 1, 4, .5), ("prismarine_shard", 1, 2, .2)],
-    "sand_beast": [("leather", 1, 3, 1), ("mutton", 1, 3, 1), ("gold_nugget", 2, 6, .5), ("goat_horn", 1, 1, .04)],
-    "weretiger": [("leather", 0, 2, 1), ("bone", 0, 2, 1), ("rabbit", 0, 2, 1), ("string", 1, 3, .4)],
-    "rollidillo": [("bone", 0, 2, 1), ("armadillo_scute", 1, 2, 1), ("melon_slice", 0, 3, 1)],
-    "doscadon": [("bone", 2, 5, 1), ("beef", 3, 6, 1), ("leather", 1, 4, 1), ("emerald", 1, 3, .5)],
-    "golem": [("cobblestone", 2, 6, 1), ("lacrima_shard", 1, 3, .6), ("raw_iron", 1, 3, .6), ("amethyst_shard", 1, 3, .4), ("diamond", 1, 1, .04)],
-    "harpy": [("feather", 1, 4, 1), ("chicken", 0, 2, 1), ("egg", 0, 1, 1), ("wind_charge", 1, 2, .3)],
-    "wyvern": [("leather", 2, 5, 1), ("beef", 1, 4, 1), ("bone", 1, 3, 1), ("phantom_membrane", 1, 2, .5), ("lacrima_shard", 1, 2, .3)],
-    "dire_wolf": [("leather", 0, 2, 1), ("bone", 0, 2, 1), ("mutton", 0, 2, 1), ("lacrima_shard", 1, 1, .08)],
-    "giant_scorpion": [("string", 0, 3, 1), ("spider_eye", 1, 2, 1), ("gold_nugget", 1, 5, .5), ("lacrima_shard", 1, 1, .15)],
-    "horned_toad": [("slime_ball", 1, 3, 1), ("leather", 0, 2, 1), ("lily_pad", 1, 2, .4)],
-    "reef_crab": [("cod", 1, 3, 1), ("prismarine_shard", 1, 3, 1), ("nautilus_shell", 1, 1, .12), ("lacrima_shard", 1, 2, .2)],
-    "mandragora": [("stick", 0, 3, 1), ("bone_meal", 1, 4, 1), ("glow_berries", 1, 4, .6), ("golden_carrot", 1, 1, .12)],
-    "iron_boar": [("porkchop", 2, 5, 1), ("leather", 1, 3, 1), ("iron_nugget", 2, 7, .6)],
-    "crystal_beetle": [("amethyst_shard", 1, 4, 1), ("lacrima_shard", 1, 3, .5), ("glowstone_dust", 0, 3, 1)],
-    "ogre": [("beef", 2, 5, 1), ("bone", 2, 4, 1), ("emerald", 1, 3, .6), ("lacrima_shard", 1, 3, .4), ("treasure_map", 1, 1, .06)],
-    "sea_serpent": [("cod", 1, 4, 1), ("salmon", 0, 3, 1), ("prismarine_crystals", 1, 3, .5), ("lacrima_shard", 1, 2, .3), ("nautilus_shell", 1, 1, .1)],
-}
-
-
-OURS = {"lacrima_shard", "treasure_map"}
-
-
-def loot(rows):
-    def pool(item, lo, hi, chance):
-        n = {"type": "minecraft:uniform", "min": lo, "max": hi}
-        p = {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"arcaneguilds:{item}" if item in OURS else f"minecraft:{item}", "functions": [{"function": "minecraft:set_count", "count": n},
-             {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}
-        if chance < 1: p["conditions"] = [{"condition": "minecraft:killed_by_player"}, {"condition": "minecraft:random_chance", "chance": chance}]
-        return p
-    return {"type": "minecraft:entity", "pools": [pool(*r) for r in rows]}
-
-
 SHAPES = {"goblin": (goblin, "A goblin: a big round head on a small spotted body, a bushy tail and a knobbed club; the cave kind has horns."),
           "lizardman": (lizardman, "A lizardman: scales, a pale mane down the back, a forehead plate and a curved blade; spiked with a beaked visor, or crocodile-snouted."),
           "sand_beast": (sand_beast, "A Sand Beast: a hulking horned brute with long ears, hooves and torn clothes."),
@@ -686,7 +648,7 @@ def main():
         parts, tw, th = built[kind]
         for j, (coat, q) in enumerate(coats.items()): paint_all(parts, tw, th, 4, painters(kind, q), 200 + i * 10 + j, out / f"{kind}_{coat}.png")
         (ASSETS / f"models/item/{kind}_spawn_egg.json").write_text(json.dumps({"parent": "minecraft:item/template_spawn_egg"}, indent=2) + "\n")
-    for who, rows in LOOT.items(): (DATA / f"loot_table/entities/{who}.json").write_text(json.dumps(loot(rows), indent=2) + "\n")
+    wild_loot.generate()
     if "--preview" in sys.argv:
         import preview
         from PIL import Image

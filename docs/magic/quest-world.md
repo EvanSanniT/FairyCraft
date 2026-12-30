@@ -151,12 +151,14 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 | Golem (stone, lacrima, ash, frost) | 80 | slams the ground; jump to avoid it |
 | Doscadon | 110 | rams with its head |
 
-- **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage, XP and drops grow with size: a giant has about three times the health and drops four times as much. People differ by a tenth at most. The code is `WildSize`.
+- **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage and XP grow with size. Giants pay four times the XP. People differ by a tenth at most. The code is `WildSize`.
 - **How many:** `WildMobs.tick` brings a group every so often 30 to 80 blocks from each player on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents, scorpions, crabs, boars, beetles, ogres) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
 - **Which where:** `folk` in `make_wild.py` for our biomes, `WildMobs.visit` for Minecraft's.
 - **Drops:** food, leather, bones and the like, with Lacrima Shards from mages, golems, Wyverns, sea serpents, bandits and goblins. `LOOT` in `make_wild_beasts.py`.
 
-`python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and everyone's drops.
+`python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and calls `wild_loot.py` for the drops. Run the latter alone to regenerate only the 21 wild loot tables.
+
+Common enemies drop 0–1 items from their table, stronger enemies 1–2, and ogres, golems and Doscadons 2–3. The last slot on stronger enemies and minibosses has a 35% chance on player kills. Only the first slot can award a prize. Neither Looting nor giant size multiplies these items. Separate hunt bonuses and named boss payouts still apply.
 
 
 ## Life in the towns
