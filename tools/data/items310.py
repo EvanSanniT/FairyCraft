@@ -298,7 +298,7 @@ def soul(school, slug, title, rarity, family, tint, element, partial_spec, full_
 # ==============================================================================
 S = 'sword_magic'
 E = 'Erza Scarlet'
-weapon_item(S, 'armor_heart_kreuz', 'Heart Kreuz Armor', 'common', "Everyday steel-plate armour", 'minecraft:iron_chestplate', 'sword', [
+weapon_item(S, 'armor_heart_kreuz', 'Plain Steel Armor', 'common', "Everyday steel-plate armour", 'minecraft:iron_chestplate', 'sword', [
     ('heart_kreuz_cross_cut', 'Heart Kreuz: Cross Cut', S, 'armor_heart_kreuz', 'common', 'lane', '#D0D6E0', 'physical', 'physical', None, False, E),
 ])
 weapon_item(S, 'armor_piercing', 'Piercing Armor', 'common', "Jousting knight armour", 'minecraft:iron_chestplate', 'spear', [

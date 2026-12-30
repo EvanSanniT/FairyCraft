@@ -56,7 +56,7 @@ public final class SchoolMenu {
         return switch (s) {
             case SWORD_MAGIC -> List.of(new FullForm("Heaven's Wheel Armour", 1), new FullForm("Black Wing Armour", 1),
                     new FullForm("Flame Empress Armour", 1), new FullForm("Adamantine Armour", 1),
-                    new FullForm("Clear Heart Clothing", 1), new FullForm("Armadura Fairy", 2),
+                    new FullForm("Clear Heart Clothing", 1), new FullForm("Dewwing Plate", 2),
                     new FullForm("Robe of Yuen", 2), new FullForm("Nakagami Armour", 3), new FullForm("Morning Star Armour", 5));
             case DEMON -> List.of(new FullForm("Satan Soul (full body)", 1), new FullForm("Satan Soul: Halphas", 2),
                     new FullForm("Satan Soul: Sitri", 3), new FullForm("Satan Soul: Seilah", 4),

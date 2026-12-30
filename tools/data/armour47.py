@@ -13,42 +13,42 @@ LANG = "common/src/main/resources/assets/arcaneguilds/lang/en_us.json"
 # id slug, display name, rating, price (story arc in the comment)
 STORY = [
     ("allied_forces_gear", "Allied Forces Gear", 125, 80),          # Oracion Seis (the light alliance)
-    ("grimoire_heart_robes", "Grimoire Heart Robes", 279, 124),     # Tenrou Island
-    ("twilight_ogre_leathers", "Twilight Ogre Leathers", 354, 140), # X791
-    ("sabertooth_uniform", "Sabertooth Uniform", 394, 150),          # Grand Magic Games
-    ("sun_village_giant_furs", "Sun Village Giant Furs", 473, 166),  # Sun Village
+    ("grimoire_heart_robes", "Sealed Chapter Robes", 279, 124),     # Tenrou Island
+    ("twilight_ogre_leathers", "Debt Collector Leathers", 354, 140), # X791
+    ("sabertooth_uniform", "Dawntower Uniform", 394, 150),          # Grand Magic Games
+    ("sun_village_giant_furs", "Emberhearth Furs", 473, 166),  # Sun Village
 ]
 
 WORLD = [
     # band 1-99
-    ("hargeon_port_leathers", "Hargeon Port Leathers", "common", 10),
-    ("onibus_travellers_coat", "Onibus Traveller's Coat", "common", 30),
-    ("clover_town_mage_garb", "Clover Town Mage Garb", "uncommon", 40),
-    ("lamia_scale_coat", "Lamia Scale Coat", "uncommon", 60),
-    ("blue_pegasus_suit", "Blue Pegasus Suit", "rare", 80),
+    ("hargeon_port_leathers", "Saltmere Port Leathers", "common", 10),
+    ("onibus_travellers_coat", "Playhouse Traveller's Coat", "common", 30),
+    ("clover_town_mage_garb", "Greenhollow Mage Garb", "uncommon", 40),
+    ("lamia_scale_coat", "Iron Stag Coat", "uncommon", 60),
+    ("blue_pegasus_suit", "Breakwater Suit", "rare", 80),
     ("rune_knight_captains_plate", "Rune Knight Captain's Plate", "epic", 95),
     # band 100-199
-    ("fiore_wanderers_cloak", "Fiore Wanderer's Cloak", "common", 110),
-    ("mermaid_heel_kimono", "Mermaid Heel Kimono", "uncommon", 120),
-    ("quatro_cerberus_vest", "Quatro Cerberus Vest", "rare", 150),
+    ("fiore_wanderers_cloak", "Brightmarch Wanderer's Cloak", "common", 110),
+    ("mermaid_heel_kimono", "Lantern Moth Kimono", "uncommon", 120),
+    ("quatro_cerberus_vest", "Oakhammer Vest", "rare", 150),
     ("lacrima_crystal_plate", "Lacrima Crystal Plate", "epic", 180),
     # band 200-299
-    ("crocus_watch_leathers", "Crocus Watch Leathers", "common", 210),
-    ("crocus_royal_guard_armour", "Crocus Royal Guard Armour", "uncommon", 240),
-    ("raven_tail_cloak", "Raven Tail Cloak", "rare", 260),
-    ("ethernano_woven_robe", "Ethernano-Woven Robe", "epic", 290),
+    ("crocus_watch_leathers", "Kingsbloom Watch Leathers", "common", 210),
+    ("crocus_royal_guard_armour", "Kingsbloom Guard Armour", "uncommon", 240),
+    ("raven_tail_cloak", "Thornwheel Cloak", "rare", 260),
+    ("ethernano_woven_robe", "Mana-Woven Robe", "epic", 290),
     # band 300-399
-    ("bosco_mercenary_gear", "Bosco Mercenary Gear", "common", 310),
-    ("crime_sorciere_mantle", "Crime Sorcière Mantle", "rare", 330),
+    ("bosco_mercenary_gear", "Eastern Mercenary Gear", "common", 310),
+    ("crime_sorciere_mantle", "Atoner's Mantle", "rare", 330),
     ("dragon_bone_mail", "Dragon Bone Mail", "epic", 360),
-    ("magic_council_ethernano_plate", "Magic Council Ethernano Plate", "legendary", 390),
+    ("magic_council_ethernano_plate", "Assembly Mana Plate", "legendary", 390),
     # band 400-499
-    ("caracole_isle_divers_suit", "Caracole Isle Diver's Suit", "common", 410),
-    ("pergrande_knight_plate", "Pergrande Knight Plate", "uncommon", 430),
-    ("seven_kin_battle_garb", "Seven Kin Battle Garb", "rare", 460),
-    ("etherious_hide_armour", "Etherious Hide Armour", "epic", 480),
+    ("caracole_isle_divers_suit", "Reef Isle Diver's Suit", "common", 410),
+    ("pergrande_knight_plate", "Border Knight Plate", "uncommon", 430),
+    ("seven_kin_battle_garb", "Page-Keeper Garb", "rare", 460),
+    ("etherious_hide_armour", "Fiendhide Armour", "epic", 480),
     # band 500-600
-    ("worth_woodsea_ranger_garb", "Worth Woodsea Ranger Garb", "uncommon", 510),
+    ("worth_woodsea_ranger_garb", "Deepwood Ranger Garb", "uncommon", 510),
     ("dragon_scale_mail", "Dragon Scale Mail", "rare", 540),
     ("face_lacrima_plate", "Face Lacrima Plate", "epic", 570),
     ("black_dragon_scale_mail", "Black Dragon Scale Mail", "legendary", 600),
@@ -56,10 +56,10 @@ WORLD = [
 
 # Sets that fill a rarity gap in a rating band, each with its own name (Claude, Dec 19; Evan to approve).
 WORLD += [
-    ("galuna_moonstone_mail", "Galuna Moonstone Mail", "legendary", 99),
-    ("era_council_warden_plate", "Era Council Warden Plate", "legendary", 190),
+    ("galuna_moonstone_mail", "Moonfall Mail", "legendary", 99),
+    ("era_council_warden_plate", "Warden Plate", "legendary", 190),
     ("sun_palace_regalia", "Sun Palace Regalia", "legendary", 295),
-    ("tenrou_pilgrims_robe", "Tenrou Pilgrim's Robe", "uncommon", 341),
+    ("tenrou_pilgrims_robe", "Elderleaf Pilgrim's Robe", "uncommon", 341),
     ("abyss_palace_relic_mail", "Abyss Palace Relic Mail", "legendary", 495),
     ("bellwake_dockhand_coat", "Bellwake Dockhand Coat", "common", 505),
 ]
