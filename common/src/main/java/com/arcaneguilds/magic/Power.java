@@ -252,9 +252,9 @@ public final class Power {
         var to = PlayerStore.INSTANCE.magic(victim);
         double dial = 1;
         if (from.hasChosen()) dial *= FairFights.pvpDealt(from.schoolId(),
-                Stats.everyStatFights(from.prestige(), Stats.config()), from.level());
+                Stats.everyStatFights(from.prestige(), Stats.config()), from.level(), from.prestige());
         if (to.hasChosen()) dial *= FairFights.pvpTaken(to.schoolId(), MagicKits.role(to),
-                Stats.everyStatFights(to.prestige(), Stats.config()), to.level());
+                Stats.everyStatFights(to.prestige(), Stats.config()), to.level(), to.prestige());
         var form = Casting.heldForm(attacker);
         if (form != null) dial *= FairFights.formDial(form.id(), from.level());
         form = Casting.heldForm(victim);

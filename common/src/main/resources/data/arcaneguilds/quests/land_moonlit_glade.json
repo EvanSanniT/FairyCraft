@@ -80,8 +80,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37000,
-        "cache": "epic"
+        "jewel": 37000
       },
       "requires": [
         "double_shadows"
@@ -175,8 +174,8 @@
       ],
       "rewards": {
         "jewel": 45500,
-        "cache": "legendary",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:spell_core",

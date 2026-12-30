@@ -32,8 +32,7 @@
         "jewel": 29000,
         "scrolls": [
           "pool"
-        ],
-        "item_satchel": "rare"
+        ]
       }
     },
     {
@@ -63,8 +62,7 @@
         "jewel": 30000,
         "scrolls": [
           "pool"
-        ],
-        "item_satchel": "rare"
+        ]
       }
     },
     {
@@ -94,8 +92,7 @@
         "jewel": 30500,
         "scrolls": [
           "pool"
-        ],
-        "item_satchel": "rare"
+        ]
       }
     },
     {
@@ -125,8 +122,7 @@
         "jewel": 31500,
         "scrolls": [
           "pool"
-        ],
-        "item_satchel": "epic"
+        ]
       }
     },
     {
@@ -159,8 +155,7 @@
         "jewel": 33000,
         "scrolls": [
           "pool"
-        ],
-        "item_satchel": "epic"
+        ]
       }
     },
     {
@@ -193,8 +188,7 @@
         "jewel": 34500,
         "scrolls": [
           "pool"
-        ],
-        "item_satchel": "legendary"
+        ]
       }
     }
   ]

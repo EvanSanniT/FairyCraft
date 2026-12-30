@@ -65,10 +65,10 @@ public class Step49Tests {
         ItemFinds.forget(p);
         LivingEntity ravager = h.spawnWithNoFreeWill(EntityType.RAVAGER, new BlockPos(2, 2, 2));
         ravager.setLastHurtByMob(p);
-        // The mini-boss chance is 15%; a roll of 0.11 wins on the first kill but loses once the share drops below 2/3.
-        h.assertTrue(ItemFinds.onKill(p, ravager, .11f) != null, "First kill in the area at full odds");
-        h.assertTrue(ItemFinds.onKill(p, ravager, .11f) != null, "Second kill at 4/5 odds");
-        h.assertTrue(ItemFinds.onKill(p, ravager, .11f) == null, "Third kill at 2/3 odds (10%): the same roll now misses");
+        // The mini-boss chance is 7.5%; a roll of 0.055 wins on the first kill but loses once the share drops below 2/3.
+        h.assertTrue(ItemFinds.onKill(p, ravager, .055f) != null, "First kill in the area at full odds");
+        h.assertTrue(ItemFinds.onKill(p, ravager, .055f) != null, "Second kill at 4/5 odds");
+        h.assertTrue(ItemFinds.onKill(p, ravager, .055f) == null, "Third kill at 2/3 odds (5%): the same roll now misses");
         h.succeed();
     }
 
@@ -134,7 +134,11 @@ public class Step49Tests {
         int before = p.getInventory().countItem(satchel);
         com.arcaneguilds.quest.Quests.start(p, quest);
         h.assertTrue(com.arcaneguilds.quest.Quests.forceComplete(p, quest), "Finish the boss quest");
-        h.assertTrue(p.getInventory().countItem(satchel) == before + 1, "The first clear hands out the satchel");
+        h.assertTrue(p.getInventory().countItem(satchel) == before, "Wait for the player to choose");
+        Step43Tests.run(p, "quests rewards satchel " + quest.id());
+        h.assertTrue(p.getInventory().countItem(satchel) == before + 1, "The first clear hands out the chosen satchel");
+        h.assertTrue(p.getInventory().items.stream().anyMatch(s -> s.is(satchel) && ItemFinds.fromQuest(s)),
+                "Chosen story satchel keeps its quest mark");
         h.succeed();
     }
 

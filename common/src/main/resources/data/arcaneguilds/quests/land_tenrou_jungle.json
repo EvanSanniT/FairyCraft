@@ -84,8 +84,7 @@
         }
       ],
       "rewards": {
-        "jewel": 39500,
-        "cache": "legendary"
+        "jewel": 39500
       },
       "requires": [
         "deserters_and_loyalists"
@@ -181,8 +180,8 @@
       ],
       "rewards": {
         "jewel": 48500,
-        "cache": "legendary",
-        "item_satchel": "legendary",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:steel_core",

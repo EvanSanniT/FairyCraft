@@ -414,7 +414,7 @@ public final class QuestGen {
         var rewards = new JsonObject();
         rewards.addProperty("jewel", (int) Math.min(QuestRating.PAY_MAX, Math.round(QuestPay.jewel(rating, QuestPay.effort(work, 1)) * bonus / 500) * 500));
         if (rare) {
-            if (r.nextBoolean()) rewards.addProperty("item_satchel", band < 3 ? "uncommon" : band < 6 ? "rare" : "epic");
+            if (r.nextBoolean()) rewards.addProperty("item_satchel", band < 3 ? "uncommon" : "rare");
             else {
                 var map = new JsonObject();
                 map.addProperty("id", "arcaneguilds:treasure_map");

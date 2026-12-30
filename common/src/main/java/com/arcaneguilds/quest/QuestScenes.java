@@ -123,7 +123,14 @@ public final class QuestScenes {
             case "vault" -> new Vault(p, q, step, t, done);
             case "smuggle" -> new Smuggle(p, q, step, t, done);
             case "rescue" -> new Rescue(p, q, step, t, done);
-            case "hold", "horde" -> new Hold(p, q, step, t, done);
+            case "hold", "horde" -> {
+                if (QuestFlow.STAGE_3.equals(q.id()) && step == 1 && QuestFlow.ROUTE_SEAL.equals(Quests.route(p, QuestFlow.STAGE_3))) {
+                    var drumTask = new Task(TaskType.SCENE, "seal", t.need(), "Silence 3 guarded drum sites",
+                            "Drum Site", t.role(), t.at(), t.scale(), t.tint(), t.fx(), t.style(), t.together(), t.look(), "minecraft:note_block");
+                    yield new Seal(p, q, step, drumTask, done);
+                }
+                yield new Hold(p, q, step, t, done);
+            }
             default -> new Clues(p, q, step, t, done);
         };
     }
@@ -273,18 +280,26 @@ public final class QuestScenes {
             foes.clear();
         }
 
+        private boolean sameRoute(ServerPlayer p) {
+            if (!QuestFlow.STAGE_3.equals(q.id()) || step != 1) return true;
+            var ownerPlayer = level.getServer().getPlayerList().getPlayer(owner);
+            if (ownerPlayer == null) return p.getUUID().equals(owner);
+            return Quests.route(p, q.id()).equals(Quests.route(ownerPlayer, q.id()));
+        }
+
         final boolean mine(ServerPlayer p) {
             if (p.getUUID().equals(owner)) return true;
             var party = com.arcaneguilds.land.Parties.of(owner);
-            return party != null && party.members().contains(p.getUUID());
+            return party != null && party.members().contains(p.getUUID()) && sameRoute(p);
         }
 
-        /** Counts for everybody in the party who is on this step. */
+        /** Counts for everybody in the party who is on this step (and matching route for Milestone C). */
         final void advance(int n) {
             var p = level.getServer().getPlayerList().getPlayer(owner);
             if (p == null) return;
             for (var m : Party.nearby(p))
-                if (Quests.active(m, q.id()) && Quests.current(q, Quests.progress(m, q.id())) == step) Quests.advance(m, q, step, n);
+                if (sameRoute(m) && Quests.active(m, q.id()) && Quests.current(q, Quests.progress(m, q.id())) == step)
+                    Quests.advance(m, q, step, n);
         }
 
         final void sloppy() {
@@ -901,7 +916,10 @@ public final class QuestScenes {
             relic = spot(level, at, 8, 20, true);
             if (relic == null) return false;
             prop(t.extra().isBlank() ? "minecraft:echo_shard" : t.extra(), 1.8f, t.name(), relic, 0);
-            say("Stand in the circle round the " + t.name() + " until the seal holds. It won't like that.", ChatFormatting.AQUA);
+            boolean drum = "Drum Site".equals(t.name());
+            say(drum
+                    ? "Hold the circle round the Drum Site until the drumming stops. Expect guards."
+                    : "Stand in the circle round the " + t.name() + " until the seal holds. It won't like that.", ChatFormatting.AQUA);
             return true;
         }
 
@@ -909,7 +927,7 @@ public final class QuestScenes {
         void tick(ServerPlayer p) {
             super.tick(p);
             boolean in = false;
-            for (var m : Party.nearby(p)) in |= m.distanceToSqr(Vec3.atBottomCenterOf(relic)) < WIDE * WIDE;
+            for (var m : Party.nearby(p)) in |= mine(m) && m.distanceToSqr(Vec3.atBottomCenterOf(relic)) < WIDE * WIDE;
             int all = QuestSceneRules.SEAL;
             held = Math.clamp(held + (in ? STEP : -STEP / 2), 0, all);
             for (int i = 0; i < 10; i++) {
@@ -924,7 +942,10 @@ public final class QuestScenes {
             int full = held * 10 / all;
             if (held > 0 || in) bar("Seal " + "█".repeat(full) + "░".repeat(10 - full) + (in ? "" : "  Back into the circle!"));
             if (held < all) return;
-            say("The runes close, and the " + t.name() + " goes quiet. The Council will keep it where nobody finds it.", ChatFormatting.GREEN);
+            boolean drum = "Drum Site".equals(t.name());
+            say(drum
+                    ? "The Drum Site falls silent. The ground steadies."
+                    : "The runes close, and the " + t.name() + " goes quiet. The Council will keep it where nobody finds it.", ChatFormatting.GREEN);
             for (var e : here) puff(e, ParticleTypes.ENCHANT, 80);
             sound(relic, SoundEvents.BEACON_DEACTIVATE, 1);
             advance(1);
@@ -1220,7 +1241,7 @@ public final class QuestScenes {
         void tick(ServerPlayer p) {
             super.tick(p);
             boolean in = false;
-            for (var m : Party.nearby(p)) in |= m.isAlive() && m.distanceToSqr(Vec3.atBottomCenterOf(post)) < WIDE * WIDE;
+            for (var m : Party.nearby(p)) in |= mine(m) && m.isAlive() && m.distanceToSqr(Vec3.atBottomCenterOf(post)) < WIDE * WIDE;
             for (int i = 0; i < 12; i++) {
                 double a = (age * .01 + i / 12.) * Math.PI * 2;
                 level.sendParticles(in ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMOKE, post.getX() + .5 + Math.cos(a) * WIDE / 2, post.getY() + .2, post.getZ() + .5 + Math.sin(a) * WIDE / 2, 1, 0, 0, 0, 0);

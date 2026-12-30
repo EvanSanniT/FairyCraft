@@ -90,8 +90,8 @@
       ],
       "rewards": {
         "jewel": 41500,
-        "cache": "legendary",
-        "item_satchel": "epic"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "blank_pages"

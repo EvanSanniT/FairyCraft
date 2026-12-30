@@ -211,7 +211,7 @@ public final class GateBosses {
         ACTIVE[slot] = null;
         List<ServerPlayer> paid = new ArrayList<>();
         var run = CubeClimb.runFighting(d);
-        var drop = GateSpoils.roll(kind, run != null, level.random);   // one roll: everyone gets the same
+        var drop = GateSpoils.drop(kind, run != null);
         if (run != null) {                                        // a run pays its whole party, wherever they are just now
             for (UUID id : run.members) {
                 if (run.left.contains(id)) continue;

@@ -149,7 +149,7 @@ public class TradeShopTests {
         var kagura = keeper(h, other, "Kagura Mikazuchi");
         h.assertTrue(kagura.getCustomName().getString().equals(WeaponsMarket.KEEPER), "she keeps her counter under her new name");
         var market = open(h, other, kagura);
-        h.assertTrue(market.offers().size() == 178 && place(market, o -> !o.entry().isEmpty()) < 0, "Ingrid: 178 trades, no items for other magic");
+        h.assertTrue(market.offers().size() == 146 && place(market, o -> !o.entry().isEmpty()) < 0, "Ingrid: 32 unearned pieces hidden, no items for other magic");
         kagura.discard();
         h.succeed();
     }

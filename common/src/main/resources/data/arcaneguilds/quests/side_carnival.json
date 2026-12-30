@@ -98,7 +98,7 @@
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic"
+        "cache": "rare"
       },
       "requires": [
         "spare_parts"

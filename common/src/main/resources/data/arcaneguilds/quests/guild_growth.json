@@ -116,8 +116,7 @@
         }
       ],
       "rewards": {
-        "jewel": 31500,
-        "cache": "rare"
+        "jewel": 31500
       }
     },
     {
@@ -155,8 +154,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36500,
-        "item_satchel": "rare"
+        "jewel": 36500
       }
     }
   ]

@@ -183,8 +183,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000,
-        "cache": "epic"
+        "jewel": 36000
       },
       "x": 3,
       "y": 1,
@@ -230,8 +229,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36500,
-        "cache": "epic"
+        "jewel": 36500
       },
       "x": 4,
       "y": 0,
@@ -340,8 +338,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000,
-        "cache": "epic"
+        "jewel": 36000
       },
       "x": 6,
       "y": 0,
@@ -423,7 +420,7 @@
       ],
       "rewards": {
         "jewel": 43500,
-        "cache": "legendary",
+        "cache": "epic",
         "item_satchel": "epic",
         "scrolls": [
           "pool"

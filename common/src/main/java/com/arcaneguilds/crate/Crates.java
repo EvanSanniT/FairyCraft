@@ -157,10 +157,42 @@ public final class Crates {
 
     /** Puts a stack in a player's inventory; what doesn't fit, or all of it when they are away, waits for them. */
     public static boolean hand(MinecraftServer server, UUID who, ItemStack stack) {
-        var p = server.getPlayerList().getPlayer(who);
+        return hand(server, who, server.getPlayerList().getPlayer(who), stack);
+    }
+
+    /** Direct delivery also works for GameTest players outside the online player list. */
+    public static void deliver(ServerPlayer player, ItemStack stack) {
+        // Rewards earned in a temporary staff loadout must never reach the real character.
+        if (StaffSetups.testing(player)) insert(player, stack.copy());
+        else hand(player.server, player.getUUID(), player, stack);
+    }
+
+    // Vanilla creative inventory insertion silently deletes a stack that cannot fit.
+    private static void insert(ServerPlayer p, ItemStack rest) {
+        var inv = p.getInventory();
+        if (!p.getAbilities().instabuild) {
+            inv.add(rest);
+            return;
+        }
+        while (!rest.isEmpty()) {
+            int slot = inv.getSlotWithRemainingSpace(rest);
+            if (slot < 0) slot = inv.getFreeSlot();
+            if (slot < 0) return;
+            int room = rest.getMaxStackSize() - inv.getItem(slot).getCount();
+            if (room <= 0) return;
+            var part = rest.split(room);
+            inv.add(slot, part);
+            if (!part.isEmpty()) {
+                rest.grow(part.getCount());
+                return;
+            }
+        }
+    }
+
+    private static boolean hand(MinecraftServer server, UUID who, ServerPlayer p, ItemStack stack) {
         var rest = stack.copy();
         // a test character's bag is thrown away afterwards, so their real one gets it later
-        if (p != null && p.isAlive() && !StaffSetups.testing(p)) p.getInventory().add(rest);
+        if (p != null && p.isAlive() && !StaffSetups.testing(p)) insert(p, rest);
         if (rest.isEmpty()) return true;
         CrateData.get(server).keep(who, rest);
         if (p != null) tell(p, Component.translatable("crate.arcaneguilds.claim.waits", rest.getCount(), rest.getHoverName()));
@@ -357,7 +389,7 @@ public final class Crates {
         for (var s : data.take(p.getUUID())) {
             int had = s.getCount();
             var rest = s.copy();
-            p.getInventory().add(rest);
+            insert(p, rest);
             got += had - rest.getCount();
             left += rest.getCount();
             data.keep(p.getUUID(), rest);

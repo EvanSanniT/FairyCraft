@@ -6,7 +6,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.06
+          "chance": 0.02
         }
       ],
       "entries": [
@@ -21,7 +21,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.025
+          "chance": 0.008
         }
       ],
       "entries": [
@@ -36,7 +36,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.006
+          "chance": 0.001
         }
       ],
       "entries": [

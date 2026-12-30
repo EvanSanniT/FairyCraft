@@ -63,8 +63,7 @@
         }
       ],
       "rewards": {
-        "jewel": 29000,
-        "cache": "common"
+        "jewel": 29000
       },
       "requires": [
         "the_wrong_whistle"

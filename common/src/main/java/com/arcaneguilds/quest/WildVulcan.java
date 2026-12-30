@@ -71,11 +71,6 @@ public class WildVulcan extends Monster {
         return super.getBaseExperienceReward() * WildSize.worth(this);
     }
 
-    @Override
-    protected void dropFromLootTable(DamageSource source, boolean byPlayer) {
-        for (int i = WildSize.worth(this); i > 0; i--) super.dropFromLootTable(source, byPlayer);
-    }
-
     /** At home in daylight: other monsters can't appear where it is bright. */
     @Override
     public float getWalkTargetValue(BlockPos at, LevelReader level) {

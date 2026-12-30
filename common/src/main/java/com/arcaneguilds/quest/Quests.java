@@ -81,6 +81,7 @@ public final class Quests {
     private static final Map<UUID, Long> confirmTime = new HashMap<>();
 
     public static void init() {
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(QuestRewards::remind);
         QuestFoes.init();
         dev.architectury.registry.ReloadListenerRegistry.register(PackType.SERVER_DATA,
                 (ResourceManagerReloadListener) QuestCatalog::reload);
@@ -180,7 +181,7 @@ public final class Quests {
         return LocalDate.now(ZoneOffset.UTC).toEpochDay();
     }
 
-    static long stamp(QuestCatalog.Chapter c) {
+    public static long stamp(QuestCatalog.Chapter c) {
         if (c == null) return 1;
         return switch (c.kind()) {
             case DAILY -> today();
@@ -384,7 +385,9 @@ public final class Quests {
         store(p, log);
         var catalog = QuestCatalog.active();
         var giver = catalog.npcs().get(q.giver());
-        if (giver != null) say(p, giver, q.startText());
+        if (giver != null && !reportingInField) say(p, giver, q.startText());
+        else if (reportingInField && q.startText() != null && !q.startText().isBlank())
+            p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.summary()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         p.sendSystemMessage(Component.literal("New quest: ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW)));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
@@ -557,7 +560,10 @@ public final class Quests {
             if (next < 0) {
                 var turnIn = catalog.npcs().get(q.turnIn());
                 if (q.turnIn().isBlank() || turnIn == null || selfServed(p, q, q.turnIn())) complete(p, q);
-                else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
+                else if (QuestFlow.allowsFieldReport(q)) {
+                    if (!log.getBoolean(NO_HINTS))
+                        p.displayClientMessage(Component.translatable("quest.arcaneguilds.flow.stage_ready", q.title()), true);
+                } else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
             } else {
                 if (!Lessons.is(q))
                     p.displayClientMessage(com.arcaneguilds.core.KeyText.of(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
@@ -569,6 +575,128 @@ public final class Quests {
             p.displayClientMessage(com.arcaneguilds.core.KeyText.of(taskText(catalog, t) + " " + prog[index] + "/" + t.need()), true);
         }
         changed(p);
+    }
+
+    /** Returns the saved route for {@code questId} (Milestone C), defaulting to {@code horde} for old saves. */
+    public static String route(ServerPlayer p, String questId) {
+        return route(log(p), questId);
+    }
+
+    static String route(CompoundTag log, String questId) {
+        if (log == null || questId == null || !log.contains("routes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            return QuestFlow.ROUTE_HORDE;
+        }
+        String r = log.getCompound("routes").getString(questId);
+        return QuestFlow.isValidRoute(r) ? r : QuestFlow.ROUTE_HORDE;
+    }
+
+    /** True while {@link #reportField} runs on the server thread so distant completion reads as a journal entry. */
+    private static boolean reportingInField;
+
+    /**
+     * Server-thread action for {@code quest_report}: validates explicit eligibility (plus mandatory server period
+     * stamp for daily remote reports), commits once, and refreshes the book.
+     */
+    public static boolean reportField(ServerPlayer p, String payload) {
+        if (p == null || !p.isAlive() || p.isSpectator() || payload == null || payload.isBlank()) return false;
+        String questId = payload;
+        Long period = null;
+        int sep = payload.indexOf('@');
+        if (sep >= 0) {
+            questId = payload.substring(0, sep);
+            try {
+                period = Long.parseLong(payload.substring(sep + 1));
+            } catch (NumberFormatException e) {
+                changed(p);
+                return false;
+            }
+        }
+        var catalog = QuestCatalog.active();
+        var q = catalog.quest(questId);
+        if (q == null || !QuestFlow.canReportNow(catalog, log(p), q)) {
+            changed(p);
+            return false;
+        }
+        if (QuestFlow.isDailyReportable(q)) {
+            var c = catalog.chapter(q.chapter());
+            if (c == null || period == null || period.longValue() != stamp(c)) {
+                changed(p);
+                return false;
+            }
+        }
+        boolean done;
+        reportingInField = true;
+        try {
+            done = complete(p, q);
+        } finally {
+            reportingInField = false;
+        }
+        if (!done) changed(p);
+        return done;
+    }
+
+    /**
+     * Server-thread action for {@code quest_continue}: validates explicit successor link, optional Milestone C
+     * route choice ({@code id@horde} or {@code id@seal}), starts & tracks it.
+     */
+    public static boolean continueField(ServerPlayer p, String payload) {
+        if (p == null || !p.isAlive() || p.isSpectator() || payload == null || payload.isBlank()) return false;
+        String nextId = payload;
+        String chosenRoute = null;
+        int sep = payload.indexOf('@');
+        if (sep >= 0) {
+            nextId = payload.substring(0, sep);
+            chosenRoute = payload.substring(sep + 1);
+            if (!QuestFlow.isValidRoute(chosenRoute)) {
+                changed(p);
+                return false;
+            }
+        }
+        var catalog = QuestCatalog.active();
+        var q = catalog.quest(nextId);
+        if (q == null || !QuestFlow.canStartNow(catalog, log(p), q)) {
+            changed(p);
+            return false;
+        }
+        var log = log(p);
+        if (QuestFlow.allowsRouteChoice(q)) {
+            var routes = log.getCompound("routes");
+            routes.putString(nextId, chosenRoute == null ? QuestFlow.ROUTE_HORDE : chosenRoute);
+            log.put("routes", routes);
+        } else if (chosenRoute != null) {
+            changed(p);
+            return false;
+        }
+        log.putString("track", nextId);
+        log.remove(LEAD);
+        store(p, log);
+        boolean started;
+        reportingInField = true;
+        try {
+            started = start(p, q);
+        } finally {
+            reportingInField = false;
+        }
+        if (!started) changed(p);
+        return started;
+    }
+
+    /** Sets the Milestone C route only before scene credit starts (returns false once active progress > 0). */
+    public static boolean chooseRoute(ServerPlayer p, String questId, String chosenRoute) {
+        if (p == null || !p.isAlive() || p.isSpectator() || !QuestFlow.STAGE_3.equals(questId) || !QuestFlow.isValidRoute(chosenRoute)) {
+            return false;
+        }
+        var log = log(p);
+        if (log.getCompound("active").contains(questId)) {
+            int[] prog = log.getCompound("active").getIntArray(questId);
+            if (prog.length > 1 && prog[1] > 0) return false;
+        }
+        var routes = log.getCompound("routes");
+        routes.putString(questId, chosenRoute);
+        log.put("routes", routes);
+        store(p, log);
+        changed(p);
+        return true;
     }
 
     /** Turns a finished quest in: takes collected items, pays the rewards. False when an item went missing. */
@@ -587,11 +715,14 @@ public final class Quests {
     }
 
     static boolean complete(ServerPlayer p, Quest q, boolean force) {
+        String ownerRoute = route(p, q.id());
         if (!complete(p, q, force, false)) return false;
         for (var m : Party.nearby(p)) {
             if (m == p) continue;
-            if (active(m, q.id())) complete(m, q, true, true);
-            else if (everDone(log(m), q.id())) helped(m, q, p);
+            if (active(m, q.id())) {
+                if (QuestFlow.STAGE_3.equals(q.id()) && !route(m, q.id()).equals(ownerRoute)) continue;
+                complete(m, q, true, true);
+            } else if (everDone(log(m), q.id())) helped(m, q, p);
         }
         return true;
     }
@@ -643,6 +774,13 @@ public final class Quests {
         var counts = log.getCompound("runs");
         counts.putInt(q.id(), runs + 1);
         log.put("runs", counts);
+        String chosenRoute = route(log, q.id());
+        if (log.contains("routes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var routes = log.getCompound("routes");
+            routes.remove(q.id());
+            if (routes.isEmpty()) log.remove("routes");
+            else log.put("routes", routes);
+        }
         active.remove(q.id());
         log.put("active", active);
         var c = catalog.chapter(q.chapter());
@@ -663,7 +801,19 @@ public final class Quests {
         }
         store(p, log);
         var turnIn = catalog.npcs().get(q.turnIn());
-        if (turnIn != null && !shared) say(p, turnIn, q.doneText());
+        if (reportingInField && !shared) {
+            if (q.doneText() != null && !q.doneText().isBlank())
+                p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.doneText()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+            if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
+                p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
+            var link = QuestFlow.after(q.id());
+            if (link != null)
+                p.sendSystemMessage(Component.translatable(link.leadKey()).withStyle(ChatFormatting.GOLD));
+        } else if (turnIn != null && !shared) {
+            say(p, turnIn, q.doneText());
+            if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
+                p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
+        }
         com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
         if (!force) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAMP, 1);
         if (!force) MapPiece.search(p, MapPiece.Part.QUEST, 1);
@@ -684,9 +834,7 @@ public final class Quests {
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: quest " + q.title());
         }
         if (first) {
-            if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
-            if (r.satchel() != null) com.arcaneguilds.magic.ItemFinds.grantReward(p, r.satchel(),
-                    kind == Kind.STORY || QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0);
+            QuestRewards.award(p, q, kind == Kind.STORY || QuestGen.rare(q.id()) || QuestGen.sRank(q.id()) >= 0);
             for (var it : r.items()) {
                 Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
                 give(p, new ItemStack(item, Math.max(1, it.count())));
@@ -784,14 +932,14 @@ public final class Quests {
     }
 
     public static void give(ServerPlayer p, ItemStack stack) {
-        if (!p.getInventory().add(stack)) p.drop(stack, false);
+        com.arcaneguilds.crate.Crates.deliver(p, stack);
     }
 
     static int count(ServerPlayer p, String item) {
         Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
         int n = 0;
         for (var s : p.getInventory().items) if (s.is(it)) n += s.getCount();
-        return n;
+        return n + com.arcaneguilds.magic.gear.BackpackItem.stored(p, it);
     }
 
     static void take(ServerPlayer p, String item, int amount) {
@@ -803,6 +951,7 @@ public final class Quests {
             s.shrink(n);
             amount -= n;
         }
+        if (amount > 0) com.arcaneguilds.magic.gear.BackpackItem.takeStored(p, it, amount);
     }
 
     // ------------------------------------------------------------------ hooks
@@ -988,6 +1137,12 @@ public final class Quests {
         if (!quest.startsWith(QuestGen.CHAPTER + "/") || !active.contains(quest)) return false;
         active.remove(quest);
         log.put("active", active);
+        if (log.contains("routes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var routes = log.getCompound("routes");
+            routes.remove(quest);
+            if (routes.isEmpty()) log.remove("routes");
+            else log.put("routes", routes);
+        }
         if (log.getString("track").equals(quest)) log.putString("track", active.isEmpty() ? "" : active.getAllKeys().iterator().next());
         store(p, log);
         changed(p);
@@ -1417,8 +1572,16 @@ public final class Quests {
             hud.putInt("tz", where.pos().getZ());
         }
         if (at < 0) {
-            var turnIn = catalog.npcs().get(q.turnIn());
-            hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+            if (QuestFlow.allowsFieldReport(q)) {
+                hud.putString("task", Component.translatable("quest.arcaneguilds.flow.hud_ready").getString());
+                hud.remove("tdim");
+                hud.remove("tx");
+                hud.remove("ty");
+                hud.remove("tz");
+            } else {
+                var turnIn = catalog.npcs().get(q.turnIn());
+                hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+            }
         } else if (walk) {
             hud.putString("task", TrainingGrounds.walk(q));
         } else {
@@ -1535,6 +1698,7 @@ public final class Quests {
 
     /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+        if (at < 0 && QuestFlow.allowsFieldReport(q)) return null;
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;
         if (at >= 0 && q.tasks().get(at).type() == TaskType.SCENE) {
@@ -1550,7 +1714,7 @@ public final class Quests {
     /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */
     static String targetPlace(Quest q, int at) {
         if (at == TO_GIVER) return QuestPlaces.NPC + q.giver();
-        if (at < 0) return QuestPlaces.NPC + q.turnIn();
+        if (at < 0) return QuestFlow.allowsFieldReport(q) ? "" : QuestPlaces.NPC + q.turnIn();
         Task t = q.tasks().get(at);
         return switch (t.type()) {
             case TALK -> QuestPlaces.NPC + t.target();
@@ -1707,10 +1871,14 @@ public final class Quests {
         n.put("requires", req);
         var tasks = new ListTag();
         int[] prog = active ? log.getCompound("active").getIntArray(q.id()) : new int[0];
+        String activeRoute = route(log, q.id());
         for (int i = 0; i < q.tasks().size(); i++) {
             var t = q.tasks().get(i);
             var tt = new CompoundTag();
-            tt.putString("text", taskText(catalog, t));
+            String taskLabel = (QuestFlow.STAGE_3.equals(q.id()) && i == 1 && QuestFlow.ROUTE_SEAL.equals(activeRoute))
+                    ? Component.translatable("quest.arcaneguilds.flow.drum_seal_task").getString()
+                    : taskText(catalog, t);
+            tt.putString("text", taskLabel);
             tt.putInt("have", state == 3 ? t.need() : i < prog.length ? prog[i] : 0);
             tt.putInt("need", t.need());
             tasks.add(tt);
@@ -1719,24 +1887,54 @@ public final class Quests {
         if (rematchBest != null && rematchBest.contains(q.id())) {
             n.putInt("rematch_best", rematchBest.getInt(q.id()));
         }
-        n.putString("reward", rewardText(catalog, q));
+        boolean fieldReport = QuestFlow.canReportNow(catalog, log, q);
+        boolean fieldStart = QuestFlow.canStartNow(catalog, log, q);
+        n.putBoolean("fieldReport", fieldReport);
+        n.putBoolean("fieldStart", fieldStart);
+        if (fieldReport && QuestFlow.isDailyReportable(q)) {
+            var dc = catalog.chapter(q.chapter());
+            if (dc != null) n.putLong("reportPeriod", stamp(dc));
+        }
+        if (fieldStart && QuestFlow.allowsRouteChoice(q)) {
+            n.putBoolean("routeChoice", true);
+        }
+        if (active && QuestFlow.STAGE_3.equals(q.id())) {
+            n.putString("route", activeRoute);
+        }
+        String actionKey = QuestFlow.actionKey(catalog, log, q);
+        if (!actionKey.isEmpty()) n.putString("actionKey", actionKey);
+        String leadKey = QuestFlow.leadKey(catalog, log, q);
+        if (!leadKey.isEmpty()) n.putString("leadKey", leadKey);
+        n.putString("reward", rewardText(catalog, q, runs(log, q.id()) > 0));
         return n;
     }
 
     static String rewardText(QuestCatalog catalog, Quest q) {
+        return rewardText(catalog, q, false);
+    }
+
+    static String rewardText(QuestCatalog catalog, Quest q, boolean cleared) {
         var r = q.reward();
         var parts = new ArrayList<String>();
         long xp = QuestRating.xp(catalog, q);
         if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
         if (r.jewel() > 0) parts.add(com.arcaneguilds.land.Jewels.amount(r.jewel()));
-        if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
-        if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel (an item of your magic)");
+        String base = String.join(", ", parts);
+        parts.clear();
+        if (r.cache() != null && r.satchel() != null)
+            parts.add(Component.translatableWithFallback("quest.arcaneguilds.box.either", "Choose one of %s Armour Cache or %s Magic Item Satchel", r.cache().label, r.satchel().label).getString());
+        else if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
+        else if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel (an item of your magic)");
         for (var it : r.items())
             parts.add(it.count() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id())).getDescription().getString());
         if (!r.scrolls().isEmpty()) parts.add(r.scrolls().size() + (r.scrolls().size() == 1 ? " Spell Scroll" : " Spell Scrolls"));
         for (String bp : r.blueprints()) parts.add(blueprintLabel(bp));
         if (!r.title().isBlank()) parts.add("title " + r.title());
-        return String.join(", ", parts);
+        if (parts.isEmpty()) return base;
+        String loot = Component.translatableWithFallback(cleared ? "quest.arcaneguilds.box.earned" : "quest.arcaneguilds.box.first",
+                cleared ? "Already earned · %s" : "First clear only · %s",
+                String.join(", ", parts)).getString();
+        return base.isEmpty() ? loot : base + " · " + loot;
     }
 
     static String blueprintLabel(String id) {
@@ -1760,7 +1958,7 @@ public final class Quests {
             store(p, new CompoundTag());
         } else {
             var log = log(p);
-            for (String part : List.of("active", "done", "runs")) {
+            for (String part : List.of("active", "done", "runs", "routes")) {
                 var c = log.getCompound(part);
                 c.remove(quest);
                 log.put(part, c);

@@ -29,6 +29,7 @@ public final class QuestBook {
     static CompoundTag book = new CompoundTag();
     static String chapter = "";
     static int listScroll;
+    static final java.util.Set<String> dismissedLeads = new java.util.HashSet<>();
 
     static final int LOCKED = 0xff786040, OFFERED = 0xffc9922a, DONE = 0xff4e8a3a;
     /** One map unit in the data is this many pixels before fitting the panel. */
@@ -135,7 +136,10 @@ public final class QuestBook {
             if (open) {
                 String id = c.getString("id");
                 int rowY = cy;
-                if (rowY > y0 && rowY < y1 - 8) clicks.add(lx - 2, rowY - 2, listW, 12, () -> chapter = id);
+                if (rowY > y0 && rowY < y1 - 8) clicks.add(lx - 2, rowY - 2, listW, 12, () -> {
+                    chapter = id;
+                    dismissedLeads.clear();
+                });
             }
             cy += 12;
         }
@@ -156,6 +160,17 @@ public final class QuestBook {
         top += 4;
         var nodes = shown.getList("nodes", Tag.TAG_COMPOUND);
         if (nodes.isEmpty()) return full;
+        CompoundTag actionNode = null;
+        for (int i = 0; i < nodes.size(); i++) {
+            var n = nodes.getCompound(i);
+            if (n.getBoolean("fieldReport")) {
+                actionNode = n;
+                break;
+            }
+            if (actionNode == null && n.getBoolean("fieldStart") && !dismissedLeads.contains(n.getString("id")))
+                actionNode = n;
+        }
+        int stripH = actionNode == null ? 0 : 24;
         int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
         for (int i = 0; i < nodes.size(); i++) {
             var n = nodes.getCompound(i);
@@ -165,7 +180,7 @@ public final class QuestBook {
             maxY = Math.max(maxY, n.getInt("y"));
         }
         int spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
-        int areaW = mx1 - mx0 - 24, areaH = my1 - top - 22;
+        int areaW = mx1 - mx0 - 24, areaH = my1 - top - 22 - stripH;
         // Wide steps, so the names under the marks can be read; the rows keep room for names on two lines.
         int side = 34;
         double step = Math.min(GRID_WIDE, (areaW + 24 - 2 * side) / (double) spanX), stepY = Math.min(GRID + 14, areaH / (double) spanY);
@@ -236,6 +251,53 @@ public final class QuestBook {
             if (state == 1 || state == 2) go(clicks, book, n, state, p[0] - Math.max(r + 2, tw / 2), p[1] - r - 2, Math.max(2 * r + 4, tw), 2 * r + 14);
         }
         var led = ClientPayloads.state.getCompound(ClientPayloads.state.getCompound("quest").isEmpty() ? "quest_next" : "quest");
+        if (actionNode != null) {
+            boolean report = actionNode.getBoolean("fieldReport");
+            boolean routeChoice = !report && actionNode.getBoolean("routeChoice");
+            String actionId = actionNode.getString("id");
+            long reportPeriod = actionNode.getLong("reportPeriod");
+            String actionText = report
+                    ? Component.translatable(actionNode.getString("actionKey").isEmpty()
+                            ? "quest.arcaneguilds.flow.report_here" : actionNode.getString("actionKey")).getString()
+                    : Component.translatable(actionNode.getString("actionKey")).getString();
+            String leadLine = report
+                    ? Component.translatable("quest.arcaneguilds.flow.hud_ready").getString()
+                    : Component.translatable(actionNode.getString("leadKey")).getString();
+            int sy = my1 - 44;
+            g.fill(mx0, sy - 2, mx1, sy + 21, PlayerMenuScreen.STRIP);
+            g.drawString(font, MenuLayout.fit(leadLine, mx1 - mx0 - 6, font::width), mx0 + 3, sy, ink, false);
+            String primary = "[" + actionText + "]";
+            int pw = font.width(primary), bx = mx0 + 3, by = sy + 11;
+            boolean overP = mx >= bx && mx < bx + pw && my >= by - 1 && my < by + 9;
+            g.drawString(font, primary, bx, by, overP ? PlayerMenuScreen.ACCENT : 0xff256330, false);
+            clicks.add(bx, by - 1, pw, 10, () -> {
+                if (report) {
+                    ClientPayloads.intent("quest_report", reportPeriod > 0 ? actionId + "@" + reportPeriod : actionId);
+                } else {
+                    dismissedLeads.remove(actionId);
+                    ClientPayloads.intent("quest_continue", routeChoice ? actionId + "@horde" : actionId);
+                }
+            });
+            int nextX = bx + pw + 8;
+            if (routeChoice) {
+                String alt = "[" + Component.translatable("quest.arcaneguilds.flow.silence_drums").getString() + "]";
+                int aw = font.width(alt);
+                boolean overA = mx >= nextX && mx < nextX + aw && my >= by - 1 && my < by + 9;
+                g.drawString(font, alt, nextX, by, overA ? PlayerMenuScreen.ACCENT : 0xff1e567a, false);
+                clicks.add(nextX, by - 1, aw, 10, () -> {
+                    dismissedLeads.remove(actionId);
+                    ClientPayloads.intent("quest_continue", actionId + "@seal");
+                });
+                nextX += aw + 8;
+            }
+            if (!report) {
+                String later = "[" + Component.translatable("quest.arcaneguilds.flow.save_later").getString() + "]";
+                int lw2 = font.width(later);
+                boolean overL = mx >= nextX && mx < nextX + lw2 && my >= by - 1 && my < by + 9;
+                g.drawString(font, later, nextX, by, overL ? PlayerMenuScreen.ACCENT : muted, false);
+                clicks.add(nextX, by - 1, lw2, 10, () -> dismissedLeads.add(actionId));
+            }
+        }
         if (led.contains("tx")) {                                           // the free ride to where the quest leads
             String go = "[Take me there]";
             int gy = my1 - 20, gw = font.width(go);
@@ -291,7 +353,11 @@ public final class QuestBook {
         if (!n.getString("summary").isBlank()) out.add(com.arcaneguilds.core.KeyText.of(n.getString("summary")));
         int state = n.getInt("state");
         if (state != 0) {
-            if (state == 1) out.add(Component.literal("Click to go for it. The arrow shows the way.").withStyle(s -> s.withColor(0xffd75e)));
+            if (n.getBoolean("fieldReport"))
+                out.add(Component.translatable("quest.arcaneguilds.flow.hud_ready").withStyle(s -> s.withColor(0x7fcf6a)));
+            else if (n.getBoolean("fieldStart") && !n.getString("actionKey").isEmpty())
+                out.add(Component.translatable(n.getString("actionKey")).withStyle(s -> s.withColor(0xffd75e)));
+            else if (state == 1) out.add(Component.literal("Click to go for it. The arrow shows the way.").withStyle(s -> s.withColor(0xffd75e)));
             var tasks = n.getList("tasks", Tag.TAG_COMPOUND);
             for (int i = 0; i < tasks.size(); i++) {
                 var t = tasks.getCompound(i);

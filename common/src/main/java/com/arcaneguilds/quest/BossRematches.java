@@ -285,6 +285,8 @@ public final class BossRematches {
         d.put("first", firstTag);
         PlayerStore.INSTANCE.extra(p).put(SAVE, d);
 
+        if (level == BossRematchRules.NIGHTMARE) LegendaryHunt.nightmareWin(p, q, today);
+
         String line = "Rematch cleared (" + BossRematchRules.label(level) + "): " + q.title()
                 + " +" + gained + " XP"
                 + (jewel > 0 ? " +" + Jewels.amount(jewel) : "")

@@ -63,8 +63,7 @@
         }
       ],
       "rewards": {
-        "jewel": 32000,
-        "cache": "rare"
+        "jewel": 32000
       },
       "requires": [
         "a_hole_in_the_map"
@@ -162,8 +161,8 @@
       ],
       "rewards": {
         "jewel": 42500,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:beast_heart",

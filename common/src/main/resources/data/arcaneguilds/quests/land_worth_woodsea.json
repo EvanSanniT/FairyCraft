@@ -70,8 +70,7 @@
         }
       ],
       "rewards": {
-        "jewel": 31000,
-        "cache": "rare"
+        "jewel": 31000
       },
       "requires": [
         "the_humming_shards"
@@ -172,7 +171,7 @@
       ],
       "rewards": {
         "jewel": 40500,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare",
         "items": [
           {

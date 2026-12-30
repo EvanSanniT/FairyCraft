@@ -64,11 +64,40 @@ public class QuestPassTests {
     public static void worldFindPaysOncePerVisitor(GameTestHelper h) {
         var visitor = Step43Tests.mage(h);
         var spot = h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
+        var level = h.getLevel();
+        level.setBlockAndUpdate(spot, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, level.random, spot, FindChests.RUIN);
+        visitor.teleportTo(spot.getX() + 1.5, spot.getY(), spot.getZ() + .5);
+        var inv = visitor.getInventory();
+        for (int i = 0; i < inv.items.size(); i++) inv.setItem(i, new ItemStack(Items.STONE, 64));
+        long before = Jewels.balance(visitor);
         h.assertTrue(FindChests.open(visitor, spot, FindChests.RUIN), "First search");
+        var menu = visitor.containerMenu;
+        var first = menu.getSlot(0).getItem().copy();
+        h.assertTrue(!first.isEmpty() && menu.getSlot(53).hasItem(), "Loot and Jewel button are visible");
+        h.assertTrue(Jewels.balance(visitor) == before, "Opening pays nothing");
+        menu.clicked(0, 0, ClickType.QUICK_MOVE, visitor);
+        h.assertTrue(ItemStack.matches(first, menu.getSlot(0).getItem()), "Full inventory leaves loot in place");
+        menu.clicked(53, 0, ClickType.PICKUP, visitor);
         long paid = Jewels.balance(visitor);
-        h.assertFalse(FindChests.open(visitor, spot, FindChests.RUIN), "Already searched");
-        h.assertTrue(Jewels.balance(visitor) == paid, "No extra Jewel");
-        h.assertTrue(FindChests.open(Step43Tests.mage(h), spot, FindChests.RUIN), "Other visitor gets their own find");
+        h.assertTrue(paid > before && menu.getCarried().isEmpty(), "Button pays currency only");
+        menu.clicked(53, 0, ClickType.PICKUP, visitor);
+        visitor.closeContainer();
+        h.assertFalse(FindChests.open(visitor, spot, FindChests.RUIN), "Reopens without reroll");
+        menu = visitor.containerMenu;
+        h.assertTrue(Jewels.balance(visitor) == paid && !menu.getSlot(53).hasItem(), "No extra Jewel");
+        h.assertTrue(ItemStack.matches(first, menu.getSlot(0).getItem()), "Original loot still there");
+        inv.setItem(8, ItemStack.EMPTY);
+        menu.clicked(0, 0, ClickType.QUICK_MOVE, visitor);
+        h.assertTrue(!menu.getSlot(0).hasItem() && ItemStack.matches(first, inv.getItem(8)), "Take a single stack");
+        visitor.closeContainer();
+        FindChests.open(visitor, spot, FindChests.RUIN);
+        h.assertFalse(visitor.containerMenu.getSlot(0).hasItem(), "No item replay");
+        var other = Step43Tests.mage(h);
+        h.assertTrue(FindChests.open(other, spot, FindChests.RUIN), "Other visitor gets their own find");
+        h.assertTrue(other.containerMenu.getSlot(0).hasItem() && other.containerMenu.getSlot(53).hasItem(), "Independent loot");
+        visitor.closeContainer();
+        other.closeContainer();
         h.succeed();
     }
 

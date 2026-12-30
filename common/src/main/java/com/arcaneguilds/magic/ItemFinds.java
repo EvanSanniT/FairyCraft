@@ -43,7 +43,7 @@ import java.util.UUID;
  * Step 4.9: where the school magic items come from. Items arrive in sealed Magic Item Satchels (one per rarity),
  * like the armour caches. Opening one adds an item of that rarity from the opener's own magic to their Arsenal.
  * <ul>
- *     <li>Bosses always drop a satchel and mini-bosses sometimes do. Ordinary monsters rarely do. The rarity is
+ *     <li>Bosses and mini-bosses can drop a satchel. Ordinary monsters rarely do. The rarity is
  *     rolled for the killer's rating (prestige x 100 + level), one band higher for bosses.</li>
  *     <li>Anti-farming: kills only count when the player hurt the mob in the last 5 seconds and it wasn't packed into
  *     a farm (three or more of its kind within a block and a half). The same mob type killed again and again in one
@@ -66,7 +66,7 @@ public final class ItemFinds {
             TagKey.create(Registries.ENTITY_TYPE, ArcaneGuilds.id("mini_bosses"));
 
     /** Chance of a satchel: boss, mini-boss, ordinary monster. */
-    static final float BOSS_CHANCE = 1f, MINI_BOSS_CHANCE = .15f, MONSTER_CHANCE = .002f;
+    static final float BOSS_CHANCE = .25f, MINI_BOSS_CHANCE = .075f, MONSTER_CHANCE = .001f;
     /** Jewel paid by a satchel whose items the player has all earned, by rarity (same as armour caches). */
     static final int[] DUPLICATE_JEWEL = {1000, 2000, 4000, 8000, 16_000};
     /** How recently the killer must have hurt the mob. */
@@ -83,9 +83,9 @@ public final class ItemFinds {
     static final int[][] WEIGHTS = {
             {70, 25, 5, 0, 0},
             {45, 35, 15, 5, 0},
-            {25, 35, 25, 12, 3},
-            {10, 30, 30, 22, 8},
-            {5, 20, 30, 30, 15}};
+            {25, 38, 29, 7, 1},
+            {15, 35, 35, 13, 2},
+            {10, 30, 38, 18, 4}};
 
     private static final Map<UUID, Map<String, ArrayDeque<Long>>> RECENT = new HashMap<>();
 
@@ -208,7 +208,7 @@ public final class ItemFinds {
         if (player == null || rarity == null) return false;
         var stack = satchel(rarity);
         if (quest) CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.putBoolean(QUEST_MARK, true));
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        com.arcaneguilds.crate.Crates.deliver(player, stack);
         return true;
     }
 

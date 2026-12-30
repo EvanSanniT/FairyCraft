@@ -132,8 +132,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000,
-        "cache": "common"
+        "jewel": 30000
       }
     },
     {
@@ -165,8 +164,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28500,
-        "cache": "uncommon"
+        "jewel": 28500
       }
     },
     {
@@ -251,7 +249,6 @@
       "rewards": {
         "jewel": 28500,
         "title": "Truth Seeker",
-        "item_satchel": "uncommon",
         "flags": [
           "arc_daybreak_done"
         ],

@@ -62,7 +62,8 @@ public final class FairFights {
             Map<String, Double> highLevelDialsPrestige,
             Map<String, Double> cooldownGrowth,
             Map<String, Double> openings,
-            Map<String, Double> monsterDials) {
+            Map<String, Double> monsterDials,
+            Map<String, Double> earlyPrestigeDials) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
                 30,  // 1.5 s post-hold free window
@@ -84,6 +85,7 @@ public final class FairFights {
                 1,
                 1,
                 1,
+                Map.of(),
                 Map.of(),
                 Map.of(),
                 Map.of(),
@@ -140,7 +142,8 @@ public final class FairFights {
                     numbers(ff, "pvp_dials_high_level_prestige", MIN_DIAL, MAX_DIAL),
                     numbers(ff, "cooldown_growth", 0, MAX_COOLDOWN_CUT),
                     numbers(ff, "openings", 0, 200),
-                    numbers(ff, "monster_dials", MIN_DIAL, MAX_DIAL)
+                    numbers(ff, "monster_dials", MIN_DIAL, MAX_DIAL),
+                    numbers(ff, "pvp_dials_early_prestige", MIN_DIAL, MAX_DIAL)
             );
         }
 
@@ -231,6 +234,16 @@ public final class FairFights {
      */
     public static double pvpDealt(String school, boolean everyStat, int level) {
         return dialsOff || school == null ? 1 : pvpDealt(school, everyStat) * highLevel(school, everyStat, level);
+    }
+
+    /** Second Origin changes duel pacing before manual stats unlock. Leave starter and manual builds alone. */
+    public static double pvpDealt(String school, boolean everyStat, int level, int prestige) {
+        if (prestige < 1 || everyStat || dialsOff || school == null) return pvpDealt(school, everyStat, level);
+        return active.earlyPrestigeDials().getOrDefault(school, pvpDealt(school)) * highLevel(school, false, level);
+    }
+
+    public static double pvpTaken(String school, MagicRole role, boolean everyStat, int level, int prestige) {
+        return role == MagicRole.TANK ? 1 : 1 / pvpDealt(school, everyStat, level, prestige);
     }
 
     private static double highLevel(String id, boolean everyStat, int level) {

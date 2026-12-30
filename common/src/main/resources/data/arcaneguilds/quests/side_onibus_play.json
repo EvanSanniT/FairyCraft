@@ -122,8 +122,8 @@
       ],
       "rewards": {
         "jewel": 37000,
-        "cache": "epic",
-        "item_satchel": "epic"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "rehearsal"

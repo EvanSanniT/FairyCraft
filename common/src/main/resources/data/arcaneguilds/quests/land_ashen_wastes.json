@@ -73,8 +73,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37000,
-        "cache": "legendary"
+        "jewel": 37000
       },
       "requires": [
         "where_the_shadow_fell"
@@ -195,8 +194,8 @@
       ],
       "rewards": {
         "jewel": 49500,
-        "cache": "legendary",
-        "item_satchel": "legendary",
+        "cache": "rare",
+        "item_satchel": "rare",
         "items": [
           {
             "id": "arcaneguilds:beast_heart",

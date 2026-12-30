@@ -126,7 +126,7 @@ public class CubeRaidTests {
             h.assertFalse(b.isAlive(), "one member falls");
             d.kill();
             var got = items(a);
-            h.assertFalse(got.equals(before), "the drop is in the inventory: " + got);
+            h.assertTrue(got.equals(before), "Opening gate pays currency and XP, gear comes at milestones");
             h.assertTrue(got.equals(items(c)), "and the same in everyone's: " + got + " / " + items(c));
             h.assertTrue(GateSpoils.owed(b) == 1, "the fallen member is owed theirs");
             h.assertTrue(GateBossRules.hasSeal(GateBosses.seals(c), GateBossRules.BOMB), "seals too");
