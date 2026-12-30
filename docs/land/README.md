@@ -176,8 +176,8 @@ Instead of naming two fighters, staff can let anyone sign up and draw the pairs 
 
 - **Stock:** a file in `data/<namespace>/jewel_shops/`, the format Jewel Economy uses, picked by the tag `jewelshop.<namespace>.<file>` or by `"keeper": "<name>"` in the file. A shopkeeper with no file sells their own villager trades, with a gold nugget as 100 J, an ingot as 1,000 J and a block as 10,000 J.
 - **Magic items:** `"holder_items": "any"` (Ingrid) or a school's id (Iris: `arcaneguilds:celestial_spirit`) adds the player's own Holder items at `HolderShop`'s prices.
-- **Character merchants:** 13 of the merchants from Fiore Character Traders have a file, named like their entity. Point all placed ones at it with `/tag @e[type=fiorecast:<name>] add jewelshop.arcaneguilds.<name>`. The tag replaces their old trades.
+- **Character merchants:** 13 of the merchants from Brightmarch Merchants have a file, named like their entity. Point all placed ones at it with `/tag @e[type=fiorecast:<name>] add jewelshop.arcaneguilds.<name>`. The tag replaces their old trades.
   - Own magic, to mages of that magic only: `erza_scarlet`, `lucy_heartfilia`, `loke`, `cana_alberona`, `alzack_connell`, `bisca_connell`, `bickslow`, `mystogan`.
-  - One tavern dish at the draft price (needs Fiore Living): `happy`, `jenny_realight`, `mavis_vermillion`, `panther_lily`, `carla`.
+  - One tavern dish at the draft price (needs Brightmarch Living): `happy`, `jenny_realight`, `mavis_vermillion`, `panther_lily`, `carla`.
   - These files have no `keeper` on purpose: Jenny is also a hub shopkeeper, and a name would replace her stock there.
 - **Tests:** `TradeShopTests`, `CharacterShopsTest`. Goods without a price yet are in [shop-prices-draft.md](shop-prices-draft.md).

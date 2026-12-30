@@ -196,8 +196,8 @@
   ],
   "bundled": [
     {
-      "name": "Fiore Character Traders",
-      "fileName": "fiorecast-1.8.5.jar",
+      "name": "Brightmarch Merchants",
+      "fileName": "fiorecast-1.8.6.jar",
       "why": "Evan's own mod (Dec 11), added to the whole pack: Fiore character traders. NeoForge only."
     },
     {
@@ -206,8 +206,8 @@
       "why": "Fiore Hub's server currency mod (Dec 18, from the Fiore Hub v15 draft release): purses, bank, villager shops, regrowing fields and daily chests. Needed on the server and every client. NeoForge only."
     },
     {
-      "name": "Fiore Living",
-      "fileName": "fioreliving-1.21.1-1.2.3.jar",
+      "name": "Brightmarch Living",
+      "fileName": "fioreliving-1.21.1-1.2.4.jar",
       "why": "Adds guild furniture, customizable flags, clocks, tavern specials, 16 fish species and the fishing journal. Placeable blocks and items require the same mod on the server and every client. NeoForge only."
     }
   ]
