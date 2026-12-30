@@ -82,3 +82,5 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 
 ## Living Brightmarch — magic/brightmarch-living-world
 Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
+
+First implementation checkpoint. /atlas, /bestiary and /civic, plus LivingTowns and RegionalWeather. Shared hooks in ArcaneGuilds, ClientEvents, ClientPayloads, ModNetwork, Discoveries, QuestCommands and en_us. Next run compilation and quest tests, check economy and atlas layout. Keep draft. See docs/civic.md.
