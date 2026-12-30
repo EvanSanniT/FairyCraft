@@ -57,3 +57,5 @@ Codex chest follow-up. Physical finds now open a private take-only menu. Loot pe
 Codex wild loot. Updated all 21 generated tables and removed giant rerolls from WildBeast and WildVulcan. XP scaling and Wild Lord payouts remain. All 90 previous mob/item pairs verified against 879bbf2. Java 21 incremental compile and 119/119 quest unit tests passed. Run CI and check normal and giant drops in game. Quest pacing is draft only, pending Evan's review.
 
 Exceed landing follow-up. NeoForge client logged two multiplayer.disconnect.flying kicks. Server tick hooks in both loaders let vanilla clear its floating counter during a timed Exceed descent with Slow Falling. No flight permission changes. Changed sources and Step312cTests compile with Java 21. Run step312c on CI and verify dismissal and mana loss over a long drop on a dedicated server with allow-flight=false. Still needs a live client check.
+
+Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Draft only. Read the implementation section first. A is the four-stage Greenhollow pilot, B covers two daily hunts and C needs separate route approval. No quest behavior changed.
