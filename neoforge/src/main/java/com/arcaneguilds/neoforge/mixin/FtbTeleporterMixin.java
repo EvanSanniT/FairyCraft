@@ -37,6 +37,13 @@ abstract class FtbTeleporterMixin {
         refuse(OutsideTravel.refusal(p), cir);
     }
 
+    /** It has looked for the place and nothing has started yet. */
+    @Inject(method = TELEPORT, at = @At(value = "INVOKE", target = "Ljava/util/function/Function;apply(Ljava/lang/Object;)Ljava/lang/Object;", shift = At.Shift.AFTER),
+            cancellable = true, require = 0, remap = false)
+    private void isThereAPlace(ServerPlayer p, Function<?, ?> to, CallbackInfoReturnable<Object> cir) {
+        refuse(OutsideTravel.lost(), cir);
+    }
+
     @Redirect(method = TELEPORT, at = @At(value = "INVOKE", target = APPLY), require = 0, remap = false)
     private int ourWarmUp(ToIntFunction<Object> config, Object p) {
         OutsideTravel.warmUp((ServerPlayer) p);

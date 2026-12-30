@@ -1,22 +1,28 @@
-# Quest, rewards, backpacks and squads
-Codex • 2026-12-28 • magic/quest-rewards-squads
+# /rtp lands on dry, open ground
+Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 
-## Pushed
-- Successful armour caches, item satchels, scrolls and Lost unlocks consume one in creative too. Stale requests fail. Shared world finds remain once per player so visitors keep their own loot.
-- Verify non-collection objectives and cumulative deliveries at turn-in. Recover finished auto-turn-ins on resumed quests.
-- /squad shares /party commands and membership for Light, Dark and Council. Existing session lifetime and nearby quest-sharing limits apply.
-- Backpack, eight leather around a chest. 27 slots stored on the item. Right-click either hand. Reject nested packs and prevent moving the active pack.
-- Black and Eclipse bosses use TeacherFx geometry scaled to hitbox. Story residents and mages share gear, original accessories and encounter colours. No show replicas. Added guide lineup and enabled content-pictures on this branch.
+**Goal:** `/rtp` never puts anyone in a cave, in the ground or in water, stays clear of every quest and safe land, shows none of FTB Essentials' own text, and counts down as "Warp wild".
 
-## Verification and next steps
-Direct Java 21 compile with cached Loom libraries (Gradle wrapper lock denied). Local JUnit 899 passed, 1 skipped, 1 wiki failure on Python 3.9. Reran client package on Python 3.12, all 122 passed including wiki. Quest package 112/112 including dependency ordering, progression counters, skins, recipe and biome links. New QuestPassTests compiled. No full in-world playthrough yet.
-Check GitHub Actions build, GameTests, load test, Fabric and NeoForge benches, and content-pictures (people-3 and black-dragon). Review both hands and shift-click with a live client. No merge, tag or release. Evan reviews.
+`/rtp` belongs to FTB Essentials. We hook into its search (`FtbTravelCommandsMixin`, `FtbTeleporterMixin`); the rules are ours (`quest/RandomTeleport.java`).
 
-Tracker follow-up. Fixed a local name collision in the first tracker checkpoint and confirmed compilation. K > Quests > Hide tracker / Show tracker uses /guide hints. Hides active and suggested panels and their onscreen marker, keeping world events and progress. Added a GameTest. Next: original custom looks for all 30 story residents based on narrative roles.
+## Done
+- `promising`: skips sea, river and disallowed spots before any chunk loads; 6 chunks at most per search (it could load 100).
+- `ground` / `surface`: from the sky down to firm natural ground; no water, ice, tree tops, ravines, thin crusts or blocks that hurt.
+- `allows`: now also quest places set by staff, the Rift Gate, the rifts, the Sky Bank, spawn, and zones in every world.
+- Nowhere safe: the player stays, reads why, and it doesn't count.
+- FTB's chat lines are hidden; the countdown says "Warp wild".
 
-NPC follow-up. All 97 bundled quest residents have original role-based costume profiles, including 30 story participants and 15 chapter guides. ResidentLayer adds head and torso pieces. StoryOutfits keeps compatible equipment. ContentBench now photographs all residents alphabetically in groups of five. Direct Java 21 compilation and 113/113 quest JUnit tests passed. Next review the latest content-pictures run for clipping, the K menu toggle, and live tests. No show artwork imported.
+- `./gradlew build`, `./gradlew :neoforge:runGameTestServer`
+- `FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script (`-I`).
+## Next
+- Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
-Reward follow-up, first checkpoint. Mystery Egg rewards default to a single pending choice. /pet eggs ask|auto|off and My Look > Pets. Off pauses carried eggs, Ask never summons a hatchling automatically. No automatic repeat while holding an egg, with an offer waiting, during the 72,000 tick cooldown, or with a complete collection. Base chances 2/7/3/15% boss/dungeon/map/vault, slower bad-luck protection. Java 21 compilation and lang JSON pass. Next: request-board bonus rates, opt-outs and tests.
+## Tests (2026-12-29)
+- GameTests: 920 of 920 passed.
+- With the real FTB Essentials 2101.1.9 and FTB Library 2101.1.41: its 8 tests passed on the final code. An earlier full run with them had 917 of 920: the two command-list tests, which always fail over FTB's own commands, and a fault in my own new test, since fixed.
+- Real terrain (a throwaway check, not in the branch): 80 real `/rtp` landings on natural land with the final code, half under the Fiore map's rules, 0 bad: none in a cave, under anything, or in or beside water. 40 Nether landings on the version before were fine too. A search took about 0.3 s on average and 0.7 s at worst on land nobody had visited.
+- JUnit: 902 of 904 passed, 1 skipped, 1 failed. `AutoBackupTest.aFileThatCantBeReadDoesNotStopTheBackup` needs to make a symbolic link, which Windows doesn't allow on this PC. Because of it `./gradlew build` ends red here, though both loaders' jars build.
+- Not done: nobody has tried it by hand in a game client.
 
 Reward checkpoint 2. /guild bonuses independently disables the two random delivery bonuses. One 10% cache / 5% satchel roll replaces overlapping 30% and 13% rolls. Guaranteed payouts and progression unchanged. Tests cover every bonus roll, missing-pet and chance rules, Ask/Auto/Off and personal switches. Direct Java 21 compile and guild + pet JUnit 16/16 passed. New GameTests compile and need CI. See docs/magic/mystery-egg.md and quest-world.md.
 
@@ -71,8 +77,5 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 - **Milestone B:** Explicit daily remote-report allowlist (`dailies/daily_monster_sweep` at 10/10 kills, `dailies/daily_big_game` at 4 Pack Wolves + Pack Leader miniboss). Attaches server-issued `reportPeriod` (`id@period`) and rejects missing/stale periods, replays, partial progress, and non-allowlisted dailies.
 - **Milestone C:** Optional branch choice pre-start on `the_drum_below` (`horde` default 3-wave defense vs `seal` 3 guarded drum sites using the existing `Seal` scene and `minecraft:note_block` prop, zero terrain edits). Route saved under `log.routes` (separate from task array), locked once progress starts, cleared on completion/drop/reset, and party-isolated across `mine()`, `advance()`, `Seal.tick()`, `Hold.tick()`, and `complete()`. Grants the same 3 Beast Hides once and opens `the_hill_stands_up`.
 - **Pre-existing quirk noted (left untouched):** `QuestRating.between(100, 101)` returns `0` so rating-100 side quests pay `0` XP.
-- **Verification (macOS, `--offline`):**
-  - `:common:test --tests 'com.arcaneguilds.quest.*'`: **124/124 passed** (including all 5 `QuestFlowTest` tests for A, B, and C).
-  - `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava`: **passed**.
-  - `:neoforge:runGameTestServer`: **7/7 `QuestFlowTests` passed** (`922/924` overall; unrelated `everyruinhasachestforeveryone` and known flake `BellwakeTests.soloPilotAndWard`).
-  - **Not run:** live client GUI screenshot check of the `the_drum_below` 3-button route strip / live two-player session.
+- **PR #300 CI fix pass (2026-12-30):** Merged `origin/main` (`9775836d`, PRs #301–#307 including `BellwakeTests.soloPilotAndWard` wait fix), resolved `HANDOFF.md`, and updated `WildFindTests.everyRuinHasAChestForEveryone` to claim loot and Jewels from the private `FindMenu` opened by `FindChests.open` and assert empty reopen + single-claim + chest break protection for both players. Local verification (`--offline`, macOS): `:common:test` **914/915 passed, 1 skipped** (only failure: `WikiTest`, macOS `/usr/bin/python3` Xcode license stub; `tools/wiki/build_wiki.py` also needs Python 3.12); `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava` **passed**; `:neoforge:runGameTestServer` **934/935 passed** (`everyruinhasachestforeveryone` and `solopilotandward` passed; only failure: known timing flake `warpbankthenthewardsthenthepadhome` right after a 1641 ms Sky Bank build).
+- **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script `-I`).

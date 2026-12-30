@@ -1,6 +1,8 @@
 """Puts the eight original guild crests on the Fiore Living flags, and our own names on its menu, in a copy of its jar.
 
-    python make_flags.py <fioreliving jar> <new jar> [version]
+    python make_flags.py <fioreliving jar> <new jar> [version] [flags-only]
+
+Add flags-only to leave the menu names as they are.
 
 The flag ids stay the same (fairy_tail_flag_3 and so on), so flags already placed in a world stay where they are.
 The names, crests, cloth, recipes and the banner each flag falls back to change. Our own drawings (Brad, Dec 26 2026).
@@ -118,12 +120,20 @@ l...lllll...l"""),
 ..wgwwgwwgw..
 ...wwwwwww...
 ....oo.oo....""")}
-# Food, drink and fish Brad renamed on Dec 27 2026. Everything else on the menu keeps its name.
+# Food, drink and fish Brad renamed: the first 11 on Dec 27 2026, the last 16 on Dec 29. Everything else keeps its name.
 MENU = {"Happy\u2019s Harbor Platter": "Fishmonger\u2019s Harbor Platter", "Galuna Moonlit Sushi": "Moonfall Sushi",
         "Ice Make Sorbet": "Frostforge Sorbet", "Ice-Make Berry Parfait": "Frostforge Berry Parfait",
         "Celestial Champagne": "Starlight Champagne", "Celestial Cheesecake": "Starlight Cheesecake",
         "Celestial Fruit Tart": "Starlight Fruit Tart", "Dark Guild Stout": "Outlaw Stout",
-        "Magnolia Koi": "Rosehaven Koi", "Iron Dragon Sturgeon": "Ironwyrm Sturgeon", "Master Angler of Fiore": "Master Angler of Brightmarch"}
+        "Magnolia Koi": "Rosehaven Koi", "Iron Dragon Sturgeon": "Ironwyrm Sturgeon", "Master Angler of Fiore": "Master Angler of Brightmarch",
+        "Magnolia Strawberry Cake": "Rosehaven Strawberry Cake", "Magnolia Meat Pie": "Rosehaven Meat Pie",
+        "Magnolia Lager": "Rosehaven Lager", "Magnolia Coffee": "Rosehaven Coffee",
+        "Magnolia Honey Roast": "Rosehaven Honey Roast", "Tenrou Honey Bread": "Elderleaf Honey Bread",
+        "Tenrou Reserve": "Elderleaf Reserve", "Tenrou Forest Stew": "Elderleaf Forest Stew",
+        "Tenrou Leafcarp": "Elderleaf Carp", "Tenrou Crownfish": "Elderleaf Crownfish",
+        "Galuna Moonperch": "Moonfall Perch", "Sabertooth Ribs": "Dawntower Ribs",
+        "Blue Pegasus Wine": "Breakwater Wine", "Blue Pegasus Truffle Pasta": "Breakwater Truffle Pasta",
+        "Grand Magic Games Feast": "Rosehaven Cup Feast", "Lacrima Glassfin": "Crystal Glassfin"}
 
 
 def rects(g):
@@ -202,7 +212,8 @@ OLD_CLOTH = {"fairy_tail": "red", "lamia_scale": "green", "blue_pegasus": "light
              "mermaid_heel": "cyan", "raven_tail": "purple", "quatro_cerberus": "orange", "cait_shelter": "white"}
 
 
-def main(source, target, version="1.2.1-flagtest"):
+def main(source, target, version="1.2.1-flagtest", only=None):
+    assert only in (None, "flags-only"), only
     with zipfile.ZipFile(source) as jar, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
         for info in jar.infolist():
             path, data = info.filename, jar.read(info)
@@ -220,7 +231,7 @@ def main(source, target, version="1.2.1-flagtest"):
                 for guild, art in FLAGS.items():
                     for n in "35":
                         lang[f"block.fioreliving.{guild}_flag_{n}"] = f"{art[0]} Flag {n}\u00d7{n}"
-                for old, name in MENU.items():
+                for old, name in ({} if only else MENU).items():
                     assert any(old in text for text in lang.values()), old
                     lang = {key: text.replace(old, name) for key, text in lang.items()}
                 data = json.dumps(lang, ensure_ascii=False, separators=(",", ":"))

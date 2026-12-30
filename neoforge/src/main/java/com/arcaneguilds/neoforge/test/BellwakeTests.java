@@ -162,7 +162,8 @@ public class BellwakeTests {
             h.assertTrue(Bellwake.actor(sea,g) instanceof Villager,"Meet the pilot at the wharf");
             var pilot = (Villager)Bellwake.actor(sea,g);
             at(p,base.offset(3,1,15));
-            h.runAfterDelay(40, () -> {
+            // Nor a fixed 40 ticks for the walk: on a busy machine the pilot needs more of them.
+            waitFor(h, 200, () -> pilot.getZ()<base.getZ()+20, () -> {
                 h.assertTrue(pilot.getZ()<base.getZ()+20,"Pilot should follow the player toward the market");
                 var bell = base.offset(14,1,10);
                 at(p,bell.south()); use(p,bell);

@@ -82,7 +82,7 @@ Each chance is for one fragment. Drops follow the rules satchels already use: th
 
 ### Reward tables
 
-One prize per key. Jewel is paid into the bank. Ids starting `fioreliving:` need Fiore Living, which only runs on NeoForge; without it that line pays 5,000 Jewel instead.
+One prize per key. Jewel is paid into the bank. Ids starting `fioreliving:` need Brightmarch Living, which only runs on NeoForge; without it that line pays 5,000 Jewel instead.
 
 **Vote Crate and Harvest Festival Crate**
 
@@ -95,7 +95,7 @@ Both use this table for now. Each has its own file, so they can differ later.
 | Emeralds | `minecraft:emerald` | 6 | 12% |
 | Gold ingots | `minecraft:gold_ingot` | 8 | 10% |
 | Lacrima shards | `arcaneguilds:lacrima_shard` | 4 | 10% |
-| Magnolia Strawberry Cake | `fioreliving:magnolia_strawberry_cake` | 2 | 10% |
+| Rosehaven Strawberry Cake | `fioreliving:magnolia_strawberry_cake` | 2 | 10% |
 | Bottles o' Enchanting | `minecraft:experience_bottle` | 12 | 8% |
 | Common armour cache | `arcaneguilds:armour_cache_common` | 1 | 6% |
 | Common Magic Item Satchel | `arcaneguilds:item_satchel_common` | 1 | 4% |
@@ -275,7 +275,7 @@ The free Guild Uniform already covers starting armour, and Jewel Economy already
 | **Storm** | Stormborn | Every 7 days | 1 `fioreliving:fireplace_mantel`, 1 `fioreliving:bookshelf`, 1 `fioreliving:clock_3` |
 | **Star** | Starborn | Every 7 days | 1 `fioreliving:guildmaster_chair`, 1 `fioreliving:banquet_table`, 2 `fioreliving:crystal_lamp`, 1 `fioreliving:trophy_case` |
 
-A higher rank also gets the kits below it. Patron items can't be sold in `/ah`. Food is left out on purpose: most Fiore Living dishes give Strength, extra hearts, Mana or XP. So are fireworks, which boost an elytra.
+A higher rank also gets the kits below it. Patron items can't be sold in `/ah`. Food is left out on purpose: most Brightmarch Living dishes give Strength, extra hearts, Mana or XP. So are fireworks, which boost an elytra.
 
 ## 4. Patron ranks
 

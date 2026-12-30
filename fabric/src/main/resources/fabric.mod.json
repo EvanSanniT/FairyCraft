@@ -3,6 +3,7 @@
   "id": "arcaneguilds",
   "name": "Arcane Guilds",
   "version": "${version}",
+  "authors": ["Kojiko Network"],
   "license": "All Rights Reserved",
   "environment": "*",
   "entrypoints": {

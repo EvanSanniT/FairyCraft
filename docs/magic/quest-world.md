@@ -34,7 +34,7 @@ On the hub map Fiore goes on past the mainland, to 4,500 blocks from the city. F
 - They appear by themselves as players walk there. No command is needed and nothing is rebuilt. Land that was explored before the update keeps its shape and stays open to build on.
 - The world's own hills and rivers stay. Where the generator would make open sea, new land rises (`Provinces.top`), and it sinks to a shore near older land.
 - The quest landmarks stand there too, as in the wilds, and so do the wild's mobs and camps. Round the city there are still none.
-- `/rtp` belongs to FTB Essentials, but `quest/RandomTeleport.java` says where it may land: at least 5,000 blocks out, and 150 blocks from quest places, zones and guild land. Set `min_distance` to 5000 under `rtp` in `serverconfig/ftbessentials.snbt` as well: if an update of that mod ever breaks our hook, its own setting still keeps players out of Fiore.
+- `/rtp` belongs to FTB Essentials, but `quest/RandomTeleport.java` says where it may land: at least 5,000 blocks out, 150 blocks from quest places, zones, guild land, spawn, the Rift Gate and the Sky Bank, and only on dry, open ground. Seas and rivers are skipped by the biome tag `arcaneguilds:watery`: add any new water biome to it. Set `min_distance` to 5000 under `rtp` in `serverconfig/ftbessentials.snbt` as well: if an update of that mod ever breaks our hook, its own setting still keeps players out of Fiore.
 - `quest/Provinces.java` is the drawing, `WildLands.raise` makes the land.
 
 ## The outer towns and the Fiore Railway
