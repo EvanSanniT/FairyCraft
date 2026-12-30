@@ -82,3 +82,5 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 
 ## Squad quest fixes — magic/squad-quest-fixes
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
+
+Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.

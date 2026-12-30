@@ -185,7 +185,7 @@ public class Step43Tests {
 
     /** Evan, Dec 19 2026: a party of up to 4 shares quests; each member gets the same full reward. */
     @GameTest(template = "empty", batch = "quests")
-    public static void aPartyFinishesTogetherAndEachGetsTheFullReward(GameTestHelper h) {
+    public static void aPartyHandsInIndividuallyAndEachGetsTheFullReward(GameTestHelper h) {
         var a = veteran(h);
         var b = veteran(h);
         try {
@@ -197,8 +197,16 @@ public class Step43Tests {
             Quests.start(b, q);
             long xa = PlayerStore.INSTANCE.magic(a).xp(), xb = PlayerStore.INSTANCE.magic(b).xp();
             int la = PlayerStore.INSTANCE.magic(a).level(), lb = PlayerStore.INSTANCE.magic(b).level();
-            h.assertTrue(Quests.forceComplete(a, q), "One member finishes the quest");
-            h.assertTrue(Quests.done(b, q.id()), "The member beside them finishes it too");
+            a.getInventory().add(new ItemStack(Items.BREAD, 4));
+            b.getInventory().add(new ItemStack(Items.BREAD, 3));
+            h.assertTrue(Quests.complete(a, q), "Leader pays four loaves");
+            h.assertTrue(Quests.active(b, q.id()) && boots(b) == 0 && !Quests.complete(b, q),
+                    "A short delivery stays active and unpaid");
+            h.assertTrue(b.getInventory().countItem(Items.BREAD) == 3, "No partial payment");
+            b.getInventory().add(new ItemStack(Items.BREAD));
+            h.assertTrue(Quests.complete(b, q) && !Quests.complete(b, q), "Personal delivery pays once");
+            h.assertTrue(a.getInventory().countItem(Items.BREAD) == 0 && b.getInventory().countItem(Items.BREAD) == 0,
+                    "Each paid exactly four loaves");
             h.assertTrue(boots(a) == 1 && boots(b) == 1, "Each gets the item reward (" + boots(a) + ", " + boots(b) + ")");
             h.assertTrue(la == PlayerStore.INSTANCE.magic(a).level() && lb == PlayerStore.INSTANCE.magic(b).level()
                     && PlayerStore.INSTANCE.magic(a).xp() - xa == PlayerStore.INSTANCE.magic(b).xp() - xb
