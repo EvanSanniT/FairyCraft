@@ -78,8 +78,12 @@ LOOKS = {
     "straw_ogre":            ("e0c060", "a8802c", None,     "d8b450", "c8503c", "c8a040", "8c6424", "rags"),
 
     # --- Daybreak ---
-    "mansion_guard":         ("dfb292", "3a2e26", None,     "4c4260", "d4a840", "342e42", "221c18", "plate"),
-    "mansion_captain":       ("e0b290", "2c2020", "2c2020", "5c2c44", "e0b840", "2e2432", "221818", "plate"),
+    "mansion_guard":         ("dfb292", "3a2e26", None,     "4c4260", "d4a840", "342e42", "221c18", "plate_guard"),
+    "mansion_captain":       ("e0b290", "2c2020", None,     "5c2c44", "e0b840", "2e2432", "221818", "plate_captain"),
+    # Pilot scoped personal textures (selected by stable person ID in QuestNpcRenderer; shared bases stay untouched).
+    "s_class_trial_proctor": ("edc8a6", "995936", None,     "263456", "9e3342", "1f283c", "261d19", "proctor"),
+    "celestial_mage_ally":   ("f2ccb0", "794334", None,     "275d72", "e8d498", "232a3c", "241b16", "key_bearer"),
+    "author_son":            ("f0cbb0", "633529", None,     "8a592d", "23535b", "464857", "3a2a1a", "author_son"),
     "dukes_hired_guard":     ("e2c4b0", "d4c4ff", None,     "2c3048", "b8a0f0", "222436", "1a1a22", "coat"),
     "southern_wolf":         ("dfb08c", "443228", None,     "4a566e", "b8c4d8", "2e3646", "222026", "coat"),
     "burrowing_duke":        ("ecc09c", "8a6424", "8a6424", "b88c28", "f4e092", "6c4e1c", "3c2814", "robe"),
@@ -285,6 +289,59 @@ def skin(look, pal):
         box(px, 23, 23, 2, 4, rgb("e8ecf4"))
         box(px, 44, 20, 4, 3, mix(C, rgb("ffffff"), 0.25))
         box(px, 36, 52, 4, 3, mix(C, rgb("ffffff"), 0.25))
+    if kind == "plate_guard":
+        # Open V-neckline patrol uniform: light slate undershirt inside a clean collar, subtle strap trim.
+        box(px, 20, 20, 8, 1, mix(C, rgb("ffffff"), 0.12))
+        box(px, 22, 20, 4, 3, rgb("c9cdd6"))
+        box(px, 23, 23, 2, 2, rgb("c9cdd6"))
+        box(px, 21, 20, 1, 5, mix(C, rgb("080812"), 0.22))
+        box(px, 26, 20, 1, 5, mix(C, rgb("080812"), 0.22))
+        box(px, 20, 26, 8, 1, rgb("4c3828"))
+        box(px, 44, 20, 4, 2, mix(C, rgb("9ea6b6"), 0.45))
+        box(px, 36, 52, 4, 2, mix(C, rgb("9ea6b6"), 0.45))
+    if kind == "plate_captain":
+        # Officer face: clean connected mustache + short chin tuft (never floating dots or a solid gag block).
+        M = rgb("2c2020")
+        box(px, 10, 13, 4, 1, M)
+        box(px, 11, 14, 2, 1, mix(S, rgb("9a5048"), 0.55))
+        box(px, 11, 15, 2, 1, mix(M, rgb("42302c"), 0.35))
+        # Sharp high officer collar with ivory throat notch, gold frog clasps & epaulettes.
+        box(px, 20, 20, 8, 2, mix(C, rgb("140a10"), 0.28))
+        box(px, 23, 20, 2, 2, rgb("ede6d8"))
+        box(px, 22, 22, 4, 2, T)
+        box(px, 23, 22, 2, 5, mix(T, rgb("ffffff"), 0.20))
+        for y in (23, 25):
+            px[22, y] = rgb("f4d468"); px[25, y] = rgb("f4d468")
+        box(px, 44, 20, 4, 2, T_hi); box(px, 36, 52, 4, 2, T_hi)
+    if kind == "proctor":
+        # Clean-shaven younger S-Class Trial official: sharp crimson-trimmed collar & asymmetric sash clasp.
+        box(px, 20, 20, 8, 2, rgb("1c2640"))
+        box(px, 23, 20, 2, 2, rgb("f2ede4"))
+        box(px, 21, 20, 1, 4, T); box(px, 26, 20, 1, 4, T)
+        box(px, 23, 22, 2, 9, rgb("1c2640"))
+        box(px, 22, 22, 1, 9, rgb("e6bd56")); box(px, 25, 22, 1, 9, rgb("e6bd56"))
+        box(px, 44, 20, 4, 2, T); box(px, 36, 52, 4, 2, rgb("e6bd56"))
+        part(px, 0, 16, 4, 9, 4, C); part(px, 16, 48, 4, 9, 4, C)
+        box(px, 4, 28, 4, 1, rgb("e6bd56")); box(px, 20, 60, 4, 1, rgb("e6bd56"))
+    if kind == "key_bearer":
+        # Split teal/navy front hem + brass waist clasp pattern (no floating halo needed).
+        box(px, 20, 20, 8, 1, rgb("e8d498"))
+        box(px, 22, 20, 4, 2, rgb("1d3a58"))
+        box(px, 23, 22, 2, 10, rgb("f0e8d0"))
+        box(px, 20, 27, 8, 1, rgb("3b2c20"))
+        box(px, 22, 27, 4, 1, rgb("e8c456"))
+        part(px, 0, 16, 4, 8, 4, C); part(px, 16, 48, 4, 8, 4, C)
+        box(px, 4, 20, 2, 8, rgb("1d3a58")); box(px, 20, 52, 2, 8, rgb("1d3a58"))
+        box(px, 4, 27, 4, 1, rgb("e8d498")); box(px, 20, 59, 4, 1, rgb("e8d498"))
+    if kind == "author_son":
+        # Clear eyebrows slightly above eyes + warm tunic + dark blue-black ink stain on left cuff.
+        box(px, 9, 10, 2, 1, H_lo); box(px, 13, 10, 2, 1, H_lo)
+        box(px, 9, 11, 2, 1, S); box(px, 13, 11, 2, 1, S)
+        box(px, 23, 20, 2, 7, rgb("ebe1cc"))
+        box(px, 20, 20, 2, 12, T); box(px, 26, 20, 2, 12, T)
+        box(px, 32, 60, 16, 1, rgb("1c2438"))  # left sleeve cuff ink trim
+        box(px, 36, 61, 3, 2, rgb("202840"))   # ink-stained cuff / fingers on left hand
+        px[37, 62] = rgb("161c2e")
     if kind == "vest":
         box(px, 20, 20, 8, 12, mix(C, rgb("1a1410"), 0.28), True)
         box(px, 23, 21, 2, 6, rgb("e8dcba"))
@@ -337,7 +394,17 @@ def skin(look, pal):
 
 
 if __name__ == "__main__":
+    import sys
     os.makedirs(OUT, exist_ok=True)
+    only = None
+    args = sys.argv[1:]
+    for i, a in enumerate(args):
+        if a == "--only" and i + 1 < len(args):
+            only = {x.strip() for x in args[i + 1].split(",") if x.strip()}
+    wrote = 0
     for look, pal in LOOKS.items():
+        if only is not None and look not in only:
+            continue
         skin(look, pal)
-    print("wrote", len(LOOKS), "shaded 64x64 skins")
+        wrote += 1
+    print("wrote", wrote, "shaded 64x64 skins")

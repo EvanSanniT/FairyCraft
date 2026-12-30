@@ -21,11 +21,25 @@ public class QuestNpcRenderer extends HumanoidMobRenderer<QuestNpc, PlayerModel<
         addLayer(new StoryMageRenderer.ExtraLayer<>(this, n -> StoryOutfits.resident(n.person())));
     }
 
+    /** Personal base textures selected by stable person ID so shared skins and saved NBT looks stay intact. */
+    static final java.util.Map<String, String> PERSON_TEXTURES = java.util.Map.of(
+            "s_class_trial_proctor", "s_class_trial_proctor",
+            "celestial_mage_ally", "celestial_mage_ally",
+            "author_son", "author_son");
+
+    /** Pure lookup used by renderer and unit tests; falls back to the saved {@code look} key for everyone else. */
+    static String resolveTextureKey(String person, String look) {
+        if (person != null) {
+            String mapped = PERSON_TEXTURES.get(person);
+            if (mapped != null) return mapped;
+        }
+        return (look == null || look.isBlank() || !look.matches("[a-z0-9_]+")) ? "guild_mage" : look;
+    }
+
     @Override
     public ResourceLocation getTextureLocation(QuestNpc npc) {
-        String look = npc.look();
-        if (look == null || look.isBlank() || !look.matches("[a-z0-9_]+")) look = "guild_mage";
-        return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/quest/" + look + ".png");
+        String key = resolveTextureKey(npc.person(), npc.look());
+        return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/quest/" + key + ".png");
     }
 
     @Override

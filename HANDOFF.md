@@ -1,29 +1,57 @@
-# Quest, rewards, backpacks and squads
-Codex • 2026-12-28 • magic/quest-rewards-squads
+# Story NPCs & Fighters — Visual Review Pilot (`magic/story-npc-visual-review`)
 
-## Pushed
-- Successful armour caches, item satchels, scrolls and Lost unlocks consume one in creative too. Stale requests fail. Shared world finds remain once per player so visitors keep their own loot.
-- Verify non-collection objectives and cumulative deliveries at turn-in. Recover finished auto-turn-ins on resumed quests.
-- /squad shares /party commands and membership for Light, Dark and Council. Existing session lifetime and nearby quest-sharing limits apply.
-- Backpack, eight leather around a chest. 27 slots stored on the item. Right-click either hand. Reject nested packs and prevent moving the active pack.
-- Black and Eclipse bosses use TeacherFx geometry scaled to hitbox. Story residents and mages share gear, original accessories and encounter colours. No show replicas. Added guide lineup and enabled content-pictures on this branch.
+Antigravity • 2026-12-29 • Pilot stopped for Evan's review before repainting the rest of the cast.
 
-## Verification and next steps
-Direct Java 21 compile with cached Loom libraries (Gradle wrapper lock denied). Local JUnit 899 passed, 1 skipped, 1 wiki failure on Python 3.9. Reran client package on Python 3.12, all 122 passed including wiki. Quest package 112/112 including dependency ordering, progression counters, skins, recipe and biome links. New QuestPassTests compiled. No full in-world playthrough yet.
-Check GitHub Actions build, GameTests, load test, Fabric and NeoForge benches, and content-pictures (people-3 and black-dragon). Review both hands and shift-click with a live client. No merge, tag or release. Evan reviews.
+## Baseline
+- **Work branch:** `magic/story-npc-visual-review`
+- **Base SHA (`origin/main`):** `663a9ef4` (PR #299 merged, PRs #301 & #302 merged)
+- **Latest release tag:** `v0.9.beta`
+- **Installed pack JAR (untouched):** `arcaneguilds-neoforge-0.9.beta.jar` (dated Dec 29 04:01, predates PR #299 resident layers)
+- **Concurrent branch overlap:** Checked `origin/magic/quest-reward-safety` and `origin/server/menu-names` — zero overlap on `quest/client`, `quest_skins.py`, `ContentBench`, `QuestProbe`, or `textures/entity/quest/`.
 
-Tracker follow-up. Fixed a local name collision in the first tracker checkpoint and confirmed compilation. K > Quests > Hide tracker / Show tracker uses /guide hints. Hides active and suggested panels and their onscreen marker, keeping world events and progress. Added a GameTest. Next: original custom looks for all 30 story residents based on narrative roles.
+## Recomputed Cast Audit (`663a9ef4`)
+- **Residents:** `97` (`49` distinct base look keys) — `30` directly referenced in story chapters (`giver`, `turn_in`, `talk`), `15` `guide_*`, `52` others.
+- **Story chapters:** `15`
+- **Story defeat tasks:** `119` (`108` `story_mage` across `74` distinct looks; `11` `story_beast` across `9` distinct looks; `0` other).
+- **Missing textures:** `0` NPC, `0` `story_mage`, `0` `story_beast` (both `.png` and `_glow.png` present for all 9 beasts).
+- **Missing `quest_npcs/*.json` for story refs:** `0`
 
-NPC follow-up. All 97 bundled quest residents have original role-based costume profiles, including 30 story participants and 15 chapter guides. ResidentLayer adds head and torso pieces. StoryOutfits keeps compatible equipment. ContentBench now photographs all residents alphabetically in groups of five. Direct Java 21 compilation and 113/113 quest JUnit tests passed. Next review the latest content-pictures run for clipping, the K menu toggle, and live tests. No show artwork imported.
+## Pilot Review Table (6-Actor Set + Collision Check)
+| Category | Total | Reviewed (Rendered) | Kept | Revised | Pending (Unseen) | Blocked |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Residents | 97 | 5 (`guild_master`, `s_class_trial_proctor`, `celestial_mage_ally`, `author_son`, `black_market_broker`) | 2 (`guild_master`, `black_market_broker`) | 3 (`s_class_trial_proctor`, `celestial_mage_ally`, `author_son`) | 92 | 0 |
+| Story Encounters | 119 | 6 (`daybreak`: `Mansion Guard`, `Mansion Captain`, `Duke's Hired Guard`; `x791`: `Ogre Debt Collector`, `Ogre Doorman`, `Club Carrier`) | 4 (`Duke's Hired Guard` texture kept; `x791` ogre trio untouched) | 2 (`Mansion Guard`, `Mansion Captain` — plus shared `cape` yoke/clasp) | 113 | 0 |
 
-Reward follow-up, first checkpoint. Mystery Egg rewards default to a single pending choice. /pet eggs ask|auto|off and My Look > Pets. Off pauses carried eggs, Ask never summons a hatchling automatically. No automatic repeat while holding an egg, with an offer waiting, during the 72,000 tick cooldown, or with a complete collection. Base chances 2/7/3/15% boss/dungeon/map/vault, slower bad-luck protection. Java 21 compilation and lang JSON pass. Next: request-board bonus rates, opt-outs and tests.
+### Changes in Pilot (one sentence each)
+- `guild_master`: **Keep** — weathered face, grey beard, and rounded purple mantle remain intact with zero edits to `guild_master.png`.
+- `s_class_trial_proctor`: **Revise** — added scoped texture `s_class_trial_proctor.png` (clean-shaven younger official, sharp crimson-gold collar) via `QuestNpcRenderer.PERSON_TEXTURES` plus an asymmetric right-shoulder `trial_shoulder` panel so he no longer reads as the Guild Master in a wig (even on old-save NBT).
+- `celestial_mage_ally`: **Revise** — removed the floating rectangular `halo` (leaving `guide_loke` untouched) and added scoped texture `celestial_mage_ally.png` with a split teal/navy/cream hem and brass waist clasp so her gold key and book read cleanly.
+- `author_son`: **Revise** — refined `ResidentLayer` `SPECS` to thin open frames around the eye row (no bar across pupils) and added scoped texture `author_son.png` with separated brows and a dark ink-stained left cuff, leaving `townsfolk.png` untouched.
+- `daybreak/slip_past_the_patrol` #1 (`Mansion Guard`, 1 user): **Revise** — updated `mansion_guard.png` with an open V-neckline slate patrol uniform and slimmed `StoryMageRenderer` `shoulder` pads slightly for a cleaner patrol silhouette.
+- `daybreak/captain_of_the_hired` #1 (`Mansion Captain`, 3 users incl. 2 side captains): **Revise** — replaced the solid black mouth block in `mansion_captain.png` with a connected dark mustache, chin tuft, and gold frog-clasp officer collar, and added a tapered yoke and collar clasp to `StoryMageRenderer` `cape`.
+- `ogre_collector` collision check (`black_market_broker` + 3 X791 fighters): **Keep** — untouched and verified pixel-identical in before/after captures.
 
-Reward checkpoint 2. /guild bonuses independently disables the two random delivery bonuses. One 10% cache / 5% satchel roll replaces overlapping 30% and 13% rolls. Guaranteed payouts and progression unchanged. Tests cover every bonus roll, missing-pet and chance rules, Ask/Auto/Off and personal switches. Direct Java 21 compile and guild + pet JUnit 16/16 passed. New GameTests compile and need CI. See docs/magic/mystery-egg.md and quest-world.md.
+## Verification
+- **Texture stability:** `python3 tools/art/quest_skins.py --only ...` run twice with identical SHA-256 checksums; only the 5 pilot PNGs changed (zero unrelated PNG churn).
+- **JUnit (`--offline`):** `ResidentLooksTest`, `StoryShowLookTest`, `StoryVisualReviewTest` — **all passed**.
+- **Compilation (`--offline`):** `:fabric:compileJava` and `:neoforge:compileJava` — **passed**.
+- **Visual captures (`FC_BENCH_PILOT=1 ./gradlew --offline :neoforge:runBenchClient`):** 17 before + 17 after 1280×720 PNGs captured under `neoforge/run-bench/screenshots/fairycraft-bench/auto/content/` (52–53 fps, kept outside Git); labeled comparison sheet saved to artifact dir `pilot-before-after.png`.
+- **Not run yet (full rollout / pre-merge checks):** Full `./gradlew build`, NeoForge `runGameTestServer` on this branch, Fabric client bench, live `!`/`?` quest marker screenshot, relog/resource-reload/old-save world test, and the remaining 92 residents + 113 story encounters.
 
-Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Next audit Tartaros story access through Ice Devil Slayer acceptance.
+## Files Changed
+- `common/src/main/java/com/arcaneguilds/quest/client/QuestNpcRenderer.java`
+- `common/src/main/java/com/arcaneguilds/quest/client/ResidentLayer.java`
+- `common/src/main/java/com/arcaneguilds/quest/client/StoryMageRenderer.java`
+- `common/src/main/java/com/arcaneguilds/quest/client/StoryOutfits.java`
+- `common/src/main/java/com/arcaneguilds/quest/QuestProbe.java`
+- `common/src/main/java/com/arcaneguilds/magic/client/ContentBench.java`
+- `common/src/test/java/com/arcaneguilds/quest/client/StoryVisualReviewTest.java`
+- `tools/art/quest_skins.py`
+- `common/src/main/resources/assets/arcaneguilds/textures/entity/quest/{author_son,celestial_mage_ally,s_class_trial_proctor,mansion_guard,mansion_captain}.png`
+- `HANDOFF.md`
 
-Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon search, independent of the raid. Eligible students now get the spawn roll even with ineligible players online. Added /tartaros mirror and Survivor guidance. Step32Tests exercises quest turn-in through offer acceptance. Direct compilation, 113 quest and 12 Lost Magic unit tests passed. Live GameTest pending CI. Next add the player tracker command.
-
-Added /quests toggle alongside the existing /quests status command. Shares the Quest Book and /guide hints setting. QuestPassTests now exercises both toggle directions and hidden progress. Java compilation and 113 quest unit tests passed. Next verify live GameTests and client visuals in CI.
-
-CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
+## Next (after Evan approves this pilot)
+1. Confirm `mansion_captain`'s shared side-quest users (`Iron Raider Captain`, `Ringmaster of Gears`) look right with the refined face/cape.
+2. Confirm whether `author_son`'s thinner `SPECS` frames should stay global across all other `SPECS` residents (check `guide_daybreak`, `gate_clocksmith`, `guide_tartaros`, `clover_hall_steward`, `council_records_keeper`, `guild_quartermaster`, `job_board_clerk`, `magnolia_town_planner`).
+3. Batch 1 next: `daybreak` remaining cast (`mansion_maid`, `guide_daybreak`, `southern_wolf`, `burrowing_duke`) + `hakobe` (`worried_boy`, `hakobe_hut_keeper`, `guide_hakobe`, and 3 `story_beast` apes).
+4. Batch 2 next: `eisenwald` (`station_conductor`, `railford_signal_keeper`, `guild_master_envoy`, `guide_eisenwald`, plus `eisenwald_grunt` / `eisenwald_shadow_mage` / `ribbon_mage` / `storm_reaper` / `lullaby_demon`).

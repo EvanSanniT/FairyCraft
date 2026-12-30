@@ -90,17 +90,24 @@ final class ResidentLayer extends RenderLayer<QuestNpc, PlayerModel<QuestNpc>> {
                 }
                 case SPECS, GOGGLES -> {
                     boolean goggles = look.hair() == ResidentLooks.Hair.GOGGLES;
-                    float y = goggles ? -7.6f : -4.65f;
-                    box(INK,-4.3f,y+.85f,-4.45f, 8.6f,.4f,.5f);
-                    for (int x : new int[]{-3,1}) {
-                        if (goggles) {
-                            box(GOLD,x-.3f,y,-4.8f, 2.6f,2.5f,1);
-                            box(0x40818C,x,y+.25f,-5, 2,2,.5f);
-                        } else {
-                            box(INK,x-.25f,y,-4.7f, 2.5f,.3f,.6f);
-                            box(INK,x-.25f,y+2,-4.7f, 2.5f,.3f,.6f);
-                            for (float edge : new float[]{x-.25f,x+1.95f})
-                                box(INK,edge,y,-4.7f, .3f,2,.6f);
+                    if (goggles) {
+                        float y = -7.6f;
+                        box(INK, -4.3f, y + .85f, -4.45f, 8.6f, .4f, .5f);
+                        for (int x : new int[]{-3, 1}) {
+                            box(GOLD, x - .3f, y, -4.8f, 2.6f, 2.5f, 1);
+                            box(0x40818C, x, y + .25f, -5, 2, 2, .5f);
+                        }
+                    } else {
+                        // Crisp open frames around the eye row (-4..-3) so brows above and pupils inside read clearly.
+                        float top = -4.25f, bot = -2.75f, t = .2f;
+                        box(INK, -.85f, -3.7f, -4.65f, 1.7f, t, .45f);                 // nose bridge
+                        box(INK, -4.35f, -3.95f, -4.35f, 1.25f, t, .45f);              // left temple
+                        box(INK, 3.1f, -3.95f, -4.35f, 1.25f, t, .45f);                // right temple
+                        for (float lx : new float[]{-3.15f, .85f}) {
+                            box(INK, lx, top, -4.65f, 2.3f, t, .45f);                  // top rim
+                            box(INK, lx, bot, -4.65f, 2.3f, t, .45f);                  // bottom rim
+                            box(INK, lx, top, -4.65f, t, bot - top + t, .45f);         // outer rim
+                            box(INK, lx + 2.1f, top, -4.65f, t, bot - top + t, .45f);  // inner rim
                         }
                     }
                 }

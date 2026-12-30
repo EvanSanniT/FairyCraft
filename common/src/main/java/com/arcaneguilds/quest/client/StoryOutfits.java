@@ -13,13 +13,15 @@ final class StoryOutfits {
             case "guide_galuna_island", "island_boatman", "margaret_gondolier" -> "staff,sash";
             case "guide_grand_magic_games", "carnival_barker" -> "hat,sash";
             case "guide_hakobe", "mountain_cave_hermit" -> "staff,pack";
-            case "guide_loke", "celestial_mage_ally" -> "halo,book";
+            case "guide_loke" -> "halo,book";
+            case "celestial_mage_ally" -> "book";
             case "guide_oracion_seis" -> "hood,pack";
             case "guild_scout" -> "sword";
             case "guide_phantom_lord", "guild_bounty_warden" -> "shoulder,sword";
             case "guide_sun_village", "caravan_ghost" -> "cape,pack";
             case "guide_tartaros", "council_clerk" -> "tabard,book";
-            case "guide_tenrou", "s_class_trial_proctor" -> "shoulder,white_cape";
+            case "guide_tenrou" -> "shoulder,white_cape";
+            case "s_class_trial_proctor" -> "trial_shoulder,white_cape";
             case "guide_tower_of_heaven", "road_warden" -> "helm,sword,tabard";
             case "guide_x791", "old_hall_sweeper" -> "sash,staff";
             case "lacrima_smith", "lacrima_vale_foreman", "margaret_stonecarver" -> "hammer,pack";

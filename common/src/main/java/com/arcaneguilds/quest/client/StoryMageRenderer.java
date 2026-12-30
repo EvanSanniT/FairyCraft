@@ -102,10 +102,14 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                     case "cape" -> {
                         pose.pushPose();
                         getParentModel().body.translateAndRotate(pose);
-                        pose.translate(0.0f, 0.05f, 0.16f);
+                        pose.translate(0.0f, 0.02f, 0.16f);
                         pose.mulPose(Axis.XP.rotationDegrees(10f + (float) Math.sin(ageInTicks * 0.08f) * 4f));
-                        box(pose, vc, light, -0.26f, 0.0f, -0.02f, 0.26f, 0.85f, 0.03f, red / 3, green / 3, blue / 3);
-                        box(pose, vc, light, -.265f, .75f, -.025f, .265f, .81f, .035f, red, green, blue);
+                        // Shoulder yoke + collar clasp + tapered cloak so the back reads like draped cloth, not a board.
+                        box(pose, vc, light, -0.30f, -0.02f, -0.04f, 0.30f, 0.14f, 0.05f, red / 2, green / 2, blue / 2);
+                        box(pose, vc, light, -0.24f, 0.12f, -0.01f, 0.24f, 0.48f, 0.03f, red / 3, green / 3, blue / 3);
+                        box(pose, vc, light, -0.28f, 0.46f, -0.01f, 0.28f, 0.84f, 0.03f, red / 3, green / 3, blue / 3);
+                        box(pose, vc, light, -0.29f, 0.77f, -0.02f, 0.29f, 0.83f, 0.04f, red, green, blue);
+                        box(pose, vc, light, -0.05f, -0.01f, -0.055f, 0.05f, 0.08f, -0.02f, 224, 186, 78);
                         pose.popPose();
                     }
                     case "hat" -> {
@@ -149,8 +153,18 @@ public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerMode
                     case "shoulder" -> {
                         pose.pushPose();
                         getParentModel().body.translateAndRotate(pose);
-                        box(pose, vc, light, -0.44f, -0.04f, -0.18f, -0.22f, 0.20f, 0.18f, 178, 184, 196);
-                        box(pose, vc, light, 0.22f, -0.04f, -0.18f, 0.44f, 0.20f, 0.18f, 178, 184, 196);
+                        box(pose, vc, light, -0.40f, -0.02f, -0.15f, -0.23f, 0.16f, 0.15f, 178, 184, 196);
+                        box(pose, vc, light, 0.23f, -0.02f, -0.15f, 0.40f, 0.16f, 0.15f, 178, 184, 196);
+                        pose.popPose();
+                    }
+                    case "trial_shoulder" -> {
+                        // Asymmetric S-Class Trial official panel on the right shoulder with a sharp collar tab.
+                        pose.pushPose();
+                        getParentModel().body.translateAndRotate(pose);
+                        box(pose, vc, light, -0.43f, -0.05f, -0.17f, -0.22f, 0.18f, 0.17f, 152, 56, 68);
+                        box(pose, vc, light, -0.45f, -0.07f, -0.18f, -0.21f, 0.03f, 0.18f, 224, 186, 86);
+                        box(pose, vc, light, -0.24f, -0.09f, -0.16f, -0.11f, 0.02f, 0.16f, 38, 48, 82);
+                        box(pose, vc, light, 0.11f, -0.09f, -0.16f, 0.24f, 0.02f, 0.16f, 38, 48, 82);
                         pose.popPose();
                     }
                     case "wings" -> {

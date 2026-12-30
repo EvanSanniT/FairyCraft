@@ -169,6 +169,35 @@ public final class QuestProbe {
         }
     }
 
+    /** Spawns one quest resident deterministically at {@code at} for visual comparison benches. */
+    public static QuestNpc pilotNpc(net.minecraft.server.level.ServerPlayer p, String personId,
+                                    net.minecraft.world.phys.Vec3 at, float yaw, boolean showName) {
+        var e = com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC.get().create(p.serverLevel());
+        int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.util.Mth.floor(at.x), net.minecraft.util.Mth.floor(at.z));
+        e.moveTo(at.x, y, at.z, yaw, 0);
+        e.setPerson(QuestCatalog.active().npcs().get(personId));
+        e.setCustomNameVisible(showName);
+        face(e, yaw);
+        p.serverLevel().addFreshEntity(e);
+        return e;
+    }
+
+    /** Spawns one story encounter foe (1-based task index) preserving look, extra, scale, and tint. */
+    public static net.minecraft.world.entity.Mob pilotFoe(net.minecraft.server.level.ServerPlayer p, String questId,
+                                                          int task1Based, net.minecraft.world.phys.Vec3 at, float yaw, boolean showName) {
+        var q = QuestCatalog.active().quest(questId);
+        var task = q.tasks().get(task1Based - 1);
+        var pos = net.minecraft.core.BlockPos.containing(at);
+        var foe = Quests.spawnFoe(p.serverLevel(), task, q, p.getUUID(), pos);
+        int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.util.Mth.floor(at.x), net.minecraft.util.Mth.floor(at.z));
+        foe.moveTo(at.x, y, at.z, yaw, 0);
+        foe.setCustomNameVisible(showName);
+        face(foe, yaw);
+        return foe;
+    }
+
     public static java.util.Optional<QuestNpc> person(net.minecraft.server.level.ServerPlayer p, String id) {
         return p.serverLevel().getEntitiesOfClass(QuestNpc.class, p.getBoundingBox().inflate(160)).stream().filter(n -> n.person().equals(id)).findFirst();
     }

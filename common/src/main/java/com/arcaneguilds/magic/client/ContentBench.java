@@ -18,7 +18,8 @@ import java.util.function.Predicate;
 final class ContentBench {
     private ContentBench() {}
 
-    static final boolean ONLY = "1".equals(System.getenv("FC_BENCH_CONTENT"));
+    static final boolean ONLY = "1".equals(System.getenv("FC_BENCH_CONTENT")) || "1".equals(System.getenv("FC_BENCH_PILOT"));
+    private static final boolean PILOT_ONLY = "1".equals(System.getenv("FC_BENCH_PILOT"));
 
     /** What to do, then how many ticks later to take the picture (null name: none), at the latest when {@code until} holds. */
     private record Step(Runnable act, int ticks, String name, Predicate<ServerPlayer> until) {}
@@ -130,6 +131,7 @@ final class ContentBench {
                 p.teleportTo(p.serverLevel(), home.x, home.y, home.z, 0, 0);
             });
         }, 300, null, null));
+        if (PILOT_ONLY) return pilotPlan(mc, out);
         // everybody new, side by side
         int residents = com.arcaneguilds.quest.QuestCatalog.bundled().npcs().size();
         for (int row = 0; row * 5 < residents; row++) {
@@ -175,6 +177,96 @@ final class ContentBench {
                 + "moonlit_shrine=moon_shrine_novice,lacrima_mine=lacrima_vale_foreman,sun_village=flame_altar_apprentice");
         int place = 0;
         for (String pair : sites.split(",")) giver(out, mc, -++place, pair.split("=")[0], pair.split("=")[1], 4.2, 22);
+        return out;
+    }
+
+    /** Deterministic six-actor visual review pilot + collision comparisons (FC_BENCH_PILOT=1). */
+    private static List<Step> pilotPlan(Minecraft mc, List<Step> out) {
+        final String TAG = System.getenv().getOrDefault("FC_BENCH_TAG", "before");
+        // Full 6-actor pilot lineup + Duke's Hired Guard for captain comparison.
+        Runnable spawnLineupNoNames = () -> server(mc, p -> {
+            QuestProbe.clear(p);
+            double[] xs = {-4.5, -3.0, -1.5, 0.0, 1.5, 3.0, 4.5};
+            QuestProbe.pilotNpc(p, "guild_master", home.add(xs[0], 0, 0), 0, false);
+            QuestProbe.pilotNpc(p, "s_class_trial_proctor", home.add(xs[1], 0, 0), 0, false);
+            QuestProbe.pilotNpc(p, "celestial_mage_ally", home.add(xs[2], 0, 0), 0, false);
+            QuestProbe.pilotNpc(p, "author_son", home.add(xs[3], 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "daybreak/slip_past_the_patrol", 1, home.add(xs[4], 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "daybreak/captain_of_the_hired", 1, home.add(xs[5], 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "daybreak/the_dukes_guard", 2, home.add(xs[6], 0, 0), 0, false);
+        });
+        out.add(new Step(spawnLineupNoNames, 20, null, null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .2, 6.2), home.add(0, 1.1, 0))), 30, TAG + "-pilot-lineup-front", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(4.5, .5, 4.8), home.add(0, 1.1, 0))), 24, TAG + "-pilot-lineup-3q", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .2, -6.2), home.add(0, 1.1, 0))), 24, TAG + "-pilot-lineup-back", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .4, 10.0), home.add(0, 1.1, 0))), 24, TAG + "-pilot-lineup-10m", null));
+
+        // Guild Master vs S-Class Trial Proctor (close pair, no tags).
+        out.add(new Step(() -> server(mc, p -> {
+            QuestProbe.clear(p);
+            QuestProbe.pilotNpc(p, "guild_master", home.add(-0.9, 0, 0), 0, false);
+            QuestProbe.pilotNpc(p, "s_class_trial_proctor", home.add(0.9, 0, 0), 0, false);
+            aim(mc, p, home.add(0, .0, 3.2), home.add(0, 1.05, 0));
+        }), 30, TAG + "-guild-pair-front", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(2.6, .2, 2.0), home.add(0, 1.05, 0))), 24, TAG + "-guild-pair-3q", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .0, -3.2), home.add(0, 1.05, 0))), 24, TAG + "-guild-pair-back", null));
+
+        // Key Bearer (celestial_mage_ally) & Author's Son (author_son) close-up pair.
+        out.add(new Step(() -> server(mc, p -> {
+            QuestProbe.clear(p);
+            QuestProbe.pilotNpc(p, "celestial_mage_ally", home.add(-0.9, 0, 0), 0, false);
+            QuestProbe.pilotNpc(p, "author_son", home.add(0.9, 0, 0), 0, false);
+            aim(mc, p, home.add(0, .0, 3.0), home.add(0, 1.05, 0));
+        }), 30, TAG + "-npc-pair-front", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(-2.4, .2, 2.1), home.add(0, 1.05, 0))), 24, TAG + "-npc-pair-3q", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .0, -3.0), home.add(0, 1.05, 0))), 24, TAG + "-npc-pair-back", null));
+
+        // Daybreak trio: Mansion Guard vs Mansion Captain vs Duke's Hired Guard (idle + swinging + crouch).
+        out.add(new Step(() -> server(mc, p -> {
+            QuestProbe.clear(p);
+            QuestProbe.pilotFoe(p, "daybreak/slip_past_the_patrol", 1, home.add(-1.5, 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "daybreak/captain_of_the_hired", 1, home.add(0.0, 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "daybreak/the_dukes_guard", 2, home.add(1.5, 0, 0), 0, false);
+            aim(mc, p, home.add(0, .0, 3.8), home.add(0, 1.05, 0));
+        }), 30, TAG + "-daybreak-front", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(2.9, .2, 2.6), home.add(0, 1.05, 0))), 24, TAG + "-daybreak-3q", null));
+        out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .0, -3.8), home.add(0, 1.05, 0))), 24, TAG + "-daybreak-back", null));
+        out.add(new Step(() -> server(mc, p -> {
+            for (var m : p.serverLevel().getEntitiesOfClass(com.arcaneguilds.quest.StoryMage.class, p.getBoundingBox().inflate(12))) {
+                m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            }
+            aim(mc, p, home.add(2.6, .2, 2.8), home.add(0, 1.05, 0));
+        }), 3, TAG + "-daybreak-attack", null));
+
+        // Concrete collision check: all 4 ogre_collector users side by side.
+        out.add(new Step(() -> server(mc, p -> {
+            QuestProbe.clear(p);
+            QuestProbe.pilotNpc(p, "black_market_broker", home.add(-2.4, 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "x791/debts_to_twilight_ogre", 1, home.add(-0.8, 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "x791/debts_to_twilight_ogre", 2, home.add(0.8, 0, 0), 0, false);
+            QuestProbe.pilotFoe(p, "x791/collectors_at_the_door", 2, home.add(2.4, 0, 0), 0, false);
+            aim(mc, p, home.add(0, .2, 4.6), home.add(0, 1.1, 0));
+        }), 30, TAG + "-ogre-collision-front", null));
+
+        // With name tags visible + Night lighting.
+        out.add(new Step(() -> server(mc, p -> {
+            QuestProbe.clear(p);
+            double[] xs = {-4.5, -3.0, -1.5, 0.0, 1.5, 3.0, 4.5};
+            QuestProbe.pilotNpc(p, "guild_master", home.add(xs[0], 0, 0), 0, true);
+            QuestProbe.pilotNpc(p, "s_class_trial_proctor", home.add(xs[1], 0, 0), 0, true);
+            QuestProbe.pilotNpc(p, "celestial_mage_ally", home.add(xs[2], 0, 0), 0, true);
+            QuestProbe.pilotNpc(p, "author_son", home.add(xs[3], 0, 0), 0, true);
+            QuestProbe.pilotFoe(p, "daybreak/slip_past_the_patrol", 1, home.add(xs[4], 0, 0), 0, true);
+            QuestProbe.pilotFoe(p, "daybreak/captain_of_the_hired", 1, home.add(xs[5], 0, 0), 0, true);
+            QuestProbe.pilotFoe(p, "daybreak/the_dukes_guard", 2, home.add(xs[6], 0, 0), 0, true);
+            aim(mc, p, home.add(0, .2, 6.2), home.add(0, 1.2, 0));
+            mc.execute(() -> mc.options.hideGui = false);
+        }), 30, TAG + "-pilot-lineup-names", null));
+        out.add(new Step(() -> {
+            mc.options.hideGui = true;
+            run(mc, "time set 18000");
+        }, 30, TAG + "-pilot-lineup-night", null));
+        out.add(new Step(() -> run(mc, "time set 5000"), 5, null, null));
         return out;
     }
 }
