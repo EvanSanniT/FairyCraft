@@ -1,6 +1,8 @@
 """Puts the eight original guild crests on the Fiore Living flags, and our own names on its menu, in a copy of its jar.
 
-    python make_flags.py <fioreliving jar> <new jar> [version]
+    python make_flags.py <fioreliving jar> <new jar> [version] [flags-only]
+
+Add flags-only to leave the menu names as they are.
 
 The flag ids stay the same (fairy_tail_flag_3 and so on), so flags already placed in a world stay where they are.
 The names, crests, cloth, recipes and the banner each flag falls back to change. Our own drawings (Brad, Dec 26 2026).
@@ -202,7 +204,8 @@ OLD_CLOTH = {"fairy_tail": "red", "lamia_scale": "green", "blue_pegasus": "light
              "mermaid_heel": "cyan", "raven_tail": "purple", "quatro_cerberus": "orange", "cait_shelter": "white"}
 
 
-def main(source, target, version="1.2.1-flagtest"):
+def main(source, target, version="1.2.1-flagtest", only=None):
+    assert only in (None, "flags-only"), only
     with zipfile.ZipFile(source) as jar, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
         for info in jar.infolist():
             path, data = info.filename, jar.read(info)
@@ -220,7 +223,7 @@ def main(source, target, version="1.2.1-flagtest"):
                 for guild, art in FLAGS.items():
                     for n in "35":
                         lang[f"block.fioreliving.{guild}_flag_{n}"] = f"{art[0]} Flag {n}\u00d7{n}"
-                for old, name in MENU.items():
+                for old, name in ({} if only else MENU).items():
                     assert any(old in text for text in lang.values()), old
                     lang = {key: text.replace(old, name) for key, text in lang.items()}
                 data = json.dumps(lang, ensure_ascii=False, separators=(",", ":"))
