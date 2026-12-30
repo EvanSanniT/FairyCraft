@@ -25,7 +25,7 @@ The public launch comes after Phase 4 (Evan, Dec 18 2026). This page is the chec
 
 ## CurseForge
 
-CurseForge checks every pack by hand and doesn't allow other people's mods inside the ZIP. The release asks CurseForge for all of those by number, Architectury too. Four of our own mods are still inside the ZIP: FairyCraft itself, Jewel Economy, Fiore Forecast and Fiore Living.
+CurseForge checks every pack by hand and doesn't allow other people's mods inside the ZIP. The release asks CurseForge for all of those by number, Architectury too. Four of our own mods are still inside the ZIP: FairyCraft itself, Jewel Economy, Brightmarch Merchants and Brightmarch Living.
 
 1. The owner of each mod makes a CurseForge project for it (Minecraft, Mods, NeoForge 1.21.1) and uploads its jar.
 2. When a page is approved, move that mod in `pack/mods.json` from `bundled` to `curseforge` with its project and file number. The release then leaves the jar out of the pack by itself.
