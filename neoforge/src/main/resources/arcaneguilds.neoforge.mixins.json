@@ -19,6 +19,7 @@
     "LockedFlowMixin",
     "LockedPistonMixin",
     "SlayerEffectMixin",
+    "ExceedLandingMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",
     "GearMenuMixin",

@@ -120,6 +120,30 @@ public class Step312cTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 200)
+    public static void exceedLandingCoversTheFloatingTimeoutOnlyDuringDescent(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 10, 2), 20, TravelModes.UNLOCK_PRESTIGE, false);
+        p.setOnGround(false);
+        Casting.input(p, "travel");
+        Casting.input(p, "travel");
+        h.assertTrue(Exceeds.landing(p), "Dismissal starts a server-authorized landing");
+        h.assertFalse(p.getAbilities().mayfly, "No flight permission granted");
+        h.runAfterDelay(85, () -> {
+            h.assertTrue(Exceeds.landing(p), "Descent still protected past vanilla's 80-tick check");
+            p.removeEffect(MobEffects.SLOW_FALLING);
+            h.assertFalse(Exceeds.landing(p), "Removing Slow Falling ends protection immediately");
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOW_FALLING, 200));
+            p.setOnGround(true);
+            h.assertFalse(Exceeds.landing(p), "Touching ground ends protection");
+            Exceeds.tick(p);
+            p.setOnGround(false);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOW_FALLING, 200));
+            h.assertFalse(Exceeds.landing(p), "An unrelated potion does not grant protection");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 160)
     public static void runningOutOfManaLandsExceedSafely(GameTestHelper h) {
         var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 10, 2), 20, TravelModes.UNLOCK_PRESTIGE, true);

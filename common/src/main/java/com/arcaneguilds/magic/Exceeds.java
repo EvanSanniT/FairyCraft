@@ -128,6 +128,13 @@ public final class Exceeds {
         return p != null && active.containsKey(p.getUUID());
     }
 
+    /** Only the server's timed descent after dismissal, never a potion or a dive timer alone. */
+    public static boolean landing(ServerPlayer p) {
+        Long until = safeLandingUntil.get(p.getUUID());
+        return until != null && now(p) < until && p.isAlive() && !isCarrying(p)
+                && !p.onGround() && !p.isInWater() && !p.isPassenger() && p.hasEffect(MobEffects.SLOW_FALLING);
+    }
+
     public static ExceedDef activeExceed(ServerPlayer p) {
         var c = p == null ? null : active.get(p.getUUID());
         return c == null ? null : c.def;
