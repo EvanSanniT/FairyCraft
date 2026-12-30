@@ -16,6 +16,7 @@ final class ResidentLayer extends RenderLayer<QuestNpc, PlayerModel<QuestNpc>> {
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, QuestNpc npc,
                        float swing, float amount, float partial, float age, float yaw, float pitch) {
+        if (StorySkinPack.hideResidentLayer(npc.person())) return;
         var look = ResidentLooks.ALL.get(npc.person());
         if (look == null || npc.isInvisible()) return;
         var pen = new Pieces(pose, buffers.getBuffer(RenderType.entitySolid(StoryMageRenderer.WHITE)), light);

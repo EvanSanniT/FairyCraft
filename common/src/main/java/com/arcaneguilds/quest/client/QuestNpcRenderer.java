@@ -15,10 +15,32 @@ import net.minecraft.resources.ResourceLocation;
  * Step 4.11: a gold "!" over its title when it offers you a quest, a "?" when it waits for you.
  */
 public class QuestNpcRenderer extends HumanoidMobRenderer<QuestNpc, PlayerModel<QuestNpc>> {
+    private final PlayerModel<QuestNpc> classicModel;
+    private final PlayerModel<QuestNpc> slimModel;
+
     public QuestNpcRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        this.classicModel = this.model;
+        this.slimModel = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
         addLayer(new ResidentLayer(this));
-        addLayer(new StoryMageRenderer.ExtraLayer<>(this, n -> StoryOutfits.resident(n.person())));
+        addLayer(new StoryMageRenderer.ExtraLayer<>(this,
+                n -> StorySkinPack.hideResidentExtra(n.person()) ? "" : StoryOutfits.resident(n.person())));
+    }
+
+    @Override
+    public void render(QuestNpc npc, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        var pack = StorySkinPack.resident(npc.person());
+        this.model = (pack != null && pack.slim()) ? slimModel : classicModel;
+        super.render(npc, yaw, partial, pose, buffers, light);
+    }
+
+    @Override
+    protected void scale(QuestNpc npc, PoseStack pose, float partial) {
+        var pack = StorySkinPack.resident(npc.person());
+        if (pack != null && pack.scale() != 1.0f) {
+            float s = pack.scale();
+            pose.scale(s, s, s);
+        }
     }
 
     /** Personal base textures selected by stable person ID so shared skins and saved NBT looks stay intact. */
@@ -38,6 +60,8 @@ public class QuestNpcRenderer extends HumanoidMobRenderer<QuestNpc, PlayerModel<
 
     @Override
     public ResourceLocation getTextureLocation(QuestNpc npc) {
+        var pack = StorySkinPack.resident(npc.person());
+        if (pack != null) return pack.location();
         String key = resolveTextureKey(npc.person(), npc.look());
         return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/quest/" + key + ".png");
     }

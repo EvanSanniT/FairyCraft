@@ -50,6 +50,18 @@ Antigravity • 2026-12-29 • Pilot stopped for Evan's review before repainting
 - `common/src/main/resources/assets/arcaneguilds/textures/entity/quest/{author_son,celestial_mage_ally,s_class_trial_proctor,mansion_guard,mansion_captain}.png`
 - `HANDOFF.md`
 
+## Local-Only Skin Pack Hook (`StorySkinPack`, 2026-12-29)
+- **Redistribution check:** `Fairy_Tail_Minecraft_Skins.zip` contains 119 unique third-party fan skins from Nova Skin (88 listings) and The Skindex (43 listings) with **no redistribution license**. Zero third-party PNGs are committed to Git.
+- **What was added in `common` (original code only):**
+  - `common/src/main/java/com/arcaneguilds/quest/client/StorySkinPack.java`: optional client resource-pack manifest (`arcaneguilds:textures/entity/quest/skin_pack.json`) reloaded via `ClientEvents` (`CLIENT_RESOURCES`), supporting Classic/Slim model switching, `hide_layer` (hides overlapping `ResidentLayer` hair/beards), `hide_extra` (hides overlapping `ExtraLayer` equipment), and visual-only `scale` (clamped `0.45..1.6`, zero server/hitbox/combat-reach change).
+  - Wired into `QuestNpcRenderer.java`, `ResidentLayer.java`, `StoryMageRenderer.java`, and `ClientEvents.java`.
+  - When no local pack supplies `skin_pack.json`, the built-in original skins, layers, and scales render unchanged.
+- **Local-only pack built (gitignored under `**/run-*/`):**
+  - `neoforge/run-client/resourcepacks/FairyTailSkinsLocal/` and `neoforge/run-bench/resourcepacks/FairyTailSkinsLocal/` (enabled in `neoforge/run-bench/options.txt`), containing **32 verified `Character` PNGs** (`7` residents, `21` fighter looks, `4` exact encounter overrides) + `CREDITS_DO_NOT_REDISTRIBUTE.txt` with source URLs/authors.
+  - Visual-only show-accurate heights set in the local manifest (notably Makarov `0.58`, Celestial Spirit King `1.38`, Warrod `1.12`, Bickslow `1.10`, Hoteye `1.08`, Laxus `1.06`, Azuma `1.06`, Gildarts `1.05`, and shorter/sleeker proportions for Lucy `0.94`, Mirajane `0.95`, Totomaru `0.93`, Angel `0.92`, Midnight `0.90`, Ultear `0.92`, Zancrow `0.92`, Sting `0.94`, Rogue `0.94`).
+  - Excluded per Evan's choice: all `14` `Variant uncertain`, `26` `Stand-in`, `51` `Missing` rows, and `story_beast` 3D meshes.
+- **Verification:** `ResidentLooksTest`, `StoryShowLookTest`, `StoryVisualReviewTest` (including `scale` clamping and encounter-override priority) passed; `:fabric:compileJava` and `:neoforge:compileJava` passed; `FC_BENCH_SKINPACK=1 ./gradlew --offline :neoforge:runBenchClient` loaded `7 residents, 21 fighters, 4 encounters` cleanly and rendered all 32 front + back views at 55–56 fps.
+
 ## Next (after Evan approves this pilot)
 1. Confirm `mansion_captain`'s shared side-quest users (`Iron Raider Captain`, `Ringmaster of Gears`) look right with the refined face/cape.
 2. Confirm whether `author_son`'s thinner `SPECS` frames should stay global across all other `SPECS` residents (check `guide_daybreak`, `gate_clocksmith`, `guide_tartaros`, `clover_hall_steward`, `council_records_keeper`, `guild_quartermaster`, `job_board_clerk`, `magnolia_town_planner`).

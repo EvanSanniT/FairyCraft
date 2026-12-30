@@ -18,8 +18,11 @@ import java.util.function.Predicate;
 final class ContentBench {
     private ContentBench() {}
 
-    static final boolean ONLY = "1".equals(System.getenv("FC_BENCH_CONTENT")) || "1".equals(System.getenv("FC_BENCH_PILOT"));
+    static final boolean ONLY = "1".equals(System.getenv("FC_BENCH_CONTENT"))
+            || "1".equals(System.getenv("FC_BENCH_PILOT"))
+            || "1".equals(System.getenv("FC_BENCH_SKINPACK"));
     private static final boolean PILOT_ONLY = "1".equals(System.getenv("FC_BENCH_PILOT"));
+    private static final boolean SKINPACK_ONLY = "1".equals(System.getenv("FC_BENCH_SKINPACK"));
 
     /** What to do, then how many ticks later to take the picture (null name: none), at the latest when {@code until} holds. */
     private record Step(Runnable act, int ticks, String name, Predicate<ServerPlayer> until) {}
@@ -131,6 +134,7 @@ final class ContentBench {
                 p.teleportTo(p.serverLevel(), home.x, home.y, home.z, 0, 0);
             });
         }, 300, null, null));
+        if (SKINPACK_ONLY) return skinpackPlan(mc, out);
         if (PILOT_ONLY) return pilotPlan(mc, out);
         // everybody new, side by side
         int residents = com.arcaneguilds.quest.QuestCatalog.bundled().npcs().size();
@@ -267,6 +271,71 @@ final class ContentBench {
             run(mc, "time set 18000");
         }, 30, TAG + "-pilot-lineup-night", null));
         out.add(new Step(() -> run(mc, "time set 5000"), 5, null, null));
+        return out;
+    }
+
+    /** Captures all clear-match residents and story fighters for local resource-pack verification (FC_BENCH_SKINPACK=1). */
+    private static List<Step> skinpackPlan(Minecraft mc, List<Step> out) {
+        String[] res = {
+                "guild_master", "celestial_mage_ally", "spirit_world_herald",
+                "council_watcher", "forest_saint", "guild_barkeep", "last_council_survivor"
+        };
+        for (int i = 0; i < res.length; i += 4) {
+            final int from = i, count = Math.min(4, res.length - i), row = i / 4 + 1;
+            out.add(new Step(() -> server(mc, p -> {
+                QuestProbe.clear(p);
+                for (int k = 0; k < count; k++) {
+                    double x = (k - (count - 1) / 2.0) * 1.6;
+                    QuestProbe.pilotNpc(p, res[from + k], home.add(x, 0, 0), 0, false);
+                }
+                aim(mc, p, home.add(0, .15, 4.6), home.add(0, 1.05, 0));
+            }), 35, "skinpack-residents-" + row + "-front", null));
+            out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .15, -4.6), home.add(0, 1.05, 0))),
+                    20, "skinpack-residents-" + row + "-back", null));
+        }
+
+        record Foe(String quest, int task) {}
+        List<Foe> foes = List.of(
+                new Foe("eisenwald/shadows_on_the_platform", 2),
+                new Foe("eisenwald/reaper_of_eisenwald", 1),
+                new Foe("galuna_island/stop_the_revival", 2),
+                new Foe("phantom_lord/element_of_fire", 1),
+                new Foe("phantom_lord/phantom_lord_master", 3),
+                new Foe("loke/spirits_trial", 1),
+                new Foe("tower_of_heaven/the_towers_holy_mage", 1),
+                new Foe("battle_of_fairy_tail/runes_across_town", 2),
+                new Foe("battle_of_fairy_tail/eyes_of_stone", 1),
+                new Foe("battle_of_fairy_tail/souls_in_the_square", 1),
+                new Foe("battle_of_fairy_tail/lightning_heir", 2),
+                new Foe("oracion_seis/ambush_in_worth_woodsea", 1),
+                new Foe("oracion_seis/ambush_in_worth_woodsea", 2),
+                new Foe("oracion_seis/girl_from_the_hidden_guild", 2),
+                new Foe("oracion_seis/nirvana_awakens", 1),
+                new Foe("oracion_seis/breaking_the_six_prayers", 1),
+                new Foe("oracion_seis/the_last_prayer", 1),
+                new Foe("edolas_story/escape_from_the_royal_city", 1),
+                new Foe("tenrou/eight_paths_of_tenrou", 2),
+                new Foe("tenrou/the_dark_guild_lands", 1),
+                new Foe("tenrou/the_dark_guild_lands", 2),
+                new Foe("tenrou/kin_of_purgatory", 1),
+                new Foe("grand_magic_games/day_four_naval_battle", 2),
+                new Foe("grand_magic_games/day_four_naval_battle", 3),
+                new Foe("grand_magic_games/the_eclipse_gate", 2)
+        );
+        for (int i = 0; i < foes.size(); i += 5) {
+            final int from = i, count = Math.min(5, foes.size() - i), row = i / 5 + 1;
+            out.add(new Step(() -> server(mc, p -> {
+                QuestProbe.clear(p);
+                for (int k = 0; k < count; k++) {
+                    double x = (k - (count - 1) / 2.0) * 1.7;
+                    var f = foes.get(from + k);
+                    QuestProbe.pilotFoe(p, f.quest(), f.task(), home.add(x, 0, 0), 0, false);
+                }
+                aim(mc, p, home.add(0, .25, 6.2), home.add(0, 1.15, 0));
+            }), 35, "skinpack-fighters-" + row + "-front", null));
+            out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .25, -6.2), home.add(0, 1.15, 0))),
+                    20, "skinpack-fighters-" + row + "-back", null));
+        }
         return out;
     }
 }

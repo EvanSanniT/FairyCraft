@@ -66,4 +66,43 @@ class StoryVisualReviewTest {
             }
         }
     }
+
+    @Test
+    void skinPackManifestParsesValidEntriesAndPrefersExactEncounterNames() {
+        var json = com.google.gson.JsonParser.parseString("""
+                {
+                  "residents": {
+                    "guild_master": { "texture": "makarov", "slim": false, "hide_layer": true, "hide_extra": true, "scale": 0.58 },
+                    "too_tiny": { "texture": "tiny", "slim": false, "scale": 0.05 },
+                    "bad_key": { "texture": "../escape", "slim": false }
+                  },
+                  "fighters": {
+                    "fire_element_mage": { "texture": "totomaru", "slim": true }
+                  },
+                  "encounters": {
+                    "Memory of the Flame": { "texture": "custom_flame", "slim": false, "hide_extra": true }
+                  }
+                }
+                """).getAsJsonObject();
+        try {
+            var r = StorySkinPack.parseSection(json, "residents", true);
+            var f = StorySkinPack.parseSection(json, "fighters", false);
+            var enc = StorySkinPack.parseSection(json, "encounters", false);
+            assertEquals(2, r.size());
+            assertEquals("makarov", r.get("guild_master").texture());
+            assertEquals(0.58f, r.get("guild_master").scale(), 0.001f);
+            assertEquals(0.45f, r.get("too_tiny").scale(), 0.001f);
+            assertFalse(r.containsKey("bad_key"));
+            StorySkinPack.setForTests(r, f, enc);
+            assertTrue(StorySkinPack.hideResidentLayer("guild_master"));
+            assertTrue(StorySkinPack.hideResidentExtra("guild_master"));
+            assertFalse(StorySkinPack.hideResidentLayer("unmapped_npc"));
+            assertEquals("totomaru", StorySkinPack.fighter("Fire Element Mage", "fire_element_mage").texture());
+            assertTrue(StorySkinPack.fighter("Fire Element Mage", "fire_element_mage").slim());
+            assertEquals("custom_flame", StorySkinPack.fighter("Memory of the Flame", "fire_element_mage").texture());
+            assertTrue(StorySkinPack.hideFighterExtra("Memory of the Flame", "fire_element_mage"));
+        } finally {
+            StorySkinPack.clear();
+        }
+    }
 }

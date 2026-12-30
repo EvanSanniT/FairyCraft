@@ -22,20 +22,43 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class StoryMageRenderer extends HumanoidMobRenderer<StoryMage, PlayerModel<StoryMage>> {
     static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
+    private final PlayerModel<StoryMage> classicModel;
+    private final PlayerModel<StoryMage> slimModel;
 
     public StoryMageRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
-        addLayer(new ExtraLayer<>(this, m -> StoryOutfits.fighter(m.look(), m.extra())));
+        this.classicModel = this.model;
+        this.slimModel = new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        addLayer(new ExtraLayer<>(this, m -> StorySkinPack.hideFighterExtra(rawName(m), m.look())
+                ? "" : StoryOutfits.fighter(m.look(), m.extra())));
+    }
+
+    private static String rawName(StoryMage mage) {
+        var n = mage.getCustomName();
+        return n == null ? "" : n.getString();
     }
 
     @Override
     public void render(StoryMage mage, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        var pack = StorySkinPack.fighter(rawName(mage), mage.look());
+        this.model = (pack != null && pack.slim()) ? slimModel : classicModel;
         model.crouching = mage.isCrouching();                                    // somebody who has given up
         super.render(mage, yaw, partial, pose, buffers, light);
     }
 
     @Override
+    protected void scale(StoryMage mage, PoseStack pose, float partial) {
+        var pack = StorySkinPack.fighter(rawName(mage), mage.look());
+        if (pack != null && pack.scale() != 1.0f) {
+            float s = pack.scale();
+            pose.scale(s, s, s);
+        }
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(StoryMage mage) {
+        var pack = StorySkinPack.fighter(rawName(mage), mage.look());
+        if (pack != null) return pack.location();
         String look = mage.look();
         if (look == null || look.isBlank() || !look.matches("[a-z0-9_]+")) look = "guild_mage";
         return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/quest/" + look + ".png");

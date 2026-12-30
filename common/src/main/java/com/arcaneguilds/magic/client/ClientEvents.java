@@ -248,6 +248,7 @@ public final class ClientEvents {
                         manager -> {
                             com.arcaneguilds.magic.client.fx.FxModels.clear();
                             VoxelModel.reload();
+                            com.arcaneguilds.quest.client.StorySkinPack.reload(manager);
                         });
         // The ice wall's solid columns are invisible: the client draws the ice from the guard message.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
