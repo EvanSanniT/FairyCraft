@@ -37,10 +37,16 @@ final class EggOffers {
         return false;
     }
 
+    /** A stored egg blocks another offer, but only a loose egg warms or hatches. */
+    private static boolean hasEgg(ServerPlayer p) {
+        return !MysteryEggs.carried(p).isEmpty() || com.arcaneguilds.magic.gear.BackpackItem.stored(p,
+                com.arcaneguilds.core.registry.ModRegistry.MYSTERY_EGG.get()) > 0;
+    }
+
     static boolean eligible(ServerPlayer p) {
         var saved = PlayerStore.INSTANCE.extra(p);
         return !paused(p) && !saved.getBoolean(PENDING) && p.server.overworld().getGameTime() >= saved.getLong(NEXT)
-                && MysteryEggs.carried(p).isEmpty() && missingPet(p);
+                && !hasEgg(p) && missingPet(p);
     }
 
     static void offer(ServerPlayer p) {
@@ -58,7 +64,7 @@ final class EggOffers {
             saved.remove(PENDING);
             return false;
         }
-        if (!MysteryEggs.carried(p).isEmpty() || p.getInventory().getFreeSlot() < 0) {
+        if (hasEgg(p) || p.getInventory().getFreeSlot() < 0) {
             p.sendSystemMessage(Component.translatable("pet.arcaneguilds.eggs.space"));
             return false;
         }

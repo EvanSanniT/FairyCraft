@@ -790,7 +790,7 @@ public final class Quests {
         Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
         int n = 0;
         for (var s : p.getInventory().items) if (s.is(it)) n += s.getCount();
-        return n;
+        return n + com.arcaneguilds.magic.gear.BackpackItem.stored(p, it);
     }
 
     static void take(ServerPlayer p, String item, int amount) {
@@ -802,6 +802,7 @@ public final class Quests {
             s.shrink(n);
             amount -= n;
         }
+        if (amount > 0) com.arcaneguilds.magic.gear.BackpackItem.takeStored(p, it, amount);
     }
 
     // ------------------------------------------------------------------ hooks

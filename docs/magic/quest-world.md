@@ -257,3 +257,5 @@ Use `/crate claim` after making room for overflow items. This also covers the pi
 The fourth and final fights of a Dark Cube climb offer one box each, Rare then Epic. Every stage still pays seals, XP and currency. Shares owed under the old system use their original rewards. The Fairy Hunter and Underworld King each grant one missing set piece per win. Boss sets and Legendary armour at the market are replacements for pieces earned by that character.
 
 Use `/quests target` to select a missing Legendary armour piece once you meet its rating. Each successful Tartaros climb counts, as does one Nightmare win per boss per UTC day at or above the rating shown. The first four qualifying wins have 5%, 10%, 15% and 20% chances. The fifth guarantees the piece. Switching targets preserves progress separately. No extra inventory token is required.
+
+Collection quests count loose inventory items and the contents of backpacks carried in your inventory or offhand. Turn-ins use loose items first, then only the remaining amount from packs. An incomplete delivery takes nothing. A Mystery Egg stowed in a pack prevents another offer or claim. Take it out to warm it.

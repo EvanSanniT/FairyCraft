@@ -38,17 +38,58 @@ public final class BackpackItem extends Item {
         return InteractionResultHolder.sidedSuccess(bag, level.isClientSide());
     }
 
+    /** Only packs carried directly in inventory or offhand. No nesting or remote storage. */
+    public static int stored(Player player, Item item) {
+        var inv = player.getInventory();
+        int count = 0;
+        for (int i = 0; i <= inv.items.size(); i++) {
+            var bag = inv.getItem(i == inv.items.size() ? Inventory.SLOT_OFFHAND : i);
+            if (!(bag.getItem() instanceof BackpackItem)) continue;
+            for (var stack : bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems())
+                if (stack.is(item)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    /** Called on the server after validating every objective. An open pack must use its live slots. */
+    public static void takeStored(Player player, Item item, int remaining) {
+        var inv = player.getInventory();
+        for (int i = 0; i <= inv.items.size() && remaining > 0; i++) {
+            var bag = inv.getItem(i == inv.items.size() ? Inventory.SLOT_OFFHAND : i);
+            if (!(bag.getItem() instanceof BackpackItem)) continue;
+            var contents = player.containerMenu instanceof PackMenu menu && menu.bag == bag
+                    ? menu.contents : contentsOf(bag);
+            int before = remaining;
+            for (var stack : contents.getItems()) {
+                if (remaining == 0) break;
+                if (!stack.is(item)) continue;
+                int amount = Math.min(remaining, stack.getCount());
+                stack.shrink(amount);
+                remaining -= amount;
+            }
+            if (remaining != before) contents.setChanged();
+        }
+        inv.setChanged();
+        player.containerMenu.broadcastChanges();
+    }
+
+    private static SimpleContainer contentsOf(ItemStack bag) {
+        var contents = new SimpleContainer(SIZE);
+        bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(contents.getItems());
+        contents.addListener(c -> bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents.getItems())));
+        return contents;
+    }
+
     static final class PackMenu extends AbstractContainerMenu {
         private final int index;
         private final ItemStack bag;
+        private final SimpleContainer contents;
 
         PackMenu(int id, Inventory inv, int index, ItemStack bag) {
             super(MenuType.GENERIC_9x3, id);
             this.index = index;
             this.bag = bag;
-            var contents = new SimpleContainer(SIZE);
-            bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(contents.getItems());
-            contents.addListener(c -> bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents.getItems())));
+            this.contents = contentsOf(bag);
             for (int i = 0; i < SIZE; i++) {
                 addSlot(new Slot(contents, i, 8 + 18 * (i % 9), 18 + 18 * (i / 9)) {
                     @Override public boolean mayPlace(ItemStack stack) {
