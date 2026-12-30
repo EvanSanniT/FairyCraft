@@ -274,34 +274,43 @@ final class ContentBench {
         return out;
     }
 
-    /** Captures all clear-match residents and story fighters for local resource-pack verification (FC_BENCH_SKINPACK=1). */
+    /** Captures all mapped residents and story fighters for local resource-pack verification (FC_BENCH_SKINPACK=1). */
     private static List<Step> skinpackPlan(Minecraft mc, List<Step> out) {
         String[] res = {
-                "guild_master", "celestial_mage_ally", "spirit_world_herald",
-                "council_watcher", "forest_saint", "guild_barkeep", "last_council_survivor"
+                "guild_master", "celestial_mage_ally", "spirit_world_herald", "council_watcher", "forest_saint",
+                "guild_barkeep", "last_council_survivor", "guild_alliance_envoy", "guide_tenrou", "guide_x791",
+                "resort_captive", "crocus_palace_guard", "guild_trainer", "guild_scout", "guild_quartermaster",
+                "job_board_clerk", "lost_exceed_scout", "worried_boy", "mansion_maid", "seven_years_caretaker",
+                "reformed_debt_collector", "galuna_village_chief"
         };
-        for (int i = 0; i < res.length; i += 4) {
-            final int from = i, count = Math.min(4, res.length - i), row = i / 4 + 1;
+        for (int i = 0; i < res.length; i += 5) {
+            final int from = i, count = Math.min(5, res.length - i), row = i / 5 + 1;
             out.add(new Step(() -> server(mc, p -> {
                 QuestProbe.clear(p);
                 for (int k = 0; k < count; k++) {
-                    double x = (k - (count - 1) / 2.0) * 1.6;
+                    double x = (k - (count - 1) / 2.0) * 1.65;
                     QuestProbe.pilotNpc(p, res[from + k], home.add(x, 0, 0), 0, false);
                 }
-                aim(mc, p, home.add(0, .15, 4.6), home.add(0, 1.05, 0));
-            }), 35, "skinpack-residents-" + row + "-front", null));
-            out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .15, -4.6), home.add(0, 1.05, 0))),
-                    20, "skinpack-residents-" + row + "-back", null));
+                aim(mc, p, home.add(0, .2, 5.4), home.add(0, 1.05, 0));
+            }), 30, "fullpack-res-" + row, null));
         }
 
         record Foe(String quest, int task) {}
         List<Foe> foes = List.of(
+                new Foe("daybreak/slip_past_the_patrol", 1),
+                new Foe("daybreak/the_library_vault", 2),
+                new Foe("eisenwald/shadows_on_the_platform", 1),
                 new Foe("eisenwald/shadows_on_the_platform", 2),
                 new Foe("eisenwald/reaper_of_eisenwald", 1),
                 new Foe("galuna_island/stop_the_revival", 2),
+                new Foe("phantom_lord/wounds_in_the_guild", 1),
+                new Foe("phantom_lord/the_walking_guild", 2),
+                new Foe("phantom_lord/element_of_water", 1),
                 new Foe("phantom_lord/element_of_fire", 1),
+                new Foe("phantom_lord/phantom_lord_master", 2),
                 new Foe("phantom_lord/phantom_lord_master", 3),
                 new Foe("loke/spirits_trial", 1),
+                new Foe("tower_of_heaven/cells_of_the_tower", 2),
                 new Foe("tower_of_heaven/the_towers_holy_mage", 1),
                 new Foe("battle_of_fairy_tail/runes_across_town", 2),
                 new Foe("battle_of_fairy_tail/eyes_of_stone", 1),
@@ -318,23 +327,32 @@ final class ContentBench {
                 new Foe("tenrou/the_dark_guild_lands", 1),
                 new Foe("tenrou/the_dark_guild_lands", 2),
                 new Foe("tenrou/kin_of_purgatory", 1),
+                new Foe("tenrou/grimoires_master", 1),
+                new Foe("x791/debts_to_twilight_ogre", 1),
+                new Foe("x791/collectors_at_the_door", 1),
+                new Foe("x791/home_from_tenrou", 1),
+                new Foe("grand_magic_games/day_one_hidden", 2),
+                new Foe("grand_magic_games/day_two_chariot", 2),
+                new Foe("grand_magic_games/day_three_pandemonium", 1),
                 new Foe("grand_magic_games/day_four_naval_battle", 2),
                 new Foe("grand_magic_games/day_four_naval_battle", 3),
-                new Foe("grand_magic_games/the_eclipse_gate", 2)
+                new Foe("grand_magic_games/day_five_last_team", 2),
+                new Foe("grand_magic_games/the_eclipse_gate", 2),
+                new Foe("sun_village/shadows_of_succubus_eye", 2),
+                new Foe("tartaros/guard_the_old_councillors", 1),
+                new Foe("tartaros/guard_the_old_councillors", 2)
         );
         for (int i = 0; i < foes.size(); i += 5) {
             final int from = i, count = Math.min(5, foes.size() - i), row = i / 5 + 1;
             out.add(new Step(() -> server(mc, p -> {
                 QuestProbe.clear(p);
                 for (int k = 0; k < count; k++) {
-                    double x = (k - (count - 1) / 2.0) * 1.7;
+                    double x = (k - (count - 1) / 2.0) * 1.75;
                     var f = foes.get(from + k);
                     QuestProbe.pilotFoe(p, f.quest(), f.task(), home.add(x, 0, 0), 0, false);
                 }
                 aim(mc, p, home.add(0, .25, 6.2), home.add(0, 1.15, 0));
-            }), 35, "skinpack-fighters-" + row + "-front", null));
-            out.add(new Step(() -> server(mc, p -> aim(mc, p, home.add(0, .25, -6.2), home.add(0, 1.15, 0))),
-                    20, "skinpack-fighters-" + row + "-back", null));
+            }), 30, "fullpack-foe-" + row, null));
         }
         return out;
     }
