@@ -60,22 +60,17 @@ Exceed landing follow-up. NeoForge client logged two multiplayer.disconnect.flyi
 
 Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Draft only. Read the implementation section first. A is the four-stage Greenhollow pilot, B covers two daily hunts and C needs separate route approval. No quest behavior changed.
 
-## Milestone A: Greenhollow Hills continuous expedition (`magic/quest-flow-greenhollow`)
-Antigravity • 2026-12-29 • Stacked on `origin/magic/quest-reward-safety @ 334f572e` (PR #300, open).
+Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
 
-- **Scope:** Implemented Milestone A only (exact 3 directed links in `land_clover_hills.json`: `one_hill_too_many` → `the_missing_shepherd` → `the_drum_below` → `the_hill_stands_up`). No authored quest JSON, reward, rating, NPC, task array, combat, price, loot, or chapter map coordinate changed.
-- **Files:**
-  - `common/src/main/java/com/arcaneguilds/quest/QuestFlow.java` (pure link/layout/eligibility helpers)
-  - `common/src/main/java/com/arcaneguilds/quest/Quests.java` (`reportField`, `continueField`, journal text, HUD/arrow clearing on reportable stages 1–3, `node` flags)
-  - `common/src/main/java/com/arcaneguilds/core/network/ModNetwork.java` (`quest_report`, `quest_continue`)
-  - `common/src/main/java/com/arcaneguilds/magic/client/QuestBook.java` (compact non-blocking action strip, `Save for later` local dismissal, tooltips)
-  - `common/src/main/resources/assets/arcaneguilds/lang/en_us.json` (`quest.arcaneguilds.flow.*`)
-  - `common/src/test/java/com/arcaneguilds/quest/QuestFlowTest.java` (3 JUnit tests with registry bootstrap)
-  - `neoforge/src/main/java/com/arcaneguilds/neoforge/test/QuestFlowTests.java` (5 GameTests)
-- **Verification (macOS, `--offline` after clearing stale iCloud `compressed,dataless` `* 2` copies in gitignored `*/build/`):**
-  - `:common:test --tests 'com.arcaneguilds.quest.*'`: **122/122 passed** (including 3/3 `QuestFlowTest`).
+## Milestones A, B, and C: Greenhollow expedition, daily remote reports, and `the_drum_below` branch
+Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and pushed to PR #300 `magic/quest-reward-safety` per Evan's request).
+
+- **Milestone A:** Exact 3 directed links in `land_clover_hills.json` (`one_hill_too_many` → `the_missing_shepherd` → `the_drum_below` → `the_hill_stands_up`). Stage 1 starts at Sweeper; Stage 4 finishes at Sweeper.
+- **Milestone B:** Explicit daily remote-report allowlist (`dailies/daily_monster_sweep` at 10/10 kills, `dailies/daily_big_game` at 4 Pack Wolves + Pack Leader miniboss). Attaches server-issued `reportPeriod` (`id@period`) and rejects missing/stale periods, replays, partial progress, and non-allowlisted dailies.
+- **Milestone C:** Optional branch choice pre-start on `the_drum_below` (`horde` default 3-wave defense vs `seal` 3 guarded drum sites using the existing `Seal` scene and `minecraft:note_block` prop, zero terrain edits). Route saved under `log.routes` (separate from task array), locked once progress starts, cleared on completion/drop/reset, and party-isolated across `mine()`, `advance()`, `Seal.tick()`, `Hold.tick()`, and `complete()`. Grants the same 3 Beast Hides once and opens `the_hill_stands_up`.
+- **Pre-existing quirk noted (left untouched):** `QuestRating.between(100, 101)` returns `0` so rating-100 side quests pay `0` XP.
+- **Verification (macOS, `--offline`):**
+  - `:common:test --tests 'com.arcaneguilds.quest.*'`: **124/124 passed** (including all 5 `QuestFlowTest` tests for A, B, and C).
   - `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava`: **passed**.
-  - `:neoforge:runGameTestServer`: **5/5 `QuestFlowTests` passed** (`919/922` overall; unrelated `everyruinhasachestforeveryone` failed on all 3 runs, and `fourwheelexhaustburnsmobsbehindit` + `warptakesyoutoedolasandspawnbringsyouback` passed on the first two runs and flaked on the third).
-  - **Not run:** live client screenshots / GUI-scale QuestBook visual check, live two-player session, full `./gradlew build` packaging.
-- **Pre-existing quirk noticed (left untouched per Milestone A rules):** `QuestRating.between(100, 101)` returns `0` because `prestige(100)=0, level(100)=100` and `prestige(101)=1, level(101)=1` with `xpForLevel(1, 1)=0`, so `QuestRating.xp` returns `0` for rating-100 side quests (`land_clover_hills` included). `squadRulesAndNoForcedEnroll` asserts `runs == 2` and exact repeat XP delta rather than assuming `> 0`.
-- **Next:** Evan review/PR targeting `magic/quest-reward-safety`. Do not start Milestone B or C without Evan's go-ahead.
+  - `:neoforge:runGameTestServer`: **7/7 `QuestFlowTests` passed** (`922/924` overall; unrelated `everyruinhasachestforeveryone` and known flake `BellwakeTests.soloPilotAndWard`).
+  - **Not run:** live client GUI screenshot check of the `the_drum_below` 3-button route strip / live two-player session.

@@ -3099,5 +3099,8 @@
   "quest.arcaneguilds.flow.pursue_drummers": "Pursue the drummers",
   "quest.arcaneguilds.flow.lead_1": "The tracks lead away from the tunnels. Someone was dragged uphill.",
   "quest.arcaneguilds.flow.lead_2": "The shepherd is safe. Drums are closing in on the camp.",
-  "quest.arcaneguilds.flow.lead_3": "The last wave has broken. Follow the drums to the twelfth hill."
+  "quest.arcaneguilds.flow.lead_3": "The last wave has broken. Follow the drums to the twelfth hill.",
+  "quest.arcaneguilds.flow.silence_drums": "Silence drum sites",
+  "quest.arcaneguilds.flow.drum_seal_task": "Silence 3 guarded drum sites",
+  "quest.arcaneguilds.flow.drum_seal_done": "Silencing the three drum sites broke the rhythm before it reached the ridge."
 }

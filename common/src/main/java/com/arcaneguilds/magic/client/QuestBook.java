@@ -253,7 +253,9 @@ public final class QuestBook {
         var led = ClientPayloads.state.getCompound(ClientPayloads.state.getCompound("quest").isEmpty() ? "quest_next" : "quest");
         if (actionNode != null) {
             boolean report = actionNode.getBoolean("fieldReport");
+            boolean routeChoice = !report && actionNode.getBoolean("routeChoice");
             String actionId = actionNode.getString("id");
+            long reportPeriod = actionNode.getLong("reportPeriod");
             String actionText = report
                     ? Component.translatable(actionNode.getString("actionKey").isEmpty()
                             ? "quest.arcaneguilds.flow.report_here" : actionNode.getString("actionKey")).getString()
@@ -269,18 +271,31 @@ public final class QuestBook {
             boolean overP = mx >= bx && mx < bx + pw && my >= by - 1 && my < by + 9;
             g.drawString(font, primary, bx, by, overP ? PlayerMenuScreen.ACCENT : 0xff256330, false);
             clicks.add(bx, by - 1, pw, 10, () -> {
-                if (report) ClientPayloads.intent("quest_report", actionId);
-                else {
+                if (report) {
+                    ClientPayloads.intent("quest_report", reportPeriod > 0 ? actionId + "@" + reportPeriod : actionId);
+                } else {
                     dismissedLeads.remove(actionId);
-                    ClientPayloads.intent("quest_continue", actionId);
+                    ClientPayloads.intent("quest_continue", routeChoice ? actionId + "@horde" : actionId);
                 }
             });
+            int nextX = bx + pw + 8;
+            if (routeChoice) {
+                String alt = "[" + Component.translatable("quest.arcaneguilds.flow.silence_drums").getString() + "]";
+                int aw = font.width(alt);
+                boolean overA = mx >= nextX && mx < nextX + aw && my >= by - 1 && my < by + 9;
+                g.drawString(font, alt, nextX, by, overA ? PlayerMenuScreen.ACCENT : 0xff1e567a, false);
+                clicks.add(nextX, by - 1, aw, 10, () -> {
+                    dismissedLeads.remove(actionId);
+                    ClientPayloads.intent("quest_continue", actionId + "@seal");
+                });
+                nextX += aw + 8;
+            }
             if (!report) {
                 String later = "[" + Component.translatable("quest.arcaneguilds.flow.save_later").getString() + "]";
-                int lx2 = bx + pw + 8, lw2 = font.width(later);
-                boolean overL = mx >= lx2 && mx < lx2 + lw2 && my >= by - 1 && my < by + 9;
-                g.drawString(font, later, lx2, by, overL ? PlayerMenuScreen.ACCENT : muted, false);
-                clicks.add(lx2, by - 1, lw2, 10, () -> dismissedLeads.add(actionId));
+                int lw2 = font.width(later);
+                boolean overL = mx >= nextX && mx < nextX + lw2 && my >= by - 1 && my < by + 9;
+                g.drawString(font, later, nextX, by, overL ? PlayerMenuScreen.ACCENT : muted, false);
+                clicks.add(nextX, by - 1, lw2, 10, () -> dismissedLeads.add(actionId));
             }
         }
         if (led.contains("tx")) {                                           // the free ride to where the quest leads

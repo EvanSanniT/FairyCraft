@@ -181,7 +181,7 @@ public final class Quests {
         return LocalDate.now(ZoneOffset.UTC).toEpochDay();
     }
 
-    static long stamp(QuestCatalog.Chapter c) {
+    public static long stamp(QuestCatalog.Chapter c) {
         if (c == null) return 1;
         return switch (c.kind()) {
             case DAILY -> today();
@@ -577,17 +577,52 @@ public final class Quests {
         changed(p);
     }
 
+    /** Returns the saved route for {@code questId} (Milestone C), defaulting to {@code horde} for old saves. */
+    public static String route(ServerPlayer p, String questId) {
+        return route(log(p), questId);
+    }
+
+    static String route(CompoundTag log, String questId) {
+        if (log == null || questId == null || !log.contains("routes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            return QuestFlow.ROUTE_HORDE;
+        }
+        String r = log.getCompound("routes").getString(questId);
+        return QuestFlow.isValidRoute(r) ? r : QuestFlow.ROUTE_HORDE;
+    }
+
     /** True while {@link #reportField} runs on the server thread so distant completion reads as a journal entry. */
     private static boolean reportingInField;
 
-    /** Server-thread action for {@code quest_report}: validates explicit eligibility, commits once, refreshes book. */
-    public static boolean reportField(ServerPlayer p, String questId) {
-        if (p == null || !p.isAlive() || p.isSpectator() || questId == null || questId.isBlank()) return false;
+    /**
+     * Server-thread action for {@code quest_report}: validates explicit eligibility (plus mandatory server period
+     * stamp for daily remote reports), commits once, and refreshes the book.
+     */
+    public static boolean reportField(ServerPlayer p, String payload) {
+        if (p == null || !p.isAlive() || p.isSpectator() || payload == null || payload.isBlank()) return false;
+        String questId = payload;
+        Long period = null;
+        int sep = payload.indexOf('@');
+        if (sep >= 0) {
+            questId = payload.substring(0, sep);
+            try {
+                period = Long.parseLong(payload.substring(sep + 1));
+            } catch (NumberFormatException e) {
+                changed(p);
+                return false;
+            }
+        }
         var catalog = QuestCatalog.active();
         var q = catalog.quest(questId);
         if (q == null || !QuestFlow.canReportNow(catalog, log(p), q)) {
             changed(p);
             return false;
+        }
+        if (QuestFlow.isDailyReportable(q)) {
+            var c = catalog.chapter(q.chapter());
+            if (c == null || period == null || period.longValue() != stamp(c)) {
+                changed(p);
+                return false;
+            }
         }
         boolean done;
         reportingInField = true;
@@ -600,9 +635,23 @@ public final class Quests {
         return done;
     }
 
-    /** Server-thread action for {@code quest_continue}: validates explicit successor link, starts & tracks it. */
-    public static boolean continueField(ServerPlayer p, String nextId) {
-        if (p == null || !p.isAlive() || p.isSpectator() || nextId == null || nextId.isBlank()) return false;
+    /**
+     * Server-thread action for {@code quest_continue}: validates explicit successor link, optional Milestone C
+     * route choice ({@code id@horde} or {@code id@seal}), starts & tracks it.
+     */
+    public static boolean continueField(ServerPlayer p, String payload) {
+        if (p == null || !p.isAlive() || p.isSpectator() || payload == null || payload.isBlank()) return false;
+        String nextId = payload;
+        String chosenRoute = null;
+        int sep = payload.indexOf('@');
+        if (sep >= 0) {
+            nextId = payload.substring(0, sep);
+            chosenRoute = payload.substring(sep + 1);
+            if (!QuestFlow.isValidRoute(chosenRoute)) {
+                changed(p);
+                return false;
+            }
+        }
         var catalog = QuestCatalog.active();
         var q = catalog.quest(nextId);
         if (q == null || !QuestFlow.canStartNow(catalog, log(p), q)) {
@@ -610,6 +659,14 @@ public final class Quests {
             return false;
         }
         var log = log(p);
+        if (QuestFlow.allowsRouteChoice(q)) {
+            var routes = log.getCompound("routes");
+            routes.putString(nextId, chosenRoute == null ? QuestFlow.ROUTE_HORDE : chosenRoute);
+            log.put("routes", routes);
+        } else if (chosenRoute != null) {
+            changed(p);
+            return false;
+        }
         log.putString("track", nextId);
         log.remove(LEAD);
         store(p, log);
@@ -622,6 +679,24 @@ public final class Quests {
         }
         if (!started) changed(p);
         return started;
+    }
+
+    /** Sets the Milestone C route only before scene credit starts (returns false once active progress > 0). */
+    public static boolean chooseRoute(ServerPlayer p, String questId, String chosenRoute) {
+        if (p == null || !p.isAlive() || p.isSpectator() || !QuestFlow.STAGE_3.equals(questId) || !QuestFlow.isValidRoute(chosenRoute)) {
+            return false;
+        }
+        var log = log(p);
+        if (log.getCompound("active").contains(questId)) {
+            int[] prog = log.getCompound("active").getIntArray(questId);
+            if (prog.length > 1 && prog[1] > 0) return false;
+        }
+        var routes = log.getCompound("routes");
+        routes.putString(questId, chosenRoute);
+        log.put("routes", routes);
+        store(p, log);
+        changed(p);
+        return true;
     }
 
     /** Turns a finished quest in: takes collected items, pays the rewards. False when an item went missing. */
@@ -640,11 +715,14 @@ public final class Quests {
     }
 
     static boolean complete(ServerPlayer p, Quest q, boolean force) {
+        String ownerRoute = route(p, q.id());
         if (!complete(p, q, force, false)) return false;
         for (var m : Party.nearby(p)) {
             if (m == p) continue;
-            if (active(m, q.id())) complete(m, q, true, true);
-            else if (everDone(log(m), q.id())) helped(m, q, p);
+            if (active(m, q.id())) {
+                if (QuestFlow.STAGE_3.equals(q.id()) && !route(m, q.id()).equals(ownerRoute)) continue;
+                complete(m, q, true, true);
+            } else if (everDone(log(m), q.id())) helped(m, q, p);
         }
         return true;
     }
@@ -696,6 +774,13 @@ public final class Quests {
         var counts = log.getCompound("runs");
         counts.putInt(q.id(), runs + 1);
         log.put("runs", counts);
+        String chosenRoute = route(log, q.id());
+        if (log.contains("routes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var routes = log.getCompound("routes");
+            routes.remove(q.id());
+            if (routes.isEmpty()) log.remove("routes");
+            else log.put("routes", routes);
+        }
         active.remove(q.id());
         log.put("active", active);
         var c = catalog.chapter(q.chapter());
@@ -719,10 +804,16 @@ public final class Quests {
         if (reportingInField && !shared) {
             if (q.doneText() != null && !q.doneText().isBlank())
                 p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.doneText()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+            if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
+                p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
             var link = QuestFlow.after(q.id());
             if (link != null)
                 p.sendSystemMessage(Component.translatable(link.leadKey()).withStyle(ChatFormatting.GOLD));
-        } else if (turnIn != null && !shared) say(p, turnIn, q.doneText());
+        } else if (turnIn != null && !shared) {
+            say(p, turnIn, q.doneText());
+            if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
+                p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
+        }
         com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
         if (!force) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAMP, 1);
         if (!force) MapPiece.search(p, MapPiece.Part.QUEST, 1);
@@ -1046,6 +1137,12 @@ public final class Quests {
         if (!quest.startsWith(QuestGen.CHAPTER + "/") || !active.contains(quest)) return false;
         active.remove(quest);
         log.put("active", active);
+        if (log.contains("routes", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var routes = log.getCompound("routes");
+            routes.remove(quest);
+            if (routes.isEmpty()) log.remove("routes");
+            else log.put("routes", routes);
+        }
         if (log.getString("track").equals(quest)) log.putString("track", active.isEmpty() ? "" : active.getAllKeys().iterator().next());
         store(p, log);
         changed(p);
@@ -1774,10 +1871,14 @@ public final class Quests {
         n.put("requires", req);
         var tasks = new ListTag();
         int[] prog = active ? log.getCompound("active").getIntArray(q.id()) : new int[0];
+        String activeRoute = route(log, q.id());
         for (int i = 0; i < q.tasks().size(); i++) {
             var t = q.tasks().get(i);
             var tt = new CompoundTag();
-            tt.putString("text", taskText(catalog, t));
+            String taskLabel = (QuestFlow.STAGE_3.equals(q.id()) && i == 1 && QuestFlow.ROUTE_SEAL.equals(activeRoute))
+                    ? Component.translatable("quest.arcaneguilds.flow.drum_seal_task").getString()
+                    : taskText(catalog, t);
+            tt.putString("text", taskLabel);
             tt.putInt("have", state == 3 ? t.need() : i < prog.length ? prog[i] : 0);
             tt.putInt("need", t.need());
             tasks.add(tt);
@@ -1786,8 +1887,20 @@ public final class Quests {
         if (rematchBest != null && rematchBest.contains(q.id())) {
             n.putInt("rematch_best", rematchBest.getInt(q.id()));
         }
-        n.putBoolean("fieldReport", QuestFlow.canReportNow(catalog, log, q));
-        n.putBoolean("fieldStart", QuestFlow.canStartNow(catalog, log, q));
+        boolean fieldReport = QuestFlow.canReportNow(catalog, log, q);
+        boolean fieldStart = QuestFlow.canStartNow(catalog, log, q);
+        n.putBoolean("fieldReport", fieldReport);
+        n.putBoolean("fieldStart", fieldStart);
+        if (fieldReport && QuestFlow.isDailyReportable(q)) {
+            var dc = catalog.chapter(q.chapter());
+            if (dc != null) n.putLong("reportPeriod", stamp(dc));
+        }
+        if (fieldStart && QuestFlow.allowsRouteChoice(q)) {
+            n.putBoolean("routeChoice", true);
+        }
+        if (active && QuestFlow.STAGE_3.equals(q.id())) {
+            n.putString("route", activeRoute);
+        }
         String actionKey = QuestFlow.actionKey(catalog, log, q);
         if (!actionKey.isEmpty()) n.putString("actionKey", actionKey);
         String leadKey = QuestFlow.leadKey(catalog, log, q);
@@ -1845,7 +1958,7 @@ public final class Quests {
             store(p, new CompoundTag());
         } else {
             var log = log(p);
-            for (String part : List.of("active", "done", "runs")) {
+            for (String part : List.of("active", "done", "runs", "routes")) {
                 var c = log.getCompound(part);
                 c.remove(quest);
                 log.put(part, c);

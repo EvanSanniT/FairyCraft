@@ -117,4 +117,68 @@ class QuestFlowTest {
         // Cannot skip directly to Stage 3.
         assertFalse(Quests.node(CAT, log, CAT.quest(QuestFlow.STAGE_3)).getBoolean("fieldStart"));
     }
+
+    @Test
+    void dailyAllowlistOnlyCoversSweepAndBigGameAndAttachesPeriod() {
+        assertTrue(QuestFlow.isDailyReportable(CAT.quest(QuestFlow.DAILY_SWEEP)));
+        assertTrue(QuestFlow.isDailyReportable(CAT.quest(QuestFlow.DAILY_BIG_GAME)));
+        assertFalse(QuestFlow.isDailyReportable(CAT.quest("dailies/daily_spell_practice")));
+        assertFalse(QuestFlow.isDailyReportable(CAT.quest("dailies/daily_supply_gather")));
+        assertFalse(QuestFlow.isDailyReportable(CAT.quest("dailies/daily_hold_the_road")));
+        assertFalse(QuestFlow.isDailyReportable(CAT.quest("dailies/daily_wanted_alive")));
+
+        var log = new CompoundTag();
+        var active = new CompoundTag();
+        log.put("active", active);
+        // 9/10 sweep is NOT reportable.
+        active.putIntArray(QuestFlow.DAILY_SWEEP, new int[]{9});
+        assertFalse(Quests.node(CAT, log, CAT.quest(QuestFlow.DAILY_SWEEP)).getBoolean("fieldReport"));
+        // 10/10 sweep IS reportable with a server period stamp.
+        active.putIntArray(QuestFlow.DAILY_SWEEP, new int[]{10});
+        var sweepNode = Quests.node(CAT, log, CAT.quest(QuestFlow.DAILY_SWEEP));
+        assertTrue(sweepNode.getBoolean("fieldReport"));
+        assertTrue(sweepNode.getLong("reportPeriod") > 0);
+        // Big game requires BOTH 4 Pack Wolves AND the Pack Leader miniboss.
+        active.putIntArray(QuestFlow.DAILY_BIG_GAME, new int[]{4, 0});
+        assertFalse(Quests.node(CAT, log, CAT.quest(QuestFlow.DAILY_BIG_GAME)).getBoolean("fieldReport"));
+        active.putIntArray(QuestFlow.DAILY_BIG_GAME, new int[]{4, 1});
+        assertTrue(Quests.node(CAT, log, CAT.quest(QuestFlow.DAILY_BIG_GAME)).getBoolean("fieldReport"));
+
+        // Tampered sweep with a delivery task disables remote reporting.
+        Quest sweep = CAT.quest(QuestFlow.DAILY_SWEEP);
+        Quest badSweep = new Quest(sweep.id(), sweep.chapter(), sweep.title(), sweep.summary(), sweep.giver(), sweep.turnIn(),
+                sweep.rating(), sweep.size(), sweep.requires(),
+                List.of(new Task(TaskType.COLLECT, "minecraft:bread", 1, "Bring bread", "", Role.MINION, "", 1, -1, "")),
+                sweep.reward(), sweep.startText(), sweep.doneText(), sweep.x(), sweep.y());
+        assertFalse(QuestFlow.allowsFieldReport(badSweep));
+    }
+
+    @Test
+    void drumBelowRouteChoiceDefaultsToHordeAndShowsSealTaskWhenChosen() {
+        var log = new CompoundTag();
+        var active = new CompoundTag();
+        var done = new CompoundTag();
+        log.put("active", active);
+        log.put("done", done);
+        done.putLong(QuestFlow.STAGE_1, 1);
+        done.putLong(QuestFlow.STAGE_2, 1);
+
+        // Old save without routes defaults to horde.
+        assertEquals(QuestFlow.ROUTE_HORDE, Quests.route(log, QuestFlow.STAGE_3));
+        // Pre-start Stage 3 exposes routeChoice; Stage 2/4 do not.
+        var s3Offer = Quests.node(CAT, log, CAT.quest(QuestFlow.STAGE_3));
+        assertTrue(s3Offer.getBoolean("routeChoice"));
+        assertFalse(Quests.node(CAT, log, CAT.quest(QuestFlow.STAGE_2)).getBoolean("routeChoice"));
+
+        // Active seal route keeps task array untouched while switching displayed task text.
+        var routes = new CompoundTag();
+        routes.putString(QuestFlow.STAGE_3, QuestFlow.ROUTE_SEAL);
+        log.put("routes", routes);
+        active.putIntArray(QuestFlow.STAGE_3, new int[]{1, 0});
+        var s3Active = Quests.node(CAT, log, CAT.quest(QuestFlow.STAGE_3));
+        assertEquals(QuestFlow.ROUTE_SEAL, s3Active.getString("route"));
+        assertEquals(2, s3Active.getList("tasks", 10).size());
+        assertEquals("quest.arcaneguilds.flow.drum_seal_task",
+                s3Active.getList("tasks", 10).getCompound(1).getString("text"));
+    }
 }

@@ -1,6 +1,7 @@
 package com.arcaneguilds.quest;
 
 import com.arcaneguilds.quest.QuestCatalog.Quest;
+import com.arcaneguilds.quest.QuestCatalog.Role;
 import com.arcaneguilds.quest.QuestCatalog.TaskType;
 import net.minecraft.nbt.CompoundTag;
 
@@ -9,17 +10,28 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Milestone A: explicit field-report and field-continue links for the Greenhollow Hills expedition.
+ * Milestones A, B, and C: explicit field-report links for the Greenhollow Hills expedition,
+ * explicit daily hunt remote-report allowlist (with period checks), and the optional
+ * {@code the_drum_below} route choice ({@code horde} default vs {@code seal} drum sites).
  * Unknown IDs, missing data, or unexpected task layouts always retain normal NPC behavior.
  */
 public final class QuestFlow {
     private QuestFlow() {}
 
     static final String CHAPTER = "land_clover_hills";
+    static final String DAILY_CHAPTER = "dailies";
     public static final String STAGE_1 = "land_clover_hills/one_hill_too_many";
     public static final String STAGE_2 = "land_clover_hills/the_missing_shepherd";
     public static final String STAGE_3 = "land_clover_hills/the_drum_below";
     public static final String STAGE_4 = "land_clover_hills/the_hill_stands_up";
+
+    public static final String DAILY_SWEEP = "dailies/daily_monster_sweep";
+    public static final String DAILY_BIG_GAME = "dailies/daily_big_game";
+    public static final Set<String> DAILY_REPORTABLE = Set.of(DAILY_SWEEP, DAILY_BIG_GAME);
+
+    public static final String ROUTE_HORDE = "horde";
+    public static final String ROUTE_SEAL = "seal";
+    public static final Set<String> DRUM_ROUTES = Set.of(ROUTE_HORDE, ROUTE_SEAL);
 
     public record Link(String from, String to, String actionKey, String leadKey) {}
 
@@ -57,9 +69,42 @@ public final class QuestFlow {
         return q.tasks().stream().noneMatch(t -> t.type() == TaskType.COLLECT);
     }
 
+    /** True only when {@code q} matches one of the two explicitly allowed daily combat hunts (Milestone B). */
+    public static boolean validDailyLayout(Quest q) {
+        if (q == null || !DAILY_CHAPTER.equals(q.chapter())) return false;
+        if (q.tasks().stream().anyMatch(t -> t.type() == TaskType.COLLECT)) return false;
+        if (DAILY_SWEEP.equals(q.id())) {
+            return q.tasks().size() == 1
+                    && q.tasks().get(0).type() == TaskType.KILL
+                    && "any".equals(q.tasks().get(0).target())
+                    && q.tasks().get(0).need() == 10;
+        }
+        if (DAILY_BIG_GAME.equals(q.id())) {
+            return q.tasks().size() == 2
+                    && q.tasks().get(0).type() == TaskType.DEFEAT
+                    && q.tasks().get(0).need() == 4
+                    && q.tasks().get(1).type() == TaskType.DEFEAT
+                    && q.tasks().get(1).role() == Role.MINIBOSS
+                    && q.tasks().get(1).need() == 1;
+        }
+        return false;
+    }
+
+    public static boolean isDailyReportable(Quest q) {
+        return q != null && DAILY_REPORTABLE.contains(q.id()) && validDailyLayout(q);
+    }
+
+    public static boolean allowsRouteChoice(Quest q) {
+        return q != null && STAGE_3.equals(q.id()) && validLayout(q);
+    }
+
+    public static boolean isValidRoute(String route) {
+        return route != null && DRUM_ROUTES.contains(route);
+    }
+
     /** True when this quest may be completed via {@code quest_report} in the field. Stage 4 is always false. */
     public static boolean allowsFieldReport(Quest q) {
-        return validLayout(q) && BY_FROM.containsKey(q.id());
+        return (validLayout(q) && BY_FROM.containsKey(q.id())) || isDailyReportable(q);
     }
 
     /** True when this quest may be started via {@code quest_continue} in the field. Stage 1 is always false. */

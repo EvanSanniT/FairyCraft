@@ -203,4 +203,87 @@ public final class QuestFlowTests {
         h.assertTrue(afterCont.getBoolean("quest_hidden"), "Hidden setting preserved after continue");
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "quest-flow")
+    public static void dailyRemoteReportRequiresExactProgressAndCurrentPeriod(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        var sweep = Step43Tests.quest(QuestFlow.DAILY_SWEEP);
+        var big = Step43Tests.quest(QuestFlow.DAILY_BIG_GAME);
+        var hold = Step43Tests.quest("dailies/daily_hold_the_road");
+        long period = com.arcaneguilds.quest.Quests.stamp(QuestCatalog.active().chapter("dailies"));
+        long j0 = Jewels.balance(p);
+
+        // Non-allowlisted daily never reports remotely.
+        Quests.start(p, hold);
+        finishTasks(p, hold);
+        h.assertFalse(Quests.reportField(p, hold.id() + "@" + period), "Hold the road cannot remote-report");
+
+        // Sweep requires 10/10 AND exact current period.
+        Quests.start(p, sweep);
+        setProg(p, sweep.id(), new int[]{9});
+        h.assertFalse(Quests.reportField(p, sweep.id() + "@" + period), "9/10 sweep rejected");
+        finishTasks(p, sweep);
+        h.assertFalse(Quests.reportField(p, sweep.id()), "Missing period rejected for daily");
+        h.assertFalse(Quests.reportField(p, sweep.id() + "@" + (period - 1)), "Stale period rejected for daily");
+        h.assertTrue(Quests.reportField(p, sweep.id() + "@" + period), "Valid sweep remote report succeeds");
+        long j1 = Jewels.balance(p);
+        h.assertTrue(j1 == j0 + sweep.reward().jewel(), "Sweep paid exact Jewel");
+        h.assertFalse(Quests.reportField(p, sweep.id() + "@" + period), "Replay daily report rejected");
+        h.assertFalse(Quests.complete(p, sweep), "NPC/board turn-in after field report rejected");
+        h.assertTrue(Jewels.balance(p) == j1, "No double payout");
+
+        // Big game requires BOTH 4 wolves AND the Pack Leader miniboss.
+        Quests.start(p, big);
+        setProg(p, big.id(), new int[]{4, 0});
+        h.assertFalse(Quests.reportField(p, big.id() + "@" + period), "4/4 wolves without Pack Leader rejected");
+        finishTasks(p, big);
+        h.assertTrue(Quests.reportField(p, big.id() + "@" + period), "Big game remote report succeeds once miniboss done");
+        h.assertTrue(Quests.done(p, big.id()), "Big game marked done for period");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quest-flow")
+    public static void drumBelowBranchChoicePersistsLocksAndIsolatesParty(GameTestHelper h) {
+        var sealMage = Step43Tests.mage(h);
+        var hordeMage = Step43Tests.mage(h);
+        var s1 = Step43Tests.quest(QuestFlow.STAGE_1);
+        var s2 = Step43Tests.quest(QuestFlow.STAGE_2);
+        var s3 = Step43Tests.quest(QuestFlow.STAGE_3);
+        var beastHide = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("arcaneguilds", "beast_hide"));
+
+        // Finish stages 1 & 2 for both players.
+        for (var p : new ServerPlayer[]{sealMage, hordeMage}) {
+            Quests.start(p, s1); finishTasks(p, s1); Quests.reportField(p, s1.id());
+            Quests.continueField(p, s2.id()); finishTasks(p, s2); Quests.reportField(p, s2.id());
+        }
+        try {
+            Step43Tests.run(sealMage, "party invite " + hordeMage.getGameProfile().getName());
+            Step43Tests.run(hordeMage, "party join " + sealMage.getGameProfile().getName());
+            h.assertTrue(Parties.same(sealMage, hordeMage), "Both in party");
+
+            // Invalid route rejected.
+            h.assertFalse(Quests.continueField(sealMage, s3.id() + "@bogus"), "Unknown route rejected");
+            // Choose opposite routes before starting.
+            h.assertTrue(Quests.continueField(sealMage, s3.id() + "@seal"), "Seal route starts");
+            h.assertTrue(Quests.continueField(hordeMage, s3.id() + "@horde"), "Horde route starts");
+            h.assertTrue(QuestFlow.ROUTE_SEAL.equals(Quests.route(sealMage, s3.id())), "Seal route saved");
+            h.assertTrue(QuestFlow.ROUTE_HORDE.equals(Quests.route(hordeMage, s3.id())), "Horde route saved");
+
+            // Route locks once scene credit starts.
+            setProg(sealMage, s3.id(), new int[]{1, 1});
+            h.assertFalse(Quests.chooseRoute(sealMage, s3.id(), QuestFlow.ROUTE_HORDE), "Cannot switch route after progress");
+
+            // Finishing seal route does NOT force-complete conflicting horde teammate.
+            finishTasks(sealMage, s3);
+            h.assertTrue(Quests.reportField(sealMage, s3.id()), "Seal route reports cleanly");
+            h.assertTrue(Quests.active(hordeMage, s3.id()), "Conflicting horde route stays active");
+            h.assertTrue(sealMage.getInventory().countItem(beastHide) == 3, "Seal route grants exact 3 Beast Hides");
+            h.assertTrue(QuestFlow.ROUTE_HORDE.equals(Quests.route(sealMage, s3.id())), "Saved route cleared on completion");
+            h.assertTrue(Quests.continueField(sealMage, QuestFlow.STAGE_4), "Seal route opens the same finale");
+        } finally {
+            Step43Tests.run(sealMage, "party disband");
+        }
+        h.succeed();
+    }
 }
