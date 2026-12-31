@@ -135,7 +135,7 @@ public final class Civic {
                 boolean move = action.equals("move");
                 if (move && bed == null) return refuse(p, "need_house");
                 if (!move && bed != null) return refuse(p, "exists");
-                if (!(p.pick(5, 0, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
+                if (!(p.pick(5, 1, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
                         || !usable(p, hit.getBlockPos())) return refuse(p, "bed");
                 if (!move && !Jewels.charge(p.server, id, DEED, "Homestead deed")) return refuse(p, "funds");
                 data.register(id, hit.getBlockPos());

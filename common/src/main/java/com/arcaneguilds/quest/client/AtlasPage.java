@@ -36,7 +36,7 @@ public final class AtlasPage {
             offset=selected=0;
         } else if(x>=296 && y>=66 && y<226 && offset+(y-66)/16<rows()) {
             select(offset+(y-66)/16);
-        } else if(x>=296 && y>=230) scroll(x<368?-10:10);
+        } else if(x>=296 && y>=230 && y<248) scroll(x<368?-10:10);
         else if(tab==0 && x>=198 && x<282 && y>=217 && y<240 && selected<places.size())
             return places.get(selected);
         else if(tab==0) {

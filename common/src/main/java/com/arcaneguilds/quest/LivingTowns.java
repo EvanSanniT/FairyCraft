@@ -89,7 +89,7 @@ public final class LivingTowns {
             return;
         }
         seller.quote = null;
-        if (!p.isAlive() || p.isSpectator() || com.arcaneguilds.staff.StaffSetups.testing(p)
+        if (!p.isAlive() || p.isSpectator() || p.isCreative() || com.arcaneguilds.staff.StaffSetups.testing(p)
                 || com.arcaneguilds.magic.PracticeArena.active(p) || com.arcaneguilds.land.Duels.inDuel(p)) return;
         if (!Jewels.charge(p, price, "Brightmarch market")) {
             seller.say(line("short"), 70);

@@ -29,7 +29,7 @@ public final class Bestiary {
                         .executes(c -> show(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "page"))))));
         EntityEvent.LIVING_DEATH.register((victim, source) -> {
             if (victim instanceof Mob mob && WildMobs.wild(mob) && source != null
-                    && source.getEntity() instanceof ServerPlayer p && eligible(p) && QuestFoes.mayFight(p, mob))
+                    && QuestFoes.player(source.getEntity()) instanceof ServerPlayer p && eligible(p) && QuestFoes.mayFight(p, mob))
                 note(p, mob, true);
             return EventResult.pass();
         });

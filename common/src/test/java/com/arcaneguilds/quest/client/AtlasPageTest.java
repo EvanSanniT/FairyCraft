@@ -29,5 +29,7 @@ class AtlasPageTest {
         assertEquals(0,page.selected);
         page.scroll(-50);
         assertEquals(0,page.offset);
+        page.click(400,255);
+        assertEquals(0,page.offset);
     }
 }
