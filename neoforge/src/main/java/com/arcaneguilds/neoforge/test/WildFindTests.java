@@ -179,9 +179,16 @@ public class WildFindTests {
             }
             h.assertTrue(foe.isAlive(), "two great blows don't fell it");
             foe.invulnerableTime = 0;
+            for (int i = 0; i < 36; i++)
+                b.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
             foe.setHealth(1);
             foe.hurt(level.damageSources().genericKill(), 1e6f);
             h.assertTrue(WildLords.foe() == null, "it is beaten");
+            h.assertTrue(b.getInventory().countItem(ModRegistry.TREASURE_MAP.get()) == 0, "Full inventory");
+            b.getInventory().clearContent();
+            com.arcaneguilds.crate.Crates.claim(b);
+            com.arcaneguilds.crate.Crates.claim(b);
+            h.assertTrue(b.getInventory().countItem(ModRegistry.TREASURE_MAP.get()) == 1, "Saved map claimed exactly once");
             for (var p : new ServerPlayer[]{a, b}) {
                 h.assertTrue(p.getInventory().contains(new ItemStack(ModRegistry.TREASURE_MAP.get())), "both helpers get a map");
                 p.discard();

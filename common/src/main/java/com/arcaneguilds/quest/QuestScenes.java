@@ -79,7 +79,7 @@ public final class QuestScenes {
     private static @Nullable Scene of(ServerPlayer p, Quest q, int step) {
         for (var m : Party.nearby(p)) {
             var s = SCENES.get(m.getUUID() + "|" + q.id() + "|" + step);
-            if (s != null && !s.over && s.level == p.serverLevel()) return s;
+            if (s != null && !s.over && s.level == p.serverLevel() && s.sameRoute(p)) return s;
         }
         return null;
     }
@@ -104,7 +104,8 @@ public final class QuestScenes {
         }
         var fresh = make(p, q, step, t, done);
         if (fresh.begin(p)) {
-            SCENES.put(fresh.key, fresh);
+            var old = SCENES.put(fresh.key, fresh);
+            if (old != null) old.end();
             Quests.changed(p);
         } else {
             fresh.end();
@@ -140,7 +141,7 @@ public final class QuestScenes {
         if (now % STEP != 0) return;
         if (!SCENES.isEmpty()) for (var s : List.copyOf(SCENES.values())) {
             var p = server.getPlayerList().getPlayer(s.owner);
-            boolean gone = p == null || !p.isAlive() || p.serverLevel() != s.level || s.left(p, now);
+            boolean gone = p == null || !p.isAlive() || p.serverLevel() != s.level || !s.sameRoute(p) || s.left(p, now);
             if (!gone && !s.over) s.tick(p);
             if (gone || s.over) {
                 s.end();
@@ -219,7 +220,11 @@ public final class QuestScenes {
         int age;
         boolean over;
 
+        // Snapshot the route before completion or abandonment clears the owner's saved choice.
+        final String drumRoute;
+
         Scene(ServerPlayer p, Quest q, int step, Task t, int done) {
+            drumRoute = QuestFlow.STAGE_3.equals(q.id()) && step == 1 ? Quests.route(p, q.id()) : null;
             this.key = p.getUUID() + "|" + q.id() + "|" + step;
             this.owner = p.getUUID();
             this.q = q;
@@ -281,16 +286,14 @@ public final class QuestScenes {
         }
 
         private boolean sameRoute(ServerPlayer p) {
-            if (!QuestFlow.STAGE_3.equals(q.id()) || step != 1) return true;
-            var ownerPlayer = level.getServer().getPlayerList().getPlayer(owner);
-            if (ownerPlayer == null) return p.getUUID().equals(owner);
-            return Quests.route(p, q.id()).equals(Quests.route(ownerPlayer, q.id()));
+            return drumRoute == null || (Quests.active(p, q.id()) && drumRoute.equals(Quests.route(p, q.id())));
         }
 
         final boolean mine(ServerPlayer p) {
+            if (!sameRoute(p)) return false;
             if (p.getUUID().equals(owner)) return true;
             var party = com.arcaneguilds.land.Parties.of(owner);
-            return party != null && party.members().contains(p.getUUID()) && sameRoute(p);
+            return party != null && party.members().contains(p.getUUID());
         }
 
         /** Counts for everybody in the party who is on this step (and matching route for Milestone C). */

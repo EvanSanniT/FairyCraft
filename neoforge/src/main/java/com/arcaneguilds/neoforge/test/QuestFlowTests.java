@@ -6,6 +6,9 @@ import com.arcaneguilds.land.Parties;
 import com.arcaneguilds.quest.QuestCatalog;
 import com.arcaneguilds.quest.QuestFlow;
 import com.arcaneguilds.quest.Quests;
+import com.arcaneguilds.quest.QuestScenes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -144,19 +147,25 @@ public final class QuestFlowTests {
 
             finishTasks(lead, s1);
             h.assertTrue(Quests.reportField(lead, QuestFlow.STAGE_1), "Leader reports stage 1");
-            h.assertTrue(Quests.done(mate, QuestFlow.STAGE_1), "Nearby active mate shares completion");
+            h.assertTrue(Quests.active(mate, s1.id()) && !Quests.done(mate, s1.id()), "Unfinished mate stays active");
+            finishTasks(mate, s1);
+            h.assertTrue(Quests.reportField(mate, s1.id()), "Mate completes independently when ready");
             h.assertTrue(Quests.active(far, QuestFlow.STAGE_1), "Distant mate is untouched");
             long helperXpAfter = PlayerStore.INSTANCE.magic(helper).xp();
-            long expectedRepeat = Math.round(com.arcaneguilds.quest.QuestRating.xp(QuestCatalog.active(), s1)
-                    * com.arcaneguilds.quest.QuestRating.repeatShare(1));
-            h.assertTrue(questLog(helper).getCompound("runs").getInt(QuestFlow.STAGE_1) == 2,
-                    "Cleared nearby helper records repeat assist run (runs=" + questLog(helper).getCompound("runs").getInt(QuestFlow.STAGE_1) + ")");
-            h.assertTrue(helperXpAfter == helperXpBefore + expectedRepeat,
-                    "Cleared helper earns exact repeat XP (before=" + helperXpBefore + ", after=" + helperXpAfter + ", expected=" + expectedRepeat + ")");
+            h.assertTrue(!questLog(helper).getCompound("runs").contains(s1.id()),
+                    "Two nearby reports never add a run to a previous clear");
+            h.assertTrue(helperXpAfter == helperXpBefore, "No passive XP from other players' reports");
 
             h.assertTrue(Quests.continueField(lead, QuestFlow.STAGE_2), "Leader explicitly continues stage 2");
             h.assertTrue(Quests.active(lead, QuestFlow.STAGE_2), "Leader started stage 2");
             h.assertFalse(Quests.active(mate, QuestFlow.STAGE_2), "One person's Continue never enrolls the squad");
+            var s2 = Step43Tests.quest(QuestFlow.STAGE_2);
+            h.assertTrue(Quests.continueField(mate, s2.id()), "Mate opts into stage 2");
+            finishTasks(lead, s2);
+            finishTasks(mate, s2);
+            h.assertTrue(Quests.reportField(lead, s2.id()) && Quests.done(mate, s2.id()),
+                    "Two ready teammates still share the clear");
+            h.assertFalse(Quests.reportField(mate, s2.id()), "No second payment after a shared clear");
         } finally {
             Step43Tests.run(lead, "party disband");
         }
@@ -270,11 +279,27 @@ public final class QuestFlowTests {
             h.assertTrue(QuestFlow.ROUTE_SEAL.equals(Quests.route(sealMage, s3.id())), "Seal route saved");
             h.assertTrue(QuestFlow.ROUTE_HORDE.equals(Quests.route(hordeMage, s3.id())), "Horde route saved");
 
+            // Simulate arrival on a flat, unclaimed part of the test world. Both routes need a live marker.
+            var level = h.getLevel();
+            var center = new BlockPos(43600, 240, 24008);
+            for (int x = -22; x <= 22; x++) for (int z = -22; z <= 22; z++)
+                level.setBlock(center.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+            for (var mage : new ServerPlayer[]{sealMage, hordeMage}) {
+                mage.teleportTo(level, center.getX() + .5, center.getY(), center.getZ() + .5, 0, 0);
+                setProg(mage, s3.id(), new int[]{1, 0});
+                Quests.check(mage, s3);
+            }
+            h.assertTrue(QuestScenes.here(sealMage).stream().anyMatch(e -> e.getName().getString().equals("Drum Site")),
+                    "Seal mage has a drum site");
+            h.assertTrue(QuestScenes.here(hordeMage).stream().anyMatch(e -> e.getName().getString().equals("Hold this ground")),
+                    "Opposite route has its own defense marker");
+
             // Route locks once scene credit starts.
             setProg(sealMage, s3.id(), new int[]{1, 1});
             h.assertFalse(Quests.chooseRoute(sealMage, s3.id(), QuestFlow.ROUTE_HORDE), "Cannot switch route after progress");
 
             // Finishing seal route does NOT force-complete conflicting horde teammate.
+            finishTasks(hordeMage, s3); // Ready, but on a different route.
             finishTasks(sealMage, s3);
             h.assertTrue(Quests.reportField(sealMage, s3.id()), "Seal route reports cleanly");
             h.assertTrue(Quests.active(hordeMage, s3.id()), "Conflicting horde route stays active");

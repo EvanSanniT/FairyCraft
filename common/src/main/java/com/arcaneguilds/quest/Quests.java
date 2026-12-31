@@ -717,34 +717,17 @@ public final class Quests {
     static boolean complete(ServerPlayer p, Quest q, boolean force) {
         String ownerRoute = route(p, q.id());
         if (!complete(p, q, force, false)) return false;
+        // Staff actions and physical deliveries belong to the individual. Never spend a mate's inventory.
+        if (force || q.tasks().stream().anyMatch(t -> t.type() == TaskType.COLLECT)) return true;
         for (var m : Party.nearby(p)) {
-            if (m == p) continue;
-            if (active(m, q.id())) {
-                if (QuestFlow.STAGE_3.equals(q.id()) && !route(m, q.id()).equals(ownerRoute)) continue;
-                complete(m, q, true, true);
-            } else if (everDone(log(m), q.id())) helped(m, q, p);
+            if (m == p || m.isSpectator() || !active(m, q.id())) continue;
+            if (QuestFlow.STAGE_3.equals(q.id()) && !route(m, q.id()).equals(ownerRoute)) continue;
+            // Validate each player's own progress. Do not fan out again or pay bystanders for old clears.
+            complete(m, q, false, true);
         }
         return true;
     }
 
-    /** A party member who already finished {@code q} helped a friend through it: a repeat clear, XP only. */
-    static void helped(ServerPlayer m, Quest q, ServerPlayer friend) {
-        var catalog = QuestCatalog.active();
-        var log = log(m);
-        int runs = runs(log, q.id());
-        var counts = log.getCompound("runs");
-        counts.putInt(q.id(), runs + 1);
-        log.put("runs", counts);
-        store(m, log);
-        long xp = Math.round(QuestRating.xp(catalog, q) * QuestRating.repeatShare(runs));
-        int gained = Progression.addXp(m, xp);
-        m.sendSystemMessage(Component.literal("Helped " + friend.getScoreboardName() + " finish " + q.title())
-                .withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(gained > 0 ? " +" + gained + " XP (repeat)" : "").withStyle(ChatFormatting.GRAY)));
-        ModNetwork.sync(m);
-    }
-
-    /** {@code shared}: a party member finished it nearby, so this one finishes too, with nothing to hand in. */
     static boolean complete(ServerPlayer p, Quest q, boolean force, boolean shared) {
         var catalog = QuestCatalog.active();
         var log = log(p);
