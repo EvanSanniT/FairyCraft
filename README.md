@@ -1,6 +1,6 @@
 # FairyCraft
 
-FairyCraft is an original magic-guild modpack and server for Minecraft. Current release: **[0.9.9.beta](releases/0.9.9.beta/)**, for Minecraft Java 1.21.1 on NeoForge 21.1.268. Choose one school of magic, learn its spells, and take on quests with a player-run guild. **New player? Start with the [player guide](docs/PLAYER-GUIDE.md).**
+FairyCraft is an original magic-guild modpack and server for Minecraft. Current release: **[0.9.9.1.beta](releases/0.9.9.1.beta/)**, for Minecraft Java 1.21.1 on NeoForge 21.1.268. Choose one school of magic, learn its spells, and take on quests with a player-run guild. **New player? Start with the [player guide](docs/PLAYER-GUIDE.md).**
 
 <p align="center">
   <img src="magic-update/mage-hud.png" width="49%" alt="In-game mage HUD showing school, level, mana and Jewel">
@@ -34,7 +34,7 @@ motion sickness. The guild Airship is reserved for the later guild build.
 
 ## Play
 
-**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.9.9.beta](releases/0.9.9.beta/)) and grab `FairyCraft-0.9.9.beta-NeoForge-CurseForge.zip`. Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining the server needs the same version; the server ZIP is in the same folder. [Which file do I want?](releases/README.md) · [Hosting a server](server/README.md)
+**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.9.9.1.beta](releases/0.9.9.1.beta/)) and grab `FairyCraft-0.9.9.1.beta-NeoForge-CurseForge.zip`. Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining the server needs the same version; the server ZIP is in the same folder. [Which file do I want?](releases/README.md) · [Hosting a server](server/README.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, or click **Try** (while unbound) to enter an isolated practice arena with a target dummy and temporary trial gear before choosing (**End Try** or `/ledger leave` returns you home). Then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. Hold **Shift** and **scroll** to pick a move (move 1 is single target, move 2 is area or defensive; every school has one of each), then press **R** to cast it. Hold and release R for Gray’s wider shield. **V** ends a transformation or lets the ice wall go. Rebind R, V and K in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
