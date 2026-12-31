@@ -39,8 +39,14 @@ public final class BrightAtlas {
         list.add(row);
     }
 
+    private static final java.util.Map<ServerPlayer,Integer> LAST = new java.util.WeakHashMap<>();
+
     public static void send(ServerPlayer p, boolean open) {
         var server = p.server;
+        int tick = server.getTickCount();
+        Integer last = LAST.get(p);
+        if (!open && last != null && tick - last < 10) return;
+        LAST.put(p, tick);
         var data = new CompoundTag();
         data.putString("phase", "bright_atlas");
         data.putBoolean("open", open);
@@ -55,12 +61,33 @@ public final class BrightAtlas {
         var titles = QuestWorld.titles(server);
         var rail = Trains.table(server);
         var stations = new java.util.HashSet<String>();
-        if (rail != null) for (var stop : rail.stops) {
+        // A junction can belong to two runs. Never bridge undiscovered stops.
+        var indices = new java.util.HashMap<String,Integer>();
+        var stops = rail == null ? java.util.List.<RailRoute.Stop>of() : rail.stops.stream()
+                .sorted(java.util.Comparator.comparingInt(RailRoute.Stop::run).thenComparingDouble(RailRoute.Stop::s)).toList();
+        int previous = -1, run = -1;
+        for (var stop : stops) {
+            if (run != stop.run()) previous = -1;
+            run = stop.run();
             String id = stop.town();
-            if (!flags.contains(Discoveries.FLAG + id) && !Discoveries.KNOWN.contains(id)) continue;
-            double[] v = rail.runs.get(stop.run()).at(stop.s());
-            if (stations.add(id)) point(list, "Rail", titles.getOrDefault(id, id),
-                    BlockPos.containing(v[0], v[1], v[2]), "Free train");
+            if (!flags.contains(Discoveries.FLAG + id) && !Discoveries.KNOWN.contains(id)) {
+                previous = -1;
+                continue;
+            }
+            if (stations.add(id)) {
+                double[] v = rail.runs.get(run).at(stop.s());
+                indices.put(id, list.size());
+                point(list, "Rail", titles.getOrDefault(id, id), BlockPos.containing(v[0], v[1], v[2]), "Free train");
+            }
+            int current = indices.get(id);
+            if (previous >= 0 && previous != current) {
+                var row = list.getCompound(current);
+                var links = row.getIntArray("links");
+                links = java.util.Arrays.copyOf(links, links.length + 1);
+                links[links.length - 1] = previous;
+                row.putIntArray("links", links);
+            }
+            previous = current;
         }
         for (var e : titles.entrySet()) {
             var id = e.getKey();

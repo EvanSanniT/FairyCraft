@@ -15,6 +15,7 @@ public final class AtlasPage {
         void text(String s,int x,int y,int width,int colour);
         void wrap(String s,int x,int y,int width,int lines,int colour);
     }
+    public List<int[]> links=List.of();
     public List<Place> places=List.of();
     public List<Beast> beasts=List.of();
     public int found,total,seen,bosses,tab,selected,offset;
@@ -36,7 +37,7 @@ public final class AtlasPage {
         } else if(x>=296 && y>=66 && y<226 && offset+(y-66)/16<rows()) {
             select(offset+(y-66)/16);
         } else if(x>=296 && y>=230) scroll(x<368?-10:10);
-        else if(tab==0 && x>=16 && x<=282 && y>=215 && y<243 && selected<places.size())
+        else if(tab==0 && x>=198 && x<282 && y>=217 && y<240 && selected<places.size())
             return places.get(selected);
         else if(tab==0) {
             int closest=100, index=-1;
@@ -125,11 +126,13 @@ public final class AtlasPage {
                 }
             }
         }
-        int[] prev=null;
-        for(int i=0;i<places.size();i++)if(places.get(i).type.equals("Rail")){
+        for(int i=0;i<Math.min(links.size(),pins.size());i++){
             var b=pins.get(i);
-            if(prev!=null)line(p,prev[0],prev[1],b[0],b[1],BRASS);
-            prev=b;
+            for(int other:links.get(i)){
+                if(other<0 || other>=pins.size()) continue;
+                var a=pins.get(other);
+                line(p,a[0],a[1],b[0],b[1],BRASS);
+            }
         }
         for(int i=0;i<places.size();i++)if(i!=selected)marker(p,i,false);
         if(selected>=places.size())select(0);

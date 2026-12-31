@@ -22,8 +22,10 @@ public final class AtlasScreen extends Screen {
         page.found = t.getInt("found");
         page.total = t.getInt("total");
         var list = new ArrayList<AtlasPage.Place>();
+        page.links = new ArrayList<>();
         for (var tag : t.getList("points", 10)) {
             var row = (CompoundTag) tag;
+            page.links.add(row.getIntArray("links"));
             var at = BlockPos.of(row.getLong("pos"));
             list.add(new AtlasPage.Place(row.getString("kind"), row.getString("name"),
                     at.getX(), at.getY(), at.getZ(), row.getString("detail")));

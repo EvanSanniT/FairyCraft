@@ -84,3 +84,5 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
 
 First implementation checkpoint. /atlas, /bestiary and /civic, plus LivingTowns and RegionalWeather. Shared hooks in ArcaneGuilds, ClientEvents, ClientPayloads, ModNetwork, Discoveries, QuestCommands and en_us. Next run compilation and quest tests, check economy and atlas layout. Keep draft. See docs/civic.md.
+
+Checkpoint 2. Rail links respect junctions and hidden stops. Added refresh limits, pin and paging tests, fixture previews and docs/magic/brightmarch-gemini-qa.md. Java 21 direct common and changed GameTest compilation passed. Quest 132/132 and civic 3/3 passed. Gradle cache lock blocked sandbox Gradle. Next check CI, multiplayer economy and capture live screenshots. No deployment.
