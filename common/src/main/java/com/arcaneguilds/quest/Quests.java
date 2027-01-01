@@ -385,7 +385,7 @@ public final class Quests {
         store(p, log);
         var catalog = QuestCatalog.active();
         var giver = catalog.npcs().get(q.giver());
-        if (giver != null && !reportingInField) say(p, giver, q.startText());
+        if (giver != null && !reportingInField) call(p, giver, q.startText());
         else if (reportingInField && q.startText() != null && !q.startText().isBlank())
             p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.summary()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         p.sendSystemMessage(Component.literal("New quest: ").withStyle(ChatFormatting.GOLD)
@@ -559,11 +559,12 @@ public final class Quests {
             int next = current(q, prog);
             if (next < 0) {
                 var turnIn = catalog.npcs().get(q.turnIn());
-                if (q.turnIn().isBlank() || turnIn == null || selfServed(p, q, q.turnIn())) complete(p, q);
+                if (q.turnIn().isBlank() || turnIn == null || selfServed(p, q, q.turnIn()) || endsHere(p, q)) complete(p, q);
                 else if (QuestFlow.allowsFieldReport(q)) {
                     if (!log.getBoolean(NO_HINTS))
                         p.displayClientMessage(Component.translatable("quest.arcaneguilds.flow.stage_ready", q.title()), true);
-                } else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title() + orBoard(catalog, q)), true);
+                } else if (QuestFlow.endsInField(catalog, q)) p.displayClientMessage(Component.translatable("quest.arcaneguilds.ends_outside"), true);
+                else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title() + orBoard(catalog, q)), true);
             } else {
                 if (!Lessons.is(q))
                     p.displayClientMessage(com.arcaneguilds.core.KeyText.of(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
@@ -699,6 +700,30 @@ public final class Quests {
         return true;
     }
 
+    /** Whether a quest ends right here: out in the world, and once a private battle is left behind. */
+    private static boolean endsHere(ServerPlayer p, Quest q) {
+        return !StoryBattles.contains(p) && QuestFlow.endsInField(QuestCatalog.active(), q);
+    }
+
+    /** What a person has to say about a quest: to your face, or by Lacrima call where they stand somewhere else. */
+    private static void call(ServerPlayer p, QuestCatalog.Npc npc, String line) {
+        var at = QuestPlaces.near(p, QuestPlaces.NPC + npc.id());
+        boolean away = at != null && (at.dimension() != p.level().dimension() || !at.pos().closerThan(p.blockPosition(), 24));
+        if (away && line != null && !line.isBlank())
+            p.sendSystemMessage(Component.translatable("quest.arcaneguilds.call", npc.title()).withStyle(ChatFormatting.AQUA));
+        say(p, npc, line);
+    }
+
+    /** The story goes on at once: the same person's next quest begins, and a new person's or a much harder one shows the way. */
+    private static void goOn(ServerPlayer p, Quest q, boolean tracked) {
+        var catalog = QuestCatalog.active();
+        var n = QuestFlow.next(catalog, log(p), q);
+        if (n == null) return;
+        if (n.giver().equals(q.turnIn()) && !QuestRating.underRated(rating(p), n.rating())) {
+            if (start(p, n) && tracked) track(p, n.id());
+        } else if (tracked) take(p, n.id());
+    }
+
     /** Turns a finished quest in: takes collected items, pays the rewards. False when an item went missing. */
     public static boolean complete(ServerPlayer p, Quest q) {
         return complete(p, q, false);
@@ -778,6 +803,7 @@ public final class Quests {
         for (String f : q.reward().flags()) flags.putBoolean(f, true);
         if (!q.reward().title().isBlank()) flags.putBoolean("title:" + q.reward().title(), true);
         log.put("flags", flags);
+        boolean tracked = log.getString("track").equals(q.id()) && log.getString(LEAD).isEmpty();
         if (log.getString("track").equals(q.id())) {
             var keys = active.getAllKeys();
             log.putString("track", keys.isEmpty() ? "" : keys.iterator().next());
@@ -793,7 +819,7 @@ public final class Quests {
             if (link != null)
                 p.sendSystemMessage(Component.translatable(link.leadKey()).withStyle(ChatFormatting.GOLD));
         } else if (turnIn != null && !shared) {
-            say(p, turnIn, q.doneText());
+            call(p, turnIn, q.doneText());
             if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
                 p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
         }
@@ -860,6 +886,7 @@ public final class Quests {
         int mission = CouncilMissions.tier(q.id());
         if (mission >= 0) com.arcaneguilds.law.Council.done(p, mission, !QuestScenes.sloppy(p, q.id()));
         if (job >= 0) com.arcaneguilds.law.Dark.done(p, job, !QuestScenes.sloppy(p, q.id()), first || repeats ? jewel : 0);
+        if (!force) goOn(p, q, tracked);
         return true;
     }
 
@@ -919,7 +946,7 @@ public final class Quests {
         com.arcaneguilds.crate.Crates.deliver(p, stack);
     }
 
-    static int count(ServerPlayer p, String item) {
+    public static int count(ServerPlayer p, String item) {
         Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
         int n = 0;
         for (var s : p.getInventory().items) if (s.is(it)) n += s.getCount();
@@ -1184,7 +1211,7 @@ public final class Quests {
         int at = current(q, prog);
         if (at < 0) {
             if (active(p, q.id()) && (q.turnIn().isBlank() || !QuestCatalog.active().npcs().containsKey(q.turnIn())
-                    || selfServed(p, q, q.turnIn()))) complete(p, q);
+                    || selfServed(p, q, q.turnIn()) || endsHere(p, q))) complete(p, q);
             return;
         }
         Task t = q.tasks().get(at);
@@ -1567,6 +1594,8 @@ public final class Quests {
                 hud.remove("tx");
                 hud.remove("ty");
                 hud.remove("tz");
+            } else if (QuestFlow.endsInField(catalog, q)) {                  // only inside a private battle: it ends outside
+                hud.putString("task", Component.translatable("quest.arcaneguilds.ends_outside").getString());
             } else {
                 var turnIn = catalog.npcs().get(q.turnIn());
                 hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()) + orBoard(catalog, q));
@@ -1629,7 +1658,7 @@ public final class Quests {
             if (q == null) return;
             String giver = QuestCatalog.active().npcs().get(q.giver()).title();
             next.putString("title", q.title());
-            next.putString("task", "Talk to the " + giver + whereabouts(p, q.giver()) + ". /drive takes you there");
+            next.putString("task", "Talk to the " + giver + whereabouts(p, q.giver()));
             var at = QuestPlaces.near(p, QuestPlaces.NPC + q.giver());
             if (at != null) {
                 next.putString("tdim", at.dimension().location().toString());
@@ -1691,12 +1720,15 @@ public final class Quests {
         return spot == null ? "" : spot.title();
     }
 
-    /** Where the tracked quest's live step happens, in whatever world that is, or null. */
+    /**
+     * Where the tracked quest's live step happens, in whatever world that is, or null. For a step in the Spirit World this
+     * is the spot inside, so {@code /drive} can open the gate at once; the arrow leads to the Gate of Keys ({@link #where}).
+     */
     static QuestPlaces.Place trackedPlace(ServerPlayer p) {
         String step = trackedStep(p);
         if (step == null) return null;
         int cut = step.lastIndexOf('#');
-        return where(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
+        return spotOf(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
     }
 
     /** Tracked quest destination in the player's current dimension, or null. */
@@ -1714,6 +1746,12 @@ public final class Quests {
 
     /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+        var place = spotOf(p, q, at);                                                // a step in the Spirit World: first to the gate that leads there
+        var gate = place == null ? null : com.arcaneguilds.world.spirit.SpiritEntrance.towards(p, place.dimension());
+        return gate == null ? place : new QuestPlaces.Place(net.minecraft.world.level.Level.OVERWORLD, gate, 3);
+    }
+
+    private static QuestPlaces.Place spotOf(ServerPlayer p, Quest q, int at) {
         if (at < 0 && QuestFlow.allowsFieldReport(q)) return null;
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;

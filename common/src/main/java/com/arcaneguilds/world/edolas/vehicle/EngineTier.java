@@ -11,15 +11,15 @@ public enum EngineTier {
 
     public final int level;
     public final String title;
-    /** Lacrima Shards burned per 100 blocks travelled. */
-    public final double shardsPer100;
+    /** Fuel burned per 100 blocks travelled. */
+    public final double fuelPer100;
     public final double topSpeed;
     public final int cores, ironBlocks;
 
-    EngineTier(int level, String title, double shardsPer100, double topSpeed, int cores, int ironBlocks) {
+    EngineTier(int level, String title, double fuelPer100, double topSpeed, int cores, int ironBlocks) {
         this.level = level;
         this.title = title;
-        this.shardsPer100 = shardsPer100;
+        this.fuelPer100 = fuelPer100;
         this.topSpeed = topSpeed;
         this.cores = cores;
         this.ironBlocks = ironBlocks;

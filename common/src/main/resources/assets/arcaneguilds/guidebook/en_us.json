@@ -118,7 +118,8 @@
             "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
             "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Frostspine.",
-            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from anywhere.",
+            "- Follow the gold diamond on your screen. When a quest leads far away, press {key:ride} (or `/drive`) and you are taken there for free.",
+            "- You don't have to walk back. Most quests end where you finish them: whoever asked calls you on your Communication Lacrima, pays you, and the next part of the story starts at once.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
@@ -150,7 +151,7 @@
               ["The Training Grounds", "`/warp training`"],
               ["The Sky Bank", "`/warp bank`"],
               ["Your guild's harbour, Bellwake", "`/port`"],
-              ["Where your quest leads", "`/drive`, from anywhere, or Take me there in the Quests tab"],
+              ["Where your quest leads", "{key:ride} or `/drive`, from anywhere, or Take me there in the Quests tab"],
               ["A town with a festival or an attack", "`/town`"],
               ["The towns round Brightmarch", "The Brightmarch Railway, free, from any station"],
               ["Anywhere else", "Your own bike, boat, glider, submarine or airship. See Vehicles in Armour and gear"]
@@ -198,6 +199,7 @@
             ["{key:swap_item}", "Draw your next Arsenal item, or put it away. With {key:sneak}, the one before"],
             ["{key:movement_form}", "Movement form, or your Exstallian"],
             ["{key:exceed_rush}", "While your Exstallian carries you: a rush, two seconds at full speed"],
+            ["{key:ride}", "Take me there: the free ride to your quest"],
             ["{key:unison_raid}", "Unison Raid with a partner"],
             ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
           ]
@@ -677,7 +679,7 @@
         {
           "title": "Who lives there",
           "lines": [
-            "Monsters roam the provinces and the wilds by day and by night, with more of them after dark. They show a heavy blow before it lands, so step aside.",
+            "A few monsters roam, and many more come for mages who are after them: take a quest or look at this week's hunt with /bounty, then go to the provinces or the wilds, by day or by night. They show a heavy blow before it lands, so step aside.",
             "Some are young and small, some are big, and a few are giants with about three times the health. The bigger it is, the harder it hits and the more it drops: food, leather, bones and Lacrima Shards."
           ],
           "table": {

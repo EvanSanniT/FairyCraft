@@ -54,8 +54,10 @@ public final class SkyChart {
             {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {5, 6}},
             {{0, 1}, {1, 2}, {2, 3}, {0, 4}, {4, 5}, {5, 6}, {6, 7}},
     };
-    /** Degrees per unit of the stick figures, and the ring's height above the horizon. */
-    public static final float FIGURE_SCALE = 1.7f, RING_ELEVATION = 42;
+    /** The room each figure may take, in degrees, and the ring's height above the horizon. */
+    public static final float FIGURE_WIDTH = 17, FIGURE_HEIGHT = 15, RING_ELEVATION = 38;
+    /** The signs' seals stand over their figures; the halo circles the pole above them. Degrees, sizes halved. */
+    public static final float SEAL_ELEVATION = 58, SEAL_SIZE = 6.5f, HALO_ELEVATION = 76;
     /** One turn per Spirit Day (24000 ticks), about a pole tilted this far from straight up. */
     public static final float POLE_TILT = 18;
 
@@ -67,22 +69,27 @@ public final class SkyChart {
         return new float[] {(float) (Math.cos(e) * Math.cos(a)), (float) Math.sin(e), (float) (Math.cos(e) * Math.sin(a))};
     }
 
-    /** The twelve constellations, placed round the ring. */
+    /** Where a sign stands round the ring, in degrees. */
+    public static float azimuth(int sign) {
+        return sign * 30 + 15;
+    }
+
+    /** The twelve constellations, placed round the ring, each as big as its room allows. */
     public static List<Figure> figures() {
         var out = new ArrayList<Figure>();
         for (int k = 0; k < 12; k++) {
             float[][] shape = SHAPES[k];
-            float cxs = 0, cys = 0;
+            float x0 = 99, x1 = -99, y0 = 99, y1 = -99;
             for (float[] p : shape) {
-                cxs += p[0];
-                cys += p[1];
+                x0 = Math.min(x0, p[0]);
+                x1 = Math.max(x1, p[0]);
+                y0 = Math.min(y0, p[1]);
+                y1 = Math.max(y1, p[1]);
             }
-            cxs /= shape.length;
-            cys /= shape.length;
-            float az = k * 30 + 15, el = RING_ELEVATION + (k % 2 == 0 ? 6 : -4);
+            float scale = Math.min(FIGURE_WIDTH / (x1 - x0), FIGURE_HEIGHT / (y1 - y0)), az = azimuth(k), el = RING_ELEVATION;
             float[][] stars = new float[shape.length][];
             for (int i = 0; i < shape.length; i++) {
-                float dx = (shape[i][0] - cxs) * FIGURE_SCALE, dy = (shape[i][1] - cys) * FIGURE_SCALE;
+                float dx = (shape[i][0] - (x0 + x1) / 2) * scale, dy = (shape[i][1] - (y0 + y1) / 2) * scale;
                 // spread the right-offset by 1/cos(elevation) so figures keep their shape up the dome
                 stars[i] = dir(az + dx / Math.cos(Math.toRadians(el + dy)), el + dy);
             }

@@ -87,7 +87,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
 3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
-4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
+4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, it starts open, and its entrance (the Gate of Keys) raises itself behind the Spirit's Grave once `/fc quest setup` has built that. To have it somewhere else: `/spiritworld entrance set`. To look first: `/spiritworld send <you>`.
 5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
@@ -204,7 +204,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/quests rewards cache <quest>`, `/quests rewards satchel <quest>` | Picks the armour cache or magic item satchel for that quest ID. Collect overflow with `/crate claim`. |
 | `/quests toggle` | Hides or restores quest, event and journey panels, directions and quest NPC marks. Progress and portal access continue. |
 | `/quests toggle arrow` | Toggles arrows and destination markers separately. Keeps text, distances and quest NPC marks. Both settings persist. |
-| `/drive` | The magic four-wheeler: a free ride from anywhere in the Overworld to where your tracked quest leads (or to the person who starts the one you picked in the Quest Book), if that is more than 160 blocks away. A 1-second warm-up. Chat and the Quest Book offer it as "Take me there". |
+| `/drive` | The magic four-wheeler: a free ride from anywhere in the Overworld to where your tracked quest leads (or to the person who starts the one you picked in the Quest Book), if that is more than 160 blocks away. A 1-second warm-up. The tracker shows a key for it (J by default), and chat and the Quest Book offer it as "Take me there". |
 | `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 1-second warm-up. |
 | `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |
 | `/quests join <owner>` | Joins a party mate's invited story battle or rematch. |
@@ -278,7 +278,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
 | `/stats <player>` | The same for another player. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
-| `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
+| `/spiritworld enter` | Opens a gate where you stand; the Gate of Keys behind the Spirit's Grave is the way in on foot (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld tasks` | Today's star tasks: three things to do in the Spirit World. |
@@ -344,6 +344,9 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/spiritworld send <player>` | Sends a player in (staff skip the key ritual). |
 | `/spiritworld open` | Opens the Spirit World (the default). |
 | `/spiritworld close` | Closes it to players. |
+| `/spiritworld entrance` | Where the Gate of Keys stands, the entrance in the Overworld. |
+| `/spiritworld entrance set` | Raises the Gate of Keys where you stand, facing south (it also raises itself behind the Spirit's Grave). |
+| `/spiritworld entrance clear` | Turns the Gate of Keys off; its blocks stay. |
 | `/spiritworld rebuild` | Re-places the plaza, hall, isles and garden, and puts the Celestial Gate block back. |
 | `/spiritworld isle <sign>` | Takes you to a Zodiac Isle (aries, taurus, …). |
 | `/spiritworld isle <sign> <player>` | Sends a player to a Zodiac Isle. |
@@ -623,7 +626,14 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lights <radius>` | Staff: puts invisible lights in dark places somebody built, up to that many blocks from you. Natural caves stay dark. |
 | `/fc lights clear <radius>` | Staff: takes those lights away again. |
 | `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
+| `/fc wild roam` | Staff: says whether the wild's monsters come only for quests and the weekly hunt, or roam by themselves too (the default: 25). |
+| `/fc wild roam <percent>` | Staff: how often they come for players with no quest about them. 0 is never, 100 is how it was before January 2027. |
 | `/fc wild stop` | Staff: sends the lord of the wild away. |
+| `/fc wild vanilla` | Staff: says where Minecraft's own monsters still come by themselves. They never do in the Overworld or Edolas. |
+| `/fc wild vanilla end on` | Staff: lets them come in the End (the default). |
+| `/fc wild vanilla end off` | Staff: keeps them out of the End. |
+| `/fc wild vanilla nether on` | Staff: lets them come in the Nether (the default). |
+| `/fc wild vanilla nether off` | Staff: keeps them out of the Nether too. Blaze rods then stop, and the weekly hunts for Blazes, Magma Cubes and Wither Skeletons can't be done. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
 | `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. From staff it never counts as a First. |
 | `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |

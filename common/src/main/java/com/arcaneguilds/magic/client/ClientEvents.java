@@ -5,6 +5,7 @@ import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
+import com.arcaneguilds.world.edolas.vehicle.client.VehicleSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.architectury.event.events.client.ClientGuiEvent;
@@ -32,6 +33,7 @@ public final class ClientEvents {
             // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
             // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
+            RIDE = key("ride", InputConstants.KEY_J),
             // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
             DODGE = key("dodge_key", 90),
             // Evan (Dec 26): a rush for the Exceed that carries you.
@@ -116,7 +118,7 @@ public final class ClientEvents {
 
     /** Every FairyCraft key, for the one-time clash check (KeyClash). */
     static final java.util.List<KeyMapping> ALL_KEYS =
-            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, RUSH, WHEEL);
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, RUSH, WHEEL, RIDE);
 
     /** Where our banners start at the top: under Jade's box, which names what you look at there. */
     private static final int BANNER_Y = dev.architectury.platform.Platform.isModLoaded("jade") ? 48 : 14;
@@ -131,6 +133,7 @@ public final class ClientEvents {
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);
+        VehicleSounds.tick(mc);
         boolean jumpDown = mc.options.keyJump.isDown();
         if (jumpDown && !jumpWasDown && mc.screen == null && ClientPayloads.state.getBoolean("pinned")) {
             ClientPayloads.intent("break_free", "");
@@ -175,6 +178,7 @@ public final class ClientEvents {
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() ? "item_back" : "item", "");
         while (AMMO.consumeClick()) if (mc.screen == null) ClientPayloads.intent("weapon_ammo", "");
+        while (RIDE.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("drive");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         // Hold C to charge Mana; letting go (or opening a screen) stops it.
         boolean chargeDown = CHARGE.isDown() && mc.screen == null;
@@ -355,6 +359,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
+        KeyMappingRegistry.register(RIDE);
         KeyMappingRegistry.register(DODGE);
         GearLook.init();
         KeyMappingRegistry.register(WHEEL);

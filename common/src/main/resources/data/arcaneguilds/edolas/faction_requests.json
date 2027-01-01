@@ -42,10 +42,10 @@
       "id": "joyride",
       "faction": "fairy_tail",
       "goal": "burn_shards",
-      "count": 6,
+      "count": 2,
       "rep": 150,
       "shards": 4,
-      "text": "Burn 6 shards of fuel and keep the patrols busy chasing your dust."
+      "text": "Burn 2 shards of fuel and keep the patrols busy chasing your dust."
     },
     {
       "id": "patrol_plains",
@@ -79,10 +79,10 @@
       "id": "sky_survey",
       "faction": "exceeds",
       "goal": "burn_shards",
-      "count": 4,
+      "count": 2,
       "rep": 120,
       "shards": 4,
-      "text": "Take a vehicle out and burn 4 shards of fuel charting the skies."
+      "text": "Take a vehicle out and burn 2 shards of fuel charting the skies."
     },
     {
       "id": "ore_offering",

@@ -1,5 +1,6 @@
 package com.arcaneguilds.world.edolas.vehicle;
 
+import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.world.edolas.Edolas;
@@ -14,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -47,7 +49,7 @@ import java.util.Locale;
 
 /**
  * E2.4: a lacrima-powered vehicle (PLAN.md). No lacrima, no vehicle: it needs an engine of the frame's tier or
- * better, and fuel (Shards) that burns by distance travelled. Burning fuel drains Edolas's Magic Reserves.
+ * better, and fuel (from Shards) that burns by distance travelled. Burning fuel drains Edolas's Magic Reserves.
  *
  * <p>Like boats, the driver's own client moves the vehicle and the server follows; fuel is counted on the server
  * from how far the vehicle actually went, and synced back so the client knows when the tank is dry.
@@ -79,6 +81,12 @@ public class LacrimaVehicle extends Entity {
     private Entity lastDriver;
     // Client wheel/propeller angle, for the renderer.
     public float spin, spinO;
+    // Client body language: turning (-1..1, right is positive) and nose (-1..1, up is positive), eased.
+    public float lean, leanO, nose, noseO;
+    private double lastMoved;
+    // Server: whether the engine was running last tick, and whether the low-fuel chime has played for this tank.
+    private @Nullable Boolean wasRunning;
+    private boolean warned;
 
     /** E3.5: who flies this vehicle when no player holds the helm (server only, not saved). */
     public interface Autopilot {
@@ -254,13 +262,64 @@ public class LacrimaVehicle extends Entity {
         spinO = spin;
         double moved = Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
         spin += (float) (moved * (speed < 0 ? -1 : 1) * 2.4);
-        if (level().isClientSide) clientEffects(moved);
+        if (level().isClientSide) {
+            sway(moved);
+            clientEffects(moved);
+        }
         checkInsideBlocks();
         if (!level().isClientSide) {
             if (com.arcaneguilds.world.edolas.lacrima.Charges.over() && fuel > 0) setFuel(0);  // E4.4: the finale drained it
             serverTick();
+            engineSounds();
             sail(moved);
         }
+    }
+
+    /** Engine on: it has power and somebody aboard. */
+    public boolean running() {
+        return powered() && isVehicle();
+    }
+
+    /** How hard it turns and whether its nose rises, for the renderer. The same for your own vehicle and others'. */
+    private void sway(double moved) {
+        double top = Math.max(0.2, topSpeed());
+        float turn = Mth.wrapDegrees(getYRot() - yRotO) / frame.turnRate;
+        float pace = (float) Math.min(1, moved / top * 1.5);
+        float up = switch (frame.medium) {
+            case AIR, DEEP, GLIDE -> onGround() ? 0 : (float) (Mth.atan2(getY() - yo, Math.max(0.1, moved)) / (Math.PI / 4));
+            case WATER -> pace * 0.6f + (float) ((moved - lastMoved) * 12);
+            case LAND -> (float) ((moved - lastMoved) * 25);
+        };
+        lastMoved = moved;
+        leanO = lean;
+        noseO = nose;
+        lean += (Mth.clamp(turn, -1, 1) * pace - lean) * 0.2f;
+        nose += (Mth.clamp(up, -1, 1) - nose) * 0.2f;
+    }
+
+    /** The engine catches, is switched off, runs dry, or warns that it soon will. The running sound is the client's. */
+    private void engineSounds() {
+        boolean running = running();
+        if (wasRunning != null && running != wasRunning) {
+            boolean dry = !running && isVehicle() && !manaDrive() && engineTier() != null && fuel <= 0;
+            engineSound(running ? "start" : dry ? "dry" : "stop");
+        }
+        wasRunning = running;
+        boolean low = fuel < frame.tank * FuelMath.LOW;
+        if (!low) warned = false;
+        else if (running && !warned && !manaDrive()) {
+            warned = true;
+            level().playSound(null, getX(), getY(), getZ(), sound("low_fuel"), SoundSource.NEUTRAL, 0.5f, 1);
+        }
+    }
+
+    private void engineSound(String what) {
+        level().playSound(null, getX(), getY(), getZ(), sound(frame.id + "." + what), SoundSource.NEUTRAL, 0.8f, 1);
+    }
+
+    /** A vehicle sound: {@code <frame>.start}, {@code .idle}, {@code .drive}, {@code .stop} or {@code .dry}, or {@code low_fuel}. */
+    public static SoundEvent sound(String name) {
+        return SoundEvent.createVariableRangeEvent(ArcaneGuilds.id("vehicle." + name));
     }
 
     /** The Harbour Run: this many blocks by skiff or river boat without stopping earn the Hargeon Sailor Coat. */
@@ -536,7 +595,7 @@ public class LacrimaVehicle extends Entity {
     private void burn(double cost) {
         double before = fuel;
         setFuel(FuelMath.burn(fuel, cost));
-        shardsBurned += before - fuel;
+        shardsBurned += (before - fuel) / FuelMath.SHARD_FUEL;
         var server = level().getServer();
         int whole = 0;
         while (shardsBurned >= 1) {
@@ -556,7 +615,8 @@ public class LacrimaVehicle extends Entity {
         if (tier == null) return frame.title + ": no engine. Fit a Tier " + frame.minTier.numeral() + " engine or better.";
         if (!frame.accepts(tier)) return "This " + tier.title + " Engine is too weak for the " + frame.title + ".";
         if (fuel() <= 0) return "Out of lacrima. Right-click with Lacrima Shards to refuel.";
-        return String.format(Locale.ROOT, "%s Engine%s · Fuel %.1f/%d", tier.title, overclocked() ? " (overclocked)" : "", fuel(), frame.tank);
+        return String.format(Locale.ROOT, "%s Engine%s · %s %.0f/%d · about %d blocks", tier.title, overclocked() ? " (overclocked)" : "",
+                fuel() < frame.tank * FuelMath.LOW ? "Low fuel" : "Fuel", Math.ceil(fuel()), frame.tank, FuelMath.blocksLeft(tier, fuel()));
     }
 
     // ---- interaction ----
@@ -610,9 +670,9 @@ public class LacrimaVehicle extends Entity {
         if (com.arcaneguilds.world.edolas.lacrima.Charges.over()) return say(player, "The shards are dead stone now. Nothing will burn.");
         int used = FuelMath.shardsToFill(fuel, frame.tank, held.getCount());
         if (used == 0) return say(player, "The tank is full.");
-        setFuel(fuel + used);
+        setFuel(fuel + used * FuelMath.SHARD_FUEL);
         held.consume(used, player);
-        player.displayClientMessage(Component.literal(String.format(Locale.ROOT, "Fuel %.1f/%d", fuel, frame.tank)), true);
+        player.displayClientMessage(Component.literal(String.format(Locale.ROOT, "Fuel %.0f/%d", Math.ceil(fuel), frame.tank)), true);
         return true;
     }
 

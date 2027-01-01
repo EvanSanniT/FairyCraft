@@ -29,6 +29,20 @@ class QuestFlowTest {
         Bootstrap.bootStrap();
     }
 
+    /** Most quests end where their work is done (Evan, Jan 1 2027); deliveries, lessons, board requests and new people don't. */
+    @Test
+    void mostQuestsEndWhereTheirWorkIsDone() {
+        int field = 0;
+        for (var q : CAT.quests().values()) {
+            if (!QuestFlow.endsInField(CAT, q)) continue;
+            field++;
+            assertEquals(q.giver(), q.turnIn(), q.id());
+            assertTrue(q.tasks().stream().noneMatch(t -> t.type() == TaskType.COLLECT), q.id());
+            assertFalse(QuestFlow.allowsFieldReport(q) || QuestFlow.STAGE_4.equals(q.id()), q.id());
+        }
+        assertTrue(field > 120, "only " + field);
+    }
+
     @Test
     void exactThreeDirectedLinksNoRemoteStartOrFinale() {
         assertEquals(3, QuestFlow.LINKS.size());

@@ -442,6 +442,15 @@ public final class QuestBook {
         return (ClientPayloads.arrowsVisible() ? ARROWS[i] + " " : "") + (int) dist + " blocks" + height;
     }
 
+    /** Whether the free ride ({@code /drive}) goes to the tracked place from here: far off in the Overworld, or in or out of the Spirit World. */
+    private static boolean rides(Minecraft mc, CompoundTag q) {
+        if (!q.contains("tx") || mc.player == null || mc.level == null) return false;
+        String here = mc.level.dimension().location().toString(), there = q.getString("tdim"), spirits = "arcaneguilds:spirit_world";
+        if (!here.equals(there)) return here.equals(spirits) || there.equals(spirits);
+        return here.equals("minecraft:overworld")
+                && Math.hypot(q.getInt("tx") - mc.player.getX(), q.getInt("tz") - mc.player.getZ()) >= com.arcaneguilds.quest.Rides.FAR;
+    }
+
     /** Where a point in front of the camera lies on the screen: x, y, and 1 when it is in view or 0 when it is held at the edge. */
     static double[] onScreen(double right, double up, double ahead, double fov, int width, int height, int margin) {
         double f = height / 2.0 / Math.tan(Math.toRadians(fov) / 2), cx = width / 2.0, cy = height / 2.0;
@@ -527,6 +536,8 @@ public final class QuestBook {
             var lines = new ArrayList<>(font.split(com.arcaneguilds.core.KeyText.of(task), HudMath.rightPanelWrapWidth(g.guiWidth(), 150)));
             String way = direction(mc, q);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
+            if (rides(mc, q)) lines.add((ClientEvents.RIDE.isUnbound() ? Component.translatable("quest.arcaneguilds.take_me_unbound")
+                    : Component.translatable("quest.arcaneguilds.take_me", ClientEvents.glyph(ClientEvents.RIDE))).withStyle(s -> s.withColor(0x7fcf6a)).getVisualOrderText());
             if (ClientPayloads.arrowsVisible()) marker(g, mc, q);
             y = panel(g, (next ? "Next: " : "") + q.getString("title") + (q.contains("steps") ? " · step " + q.getInt("step") + "/" + q.getInt("steps") : ""), lines, y, 0xffc9922a, 0xfff0c060) + 4;
         }

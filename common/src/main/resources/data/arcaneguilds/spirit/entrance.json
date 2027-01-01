@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "builds": {
+    "key_gate": {
+      "template": "arcaneguilds:spirit/key_gate",
+      "origin": [
+        -13,
+        -16,
+        -12
+      ],
+      "spots": {
+        "ring": [
+          0,
+          0,
+          0
+        ],
+        "centre": [
+          0,
+          5,
+          0
+        ],
+        "front": [
+          0,
+          -1,
+          8
+        ],
+        "walk": [
+          0,
+          -1,
+          14
+        ]
+      }
+    }
+  }
+}

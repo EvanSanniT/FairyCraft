@@ -1,3 +1,9 @@
+# Quest flow 2: less walking (claude/project-thread-0v1ht2)
+
+Built: a quest whose giver also takes it back, and that wants nothing brought, ends where its last step is done (`QuestFlow.endsInField`); the giver speaks by Lacrima call (`Quests.call`). Not for lessons, clerks' requests, Greenhollow and the two daily hunts with reports of their own. Inside a private battle it ends once the mage is outside. Then the next quest of that story begins at once and is tracked (`QuestFlow.next`, `Quests.goOn`); a new person's or a much harder one is only shown the way to. Staff finishing a quest starts nothing. The tracker shows "[J] Take me there" when the free ride goes somewhere (`QuestBook.rides`, key `ride`).
+
+Next: several quests in one trip (quest book grouped by area), clearer texts for the library vault and the first Oracion Seis quest, movement speed out of combat.
+
 # Quest flow 1: hand in anywhere, cursed requests
 Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • asked for by Evan (video ideas 1 and 2; idea 3, the bike, is Gemini's `magic/early-magic-bike`)
 
@@ -12,6 +18,12 @@ Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • as
 ## Next
 - Story quests that end where you are, the next quest at once, the "Take me there" button (beta plan, "Quest system").
 - Not done: nobody has tried it by hand in a game client.
+
+## Vehicles: cleaner, longer range, sounds (magic/vehicle-cleanup)
+Claude, 2027-01-01, asked for by Brad. Base main.
+Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (`make_vehicles.py`, no flickering faces via `settle.py`, the same file as on magic/item-texture-cleanup); body lean and front-wheel steering (`VehicleRenderer.sway`); tanks x2 Shards and 3 fuel per Shard (`FuelMath.SHARD_FUEL`); 56 computed engine sounds (`make_vehicle_sounds.py`, `VehicleSounds`, `LacrimaVehicle.engineSounds`). Details in docs/terraforming/edolas/VEHICLES.md.
+Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
+Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
 
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
@@ -38,6 +50,17 @@ Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked f
 - New GameTests: 6 of 6 pass, and all 6 fail on the old code.
 - 2027-01-01 run: `./gradlew build` passes for both loaders with JUnit. Full GameTests 939 of 941 before the last test edit: the gate test here forgot to place the Herald (fixed, passes twice since), and `WarpTests.warpTakesYouToEdolasAndSpawnBringsYouBack`, which fails the same way on `main` in this cloud session.
 - Nobody has played it in a game client yet.
+## The wild's monsters come from quests (server/quest-spawns)
+Claude, 2027-01-01, asked for by Brad. Stacked on server/no-vanilla-hostiles (#318), which is stacked on #313.
+Done: `quest/WildSpawns.java` is the whole formula (reasons, chances, pace, which mob for which wanted drop); `WildMobs` only finds the ground. Takes back #313's dark-cave spawning. `/fc wild roam <percent>` turns roaming up without a quest (default 25). Lost Magic trials call theirs too (`LostSources.hunts`: kill_tag and bring_item steps); without that the Dragon and tome trials had nothing to hunt.
+Evan (Jan 1 2027): all six go in, but a quarter of the usual monsters still roam without a quest (`Reason.ROAM` 25), so drops can be gathered. Edolas's own mobs (mites, husks) are unchanged here.
+Not compiled locally (Maven hosts blocked). Next: read CI. No merge or release.
+
+## No Minecraft monsters anywhere by themselves (server/no-vanilla-hostiles)
+Claude, 2027-01-01, asked for by Brad. Stacked on magic/step-beta-overworld-mobs (#313, Evan's); nothing was pushed to that branch.
+Done: `quest/VanillaMobs.java` replaces the check #313 had in WildMobs and adds what it missed: spawners, structures, sieges, raids, patrols, phantoms, wardens, and Edolas, whose six biomes still listed every Minecraft monster. Nether and End keep theirs; `/fc wild vanilla` switches them. Two small mixins on each loader (StructureMonstersMixin, VillageSiegeMixin).
+Bug check (Jan 1): the Royal Army's two jobs to defeat 10 and 20 monsters in Edolas had only cave mites left to count, so Drained Husks now come anywhere for a player on such a job (`Factions.hunting`, `EdolasMobs`). The Sky Skiff's recipe takes 3 leather instead of 3 phantom membranes (Brad), since phantoms are gone.
+Not compiled locally (Maven hosts blocked in the sandbox). Next: read CI. Old land keeps the monsters already saved in its structures. No merge or release.
 
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
@@ -45,6 +68,21 @@ After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. K
 19df89a palette applied. Alias checks added for Prismflare and Firestorm. Gradle socket blocked locally. 7d13d63 CI found stale orange perimeter expectation. Updated the mesh probe for violet perimeter and lavender glow. Kit 18 of 18 and targeted colours passed. Local full client tests blocked by Python version for wiki. Next verify new CI. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
 
 Claude, 2027-01-01, asked by Evan: merged main (only this file conflicted) and changed `move07_purpleNetHoldsTargetsInside`, the one failing GameTest. It still expected the golden ring Evan chose on Dec 11; his Jan 1 request for a purple net replaces that.
+
+# A physical entrance to the Spirit World
+Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
+
+**Goal:** a place you walk to and through, open only to a certain quest line or to Celestial key magic.
+
+## Done
+- `world/spirit/SpiritEntrance`: the Gate of Keys. Who passes, the veil, raising it behind the Spirit's Grave, `/spiritworld entrance [set|clear]`, protection.
+- `tools/art/spirit/entrance.py`: the build, `spirit/entrance.json`, the animated `star_veil` block (new, no item; Fabric needs its render layer set in `FabricClient`).
+- Quest arrows for steps in the Spirit World point to the gate while you are in the Overworld (`Quests.where`).
+- JUnit `SpiritEntranceTest`, GameTest `SpiritEntranceTests`.
+
+## Open
+- Not seen in a game yet: the veil's look, and how the walk meets the cliff behind the grave (checked against the landmark's data: the ground there is 25 to 26, the walk 26).
+- Players without key magic still can't use the crafted Celestial Gate block alone. Say so if quest players should.
 
 ## Living Brightmarch — magic/brightmarch-living-world
 Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
@@ -68,6 +106,12 @@ QA pass (Antigravity / Gemini, 2026-12-30, base `1f1e2556`, PR #309 draft).
 
 PR #309 conflict follow-up. Kept the Brightmarch notes at the top so the squad quest handoff can append independently. Check the new run for the warp timing fix in d0e085a. No gameplay changes in this checkpoint.
 
+## Item textures stop flickering — magic/item-texture-cleanup
+Claude, 2027-01-01. Base 775f930. Brad's request.
+- Done: 180 of 292 item models had boxes with faces in one plane, which flicker. `tools/art/settle.py` lifts the smaller box off the bigger one; `voxkit.export` runs it, and `--check` fails if any are left. Same fix by hand for two worn armour families, the backpack and the Royal Lance. Less grain on held items, Requip, Star Dress and the armour sets.
+- Not done: nobody has looked at it in a game client. The sandbox can't reach the Maven hosts, so CI builds it.
+- How to run: `python3 tools/art/voxel/build.py`, `python3 tools/art/armour/make_set_armour.py`, `python3 tools/art/settle.py --check`.
+
 # /rtp lands on dry, open ground
 Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 
@@ -87,6 +131,22 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Next
 - Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
+
+# The star signs in the Spirit World's sky
+Claude • 2027-01-01 • `magic/spirit-sky-signs` • asked for by Brad
+
+**Goal:** the signs are back in the sky, with a shader pack on too.
+
+They were still there, but as thin faint lines in the sky pass, which shader packs replace with their own sky.
+
+## Done
+- `SpiritSigns` draws the twelve figures, their seals and the halo in the pass spells use (`LedgerEffects.world`), at 1.6 x the render distance: behind all land, never fogged. `SpiritSky` keeps the dome, nebula, stars and falling stars.
+- `SkyChart`: each figure fills its twelfth of the sky. JUnit checks they don't touch.
+- `tools/art/spirit/make_sky_signs.py`: one sheet with twelve seals, a star and a line.
+
+## Open
+- Not seen in a game: look with a shader pack (Iris) and without, on both loaders. If a pack still hides them, say which pack.
+- The nebula and our small stars are still in the sky pass, so a shader pack shows its own stars instead.
 
 ## Beta improvements 2 — armour-left
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 2.

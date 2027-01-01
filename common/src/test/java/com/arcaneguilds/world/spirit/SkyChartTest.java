@@ -23,6 +23,28 @@ class SkyChartTest {
         }
     }
 
+    /** Every sign is big enough to make out, and none reaches into the next one, its seal or the halo. */
+    @Test
+    void theSignsAreBigAndKeepToThemselves() {
+        var figs = SkyChart.figures();
+        for (int k = 0; k < 12; k++) {
+            double low = 90, high = 0, left = 99, right = -99;
+            for (float[] d : figs.get(k).stars()) {
+                double el = Math.toDegrees(Math.asin(d[1])), az = Math.toDegrees(Math.atan2(d[2], d[0]));
+                double off = ((az - SkyChart.azimuth(k)) % 360 + 540) % 360 - 180;
+                low = Math.min(low, el);
+                high = Math.max(high, el);
+                left = Math.min(left, off);
+                right = Math.max(right, off);
+            }
+            assertTrue(high - low > 9 || (right - left) * Math.cos(Math.toRadians(SkyChart.RING_ELEVATION)) > 14, figs.get(k).sign() + " can be seen");
+            assertTrue(left > -14.5 && right < 14.5, figs.get(k).sign() + " stays in its twelfth of the sky");
+            assertTrue(high < SkyChart.SEAL_ELEVATION - SkyChart.SEAL_SIZE, figs.get(k).sign() + " stays under its seal");
+        }
+        assertTrue(SkyChart.SEAL_ELEVATION + SkyChart.SEAL_SIZE < SkyChart.HALO_ELEVATION, "the seals stay under the halo");
+        assertTrue(Math.cos(Math.toRadians(SkyChart.SEAL_ELEVATION)) * 30 > 2 * SkyChart.SEAL_SIZE, "and beside each other");
+    }
+
     @Test
     void starsAreDeterministicUnitAndMostlyAboveTheHorizon() {
         var a = SkyChart.stars(500, 3);

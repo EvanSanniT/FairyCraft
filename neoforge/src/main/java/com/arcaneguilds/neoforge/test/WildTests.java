@@ -5,11 +5,13 @@ import com.arcaneguilds.quest.Mainland;
 import com.arcaneguilds.quest.QuestNpc;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestWorld;
+import com.arcaneguilds.quest.VanillaMobs;
 import com.arcaneguilds.quest.WildBandit;
 import com.arcaneguilds.quest.WildBeast;
 import com.arcaneguilds.quest.WildLands;
 import com.arcaneguilds.quest.WildMobs;
 import com.arcaneguilds.quest.WildSize;
+import com.arcaneguilds.quest.WildSpawns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -207,6 +210,31 @@ public class WildTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "vanilla_mobs")
+    public static void minecraftsMonstersStayOutUnlessSomebodyCallsThem(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var at = h.absolutePos(new BlockPos(2, 2, 2));
+        var worlds = new java.util.ArrayList<>(java.util.List.of(server.overworld(), server.getLevel(Level.NETHER), server.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL)));
+        for (var level : worlds) {
+            boolean keeps = level.dimension() == Level.NETHER;
+            for (var why : MobSpawnType.values()) {
+                boolean called = switch (why) {
+                    case NATURAL, CHUNK_GENERATION, SPAWNER, STRUCTURE, PATROL, JOCKEY, REINFORCEMENT, TRIGGERED -> false;
+                    default -> true;
+                };
+                var zombie = EntityType.ZOMBIE.create(level);
+                zombie.moveTo(at.getX(), at.getY(), at.getZ(), 0, 0);
+                net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(zombie, level, level.getCurrentDifficultyAt(at), why, null);
+                h.assertTrue(zombie.isSpawnCancelled() == !(keeps || called), "a zombie by " + why + " in " + level.dimension().location() + ": " + (zombie.isSpawnCancelled() ? "refused" : "let through"));
+            }
+        }
+        h.assertFalse(VanillaMobs.banned(server.overworld(), EntityType.COW) || VanillaMobs.banned(server.overworld(), WildMobs.BANDIT.get()), "animals and our own monsters may come");
+        var rules = server.getGameRules();
+        h.assertFalse(rules.getBoolean(GameRules.RULE_DOINSOMNIA) || rules.getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)
+                || rules.getBoolean(GameRules.RULE_DO_WARDEN_SPAWNING) || !rules.getBoolean(GameRules.RULE_DISABLE_RAIDS), "no phantoms, patrols, wardens or raids");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "wild_size")
     public static void everyOverworldBiomeHasFourHostileKinds(GameTestHelper h) {
         var biomes = h.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
@@ -214,7 +242,7 @@ public class WildTests {
         for (var b : biomes.getTagOrEmpty(BiomeTags.IS_OVERWORLD)) {
             String id = b.unwrapKey().orElseThrow().location().getPath();
             var monsters = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
-            h.assertFalse(monsters.stream().anyMatch(m -> WildMobs.vanillaHostile(m.type)), id + " has vanilla monsters");
+            h.assertFalse(monsters.stream().anyMatch(m -> VanillaMobs.hostile(m.type)), id + " has vanilla monsters");
             if (id.equals("deep_dark") || id.equals("mushroom_fields")) continue;      // Minecraft's own quiet places
             long n = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().map(s -> s.type)
                     .filter(t -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("arcaneguilds")).distinct().count();
@@ -237,6 +265,34 @@ public class WildTests {
         h.assertTrue(WildMobs.room(level, goblin, at.east(3)), "for its companions, who come in the same moment");
         h.assertFalse(WildMobs.room(level, WildMobs.BANDIT.get(), at.east(20)), "but not for others straight after");
         h.assertTrue(WildMobs.room(level, WildMobs.BANDIT.get(), at.east(80)), "further off there is room");
+        h.succeed();
+    }
+
+    /** The wild's monsters come for a quest about them, and the dark alone brings none. */
+    @GameTest(template = "empty", batch = "wild_spawns")
+    public static void theyComeForQuestsAndNotForTheDark(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        h.assertTrue(WildSpawns.wanted(p) == null, "a mage without quests is after nobody");
+        var magic = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p);
+        String trial = "arcaneguilds:poison_dragon|";
+        var steps = new java.util.HashMap<String, Integer>(java.util.Map.of(trial + "path", 2, trial + "steps", 2));
+        magic.setLost(magic.lost().withTrial(steps));
+        h.assertTrue(java.util.Set.of(WildMobs.beast(WildBeast.Kind.GIANT_SCORPION), WildMobs.beast(WildBeast.Kind.CRYSTAL_BEETLE), WildMobs.beast(WildBeast.Kind.HORNED_TOAD))
+                .equals(WildSpawns.wanted(p)), "a dragon's trial to hunt crawlers calls them: " + WildSpawns.wanted(p));
+        steps.put(trial + "step", 1);
+        magic.setLost(magic.lost().withTrial(steps));
+        var eyes = WildSpawns.wanted(p);
+        h.assertTrue(eyes != null && eyes.contains(WildMobs.beast(WildBeast.Kind.MANDRAGORA)), "and its gift of spider eyes calls those who drop them: " + eyes);
+        magic.setLost(magic.lost().withTrial(java.util.Map.of()));
+        var sweep = com.arcaneguilds.quest.QuestCatalog.active().quest("dailies/daily_monster_sweep");
+        com.arcaneguilds.quest.Quests.start(p, sweep);
+        var any = WildSpawns.wanted(p);
+        h.assertTrue(any != null && any.isEmpty(), "\"Defeat 10 monsters\" calls whoever lives there: " + any);
+        var level = h.getLevel();
+        var at = h.absolutePos(new BlockPos(2, 2, 2));
+        for (var type : java.util.List.of(WildMobs.BANDIT.get(), WildMobs.beast(WildBeast.Kind.GOBLIN), WildMobs.DARK_MAGE.get()))
+            h.assertFalse(net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, at, level.getRandom()), type + " doesn't come by itself");
+        h.assertTrue(net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(WildMobs.BANDIT.get(), level, MobSpawnType.SPAWN_EGG, at, level.getRandom()), "but an egg works");
         h.succeed();
     }
 

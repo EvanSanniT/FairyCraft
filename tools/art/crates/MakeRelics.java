@@ -12,6 +12,8 @@ import javax.imageio.ImageIO;
  *
  *   javac -d build/art tools/art/crates/MakeCrates.java tools/art/crates/MakeRelics.java
  *   java -cp build/art MakeRelics [sheet.png]
+ *
+ * Then run python3 tools/art/settle.py, so that no two faces of a model flicker through each other.
  */
 public class MakeRelics extends MakeCrates {
     static final String GOLD = "#e8bd45", DEEP = "#b8862a", PALE = "#ffe48a";

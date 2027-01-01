@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** E2.4: fuel use per distance and per tier (PLAN.md). */
 class FuelMathTest {
     @Test
-    void hundredBlocksCostThePlannedShards() {
+    void hundredBlocksCostThePlannedFuel() {
         assertEquals(1, FuelMath.cost(EngineTier.SPARK, 100), 1e-9);
         assertEquals(2, FuelMath.cost(EngineTier.FLAME, 100), 1e-9);
         assertEquals(4, FuelMath.cost(EngineTier.SKY, 100), 1e-9);
@@ -45,11 +45,11 @@ class FuelMathTest {
 
     @Test
     void refuelFillsWithoutOverbuying() {
-        assertEquals(8, FuelMath.shardsToFill(0, 8, 64));
-        assertEquals(3, FuelMath.shardsToFill(5, 8, 64));
-        assertEquals(3, FuelMath.shardsToFill(5.6, 8, 64), "2.4 Shards of space: the last part-Shard is rounded up");
-        assertEquals(1, FuelMath.shardsToFill(0, 8, 1), "limited by what you carry");
-        assertEquals(0, FuelMath.shardsToFill(8, 8, 64));
+        assertEquals(16, FuelMath.shardsToFill(0, 48, 64), "a Shard is 3 fuel");
+        assertEquals(1, FuelMath.shardsToFill(45, 48, 64));
+        assertEquals(2, FuelMath.shardsToFill(44, 48, 64), "4 fuel of space: the last part-Shard is rounded up");
+        assertEquals(1, FuelMath.shardsToFill(0, 48, 1), "limited by what you carry");
+        assertEquals(0, FuelMath.shardsToFill(48, 48, 64));
     }
 
     @Test
@@ -62,9 +62,12 @@ class FuelMathTest {
 
     @Test
     void rangesPerTank() {
-        assertEquals(800, FuelMath.range(EngineTier.SPARK, VehicleFrame.CART.tank), 1e-9);
-        assertEquals(600, FuelMath.range(EngineTier.SKY, VehicleFrame.SKY_SKIFF.tank), 1e-9);
+        assertEquals(4800, FuelMath.range(EngineTier.SPARK, VehicleFrame.CART.tank), 1e-9);
+        assertEquals(3600, FuelMath.range(EngineTier.SKY, VehicleFrame.SKY_SKIFF.tank), 1e-9);
+        assertEquals(3700, FuelMath.blocksLeft(EngineTier.SPARK, 37.9));
+        assertEquals(0, FuelMath.blocksLeft(EngineTier.SKY, 3.9));
     }
+
     @Test
     void anExperiencedMageGoesFurtherAndBoostUsesExtraMana() {
         float beginner = FuelMath.manaStrength(1, 0);
