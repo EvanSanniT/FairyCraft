@@ -57,7 +57,9 @@ public class SpiritQuestTests {
     @GameTest(template = "empty", batch = "spirit_quests_1", timeoutTicks = 300)
     public static void aFireMageCrossesForTheirStoryAndOnlyForIt(GameTestHelper h) {
         var p = Step43Tests.mage(h);
+        String herald = QuestPlaces.NPC + "spirit_world_herald";
         place(p, PLAZA, SpiritWorld.ARRIVAL.north(4));
+        place(p, herald, SpiritWorld.ARRIVAL.offset(-4, 0, -4));
         h.assertTrue(SpiritRules.NOT_CELESTIAL.equals(SpiritWorld.refusal(p)), "without the quest the gate stays shut: " + SpiritWorld.refusal(p));
         var q = on(h, "loke/crossing_the_gate");
         h.assertFalse(SpiritQuests.leads(q), "the shards come first");
@@ -71,6 +73,7 @@ public class SpiritQuestTests {
             h.assertTrue(!SpiritWorld.contains(q) && GateRitual.begin(q) == 1, "who goes back for something needn't wait to return");
             GateRitual.cancel(q, null);
             QuestPlaces.of(q.server).remove(PLAZA);
+            QuestPlaces.of(q.server).remove(herald);
             h.succeed();
         });
     }
@@ -82,8 +85,9 @@ public class SpiritQuestTests {
         var task = q.tasks().get(index);
         h.assertTrue(place.equals(task.at()) && StoryBattles.isInstanced(q, task), quest + " is fought in an arena of its own");
         SpiritWorld.enter(p);
-        int slot = StoryBattles.startOrRejoin(p, q, index, place, 0);
-        h.assertTrue(slot >= 0, "the portal lets a mage in who stands in the Spirit World");
+        Quests.check(p, q);
+        h.assertTrue(StoryBattles.onWarpClick(p, place), "the portal lets a mage in who stands in the Spirit World");
+        int slot = StoryBattles.battleOf(p.getUUID()).slot;
         h.startSequence().thenIdle(2).thenWaitUntil(() -> h.assertFalse(StoryBattles.preparing(), "the arena is going up"))
                 .thenExecuteAfter(70, () -> {
                     h.assertTrue(StoryBattles.contains(p), "the mage is in the arena");
