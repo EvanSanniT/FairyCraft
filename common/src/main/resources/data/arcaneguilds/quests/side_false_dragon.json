@@ -73,14 +73,52 @@
       ]
     },
     {
+      "id": "blueprints_in_the_ash",
+      "title": "Blueprints in the Ash",
+      "giver": "lacrima_smith",
+      "turn_in": "",
+      "rating": 125,
+      "size": 1,
+      "x": 2,
+      "y": 0,
+      "summary": "Stop the couriers carrying furnace plans and salvage their iron plates.",
+      "start": "My guildmates caught wind of courier packs leaving the ridge. Take the raiders down and bring back the spare iron plating.",
+      "done": "These sketches show fire-fed ribs around an iron spine. She's copying dragon bone out of boiler plate.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Boiler Courier",
+          "role": "minion",
+          "count": 4,
+          "look": "phantom_raider",
+          "style": "fire",
+          "extra": "hood,cape",
+          "text": "Defeat 4 Boiler Couriers"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:iron_ingot",
+          "count": 8,
+          "text": "Recover 8 forged iron plates"
+        }
+      ],
+      "rewards": {
+        "jewel": 26500
+      },
+      "requires": [
+        "stolen_fire_shards"
+      ]
+    },
+    {
       "id": "the_hidden_kiln",
       "title": "The Hidden Kiln",
       "giver": "lacrima_smith",
       "turn_in": "",
       "rating": 130,
       "size": 2,
-      "x": 2,
-      "y": 0,
+      "x": 3,
+      "y": 1,
       "summary": "Topple the furnace overseer guarding the artificer's kiln.",
       "start": "The kiln smokes all night now. Bring down the overseer before the boiler seals.",
       "done": "The pressure dropped—and something inside the iron shell just roared awake.",
@@ -114,7 +152,7 @@
         "jewel": 32500
       },
       "requires": [
-        "stolen_fire_shards"
+        "blueprints_in_the_ash"
       ]
     },
     {
@@ -124,8 +162,8 @@
       "turn_in": "",
       "rating": 145,
       "size": 3,
-      "x": 3,
-      "y": 1,
+      "x": 4,
+      "y": 0,
       "summary": "Shatter the iron dragon built inside the hidden kiln.",
       "start": "No alloy beats a real dragon—don't let her test it on a town. Put the machine down.",
       "done": "The furnace cools and the gears fall still. No town burns under a counterfeit roar today.",

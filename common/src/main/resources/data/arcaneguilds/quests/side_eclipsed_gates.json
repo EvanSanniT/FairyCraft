@@ -82,14 +82,48 @@
       ]
     },
     {
+      "id": "scales_of_the_eclipse",
+      "title": "Scales of the Eclipse",
+      "giver": "celestial_mage_ally",
+      "turn_in": "",
+      "rating": 458,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "End the warped judgement of the balance spirit.",
+      "start": "The balance spirit tilts every duel against honest mages while the eclipse holds. Break its false scales.",
+      "done": "The weights level back out. Ahead, the gilded lion waits at the gate.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Judge of the Eclipse",
+          "role": "miniboss",
+          "count": 1,
+          "look": "masked_time_mage",
+          "style": "holy",
+          "scale": 1.25,
+          "tint": "D4AF37",
+          "extra": "cape,staff",
+          "text": "Defeat the Judge of the Eclipse"
+        }
+      ],
+      "rewards": {
+        "jewel": 35500
+      },
+      "requires": [
+        "shattered_sigils"
+      ]
+    },
+    {
       "id": "the_gilded_duel",
       "title": "The Gilded Duel",
       "giver": "celestial_mage_ally",
       "turn_in": "",
       "rating": 465,
       "size": 2,
-      "x": 2,
-      "y": 0,
+      "x": 3,
+      "y": 1,
       "summary": "Push past the gatekeepers and subdue the eclipsed lion.",
       "start": "The lion spirit always guarded the gate's pride, and now it bars everyone equally. Stand your ground and win the duel.",
       "done": "The lion nods once and fades into clean starlight. Beyond it waits the crowned shadow.",
@@ -123,7 +157,7 @@
         "jewel": 37000
       },
       "requires": [
-        "shattered_sigils"
+        "scales_of_the_eclipse"
       ]
     },
     {
@@ -133,8 +167,8 @@
       "turn_in": "",
       "rating": 485,
       "size": 3,
-      "x": 3,
-      "y": 1,
+      "x": 4,
+      "y": 0,
       "summary": "Break the eclipsed sovereign ruling behind the shadowed gate.",
       "start": "All twelve gates tremble under one borrowed crown. Shatter it so the stars return to their true oaths.",
       "done": "The shadow crown cracks into bright dust, and every key warms in its ring once more.",

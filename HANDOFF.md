@@ -86,18 +86,17 @@ Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, confli
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
 
 ## Part 3: Side stories (original-named, finish where the player stands)
-Antigravity • 2027-01-01 • Branch `magic/side-stories` (base `origin/main` @ `c8051a2b`, after PRs #300 and #308 merged).
+Antigravity • 2027-01-01 • Branch `magic/side-stories` (base `origin/main` @ `c8051a2b`; **hold as draft until Claude's new beta quest flow PR merges** — per `docs/magic/beta-improvements-plan.md` on `origin/claude/project-thread-0v1ht2`, line 130).
 - **Done:**
-  - `tools/data/side_stories.py`: idempotent generator writing four 4-quest side chapters (computed with `quest_pay.py` Jewel formula, zero series character names, reusing existing placed NPCs and `StoryMage` / `DormaAnimModel` looks and `BossSpells` styles):
-    - `side_false_dragon.json` ("The False Dragon", order 53, rating 110, giver `lacrima_smith`, boss uses `arcaneguilds:story_beast` `dorma_anim`).
-    - `side_starlight_clock.json` ("The Starlight Clock", order 54, rating 360, giver `gate_clocksmith`).
-    - `side_eclipsed_gates.json` ("The Eclipsed Gates", order 55, rating 435, giver `celestial_mage_ally`).
-    - `side_sixfold_fracture.json` ("The Sixfold Fracture", order 56, rating 500, giver `guild_alliance_envoy`).
+  - `tools/data/side_stories.py`: idempotent generator writing four side chapters sized to the beta improvements plan (5/5/5/4 quests, computed with `quest_pay.py` Jewel formula, zero series character names, reusing existing placed NPCs and `StoryMage` / `DormaAnimModel` looks and `BossSpells` styles):
+    - `side_false_dragon.json` ("The False Dragon", 5 quests, order 53, rating 110, giver `lacrima_smith`, boss uses `arcaneguilds:story_beast` `dorma_anim`).
+    - `side_starlight_clock.json` ("The Starlight Clock", 5 quests, order 54, rating 360, giver `gate_clocksmith`).
+    - `side_eclipsed_gates.json` ("The Eclipsed Gates", 5 quests, order 55, rating 435, giver `celestial_mage_ally`).
+    - `side_sixfold_fracture.json` ("The Sixfold Fracture", 4 quests, order 56, rating 500, giver `guild_alliance_envoy`).
   - Every quest sets `"turn_in": ""` so it completes automatically the instant its last task finishes, right where the player stands.
   - `Quests.java`: 3 small guards so blank `turn_in` quests print `doneText()` in chat on completion, return `""` from `targetPlace()`, and never write an empty NPC mark key.
   - `SideStoriesTest.java` (JUnit) and `SideStoriesTests.java` (GameTest: spawns & defeats real quest foes, asserts auto-completion in place, done record, and next quest startable).
 - **Tests (2027-01-01, macOS `--offline`):**
-  - `:common:test --tests "com.arcaneguilds.quest.*" --tests "com.arcaneguilds.core.OriginalNamesTest"` (**127/127 passed**), `:common:checkCommonImports`, `:common:checkMagicLook`, `:common:jar`, `:fabric:jar`, `:fabric:remapJar`, `:neoforge:jar`: **BUILD SUCCESSFUL**.
-  - `:neoforge:runGameTestServer`: `sidestoriescompletewheretheplayerstands` **PASSED**; only 2 unrelated intermittent warp flakes failed (`warptakesyoutoedolasandspawnbringsyouback`, `warpbankthenthewardsthenthepadhome`).
+  - Updated to 5/5/5/4 quests; `:common:test --tests "com.arcaneguilds.quest.*" --tests "com.arcaneguilds.core.OriginalNamesTest"`, `:common:checkCommonImports`, `:common:checkMagicLook`: **BUILD SUCCESSFUL**. Earlier 4/4/4/4 run also built both-loader jars and passed `sidestoriescompletewheretheplayerstands` in GameTestServer.
   - Not run locally: live GUI client visual check (rely on CI benches on Linux).
-- **Next:** push branch, open draft PR (do not merge), check CI on GitHub. Fire hands intentionally NOT started (waiting for Evan's confirmation).
+- **Next:** push updated branch as a draft **held for Claude's new beta quest flow PR** (Lacrima call completion, auto-offer next quest, area grouping, "Take me there"). Did NOT push to `claude/project-thread-0v1ht2`. Fire hands intentionally NOT started (waiting for Evan's confirmation).

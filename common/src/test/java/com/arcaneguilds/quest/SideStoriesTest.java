@@ -34,7 +34,8 @@ class SideStoriesTest {
             assertNotNull(ch, "missing chapter " + cid);
             assertEquals(QuestCatalog.Kind.SIDE, ch.kind(), cid + " must be a side chapter");
             var quests = catalog.quests(ch);
-            assertEquals(4, quests.size(), cid + " should have 4 quests");
+            int expected = cid.equals("side_sixfold_fracture") ? 4 : 5;
+            assertEquals(expected, quests.size(), cid + " should match beta plan quest count");
 
             boolean hasBoss = false;
             for (var q : quests) {
