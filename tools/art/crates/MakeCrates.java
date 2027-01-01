@@ -19,6 +19,8 @@ import javax.imageio.ImageIO;
  *   java tools/art/crates/MakeCrates.java [sheet.png]
  *
  * Shapes are written as in the preview: 16 units to a block, y up, the front towards +z, a box by the centre of its foot.
+ *
+ * Then run python3 tools/art/settle.py, so that no two faces of a model flicker through each other.
  */
 public class MakeCrates {
     static final Path ASSETS = Path.of("common/src/main/resources/assets/arcaneguilds");

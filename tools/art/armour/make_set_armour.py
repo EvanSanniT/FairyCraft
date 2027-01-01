@@ -67,7 +67,7 @@ FAMILY = {
         ("leg", "legs", -2, 0, -2, 4, 12, 4, .75, "base"),
         ("leg", "legs", -2, 10, -2, 4, 2, 4, 1.0, "trim"),
         ("leg", "feet", -2, 10, -2, 4, 2, 4, .5, "base"),
-        ("leg", "feet", -2, 11, -3, 4, 1, 1, .5, "trim"),
+        ("leg", "feet", -2, 11, -3, 4, 1, 1, .55, "trim"),
     ],
     "coat": [
         ("head", "head", -4, -10, -4, 8, 3, 8, .4, "base"),
@@ -87,8 +87,8 @@ FAMILY = {
     ],
     "leather": [
         ("head", "head", -4, -8, -4, 8, 4, 8, .6, "base"),
-        ("head", "head", -4, -4, -1, 1, 4, 3, .6, "fur"),
-        ("head", "head", 3, -4, -1, 1, 4, 3, .6, "fur"),
+        ("head", "head", -4, -4, -1, 1, 4, 3, .65, "fur"),
+        ("head", "head", 3, -4, -1, 1, 4, 3, .65, "fur"),
         ("body", "chest", -4, 0, -2, 8, 12, 4, .55, "base"),
         ("body", "chest", -4, -1, -3, 8, 2, 6, .5, "fur"),
         ("body", "chest", -3, 0, -3, 1, 12, 1, .3, "trim"),
@@ -133,14 +133,15 @@ def role_colour(s, role):
 
 
 def surface(px, x, y, mat, c, rnd):
+    """The weave of a material, kept faint: the shape and its outline are what should read, not single pixels."""
     if mat == "scale":
-        return light(c, .18) if (y % 3 == 0) else (dark(c, .22) if (x + (y // 3)) % 2 == 0 and y % 3 == 2 else c)
+        return light(c, .08) if (y % 3 == 0) else (dark(c, .1) if (x + (y // 3)) % 2 == 0 and y % 3 == 2 else c)
     if mat == "crystal":
-        return light(c, .35) if (x + y) % 5 == 0 else (dark(c, .12) if (x - y) % 7 == 0 else c)
+        return light(c, .16) if (x + y) % 5 == 0 else (dark(c, .05) if (x - y) % 7 == 0 else c)
     if mat == "cloth":
-        return dark(c, .1) if x % 3 == 1 else c
+        return dark(c, .05) if x % 3 == 1 else c
     if mat == "leather":
-        return dark(c, .25) if (x + y) % 4 == 0 and rnd.random() < .5 else c
+        return dark(c, .1) if (x + y) % 4 == 0 and rnd.random() < .5 else c
     return c  # plate: smooth, the highlight band does the work
 
 
@@ -150,7 +151,7 @@ def paint_face(img, fx, fy, fw, fh, colour, mat, role, face, rnd, emblem):
         for xx in range(fw):
             c = surface(img, xx, yy, mat if role in ("base", "helm", "hood", "emblem") else "plate", base, rnd)
             if role == "fur":
-                c = light(base, rnd.random() * .25) if rnd.random() < .7 else dark(base, .2)
+                c = light(base, rnd.random() * .12) if rnd.random() < .7 else dark(base, .1)
             if face == "top":
                 c = light(c, .15)
             elif face in ("left", "right", "back"):
