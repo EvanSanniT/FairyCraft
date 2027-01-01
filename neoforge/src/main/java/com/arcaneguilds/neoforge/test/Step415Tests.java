@@ -210,7 +210,7 @@ public class Step415Tests {
             }
             h.assertFalse(FaceCountdown.running(), "Silencing them all ends it");
             h.assertTrue(level.getEntitiesOfClass(Display.BlockDisplay.class, area).size() == blocks, "No piece is left");
-            h.assertTrue(Quests.progress(p, q.id())[0] >= 3 || Quests.done(p, q.id()), "The quest counted them");
+            h.assertTrue(Quests.done(p, q.id()) || Quests.progress(p, q.id())[0] >= 3, "The quest counted them");
             h.assertTrue(PlayerStore.INSTANCE.magic(p).xp() > xp, "and it paid");
             h.assertTrue(Seasons.marks(p) >= SeasonRules.EVENT_MARKS, "with Season Marks");
             h.assertTrue(FaceCountdown.regenShare(p) == 1, "Mana is untouched");

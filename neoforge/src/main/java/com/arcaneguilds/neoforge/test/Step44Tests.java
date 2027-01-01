@@ -96,9 +96,7 @@ public class Step44Tests {
         var weekly = Step43Tests.quest("weeklies/weekly_bounty_contract");
         Quests.start(p, weekly);
         Quests.onWeeklyBountyDone(p);
-        h.assertTrue(Quests.progress(p, weekly.id())[0] == 1, "Weekly bounty completion fills the contract task");
-        Quests.talk(p, "guild_bounty_warden");
-        h.assertTrue(Quests.done(p, weekly.id()), "Bounty Warden takes in the completed weekly bounty contract");
+        h.assertTrue(Quests.done(p, weekly.id()), "Weekly bounty completion ends the contract, without a walk to the Bounty Warden");
         h.succeed();
     }
 

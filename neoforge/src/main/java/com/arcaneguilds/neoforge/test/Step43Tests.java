@@ -47,8 +47,7 @@ public class Step43Tests {
         Quests.talk(p, "guild_master");
         h.assertTrue(Quests.done(p, "hakobe/a_worried_son"), "The Guild Master takes it in");
         h.assertTrue(PlayerStore.INSTANCE.magic(p).xp() > xp, "A story quest gives XP");
-        Quests.talk(p, "guild_master");
-        h.assertTrue(Quests.active(p, "hakobe/pack_for_snow"), "and offers the next one, which needed the first");
+        h.assertTrue(Quests.active(p, "hakobe/pack_for_snow"), "and gives the next one at once, which needed the first");
         h.succeed();
     }
 
@@ -112,10 +111,7 @@ public class Step43Tests {
                     m -> m.isAlive() && m.hasCustomName()).size() == 4, "No more rise while they live");
             for (var f : foes) f.kill();
             h.runAfterDelay(2, () -> {
-                int[] prog = Quests.progress(p, q.id());
-                h.assertTrue(prog.length == 2 && prog[1] == 4, "Each one counts: " + java.util.Arrays.toString(prog));
-                Quests.talk(p, "hakobe_hut_keeper");
-                h.assertTrue(Quests.done(p, q.id()), "The hut keeper takes it in");
+                h.assertTrue(Quests.done(p, q.id()), "Each one counts, and the quest ends with the last: " + java.util.Arrays.toString(Quests.progress(p, q.id())));
                 h.succeed();
             });
         });
