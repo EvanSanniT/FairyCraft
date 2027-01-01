@@ -2,7 +2,7 @@
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.
-19df89a palette applied. Alias checks added for Prismflare and Firestorm. Gradle socket blocked locally. CI pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+19df89a palette applied. Alias checks added for Prismflare and Firestorm. Gradle socket blocked locally. 7d13d63 CI found stale orange perimeter expectation. Updated the mesh probe for violet perimeter and lavender glow. Kit 18 of 18 and targeted colours passed. Local full client tests blocked by Python version for wiki. Next verify new CI. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
 
 # /rtp lands on dry, open ground
 Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
