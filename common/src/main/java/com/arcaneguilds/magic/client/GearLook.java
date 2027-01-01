@@ -92,8 +92,12 @@ public final class GearLook {
 
     /** Client hooks: hide the gear slots in the creative inventory, forget looks on logout. */
     public static void init() {
-        GearSlots.hideSlots = () -> Minecraft.getInstance().screen
-                instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+        GearSlots.hideSlots = () -> {
+            var screen = Minecraft.getInstance().screen;
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) return true;
+            return screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv
+                    && !com.arcaneguilds.magic.gear.GearLayout.visible(inv.width, inv.getRecipeBookComponent().isVisible(), false);
+        };
         dev.architectury.event.events.client.ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> clear());
     }
 }

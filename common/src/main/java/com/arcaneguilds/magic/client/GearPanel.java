@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The panel on the right of the survival inventory that holds the two gear columns (Evan, Dec 20): FairyCraft armour
+ * The panel on the left of the survival inventory that holds the two gear columns (Evan, Dec 20): FairyCraft armour
  * on the left, cosmetics on the right, lined up with the vanilla armour slots.
  */
 public final class GearPanel {

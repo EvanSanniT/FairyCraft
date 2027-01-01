@@ -39,6 +39,7 @@
     "SpiritFogMixin",
     "ArmourLayerMixin",
     "GearScreenMixin",
+    "GearBookMixin",
     "ActionBarMixin",
     "ChatLinesMixin"
   ],
