@@ -538,8 +538,6 @@ public final class FairFights {
         int ht = holdTicks(m);
         // A slowed foe can still move and cast, so a slow only has to run out well before it can come back.
         if (ht > 0) floor = Math.max(floor, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN));
-        int up = guardTicks(m);
-        if (up > 0) floor = Math.max(floor, (int) Math.ceil(up * GUARD_COOLDOWN));
         if (isHardToDodge(m) && m.damage() >= 12.0 && !isFinisher(m)) {
             floor = Math.max(floor, isAreaMove(m) ? s.hardToDodgeAreaFloorTicks() : s.hardToDodgeSingleFloorTicks());
         }
@@ -552,7 +550,8 @@ public final class FairFights {
      */
     public static int applyCooldownFloor(MoveDef m, int scaledTicks) {
         if (isCooldownExempt(m)) return Math.max(0, scaledTicks);
-        return Math.max(Math.max(0, scaledTicks), roleCooldownFloor(m));
+        int guard = (int) Math.ceil(guardTicks(m) * GUARD_COOLDOWN);   // here, so the written waits keep their Power score
+        return Math.max(Math.max(0, scaledTicks), Math.max(guard, roleCooldownFloor(m)));
     }
 
     /**
