@@ -9,6 +9,8 @@
     "FtbHomeMixin",
     "FtbTpaMixin",
     "DayCycleMixin",
+    "StructureMonstersMixin",
+    "VillageSiegeMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",

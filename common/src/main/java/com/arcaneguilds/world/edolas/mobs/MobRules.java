@@ -7,6 +7,10 @@ public final class MobRules {
 
     private MobRules() {}
 
+    /** For a player sent to defeat monsters: how many husks are about at once, and the chance per spawner pass that one comes. */
+    public static final int JOB_HUSKS = 4;
+    public static final double JOB_CHANCE = 0.8;
+
     /** How many Drained Husks a mined-out spot holds at once: 1 with full reserves, up to 5 as they empty. */
     public static int huskCap(double reservesPercent) {
         double p = Math.max(0, Math.min(100, reservesPercent));

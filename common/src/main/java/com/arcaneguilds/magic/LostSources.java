@@ -316,6 +316,22 @@ public final class LostSources {
         if (changed) pr.save();
     }
 
+    /** What the mage's trials send them after now: {@code tag} gets each step's kinds, {@code item} each item still to be brought. */
+    public static void hunts(ServerPlayer p, java.util.function.Consumer<TagKey<net.minecraft.world.entity.EntityType<?>>> tag, java.util.function.Consumer<String> item) {
+        if (PlayerStore.INSTANCE.magic(p).lost().trialProgress().isEmpty()) return;
+        var pr = new Progress(p);
+        for (var s : all().values()) {
+            renew(pr, s);
+            var route = s.route(pr.get(s, "path"));
+            int i = pr.get(s, "step");
+            if (route == null || i >= route.steps().size()) continue;
+            var step = route.steps().get(i);
+            if (step.type().equals("kill_tag")) tag.accept(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse(step.tag())));
+            else if (step.type().equals("bring_item")
+                    && com.arcaneguilds.quest.Quests.count(p, step.item()) < step.count() - pr.get(s, "count")) item.accept(step.item());
+        }
+    }
+
     /** Once a second: survive_element steps count while the player stands in the element. */
     public static void tickPlayer(ServerPlayer p) {
         var lost = PlayerStore.INSTANCE.magic(p).lost();

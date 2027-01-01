@@ -50,6 +50,17 @@ Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked f
 - New GameTests: 6 of 6 pass, and all 6 fail on the old code.
 - 2027-01-01 run: `./gradlew build` passes for both loaders with JUnit. Full GameTests 939 of 941 before the last test edit: the gate test here forgot to place the Herald (fixed, passes twice since), and `WarpTests.warpTakesYouToEdolasAndSpawnBringsYouBack`, which fails the same way on `main` in this cloud session.
 - Nobody has played it in a game client yet.
+## The wild's monsters come from quests (server/quest-spawns)
+Claude, 2027-01-01, asked for by Brad. Stacked on server/no-vanilla-hostiles (#318), which is stacked on #313.
+Done: `quest/WildSpawns.java` is the whole formula (reasons, chances, pace, which mob for which wanted drop); `WildMobs` only finds the ground. Takes back #313's dark-cave spawning. `/fc wild roam <percent>` turns roaming up without a quest (default 25). Lost Magic trials call theirs too (`LostSources.hunts`: kill_tag and bring_item steps); without that the Dragon and tome trials had nothing to hunt.
+Evan (Jan 1 2027): all six go in, but a quarter of the usual monsters still roam without a quest (`Reason.ROAM` 25), so drops can be gathered. Edolas's own mobs (mites, husks) are unchanged here.
+Not compiled locally (Maven hosts blocked). Next: read CI. No merge or release.
+
+## No Minecraft monsters anywhere by themselves (server/no-vanilla-hostiles)
+Claude, 2027-01-01, asked for by Brad. Stacked on magic/step-beta-overworld-mobs (#313, Evan's); nothing was pushed to that branch.
+Done: `quest/VanillaMobs.java` replaces the check #313 had in WildMobs and adds what it missed: spawners, structures, sieges, raids, patrols, phantoms, wardens, and Edolas, whose six biomes still listed every Minecraft monster. Nether and End keep theirs; `/fc wild vanilla` switches them. Two small mixins on each loader (StructureMonstersMixin, VillageSiegeMixin).
+Bug check (Jan 1): the Royal Army's two jobs to defeat 10 and 20 monsters in Edolas had only cave mites left to count, so Drained Husks now come anywhere for a player on such a job (`Factions.hunting`, `EdolasMobs`). The Sky Skiff's recipe takes 3 leather instead of 3 phantom membranes (Brad), since phantoms are gone.
+Not compiled locally (Maven hosts blocked in the sandbox). Next: read CI. Old land keeps the monsters already saved in its structures. No merge or release.
 
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
