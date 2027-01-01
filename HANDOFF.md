@@ -44,9 +44,9 @@ Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 
 ## Beta improvements 3 — quest-arrows
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 3.
 Gate QuestBook, JourneyHud and NPC hints. Add a saved arrow-only preference and test command sync.
-Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+6dd42ce plan. 124 quest tests passed. QuestPassTests compiled. Portals remain usable. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
 
-Overflow checkpoint after 0a17206. Quest items, scrolls, caches, satchels and blueprint rewards use the existing saved /crate claim queue. Keep temporary staff setup rewards out of the regular save. Protect creative inventory insertion and partial claims. Direct compilation passed. Next implement selection and first-clear labels.
+Overflow checkpoint after 0a17206. Quest items, scrolls, caches, satchels and blueprint rewards use the existing saved /crate claim queue. Keep temporary staff setup rewards out of the regular save. Protect creative inventory insertion and partial claims. Direct compilation passed. Implemented. implement selection and first-clear labels.
 
 Choice checkpoint after bbe3d21. Added /quests rewards, saved offers by quest ID, clickable buttons, login reminders and marked satchel preservation. Guild Board and Quest Book identify first-clear loot. Step49 now picks a satchel. New GameTests cover stale clicks, another player, replays and partial overflow in survival and creative. Direct Java 21 compilation passed. Next add catalog regression coverage, check CI and review reward display.
 

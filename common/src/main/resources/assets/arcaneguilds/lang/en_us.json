@@ -1,4 +1,6 @@
 {
+  "quest.arcaneguilds.arrow.on": "Navigation arrows enabled when the tracker is visible.",
+  "quest.arcaneguilds.arrow.off": "Navigation arrows hidden. Use /quests toggle arrow to restore them.",
   "quest.arcaneguilds.find.title": "Your loot · Take what you want",
   "quest.arcaneguilds.find.jewel": "Click to claim %s",
   "quest.arcaneguilds.set.complete": "Set collected! %s",

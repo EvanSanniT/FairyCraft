@@ -202,7 +202,8 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/quests target`, `/quests target <set> <slot>` | Pick a missing Legendary piece by clicking it, or use a set ID and head, chest, legs or feet. Progress stays with the piece. A qualifying Nightmare win per boss per UTC day or a Tartaros climb counts. The fifth clear guarantees it. |
 | `/quests rewards` | Lists up to ten pending choices. Click one box per quest. Choices survive logout and board rotation. |
 | `/quests rewards cache <quest>`, `/quests rewards satchel <quest>` | Picks the armour cache or magic item satchel for that quest ID. Collect overflow with `/crate claim`. |
-| `/quests toggle` | Hides or restores the top-right quest tracker. Your preference is saved and quest progress continues. |
+| `/quests toggle` | Hides or restores quest, event and journey panels, directions and quest NPC marks. Progress and portal access continue. |
+| `/quests toggle arrow` | Toggles arrows and destination markers separately. Keeps text, distances and quest NPC marks. Both settings persist. |
 | `/drive` | The magic four-wheeler: a free ride from anywhere in the Overworld to where your tracked quest leads (or to the person who starts the one you picked in the Quest Book), if that is more than 160 blocks away. A 1-second warm-up. Chat and the Quest Book offer it as "Take me there". |
 | `/town` | Takes you to the town that has a festival or is under attack. Chat says when there is one. A 1-second warm-up. |
 | `/quests leave` | Leaves your current private story battle (or rematch) and returns you to where you stood. |

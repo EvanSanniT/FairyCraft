@@ -41,6 +41,14 @@ public final class ClientPayloads {
     public static int storyWarpMode(String placeId) {
         return placeId == null ? 0 : state.getCompound("story_warps").getInt(placeId);
     }
+    static boolean hintsVisible() {
+        return !state.getBoolean("quest_hidden");
+    }
+
+    static boolean arrowsVisible() {
+        return hintsVisible() && !state.getBoolean("quest_arrow_hidden");
+    }
+
     static long syncedAt;
     static boolean open;
     private static long sequence;
