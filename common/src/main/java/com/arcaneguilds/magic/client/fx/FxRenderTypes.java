@@ -156,6 +156,10 @@ public final class FxRenderTypes extends RenderStateShard {
 
     public static final RenderType PLAIN_SEAL_GLOW = flat("arcaneguilds_fx_plain_seal_glow", PLAIN_SEALS, true, true);
 
+    /** The signs in the Spirit World's sky ({@link com.arcaneguilds.world.spirit.client.SpiritSigns}), drawn on their own. */
+    public static final RenderType SKY_SIGNS = flat("arcaneguilds_sky_signs",
+            ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/environment/spirit_signs.png"), true, true);
+
     /** Our particle sprites: pixel-sharp, blended. */
     public static final RenderType PARTICLE = flat("arcaneguilds_fx_particle", PARTICLES, false, false);
 

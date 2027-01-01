@@ -27,19 +27,16 @@ import java.util.List;
  *   <li>a deep indigo dome with a violet glow round the horizon;</li>
  *   <li>a painted nebula band (tools/art/spirit/make_sky.py) and a dust of faint stars;</li>
  *   <li>a few thousand twinkling stars, some warm, some blue, some rose;</li>
- *   <li>the twelve Zodiac constellations traced in gold round the sky, their lines breathing slowly;</li>
- *   <li>a pale gold halo high overhead with twelve beads, one per sign;</li>
  *   <li>now and then a falling star.</li>
  * </ul>
+ * The twelve signs and the halo are {@link SpiritSigns}: a shader pack that draws a sky of its own hides what is drawn here.
  * The whole chart turns once per Spirit Day (20 minutes) about a tilted pole. Client only.
  */
 public final class SpiritSky {
     public static final ResourceLocation NEBULA = ArcaneGuilds.id("textures/environment/spirit_sky_nebula.png"),
             STAR = ArcaneGuilds.id("textures/environment/spirit_star.png");
     private static final float R = 100;
-    private static final int GOLD = 0xE3B964;
     private static final List<SkyChart.Star> STARS = SkyChart.stars(2600, 0x5EA7L);
-    private static final List<SkyChart.Figure> FIGURES = SkyChart.figures();
     /** Each star's four corners (x, y, z per corner), worked out once: the chart turns by matrix, not by vertex. */
     private static final float[] STAR_QUADS = new float[STARS.size() * 12];
 
@@ -76,6 +73,11 @@ public final class SpiritSky {
 
     public static double averageMillis() {
         return frames == 0 ? 0 : nanos / 1e6 / frames;
+    }
+
+    /** What the signs cost, on top of the sky itself. */
+    static void spent(long time) {
+        nanos += time;
     }
 
     public static void resetCost() {
@@ -125,8 +127,6 @@ public final class SpiritSky {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         drawNebula(m);
         drawStars(m, ticks, reduced);
-        drawFigures(m, ticks);
-        drawHalo(m, ticks);
         pose.popPose();
         if (!reduced) drawFallingStar(pose.last().pose(), ticks);
 
@@ -163,11 +163,11 @@ public final class SpiritSky {
         return (int) ((rgb >> 16 & 255) * k) << 16 | (int) ((rgb >> 8 & 255) * k) << 8 | (int) ((rgb & 255) * k);
     }
 
-    private static float[] cross(float[] a, float[] b) {
+    static float[] cross(float[] a, float[] b) {
         return new float[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
     }
 
-    private static float[] norm(float[] a) {
+    static float[] norm(float[] a) {
         float l = (float) Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
         return new float[] {a[0] / l, a[1] / l, a[2] / l};
     }
@@ -282,48 +282,6 @@ public final class SpiritSky {
             buf.addVertex(m, q[o + 9], q[o + 10], q[o + 11]).setUv(0, 0).setColor(cr, cg, cb, 255);
         }
         draw(buf);
-    }
-
-    private static void drawFigures(Matrix4f m, float ticks) {
-        float breathe = .7f + .3f * (float) Math.sin(ticks * .02f);
-        BufferBuilder lines = plain();
-        for (SkyChart.Figure f : FIGURES)
-            for (int[] l : f.lines()) line(lines, m, f.stars()[l[0]], f.stars()[l[1]], .09f, dim(GOLD, .28f * breathe));
-        draw(lines);
-        BufferBuilder buf = textured(STAR);
-        for (int i = 0; i < FIGURES.size(); i++) {
-            SkyChart.Figure f = FIGURES.get(i);
-            for (int j = 0; j < f.stars().length; j++) {
-                float[] d = f.stars()[j];
-                float k = SkyChart.twinkle(i * 1.7f + j, ticks, 1);
-                sprite(buf, m, d[0], d[1], d[2], 1.35f, dim(0xFFF0CC, k));
-                sprite(buf, m, d[0], d[1], d[2], 3.2f, dim(GOLD, .22f * k));
-            }
-        }
-        draw(buf);
-    }
-
-    /** A pale gold halo round the pole, with a bead for each sign. */
-    private static void drawHalo(Matrix4f m, float ticks) {
-        float el = 78, w = .22f;
-        BufferBuilder buf = plain();
-        int segs = 120;
-        for (int s = 0; s < segs; s++) {
-            float a0 = 360f * s / segs, a1 = 360f * (s + 1) / segs;
-            float glow = .42f + .12f * (float) Math.sin(Math.toRadians(a0 * 3) + ticks * .01f);
-            int c = dim(0xFFD98A, glow);
-            vertex(buf, m, SkyChart.dir(a0, el - w), c);
-            vertex(buf, m, SkyChart.dir(a1, el - w), c);
-            vertex(buf, m, SkyChart.dir(a1, el + w), c);
-            vertex(buf, m, SkyChart.dir(a0, el + w), c);
-        }
-        draw(buf);
-        BufferBuilder beads = textured(STAR);
-        for (int k = 0; k < 12; k++) {
-            float[] d = SkyChart.dir(k * 30 + 15, el);
-            sprite(beads, m, d[0], d[1], d[2], 1.6f, dim(0xFFE6B0, .7f));
-        }
-        draw(beads);
     }
 
     /** One falling star every so often, in a fixed spot for each window of time so it reads as one streak. */

@@ -1,3 +1,19 @@
+# The star signs in the Spirit World's sky
+Claude • 2027-01-01 • `magic/spirit-sky-signs` • asked for by Brad
+
+**Goal:** the signs are back in the sky, with a shader pack on too.
+
+They were still there, but as thin faint lines in the sky pass, which shader packs replace with their own sky.
+
+## Done
+- `SpiritSigns` draws the twelve figures, their seals and the halo in the pass spells use (`LedgerEffects.world`), at 1.6 x the render distance: behind all land, never fogged. `SpiritSky` keeps the dome, nebula, stars and falling stars.
+- `SkyChart`: each figure fills its twelfth of the sky. JUnit checks they don't touch.
+- `tools/art/spirit/make_sky_signs.py`: one sheet with twelve seals, a star and a line.
+
+## Open
+- Not seen in a game: look with a shader pack (Iris) and without, on both loaders. If a pack still hides them, say which pack.
+- The nebula and our small stars are still in the sky pass, so a shader pack shows its own stars instead.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.
