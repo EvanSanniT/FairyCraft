@@ -3,6 +3,7 @@ package com.arcaneguilds.world.spirit;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.quest.QuestWorld;
 import com.arcaneguilds.quest.Quests;
+import com.arcaneguilds.quest.SpiritQuests;
 import com.arcaneguilds.world.BuildLayout;
 import com.arcaneguilds.world.SlowBuild;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -58,7 +59,7 @@ public final class SpiritEntrance {
 
     public static boolean questLine(ServerPlayer p) {
         for (String q : LINES) if (Quests.active(p, q) || Quests.done(p, q)) return true;
-        return false;
+        return SpiritQuests.leads(p);           // the same rule /drive goes by
     }
 
     /** Why the veil holds this player back, or null. */
