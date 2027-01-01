@@ -95,6 +95,8 @@ I read how spirits are summoned, follow, pick targets, fight and go home, and fo
 
 From the transcripts of episodes [1](https://www.youtube.com/watch?v=jdkzH7_InXU) and [2](https://www.youtube.com/watch?v=uzYsK-lX1Ns) of The True Gingershadow's Fairy Tail modpack series. We take the idea, never their code, art or text.
 
+Evan (Jan 1 2027): build 1 to 3 now, 4 to 6 go to [Phase 5](phase-5-plan.md), section 5.15.
+
 What worked for their players:
 
 1. **Hand in at any request board.** They finished a job in another town's area and could hand it in at any board, for both of them at once. Ours: every board takes finished requests. Claude, with the quest flow.
