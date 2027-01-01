@@ -88,13 +88,13 @@ public class SpiritQuestTests {
         Quests.check(p, q);
         h.assertTrue(StoryBattles.onWarpClick(p, place), "the portal lets a mage in who stands in the Spirit World");
         int slot = StoryBattles.battleOf(p.getUUID()).slot;
+        var arena = new AABB(new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0)).inflate(110);
         h.startSequence().thenIdle(2).thenWaitUntil(() -> h.assertFalse(StoryBattles.preparing(), "the arena is going up"))
-                .thenExecuteAfter(70, () -> {
-                    h.assertTrue(StoryBattles.contains(p), "the mage is in the arena");
+                // the foes come once the arena's chunks are in, which takes more ticks on a busy machine
+                .thenWaitUntil(() -> h.assertTrue(StoryBattles.contains(p) && !p.serverLevel().getEntitiesOfClass(Mob.class, arena, Mob::isAlive).isEmpty(), "the mage is in the arena, with foes"))
+                .thenExecute(() -> {
                     var story = p.serverLevel();
-                    var foes = story.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(StoryBattleRules.originX(slot), StoryBattleRules.BASE_Y, 0)).inflate(110), Mob::isAlive);
-                    h.assertFalse(foes.isEmpty(), "with foes");
-                    var foe = foes.get(0);
+                    var foe = story.getEntitiesOfClass(Mob.class, arena, Mob::isAlive).getFirst();
                     float before = foe.getHealth();
                     foe.invulnerableTime = 0;
                     foe.hurt(story.damageSources().playerAttack(p), 50);
