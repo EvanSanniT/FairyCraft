@@ -71,7 +71,7 @@ Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft
 ## Beta improvements 4 — overworld-mobs
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 4.
 Replace hostile Overworld spawn tables and task targets. Preserve animals, other realms and loot with tests for each.
-Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+26cde3f plan. 19 tasks and 14 biome files changed. 126 quest tests passed and WildTests compiled. Keep vanilla terrain and animals, other dimensions, manual summons and custom spawners. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
 
 
 Visual draft clarification. Full base-skin replacement pilot for guild_master only, original elder design specified in the draft, no upload needed. Keep the trial proctor unchanged.
@@ -87,6 +87,6 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 - **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script `-I`).
 
 ## Squad quest fixes — magic/squad-quest-fixes
-Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
+Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Implemented. run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.

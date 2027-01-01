@@ -1,6 +1,10 @@
 package com.arcaneguilds.quest;
 
 import com.arcaneguilds.core.registry.ModRegistry;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.Level;
 import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.hooks.level.biome.BiomeProperties;
 import dev.architectury.hooks.level.biome.SpawnProperties;
@@ -91,7 +95,24 @@ public final class WildMobs {
         return ModRegistry.ITEMS.register(id + "_spawn_egg", () -> new ArchitecturySpawnEggItem(type, back, spots, new Item.Properties()));
     }
 
+    public static boolean vanillaHostile(EntityType<?> type) {
+        return type.getCategory() == MobCategory.MONSTER
+                && BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals("minecraft");
+    }
+
     public static void init() {
+        // Structure overrides and patrols can bypass the biome table. Leave intentional summons alone.
+        EntityEvent.LIVING_CHECK_SPAWN.register((e, level, x, y, z, reason, spawner) -> {
+            if (level instanceof ServerLevel world && world.dimension() == Level.OVERWORLD
+                    && vanillaHostile(e.getType())) {
+                switch (reason) {
+                    case NATURAL, CHUNK_GENERATION, PATROL, JOCKEY, REINFORCEMENT -> {
+                        return EventResult.interruptFalse();
+                    }
+                }
+            }
+            return EventResult.pass();
+        });
         BiomeModifications.addProperties(c -> c.hasTag(BiomeTags.IS_OVERWORLD) && c.getKey().map(k -> k.getNamespace().equals("minecraft")).orElse(false), WildMobs::visit);
     }
 
@@ -99,13 +120,22 @@ public final class WildMobs {
     private static void visit(BiomeModifications.BiomeContext c, BiomeProperties.Mutable biome) {
         String id = c.getKey().map(ResourceLocation::getPath).orElse("");
         var spawns = biome.getSpawnProperties();
-        if (c.hasTag(BiomeTags.IS_OCEAN)) {                                 // with Minecraft's drowned, four
+        spawns.removeSpawns((category, entry) -> category == MobCategory.MONSTER && vanillaHostile(entry.type));
+        if (c.hasTag(BiomeTags.IS_OCEAN) || c.hasTag(BiomeTags.IS_RIVER)) {
+            add(spawns, beast(WildBeast.Kind.REEF_CRAB), 12, 1, 2);
             add(spawns, beast(WildBeast.Kind.SEA_SERPENT), 6, 1, 1);
             add(spawns, beast(WildBeast.Kind.HARPY), 10, 1, 3);
             add(spawns, beast(WildBeast.Kind.WYVERN), 5, 1, 1);
             return;
         }
-        if (c.hasTag(BiomeTags.IS_RIVER) || id.equals("mushroom_fields") || id.equals("deep_dark") || id.endsWith("_caves")) return;
+        if (id.equals("mushroom_fields") || id.equals("deep_dark")) return;
+        if (id.endsWith("_caves")) {
+            add(spawns, beast(WildBeast.Kind.GOBLIN), 36, 1, 3);
+            add(spawns, beast(WildBeast.Kind.CRYSTAL_BEETLE), 18, 1, 2);
+            add(spawns, beast(WildBeast.Kind.GIANT_SCORPION), 12, 1, 2);
+            add(spawns, DARK_MAGE.get(), 8, 1, 1);
+            return;
+        }
         boolean cold = biome.getClimateProperties().getTemperature() < .15f, dry = !biome.getClimateProperties().hasPrecipitation();
         boolean jungle = c.hasTag(BiomeTags.IS_JUNGLE), woods = c.hasTag(BiomeTags.IS_FOREST) || c.hasTag(BiomeTags.IS_TAIGA), high = c.hasTag(BiomeTags.IS_MOUNTAIN) || c.hasTag(BiomeTags.IS_HILL), wet = id.contains("swamp") || id.contains("beach");
         // Everywhere at least four kinds, from weak to strong.
@@ -175,9 +205,15 @@ public final class WildMobs {
         return all;
     }
 
-    /** Eggs, spawners and commands may put them anywhere; in the wild they come only by {@link #tick}. */
+    /** The surface uses the paced pack spawner. Underground, use normal darkness and population checks. */
     private static <T extends Monster> boolean roams(EntityType<T> type, ServerLevelAccessor level, MobSpawnType why, BlockPos at, RandomSource r) {
-        return why != MobSpawnType.NATURAL && level.getDifficulty() != Difficulty.PEACEFUL;
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (why != MobSpawnType.NATURAL) return true;
+        if (!(level instanceof ServerLevel world) || world.dimension() != Level.OVERWORLD
+                || water(type) || flies(type) || heavy(type)) return false;
+        return at.getY() < world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 24
+                && Monster.checkMonsterSpawnRules(type, level, why, at, r)
+                && wilds(world, at) && room(world, type, at);
     }
 
     /**

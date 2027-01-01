@@ -12,7 +12,12 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bone_meal",
-          "weight": 350
+          "weight": 250
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:spider_eye",
+          "weight": 100
         },
         {
           "type": "minecraft:item",

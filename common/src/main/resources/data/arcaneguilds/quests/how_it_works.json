@@ -30,7 +30,7 @@
         },
         {
           "type": "hit",
-          "target": "minecraft:husk",
+          "target": "arcaneguilds:bandit",
           "name": "Practice Target",
           "count": 5,
           "text": "Look at the glowing target and hit it with 5 spells ({key:cast})"
@@ -87,7 +87,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:husk",
+          "target": "arcaneguilds:bandit",
           "count": 3,
           "name": "Training Foe",
           "text": "Defeat 3 training foes ({key:cast} casts, {key:dodge_key} dodges)"
