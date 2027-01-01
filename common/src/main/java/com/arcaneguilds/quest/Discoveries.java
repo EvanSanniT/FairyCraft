@@ -82,7 +82,10 @@ public final class Discoveries {
         String site = QuestWorld.siteAt(p.serverLevel(), p.blockPosition());
         if (site != null && !KNOWN.contains(site)) seen(p, site);
         String land = land(p.serverLevel(), p.blockPosition());
-        if (land != null) seen(p, "land:" + land);
+        if (land != null) {
+            seen(p, "land:" + land);
+            BrightAtlas.survey(p, land);
+        }
     }
 
     private static @Nullable String land(ServerLevel level, BlockPos at) {

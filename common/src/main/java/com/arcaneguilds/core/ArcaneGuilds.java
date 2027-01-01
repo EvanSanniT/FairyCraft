@@ -59,6 +59,9 @@ public final class ArcaneGuilds {
         com.arcaneguilds.gem.Gems.init();
         NightSight.init();
         com.arcaneguilds.quest.Quests.init();
+        com.arcaneguilds.quest.Bestiary.init();
+        com.arcaneguilds.quest.LivingTowns.init();
+        com.arcaneguilds.civic.Civic.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
