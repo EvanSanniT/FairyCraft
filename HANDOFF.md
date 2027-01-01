@@ -170,6 +170,24 @@ Added /quests toggle alongside the existing /quests status command. Shares the Q
 
 CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
 
+# Spirit World: new trials, harder parkour, daily star tasks
+Claude • 2027-01-01 • `magic/spirit-trials` • asked for by Brad
+
+**Goal:** every interactive on the Zodiac Isles redone and unlike the others, parkour that is harder but fair, and daily tasks to train for.
+
+## Done
+- `StarTrial`: eight games with no Minecraft types. `ZodiacIsles` runs them and shows them to their player only. `StarTrialTest` plays each with a bot that moves like a player: all can be won, none by standing still.
+- `tools/art/spirit/climbs.py` + `StarClimb`: twelve courses. No jump needs more than 93% of a sprinting jump from a standstill. `StarClimbTest` checks the built layout again.
+- `StarTasks` + `StarTaskRules`: three tasks a day, `/spiritworld tasks`.
+- Layout version 6: live servers re-place the isles. The old stepping stones are named as air in the templates so they go away.
+- Keepers tell their rules once in the chat, then only over the hotbar.
+- Best times have a new key (`zodiac_time_`): the old ones are from other games. A first time counts as a best for the daily task, so new players can do it.
+
+## Open
+- Nobody has played these in a game yet. Look at: the Scales' feel, the Archer's ring size, the Twins' rhythm, Capricorn's length.
+- The garden's chores and the weekly training stay are as they were, but count for star tasks.
+- Times to beat (`ZodiacRules.Kind`) and XP are first guesses.
+
 ## Quest reward safety follow-up to PR #299 (3cb3098)
 Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 untouched.
 - Audit: 304 fixed quests and 30,738 distinct rotating IDs across 672 snapshots passed catalog validation, prerequisite traversal and same-reset lockout. No claim of full manual playthrough. Direct cached Java tests 113 quest, 14 crate, 10 pet, 6 guild passed. Gemini unavailable.

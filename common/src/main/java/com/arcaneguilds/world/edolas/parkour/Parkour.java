@@ -327,7 +327,7 @@ public final class Parkour {
 
     /** Ender pearls, chorus fruit and wind charges are off during a run. */
     public static CompoundEventResult<ItemStack> useItem(Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer p && running(p)) {
+        if (player instanceof ServerPlayer p && (running(p) || com.arcaneguilds.world.spirit.StarClimb.running(p))) {
             var stack = p.getItemInHand(hand);
             if (stack.is(Items.ENDER_PEARL) || stack.is(Items.CHORUS_FRUIT) || stack.is(Items.WIND_CHARGE)) {
                 p.displayClientMessage(Component.literal("Not on the course."), true);
