@@ -90,6 +90,31 @@ public final class QuestFlow {
         return false;
     }
 
+    /**
+     * True when a quest ends where its last step is done, and its giver speaks by Lacrima call (Evan, Jan 1 2027: too much
+     * moving back and forth). Whoever asks for things wants them brought, a new person wants to be met, requests go back
+     * to a board, lessons to their teacher, and the Greenhollow expedition and two daily hunts have their own reports.
+     */
+    public static boolean endsInField(QuestCatalog catalog, Quest q) {
+        if (q == null || q.turnIn().isBlank() || !q.turnIn().equals(q.giver())) return false;
+        if (q.tasks().stream().anyMatch(t -> t.type() == TaskType.COLLECT)) return false;
+        var c = catalog.chapter(q.chapter());
+        return c != null && c.kind() != QuestCatalog.Kind.TUTORIAL && !CHAPTER.equals(c.id()) && !isDailyReportable(q)
+                && !QuestGen.CHAPTER.equals(c.id()) && !QuestGen.CLERK.equals(q.turnIn());
+    }
+
+    /** The quest that goes on where {@code q} ends, or null: the first in its story that waited for it and is open now. */
+    static Quest next(QuestCatalog catalog, CompoundTag log, Quest q) {
+        var c = catalog.chapter(q.chapter());
+        if (c == null || CHAPTER.equals(c.id()) || c.kind() != QuestCatalog.Kind.STORY && c.kind() != QuestCatalog.Kind.SIDE) return null;
+        for (var n : catalog.quests(c)) {
+            var giver = catalog.npcs().get(n.giver());
+            if (n.requires().contains(q.id()) && giver != null && !giver.hidden() && !Quests.everDone(log, n.id())
+                    && Quests.available(log, catalog, n)) return n;
+        }
+        return null;
+    }
+
     public static boolean isDailyReportable(Quest q) {
         return q != null && DAILY_REPORTABLE.contains(q.id()) && validDailyLayout(q);
     }

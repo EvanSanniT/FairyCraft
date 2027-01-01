@@ -41,10 +41,10 @@ I took it as the forms that mix two elements. The other reading is the staff due
 
 Of 304 quests, 230 send you back to the person who gave them. In 178 of those, you only fight, find or visit something, so the walk back adds little. Only three quest links and two dailies let you report from where you are.
 
-1. **Finish where you are.** Those 178 quests can end at the last objective, with the giver speaking through a Lacrima call. Story scenes that need the person stay face to face.
-2. **Get the next quest at once.** When a quest ends, the next one in the chain is offered on the same screen and becomes the tracked quest.
+1. **Finish where you are.** (Built: `QuestFlow.endsInField`.) Those 178 quests can end at the last objective, with the giver speaking through a Lacrima call. Story scenes that need the person stay face to face.
+2. **Get the next quest at once.** (Built: `QuestFlow.next`.) When a quest ends, the next one in the chain is offered on the same screen and becomes the tracked quest.
 3. **One trip, several quests.** The quest book groups quests by area and offers others near where you are going.
-4. **Ride from the tracker.** The “Take me there” button replaces the chat link, and a ride back appears when a return is needed.
+4. **Ride from the tracker.** (Built: key J on the tracker; chat still offers it too.) The “Take me there” button replaces the chat link, and a ride back appears when a return is needed.
 5. **Say exactly what is needed.** Two known unclear quests get fixed: the library vault never says it wants a plain book, and the first Oración Seis quest names a guild mansion where only ruins stand.
 
 The spawn city stays free of quests and fights.

@@ -27,7 +27,7 @@ public final class Rides {
     private Rides() {}
 
     /** Nearer than this it isn't worth getting in. */
-    static final int FAR = 160;
+    public static final int FAR = 160;
 
     public static final String NO_QUEST = "Pick a quest first: open your Quest Book and click one.";
     public static final String NO_PLACE = "This step can happen anywhere, so there's nowhere to ride to.";

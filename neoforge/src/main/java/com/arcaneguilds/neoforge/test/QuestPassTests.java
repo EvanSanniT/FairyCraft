@@ -218,4 +218,37 @@ public class QuestPassTests {
                 "Preferences are per player");
         h.succeed();
     }
+
+    /** A story goes on without a walk back: a quest ends where its last foe falls, and the same person's next one begins. */
+    @GameTest(template = "empty", batch = "quest-pass")
+    public static void aStoryGoesOnWhereYouStand(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        com.arcaneguilds.magic.progress.Progression.addXp(p, 200_000);
+        var story = QuestCatalog.active().quests(QuestCatalog.active().chapter("hakobe")).stream().map(QuestCatalog.Quest::id).toList();
+        var alpha = Step43Tests.quest("hakobe/alpha_of_the_ridge");
+        for (String id : story.subList(0, story.indexOf(alpha.id()))) {
+            Quests.start(p, Step43Tests.quest(id));
+            Quests.forceComplete(p, Step43Tests.quest(id));
+        }
+        h.assertFalse(Quests.active(p, alpha.id()), "what staff finish starts nothing");
+        Quests.start(p, alpha);
+        finish(p, alpha);
+        h.assertTrue(Quests.done(p, alpha.id()) && Quests.active(p, "hakobe/the_ape_king"), "it ends out there, and the next one begins");
+        var hud = new net.minecraft.nbt.CompoundTag();
+        Quests.writeHud(p, hud);
+        h.assertTrue(Step43Tests.quest("hakobe/the_ape_king").title().equals(hud.getCompound("quest").getString("title")), "and is the one on the tracker: " + hud.getCompound("quest"));
+        var bread = Step43Tests.quest("hakobe/pack_for_snow");
+        h.assertFalse(com.arcaneguilds.quest.QuestFlow.endsInField(QuestCatalog.active(), bread), "what has to be brought is brought");
+        h.succeed();
+    }
+
+    private static void finish(net.minecraft.server.level.ServerPlayer p, QuestCatalog.Quest q) {
+        var extra = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(p);
+        var log = extra.getCompound("arcaneguilds.quests");
+        var active = log.getCompound("active");
+        active.putIntArray(q.id(), q.tasks().stream().mapToInt(QuestCatalog.Task::need).toArray());
+        log.put("active", active);
+        extra.put("arcaneguilds.quests", log);
+        Quests.check(p, q);
+    }
 }
