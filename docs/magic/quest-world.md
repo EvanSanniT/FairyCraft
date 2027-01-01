@@ -155,7 +155,7 @@ For crafting, hunt bandits for gunpowder, dark mages for ender pearls, goblins f
 
 - **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage and XP grow with size. Giants pay four times the XP. People differ by a tenth at most. The code is `WildSize`.
 - **When:** they come because somebody is after them, not because it is dark, and never by themselves in caves. `quest/WildSpawns.java` holds the whole formula and its numbers:
-  1. a live quest step about them ("Defeat 10 monsters", or an item they drop such as gunpowder or string): they come at once, by day or night, at most one group every 20 seconds in one place;
+  1. a live step of a quest or a Lost Magic trial about them ("Defeat 10 monsters", or an item they drop such as gunpowder or string): they come at once, by day or night, at most one group every 20 seconds in one place;
   2. this week's hunt (`/bounty`) until the player has finished it: its quarry, now and then, where it lives;
   3. otherwise none. Staff can let them roam as well: `/fc wild roam <percent>`, where 100 is how it was before January 2027.
 - Foes that a quest raises itself, guards at ruins, camps and dungeons, lords of the wild, robbers on the road and town attacks are as before.

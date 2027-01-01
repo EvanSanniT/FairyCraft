@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -36,7 +37,7 @@ public final class WildSpawns {
 
     /** Why they come: how likely each time a player is asked about, in percent, and the least time between two groups in one place, in ticks. */
     enum Reason {
-        /** A live step of an active quest: "defeat 10 monsters", or an item that they drop. */
+        /** A live step of an active quest or of a Lost Magic trial: "defeat 10 monsters", or an item that they drop. */
         QUEST(100, 400),
         /** The week's hunt (/bounty), where its quarry lives, until the player has finished it. */
         HUNT(40, 1200),
@@ -84,24 +85,30 @@ public final class WildSpawns {
 
     // ---- what the player is after ----
 
-    /** The kinds the player's live quest steps are about, none for any kind, or null when no step is about them. */
+    /** The kinds the player's live quest and trial steps are about, none for any kind, or null when no step is about them. */
     public static @Nullable Set<EntityType<?>> wanted(ServerPlayer p) {
-        if (!Quests.hasActive(p)) return null;
         var kinds = new HashSet<EntityType<?>>();
+        com.arcaneguilds.magic.LostSources.hunts(p, tag -> {
+            for (var kind : BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(tag)) if (WildMobs.ours(kind.value())) kinds.add(kind.value());
+        }, item -> dropping(item, kinds));
+        if (!Quests.hasActive(p)) return kinds.isEmpty() ? null : kinds;
         boolean[] any = {false};
         Quests.forCurrent(p, TaskType.KILL, (q, at, t) -> {
             if ("any".equals(t.target())) any[0] = true;
             else EntityType.byString(t.target()).filter(WildMobs::ours).ifPresent(kinds::add);
         });
         Quests.forCurrent(p, TaskType.COLLECT, (q, at, t) -> {
-            for (String id : DROPPED_BY.getOrDefault(t.target(), List.of()))
-                if (Quests.count(p, t.target()) < t.need()) EntityType.byString("arcaneguilds:" + id).ifPresent(kinds::add);
+            if (Quests.count(p, t.target()) < t.need()) dropping(t.target(), kinds);
         });
         Quests.forCurrent(p, TaskType.BOUNTY, (q, at, t) -> {
             var quarry = quarry(p);
             if (quarry != null) kinds.add(quarry);
         });
         return !kinds.isEmpty() ? kinds : any[0] ? Set.of() : null;
+    }
+
+    private static void dropping(String item, Set<EntityType<?>> kinds) {
+        for (String id : DROPPED_BY.getOrDefault(item, List.of())) EntityType.byString("arcaneguilds:" + id).ifPresent(kinds::add);
     }
 
     /** This week's hunt, if it is for one of ours and the player still has it to do. */

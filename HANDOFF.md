@@ -40,7 +40,7 @@ Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked f
 - Nobody has played it in a game client yet.
 ## The wild's monsters come from quests (server/quest-spawns)
 Claude, 2027-01-01, asked for by Brad. Stacked on server/no-vanilla-hostiles (#318), which is stacked on #313.
-Done: `quest/WildSpawns.java` is the whole formula (reasons, chances, pace, which mob for which wanted drop); `WildMobs` only finds the ground. Takes back #313's dark-cave spawning. `/fc wild roam <percent>` turns roaming up without a quest (default 0).
+Done: `quest/WildSpawns.java` is the whole formula (reasons, chances, pace, which mob for which wanted drop); `WildMobs` only finds the ground. Takes back #313's dark-cave spawning. `/fc wild roam <percent>` turns roaming up without a quest (default 0). Lost Magic trials call theirs too (`LostSources.hunts`: kill_tag and bring_item steps); without that the Dragon and tome trials had nothing to hunt.
 To settle with Brad and Evan: the real formula. Gunpowder, bones and the like now come only while on a quest or the weekly hunt, unless roam is turned up. Edolas's own mobs (mites, husks) are unchanged here.
 Not compiled locally (Maven hosts blocked). Next: read CI. No merge or release.
 

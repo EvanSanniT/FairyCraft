@@ -919,7 +919,7 @@ public final class Quests {
         com.arcaneguilds.crate.Crates.deliver(p, stack);
     }
 
-    static int count(ServerPlayer p, String item) {
+    public static int count(ServerPlayer p, String item) {
         Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
         int n = 0;
         for (var s : p.getInventory().items) if (s.is(it)) n += s.getCount();

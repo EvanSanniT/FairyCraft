@@ -273,6 +273,17 @@ public class WildTests {
     public static void theyComeForQuestsAndNotForTheDark(GameTestHelper h) {
         var p = Step43Tests.mage(h);
         h.assertTrue(WildSpawns.wanted(p) == null, "a mage without quests is after nobody");
+        var magic = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p);
+        String trial = "arcaneguilds:poison_dragon|";
+        var steps = new java.util.HashMap<String, Integer>(java.util.Map.of(trial + "path", 2, trial + "steps", 2));
+        magic.setLost(magic.lost().withTrial(steps));
+        h.assertTrue(java.util.Set.of(WildMobs.beast(WildBeast.Kind.GIANT_SCORPION), WildMobs.beast(WildBeast.Kind.CRYSTAL_BEETLE), WildMobs.beast(WildBeast.Kind.HORNED_TOAD))
+                .equals(WildSpawns.wanted(p)), "a dragon's trial to hunt crawlers calls them: " + WildSpawns.wanted(p));
+        steps.put(trial + "step", 1);
+        magic.setLost(magic.lost().withTrial(steps));
+        var eyes = WildSpawns.wanted(p);
+        h.assertTrue(eyes != null && eyes.contains(WildMobs.beast(WildBeast.Kind.MANDRAGORA)), "and its gift of spider eyes calls those who drop them: " + eyes);
+        magic.setLost(magic.lost().withTrial(java.util.Map.of()));
         var sweep = com.arcaneguilds.quest.QuestCatalog.active().quest("dailies/daily_monster_sweep");
         com.arcaneguilds.quest.Quests.start(p, sweep);
         var any = WildSpawns.wanted(p);
