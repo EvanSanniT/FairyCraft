@@ -279,7 +279,7 @@ public final class Quests {
                 if (prog == null) continue;
                 at = current(q, prog);
             }
-            if (at < 0 && q.turnIn().equals(person)) {
+            if (at < 0 && (q.turnIn().equals(person) || person.equals(QuestGen.CLERK) && GuildBoard.takesBack(catalog, q))) {
                 acted |= complete(p, q);
                 log = log(p);
             }
@@ -563,7 +563,7 @@ public final class Quests {
                 else if (QuestFlow.allowsFieldReport(q)) {
                     if (!log.getBoolean(NO_HINTS))
                         p.displayClientMessage(Component.translatable("quest.arcaneguilds.flow.stage_ready", q.title()), true);
-                } else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
+                } else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title() + orBoard(catalog, q)), true);
             } else {
                 if (!Lessons.is(q))
                     p.displayClientMessage(com.arcaneguilds.core.KeyText.of(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
@@ -797,6 +797,7 @@ public final class Quests {
             if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
                 p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
         }
+        CursedRequests.lift(p, q.id());
         com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
         if (!force) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAMP, 1);
         if (!force) MapPiece.search(p, MapPiece.Part.QUEST, 1);
@@ -1076,7 +1077,9 @@ public final class Quests {
         pruneTintTeams(server);
         if (server.getTickCount() % 400 == 0) posted(server, QuestCatalog.refresh(QuestGen.now()));
         if (server.getTickCount() % 80 == 0) tickBossFx(server);
+        CursedRequests.forget(server.getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).collect(java.util.stream.Collectors.toSet()));
         for (var p : server.getPlayerList().getPlayers()) {
+            CursedRequests.tick(p, hasActive(p) ? log(p).getCompound("active").getAllKeys() : java.util.Set.of());
             if (!hasActive(p)) continue;
             var catalog = QuestCatalog.active();
             for (String id : new ArrayList<>(log(p).getCompound("active").getAllKeys())) {
@@ -1128,6 +1131,7 @@ public final class Quests {
         }
         if (log.getString("track").equals(quest)) log.putString("track", active.isEmpty() ? "" : active.getAllKeys().iterator().next());
         store(p, log);
+        CursedRequests.lift(p, quest);
         changed(p);
         return true;
     }
@@ -1543,7 +1547,7 @@ public final class Quests {
         int[] prog = log.getCompound("active").getIntArray(id);
         int at = current(q, prog);
         var hud = new CompoundTag();
-        hud.putString("title", q.title());
+        hud.putString("title", (QuestGen.cursed(id) ? "Cursed: " : "") + q.title());
         if (q.tasks().size() > 1 && at >= 0) {
             hud.putInt("step", at + 1);
             hud.putInt("steps", q.tasks().size());
@@ -1565,7 +1569,7 @@ public final class Quests {
                 hud.remove("tz");
             } else {
                 var turnIn = catalog.npcs().get(q.turnIn());
-                hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+                hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()) + orBoard(catalog, q));
             }
         } else if (walk) {
             hud.putString("task", TrainingGrounds.walk(q));
@@ -1657,7 +1661,25 @@ public final class Quests {
         String step = trackedStep(p);
         if (step == null) return null;
         int cut = step.lastIndexOf('#');
-        return targetPlace(QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
+        var q = QuestCatalog.active().quest(step.substring(0, cut));
+        int at = Integer.parseInt(step.substring(cut + 1));
+        return at == -1 ? handIn(p, q) : targetPlace(q, at);
+    }
+
+    /** Who finished work goes to: the person who asked for it, or a request board's clerk where one stands closer. */
+    private static String handIn(ServerPlayer p, Quest q) {
+        String person = targetPlace(q, -1);
+        if (person.isEmpty() || !GuildBoard.takesBack(QuestCatalog.active(), q)) return person;
+        var to = QuestPlaces.near(p, person);
+        var clerk = QuestPlaces.near(p, QuestPlaces.NPC + QuestGen.CLERK);
+        var here = p.level().dimension();
+        if (clerk == null || clerk.dimension() != here) return person;
+        boolean closer = to == null || to.dimension() != here || clerk.pos().distSqr(p.blockPosition()) < to.pos().distSqr(p.blockPosition());
+        return closer ? QuestPlaces.NPC + QuestGen.CLERK : person;
+    }
+
+    private static String orBoard(QuestCatalog catalog, Quest q) {
+        return GuildBoard.takesBack(catalog, q) && !q.turnIn().equals(QuestGen.CLERK) ? " or any request board" : "";
     }
 
     /** What the spot is called that a step without a place of its own leads to, or "". */
@@ -1700,7 +1722,7 @@ public final class Quests {
             var spot = goal != null ? null : QuestSpots.of(p, q, at);
             return spot == null || goal != null || QuestSpots.there(p, spot) ? goal : spot.place();
         }
-        var place = QuestPlaces.near(p, targetPlace(q, at));
+        var place = QuestPlaces.near(p, at == -1 ? handIn(p, q) : targetPlace(q, at));
         var spot = place != null ? null : QuestSpots.of(p, q, at);
         return spot != null ? spot.place() : place;
     }
@@ -1729,7 +1751,10 @@ public final class Quests {
             var q = catalog.quest(id);
             if (q == null) continue;
             int at = current(q, log.getCompound("active").getIntArray(id));
-            if (at < 0) out.putInt(q.turnIn(), 2);
+            if (at < 0) {
+                out.putInt(q.turnIn(), 2);
+                if (GuildBoard.takesBack(catalog, q)) out.putInt(QuestGen.CLERK, 2);
+            }
             else if (q.tasks().get(at).type() == TaskType.TALK) out.putInt(q.tasks().get(at).target(), 2);
         }
         for (var c : catalog.ordered()) {

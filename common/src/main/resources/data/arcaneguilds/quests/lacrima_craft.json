@@ -178,7 +178,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Workshop Saboteur",
           "role": "miniboss",
           "count": 1,

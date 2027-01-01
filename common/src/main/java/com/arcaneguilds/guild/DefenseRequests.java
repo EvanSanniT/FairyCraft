@@ -218,7 +218,15 @@ public final class DefenseRequests {
 
         private boolean startWave(ServerPlayer leader, int count) {
             for (int i = 0; i < count; i++) {
-                Mob mob = (i == 0 ? EntityType.SKELETON : EntityType.ZOMBIE).create(site.level());
+                Mob mob;
+                if (site.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+                    var bandit = com.arcaneguilds.quest.WildMobs.BANDIT.get().create(site.level());
+                    if (bandit != null) bandit.become(i == 0 ? com.arcaneguilds.quest.WildBandit.Role.ARCHER
+                            : com.arcaneguilds.quest.WildBandit.Role.RAIDER);
+                    mob = bandit;
+                } else {
+                    mob = (i == 0 ? EntityType.SKELETON : EntityType.ZOMBIE).create(site.level());
+                }
                 if (mob == null || !placeMob(leader, mob, i)) {
                     announce(text("no_space"));
                     return false;
