@@ -49,7 +49,9 @@ public class WantedTests {
         p.teleportTo(at.x, at.y, at.z);
         var s = soldier(h, false, 0, 0);
         h.assertTrue(s.getMainHandItem().is(Items.IRON_SWORD), "a soldier carries a sword");
-        h.assertTrue(soldier(h, true, 0, 4).getMaxHealth() == 50, "a Fairy Hunter is tougher");
+        var hunter = soldier(h, true, 0, 4);
+        h.assertTrue(hunter.getMaxHealth() == 50, "a Fairy Hunter is tougher");
+        hunter.discard();                                // or they may kill the player before the soldier looks
         h.runAfterDelay(30, () -> {
             h.assertTrue(s.getTarget() == null, "nobody Wanted: no target, had " + s.getTarget());
             Wanted.setStars(p, 2);
