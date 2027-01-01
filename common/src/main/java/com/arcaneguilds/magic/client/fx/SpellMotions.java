@@ -138,6 +138,8 @@ public final class SpellMotions {
     }
 
     private static final Style FIRE = new Style("fire", "fire", FLAME, CRIMSON, 0xFFC24A),
+            DRAGON = new Style("dragon_fire", "dragon_fire", FLAME, CRIMSON, 0xFFC24A),
+            DRAGON_CRIMSON = new Style("dragon_fire", "dragon_deep", CRIMSON, FLAME, 0xFF8A4A),
             CRIMSON_STYLE = new Style("fire", "fire", CRIMSON, FLAME, 0xFF8A4A),
             GOD_FIRE = new Style("god_fire", "god_fire", BLACK_FLAME, EMBER, 0xED4267),
             ICE = new Style("ice", "ice", DEVIL_ICE, BLACK_ICE, 0xB9DEFF),
@@ -145,7 +147,7 @@ public final class SpellMotions {
             IRON = new Style("iron", Materials.IRON, 0xE2EBF5),
             IRON_SHADOW = new Style("iron", "dark", Materials.IRON, SHADE, 0xBB8CDB),
             LIGHTNING = new Style("lightning", "lightning", VOLT, VIOLET, 0xFFF08D),
-            FIRE_LIGHTNING = new Style("fire", "lightning", CRIMSON, VOLT, 0xFFC24A),
+            FIRE_LIGHTNING = new Style("dragon_fire", "lightning", CRIMSON, VOLT, 0xFFC24A),
             GOD_LIGHTNING = new Style("god_lightning", "god_lightning", BLACK_VOLT, VIOLET, 0xB489E3),
             POISON = new Style("poison", "dark", VENOM, VENOM_DARK, 0xCDE779),
             DARK = new Style("dark", "dark", SHADE, VENOM_DARK, 0xBB8CDB),
@@ -423,7 +425,7 @@ public final class SpellMotions {
 
     /** The mesh's outline as overlapping flames, in the pose just set. */
     private static void flames(FxMesh mesh, Material m) {
-        String puff = m == FANG_BONE ? "white" : m == st.accent && st.accent != st.hard ? st.puff2 : st.puff;
+        String puff = m == FANG_BONE ? st == DRAGON || st == DRAGON_CRIMSON ? "dragon_hot" : "white" : m == st.accent && st.accent != st.hard ? st.puff2 : st.puff;
         int rgb = tint;
         if (prism && m != FANG_BONE) {
             puff = "wind";
@@ -653,7 +655,9 @@ public final class SpellMotions {
         object = look.kind().equals("flask");
         tint = rgb;
         st = style(look.style());
+        if (look.school().equals("arcaneguilds:fire_dragon_slayer")) st = st == FIRE ? DRAGON : st == CRIMSON_STYLE ? DRAGON_CRIMSON : st;
         age = ticks;
+        DragonBlaze.clock(ticks);
         double u = Math.clamp(ticks / Math.max(1, duration), 0, 1);
         if (tell) {
             windup(look, u);

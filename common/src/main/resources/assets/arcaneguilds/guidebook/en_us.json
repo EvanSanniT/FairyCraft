@@ -265,6 +265,14 @@
           ]
         },
         {
+          "title": "Catch your breath",
+          "lines": [
+            "You can chain about four attacks. Then you need a short breath before the next one, and the spell bar counts it down. Small, quick spells take half as much breath.",
+            "Dodges, guards and healing never need breath, so use them in the gap. Stronger mages get their breath back sooner.",
+            "Armour spells rest for longer than they last, so pick the moment to put them up."
+          ]
+        },
+        {
           "title": "Openings",
           "lines": [
             "Some spells open a foe up. Your next attack within {fact:opening_seconds} seconds hits harder, and the bonus shows above your spell bar.",

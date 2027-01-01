@@ -63,7 +63,8 @@ public final class FairFights {
             Map<String, Double> cooldownGrowth,
             Map<String, Double> openings,
             Map<String, Double> monsterDials,
-            Map<String, Double> earlyPrestigeDials) {
+            Map<String, Double> earlyPrestigeDials,
+            Map<String, Double> breath) {
         public static final Settings DEFAULT = new Settings(
                 8,   // 0.4 s shared cast gap
                 30,  // 1.5 s post-hold free window
@@ -85,6 +86,7 @@ public final class FairFights {
                 1,
                 1,
                 1,
+                Map.of(),
                 Map.of(),
                 Map.of(),
                 Map.of(),
@@ -143,7 +145,8 @@ public final class FairFights {
                     numbers(ff, "cooldown_growth", 0, MAX_COOLDOWN_CUT),
                     numbers(ff, "openings", 0, 200),
                     numbers(ff, "monster_dials", MIN_DIAL, MAX_DIAL),
-                    numbers(ff, "pvp_dials_early_prestige", MIN_DIAL, MAX_DIAL)
+                    numbers(ff, "pvp_dials_early_prestige", MIN_DIAL, MAX_DIAL),
+                    numbers(ff, "breath", 0, 200)
             );
         }
 
@@ -477,6 +480,43 @@ public final class FairFights {
     /** A slow's cooldown is at least this many times its length (hard holds keep 3x). */
     public static final double SLOW_COOLDOWN = 1.5;
 
+    /** A timed guard's or buff's cooldown is at least this many times the time it is up, so it can never be up for good. */
+    public static final double GUARD_COOLDOWN = 1.5;
+
+    /** How long a guard or buff the mage wears ({@code aura}) is up, or 0 for anything else (heals work at once). */
+    public static int guardTicks(MoveDef m) {
+        if (m == null || isCooldownExempt(m) || !m.behavior().type().endsWith(":aura") || m.damage() > 0) return 0;
+        BehaviorDef b = m.behavior();
+        if (b.integer("restore_ticks", 0) > 0 || b.num("heal_hp", 0) > 0) return 0;
+        return b.integer("duration_ticks", 160);
+    }
+
+    // ---------------------------------------------------------------- breath: no endless chains (Evan, Jan 1)
+
+    /**
+     * How many attacks a mage can chain before they have to catch their breath (balance.json {@code breath}
+     * {@code spells}). Every spell has its own wait, so without this a mage with four attacks never had to stop.
+     */
+    public static double breathSpells() {
+        return active.breath().getOrDefault("spells", 0.0);
+    }
+
+    /** Ticks for the breath of one attack to come back: {@code rest_ticks}, shorter for a mage who has come far. */
+    public static double breathTicks(int prestige, int level) {
+        var b = active.breath();
+        return Math.max(1, b.getOrDefault("rest_ticks", 20.0) * (1 - b.getOrDefault("growth", 0.0) * cooldownProgress(prestige, level)));
+    }
+
+    /** What one cast takes: 1 for an attack or hold, less for a poke, nothing for guards, heals, dodges and forms. */
+    public static double breathCost(MoveDef m) {
+        if (m == null || breathSpells() <= 0 || isCooldownExempt(m) || m.behavior().flag("weapon_art", false)) return 0;
+        return switch (category(m)) {
+            case "poke" -> m.damage() > 0 ? active.breath().getOrDefault("poke", 1.0) : 0;
+            case "support" -> 0;
+            default -> 1;
+        };
+    }
+
     /** Minimum runtime cooldown ticks for {@code m} based on its role, hold duration, and dodgeability. */
     public static int roleCooldownFloor(MoveDef m) {
         if (isCooldownExempt(m)) return 0;
@@ -498,6 +538,8 @@ public final class FairFights {
         int ht = holdTicks(m);
         // A slowed foe can still move and cast, so a slow only has to run out well before it can come back.
         if (ht > 0) floor = Math.max(floor, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN));
+        int up = guardTicks(m);
+        if (up > 0) floor = Math.max(floor, (int) Math.ceil(up * GUARD_COOLDOWN));
         if (isHardToDodge(m) && m.damage() >= 12.0 && !isFinisher(m)) {
             floor = Math.max(floor, isAreaMove(m) ? s.hardToDodgeAreaFloorTicks() : s.hardToDodgeSingleFloorTicks());
         }
@@ -573,6 +615,8 @@ public final class FairFights {
         int least = Math.min(floored, 10);
         int ht = isCooldownExempt(m) ? 0 : holdTicks(m);
         if (ht > 0) least = Math.max(least, Math.min(floored, isHardHold(m) ? ht * 3 : (int) Math.ceil(ht * SLOW_COOLDOWN)));
+        int up = guardTicks(m);
+        if (up > 0) least = Math.max(least, Math.min(floored, (int) Math.ceil(up * GUARD_COOLDOWN)));
         return Math.max(least, (int) Math.round(floored * (1 - cut)));
     }
 

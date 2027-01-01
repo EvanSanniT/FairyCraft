@@ -51,6 +51,10 @@ public final class CastFx {
     private record LabelEntry(Component text, Vec3 at, int rgb, float alpha, float scale) {}
 
     private static final Map<Integer, State> STATES = new HashMap<>();
+    /** Mages whose fists still burn from their last spell: a Fire Dragon Slayer's stay alight between casts. */
+    private record Kindled(MoveDef move, double at) {}
+    private static final Map<Integer, Kindled> KINDLED = new HashMap<>();
+    static final double KINDLED_TICKS = 60, KINDLED_FADE = 15;
     private static final Map<Integer, Callout> CALLOUTS = new HashMap<>();
     private static final WorldCallout[] WIN_CALLOUTS = new WorldCallout[8];
     private static final DamageNumber[] NUMBERS = new DamageNumber[32];
@@ -120,6 +124,7 @@ public final class CastFx {
 
     static void clear() {
         STATES.clear();
+        KINDLED.clear();
         CALLOUTS.clear();
         java.util.Arrays.fill(WIN_CALLOUTS, null);
         java.util.Arrays.fill(NUMBERS, null);
@@ -182,6 +187,7 @@ public final class CastFx {
             s.windup = ImpactFx.now(0) - aged - 1;
         }
         s.release = ImpactFx.now(0) - aged;
+        if (m.school().equals("arcaneguilds:fire_dragon_slayer")) KINDLED.put(owner, new Kindled(m, s.release));
         if (!callouts) return;
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getId() == owner) {
@@ -210,6 +216,18 @@ public final class CastFx {
                 Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == owner, false);
     }
 
+    /** How brightly this mage's fists still burn after a spell, 0 to 1. */
+    static double kindled(int id, float partial) {
+        var k = KINDLED.get(id);
+        return k == null ? 0 : Math.clamp((KINDLED_TICKS - ImpactFx.now(partial) + k.at) / KINDLED_FADE, 0, 1);
+    }
+
+    /** The spell that set them alight, or null. */
+    static MoveDef kindling(int id) {
+        var k = KINDLED.get(id);
+        return k == null ? null : k.move;
+    }
+
     /** How far into its casting pose this mage is, 0 (not casting) to 1. */
     static double weight(int id, float partial) {
         var s = STATES.get(id);
@@ -228,6 +246,7 @@ public final class CastFx {
 
     static void tick() {
         double now = ImpactFx.now(0);
+        KINDLED.values().removeIf(k -> now - k.at > KINDLED_TICKS);
         STATES.values().removeIf(s -> !Double.isNaN(s.release) && now - s.release > Poses.HOLD + Poses.EASE_OUT
                 || Double.isNaN(s.release) && now - s.windup > 200);
         CALLOUTS.values().removeIf(c -> now - c.born > CALLOUT_TICKS);

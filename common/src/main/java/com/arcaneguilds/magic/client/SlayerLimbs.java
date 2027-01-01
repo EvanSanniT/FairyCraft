@@ -57,11 +57,11 @@ final class SlayerLimbs {
     /** The flames a school is made of; two for the dual modes. */
     static String[] flames(MoveDef m) {
         String id = m.id(), school = m.school().substring(m.school().indexOf(':') + 1);
-        if (id.contains("lightning_flame")) return new String[] {"fire", "lightning"};
+        if (id.contains("lightning_flame")) return new String[] {"dragon_fire", "lightning"};
         if (id.contains("white_shadow")) return new String[] {"white", "dark"};
         if (id.contains("iron_shadow")) return new String[] {"iron", "dark"};
         return switch (school) {
-            case "fire_dragon_slayer" -> new String[] {"fire"};
+            case "fire_dragon_slayer" -> new String[] {"dragon_fire"};
             case "lightning_dragon_slayer" -> new String[] {"lightning"};
             case "iron_dragon_slayer" -> new String[] {"iron"};
             case "shadow_dragon_slayer" -> new String[] {"dark"};
@@ -78,6 +78,23 @@ final class SlayerLimbs {
     /** Notes where the burning limb is this frame, from the posed model. {@code stack} is the mage's, in the world. */
     static void capture(PoseStack stack, LivingEntity e, PlayerModel<?> model, MoveDef move, double w, boolean bothHands, boolean left) {
         capture(stack, e, model, move, w, part(move.id(), bothHands), left);
+    }
+
+    /** Both fists, and while the spell itself is cast ({@code casting}) the limb it fights with too. */
+    static void captureFists(PoseStack stack, LivingEntity e, PlayerModel<?> model, MoveDef move, double w, boolean casting) {
+        Part part = casting ? part(move.id(), true) : Part.ARMS;
+        capture(stack, e, model, move, w, part, false);
+        if (part == Part.ALL) return;
+        var spots = WRAPS.get(e.getId()).spots;
+        fist(stack, model.rightArm, -1, spots);
+        fist(stack, model.leftArm, 1, spots);
+    }
+
+    /** A fist burning hard enough to see across a fight, with tongues licking back to the elbow. */
+    private static void fist(PoseStack stack, ModelPart part, int side, List<Spot> out) {
+        spot(stack, part, side, 10.5f, 0, .78f, out);
+        spot(stack, part, side, 7.5f, 0, .58f, out);
+        spot(stack, part, side, 4.5f, 0, .4f, out);
     }
 
     /** The whole mage, for a body that became the element. */
@@ -148,15 +165,18 @@ final class SlayerLimbs {
     /** The fist in the mage's own view, over the drawn hand. */
     static void firstPerson(PoseStack stack, ModelPart hand, MoveDef move, double w, double age, boolean left, int light) {
         var spots = new ArrayList<Spot>();
-        arm(stack, hand, left ? 1 : -1, spots);
+        boolean fire = move.school().equals("arcaneguilds:fire_dragon_slayer");
+        if (fire) fist(stack, hand, left ? 1 : -1, spots);
+        else arm(stack, hand, left ? 1 : -1, spots);
         var canvas = FxCanvas.begin(new PoseStack().last()).light(FxCanvas.magicLight(light));
-        wrap(canvas, move, spots, w, age, .8, true);
+        wrap(canvas, move, spots, w, age, fire ? .7 : .8, !fire);
         canvas.end();
     }
 
     private static void wrap(FxCanvas canvas, MoveDef move, List<Spot> spots, double w, double age, double scale, boolean low) {
         String[] flames = flames(move);
         int tint = MagicFx.tint(move, (int) age, 0);
+        com.arcaneguilds.magic.client.fx.DragonBlaze.clock(age);
         int each = low ? 2 : spots.size() > 8 ? 3 : 5;
         for (int s = 0; s < spots.size(); s++) {
             var spot = spots.get(s);

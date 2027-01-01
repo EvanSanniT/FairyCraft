@@ -428,6 +428,9 @@ public final class MagicData {
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private final EnumMap<Stat, Integer> stats = Stats.emptyMap();
     private long lastCast = Long.MIN_VALUE / 2;
+    /** Breath spent on attacks as of {@link #breathAt}; not saved. */
+    private double breathUsed;
+    private long breathAt;
     public School school;
     public int revision, pending;
     /** Step 2.10: the role of the full transformation the mage is in (not saved), or null for the magic's own. */
@@ -745,6 +748,7 @@ public final class MagicData {
         moveReady.clear();
         ready = 0;
         lastCast = 0;
+        breathUsed = 0;
     }
 
     /** Game time of the most recent committed cast (0 when none). */
@@ -754,7 +758,34 @@ public final class MagicData {
 
     /** False while this move cools down or within {@link #CAST_GAP} ticks of the last cast. */
     public boolean canCast(com.arcaneguilds.magic.kit.MoveDef m, long now) {
-        return now >= readyAt(m.id()) && now >= lastCast + CAST_GAP;
+        return now >= readyAt(m.id()) && gapLeft(m, now) <= 0;
+    }
+
+    /** Ticks until {@code m} may follow the last casts: the shared cast gap, or longer when an attack is out of breath. */
+    public long gapLeft(com.arcaneguilds.magic.kit.MoveDef m, long now) {
+        return Math.max(Math.max(0, lastCast + CAST_GAP - now), breathLeft(m, now));
+    }
+
+    /** Ticks until the mage has the breath for {@code m} (FairFights {@code breath}), 0 for everything but attacks. */
+    public long breathLeft(com.arcaneguilds.magic.kit.MoveDef m, long now) {
+        double cost = com.arcaneguilds.magic.balance.FairFights.breathCost(m);
+        if (cost <= 0) return 0;
+        double over = breathUsed(now) + cost - com.arcaneguilds.magic.balance.FairFights.breathSpells();
+        return over <= 1e-6 ? 0 : (long) Math.ceil(over * breathTicks() - 1e-6);
+    }
+
+    /** An attack went off. */
+    public void breathe(com.arcaneguilds.magic.kit.MoveDef m, long now) {
+        breathUsed = breathUsed(now) + com.arcaneguilds.magic.balance.FairFights.breathCost(m);
+        breathAt = now;
+    }
+
+    private double breathUsed(long now) {
+        return now < breathAt ? 0 : Math.max(0, breathUsed - (now - breathAt) / breathTicks());
+    }
+
+    private double breathTicks() {
+        return com.arcaneguilds.magic.balance.FairFights.breathTicks(prestige(), level());
     }
 
     /** Spends {@code amount} Ethernano and pauses recovery; false if insufficient. */
