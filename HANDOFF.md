@@ -175,7 +175,8 @@ Claude • 2027-01-01 • `magic/boss-bars-overhead` • asked for by Brad
 Bars that aren't a boss's health: Wanted stars, Magic Reserves, a town's defence, the Jupiter cannon's charge, the cube climb's timer and duel event bets.
 
 ## Next
-- Look at it in a client on both loaders, with and without shaders: a 2-block boss up close, the Dread Engine, and two bosses side by side.
+- Seen in the client bench on both loaders, without shaders: two captains side by side, near, far and close. That found two faults, both fixed: the bar could turn black (the game sorts see-through quads in a batch, so each layer is its own draw now), and clouds behind it painted over it (the plate writes its depth now).
+- Still to look at: the same with shaders, and the Dread Engine.
 
 ## Milestones A, B, and C: Greenhollow expedition, daily remote reports, and `the_drum_below` branch
 Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and pushed to PR #300 `magic/quest-reward-safety` per Evan's request).

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.BossEvent;
@@ -97,26 +98,35 @@ public final class OverheadBars {
         float small = OverheadBarRules.nameScale(wide);
         float half = Math.max(OverheadBarRules.WIDTH, wide * small) / 2f + 4, bar = OverheadBarRules.WIDTH / 2f;
         int foot = -3, head = foot - OverheadBarRules.HEIGHT;
-        var quads = buffers.getBuffer(RenderType.textBackgroundSeeThrough());
-        quad(quads, m, -half, head - 12, half, 0, argb(.55f * solid, PLATE));
-        quad(quads, m, -bar - 1, head - 1, bar + 1, foot + 1, argb(solid, EDGE));
-        quad(quads, m, -bar, head, bar, foot, argb(solid, TROUGH));
+        // The plate once more, hardly seen, for its depth: clouds are drawn later and would paint over the bar from behind it.
+        layer(buffers, RenderType.textBackground(), m, -half, head - 12, half, 0, argb(.12f, PLATE));
+        var see = RenderType.textBackgroundSeeThrough();
+        layer(buffers, see, m, -half, head - 12, half, 0, argb(.55f * solid, PLATE));
+        layer(buffers, see, m, -bar - 1, head - 1, bar + 1, foot + 1, argb(solid, EDGE));
+        layer(buffers, see, m, -bar, head, bar, foot, argb(solid, TROUGH));
         int rgb = OverheadBarRules.colour(p.bar.getColor().name());
         float full = -bar + OverheadBarRules.WIDTH * Math.clamp(p.bar.getProgress(), 0f, 1f);
         if (full > -bar) {
-            quad(quads, m, -bar, head, full, foot, argb(solid, rgb));
-            quad(quads, m, -bar, head, full, head + 1.5f, argb(.35f * solid, 0xFFFFFF));
+            layer(buffers, see, m, -bar, head, full, foot, argb(solid, rgb));
+            layer(buffers, see, m, -bar, head, full, head + 1.5f, argb(.35f * solid, 0xFFFFFF));
         }
         int notches = OverheadBarRules.notches(p.bar.getOverlay().name());
         for (int i = 1; i < notches; i++) {
             float x = -bar + OverheadBarRules.WIDTH * i / (float) notches;
-            quad(quads, m, x - .5f, head, x + .5f, foot, argb(.55f * solid, EDGE));
+            quad(buffers.getBuffer(see), m, x - .5f, head, x + .5f, foot, argb(.55f * solid, EDGE));
         }
+        buffers.endBatch(see);
         pose.translate(0, head - 10, 0);
         pose.scale(small, small, 1);
         mc.font.drawInBatch(name, -wide / 2f, 0, argb(Math.max(.1f, solid), 0xFFFFFF), false, pose.last().pose(), buffers,
                 Font.DisplayMode.SEE_THROUGH, 0, MeshFx.FULL_BRIGHT);
         pose.popPose();
+    }
+
+    /** Draws one quad at once. In one batch the game sorts them by distance, and the frame could land on top of the health. */
+    private static void layer(MultiBufferSource.BufferSource buffers, RenderType type, Matrix4f m, float x0, float y0, float x1, float y1, int argb) {
+        quad(buffers.getBuffer(type), m, x0, y0, x1, y1, argb);
+        buffers.endBatch(type);
     }
 
     private static int argb(float alpha, int rgb) {
