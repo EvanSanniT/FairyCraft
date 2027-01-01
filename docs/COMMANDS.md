@@ -103,9 +103,9 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger` | Opens the Ledger: choose your magic. |
 | `/ledger claim` | Takes your bound focus set. |
 | `/ledger leave` | Leaves the practice arena. |
-| `/bike` | Calls your starter Magic Bike outside the spawn hub and safe zones. |
-| `/bike call` | Same as `/bike`: summons your starter Magic Bike (recalls any previous copy). |
-| `/bike store` | Puts your starter Magic Bike away. |
+| `/bike` | Calls your Magic Bike (bought once for 20,000 J from Ingrid Holt, or kept if already owned) outside the spawn hub and safe zones. |
+| `/bike call` | Same as `/bike`: summons your Magic Bike (recalls any previous copy). |
+| `/bike store` | Puts your Magic Bike away. |
 | `/war` | How your guild's war stands, and every other one. |
 | `/war declare <guild>` | Guild Master: challenges another guild. The war starts when its Guild Master accepts within 10 minutes. |
 | `/war accept`, `/war decline` | Guild Master: answers a challenge. |

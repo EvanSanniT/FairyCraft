@@ -26,6 +26,16 @@ class StarterBikeTest {
     }
 
     @Test
+    void magicBikeCostsTwentyThousandAndHasTwoSpacedSeats() {
+        assertEquals(20_000L, StarterBike.PRICE);
+        assertEquals(2, VehicleFrame.MAGIC_BIKE.seats.length);
+        var driver = VehicleFrame.MAGIC_BIKE.seats[0];
+        var passenger = VehicleFrame.MAGIC_BIKE.seats[1];
+        assertTrue(driver.z > passenger.z + 0.65, "passenger sits clearly behind driver: " + driver + " vs " + passenger);
+        assertTrue(passenger.y > driver.y, "raised pillion gives the back rider a clear view");
+    }
+
+    @Test
     void roadBonusAppliesOnlyToBikesAndRespectsCap() {
         assertEquals(0.4 * LacrimaVehicle.ROAD_BONUS, StarterBike.applyRoadBonus(0.4, true, true, 0.9), 1e-6);
         assertEquals(0.4, StarterBike.applyRoadBonus(0.4, true, false, 0.9), 1e-6);

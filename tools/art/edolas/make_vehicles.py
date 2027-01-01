@@ -343,12 +343,21 @@ MODELS["magic_mobile"] = [
     *wheels((-10, 10), ((-14, 5), (14, 5)), 4),
 ]
 MODELS["magic_bike"] = [
-    part("body_frame", [box(-2, 13, -14, 4, 5, 29, "iron"),
-                        box(-3, 11, 8, 6, 3, 10, "teal")]),
-    part("body_tank", [box(-4, 8, -8, 8, 5, 11, "teal", "stripe:cream"),
-                       box(-3, 7, -6, 6, 1, 7, "brass")]),
-    part("body_seat", [box(-4, 8, 3, 8, 3, 13, "leather"),
-                       box(-4, 7, 10, 8, 2, 6, "seat")]),
+    # Two-seater frame: extended tail, driver & passenger footpegs, and low rear grab-rail.
+    part("body_frame", [box(-2, 13, -14, 4, 5, 28, "iron"),
+                        box(-3, 11, 10, 6, 2, 13, "teal"),
+                        box(-6, 15, 0, 4, 1, 2, "iron"),
+                        box(2, 15, 0, 4, 1, 2, "iron"),
+                        box(-6, 14, 13, 4, 1, 2, "iron"),
+                        box(2, 14, 13, 4, 1, 2, "iron"),
+                        box(-4, 5, 20, 1, 6, 1, "iron"),
+                        box(3, 5, 20, 1, 6, 1, "iron"),
+                        box(-3, 5, 20, 6, 1, 1, "brass")]),
+    part("body_tank", [box(-4, 8, -9, 8, 5, 9, "teal", "stripe:cream"),
+                       box(-3, 7, -7, 6, 1, 6, "brass")]),
+    # Driver saddle (top y=10 -> seat.y 0.875) and raised pillion seat (top y=8 -> seat.y 1.0).
+    part("body_seat", [box(-4, 10, 0, 8, 3, 10, "leather"),
+                       box(-4, 8, 10, 8, 3, 10, "seat")]),
     part("body_fork", [box(-4, 8, -18, 2, 11, 2, "iron"),
                        box(2, 8, -18, 2, 11, 2, "iron"),
                        box(-1, 3, -16, 2, 8, 2, "iron")]),
@@ -356,11 +365,11 @@ MODELS["magic_bike"] = [
                             box(-8, 2, -15, 3, 3, 3, "dark"),
                             box(5, 2, -15, 3, 3, 3, "dark")]),
     part("glow_lamp", [box(-3, 5, -19, 6, 4, 2, "lamp"),
-                       box(-2, 9, 17, 4, 2, 1, "taillight")]),
+                       box(-2, 9, 22, 4, 2, 1, "taillight")]),
     part("engine_block", [box(-4, 13, -5, 8, 5, 10, "dark")]),
     part("engine_glow", [box(-5, 14, -3, 10, 2, 6, "crystal")]),
     wheel("wheel_front", 0, 18, -16, 3, 6),
-    wheel("wheel_back", 0, 18, 15, 3, 6),
+    wheel("wheel_back", 0, 18, 20, 3, 6),
 ]
 
 # The Earth Land boat keeps the River Skiff's hull, seats, and jet. Its wood finish
@@ -487,7 +496,7 @@ MODELS["dune_glider"] = [
 ]
 
 for frame, side, rear in (("magic_mobile", 11, 23), ("magic_four_wheel", 14, 34),
-                          ("magic_bike", 5, 18), ("river_boat", 10, 23),
+                          ("magic_bike", 5, 23), ("river_boat", 10, 23),
                           ("party_airship", 14.5, 36), ("submarine", 16, 34), ("dune_glider", 6, 20)):
     plate = box(-side - 1, 14, -7, 1, 4, 18, "iron", "panels")
     MODELS[frame] += [

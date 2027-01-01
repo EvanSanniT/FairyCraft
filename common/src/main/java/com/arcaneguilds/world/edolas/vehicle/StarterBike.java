@@ -31,12 +31,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Early Magic Bike for new mages: granted once without the workshop, callable and storable via {@code /bike},
- * faster on roads, and kept out of the spawn hub.
+ * Early Magic Bike sold once per player by Ingrid Holt at the Weapons Market (20,000 Jewels), callable and storable
+ * via {@code /bike}, faster on roads, two-seater, and kept out of the spawn hub. Players who already received the
+ * earlier free bike keep {@link #GRANTED_KEY} and can still use {@code /bike}.
  */
 public final class StarterBike {
     private StarterBike() {}
 
+    public static final long PRICE = 20_000L;
     public static final String GRANTED_KEY = "arcaneguilds.starter_bike";
     public static final String ACTIVE_KEY = "arcaneguilds.starter_bike_id";
     public static final String OWNER_KEY = "arcaneguilds.starter_bike_owner";
@@ -54,14 +56,28 @@ public final class StarterBike {
                 .then(Commands.literal("store").executes(c -> store(c.getSource().getPlayerOrException()))));
     }
 
-    /** Creates the basic ready-to-ride Magic Bike item (Spark Engine + SE-Plug, runs on Mana). */
+    /** Creates the basic ready-to-ride Magic Bike item (Spark Engine + SE-Plug, runs on Mana, two-seater). */
     public static ItemStack createItem() {
         var stack = VehicleFrameItem.withBuild(
                 new ItemStack(VehicleRegistry.frameItem(VehicleFrame.MAGIC_BIKE).get()),
                 new ItemStack(VehicleRegistry.engine(EngineTier.SPARK).get()),
                 VehiclePart.SE_PLUG.bit);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, (CompoundTag tag) -> tag.putBoolean(ITEM_TAG, true));
+        stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                Component.literal("Two-seater · Runs on Mana · Faster on roads")
+                        .withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY)),
+                Component.literal("Use /bike to call and /bike store to put away")
+                        .withStyle(s -> s.withItalic(false).withColor(ChatFormatting.AQUA)))));
         return stack;
+    }
+
+    public static boolean owns(ServerPlayer player) {
+        return PlayerStore.INSTANCE.extra(player).getBoolean(GRANTED_KEY);
+    }
+
+    /** Records ownership after buying the bike (or preserves legacy free-grant owners). */
+    public static void markOwned(ServerPlayer player) {
+        PlayerStore.INSTANCE.extra(player).putBoolean(GRANTED_KEY, true);
     }
 
     public static boolean isStarterItem(ItemStack stack) {

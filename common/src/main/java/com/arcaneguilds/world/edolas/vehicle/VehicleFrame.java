@@ -18,7 +18,7 @@ public enum VehicleFrame {
     MAGIC_MOBILE("magic_mobile", "Magic Mobile", Medium.LAND, EngineTier.SPARK, 12, 1.75f, 1.1f, 4f,
             new Vec3(0, 0.75, 0.1), new Vec3(0, 0.75, -0.75)),
     MAGIC_BIKE("magic_bike", "Magic Bike", Medium.LAND, EngineTier.SPARK, 8, 0.85f, 0.95f, 6f,
-            new Vec3(0, 0.8, -0.2)),
+            new Vec3(0, 0.875, -0.15), new Vec3(0, 1.0, -0.94)),
     RIVER_BOAT("river_boat", "River Boat", Medium.WATER, EngineTier.FLAME, 12, 1.6f, 0.8f, 3.5f,
             new Vec3(0, 0.4375, 0.0625), new Vec3(0, 0.4375, -0.8125)),
     /** E3.5: the Royal transport. Six seats (helm first); seized in the hijack event, never crafted. */

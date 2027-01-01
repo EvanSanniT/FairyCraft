@@ -111,6 +111,10 @@ public final class TradeShops {
         var json = id == null ? null : files.get(id);
         if (json == null) return id == null && keeper.getTags().contains(WeaponsMarket.HUB_SHOP) ? converted(keeper) : null;
         var out = new ArrayList<Offer>();
+        if (ResourceLocation.fromNamespaceAndPath("arcaneguilds", "weapons_market").equals(id)
+                && !com.arcaneguilds.world.edolas.vehicle.StarterBike.owns(p))
+            out.add(new Offer(com.arcaneguilds.world.edolas.vehicle.StarterBike.createItem(), "",
+                    com.arcaneguilds.world.edolas.vehicle.StarterBike.PRICE));
         var magic = PlayerStore.INSTANCE.magic(p);
         if (sellsMagic(keeper, magic.schoolId()))
             for (var e : HolderShop.stock(MagicKits.active().schools().get(magic.schoolId()), HolderShop.today())) {

@@ -149,7 +149,9 @@ public class TradeShopTests {
         var kagura = keeper(h, other, "Kagura Mikazuchi");
         h.assertTrue(kagura.getCustomName().getString().equals(WeaponsMarket.KEEPER), "she keeps her counter under her new name");
         var market = open(h, other, kagura);
-        h.assertTrue(market.offers().size() == 146 && place(market, o -> !o.entry().isEmpty()) < 0, "Ingrid: 32 unearned pieces hidden, no items for other magic");
+        h.assertTrue(market.offers().size() == 147 && place(market, o -> !o.entry().isEmpty()) < 0, "Ingrid: 32 unearned pieces hidden, no items for other magic, plus Magic Bike");
+        h.assertTrue(place(market, o -> com.arcaneguilds.world.edolas.vehicle.StarterBike.isStarterItem(o.stack())
+                && o.price() == com.arcaneguilds.world.edolas.vehicle.StarterBike.PRICE) == 0, "Magic Bike sold at top of Ingrid's counter for 20,000 J");
         kagura.discard();
         h.succeed();
     }

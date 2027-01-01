@@ -130,12 +130,23 @@ public final class TradeMenu extends AbstractContainerMenu {
             return;
         }
         ItemStack out = offer.stack().copy(), held = getCarried();
+        boolean starterBike = com.arcaneguilds.world.edolas.vehicle.StarterBike.isStarterItem(out);
+        if (starterBike && com.arcaneguilds.world.edolas.vehicle.StarterBike.owns(p)) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("bike.arcaneguilds.already_owned"), true);
+            p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, .6f, 1);
+            return;
+        }
         boolean room = toBag ? TradeMoney.fits(p.getInventory(), out)
                 : held.isEmpty() || ItemStack.isSameItemSameComponents(held, out) && held.getCount() + out.getCount() <= held.getMaxStackSize();
         if (!room || !TradeMoney.charge(p, offer.price(), "Shop: " + out.getCount() + "x " + out.getHoverName().getString()
                 + " from " + keeper.getDisplayName().getString())) {
             p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, .6f, 1);
             return;
+        }
+        if (starterBike) {
+            com.arcaneguilds.world.edolas.vehicle.StarterBike.markOwned(p);
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("bike.arcaneguilds.bought")
+                    .withStyle(net.minecraft.ChatFormatting.AQUA));
         }
         if (toBag) {
             if (!p.getInventory().add(out) && !out.isEmpty()) p.drop(out, false);

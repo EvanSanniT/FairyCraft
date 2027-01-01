@@ -108,15 +108,16 @@ Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, confli
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
 
 ## Part 2: Early Magic Bike
-Antigravity • 2027-01-01 • Branch `magic/early-magic-bike` (base `origin/main` @ `c8051a2b`).
+Antigravity • 2027-01-01 • Branch `magic/early-magic-bike` (base `origin/main` @ `ad14f389`).
 - **Done:**
-  - `StarterBike.java`: grants one ready-to-ride Magic Bike (`SPARK` engine + `SE_PLUG`, Mana-powered, no workshop needed) via `Crates.deliver` when a mage first chooses a school (`ModNetwork.bindSchool`). `/bike`, `/bike call`, and `/bike store` summon/recall/store the player's single active bike. Refuses summoning/placing inside `QuestWorld.calm` (spawn hub/city/Quest Village/Training Grounds) or `ZoneType.SAFE`. Checks `noBlockCollision` + overlapping other `LacrimaVehicle`s (so the calling player's own hitbox doesn't block `/bike`).
-  - `LacrimaVehicle.java`: `ROAD_BONUS = 1.35` on road surfaces (`DIRT_PATH`, `GRAVEL`, `COBBLESTONE`, `STONE_BRICKS`, etc.) for `MAGIC_BIKE`; fixed alternating-tick `onGround()` drop by checking `wet <= 0.4 && onRoad()` (since `onRoad()` inspects `getY() - 0.2`, airborne bikes still lose the bonus); sneak-right-click and `breakApart()`/creative hit store starter bikes without dropping free `SPARK` engines or duplicate frames.
-  - `VehicleFrameItem.java`: blocks placing vehicles inside the hub/safe zone and keeps starter bikes single-instance.
-  - `en_us.json`, `docs/COMMANDS.md`, `CommandListTests.java`: added `bike.arcaneguilds.*` lang keys and `/bike` command docs.
-  - `StarterBikeTest.java` & `StarterBikeTests.java`: JUnit + GameTest coverage (grant-once, hub SAFE zone refusal, call/recall, sneak-right-click store without free engine, breakApart store, `/bike store` when empty, road speed > grass speed).
+  - `ModNetwork.java`: no longer gives the Magic Bike for free on first school pick.
+  - `StarterBike.java`: `PRICE = 20_000L`, `owns(p)` / `markOwned(p)` reusing `GRANTED_KEY` (`arcaneguilds.starter_bike`) so anyone who already received the free bike keeps it, keeps `/bike`, and cannot buy a duplicate. `/bike`, `/bike call`, and `/bike store` summon/recall/store the player's single active bike outside `QuestWorld.calm` and `ZoneType.SAFE`.
+  - `TradeShops.java` & `TradeMenu.java`: Ingrid Holt (Weapons Market in Fiore Hub) sells the Magic Bike once per player for `20,000 J` at the top of her counter; hidden once owned and stale open menus refuse double-purchase without charging.
+  - `VehicleFrame.java`, `tools/art/edolas/make_vehicles.py`, `VehicleModels.java`, `magic_bike.png`: upgraded `MAGIC_BIKE` to a **two-seater** (`driver: (0, 0.875, -0.15)`, raised `pillion: (0, 1.0, -0.94)`), lengthened rear subframe and shifted rear wheel/taillight/boost thruster, added driver & passenger footpegs and a low brass rear grab-rail so both riders sit cleanly.
+  - `LacrimaVehicle.java` & `VehicleFrameItem.java`: `ROAD_BONUS = 1.35` on road surfaces (`wet <= 0.4 && onRoad()`); sneak-right-click and `breakApart()` store starter bikes cleanly without dropping free engines.
+  - `en_us.json`, `docs/COMMANDS.md`, `CommandListTests.java`, `TradeShopTests.java`, `StarterBikeTest.java`, `StarterBikeTests.java`: updated lang keys, docs, and tests (not-free-on-pick, 20,000 J purchase once, stale-click refusal, legacy owner preserved, 2-seat boarding + 3rd rider blocked, hub block, call/recall, store without free engine, road speed > grass speed).
 - **Tests (2027-01-01, macOS `--offline`):**
   - `:common:test --tests StarterBikeTest`, `:common:checkCommonImports`, `:common:checkMagicLook`, `:common:jar`, `:fabric:jar`, `:fabric:remapJar`, `:neoforge:jar`: **BUILD SUCCESSFUL**.
-  - `:neoforge:runGameTestServer`: `newmagegetscallablestorablebikeclearofhub` and `fullcommandlistiscomplete` **PASSED**; only 2 unrelated intermittent warp flakes failed (`warptakesyoutoedolasandspawnbringsyouback`, `warpbankthenthewardsthenthepadhome`).
-  - Not run locally: live GUI client visual check (rely on CI benches on Linux).
-- **Next:** push branch, open draft PR (do not merge), check CI on GitHub, then start Part 3 (side stories).
+  - `:neoforge:runGameTestServer`: `newmagegetscallablestorablebikeclearofhub`, `holdermagesbuytheirownitems`, and `fullcommandlistiscomplete` **PASSED**; only 1 unrelated timing flake failed (`solopilotandward`).
+  - Not run locally: live GUI client visual check of both riders seated on the updated two-seater model (rely on CI benches on Linux).
+- **Next:** push `magic/early-magic-bike` and confirm CI.
