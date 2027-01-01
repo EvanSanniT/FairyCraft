@@ -169,7 +169,7 @@ public final class QuestSpots {
     static Task foes(Quest q, Task t) {
         String kind = t.target();
         if (t.type() == TaskType.HIT || kind.isBlank() || "any".equals(kind))
-            kind = List.of("arcaneguilds:goblin", "arcaneguilds:bandit", "minecraft:zombie", "arcaneguilds:dire_wolf", "minecraft:skeleton").get(Math.floorMod(q.id().hashCode(), 5));
+            kind = List.of("arcaneguilds:goblin", "arcaneguilds:bandit", "arcaneguilds:dark_mage", "arcaneguilds:dire_wolf", "arcaneguilds:lizardman").get(Math.floorMod(q.id().hashCode(), 5));
         return new Task(TaskType.DEFEAT, kind, Math.min(5, t.need()), "", "", QuestCatalog.Role.MINION, "", 1, -1, "");
     }
 }

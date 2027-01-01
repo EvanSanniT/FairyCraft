@@ -83,7 +83,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vex",
+          "target": "arcaneguilds:harpy",
           "name": "Ink Villain",
           "role": "minion",
           "count": 9,

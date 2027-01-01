@@ -150,7 +150,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Market Bruiser",
           "role": "miniboss",
           "count": 1,
@@ -191,7 +191,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:stray",
+          "target": "arcaneguilds:dark_mage",
           "name": "Cathedral Trespasser",
           "role": "minion",
           "count": 3
