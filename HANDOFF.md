@@ -84,3 +84,13 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
+
+## Part 1: Dual forms particle auras and start-up bursts
+Antigravity • 2027-01-01 • Branch `magic/dual-forms-looks` (base `origin/main` @ `c8051a2b`).
+- **Done:**
+  - `PowerUpAura.java`: dedicated two-colour layered flame auras for `lightning_flame_mode` (orange-red flame + golden lightning + eruption core), `iron_shadow_mode` (forged steel-violet rim around dense shadow), and `white_shadow_mode` (twin-tone pearl-white + void shadow).
+  - `Step38Shapes.java`: removed bare solid `PLATE` slabs from `iron_shadow_mode` (particles-first Slayer rule); added distinct start-up eruption bursts (`ERUPT_TICKS = 32`), distinct silhouettes (Lightning Flame orbiting fire/lightning arcs + shoulder tongues; Iron Shadow particle gauntlets + low creeping shadow plumes; White Shadow opposing light/shadow wing arcs + split eyes), and distinct `puffs()` motions per mode.
+  - `PlayerFormLayer.java`: passes `erupt` ticks into `Step38Shapes.motion(erupt)`.
+  - `Step38LooksTest.java`: tests distinct element pairs and burst window bounds.
+  - `.github/workflows/ci.yml`: enabled `FC_BENCH_POWERUPS_REVIEW` and eruption/close-up screenshot output for `magic/dual-forms-looks`.
+- **Next:** verify build + unit tests + CI screenshots on both loaders, push branch, open PR (do not merge), then move to Part 2 (early Magic Bike).

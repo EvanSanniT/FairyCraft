@@ -80,6 +80,25 @@ final class PowerUpAura {
                 quad(pose, glow, false, at, size, frame, tint, pulse * (1 + flare));
                 quad(pose, glow, false, at, size * .78f, frame + 5, 0xE9FBFF, pulse * .6f * (1 + flare));
             }
+            case "arcaneguilds:lightning_flame_mode" -> {
+                // Blazing orange-red flame wrapped around crackling golden lightning.
+                quad(pose, glow, false, at, size * 1.06f, frame, 0xFF6B1A, pulse * (1 + flare));
+                quad(pose, glow, false, at, size * .82f, frame + 3, 0xFFE65C, pulse * .9f * (1 + flare));
+                if (flare > 0) quad(pose, glow, false, at, size * .64f, frame + 6, 0xFFFBE0, flare * .8f);
+            }
+            case "arcaneguilds:iron_shadow_mode" -> {
+                // Forged steel-violet iron rim around a dense shadow plume.
+                quad(pose, glow, false, at, size * 1.06f, frame, 0x8A96B4, pulse * .7f * (1 + flare));
+                quad(pose, buffers.getBuffer(RenderType.entityTranslucent(AURA)), true, at, size * 1.02f, frame + 2,
+                        0x110B1A, .88f);
+                quad(pose, glow, false, at, size * .86f, frame + 5, 0x7A5EB0, pulse * .45f * (1 + flare));
+            }
+            case "arcaneguilds:white_shadow_mode" -> {
+                // Twin-tone light and void shadow, slightly offset so both read clearly side by side.
+                quad(pose, glow, false, at, size * 1.04f, frame, 0xFFF4D0, pulse * .92f * (1 + flare));
+                quad(pose, buffers.getBuffer(RenderType.entityTranslucent(AURA)), true, at, size * 1.02f, frame + 4,
+                        0x120B1F, .84f);
+            }
             case "arcaneguilds:star_dress" -> {
                 // Starlight: a soft gold glow with the sign's colour, quiet enough to see the outfit.
                 quad(pose, glow, false, at, size * .95f, frame, tint, pulse * .4f * (1 + 2 * flare));
