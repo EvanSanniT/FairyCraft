@@ -27,6 +27,7 @@
     "MenuSlotInvoker"
   ],
   "client": [
+    "ChatQuietMixin",
     "ClientDayCycleMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
@@ -46,8 +47,7 @@
     "GearScreenMixin",
     "GearBookMixin",
     "ActionBarMixin",
-    "ChatLinesMixin",
-    "ChatQuietMixin"
+    "ChatLinesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

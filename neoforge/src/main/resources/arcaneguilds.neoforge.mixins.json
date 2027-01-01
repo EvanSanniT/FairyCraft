@@ -27,6 +27,7 @@
     "PlaytestBlockWritesMixin"
   ],
   "client": [
+    "ChatQuietMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
     "FormArmMixin",
@@ -41,8 +42,7 @@
     "GearScreenMixin",
     "GearBookMixin",
     "ActionBarMixin",
-    "ChatLinesMixin",
-    "ChatQuietMixin"
+    "ChatLinesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
