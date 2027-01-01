@@ -1,3 +1,19 @@
+# Quiet chat
+Claude • 2027-01-01 • `server/quiet-chat` • asked for by Brad
+
+**Goal:** the pack's own messages don't fill the chat.
+
+## Done
+- `QuietChat` / `QuietLog`: a system message that repeats one of the last 30 seconds replaces it and shows how often it came, "(×3)". One that only moves a count on ("2 of 5", "3/8") replaces the last one. Other amounts ("paid you 500 J", "paid you 300 J") stay separate.
+- Left alone: what players write, the answer to a typed command, lines that arrive together, and everything while the chat is open. The log file keeps every line.
+- `ChatQuietMixin` on both loaders; `QuietLogTest`.
+
+## Checked
+- Nothing in our code answers an ordinary chat line: the three `ChatEvent.RECEIVED` listeners only act for muted players, a Horologium guest and duel sign-ups.
+
+## Next
+- Brad is asked for an example of the lines they see. If one comes with every chat message, it is probably from another mod in the pack or its config.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.

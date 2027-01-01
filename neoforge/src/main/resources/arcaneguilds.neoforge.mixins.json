@@ -41,7 +41,8 @@
     "GearScreenMixin",
     "GearBookMixin",
     "ActionBarMixin",
-    "ChatLinesMixin"
+    "ChatLinesMixin",
+    "ChatQuietMixin"
   ],
   "injectors": {
     "defaultRequire": 1
