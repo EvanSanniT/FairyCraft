@@ -90,7 +90,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, it starts open, and its entrance (the Gate of Keys) raises itself behind the Spirit's Grave once `/fc quest setup` has built that. To have it somewhere else: `/spiritworld entrance set`. To look first: `/spiritworld send <you>`.
 5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
-   1. In Edolas: `/edolas arrival set`.
+   1. In Edolas: stand on the spot and use `/edolas spawnpoint set`, or let `/edolas spawnpoint city` find solid ground 200 blocks outside the Royal City.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
    3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas city build` first, so the sky isles go over it (the Royal City brings its own parkour course, raid hangar and dealer; `/edolas parkour build` and `/edolas raid anchor` are only for a world without it), `/edolas faction extalia <radius>`, `/edolas reserves sign`.
    4. In the Overworld: `/edolas finale village`.
@@ -431,8 +431,14 @@ The boss commands act on the copy of the Cube you stand in.
 
 | Command | What it does |
 |---|---|
-| `/edolas arrival` | Shows where players arrive in Edolas. |
-| `/edolas arrival set` | Makes where you stand (in Edolas) the arrival point. |
+| `/edolas spawnpoint` | Shows where players arrive in Edolas. |
+| `/edolas spawnpoint set` | Players arrive (and come back after dying) where you stand, facing the way you do. Needs solid ground under you. |
+| `/edolas spawnpoint city` | Finds solid ground 200 blocks outside the Royal City and puts the spawnpoint there, facing the city. If no city is marked, it measures from where you stand. |
+| `/edolas spawnpoint city <blocks>` | The same, at another distance. |
+| `/edolas arrival` | The older name of `/edolas spawnpoint`. |
+| `/edolas arrival set` | The older name of `/edolas spawnpoint set`. |
+| `/edolas arrival city` | The older name of `/edolas spawnpoint city`. |
+| `/edolas arrival city <blocks>` | The older name of `/edolas spawnpoint city <blocks>`. |
 | `/edolas gate` | Shows the Rift Gate's state. |
 | `/edolas gate set` | Builds the Rift Gate ring where you stand, in the Overworld. |
 | `/edolas gate clear` | Turns the gate off (its blocks stay). |

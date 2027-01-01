@@ -116,10 +116,12 @@ public final class AnimaGate {
         boolean first = !extra.getBoolean(VISITED);
         extra.putBoolean(VISITED, true);
 
-        BlockPos at = EdolasData.get(p.server).arrival(edolas);
+        var data = EdolasData.get(p.server);
+        BlockPos at = data.landing(edolas);
         // A 2-second fade: brief blindness while the title fades in.
         p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, false));
-        p.teleportTo(edolas, at.getX() + .5, at.getY(), at.getZ() + .5, p.getYRot(), 0);
+        p.teleportTo(edolas, at.getX() + .5, at.getY(), at.getZ() + .5, data.facing(p.getYRot()), 0);
+        p.resetFallDistance();
         p.connection.send(new ClientboundSetTitlesAnimationPacket(40, 50, 20));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("EDOLAS").withStyle(s -> s.withColor(0xB5E853))));
         if (first) {

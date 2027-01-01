@@ -192,4 +192,45 @@ public class EdolasSpawnTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 400)
+    public static void theSpawnpointNeedsSolidGroundAndIsKept(GameTestHelper h) {
+        var p = inEdolas(h, 700.5);
+        var edolas = p.serverLevel();
+        var data = EdolasData.get(p.server);
+        var old = data.arrival(edolas);
+        var commands = p.server.getCommands();
+        var staff = p.createCommandSourceStack().withPermission(2);
+        try {
+            commands.performPrefixedCommand(staff, "edolas spawnpoint set");
+            h.assertTrue(data.arrival(edolas).equals(old), "no spawnpoint in mid-air");
+            var floor = new net.minecraft.core.BlockPos(700, 314, 0);
+            edolas.setBlockAndUpdate(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            p.teleportTo(edolas, 700.5, 315, .5, 88, 0);
+            commands.performPrefixedCommand(p.createCommandSourceStack().withPermission(2), "edolas spawnpoint set");
+            h.assertTrue(data.arrival(edolas).equals(floor.above()), "the spawnpoint is where staff stand: " + data.arrival(edolas));
+            h.assertTrue(data.facing(0) == 90, "facing their way, squared up: " + data.facing(0));
+            h.assertTrue(data.landing(edolas).equals(floor.above()), "and arrivals land on it");
+            edolas.removeBlock(floor, false);
+            h.assertFalse(EdolasData.firm(edolas, floor.above()), "with the floor gone it isn't firm any more, and arrivals look for ground beside it");
+        } finally {
+            data.setArrival(old);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "edolas-spawn", timeoutTicks = 600)
+    public static void solidGroundIsFoundOutsideTheCity(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var edolas = server.getLevel(Edolas.LEVEL);
+        var mid = EdolasData.get(server).arrival(edolas);
+        var min = mid.offset(-20, 0, -20);
+        var max = mid.offset(20, 40, 20);
+        var at = EdolasData.outside(edolas, min, max, 60, mid.east(5));
+        h.assertTrue(at != null, "there is ground somewhere round the city");
+        h.assertTrue(EdolasData.solid(edolas, at), "solid ground: " + at);
+        double away = Math.max(Math.max(min.getX() - at.getX(), at.getX() - max.getX()), Math.max(min.getZ() - at.getZ(), at.getZ() - max.getZ()));
+        h.assertTrue(away > 25 && away < 75, "about 60 blocks outside (a corner is nearer on each axis): " + away);
+        h.succeed();
+    }
 }

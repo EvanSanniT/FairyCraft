@@ -195,6 +195,18 @@ Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 
 - Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
 
 
+# The Edolas spawnpoint
+Claude • 2027-01-01 • `magic/edolas-spawnpoint` • asked for by Brad
+
+**Goal:** players arrive in Edolas on solid ground about 200 blocks from the Royal City.
+
+## Done
+- `/edolas spawnpoint set` (stand on the spot; refuses mid-air; keeps which way you face) and `/edolas spawnpoint city [blocks]` (finds open, dry, level ground that far outside the marked city, or from where you stand if none is marked). `/edolas arrival` still works.
+- Arrivals and respawns go through `EdolasData.landing`: if the floor is gone or flooded, the nearest solid ground is used.
+
+## Open
+- On the server: run `/edolas spawnpoint city`, or stand on the spot and run `/edolas spawnpoint set`.
+
 ## Beta improvements 3 — quest-arrows
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 3.
 Gate QuestBook, JourneyHud and NPC hints. Add a saved arrow-only preference and test command sync.
