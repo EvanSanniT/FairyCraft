@@ -185,7 +185,7 @@ public final class StarClimb {
         if (first) Progression.addXp(p, ZodiacRules.CROWN_XP);
         StarTasks.did(p, StarTaskRules.Type.CLIMB, r.sign);
         if (r.falls <= StarTaskRules.STEADY) StarTasks.did(p, StarTaskRules.Type.STEADY, r.sign);
-        if (better && !first) StarTasks.did(p, StarTaskRules.Type.BETTER, r.sign);
+        if (better) StarTasks.did(p, StarTaskRules.Type.BETTER, r.sign);
         if (ZodiacRules.kind(r.sign) != ZodiacRules.Kind.CLIMB) return;
         if (took <= ZodiacRules.Kind.CLIMB.ticks) ZodiacIsles.cleared(p, r.sign, took, false);
         else if (!ZodiacIsles.hasMark(p, r.sign))

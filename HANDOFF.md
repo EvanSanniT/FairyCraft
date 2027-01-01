@@ -181,6 +181,7 @@ Claude • 2027-01-01 • `magic/spirit-trials` • asked for by Brad
 - `StarTasks` + `StarTaskRules`: three tasks a day, `/spiritworld tasks`.
 - Layout version 6: live servers re-place the isles. The old stepping stones are named as air in the templates so they go away.
 - Keepers tell their rules once in the chat, then only over the hotbar.
+- Best times have a new key (`zodiac_time_`): the old ones are from other games. A first time counts as a best for the daily task, so new players can do it.
 
 ## Open
 - Nobody has played these in a game yet. Look at: the Scales' feel, the Archer's ring size, the Twins' rhythm, Capricorn's length.

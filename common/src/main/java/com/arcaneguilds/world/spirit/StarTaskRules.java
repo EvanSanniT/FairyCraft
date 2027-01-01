@@ -28,7 +28,7 @@ public final class StarTaskRules {
         TEND(1),
         /** Minutes in the realm. */
         STAY(10),
-        /** Beat any best time of your own. */
+        /** Set a best time of your own: beat one, or finish something for the first time. */
         BETTER(1);
 
         public final int goal;
@@ -49,7 +49,7 @@ public final class StarTaskRules {
                 case VISIT -> "Visit " + type.goal + " different isles";
                 case TEND -> "Finish today's garden chores";
                 case STAY -> "Train in the Spirit World for " + type.goal + " minutes";
-                case BETTER -> "Beat one of your best times, in any trial or climb";
+                case BETTER -> "Set a new best time of your own, in any trial or climb";
             };
         }
 

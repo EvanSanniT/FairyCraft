@@ -77,6 +77,7 @@ public class ZodiacIslesTests {
         var p = visitor(h);
         var server = p.server;
         long xp = progress(p);
+        PlayerStore.INSTANCE.extra(p).putLong("arcaneguilds.zodiac_best_aries", 1);      // from the game that was here before
         h.assertTrue(ZodiacRules.kind(0) == ZodiacRules.Kind.RUSH, "Aries sets a rush");
         ZodiacIsles.toIsle(p, 0);
         h.assertTrue(ZodiacIsles.start(p, 0), "the trial starts");
@@ -91,6 +92,7 @@ public class ZodiacIslesTests {
             h.assertTrue(ZodiacIsles.hasMark(p, 0), "twelve stars set the Aries mark: " + ZodiacIsles.marks(p));
             h.assertTrue(ZodiacIsles.trialSign(p) == -1, "and end the trial");
             h.assertTrue(progress(p) > xp, "a first mark pays XP");
+            h.assertTrue(PlayerStore.INSTANCE.extra(p).getLong("arcaneguilds.zodiac_time_aries") > 1, "and a time to beat, whatever the old game's was");
             done(p);
         });
     }

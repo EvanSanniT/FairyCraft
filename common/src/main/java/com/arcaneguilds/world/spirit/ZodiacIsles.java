@@ -43,7 +43,8 @@ import java.util.UUID;
 public final class ZodiacIsles {
     private ZodiacIsles() {}
 
-    static final String MARKS = "arcaneguilds.zodiac_marks", BEST = "arcaneguilds.zodiac_best_";
+    /** Best times of the games before January 2027 are under "zodiac_best_": other games, so not times to beat here. */
+    static final String MARKS = "arcaneguilds.zodiac_marks", BEST = "arcaneguilds.zodiac_time_";
     private static final double SHRINE_REACH = 2.3, RING_REACH = 1.4;
     private static final int TRAVEL_COOLDOWN = 60;
 
@@ -344,7 +345,7 @@ public final class ZodiacIsles {
         Set<String> marks = marks(p);
         boolean first = marks.add(sid);
         StarTasks.did(p, StarTaskRules.Type.TRIAL, k);
-        if (record && best > 0 && show) StarTasks.did(p, StarTaskRules.Type.BETTER, k);
+        if (record && show) StarTasks.did(p, StarTaskRules.Type.BETTER, k);
         ServerLevel level = p.serverLevel();
         level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .9f, 1.1f);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 40, .5, .8, .5, .3);
