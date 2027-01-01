@@ -1,3 +1,18 @@
+# A physical entrance to the Spirit World
+Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
+
+**Goal:** a place you walk to and through, open only to a certain quest line or to Celestial key magic.
+
+## Done
+- `world/spirit/SpiritEntrance`: the Gate of Keys. Who passes, the veil, raising it behind the Spirit's Grave, `/spiritworld entrance [set|clear]`, protection.
+- `tools/art/spirit/entrance.py`: the build, `spirit/entrance.json`, the animated `star_veil` block (new, no item; Fabric needs its render layer set in `FabricClient`).
+- Quest arrows for steps in the Spirit World point to the gate while you are in the Overworld (`Quests.where`).
+- JUnit `SpiritEntranceTest`, GameTest `SpiritEntranceTests`.
+
+## Open
+- Not seen in a game yet: the veil's look, and how the walk meets the cliff behind the grave (checked against the landmark's data: the ground there is 25 to 26, the walk 26).
+- Players without key magic still can't use the crafted Celestial Gate block alone. Say so if quest players should.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.

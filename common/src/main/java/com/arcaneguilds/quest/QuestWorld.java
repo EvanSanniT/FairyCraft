@@ -1519,6 +1519,13 @@ public final class QuestWorld {
                 && starter(l, BlockPos.containing(x, y, z));
     }
 
+    /** Where a landmark stands (its middle; y is its waterline), or null while it doesn't, or is being built. */
+    public static @Nullable BlockPos standing(MinecraftServer server, String site) {
+        var data = Data.get(server);
+        var s = data.building.equals(site) ? null : data.stands.get(site);
+        return s == null ? null : s.at;
+    }
+
     /** What the quest landmark or the wild quest biome at a spot is called, or null. */
     public static @Nullable Component areaName(ServerLevel level, BlockPos pos) {
         if (level.dimension() != Level.OVERWORLD) return null;

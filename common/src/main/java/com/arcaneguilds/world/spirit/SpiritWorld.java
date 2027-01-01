@@ -39,7 +39,8 @@ import net.minecraft.world.level.saveddata.SavedData;
  * {@code data/arcaneguilds/}. The first time anyone arrives, the Gate Plaza and the Hall of the King
  * are placed ({@link SpiritBuilds}, S1.2).
  *
- * <p>Who may enter (S1.1): staff, and Celestial Spirit mages. Inside, {@code /spiritworld leave} takes you back
+ * <p>Who may enter: staff, Celestial Spirit mages, and (through the Gate of Keys, {@link SpiritEntrance}) anyone whose
+ * quests lead here. Inside, {@code /spiritworld leave} takes you back
  * where you came from and tells you how much "human-world time" slipped by (one Spirit Day = three months).
  */
 public final class SpiritWorld {
@@ -91,6 +92,7 @@ public final class SpiritWorld {
 
     /** Players who fall below the islands are caught before the void can reach them. */
     public static void tick(MinecraftServer server) {
+        SpiritEntrance.tick(server);
         if (server.getTickCount() % 10 != 0) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
@@ -125,6 +127,11 @@ public final class SpiritWorld {
 
     /** Takes a player in, remembering where they came from. Checks nothing: callers check {@link #refusal}. */
     public static boolean enter(ServerPlayer p) {
+        return enter(p, p.position());
+    }
+
+    /** As {@link #enter(ServerPlayer)}, but they will come home to {@code home} (before the gate, not inside its ring). */
+    public static boolean enter(ServerPlayer p, net.minecraft.world.phys.Vec3 home) {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) {
             p.displayClientMessage(Component.literal("The Spirit World is unavailable on this server."), true);
@@ -134,9 +141,9 @@ public final class SpiritWorld {
         var extra = PlayerStore.INSTANCE.extra(p);
         var back = new CompoundTag();
         back.putString("dimension", p.level().dimension().location().toString());
-        back.putDouble("x", p.getX());
-        back.putDouble("y", p.getY());
-        back.putDouble("z", p.getZ());
+        back.putDouble("x", home.x);
+        back.putDouble("y", home.y);
+        back.putDouble("z", home.z);
         extra.put(RETURN, back);
         extra.putLong(ENTERED_AT, p.server.overworld().getGameTime());
         boolean first = !extra.getBoolean(VISITED);
@@ -313,6 +320,7 @@ public final class SpiritWorld {
                     c.getSource().sendSuccess(() -> Component.literal("Spirit World builds re-placed (" + n + " pieces)."), true);
                     return 1;
                 }))
+                .then(SpiritEntrance.command())
                 .then(ZodiacIsles.isleCommand())
                 .then(ZodiacIsles.marksCommand())
                 .then(ZodiacIsles.hostsCommand())
@@ -323,7 +331,8 @@ public final class SpiritWorld {
         var data = Data.get(c.getSource().getServer());
         String training = c.getSource().getPlayer() == null ? "" : " " + SpiritTraining.status(c.getSource().getPlayer());
         c.getSource().sendSuccess(() -> Component.literal("The Spirit World is " + (data.open ? "open" : "closed")
-                + ". A Celestial Spirit mage with a gold key opens the gate with /spiritworld enter (stand still 5 s; "
+                + ". " + SpiritEntrance.where(c.getSource().getServer())
+                + " A Celestial Spirit mage with a gold key can also open a gate anywhere with /spiritworld enter (stand still 5 s; "
                 + "up to " + GateRitualRules.MAX_GUESTS + " others in the circle come too), and /spiritworld leave brings you home."
                 + training), false);
         return 1;
@@ -343,6 +352,10 @@ public final class SpiritWorld {
     public static final class Data extends SavedData {
         boolean open = true, plazaBuilt, gatePlaced;
         int buildsVersion;
+        /** The Gate of Keys: the middle of its ring's floor (null: none), the drawing that stands, whether we chose the spot, and whether staff turned it off. */
+        BlockPos entrance;
+        int entranceVersion;
+        boolean entranceOurs, entranceOff;
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
 
@@ -360,6 +373,10 @@ public final class SpiritWorld {
             d.plazaBuilt = tag.getBoolean("plaza_built");
             d.buildsVersion = tag.getInt("builds_version");
             d.gatePlaced = tag.getBoolean("gate_placed");
+            if (tag.contains("entrance")) d.entrance = BlockPos.of(tag.getLong("entrance"));
+            d.entranceVersion = tag.getInt("entrance_version");
+            d.entranceOurs = tag.getBoolean("entrance_ours");
+            d.entranceOff = tag.getBoolean("entrance_off");
             return d;
         }
 
@@ -369,6 +386,10 @@ public final class SpiritWorld {
             tag.putBoolean("plaza_built", plazaBuilt);
             tag.putInt("builds_version", buildsVersion);
             tag.putBoolean("gate_placed", gatePlaced);
+            if (entrance != null) tag.putLong("entrance", entrance.asLong());
+            tag.putInt("entrance_version", entranceVersion);
+            tag.putBoolean("entrance_ours", entranceOurs);
+            tag.putBoolean("entrance_off", entranceOff);
             return tag;
         }
     }

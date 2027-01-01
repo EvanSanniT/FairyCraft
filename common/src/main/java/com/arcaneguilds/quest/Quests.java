@@ -1692,6 +1692,12 @@ public final class Quests {
 
     /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+        var place = spotOf(p, q, at);                                                // a step in the Spirit World: first to the gate that leads there
+        var gate = place == null ? null : com.arcaneguilds.world.spirit.SpiritEntrance.towards(p, place.dimension());
+        return gate == null ? place : new QuestPlaces.Place(net.minecraft.world.level.Level.OVERWORLD, gate, 3);
+    }
+
+    private static QuestPlaces.Place spotOf(ServerPlayer p, Quest q, int at) {
         if (at < 0 && QuestFlow.allowsFieldReport(q)) return null;
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;

@@ -222,6 +222,21 @@ public final class ModRegistry {
             ITEMS.register(
                     "celestial_gate",
                     () -> new BlockItem(CELESTIAL_GATE.get(), new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+    /** The starlight in the ring of the Gate of Keys, the way into the Spirit World. No item: only the gate has it. */
+    public static final Supplier<com.arcaneguilds.block.StarVeilBlock> STAR_VEIL =
+            BLOCKS.register(
+                    "star_veil",
+                    () ->
+                            new com.arcaneguilds.block.StarVeilBlock(
+                                    Properties.of()
+                                            .mapColor(MapColor.COLOR_PURPLE)
+                                            .strength(-1.0F, 3600000.0F)
+                                            .sound(SoundType.AMETHYST)
+                                            .lightLevel(s -> 10)
+                                            .noCollission()
+                                            .noOcclusion()
+                                            .noLootTable()
+                                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     /** Step 2.7: teaches one move to a mage of its magic; tradeable; ops give them (no creative tab entry). */
     public static final Supplier<Item> SPELL_SCROLL =
             ITEMS.register(
