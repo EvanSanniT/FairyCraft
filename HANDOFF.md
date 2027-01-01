@@ -84,3 +84,17 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
+
+## Part 2: Early Magic Bike
+Antigravity • 2027-01-01 • Branch `magic/early-magic-bike` (base `origin/main` @ `c8051a2b`).
+- **Done:**
+  - `StarterBike.java`: grants one ready-to-ride Magic Bike (`SPARK` engine + `SE_PLUG`, Mana-powered, no workshop needed) via `Crates.deliver` when a mage first chooses a school (`ModNetwork.bindSchool`). `/bike`, `/bike call`, and `/bike store` summon/recall/store the player's single active bike. Refuses summoning/placing inside `QuestWorld.calm` (spawn hub/city/Quest Village/Training Grounds) or `ZoneType.SAFE`. Checks `noBlockCollision` + overlapping other `LacrimaVehicle`s (so the calling player's own hitbox doesn't block `/bike`).
+  - `LacrimaVehicle.java`: `ROAD_BONUS = 1.35` on road surfaces (`DIRT_PATH`, `GRAVEL`, `COBBLESTONE`, `STONE_BRICKS`, etc.) for `MAGIC_BIKE`; fixed alternating-tick `onGround()` drop by checking `wet <= 0.4 && onRoad()` (since `onRoad()` inspects `getY() - 0.2`, airborne bikes still lose the bonus); sneak-right-click and `breakApart()`/creative hit store starter bikes without dropping free `SPARK` engines or duplicate frames.
+  - `VehicleFrameItem.java`: blocks placing vehicles inside the hub/safe zone and keeps starter bikes single-instance.
+  - `en_us.json`, `docs/COMMANDS.md`, `CommandListTests.java`: added `bike.arcaneguilds.*` lang keys and `/bike` command docs.
+  - `StarterBikeTest.java` & `StarterBikeTests.java`: JUnit + GameTest coverage (grant-once, hub SAFE zone refusal, call/recall, sneak-right-click store without free engine, breakApart store, `/bike store` when empty, road speed > grass speed).
+- **Tests (2027-01-01, macOS `--offline`):**
+  - `:common:test --tests StarterBikeTest`, `:common:checkCommonImports`, `:common:checkMagicLook`, `:common:jar`, `:fabric:jar`, `:fabric:remapJar`, `:neoforge:jar`: **BUILD SUCCESSFUL**.
+  - `:neoforge:runGameTestServer`: `newmagegetscallablestorablebikeclearofhub` and `fullcommandlistiscomplete` **PASSED**; only 2 unrelated intermittent warp flakes failed (`warptakesyoutoedolasandspawnbringsyouback`, `warpbankthenthewardsthenthepadhome`).
+  - Not run locally: live GUI client visual check (rely on CI benches on Linux).
+- **Next:** push branch, open draft PR (do not merge), check CI on GitHub, then start Part 3 (side stories).

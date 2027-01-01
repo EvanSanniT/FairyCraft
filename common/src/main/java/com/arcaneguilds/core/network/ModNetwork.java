@@ -414,7 +414,10 @@ public final class ModNetwork {
         com.arcaneguilds.magic.Power.syncAttributes(p);
         claim(p);
         broadcastRank(p, false);
-        if (first) com.arcaneguilds.quest.Quests.welcome(p);
+        if (first) {
+            com.arcaneguilds.quest.Quests.welcome(p);
+            com.arcaneguilds.world.edolas.vehicle.StarterBike.grant(p);
+        }
         return true;
     }
 

@@ -3102,5 +3102,14 @@
   "quest.arcaneguilds.flow.lead_3": "The last wave has broken. Follow the drums to the twelfth hill.",
   "quest.arcaneguilds.flow.silence_drums": "Silence drum sites",
   "quest.arcaneguilds.flow.drum_seal_task": "Silence 3 guarded drum sites",
-  "quest.arcaneguilds.flow.drum_seal_done": "Silencing the three drum sites broke the rhythm before it reached the ridge."
+  "quest.arcaneguilds.flow.drum_seal_done": "Silencing the three drum sites broke the rhythm before it reached the ridge.",
+  "bike.arcaneguilds.granted": "Your starter Magic Bike is ready! Use /bike to call it and /bike store to put it away. Faster on roads.",
+  "bike.arcaneguilds.locked": "Choose a magic in the Ledger first to receive your starter Magic Bike.",
+  "bike.arcaneguilds.busy": "Finish combat and return to the Overworld before calling your Magic Bike.",
+  "bike.arcaneguilds.hub": "Keep the spawn hub clear — step outside the hub or safe zone to call your Magic Bike.",
+  "bike.arcaneguilds.no_room": "There's no room for your Magic Bike here.",
+  "bike.arcaneguilds.called": "Magic Bike ready! Sneak and right-click with an empty hand or use /bike store to put it away.",
+  "bike.arcaneguilds.stored": "Magic Bike put away.",
+  "bike.arcaneguilds.none": "Your Magic Bike is already put away.",
+  "bike.arcaneguilds.not_yours": "That Magic Bike belongs to another mage."
 }

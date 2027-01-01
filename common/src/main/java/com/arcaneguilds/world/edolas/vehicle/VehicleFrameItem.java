@@ -69,6 +69,11 @@ public class VehicleFrameItem extends Item {
         if (hit.getType() == HitResult.Type.MISS) return InteractionResultHolder.pass(stack);
         var at = hit.getLocation();
         if (level.isClientSide) return InteractionResultHolder.success(stack);
+        if (level instanceof net.minecraft.server.level.ServerLevel sl
+                && StarterBike.blockedInHub(sl, net.minecraft.core.BlockPos.containing(at))) {
+            player.displayClientMessage(Component.translatable("bike.arcaneguilds.hub"), true);
+            return InteractionResultHolder.fail(stack);
+        }
         var vehicle = VehicleRegistry.type(frame).get().create(level);
         if (vehicle == null) return InteractionResultHolder.fail(stack);
         vehicle.moveTo(at.x, at.y, at.z, player.getYRot(), 0);
@@ -77,8 +82,16 @@ public class VehicleFrameItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         unpack(vehicle, stack);
+        if (StarterBike.isStarterItem(stack) && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            StarterBike.discardExisting(sp.server, sp);
+            vehicle.addTag(StarterBike.ENTITY_TAG);
+            com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(vehicle)
+                    .putUUID(StarterBike.OWNER_KEY, player.getUUID());
+            com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(player)
+                    .putUUID(StarterBike.ACTIVE_KEY, vehicle.getUUID());
+        }
         if (!level.addFreshEntity(vehicle)) return InteractionResultHolder.fail(stack);
-        stack.consume(1, player);
+        if (!StarterBike.isStarterItem(stack)) stack.consume(1, player);
         return InteractionResultHolder.consume(stack);
     }
 

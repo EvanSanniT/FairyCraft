@@ -65,7 +65,7 @@ public final class VehicleRegistry {
     }
 
     /** Loads this class so its entries join the registers before they're submitted. */
-    public static void init() { EngineeringBench.init(); }
+    public static void init() { EngineeringBench.init(); StarterBike.init(); }
 
     public static List<Supplier<Item>> tabItems() {
         List<Supplier<Item>> out = new ArrayList<>(FRAMES.values());

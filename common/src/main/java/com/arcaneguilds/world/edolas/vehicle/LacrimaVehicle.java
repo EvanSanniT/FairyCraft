@@ -295,6 +295,8 @@ public class LacrimaVehicle extends Entity {
         double target = !powered ? 0 : forward > 0 ? top : forward < 0 ? -top * FuelMath.REVERSE : 0;
         if (medium == VehicleFrame.Medium.WATER && wet <= 0) target = Mth.clamp(target, -0.04, 0.06);
         if (medium == VehicleFrame.Medium.LAND && wet > 0.4) target *= 0.3;
+        if (frame == VehicleFrame.MAGIC_BIKE && wet <= 0.4 && onRoad())
+            target = StarterBike.applyRoadBonus(target, true, true, MANA_SPEED_CAP);
         if (medium == VehicleFrame.Medium.DEEP) target = wet <= 0 ? Mth.clamp(target, -0.04, 0.06) : target * 0.8;
         boolean slick = medium == VehicleFrame.Medium.GLIDE && onSlick();
         if (medium == VehicleFrame.Medium.GLIDE)
@@ -332,6 +334,16 @@ public class LacrimaVehicle extends Entity {
         setDeltaMovement(motion);
         move(MoverType.SELF, motion);
         if (horizontalCollision) speed *= 0.5;
+    }
+
+    /** Speed boost multiplier for the Magic Bike on roads. */
+    public static final double ROAD_BONUS = 1.35;
+
+    /** Whether the Magic Bike is currently rolling on a road block. */
+    private boolean onRoad() {
+        var in = level().getBlockState(BlockPos.containing(getX(), getY() + 0.05, getZ()));
+        var under = level().getBlockState(BlockPos.containing(getX(), getY() - 0.2, getZ()));
+        return StarterBike.isRoad(in) || StarterBike.isRoad(under);
     }
 
     /** What the Dune Glider makes of its engine: on sand, snow and ice, and on any other ground; and its best speed. */
@@ -565,6 +577,10 @@ public class LacrimaVehicle extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (player.isSecondaryUseActive()) {
+            if (held.isEmpty() && StarterBike.isStarter(this)) {
+                if (!level().isClientSide && player instanceof ServerPlayer sp) StarterBike.storeEntity(sp, this);
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
             if (held.isEmpty() && !engine().isEmpty()) {
                 if (!level().isClientSide) {
                     var out = engine().copy();
@@ -637,6 +653,10 @@ public class LacrimaVehicle extends Entity {
         }
         if (!(source.getDirectEntity() instanceof Player player) || source.getEntity() != player) return false;
         if (player.getAbilities().instabuild) {
+            if (StarterBike.isStarter(this)) {
+                StarterBike.onBroken(this);
+                return true;
+            }
             if (!engine().isEmpty()) spawnAtLocation(engine().copy());
             discard();
             return true;
@@ -649,6 +669,10 @@ public class LacrimaVehicle extends Entity {
 
     /** Drops the frame (keeping its fuel) and the engine. */
     public void breakApart() {
+        if (StarterBike.isStarter(this)) {
+            StarterBike.onBroken(this);
+            return;
+        }
         ejectPassengers();
         if (getTags().contains(EVENT_TAG)) {
             // An event ship comes apart in the air: its engine and fuel are lost with it.
