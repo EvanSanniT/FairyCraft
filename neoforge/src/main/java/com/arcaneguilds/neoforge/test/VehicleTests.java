@@ -9,6 +9,7 @@ import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
 import com.arcaneguilds.world.edolas.lacrima.LacrimaMachineBlock;
 import com.arcaneguilds.world.edolas.lacrima.MagicReserves;
 import com.arcaneguilds.world.edolas.vehicle.EngineTier;
+import com.arcaneguilds.world.edolas.vehicle.FuelMath;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaEngineItem;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehicleFrame;
