@@ -22,7 +22,8 @@ class LaunchRulesTest {
             assertNotEquals(LaunchRules.huntFor(w), LaunchRules.huntFor(w + 1), "week " + w);
         }
         for (var h : LaunchRules.HUNTS) {
-            assertTrue(h.mob().startsWith("minecraft:"));
+            assertTrue(h.mob().startsWith("arcaneguilds:") || java.util.Set.of("minecraft:blaze",
+                    "minecraft:magma_cube", "minecraft:wither_skeleton", "minecraft:enderman").contains(h.mob()), h.mob());
             assertTrue(h.count() > 0 && h.jewel() > 0 && h.xp() > 0);
         }
     }

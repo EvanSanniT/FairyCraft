@@ -63,12 +63,12 @@
       "y": 0,
       "size": 1,
       "summary": "Drive off hired raiders harassing travelers on the estate road.",
-      "start": "Pillagers set up a toll near the east estate. Break their camp.",
+      "start": "Bandits set up a toll near the east estate. Break their camp.",
       "done": "Road's open again. Nicely handled.",
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "count": 4,
           "name": "Roadside Raider",
           "text": "Defeat 4 Roadside Raiders"
@@ -118,13 +118,13 @@
       "x": 2,
       "y": 0,
       "size": 2,
-      "summary": "Clear skeletons lingering along the rail line after dark.",
-      "start": "Night trains keep spotting skeletons by the switches. Clear five of them.",
+      "summary": "Clear goblins lingering along the rail line after dark.",
+      "start": "Night trains keep spotting goblins by the switches. Clear five of them.",
       "done": "Line's clear. Conductors owe you a ticket.",
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:goblin",
           "count": 5,
           "name": "Rail Lurker",
           "text": "Defeat 5 Rail Lurkers"
@@ -184,13 +184,13 @@
       "x": 3,
       "y": 0,
       "size": 2,
-      "summary": "Drive drowned raiders back from the docks.",
-      "start": "Dockworkers won't sail until those drowned are cleared from the piers.",
+      "summary": "Drive lizardmen back from the docks.",
+      "start": "Dockworkers won't sail until those lizardmen are cleared from the piers.",
       "done": "Boats are launching again. Good work.",
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:lizardman",
           "count": 6,
           "name": "Harbor Raider",
           "text": "Defeat 6 Harbor Raiders"
@@ -360,7 +360,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:golem",
           "count": 3,
           "name": "Highland Construct",
           "text": "Defeat 3 Highland Constructs"

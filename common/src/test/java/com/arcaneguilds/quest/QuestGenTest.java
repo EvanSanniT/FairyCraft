@@ -51,6 +51,31 @@ class QuestGenTest {
     }
 
     @Test
+    void aFewRequestsAreCursedAndSayAndPayForIt() {
+        int cursed = 0, all = 0;
+        for (long n = START / QuestGen.PERIOD; n < START / QuestGen.PERIOD + 200; n++) for (int slot = 0; slot < QuestGen.SLOTS; slot++) {
+            String id = QuestGen.CHAPTER + "/" + QuestGen.id(slot, n);
+            var q = QuestGen.request(slot, n);
+            boolean is = QuestGen.cursed(id);
+            all++;
+            assertEquals(is, q.get("summary").getAsString().startsWith("CURSED REQUEST. "), id);
+            assertEquals(is, q.get("start").getAsString().contains("cursed: until you hand it in"), id);
+            if (!is) continue;
+            cursed++;
+            assertTrue(q.get("rating").getAsInt() >= 20, "never for somebody new: " + id);
+            assertFalse(QuestGen.rare(id), id);
+            var work = new ArrayList<Double>();
+            for (var e : q.getAsJsonArray("tasks")) {
+                var t = e.getAsJsonObject();
+                work.add(QuestPay.effort(QuestCatalog.TaskType.of(t.get("type").getAsString()), QuestCatalog.Role.of(t.has("role") ? t.get("role").getAsString() : ""), t.get("count").getAsInt()));
+            }
+            int plain = QuestPay.jewel(q.get("rating").getAsInt(), QuestPay.effort(work, 1));
+            assertTrue(q.getAsJsonObject("rewards").get("jewel").getAsInt() >= Math.min(QuestRating.PAY_MAX, plain * 1.5 - 500), "half as much again: " + id);
+        }
+        assertTrue(cursed > all / 25 && cursed < all / 10, cursed + " cursed of " + all);
+    }
+
+    @Test
     void theBoardHasFreshRequestsForEveryMageAtAnyTime() {
         var bundled = QuestCatalog.bundled();
         var others = new ArrayList<QuestCatalog.Quest>();
