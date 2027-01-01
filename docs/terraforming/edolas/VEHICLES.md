@@ -76,7 +76,8 @@ Sources searched: [Fairy Tail Wiki, Edolas](https://fairytail.fandom.com/wiki/Fa
 - **Fuel:** a Shard gives 3 fuel (`FuelMath.SHARD_FUEL`), and one fuel still takes a Spark engine 100 blocks, a Flame 50
   and a Sky 25. Tanks hold twice the Shards they did, so a full tank lasts six times as long. A vehicle from an older
   world keeps the fuel number it had and so the same range. Magic Reserves and faction work count real Shards, so they
-  move a third as fast per block.
+  move a third as fast per block; the two faction jobs that ask for burned Shards ask for 2 each (were 6 and 4), about
+  the same drive as before.
 
 | Vehicle | Tank (fuel) | Shards to fill | Blocks on its lowest engine (was) |
 |---|---|---|---|
