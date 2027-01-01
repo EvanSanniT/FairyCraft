@@ -1,3 +1,18 @@
+# Quest flow 1: hand in anywhere, cursed requests
+Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • asked for by Evan (video ideas 1 and 2; idea 3, the bike, is Gemini's `magic/early-magic-bike`)
+
+**Goal:** less walking back to hand work in, and a few requests with a twist.
+
+## Done
+- `GuildBoard.takesBack`: every request board and every Job Board Clerk takes finished side quests, requests, dailies and weeklies. Mages without a guild can hand in too. Story, tutorial, Council missions and dark jobs stay as they were.
+- The arrow and the HUD lead to whichever is closer, the person or a clerk (`Quests.handIn`).
+- `CursedRequests`: about 1 in 12 fresh requests, marked, pays 1.5 times; hungrier (never below 8 food) and 75% Mana regen until handed in or given up. Rests in duels, practice and story battles.
+- Phase 5 plan section 5.15 holds video ideas 4 to 6.
+- `./gradlew build`, `GuildBoardTests` (4 new), `QuestGenTest` (1 new).
+## Next
+- Story quests that end where you are, the next quest at once, the "Take me there" button (beta plan, "Quest system").
+- Not done: nobody has tried it by hand in a game client.
+
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 
