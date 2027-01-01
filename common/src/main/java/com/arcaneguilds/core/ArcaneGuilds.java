@@ -265,6 +265,9 @@ public final class ArcaneGuilds {
                 com.arcaneguilds.world.edolas.GateQuest.talk(sp, entity);
             return dev.architectury.event.EventResult.interruptFalse();
         });
+        EntityEvent.LIVING_HURT.register((entity, source, amount) ->
+                com.arcaneguilds.world.edolas.parkour.Parkour.spares(entity, source)
+                        ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             com.arcaneguilds.magic.Casting.onHeldHit(entity, source);
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);

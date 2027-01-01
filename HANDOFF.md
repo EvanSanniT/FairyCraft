@@ -1,3 +1,17 @@
+# Edolas parkour: one line of messages, and falls that always count
+Claude • 2027-01-01 • `magic/edolas-parkour-checkpoints` • asked for by Brad
+
+**Goal:** the parkour never fills the chat, and anyone who misses the next block goes back to their checkpoint.
+
+## Done
+- `Parkour.say`: every message of a run goes on the line above the hotbar and replaces the one before. Before, the clock also wiped "Back to checkpoint 3." after two ticks.
+- `ParkourCourse`: where each section may be stood on, from the `course` lists of `royal_city.json` and `parkour.json` (the second one is new, written by `make_parkour.py`). The course is recognised by its first checkpoint standing in the right place, so a pasted city works too.
+- Bugs found on the way: short falls (under 6 blocks) left you standing on a roof or the street with the run still on; going back to the start pad announced a new run; falls hurt; crossing the start pad on a walk held you in a run; warping away kept it going.
+- `ParkourCourseTest` runs both courses' lists; GameTest `missingTheNextBlockGoesBackWithoutAWordInChat`.
+
+## Next
+- Run the Spire Climb once in a client. Tunables: `PAD_EDGE`, `EDGE` in `ParkourCourse`; `DROP`, `STROLL`, `NOTICE_TICKS` in `ParkourRules`.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.

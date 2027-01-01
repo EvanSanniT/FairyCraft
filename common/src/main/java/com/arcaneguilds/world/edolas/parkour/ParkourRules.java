@@ -18,6 +18,14 @@ public final class ParkourRules {
     public static final int DEFAULT_STAGES = 8;
     /** Falling further than this (blocks) mid-run takes you back to your last checkpoint. */
     public static final float FALL_RESET = 6.0F;
+    /** On a course with no list of its blocks: landing this much lower than you last stood is a fall. */
+    public static final double DROP = 3;
+    /** Blocks sideways from the last checkpoint at which a runner on such a course has left it. */
+    public static final double GONE = 96;
+    /** Blocks from the start pad at which someone who hasn't jumped yet is only passing by. */
+    public static final double STROLL = 10;
+    /** How long a message takes the clock's place above the hotbar. */
+    public static final int NOTICE_TICKS = 50;
     /** A run left going this long is dropped (ticks: one hour). */
     public static final int MAX_RUN_TICKS = 20 * 60 * 60;
     public static final int TOP = 10, FIRST_CLEAR_SHARDS = 32;
@@ -33,6 +41,10 @@ public final class ParkourRules {
     /** A finish only counts once every stage's checkpoint is reached. */
     public static boolean canFinish(int current, int stages) {
         return current >= stages;
+    }
+
+    public static boolean dropped(double stood, double now) {
+        return stood - now > DROP;
     }
 
     /** Ticks as m:ss.cc (one tick is five hundredths). */
