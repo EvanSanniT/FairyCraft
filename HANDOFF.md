@@ -68,6 +68,12 @@ Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Dra
 
 Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
 
+## Beta improvements 4 — overworld-mobs
+Codex, 2027-01-01. Base c8051a2. Evan's beta request part 4.
+Replace hostile Overworld spawn tables and task targets. Preserve animals, other realms and loot with tests for each.
+Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+
+
 Visual draft clarification. Full base-skin replacement pilot for guild_master only, original elder design specified in the draft, no upload needed. Keep the trial proctor unchanged.
 
 ## Milestones A, B, and C: Greenhollow expedition, daily remote reports, and `the_drum_below` branch
