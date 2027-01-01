@@ -121,13 +121,18 @@ public class SkyBankTests {
                 "and nothing changes elsewhere");
         // The same through the game's own spawning, which is what counts.
         for (var at : new BlockPos[] {ANCHOR.offset(30, 0, 20), ANCHOR.offset(500, 0, 0)}) {
-            var night = EntityType.ZOMBIE.create(level);
+            var night = com.arcaneguilds.quest.WildMobs.BANDIT.get().create(level);      // Minecraft's own no longer come anywhere in the Overworld
             night.moveTo(at.getX(), at.getY(), at.getZ(), 0, 0);
             net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(night, level, level.getCurrentDifficultyAt(at),
                     net.minecraft.world.entity.MobSpawnType.NATURAL, null);
             h.assertTrue(night.isSpawnCancelled() == SkyBank.blocksSpawn(night, level, at.getX(), at.getY(), at.getZ()),
                     "a night spawn at " + at.toShortString() + " is " + (night.isSpawnCancelled() ? "refused" : "let through"));
         }
+        var far = ANCHOR.offset(500, 0, 0);
+        var old = EntityType.ZOMBIE.create(level);
+        old.moveTo(far.getX(), far.getY(), far.getZ(), 0, 0);
+        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(old, level, level.getCurrentDifficultyAt(far), net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+        h.assertTrue(old.isSpawnCancelled(), "Minecraft's monsters stay out of the Overworld, away from the bank too");
         // The tellers stood in an earlier batch. With no player near, the bank's chunk can unload in between, and
         // entities in an unloaded chunk aren't found. Keep the chunk loaded, wait for its entities, and stand the
         // tellers again if they still aren't there.

@@ -1,3 +1,44 @@
+# Quest flow 1: hand in anywhere, cursed requests
+Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • asked for by Evan (video ideas 1 and 2; idea 3, the bike, is Gemini's `magic/early-magic-bike`)
+
+**Goal:** less walking back to hand work in, and a few requests with a twist.
+
+## Done
+- `GuildBoard.takesBack`: every request board and every Job Board Clerk takes finished side quests, requests, dailies and weeklies. Mages without a guild can hand in too. Story, tutorial, Council missions and dark jobs stay as they were.
+- The arrow and the HUD lead to whichever is closer, the person or a clerk (`Quests.handIn`).
+- `CursedRequests`: about 1 in 12 fresh requests, marked, pays 1.5 times; hungrier (never below 8 food) and 75% Mana regen until handed in or given up. Rests in duels, practice and story battles.
+- Phase 5 plan section 5.15 holds video ideas 4 to 6.
+- `./gradlew build`, `GuildBoardTests` (4 new), `QuestGenTest` (1 new).
+## Next
+- Story quests that end where you are, the next quest at once, the "Take me there" button (beta plan, "Quest system").
+- Not done: nobody has tried it by hand in a game client.
+
+# Spirit King quests for every school
+Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
+
+**Goal:** the stories that go through the Spirit World (`loke`, `x791`) can be finished by a mage of any school. First part of [the beta improvements plan](docs/magic/beta-improvements-plan.md), which also says who builds the rest (Codex and Gemini work on their own branches from `main`).
+
+## Done
+- Story battle portals work inside the Spirit World (`Arena.storyRefusal`); duels and the Cup still refuse mages there.
+- `quest/SpiritQuests.java`: a mage whose next step is in the Spirit World crosses without Celestial magic or a key. `/drive` opens the gate and takes them home again, and chat offers it once per step. They bring no guests.
+- A guest on their own story stays when their host leaves, and guests stay while the host is in a story battle.
+- `three_months_in_one_day` is fought in its own arena (`quest_arenas/spirit_world_training_ground.json`, in the king's hall build); `Your Own Shadow` at the windmill hall.
+
+## Next
+- Pull request review. Merge and release need Evan's or Brad's yes.
+- Then the quest flow, travel, movement speed and hidden bug parts of the plan.
+
+## Decisions and open questions
+- The training ground borrows the king's hall build. A build of its own would be nicer.
+
+## How to run
+- `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`SpiritQuestTests`). In a cloud session, point Maven Central at its Google mirror with an init script.
+
+## Tests
+- New GameTests: 6 of 6 pass, and all 6 fail on the old code.
+- 2027-01-01 run: `./gradlew build` passes for both loaders with JUnit. Full GameTests 939 of 941 before the last test edit: the gate test here forgot to place the Herald (fixed, passes twice since), and `WarpTests.warpTakesYouToEdolasAndSpawnBringsYouBack`, which fails the same way on `main` in this cloud session.
+- Nobody has played it in a game client yet.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.
@@ -115,6 +156,14 @@ Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Dra
 
 Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
 
+## Beta improvements 4 — overworld-mobs
+994bd1e follow-up. Replaced 13 weekly hunts, Overworld defence attackers and the Face Warden. Keep End and Nether hunts. Existing weekly kill count carries over. 126 quest and 4 launch tests passed locally. Verify the new CI build.
+Codex, 2027-01-01. Base c8051a2. Evan's beta request part 4.
+Claude, 2027-01-01, asked by Evan. Merged main. SkyBankTests.protectedAndNoMonsters still expected a zombie to spawn at night away from the bank; it now uses a bandit there and checks that the zombie stays out. SkyBankTests and WildTests pass.
+Replace hostile Overworld spawn tables and task targets. Preserve animals, other realms and loot with tests for each.
+26cde3f plan. 19 tasks and 14 biome files changed. 126 quest tests passed and WildTests compiled. Keep vanilla terrain and animals, other dimensions, manual summons and custom spawners. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+
+
 Visual draft clarification. Full base-skin replacement pilot for guild_master only, original elder design specified in the draft, no upload needed. Keep the trial proctor unchanged.
 
 ## Milestones A, B, and C: Greenhollow expedition, daily remote reports, and `the_drum_below` branch
@@ -128,6 +177,6 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 - **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script `-I`).
 
 ## Squad quest fixes — magic/squad-quest-fixes
-Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
+Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Implemented. run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.

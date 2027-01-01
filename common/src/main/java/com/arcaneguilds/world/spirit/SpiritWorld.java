@@ -3,6 +3,7 @@ package com.arcaneguilds.world.spirit;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.quest.SpiritQuests;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.arcaneguilds.world.SlowBuild;
@@ -39,7 +40,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * {@code data/arcaneguilds/}. The first time anyone arrives, the Gate Plaza and the Hall of the King
  * are placed ({@link SpiritBuilds}, S1.2).
  *
- * <p>Who may enter (S1.1): staff, and Celestial Spirit mages. Inside, {@code /spiritworld leave} takes you back
+ * <p>Who may enter (S1.1): staff, Celestial Spirit mages, and anyone whose story leads here ({@link SpiritQuests}). Inside, {@code /spiritworld leave} takes you back
  * where you came from and tells you how much "human-world time" slipped by (one Spirit Day = three months).
  */
 public final class SpiritWorld {
@@ -120,7 +121,7 @@ public final class SpiritWorld {
 
     /** Why this player can't go in, or null. */
     public static String refusal(ServerPlayer p) {
-        return SpiritRules.entryRefusal(p.hasPermissions(2), celestialMage(p), Data.get(p.server).open, contains(p));
+        return SpiritRules.entryRefusal(p.hasPermissions(2), celestialMage(p), SpiritQuests.leads(p), Data.get(p.server).open, contains(p));
     }
 
     /** Takes a player in, remembering where they came from. Checks nothing: callers check {@link #refusal}. */

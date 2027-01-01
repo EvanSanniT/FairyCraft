@@ -121,6 +121,17 @@ Awakened levels (5.1) are the main answer. Four more tracks so there is always s
 - **Fire Dragon King Mode unlocks during Part 2** (Evan; its canon debut is in the Alvarez arc), as a Fire Dragon Slayer power-up on H above Dragon Force.
 - The 100 Years Quest (canon sequel) is a later Part 3 idea, not planned yet.
 
+## 5.15 Ideas from the modpack videos (Evan, Jan 1 2027)
+
+Evan liked all six ideas from [The True Gingershadow's Fairy Tail modpack series](https://www.youtube.com/watch?v=jdkzH7_InXU). The first three are built now ([beta plan](beta-improvements-plan.md)); these three belong to Phase 5. We take the idea, never their code, art or text. *(Claude's numbers)*
+
+- **Unison Raids that grow:** two mages who use Unison Raids together build a bond, in 5 levels. Each level makes the raid look grander, and from level 3 they may name their own. Damage stays the same, so it never decides a duel.
+  - **Depends on:** the Unison Raid fixes in the beta plan. Claude builds it, looks by Gemini.
+- **Downed, not dead:** a mage who falls in a party quest or a world event is down for 20 s, and a party member can pick them up by holding right-click for 3 s. Never in duels, guild wars or bounties.
+  - **Depends on:** nothing new. Try it in party quests first.
+- **Sky events that favour a magic:** now and then the sky changes for 10 minutes, for example an eclipse for darkness or a comet for heavenly body, and that element hits 10% harder. In the wild only, never in fair duels or near the spawn hub.
+  - **Depends on:** the world events of 4.11. Looks by Gemini.
+
 ## Suggested order
 
 1. 5.12 Magic Drain and 5.3 Magic Deficiency (small engine rules everything else uses).
