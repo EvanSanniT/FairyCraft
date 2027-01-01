@@ -87,6 +87,12 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Next
 - Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
+
+## Beta improvements 2 — armour-left
+Codex, 2027-01-01. Base c8051a2. Evan's beta request part 2.
+Move GearSlots and GearPanel together. Reserve room next to the recipe book on wide screens, hide when occluded. Test widths and creative visibility.
+474ce5a plan. Layout test 1/1. Changed mixins and GearSlotTests compiled. Close the recipe book on narrow screens. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+
 ## Tests (2026-12-29)
 - GameTests: 920 of 920 passed.
 - With the real FTB Essentials 2101.1.9 and FTB Library 2101.1.41: its 8 tests passed on the final code. An earlier full run with them had 917 of 920: the two command-list tests, which always fail over FTB's own commands, and a fault in my own new test, since fixed.
@@ -96,7 +102,7 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 
 Reward checkpoint 2. /guild bonuses independently disables the two random delivery bonuses. One 10% cache / 5% satchel roll replaces overlapping 30% and 13% rolls. Guaranteed payouts and progression unchanged. Tests cover every bonus roll, missing-pet and chance rules, Ask/Auto/Off and personal switches. Direct Java 21 compile and guild + pet JUnit 16/16 passed. New GameTests compile and need CI. See docs/magic/mystery-egg.md and quest-world.md.
 
-Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Next audit Tartaros story access through Ice Devil Slayer acceptance.
+Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Implemented. audit Tartaros story access through Ice Devil Slayer acceptance.
 
 Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon search, independent of the raid. Eligible students now get the spawn roll even with ineligible players online. Added /tartaros mirror and Survivor guidance. Step32Tests exercises quest turn-in through offer acceptance. Direct compilation, 113 quest and 12 Lost Magic unit tests passed. Live GameTest pending CI. Next add the player tracker command.
 
@@ -110,7 +116,13 @@ Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 
 - Evan approved saving overflow, marking first-clear loot and offering one choice instead of both boxes. Preserve progression, XP and required unlocks.
 - Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
 
-Overflow checkpoint after 0a17206. Quest items, scrolls, caches, satchels and blueprint rewards use the existing saved /crate claim queue. Keep temporary staff setup rewards out of the regular save. Protect creative inventory insertion and partial claims. Direct compilation passed. Next implement selection and first-clear labels.
+
+## Beta improvements 3 — quest-arrows
+Codex, 2027-01-01. Base c8051a2. Evan's beta request part 3.
+Gate QuestBook, JourneyHud and NPC hints. Add a saved arrow-only preference and test command sync.
+6dd42ce plan. 124 quest tests passed. QuestPassTests compiled. Portals remain usable. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+
+Overflow checkpoint after 0a17206. Quest items, scrolls, caches, satchels and blueprint rewards use the existing saved /crate claim queue. Keep temporary staff setup rewards out of the regular save. Protect creative inventory insertion and partial claims. Direct compilation passed. Implemented. implement selection and first-clear labels.
 
 Choice checkpoint after bbe3d21. Added /quests rewards, saved offers by quest ID, clickable buttons, login reminders and marked satchel preservation. Guild Board and Quest Book identify first-clear loot. Step49 now picks a satchel. New GameTests cover stale clicks, another player, replays and partial overflow in survival and creative. Direct Java 21 compilation passed. Next add catalog regression coverage, check CI and review reward display.
 

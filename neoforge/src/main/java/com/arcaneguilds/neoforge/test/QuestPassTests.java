@@ -30,10 +30,16 @@ public class QuestPassTests {
         var p = Step43Tests.mage(h);
         var q = Step43Tests.quest("hakobe/a_worried_son");
         Quests.start(p, q);
+        Step43Tests.run(p, "quests toggle arrow");
+        var textOnly = new net.minecraft.nbt.CompoundTag();
+        Quests.writeHud(p, textOnly);
+        h.assertTrue(textOnly.getBoolean("quest_arrow_hidden") && !textOnly.getBoolean("quest_hidden")
+                && textOnly.contains("quest_marks"), "Arrows independent of text and NPC marks");
         Step43Tests.run(p, "quests toggle");
         var hidden = new net.minecraft.nbt.CompoundTag();
         Quests.writeHud(p, hidden);
         h.assertTrue(hidden.getBoolean("quest_hidden") && Quests.active(p, q.id()), "Hide without dropping");
+        h.assertFalse(hidden.contains("quest_marks"), "No marks while hidden");
         Quests.talk(p, "guild_master");
         h.assertTrue(Quests.done(p, q.id()), "Progress continues while hidden");
         var after = new net.minecraft.nbt.CompoundTag();
@@ -43,6 +49,10 @@ public class QuestPassTests {
         var visible = new net.minecraft.nbt.CompoundTag();
         Quests.writeHud(p, visible);
         h.assertFalse(visible.getBoolean("quest_hidden"), "Can show again");
+        h.assertTrue(visible.getBoolean("quest_arrow_hidden"), "Panel toggle preserves navigation preference");
+        Step43Tests.run(p, "quests toggle arrow");
+        Quests.writeHud(p, visible);
+        h.assertFalse(visible.getBoolean("quest_arrow_hidden"), "Arrows restored");
         h.succeed();
     }
 

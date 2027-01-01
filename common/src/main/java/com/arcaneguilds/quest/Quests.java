@@ -1532,7 +1532,9 @@ public final class Quests {
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
         t.putBoolean("quest_hidden", log.getBoolean(NO_HINTS));
-        t.put("quest_marks", marks(catalog, log));
+        t.putBoolean("quest_arrow_hidden", log.getBoolean(NO_ARROW));
+        if (!log.getBoolean(NO_HINTS)) t.put("quest_marks", marks(catalog, log));
+        else t.remove("quest_marks");
         t.put("story_warps", StoryBattles.warpMarks(p));               // Part 1: private story battle & rematch warps
         WorldEvents.writeHud(p, t);                                       // step 4.11: world event panel
         TownLife.writeHud(p, t);
@@ -1588,12 +1590,21 @@ public final class Quests {
 
     /** Saved in the log of a mage who doesn't want to be told what comes next ({@code /guide hints}). */
     private static final String NO_HINTS = "no_hints";
+    private static final String NO_ARROW = "no_arrow";
+
+    public static boolean switchArrows(ServerPlayer p) {
+        return toggleHint(p, NO_ARROW);
+    }
 
     /** Turns the "what comes next" panel off or on again. True: it is on now. */
     public static boolean switchHints(ServerPlayer p) {
+        return toggleHint(p, NO_HINTS);
+    }
+
+    private static boolean toggleHint(ServerPlayer p, String key) {
         var log = log(p);
-        boolean on = log.getBoolean(NO_HINTS);
-        log.putBoolean(NO_HINTS, !on);
+        boolean on = log.getBoolean(key);
+        log.putBoolean(key, !on);
         store(p, log);
         changed(p);
         return on;
