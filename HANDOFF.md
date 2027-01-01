@@ -17,6 +17,12 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Next
 - Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
+
+## Beta improvements 2 — armour-left
+Codex, 2027-01-01. Base c8051a2. Evan's beta request part 2.
+Move GearSlots and GearPanel together. Reserve room next to the recipe book on wide screens, hide when occluded. Test widths and creative visibility.
+Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+
 ## Tests (2026-12-29)
 - GameTests: 920 of 920 passed.
 - With the real FTB Essentials 2101.1.9 and FTB Library 2101.1.41: its 8 tests passed on the final code. An earlier full run with them had 917 of 920: the two command-list tests, which always fail over FTB's own commands, and a fault in my own new test, since fixed.
