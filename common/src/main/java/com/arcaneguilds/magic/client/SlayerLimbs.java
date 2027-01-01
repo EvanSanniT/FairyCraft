@@ -169,7 +169,7 @@ final class SlayerLimbs {
         if (fire) fist(stack, hand, left ? 1 : -1, spots);
         else arm(stack, hand, left ? 1 : -1, spots);
         var canvas = FxCanvas.begin(new PoseStack().last()).light(FxCanvas.magicLight(light));
-        wrap(canvas, move, spots, w, age, fire ? .7 : .8, !fire);
+        wrap(canvas, move, spots, w, age, fire ? .5 : .8, !fire);
         canvas.end();
     }
 
