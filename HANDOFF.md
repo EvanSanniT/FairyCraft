@@ -13,6 +13,12 @@ Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • as
 - Story quests that end where you are, the next quest at once, the "Take me there" button (beta plan, "Quest system").
 - Not done: nobody has tried it by hand in a game client.
 
+## Vehicles: cleaner, longer range, sounds (magic/vehicle-cleanup)
+Claude, 2027-01-01, asked for by Brad. Base main.
+Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (`make_vehicles.py`, no flickering faces via `settle.py`, the same file as on magic/item-texture-cleanup); body lean and front-wheel steering (`VehicleRenderer.sway`); tanks x2 Shards and 3 fuel per Shard (`FuelMath.SHARD_FUEL`); 56 computed engine sounds (`make_vehicle_sounds.py`, `VehicleSounds`, `LacrimaVehicle.engineSounds`). Details in docs/terraforming/edolas/VEHICLES.md.
+Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
+Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
+
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 
