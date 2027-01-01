@@ -272,6 +272,13 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.reflect(entity, source, amount);
             if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
                 com.arcaneguilds.world.edolas.wanted.Wanted.soldierHurt(soldier, source);
+            else if (source.getEntity() instanceof ServerPlayer by)
+                com.arcaneguilds.world.edolas.wanted.Wanted.struck(by, entity);
+            return dev.architectury.event.EventResult.pass();
+        });
+        // Edolas's traders can't be hurt, so hitting one never reaches LIVING_HURT.
+        dev.architectury.event.events.common.PlayerEvent.ATTACK_ENTITY.register((player, level, target, hand, hit) -> {
+            com.arcaneguilds.world.edolas.wanted.Wanted.struck(player, target);
             return dev.architectury.event.EventResult.pass();
         });
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);

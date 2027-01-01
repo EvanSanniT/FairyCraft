@@ -26,8 +26,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
@@ -123,15 +121,6 @@ public class EdolasBoss extends RoyalSoldier {
     @Override
     protected boolean onDuty() {
         return false;
-    }
-
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        // The captains fight anyone in their arena; the Fairy Hunter (E4.1) only the Wanted and whoever strikes it.
-        if (BossRegistry.bossOf(getType()) != Boss.FAIRY_HUNTER)
-            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                    e -> !(e instanceof ServerPlayer p) || !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)));
     }
 
     /** Sets where it guards and its health for {@code players} challengers, then heals it full. */

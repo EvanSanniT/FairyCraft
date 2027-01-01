@@ -240,6 +240,22 @@ Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Dra
 
 Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
 
+# Edolas leaves you alone until you give it a reason
+Claude • 2027-01-01 • `magic/edolas-calm-mobs` • asked for by Brad
+
+**Goal:** nothing in Edolas attacks a player by itself unless they are Wanted, have hit a soldier or one of Edolas's people, or are in a dark guild.
+
+## Done
+- `Wanted.provoked` / `Wanted.fairGame`: the one rule. Used by soldiers, guards, patrols, the captains, the Crimson Huntress, Lacrima Mites and Drained Husks. Whatever you strike still strikes back.
+- New offence `ASSAULT_CITIZEN`: hitting a trader, a dealer, an Exceed or a villager in Edolas gives a star (at most one a minute, like the others). Traders can't be hurt, so this hooks `ATTACK_ENTITY` too.
+- The captains used to attack anyone in their arena. Now they wait to be struck (a star, as for any soldier).
+- The Dorma Anim raid is unchanged: its soldiers fight everyone in it.
+- GameTests in `WantedTests` and `EdolasMobTests`.
+
+## Next
+- Vanilla monsters in Edolas are turned off by `server/no-vanilla-hostiles`, not here.
+- Not built locally (loader sites blocked): CI is the check. Not seen in a client.
+
 ## Beta improvements 4 — overworld-mobs
 994bd1e follow-up. Replaced 13 weekly hunts, Overworld defence attackers and the Face Warden. Keep End and Nether hunts. Existing weekly kill count carries over. 126 quest and 4 launch tests passed locally. Verify the new CI build.
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 4.

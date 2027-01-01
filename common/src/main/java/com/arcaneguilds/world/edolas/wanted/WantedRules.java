@@ -22,7 +22,8 @@ public final class WantedRules {
         X_BALL_IN_CITY("an X-Ball working in the Royal City"),
         ILLEGAL_ITEM("seen with an illegal item"),
         OVERCLOCKED_ENGINE("an overclocked engine on Royal roads"),
-        ASSAULT("attacking a Royal soldier");
+        ASSAULT("attacking a Royal soldier"),
+        ASSAULT_CITIZEN("attacking someone who lives in Edolas");
 
         public final String why;
 
