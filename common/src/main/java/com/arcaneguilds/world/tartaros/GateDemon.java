@@ -168,7 +168,7 @@ public class GateDemon extends PathfinderMob implements Enemy {
         int colour = GateBossRules.COLOURS[kind];
         setCustomName(Component.literal(GateBossRules.title(kind)).withStyle(s -> s.withColor(colour)));
         setCustomNameVisible(true);
-        bar = new ServerBossEvent(Component.literal(GateBossRules.title(kind)).withStyle(s -> s.withColor(colour)),
+        bar = new com.arcaneguilds.quest.OverheadBar(this, Component.literal(GateBossRules.title(kind)).withStyle(s -> s.withColor(colour)),
                 kind == GateBossRules.KING ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE,
                 BossEvent.BossBarOverlay.NOTCHED_10);
         bar.setDarkenScreen(kind == GateBossRules.KING);

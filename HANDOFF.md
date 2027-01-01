@@ -266,6 +266,24 @@ Replace hostile Overworld spawn tables and task targets. Preserve animals, other
 
 Visual draft clarification. Full base-skin replacement pilot for guild_master only, original elder design specified in the draft, no upload needed. Keep the trial proctor unchanged.
 
+# Boss health bars above the boss
+Claude • 2027-01-01 • `magic/boss-bars-overhead` • asked for by Brad
+
+**Goal:** a boss's health shows above its head, not across the top of the screen.
+
+## Done
+- `quest/OverheadBar`: an ordinary `ServerBossEvent` whose id names its boss. Used by the Edolas captains, the gate demons, the Dread Engine, wild lords, lost teachers' duels, and the bosses and champions of story battles and dungeons. A new boss only has to use it in place of `ServerBossEvent`.
+- `magic/client/OverheadBars`: the screen's boss bar list hands these over and the world draws them: name and bar on a dark plate that stands on the head and grows upward. One size on the screen from 5 to 26 blocks, faint behind walls, and the vanilla name tag is left out while the bar shows the name. F1 hides them.
+- Loader hooks: NeoForge events in `NeoClient`; Fabric `BossBarMixin`, `BossNameMixin`.
+- Sizes and colours are in `OverheadBarRules`, with `OverheadBarRulesTest`; GameTest in `BossTests`.
+
+## Left on the screen on purpose
+Bars that aren't a boss's health: Wanted stars, Magic Reserves, a town's defence, the Jupiter cannon's charge, the cube climb's timer and duel event bets.
+
+## Next
+- Seen in the client bench on both loaders, without shaders: two captains side by side, near, far and close. That found two faults, both fixed: the bar could turn black (the game sorts see-through quads in a batch, so each layer is its own draw now), and clouds behind it painted over it (the plate writes its depth now).
+- Still to look at: the same with shaders, and the Dread Engine.
+
 ## Milestones A, B, and C: Greenhollow expedition, daily remote reports, and `the_drum_below` branch
 Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and pushed to PR #300 `magic/quest-reward-safety` per Evan's request).
 

@@ -875,7 +875,7 @@ public final class StoryBattles {
                 extra.putInt(FOE_TASK, taskIdx);
                 if (b.rematchLevel > 0) extra.putInt(FOE_REMATCH, b.rematchLevel);
                 b.foeIds.add(foe.getUUID());
-                if (t.role() != Role.MINION) b.bars.put(foe.getUUID(), new ServerBossEvent(foe.getName(),
+                if (t.role() != Role.MINION) b.bars.put(foe.getUUID(), new OverheadBar(foe, foe.getName(),
                         t.role() == Role.BOSS ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW,
                         BossEvent.BossBarOverlay.NOTCHED_10));
             }
@@ -1039,7 +1039,7 @@ public final class StoryBattles {
 
     /** A health bar for a dungeon's big monster. */
     static void bar(Battle b, Mob foe, boolean boss) {
-        b.bars.put(foe.getUUID(), new ServerBossEvent(foe.getDisplayName(), boss ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW,
+        b.bars.put(foe.getUUID(), new OverheadBar(foe, foe.getDisplayName(), boss ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW,
                 BossEvent.BossBarOverlay.NOTCHED_10));
     }
 
