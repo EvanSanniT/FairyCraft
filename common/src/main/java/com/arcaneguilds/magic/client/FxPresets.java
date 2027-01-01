@@ -404,18 +404,18 @@ final class FxPresets {
                 .groundSeal().duration(Casting.NET_TICKS).impactOffset(16)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
-                            Materials.PURPLE_FLAME.tinted(0xFF000000 | LedgerEffects.netFlameTint(d, 0)), 0xFFDD92,
+                            netMaterial(d).tinted(0xFF000000 | LedgerEffects.netFlameTint(d, 0)), netMaterial(d).glow(),
                             u * t.duration(), m.canvas().light());
                     else {
                         long tick = Math.round(t.stamp() + u * t.duration());
                         KitShapes.purpleNet(m.canvas(), LedgerEffects.frame(m, 0, -.3, 0), t.size(), u * t.duration(), t.duration(),
-                                m.canvas().light(), LedgerEffects.netFlameTint(d, tick), d.fx().resolvedRingTint(0xFF5522));
+                                m.canvas().light(), LedgerEffects.netFlameTint(d, tick), netRing(d), violetNet(d));
                     }
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     KitShapes.purpleNet(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam),
                             new Vec3(0, 0, 1), d), 0, 0, 0), 4, elapsed, duration, canvas.light(),
-                            LedgerEffects.netFlameTint(d, elapsed), d.fx().resolvedRingTint(0xFF5522));
+                            LedgerEffects.netFlameTint(d, elapsed), netRing(d), violetNet(d));
                     return true;
                 });
 
@@ -1571,6 +1571,18 @@ final class FxPresets {
 
     static Map<String, Preset> all() {
         return Collections.unmodifiableMap(PRESETS);
+    }
+
+    static boolean violetNet(MoveDef d) {
+        return "arcaneguilds:purple_net".equals(d.id());
+    }
+
+    static Materials.Material netMaterial(MoveDef d) {
+        return violetNet(d) ? KitShapes.NET_FLAME : Materials.PURPLE_FLAME;
+    }
+
+    static int netRing(MoveDef d) {
+        return d.fx().resolvedRingTint(violetNet(d) ? 0xDC91FF : 0xFF5522);
     }
 
     static String presetId(MoveDef def) {
