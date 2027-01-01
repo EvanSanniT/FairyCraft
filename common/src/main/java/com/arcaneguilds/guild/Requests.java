@@ -56,7 +56,9 @@ public final class Requests {
 
     public static void showBoard(ServerPlayer player, BlockPos pos) {
         GuildData data = GuildData.get(player.server);
+        boolean handed = com.arcaneguilds.quest.GuildBoard.handIn(player);
         if (data.of(player.getUUID()) == null) {
+            if (handed) return;
             player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.no_guild").withStyle(ChatFormatting.GRAY));
             return;
         }

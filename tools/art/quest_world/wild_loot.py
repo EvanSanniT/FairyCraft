@@ -6,19 +6,19 @@ OUTPUT = Path("common/src/main/resources/data/arcaneguilds/loot_table/entities")
 # One weighted draw. Weights are per thousand for player kills. Missing weight means no drop.
 # Only ordinary materials can fill extra slots, so a kill never rolls two prizes.
 COMMON = {
-    "bandit": ({"bread": 170, "gold_nugget": 125, "arrow": 200, "leather": 130},
+    "bandit": ({"bread": 70, "gunpowder": 100, "gold_nugget": 125, "arrow": 200, "leather": 130},
                {"lacrima_shard": 12, "emerald": 10, "treasure_map": 3}),
-    "goblin": ({"apple": 180, "stick": 200, "gold_nugget": 100}, {"sweet_berries": 114, "lacrima_shard": 6}),
+    "goblin": ({"apple": 180, "stick": 80, "rotten_flesh": 120, "gold_nugget": 100}, {"sweet_berries": 114, "lacrima_shard": 6}),
     "dire_wolf": ({"leather": 270, "bone": 222, "mutton": 200}, {"lacrima_shard": 8}),
-    "harpy": ({"feather": 350, "chicken": 190, "egg": 100}, {"wind_charge": 60}),
+    "harpy": ({"feather": 350, "chicken": 130, "string": 60, "egg": 100}, {"wind_charge": 60}),
     "horned_toad": ({"slime_ball": 400, "leather": 200}, {"lily_pad": 100}),
-    "mandragora": ({"stick": 170, "bone_meal": 350}, {"glow_berries": 160, "golden_carrot": 20}),
+    "mandragora": ({"stick": 170, "bone_meal": 250, "spider_eye": 100}, {"glow_berries": 160, "golden_carrot": 20}),
     "weretiger": ({"leather": 250, "bone": 150, "rabbit": 180}, {"string": 120}),
     "lizardman": ({"leather": 300, "cod": 200}, {"iron_nugget": 150, "prismarine_shard": 50}),
 }
 STRONG = {
-    "dark_mage": ({"redstone": 350, "glowstone_dust": 300, "paper": 180},
-                  {"bread": 80, "lacrima_shard": 60, "emerald": 30}),
+    "dark_mage": ({"redstone": 230, "glowstone_dust": 300, "paper": 180},
+                  {"ender_pearl": 120, "bread": 80, "lacrima_shard": 60, "emerald": 30}),
     "vulcan": ({"leather": 400, "bone": 200, "mutton": 300}, {"sweet_berries": 100}),
     "sand_beast": ({"leather": 440, "mutton": 400}, {"gold_nugget": 150, "goat_horn": 10}),
     "rollidillo": ({"bone": 250, "armadillo_scute": 500, "melon_slice": 250}, {}),
