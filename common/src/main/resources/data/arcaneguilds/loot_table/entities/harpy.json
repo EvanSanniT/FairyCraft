@@ -12,7 +12,12 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:chicken",
-          "weight": 190
+          "weight": 130
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 60
         },
         {
           "type": "minecraft:item",

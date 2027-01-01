@@ -19,7 +19,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vex",
+          "target": "arcaneguilds:harpy",
           "name": "Ink Wisp",
           "role": "minion",
           "count": 6,
