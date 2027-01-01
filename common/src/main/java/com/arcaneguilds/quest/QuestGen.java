@@ -32,6 +32,8 @@ public final class QuestGen {
     static final int BAND_COUNT = 10, SLOTS = BAND_COUNT * 3, PERIOD = 240;
     /** One in this many is a rare one: a special reward, better pay, and the whole server hears of it. */
     static final int RARE = 14;
+    /** One in this many is cursed ({@link CursedRequests}), never one for somebody new. */
+    static final int CURSED = 12;
     /** S-rank quests: the places of {@link SRankQuests} after the other places. A new one every so many minutes, and how long it stays up. */
     static final int S_SLOTS = SRankQuests.PLACES, S_PERIOD = 60, S_UP = 30;
 
@@ -146,6 +148,17 @@ public final class QuestGen {
     static boolean rare(int slot, long count) {
         if (slot >= SLOTS && (slot < COUNCIL || slot >= DARK_S || slot >= DARK && DarkJobs.tierOf(slot - DARK) == DarkJobs.REDEMPTION)) return false;
         return random(slot, count, 3).nextInt(RARE) == 0;
+    }
+
+    /** Whether a quest is a cursed request, by its full id. */
+    static boolean cursed(String id) {
+        long[] at = parse(id);
+        return at != null && cursed((int) at[0], at[1]);
+    }
+
+    /** Drawn apart from the rest of a request, so what it asks for is the same with and without the curse. */
+    private static boolean cursed(int slot, long count) {
+        return slot < SLOTS && slot % BANDS.length > 0 && !rare(slot, count) && random(slot, count, 4).nextInt(CURSED) == 0;
     }
 
     /** The requests that are up at a minute as a chapter file, ready for {@link QuestCatalog#build}. */
@@ -381,6 +394,8 @@ public final class QuestGen {
             default -> {}
         }
         if (rare) bonus = 1.6;
+        boolean cursed = cursed(slot, count);
+        if (cursed) bonus = Math.max(bonus, CursedRequests.PAY);
         if (!fight(m.tasks)) {                                                // a guild's work is dangerous work: something always gets in the way
             if (r.nextBoolean()) {
                 m.fight(m.fit(CROOKS), m.some(3), "Fight off those who don't want this done");
@@ -390,6 +405,8 @@ public final class QuestGen {
                 m.tale += " The last one who tried was chased off by beasts.";
             }
         }
+
+        if (cursed) m.tale += CursedRequests.WARNING;
 
         // A step on the way with the clerk, where talking is part of the story, was put in by the job itself.
         int rating = band == 0 ? 3 + r.nextInt(12) : Math.min(QuestRating.MAX, (int) Math.round(BANDS[band] * (.94 + r.nextDouble() * .12)));
@@ -402,7 +419,7 @@ public final class QuestGen {
         q.addProperty("x", band);
         q.addProperty("y", slot / BANDS.length);
         q.addProperty("size", rare || fights ? 2 : 1);
-        q.addProperty("summary", (rare ? "RARE REQUEST. " : "") + m.tale);
+        q.addProperty("summary", (rare ? "RARE REQUEST. " : cursed ? "CURSED REQUEST. " : "") + m.tale);
         q.addProperty("start", m.tale);
         q.addProperty("done", m.done);
         q.add("tasks", m.tasks);

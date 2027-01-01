@@ -26,6 +26,22 @@ public final class QuestProbe {
         QuestFoeAi.track(foe, role);
     }
 
+    /** Does all the work of a quest {@code p} is on, except for what has to be brought. */
+    public static void work(net.minecraft.server.level.ServerPlayer p, Quest q) {
+        for (int i = 0; i < q.tasks().size(); i++)
+            if (q.tasks().get(i).type() != QuestCatalog.TaskType.COLLECT && Quests.active(p, q.id())) Quests.advance(p, q, i, q.tasks().get(i).need());
+    }
+
+    /** A cursed request of the boards. */
+    public static Quest cursed() {
+        return requests(2000).stream().filter(q -> QuestGen.cursed(q.id())).findFirst().orElseThrow();
+    }
+
+    /** Whether the arrow of the quest {@code p} follows leads to a job board clerk. */
+    public static boolean toClerk(net.minecraft.server.level.ServerPlayer p) {
+        return (QuestPlaces.NPC + QuestGen.CLERK).equals(Quests.trackedSpot(p));
+    }
+
     /** As if {@code p} had finished this many quests. */
     public static void finished(net.minecraft.server.level.ServerPlayer p, int many) {
         var log = Quests.log(p);

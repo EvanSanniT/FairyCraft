@@ -20,7 +20,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:goblin",
           "name": "Ruin Sentinel",
           "role": "miniboss",
           "count": 1,
@@ -50,7 +50,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:lizardman",
           "name": "Shrine Defiler",
           "role": "miniboss",
           "count": 1,

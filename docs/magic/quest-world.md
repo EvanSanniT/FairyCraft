@@ -90,7 +90,7 @@ On the hub map players can walk, ride, fight, quest, sit down, open doors and ch
 
 Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land_2.dat` in the world folder, noted afresh when the map grew), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
 
-- Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. Some of our mobs stray into them (below). The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
+- Minecraft's Overworld biomes keep their plants and animals. FairyCraft mobs replace hostile biome spawns, including in caves. Nether and End tables stay unchanged. The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
 - There are 14 Fairy Tail biomes, each about 3,000 blocks across in the wilds: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
 - Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
 - Bandits pitch camps with a chest in ours, and there is more to find (next).
@@ -123,7 +123,9 @@ Country roads join the towns of the outer provinces (`Roads.WAYS`), paved with w
 
 ### Who lives there
 
-Every biome of the wilds has at least four hostile kinds, from weak to strong (at sea one of them is Minecraft's drowned), by day and by night. The kinds are the show's; the designs are our own. Every heavy blow is shown before it lands and can be sidestepped, and none of them breaks blocks. There are spawn eggs for all.
+Every biome of the wilds has at least four hostile kinds, from weak to strong (at sea look for reef crabs), by day and by night. The kinds are the show's; the designs are our own. Every heavy blow is shown before it lands and can be sidestepped, and none of them breaks blocks. There are spawn eggs for all.
+
+For crafting, hunt bandits for gunpowder, dark mages for ender pearls, goblins for rotten flesh, harpies for string, mandragoras for spider eyes, dire wolves for bones and horned toads for slimeballs. These share existing loot rolls.
 
 ![The new monsters](media/bigger-world/monsters.jpg)
 
@@ -199,6 +201,8 @@ Evan's wish (Dec 25 2026): nobody should have to feel their way through a dark r
 
 - **Starting one**: a click on a gold quest in the Quest Book (`Quests.take`, intent `quest_take`) doesn't start it but leads to its giver ("lead" in the quest log); talking there starts it. Requests are taken off the board at once. `/drive` and "Take me there" work from anywhere in the Overworld.
 - **No quest happens where it was taken** (`QuestSpots`): a step without a place of its own gets one, from its chapter's place (`HOMES`) or a landmark (`FIELDS`) picked per player and quest. Foes come up there, and what is asked for is delivered there. Only in worlds that were set up.
+- **Handing in** (`GuildBoard.takesBack`, Evan, Jan 1 2027): every request board and every Job Board Clerk takes any finished request, daily, weekly or side quest, whoever asked for it. The arrow leads to whichever is closer: the person or a clerk. Mages without a guild can hand in at a guild's board but not take work there. Story and tutorial quests still end with their people; Council missions and dark jobs stay with their own boards.
+- **Cursed requests** (`CursedRequests`): about one fresh request in twelve, never for a new mage. Marked on the paper. While a mage has one they get hungry faster (never below 8) and keep 75% of their Mana regen; it pays 1.5 times as much. It rests in duels, practice and story battles, and ends when the work is handed in or given up.
 - **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. On the board the closest fresh request always hangs too, as an extra paper if the first jobs and the dailies take every place (`GuildBoard.pick`). Rare and S-rank papers are always up.
 
 ## The Story Quarters (Dec 26 2026)

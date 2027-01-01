@@ -396,6 +396,13 @@ public final class EdolasSpawn {
     /** /drive: from one quest stop to where the tracked quest leads, after a 1-second warm-up. */
     public static int ride(ServerPlayer p) {
         if (attempt(p)) return 0;
+        if (com.arcaneguilds.quest.SpiritQuests.returns(p)) return com.arcaneguilds.world.spirit.SpiritWorld.leave(p) ? 1 : 0;
+        if (com.arcaneguilds.quest.SpiritQuests.crosses(p)) {
+            String wait = WarpRules.ride(null, warmingUp(p), combatLeft(p), 0);
+            if (wait == null) return com.arcaneguilds.world.spirit.GateRitual.begin(p);
+            bar(p, wait);
+            return 0;
+        }
         String no = rideRefusal(p, waitLeft(p));
         if (no != null) {
             bar(p, no);
