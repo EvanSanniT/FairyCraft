@@ -75,7 +75,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Smuggler Guard",
           "role": "minion",
           "count": 3,
@@ -83,7 +83,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Smuggler Guild Ringleader",
           "role": "boss",
           "count": 1,
