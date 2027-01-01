@@ -1,3 +1,43 @@
+# Quest flow 1: hand in anywhere, cursed requests
+Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • asked for by Evan (video ideas 1 and 2; idea 3, the bike, is Gemini's `magic/early-magic-bike`)
+
+**Goal:** less walking back to hand work in, and a few requests with a twist.
+
+## Done
+- `GuildBoard.takesBack`: every request board and every Job Board Clerk takes finished side quests, requests, dailies and weeklies. Mages without a guild can hand in too. Story, tutorial, Council missions and dark jobs stay as they were.
+- The arrow and the HUD lead to whichever is closer, the person or a clerk (`Quests.handIn`).
+- `CursedRequests`: about 1 in 12 fresh requests, marked, pays 1.5 times; hungrier (never below 8 food) and 75% Mana regen until handed in or given up. Rests in duels, practice and story battles.
+- Phase 5 plan section 5.15 holds video ideas 4 to 6.
+- `./gradlew build`, `GuildBoardTests` (4 new), `QuestGenTest` (1 new).
+## Next
+- Story quests that end where you are, the next quest at once, the "Take me there" button (beta plan, "Quest system").
+- Not done: nobody has tried it by hand in a game client.
+
+# Spirit King quests for every school
+Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
+
+**Goal:** the stories that go through the Spirit World (`loke`, `x791`) can be finished by a mage of any school. First part of [the beta improvements plan](docs/magic/beta-improvements-plan.md), which also says who builds the rest (Codex and Gemini work on their own branches from `main`).
+
+## Done
+- Story battle portals work inside the Spirit World (`Arena.storyRefusal`); duels and the Cup still refuse mages there.
+- `quest/SpiritQuests.java`: a mage whose next step is in the Spirit World crosses without Celestial magic or a key. `/drive` opens the gate and takes them home again, and chat offers it once per step. They bring no guests.
+- A guest on their own story stays when their host leaves, and guests stay while the host is in a story battle.
+- `three_months_in_one_day` is fought in its own arena (`quest_arenas/spirit_world_training_ground.json`, in the king's hall build); `Your Own Shadow` at the windmill hall.
+
+## Next
+- Pull request review. Merge and release need Evan's or Brad's yes.
+- Then the quest flow, travel, movement speed and hidden bug parts of the plan.
+
+## Decisions and open questions
+- The training ground borrows the king's hall build. A build of its own would be nicer.
+
+## How to run
+- `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`SpiritQuestTests`). In a cloud session, point Maven Central at its Google mirror with an init script.
+
+## Tests
+- New GameTests: 6 of 6 pass, and all 6 fail on the old code.
+- 2027-01-01 run: `./gradlew build` passes for both loaders with JUnit. Full GameTests 939 of 941 before the last test edit: the gate test here forgot to place the Herald (fixed, passes twice since), and `WarpTests.warpTakesYouToEdolasAndSpawnBringsYouBack`, which fails the same way on `main` in this cloud session.
+- Nobody has played it in a game client yet.
 ## The wild's monsters come from quests (server/quest-spawns)
 Claude, 2027-01-01, asked for by Brad. Stacked on server/no-vanilla-hostiles (#318), which is stacked on #313.
 Done: `quest/WildSpawns.java` is the whole formula (reasons, chances, pace, which mob for which wanted drop); `WildMobs` only finds the ground. Takes back #313's dark-cave spawning. `/fc wild roam <percent>` turns roaming up without a quest (default 0).

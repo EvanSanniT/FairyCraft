@@ -25,10 +25,15 @@ public final class SpiritRules {
 
     /** Why this player can't go in, or null if they can. Staff always may. */
     public static String entryRefusal(boolean staff, boolean celestialMage, boolean open, boolean inside) {
+        return entryRefusal(staff, celestialMage, false, open, inside);
+    }
+
+    /** As above; a mage whose story leads here ({@code summoned}) may come whatever magic they use. */
+    public static String entryRefusal(boolean staff, boolean celestialMage, boolean summoned, boolean open, boolean inside) {
         if (inside) return ALREADY_THERE;
         if (staff) return null;
         if (!open) return CLOSED;
-        if (!celestialMage) return NOT_CELESTIAL;
+        if (!celestialMage && !summoned) return NOT_CELESTIAL;
         return null;
     }
 
