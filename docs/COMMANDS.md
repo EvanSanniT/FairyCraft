@@ -623,6 +623,11 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lights clear <radius>` | Staff: takes those lights away again. |
 | `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
 | `/fc wild stop` | Staff: sends the lord of the wild away. |
+| `/fc wild vanilla` | Staff: says where Minecraft's own monsters still come by themselves. They never do in the Overworld or Edolas. |
+| `/fc wild vanilla end on` | Staff: lets them come in the End (the default). |
+| `/fc wild vanilla end off` | Staff: keeps them out of the End. |
+| `/fc wild vanilla nether on` | Staff: lets them come in the Nether (the default). |
+| `/fc wild vanilla nether off` | Staff: keeps them out of the Nether too. Blaze rods then stop, and the weekly hunts for Blazes, Magma Cubes and Wither Skeletons can't be done. |
 | `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
 | `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. From staff it never counts as a First. |
 | `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel, into the player's Jewel Economy bank (their mage wallet without that mod). |

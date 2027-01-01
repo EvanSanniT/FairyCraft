@@ -1,9 +1,6 @@
 package com.arcaneguilds.quest;
 
 import com.arcaneguilds.core.registry.ModRegistry;
-import dev.architectury.event.EventResult;
-import dev.architectury.event.events.common.EntityEvent;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.hooks.level.biome.BiomeProperties;
@@ -95,24 +92,8 @@ public final class WildMobs {
         return ModRegistry.ITEMS.register(id + "_spawn_egg", () -> new ArchitecturySpawnEggItem(type, back, spots, new Item.Properties()));
     }
 
-    public static boolean vanillaHostile(EntityType<?> type) {
-        return type.getCategory() == MobCategory.MONSTER
-                && BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals("minecraft");
-    }
-
     public static void init() {
-        // Structure overrides and patrols can bypass the biome table. Leave intentional summons alone.
-        EntityEvent.LIVING_CHECK_SPAWN.register((e, level, x, y, z, reason, spawner) -> {
-            if (level instanceof ServerLevel world && world.dimension() == Level.OVERWORLD
-                    && vanillaHostile(e.getType())) {
-                switch (reason) {
-                    case NATURAL, CHUNK_GENERATION, PATROL, JOCKEY, REINFORCEMENT -> {
-                        return EventResult.interruptFalse();
-                    }
-                }
-            }
-            return EventResult.pass();
-        });
+        VanillaMobs.init();
         BiomeModifications.addProperties(c -> c.hasTag(BiomeTags.IS_OVERWORLD) && c.getKey().map(k -> k.getNamespace().equals("minecraft")).orElse(false), WildMobs::visit);
     }
 
@@ -120,7 +101,7 @@ public final class WildMobs {
     private static void visit(BiomeModifications.BiomeContext c, BiomeProperties.Mutable biome) {
         String id = c.getKey().map(ResourceLocation::getPath).orElse("");
         var spawns = biome.getSpawnProperties();
-        spawns.removeSpawns((category, entry) -> category == MobCategory.MONSTER && vanillaHostile(entry.type));
+        spawns.removeSpawns((category, entry) -> category == MobCategory.MONSTER && VanillaMobs.hostile(entry.type));
         if (c.hasTag(BiomeTags.IS_OCEAN) || c.hasTag(BiomeTags.IS_RIVER)) {
             add(spawns, beast(WildBeast.Kind.REEF_CRAB), 12, 1, 2);
             add(spawns, beast(WildBeast.Kind.SEA_SERPENT), 6, 1, 1);

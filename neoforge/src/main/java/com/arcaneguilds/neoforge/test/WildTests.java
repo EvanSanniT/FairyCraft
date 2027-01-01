@@ -5,6 +5,7 @@ import com.arcaneguilds.quest.Mainland;
 import com.arcaneguilds.quest.QuestNpc;
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.QuestWorld;
+import com.arcaneguilds.quest.VanillaMobs;
 import com.arcaneguilds.quest.WildBandit;
 import com.arcaneguilds.quest.WildBeast;
 import com.arcaneguilds.quest.WildLands;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -207,6 +209,31 @@ public class WildTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "vanilla_mobs")
+    public static void minecraftsMonstersStayOutUnlessSomebodyCallsThem(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var at = h.absolutePos(new BlockPos(2, 2, 2));
+        var worlds = new java.util.ArrayList<>(java.util.List.of(server.overworld(), server.getLevel(Level.NETHER), server.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL)));
+        for (var level : worlds) {
+            boolean keeps = level.dimension() == Level.NETHER;
+            for (var why : MobSpawnType.values()) {
+                boolean called = switch (why) {
+                    case NATURAL, CHUNK_GENERATION, SPAWNER, STRUCTURE, PATROL, JOCKEY, REINFORCEMENT, TRIGGERED -> false;
+                    default -> true;
+                };
+                var zombie = EntityType.ZOMBIE.create(level);
+                zombie.moveTo(at.getX(), at.getY(), at.getZ(), 0, 0);
+                net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(zombie, level, level.getCurrentDifficultyAt(at), why, null);
+                h.assertTrue(zombie.isSpawnCancelled() == !(keeps || called), "a zombie by " + why + " in " + level.dimension().location() + ": " + (zombie.isSpawnCancelled() ? "refused" : "let through"));
+            }
+        }
+        h.assertFalse(VanillaMobs.banned(server.overworld(), EntityType.COW) || VanillaMobs.banned(server.overworld(), WildMobs.BANDIT.get()), "animals and our own monsters may come");
+        var rules = server.getGameRules();
+        h.assertFalse(rules.getBoolean(GameRules.RULE_DOINSOMNIA) || rules.getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)
+                || rules.getBoolean(GameRules.RULE_DO_WARDEN_SPAWNING) || !rules.getBoolean(GameRules.RULE_DISABLE_RAIDS), "no phantoms, patrols, wardens or raids");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "wild_size")
     public static void everyOverworldBiomeHasFourHostileKinds(GameTestHelper h) {
         var biomes = h.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
@@ -214,7 +241,7 @@ public class WildTests {
         for (var b : biomes.getTagOrEmpty(BiomeTags.IS_OVERWORLD)) {
             String id = b.unwrapKey().orElseThrow().location().getPath();
             var monsters = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
-            h.assertFalse(monsters.stream().anyMatch(m -> WildMobs.vanillaHostile(m.type)), id + " has vanilla monsters");
+            h.assertFalse(monsters.stream().anyMatch(m -> VanillaMobs.hostile(m.type)), id + " has vanilla monsters");
             if (id.equals("deep_dark") || id.equals("mushroom_fields")) continue;      // Minecraft's own quiet places
             long n = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().map(s -> s.type)
                     .filter(t -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("arcaneguilds")).distinct().count();

@@ -1,3 +1,8 @@
+## No Minecraft monsters anywhere by themselves (server/no-vanilla-hostiles)
+Claude, 2027-01-01, asked for by Brad. Stacked on magic/step-beta-overworld-mobs (#313, Evan's); nothing was pushed to that branch.
+Done: `quest/VanillaMobs.java` replaces the check #313 had in WildMobs and adds what it missed: spawners, structures, sieges, raids, patrols, phantoms, wardens, and Edolas, whose six biomes still listed every Minecraft monster. Nether and End keep theirs; `/fc wild vanilla` switches them. Two small mixins on each loader (StructureMonstersMixin, VillageSiegeMixin).
+Not compiled locally (Maven hosts blocked in the sandbox). Next: read CI. Old land keeps the monsters already saved in its structures. No merge or release.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.
