@@ -194,6 +194,7 @@ public final class ModNetwork {
                                         }
                                         // Step 4.3: the Quest Book asks for its pages; a node click picks the HUD's quest.
                                         case "guide_goals" -> com.arcaneguilds.core.guide.Goals.open(p);
+                                        case "atlas_refresh" -> com.arcaneguilds.quest.BrightAtlas.send(p, false);
                                         case "quest_book" -> com.arcaneguilds.quest.Quests.openBook(p);
                                         case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
                                         case "staff_view" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, false);
