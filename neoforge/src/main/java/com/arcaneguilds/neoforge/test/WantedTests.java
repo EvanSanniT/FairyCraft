@@ -229,6 +229,41 @@ public class WantedTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "wanted")
+    public static void hittingOneOfEdolasPeopleMakesYouWanted(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5));
+        var trader = Factions.spawnNpc(h.getLevel(), at, 0, Faction.ROYAL_ARMY);
+        try {
+            h.assertFalse(Wanted.provoked(p), "an innocent player");
+            p.attack(trader);
+            h.assertTrue(Wanted.stars(p) == 1, "a trader can't be hurt, but the blow is an offence: " + Wanted.stars(p));
+            h.assertTrue(Wanted.provoked(p) && Wanted.fairGame(p), "and now the Army comes for them");
+            p.attack(trader);
+            h.assertTrue(Wanted.stars(p) == 1, "not one star a blow");
+        } finally {
+            trader.discard();
+            Wanted.setStars(p, 0);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wanted")
+    public static void aDarkGuildsMemberIsNeverLeftAlone(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var guilds = com.arcaneguilds.guild.GuildData.get(p.server);
+        var g = guilds.create("Calm" + p.getStringUUID().substring(0, 8), p.getUUID());
+        try {
+            h.assertFalse(Wanted.provoked(p), "a lawful guild: left alone");
+            g.dark = true;
+            h.assertTrue(Wanted.stars(p) == 0 && Wanted.provoked(p), "a dark guild: fair game with no stars at all");
+        } finally {
+            guilds.disband(g);
+        }
+        h.assertFalse(Wanted.provoked(p), "and not once they have left it");
+        h.succeed();
+    }
+
     // ---- E3 exit gate: the exploit pass ----
 
     @GameTest(template = "empty", batch = "wanted-exploits")
