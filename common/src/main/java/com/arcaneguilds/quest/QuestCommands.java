@@ -151,7 +151,13 @@ public final class QuestCommands {
                         .then(Commands.literal("satchel").then(Commands.argument("quest", StringArgumentType.greedyString())
                                 .executes(c -> QuestRewards.claim(c.getSource().getPlayerOrException(),
                                         StringArgumentType.getString(c, "quest").trim(), false)))))
-                .then(Commands.literal("toggle").executes(c -> {
+                .then(Commands.literal("toggle")
+                .then(Commands.literal("arrow").executes(c -> {
+                    boolean shown = Quests.switchArrows(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> Component.translatable(shown
+                            ? "quest.arcaneguilds.arrow.on" : "quest.arcaneguilds.arrow.off"), false);
+                    return 1;
+                })).executes(c -> {
                     boolean shown = Quests.switchHints(c.getSource().getPlayerOrException());
                     c.getSource().sendSuccess(() -> Component.literal(shown
                             ? "Quest tracker shown."

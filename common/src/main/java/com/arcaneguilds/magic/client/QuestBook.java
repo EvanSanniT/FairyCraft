@@ -439,7 +439,7 @@ public final class QuestBook {
         int i = Math.floorMod((int) Math.round(rel / 45.0), 8);
         int dy = q.getInt("ty") - mc.player.getBlockY();
         String height = Math.abs(dy) < 8 ? "" : dy > 0 ? " (up " + dy + ")" : " (down " + -dy + ")";
-        return ARROWS[i] + " " + (int) dist + " blocks" + height;
+        return (ClientPayloads.arrowsVisible() ? ARROWS[i] + " " : "") + (int) dist + " blocks" + height;
     }
 
     /** Where a point in front of the camera lies on the screen: x, y, and 1 when it is in view or 0 when it is held at the edge. */
@@ -514,6 +514,7 @@ public final class QuestBook {
 
     /** The tracked quest, top right (under the Edolas journey panel when that is up), then a running world event. */
     static void hud(GuiGraphics g) {
+        if (!ClientPayloads.hintsVisible()) return;
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen != null) return;
         var font = mc.font;
@@ -521,12 +522,12 @@ public final class QuestBook {
         var q = ClientPayloads.state.getCompound("quest");
         boolean next = q.isEmpty();
         if (next) q = ClientPayloads.state.getCompound("quest_next");
-        if (!ClientPayloads.state.getBoolean("quest_hidden") && !q.isEmpty()) {
+        if (!q.isEmpty()) {
             String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
             var lines = new ArrayList<>(font.split(com.arcaneguilds.core.KeyText.of(task), HudMath.rightPanelWrapWidth(g.guiWidth(), 150)));
             String way = direction(mc, q);
             if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
-            marker(g, mc, q);
+            if (ClientPayloads.arrowsVisible()) marker(g, mc, q);
             y = panel(g, (next ? "Next: " : "") + q.getString("title") + (q.contains("steps") ? " · step " + q.getInt("step") + "/" + q.getInt("steps") : ""), lines, y, 0xffc9922a, 0xfff0c060) + 4;
         }
         var ev = ClientPayloads.state.getCompound("world_event");     // step 4.11

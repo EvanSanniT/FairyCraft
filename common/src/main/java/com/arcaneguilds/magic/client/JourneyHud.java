@@ -39,11 +39,11 @@ public final class JourneyHud {
     }
 
     static boolean idle() {
-        return !show || !hasTarget;
+        return !show || !hasTarget || !ClientPayloads.arrowsVisible();
     }
 
     static String showing() {
-        return show ? title : null;
+        return show && ClientPayloads.hintsVisible() ? title : null;
     }
 
     static void clear() {
@@ -56,7 +56,7 @@ public final class JourneyHud {
     static void draw(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         bottom = 0;
-        if (!show || mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+        if (!show || !ClientPayloads.hintsVisible() || mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
         var font = mc.font;
         int w = g.guiWidth();
         String head = "Journey " + count + "/" + total + (optional ? " · optional" : "");
@@ -71,7 +71,7 @@ public final class JourneyHud {
             double bearing = Math.toDegrees(Math.atan2(-dx, dz));
             double rel = Mth.wrapDegrees(bearing - mc.player.getYRot());
             String arrow = ARROWS[Math.floorMod(Math.round(rel / 45), 8)];
-            where = arrow + " " + dist + " m " + JourneyRules.direction(me.x, me.z, target.x, target.z);
+            where = (ClientPayloads.arrowsVisible() ? arrow + " " : "") + dist + " m " + JourneyRules.direction(me.x, me.z, target.x, target.z);
         }
         int width = Math.max(font.width(head), font.width(title));
         for (var l : lines) width = Math.max(width, font.width(l));
@@ -97,7 +97,7 @@ public final class JourneyHud {
     /** The pillar of light on the target. */
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
-        if (!show || !hasTarget || mc.level == null || mc.options.hideGui) return;
+        if (idle() || mc.level == null || mc.options.hideGui) return;
         double d = target.distanceTo(camera);
         if (d > JourneyRules.MARKER_RANGE) return;
         Vec3 a = target.subtract(camera);
