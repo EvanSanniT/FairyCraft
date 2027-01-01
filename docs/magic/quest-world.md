@@ -157,7 +157,7 @@ For crafting, hunt bandits for gunpowder, dark mages for ender pearls, goblins f
 - **When:** they come because somebody is after them, not because it is dark, and never by themselves in caves. `quest/WildSpawns.java` holds the whole formula and its numbers:
   1. a live step of a quest or a Lost Magic trial about them ("Defeat 10 monsters", or an item they drop such as gunpowder or string): they come at once, by day or night, at most one group every 20 seconds in one place;
   2. this week's hunt (`/bounty`) until the player has finished it: its quarry, now and then, where it lives;
-  3. otherwise none. Staff can let them roam as well: `/fc wild roam <percent>`, where 100 is how it was before January 2027.
+  3. otherwise a quarter as often as before January 2027, so that what they drop can still be gathered (Evan). Staff change it with `/fc wild roam <percent>`: 0 is never, 100 is as before.
 - Foes that a quest raises itself, guards at ruins, camps and dungeons, lords of the wild, robbers on the road and town attacks are as before.
 - **How many:** `WildMobs.tick` puts a group 30 to 80 blocks from the player, on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents, scorpions, crabs, boars, beetles, ogres) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
 - **Which where:** `folk` in `make_wild.py` for our biomes, `WildMobs.visit` for Minecraft's.

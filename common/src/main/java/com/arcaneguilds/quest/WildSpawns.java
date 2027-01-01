@@ -24,8 +24,8 @@ import java.util.Set;
 
 /**
  * The formula for the wild's monsters: who comes near a player in the wild, and why. This class alone decides that;
- * {@link WildMobs} only finds the ground for them. They come because a quest asks for them, never just because it is
- * dark: every {@link WildMobs#EVERY} ticks each player in the wild is asked about, and the first {@link Reason} that
+ * {@link WildMobs} only finds the ground for them. They come because a quest asks for them, and a few roam by
+ * themselves, never just because it is dark: every {@link WildMobs#EVERY} ticks each player in the wild is asked about, and the first {@link Reason} that
  * applies brings a group, by day or night.
  *
  * <p>Foes a quest raises itself, guards at ruins and camps, lords of the wild and town attacks don't pass through here.
@@ -41,8 +41,8 @@ public final class WildSpawns {
         QUEST(100, 400),
         /** The week's hunt (/bounty), where its quarry lives, until the player has finished it. */
         HUNT(40, 1200),
-        /** Nobody asked for them. Off unless staff turn it up: {@link Data#roam}. */
-        ROAM(0, 1200);
+        /** Nobody asked for them: some still roam, so that what they drop can be gathered (Evan, Jan 1 2027). Staff can change it: {@link Data#roam}. */
+        ROAM(25, 1200);
 
         final int chance, pace;
 
