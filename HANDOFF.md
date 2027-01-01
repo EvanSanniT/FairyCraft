@@ -23,3 +23,112 @@ Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked f
 - New GameTests: 6 of 6 pass, and all 6 fail on the old code.
 - 2027-01-01 run: `./gradlew build` passes for both loaders with JUnit. Full GameTests 939 of 941 before the last test edit: the gate test here forgot to place the Herald (fixed, passes twice since), and `WarpTests.warpTakesYouToEdolasAndSpawnBringsYouBack`, which fails the same way on `main` in this cloud session.
 - Nobody has played it in a game client yet.
+
+## Living Brightmarch — magic/brightmarch-living-world
+Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
+
+First implementation checkpoint. /atlas, /bestiary and /civic, plus LivingTowns and RegionalWeather. Shared hooks in ArcaneGuilds, ClientEvents, ClientPayloads, ModNetwork, Discoveries, QuestCommands and en_us. Next run compilation and quest tests, check economy and atlas layout. Keep draft. See docs/civic.md.
+
+Checkpoint 2. Rail links respect junctions and hidden stops. Added refresh limits, pin and paging tests, fixture previews and docs/magic/brightmarch-gemini-qa.md. Java 21 direct common and changed GameTest compilation passed. Quest 132/132 and civic 3/3 passed. Gradle cache lock blocked sandbox Gradle. Next check CI, multiplayer economy and capture live screenshots. No deployment.
+
+QA pass (Antigravity / Gemini, 2026-12-30, base `1f1e2556`, PR #309 draft).
+- **Fixed defects + regression tests:**
+  1. `Bestiary.java`: resolve kills through `QuestFoes.player(source.getEntity())` so pet and Celestial Spirit kills credit the owner (matching `QuestFoes.allowed` and `Quests.onDeath`). Added `BestiaryTests.petKillAndThreeKillsCreditOwnerAndUnlockDrops`.
+  2. `AtlasPage.java`: bound the paging click region with `y < 248` so footer clicks do not scroll. Added footer-click assertion to `AtlasPageTest`.
+  3. `Civic.java`: raycast `/civic house` and `/civic move` with `p.pick(5, 1, false)` (current eye position/rotation instead of previous tick's `0`). Added `CivicGameTests.homesteadOverflowRelistAndPatronage` (3 survival accounts A/B/C: deed 45k + single kit, free move, modified bread refused, 16 bread escrow + save/load snapshot, B/C simultaneous buy, full-inventory overflow + `/crate claim` twice, relist + stale lot retry, broken bed, member donate 25k & sponsor refusal).
+  4. `LivingTowns.java`: reject `p.isCreative()` on merchant purchase confirmation to match `Civic.java`.
+- **Verification (macOS, Java 21, `--offline`):**
+  - On `1f1e2556`: CI `build` **green**, CI `load-test` **green**, CI `gametest` passed all Living Brightmarch tests (only unrelated warm-up timing flakes `warptakesyoutoedolasandspawnbringsyouback` and `warpbankthenthewardsthenthepadhome`); CI `bench (fabric)` and `bench (neoforge)` were still `in_progress` when checked.
+  - Local after fixes: `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava`, `:common:checkCommonImports`, `:common:checkMagicLook`, `:common:test` (focused `CivicTest`, `BestiaryRulesTest`, `LivingTownsTest`, `AtlasPageTest`) **passed**; baseline full `:common:test` on `1f1e2556` **926/927 passed, 1 skipped** (`WikiTest` blocked locally by macOS `/usr/bin/python3` Xcode stub; Python 3.12 passes on CI).
+  - Local `:neoforge:runGameTestServer` after fixes: **937/939 passed** — `publicMarketAndGuildTreasury`, `homesteadOverflowRelistAndPatronage`, `aKillDiscoversOnlyForTheHunter`, `petKillAndThreeKillsCreditOwnerAndUnlockDrops`, and `fullCommandListIsComplete` all passed; only unrelated failures `ashadowdragonslayermeltsintothedarkuntiltheyfight` and `warpbankthenthewardsthenthepadhome`.
+- **Warm-up GameTest timing fix (2026-12-30):** CI `gametest` on `1293f614` failed only `warptakesyoutoedolasandspawnbringsyouback` because `WarpTests` (and twin `SkyBankTests.warpBankThenTheWardsThenThePadHome`) checked arrival after a hardcoded `EdolasSpawn.WARMUP_TICKS + 45` ticks (<1 s on uncapped `GameTestServer`), while `EdolasSpawn.tick` waits up to `PATIENCE = 300` ticks for async `Ahead` chunk loading. Updated both tests to wait via `succeedWhen` / `startSequence().thenWaitUntil(...)` (`timeoutTicks = 400` / `450`). Local verification: both `warptakesyoutoedolasandspawnbringsyouback` and `warpbankthenthewardsthenthepadhome` passed (`937/939`; unrelated `ashadowdragonslayermeltsintothedarkuntiltheyfight` and `aplacenobodyisneargetsonewarpnotmany` flaked in that run).
+- **Not run locally / still open:** `:fabric:runBenchClient` and `:neoforge:runBenchClient` (DONE/budget files — awaiting CI completion), interactive 3-account live sessions on both loaders (offline seller restart across two real logins, real protected land bed placement, backpack-full overflow, Xaero vs non-Xaero pin rendering, 2 GUI scale scrolls, old-save region revisit, 6,000-tick weather visuals, town watch warnings & night closure), and real in-game PNG captures for scenarios 1–6 (only layout previews exist in `docs/magic/media/brightmarch/`). No merge, tag, release, or push to `main`.
+
+PR #309 conflict follow-up. Kept the Brightmarch notes at the top so the squad quest handoff can append independently. Check the new run for the warp timing fix in d0e085a. No gameplay changes in this checkpoint.
+
+# /rtp lands on dry, open ground
+Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
+
+**Goal:** `/rtp` never puts anyone in a cave, in the ground or in water, stays clear of every quest and safe land, shows none of FTB Essentials' own text, and counts down as "Warp wild".
+
+`/rtp` belongs to FTB Essentials. We hook into its search (`FtbTravelCommandsMixin`, `FtbTeleporterMixin`); the rules are ours (`quest/RandomTeleport.java`).
+
+## Done
+- `promising`: skips sea, river and disallowed spots before any chunk loads; 6 chunks at most per search (it could load 100).
+- `ground` / `surface`: from the sky down to firm natural ground; no water, ice, tree tops, ravines, thin crusts or blocks that hurt.
+- `allows`: now also quest places set by staff, the Rift Gate, the rifts, the Sky Bank, spawn, and zones in every world.
+- Nowhere safe: the player stays, reads why, and it doesn't count.
+- FTB's chat lines are hidden; the countdown says "Warp wild".
+
+- `./gradlew build`, `./gradlew :neoforge:runGameTestServer`
+- `FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script (`-I`).
+## Next
+- Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
+
+## Tests (2026-12-29)
+- GameTests: 920 of 920 passed.
+- With the real FTB Essentials 2101.1.9 and FTB Library 2101.1.41: its 8 tests passed on the final code. An earlier full run with them had 917 of 920: the two command-list tests, which always fail over FTB's own commands, and a fault in my own new test, since fixed.
+- Real terrain (a throwaway check, not in the branch): 80 real `/rtp` landings on natural land with the final code, half under the Fiore map's rules, 0 bad: none in a cave, under anything, or in or beside water. 40 Nether landings on the version before were fine too. A search took about 0.3 s on average and 0.7 s at worst on land nobody had visited.
+- JUnit: 902 of 904 passed, 1 skipped, 1 failed. `AutoBackupTest.aFileThatCantBeReadDoesNotStopTheBackup` needs to make a symbolic link, which Windows doesn't allow on this PC. Because of it `./gradlew build` ends red here, though both loaders' jars build.
+- Not done: nobody has tried it by hand in a game client.
+
+Reward checkpoint 2. /guild bonuses independently disables the two random delivery bonuses. One 10% cache / 5% satchel roll replaces overlapping 30% and 13% rolls. Guaranteed payouts and progression unchanged. Tests cover every bonus roll, missing-pet and chance rules, Ask/Auto/Off and personal switches. Direct Java 21 compile and guild + pet JUnit 16/16 passed. New GameTests compile and need CI. See docs/magic/mystery-egg.md and quest-world.md.
+
+Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Next audit Tartaros story access through Ice Devil Slayer acceptance.
+
+Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon search, independent of the raid. Eligible students now get the spawn roll even with ineligible players online. Added /tartaros mirror and Survivor guidance. Step32Tests exercises quest turn-in through offer acceptance. Direct compilation, 113 quest and 12 Lost Magic unit tests passed. Live GameTest pending CI. Next add the player tracker command.
+
+Added /quests toggle alongside the existing /quests status command. Shares the Quest Book and /guide hints setting. QuestPassTests now exercises both toggle directions and hidden progress. Java compilation and 113 quest unit tests passed. Next verify live GameTests and client visuals in CI.
+
+CI follow-up. Documented all 13 missing command paths in docs/COMMANDS.md. Verified exact backtick matches locally. Next confirm fullCommandListIsComplete on the new CI run.
+
+## Quest reward safety follow-up to PR #299 (3cb3098)
+Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 untouched.
+- Audit: 304 fixed quests and 30,738 distinct rotating IDs across 672 snapshots passed catalog validation, prerequisite traversal and same-reset lockout. No claim of full manual playthrough. Direct cached Java tests 113 quest, 14 crate, 10 pet, 6 guild passed. Gemini unavailable.
+- Evan approved saving overflow, marking first-clear loot and offering one choice instead of both boxes. Preserve progression, XP and required unlocks.
+- Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
+
+Overflow checkpoint after 0a17206. Quest items, scrolls, caches, satchels and blueprint rewards use the existing saved /crate claim queue. Keep temporary staff setup rewards out of the regular save. Protect creative inventory insertion and partial claims. Direct compilation passed. Next implement selection and first-clear labels.
+
+Choice checkpoint after bbe3d21. Added /quests rewards, saved offers by quest ID, clickable buttons, login reminders and marked satchel preservation. Guild Board and Quest Book identify first-clear loot. Step49 now picks a satchel. New GameTests cover stale clicks, another player, replays and partial overflow in survival and creative. Direct Java 21 compilation passed. Next add catalog regression coverage, check CI and review reward display.
+
+Audit checkpoint after 5ff3e24. QuestRewardAuditTest checks a week of board rotations, first-clear labels and reset behavior. QuestRewardTests seeds objective counters for each fixed quest and exercises actual server hand-in, flags and replay rejection without force. This does not test navigating to or fighting every objective. Direct quest JUnit 115/115 passed, GameTests compiled and await CI. Evan wants to keep all items and review a bigger progression redesign before changes. No reward rate or gear balance edits yet.
+
+After 9a25367, protected the actual armour piece and GateSpoils boxes from inventory overflow. Added a full-bag cache GameTest. Reward frequency and the raid drop table are unchanged here. Run ./gradlew :common:test :neoforge:runGameTestServer. Direct Java 21 compile passed. Latest server tests and visual checks pending on branch CI. PR #299 at 3cb3098 passed its GameTests separately.
+
+Evan approved the earned-gear plan and the show matchup pass. Fixed quest offers fall from 145 to 59, Epic or better from 73 to 8. Reduced ordinary board and chest drops. Boss, mini and monster hunt rolls 25%, 7.5%, 0.1% before repeat protection. First-clear XP, Jewels, quest flags and original items remain. Quest package 115 passed. Next two Dark Cube choices, boss sets by piece, five-win targeting, 38-school matchup checks. First experimental Crash increase overshot, smaller tuning under test.
+
+After ad97dc9, added per-piece /quests target, five-clear guarantee, two saved Dark Cube choices, legacy loot recovery, boss pieces and shop restrictions. All 32 existing world sets retained. Show audit at docs/magic/balance/earned-gear-matchups.md. 38 schools, nine progression combinations, 28 configured edges. Local balance suite 9 passed, 1 skipped. Next verify full unit suite and CI. Checked branch separation from #299.
+
+Claude, 2026-12-29. CI fix for PR #300. The build failed on SparringFighterTest: script_magic won 39.5% at Prestige I (floor 40%) because 3dfd918 lowered its PvP dials. Restored script_magic to 1.209 dealt and 0.9 taken, which measures 44.6%. The Crash and Sky Dragon Slayer changes stay. Regenerated the table in earned-gear-matchups.md. Corrected the S-rank reward line in quest-world.md and the boss armour line in README.md. The GameTests then ran for the first time here and one failed: StoryBattleTests aBossOutlastsBursts. Its test punch relied on a Hakobe cache filling the hand, which this branch removed, so the fist bonus applied. It now holds a stick, with the same limit. Local results 2026-12-29 (Windows): both loaders build, GameTests 914 of 914, JUnit 907 passed, 1 skipped, 1 failed (AutoBackupTest needs symlink rights on Windows, passes on GitHub). Next: read the new CI run. Client benches, visual review and the old-save and relog check are still open.
+
+Codex after 2ef3a49. Kept the concurrent boss-test fix and restored base Script Magic settings. Added the tested early-prestige PvP adjustments only (Prestige I Script L50 reached 50.1%) and refreshed that column. Previous local config 908 JUnit passes, 1 skipped. Retesting combined tree. Next backpack quest and egg integration.
+
+Backpack follow-up on #300, stacked on #299. Counts main-inventory and offhand packs, uses loose items first and updates live menu slots to prevent rollback. Stored eggs block both offers and claims without warming. BackpackRewardTests exercises full bags, reconnects, failed delivery, stale replay, open menus and Auto with an old offer. Java compilation passed, server cases await CI.
+
+Codex chest follow-up. Physical finds now open a private take-only menu. Loot persists by player and chest location, including the separate Jewel claim. Old opened receipts remain spent. Map finds still pay on discovery, with overflow protection. Direct Java compilation and 118 quest unit tests passed. QuestPassTests now checks selective loot, full inventory, reopen, repeat clicks and a second visitor. Next verify GameTests and both clients in CI.
+
+Codex wild loot. Updated all 21 generated tables and removed giant rerolls from WildBeast and WildVulcan. XP scaling and Wild Lord payouts remain. All 90 previous mob/item pairs verified against 879bbf2. Java 21 incremental compile and 119/119 quest unit tests passed. Run CI and check normal and giant drops in game. Quest pacing is draft only, pending Evan's review.
+
+Exceed landing follow-up. NeoForge client logged two multiplayer.disconnect.flying kicks. Server tick hooks in both loaders let vanilla clear its floating counter during a timed Exceed descent with Slow Falling. No flight permission changes. Changed sources and Step312cTests compile with Java 21. Run step312c on CI and verify dismissal and mana loss over a long drop on a dedicated server with allow-flight=false. Still needs a live client check.
+
+Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Draft only. Read the implementation section first. A is the four-stage Greenhollow pilot, B covers two daily hunts and C needs separate route approval. No quest behavior changed.
+
+Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
+
+Visual draft clarification. Full base-skin replacement pilot for guild_master only, original elder design specified in the draft, no upload needed. Keep the trial proctor unchanged.
+
+## Milestones A, B, and C: Greenhollow expedition, daily remote reports, and `the_drum_below` branch
+Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and pushed to PR #300 `magic/quest-reward-safety` per Evan's request).
+
+- **Milestone A:** Exact 3 directed links in `land_clover_hills.json` (`one_hill_too_many` → `the_missing_shepherd` → `the_drum_below` → `the_hill_stands_up`). Stage 1 starts at Sweeper; Stage 4 finishes at Sweeper.
+- **Milestone B:** Explicit daily remote-report allowlist (`dailies/daily_monster_sweep` at 10/10 kills, `dailies/daily_big_game` at 4 Pack Wolves + Pack Leader miniboss). Attaches server-issued `reportPeriod` (`id@period`) and rejects missing/stale periods, replays, partial progress, and non-allowlisted dailies.
+- **Milestone C:** Optional branch choice pre-start on `the_drum_below` (`horde` default 3-wave defense vs `seal` 3 guarded drum sites using the existing `Seal` scene and `minecraft:note_block` prop, zero terrain edits). Route saved under `log.routes` (separate from task array), locked once progress starts, cleared on completion/drop/reset, and party-isolated across `mine()`, `advance()`, `Seal.tick()`, `Hold.tick()`, and `complete()`. Grants the same 3 Beast Hides once and opens `the_hill_stands_up`.
+- **Pre-existing quirk noted (left untouched):** `QuestRating.between(100, 101)` returns `0` so rating-100 side quests pay `0` XP.
+- **PR #300 CI fix pass (2026-12-30):** Merged `origin/main` (`9775836d`, PRs #301–#307 including `BellwakeTests.soloPilotAndWard` wait fix), resolved `HANDOFF.md`, and updated `WildFindTests.everyRuinHasAChestForEveryone` to claim loot and Jewels from the private `FindMenu` opened by `FindChests.open` and assert empty reopen + single-claim + chest break protection for both players. Local verification (`--offline`, macOS): `:common:test` **914/915 passed, 1 skipped** (only failure: `WikiTest`, macOS `/usr/bin/python3` Xcode license stub; `tools/wiki/build_wiki.py` also needs Python 3.12); `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava` **passed**; `:neoforge:runGameTestServer` **934/935 passed** (`everyruinhasachestforeveryone` and `solopilotandward` passed; only failure: known timing flake `warpbankthenthewardsthenthepadhome` right after a 1641 ms Sky Bank build).
+- **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script `-I`).
+
+## Squad quest fixes — magic/squad-quest-fixes
+Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
+
+Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.

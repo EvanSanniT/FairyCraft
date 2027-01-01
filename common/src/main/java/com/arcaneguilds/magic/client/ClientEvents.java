@@ -241,6 +241,7 @@ public final class ClientEvents {
         com.arcaneguilds.core.guide.GuidebookItem.opener = GuideTab::open;
         com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
+        RegionalWeather.init();
         WingsClient.init();
         dev.architectury.registry.ReloadListenerRegistry.register(
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES,

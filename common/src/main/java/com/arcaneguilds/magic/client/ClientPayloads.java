@@ -135,6 +135,10 @@ public final class ClientPayloads {
             GuideTab.open();
             return;
         }
+        if (phase.equals("bright_atlas")) {
+            com.arcaneguilds.quest.client.AtlasScreen.receive(t);
+            return;
+        }
         if (phase.equals("quest_book")) {
             QuestBook.receive(t);
             return;

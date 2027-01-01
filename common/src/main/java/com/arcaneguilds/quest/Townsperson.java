@@ -39,6 +39,8 @@ public class Townsperson extends PathfinderMob {
     /** The town they live in, and what they do there: "" for a stroller, else the stall they keep. */
     String town = "", job = "";
     private int quietAt;
+    int nextWarning;
+    LivingTowns.Quote quote;
     private Townsperson friend;
 
     public Townsperson(EntityType<? extends Townsperson> type, Level level) {

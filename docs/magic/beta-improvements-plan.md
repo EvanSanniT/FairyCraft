@@ -91,11 +91,25 @@ I read how spirits are summoned, follow, pick targets, fight and go home, and fo
 - Spirits choosing targets in parties, guild wars and world events.
 - Aquarius leaving as soon as her mage has no water, even in the middle of a fight. The code does this today, but a note beside it says she should stay while Mana lasts. I recommend letting her stay until the fight ends.
 
-## Ideas from the video
+## Ideas from the videos
 
-I could only read the video’s title and channel, not watch it: YouTube asked for a human check. It is “THE GUILD IS UNDER ATTACK! Minecraft Fairy Tail Modpack Episode 2” by [The True Gingershadow](https://www.youtube.com/@Thetruegingershadow).
+From the transcripts of episodes [1](https://www.youtube.com/watch?v=jdkzH7_InXU) and [2](https://www.youtube.com/watch?v=uzYsK-lX1Ns) of The True Gingershadow's Fairy Tail modpack series. We take the idea, never their code, art or text.
 
-One idea fits that title, and it is my own, not taken from the video: an attack on your guild that members defend together, away from the spawn city. To copy something specific, tell me the moment in the video you liked.
+What worked for their players:
+
+1. **Hand in at any request board.** They finished a job in another town's area and could hand it in at any board, for both of them at once. Ours: every board takes finished requests. Claude, with the quest flow.
+2. **Jobs with a twist.** A plain wood delivery turned out to be cursed, which made them hungry and weaker until it was done. Ours: a few rare requests with a curse or a surprise, clearly marked and better paid. Claude, with the quest flow.
+3. **A bicycle from a shop.** They bought one in town early on, and a friend rode on the back. Ours: sell the early bike in a town shop, with a seat for a friend. Gemini, with the early bike.
+4. **Unison Raids that grow.** Two players bond, and a higher bond makes the raid look better and lets them name their own. Ours: add a bond level after the Unison Raid fixes. Claude, looks by Gemini.
+5. **Downed, not dead.** A fallen player has a few seconds in which a friend can pick them up. Ours: try it in party quests and world events first. Claude.
+6. **Sky events that change magic.** An eclipse came over the town and the darkness mage felt stronger. Ours: short events that favour some elements, in the wild only and never in fair duels. Claude, looks by Gemini.
+
+What confused their players, so we should avoid it:
+
+- They searched most of an episode for food. New players need food early, and a marker to where it is sold.
+- They didn't know which key did what or how to bind a spell. The first lesson should have them cast and bind one.
+- They flew by accident while others couldn't, and called it unfair. This is one more reason for early bikes and a travel button.
+- Strong monsters beat them right outside town. Roads near the first towns should stay gentle.
 
 ## Build order
 

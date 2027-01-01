@@ -27,6 +27,7 @@ public final class QuestCommands {
     private QuestCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        BrightAtlas.register(d);
         Pandemonium.register(d);
         com.arcaneguilds.relic.Relics.register(d);
         SkyLabyrinth.register(d);
