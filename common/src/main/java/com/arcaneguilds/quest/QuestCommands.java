@@ -101,6 +101,7 @@ public final class QuestCommands {
                 .then(Commands.literal("clear").then(Commands.argument("radius", IntegerArgumentType.integer(4, 200)).executes(c -> lights(c, true))))));
         d.register(Commands.literal("fc").then(Commands.literal("wild").requires(s -> s.hasPermission(2))
                 .then(VanillaMobs.command())
+                .then(WildSpawns.command())
                 .then(Commands.literal("lord").executes(c -> {
                     boolean ok = WildLords.start(c.getSource().getPlayerOrException());
                     c.getSource().sendSuccess(() -> Component.literal(ok ? "A lord of the wild has come" : "None came: one is out already, or there is no room for it here, or this is the country round the city"), true);

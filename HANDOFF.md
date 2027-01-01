@@ -1,3 +1,9 @@
+## The wild's monsters come from quests (server/quest-spawns)
+Claude, 2027-01-01, asked for by Brad. Stacked on server/no-vanilla-hostiles (#318), which is stacked on #313.
+Done: `quest/WildSpawns.java` is the whole formula (reasons, chances, pace, which mob for which wanted drop); `WildMobs` only finds the ground. Takes back #313's dark-cave spawning. `/fc wild roam <percent>` turns roaming up without a quest (default 0).
+To settle with Brad and Evan: the real formula. Gunpowder, bones and the like now come only while on a quest or the weekly hunt, unless roam is turned up. Edolas's own mobs (mites, husks) are unchanged here.
+Not compiled locally (Maven hosts blocked). Next: read CI. No merge or release.
+
 ## No Minecraft monsters anywhere by themselves (server/no-vanilla-hostiles)
 Claude, 2027-01-01, asked for by Brad. Stacked on magic/step-beta-overworld-mobs (#313, Evan's); nothing was pushed to that branch.
 Done: `quest/VanillaMobs.java` replaces the check #313 had in WildMobs and adds what it missed: spawners, structures, sieges, raids, patrols, phantoms, wardens, and Edolas, whose six biomes still listed every Minecraft monster. Nether and End keep theirs; `/fc wild vanilla` switches them. Two small mixins on each loader (StructureMonstersMixin, VillageSiegeMixin).

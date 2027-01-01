@@ -1,7 +1,6 @@
 package com.arcaneguilds.quest;
 
 import com.arcaneguilds.core.registry.ModRegistry;
-import net.minecraft.world.level.Level;
 import dev.architectury.core.item.ArchitecturySpawnEggItem;
 import dev.architectury.hooks.level.biome.BiomeProperties;
 import dev.architectury.hooks.level.biome.SpawnProperties;
@@ -70,10 +69,11 @@ public final class WildMobs {
 
     /** At most this many of them within {@link #NEAR} blocks of where one would appear, by day and by night. */
     private static final int DAY = 6, NIGHT = 10, NEAR = 56;
-    /** After some have appeared, how long until others do within {@link #NEAR} blocks, in ticks: a minute by day, half of that by night. */
-    private static final int DAY_PACE = 1200, NIGHT_PACE = 600;
+    /** After some have appeared, how long until others do within {@link #NEAR} blocks, in ticks, unless {@link WildSpawns} says sooner. */
+    private static final int DAY_PACE = 1200;
     /** How often, in ticks, someone may turn up near a player, and never closer than this many blocks. */
-    private static final int EVERY = 40, CLOSE = 26;
+    static final int EVERY = 40;
+    private static final int CLOSE = 26;
     /** The big dangerous ones keep this far from each other. */
     private static final int APART = 96;
     private static final List<Pack> PACKS = new ArrayList<>();
@@ -186,20 +186,14 @@ public final class WildMobs {
         return all;
     }
 
-    /** The surface uses the paced pack spawner. Underground, use normal darkness and population checks. */
+    /** Eggs, spawners and commands may put them anywhere; in the wild they come only by {@link #tick}, never because it is dark. */
     private static <T extends Monster> boolean roams(EntityType<T> type, ServerLevelAccessor level, MobSpawnType why, BlockPos at, RandomSource r) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
-        if (why != MobSpawnType.NATURAL) return true;
-        if (!(level instanceof ServerLevel world) || world.dimension() != Level.OVERWORLD
-                || water(type) || flies(type) || heavy(type)) return false;
-        return at.getY() < world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - 24
-                && Monster.checkMonsterSpawnRules(type, level, why, at, r)
-                && wilds(world, at) && room(world, type, at);
+        return why != MobSpawnType.NATURAL && level.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     /**
-     * Brings them near the players in the wild, day and night. Minecraft's own spawning would do so only as long as the
-     * caves below have few monsters in them, so how many you met would be down to luck.
+     * Brings them near the players in the wild who are after them, day and night. {@link WildSpawns} says who comes and
+     * why; this finds them ground to stand on.
      */
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % EVERY != 0) return;
@@ -208,8 +202,10 @@ public final class WildMobs {
         for (var p : level.players()) {
             if (p.isSpectator() || Trains.aboard(p) || TownLife.in(level, p.blockPosition(), 8) || p.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 24) continue;
             var r = level.getRandom();
+            var call = WildSpawns.call(p, r);
+            if (call == null) continue;
             double turn = r.nextDouble() * Math.PI * 2, far = CLOSE + 4 + r.nextDouble() * 52;
-            come(level, p.blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far)), r);
+            come(level, p.blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far)), call, r);
         }
     }
 
@@ -218,14 +214,18 @@ public final class WildMobs {
         return !QuestWorld.starter(level, spot) && spot.distSqr(level.getSharedSpawnPos().atY(spot.getY())) >= TOWN * TOWN && (!QuestWorld.inFiore(level, spot, 24) || WildLands.province(level, spot, 24));
     }
 
-    /** A group of whoever lives at a spot turns up there, if there is room for them. */
-    private static void come(ServerLevel level, BlockPos spot, RandomSource r) {
+    /** A group of those called for turns up at a spot, if there is room for them: of the kinds that live there, or for a quest any that can stand there. */
+    private static void come(ServerLevel level, BlockPos spot, WildSpawns.Call call, RandomSource r) {
         if (!level.isPositionEntityTicking(spot)) return;
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
         if (!wilds(level, spot)) return;
-        var here = level.getBiome(spot).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().filter(d -> ours(d.type)).toList();
+        var here = level.getBiome(spot).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().filter(d -> ours(d.type) && (call.kinds().isEmpty() || call.kinds().contains(d.type))).toList();
+        if (here.isEmpty() && call.reason() == WildSpawns.Reason.QUEST) {
+            boolean sea = level.getFluidState(spot.below()).is(FluidTags.WATER);
+            here = call.kinds().stream().filter(t -> water(t) == sea || flies(t)).map(t -> new MobSpawnSettings.SpawnerData(t, 10, 1, heavy(t) ? 1 : 3)).toList();
+        }
         var pick = WeightedRandom.getRandomItem(r, here).orElse(null);
-        if (pick == null || !room(level, pick.type, spot)) return;
+        if (pick == null || !room(level, pick.type, spot, call.reason().pace)) return;
         for (int i = Mth.nextInt(r, pick.minCount, pick.maxCount); i > 0; i--) {
             var at = i == 1 ? spot : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.offset(r.nextInt(9) - 4, 0, r.nextInt(9) - 4));
             if (water(pick.type)) at = at.below(3);
@@ -240,7 +240,7 @@ public final class WildMobs {
         }
     }
 
-    private static boolean ours(EntityType<?> type) {
+    static boolean ours(EntityType<?> type) {
         return type == BANDIT.get() || type == DARK_MAGE.get() || type == VULCAN.get() || BEASTS.values().stream().anyMatch(b -> b.get() == type);
     }
 
@@ -250,10 +250,15 @@ public final class WildMobs {
 
     /** Whether there is room for one more here: not too many about, none that came just before, and the big ones well apart. */
     public static boolean room(ServerLevel level, EntityType<?> type, BlockPos at) {
+        return room(level, type, at, DAY_PACE);
+    }
+
+    /** The same with {@code pace} ticks between two groups by day, and half of that by night. */
+    private static boolean room(ServerLevel level, EntityType<?> type, BlockPos at, int pace) {
         boolean day = level.isDay();
         long now = level.getGameTime();
         PACKS.removeIf(p -> p.when > now || now - p.when > DAY_PACE);
-        for (var p : PACKS) if (p.at.closerThan(at, NEAR) && now - p.when < (day ? DAY_PACE : NIGHT_PACE) && (p.when != now || p.type != type)) return false;
+        for (var p : PACKS) if (p.at.closerThan(at, NEAR) && now - p.when < (day ? pace : pace / 2) && (p.when != now || p.type != type)) return false;
         if (level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(NEAR), WildMobs::wild).size() >= (day ? DAY : NIGHT)) return false;
         return !heavy(type) || level.getEntitiesOfClass(Monster.class, new AABB(at).inflate(APART), e -> heavy(e.getType())).isEmpty();
     }

@@ -622,6 +622,8 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lights <radius>` | Staff: puts invisible lights in dark places somebody built, up to that many blocks from you. Natural caves stay dark. |
 | `/fc lights clear <radius>` | Staff: takes those lights away again. |
 | `/fc wild lord` | Staff: calls the lord of the wild of this biome to somewhere near you. |
+| `/fc wild roam` | Staff: says whether the wild's monsters come only for quests and the weekly hunt (the default) or roam by themselves too. |
+| `/fc wild roam <percent>` | Staff: how often they come for players with no quest about them. 0 is never, 100 is how it was before January 2027. |
 | `/fc wild stop` | Staff: sends the lord of the wild away. |
 | `/fc wild vanilla` | Staff: says where Minecraft's own monsters still come by themselves. They never do in the Overworld or Edolas. |
 | `/fc wild vanilla end on` | Staff: lets them come in the End (the default). |

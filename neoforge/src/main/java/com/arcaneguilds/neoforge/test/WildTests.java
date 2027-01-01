@@ -11,6 +11,7 @@ import com.arcaneguilds.quest.WildBeast;
 import com.arcaneguilds.quest.WildLands;
 import com.arcaneguilds.quest.WildMobs;
 import com.arcaneguilds.quest.WildSize;
+import com.arcaneguilds.quest.WildSpawns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -264,6 +265,23 @@ public class WildTests {
         h.assertTrue(WildMobs.room(level, goblin, at.east(3)), "for its companions, who come in the same moment");
         h.assertFalse(WildMobs.room(level, WildMobs.BANDIT.get(), at.east(20)), "but not for others straight after");
         h.assertTrue(WildMobs.room(level, WildMobs.BANDIT.get(), at.east(80)), "further off there is room");
+        h.succeed();
+    }
+
+    /** The wild's monsters come for a quest about them, and the dark alone brings none. */
+    @GameTest(template = "empty", batch = "wild_spawns")
+    public static void theyComeForQuestsAndNotForTheDark(GameTestHelper h) {
+        var p = Step43Tests.mage(h);
+        h.assertTrue(WildSpawns.wanted(p) == null, "a mage without quests is after nobody");
+        var sweep = com.arcaneguilds.quest.QuestCatalog.active().quest("dailies/daily_monster_sweep");
+        com.arcaneguilds.quest.Quests.start(p, sweep);
+        var any = WildSpawns.wanted(p);
+        h.assertTrue(any != null && any.isEmpty(), "\"Defeat 10 monsters\" calls whoever lives there: " + any);
+        var level = h.getLevel();
+        var at = h.absolutePos(new BlockPos(2, 2, 2));
+        for (var type : java.util.List.of(WildMobs.BANDIT.get(), WildMobs.beast(WildBeast.Kind.GOBLIN), WildMobs.DARK_MAGE.get()))
+            h.assertFalse(net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, at, level.getRandom()), type + " doesn't come by itself");
+        h.assertTrue(net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(WildMobs.BANDIT.get(), level, MobSpawnType.SPAWN_EGG, at, level.getRandom()), "but an egg works");
         h.succeed();
     }
 
