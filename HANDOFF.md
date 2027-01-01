@@ -1,3 +1,9 @@
+
+## Beta improvements 1 — purple-net
+Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
+Next update purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.
+Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+
 # /rtp lands on dry, open ground
 Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 
