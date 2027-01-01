@@ -400,22 +400,22 @@ final class FxPresets {
                     return true;
                 });
 
-        reg("arcaneguilds:purple_net", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.OVERHEAD)
+        reg("arcaneguilds:purple_net", KitShapes.NET_FLAME, Mark.SCORCH, Pose.OVERHEAD)
                 .groundSeal().duration(Casting.NET_TICKS).impactOffset(16)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
-                            Materials.PURPLE_FLAME.tinted(0xFF000000 | LedgerEffects.netFlameTint(d, 0)), 0xFFDD92,
+                            KitShapes.NET_FLAME.tinted(0xFF000000 | LedgerEffects.netFlameTint(d, 0)), KitShapes.NET_FLAME.glow(),
                             u * t.duration(), m.canvas().light());
                     else {
                         long tick = Math.round(t.stamp() + u * t.duration());
                         KitShapes.purpleNet(m.canvas(), LedgerEffects.frame(m, 0, -.3, 0), t.size(), u * t.duration(), t.duration(),
-                                m.canvas().light(), LedgerEffects.netFlameTint(d, tick), d.fx().resolvedRingTint(0xFF5522));
+                                m.canvas().light(), LedgerEffects.netFlameTint(d, tick), d.fx().resolvedRingTint(0xDC91FF), true);
                     }
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     KitShapes.purpleNet(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam),
                             new Vec3(0, 0, 1), d), 0, 0, 0), 4, elapsed, duration, canvas.light(),
-                            LedgerEffects.netFlameTint(d, elapsed), d.fx().resolvedRingTint(0xFF5522));
+                            LedgerEffects.netFlameTint(d, elapsed), d.fx().resolvedRingTint(0xDC91FF), true);
                     return true;
                 });
 
