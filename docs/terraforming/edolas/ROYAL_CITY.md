@@ -262,6 +262,16 @@ part of it. This section replaces "The Spire Climb" and the "3 checkpoints" abov
 - Times already on the boards are kept; `/edolas parkour reset all` clears them if they came from the placeholder course.
 - Brad tried it on Dec 25 and couldn't get past the opening jump, so section 1 was eased (next section).
 
+### Falls and messages (Jan 1, Brad: no chat spam; off the blocks means back to the checkpoint)
+
+- **Landing anywhere but on the course is a fall.** `ParkourCourse` reads the `course` list (`parkour.json` has one too) and
+  knows where a runner may stand in each section. Off it, well back along it, or 2 blocks lower without getting further:
+  back to the last checkpoint, unhurt, facing the next jump. Stepping around within 3 blocks of the checkpoint is fine.
+- A hand-built course has no list: there, landing more than 3 blocks lower than you last stood is a fall.
+- **One line, above the hotbar.** Start, checkpoints, falls and the end of a run each replace the line before, then the clock
+  comes back. Only a finished run is written in chat.
+- Walking over the start pad and on past it (10 blocks) ends the run by itself. So does warping away.
+
 ## The detail rebuild (Dec 25, Brad: "Exterior and interiors need to be redone, adding [more] detail and depth to everything")
 
 Every building, inside and out, was drawn again. The footprints, spots, arenas, avenues, palace stairs and the Spire Climb

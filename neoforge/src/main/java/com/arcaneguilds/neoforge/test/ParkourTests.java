@@ -125,6 +125,49 @@ public class ParkourTests {
         });
     }
 
+    /** Two jumps, along x at height 3 over the floor: a pad, two single blocks, then checkpoint 1. */
+    @GameTest(template = "empty", batch = "parkour-miss", timeoutTicks = 60)
+    public static void missingTheNextBlockGoesBackWithoutAWordInChat(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var restore = keep(h, p);
+        var start = pad(h, ParkourRegistry.START.get(), 1, 0, 0);
+        var course = new com.arcaneguilds.world.edolas.parkour.ParkourCourse(com.google.gson.JsonParser.parseString(
+                "[{\"stage\":1,\"from\":[0,0,1,1,1],\"to\":[5,0,6,1,3]},{\"stage\":1,\"from\":[5,0,6,1,3],\"to\":[10,0,11,1,3]}]").getAsJsonArray());
+        step(h, p, start);
+        h.assertTrue(Parkour.notice(p).contains("go!"), "the start is announced above the hotbar: " + Parkour.notice(p));
+        Parkour.course(p, course, h.absolutePos(BlockPos.ZERO));
+        var o = h.absoluteVec(net.minecraft.world.phys.Vec3.ZERO);
+        p.setNoGravity(true);
+        stand(p, o.x + 5.5, o.y + 3, o.z + .5);          // the first block
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(p.getX() > o.x + 5, "landing on the next block is fine");
+            stand(p, o.x + 7.5, o.y + 1, o.z + .5);      // down beside it: only two blocks, too little for a long fall
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(p.blockPosition().equals(start), "missing it takes you back (at " + p.blockPosition().toShortString() + ")");
+                h.assertTrue(Parkour.running(p), "and the run goes on");
+                h.assertTrue(Parkour.notice(p).startsWith("Back to"), "the new line replaced the old one: " + Parkour.notice(p));
+                var fall = h.getLevel().damageSources().fall();
+                h.assertTrue(Parkour.spares(p, fall), "a fall doesn't hurt on a run");
+                step(h, p, start);
+                h.assertTrue(Parkour.notice(p).startsWith("Back to"), "standing on the start pad again isn't announced again");
+                // Walking away from the start before the first jump ends it.
+                stand(p, o.x + 14, o.y + 1, o.z + .5);
+                h.runAfterDelay(3, () -> {
+                    h.assertFalse(Parkour.running(p), "someone only passing by isn't held");
+                    h.assertFalse(Parkour.spares(p, fall), "and falls hurt again");
+                    restore.run();
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    private static void stand(ServerPlayer p, double x, double y, double z) {
+        p.teleportTo(x, y, z);
+        p.setOnGround(true);
+        p.fallDistance = 0;
+    }
+
     @GameTest(template = "empty", batch = "parkour-leave", timeoutTicks = 40)
     public static void leavingEndsTheRunBesideTheStart(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);

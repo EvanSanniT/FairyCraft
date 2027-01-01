@@ -294,6 +294,20 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 - **PR #300 CI fix pass (2026-12-30):** Merged `origin/main` (`9775836d`, PRs #301–#307 including `BellwakeTests.soloPilotAndWard` wait fix), resolved `HANDOFF.md`, and updated `WildFindTests.everyRuinHasAChestForEveryone` to claim loot and Jewels from the private `FindMenu` opened by `FindChests.open` and assert empty reopen + single-claim + chest break protection for both players. Local verification (`--offline`, macOS): `:common:test` **914/915 passed, 1 skipped** (only failure: `WikiTest`, macOS `/usr/bin/python3` Xcode license stub; `tools/wiki/build_wiki.py` also needs Python 3.12); `:common:jar`, `:fabric:compileJava`, `:neoforge:compileJava` **passed**; `:neoforge:runGameTestServer` **934/935 passed** (`everyruinhasachestforeveryone` and `solopilotandward` passed; only failure: known timing flake `warpbankthenthewardsthenthepadhome` right after a 1641 ms Sky Bank build).
 - **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer` (`FtbTravelTests` only test anything with FTB Essentials and FTB Library added as `modLocalRuntime` by an init script `-I`).
 
+# Edolas parkour: one line of messages, and falls that always count
+Claude • 2027-01-01 • `magic/edolas-parkour-checkpoints` • asked for by Brad
+
+**Goal:** the parkour never fills the chat, and anyone who misses the next block goes back to their checkpoint.
+
+## Done
+- `Parkour.say`: every message of a run goes on the line above the hotbar and replaces the one before. Before, the clock also wiped "Back to checkpoint 3." after two ticks.
+- `ParkourCourse`: where each section may be stood on, from the `course` lists of `royal_city.json` and `parkour.json` (the second one is new, written by `make_parkour.py`). The course is recognised by its first checkpoint standing in the right place, so a pasted city works too.
+- Bugs found on the way: short falls (under 6 blocks) left you standing on a roof or the street with the run still on; going back to the start pad announced a new run; falls hurt; crossing the start pad on a walk held you in a run; warping away kept it going.
+- `ParkourCourseTest` runs both courses' lists; GameTest `missingTheNextBlockGoesBackWithoutAWordInChat`.
+
+## Next
+- Run the Spire Climb once in a client. Tunables: `PAD_EDGE`, `EDGE` in `ParkourCourse`; `DROP`, `STROLL`, `NOTICE_TICKS` in `ParkourRules`.
+
 ## Squad quest fixes — magic/squad-quest-fixes
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Implemented. run quest tests and multiplayer CI. No merge or release.
 
