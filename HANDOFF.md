@@ -100,6 +100,7 @@ Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft
 ## Beta improvements 4 — overworld-mobs
 994bd1e follow-up. Replaced 13 weekly hunts, Overworld defence attackers and the Face Warden. Keep End and Nether hunts. Existing weekly kill count carries over. 126 quest and 4 launch tests passed locally. Verify the new CI build.
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 4.
+Claude, 2027-01-01, asked by Evan. Merged main. SkyBankTests.protectedAndNoMonsters still expected a zombie to spawn at night away from the bank; it now uses a bandit there and checks that the zombie stays out. SkyBankTests and WildTests pass.
 Replace hostile Overworld spawn tables and task targets. Preserve animals, other realms and loot with tests for each.
 26cde3f plan. 19 tasks and 14 biome files changed. 126 quest tests passed and WildTests compiled. Keep vanilla terrain and animals, other dimensions, manual summons and custom spawners. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
 
