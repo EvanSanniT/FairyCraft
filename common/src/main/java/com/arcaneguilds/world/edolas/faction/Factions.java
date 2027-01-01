@@ -217,6 +217,15 @@ public final class Factions {
         }
     }
 
+    /** Whether a faction has sent this player to defeat monsters, and some are still to do. */
+    public static boolean hunting(ServerPlayer p) {
+        for (Faction f : Faction.values()) {
+            var r = active(p, f);
+            if (r != null && r.goal() == FactionRequest.Goal.DEFEAT_MOBS && !ready(p, r)) return true;
+        }
+        return false;
+    }
+
     public static boolean ready(ServerPlayer p, FactionRequest r) {
         if (r.goal() == FactionRequest.Goal.DELIVER) return count(p, item(r)) >= r.count();
         return progressOf(p, r.faction()) >= r.count();

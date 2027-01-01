@@ -26,7 +26,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * E3.4: where Edolas's own creatures turn up. Every 10 s, around each player in Edolas:
  * <ul>
  *   <li>Lacrima Mites in dark caves and mines (underground, light 7 or less), up to 3.</li>
- *   <li>Drained Husks on mined-out land ({@link MinedLand}); more of them, more often, as the Magic Reserves fall.</li>
+ *   <li>Drained Husks on mined-out land ({@link MinedLand}); more of them, more often, as the Magic Reserves fall.
+ *   They also come, anywhere, for a player whose faction request is to defeat monsters.</li>
  *   <li>Skyfin Rays circling under the islands in the Sky and Fallen Isles, up to 2.</li>
  *   <li>Legions roosting on the Sky Isles, up to 2.</li>
  *   <li>Exceed citizens around Extalia (the staff-set centre, E3.1), up to 6.</li>
@@ -58,8 +59,11 @@ public final class EdolasMobs {
             came += cave(level, p, MobsRegistry.LACRIMA_MITE.get()) ? 1 : 0;
         // Husks: mined-out land, more as the reserves fall.
         double reserves = MagicReserves.get(level.getServer()).percent();
-        if (hostile && MobRules.minedOut(MinedLand.get(level.getServer()).around(at))
-                && count(level, p, MobsRegistry.DRAINED_HUSK.get(), 48) < MobRules.huskCap(reserves) && r.nextDouble() < MobRules.huskChance(reserves))
+        // Somebody the Army sent after monsters finds them anywhere: nothing else of Edolas's walks the open land.
+        boolean sent = hostile && Factions.hunting(p), mined = hostile && MobRules.minedOut(MinedLand.get(level.getServer()).around(at));
+        int husks = Math.max(mined ? MobRules.huskCap(reserves) : 0, sent ? MobRules.JOB_HUSKS : 0);
+        if (husks > 0 && count(level, p, MobsRegistry.DRAINED_HUSK.get(), 48) < husks
+                && r.nextDouble() < Math.max(sent ? MobRules.JOB_CHANCE : 0, MobRules.huskChance(reserves)))
             came += underground(level, at) ? (cave(level, p, MobsRegistry.DRAINED_HUSK.get()) ? 1 : 0)
                     : (surface(level, p, MobsRegistry.DRAINED_HUSK.get(), 12, 24) != null ? 1 : 0);
         var biome = level.getBiome(at);
