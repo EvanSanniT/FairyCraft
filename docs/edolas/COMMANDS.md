@@ -29,8 +29,14 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 
 | Command | What it does |
 |---|---|
-| `/edolas arrival` | Shows where players arrive in Edolas. |
-| `/edolas arrival set` | Makes where you stand (in Edolas) the arrival point. |
+| `/edolas spawnpoint` | Shows where players arrive in Edolas. |
+| `/edolas spawnpoint set` | Players arrive (and come back after dying) where you stand, facing the way you do. Needs solid ground under you. |
+| `/edolas spawnpoint city` | Finds solid ground 200 blocks outside the Royal City and puts the spawnpoint there, facing the city. If no city is marked, it measures from where you stand. |
+| `/edolas spawnpoint city <blocks>` | The same, at another distance. |
+| `/edolas arrival` | The older name of `/edolas spawnpoint`. |
+| `/edolas arrival set` | The older name of `/edolas spawnpoint set`. |
+| `/edolas arrival city` | The older name of `/edolas spawnpoint city`. |
+| `/edolas arrival city <blocks>` | The older name of `/edolas spawnpoint city <blocks>`. |
 | `/edolas gate` | Shows the Anima Gate's state. |
 | `/edolas gate set` | Builds the Anima Gate ring where you stand, in the Overworld. |
 | `/edolas gate clear` | Turns the gate off (its blocks stay). |

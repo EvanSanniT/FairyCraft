@@ -164,25 +164,73 @@ public final class EdolasSpawn {
                             c.getSource().sendSuccess(() -> Component.literal(r.label()), true);
                             return 1;
                         }))))
-                .then(Commands.literal("arrival")
-                        .then(Commands.literal("set").executes(c -> {
-                            var p = c.getSource().getPlayerOrException();
-                            if (!Edolas.contains(p)) {
-                                p.sendSystemMessage(Component.literal("Stand in Edolas to set its arrival point."));
-                                return 0;
-                            }
-                            EdolasData.get(p.server).setArrival(p.blockPosition());
-                            p.sendSystemMessage(Component.literal("Edolas arrival point set to " + p.blockPosition().toShortString() + "."));
-                            return 1;
-                        }))
-                        .executes(c -> {
-                            var server = c.getSource().getServer();
-                            var edolas = server.getLevel(Edolas.LEVEL);
-                            if (edolas == null) return 0;
-                            var pos = EdolasData.get(server).arrival(edolas);
-                            c.getSource().sendSuccess(() -> Component.literal("Edolas arrival point: " + pos.toShortString()), false);
-                            return 1;
-                        })));
+                .then(spawnpointCommand("spawnpoint"))
+                .then(spawnpointCommand("arrival")));          // its older name
+    }
+
+    /** How far outside the Royal City {@code /edolas spawnpoint city} looks, unless told otherwise. */
+    static final int FROM_CITY = 200;
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> spawnpointCommand(String name) {
+        return Commands.literal(name)
+                .then(Commands.literal("set").executes(c -> setSpawnpoint(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("city").executes(c -> spawnpointByCity(c.getSource(), FROM_CITY))
+                        .then(Commands.argument("blocks", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 2000))
+                                .executes(c -> spawnpointByCity(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "blocks")))))
+                .executes(c -> {
+                    var server = c.getSource().getServer();
+                    var edolas = server.getLevel(Edolas.LEVEL);
+                    if (edolas == null) return 0;
+                    var pos = EdolasData.get(server).arrival(edolas);
+                    c.getSource().sendSuccess(() -> Component.literal("Players arrive in Edolas at " + pos.toShortString() + "."), false);
+                    return 1;
+                });
+    }
+
+    /** Players arrive where staff stand, facing the same way. Needs a floor, so nobody is dropped through the air. */
+    static int setSpawnpoint(ServerPlayer p) {
+        if (!Edolas.contains(p)) {
+            p.sendSystemMessage(Component.literal("Stand in Edolas to set its spawnpoint."));
+            return 0;
+        }
+        BlockPos at = p.blockPosition();
+        if (!EdolasData.firm(p.serverLevel(), at)) {
+            p.sendSystemMessage(Component.literal("There is no solid ground under you. Land first, then set the spawnpoint."));
+            return 0;
+        }
+        EdolasData.get(p.server).setArrival(at, Math.round(p.getYRot() / 45f) * 45f);
+        p.sendSystemMessage(Component.literal("Players now arrive in Edolas at " + at.toShortString() + ", facing the way you do."));
+        return 1;
+    }
+
+    /**
+     * Puts the spawnpoint on solid ground {@code blocks} outside the Royal City, facing it. The city is the box that
+     * {@code /edolas city build} or {@code /edolas faction city} marked; with none, it is where the staff member stands.
+     */
+    static int spawnpointByCity(CommandSourceStack src, int blocks) {
+        var server = src.getServer();
+        var edolas = server.getLevel(Edolas.LEVEL);
+        if (edolas == null) return 0;
+        var w = com.arcaneguilds.world.edolas.faction.FactionWorld.get(server);
+        BlockPos min = w.cityMin, max = w.cityMax;
+        if (min == null || max == null) {
+            if (src.getPlayer() == null || !Edolas.contains(src.getPlayer())) {
+                src.sendFailure(Component.literal("No Royal City is marked. Stand in the middle of it in Edolas and run this again, or mark it with /edolas faction city <from> <to>."));
+                return 0;
+            }
+            min = max = src.getPlayer().blockPosition();
+        }
+        var data = EdolasData.get(server);
+        BlockPos at = EdolasData.outside(edolas, min, max, blocks, data.arrival(edolas));
+        if (at == null) {
+            src.sendFailure(Component.literal("No solid ground " + blocks + " blocks from the city. Try another distance, or stand on a spot and use /edolas spawnpoint set."));
+            return 0;
+        }
+        double dx = (min.getX() + max.getX()) / 2.0 - at.getX(), dz = (min.getZ() + max.getZ()) / 2.0 - at.getZ();
+        data.setArrival(at, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90);
+        src.sendSuccess(() -> Component.literal("Players now arrive in Edolas at " + at.toShortString() + ", " + blocks
+                + " blocks outside the Royal City and facing it."), true);
+        return 1;
     }
 
     /** Why /spawn can't start right now, or null if it can: the travel rules, and it also gets you out of the Dark Cube. */
@@ -616,8 +664,9 @@ public final class EdolasSpawn {
         var edolas = p.server.getLevel(Edolas.LEVEL);
         if (edolas == null) return;
         var hall = com.arcaneguilds.world.edolas.hall.GuildHall.respawn(p);  // E2.2: a hall respawn follows the hall
-        var at = hall != null ? hall : EdolasData.get(p.server).arrival(edolas);
-        p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), 0);
+        var data = EdolasData.get(p.server);
+        var at = hall != null ? hall : data.landing(edolas);
+        p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, hall != null ? p.getYRot() : data.facing(p.getYRot()), 0);
     }
 
     public static void quit(ServerPlayer p) {
