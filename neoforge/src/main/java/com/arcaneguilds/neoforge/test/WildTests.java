@@ -213,9 +213,11 @@ public class WildTests {
         var bare = new java.util.ArrayList<String>();
         for (var b : biomes.getTagOrEmpty(BiomeTags.IS_OVERWORLD)) {
             String id = b.unwrapKey().orElseThrow().location().getPath();
-            if (id.endsWith("_caves") || id.equals("deep_dark") || id.equals("mushroom_fields") || id.endsWith("river")) continue;      // Minecraft's own quiet places
+            var monsters = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
+            h.assertFalse(monsters.stream().anyMatch(m -> WildMobs.vanillaHostile(m.type)), id + " has vanilla monsters");
+            if (id.equals("deep_dark") || id.equals("mushroom_fields")) continue;      // Minecraft's own quiet places
             long n = b.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream().map(s -> s.type)
-                    .filter(t -> t == EntityType.DROWNED || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("arcaneguilds")).distinct().count();
+                    .filter(t -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("arcaneguilds")).distinct().count();
             if (n < 4) bare.add(id + " " + n);
         }
         h.assertTrue(bare.isEmpty(), "at least four in each: " + bare);

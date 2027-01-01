@@ -34,6 +34,48 @@ class WildLandsTest {
     }
 
     @Test
+    void overworldTablesSupplyQuestAndCraftingMaterials() throws Exception {
+        var mobs = new HashSet<String>();
+        var items = new HashSet<String>();
+        for (String biome : world("wild").getAsJsonObject("biomes").keySet()) {
+            var table = json("/data/arcaneguilds/worldgen/biome/" + biome + ".json").getAsJsonObject("spawners");
+            assertTrue(table.getAsJsonArray("monster").size() >= 4, biome);
+            for (var entry : table.getAsJsonArray("monster")) {
+                var id = entry.getAsJsonObject().get("type").getAsString();
+                assertTrue(id.startsWith("arcaneguilds:"), biome + " " + id);
+                mobs.add(id.substring(id.indexOf(':') + 1));
+            }
+        }
+        for (var hunt : com.arcaneguilds.core.launch.LaunchRules.HUNTS)
+            if (hunt.mob().startsWith("arcaneguilds:"))
+                assertTrue(mobs.contains(hunt.mob().substring("arcaneguilds:".length())), hunt.mob());
+        for (String mob : mobs) {
+            var loot = json("/data/arcaneguilds/loot_table/entities/" + mob + ".json");
+            for (var pool : loot.getAsJsonArray("pools"))
+                for (var value : pool.getAsJsonObject().getAsJsonArray("entries")) {
+                    var entry = value.getAsJsonObject();
+                    if (entry.has("name") && entry.get("weight").getAsInt() > 0)
+                        items.add(entry.get("name").getAsString());
+                }
+        }
+        for (var item : List.of("bone", "string", "spider_eye", "slime_ball", "gunpowder", "ender_pearl",
+                "rotten_flesh", "phantom_membrane", "prismarine_shard", "prismarine_crystals", "glowstone_dust", "redstone"))
+            assertTrue(items.contains("minecraft:" + item), item);
+    }
+
+    @Test
+    void noVanillaQuestFoes() {
+        for (var q : QuestCatalog.bundled().quests().values())
+            for (var task : q.tasks()) switch (task.type()) {
+                case HIT, KILL, DEFEAT -> {
+                    assertFalse(task.target().startsWith("minecraft:"), q.id());
+                    assertFalse(QuestSpots.foes(q, task).target().startsWith("minecraft:"), q.id());
+                }
+                default -> { }
+            }
+    }
+
+    @Test
     void everyWildBiomeAndLandmarkIsComplete() throws Exception {
         var wild = world("wild");
         var lang = json("/assets/arcaneguilds/lang/en_us.json");

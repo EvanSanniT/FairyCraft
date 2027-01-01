@@ -276,7 +276,7 @@ public final class GuildBoardScreen extends Screen {
         if (hover) g.fill(cx - 1, cy - 1, cx + CARD_W + 1, cy + CARD_H + 1, 0xffffe28a);
         else if (n.getBoolean("s_rank")) g.fill(cx - 1, cy - 1, cx + CARD_W + 1, cy + CARD_H + 1, 0xffffc94a);
         paper(g, cx, cy, CARD_W, CARD_H, name(n).hashCode(), state == DONE);
-        if (n.getString("kind").equals("dark")) g.fill(cx + 1, cy + 1, cx + CARD_W - 1, cy + CARD_H - 1, 0x60502070);
+        if (n.getString("kind").equals("dark") || n.getBoolean("cursed")) g.fill(cx + 1, cy + 1, cx + CARD_W - 1, cy + CARD_H - 1, 0x60502070);
         g.fill(cx + 1, cy + CARD_H - 3, cx + CARD_W - 1, cy + CARD_H - 1, kindColour(n.getString("kind")));
         int ty = cy + 5;
         var lines = MenuLayout.wrap(n.getString("title"), CARD_W - 10, font::width);
@@ -289,6 +289,7 @@ public final class GuildBoardScreen extends Screen {
             case TAKEN -> progress(n);
             default -> n.getInt("jewel") > 0 ? com.arcaneguilds.land.Jewels.amount(n.getInt("jewel")) : "";
         };
+        if (state == FREE && n.getBoolean("cursed")) left = "Cursed · " + left;
         g.drawString(font, MenuLayout.fit(left, CARD_W - 32, font::width), cx + 5, by, state == READY ? GREEN : state == FREE ? GOLD : MUTED, false);
         if (n.getInt("rating") > 0) {
             String r = (n.getBoolean("s_rank") ? "S " : n.getBoolean("boss") ? "☠ " : "") + n.getInt("rating");

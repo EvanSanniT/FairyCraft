@@ -7,7 +7,12 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bread",
-          "weight": 170
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gunpowder",
+          "weight": 100
         },
         {
           "type": "minecraft:item",
