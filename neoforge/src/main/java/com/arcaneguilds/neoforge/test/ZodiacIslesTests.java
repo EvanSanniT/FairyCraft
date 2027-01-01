@@ -151,6 +151,7 @@ public class ZodiacIslesTests {
         });
         h.runAfterDelay(132, () -> {
             h.assertTrue(gone[0] && gone[1], "the stones take turns");
+            ZodiacIsles.toIsle(p, 2);          // off the plate first: standing on it starts the climb again
             StarClimb.stop(p, null);
         });
         h.runAfterDelay(138, () -> {
