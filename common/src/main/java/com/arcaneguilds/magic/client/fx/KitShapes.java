@@ -154,22 +154,31 @@ public final class KitShapes {
     /**
      * Purple Net round the caster (frame on the ground at the feet, up = world up): a ring of
      * violet flames at {@code radius}, a glowing net laced across the disc, and a distinct outer
-     * ring (red-orange by default) marking the boundary.
+     * violet ring marking the boundary.
      */
     public static void purpleNet(FxTarget out, Frame fr, double radius, double age, double life, int light) {
-        purpleNet(out, fr, radius, age, life, light, Materials.PURPLE_FLAME.lit(), 0xFF5522);
+        purpleNet(out, fr, radius, age, life, light, NET_FLAME.lit(), 0xDC91FF, true);
     }
 
     public static void purpleNet(FxTarget out, Frame fr, double radius, double age, double life, int light,
                                  int flameRgb, int ringRgb) {
+        // Stink Flame retains its original highlights as well as its own flame and ring.
+        purpleNet(out, fr, radius, age, life, light, flameRgb, ringRgb, false);
+    }
+
+    public static final Materials.Material NET_FLAME = new Materials.Material("purple_flame",
+            Materials.PURPLE_FLAME.tile(), 0xB04BFF, 0x632495, 0xEBC4FF, 1f, .03f);
+
+    public static void purpleNet(FxTarget out, Frame fr, double radius, double age, double life, int light,
+                                 int flameRgb, int ringRgb, boolean violet) {
         if (age >= life) return;
         double rise = HeroShapes.snap(age, 3), fade = age > life - 10 ? Math.max(0, (life - age) / 10) : 1;
         double flare = age > life - 10 ? 1 + .6 * Math.sin(Math.PI * (1 - fade)) : 1;
         FxMesh flame = Primitives.crystal(1, .5, 5);
-        int netRgb = flameRgb == Materials.PURPLE_FLAME.lit() ? 0xDC77F0 : flameRgb;
-        Materials.Material flameMat = flameRgb == Materials.PURPLE_FLAME.lit()
-                ? Materials.PURPLE_FLAME
-                : Materials.PURPLE_FLAME.tinted(0xFF000000 | flameRgb);
+        int glow = violet ? NET_FLAME.glow() : 0xFFDD92;
+        int rim = violet ? ringRgb : 0xFF9944;
+        int netRgb = violet ? ringRgb : flameRgb;
+        Materials.Material flameMat = (violet ? NET_FLAME : Materials.PURPLE_FLAME).tinted(0xFF000000 | flameRgb);
         int n = 18;
         for (int i = 0; i < n; i++) {
             double a = i * Math.PI * 2 / n, h = (.55 + .35 * MoveShapes.hash(i, 1)
@@ -179,9 +188,9 @@ public final class KitShapes {
             POSE.origin(A[0], A[1], A[2]).aim(fr.u[0], fr.u[1], fr.u[2]).roll(a + age * .1).scale(.16, .16, h);
             cel(out, flame, flameMat, i % 2 == 0 ? flameMat.lit() : Materials.darken(flameRgb, .76f), light, false);
             POSE.scale(.24, .24, h * .7);
-            MeshFx.glow(flame, POSE, Materials.argb(.35f * (float) fade, 0xFFDD92), out.glow());
+            MeshFx.glow(flame, POSE, Materials.argb(.35f * (float) fade, glow), out.glow());
         }
-        // Distinct outer perimeter ring (red-orange on Purple Net) framing the purple barrier.
+        // Distinct outer perimeter ring framing the purple barrier.
         float alpha = (float) (.85 * rise * fade);
         for (int i = 0; i < n * 2; i++) {
             double a0 = i * Math.PI / n, a1 = (i + 1) * Math.PI / n;
@@ -190,7 +199,7 @@ public final class KitShapes {
             beam(out, A, B, .11, Materials.argb(alpha, ringRgb));
             fr.at(Math.cos(a0) * (radius + .1), .05, Math.sin(a0) * (radius + .1), A);
             fr.at(Math.cos(a1) * (radius + .1), .05, Math.sin(a1) * (radius + .1), B);
-            beam(out, A, B, .05, Materials.argb(alpha * .6f, 0xFF9944));
+            beam(out, A, B, .05, Materials.argb(alpha * .6f, rim));
         }
         // The net: two sets of lines laced across the disc, clipped to the circle.
         double step = radius / 3.2, spin = .35 + age * .01;
