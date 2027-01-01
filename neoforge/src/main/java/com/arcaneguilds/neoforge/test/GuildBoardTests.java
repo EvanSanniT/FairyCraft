@@ -224,6 +224,7 @@ public class GuildBoardTests {
         var p = MagicTrainingTests.survivalPlayer(h);
         var free = MagicTrainingTests.survivalPlayer(h);
         var q = com.arcaneguilds.quest.QuestProbe.cursed();
+        p.setInvulnerable(true);                                     // being hit by the request's foes makes hungry as well
         Quests.start(p, q);
         h.runAfterDelay(45, () -> {
             h.assertTrue(com.arcaneguilds.quest.CursedRequests.regenShare(p) < 1 && p.getFoodData().getExhaustionLevel() + 20 - p.getFoodData().getFoodLevel() > 0, "the curse gnaws at its mage");
