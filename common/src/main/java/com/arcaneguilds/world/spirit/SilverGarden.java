@@ -148,6 +148,7 @@ public final class SilverGarden {
         var extra = PlayerStore.INSTANCE.extra(p);
         extra.putLong(PAID, GardenRules.day(now()));
         Progression.addXp(p, GardenRules.CHORE_XP);
+        StarTasks.did(p, StarTaskRules.Type.TEND, -1);
         int misses = extra.getInt(MISSES);
         boolean found = GardenRules.keyFound(p.getRandom().nextDouble(), misses);
         String gardener = GardenRules.GARDENER + ": ";

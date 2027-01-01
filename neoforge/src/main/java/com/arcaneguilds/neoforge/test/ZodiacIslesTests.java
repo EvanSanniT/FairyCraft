@@ -3,6 +3,9 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.world.spirit.SpiritWorld;
+import com.arcaneguilds.world.spirit.StarClimb;
+import com.arcaneguilds.world.spirit.StarTaskRules;
+import com.arcaneguilds.world.spirit.StarTasks;
 import com.arcaneguilds.world.spirit.ZodiacIsles;
 import com.arcaneguilds.world.spirit.ZodiacRules;
 import net.minecraft.core.BlockPos;
@@ -12,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Step S1.4: the Zodiac Isles: shrine travel, hosts, the three trials, star marks and the stars' catch. */
+/** Step S1.4: the Zodiac Isles: shrine travel, hosts, the keepers' trials, the Star Climbs, star tasks, star marks and the stars' catch. */
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class ZodiacIslesTests {
@@ -68,53 +71,112 @@ public class ZodiacIslesTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "zodiac", timeoutTicks = 300)
-    public static void aStarChaseEarnsTheMark(GameTestHelper h) {
+    /** Speaking twice to the keeper starts its game: the first time it only tells the rules. */
+    @GameTest(template = "empty", batch = "zodiac", timeoutTicks = 1200)
+    public static void theRamsRushEarnsTheMark(GameTestHelper h) {
         var p = visitor(h);
         var server = p.server;
         long xp = progress(p);
-        h.assertTrue(ZodiacRules.kind(0) == ZodiacRules.Kind.CHASE, "Aries sets a chase");
+        h.assertTrue(ZodiacRules.kind(0) == ZodiacRules.Kind.RUSH, "Aries sets a rush");
         ZodiacIsles.toIsle(p, 0);
         h.assertTrue(ZodiacIsles.start(p, 0), "the trial starts");
-        for (int i = ZodiacRules.MOTES - 1; i >= 0; i--) {          // any order will do
-            var m = ZodiacIsles.isleSpot(server, 0, "mote" + i);
-            int step = ZodiacRules.MOTES - 1 - i;
-            h.runAfterDelay(4 + step * 4, () -> standAt(p, m));
+        // stand on every star in turn, again and again: the lit one is always among them
+        for (int i = 0; i < 260; i++) {
+            var m = ZodiacIsles.isleSpot(server, 0, "mote" + i % ZodiacRules.MOTES);
+            h.runAfterDelay(42 + i * 4, () -> {
+                if (ZodiacIsles.inTrial(p)) standAt(p, m);
+            });
         }
-        h.runAfterDelay(4 + ZodiacRules.MOTES * 4 + 4, () -> {
-            h.assertTrue(ZodiacIsles.trialSign(p) == -1, "gathering every star ends the trial");
-            h.assertTrue(ZodiacIsles.hasMark(p, 0), "and sets the Aries mark: " + ZodiacIsles.marks(p));
+        h.succeedWhen(() -> {
+            h.assertTrue(ZodiacIsles.hasMark(p, 0), "twelve stars set the Aries mark: " + ZodiacIsles.marks(p));
+            h.assertTrue(ZodiacIsles.trialSign(p) == -1, "and end the trial");
             h.assertTrue(progress(p) > xp, "a first mark pays XP");
-            for (int i = 0; i < ZodiacRules.MOTES; i++) {
-                var m = ZodiacIsles.isleSpot(server, 0, "mote" + i);
-                h.assertFalse(p.serverLevel().getBlockState(m.below()).isAir() && i < 4, "ground stars stand on the isle: " + m);
+            done(p);
+        });
+    }
+
+    @GameTest(template = "empty", batch = "zodiac", timeoutTicks = 400)
+    public static void theLionsClimbGoesStoneByStoneToTheCrown(GameTestHelper h) {
+        var p = visitor(h);
+        var server = p.server;
+        h.assertTrue(ZodiacRules.kind(4) == ZodiacRules.Kind.CLIMB, "Leo sets a climb");
+        ZodiacIsles.toIsle(p, 4);
+        h.assertTrue(ZodiacIsles.start(p, 4), "the climb starts");
+        var course = StarClimb.course(server, 4);
+        int first = course.rests().get(0);
+        for (var s : course.stones()) h.assertFalse(p.serverLevel().getBlockState(s.below()).isAir(), "a stone stands at " + s);
+        h.assertTrue(StarClimb.sign(p) == 4, "on the gold plate");
+        for (int i = 1; i <= first; i++) {
+            var s = course.stones().get(i);
+            h.runAfterDelay(i * 3, () -> standAt(p, s));
+        }
+        h.runAfterDelay(first * 3 + 3, () -> {
+            h.assertTrue(StarClimb.rest(p) == 1, "the first platform is saved: " + StarClimb.rest(p));
+            var below = course.stones().get(first + 1);
+            p.teleportTo(p.serverLevel(), below.getX() + 3.5, below.getY() - 4, below.getZ() + .5, 0, 0);
+        });
+        h.runAfterDelay(first * 3 + 8, () -> {
+            h.assertTrue(p.position().distanceTo(course.stones().get(first).getBottomCenter()) < 1.5, "a miss sets you back on the platform, at " + p.position());
+            h.assertTrue(StarClimb.sign(p) == 4, "and the climb goes on");
+            for (int i = first + 1; i < course.stones().size(); i++) {
+                var s = course.stones().get(i);
+                h.runAfterDelay((i - first) * 3, () -> standAt(p, s));
             }
+        });
+        h.runAfterDelay(first * 3 + 8 + (course.stones().size() - first) * 3 + 6, () -> {
+            h.assertFalse(StarClimb.running(p), "the crown ends the climb");
+            h.assertTrue(ZodiacIsles.hasMark(p, 4), "and earns the Lion's mark");
             done(p);
             h.succeed();
         });
     }
 
     @GameTest(template = "empty", batch = "zodiac", timeoutTicks = 300)
-    public static void aStarPathMustBeFollowedInOrder(GameTestHelper h) {
+    public static void theTwinsStonesTakeTurnsAndComeBack(GameTestHelper h) {
         var p = visitor(h);
         var server = p.server;
-        h.assertTrue(ZodiacRules.kind(2) == ZodiacRules.Kind.PATH, "Gemini sets a path");
+        var level = p.serverLevel();
         ZodiacIsles.toIsle(p, 2);
-        ZodiacIsles.start(p, 2);
-        var last = ZodiacIsles.isleSpot(server, 2, "mote" + (ZodiacRules.MOTES - 1));
-        h.runAfterDelay(4, () -> standAt(p, last));
-        h.runAfterDelay(10, () -> {
-            h.assertTrue(ZodiacIsles.trialSign(p) == 2 && !ZodiacIsles.hasMark(p, 2), "the last star doesn't count first");
-            for (int i = 0; i < ZodiacRules.MOTES; i++) {
-                var m = ZodiacIsles.isleSpot(server, 2, "mote" + i);
-                h.runAfterDelay(4 * i + 2, () -> standAt(p, m));
-            }
+        var course = StarClimb.course(server, 2);
+        int one = course.rests().get(0) + 1;
+        var a = course.stones().get(one).below();
+        var b = course.stones().get(one + 1).below();
+        StarClimb.begin(p, 2);
+        boolean[] gone = new boolean[2];
+        for (int i = 4; i < 130; i += 2) h.runAfterDelay(i, () -> {
+            boolean ga = level.getBlockState(a).isAir(), gb = level.getBlockState(b).isAir();
+            h.assertFalse(ga && gb, "never both gone");
+            gone[0] |= ga;
+            gone[1] |= gb;
         });
-        h.runAfterDelay(10 + 4 * ZodiacRules.MOTES + 8, () -> {
-            h.assertTrue(ZodiacIsles.hasMark(p, 2), "followed in order, the path is cleared");
+        h.runAfterDelay(132, () -> {
+            h.assertTrue(gone[0] && gone[1], "the stones take turns");
+            StarClimb.stop(p, null);
+        });
+        h.runAfterDelay(138, () -> {
+            for (var s : course.stones()) h.assertFalse(level.getBlockState(s.below()).isAir(), "with nobody climbing, every stone stands: " + s);
             done(p);
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty", batch = "zodiac", timeoutTicks = 100)
+    public static void starTasksPayOnceEach(GameTestHelper h) {
+        var p = visitor(h);
+        var tasks = StarTasks.today(p);
+        h.assertTrue(tasks.size() == StarTaskRules.TASKS, "three tasks a day: " + tasks);
+        long xp = progress(p);
+        for (int i = 0; i < tasks.size(); i++) {
+            var task = tasks.get(i);
+            for (int n = 0; n < task.type().goal; n++) StarTasks.did(p, task.type(), task.sign() >= 0 ? task.sign() : n);
+            h.assertTrue(StarTasks.done(p, i), "done: " + task.text());
+        }
+        long after = progress(p);
+        h.assertTrue(after > xp, "tasks pay XP");
+        for (var task : tasks) StarTasks.did(p, task.type(), Math.max(0, task.sign()));
+        h.assertTrue(progress(p) == after, "but only once");
+        done(p);
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "zodiac", timeoutTicks = 200)

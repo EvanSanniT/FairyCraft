@@ -148,6 +148,7 @@ public final class SpiritWorld {
         if (first)
             p.sendSystemMessage(Component.literal(
                     "Welcome to the Celestial Spirit World. Nothing can be hurt here. Remember: one day here is three months back home. /spiritworld leave takes you back."));
+        StarTasks.greet(p);
         return true;
     }
 
@@ -316,7 +317,8 @@ public final class SpiritWorld {
                 .then(ZodiacIsles.isleCommand())
                 .then(ZodiacIsles.marksCommand())
                 .then(ZodiacIsles.hostsCommand())
-                .then(ZodiacIsles.trialCommand()));
+                .then(ZodiacIsles.trialCommand())
+                .then(StarTasks.command()));
     }
 
     private static int status(CommandContext<CommandSourceStack> c) {

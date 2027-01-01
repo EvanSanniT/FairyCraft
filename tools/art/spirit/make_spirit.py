@@ -998,7 +998,7 @@ def main():
         assert math.hypot(x, z - garden.CENTRE_Z) > garden.R + 20, ("garden meets isle", k)
         assert abs(x) > garden.BRIDGE_W + 18, ("bridge meets isle", k) if garden.BRIDGE_FROM < z < garden.CENTRE_Z else None
     pieces.update(garden.build_garden(Build, WALK_Y, DATA, plaza_b))
-    layout = {"version": 5, "builds": {"gate_plaza": plaza, "kings_hall": hall, **pieces}}
+    layout = {"version": 6, "builds": {"gate_plaza": plaza, "kings_hall": hall, **pieces}}
     out = DATA / "spirit/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, indent=2) + "\n")

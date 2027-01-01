@@ -2,7 +2,6 @@ package com.arcaneguilds.world.spirit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -18,12 +17,13 @@ class ZodiacRulesTest {
             assertTrue(ZodiacRules.TITLES.get(i).startsWith("Keeper of the "), "a descriptive title");
             assertFalse(ZodiacRules.greeting(i).isBlank());
         }
-        Set<ZodiacRules.Kind> kinds = new HashSet<>();
-        for (int i = 0; i < 12; i++) kinds.add(ZodiacRules.kind(i));
-        assertEquals(3, kinds.size(), "every kind of trial appears");
-        assertEquals(ZodiacRules.Kind.CHASE, ZodiacRules.kind(0));
-        assertEquals(ZodiacRules.Kind.VIGIL, ZodiacRules.kind(1));
-        assertEquals(ZodiacRules.Kind.PATH, ZodiacRules.kind(2));
+        int climbs = 0;
+        for (int i = 0; i < 12; i++) {
+            if (ZodiacRules.kind(i) != ZodiacRules.Kind.CLIMB) continue;
+            climbs++;
+            assertFalse(ZodiacRules.climbRule(i).isBlank(), "a climbing keeper adds a rule");
+        }
+        assertEquals(4, climbs, "eight games and four climbs");
         assertEquals(4, ZodiacRules.index("leo"));
         assertEquals(4, ZodiacRules.index("Leo"));
         assertEquals(-1, ZodiacRules.index("ophiuchus"));
@@ -37,6 +37,16 @@ class ZodiacRulesTest {
         assertFalse(ZodiacRules.onLawn(5, 5));
         assertTrue(ZodiacRules.gathers(1, .5, .5));
         assertFalse(ZodiacRules.gathers(1.5, 0, 0));
+    }
+
+    @Test
+    void twinStonesTakeTurnsWithAnOverlap() {
+        int both = 0;
+        for (long t = 0; t < 400; t++) {
+            assertTrue(ZodiacRules.twinStands(4, t) || ZodiacRules.twinStands(5, t), "one of two neighbours always stands");
+            if (ZodiacRules.twinStands(4, t) && ZodiacRules.twinStands(5, t)) both++;
+        }
+        assertEquals(400 / ZodiacRules.TWIN_TURN * ZodiacRules.TWIN_BOTH, both, "and there is time to cross (a jump takes 12 ticks)");
     }
 
     @Test

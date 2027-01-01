@@ -281,7 +281,8 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
-| `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
+| `/spiritworld tasks` | Today's star tasks: three things to do in the Spirit World. |
+| `/spiritworld trial abandon` | Gives up your current Zodiac trial or Star Climb. |
 | `/tartaros` | Whether the Dark Cube is open, where your party's climb is, and your gate seals. |
 | `/tartaros mirror` | Checks your Ice Devil Slayer trial progress and gives a clue to finding the Mirror Demon. Finish The Hidden Island in the Tartaros story to unlock the search. |
 | `/tartaros enter` | Takes you and your `/party` into the Dark Cube (Prestige IV and up). Everyone in the party gets an **I'm ready** button, and all who are ready go in together. If your party is already inside, it takes you to them. Alone, you go straight in. It is also the **I'm ready** button, and takes you back in after you left; from whoever called the party it means go now. Sneak in the 5-second countdown to stay behind. |

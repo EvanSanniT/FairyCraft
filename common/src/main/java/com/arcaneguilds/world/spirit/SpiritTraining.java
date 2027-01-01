@@ -34,6 +34,7 @@ public final class SpiritTraining {
         long ticks = SpiritRules.stayTicks(extra.contains(WEEK) ? extra.getLong(WEEK) : Long.MIN_VALUE, before, now, add);
         extra.putLong(WEEK, now);
         extra.putLong(TICKS, ticks);
+        if (ticks / 1200 != Math.max(0, ticks - add) / 1200) StarTasks.did(p, StarTaskRules.Type.STAY, -1);
         long claimed = extra.contains(CLAIMED) ? extra.getLong(CLAIMED) : Long.MIN_VALUE;
         if (claimed == now) return;
         if (SpiritRules.stayDue(ticks, claimed, now)) {

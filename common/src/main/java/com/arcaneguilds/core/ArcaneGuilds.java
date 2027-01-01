@@ -280,6 +280,8 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCityResidents::tick);  // E2.1 Phase C: guards, dealer, quartermaster
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCityAmbience::tick);  // E2.1 Phase D: fountains, hum, bells
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.StarClimb::tick);
+        LifecycleEvent.SERVER_STOPPING.register(com.arcaneguilds.world.spirit.StarClimb::stopping);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.GateRitual::tick);
         com.arcaneguilds.magic.progress.Progression.xpBoost = com.arcaneguilds.world.spirit.SilverGarden::xpBoost;

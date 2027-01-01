@@ -27,16 +27,21 @@ public final class ZodiacRules {
     public static final int[] COLOURS = {0xF39AC0, 0x86D84A, 0xF2D14B, 0x7CC6F0, 0xF59A3C, 0x5FAE4A, 0xF5A6C9,
             0xA55BD6, 0xD35BC9, 0x9C6B45, 0x3FC1C9, 0x4A6FD8};
 
-    /** The three kinds of trial. */
+    /** The keepers' trials: eight games on the lawn and round the isle ({@link StarTrial}), and four climbs. */
     public enum Kind {
-        /** Gather the isle's eight stars, in any order, before time runs out. */
-        CHASE("Star Chase", 90 * 20),
-        /** The stars light one at a time, round the ground and up the stepping stones: follow them in order. */
-        PATH("Star Path", 80 * 20),
-        /** Hold the lawn while falling stars strike where you stand; three hits and the vigil is broken. */
-        VIGIL("Falling-Star Vigil", 40 * 20);
+        RUSH("The Ram's Rush", 0),
+        VIGIL("The Bull's Stand", 40 * 20),
+        /** The sign's Star Climb ({@link StarClimb}), with a rule of the keeper's own; the time is the one to beat. */
+        CLIMB("Star Climb", 180 * 20),
+        TIDE("The Crab's Tide", 0),
+        ECHO("The Maiden's Echo", 0),
+        SCALES("The Great Scales", 45 * 20),
+        ARCHER("The Archer's Eye", 50 * 20),
+        BEARER("The Water-Bearer's Round", 60 * 20),
+        FISHES("Two Fishes", 75 * 20);
 
         public final String label;
+        /** How long it lasts at most, or 0 if it ends by itself. */
         public final int ticks;
 
         Kind(String label, int ticks) {
@@ -45,24 +50,24 @@ public final class ZodiacRules {
         }
     }
 
-    /** Which trial each isle sets, in sign order: chase, vigil and path in turn. */
+    private static final Kind[] KINDS = {Kind.RUSH, Kind.VIGIL, Kind.CLIMB, Kind.TIDE, Kind.CLIMB, Kind.ECHO, Kind.SCALES, Kind.CLIMB,
+            Kind.ARCHER, Kind.CLIMB, Kind.BEARER, Kind.FISHES};
+
+    /** Which trial each isle sets, in sign order. */
     public static Kind kind(int sign) {
-        return switch (sign % 3) {
-            case 0 -> Kind.CHASE;
-            case 1 -> Kind.VIGIL;
-            default -> Kind.PATH;
-        };
+        return KINDS[sign];
     }
 
     public static final int MOTES = 8;
     /** How close (blocks, from the player's middle) a star must be to gather it. */
     public static final double GATHER_RANGE = 1.45;
     /** Vigil: a star falls this often, lands this long after its warning ring, and hits within this radius. */
-    public static final int STRIKE_EVERY = 28, STRIKE_DELAY = 22;
+    public static final int STRIKE_EVERY = 24, STRIKE_DELAY = 22;
     public static final double STRIKE_RADIUS = 1.6, LAWN_RADIUS = 6.5;
-    public static final int MAX_HITS = 2;
     /** XP for a sign's first mark. Later clears only improve the best time. */
     public static final long MARK_XP = 800;
+    /** XP for the first time a mage reaches an isle's crown. */
+    public static final long CROWN_XP = 300;
 
     public static int index(String id) {
         return IDS.indexOf(id == null ? "" : id.toLowerCase(java.util.Locale.ROOT));
@@ -75,14 +80,42 @@ public final class ZodiacRules {
     /** What the host says on greeting a player, with the rules of its trial. */
     public static String greeting(int sign) {
         String isle = "the Isle of " + sign(sign);
-        return switch (kind(sign)) {
-            case CHASE -> "Welcome to " + isle + ". Eight stars have fallen here. Gather them all within "
-                    + seconds(Kind.CHASE.ticks) + " seconds and I will set this sign's mark on you.";
-            case PATH -> "Welcome to " + isle + ". The stars will light one by one, along the ground and up the stones. "
-                    + "Follow them, in order, within " + seconds(Kind.PATH.ticks) + " seconds.";
-            case VIGIL -> "Welcome to " + isle + ". Stand on the lawn for " + seconds(Kind.VIGIL.ticks)
-                    + " seconds while the stars fall. Step out of a ring before it lands. Three hits, or leaving the lawn, ends it.";
+        return "Welcome to " + isle + ". " + switch (kind(sign)) {
+            case RUSH -> "Twelve stars will light, one after another. Charge to each before it burns out. Miss three, and it's over.";
+            case VIGIL -> "Stand on the lawn for " + seconds(Kind.VIGIL.ticks) + " seconds while the stars fall, faster and faster. "
+                    + "Step out of each ring before it lands. Three hits end it.";
+            case TIDE -> "Waves will cross the lawn from every side. Jump each one. Three wet feet, and it's over.";
+            case ECHO -> "Six stars will sing. Watch, then stand on them in the same order. Each verse is one star longer.";
+            case SCALES -> "You are the weight on the scales. Stand under the pan that rises and keep them level for "
+                    + seconds(Kind.SCALES.ticks) + " seconds.";
+            case ARCHER -> "No bow, only your eye. Find each star in the sky and hold your gaze on it until it breaks. Twelve, in "
+                    + seconds(Kind.ARCHER.ticks) + " seconds.";
+            case BEARER -> "Take starlight from the middle of the lawn and fill the four basins. Walk: running and jumping spill it.";
+            case FISHES -> "Two fish of light swim round the lawn. Catch one, then the other before the first slips away. Five pairs.";
+            case CLIMB -> "My trial is the climb. Start on the gold plate and reach the crown within " + time(Kind.CLIMB.ticks) + ". " + climbRule(sign);
         };
+    }
+
+    /** What is special about a climbing sign's climb. */
+    public static String climbRule(int sign) {
+        return switch (sign) {
+            case 2 -> "Between the first two platforms the stones come and go in turns, like twins.";
+            case 4 -> "The Lion forgives three falls, no more.";
+            case 7 -> "Don't linger: the sting finds whoever stands on a stone for more than " + STING / 20.0 + " seconds.";
+            case 9 -> "It is the highest of the twelve.";
+            default -> "";
+        };
+    }
+
+    /** Falls the Lion forgives, and how long the Scorpion lets you stand on one stone. */
+    public static final int PRIDE = 3, STING = 50;
+    /** The Twins' stones: every this many ticks the other half comes, and both stand for a moment. */
+    public static final int TWIN_TURN = 50, TWIN_BOTH = 14;
+
+    /** Whether a twin stone stands at a moment: odd and even stones take turns, with an overlap to cross in. */
+    public static boolean twinStands(int stone, long now) {
+        long into = Math.floorMod(now + (stone % 2 == 0 ? 0 : TWIN_TURN), 2L * TWIN_TURN);
+        return into < TWIN_TURN + TWIN_BOTH;
     }
 
     public static int seconds(int ticks) {
