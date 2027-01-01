@@ -84,3 +84,20 @@ Antigravity • 2026-12-29 • Combined onto `magic/quest-flow-greenhollow` (and
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Next run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
+
+## Part 3: Side stories (original-named, finish where the player stands)
+Antigravity • 2027-01-01 • Branch `magic/side-stories` (base `origin/main` @ `c8051a2b`, after PRs #300 and #308 merged).
+- **Done:**
+  - `tools/data/side_stories.py`: idempotent generator writing four 4-quest side chapters (computed with `quest_pay.py` Jewel formula, zero series character names, reusing existing placed NPCs and `StoryMage` / `DormaAnimModel` looks and `BossSpells` styles):
+    - `side_false_dragon.json` ("The False Dragon", order 53, rating 110, giver `lacrima_smith`, boss uses `arcaneguilds:story_beast` `dorma_anim`).
+    - `side_starlight_clock.json` ("The Starlight Clock", order 54, rating 360, giver `gate_clocksmith`).
+    - `side_eclipsed_gates.json` ("The Eclipsed Gates", order 55, rating 435, giver `celestial_mage_ally`).
+    - `side_sixfold_fracture.json` ("The Sixfold Fracture", order 56, rating 500, giver `guild_alliance_envoy`).
+  - Every quest sets `"turn_in": ""` so it completes automatically the instant its last task finishes, right where the player stands.
+  - `Quests.java`: 3 small guards so blank `turn_in` quests print `doneText()` in chat on completion, return `""` from `targetPlace()`, and never write an empty NPC mark key.
+  - `SideStoriesTest.java` (JUnit) and `SideStoriesTests.java` (GameTest: spawns & defeats real quest foes, asserts auto-completion in place, done record, and next quest startable).
+- **Tests (2027-01-01, macOS `--offline`):**
+  - `:common:test --tests "com.arcaneguilds.quest.*" --tests "com.arcaneguilds.core.OriginalNamesTest"` (**127/127 passed**), `:common:checkCommonImports`, `:common:checkMagicLook`, `:common:jar`, `:fabric:jar`, `:fabric:remapJar`, `:neoforge:jar`: **BUILD SUCCESSFUL**.
+  - `:neoforge:runGameTestServer`: `sidestoriescompletewheretheplayerstands` **PASSED**; only 2 unrelated intermittent warp flakes failed (`warptakesyoutoedolasandspawnbringsyouback`, `warpbankthenthewardsthenthepadhome`).
+  - Not run locally: live GUI client visual check (rely on CI benches on Linux).
+- **Next:** push branch, open draft PR (do not merge), check CI on GitHub. Fire hands intentionally NOT started (waiting for Evan's confirmation).

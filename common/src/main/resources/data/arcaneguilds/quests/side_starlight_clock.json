@@ -1,0 +1,159 @@
+{
+  "title": "The Starlight Clock",
+  "kind": "side",
+  "order": 54,
+  "rating": 360,
+  "summary": "A splinter choir gathers forbidden brass gears to reassemble an ancient clock that bends time and memory.",
+  "quests": [
+    {
+      "id": "the_missing_hand",
+      "title": "The Missing Hand",
+      "giver": "gate_clocksmith",
+      "turn_in": "",
+      "rating": 360,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Stop the chime raiders making off with clockwork parts.",
+      "start": "My oldest bench gears vanished at midnight. Raiders in bell-marked cloaks ran east—stop them before they scatter.",
+      "done": "Half the teeth are filed down to fit a much bigger dial.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Chime Raider",
+          "role": "minion",
+          "count": 5,
+          "look": "cult_raider",
+          "style": "speed",
+          "extra": "hood,cape",
+          "text": "Defeat 5 Chime Raiders"
+        }
+      ],
+      "rewards": {
+        "jewel": 28500
+      }
+    },
+    {
+      "id": "fragments_of_the_dial",
+      "title": "Fragments of the Dial",
+      "giver": "gate_clocksmith",
+      "turn_in": "",
+      "rating": 375,
+      "size": 1,
+      "x": 1,
+      "y": 1,
+      "summary": "Assemble a tuning dial and push past the vault sentinels.",
+      "start": "Forge a simple brass clock to track the resonance, then clear the sentinels hanging around the old bell tower.",
+      "done": "The hand points straight through the stone. They're locking the final gear in place.",
+      "tasks": [
+        {
+          "type": "craft",
+          "target": "minecraft:clock",
+          "count": 1,
+          "text": "Craft a brass tuning clock"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Vault Sentinel",
+          "role": "minion",
+          "count": 4,
+          "look": "shade_soldier",
+          "style": "shades",
+          "extra": "hood",
+          "text": "Defeat 4 Vault Sentinels"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000
+      },
+      "requires": [
+        "the_missing_hand"
+      ]
+    },
+    {
+      "id": "the_reborn_choir",
+      "title": "The Reborn Choir",
+      "giver": "gate_clocksmith",
+      "turn_in": "",
+      "rating": 390,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Break the two captains leading the reborn choir.",
+      "start": "Two captains guard the winding hall—one sings with echoes of stopped hours, the other fights with a pendulum blade.",
+      "done": "Both bells cracked. Only the warden holding the mainspring stands between us and silence.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Voice of the Bell",
+          "role": "miniboss",
+          "count": 1,
+          "look": "dream_sleeper",
+          "style": "time",
+          "scale": 1.2,
+          "tint": "C59BFF",
+          "extra": "cape,staff",
+          "text": "Defeat the Voice of the Bell"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Blade of the Pendulum",
+          "role": "miniboss",
+          "count": 1,
+          "look": "crimson_duelist",
+          "style": "sword",
+          "scale": 1.2,
+          "tint": "B87333",
+          "extra": "cape,sword",
+          "text": "Defeat the Blade of the Pendulum"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000
+      },
+      "requires": [
+        "fragments_of_the_dial"
+      ]
+    },
+    {
+      "id": "the_final_chime",
+      "title": "The Final Chime",
+      "giver": "gate_clocksmith",
+      "turn_in": "",
+      "rating": 410,
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Stop the warden before the Starlight Clock completes its last turn.",
+      "start": "If the minute hand locks at twelve, hours will tear loose across the valley. Break the warden and hush the dial.",
+      "done": "The hands drop slack and the air stops humming. Time keeps its honest pace again.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Warden of the Starlight Clock",
+          "role": "boss",
+          "count": 1,
+          "look": "pandemonium_keeper",
+          "style": "time",
+          "scale": 1.65,
+          "tint": "B090F0",
+          "extra": "cape,horns,staff",
+          "text": "Defeat the Warden of the Starlight Clock"
+        }
+      ],
+      "rewards": {
+        "jewel": 43000,
+        "cache": "epic",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "the_reborn_choir"
+      ]
+    }
+  ]
+}

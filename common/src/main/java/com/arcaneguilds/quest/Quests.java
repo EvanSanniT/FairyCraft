@@ -796,6 +796,8 @@ public final class Quests {
             say(p, turnIn, q.doneText());
             if (QuestFlow.STAGE_3.equals(q.id()) && QuestFlow.ROUTE_SEAL.equals(chosenRoute))
                 p.sendSystemMessage(Component.translatable("quest.arcaneguilds.flow.drum_seal_done").withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
+        } else if (q.turnIn().isBlank() && !shared && q.doneText() != null && !q.doneText().isBlank()) {
+            p.sendSystemMessage(com.arcaneguilds.core.KeyText.of(q.doneText()).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         }
         com.arcaneguilds.pet.MysteryEggs.did(p, com.arcaneguilds.pet.EggRules.Deed.QUEST);
         if (!force) com.arcaneguilds.relic.Relics.search(p, com.arcaneguilds.relic.Relic.STAMP, 1);
@@ -1697,7 +1699,7 @@ public final class Quests {
     /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */
     static String targetPlace(Quest q, int at) {
         if (at == TO_GIVER) return QuestPlaces.NPC + q.giver();
-        if (at < 0) return QuestFlow.allowsFieldReport(q) ? "" : QuestPlaces.NPC + q.turnIn();
+        if (at < 0) return q.turnIn().isBlank() || QuestFlow.allowsFieldReport(q) ? "" : QuestPlaces.NPC + q.turnIn();
         Task t = q.tasks().get(at);
         return switch (t.type()) {
             case TALK -> QuestPlaces.NPC + t.target();
@@ -1718,7 +1720,9 @@ public final class Quests {
             var q = catalog.quest(id);
             if (q == null) continue;
             int at = current(q, log.getCompound("active").getIntArray(id));
-            if (at < 0) out.putInt(q.turnIn(), 2);
+            if (at < 0) {
+                if (!q.turnIn().isBlank()) out.putInt(q.turnIn(), 2);
+            }
             else if (q.tasks().get(at).type() == TaskType.TALK) out.putInt(q.tasks().get(at).target(), 2);
         }
         for (var c : catalog.ordered()) {

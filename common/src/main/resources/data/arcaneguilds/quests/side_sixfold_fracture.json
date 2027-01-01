@@ -1,0 +1,169 @@
+{
+  "title": "The Sixfold Fracture",
+  "kind": "side",
+  "order": 56,
+  "rating": 500,
+  "summary": "A fractured seal inside the ruined prayer grounds wakes a darker personality sworn to unmake every guild bond.",
+  "quests": [
+    {
+      "id": "echoes_of_the_six",
+      "title": "Echoes of the Six",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "",
+      "rating": 500,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Clear the cultists probing the cracked prayer seal.",
+      "start": "Our alliance scouts heard chanting from the old ruins again. Clear out the disciples before the seal snaps.",
+      "done": "They aren't trying to wake the walking city—they're trying to wake the mind that kept it locked.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Fracture Disciple",
+          "role": "minion",
+          "count": 6,
+          "look": "moon_drip_cultist",
+          "style": "shades",
+          "extra": "hood",
+          "text": "Defeat 6 Fracture Disciples"
+        }
+      ],
+      "rewards": {
+        "jewel": 29500
+      }
+    },
+    {
+      "id": "broken_restraints",
+      "title": "Broken Restraints",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "",
+      "rating": 515,
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Put down two echoed wardens defending the fractured seal.",
+      "start": "Two shades spun straight out of the seal's poison and earth bands. Break both before the third chain gives.",
+      "done": "Two restraints gone quiet—and the ground trembles under a far heavier voice.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Whisper of Venom",
+          "role": "miniboss",
+          "count": 1,
+          "look": "venom_serpent_rider",
+          "style": "poison",
+          "scale": 1.25,
+          "tint": "5A8F32",
+          "extra": "cape,hood",
+          "text": "Defeat the Whisper of Venom"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Breaker of Horizons",
+          "role": "miniboss",
+          "count": 1,
+          "look": "earth_treasure_hunter",
+          "style": "earth",
+          "scale": 1.25,
+          "tint": "8B6B3A",
+          "extra": "shoulder",
+          "text": "Defeat the Breaker of Horizons"
+        }
+      ],
+      "rewards": {
+        "jewel": 38500
+      },
+      "requires": [
+        "echoes_of_the_six"
+      ]
+    },
+    {
+      "id": "the_hollow_seal",
+      "title": "The Hollow Seal",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "",
+      "rating": 530,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Overcome the rune tactician and sentries inside the hollow seal.",
+      "start": "One herald keeps the seal inverted with black runes. Cut through his sentries and shatter the circle.",
+      "done": "The inverted runes vanish. Nothing holds the Seal-Breaker back now—ready your strongest spells.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Unmade Sentry",
+          "role": "minion",
+          "count": 5,
+          "look": "cube_soldier",
+          "style": "dark_demon",
+          "extra": "hood",
+          "text": "Defeat 5 Unmade Sentries"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Herald of Unmaking",
+          "role": "miniboss",
+          "count": 1,
+          "look": "stone_eye_tactician",
+          "style": "runes",
+          "scale": 1.3,
+          "tint": "7B68EE",
+          "extra": "cape,staff",
+          "text": "Defeat the Herald of Unmaking"
+        }
+      ],
+      "rewards": {
+        "jewel": 37500
+      },
+      "requires": [
+        "broken_restraints"
+      ]
+    },
+    {
+      "id": "genesis_of_ruin",
+      "title": "Genesis of Ruin",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "",
+      "rating": 555,
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Defeat the Seal-Breaker before his unmaking light consumes the guild.",
+      "start": "He calls himself the end of every promise. Stand together, stand firm, and silence him for good.",
+      "done": "The dark light dissolves into ordinary wind. The sixfold seal holds—and every guild stands intact.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Seal-Breaker",
+          "role": "boss",
+          "count": 1,
+          "look": "nirvana_master",
+          "style": "dark_demon",
+          "scale": 1.8,
+          "tint": "231032",
+          "extra": "cape,horns,staff",
+          "text": "Defeat the Seal-Breaker"
+        }
+      ],
+      "rewards": {
+        "jewel": 45000,
+        "cache": "epic",
+        "item_satchel": "epic",
+        "scrolls": [
+          "pool"
+        ]
+      },
+      "requires": [
+        "the_hollow_seal"
+      ]
+    }
+  ]
+}

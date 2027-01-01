@@ -1,0 +1,166 @@
+{
+  "title": "The Eclipsed Gates",
+  "kind": "side",
+  "order": 55,
+  "rating": 435,
+  "summary": "A dark eclipse warps the astral gates, turning loyal star spirits wild until someone breaks the shadow crown.",
+  "quests": [
+    {
+      "id": "unsettled_stars",
+      "title": "Unsettled Stars",
+      "giver": "celestial_mage_ally",
+      "turn_in": "",
+      "rating": 435,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Calm the astral shades spilling through cracked star gates.",
+      "start": "My keys rattle on their ring even indoors. Something eclipsed the gate sky—beat back the shades before they break the latch.",
+      "done": "Their light runs cold and violet. The gate spirits themselves are being bent out of shape.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Eclipsed Shade",
+          "role": "minion",
+          "count": 6,
+          "look": "graveyard_specter",
+          "style": "spirit",
+          "extra": "hood",
+          "text": "Defeat 6 Eclipsed Shades"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000
+      }
+    },
+    {
+      "id": "shattered_sigils",
+      "title": "Shattered Sigils",
+      "giver": "celestial_mage_ally",
+      "turn_in": "",
+      "rating": 450,
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Defeat the twin mirror spirit and the raging tide spirit.",
+      "start": "Two astral guardians broke their own contracts and struck out at the road. Remind them who they used to be.",
+      "done": "Their sigils dimmed back to silver. Only the deeper gatekeepers remain under the shadow.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Mirror of the Twins",
+          "role": "miniboss",
+          "count": 1,
+          "look": "ribbon_mage",
+          "style": "speed",
+          "scale": 1.2,
+          "tint": "8AD4FF",
+          "extra": "cape",
+          "text": "Defeat the Mirror of the Twins"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Fury of the Tides",
+          "role": "miniboss",
+          "count": 1,
+          "look": "water_element_mage",
+          "style": "water",
+          "scale": 1.25,
+          "tint": "2C82C9",
+          "extra": "cape,staff",
+          "text": "Defeat the Fury of the Tides"
+        }
+      ],
+      "rewards": {
+        "jewel": 37500
+      },
+      "requires": [
+        "unsettled_stars"
+      ]
+    },
+    {
+      "id": "the_gilded_duel",
+      "title": "The Gilded Duel",
+      "giver": "celestial_mage_ally",
+      "turn_in": "",
+      "rating": 465,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Push past the gatekeepers and subdue the eclipsed lion.",
+      "start": "The lion spirit always guarded the gate's pride, and now it bars everyone equally. Stand your ground and win the duel.",
+      "done": "The lion nods once and fades into clean starlight. Beyond it waits the crowned shadow.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Gate Keeper",
+          "role": "minion",
+          "count": 4,
+          "look": "towers_holy_mage",
+          "style": "spirit",
+          "extra": "cape",
+          "text": "Defeat 4 Gate Keepers"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Eclipsed Lion",
+          "role": "miniboss",
+          "count": 1,
+          "look": "lion_spirit",
+          "style": "holy",
+          "scale": 1.35,
+          "tint": "F5C542",
+          "extra": "shoulder,cape",
+          "text": "Defeat the Eclipsed Lion"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000
+      },
+      "requires": [
+        "shattered_sigils"
+      ]
+    },
+    {
+      "id": "crown_of_the_eclipsed_realm",
+      "title": "Crown of the Eclipsed Realm",
+      "giver": "celestial_mage_ally",
+      "turn_in": "",
+      "rating": 485,
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Break the eclipsed sovereign ruling behind the shadowed gate.",
+      "start": "All twelve gates tremble under one borrowed crown. Shatter it so the stars return to their true oaths.",
+      "done": "The shadow crown cracks into bright dust, and every key warms in its ring once more.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Eclipsed Sovereign",
+          "role": "boss",
+          "count": 1,
+          "look": "black_flame_god",
+          "style": "dark_demon",
+          "scale": 1.85,
+          "tint": "4B2E83",
+          "extra": "cape,horns,sword",
+          "text": "Defeat the Eclipsed Sovereign"
+        }
+      ],
+      "rewards": {
+        "jewel": 44000,
+        "cache": "epic",
+        "item_satchel": "epic"
+      },
+      "requires": [
+        "the_gilded_duel"
+      ]
+    }
+  ]
+}

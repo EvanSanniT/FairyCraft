@@ -1,0 +1,156 @@
+{
+  "title": "The False Dragon",
+  "kind": "side",
+  "order": 53,
+  "rating": 110,
+  "summary": "A renegade artificer hides an iron furnace in the hills and plans to wake a metal dragon powered by stolen fire shards.",
+  "quests": [
+    {
+      "id": "rumors_at_the_inn",
+      "title": "Rumors at the Inn",
+      "giver": "lacrima_smith",
+      "turn_in": "",
+      "rating": 110,
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Drive off the artificer's scouts sneaking around the roads.",
+      "start": "A tinkerer bought out an old mountain inn and locked the shutters. Her scouts are stealing coal and lamp oil off the road.",
+      "done": "Those brass badges carry a furnace stamp. The real forge can't be far.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Artificer's Scout",
+          "role": "minion",
+          "count": 5,
+          "look": "dark_guild_brawler",
+          "style": "brawler",
+          "extra": "hood",
+          "text": "Defeat 5 Artificer's Scouts"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000
+      }
+    },
+    {
+      "id": "stolen_fire_shards",
+      "title": "Stolen Fire Shards",
+      "giver": "lacrima_smith",
+      "turn_in": "",
+      "rating": 120,
+      "size": 1,
+      "x": 1,
+      "y": 1,
+      "summary": "Break the furnace guards and recover the stolen shards.",
+      "start": "She stripped three crates of raw lacrima from my cart. Stop her guards and grab what shards you can.",
+      "done": "Enough crystal to keep a workshop burning for a winter. Someone built something huge down there.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Furnace Guard",
+          "role": "minion",
+          "count": 4,
+          "look": "fire_element_mage",
+          "style": "fire",
+          "extra": "shoulder",
+          "text": "Defeat 4 Furnace Guards"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:amethyst_shard",
+          "count": 8,
+          "text": "Recover 8 stolen lacrima shards"
+        }
+      ],
+      "rewards": {
+        "jewel": 26500
+      },
+      "requires": [
+        "rumors_at_the_inn"
+      ]
+    },
+    {
+      "id": "the_hidden_kiln",
+      "title": "The Hidden Kiln",
+      "giver": "lacrima_smith",
+      "turn_in": "",
+      "rating": 130,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Topple the furnace overseer guarding the artificer's kiln.",
+      "start": "The kiln smokes all night now. Bring down the overseer before the boiler seals.",
+      "done": "The pressure dropped—and something inside the iron shell just roared awake.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Kiln Tender",
+          "role": "minion",
+          "count": 4,
+          "look": "eisenwald_grunt",
+          "style": "brawler",
+          "extra": "hood",
+          "text": "Defeat 4 Kiln Tenders"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Furnace Overseer",
+          "role": "miniboss",
+          "count": 1,
+          "look": "purgatory_captain",
+          "style": "fire",
+          "scale": 1.25,
+          "tint": "E86A2C",
+          "extra": "shoulder,cape",
+          "text": "Defeat the Furnace Overseer"
+        }
+      ],
+      "rewards": {
+        "jewel": 32500
+      },
+      "requires": [
+        "stolen_fire_shards"
+      ]
+    },
+    {
+      "id": "the_false_dragon",
+      "title": "The False Dragon",
+      "giver": "lacrima_smith",
+      "turn_in": "",
+      "rating": 145,
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Shatter the iron dragon built inside the hidden kiln.",
+      "start": "No alloy beats a real dragon—don't let her test it on a town. Put the machine down.",
+      "done": "The furnace cools and the gears fall still. No town burns under a counterfeit roar today.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "name": "The False Dragon",
+          "role": "boss",
+          "count": 1,
+          "look": "dorma_anim",
+          "style": "fire",
+          "scale": 2.4,
+          "tint": "E86A2C",
+          "text": "Defeat the False Dragon"
+        }
+      ],
+      "rewards": {
+        "jewel": 38500,
+        "cache": "rare",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "the_hidden_kiln"
+      ]
+    }
+  ]
+}
