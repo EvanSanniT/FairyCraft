@@ -637,3 +637,13 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc devmode` | Dev mode on or off for you. |
 | `/fc balance report` | The balance report. |
 | `/fc balance calibrate` | Re-runs balance calibration. |
+
+## Brightmarch field journal and [Civic Hall](civic.md)
+
+- `/atlas` opens your discovery map. Select a location and press Pin on map for a Xaero waypoint link. The rail line connects known stops schematically. Revisit a previously known region to set its pin.
+- `/bestiary`, `/bestiary <page>` show wild creature records, tips and notable loot.
+- `/civic` shows your local patron ranking, guild treasury and homestead.
+- `/civic donate <amount>` contributes Jewels. `/civic sponsor` lets a guild leader fund their current region.
+- `/civic house` buys a deed at a bed. `/civic move` changes that address. `/civic furnish` buys a furniture kit.
+- `/civic sell <price>` lists a stack from your homestead. `/civic cancel` returns the goods.
+- `/civic market`, `/civic market <page>` browse offers. `/civic buy <lot>` buys one listed stack.

@@ -309,10 +309,14 @@ public final class TownLife {
         int want = party ? town.folk + 5 : level.isRaining() ? town.folk / 3 : night ? Math.max(2, town.folk / 3) : town.folk;
         var strollers = out.stream().filter(f -> f.job.isEmpty()).toList();
         if (strollers.size() > want && level.getRandom().nextInt(4) == 0) strollers.getLast().discard();
+        boolean needsWatch = strollers.stream().noneMatch(f -> LivingTowns.GUARD.equals(f.look()));
+        boolean needsSeller = strollers.stream().noneMatch(f -> f.look().equals("town_merchant"));
         for (int n = strollers.size(); n < want && PEOPLE.values().stream().mapToInt(List::size).sum() < MOST; n++) {
             var at = pick(level.getRandom(), level.getRandom().nextInt(5) < 3 ? streets.heart : streets.all);   // most of them at the market
             if (level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), 9, false) != null) continue;
-            bringOut(level, id, at, look(level.getRandom(), town, party), "");
+            if (needsWatch) needsWatch = bringOut(level, id, at, LivingTowns.GUARD, "") == null;
+            else if (needsSeller) needsSeller = bringOut(level, id, at, "town_merchant", "") == null;
+            else bringOut(level, id, at, look(level.getRandom(), town, party), "");
         }
         for (var f : strollers) {
             if (f.mood() == Townsperson.Mood.FLEE) f.setMood(Townsperson.Mood.CALM);
@@ -333,7 +337,7 @@ public final class TownLife {
         f.job = job;
         f.setLook(look);
         // One in seven is a child, and nobody is quite as tall as the next.
-        boolean child = job.isEmpty() && f.getRandom().nextInt(7) == 0 && !look.equals("town_grandmother") && !look.equals("village_elder");
+        boolean child = job.isEmpty() && !LivingTowns.GUARD.equals(look) && !look.equals("town_merchant") && f.getRandom().nextInt(7) == 0 && !look.equals("town_grandmother") && !look.equals("village_elder");
         var size = f.getAttribute(Attributes.SCALE);
         if (size != null) size.setBaseValue(child ? .62 : .93 + f.getRandom().nextFloat() * .1);
         f.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, f.getRandom().nextFloat() * 360, 0);
@@ -351,7 +355,8 @@ public final class TownLife {
         var streets = STREETS_OF.get(f.town);
         if (streets == null) return null;
         BlockPos best = null;
-        if (!flee && f.getRandom().nextInt(5) < 3) {                         // back to the market, or as far that way as one walk goes
+        if (!flee && f.getRandom().nextInt(100) < LivingTowns.marketChance(
+                f.level().getDayTime(), f.look(), f.town.equals(Festival.town()))) {                         // back to the market, or as far that way as one walk goes
             var to = pick(f.getRandom(), streets.heart);
             for (int i = 0; i < 40 && !to.closerThan(f.blockPosition(), 22); i++) {
                 var p = pick(f.getRandom(), streets.all);
@@ -383,7 +388,7 @@ public final class TownLife {
         });
         var r = level.getRandom();
         for (var e : PEOPLE.entrySet()) {
-            var free = e.getValue().stream().filter(f -> !f.isRemoved() && f.job.isEmpty() && f.mood() == Townsperson.Mood.CALM).toList();
+            var free = e.getValue().stream().filter(f -> !f.isRemoved() && f.job.isEmpty() && !LivingTowns.GUARD.equals(f.look()) && f.mood() == Townsperson.Mood.CALM).toList();
             if (free.size() < 2 || r.nextInt(5) > 0 || DATA.chats.isEmpty()) continue;
             var a = free.get(r.nextInt(free.size()));
             if (e.getKey().equals(Festival.town()) && !DATA.festivalLines.isEmpty()) {
@@ -407,15 +412,22 @@ public final class TownLife {
     static void answer(Townsperson f, ServerPlayer p) {
         var r = f.getRandom();
         var town = DATA.towns.get(f.town);
-        String line = null;
-        if (r.nextInt(3) == 0) line = news(p, f.town);
+        if (f.job.isEmpty() && f.look().equals("town_merchant") && !f.town.equals(TownAttack.town())) {
+            LivingTowns.market(f, p);
+            return;
+        }
+        var record = com.arcaneguilds.law.Law.file(p);
+        boolean guard = LivingTowns.GUARD.equals(f.look());
+        String greeting = LivingTowns.greeting(record.reputation, record.stars(), guard);
+        String line = greeting.isEmpty() ? null : LivingTowns.line(greeting);
+        if (!guard && record.stars() == 0 && r.nextInt(3) == 0) line = news(p, f.town);
         if (line == null) {
             var from = town == null || r.nextInt(5) < 2 ? DATA.lines : town.lines;
             if (f.town.equals(Festival.town())) from = DATA.festivalLines;
             line = from.isEmpty() ? "..." : pick(r, from);
         }
         f.say(line, 100);
-        p.sendSystemMessage(Component.literal(DATA.titles.getOrDefault(f.look(), "Townsperson") + ": ").withStyle(ChatFormatting.GOLD)
+        p.sendSystemMessage(Component.literal((guard ? LivingTowns.line("guard") : DATA.titles.getOrDefault(f.look(), "Townsperson")) + ": ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
     }
 
