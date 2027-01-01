@@ -1,6 +1,8 @@
 package com.arcaneguilds.world.spirit;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.quest.SpiritQuests;
+import com.arcaneguilds.quest.StoryBattles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -65,12 +67,12 @@ public final class GateRitual {
         return PlayerStore.INSTANCE.magic(p).collection().arsenal();
     }
 
-    /** {@code /spiritworld enter}: staff go straight in; a Celestial mage with a gold key begins the ritual. */
+    /** {@code /spiritworld enter}: staff go straight in; a Celestial mage with a gold key begins the ritual, and so does anyone whose story leads there. */
     public static int begin(ServerPlayer p) {
         boolean staff = p.hasPermissions(2);
         int key = GateRitualRules.goldKey(arsenal(p));
         long now = p.server.overworld().getGameTime();
-        String no = GateRitualRules.refusal(SpiritWorld.refusal(p), staff, key, opening(p), now,
+        String no = GateRitualRules.refusal(SpiritWorld.refusal(p), staff, key, SpiritQuests.leads(p), opening(p), now,
                 READY_AT.getOrDefault(p.getUUID(), 0L));
         if (no != null) {
             p.sendSystemMessage(Component.literal(no));
@@ -79,8 +81,8 @@ public final class GateRitual {
         if (staff && key < 0) return SpiritWorld.enter(p) ? 1 : 0;
         OPENING.put(p.getUUID(), new Ritual(p.level().dimension(), p.position(), key, false));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.2f);
-        p.sendSystemMessage(Component.literal("You raise the key of " + GateRitualRules.gateName(key)
-                + ". Stand still in the circle; anyone beside you may come too.").withStyle(s -> s.withColor(GOLD)));
+        p.sendSystemMessage(Component.literal(key < 0 ? "The Spirit King has heard why you come. Stand still in the circle and the gate opens for you."
+                : "You raise the key of " + GateRitualRules.gateName(key) + ". Stand still in the circle; anyone beside you may come too.").withStyle(s -> s.withColor(GOLD)));
         return 1;
     }
 
@@ -96,7 +98,7 @@ public final class GateRitual {
             p.displayClientMessage(Component.literal(GateRitualRules.BUSY), true);
             return 0;
         }
-        String no = GateRitualRules.gateRefusal(SpiritWorld.refusal(p), staff, SpiritWorld.celestialMage(p), key, false);
+        String no = GateRitualRules.gateRefusal(SpiritWorld.refusal(p), staff, SpiritWorld.celestialMage(p), key, SpiritQuests.leads(p), false);
         if (no != null) {
             p.displayClientMessage(Component.literal(no).withStyle(s -> s.withColor(0xE07A5F)), true);
             return 0;
@@ -104,8 +106,8 @@ public final class GateRitual {
         if (staff && key < 0) return SpiritWorld.enter(p) ? 1 : 0;
         OPENING.put(p.getUUID(), new Ritual(p.level().dimension(), Vec3.atBottomCenterOf(gate), key, true));
         p.serverLevel().playSound(null, gate, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1f, 1.4f);
-        p.sendSystemMessage(Component.literal("You set the key of " + GateRitualRules.gateName(key)
-                + " to the gate. Stay in the circle; anyone in it may come too.").withStyle(s -> s.withColor(GOLD)));
+        p.sendSystemMessage(Component.literal(key < 0 ? "The Spirit King has heard why you come. Stay in the circle and the gate opens for you."
+                : "You set the key of " + GateRitualRules.gateName(key) + " to the gate. Stay in the circle; anyone in it may come too.").withStyle(s -> s.withColor(GOLD)));
         return 1;
     }
 
@@ -179,7 +181,7 @@ public final class GateRitual {
         // who stands in the circle: the nearest few come as guests
         List<ServerPlayer> near = new ArrayList<>();
         List<GateRitualRules.Near> cand = new ArrayList<>();
-        for (ServerPlayer o : from.players()) {
+        if (r.sign >= 0) for (ServerPlayer o : from.players()) {         // only a key brings guests
             if (o == host || o.isSpectator() || !o.isAlive() || SpiritWorld.contains(o)) continue;
             double dx = o.getX() - r.centre.x, dy = o.getY() - r.centre.y, dz = o.getZ() - r.centre.z;
             if (!GateRitualRules.inCircle(dx, dy, dz)) continue;
@@ -190,7 +192,7 @@ public final class GateRitual {
         from.sendParticles(ParticleTypes.END_ROD, r.centre.x, r.centre.y + 1, r.centre.z, 40, 1.5, 1.2, 1.5, .05);
         from.playSound(null, host.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, .7f, 1.6f);
         if (!SpiritWorld.enter(host)) return;
-        if (!r.atGate) READY_AT.put(host.getUUID(), host.server.overworld().getGameTime() + GateRitualRules.COOLDOWN_TICKS);
+        if (!r.atGate && r.sign >= 0) READY_AT.put(host.getUUID(), host.server.overworld().getGameTime() + GateRitualRules.COOLDOWN_TICKS);
         int brought = 0;
         String hostName = host.getGameProfile().getName();
         for (int i : GateRitualRules.guests(cand)) {
@@ -226,10 +228,18 @@ public final class GateRitual {
             UUID host = hostOf(g);
             if (host == null) continue;
             ServerPlayer h = server.getPlayerList().getPlayer(host);
-            if (h != null && SpiritWorld.contains(h)) continue;
+            if (h != null && (SpiritWorld.contains(h) || StoryBattles.contains(h))) continue;      // a story battle brings the host back here
+            if (ownWay(g)) continue;
             g.sendSystemMessage(Component.literal("Your host has gone, and the gate closes behind them.").withStyle(s -> s.withColor(GOLD)));
             SpiritWorld.leave(g);
         }
+    }
+
+    /** A guest whose own story leads here stays when their host goes, and is a guest no more. */
+    private static boolean ownWay(ServerPlayer g) {
+        if (!SpiritQuests.leads(g)) return false;
+        PlayerStore.INSTANCE.extra(g).remove(HOST);
+        return true;
     }
 
     /** Called when anyone leaves the Spirit World: forget their guest mark; send home anyone they brought. */
@@ -238,7 +248,7 @@ public final class GateRitual {
         ServerLevel level = p.server.getLevel(SpiritWorld.LEVEL);
         if (level == null) return;
         for (ServerPlayer g : List.copyOf(level.players())) {
-            if (g == p || !p.getUUID().equals(hostOf(g))) continue;
+            if (g == p || !p.getUUID().equals(hostOf(g)) || ownWay(g)) continue;
             g.sendSystemMessage(Component.literal(p.getGameProfile().getName() + " left, and the gate closes behind them.")
                     .withStyle(s -> s.withColor(GOLD)));
             SpiritWorld.leave(g);

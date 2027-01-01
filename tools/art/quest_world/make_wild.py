@@ -115,7 +115,6 @@ COUNTRIES = {
         plants=TREES(("kelp", 10), ("seagrass_mid", 8)), props=[P("boulder", "stone tuff cobblestone", .3, 2, 4), P("spike", "stone tuff andesite", .1, 12, 34)]),
 }
 
-MONSTERS = [("spider", 80, 1, 3), ("zombie", 75, 1, 4), ("skeleton", 80, 1, 3), ("creeper", 70, 1, 2), ("slime", 40, 1, 4), ("enderman", 10, 1, 3), ("witch", 5, 1, 1)]
 ANIMALS = {
     "cold": [("wolf", 8, 2, 4), ("rabbit", 6, 2, 3), ("fox", 8, 2, 4), ("polar_bear", 2, 1, 2), ("goat", 5, 1, 3)],
     "forest": [("wolf", 6, 2, 4), ("fox", 5, 1, 3), ("pig", 8, 2, 4), ("chicken", 8, 2, 4), ("rabbit", 5, 2, 3)],
@@ -126,7 +125,6 @@ ANIMALS = {
 }
 FISH = {"warm_sea": ([("dolphin", 3, 1, 2), ("squid", 6, 1, 4)], [("tropical_fish", 25, 6, 8), ("pufferfish", 10, 1, 3)]),
         "cold_sea": ([("squid", 6, 1, 4)], [("cod", 12, 3, 6), ("salmon", 12, 2, 5)])}
-SWAP = {"cold": ("skeleton", "stray"), "dry": ("zombie", "husk")}
 
 #: How many come together (1 where not said).
 GROUP = {"bandit": (1, 4), "dark_mage": (1, 2), "goblin": (2, 5), "lizardman": (1, 3), "weretiger": (1, 2), "rollidillo": (1, 2), "harpy": (1, 3), "dire_wolf": (2, 4), "horned_toad": (1, 2), "mandragora": (1, 2)}
@@ -143,12 +141,11 @@ def biome(c):
     if c.get("particle"): effects["particle"] = {"options": {"type": c["particle"][0]}, "probability": c["particle"][1]}
     if c.get("music"): effects["music"] = {"sound": c["music"], "min_delay": 12000, "max_delay": 24000, "replace_current_music": False}
     if c.get("loop"): effects["ambient_sound"] = c["loop"]
-    a, b = SWAP.get(c["spawn"], ("", ""))
     water, small = FISH.get(c["spawn"], ([], []))
     folk = [(f"arcaneguilds:{t}", int(n), *GROUP.get(t, (1, 1))) for t, n in (f.split() for f in c.get("folk", "").split(", ") if f)]
-    spawners = {"monster": mobs([(b if t == a else t, *r) for t, *r in MONSTERS] + ([("drowned", 40, 1, 2)] if water else []) + folk), "creature": mobs(ANIMALS[c["spawn"]]), "ambient": mobs([("bat", 10, 8, 8)]),
+    spawners = {"monster": mobs(folk), "creature": mobs(ANIMALS[c["spawn"]]), "ambient": mobs([("bat", 10, 8, 8)]),
                 "axolotls": [], "underground_water_creature": mobs([("glow_squid", 10, 4, 6)]), "water_creature": mobs(water), "water_ambient": mobs(small), "misc": []}
-    assert len(folk) + bool(water) >= 4, "four hostile kinds in every biome"
+    assert len(folk) >= 4, "four hostile kinds in every biome"
     return {"has_precipitation": not c.get("dry", False), "temperature": c["temp"], "downfall": c["wet"], "effects": effects,
             "spawners": spawners, "spawn_costs": {}, "carvers": {}, "features": FEATURES}
 

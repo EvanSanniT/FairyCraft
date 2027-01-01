@@ -70,7 +70,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Supply Thief",
           "role": "minion",
           "count": 3
@@ -143,7 +143,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Midnight Raider",
           "role": "minion",
           "count": 4
