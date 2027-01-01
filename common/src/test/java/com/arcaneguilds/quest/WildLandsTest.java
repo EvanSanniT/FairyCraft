@@ -46,6 +46,9 @@ class WildLandsTest {
                 mobs.add(id.substring(id.indexOf(':') + 1));
             }
         }
+        for (var hunt : com.arcaneguilds.core.launch.LaunchRules.HUNTS)
+            if (hunt.mob().startsWith("arcaneguilds:"))
+                assertTrue(mobs.contains(hunt.mob().substring("arcaneguilds:".length())), hunt.mob());
         for (String mob : mobs) {
             var loot = json("/data/arcaneguilds/loot_table/entities/" + mob + ".json");
             for (var pool : loot.getAsJsonArray("pools"))

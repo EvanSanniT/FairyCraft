@@ -69,6 +69,7 @@ Gemini Helium (Medium) planning handoff is docs/magic/quest-pacing-draft.md. Dra
 Gemini Helium (Medium) visual draft only. Read docs/magic/story-npc-visual-draft.md with docs/magic/story-visual-roster.md. Worksheet based on main 663a9ef, 97 residents and 119 story defeat objectives. No new skins or screenshots in this checkpoint. Review the six-person comparison set before broader implementation.
 
 ## Beta improvements 4 — overworld-mobs
+994bd1e follow-up. Replaced 13 weekly hunts, Overworld defence attackers and the Face Warden. Keep End and Nether hunts. Existing weekly kill count carries over. 126 quest and 4 launch tests passed locally. Verify the new CI build.
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 4.
 Replace hostile Overworld spawn tables and task targets. Preserve animals, other realms and loot with tests for each.
 26cde3f plan. 19 tasks and 14 biome files changed. 126 quest tests passed and WildTests compiled. Keep vanilla terrain and animals, other dimensions, manual summons and custom spawners. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
