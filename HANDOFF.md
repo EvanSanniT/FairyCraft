@@ -69,6 +69,22 @@ After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. K
 
 Claude, 2027-01-01, asked by Evan: merged main (only this file conflicted) and changed `move07_purpleNetHoldsTargetsInside`, the one failing GameTest. It still expected the golden ring Evan chose on Dec 11; his Jan 1 request for a purple net replaces that.
 
+# Quiet chat
+Claude • 2027-01-01 • `server/quiet-chat` • asked for by Brad
+
+**Goal:** the pack's own messages don't fill the chat.
+
+## Done
+- `QuietChat` / `QuietLog`: a system message that repeats one of the last 30 seconds replaces it and shows how often it came, "(×3)". One that only moves a count on ("2 of 5", "3/8") replaces the last one. Other amounts ("paid you 500 J", "paid you 300 J") stay separate.
+- Left alone: what players write, the answer to a typed command, lines that arrive together, and everything while the chat is open. The log file keeps every line.
+- `ChatQuietMixin` on both loaders; `QuietLogTest`.
+
+## Checked
+- Nothing in our code answers an ordinary chat line: the three `ChatEvent.RECEIVED` listeners only act for muted players, a Horologium guest and duel sign-ups.
+
+## Next
+- Brad is asked for an example of the lines they see. If one comes with every chat message, it is probably from another mod in the pack or its config.
+
 # A physical entrance to the Spirit World
 Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
 

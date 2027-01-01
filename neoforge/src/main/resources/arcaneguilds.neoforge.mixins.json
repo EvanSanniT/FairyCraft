@@ -29,6 +29,7 @@
     "PlaytestBlockWritesMixin"
   ],
   "client": [
+    "ChatQuietMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
     "FormArmMixin",

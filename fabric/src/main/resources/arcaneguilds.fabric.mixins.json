@@ -29,6 +29,7 @@
     "MenuSlotInvoker"
   ],
   "client": [
+    "ChatQuietMixin",
     "ClientDayCycleMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
