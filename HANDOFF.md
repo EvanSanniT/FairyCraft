@@ -46,6 +46,21 @@ After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. K
 
 Claude, 2027-01-01, asked by Evan: merged main (only this file conflicted) and changed `move07_purpleNetHoldsTargetsInside`, the one failing GameTest. It still expected the golden ring Evan chose on Dec 11; his Jan 1 request for a purple net replaces that.
 
+# A physical entrance to the Spirit World
+Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
+
+**Goal:** a place you walk to and through, open only to a certain quest line or to Celestial key magic.
+
+## Done
+- `world/spirit/SpiritEntrance`: the Gate of Keys. Who passes, the veil, raising it behind the Spirit's Grave, `/spiritworld entrance [set|clear]`, protection.
+- `tools/art/spirit/entrance.py`: the build, `spirit/entrance.json`, the animated `star_veil` block (new, no item; Fabric needs its render layer set in `FabricClient`).
+- Quest arrows for steps in the Spirit World point to the gate while you are in the Overworld (`Quests.where`).
+- JUnit `SpiritEntranceTest`, GameTest `SpiritEntranceTests`.
+
+## Open
+- Not seen in a game yet: the veil's look, and how the walk meets the cliff behind the grave (checked against the landmark's data: the ground there is 25 to 26, the walk 26).
+- Players without key magic still can't use the crafted Celestial Gate block alone. Say so if quest players should.
+
 ## Living Brightmarch — magic/brightmarch-living-world
 Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
 
@@ -67,21 +82,6 @@ QA pass (Antigravity / Gemini, 2026-12-30, base `1f1e2556`, PR #309 draft).
 - **Not run locally / still open:** `:fabric:runBenchClient` and `:neoforge:runBenchClient` (DONE/budget files — awaiting CI completion), interactive 3-account live sessions on both loaders (offline seller restart across two real logins, real protected land bed placement, backpack-full overflow, Xaero vs non-Xaero pin rendering, 2 GUI scale scrolls, old-save region revisit, 6,000-tick weather visuals, town watch warnings & night closure), and real in-game PNG captures for scenarios 1–6 (only layout previews exist in `docs/magic/media/brightmarch/`). No merge, tag, release, or push to `main`.
 
 PR #309 conflict follow-up. Kept the Brightmarch notes at the top so the squad quest handoff can append independently. Check the new run for the warp timing fix in d0e085a. No gameplay changes in this checkpoint.
-
-# A physical entrance to the Spirit World
-Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
-
-**Goal:** a place you walk to and through, open only to a certain quest line or to Celestial key magic.
-
-## Done
-- `world/spirit/SpiritEntrance`: the Gate of Keys. Who passes, the veil, raising it behind the Spirit's Grave, `/spiritworld entrance [set|clear]`, protection.
-- `tools/art/spirit/entrance.py`: the build, `spirit/entrance.json`, the animated `star_veil` block (new, no item; Fabric needs its render layer set in `FabricClient`).
-- Quest arrows for steps in the Spirit World point to the gate while you are in the Overworld (`Quests.where`).
-- JUnit `SpiritEntranceTest`, GameTest `SpiritEntranceTests`.
-
-## Open
-- Not seen in a game yet: the veil's look, and how the walk meets the cliff behind the grave (checked against the landmark's data: the ground there is 25 to 26, the walk 26).
-- Players without key magic still can't use the crafted Celestial Gate block alone. Say so if quest players should.
 
 # /rtp lands on dry, open ground
 Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad

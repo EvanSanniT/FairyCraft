@@ -1691,12 +1691,15 @@ public final class Quests {
         return spot == null ? "" : spot.title();
     }
 
-    /** Where the tracked quest's live step happens, in whatever world that is, or null. */
+    /**
+     * Where the tracked quest's live step happens, in whatever world that is, or null. For a step in the Spirit World this
+     * is the spot inside, so {@code /drive} can open the gate at once; the arrow leads to the Gate of Keys ({@link #where}).
+     */
     static QuestPlaces.Place trackedPlace(ServerPlayer p) {
         String step = trackedStep(p);
         if (step == null) return null;
         int cut = step.lastIndexOf('#');
-        return where(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
+        return spotOf(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
     }
 
     /** Tracked quest destination in the player's current dimension, or null. */
