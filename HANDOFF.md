@@ -21,3 +21,5 @@ Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked f
 
 ## Tests
 - New GameTests: 6 of 6 pass, and all 6 fail on the old code.
+- 2027-01-01 run: `./gradlew build` passes for both loaders with JUnit. Full GameTests 939 of 941 before the last test edit: the gate test here forgot to place the Herald (fixed, passes twice since), and `WarpTests.warpTakesYouToEdolasAndSpawnBringsYouBack`, which fails the same way on `main` in this cloud session.
+- Nobody has played it in a game client yet.
