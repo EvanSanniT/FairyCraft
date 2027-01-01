@@ -66,6 +66,10 @@ public class SpiritQuestTests {
         q.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD, 4));
         Quests.check(q, Step43Tests.quest("loke/crossing_the_gate"));
         h.assertTrue(SpiritQuests.crosses(q) && SpiritWorld.refusal(q) == null, "then the story leads in: " + SpiritWorld.refusal(q));
+        var ring = h.absolutePos(new BlockPos(1, 1, 1)).above(120);
+        h.assertTrue(com.arcaneguilds.world.spirit.SpiritEntrance.set(h.getLevel(), ring), "the Gate of Keys is raised");
+        h.assertTrue(ring.equals(Quests.trackedTargetPos(q)) && SpiritQuests.crosses(q), "the arrow leads to it, and the ride still goes straight in");
+        com.arcaneguilds.world.spirit.SpiritEntrance.clear(h.getLevel().getServer());
         h.assertTrue(com.arcaneguilds.world.edolas.EdolasSpawn.ride(q) == 1 && GateRitual.opening(q), "/drive opens the gate, with no key");
         h.runAfterDelay(GateRitualRules.CHANNEL_TICKS + 6, () -> {
             h.assertTrue(SpiritWorld.contains(q), "and the mage goes through");

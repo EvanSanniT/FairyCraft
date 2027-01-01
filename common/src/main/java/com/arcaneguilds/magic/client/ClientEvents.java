@@ -5,6 +5,7 @@ import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
+import com.arcaneguilds.world.edolas.vehicle.client.VehicleSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.architectury.event.events.client.ClientGuiEvent;
@@ -131,6 +132,7 @@ public final class ClientEvents {
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);
+        VehicleSounds.tick(mc);
         boolean jumpDown = mc.options.keyJump.isDown();
         if (jumpDown && !jumpWasDown && mc.screen == null && ClientPayloads.state.getBoolean("pinned")) {
             ClientPayloads.intent("break_free", "");

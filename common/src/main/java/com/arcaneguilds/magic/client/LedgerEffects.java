@@ -793,6 +793,7 @@ public final class LedgerEffects {
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
+        com.arcaneguilds.world.spirit.client.SpiritSigns.render(pose, partial);
         if (!LookBench.active()) {
             drawWorld(pose, camera, partial);
             return;

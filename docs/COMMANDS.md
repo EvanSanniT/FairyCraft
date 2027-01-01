@@ -87,7 +87,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
 3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
-4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
+4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, it starts open, and its entrance (the Gate of Keys) raises itself behind the Spirit's Grave once `/fc quest setup` has built that. To have it somewhere else: `/spiritworld entrance set`. To look first: `/spiritworld send <you>`.
 5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
@@ -278,7 +278,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
 | `/stats <player>` | The same for another player. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
-| `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
+| `/spiritworld enter` | Opens a gate where you stand; the Gate of Keys behind the Spirit's Grave is the way in on foot (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
@@ -343,6 +343,9 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/spiritworld send <player>` | Sends a player in (staff skip the key ritual). |
 | `/spiritworld open` | Opens the Spirit World (the default). |
 | `/spiritworld close` | Closes it to players. |
+| `/spiritworld entrance` | Where the Gate of Keys stands, the entrance in the Overworld. |
+| `/spiritworld entrance set` | Raises the Gate of Keys where you stand, facing south (it also raises itself behind the Spirit's Grave). |
+| `/spiritworld entrance clear` | Turns the Gate of Keys off; its blocks stay. |
 | `/spiritworld rebuild` | Re-places the plaza, hall, isles and garden, and puts the Celestial Gate block back. |
 | `/spiritworld isle <sign>` | Takes you to a Zodiac Isle (aries, taurus, …). |
 | `/spiritworld isle <sign> <player>` | Sends a player to a Zodiac Isle. |

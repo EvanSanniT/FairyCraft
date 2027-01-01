@@ -93,7 +93,7 @@ public class VehicleFrameItem extends Item {
             if ((equipment & part.bit) != 0) lines.add(part.item().getDescription().copy().withStyle(ChatFormatting.GRAY));
         if ((equipment & VehiclePart.SE_PLUG.bit) != 0)
             lines.add(Component.translatable("engineering.arcaneguilds.dual_fuel").withStyle(ChatFormatting.AQUA));
-        lines.add(Component.literal(String.format(Locale.ROOT, "Fuel %.1f/%d Shards", fuel(stack), frame.tank))
+        lines.add(Component.literal(String.format(Locale.ROOT, "Fuel %.0f/%d", Math.ceil(fuel(stack)), frame.tank))
                 .withStyle(ChatFormatting.AQUA));
         lines.add(Component.literal(switch (frame.medium) {
             case LAND -> "Drives on land.";

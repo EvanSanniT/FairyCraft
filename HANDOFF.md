@@ -13,6 +13,12 @@ Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • as
 - Story quests that end where you are, the next quest at once, the "Take me there" button (beta plan, "Quest system").
 - Not done: nobody has tried it by hand in a game client.
 
+## Vehicles: cleaner, longer range, sounds (magic/vehicle-cleanup)
+Claude, 2027-01-01, asked for by Brad. Base main.
+Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (`make_vehicles.py`, no flickering faces via `settle.py`, the same file as on magic/item-texture-cleanup); body lean and front-wheel steering (`VehicleRenderer.sway`); tanks x2 Shards and 3 fuel per Shard (`FuelMath.SHARD_FUEL`); 56 computed engine sounds (`make_vehicle_sounds.py`, `VehicleSounds`, `LacrimaVehicle.engineSounds`). Details in docs/terraforming/edolas/VEHICLES.md.
+Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
+Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
+
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 
@@ -62,6 +68,21 @@ Claude • 2027-01-01 • `server/quiet-chat` • asked for by Brad
 ## Next
 - Brad is asked for an example of the lines they see. If one comes with every chat message, it is probably from another mod in the pack or its config.
 
+# A physical entrance to the Spirit World
+Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
+
+**Goal:** a place you walk to and through, open only to a certain quest line or to Celestial key magic.
+
+## Done
+- `world/spirit/SpiritEntrance`: the Gate of Keys. Who passes, the veil, raising it behind the Spirit's Grave, `/spiritworld entrance [set|clear]`, protection.
+- `tools/art/spirit/entrance.py`: the build, `spirit/entrance.json`, the animated `star_veil` block (new, no item; Fabric needs its render layer set in `FabricClient`).
+- Quest arrows for steps in the Spirit World point to the gate while you are in the Overworld (`Quests.where`).
+- JUnit `SpiritEntranceTest`, GameTest `SpiritEntranceTests`.
+
+## Open
+- Not seen in a game yet: the veil's look, and how the walk meets the cliff behind the grave (checked against the landmark's data: the ground there is 25 to 26, the walk 26).
+- Players without key magic still can't use the crafted Celestial Gate block alone. Say so if quest players should.
+
 ## Living Brightmarch — magic/brightmarch-living-world
 Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
 
@@ -84,6 +105,12 @@ QA pass (Antigravity / Gemini, 2026-12-30, base `1f1e2556`, PR #309 draft).
 
 PR #309 conflict follow-up. Kept the Brightmarch notes at the top so the squad quest handoff can append independently. Check the new run for the warp timing fix in d0e085a. No gameplay changes in this checkpoint.
 
+## Item textures stop flickering — magic/item-texture-cleanup
+Claude, 2027-01-01. Base 775f930. Brad's request.
+- Done: 180 of 292 item models had boxes with faces in one plane, which flicker. `tools/art/settle.py` lifts the smaller box off the bigger one; `voxkit.export` runs it, and `--check` fails if any are left. Same fix by hand for two worn armour families, the backpack and the Royal Lance. Less grain on held items, Requip, Star Dress and the armour sets.
+- Not done: nobody has looked at it in a game client. The sandbox can't reach the Maven hosts, so CI builds it.
+- How to run: `python3 tools/art/voxel/build.py`, `python3 tools/art/armour/make_set_armour.py`, `python3 tools/art/settle.py --check`.
+
 # /rtp lands on dry, open ground
 Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 
@@ -103,6 +130,22 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Next
 - Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
+
+# The star signs in the Spirit World's sky
+Claude • 2027-01-01 • `magic/spirit-sky-signs` • asked for by Brad
+
+**Goal:** the signs are back in the sky, with a shader pack on too.
+
+They were still there, but as thin faint lines in the sky pass, which shader packs replace with their own sky.
+
+## Done
+- `SpiritSigns` draws the twelve figures, their seals and the halo in the pass spells use (`LedgerEffects.world`), at 1.6 x the render distance: behind all land, never fogged. `SpiritSky` keeps the dome, nebula, stars and falling stars.
+- `SkyChart`: each figure fills its twelfth of the sky. JUnit checks they don't touch.
+- `tools/art/spirit/make_sky_signs.py`: one sheet with twelve seals, a star and a line.
+
+## Open
+- Not seen in a game: look with a shader pack (Iris) and without, on both loaders. If a pack still hides them, say which pack.
+- The nebula and our small stars are still in the sky pass, so a shader pack shows its own stars instead.
 
 ## Beta improvements 2 — armour-left
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 2.

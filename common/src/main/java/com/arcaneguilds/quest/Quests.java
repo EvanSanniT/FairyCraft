@@ -1691,12 +1691,15 @@ public final class Quests {
         return spot == null ? "" : spot.title();
     }
 
-    /** Where the tracked quest's live step happens, in whatever world that is, or null. */
+    /**
+     * Where the tracked quest's live step happens, in whatever world that is, or null. For a step in the Spirit World this
+     * is the spot inside, so {@code /drive} can open the gate at once; the arrow leads to the Gate of Keys ({@link #where}).
+     */
     static QuestPlaces.Place trackedPlace(ServerPlayer p) {
         String step = trackedStep(p);
         if (step == null) return null;
         int cut = step.lastIndexOf('#');
-        return where(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
+        return spotOf(p, QuestCatalog.active().quest(step.substring(0, cut)), Integer.parseInt(step.substring(cut + 1)));
     }
 
     /** Tracked quest destination in the player's current dimension, or null. */
@@ -1714,6 +1717,12 @@ public final class Quests {
 
     /** Where the next step happens, null when that is anywhere: a lesson's stop, the nearest of a person, or a place. */
     private static QuestPlaces.Place where(ServerPlayer p, Quest q, int at) {
+        var place = spotOf(p, q, at);                                                // a step in the Spirit World: first to the gate that leads there
+        var gate = place == null ? null : com.arcaneguilds.world.spirit.SpiritEntrance.towards(p, place.dimension());
+        return gate == null ? place : new QuestPlaces.Place(net.minecraft.world.level.Level.OVERWORLD, gate, 3);
+    }
+
+    private static QuestPlaces.Place spotOf(ServerPlayer p, Quest q, int at) {
         if (at < 0 && QuestFlow.allowsFieldReport(q)) return null;
         var stop = at >= 0 && q.tasks().get(at).type() != TaskType.TALK ? TrainingGrounds.stop(p, q) : null;
         if (stop != null) return stop;

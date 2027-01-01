@@ -30,7 +30,7 @@ as such.
 | River Skiff (Flame) | Ivory runabout boat with a teal stripe, a stepped prow, a raked windscreen, planked benches, a pennant and a stern lacrima jet. | Wake splashes and bubbles at the stern. |
 | Sky Skiff (Sky) | Small airship: a planked gondola hung by brass struts under a blue panelled gasbag with tail fins and the crest. Propeller pods sit on outriggers, there's a stern propeller, and a bow lantern. | Cloud puffs from the pods when moving. Lacrima drips at the stern. |
 
-Entity ids, items, recipes, seats, tanks and speeds are unchanged, so placed vehicles in existing worlds keep working.
+Entity ids, items, recipes, seats and speeds are unchanged, so placed vehicles in existing worlds keep working.
 
 ## Three for Fiore (December 2026)
 
@@ -64,6 +64,37 @@ door and roof emblems, flaming wheels and lacrima fuel. So the extra detail is o
 Sources searched: [Fairy Tail Wiki, Edolas](https://fairytail.fandom.com/wiki/Fairy_Tail_(Edolas)),
 [TV Tropes, Edolas arc recap](https://tvtropes.org/pmwiki/pmwiki.php/Recap/FairyTailEdolasArc),
 [One Piece x Fairy Tail wiki, Magical Vehicles](https://onepiecefairytail.fandom.com/wiki/Magical_Vehicles).
+
+## Cleaner, longer range, and heard (January 2027)
+
+- **Look:** wheels are round, with a stepped tyre, a rim and a brass hubcap that turn together. Paint is smooth, with no
+  grain. Faces that lay in the same plane flickered; `tools/art/settle.py` now lifts one of them a hair. The Magic
+  Mobile has wings, running boards, doors, bumpers and a boot; the Magic Bike a fork, handlebar, mirrors, mudguards and
+  twin pipes; both boats a real bow.
+- **Movement:** the body leans into turns (a bike most, a car a little outwards), lifts its nose when it speeds up or
+  climbs, and shivers while the engine runs. A car's wheels stay on the ground and its front ones steer.
+- **Fuel:** a Shard gives 3 fuel (`FuelMath.SHARD_FUEL`), and one fuel still takes a Spark engine 100 blocks, a Flame 50
+  and a Sky 25. Tanks hold twice the Shards they did, so a full tank lasts six times as long. A vehicle from an older
+  world keeps the fuel number it had and so the same range. Magic Reserves and faction work count real Shards, so they
+  move a third as fast per block; the two faction jobs that ask for burned Shards ask for 2 each (were 6 and 4), about
+  the same drive as before.
+
+| Vehicle | Tank (fuel) | Shards to fill | Blocks on its lowest engine (was) |
+|---|---|---|---|
+| Lacrima Cart, Magic Bike | 48 | 16 | 4800 (800) |
+| Magic Mobile | 72 | 24 | 7200 (1200) |
+| Dune Glider | 96 | 32 | 9600 (1600) |
+| Magic Four-Wheel | 96 | 32 | 4800 (800) |
+| River Skiff, River Boat | 72 | 24 | 3600 (600) |
+| Submarine | 144 | 48 | 7200 (1200) |
+| Sky Skiff | 144 | 48 | 3600 (600) |
+| Party Airship | 288 | 96 | 7200 (1200) |
+| Royal Transport Airship | 384 | 128 | 9600 (1600) |
+
+- **Sound:** each vehicle has its own engine with five sounds: it starts, idles, drives, winds down, and coughs and dies
+  when the tank runs dry. A chime warns below a tenth of a tank. All are computed by
+  `tools/art/edolas/make_vehicle_sounds.py`; change a line in its `VOICES` table and run it again. The server plays the
+  single sounds (`LacrimaVehicle.engineSounds`), the client the loops (`VehicleSounds`).
 
 ## Open questions for Evan
 
