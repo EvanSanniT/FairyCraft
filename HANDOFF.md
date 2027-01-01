@@ -21,7 +21,7 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Beta improvements 2 — armour-left
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 2.
 Move GearSlots and GearPanel together. Reserve room next to the recipe book on wide screens, hide when occluded. Test widths and creative visibility.
-Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
+474ce5a plan. Layout test 1/1. Changed mixins and GearSlotTests compiled. Close the recipe book on narrow screens. Gradle daemon socket blocked locally. Next verify CI and in-game behaviour. Run ./gradlew build :neoforge:runGameTestServer and both loaders' runBenchClient tasks. No deployment.
 
 ## Tests (2026-12-29)
 - GameTests: 920 of 920 passed.
@@ -32,7 +32,7 @@ Tests pending. Run ./gradlew build :neoforge:runGameTestServer and both loaders'
 
 Reward checkpoint 2. /guild bonuses independently disables the two random delivery bonuses. One 10% cache / 5% satchel roll replaces overlapping 30% and 13% rolls. Guaranteed payouts and progression unchanged. Tests cover every bonus roll, missing-pet and chance rules, Ask/Auto/Off and personal switches. Direct Java 21 compile and guild + pet JUnit 16/16 passed. New GameTests compile and need CI. See docs/magic/mystery-egg.md and quest-world.md.
 
-Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Next audit Tartaros story access through Ice Devil Slayer acceptance.
+Evan asked for rarer eggs. Boss 0.5%, dungeon 2%, map 1%, vault 5%. Eligible misses now build luck at one quarter the previous rate. Four hours of server ticks between new offers. Existing offers and banked luck remain. Pet JUnit passed. Implemented. audit Tartaros story access through Ice Devil Slayer acceptance.
 
 Tartaros access checked. The Hidden Island turn-in unlocks the Mirror Demon search, independent of the raid. Eligible students now get the spawn roll even with ineligible players online. Added /tartaros mirror and Survivor guidance. Step32Tests exercises quest turn-in through offer acceptance. Direct compilation, 113 quest and 12 Lost Magic unit tests passed. Live GameTest pending CI. Next add the player tracker command.
 

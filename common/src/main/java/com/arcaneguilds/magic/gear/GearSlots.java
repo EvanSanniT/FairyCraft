@@ -34,11 +34,11 @@ public final class GearSlots {
     public static final int SIZE = 8, COSMETIC = 4;
     static final String KEY = "arcaneguilds.gear";
     /** Menu position of the FairyCraft armour column; the cosmetic column sits one slot to its right. */
-    public static final int COLUMN_X = 182, COLUMN_Y = 8;
+    public static final int COLUMN_X = 6 - GearLayout.WIDTH, COLUMN_Y = 8;
 
     private static final Map<Player, Gear> GEAR = new WeakHashMap<>();
 
-    /** Set by the client: true while the creative inventory is open, where these slots would land on the hotbar. */
+    /** Set by the client: true while the inventory cannot display the gear panel. */
     public static volatile BooleanSupplier hideSlots = () -> false;
 
     /** Called after a server change, e.g. to broadcast the cosmetics. */

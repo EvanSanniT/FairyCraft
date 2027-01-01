@@ -30,6 +30,7 @@ public class GearSlotTests {
                 .findFirst().orElseThrow();
         var cosmeticSlot = p.inventoryMenu.slots.stream().filter(s -> s instanceof GearSlots.GearSlot g && g.cosmetic())
                 .findFirst().orElseThrow();
+        h.assertTrue(armourSlot.x + 18 == cosmeticSlot.x && cosmeticSlot.x + 16 < 0, "Both columns left of inventory");
         h.assertTrue(armourSlot.mayPlace(FairyArmourItem.stack(Slot.HEAD, RUNE_KNIGHT)), "FairyCraft helmet fits");
         h.assertFalse(armourSlot.mayPlace(new ItemStack(Items.DIAMOND_HELMET)), "Vanilla armour is not FairyCraft armour");
         h.assertFalse(armourSlot.mayPlace(FairyArmourItem.stack(Slot.CHEST, RUNE_KNIGHT)), "A chest piece is not a helmet");
