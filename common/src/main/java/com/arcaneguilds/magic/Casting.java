@@ -341,7 +341,8 @@ public final class Casting {
                 && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         float pulse = com.arcaneguilds.quest.FaceCountdown.regenShare(p);      // step 4.15: a Face went off
-        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p);
+        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p)
+                * com.arcaneguilds.quest.CursedRequests.regenShare(p);
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {

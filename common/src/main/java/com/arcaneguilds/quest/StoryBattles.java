@@ -477,7 +477,7 @@ public final class StoryBattles {
     public static int startOrRejoin(ServerPlayer owner, Quest q, int taskIndex, String placeId, int rematchLevel) {
         ArenaDef arena = StoryArenas.active().get(placeId);
         if (arena == null) return -1;
-        String refuse = Arena.refusal(owner);
+        String refuse = Arena.storyRefusal(owner);
         if (refuse != null) {
             owner.sendSystemMessage(Component.literal("You cannot enter right now (" + refuse + ").").withStyle(ChatFormatting.RED));
             return -1;
@@ -515,7 +515,7 @@ public final class StoryBattles {
         int invitedCount = 0;
         for (ServerPlayer mate : Parties.mates(owner)) {
             if (invitedCount >= StoryBattleRules.MAX_PLAYERS - 1) break;
-            if (mate == owner || Arena.refusal(mate) != null) continue;
+            if (mate == owner || Arena.storyRefusal(mate) != null) continue;
             if (battleOf(mate.getUUID()) != null) continue;
             boolean eligible = rematchLevel == 0
                     ? (isOnStep(mate, q.id(), taskIndex) || Quests.done(mate, q.id()))
@@ -586,7 +586,7 @@ public final class StoryBattles {
                 now, b.invited.getOrDefault(p.getUUID(), 0L), b.members.size());
         if (no == null && Dungeon.of(b) != null) no = Dungeon.of(b).refusal(p);
         if (no == null && b.rematchLevel > 0) no = BossRematches.refusal(p, b.questId, b.rematchLevel);
-        if (no == null && Arena.refusal(p) != null) no = "You cannot join right now (" + Arena.refusal(p) + ").";
+        if (no == null && Arena.storyRefusal(p) != null) no = "You cannot join right now (" + Arena.storyRefusal(p) + ").";
         if (no == null && battleOf(p.getUUID()) != null && battleOf(p.getUUID()) != b)
             no = "Leave your current story battle first (/quests leave).";
         if (no != null) {
