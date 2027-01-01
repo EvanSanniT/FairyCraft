@@ -40,10 +40,7 @@ public class VehicleRenderer extends EntityRenderer<LacrimaVehicle> {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         boolean car = frame.medium == VehicleFrame.Medium.LAND && frame != VehicleFrame.MAGIC_BIKE;
-        if (car) {
-            pose.pushPose();
-            toModel(pose);
-        }
+        if (car) pose.pushPose();                // its wheels are drawn from here, without the sway
         float lean = Mth.lerp(partial, vehicle.leanO, vehicle.lean), nose = Mth.lerp(partial, vehicle.noseO, vehicle.nose);
         sway(vehicle, pose, lean, nose, vehicle.tickCount + partial);
         toModel(pose);
@@ -68,6 +65,7 @@ public class VehicleRenderer extends EntityRenderer<LacrimaVehicle> {
         }
         pose.popPose();
         if (car) {
+            toModel(pose);
             for (String name : parts) {
                 if (!name.startsWith("wheel")) continue;
                 ModelPart part = root.getChild(name);

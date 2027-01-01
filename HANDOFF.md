@@ -16,7 +16,8 @@ Claude • 2027-01-01 • `magic/step-beta-quest-flow` (on top of PR 314) • as
 ## Vehicles: cleaner, longer range, sounds (magic/vehicle-cleanup)
 Claude, 2027-01-01, asked for by Brad. Base main.
 Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (`make_vehicles.py`, no flickering faces via `settle.py`, the same file as on magic/item-texture-cleanup); body lean and front-wheel steering (`VehicleRenderer.sway`); tanks x2 Shards and 3 fuel per Shard (`FuelMath.SHARD_FUEL`); 56 computed engine sounds (`make_vehicle_sounds.py`, `VehicleSounds`, `LacrimaVehicle.engineSounds`). Details in docs/terraforming/edolas/VEHICLES.md.
-Not done here: the Maven hosts are blocked in this sandbox, so nothing was compiled locally; CI is the check. Nobody has driven or heard them in a game client yet. Next: read CI, then listen to every vehicle in game and tune `VOICES`. No merge or release.
+Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
+Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
 
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
