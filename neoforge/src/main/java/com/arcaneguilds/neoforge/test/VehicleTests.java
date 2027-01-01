@@ -166,7 +166,11 @@ public class VehicleTests {
         reserves.set(server, 50);
         var route = openRoute(h, 80);
         var cart = spawn(h, VehicleFrame.CART, new Vec3(2.5, 1, 1.5));
-        cart.setEngine(engine(EngineTier.SKY));  // 4 Shards per 100 blocks: one Shard every 25 blocks
+        cart.setEngine(engine(EngineTier.SKY));  // 4 fuel per 100 blocks
+        // Most of a Shard is burned already, so a short drive finishes it.
+        var tag = cart.saveWithoutId(new CompoundTag());
+        tag.putDouble("shards_burned", 0.7);
+        cart.load(tag);
         cart.setFuel(8);
         var p = MagicTrainingTests.survivalPlayer(h);
         p.startRiding(cart, true);
@@ -183,8 +187,8 @@ public class VehicleTests {
         });
         TestWait.until(h, 110, 300, () -> cart.tickCount >= 110, () -> {
             double used = 8 - cart.fuel();
-            h.assertTrue(used >= 1, "driving burned at least a Shard (" + used + " over " + horizontal(cart.position(), start) + " blocks)");
-            int whole = (int) Math.floor(used + 1e-9);
+            h.assertTrue(used >= 1, "driving burned at least one fuel (" + used + " over " + horizontal(cart.position(), start) + " blocks)");
+            int whole = (int) Math.floor(0.7 + used / FuelMath.SHARD_FUEL + 1e-9);
             double expected = 50 - whole * MagicReserves.rates().engineShard();
             h.assertTrue(Math.abs(reserves.percent() - expected) < 1e-9,
                     "each whole Shard burned drains the reserves (" + reserves.percent() + ", expected " + expected + ")");
@@ -230,7 +234,7 @@ public class VehicleTests {
         h.assertFalse(car.powered(), "an empty tank isn't powered");
         var shards = new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), 64);
         h.assertTrue(car.refuel(p, shards), "Shards refuel it");
-        h.assertTrue(car.fuel() == VehicleFrame.FOUR_WHEEL.tank && shards.getCount() == 64 - VehicleFrame.FOUR_WHEEL.tank,
+        h.assertTrue(car.fuel() == VehicleFrame.FOUR_WHEEL.tank && shards.getCount() == 64 - VehicleFrame.FOUR_WHEEL.tank / FuelMath.SHARD_FUEL,
                 "filling the tank (" + car.fuel() + ") and taking only what fits (" + shards.getCount() + " left)");
         h.assertFalse(car.refuel(p, shards), "a full tank takes no more");
         h.assertTrue(car.powered(), "engine plus fuel: powered");
