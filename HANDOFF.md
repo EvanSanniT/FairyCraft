@@ -27,6 +27,12 @@ QA pass (Antigravity / Gemini, 2026-12-30, base `1f1e2556`, PR #309 draft).
 
 PR #309 conflict follow-up. Kept the Brightmarch notes at the top so the squad quest handoff can append independently. Check the new run for the warp timing fix in d0e085a. No gameplay changes in this checkpoint.
 
+## Item textures stop flickering — magic/item-texture-cleanup
+Claude, 2027-01-01. Base 775f930. Brad's request.
+- Done: 180 of 292 item models had boxes with faces in one plane, which flicker. `tools/art/settle.py` lifts the smaller box off the bigger one; `voxkit.export` runs it, and `--check` fails if any are left. Same fix by hand for two worn armour families, the backpack and the Royal Lance. Less grain on held items, Requip, Star Dress and the armour sets.
+- Not done: nobody has looked at it in a game client. The sandbox can't reach the Maven hosts, so CI builds it.
+- How to run: `python3 tools/art/voxel/build.py`, `python3 tools/art/armour/make_set_armour.py`, `python3 tools/art/settle.py --check`.
+
 # /rtp lands on dry, open ground
 Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 

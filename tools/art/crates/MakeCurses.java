@@ -12,6 +12,8 @@ import javax.imageio.ImageIO;
  *
  *   javac -d build/art tools/art/crates/MakeCrates.java tools/art/crates/MakeCurses.java
  *   java -cp build/art MakeCurses [sheet.png]
+ *
+ * Then run python3 tools/art/settle.py, so that no two faces of a model flicker through each other.
  */
 public class MakeCurses extends MakeCrates {
     static final String GOLD = "#e8bd45", DEEP = "#b8862a", HEX = "#b06cf0", WHITE = "#fff8ec";
