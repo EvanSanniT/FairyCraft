@@ -149,7 +149,7 @@ def build_arc12():
           50000, size=3, turn_in="guild_master", cache="legendary", item_satchel="epic", scrolls=["pool"]),
         Q("three_months_in_one_day", ARC12_QUEST_TITLES["three_months_in_one_day"], C,
           "Train hard inside the Celestial Spirit World before the clock catches up.",
-          "Seven years left everyone rusty, and the Games start in three months. One day among the stars costs three months out here—make every second count.",
+          "Seven years left everyone rusty, and the Games start in three months. The Gate of Keys behind the Spirit's Grave will let you through. One day among the stars costs three months out here—make every second count.",
           "The training stuck, even after the stars spat us back three months later.",
           [T("reach", target="spirit_world_training_ground", text="Step onto the starlit training ground"),
            T("kill", target="any", count=30, text="Spar through the starlight waves (30 monsters)"),

@@ -46,6 +46,21 @@ After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. K
 
 Claude, 2027-01-01, asked by Evan: merged main (only this file conflicted) and changed `move07_purpleNetHoldsTargetsInside`, the one failing GameTest. It still expected the golden ring Evan chose on Dec 11; his Jan 1 request for a purple net replaces that.
 
+# A physical entrance to the Spirit World
+Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
+
+**Goal:** a place you walk to and through, open only to a certain quest line or to Celestial key magic.
+
+## Done
+- `world/spirit/SpiritEntrance`: the Gate of Keys. Who passes, the veil, raising it behind the Spirit's Grave, `/spiritworld entrance [set|clear]`, protection.
+- `tools/art/spirit/entrance.py`: the build, `spirit/entrance.json`, the animated `star_veil` block (new, no item; Fabric needs its render layer set in `FabricClient`).
+- Quest arrows for steps in the Spirit World point to the gate while you are in the Overworld (`Quests.where`).
+- JUnit `SpiritEntranceTest`, GameTest `SpiritEntranceTests`.
+
+## Open
+- Not seen in a game yet: the veil's look, and how the walk meets the cliff behind the grave (checked against the landmark's data: the ground there is 25 to 26, the walk 26).
+- Players without key magic still can't use the crafted Celestial Gate block alone. Say so if quest players should.
+
 ## Living Brightmarch — magic/brightmarch-living-world
 Codex, Dec 30. Base 74e24b9. Build atlas and bestiary, town schedules and weather, civic influence, funding, homes and shops. Next wire into common, test both loaders and prepare rendered previews plus Gemini QA handoff. No deployment.
 

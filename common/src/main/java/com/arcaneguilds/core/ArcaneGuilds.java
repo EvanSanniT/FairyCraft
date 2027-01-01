@@ -128,6 +128,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.spirit.ZodiacIsles.reset();
             com.arcaneguilds.world.spirit.SilverGarden.reset();
             com.arcaneguilds.world.spirit.GateRitual.reset();
+            com.arcaneguilds.world.spirit.SpiritEntrance.reset();
             com.arcaneguilds.world.bank.SkyBank.reset();
             com.arcaneguilds.world.SlowBuild.reset();
             com.arcaneguilds.core.network.Handshake.clear();
@@ -341,6 +342,7 @@ public final class ArcaneGuilds {
                         (!p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
                                 || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
                                         || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
+                                        || com.arcaneguilds.world.spirit.SpiritEntrance.protects(world, pos, p)
                                         || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
                                         || com.arcaneguilds.world.bank.SkyBank.protects(world, pos, p)
                                         || com.arcaneguilds.world.edolas.city.RoyalCity.protects(world, pos, p)
@@ -353,6 +355,7 @@ public final class ArcaneGuilds {
                                                 && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
                                                         || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
                                         || (entity != null && (com.arcaneguilds.world.spirit.SpiritWorld.protects(world, entity)
+                                                || com.arcaneguilds.world.spirit.SpiritEntrance.protects(world, pos, entity)
                                                 || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
                                         || (entity instanceof net.minecraft.world.entity.player.Player pl
                                                 && com.arcaneguilds.world.bank.SkyBank.protects(world, pos, pl))
@@ -365,6 +368,7 @@ public final class ArcaneGuilds {
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
                     if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.bank.SkyBank.inside(level, pos));
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.spirit.SpiritEntrance.inside(level, pos));
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.city.RoyalCity.inside(level, pos));
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.hall.GuildHall.protects(level, pos)
                             || PracticeArena.inArena(level, pos));
