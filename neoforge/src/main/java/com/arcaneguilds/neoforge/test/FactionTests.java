@@ -129,9 +129,12 @@ public class FactionTests {
     public static void deliveriesAndShardOfferings(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         var army = npc(h, Faction.ROYAL_ARMY);
+        h.assertFalse(Factions.hunting(p), "nobody has sent them after monsters yet");
         p.setShiftKeyDown(true);
         Factions.interact(p, army, InteractionHand.MAIN_HAND);           // patrol bounty first
+        h.assertTrue(Factions.hunting(p), "sent after monsters, so Edolas's husks come to them");
         Factions.progress(p, FactionRequest.Goal.DEFEAT_MOBS, 100);
+        h.assertFalse(Factions.hunting(p), "enough of them beaten");
         p.setShiftKeyDown(false);
         Factions.interact(p, army, InteractionHand.MAIN_HAND);           // turned in on a plain click
         p.setShiftKeyDown(true);
