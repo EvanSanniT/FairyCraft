@@ -1,3 +1,20 @@
+# Boss health bars above the boss
+Claude • 2027-01-01 • `magic/boss-bars-overhead` • asked for by Brad
+
+**Goal:** a boss's health shows above its head, not across the top of the screen.
+
+## Done
+- `quest/OverheadBar`: an ordinary `ServerBossEvent` whose id names its boss. Used by the Edolas captains, the gate demons, the Dread Engine, wild lords, lost teachers' duels, and the bosses and champions of story battles and dungeons. A new boss only has to use it in place of `ServerBossEvent`.
+- `magic/client/OverheadBars`: the screen's boss bar list hands these over and the world draws them: name and bar on a dark plate that stands on the head and grows upward. One size on the screen from 5 to 26 blocks, faint behind walls, and the vanilla name tag is left out while the bar shows the name. F1 hides them.
+- Loader hooks: NeoForge events in `NeoClient`; Fabric `BossBarMixin`, `BossNameMixin`.
+- Sizes and colours are in `OverheadBarRules`, with `OverheadBarRulesTest`; GameTest in `BossTests`.
+
+## Left on the screen on purpose
+Bars that aren't a boss's health: Wanted stars, Magic Reserves, a town's defence, the Jupiter cannon's charge, the cube climb's timer and duel event bets.
+
+## Next
+- Look at it in a client on both loaders, with and without shaders: a 2-block boss up close, the Dread Engine, and two bosses side by side.
+
 ## Beta improvements 1 — purple-net
 Codex, 2027-01-01. Base c8051a2. Evan's beta request part 1.
 After 3e61965 updated purple_net.json, FxPresets, KitShapes and palette tests. Keep borrowed shapes unchanged. VFX target 'the net’s edge exactly matches the AoE radius'.

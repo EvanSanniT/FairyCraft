@@ -814,6 +814,7 @@ public final class LedgerEffects {
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
         BossFightFx.labels(pose, camera, partial);
+        OverheadBars.draw(pose, camera, partial);
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()

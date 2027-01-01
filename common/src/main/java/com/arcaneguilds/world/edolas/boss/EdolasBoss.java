@@ -54,7 +54,7 @@ import java.util.UUID;
  *   <li><b>Panther Captain:</b> his sword's reach grows each phase, and he cuts blade walls ({@link BossMark}
  *   slices) across the arena.</li>
  * </ul>
- * None of it touches a block. A boss bar shows its health; everyone who dealt {@link BossRules#SHARE} of it is
+ * None of it touches a block. A bar above it shows its health; everyone who dealt {@link BossRules#SHARE} of it is
  * rewarded through {@link Bosses#defeated}.
  */
 public class EdolasBoss extends RoyalSoldier {
@@ -80,7 +80,7 @@ public class EdolasBoss extends RoyalSoldier {
     public EdolasBoss(EntityType<? extends EdolasBoss> type, Level level) {
         super(type, level);
         Boss b = boss();
-        bar = new ServerBossEvent(Component.literal(b.title), switch (b) {
+        bar = new com.arcaneguilds.quest.OverheadBar(this, Component.literal(b.title), switch (b) {
             case ROSE_CAPTAIN -> BossEvent.BossBarColor.PINK;
             case CONDUCTOR -> BossEvent.BossBarColor.GREEN;
             case CHIEF_OF_STAFF -> BossEvent.BossBarColor.YELLOW;
@@ -140,6 +140,10 @@ public class EdolasBoss extends RoyalSoldier {
         var max = getAttribute(Attributes.MAX_HEALTH);
         if (max != null) max.setBaseValue(BossRules.health(boss(), players));
         setHealth(getMaxHealth());
+    }
+
+    public ServerBossEvent bar() {
+        return bar;
     }
 
     public @Nullable BlockPos anchor() {

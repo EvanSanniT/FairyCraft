@@ -247,7 +247,7 @@ public class LostTeacher extends PathfinderMob {
         setInvulnerable(false);
         entityData.set(STATE, (byte) 2);
         DUELS.put(p.getUUID(), this);
-        duelBar = new ServerBossEvent(getDisplayName(), duelColor(), BossEvent.BossBarOverlay.NOTCHED_10);
+        duelBar = new com.arcaneguilds.quest.OverheadBar(this, getDisplayName(), duelColor(), BossEvent.BossBarOverlay.NOTCHED_10);
         updateDuelBar();
         duelBar.addPlayer(p);
         setTarget(p);

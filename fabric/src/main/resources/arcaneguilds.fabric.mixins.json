@@ -46,6 +46,8 @@
     "GearScreenMixin",
     "GearBookMixin",
     "ActionBarMixin",
+    "BossBarMixin",
+    "BossNameMixin",
     "ChatLinesMixin"
   ],
   "injectors": {

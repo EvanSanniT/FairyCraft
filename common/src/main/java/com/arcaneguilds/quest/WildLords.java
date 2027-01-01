@@ -82,7 +82,7 @@ public final class WildLords {
             this.foe = foe;
             this.rating = rating;
             start = near = now;
-            bar = new ServerBossEvent(foe.getName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_10);
+            bar = new OverheadBar(foe, foe.getName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_10);
         }
     }
 

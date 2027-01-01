@@ -54,7 +54,7 @@ public class DormaAnim extends PathfinderMob implements net.minecraft.world.enti
     private static final EntityDataAccessor<Boolean> SHIELD = SynchedEntityData.defineId(DormaAnim.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SKY = SynchedEntityData.defineId(DormaAnim.class, EntityDataSerializers.BOOLEAN);
 
-    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Dread Engine"), BossEvent.BossBarColor.BLUE,
+    private final ServerBossEvent bar = new com.arcaneguilds.quest.OverheadBar(this, Component.literal("Dread Engine"), BossEvent.BossBarColor.BLUE,
             BossEvent.BossBarOverlay.NOTCHED_10);
     private @Nullable BlockPos hangar;
     private int raiders = RaidRules.MIN_PLAYERS;
