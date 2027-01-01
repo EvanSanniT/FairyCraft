@@ -121,7 +121,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - **Eisenwald (`eisenwald`):** `eisenwald_station`, `oshibana_line`, `clover_canyon`, `clover_valley` *(spawn-only: `oshibana_station`)*
 - **Galuna Island (`galuna_island`):** `galuna_shore`, `galuna_village`, `galuna_temple`
 - **Phantom Lord (`phantom_lord`):** `phantom_approach`, `phantom_jupiter_room`, `phantom_summit` *(spawn-only: `phantom_hall_interior`)*
-- **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`
+- **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`. Nothing can be hurt in the Spirit World, so every fight there needs an arena file. A mage of any school whose next step is there crosses the gate without a key (`SpiritQuests`): `/drive`, `/spiritworld enter` or a Celestial Gate.
 - **Tower of Heaven (`tower_of_heaven`):** `akane_resort_pier`, `heaven_tower_cells`, `heaven_tower_summit` *(spawn-only: `heaven_card_room`, `heaven_stairwell`, `heaven_keep_landing`)*
 - **Battle of Fairy Tail (`battle_of_fairy_tail`):** `magnolia_guild_hall`, `magnolia_east_bridge`, `kardia_cathedral` *(spawn-only: `magnolia_central_avenue`, `magnolia_square`)*
 - **Oración Seis (`oracion_seis`):** *(spawn-only: `worth_woodsea`, `nirvana_ruins`, `nirvana_core`)*
