@@ -421,7 +421,20 @@ public final class QuestBook {
         }
         log.put("done", done);
         log.put("active", active);
-        receive(com.arcaneguilds.quest.Quests.book(catalog, log, 6));
+        var sample = com.arcaneguilds.quest.Quests.book(catalog, log, 6);
+        var chapters = sample.getList("chapters", Tag.TAG_COMPOUND);
+        if (!chapters.isEmpty()) {    // and a trip: the same quests as one list
+            var trip = chapters.getCompound(0).copy();
+            trip.putString("id", "trip:0");
+            trip.putString("title", "Rosehaven");
+            trip.putString("kind", "trip");
+            trip.putString("summary", "3 quests lead to this part of the world. Fetch them first, then do them all in one trip.");
+            var nodes = trip.getList("nodes", Tag.TAG_COMPOUND);
+            while (nodes.size() > 3) nodes.remove(3);
+            for (int i = 0; i < nodes.size(); i++) for (String key : List.of("requires", "fieldReport", "fieldStart")) nodes.getCompound(i).remove(key);
+            chapters.add(0, trip);
+        }
+        receive(sample);
     }
 
     // ------------------------------------------------------------------ HUD

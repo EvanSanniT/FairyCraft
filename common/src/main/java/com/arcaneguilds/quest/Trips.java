@@ -121,6 +121,8 @@ final class Trips {
                 var n = nodes.get(s.quest).copy();
                 for (String key : List.of("requires", "fieldReport", "fieldStart", "routeChoice")) n.remove(key);
                 n.putString("place", s.name);
+                n.putInt("x", list.size() % 4);  // places of their own: in its own chapter another quest may stand in the same spot
+                n.putInt("y", list.size() / 4);
                 rating = Math.max(rating, n.getInt("rating"));
                 list.add(n);
             }
