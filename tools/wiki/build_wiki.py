@@ -295,7 +295,7 @@ PICTURES = {
     "world-who-lives-there": ("monsters", "Some of the monsters of Brightmarch"),
     "world-along-the-roads": ("roads", "Towns, farms, inns, caravans and shrines"),
     "world-towns": ("towns", "Serpent Canals, Greenhollow, Scentwater, Teahill, Oak and Noonreach"),
-    "world-the-fiore-railway": ("train", "A train at Kingsbloom station"),
+    "world-the-brightmarch-railway": ("train", "A train at Kingsbloom station"),
     "gear-your-exstallian-s-look": ("exceeds", "Exstallians in some of what they can wear"),
     "gear-guild-marks": ("guild-mark", "Drawing a guild's mark, and where members put it"),
     "gear-vehicles": ("vehicles", "The Party Airship, the Submarine and the Dune Glider"),
@@ -523,16 +523,16 @@ def town_page(site):
     code = (JAVA / "quest/Railway.java").read_text(encoding="utf-8")
     order = re.findall(r'"(\w+)"', re.search(r"ORDER = List\.of\(([^)]*)\)", code)[1])
     looks = (ROOT / "docs/magic/quest-world.md").read_text(encoding="utf-8").split("| Town | Where (x, z) | What it is |\n", 1)[1]
-    looks = dict((c[0], c[2]) for c in ([x.strip() for x in r.strip("|").split("|")]
+    looks = dict((c[0].lower(), c[2]) for c in ([x.strip() for x in r.strip("|").split("|")]
                                         for r in looks.split("\n\n", 1)[0].splitlines()[1:]))
-    if len(order) != 11 or {towns[i]["title"] for i in order} != set(looks):
+    if len(order) != 11 or set(order) != set(looks):  # quest-world.md names them by their ids
         raise SystemExit("Railway.java or quest-world.md no longer names the eleven outer towns as expected")
     rows = []
     for i in [*order, *(i for i in towns if i not in order)]:
         t, (x, z) = towns[i], spots[i]
         story = [f'<a href="#quest-{slug(q)}">{esc(c["title"])}</a>' for q, c in QUESTS.items()
                  if q == "side_" + i or q.startswith(f"side_{i}_")]
-        rows.append([esc(t["title"]), f"{way_to(x, z)}, {round(math.hypot(x, z), -2):,.0f} blocks", esc(looks.get(t["title"], "").capitalize()
+        rows.append([esc(t["title"]), f"{way_to(x, z)}, {round(math.hypot(x, z), -2):,.0f} blocks", esc(looks.get(i, "").capitalize()
                      or "One of the first towns, close to the city"), esc(t["festival"]), "<br>".join(story) or "See <a href=\"#all-quests\">every quest</a>"])
     stops = [(towns[i]["title"], *spots[i]) for i in order] + [("Eisenwald", *spots["eisenwald_station"]),
                                                                ("Railford", *spots["oshibana_station"])]
@@ -551,7 +551,7 @@ def town_page(site):
              "station in the city: walk east to Railford or Eisenwald, or meet the train anywhere else.</p>" + chart
              + "<h2>The towns</h2>" + table(["Town", "From the city", "What it is", "Festival", "Its story"], rows)
              + picture("towns-inner", "Snowbell, Lanternspring, Playhouse Row and Copperlane")
-             + '<p><a href="#world-towns">How festivals and attacks work</a> and <a href="#world-the-fiore-railway">how to '
+             + '<p><a href="#world-towns">How festivals and attacks work</a> and <a href="#world-the-brightmarch-railway">how to '
              'ride</a>.</p>', "Seventeen towns where people live, thirteen stations, and free trains between them.")
 
 
