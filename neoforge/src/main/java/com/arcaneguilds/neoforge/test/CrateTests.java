@@ -243,6 +243,33 @@ public class CrateTests {
         h.succeed();
     }
 
+    /** Every crate has its own podium: a full block that carries the crate, which players can neither place nor break. */
+    @GameTest(template = "empty", batch = "crate_7", timeoutTicks = 100)
+    public static void everyCrateHasItsPodium(GameTestHelper h) {
+        var p = player(h);
+        var console = p.server.createCommandSourceStack().withSuppressedOutput();
+        for (var kind : CrateKind.values()) {
+            p.getInventory().clearContent();
+            p.server.getCommands().performPrefixedCommand(console, "/crate podium " + p.getGameProfile().getName() + " " + kind.id());
+            var item = CrateRegistry.PODIUM_ITEMS.get(kind).get();
+            h.assertTrue(p.getInventory().countItem(item) == 1, "staff can give the podium of " + kind);
+            h.setBlock(AT, net.minecraft.world.level.block.Blocks.AIR);
+            var ground = h.absolutePos(AT.below());
+            h.setBlock(AT.below(), net.minecraft.world.level.block.Blocks.STONE);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            item.useOn(new net.minecraft.world.item.context.UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(ground.above().getBottomCenter(), net.minecraft.core.Direction.UP, ground, false)));
+            h.assertBlockNotPresent(CrateRegistry.PODIUMS.get(kind).get(), AT);
+            h.setBlock(AT, CrateRegistry.PODIUMS.get(kind).get());
+            var state = h.getBlockState(AT);
+            h.assertTrue(h.getLevel().getBlockEntity(h.absolutePos(AT)) != null && state.isFaceSturdy(h.getLevel(), h.absolutePos(AT), net.minecraft.core.Direction.UP),
+                    "it is drawn, and a crate stands on it");
+            p.gameMode.destroyBlock(h.absolutePos(AT));
+            h.assertBlockPresent(CrateRegistry.PODIUMS.get(kind).get(), AT);
+        }
+        p.getInventory().clearContent();
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "crate_8", timeoutTicks = 100)
     public static void staffCommandsAndNoSellingKeys(GameTestHelper h) {
         var p = player(h);

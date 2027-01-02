@@ -55,7 +55,7 @@ public final class Crates {
         PlayerEvent.PLAYER_JOIN.register(Crates::login);
         PlayerEvent.PLAYER_QUIT.register(p -> BUSY.remove(p.getUUID()));
         BlockEvent.BREAK.register((level, pos, state, p, xp) ->
-                state.getBlock() instanceof CrateBlock && !(p.isCreative() && p.hasPermissions(2)) ? EventResult.interruptFalse() : EventResult.pass());
+                (state.getBlock() instanceof CrateBlock || state.getBlock() instanceof CratePodiumBlock) && !(p.isCreative() && p.hasPermissions(2)) ? EventResult.interruptFalse() : EventResult.pass());
     }
 
     // ---------------------------------------------------------------- keys and fragments

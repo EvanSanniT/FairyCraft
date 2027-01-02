@@ -143,6 +143,8 @@ public class EdolasMobTests {
         p.teleportTo(at.x, at.y, at.z);
         var mite = spawn(h, MobsRegistry.LACRIMA_MITE.get(), 0.5, 1, 0.5);
         var husk = spawn(h, MobsRegistry.DRAINED_HUSK.get(), 0.5, 1, 4.5);
+        // They stay where they are: a mite that strolled off can't see the player any more, and a husk beside them soon kills them.
+        for (Mob m : new Mob[]{mite, husk}) m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
         h.runAfterDelay(40, () -> {
             h.assertTrue(mite.getTarget() == null && husk.getTarget() == null, "nobody provoked them: " + mite.getTarget() + ", " + husk.getTarget());
             Wanted.setStars(p, 1);
