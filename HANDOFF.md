@@ -1,3 +1,19 @@
+# Conceptual bugs: wars, events, raids, arrests
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("any other conceptual bugs?")
+
+**Goal:** systems that work alone also work together.
+
+## Done
+- Truce: nobody fights another player beside a world event or in a town under attack, at war or not (`Land.truce`, `WorldEvents.shared`). Duels, PvP zones and guild land are left out.
+- World events keep two chunks off guild land, and try again after a minute when nobody is where one may start. Before, that event was lost for three to four hours.
+- Unison Raids: party mates count, four seconds to answer, a prompt with the key, and Mana and cooldown come back when one of the two drops out.
+- A duel is no shield for raiders: no breaking or robbing enemy land while duelling (`Wars.raids`).
+- A guild war is also won by the first guild with 50 kills (Evan: "surrender and 50 kills"; `WarRules.WIN`, `Wars.decide`). Peace and three days of absence still end it.
+- The same arrest by the same hunter makes a name and Council trust once a day; the money is always paid (`LawData.File.caught`).
+
+## Not done
+- Helpers who are offline when a world event ends get nothing.
+
 # The black market asks for the parkour (magic/black-market-parkour)
 Claude, 2027-01-02, asked for by Brad. Base main.
 
@@ -105,6 +121,13 @@ Claude • 2027-01-01 • `server/quiet-chat` • asked for by Brad
 
 ## Next
 - Brad is asked for an example of the lines they see. If one comes with every chat message, it is probably from another mod in the pack or its config.
+
+# Nobody spawns on a roof (magic/npc-spawn-points)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: `world/Ground` says what is ground and what is the top of a building, and every place that brings people or foes into the world asks it: quest foes and scenes, world events, wayfarers' robbers, treasure ambushes, lessons and trials, beasts and lords of the wild, town streets, Council knights, Faces, mountain teachers, royal soldiers and garrisons, Edolas's creatures, counterparts, city bosses, the Dread Engine's turrets and skiffs. Quest people an earlier version set on a roof come down by themselves (`QuestWorld.down`).
+Checked and left: the fixed quest people of every landmark (none is on a house roof), and what staff placed.
+For new spawns: use `Ground.open`, `nearest`, `settle` or `round`, never the height map alone. Tests: `GroundTests`.
 
 # A physical entrance to the Spirit World
 Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
