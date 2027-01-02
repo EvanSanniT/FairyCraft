@@ -42,8 +42,16 @@ def icon(model):
     out.save(ICONS / (model.name + ".png"))
 
 
+# The smallest spirits, drawn bigger than life so nobody loses them in a fight (launch audit, Jan 2 2027).
+SEEN = {"apus": 1.17, "columba": 1.3, "corvus": 1.49, "delphinus": 1.16, "lacerta": 1.38, "lepus": 1.18, "plue": 1.19, "pyxis": .87,
+        "sagitta": 1.39, "triangulum": 1.09, "tucana": 1.45, "ursa_minor": 1.11}
+
+
 def all_spirits():
-    return [getattr(spirits, n)() for n in ZODIAC + SILVER] + [getattr(creatures, n)() for n in STARS]
+    all_of_them = [getattr(spirits, n)() for n in ZODIAC + SILVER] + [getattr(creatures, n)() for n in STARS]
+    for m in all_of_them:
+        m.scale = SEEN.get(m.name, m.scale)
+    return all_of_them
 
 
 if __name__ == "__main__":

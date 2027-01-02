@@ -27,7 +27,6 @@
   "element": "fire",
   "damage_type": "magic",
   "source": {
-    "character": "Natsu Dragneel",
     "canon": false
   }
 }

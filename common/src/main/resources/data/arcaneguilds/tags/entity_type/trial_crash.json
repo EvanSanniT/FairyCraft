@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_golem",
+    "minecraft:ravager",
+    "minecraft:hoglin",
+    "arcaneguilds:golem",
+    "arcaneguilds:ogre",
+    "arcaneguilds:iron_boar",
+    "arcaneguilds:reef_crab",
+    "arcaneguilds:rollidillo",
+    "arcaneguilds:rune_sentry",
+    "arcaneguilds:hollow_mail",
+    "arcaneguilds:bramble_stag"
+  ]
+}

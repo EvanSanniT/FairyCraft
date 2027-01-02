@@ -65,7 +65,7 @@ public final class LostFinder {
             else {
                 var at = TeacherSpawns.awakeAt(p.server, s.id());
                 where = at != null ? "awake at " + at.toShortString()
-                        : (s.spawn().where().equals("peak") ? "asleep, wakes on mountain tops" : "asleep, wakes in deep caves") + (s.locked() == null ? "" : ", after Tartaros");
+                        : (s.spawn().where().equals("peak") ? "asleep, wakes on mountain tops" : "asleep, wakes in deep caves") + (s.locked() == null ? "" : ", after the Dark Cube");
             }
             String command = "/fc lost find " + name;
             MutableComponent line = Component.literal(" " + name).withStyle(ChatFormatting.AQUA).append(Component.literal("  " + where).withStyle(ChatFormatting.GRAY));
@@ -93,7 +93,7 @@ public final class LostFinder {
         visit(p, level, at, s.kind().equals("dragon") ? 8 : 4);
         var said = Component.literal((woken ? "It woke up at " : "It is awake at ") + at.toShortString() + ". Right-click it to start its trial").withStyle(ChatFormatting.GREEN);
         if (s.routes().size() > 1) said.append(" (sneak for its quests instead)");
-        if (!LostSources.hasFlag(p, s.locked())) said.append(". It only speaks to mages who reached Tartaros: /fc lost tartaros <player>");
+        if (!LostSources.hasFlag(p, s.locked())) said.append(". It only speaks to mages who reached the Dark Cube: /fc lost tartaros <player>");
         return said.append(". /fc lost skip " + s.key() + " finishes a step for you.");
     }
 

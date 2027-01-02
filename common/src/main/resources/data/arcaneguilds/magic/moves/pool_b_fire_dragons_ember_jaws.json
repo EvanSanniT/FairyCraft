@@ -9,7 +9,7 @@
   },
   "cost": 6,
   "cooldown_ticks": 30,
-  "damage": 14,
+  "damage": 13,
   "range": 6,
   "radius": 0,
   "max_targets": 1,
@@ -17,11 +17,12 @@
     "type": "arcaneguilds:dash",
     "width": 0.75,
     "stop_offset": 0.9,
-    "knockback": 0.5,
+    "knockback": 0.2,
     "launch_y": 0.15,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "burn_ticks": 20
   },
   "fx": {
     "seal": "fire",

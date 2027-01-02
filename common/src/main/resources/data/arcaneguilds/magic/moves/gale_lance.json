@@ -25,7 +25,6 @@
   "element": "wind",
   "damage_type": "magic",
   "source": {
-    "character": "Erigor",
     "canon": false
   },
   "windup_ticks": 6

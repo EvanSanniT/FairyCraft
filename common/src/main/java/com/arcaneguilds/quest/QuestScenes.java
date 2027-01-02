@@ -45,7 +45,8 @@ import java.util.UUID;
 
 /**
  * Quest steps that are more than a fight ({@link TaskType#SCENE}): clues to find, suspects to question, a prisoner to walk
- * to the wagon, a camp to sneak through, a relic to seal, people to bring in alive, evidence to save from the fire. A scene
+ * to the wagon, a camp to sneak through, a relic to seal, people to bring in alive, evidence to save from the fire, a captive
+ * to free, ground to hold against waves of crooks or beasts. A scene
  * stands wherever the mage is in the open, belongs to them and their party, builds nothing, and is gone when they are.
  * Magic Council missions ({@link CouncilMissions}) are made of these, and so are the jobs of dark guilds ({@link DarkJobs}),
  * where the Rune Knights are the ones to get past.
@@ -54,7 +55,9 @@ public final class QuestScenes {
     private QuestScenes() {}
 
     /** What a scene step can be: its {@code target}. */
-    public static final Set<String> KINDS = Set.of("clues", "accuse", "escort", "sneak", "seal", "arrest", "crates", "vault", "smuggle");
+    public static final Set<String> KINDS = Set.of("clues", "accuse", "escort", "sneak", "seal", "arrest", "crates", "vault", "smuggle", "rescue", "hold", "horde");
+    /** Those in which there is always a fight. */
+    static final Set<String> FIGHTS = Set.of("escort", "seal", "arrest", "rescue", "hold", "horde");
     /** Who stands in the way of a dark guild's jobs. */
     static final List<QuestGen.Foe> KNIGHTS = List.of(QuestGen.Foe.mage("rune_knight", "helm,shoulder,tabard,sword", "Rune Knights", "runes"),
             QuestGen.Foe.mage("rune_knight", "helm,shoulder,tabard,glaive", "Rune Knights", "holy"));
@@ -76,7 +79,7 @@ public final class QuestScenes {
     private static @Nullable Scene of(ServerPlayer p, Quest q, int step) {
         for (var m : Party.nearby(p)) {
             var s = SCENES.get(m.getUUID() + "|" + q.id() + "|" + step);
-            if (s != null && !s.over && s.level == p.serverLevel()) return s;
+            if (s != null && !s.over && s.level == p.serverLevel() && s.sameRoute(p)) return s;
         }
         return null;
     }
@@ -101,7 +104,8 @@ public final class QuestScenes {
         }
         var fresh = make(p, q, step, t, done);
         if (fresh.begin(p)) {
-            SCENES.put(fresh.key, fresh);
+            var old = SCENES.put(fresh.key, fresh);
+            if (old != null) old.end();
             Quests.changed(p);
         } else {
             fresh.end();
@@ -119,6 +123,15 @@ public final class QuestScenes {
             case "crates" -> new Crates(p, q, step, t, done);
             case "vault" -> new Vault(p, q, step, t, done);
             case "smuggle" -> new Smuggle(p, q, step, t, done);
+            case "rescue" -> new Rescue(p, q, step, t, done);
+            case "hold", "horde" -> {
+                if (QuestFlow.STAGE_3.equals(q.id()) && step == 1 && QuestFlow.ROUTE_SEAL.equals(Quests.route(p, QuestFlow.STAGE_3))) {
+                    var drumTask = new Task(TaskType.SCENE, "seal", t.need(), "Silence 3 guarded drum sites",
+                            "Drum Site", t.role(), t.at(), t.scale(), t.tint(), t.fx(), t.style(), t.together(), t.look(), "minecraft:note_block");
+                    yield new Seal(p, q, step, drumTask, done);
+                }
+                yield new Hold(p, q, step, t, done);
+            }
             default -> new Clues(p, q, step, t, done);
         };
     }
@@ -128,7 +141,7 @@ public final class QuestScenes {
         if (now % STEP != 0) return;
         if (!SCENES.isEmpty()) for (var s : List.copyOf(SCENES.values())) {
             var p = server.getPlayerList().getPlayer(s.owner);
-            boolean gone = p == null || !p.isAlive() || p.serverLevel() != s.level || s.left(p, now);
+            boolean gone = p == null || !p.isAlive() || p.serverLevel() != s.level || !s.sameRoute(p) || s.left(p, now);
             if (!gone && !s.over) s.tick(p);
             if (gone || s.over) {
                 s.end();
@@ -207,7 +220,11 @@ public final class QuestScenes {
         int age;
         boolean over;
 
+        // Snapshot the route before completion or abandonment clears the owner's saved choice.
+        final String drumRoute;
+
         Scene(ServerPlayer p, Quest q, int step, Task t, int done) {
+            drumRoute = QuestFlow.STAGE_3.equals(q.id()) && step == 1 ? Quests.route(p, q.id()) : null;
             this.key = p.getUUID() + "|" + q.id() + "|" + step;
             this.owner = p.getUUID();
             this.q = q;
@@ -268,18 +285,24 @@ public final class QuestScenes {
             foes.clear();
         }
 
+        private boolean sameRoute(ServerPlayer p) {
+            return drumRoute == null || (Quests.active(p, q.id()) && drumRoute.equals(Quests.route(p, q.id())));
+        }
+
         final boolean mine(ServerPlayer p) {
+            if (!sameRoute(p)) return false;
             if (p.getUUID().equals(owner)) return true;
             var party = com.arcaneguilds.land.Parties.of(owner);
             return party != null && party.members().contains(p.getUUID());
         }
 
-        /** Counts for everybody in the party who is on this step. */
+        /** Counts for everybody in the party who is on this step (and matching route for Milestone C). */
         final void advance(int n) {
             var p = level.getServer().getPlayerList().getPlayer(owner);
             if (p == null) return;
             for (var m : Party.nearby(p))
-                if (Quests.active(m, q.id()) && Quests.current(q, Quests.progress(m, q.id())) == step) Quests.advance(m, q, step, n);
+                if (sameRoute(m) && Quests.active(m, q.id()) && Quests.current(q, Quests.progress(m, q.id())) == step)
+                    Quests.advance(m, q, step, n);
         }
 
         final void sloppy() {
@@ -356,15 +379,23 @@ public final class QuestScenes {
         }
     }
 
-    /** Open ground at some distance, in what is loaded, on nobody's land. With {@code tidy} only at about the same height. */
+    /**
+     * Open ground at some distance, in what is loaded, on nobody's land. With {@code tidy} only at about the same height.
+     * Where there is no ground at all, such as on a great deck or bridge, its floor will do, so that the quest can go on.
+     */
     static @Nullable BlockPos spot(ServerLevel level, BlockPos middle, double from, double to, boolean tidy) {
+        var ground = spot(level, middle, from, to, tidy, true);
+        return ground != null ? ground : spot(level, middle, from, to, tidy, false);
+    }
+
+    private static @Nullable BlockPos spot(ServerLevel level, BlockPos middle, double from, double to, boolean tidy, boolean ground) {
         var r = level.getRandom();
         for (int i = 0; i < 40; i++) {
             double a = r.nextDouble() * Math.PI * 2, d = from + r.nextDouble() * (to - from);
             int x = middle.getX() + (int) Math.round(Math.cos(a) * d), z = middle.getZ() + (int) Math.round(Math.sin(a) * d);
             if (!level.hasChunk(x >> 4, z >> 4)) continue;
             var at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (Math.abs(at.getY() - middle.getY()) > (tidy ? 5 : 8 + d / 5) || !QuestWorld.standable(level, at) || QuestWorld.calm(level, at)
+            if (Math.abs(at.getY() - middle.getY()) > (tidy ? 5 : 8 + d / 5) || !QuestWorld.standable(level, at) || ground && com.arcaneguilds.world.Ground.building(level, at) || QuestWorld.calm(level, at)
                     || Land.claimOwner(level, at) != null || Land.zoneType(level, at) != null) continue;
             return at;
         }
@@ -535,7 +566,7 @@ public final class QuestScenes {
                 if (prisoner.getNavigation().isDone()) prisoner.getNavigation().moveTo(prisoner.getX() + away.x, prisoner.getY(), prisoner.getZ() + away.z, 1.05);
                 if (fleeing <= 0) {
                     sloppy();
-                    say(dark ? "They come back, pale, after shouting your name through half of Fiore. That will be in the newspaper." : "The prisoner stumbles, and a passing patrol brings them back. That will be in the report.", ChatFormatting.RED);
+                    say(dark ? "They come back, pale, after shouting your name through half of Brightmarch. That will be in the newspaper." : "The prisoner stumbles, and a passing patrol brings them back. That will be in the report.", ChatFormatting.RED);
                     calm = 300;
                     back(p);
                 }
@@ -896,7 +927,10 @@ public final class QuestScenes {
             relic = spot(level, at, 8, 20, true);
             if (relic == null) return false;
             prop(t.extra().isBlank() ? "minecraft:echo_shard" : t.extra(), 1.8f, t.name(), relic, 0);
-            say("Stand in the circle round the " + t.name() + " until the seal holds. It won't like that.", ChatFormatting.AQUA);
+            boolean drum = "Drum Site".equals(t.name());
+            say(drum
+                    ? "Hold the circle round the Drum Site until the drumming stops. Expect guards."
+                    : "Stand in the circle round the " + t.name() + " until the seal holds. It won't like that.", ChatFormatting.AQUA);
             return true;
         }
 
@@ -904,7 +938,7 @@ public final class QuestScenes {
         void tick(ServerPlayer p) {
             super.tick(p);
             boolean in = false;
-            for (var m : Party.nearby(p)) in |= m.distanceToSqr(Vec3.atBottomCenterOf(relic)) < WIDE * WIDE;
+            for (var m : Party.nearby(p)) in |= mine(m) && m.distanceToSqr(Vec3.atBottomCenterOf(relic)) < WIDE * WIDE;
             int all = QuestSceneRules.SEAL;
             held = Math.clamp(held + (in ? STEP : -STEP / 2), 0, all);
             for (int i = 0; i < 10; i++) {
@@ -919,7 +953,10 @@ public final class QuestScenes {
             int full = held * 10 / all;
             if (held > 0 || in) bar("Seal " + "█".repeat(full) + "░".repeat(10 - full) + (in ? "" : "  Back into the circle!"));
             if (held < all) return;
-            say("The runes close, and the " + t.name() + " goes quiet. The Council will keep it where nobody finds it.", ChatFormatting.GREEN);
+            boolean drum = "Drum Site".equals(t.name());
+            say(drum
+                    ? "The Drum Site falls silent. The ground steadies."
+                    : "The runes close, and the " + t.name() + " goes quiet. The Council will keep it where nobody finds it.", ChatFormatting.GREEN);
             for (var e : here) puff(e, ParticleTypes.ENCHANT, 80);
             sound(relic, SoundEvents.BEACON_DEACTIVATE, 1);
             advance(1);
@@ -1032,6 +1069,225 @@ public final class QuestScenes {
             say("In the name of the Magic Council, you are under arrest.", ChatFormatting.AQUA);
             advance(1);
             if (here.isEmpty()) over = true;
+        }
+    }
+
+    // ---- somebody to bring home ----
+
+    /**
+     * Somebody is held by crooks: beat the guards, untie them, and see them to the camp through two ambushes. Unlike a
+     * prisoner they never run, and nothing can hurt them. The task's {@code name} and {@code look} are the captive's.
+     */
+    private static final class Rescue extends Scene {
+        private static final String[] TALK = {"I knew somebody would come. I didn't know it would be this loud.", "Behind you! Sorry. That was a tree.",
+                "They took my boots. Who takes boots?", "When I am home I'll tell everybody your name.", "Is it far? No, don't tell me. Just keep walking."};
+        private SceneMage captive;
+        private BlockPos camp;
+        private double way;
+        private int waves;
+        private boolean free;
+
+        Rescue(ServerPlayer p, Quest q, int step, Task t, int done) {
+            super(p, q, step, t, done);
+        }
+
+        @Override
+        boolean begin(ServerPlayer p) {
+            var post = spot(level, at, 14, 26, false);
+            if (post == null) return false;
+            for (double far = 70; far >= 40 && camp == null; far -= 15) camp = spot(level, post, far - 15, far, false);
+            if (camp == null) return false;
+            way = Math.sqrt(camp.distSqr(post));
+            captive = person(t.look().isBlank() ? "townsfolk" : t.look(), t.look().isBlank() ? "" : t.extra(), name(), ChatFormatting.GREEN, post, 0);
+            captive.setPose(Pose.CROUCHING);
+            captive.setGlowingTag(true);
+            call(p, foe(q, 0), 3 + Math.min(2, q.rating() / 150), post, 2, 6);
+            say(name() + " is held close by. Beat the guards, then right-click to cut the ropes.", ChatFormatting.AQUA);
+            return true;
+        }
+
+        private String name() {
+            return t.name().isBlank() ? "Captive" : t.name();
+        }
+
+        @Override
+        BlockPos middle() {
+            return captive == null ? at : captive.blockPosition();
+        }
+
+        @Override
+        BlockPos goal(ServerPlayer p) {
+            return free ? camp : captive.blockPosition();
+        }
+
+        @Override
+        void tick(ServerPlayer p) {
+            super.tick(p);
+            if (captive.isRemoved()) {
+                over = true;
+                return;
+            }
+            boolean fight = fighting();
+            if (!free) return;
+            double left = Math.sqrt(captive.blockPosition().distSqr(camp)), behind = captive.distanceTo(p);
+            if (left < 7 && !fight) {
+                say(name() + " is safe. \"I won't forget this. Not one bit of it.\"", ChatFormatting.GREEN);
+                puff(captive, ParticleTypes.HAPPY_VILLAGER, 30);
+                sound(captive.blockPosition(), SoundEvents.PLAYER_LEVELUP, 1.2f);
+                advance(1);
+                over = true;
+                return;
+            }
+            if (waves < 2 && left < way * (waves == 0 ? .66 : .33)) {
+                waves++;
+                call(p, foe(q, waves), 2 + Math.min(3, q.rating() / 80), captive.blockPosition(), 9, 18);
+                say(waves == 1 ? "\"They are getting away! After them!\"" : "\"Not another step! Nobody walks out on us!\"", ChatFormatting.RED);
+                sound(captive.blockPosition(), SoundEvents.RAID_HORN.value(), 1.2f);
+            }
+            if (behind > 30) {
+                puff(captive, ParticleTypes.POOF, 10);
+                captive.teleportTo(p.getX(), p.getY(), p.getZ());
+            } else if (behind > 3.5) captive.getNavigation().moveTo(p, fight ? .9 : behind > 9 ? 1.45 : 1.2);
+            else captive.getNavigation().stop();
+        }
+
+        @Override
+        float hurt(SceneMage m, DamageSource source, float amount) {
+            return 0;
+        }
+
+        @Override
+        void use(ServerPlayer p, Entity e) {
+            if (e != captive) return;
+            if (free) {
+                p.sendSystemMessage(Component.literal(name() + ": ").withStyle(ChatFormatting.GOLD).append(Component.literal("\"" + TALK[level.random.nextInt(TALK.length)] + "\"").withStyle(ChatFormatting.WHITE)));
+                return;
+            }
+            if (fighting()) {
+                p.displayClientMessage(Component.literal("Not while the guards are standing!"), true);
+                return;
+            }
+            free = true;
+            captive.setPose(Pose.STANDING);
+            prop("minecraft:lime_banner", 1.6f, "Safe Camp", camp, 1);
+            sound(captive.blockPosition(), SoundEvents.SHEEP_SHEAR, 1);
+            say("The ropes fall. Bring " + name() + " to the camp, " + Math.round(way) + " blocks from here.", ChatFormatting.AQUA);
+        }
+    }
+
+    // ---- standing your ground ----
+
+    /**
+     * A place to defend against as many waves as the task counts. In {@code hold} they are crooks, in {@code horde} beasts:
+     * the kind {@code look} names, or whatever fits the rating. A task with a {@code name} brings that leader in the last wave.
+     * Whoever leaves the ring for too long loses the ground, and the wave comes again.
+     */
+    private static final class Hold extends Scene {
+        private static final double WIDE = 22;
+        private final boolean beasts;
+        private BlockPos post;
+        private int wave, pause = 60, gone;
+        private boolean out;
+
+        Hold(ServerPlayer p, Quest q, int step, Task t, int done) {
+            super(p, q, step, t, done);
+            beasts = t.target().equals("horde");
+            wave = done;
+        }
+
+        @Override
+        boolean begin(ServerPlayer p) {
+            post = spot(level, at, 3, 12, true);
+            if (post == null) return false;
+            prop(beasts ? "minecraft:campfire" : "minecraft:light_blue_banner", 1.8f, "Hold this ground", post, 0);
+            int n = t.need() - done;
+            say((n == 1 ? "One wave is" : n + " waves are") + " coming. Hold the ground round the marker.", ChatFormatting.AQUA);
+            return true;
+        }
+
+        @Override
+        BlockPos middle() {
+            return post == null ? at : post;
+        }
+
+        @Override
+        BlockPos goal(ServerPlayer p) {
+            var near = foes.stream().filter(LivingEntity::isAlive).min(java.util.Comparator.comparingDouble(f -> f.distanceToSqr(p)));
+            return near.map(Entity::blockPosition).orElse(post);
+        }
+
+        private QuestGen.Foe kind() {
+            if (!beasts) return foe(q, wave);
+            for (var b : QuestGen.BEASTS) if (b.mob().equals("arcaneguilds:" + t.look())) return b;
+            return QuestGen.BEASTS.get(Math.min(QuestGen.BEASTS.size() - 1, q.rating() / 45 + wave % 2));
+        }
+
+        private void send(ServerPlayer p) {
+            boolean last = wave == t.need() - 1;
+            call(p, kind(), 3 + Math.min(3, wave) + Math.min(2, q.rating() / 200), post, 10, 18);
+            if (last && !t.name().isBlank()) leader(p);
+            if (foes.isEmpty()) {                                            // no room for them just now
+                pause = 40;
+                return;
+            }
+            out = true;
+            say(last ? t.name().isBlank() ? "The last wave! Give it everything!" : t.name() + " joins the last wave!" : "Wave " + (wave + 1) + " of " + t.need() + "!", ChatFormatting.RED);
+            sound(post, SoundEvents.RAID_HORN.value(), last ? .8f : 1.1f);
+        }
+
+        private void leader(ServerPlayer p) {
+            var where = spot(level, post, 10, 16, false);
+            if (where == null) where = post;
+            var k = kind();
+            var role = t.role() == Role.MINION ? Role.MINIBOSS : t.role();
+            var chief = new Task(TaskType.DEFEAT, beasts ? k.mob() : "arcaneguilds:story_mage", 1, "", t.name(), role, "", t.scale() == 1 ? beasts ? k.size() : 1.2 : t.scale(),
+                    t.tint(), "", t.style(), false, beasts ? "" : t.look().isBlank() ? "dark_guild_brawler" : t.look(), beasts ? "" : t.extra());
+            var foe = Quests.spawnFoe(level, chief, q, owner, where);
+            if (foe == null) return;
+            StoryFights.armQuest(foe, Quests.foeRating(p, q), role, Party.nearby(p).size());
+            foes.add(foe);
+        }
+
+        @Override
+        void tick(ServerPlayer p) {
+            super.tick(p);
+            boolean in = false;
+            for (var m : Party.nearby(p)) in |= mine(m) && m.isAlive() && m.distanceToSqr(Vec3.atBottomCenterOf(post)) < WIDE * WIDE;
+            for (int i = 0; i < 12; i++) {
+                double a = (age * .01 + i / 12.) * Math.PI * 2;
+                level.sendParticles(in ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMOKE, post.getX() + .5 + Math.cos(a) * WIDE / 2, post.getY() + .2, post.getZ() + .5 + Math.sin(a) * WIDE / 2, 1, 0, 0, 0, 0);
+            }
+            gone = in ? 0 : gone + STEP;
+            if (gone > 20 * 12) {
+                gone = 0;
+                foes.forEach(Entity::discard);
+                foes.clear();
+                if (out) say("The ground is lost. Get back to the marker, they will come again.", ChatFormatting.RED);
+                out = false;
+                pause = 100;
+                return;
+            }
+            if (!in) {
+                bar("Back to the marker! " + Math.max(0, 12 - gone / 20));
+                return;
+            }
+            if (!out) {
+                if ((pause -= STEP) <= 0) send(p);
+                return;
+            }
+            if (fighting()) {
+                bar("Wave " + (wave + 1) + " of " + t.need() + ": " + foes.size() + (foes.size() == 1 ? " foe left" : " foes left"));
+                return;
+            }
+            out = false;
+            pause = 80;
+            wave++;
+            advance(1);
+            if (wave < t.need()) return;
+            say("They break and run. The ground is yours.", ChatFormatting.GREEN);
+            sound(post, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1);
+            for (var e : here) puff(e, ParticleTypes.TOTEM_OF_UNDYING, 60);
+            over = true;
         }
     }
 

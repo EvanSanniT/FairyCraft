@@ -1,6 +1,7 @@
 package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.land.Jewels;
 import com.arcaneguilds.quest.FindChests;
 import com.arcaneguilds.quest.TreasureMap;
 import com.arcaneguilds.quest.WildFinds;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -59,12 +61,24 @@ public class WildFindTests {
                 ServerPlayer p = MagicTrainingTests.survivalPlayer(h);
                 p.teleportTo(level, chest.getX() + .5, chest.getY() + 1, chest.getZ() + .5, 0, 0);
                 int before = count(h, p);
+                long jewelBefore = Jewels.balance(p);
                 var hit = new BlockHitResult(chest.getCenter(), Direction.UP, chest, false);
                 p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+                h.assertTrue(p.containerMenu != p.inventoryMenu, "opens the private find menu for player " + (n + 1));
+                var menu = p.containerMenu;
+                h.assertTrue(menu.getSlot(53).hasItem(), "jewel claim button is shown for player " + (n + 1));
+                for (int s = 0; s < 53; s++) if (menu.getSlot(s).hasItem()) menu.clicked(s, 0, ClickType.QUICK_MOVE, p);
+                menu.clicked(53, 0, ClickType.PICKUP, p);
                 int once = count(h, p);
+                long jewelOnce = Jewels.balance(p);
                 h.assertTrue(once > before, "something is in it for player " + (n + 1));
+                h.assertTrue(jewelOnce > jewelBefore && !menu.getSlot(53).hasItem(), "jewel claimed for player " + (n + 1));
+                p.closeContainer();
                 p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
-                h.assertTrue(count(h, p) == once, "but only once");
+                var reopen = p.containerMenu;
+                for (int s = 0; s < 54; s++) h.assertFalse(reopen.getSlot(s).hasItem(), "reopen stays empty at slot " + s);
+                p.closeContainer();
+                h.assertTrue(count(h, p) == once && Jewels.balance(p) == jewelOnce, "but only once");
                 h.assertTrue(!p.gameMode.destroyBlock(chest) && level.getBlockState(chest).is(Blocks.CHEST), "and nobody breaks it");
                 p.discard();
             }
@@ -165,9 +179,16 @@ public class WildFindTests {
             }
             h.assertTrue(foe.isAlive(), "two great blows don't fell it");
             foe.invulnerableTime = 0;
+            for (int i = 0; i < 36; i++)
+                b.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
             foe.setHealth(1);
             foe.hurt(level.damageSources().genericKill(), 1e6f);
             h.assertTrue(WildLords.foe() == null, "it is beaten");
+            h.assertTrue(b.getInventory().countItem(ModRegistry.TREASURE_MAP.get()) == 0, "Full inventory");
+            b.getInventory().clearContent();
+            com.arcaneguilds.crate.Crates.claim(b);
+            com.arcaneguilds.crate.Crates.claim(b);
+            h.assertTrue(b.getInventory().countItem(ModRegistry.TREASURE_MAP.get()) == 1, "Saved map claimed exactly once");
             for (var p : new ServerPlayer[]{a, b}) {
                 h.assertTrue(p.getInventory().contains(new ItemStack(ModRegistry.TREASURE_MAP.get())), "both helpers get a map");
                 p.discard();

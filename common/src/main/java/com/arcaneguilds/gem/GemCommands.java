@@ -32,6 +32,14 @@ public final class GemCommands {
     private static final SuggestionProvider<CommandSourceStack> HOMES = (c, b) -> SharedSuggestionProvider.suggest(
             c.getSource().getPlayer() == null ? java.util.Set.<String>of() : GemData.get(c.getSource().getServer()).of(c.getSource().getPlayer().getUUID()).homes.keySet(), b);
 
+    private static int lacrima(CommandSourceStack src, boolean on) {
+        var d = GemData.get(src.getServer());
+        d.sellsLacrima = on;
+        d.setDirty();
+        src.sendSuccess(() -> Gems.text(on ? "cmd.lacrima_on" : "cmd.lacrima_off"), true);
+        return 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("shop").executes(c -> show(c.getSource().getPlayerOrException())));
         // gems are money: only the console (and the web store through it) and full operators
@@ -49,6 +57,9 @@ public final class GemCommands {
                     var who = who(c);
                     return who == null ? 0 : log(c.getSource(), who);
                 })))
+                .then(Commands.literal("lacrima").requires(s -> s.hasPermission(4))
+                        .then(Commands.literal("on").executes(c -> lacrima(c.getSource(), true)))
+                        .then(Commands.literal("off").executes(c -> lacrima(c.getSource(), false))))
                 .then(Commands.literal("reload").requires(s -> s.hasPermission(4)).executes(c -> {
                     if (!StoreLink.load()) {
                         c.getSource().sendFailure(Gems.text("cmd.store_bad", StoreLink.FILE));

@@ -55,10 +55,29 @@ public final class ExceedClient {
 
     /** An Exceed was drawn beside {@code owner} this frame; one with a name of its own shows it. */
     static void shown(Entity owner, PlayerFormLayer.ExceedPose pose) {
-        if (pose.look.name().isEmpty() || pose.carry || !(owner instanceof LivingEntity mage)) return;
-        double yaw = Math.toRadians(mage.yBodyRot), side = .8;
-        double y = pose.walkSpeed > .025 ? 1.0 : 2.05;
-        NAMED.put(owner.getId(), new Vec3(-Math.cos(yaw) * side, y + (tall(pose.look) ? .2 : 0), -Math.sin(yaw) * side));
+        if (pose.look.name().isEmpty() || pose.in.carry || !(owner instanceof LivingEntity mage)) return;
+        double yaw = Math.toRadians(mage.yBodyRot), side = pose.motion.side(), ahead = pose.motion.ahead();
+        NAMED.put(owner.getId(), new Vec3(-Math.cos(yaw) * side - Math.sin(yaw) * ahead, pose.motion.height() + .93 + (tall(pose.look) ? .2 : 0),
+                -Math.sin(yaw) * side + Math.cos(yaw) * ahead));
+    }
+
+    /** {@code owner} cast a spell: their Exceed cheers. */
+    static void cast(int owner) {
+        var motion = PlayerFormLayer.exceedMotion(owner);
+        if (motion != null) motion.cheer(now());
+    }
+
+    /** The ability of {@code owner}'s Exceed, or a piece of the trail it leaves in a rush. */
+    static void tapped(int owner, Vec3 from, Vec3 to) {
+        var motion = PlayerFormLayer.exceedMotion(owner);
+        if (motion == null) return;
+        if (com.arcaneguilds.magic.Exceeds.rushTrail(from, to)) motion.rushStep(now());
+        else motion.tap(now());
+    }
+
+    private static double now() {
+        var level = Minecraft.getInstance().level;
+        return level == null ? 0 : level.getGameTime();
     }
 
     private static boolean tall(ExceedLook look) {

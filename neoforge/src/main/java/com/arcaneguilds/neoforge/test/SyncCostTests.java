@@ -51,8 +51,12 @@ public final class SyncCostTests {
         // The first round also loads classes; the second is what a running server does.
         for (int round = 0; round < 3; round++) for (var p : players) {
             var d = Casting.state(p);
-            d.setCollection(d.collection().withArsenal(new ArrayList<>(d.collection().arsenal())));  // a fresh kit
-            double kit = ms(() -> ModNetwork.stateTag(p, false, false));
+            // The fastest of three: one pause of the machine says nothing about the kit, and a slow kit is slow every time.
+            double kit = Double.MAX_VALUE;
+            for (int i = 0; i < 3; i++) {
+                d.setCollection(d.collection().withArsenal(new ArrayList<>(d.collection().arsenal())));  // a fresh kit
+                kit = Math.min(kit, ms(() -> ModNetwork.stateTag(p, false, false)));
+            }
             double sync = 0;
             for (int i = 0; i < 20; i++) sync += ms(() -> ModNetwork.stateTag(p, false, false)) / 20;
             if (round < 2) continue;

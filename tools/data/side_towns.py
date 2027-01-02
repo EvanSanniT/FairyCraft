@@ -30,23 +30,23 @@ def chapter(town, title, order, rating, summary, *quests):
     (DATA / f"quests/side_{town}.json").write_text(json.dumps({"title": title, "kind": "side", "order": order, "rating": rating, "summary": summary, "quests": out}, indent=2, ensure_ascii=False) + "\n")
 
 
-person("acalypha_trader", "Caravan Trader", "E0A040", "Everything in Fiore passes through Acalypha once. Most of it twice.", "The train is quicker than a caravan, but a train never stopped to haggle.")
-person("acalypha_porter", "Station Porter", "8C6CB0", "Mind the gap. And the crates. And the goat.", "The next train west goes to Crocus.")
-chapter("acalypha", "The Caravan That Never Came", 29, 30, "A silk caravan left Crocus three days ago and hasn't reached Acalypha. The trader wants to know who has it.",
+person("acalypha_trader", "Caravan Trader", "E0A040", "Everything in Brightmarch passes through Copperlane once. Most of it twice.", "The train is quicker than a caravan, but a train never stopped to haggle.")
+person("acalypha_porter", "Station Porter", "8C6CB0", "Mind the gap. And the crates. And the goat.", "The next train west goes to Kingsbloom.")
+chapter("acalypha", "The Caravan That Never Came", 29, 30, "A silk caravan left Kingsbloom three days ago and hasn't reached Copperlane. The trader wants to know who has it.",
         ("missing_silk", "Missing Silk", "acalypha_trader", "acalypha_porter", "Ask the station porter if the silk came by train.",
          "Three carts of silk, and not one thread of it here! Ask the porter at the station. That one sees everything that comes in.", "Silk? No. But crates marked with a black goose went out last night, without a ticket.",
          [talk("acalypha_porter", "Ask the Station Porter about the silk")], {}),
         ("black_goose", "The Black Goose Gang", "acalypha_porter", "acalypha_porter", "Beat the smugglers who move crates by night.",
-         "They sleep in the hills by day. Wake them up for me.", "They dropped this ticket: Crocus, one way. Somebody there buys what they steal.",
+         "They sleep in the hills by day. Wake them up for me.", "They dropped this ticket: Kingsbloom, one way. Somebody there buys what they steal.",
          [foe("pillager", "Black Goose Smuggler", count=6)], {}),
-        ("buyer_in_crocus", "The Buyer in Crocus", "acalypha_porter", "acalypha_trader", "Take the train to Crocus and look for the buyer, then tell the trader.",
-         "The train to Crocus leaves from right here. Have a look round the square there, then tell the trader what you saw.", "A masked ball in the capital, all in MY silk? The nerve! At least now we know where the gang's boss will be.",
-         [reach("crocus_square", "Ride to Crocus and look round the square"), talk("acalypha_trader", "Tell the Caravan Trader")], {}),
+        ("buyer_in_crocus", "The Buyer in Kingsbloom", "acalypha_porter", "acalypha_trader", "Take the train to Kingsbloom and look for the buyer, then tell the trader.",
+         "The train to Kingsbloom leaves from right here. Have a look round the square there, then tell the trader what you saw.", "A masked ball in the capital, all in MY silk? The nerve! At least now we know where the gang's boss will be.",
+         [reach("crocus_square", "Ride to Kingsbloom and look round the square"), talk("acalypha_trader", "Tell the Caravan Trader")], {}),
         ("goose_boss", "Cooking the Goose", "acalypha_trader", "acalypha_trader", "Beat the boss of the Black Goose Gang.",
          "The boss is coming to collect. Let's be there first. Well, you be there first. I'll be behind you. Far behind you.", "My silk! You shall have the first scarf I cut from it, and a discount for life. A small one.",
          [foe("vindicator", "Black Goose Boss", "boss", 1, scale=1.3, tint="2A2A38")], {"cache": "uncommon", "item_satchel": "uncommon"}))
 
-person("crocus_gardener", "Royal Gardener", "E878A8", "Ten thousand roses, and I know every one of them by name.", "Crocus smells different every month. This month it's lilies.")
+person("crocus_gardener", "Royal Gardener", "E878A8", "Ten thousand roses, and I know every one of them by name.", "Kingsbloom smells different every month. This month it's lilies.")
 person("crocus_palace_guard", "Palace Guard", "F0C040", "The palace is closed to visitors. You may admire it from here.", "I've stood here for nine years. The ducks know me.")
 chapter("crocus", "Thorns in the Capital", 30, 45, "Black thorns grow overnight in the flower capital, and every morning they're nearer to the palace.",
         ("black_thorns", "Black Thorns", "crocus_gardener", "crocus_gardener", "Bring the gardener what the thorns can't stand.",
@@ -60,8 +60,8 @@ chapter("crocus", "Thorns in the Capital", 30, 45, "Black thorns grow overnight 
          [foe("evoker", "Queen of Thorns", "boss", 1, scale=1.15, tint="5A1E5A")], {"cache": "rare", "item_satchel": "uncommon"}))
 
 person("hosenka_bath_keeper", "Bath Keeper", "78C8D8", "Shoes off, please. Yes, magic shoes too.", "The big spring is hottest at dusk.")
-person("hosenka_lantern_maker", "Lantern Maker", "F08048", "Every lantern in Hosenka is mine. Four hundred and twelve.", "Paper, bamboo and a little fire. Anything more is showing off.")
-chapter("hosenka", "The Spring Gone Cold", 31, 60, "Hosenka lives from its hot springs, and this morning the biggest one had ice on it.",
+person("hosenka_lantern_maker", "Lantern Maker", "F08048", "Every lantern in Lanternspring is mine. Four hundred and twelve.", "Paper, bamboo and a little fire. Anything more is showing off.")
+chapter("hosenka", "The Spring Gone Cold", 31, 60, "Lanternspring lives from its hot springs, and this morning the biggest one had ice on it.",
         ("cold_water", "Cold Water", "hosenka_bath_keeper", "hosenka_bath_keeper", "Keep the baths warm the old way.",
          "Ice! In a HOT spring! Bring me coal and magma, or forty guests will catch a cold and it'll be your fault for being slow.", "Warm enough for today. But hot springs don't freeze by themselves.",
          [bring("coal", 24), bring("magma_block", 6)], {}),
@@ -77,7 +77,7 @@ chapter("hosenka", "The Spring Gone Cold", 31, 60, "Hosenka lives from its hot s
 
 person("shirotsume_innkeeper", "Snow Inn Keeper", "C8E0F8", "Soup's hot, beds are warm, wind's free of charge.", "On clear nights you can see the whole railway from the ridge.")
 person("shirotsume_skater", "Pond Skater", "68A8E8", "Watch this! ... Watch it again, I slipped.", "The ice holds. It always holds. Mostly.")
-chapter("shirotsume", "Footprints on the Ice", 32, 85, "Every morning there are footprints on Shirotsume's pond. They begin in the middle and end in the middle.",
+chapter("shirotsume", "Footprints on the Ice", 32, 85, "Every morning there are footprints on Snowbell's pond. They begin in the middle and end in the middle.",
         ("one_way_steps", "One-Way Steps", "shirotsume_skater", "shirotsume_innkeeper", "Ask the innkeeper about the footprints.",
          "They're as long as my sledge! And they don't come from anywhere! The innkeeper knows all the old stories. Ask.", "In the middle and gone again. That's how my grandfather told it. The Winter Walker, looking for its shield.",
          [talk("shirotsume_innkeeper", "Ask the Snow Inn Keeper")], {}),
@@ -93,7 +93,7 @@ chapter("shirotsume", "Footprints on the Ice", 32, 85, "Every morning there are 
 
 person("onibus_playwright", "Playwright", "D04858", "All the world's a stage. This one has better curtains.", "I have an ending. What I need is a middle.")
 person("onibus_stagehand", "Stagehand", "A0785A", "If you can see me during the show, something's on fire.", "Trapdoor. Trapdoor. Trapdoor. Not a trapdoor.")
-chapter("onibus_play", "A Play With a Real Dragon", 33, 105, "The playwright of Onibus wants the most real battle ever shown on a stage. The script has other ideas.",
+chapter("onibus_play", "A Play With a Real Dragon", 33, 105, "The playwright of Playhouse Row wants the most real battle ever shown on a stage. The script has other ideas.",
         ("cast_wanted", "Cast Wanted", "onibus_playwright", "onibus_stagehand", "Join the company and see the stagehand for your costume.",
          "You! That stance! That scowl! You're my hero. Tell the stagehand to find you a cape.", "Another hero. That's the fifth this week. The other four ran out of the back door. Didn't say why.",
          [talk("onibus_stagehand", "Ask the Stagehand for a costume")], {}),
@@ -127,7 +127,7 @@ chapter("clover", "The Uninvited Guild Master", 34, 40, "Somebody nobody knows h
 
 person("freesia_perfumer", "Perfumer", "E868B0", "This one is called Regret. Don't smell it.", "A good perfume tells a story. A great one lies.")
 person("freesia_flower_picker", "Flower Picker", "F8A0C0", "Two thousand petals make one drop. My back has counted them.", "Pick them before sunrise, or they sulk.")
-chapter("freesia", "A Scent of Sleep", 35, 55, "Half of Freesia is asleep, and everyone who sleeps is smiling.",
+chapter("freesia", "A Scent of Sleep", 35, 55, "Half of Scentwater is asleep, and everyone who sleeps is smiling.",
         ("sleepers", "Everybody's Asleep", "freesia_perfumer", "freesia_flower_picker", "Find somebody in the fields who is still awake.",
          "My customers fall asleep at the counter! It isn't my perfume, I'd have charged more. See if the picker is awake.", "Mm? Oh! I sat down for a second. On Tuesday. There's a blue flower in my rows that I never planted.",
          [talk("freesia_flower_picker", "Wake the Flower Picker")], {}),
@@ -143,7 +143,7 @@ chapter("freesia", "A Scent of Sleep", 35, 55, "Half of Freesia is asleep, and e
 
 person("malba_sand_sailor", "Sand Sailor", "E89040", "A dune is just a wave that takes its time.", "I've crossed the desert forty times and got lost only thirty-nine.")
 person("malba_sun_priest", "Keeper of the Sun Temple", "F8D040", "The dome is gold so the sun can find us in the morning.", "Nobody has been late here since the bells were built.")
-chapter("malba", "The Day With No Noon", 36, 75, "In Malba the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
+chapter("malba", "The Day With No Noon", 36, 75, "In Noonreach the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
         ("long_shadows", "Long Shadows", "malba_sun_priest", "malba_sand_sailor", "Ask the sand sailor what crossed the desert the night the mirror cracked.",
          "Noon came and my shadow stayed. It has never done that. The sand sailor sees everything that crosses the dunes. Ask.", "A caravan with no camels. No people, either. Just the shadows of them, going the wrong way.",
          [talk("malba_sand_sailor", "Ask the Sand Sailor")], {}),
@@ -154,12 +154,12 @@ chapter("malba", "The Day With No Noon", 36, 75, "In Malba the sun temple's grea
          "They come back every dusk for more light. Let them find you.", "You hit a shadow! I didn't know that was allowed! Here, the plans of my glider. Grass is slow. Sand is WONDERFUL.",
          [foe("wither_skeleton", "Shadow of the Caravan", count=7, tint="2A2038")], {"blueprints": ["dune_glider", "spark_engine"]}),
         ("eclipse_king", "The King of Dusk", "malba_sand_sailor", "malba_sun_priest", "Take back the mirror's last piece from whoever wears it as a crown.",
-         "There! On the big dune. It's wearing our noon on its head!", "Look down. No shadow at all. It is noon in Malba, thanks to you.",
+         "There! On the big dune. It's wearing our noon on its head!", "Look down. No shadow at all. It is noon in Noonreach, thanks to you.",
          [foe("iron_golem", "The King of Dusk", "boss", 1, scale=1.6, tint="4A3068")], {"cache": "epic", "item_satchel": "rare"}))
 
 person("balsam_tea_master", "Tea Master", "68B070", "You're standing too loudly. Sit. Drink.", "The water makes the tea. The hill makes the water. Something in the hill is in a bad mood.")
 person("balsam_rice_farmer", "Rice Farmer", "B0C860", "Mind the plants. Mind the frogs, too.", "My grandmother built these pools. The frogs are older.")
-chapter("balsam", "The Hill That Snores", 37, 70, "Every night the hill behind Balsam rumbles, and every morning the tea tastes of thunder.",
+chapter("balsam", "The Hill That Snores", 37, 70, "Every night the hill behind Teahill rumbles, and every morning the tea tastes of thunder.",
         ("bad_tea", "Thunder in the Tea", "balsam_tea_master", "balsam_rice_farmer", "Ask the rice farmer where the water comes from.",
          "Taste that. Thunder. My tea has tasted of plum blossom for thirty years. Ask the farmer what happened to the water.", "The pools shake at night. All the frogs have moved to my kitchen. It comes from inside the hill.",
          [talk("balsam_rice_farmer", "Ask the Rice Farmer about the water")], {}),
@@ -175,7 +175,7 @@ chapter("balsam", "The Hill That Snores", 37, 70, "Every night the hill behind B
 
 person("margaret_gondolier", "Gondolier", "4898E0", "I sing for free. Stopping costs extra.", "Every canal here leads to the serpent. That's either romantic or worrying.")
 person("margaret_stonecarver", "Stone Carver", "A0A8B8", "My family has polished that serpent for two hundred years.", "It moved. Stone doesn't move. I know stone.")
-chapter("margaret", "The Serpent's Missing Eye", 38, 95, "One eye of Margaret's stone serpent has gone, and something in the canals is singing.",
+chapter("margaret", "The Serpent's Missing Eye", 38, 95, "One eye of the stone serpent in Serpent Canals has gone, and something in the water is singing.",
         ("empty_eye", "An Empty Eye", "margaret_stonecarver", "margaret_gondolier", "Ask the gondolier what was heard on the water.",
          "Two hundred years it watched this square with two eyes. This morning: one! The gondoliers were out all night. Ask.", "I sang, and something sang BACK. Better than me. I've not been so insulted in years.",
          [talk("margaret_gondolier", "Ask the Gondolier about the night")], {}),
@@ -191,7 +191,7 @@ chapter("margaret", "The Serpent's Missing Eye", 38, 95, "One eye of Margaret's 
 
 person("oak_lumberjack", "Lumberjack", "A87038", "We only cut what has fallen. The big ones would never forgive us.", "Knock before you lean on a tree here.")
 person("oak_castle_watchman", "Castle Watchman", "7860A0", "A guild lived in there once. The town paid for it, one way or another.", "I watch it so that nobody moves in. Nobody has. I think.")
-chapter("oak", "Lights in the Empty Castle", 39, 115, "The dark guild's castle in Oak has been empty for years. Last night every window was lit.",
+chapter("oak", "Lights in the Empty Castle", 39, 115, "The dark guild's castle in Timberkeep has been empty for years. Last night every window was lit.",
         ("who_lit_them", "Who Lit the Lights?", "oak_castle_watchman", "oak_lumberjack", "Ask the lumberjack about the wood that has gone missing.",
          "Forty windows, all purple, all at once. Somebody's burning wood in there, and I didn't see anyone carry it in. Ask at the saw.", "Half my pile's gone. No cart tracks. The logs walked! There are ROOT prints!",
          [talk("oak_lumberjack", "Ask the Lumberjack")], {}),

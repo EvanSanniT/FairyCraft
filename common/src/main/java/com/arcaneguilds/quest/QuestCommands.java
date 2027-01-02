@@ -27,6 +27,10 @@ public final class QuestCommands {
     private QuestCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        BrightAtlas.register(d);
+        Pandemonium.register(d);
+        com.arcaneguilds.relic.Relics.register(d);
+        SkyLabyrinth.register(d);
         QuestBridge.register(d);                                       // step 4.11: FTB Quests rewards
         Seasons.commands(d);                                           // step 4.14
         MagicCup.commands(d);
@@ -96,6 +100,8 @@ public final class QuestCommands {
                 .then(Commands.argument("radius", IntegerArgumentType.integer(4, 200)).executes(c -> lights(c, false)))
                 .then(Commands.literal("clear").then(Commands.argument("radius", IntegerArgumentType.integer(4, 200)).executes(c -> lights(c, true))))));
         d.register(Commands.literal("fc").then(Commands.literal("wild").requires(s -> s.hasPermission(2))
+                .then(VanillaMobs.command())
+                .then(WildSpawns.command())
                 .then(Commands.literal("lord").executes(c -> {
                     boolean ok = WildLords.start(c.getSource().getPlayerOrException());
                     c.getSource().sendSuccess(() -> Component.literal(ok ? "A lord of the wild has come" : "None came: one is out already, or there is no room for it here, or this is the country round the city"), true);
@@ -133,6 +139,33 @@ public final class QuestCommands {
                             + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
                     return 1;
                 })
+                .then(Commands.literal("target")
+                        .executes(c -> LegendaryHunt.list(c.getSource().getPlayerOrException()))
+                        .then(Commands.argument("set", StringArgumentType.word())
+                                .then(Commands.argument("slot", StringArgumentType.word())
+                                        .executes(c -> LegendaryHunt.choose(c.getSource().getPlayerOrException(),
+                                                StringArgumentType.getString(c, "set"), StringArgumentType.getString(c, "slot"))))))
+                .then(Commands.literal("rewards")
+                        .executes(c -> QuestRewards.list(c.getSource().getPlayerOrException()))
+                        .then(Commands.literal("cache").then(Commands.argument("quest", StringArgumentType.greedyString())
+                                .executes(c -> QuestRewards.claim(c.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(c, "quest").trim(), true))))
+                        .then(Commands.literal("satchel").then(Commands.argument("quest", StringArgumentType.greedyString())
+                                .executes(c -> QuestRewards.claim(c.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(c, "quest").trim(), false)))))
+                .then(Commands.literal("toggle")
+                .then(Commands.literal("arrow").executes(c -> {
+                    boolean shown = Quests.switchArrows(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> Component.translatable(shown
+                            ? "quest.arcaneguilds.arrow.on" : "quest.arcaneguilds.arrow.off"), false);
+                    return 1;
+                })).executes(c -> {
+                    boolean shown = Quests.switchHints(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> Component.literal(shown
+                            ? "Quest tracker shown."
+                            : "Quest tracker hidden. Progress continues. Use /quests toggle to show it again."), false);
+                    return 1;
+                }))
                 .then(Commands.literal("leave").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (!StoryBattles.leave(p)) {

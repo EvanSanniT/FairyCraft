@@ -145,7 +145,8 @@ public final class Jewels {
             if (fromBank > 0 && !call(takeM, server, id, bankW, fromBank, reason)) return false;
             long rest = amount - fromBank;
             if (rest > 0 && !call(takeM, server, id, purseW, rest, reason)) {
-                if (fromBank > 0) call(giveM, server, id, bankW, fromBank, reason + " (undone)");
+                if (fromBank > 0 && !call(giveM, server, id, bankW, fromBank, reason + " (undone)"))
+                    LandData.get(server).owe(id, fromBank);          // nothing was bought, so this must not be lost: it is paid at the next login
                 return false;
             }
             return true;

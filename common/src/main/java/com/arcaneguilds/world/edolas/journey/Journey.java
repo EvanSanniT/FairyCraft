@@ -92,7 +92,7 @@ public final class Journey {
         p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         if (JourneyRules.finished(now)) {
             give(p, new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), JourneyRules.FINISH_SHARDS));
-            p.sendSystemMessage(Component.literal("You've seen Edolas: the guild, the kingdom, the Exceeds and your other self. "
+            p.sendSystemMessage(Component.literal("You've seen Edolas: the guild, the kingdom, the Exstallians and your other self. "
                     + JourneyRules.FINISH_SHARDS + " Lacrima Shards from the guild.").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         sync(p, true);
@@ -261,8 +261,8 @@ public final class Journey {
                         return 0;
                     }
                     Step s = JourneyRules.current(done(p));
-                    tag(p).putInt(DONE, done(p) | s.bit());  // skipped: no shards
-                    p.sendSystemMessage(Component.literal("Journey: skipped " + s.title + ".").withStyle(ChatFormatting.GRAY));
+                    tag(p).putInt(DONE, done(p) | JourneyRules.skipped(s));  // skipped: no shards
+                    p.sendSystemMessage(Component.literal("Journey: skipped " + s.title + (s == Step.PARKOUR ? " and the black market. Its dealer waits until you finish the course." : ".")).withStyle(ChatFormatting.GRAY));
                     sync(p, true);
                     return 1;
                 }))
@@ -281,7 +281,7 @@ public final class Journey {
         Step current = JourneyRules.current(d);
         p.sendSystemMessage(Component.literal("Edolas journey (" + JourneyRules.count(d) + "/" + Step.values().length + "):")
                 .withStyle(ChatFormatting.GOLD));
-        for (Step s : Step.values()) {
+        for (Step s : JourneyRules.ORDER) {
             boolean ok = (d & s.bit()) != 0;
             var line = Component.literal((ok ? " ✔ " : s == current ? " ➜ " : " · ") + s.title)
                     .withStyle(ok ? ChatFormatting.GREEN : s == current ? ChatFormatting.YELLOW : ChatFormatting.GRAY);
@@ -328,7 +328,7 @@ public final class Journey {
                                         return 0;
                                     }
                                     // Everything before the step is done; it is the current one.
-                                    tag(p).putInt(DONE, s.ordinal() == 0 ? 0 : JourneyRules.through(Step.values()[s.ordinal() - 1]));
+                                    tag(p).putInt(DONE, JourneyRules.before(s));
                                     sync(p, true);
                                     c.getSource().sendSuccess(() -> Component.literal(p.getGameProfile().getName() + "'s journey is at " + s.title), true);
                                     return 1;

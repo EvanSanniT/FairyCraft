@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:raiders",
+    "arcaneguilds:bandit",
+    "arcaneguilds:dark_mage",
+    "arcaneguilds:ogre"
+  ]
+}

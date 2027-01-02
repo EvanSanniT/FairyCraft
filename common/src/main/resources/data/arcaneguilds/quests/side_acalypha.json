@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 29,
   "rating": 30,
-  "summary": "A silk caravan left Crocus three days ago and hasn't reached Acalypha. The trader wants to know who has it.",
+  "summary": "A silk caravan left Kingsbloom three days ago and hasn't reached Copperlane. The trader wants to know who has it.",
   "quests": [
     {
       "id": "missing_silk",
@@ -18,13 +18,20 @@
       "done": "Silk? No. But crates marked with a black goose went out last night, without a ticket.",
       "tasks": [
         {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "name": "Silk Robber",
+          "count": 4,
+          "text": "Defeat 4 Silk Robbers"
+        },
+        {
           "type": "talk",
           "target": "acalypha_porter",
           "text": "Ask the Station Porter about the silk"
         }
       ],
       "rewards": {
-        "jewel": 20500
+        "jewel": 25000
       }
     },
     {
@@ -37,11 +44,11 @@
       "y": 0,
       "summary": "Beat the smugglers who move crates by night.",
       "start": "They sleep in the hills by day. Wake them up for me.",
-      "done": "They dropped this ticket: Crocus, one way. Somebody there buys what they steal.",
+      "done": "They dropped this ticket: Kingsbloom, one way. Somebody there buys what they steal.",
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Black Goose Smuggler",
           "role": "minion",
           "count": 6
@@ -56,20 +63,31 @@
     },
     {
       "id": "buyer_in_crocus",
-      "title": "The Buyer in Crocus",
+      "title": "The Buyer in Kingsbloom",
       "giver": "acalypha_porter",
       "turn_in": "acalypha_trader",
       "size": 1,
       "x": 0,
       "y": 0,
-      "summary": "Take the train to Crocus and look for the buyer, then tell the trader.",
-      "start": "The train to Crocus leaves from right here. Have a look round the square there, then tell the trader what you saw.",
+      "summary": "Take the train to Kingsbloom and look for the buyer, then tell the trader.",
+      "start": "The train to Kingsbloom leaves from right here. Have a look round the square there, then tell the trader what you saw.",
       "done": "A masked ball in the capital, all in MY silk? The nerve! At least now we know where the gang's boss will be.",
       "tasks": [
         {
           "type": "reach",
           "target": "crocus_square",
-          "text": "Ride to Crocus and look round the square"
+          "text": "Ride to Kingsbloom and look round the square"
+        },
+        {
+          "type": "scene",
+          "target": "arrest",
+          "count": 1,
+          "text": "Bring in the buyer alive",
+          "name": "Silk Buyer",
+          "look": "town_merchant",
+          "extra": "hat,sword",
+          "style": "sword",
+          "role": "miniboss"
         },
         {
           "type": "talk",
@@ -78,7 +96,7 @@
         }
       ],
       "rewards": {
-        "jewel": 21000
+        "jewel": 32500
       },
       "requires": [
         "black_goose"
@@ -98,12 +116,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Black Goose Boss",
           "role": "boss",
           "count": 1,
           "scale": 1.3,
-          "tint": "2A2A38"
+          "tint": "6A7AF0",
+          "look": "dukes_hired_guard",
+          "extra": "hat,cape,sword",
+          "style": "cards"
         }
       ],
       "rewards": {

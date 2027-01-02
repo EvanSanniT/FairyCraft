@@ -32,20 +32,25 @@ public class WarpTests {
         return p;
     }
 
-    @GameTest(template = "empty", batch = "edolas-warp", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "edolas-warp", timeoutTicks = 400)
     public static void warpTakesYouToEdolasAndSpawnBringsYouBack(GameTestHelper h) {
         var p = mage(h, true);
         h.assertTrue(EdolasSpawn.warpEdolas(p) == 1, "/warp edolas starts: " + EdolasSpawn.edolasRefusal(p));
         h.assertTrue(EdolasSpawn.warmingUp(p), "with a warm-up");
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () ->
-                h.assertTrue(p.level().dimension() == Level.OVERWORLD, "still home halfway through"));
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 45, () -> {
+        // Edolas chunks generate asynchronously while GameTestServer ticks uncapped, so wait past the
+        // fixed 45-tick window (up to EdolasSpawn's 300-tick patience) after the midway check passes.
+        boolean[] midway = {false};
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () -> {
+            h.assertTrue(p.level().dimension() == Level.OVERWORLD, "still home halfway through");
+            midway[0] = true;
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(midway[0], "midway check ran");
             h.assertTrue(Edolas.contains(p), "in Edolas after the warm-up");
             h.assertTrue(PlayerStore.INSTANCE.extra(p).contains(AnimaGate.RETURN), "the way back is remembered");
             h.assertTrue(WarpRules.ALREADY_THERE.equals(EdolasSpawn.edolasRefusal(p)), "no warping again from inside");
             EdolasSpawn.sendHome(p);
             EdolasSpawn.clearTimers(p);
-            h.succeed();
         });
     }
 

@@ -26,19 +26,19 @@ public final class SlayerShapes {
     public record SlayerSpec(String id, String kind, Material material, String puff, int defaultTint) {}
 
     public static final Map<String, SlayerSpec> SPECS = Map.ofEntries(
-            e("fire_dragons_iron_fist", "dragon_punch", Step33Shapes.DRAGON_FIRE, "fire", 0xFF7544),
-            e("crimson_lotus_fire_dragons_fist", "dragon_punch", Step33Shapes.DRAGON_FIRE, "fire", 0xFF4A2A),
+            e("fire_dragons_iron_fist", "dragon_punch", Step33Shapes.DRAGON_FIRE, "dragon_fire", 0xFF7544),
+            e("crimson_lotus_fire_dragons_fist", "dragon_punch", Step33Shapes.DRAGON_FIRE, "dragon_fire", 0xFF4A2A),
             e("lightning_dragons_iron_fist", "dragon_punch", Materials.LIGHTNING, "lightning", 0xFFE14A),
             e("lightning_dragons_breakdown_fist", "dragon_punch", Materials.LIGHTNING, "lightning", 0xFFD02A),
             e("white_dragons_iron_fist", "dragon_punch", Materials.STAR, "white", 0xFFF6D8),
             e("ice_devils_zeroth_destruction_fist", "dragon_punch", Materials.ICE_GLASS, "ice", 0x85C5FF),
-            e("fire_dragons_wing_attack", "wing_sweep", Step33Shapes.DRAGON_FIRE, "fire", 0xFF6A2A),
+            e("fire_dragons_wing_attack", "wing_sweep", Step33Shapes.DRAGON_FIRE, "dragon_fire", 0xFF6A2A),
             e("sky_dragons_wing_attack", "wing_sweep", Materials.WIND, "wind", 0xBFFFE9),
             e("white_shadow_dragons_twilight_wing", "wing_sweep", Materials.STAR, "white", 0xE8D8FF),
-            e("pool_b_fire_dragons_brilliant_flame", "brilliant_orb", Step33Shapes.DRAGON_FIRE, "fire", 0xFF8A2A),
-            e("fire_dragons_crushing_fang", "claw_swipe", Step33Shapes.DRAGON_FIRE, "fire", 0xFF7544),
+            e("pool_b_fire_dragons_brilliant_flame", "brilliant_orb", Step33Shapes.DRAGON_FIRE, "dragon_fire", 0xFF8A2A),
+            e("fire_dragons_crushing_fang", "claw_swipe", Step33Shapes.DRAGON_FIRE, "dragon_fire", 0xFF7544),
             e("sky_dragons_crushing_fang", "claw_swipe", Materials.WIND, "wind", 0xAEF9DF),
-            e("fire_dragons_sword_horn", "horn_charge", Step33Shapes.DRAGON_FIRE, "fire", 0xFF7544),
+            e("fire_dragons_sword_horn", "horn_charge", Step33Shapes.DRAGON_FIRE, "dragon_fire", 0xFF7544),
             e("poison_dragons_sharp_horn", "horn_charge", Materials.LIZARD, "poison", 0x99C84E)
     );
 
@@ -55,6 +55,7 @@ public final class SlayerShapes {
         float fade = tell ? (float) (.5 + .5 * u) : (float) Math.clamp((1 - u) * 5, 0, 1);
         if (fade <= .02f) return;
         double reach = Math.max(2.0, len);
+        DragonBlaze.clock(age);
 
         if (tell) {
             // Wind-up: small pixel flames gather in the fist (or both palms); Brilliant Flame grows one ball between them.

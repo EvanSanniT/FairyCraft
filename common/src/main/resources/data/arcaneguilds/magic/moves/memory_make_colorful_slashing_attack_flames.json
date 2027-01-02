@@ -1,5 +1,5 @@
 {
-  "title": "Memory-Make: Colorful Slashing Attack Flames",
+  "title": "Memory-Make: Colourful Slashing Attack Flames",
   "school": "arcaneguilds:memory_make",
   "slot": 4,
   "role": "aoe",
@@ -30,7 +30,6 @@
   "element": "arcane",
   "damage_type": "magic",
   "source": {
-    "character": "Rufus Lore",
     "canon": true
   }
 }

@@ -99,7 +99,7 @@ public final class Parties {
         party.leader = p.getUUID();
         party.members.add(p.getUUID());
         BY_PLAYER.put(p.getUUID(), party);
-        p.sendSystemMessage(line("You started a party. Invite friends with /party invite <player>."));
+        p.sendSystemMessage(line("Squad created. Invite friends with /squad invite <player>."));
         return 1;
     }
 
@@ -255,7 +255,7 @@ public final class Parties {
     }
 
     public static void commands(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("party")
+        for (String root : java.util.List.of("party", "squad")) d.register(Commands.literal(root)
                 .executes(c -> list(c.getSource().getPlayerOrException()))
                 .then(Commands.literal("create").executes(c -> create(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player())

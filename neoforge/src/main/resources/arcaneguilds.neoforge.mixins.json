@@ -9,6 +9,8 @@
     "FtbHomeMixin",
     "FtbTpaMixin",
     "DayCycleMixin",
+    "StructureMonstersMixin",
+    "VillageSiegeMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",
@@ -19,6 +21,7 @@
     "LockedFlowMixin",
     "LockedPistonMixin",
     "SlayerEffectMixin",
+    "ExceedLandingMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",
     "GearMenuMixin",
@@ -27,6 +30,8 @@
     "FilmServerMixin"
   ],
   "client": [
+    "ChatQuietMixin",
+    "ToastMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
     "FormArmMixin",
@@ -39,6 +44,7 @@
     "SpiritFogMixin",
     "ArmourLayerMixin",
     "GearScreenMixin",
+    "GearBookMixin",
     "ActionBarMixin",
     "ChatLinesMixin",
     "FilmClockMixin",

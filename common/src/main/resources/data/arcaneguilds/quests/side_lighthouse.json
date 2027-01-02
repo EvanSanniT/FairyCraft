@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 21,
   "rating": 20,
-  "summary": "A lighthouse on Hargeon's point keeps burning with no keeper. The harbour wants to know why.",
+  "summary": "A lighthouse on Saltmere's point keeps burning with no keeper. The harbour wants to know why.",
   "quests": [
     {
       "id": "strange_light",
@@ -15,13 +15,13 @@
       "y": 0,
       "summary": "Ask around the docks about the lighthouse that lights itself.",
       "start": "Every night the point lights up, and the boats that follow it end on the rocks. Clear the shore first.",
-      "done": "Drowned, all of them. The light is calling them up.",
+      "done": "Lizardmen, all of them. The light is calling them up.",
       "tasks": [
         {
           "type": "kill",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:lizardman",
           "count": 5,
-          "text": "Defeat 5 drowned on the shore"
+          "text": "Defeat 5 lizardmen on the shore"
         }
       ],
       "rewards": {
@@ -49,10 +49,17 @@
           "type": "collect",
           "target": "minecraft:kelp",
           "count": 8
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:reef_crab",
+          "name": "Lamp-Oil Crab",
+          "count": 3,
+          "text": "Defeat 3 Lamp-Oil Crabs"
         }
       ],
       "rewards": {
-        "jewel": 22500
+        "jewel": 25000
       },
       "requires": [
         "strange_light"
@@ -72,7 +79,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:drowned",
+          "target": "arcaneguilds:lizardman",
           "name": "Drowned Lighthouse Keeper",
           "role": "boss",
           "count": 1,

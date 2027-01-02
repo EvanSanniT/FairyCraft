@@ -37,7 +37,7 @@ public final class ExileRules {
                     "So now you know. The Queen sees nothing coming.",
                     "The palace writes down what will happen, and then it sends our own young ones below to make it so.",
                     "We said that out loud once. That's why we live on a rock with a scarecrow.",
-                    "Take these. If you tell anyone, tell them gently. Most Exceeds still believe."), true);
+                    "Take these. If you tell anyone, tell them gently. Most Exstallians still believe."), true);
             default -> new Talk(DONE, List.of(
                     "The turnips are coming in nicely. Thank you for listening to two old fools."), false);
         };
@@ -56,7 +56,7 @@ public final class ExileRules {
     public static final String CRYSTAL_TEXT = "The crystal hums like a held breath. Up close, the light inside it moves, "
             + "drawn upward from somewhere far below.";
     public static final String LEDGER_TEXT = "The ledger lists next year's prophecies, already written out. Beside each one "
-            + "is a name: the Exceed to be sent below to see it done.";
+            + "is a name: the Exstallian to be sent below to see it done.";
 
     /** A short line for /edolas sky quest and the action bar: what the player should do next. */
     public static String goal(int stage) {

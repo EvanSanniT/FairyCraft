@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:zombies",
+    "arcaneguilds:golem",
+    "arcaneguilds:iron_boar",
+    "arcaneguilds:hollow_mail",
+    "arcaneguilds:bone_piper"
+  ]
+}

@@ -25,10 +25,20 @@ public final class MagicChoiceScreen extends Screen {
     private boolean compact;
     /** Opened during a try-out: a narrow window starts at the school's own page. */
     private boolean atTrial;
+    /** The school last tried in this session. */
+    private static School tried;
 
     public MagicChoiceScreen() {
-        super(Component.literal("Magnolia Guild Ledger"));
-        if (!ClientEvents.schoolTrial()) return;
+        super(Component.literal("Rosehaven Guild Ledger"));
+        if (!ClientEvents.schoolTrial()) {
+            // Back from a try-out: at the school they tried, where Sign the Ledger is.
+            if (tried != null && !ClientPayloads.state.getBoolean("practice") && ClientPayloads.state.getString("school").isEmpty()) {
+                school = tried;
+                tab = school.path;
+                atTrial = true;
+            }
+            return;
+        }
         // Trying a school out: open at it, where Sign the Ledger and End Try are.
         school = School.find(ClientPayloads.state.getString("school"));
         if (school == null) return;
@@ -138,23 +148,15 @@ public final class MagicChoiceScreen extends Screen {
     }
 
     private String gear() {
-        return switch (school) {
-            case SWORD_MAGIC -> "Heaven’s Wheel blade";
-            case CARD_MAGIC -> "Cana’s enchanted deck";
-            case GUNS_MAGIC -> "Alzack’s paired focus and Bisca’s focus";
-            case CELESTIAL_SPIRIT -> "Leo and Aquarius keys (kept in inventory)";
-            case SEITH_MAGIC -> "Bickslow’s soul dolls";
-            case EDOLAS_STAVES -> "Mystogan’s Edolas staves";
-            case GRAVITY_SWORD -> "Archenemy";
-            default -> "No equipment required";
-        };
+        var gear = school.startGear();
+        return gear.isEmpty() ? "You need no items" : "You start with " + String.join(" and ", gear);
     }
 
     @Override
     public Component getNarrationMessage() {
         if (school == null)
             return Component.literal(
-                    "Magnolia Guild Ledger. "
+                    "Rosehaven Guild Ledger. "
                             + path(tab)
                             + ". Select a school to inspect its practice request.");
         String techniques =
@@ -177,7 +179,7 @@ public final class MagicChoiceScreen extends Screen {
                         + ". "
                         + school.title().getString()
                         + ". "
-                        + school.character
+                        + school.style
                         + ". "
                         + techniques
                         + ". "
@@ -312,6 +314,7 @@ public final class MagicChoiceScreen extends Screen {
                         y + h - 23,
                         tryWide,
                         () -> {
+                            tried = school;
                             ClientPayloads.intent(activeTrial ? "leave_try" : "try", activeTrial ? "" : school.id);
                             onClose();
                         });
@@ -462,14 +465,14 @@ public final class MagicChoiceScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         g.blit(ArcaneGuilds.id("textures/gui/magnolia.png"), x, y, w, h, 0, 0, 480, 256, 480, 256);
-        g.drawString(font, "Magnolia Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
+        g.drawString(font, "Rosehaven Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
         int pb = y + h - 29;
         g.fill(x + 8, pb + 1, x + w - 8, pb + 2, FRAME);
         com.arcaneguilds.magic.kit.MoveDef hoveredMove = null;
         int hoverLeft = 0, hoverRight = 0, hoverTop = 0;
         if (page == Page.SIGN || page == Page.RECEIPT) {
             int left = x + 17, wide = w - 34;
-            int top = panel(g, x + 8, y + 28, x + w - 8, pb - 3, page == Page.SIGN ? "Sign your enrollment" : "Enrolled in Magnolia");
+            int top = panel(g, x + 8, y + 28, x + w - 8, pb - 3, page == Page.SIGN ? "Sign your enrollment" : "Enrolled in Rosehaven");
             if (page == Page.RECEIPT) {
                 int sx = x + w - 40, sy = top + 18;
                 g.fill(sx - 14, sy - 14, sx + 14, sy + 13, 0xff914833);
@@ -477,11 +480,11 @@ public final class MagicChoiceScreen extends Screen {
                 g.drawCenteredString(font, "FC", sx, sy - 4, 0xffffdf95);
             }
             big(g, school.title().getString(), left, top + 4, false);
-            g.drawString(font, path(school.path) + " magic, as used by " + school.character, left, top + 22, MUTED, false);
+            g.drawString(font, path(school.path) + " magic: " + school.style, left, top + 22, MUTED, false);
             lines(
                     g,
                     page == Page.SIGN
-                            ? "Your magic is yours for life. " + gear() + ". Your guild membership is kept."
+                            ? "This is the magic you will learn and grow with. " + gear() + "."
                             : "Practice request: "
                                     + com.arcaneguilds.core.KeyText.local(school.help)
                                     + " Cast ["
@@ -521,7 +524,7 @@ public final class MagicChoiceScreen extends Screen {
                 } else {
                     int top = panel(g, px0, pt, px1, pbot, null);
                     big(g, school.title().getString(), left, top, false);
-                    g.drawString(font, MenuLayout.fit(path(school.path) + " magic, as used by " + school.character,
+                    g.drawString(font, MenuLayout.fit(path(school.path) + " magic: " + school.style,
                             Math.max(60, wide - 58), font::width),
                             left, top + (compact ? 14 : 16), MUTED, false);
                     // Right after the big title, left of the Hide costs button; skipped when there's no room.
@@ -598,7 +601,7 @@ public final class MagicChoiceScreen extends Screen {
                     String cast = "Cast [" + ClientEvents.glyph(ClientEvents.CAST) + "]  •  "
                             + (school.path == School.Path.TRANSFORMATION
                                     ? "Transform [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
-                                    : school.path == School.Path.HOLDER ? gear() : "Item-free");
+                                    : school.path == School.Path.HOLDER ? "Draw an item [" + ClientEvents.glyph(ClientEvents.ITEM) + "]" : "Item-free");
                     if (pbot - 12 > Math.max(afterHelp - 1, ty + 2))
                         g.drawString(font, MenuLayout.fit(cast, wide, font::width), left, pbot - 12, MUTED, false);
                 }

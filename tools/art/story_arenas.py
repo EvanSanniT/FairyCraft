@@ -261,7 +261,7 @@ def build_hakobe_cave() -> None:
         b.clear_box(sp[0] - 1, floor_y + 1, sp[2] - 1, sp[0] + 1, floor_y + 5, sp[2] + 1)
 
     n = b.save(STRUCT_DIR / "hakobe_cave.nbt")
-    write_arena_json("hakobe_cave", "Mt. Hakobe Ice Cave", player_spawn, boss_spawn, minion_spawns, 15000)
+    write_arena_json("hakobe_cave", "Mt. Frostspine Ice Cave", player_spawn, boss_spawn, minion_spawns, 15000)
     print(f"hakobe_cave: {n} blocks ({sx}x{sy}x{sz})")
 
 
@@ -506,7 +506,7 @@ def build_galuna_temple() -> None:
         b.clear_box(sp[0] - 1, floor_y + 1, sp[2] - 1, sp[0] + 1, floor_y + 5, sp[2] + 1)
 
     n = b.save(STRUCT_DIR / "galuna_temple.nbt")
-    write_arena_json("galuna_temple", "Galuna Moon Temple", player_spawn, boss_spawn, minion_spawns, 18000)
+    write_arena_json("galuna_temple", "Moonfall Temple", player_spawn, boss_spawn, minion_spawns, 18000)
     print(f"galuna_temple: {n} blocks ({sx}x{sy}x{sz})")
 
 

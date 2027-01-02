@@ -47,7 +47,7 @@ public final class GuildClaims {
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
     /** The whole of Fiore is locked on the hub map, so a guild has to go past it. */
-    private static final String WHERE_FREE = "Fiore itself is protected. Land you can claim starts past its edge, about "
+    private static final String WHERE_FREE = "Brightmarch itself is protected. Land you can claim starts past its edge, about "
             + String.format(java.util.Locale.ROOT, "%,d", com.arcaneguilds.quest.QuestWorld.FIORE_EDGE) + " blocks from the middle.";
 
     // ---- checks ----
@@ -87,9 +87,9 @@ public final class GuildClaims {
         return wet >= 9;
     }
 
-    /** The chunks a guild may hold for its reputation. */
+    /** The chunks a guild may hold for its reputation and its level. */
     private static int bonus(GuildData.Guild g) {
-        return g == null ? 0 : com.arcaneguilds.law.LawRules.guildRank(g.standing()).land();
+        return g == null ? 0 : com.arcaneguilds.law.LawRules.guildRank(g.standing()).land() + com.arcaneguilds.guild.GuildLevels.land(g.guildXp);
     }
 
     static ClaimCheck check(ServerPlayer p, ChunkPos c) {

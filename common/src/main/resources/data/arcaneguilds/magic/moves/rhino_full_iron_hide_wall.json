@@ -1,5 +1,5 @@
 {
-  "title": "Rhino: Iron Hide Wall",
+  "title": "Rhino: Iron Hide",
   "school": "arcaneguilds:beast",
   "slot": 6,
   "role": "defensive",
@@ -28,7 +28,6 @@
   "element": "physical",
   "damage_type": "magic",
   "source": {
-    "character": "",
     "canon": false
   }
 }

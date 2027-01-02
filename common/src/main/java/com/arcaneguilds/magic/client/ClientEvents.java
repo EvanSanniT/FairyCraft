@@ -5,6 +5,7 @@ import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
+import com.arcaneguilds.world.edolas.vehicle.client.VehicleSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.architectury.event.events.client.ClientGuiEvent;
@@ -32,9 +33,10 @@ public final class ClientEvents {
             // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
             // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
-            // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
+            RIDE = key("ride", InputConstants.KEY_J),
+            // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (the Exceed's rush has its own key, B, below).
             DODGE = key("dodge_key", 90),
-            // Evan (Dec 26): a rush for the Exceed that carries you.
+            // Evan (Dec 26): B is a rush for the Exceed that carries you.
             RUSH = key("exceed_rush", 66),
             // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
@@ -116,7 +118,7 @@ public final class ClientEvents {
 
     /** Every FairyCraft key, for the one-time clash check (KeyClash). */
     static final java.util.List<KeyMapping> ALL_KEYS =
-            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, RUSH, WHEEL);
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, AMMO, TRAVEL, CHARGE, UNISON, DODGE, RUSH, WHEEL, RIDE);
 
     /** Where our banners start at the top: under Jade's box, which names what you look at there. */
     private static final int BANNER_Y = dev.architectury.platform.Platform.isModLoaded("jade") ? 48 : 14;
@@ -131,6 +133,7 @@ public final class ClientEvents {
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);
+        VehicleSounds.tick(mc);
         boolean jumpDown = mc.options.keyJump.isDown();
         if (jumpDown && !jumpWasDown && mc.screen == null && ClientPayloads.state.getBoolean("pinned")) {
             ClientPayloads.intent("break_free", "");
@@ -175,6 +178,7 @@ public final class ClientEvents {
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() ? "item_back" : "item", "");
         while (AMMO.consumeClick()) if (mc.screen == null) ClientPayloads.intent("weapon_ammo", "");
+        while (RIDE.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("drive");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         // Hold C to charge Mana; letting go (or opening a screen) stops it.
         boolean chargeDown = CHARGE.isDown() && mc.screen == null;
@@ -241,6 +245,7 @@ public final class ClientEvents {
         com.arcaneguilds.core.guide.GuidebookItem.opener = GuideTab::open;
         com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
+        RegionalWeather.init();
         WingsClient.init();
         dev.architectury.registry.ReloadListenerRegistry.register(
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
@@ -274,6 +279,8 @@ public final class ClientEvents {
         dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
             dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
                     com.arcaneguilds.crate.CrateRegistry.BLOCK_ENTITY.get(), CrateRenderer::new);
+            dev.architectury.registry.client.rendering.BlockEntityRendererRegistry.register(
+                    com.arcaneguilds.crate.CrateRegistry.PODIUM_ENTITY.get(), CratePodiumRenderer::new);
             for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
                 dev.architectury.registry.item.ItemPropertiesRegistry.register(
                         com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot).get(),
@@ -354,6 +361,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
+        KeyMappingRegistry.register(RIDE);
         KeyMappingRegistry.register(DODGE);
         GearLook.init();
         KeyMappingRegistry.register(WHEEL);
@@ -492,7 +500,7 @@ public final class ClientEvents {
                 actionHints.append("Charging Mana (hold ").append(glyph(CHARGE)).append(")");
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
-                actionHints.append(glyph(RUSH)).append(" rush · ").append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
+                actionHints.append(glyph(RUSH)).append(" rush · ").append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exstallian Tap" : tap)
                         .append(" · ").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
@@ -578,7 +586,8 @@ public final class ClientEvents {
         // Step 2.18 (Evan, Dec 10: "we don't want it to take up the whole screen"): a fifth of the screen at most,
         // short lines, and Jewel sits on the rank row instead of its own line outside practice.
         // A little wider than step 2.18's fifth of the screen (Evan, Dec 10), now that it holds less.
-        int maxW = Math.max(110, Math.min(170, g.guiWidth() / 4));
+        // Practice has more to say, and nothing else on screen needs the room.
+        int maxW = trial ? Math.clamp(g.guiWidth() / 3, 110, 200) : Math.max(110, Math.min(170, g.guiWidth() / 4));
         // The damage line drops its last parts, not its last letters, when it is too long.
         while (trial && f.width(jewelText) > maxW - 12 && jewelText.contains(" · "))
             jewelText = jewelText.substring(0, jewelText.lastIndexOf(" · "));
@@ -594,18 +603,18 @@ public final class ClientEvents {
         want = Math.max(want, f.width(powerLine));
         want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
         if (!lean)
-            want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
+            want = Math.max(want, f.width(oneLine));
         int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
-        boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
+        // What doesn't fit on a line goes on below it: a cut-off key is no help to somebody new.
+        var body = lean || oneLine.isEmpty() ? java.util.List.<net.minecraft.util.FormattedCharSequence>of() : f.split(net.minecraft.network.chat.Component.literal(oneLine), inner);
+        var foot = bottomLine.isEmpty() ? java.util.List.<net.minecraft.util.FormattedCharSequence>of() : f.split(net.minecraft.network.chat.Component.literal(bottomLine), inner);
         // Xaero's Minimap sits in the top left corner and, with its coordinates, takes 31% of the height at any
         // window size; the panel goes under it.
         int x = 6, y = g.guiHeight() <= 160 ? 6 : MINIMAP ? g.guiHeight() * 33 / 100 : g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
-        int hintY = splitHints ? actionY + 9 : -1;
-        int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
-        int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
+        int lastY = actionY + 9 * Math.max(0, body.size() + foot.size() - 1);
         int boxH = lean ? syOff + 48 - y + (powerLine.isEmpty() ? 0 : 11) : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud), or stacked on narrow screens.
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, reasons, s.getFloat("mana"), s.getFloat("max"), keys,
@@ -672,16 +681,22 @@ public final class ClientEvents {
         if (!powerLine.isEmpty()) g.drawString(f, fit(f, powerLine, inner), x + 6, syOff + 47, muted, false);
         if (!jewelRow)
             g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
-        if (!lean) g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);
-        if (splitHints) g.drawString(f, fit(f, hints, inner), x + 6, hintY, muted, false);
-        if (bottomY >= 0) g.drawString(f, fit(f, bottomLine, inner), x + 6, bottomY, muted, false);
+        int lineY = actionY;
+        for (var l : body) {
+            g.drawString(f, l, x + 6, lineY, ink, false);
+            lineY += 9;
+        }
+        for (var l : foot) {
+            g.drawString(f, l, x + 6, lineY, muted, false);
+            lineY += 9;
+        }
         long popUntil = ClientPayloads.ownRankPopUntil();
         if (popUntil > mc.level.getGameTime()) {
             var popRank = ClientPayloads.ownRankPopRank();
             String banner = "RANK UP · " + popRank.title;
             int bw = f.width(banner) + 18;
-            int bx = (g.guiWidth() - bw) / 2;
             int by = BANNER_Y;
+            int bx = QuestBook.besides(g, bw, by, 16);
             g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
             g.fill(bx, by, bx + 2, by + 16, popRank.color);
             g.fill(bx + bw - 2, by, bx + bw, by + 16, popRank.color);
@@ -693,8 +708,8 @@ public final class ClientEvents {
             String banner = ClientPayloads.newBestText();
             int gold = 0xff000000 | ClientPayloads.NEW_BEST_GOLD;
             int bw = f.width(banner) + 18;
-            int bx = (g.guiWidth() - bw) / 2;
             int by = popUntil > mc.level.getGameTime() ? BANNER_Y + 20 : BANNER_Y;
+            int bx = QuestBook.besides(g, bw, by, 16);
             g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
             g.fill(bx, by, bx + 2, by + 16, gold);
             g.fill(bx + bw - 2, by, bx + bw, by + 16, gold);
@@ -711,7 +726,8 @@ public final class ClientEvents {
     static net.minecraft.network.chat.Component fit(net.minecraft.client.gui.Font f,
             net.minecraft.network.chat.Component text, int width) {
         if (f.width(text) <= width) return text;
-        return net.minecraft.network.chat.Component.literal(fit(f, text.getString(), width))
+        // Measured in its own style: bold letters are wider.
+        return net.minecraft.network.chat.Component.literal(f.substrByWidth(text, Math.max(0, width - f.width("..."))).getString() + "...")
                 .withStyle(text.getStyle());
     }
 

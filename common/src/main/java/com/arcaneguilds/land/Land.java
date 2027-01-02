@@ -171,10 +171,11 @@ public final class Land {
     public static boolean blocksBreak(Level level, BlockPos pos, Player p) {
         if (p.isCreative()) return false;
         if (level instanceof ServerLevel sl && com.arcaneguilds.quest.QuestWorld.inFiore(sl, pos) && lockedBlocks(level, pos))
-            p.displayClientMessage(Component.literal("Fiore is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
+            p.displayClientMessage(Component.literal("Brightmarch is protected. You can build in the wild, outside its borders.").withStyle(ChatFormatting.RED), true);
         boolean stranger = outsider(p, level, pos);
         if (stranger && p instanceof ServerPlayer sp && com.arcaneguilds.guild.Wars.atWar(sp, claimOwner(level, pos)))
-            p.displayClientMessage(Component.literal("None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
+            p.displayClientMessage(Component.literal(Duels.inDuel(sp) ? "Finish your duel first: nobody could stop you now."
+                    : "None of them is online, so their land is protected. Come back when they can defend it.").withStyle(ChatFormatting.RED), true);
         return lockedBlocks(level, pos) || stranger;
     }
 
@@ -195,7 +196,7 @@ public final class Land {
     /**
      * InteractionEvent.RIGHT_CLICK_BLOCK. In zones every block can be used; only land-changing items are stopped
      * (unless the click opens a container or other block with a menu). On guild land strangers can't open
-     * containers either; the ender chest is always fine.
+     * containers either, nor change small things (signs, flower pots, repeaters, note blocks); the ender chest is always fine.
      */
     public static boolean blocksUse(Player p, InteractionHand hand, BlockPos pos) {
         if (!(p instanceof ServerPlayer sp) || sp.isCreative()) return false;
@@ -204,7 +205,7 @@ public final class Land {
         boolean stranger = outsider(sp, level, pos);
         if (!zone && !stranger) {
             if (!spills(sp.serverLevel(), pos, sp.getItemInHand(hand).getItem())) return false;
-            sp.displayClientMessage(Component.literal("Too close to Fiore: that would run over its border.").withStyle(ChatFormatting.RED), true);
+            sp.displayClientMessage(Component.literal("Too close to Brightmarch: that would run over its border.").withStyle(ChatFormatting.RED), true);
             return true;
         }
         BlockEntity be = level.getBlockEntity(pos);
@@ -219,7 +220,7 @@ public final class Land {
             sp.displayClientMessage(Component.literal("You can't change the land here.").withStyle(ChatFormatting.RED), true);
             return true;
         }
-        if (com.arcaneguilds.quest.QuestWorld.protects(level, pos) && altering(sp, level.getBlockState(pos), be, sp.getItemInHand(hand))) {
+        if ((stranger || com.arcaneguilds.quest.QuestWorld.protects(level, pos)) && altering(sp, level.getBlockState(pos), be, sp.getItemInHand(hand))) {
             sp.displayClientMessage(Component.literal("You can't change that here.").withStyle(ChatFormatting.RED), true);
             return true;
         }
@@ -366,7 +367,10 @@ public final class Land {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         Entity src = source.getEntity();
         if (target instanceof ServerPlayer victim) {
-            if (src instanceof ServerPlayer a && a != victim) return !pvp(a, victim);
+            if (src instanceof ServerPlayer a && a != victim) {
+                if (truce(a, victim)) a.displayClientMessage(Component.literal("Everybody fights the same foes here. There is a truce until it is over.").withStyle(ChatFormatting.GRAY), true);
+                return !pvp(a, victim);
+            }
             if (Duels.inDuel(victim)) return false;            // mobs and falls still count in a duel
             return zoneType(victim) == ZoneType.SAFE;
         }
@@ -378,9 +382,16 @@ public final class Land {
         return false;
     }
 
+    /** Mages who stand against a world event or a town's attackers don't fight each other, at war or not, but in a duel, a PvP zone or on a guild's land. */
+    private static boolean truce(ServerPlayer a, ServerPlayer v) {
+        return Duels.state(a, v) == 0 && zoneType(v) != ZoneType.PVP && claimOwner(v.level(), v.blockPosition()) == null && claimOwner(a.level(), a.blockPosition()) == null
+                && (com.arcaneguilds.quest.WorldEvents.shared(v) || com.arcaneguilds.quest.WorldEvents.shared(a));
+    }
+
     /** Whether {@code a} may hurt {@code v} right now (duels, zones, the PvP setting, guild and party mates). */
     public static boolean pvp(ServerPlayer a, ServerPlayer v) {
         if (DuelEvents.settingUp(a) || DuelEvents.settingUp(v)) return false;     // on a lent level until their round
+        if (truce(a, v)) return false;
         boolean mates = GuildData.get(a.server).sameGuild(a.getUUID(), v.getUUID()) || Parties.same(a, v);
         return LandRules.pvp(Duels.state(a, v), zoneType(a), zoneType(v), LandData.get(a.server).pvpOutsideZones() || com.arcaneguilds.guild.Wars.enemies(a, v), mates);
     }

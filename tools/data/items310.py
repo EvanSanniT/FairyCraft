@@ -298,13 +298,13 @@ def soul(school, slug, title, rarity, family, tint, element, partial_spec, full_
 # ==============================================================================
 S = 'sword_magic'
 E = 'Erza Scarlet'
-weapon_item(S, 'armor_heart_kreuz', 'Heart Kreuz Armor', 'common', "Erza's everyday steel-plate armour", 'minecraft:iron_chestplate', 'sword', [
+weapon_item(S, 'armor_heart_kreuz', 'Plain Steel Armor', 'common', "Everyday steel-plate armour", 'minecraft:iron_chestplate', 'sword', [
     ('heart_kreuz_cross_cut', 'Heart Kreuz: Cross Cut', S, 'armor_heart_kreuz', 'common', 'lane', '#D0D6E0', 'physical', 'physical', None, False, E),
 ])
-weapon_item(S, 'armor_piercing', 'Piercing Armor', 'common', "Erza's jousting knight armour", 'minecraft:iron_chestplate', 'spear', [
+weapon_item(S, 'armor_piercing', 'Piercing Armor', 'common', "Jousting knight armour", 'minecraft:iron_chestplate', 'spear', [
     ('piercing_lance_thrust', 'Piercing Armor: Lance Thrust', S, 'armor_piercing', 'common', 'dash', '#C0C8D4', 'physical', 'physical', None, False, E),
 ])
-weapon_item(S, 'armor_rabbit', 'Rabbit Armor', 'common', "Erza's agile rabbit-themed armour", 'minecraft:leather_chestplate', 'sword', [
+weapon_item(S, 'armor_rabbit', 'Rabbit Armor', 'common', "Agile rabbit-themed armour", 'minecraft:leather_chestplate', 'sword', [
     ('rabbit_quick_slash', 'Rabbit Armor: Quick Slash', S, 'armor_rabbit', 'common', 'dash', '#E88898', 'physical', 'physical', None, False, E),
 ])
 weapon_item(S, 'weapon_knight_halberd', "Knight's Halberd", 'common', 'A sturdy poleaxe from Erza\'s Requip stock', 'minecraft:iron_axe', 'axe', [
@@ -317,27 +317,27 @@ weapon_item(S, 'weapon_tempered_pike', 'Tempered Pike', 'common', 'A balanced Re
     ('tempered_pike_long_thrust', 'Tempered Pike: Long Thrust', S, 'weapon_tempered_pike', 'common', 'thin', '#B0C0D0', 'physical', 'physical', None, False, E),
 ])
 
-weapon_item(S, 'armor_giants', "Giant's Armor", 'uncommon', "Erza's golden throwing armour", 'minecraft:golden_chestplate', 'spear', [
+weapon_item(S, 'armor_giants', "Giant's Armor", 'uncommon', "Golden throwing armour", 'minecraft:golden_chestplate', 'spear', [
     ('giants_de_malevo_lance', "Giant's Armor: De-Malevo-Lance", S, 'armor_giants', 'uncommon', 'shot', '#E8C050', 'physical', 'physical', {'knockback': 0.6}, True, E),
     ('giants_titan_brace', "Giant's Armor: Titan Brace", S, 'armor_giants', 'uncommon', 'aura', '#D8A840', 'physical', 'magic', {'damage_reduction': 0.3}, False, E),
 ])
-weapon_item(S, 'armor_wind_god', "Wind God's Armor", 'uncommon', "Erza's feathered wind armour", 'minecraft:chainmail_chestplate', 'axe', [
+weapon_item(S, 'armor_wind_god', "Wind God's Armor", 'uncommon', "Feathered wind armour", 'minecraft:chainmail_chestplate', 'axe', [
     ('wind_god_sword', "Wind God's Armor: Wind God Sword", S, 'armor_wind_god', 'uncommon', 'lane', '#98E8C0', 'wind', 'magic', {'knockback': 0.5}, True, E),
     ('wind_god_gale_ward', "Wind God's Armor: Gale Ward", S, 'armor_wind_god', 'uncommon', 'shield', '#B0F0D0', 'wind', 'magic', None, False, E),
 ])
-weapon_item(S, 'armor_robe_of_yuen', 'Robe of Yūen', 'uncommon', "Erza's elastic kimono and katanas", 'minecraft:leather_chestplate', 'sword', [
+weapon_item(S, 'armor_robe_of_yuen', 'Robe of Yūen', 'uncommon', "Elastic kimono and katanas", 'minecraft:leather_chestplate', 'sword', [
     ('robe_of_yuen_silk_snare', 'Robe of Yūen: Silk Snare', S, 'armor_robe_of_yuen', 'uncommon', 'bind', '#C878B8', 'physical', 'magic', None, False, E),
     ('robe_of_yuen_elastic_slash', 'Robe of Yūen: Elastic Slash', S, 'armor_robe_of_yuen', 'uncommon', 'dash', '#D890C8', 'physical', 'physical', None, False, E),
 ])
-weapon_item(S, 'armor_seduction', 'Seduction Armor', 'uncommon', "Erza's flashy, light armour built for speed and distraction", 'minecraft:leather_chestplate', 'sword', [
+weapon_item(S, 'armor_seduction', 'Seduction Armor', 'uncommon', "Flashy, light armour built for speed and distraction", 'minecraft:leather_chestplate', 'sword', [
     ('seduction_sonic_slash', 'Seduction Armor: Sonic Slash', S, 'armor_seduction', 'uncommon', 'volley', '#E8B858', 'wind', 'physical', {'count': 5, 'spread_rad': 0.25}, False, E),
     ('seduction_swift_step', 'Seduction Armor: Swift Step', S, 'armor_seduction', 'uncommon', 'aura', '#F0C868', 'wind', 'magic', {'self_effects': 'speed:80:1'}, False, E),
 ])
-weapon_item(S, 'armor_thousand_arms', 'Thousand Arms Armor', 'uncommon', "Erza's multi-armed combat armour", 'minecraft:golden_chestplate', 'hammer', [
+weapon_item(S, 'armor_thousand_arms', 'Thousand Arms Armor', 'uncommon', "Multi-armed combat armour", 'minecraft:golden_chestplate', 'hammer', [
     ('thousand_arms_scattering_of_spirits', 'Thousand Arms: Scattering of Spirits', S, 'armor_thousand_arms', 'uncommon', 'burst', '#D89860', 'physical', 'physical', None, True, E),
     ('thousand_arms_multi_guard', 'Thousand Arms: Multi-Guard', S, 'armor_thousand_arms', 'uncommon', 'shield', '#E0B078', 'physical', 'magic', None, False, E),
 ])
-weapon_item(S, 'blade_benizakura', 'Demon Blade Benizakura', 'uncommon', "Erza's armorless crimson katana", 'minecraft:netherite_sword', 'sword', [
+weapon_item(S, 'blade_benizakura', 'Demon Blade Benizakura', 'uncommon', "Armorless crimson katana", 'minecraft:netherite_sword', 'sword', [
     ('benizakura_crimson_draw', 'Benizakura: Crimson Draw', S, 'blade_benizakura', 'uncommon', 'dash', '#E04058', 'physical', 'physical', None, False, E),
     ('benizakura_focus_edge', 'Benizakura: Focus Edge', S, 'blade_benizakura', 'uncommon', 'aura', '#F06070', 'physical', 'magic', {'melee_bonus': 1.25, 'self_effects': 'strength:60:0'}, False, E),
 ])

@@ -1,5 +1,5 @@
 {
-  "title": "Tenrou Island",
+  "title": "Elderleaf Isle",
   "kind": "story",
   "order": 11,
   "rating": 279,
@@ -24,13 +24,18 @@
           "text": "Reach power rating 279"
         },
         {
-          "type": "hit",
-          "count": 40,
-          "text": "Prove it (land 40 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Trial Hopeful",
+          "count": 4,
+          "text": "Defeat 4 Trial Hopefuls",
+          "look": "guild_mage",
+          "extra": "cape,sword",
+          "style": "brawler"
         }
       ],
       "rewards": {
-        "jewel": 24500
+        "jewel": 28000
       },
       "x": 0,
       "y": 0
@@ -42,18 +47,40 @@
       "turn_in": "s_class_trial_proctor",
       "size": 1,
       "summary": "Train with a partner before sailing.",
-      "start": "Your partner watches your back. Train together until it's instinct.",
+      "start": "Your partner watches your back. The pair on the beach has never lost. Go and change that, together or alone.",
       "done": "Good pair. The boat leaves at first light.",
       "tasks": [
         {
-          "type": "kill",
-          "target": "any",
-          "count": 30,
-          "text": "Train together (30 monsters)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "First of the Rival Pair",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F07050",
+          "look": "festival_drummer",
+          "extra": "cape",
+          "style": "fire",
+          "text": "Defeat the First of the Rival Pair",
+          "at": "tenrou_beach"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Second of the Rival Pair",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "60A8F0",
+          "look": "festival_blue",
+          "extra": "cape,staff",
+          "style": "water",
+          "text": "Defeat the Second of the Rival Pair",
+          "at": "tenrou_beach"
         }
       ],
       "rewards": {
-        "jewel": 33500
+        "jewel": 35500
       },
       "x": 1,
       "y": 1,
@@ -63,7 +90,7 @@
     },
     {
       "id": "eight_paths_of_tenrou",
-      "title": "Eight Paths of Tenrou",
+      "title": "Eight Paths of Elderleaf",
       "giver": "s_class_trial_proctor",
       "turn_in": "s_class_trial_proctor",
       "size": 2,
@@ -71,6 +98,17 @@
       "start": "Eight paths, eight trials. Some meet an examiner, some meet each other.",
       "done": "Through. Wait. Is that smoke on the shore?",
       "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Path Guardian",
+          "count": 4,
+          "text": "Defeat 4 Path Guardians",
+          "look": "island_warrior",
+          "extra": "shoulder,glaive",
+          "style": "wind",
+          "at": "tenrou_great_tree"
+        },
         {
           "type": "defeat",
           "target": "arcaneguilds:story_mage",
@@ -87,7 +125,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33500
+        "jewel": 35000
       },
       "x": 2,
       "y": 0,
@@ -134,8 +172,7 @@
         }
       ],
       "rewards": {
-        "jewel": 35500,
-        "cache": "epic"
+        "jewel": 35500
       },
       "x": 3,
       "y": 1,
@@ -202,8 +239,8 @@
       ],
       "rewards": {
         "jewel": 41000,
-        "cache": "legendary",
-        "item_satchel": "legendary"
+        "cache": "epic",
+        "item_satchel": "epic"
       },
       "x": 5,
       "y": 1,
@@ -216,25 +253,34 @@
       "title": "The Black Dragon Descends",
       "giver": "s_class_trial_proctor",
       "turn_in": "s_class_trial_proctor",
-      "size": 2,
-      "summary": "Survive the black dragon's attack.",
-      "start": "Don't fight it. Nobody can. Hold hands, hold the line, and live.",
-      "done": "A light from the island's first master covered us all.",
+      "size": 3,
+      "summary": "Hold back the black dragon long enough for the island to live.",
+      "start": "Nobody can kill it. Nobody has to. Make it bleed, make it look at you, and give the rest of us time to join hands.",
+      "done": "You wounded it. YOU did. Then it opened its mouth, and a light from the island's first master covered us all.",
       "tasks": [
         {
-          "type": "kill",
-          "target": "any",
-          "count": 30,
-          "text": "Hold the line (30 monsters)"
-        },
-        {
-          "type": "hit",
-          "count": 50,
-          "text": "Give everything (land 50 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "name": "The Black Dragon",
+          "role": "boss",
+          "count": 1,
+          "scale": 3.0,
+          "tint": "B8B8D0",
+          "at": "tenrou_beach",
+          "look": "black_dragon",
+          "style": "dragon",
+          "text": "Stand against the Black Dragon"
         }
       ],
       "rewards": {
-        "jewel": 34500
+        "jewel": 41000,
+        "cache": "epic",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 2
+          }
+        ]
       },
       "x": 6,
       "y": 0,
@@ -255,7 +301,7 @@
         {
           "type": "talk",
           "target": "guild_master",
-          "text": "Find the Guild Master back in Magnolia"
+          "text": "Find the Guild Master back in Rosehaven"
         }
       ],
       "rewards": {

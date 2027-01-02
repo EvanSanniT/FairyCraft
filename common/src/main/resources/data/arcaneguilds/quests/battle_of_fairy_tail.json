@@ -7,14 +7,14 @@
   "requires": [
     "tower_of_heaven"
   ],
-  "summary": "Magnolia's Harvest Festival erupts into civil war. Break the rune traps, stop the Thunder Tribe, disarm Thunder Palace, and face the Lightning Heir.",
+  "summary": "Rosehaven's Harvest Festival erupts into civil war. Break the rune traps, stop the Thunder Tribe, disarm Thunder Palace, and face the Lightning Heir.",
   "quests": [
     {
       "id": "the_harvest_festival",
       "title": "Before the Parade",
       "giver": "town_festival_steward",
       "turn_in": "town_festival_steward",
-      "summary": "Help the Magnolia Steward prepare lanterns for the Fantasia Harvest Festival parade.",
+      "summary": "Help the Rosehaven Steward prepare lanterns for the Fantasia Harvest Festival parade.",
       "start": "Half the town is already lining the avenues! Could you bring eight glowstone dust for the parade floats?",
       "done": "Much appreciated—Wait. Why did the lamps inside the guild hall just flash dark?",
       "x": 0,
@@ -42,7 +42,7 @@
       ],
       "summary": "Check the guild hall where a challenge has turned the pageant into stone.",
       "start": "Something awful just happened at the guild hall—hurry to the Guild Master!",
-      "done": "Runes seal every exit. He declared a battle across all of Magnolia—stop his three followers before the town pays for it!",
+      "done": "Runes seal every exit. He declared a battle across all of Rosehaven—stop his three followers before the town pays for it!",
       "x": 1,
       "y": 0,
       "size": 1,
@@ -78,7 +78,7 @@
     },
     {
       "id": "runes_across_town",
-      "title": "Runes Across Magnolia",
+      "title": "Runes Across Rosehaven",
       "giver": "guild_master",
       "turn_in": "guild_master",
       "requires": [
@@ -94,7 +94,7 @@
         {
           "type": "reach",
           "target": "magnolia_east_bridge",
-          "text": "Reach Magnolia's east bridge"
+          "text": "Reach Rosehaven's east bridge"
         },
         {
           "type": "defeat",
@@ -110,8 +110,7 @@
         }
       ],
       "rewards": {
-        "jewel": 31000,
-        "cache": "rare"
+        "jewel": 31000
       }
     },
     {
@@ -154,7 +153,7 @@
       "requires": [
         "eyes_of_stone"
       ],
-      "summary": "Best the Soul Puppeteer commanding enchanted dolls inside Magnolia Square.",
+      "summary": "Best the Soul Puppeteer commanding enchanted dolls inside Rosehaven Square.",
       "start": "The square is crowded with enchanted figures—defeat the Soul Puppeteer and warn the steward!",
       "done": "Look straight up! Lightning lacrima just formed a ring over the entire city!",
       "x": 4,
@@ -176,12 +175,11 @@
         {
           "type": "talk",
           "target": "town_festival_steward",
-          "text": "Warn the Magnolia Steward"
+          "text": "Warn the Rosehaven Steward"
         }
       ],
       "rewards": {
-        "jewel": 31000,
-        "cache": "rare"
+        "jewel": 31000
       }
     },
     {
@@ -192,9 +190,9 @@
       "requires": [
         "souls_in_the_square"
       ],
-      "summary": "Shatter the floating ring of lightning lacrima threatening Magnolia before the countdown hits zero.",
+      "summary": "Shatter the floating ring of lightning lacrima threatening Rosehaven before the countdown hits zero.",
       "start": "Every street is under those lightning orbs! Break them with your magic before they fire!",
-      "done": "The sky stopped crackling! Now head for Kardia Cathedral—their leader waits inside!",
+      "done": "The sky stopped crackling! Now head for the Bell Cathedral—their leader waits inside!",
       "x": 5,
       "y": 0,
       "size": 2,
@@ -203,11 +201,23 @@
           "type": "hit",
           "count": 20,
           "text": "Shatter the Thunder Palace lacrima (20 spell hits)"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Thunder Palace Guardian",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F0E060",
+          "look": "rune_bound_mate",
+          "extra": "cape,staff",
+          "style": "lightning",
+          "text": "Defeat the Thunder Palace Guardian"
         }
       ],
       "rewards": {
-        "jewel": 22500,
-        "cache": "epic"
+        "jewel": 31000
       }
     },
     {
@@ -218,7 +228,7 @@
       "requires": [
         "thunder_palace"
       ],
-      "summary": "Face the Lightning Heir inside Kardia Cathedral to end the battle for Fairy Tail.",
+      "summary": "Face the Lightning Heir inside the Bell Cathedral to end the battle for the guild.",
       "start": "Only you can stop him before he turns the city to ash. Go!",
       "done": "The storm inside the cathedral broke. He finally heard what this guild stands for.",
       "x": 6,
@@ -228,7 +238,7 @@
         {
           "type": "reach",
           "target": "kardia_cathedral",
-          "text": "Go to the Kardia Cathedral gate"
+          "text": "Go to the Bell Cathedral gate"
         },
         {
           "type": "defeat",
@@ -248,8 +258,8 @@
       ],
       "rewards": {
         "jewel": 37000,
-        "cache": "legendary",
-        "item_satchel": "legendary",
+        "cache": "rare",
+        "item_satchel": "rare",
         "scrolls": [
           "pool"
         ]
@@ -263,9 +273,9 @@
       "requires": [
         "lightning_heir"
       ],
-      "summary": "After the storm clears, join Magnolia for the Fantasia parade.",
+      "summary": "After the storm clears, join Rosehaven for the Fantasia parade.",
       "start": "Go tell the steward to light the floats. We earned a parade tonight.",
-      "done": "Lights up! Magnolia will remember this Fantasia for a hundred years.",
+      "done": "Lights up! Rosehaven will remember this Fantasia for a hundred years.",
       "x": 7,
       "y": 0,
       "size": 1,
@@ -273,12 +283,12 @@
         {
           "type": "talk",
           "target": "town_festival_steward",
-          "text": "Open the Fantasia parade with the Magnolia Steward"
+          "text": "Open the Fantasia parade with the Rosehaven Steward"
         }
       ],
       "rewards": {
         "jewel": 21000,
-        "title": "Magnolia's Shield",
+        "title": "Rosehaven's Shield",
         "flags": [
           "arc_battle_of_fairy_tail_done"
         ],

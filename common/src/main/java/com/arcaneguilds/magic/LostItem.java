@@ -34,12 +34,13 @@ public class LostItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
+        if (!stack.is(this) || stack.isEmpty()) return InteractionResultHolder.fail(stack);
         if (kind == Kind.MEMENTO) return Memento.swap(this, level, player, hand);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
         boolean used = kind == Kind.LACRIMA ? LostSources.useLacrima(sp, key) : LostSources.useTome(sp, key);
         if (kind == Kind.LACRIMA && !used)
             sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("lost.arcaneguilds.trial.lacrima_dull"), false);
-        if (used && !sp.getAbilities().instabuild) stack.shrink(1);
+        if (used) stack.shrink(1);
         return used ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
     }
 

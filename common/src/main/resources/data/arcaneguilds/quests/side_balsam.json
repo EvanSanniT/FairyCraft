@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 37,
   "rating": 70,
-  "summary": "Every night the hill behind Balsam rumbles, and every morning the tea tastes of thunder.",
+  "summary": "Every night the hill behind Teahill rumbles, and every morning the tea tastes of thunder.",
   "quests": [
     {
       "id": "bad_tea",
@@ -53,10 +53,17 @@
           "type": "collect",
           "target": "minecraft:lantern",
           "count": 1
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:horned_toad",
+          "name": "Hungry Frog",
+          "count": 3,
+          "text": "Defeat 3 Hungry Frogs"
         }
       ],
       "rewards": {
-        "jewel": 24000
+        "jewel": 27000
       },
       "requires": [
         "bad_tea"
@@ -76,11 +83,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:slime",
+          "target": "arcaneguilds:goblin",
           "name": "Pebble Imp",
           "role": "minion",
           "count": 9,
-          "tint": "8A9078"
+          "tint": "8A9078",
+          "scale": 0.8
         }
       ],
       "rewards": {
@@ -104,17 +112,18 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:iron_golem",
+          "target": "arcaneguilds:golem",
           "name": "Guardian of the Hill",
           "role": "boss",
           "count": 1,
           "scale": 1.9,
-          "tint": "7C9870"
+          "tint": "7C9870",
+          "style": "earth"
         }
       ],
       "rewards": {
         "jewel": 36000,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare"
       },
       "requires": [

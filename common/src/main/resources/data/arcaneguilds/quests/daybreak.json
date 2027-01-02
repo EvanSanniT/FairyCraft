@@ -98,7 +98,7 @@
       "requires": [
         "slip_past_the_patrol"
       ],
-      "summary": "Search the library vault and retrieve a book and parchment for the exchange.",
+      "summary": "Search the library vault, beat the duke's mercenaries and bring out the Daybreak manuscript. Any book counts.",
       "start": "Find the shelves behind the desk and grab the manuscript before the duke returns.",
       "done": "That's Daybreak! Wait—listen. Boots in the hall. Their captain found us.",
       "x": 3,
@@ -132,8 +132,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000,
-        "cache": "common"
+        "jewel": 30000
       }
     },
     {
@@ -165,8 +164,7 @@
         }
       ],
       "rewards": {
-        "jewel": 28500,
-        "cache": "uncommon"
+        "jewel": 28500
       }
     },
     {
@@ -221,7 +219,7 @@
       "requires": [
         "the_dukes_guard"
       ],
-      "summary": "Return the book to the client. Its ink hides a final message.",
+      "summary": "The Burrowing Duke bars the way out. Beat him, then return the book to the client. Its ink hides a final message.",
       "start": "Go—his son has waited long enough to see his father's work again.",
       "done": "Wait... the letters are rearranging themselves! It was a letter to me all along. Thank you for saving it.",
       "x": 6,
@@ -251,7 +249,6 @@
       "rewards": {
         "jewel": 28500,
         "title": "Truth Seeker",
-        "item_satchel": "uncommon",
         "flags": [
           "arc_daybreak_done"
         ],

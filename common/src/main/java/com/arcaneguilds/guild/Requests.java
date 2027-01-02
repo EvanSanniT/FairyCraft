@@ -56,7 +56,9 @@ public final class Requests {
 
     public static void showBoard(ServerPlayer player, BlockPos pos) {
         GuildData data = GuildData.get(player.server);
+        boolean handed = com.arcaneguilds.quest.GuildBoard.handIn(player);
         if (data.of(player.getUUID()) == null) {
+            if (handed) return;
             player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.no_guild").withStyle(ChatFormatting.GRAY));
             return;
         }
@@ -82,6 +84,7 @@ public final class Requests {
             }
             player.sendSystemMessage(line);
         }
+        JobBonuses.show(player);
         DefenseRequests.showOffer(player, data, day);
         MagicRequests.showOffers(player, data, day);
         player.sendSystemMessage(com.arcaneguilds.core.launch.WeeklyBounty.line(player));
@@ -139,8 +142,7 @@ public final class Requests {
         data.markCompleted(player.getUUID(), day, index);
         data.addFame(guild, 1);
         MagicData magic = rewardMage(player, job.jewel(), MANA_REWARD);
-        com.arcaneguilds.magic.ArmourFinds.boardJob(player); // step 4.7: jobs sometimes pay in armour
-        com.arcaneguilds.magic.ItemFinds.boardJob(player); // step 4.9: and sometimes in magic items
+        JobBonuses.award(player);
         com.arcaneguilds.world.edolas.vehicle.EngineeringBench.guildJob(player);
         com.arcaneguilds.magic.cosmetic.Wardrobe.onBoardJob(player);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.complete", job.emeralds(),

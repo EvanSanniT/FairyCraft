@@ -147,6 +147,103 @@ public class GuildBoardTests {
         h.succeed();
     }
 
+    private static final String SILK = "side_acalypha/missing_silk";
+
+    /** Evan, Jan 1 2027: every board takes finished work back, whoever asked for it. */
+    @GameTest(template = "empty", batch = "guild_board")
+    public static void everyBoardTakesFinishedWorkBack(GameTestHelper h) {
+        var p = leader(h);
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        hang(h, p, at);
+        var silk = QuestCatalog.active().quest(SILK);
+        Quests.start(p, silk);
+        GuildBoard.open(p, at);
+        GuildBoard.act(p, "quest|" + SILK);
+        h.assertTrue(Quests.active(p, SILK) && GuildBoard.notes(p).contains("2 quest|" + SILK), "not before the work is done: " + GuildBoard.notes(p));
+        com.arcaneguilds.quest.QuestProbe.work(p, silk);
+        h.assertTrue(Quests.active(p, SILK) && GuildBoard.notes(p).contains("3 quest|" + SILK), "then it can be handed in: " + GuildBoard.notes(p));
+        GuildBoard.act(p, "quest|" + SILK);
+        h.assertTrue(Quests.done(p, SILK), "and the board takes it");
+        h.assertTrue(GuildBoard.notes(p).stream().noneMatch(n -> n.endsWith(SILK)), "a side quest's paper is gone for good");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "guild_board")
+    public static void aMageWithoutAGuildAndTheClerkHandInToo(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var at = h.absolutePos(new BlockPos(3, 2, 3));
+        hang(h, p, at);
+        var silk = QuestCatalog.active().quest(SILK);
+        Quests.start(p, silk);
+        com.arcaneguilds.quest.QuestProbe.work(p, silk);
+        GuildBoard.open(p, at);
+        h.assertTrue(Quests.done(p, SILK), "no guild needed to hand in");
+
+        var q = MagicTrainingTests.survivalPlayer(h);
+        Quests.start(q, silk);
+        Quests.talk(q, "job_board_clerk");
+        h.assertTrue(Quests.active(q, SILK), "the clerk wants the work done as well");
+        com.arcaneguilds.quest.QuestProbe.work(q, silk);
+        Quests.talk(q, "job_board_clerk");
+        h.assertTrue(Quests.done(q, SILK), "then the clerk takes it");
+
+        var story = QuestCatalog.active().story().getFirst().questIds().stream().map(QuestCatalog.active()::quest)
+                .filter(s -> !s.turnIn().isBlank() && !s.turnIn().equals("job_board_clerk") && s.tasks().stream().noneMatch(t -> t.type() == QuestCatalog.TaskType.COLLECT)).findFirst().orElseThrow();
+        Quests.start(q, story);
+        com.arcaneguilds.quest.QuestProbe.work(q, story);
+        Quests.talk(q, "job_board_clerk");
+        h.assertTrue(Quests.active(q, story.id()) && !GuildBoard.handIn(q), "the story still ends with its people: " + story.id());
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "guild_board")
+    public static void theArrowLeadsToTheCloserOne(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var places = com.arcaneguilds.quest.QuestPlaces.of(p.server);
+        var silk = QuestCatalog.active().quest(SILK);
+        String giver = com.arcaneguilds.quest.QuestPlaces.NPC + silk.turnIn(), clerk = com.arcaneguilds.quest.QuestPlaces.NPC + "job_board_clerk";
+        var here = p.position();
+        p.moveTo(here.x + 50, here.y, here.z);
+        places.set(giver, p, 3);
+        p.moveTo(here.x + 20, here.y, here.z);
+        places.set(clerk, p, 3);
+        p.moveTo(here);
+        Quests.start(p, silk);
+        Quests.track(p, SILK);
+        com.arcaneguilds.quest.QuestProbe.work(p, silk);
+        h.assertTrue(com.arcaneguilds.quest.QuestProbe.toClerk(p) && Quests.trackedTargetPos(p).getX() == net.minecraft.util.Mth.floor(here.x + 20), "the clerk is closer");
+        p.moveTo(here.x + 48, here.y, here.z);
+        h.assertFalse(com.arcaneguilds.quest.QuestProbe.toClerk(p), "here the person who asked is");
+        places.remove(giver);
+        places.remove(clerk);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "guild_board", timeoutTicks = 200)
+    public static void aCursedRequestHungersUntilItIsOver(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var free = MagicTrainingTests.survivalPlayer(h);
+        var q = com.arcaneguilds.quest.QuestProbe.cursed();
+        p.setInvulnerable(true);                                     // being hit by the request's foes makes hungry as well
+        Quests.start(p, q);
+        h.runAfterDelay(45, () -> {
+            h.assertTrue(com.arcaneguilds.quest.CursedRequests.regenShare(p) < 1 && p.getFoodData().getExhaustionLevel() + 20 - p.getFoodData().getFoodLevel() > 0, "the curse gnaws at its mage");
+            h.assertTrue(com.arcaneguilds.quest.CursedRequests.regenShare(free) == 1, "and at nobody else");
+            h.assertTrue(com.arcaneguilds.magic.Casting.manaRegenMultiplier(p) < com.arcaneguilds.magic.Casting.manaRegenMultiplier(free), "Mana comes back slower");
+            p.getFoodData().setFoodLevel(8);
+            p.getFoodData().setExhaustion(0);
+        });
+        h.runAfterDelay(90, () -> {
+            h.assertTrue(p.getFoodData().getFoodLevel() == 8 && p.getFoodData().getExhaustionLevel() < .05, "it starves nobody: " + p.getFoodData().getExhaustionLevel());
+            Quests.drop(p, q.id());
+            h.assertTrue(com.arcaneguilds.quest.CursedRequests.regenShare(p) == 1, "giving the work up ends it");
+        });
+        h.runAfterDelay(120, () -> {
+            h.assertTrue(com.arcaneguilds.quest.CursedRequests.regenShare(p) == 1, "for good");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "guild_board")
     public static void strangersCannotUseIt(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);

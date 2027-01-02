@@ -453,39 +453,150 @@ def master_crown():
     ]
 
 
+# ---- Looks that grow with their wearer (GrowingLooks.java), stage 1 to 5 --------------------------------------
+
+def burnt(base, depth, seed, patch=None):
+    """Torn cloth whose hem still glows."""
+    rag = torn(base, patch, depth, seed)
+    hot = [rgb("#ffe08a"), rgb("#ff9a3c"), rgb("#d8432c"), rgb("#6e2230")]
+
+    def paint(face, x, y, w, h):
+        c = rag(face, x, y, w, h)
+        if c is None or face in ("top", "bottom"):
+            return c
+        for i in range(4):
+            if rag(face, x, y + i + 1, w, h) is None or y + i + 1 >= h:
+                return hot[i]
+        return mul(c, .8) if noise(x, y, seed + 5) > .8 else c
+    paint.edge = False
+    return paint
+
+
+def battle_cloak(stage):
+    base = ["#8c4038", "#81382f", "#702f2c", "#5c2628", "#452026"][stage - 1]
+    hem = (lambda depth, seed, patch=None: burnt(base, depth, seed, patch)) if stage >= 4 else (lambda depth, seed, patch=None: torn(base, patch, depth, seed)) if stage > 1 \
+        else (lambda depth, seed, patch=None: cloth(base, trim="#d9b45c", rows=2))
+    long = [16, 18, 20, 21, 22][stage - 1]
+    out = [
+        (BODY, -6, -1, -3, 12, 4, 6, .5, cloth(base) if stage < 3 else torn(base, depth=2, seed=31)),
+        (SWING, -6, 0, 0, 12, long, 1, .3, hem([0, 4, 7, 9, 11][stage - 1], 33, "#b58a5a" if stage > 1 else None)),
+        (BODY, -2, 0, -4, 4, 2, 1, .1, solid(GOLD if stage < 5 else "#f2efe2")),
+    ]
+    if stage >= 2:
+        out += [(BODY, -5, 2, -3, 2, 9 + stage, 1, .2, hem(4, 35)), (BODY, 3, 2, -3, 2, 8 + stage, 1, .2, hem(5, 36))]
+    if stage >= 3:                                                  # a trophy on the shoulder: plate, then bone
+        out += [(LARM, -1, -3, -3, 5, 3, 6, .35, solid(STEEL)), (LARM, 1, -6, -1, 2, 3, 2, .1, solid("#efe4cc"))]
+    if stage >= 4:
+        out += [(RARM, -4, -3, -3, 5, 3, 6, .35, solid("#4c4650")), (RARM, -3, -6, -1, 2, 3, 2, .1, solid("#efe4cc"))]
+    if stage >= 5:
+        out += [(LARM, 3, -5, -1, 2, 2, 2, .1, solid("#efe4cc")), (RARM, -5, -5, -1, 2, 2, 2, .1, solid("#efe4cc")),
+                (SWING, -9, 1, 0, 3, 15, 1, .25, burnt(base, 9, 41)), (SWING, 6, 1, 0, 3, 14, 1, .25, burnt(base, 9, 42))]
+    return out
+
+
+def scale_scarf(stage):
+    """A knitted scarf with one broad band of scales for each great foe, and a trophy of its own on top of some: every
+    band has one colour and overlapping rows, so they read as hides sewn on and not as confetti."""
+    wool = rgb("#e9dcc4")
+    hides = [rgb(c) for c in ("#a83a32", "#3c6ea6", "#3f8a58", "#b98a34", "#6a4c9c")][:stage]
+
+    def band(skip):
+        """Bands five high from the lower end up: four of hide, one of wool with a seam."""
+        def paint(face, x, y, w, h):
+            up = h - 1 - y
+            n, at = up // 5, up % 5
+            if at == 4 or n >= len(hides) or face in ("top", "bottom"):
+                return mul(wool, .82 if (x + y) % 3 == 0 else .95 if y % 2 else 1)
+            c = hides[(n + skip) % len(hides)]
+            tip = (x + (up // 2 % 2) * 1) % 2 == 0                 # each scale: a light top, a dark tip between its neighbours
+            return mul(c, .66) if up % 2 == 0 and tip else mul(c, 1.16) if up % 2 and tip else c
+        paint.edge = False
+        return paint
+
+    def collar(face, x, y, w, h):
+        if y == 1 and stage >= 2 and x % 4 < 3 and x // 4 < stage:
+            return hides[x // 4 % len(hides)]
+        return mul(wool, .84 if y == h - 1 else .95 if x % 2 else 1)
+    collar.edge = False
+    long = [6, 9, 12, 15, 18][stage - 1]
+    out = [(BODY, -5, -1, -4, 10, 3, 8, .5 + .08 * stage, collar), (SWING, 0, 1, 2, 4, long, 1, .2, band(0))]
+    if stage >= 3:
+        out += [(SWING, -5, 1, 2, 4, long - 4, 1, .2, band(1))]
+    if stage >= 2:                                                  # a claw on a cord
+        out += [(BODY, -4, 2, -5, 4, 3 + stage, 1, .2, band(0)), (BODY, 2, 2, -5, 1, 3, 1, .1, solid("#efe4cc"))]
+    if stage >= 3:                                                  # a blue feather at the longer end
+        out += [(SWING, 3, long - 4, 3, 1, 6, 1, .05, rows("b", "b", "b", "b", "b", "w", b="#5aa9e0", w="#f4f8ff", on=("front", "back", "left", "right"), rest=flat("#5aa9e0")))]
+    if stage >= 4:                                                  # two fangs in gold hold it shut
+        out += [(BODY, 1, 1, -6, 1, 4, 1, .1, solid("#efe4cc")), (BODY, 3, 1, -6, 1, 4, 1, .1, solid("#efe4cc")), (BODY, 1, 0, -6, 3, 1, 1, .25, solid(GOLD))]
+    if stage >= 5:                                                  # a horn on the shoulder, and one row of spines
+        out += [(BODY, 5, -3, -2, 2, 3, 2, .1, solid("#4c4650")), (BODY, 6, -5, -2, 1, 2, 1, .1, solid("#efe4cc"))]
+        out += [(SWING, 1, 3 + 5 * i, 3, 2, 2, 1, .05, solid("#efe4cc")) for i in range(3)]
+    return out
+
+
+def courier_hat(stage):
+    felt, band = "#7a5a3c", ["#4d3826", "#a03a34", "#a03a34", "#2f5fa0", "#2f5fa0"][stage - 1]
+    out = [(HEAD, -6, -8, -6, 12, 1, 12, .1, cloth(felt, .05)), (HEAD, -4, -12, -4, 8, 4, 8, .3, cloth(felt, .06)), (HEAD, -4, -9, -4, 8, 1, 8, .5, solid(band, False))]
+    pins = [((-3, -10, -5), GOLD), ((1, -10, -5), "#5aa9e0"), ((-1, -11, -5), "#d8374f"), ((3, -11, -5), "#6cb84a"), ((-4, -12, -5), "#c9a0dc")]
+    out += [(HEAD, *at, 1, 1, 1, .15, solid(c)) for at, c in pins[:stage]]
+    if stage >= 2:
+        out += [(HEAD, 4, -14, -1, 1, 5, 2, .05, rows("a.", "aa", "aa", "aa", ".a", a="#f4efe4", on=("left", "right"), rest=flat("#f4efe4")))]
+    if stage >= 3:
+        out += [(HEAD, 5, -10, -2, 1, 2, 2, .1, solid("#fff8e4")), (HEAD, -5, -10, 0, 1, 1, 1, .2, solid(GOLD)), (HEAD, -5, -11, -2, 1, 1, 1, .2, solid("#e86ea0"))]
+    if stage >= 4:
+        out += [(HEAD, 4, -17, 0, 1, 8, 2, .05, rows("a.", "aa", "aa", "aa", "aa", "aa", ".a", ".a", a="#d8374f", on=("left", "right"), rest=flat("#d8374f"))),
+                (HEAD, -4, -13, -4, 8, 1, 8, .1, cloth("#6b4d32", .05))]
+    if stage >= 5:                                                  # a golden letter on the front, and gold round the brim
+        out += [(HEAD, -2, -13, -6, 4, 3, 1, .1, rows("gwwg", "wggw", "wwww", g="#c8433a", w="#fff8e4", rest=flat("#e8dcc0"))), (HEAD, -6, -8, -6, 12, 1, 12, .35, rows(
+            *["gggggggggggg"], g=GOLD, on=("front", "back", "left", "right"), rest=lambda *a: None))]
+    return out
+
+
+# id: (title, how to get it, what it does, model by stage)
+GROWING = {
+    "cape_battle_cloak": ("Battle-Worn Cloak", "Beat a boss. It grows with every boss you beat",
+                          "Every boss leaves a mark on it, until its hem never stops burning", battle_cloak),
+    "acc_scale_scarf": ("Scarf of Broken Scales", "Break a part off a boss in a rematch. It grows with every part you break",
+                        "Whatever you break off a boss is sewn on, scale by scale", scale_scarf),
+    "acc_courier_hat": ("Courier's Hat", "Finish 5 quests. It grows with every quest you finish",
+                        "Grateful people keep pinning things to it", courier_hat),
+}
+STAGES = 5
+
+
 # id: (title, how to get it, what it does, model, icon rows/palette)
 HINT = "Found in the Cosmetic Trunk"
 
 PIECES = {
-    "cape_natsu_cloak": ("Natsu's Travel Cloak", HINT,
+    "cape_natsu_cloak": ("Wanderer's Torn Cloak", HINT,
                          "Embers rise from the rags, your steps leave flames and snow turns to steam", natsu),
-    "cape_laxus_coat": ("Laxus's Fur Coat", HINT,
+    "cape_laxus_coat": ("Storm Coat", HINT,
                         "Sparks crawl over the fur, and you land like a thunderclap", laxus_coat),
-    "cape_gildarts_cloak": ("Gildarts's Tattered Cloak", HINT,
+    "cape_gildarts_cloak": ("Faultline Cloak", HINT,
                             "The ground seems to crack into squares wherever you walk or land", gildarts),
-    "cape_mystogan_cloak": ("Mystogan's Cloak", HINT,
+    "cape_mystogan_cloak": ("Mistwalker's Cloak", HINT,
                             "Sleepy mist curls round your feet", mystogan),
-    "outfit_zeref_robe": ("Zeref's Robes", HINT,
+    "outfit_zeref_robe": ("Ashen Petal Robes", HINT,
                           "Shadow drifts round you and grey petals fall where you walk", zeref),
-    "outfit_frosch_suit": ("Frosch's Frog Suit", HINT,
+    "outfit_frosch_suit": ("Pond Frog Suit", HINT,
                            "Every step and jump makes ripples, as if the ground were a pond", frosch),
-    "acc_sound_pod": ("Laxus's Sound Pod", HINT,
+    "acc_sound_pod": ("Humming Headphones", HINT,
                       "Music notes float up while you stand still", sound_pod),
     "acc_gale_glasses": ("Gale-Force Reading Glasses", HINT,
                          "Pages and letters whirl round your head while you stand still", gale_glasses),
-    "acc_mavis_wings": ("Mavis's Wing Ornaments", HINT,
+    "acc_mavis_wings": ("Petal Wing Clips", HINT,
                         "Flowers of light bloom in your footsteps", mavis_wings),
-    "acc_happy_bundle": ("Happy's Bundle", HINT,
+    "acc_happy_bundle": ("Angler's Bundle", HINT,
                          "Smells of fish: one tries to jump out now and then", happy_bundle),
-    "acc_rain_doll": ("Juvia's Rain Doll", HINT,
+    "acc_rain_doll": ("Rain Charm", HINT,
                       "A little cloud rains on you, but when it really rains you get your own sun", rain_doll),
-    "acc_loke_shades": ("Loke's Sunglasses", HINT,
+    "acc_loke_shades": ("Sunflare Shades", HINT,
                         "The lenses flash and golden glitter follows you", loke_shades),
-    "acc_lucy_keys": ("Lucy's Key Ring", HINT,
+    "acc_lucy_keys": ("Stargazer's Key Ring", HINT,
                       "Stars twinkle round the keys, and more of them at night", key_ring),
-    "acc_gray_necklace": ("Gray's Necklace", HINT,
+    "acc_gray_necklace": ("Frostbite Pendant", HINT,
                           "Snow drifts round you and frost grows under your feet", gray_necklace),
-    "acc_mato_head": ("Mato's Pumpkin Head", HINT,
+    "acc_mato_head": ("Harvest Pumpkin Head", HINT,
                       "Confetti pops out of the hat when you jump", mato_head),
 }
 
@@ -495,6 +606,24 @@ MASTER_HINT = "Lead a guild. It is yours for as long as you are its Guild Master
 MASTER = {
     "cape_guild_master": ("Guild Master's Coat", MASTER_HINT, "", master_coat),
     "acc_guild_crown": ("Guild Master's Crown", MASTER_HINT, "", master_crown),
+}
+
+def vault_key():
+    """A key as long as a sword, slung across the back on a chain."""
+    dark, gem = "#b8862a", "#9a5ad0"
+    return [
+        (SWING, -1, 2, 1, 2, 14, 2, .1, solid(GOLD)), (SWING, -1, 5, 1, 2, 1, 2, .35, solid(dark)), (SWING, -1, 12, 1, 2, 1, 2, .35, solid(dark)),
+        (SWING, -4, -5, 1, 8, 2, 2, 0, solid(GOLD)), (SWING, -4, 0, 1, 8, 2, 2, 0, solid(GOLD)), (SWING, -4, -3, 1, 2, 3, 2, 0, solid(GOLD)), (SWING, 2, -3, 1, 2, 3, 2, 0, solid(GOLD)),
+        (SWING, -1, -3, 1, 2, 3, 2, .2, solid(gem)), (SWING, -1, -7, 1, 2, 2, 2, 0, solid(dark)),
+        (SWING, 1, 13, 1, 4, 3, 2, -.1, solid(GOLD)), (SWING, 1, 10, 1, 3, 2, 2, -.1, solid(GOLD)),
+        (BODY, -4, 0, -3, 8, 2, 1, .1, rows("g.......", ".gg.....", g=GOLD, on=("front",), rest=lambda *a: None)),
+        (BODY, -4, 2, -3, 8, 6, 1, .1, rows("...g....", "....gg..", "......g.", ".......g", "........", "........", g=GOLD, on=("front",), rest=lambda *a: None)),
+    ]
+
+
+# Won in the game, not found in a crate, and always the same.
+WON = {
+    "acc_vault_key": ("Key of the Last Vault", "Empty a hidden vault. Five torn map pieces lead to one", "It has nothing left to open", vault_key),
 }
 
 TRICKS = {
@@ -617,22 +746,31 @@ def main():
            "     */",
            "    static final Map<String, int[][]> PIECES = Map.ofEntries("]
     entries = {}
-    models = PIECES | MASTER
+    models = PIECES | MASTER | WON
+    for pid, (title, hint, effect, build) in GROWING.items():
+        for stage in range(1, STAGES + 1):
+            models[f"{pid}_{stage}"] = (title, hint, effect, lambda build=build, stage=stage: build(stage))
     for n, (pid, (title, hint, effect, build)) in enumerate(models.items()):
         cubes = build()
         spots = pack(cubes)
         tex = texture(cubes, spots)
         tex.save(ASSETS / f"textures/entity/wardrobe/{pid}.png")
+        grown = next((g for g in GROWING if pid.startswith(g)), None)
         icon(cubes, spots, tex).save(ASSETS / f"textures/gui/wardrobe/{pid}.png")
         out.append(f'            Map.entry("{pid}", new int[][] {{')
         for (part, x, y, z, w, h, d, grow, _), (u, v) in zip(cubes, spots):
             out.append(f"                    {{{part}, {x}, {y}, {z}, {w}, {h}, {d}, {u}, {v}, {round(grow * 100)}}},")
         out.append("            })" + ("," if n < len(models) - 1 else ""))
+        if grown:
+            continue
         key = f"cosmetic.arcaneguilds.{pid}"
         entries[key] = title
         entries[key + ".hint"] = hint
         if pid in PIECES:
             entries[key + ".effect"] = f"{effect}. Sneak twice: {TRICKS[pid]}."
+    for pid, (title, hint, effect, _) in GROWING.items():
+        key = f"cosmetic.arcaneguilds.{pid}"
+        entries |= {key: title, key + ".hint": hint, key + ".effect": effect + "."}
     out += ["    );", "}", ""]
     JAVA.write_text("\n".join(out), encoding="utf-8")
     lang(entries)

@@ -46,6 +46,8 @@ public final class LawData extends SavedData {
         final java.util.Set<String> bought = new java.util.HashSet<>();
         final Map<Crime, Integer> crimes = new java.util.EnumMap<>(Crime.class);
         long lastCrime;
+        /** Who brought them in, and when that last made the hunter's name. */
+        final Map<UUID, Long> caught = new HashMap<>();
         final List<Deed> deeds = new ArrayList<>();
 
         File(UUID id) {
@@ -125,6 +127,9 @@ public final class LawData extends SavedData {
             var owed = new CompoundTag();
             f.owed.forEach((who, much) -> owed.putLong(who.toString(), much));
             t.put("owed", owed);
+            var caught = new CompoundTag();
+            f.caught.forEach((who, at) -> caught.putLong(who.toString(), at));
+            t.put("caught", caught);
             t.putInt("trust", f.trust);
             t.putLong("barred", f.barred);
             t.putLong("papers", f.papers);
@@ -159,6 +164,7 @@ public final class LawData extends SavedData {
             f.reputation = t.getInt("reputation");
             if (t.contains("trust")) f.trust = t.getInt("trust");
             f.barred = t.getLong("barred");
+            for (String who : t.getCompound("caught").getAllKeys()) f.caught.put(UUID.fromString(who), t.getCompound("caught").getLong(who));
             f.papers = t.getLong("papers");
             f.stock = t.getLong("stock");
             if (!t.getString("bought").isEmpty()) f.bought.addAll(java.util.List.of(t.getString("bought").split(",")));

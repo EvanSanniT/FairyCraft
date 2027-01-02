@@ -1,0 +1,223 @@
+{
+  "title": "The Shadow Has Teeth",
+  "kind": "side",
+  "order": 52,
+  "rating": 560,
+  "summary": "Where the Cube's shadow passed over the Ashen Wastes, it left something behind. It grows when nobody looks.",
+  "quests": [
+    {
+      "id": "where_the_shadow_fell",
+      "title": "Where the Shadow Fell",
+      "giver": "cube_shore_exorcist",
+      "turn_in": "cube_shore_exorcist",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Walk where the shadow fell and burn out what sprouted.",
+      "start": "The Cube moved on. Its shadow didn't. It lies out there on the ash, and things grow in it. Weed it for me.",
+      "done": "Demons as weeds. I have pulled worse out of a wedding cake.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:ashen_wastes",
+          "count": 1,
+          "text": "Travel to the Ashen Wastes"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Shadow Sprout",
+          "count": 8,
+          "text": "Defeat 8 Shadow Sprouts",
+          "look": "cube_soldier",
+          "extra": "horns",
+          "style": "dark_demon"
+        }
+      ],
+      "rewards": {
+        "jewel": 32500
+      }
+    },
+    {
+      "id": "the_last_villager",
+      "title": "The Last Villager",
+      "giver": "cube_shore_exorcist",
+      "turn_in": "cube_shore_exorcist",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Someone still lives out there. Get them out.",
+      "start": "There was one village left on the edge. One light still burns. Bring whoever it is home, and don't stop for anything that calls your name.",
+      "done": "A hundred and two years old, and complained the whole way? I like them.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:ashen_wastes",
+          "count": 1,
+          "text": "Travel to the Ashen Wastes"
+        },
+        {
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the last villager and bring them to the camp",
+          "name": "Last Villager",
+          "look": "town_grandmother"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:wyvern",
+          "name": "Ash Wyvern",
+          "count": 2,
+          "text": "Defeat 2 Ash Wyverns"
+        }
+      ],
+      "rewards": {
+        "jewel": 37000
+      },
+      "requires": [
+        "where_the_shadow_fell"
+      ]
+    },
+    {
+      "id": "nail_down_the_dark",
+      "title": "Nail Down the Dark",
+      "giver": "cube_shore_exorcist",
+      "turn_in": "cube_shore_exorcist",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Seal the shadow at its middle and stand fast while it fights back.",
+      "start": "Now we nail it down. You hold the nail. I hold the hymn book. I have the easier job, yes.",
+      "done": "It screamed in seven voices. I only knew six.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:ashen_wastes",
+          "count": 1,
+          "text": "Travel to the Ashen Wastes"
+        },
+        {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the Root of the Shadow",
+          "name": "Root of the Shadow",
+          "extra": "minecraft:wither_rose"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 3,
+          "text": "Stand fast through 3 waves",
+          "name": "Warden of the Shade",
+          "look": "cube_captain",
+          "extra": "horns,cape,glaive",
+          "style": "dark_demon",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 44500,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "the_last_villager"
+      ]
+    },
+    {
+      "id": "the_shadow_with_teeth",
+      "title": "The Shadow With Teeth",
+      "giver": "cube_shore_exorcist",
+      "turn_in": "cube_shore_exorcist",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Fight what the Cube left behind.",
+      "start": "It has pulled itself together. It has a face now, and I am afraid it is smiling. Salt, bell, punch. You are the punch.",
+      "done": "Gone. The fish swim forward again. Go home and sleep with the lamp on. Just tonight.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:ashen_wastes",
+          "count": 1,
+          "text": "Travel to the Ashen Wastes"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Left Fang",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "6A3AA0",
+          "look": "cube_scout",
+          "extra": "horns,cape",
+          "style": "shadow_dragon",
+          "text": "Defeat the Left Fang"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Right Fang",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "A03A8A",
+          "look": "cube_captain",
+          "extra": "horns,cape",
+          "style": "shades",
+          "text": "Defeat the Right Fang"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Shadow With Teeth",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.6,
+          "tint": "C02040",
+          "look": "demon_of_regression",
+          "extra": "horns,wings,crown",
+          "style": "dark_demon",
+          "text": "Defeat the Shadow With Teeth"
+        }
+      ],
+      "rewards": {
+        "jewel": 49500,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:treasure_map",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "nail_down_the_dark"
+      ]
+    }
+  ]
+}

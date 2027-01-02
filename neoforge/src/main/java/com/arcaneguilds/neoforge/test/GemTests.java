@@ -202,6 +202,10 @@ public class GemTests {
         var other = MagicTrainingTests.survivalPlayer(h);
         Gems.give(p.server, p.getUUID(), 1000, "", "test");
         Gems.act(p, "buy|lacrima|1000");
+        h.assertTrue(gems(p) == 1000 && !Wayfarer.owner(p), "not for sale until staff say so");
+        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "gems lacrima on");
+        Gems.act(p, "buy|lacrima|1000");
+        p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "gems lacrima off");
         h.runAfterDelay(2, () -> {
             h.assertTrue(Wayfarer.lit(p) && Wayfarer.mana(p) == GemRules.MANA && Wayfarer.mana(other) == 1, "it shines for its owner");
             h.assertTrue(p.hasEffect(MobEffects.NIGHT_VISION) && Math.abs(p.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) - .7) < 1e-6
@@ -211,6 +215,7 @@ public class GemTests {
             Wayfarer.hurt(p, other.damageSources().playerAttack(other));
             h.assertTrue(!Wayfarer.lit(p) && Wayfarer.mana(p) == 1 && !p.hasEffect(MobEffects.NIGHT_VISION)
                     && p.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) == 1, "one blow from a player puts all of it out");
+            dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.invoker().quit(p);        // out and in again doesn't help
         });
         h.runAfterDelay(GemRules.PVP_TICKS - 20, () -> h.assertFalse(Wayfarer.lit(p) || Wayfarer.lit(other), "still dark"));
         h.runAfterDelay(GemRules.PVP_TICKS + 10, () -> {

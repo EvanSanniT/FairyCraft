@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 31,
   "rating": 60,
-  "summary": "Hosenka lives from its hot springs, and this morning the biggest one had ice on it.",
+  "summary": "Lanternspring lives from its hot springs, and this morning the biggest one had ice on it.",
   "quests": [
     {
       "id": "cold_water",
@@ -26,10 +26,17 @@
           "type": "collect",
           "target": "minecraft:magma_block",
           "count": 6
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "name": "Frost Wolf",
+          "count": 4,
+          "text": "Defeat 4 Frost Wolves"
         }
       ],
       "rewards": {
-        "jewel": 23000
+        "jewel": 26500
       }
     },
     {
@@ -71,11 +78,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:stray",
+          "target": "arcaneguilds:story_mage",
           "name": "Lantern Ghost",
           "role": "minion",
           "count": 7,
-          "tint": "7CC8FF"
+          "tint": "7CC8FF",
+          "look": "graveyard_specter",
+          "extra": "hood",
+          "style": "shades"
         }
       ],
       "rewards": {
@@ -99,12 +109,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:polar_bear",
+          "target": "arcaneguilds:story_mage",
           "name": "Frost Spirit of the Spring",
           "role": "boss",
           "count": 1,
-          "scale": 1.9,
-          "tint": "A8E8FF"
+          "scale": 1.5,
+          "tint": "A0E8FF",
+          "look": "frozen_echo",
+          "extra": "crown,cape",
+          "style": "ice"
         }
       ],
       "rewards": {

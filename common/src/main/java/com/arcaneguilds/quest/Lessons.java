@@ -24,7 +24,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -125,8 +124,7 @@ public final class Lessons {
         float look = range != null ? range.yaw() : p.getYRot() + 180;
         double yaw = Math.toRadians(p.getYRot());
         BlockPos at = range != null ? lane(range) : BlockPos.containing(p.getX() - Math.sin(yaw) * TARGET_AHEAD, p.getY(), p.getZ() + Math.cos(yaw) * TARGET_AHEAD);
-        BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-        if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
+        BlockPos ground = com.arcaneguilds.world.Ground.settle(level, at);
         if (!level.getBlockState(ground).getCollisionShape(level, ground).isEmpty()) ground = p.blockPosition();
         mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, look, 0);
         mob.setYHeadRot(look);

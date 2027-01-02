@@ -20,12 +20,12 @@ New here? This page takes you from download to your first guild. In the game, `/
 
 ## Where you can build
 
-- **Fiore**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything. Its outer provinces and marches reach 4,500 blocks from the city, from the snows of Hakobe in the north to the Desierto desert in the east, with landmarks to find and monsters to fight.
-- **The wilds** start where Fiore ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
+- **Brightmarch**, the country round the city, is for everyone on the hub map. You can walk, fight and open doors and chests there, but nobody can break or build anything. Its outer provinces and marches reach 4,500 blocks from the city, from the snows of Frostspine in the north to the Glasswind desert in the east, with landmarks to find and monsters to fight.
+- **The wilds** start where Brightmarch ends. Build, mine and claim guild land there, except at the landmarks. Watch out for goblins, bandits, dark mages, Vulcans and Wyverns, by day and by night.
 - **Day and night:** days are long and nights are short, 5 to 1: about 16 and a half minutes of day, then a little over 3 minutes of night. You can still sleep through the night.
 - **Things to find** in the wilds and the outer provinces: ruins with a chest for every player, dungeons with a vault, treasure maps, and lords of the wild. When chat says a lord has been seen, everyone who helps to beat it is paid.
 - **Towns:** when chat says a town has a festival or is under attack, click "Go there" or type `/town`. Festivals have free food and two games that pay. Everyone who helps to defend a town is paid.
-- **Trains:** the Fiore Railway stops in thirteen towns and is free. Right-click a train at a station, walk about while it drives, push towards a seat to sit, and sneak at a station to get off.
+- **Trains:** the Brightmarch Railway stops in thirteen towns and is free. Right-click a train at a station, walk about while it drives, push towards a seat to sit, and sneak at a station to get off.
 
 ## Keys
 
@@ -40,17 +40,20 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 | **K** | Opens your mage menu |
 | **V** | Transforms, if your magic can; again to stop |
 | **X** | Draws your next Arsenal item, or puts it away |
-| **H** | Movement form (from Prestige II), or your Exceed |
-| **B** | Your Exceed rushes: two seconds at full speed, every 5 seconds |
+| **H** | Movement form (from Prestige II), or your Exstallian |
+| **B** | Your Exstallian rushes: two seconds at full speed, every 5 seconds |
+| **J** | Take me there: a free ride to your quest, or Bellwake's ride while you work there |
+| **G** | Another kind of ammunition, for Guns Magic |
 | Not set | Unison Raid with a partner, and the spell wheel |
 
 ## Your first guild
 
-- **Join one:** `/guild list` shows them all. Ask a Guild Master for an invite, then type `/guild join <name>` within 5 minutes.
-- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces, no rude words). It's free, but you can found only one a day. Add people with `/guild invite <player>`; a guild holds up to 15.
+- **Join one:** `/guild list` shows them all, each with a button. **Join** takes you straight in; **Ask to join** sends the Guild Master a request, also when they are away.
+- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces, no rude words). It's free, but you can found only one a day. Add people with `/guild invite <player>`, or let everyone in with `/guild open`; a guild holds up to 15.
 - **Work together:** a new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it: requests go up on it at any time of the day, from chores to giants, duels, ruins and treasure hunts, next to the guild's own deliveries. S-Class mages (level 85, or any prestige) also find an **S-rank quest** there about once an hour. It stays up for 30 minutes, every prestige has its own, and it pays an Epic or Legendary item of your magic. Lost it? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
-- **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look**. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon Slayers also name their Exceed there and pick its colours, coat pattern, wings and clothes.
-- **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share a quest, and each gets the full reward.
+- **Your Exstallian** (Dragon mages, from Prestige II) lives its own life beside you: it runs along on the ground, takes off to fly round you, washes, dances and waves, sits down when you stand still and falls asleep after a minute. Press **F5** to watch it.
+- **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look** below the two gear columns on the left. On narrow screens close the recipe book to see them. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon mages also name their Exstallian there and pick its colours, coat pattern, wings and clothes.
+- **Party up:** `/party invite <player>`. Up to 4 members within 64 blocks share combat credit. Players who finish the objectives together get full rewards. Each player must hand in their own supplies. Standing nearby after an earlier clear gives no extra XP.
 - **Boss battles:** story bosses wait in a private copy of the place, for you and your party only. Right-click the golden portal your quest leads you to: you start the fight with full health and Mana. Bosses brace against a flood of damage, jump after anyone who only shoots from afar, and strike more often below half health, so dodge the big wind-ups. `/quests leave` takes you out. Beaten bosses can be fought again on Normal, Hard or Nightmare.
 
 ## Reputation and the law
@@ -64,12 +67,13 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 
 ## Earning Jewels
 
-Everything you earn goes into your Jewel Economy bank, and everything is paid from it.
+Everything you earn goes into your Jewel Economy bank, and prices are paid from it. If the bank doesn't hold enough, the Jewels in your purse pay the rest.
 
 | What | Pays (each) |
 | --- | --- |
 | Finishing the tutorial | 50,000 J, once |
 | Quests, fresh requests on the quest board, S-rank quests, job board | 20,000 to 50,000 J; harder quests pay more |
+| First visit to a landmark, town or province (`/discoveries` shows them all) | 4,000 J, once each, and prizes at 5, 12, 24, 36 and all of them |
 | Weekly `/bounty` hunt | 30,000 to 50,000 J, plus XP and a Rare armour cache |
 | Bellwake contracts (`/port`) | 25,000 to 40,000 J |
 | Guild board: defense fight | 25,000 J, once a day |
@@ -77,13 +81,15 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 
 **Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 9,000 to 140,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
 
+**Upgrade your armour** up to +10 with materials from boss rematches: break parts of the Frostspine Ape King, the Reaper of Eisenwald and the Phantom Lord Master. At +5 a piece gets a power of your choice, at +10 an aura. Mage menu → Armour → Upgrade.
+
 People with a **!** over their head have quests.
 
 ## Crates and keys
 
 Right-click a crate to see its prizes and your exact chance of each. Opening one takes a key.
 
-- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Magnolia Magic Cup and Tartaros give some too. Hold 12 of one kind and right-click to make a key.
+- **Fragments:** monsters, mini-bosses and bosses sometimes drop a piece of a key. The weekly `/bounty`, treasure maps, the Rosehaven Cup and the Dark Cube give some too. Hold 12 of one kind and right-click to make a key.
 - **Voting:** `/vote` lists the sites. Each vote gives a Vote Key, and voting 7 or 14 days in a row gives fragments too.
 - **Keys** only work for whoever earned them. Fragments can be traded or sold in `/ah`.
 - **The Cosmetic Trunk** never gives you a look you already own.
@@ -105,11 +111,10 @@ Eight small companions that follow you. They only look nice: they don't fight, c
 
 Gems are bought on the server's web store and spent in `/shop`. Your balance shows above the box with your name and health. Gems can't be traded or turned back into money, and nothing you buy with them helps in fights with players. `/gems history` lists everything you bought.
 
-- **Town festival:** 15 minutes in one of Fiore's towns, for everyone. Its games pay no prizes.
+- **Town festival, bought with Gems:** 15 minutes in one of Brightmarch's towns, for everyone. Its games pay no prizes. The festivals that come by themselves do pay.
 - **Pets:** each of the eight.
 - **Extra homes:** up to 3, on top of the 2 to 5 your mage rank gives.
 - **For your guild:** a welcome message and music on its land. The leader sets them with `/guildhall`.
-- **Wayfarer's Lacrima:** carry it to see in the dark, get hungry more slowly, fall softer, hold your breath longer, get Mana back 25% faster, and heal 50% faster between fights. It goes dark in duels, PvP zones and for 15 seconds after a fight with a player. If you lose it, `/shop` gives it back for free.
 
 **Homes are free:** `/sethome <name>` on land you may build on, then `/home <name>` and stand still for 3 seconds. Not during a fight.
 
@@ -119,11 +124,11 @@ Spell hits, kills and quests give XP. Your attack and defense spells also come b
 
 | Rank | Level | What's new | Good goals |
 | --- | --- | --- | --- |
-| **D** | 1 | 2 move slots | Tutorial, a guild, story quests. Level 20: the Anima Gate quest to Edolas. |
+| **D** | 1 | 2 move slots | Tutorial, a guild, story quests. Level 20: the Rift Gate quest to Edolas. |
 | **C** | 50 | 3rd move slot, a longer dodge, more Spell Scrolls you can learn | Learn moves from scrolls and add them beside a Loadout Lacrima |
 | **B** | 60 | 4th move slot, more scrolls | Fill all four slots |
 | **A** | 70 | More scrolls | Harder jobs, better armour |
 | **S** | 85 | More scrolls | Bosses, then level 100 |
-| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige IV: the Tartaros raid, for a party of four to six (`/tartaros enter`) |
+| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige III: power-ups such as Dragon Force for Dragon, God and Devil mages, and Star Dress for Celestial mages. Prestige IV: the Dark Cube raid, for a party of four to six (`/tartaros enter`) |
 
-**Lost Magic** (Dragon, God and Devil Slayers and more) is hidden in the world and very rare. `/firsts` shows who found what first.
+**Lost Magic** (Dragon, God and Devil magic and more) is hidden in the world and very rare. `/firsts` shows who found what first.

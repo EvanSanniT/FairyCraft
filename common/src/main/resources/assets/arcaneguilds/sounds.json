@@ -19,6 +19,454 @@
       }
     ]
   },
+  "vehicle.lacrima_cart.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.lacrima_cart.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/lacrima_cart/idle"
+      }
+    ]
+  },
+  "vehicle.lacrima_cart.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.lacrima_cart.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/lacrima_cart/drive"
+      }
+    ]
+  },
+  "vehicle.lacrima_cart.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.lacrima_cart.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/lacrima_cart/start"
+      }
+    ]
+  },
+  "vehicle.lacrima_cart.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.lacrima_cart.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/lacrima_cart/stop"
+      }
+    ]
+  },
+  "vehicle.lacrima_cart.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.lacrima_cart.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/lacrima_cart/dry"
+      }
+    ]
+  },
+  "vehicle.magic_mobile.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_mobile.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_mobile/idle"
+      }
+    ]
+  },
+  "vehicle.magic_mobile.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_mobile.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_mobile/drive"
+      }
+    ]
+  },
+  "vehicle.magic_mobile.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_mobile.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_mobile/start"
+      }
+    ]
+  },
+  "vehicle.magic_mobile.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_mobile.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_mobile/stop"
+      }
+    ]
+  },
+  "vehicle.magic_mobile.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_mobile.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_mobile/dry"
+      }
+    ]
+  },
+  "vehicle.magic_four_wheel.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_four_wheel.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_four_wheel/idle"
+      }
+    ]
+  },
+  "vehicle.magic_four_wheel.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_four_wheel.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_four_wheel/drive"
+      }
+    ]
+  },
+  "vehicle.magic_four_wheel.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_four_wheel.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_four_wheel/start"
+      }
+    ]
+  },
+  "vehicle.magic_four_wheel.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_four_wheel.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_four_wheel/stop"
+      }
+    ]
+  },
+  "vehicle.magic_four_wheel.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_four_wheel.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_four_wheel/dry"
+      }
+    ]
+  },
+  "vehicle.magic_bike.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_bike.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_bike/idle"
+      }
+    ]
+  },
+  "vehicle.magic_bike.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_bike.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_bike/drive"
+      }
+    ]
+  },
+  "vehicle.magic_bike.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_bike.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_bike/start"
+      }
+    ]
+  },
+  "vehicle.magic_bike.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_bike.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_bike/stop"
+      }
+    ]
+  },
+  "vehicle.magic_bike.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.magic_bike.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/magic_bike/dry"
+      }
+    ]
+  },
+  "vehicle.river_skiff.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_skiff.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_skiff/idle"
+      }
+    ]
+  },
+  "vehicle.river_skiff.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_skiff.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_skiff/drive"
+      }
+    ]
+  },
+  "vehicle.river_skiff.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_skiff.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_skiff/start"
+      }
+    ]
+  },
+  "vehicle.river_skiff.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_skiff.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_skiff/stop"
+      }
+    ]
+  },
+  "vehicle.river_skiff.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_skiff.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_skiff/dry"
+      }
+    ]
+  },
+  "vehicle.river_boat.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_boat.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_boat/idle"
+      }
+    ]
+  },
+  "vehicle.river_boat.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_boat.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_boat/drive"
+      }
+    ]
+  },
+  "vehicle.river_boat.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_boat.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_boat/start"
+      }
+    ]
+  },
+  "vehicle.river_boat.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_boat.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_boat/stop"
+      }
+    ]
+  },
+  "vehicle.river_boat.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.river_boat.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/river_boat/dry"
+      }
+    ]
+  },
+  "vehicle.sky_skiff.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.sky_skiff.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/sky_skiff/idle"
+      }
+    ]
+  },
+  "vehicle.sky_skiff.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.sky_skiff.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/sky_skiff/drive"
+      }
+    ]
+  },
+  "vehicle.sky_skiff.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.sky_skiff.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/sky_skiff/start"
+      }
+    ]
+  },
+  "vehicle.sky_skiff.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.sky_skiff.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/sky_skiff/stop"
+      }
+    ]
+  },
+  "vehicle.sky_skiff.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.sky_skiff.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/sky_skiff/dry"
+      }
+    ]
+  },
+  "vehicle.royal_airship.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.royal_airship.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/royal_airship/idle"
+      }
+    ]
+  },
+  "vehicle.royal_airship.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.royal_airship.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/royal_airship/drive"
+      }
+    ]
+  },
+  "vehicle.royal_airship.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.royal_airship.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/royal_airship/start"
+      }
+    ]
+  },
+  "vehicle.royal_airship.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.royal_airship.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/royal_airship/stop"
+      }
+    ]
+  },
+  "vehicle.royal_airship.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.royal_airship.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/royal_airship/dry"
+      }
+    ]
+  },
+  "vehicle.party_airship.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.party_airship.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/party_airship/idle"
+      }
+    ]
+  },
+  "vehicle.party_airship.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.party_airship.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/party_airship/drive"
+      }
+    ]
+  },
+  "vehicle.party_airship.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.party_airship.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/party_airship/start"
+      }
+    ]
+  },
+  "vehicle.party_airship.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.party_airship.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/party_airship/stop"
+      }
+    ]
+  },
+  "vehicle.party_airship.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.party_airship.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/party_airship/dry"
+      }
+    ]
+  },
+  "vehicle.submarine.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.submarine.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/submarine/idle"
+      }
+    ]
+  },
+  "vehicle.submarine.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.submarine.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/submarine/drive"
+      }
+    ]
+  },
+  "vehicle.submarine.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.submarine.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/submarine/start"
+      }
+    ]
+  },
+  "vehicle.submarine.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.submarine.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/submarine/stop"
+      }
+    ]
+  },
+  "vehicle.submarine.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.submarine.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/submarine/dry"
+      }
+    ]
+  },
+  "vehicle.dune_glider.idle": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.dune_glider.idle",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/dune_glider/idle"
+      }
+    ]
+  },
+  "vehicle.dune_glider.drive": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.dune_glider.drive",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/dune_glider/drive"
+      }
+    ]
+  },
+  "vehicle.dune_glider.start": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.dune_glider.start",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/dune_glider/start"
+      }
+    ]
+  },
+  "vehicle.dune_glider.stop": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.dune_glider.stop",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/dune_glider/stop"
+      }
+    ]
+  },
+  "vehicle.dune_glider.dry": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.dune_glider.dry",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/dune_glider/dry"
+      }
+    ]
+  },
+  "vehicle.low_fuel": {
+    "subtitle": "subtitles.arcaneguilds.vehicle.low_fuel",
+    "sounds": [
+      {
+        "name": "arcaneguilds:vehicle/low_fuel"
+      }
+    ]
+  },
   "ice_devil.release": {
     "subtitle": "subtitles.arcaneguilds.ice_devil.release",
     "sounds": [
@@ -795,6 +1243,16 @@
       }
     ]
   },
+  "relic.crown": {"subtitle": "subtitles.arcaneguilds.relic.crown", "sounds": [{"name": "minecraft:entity.ravager.roar", "type": "event", "pitch": 1.4, "volume": 0.4}]},
+  "relic.compass": {"subtitle": "subtitles.arcaneguilds.relic.compass", "sounds": [{"name": "minecraft:item.lodestone_compass.lock", "type": "event", "pitch": 1, "volume": 1}]},
+  "relic.tooth": {"subtitle": "subtitles.arcaneguilds.relic.tooth", "sounds": [{"name": "minecraft:block.powder_snow.break", "type": "event", "pitch": 1, "volume": 1}]},
+  "relic.flute": {"subtitle": "subtitles.arcaneguilds.relic.flute", "sounds": [{"name": "minecraft:block.note_block.flute", "type": "event", "pitch": 0.6, "volume": 0.9}]},
+  "relic.bolt": {"subtitle": "subtitles.arcaneguilds.relic.bolt", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.6, "volume": 0.4}]},
+  "relic.bell": {"subtitle": "subtitles.arcaneguilds.relic.bell", "sounds": [{"name": "minecraft:block.bell.use", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "relic.boot": {"subtitle": "subtitles.arcaneguilds.relic.boot", "sounds": [{"name": "minecraft:entity.player.levelup", "type": "event", "pitch": 1.5, "volume": 0.5}]},
+  "relic.moon": {"subtitle": "subtitles.arcaneguilds.relic.moon", "sounds": [{"name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "relic.stamp": {"subtitle": "subtitles.arcaneguilds.relic.stamp", "sounds": [{"name": "minecraft:block.smithing_table.use", "type": "event", "pitch": 1.2, "volume": 0.8}]},
+  "relic.star": {"subtitle": "subtitles.arcaneguilds.relic.star", "sounds": [{"name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.3, "volume": 1}]},
   "pet.come": {"subtitle": "subtitles.arcaneguilds.pet.come", "sounds": [{"name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.4, "volume": 0.6}]},
   "pet.bell": {"subtitle": "subtitles.arcaneguilds.pet.bell", "sounds": [{"name": "minecraft:block.note_block.bell", "type": "event", "pitch": 1.7, "volume": 0.5}]},
   "pet.chime": {"subtitle": "subtitles.arcaneguilds.pet.chime", "sounds": [{"name": "minecraft:block.note_block.chime", "type": "event", "pitch": 1, "volume": 0.7}]},
@@ -806,6 +1264,18 @@
   "pet.owl": {"subtitle": "subtitles.arcaneguilds.pet.owl", "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 1.1, "volume": 1}]},
   "pet.drake": {"subtitle": "subtitles.arcaneguilds.pet.drake", "sounds": [{"name": "minecraft:entity.panda.sneeze", "type": "event", "pitch": 0.9, "volume": 0.8}]},
   "pet.jelly": {"subtitle": "subtitles.arcaneguilds.pet.jelly", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 1.7, "volume": 0.35}]},
+  "pet.pup": {"subtitle": "subtitles.arcaneguilds.pet.pup", "sounds": [{"name": "minecraft:entity.wolf.ambient", "type": "event", "pitch": 1.4, "volume": 0.6}]},
+  "pet.golem": {"subtitle": "subtitles.arcaneguilds.pet.golem", "sounds": [{"name": "minecraft:entity.iron_golem.step", "type": "event", "pitch": 1.3, "volume": 0.8}]},
+  "pet.mimic": {"subtitle": "subtitles.arcaneguilds.pet.mimic", "sounds": [{"name": "minecraft:block.chest.open", "type": "event", "pitch": 1.3, "volume": 0.7}]},
+  "pet.lamb": {"subtitle": "subtitles.arcaneguilds.pet.lamb", "sounds": [{"name": "minecraft:entity.sheep.ambient", "type": "event", "pitch": 1.5, "volume": 0.5}]},
+  "pet.turtle": {"subtitle": "subtitles.arcaneguilds.pet.turtle", "sounds": [{"name": "minecraft:block.bubble_column.upwards_inside", "type": "event", "pitch": 1.3, "volume": 0.8}]},
+  "pet.penguin": {"subtitle": "subtitles.arcaneguilds.pet.penguin", "sounds": [{"name": "minecraft:entity.parrot.ambient", "type": "event", "pitch": 0.8, "volume": 0.6}]},
+  "pet.bat": {"subtitle": "subtitles.arcaneguilds.pet.bat", "sounds": [{"name": "minecraft:entity.bat.ambient", "type": "event", "pitch": 1.2, "volume": 0.5}]},
+  "pet.chicken": {"subtitle": "subtitles.arcaneguilds.pet.chicken", "sounds": [{"name": "minecraft:entity.chicken.ambient", "type": "event", "pitch": 1, "volume": 0.8}]},
+  "pet.thud": {"subtitle": "subtitles.arcaneguilds.pet.thud", "sounds": [{"name": "minecraft:block.stone.break", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "pet.coin": {"subtitle": "subtitles.arcaneguilds.pet.coin", "sounds": [{"name": "minecraft:block.chain.hit", "type": "event", "pitch": 1.8, "volume": 0.7}]},
+  "pet.egg": {"subtitle": "subtitles.arcaneguilds.pet.egg", "sounds": [{"name": "minecraft:entity.turtle.egg_crack", "type": "event", "pitch": 0.9, "volume": 1}]},
+  "pet.hatch": {"subtitle": "subtitles.arcaneguilds.pet.hatch", "sounds": [{"name": "minecraft:entity.turtle.egg_hatch", "type": "event", "pitch": 1, "volume": 1}]},
   "crate.key": {
     "subtitle": "subtitles.arcaneguilds.crate.key",
     "sounds": [

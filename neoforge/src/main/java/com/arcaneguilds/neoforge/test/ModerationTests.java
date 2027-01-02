@@ -42,6 +42,8 @@ public class ModerationTests {
         h.assertTrue(Moderation.blocksCommand(p, "/msg someone hi"), "no whispers");
         h.assertTrue(Moderation.blocksCommand(p, "minecraft:tell someone hi"), "no whispers by full name");
         h.assertTrue(Moderation.blocksCommand(p, "party chat hello"), "no party chat");
+        h.assertTrue(Moderation.blocksCommand(p, "ftbteams msg hello"), "no team chat");
+        h.assertFalse(Moderation.blocksCommand(p, "ftbteams info"), "other team commands still work");
         h.assertFalse(Moderation.blocksCommand(p, "party invite someone"), "other party commands still work");
         h.assertFalse(Moderation.blocksCommand(p, "guide"), "other commands still work");
         run(p, "staff unmute " + name);

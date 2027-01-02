@@ -29,7 +29,7 @@ final class SRankQuests {
     /** How far over a mage's level the strength they are shown may be. */
     private static final int REACH = 15;
 
-    static final List<String> CLIENTS = List.of("Magic Council", "Crocus Castle", "Rune Knight Captain", "Mayor of Magnolia", "Guild Masters' Assembly", "Archive of Crocus");
+    static final List<String> CLIENTS = List.of("Magic Council", "Kingsbloom Castle", "Rune Knight Captain", "Mayor of Rosehaven", "Guild Masters' Assembly", "Archive of Kingsbloom");
 
     static int tierOf(int place) {
         return (place + LEVELS.length - 1) / LEVELS.length;
@@ -137,40 +137,40 @@ final class SRankQuests {
     /** What each tier can be asked to do. */
     private static final List<List<Tale>> TALES = List.of(
             List.of(        // S-Class
-                    new Tale("The White Terror", "hakobe_snowfields", "A white Vulcan the size of a house has shut every road over Hakobe. Two teams turned back. You won't.", "The passes are open, and the snow is quiet again.",
+                    new Tale("The White Terror", "hakobe_snowfields", "A white Vulcan the size of a house has shut every road over Frostspine. Two teams turned back. You won't.", "The passes are open, and the snow is quiet again.",
                             w -> w.beasts(3, 7, "Break through the Vulcan pack").giant(3, "The White Terror", WHITE, true)),
-                    new Tale("The Slave Road", "crocus_fields", "Slavers are moving people through the Crocus Fields at night, and somebody powerful protects them. Free everyone.", "Everyone is home. The Council won't forget this.",
+                    new Tale("The Slave Road", "crocus_fields", "Slavers are moving people through the Kingsbloom Fields at night, and somebody powerful protects them. Free everyone.", "Everyone is home. The Council won't forget this.",
                             w -> w.crooks(7, 6, "Beat the slavers guarding the wagons").mage(4, "Slave Road Enforcer", false).captain(7, "Master of the Slave Road", RED, true)),
-                    new Tale("The Forest That Walks", "east_forest", "Whole farms vanish overnight at the edge of the East Forest. Something down there is calling the beasts together.", "The trees are only trees again.",
+                    new Tale("The Forest That Walks", "east_forest", "Whole farms vanish overnight at the edge of the Eastern Pines. Something down there is calling the beasts together.", "The trees are only trees again.",
                             w -> w.find("night", 60, "Watch the forest edge at night").beasts(4, 6, "Drive off the Doscadons").giant(5, "The Forest King", GREEN, true)),
-                    new Tale("Steel Against Steel", "clover_hills", "Three duelists have beaten a whole guild in one evening. They wait in the Clover Hills for someone worth their time.", "Three in a row! They want a rematch in ten years.",
+                    new Tale("Steel Against Steel", "clover_hills", "Three duelists have beaten a whole guild in one evening. They wait in the Greenhollow Hills for someone worth their time.", "Three in a row! They want a rematch in ten years.",
                             w -> w.mage(5, "First Duelist", false).mage(8, "Second Duelist", false).mage(11, "Champion of the Three", true))),
             List.of(        // Prestige I
-                    new Tale("The Rain That Won't Stop", "oshibana_woods", "It has rained on the Oshibana Woods for a month, and the rail line is under water. A mage stands in the middle of it, smiling.", "Sunshine! The trains run again.",
+                    new Tale("The Rain That Won't Stop", "oshibana_woods", "It has rained on the Railford Woods for a month, and the rail line is under water. A mage stands in the middle of it, smiling.", "Sunshine! The trains run again.",
                             w -> w.crooks(4, 7, "Beat the raiders in the rain").mage(3, "Keeper of the Endless Rain", true)),
                     new Tale("Thunder on the Heights", "clover_canyonlands", "A flock of Wyverns nests above the canyons, and the biggest calls down storms. No airship dares to fly.", "Clear skies over the canyon. The captains are buying.",
                             w -> w.find("peak", 1, "Climb a mountain above height 90").beasts(8, 5, "Scatter the Wyverns").giant(8, "Storm Mother", BLUE, true)),
                     new Tale("The Moon Cult's Last Night", "moonlit_glade", "Cultists gather under the full moon to wake something in the ice. They are nearly done. Be earlier.", "The ice is whole and the cult is gone.",
                             w -> w.crooks(5, 8, "Break the circle of cultists").captain(5, "Moon Cult Priest", WHITE, false).giant(6, "Thing in the Ice", BLUE, true)),
-                    new Tale("The Vault of Old Magnolia", "worth_woodsea", "Thieves found a vault older than the guilds. It has guards of its own, and those don't tell thieves from heroes.", "Sealed again, and nobody will find the door twice.",
+                    new Tale("The Vault of Old Rosehaven", "worth_woodsea", "Thieves found a vault older than the guilds. It has guards of its own, and those don't tell thieves from heroes.", "Sealed again, and nobody will find the door twice.",
                             w -> w.find("dungeon", 1, "Open a chest in a dungeon of the wilds").crooks(1, 6, "Beat the vault thieves").giant(6, "Vault Guardian", GOLD, true))),
             List.of(        // Prestige II
-                    new Tale("The Sand Emperor", "desierto", "Under the Desierto sleeps a beast that swallowed a caravan city. The sand has begun to move.", "The dunes lie still. The desert people sing your name.",
+                    new Tale("The Sand Emperor", "desierto", "Under the Glasswind Desert sleeps a beast that swallowed a caravan city. The sand has begun to move.", "The dunes lie still. The desert people sing your name.",
                             w -> w.beasts(7, 8, "Beat the Sand Beasts that woke first").giant(7, "The Sand Emperor", GOLD, true)),
                     new Tale("The Poisoned River", "tenrou_jungle", "A river in the jungle runs purple, and everything that drinks from it goes mad. Follow it to the one who did it.", "The water is clear. You still shouldn't drink it.",
                             w -> w.beasts(5, 7, "Stop the maddened Weretigers").mage(13, "Purple River Alchemist", true)),
                     new Tale("The Bell Below", "ashen_wastes", "Every night a bell rings deep under the Ashen Wastes, and every night one more town falls asleep. Silence it.", "Everybody woke up at once. The bakeries sold out by noon.",
                             w -> w.find("deep", 1, "Go down into the Abandoned Lacrima Mine, or below height -20 in the wilds").crooks(6, 8, "Fight through the shades").captain(6, "The Bell Ringer", VIOLET, true)),
-                    new Tale("A Hundred Blades", "crocus_fields", "A sword school in the Crocus Fields sold itself to a dark guild. Their hundred blades are for hire, and the capital is the target.", "A hundred blades, all in one pile. Well done.",
+                    new Tale("A Hundred Blades", "crocus_fields", "A sword school in the Kingsbloom Fields sold itself to a dark guild. Their hundred blades are for hire, and the capital is the target.", "A hundred blades, all in one pile. Well done.",
                             w -> w.crooks(8, 8, "Beat the school's dark students").mage(5, "Sword Instructor", false).mage(5, "Master of a Hundred Blades", true))),
             List.of(        // Prestige III
                     new Tale("The Guild With No Name", "worth_woodsea", "A dark guild without a name has wiped out three legal ones. The Council found its camp and asks for one more miracle.", "They have a name now: finished.",
                             w -> w.crooks(8, 9, "Storm the camp").mage(7, "Left Hand of the Guild", false).mage(9, "Right Hand of the Guild", false).captain(8, "Master of the Nameless Guild", BLACK, true)),
                     new Tale("The Glacier's Heart", "hakobe_snowfields", "Something frozen for four hundred years beats like a heart in the high ice, and the ice is melting.", "It sleeps again. Let's hope for four hundred more.",
                             w -> w.find("peak", 1, "Climb a mountain above height 90").mage(1, "Glacier Warden", false).giant(6, "The Glacier's Heart", BLUE, true)),
-                    new Tale("The Stolen Hours", "lacrima_vale", "People in the Lacrima Vale lose whole days and can't say where they went. A masked mage collects them in lacrimas.", "Everyone got their hours back. Some wish they hadn't.",
+                    new Tale("The Stolen Hours", "lacrima_vale", "People in the Aetherglass Vale lose whole days and can't say where they went. A masked mage collects them in lacrimas.", "Everyone got their hours back. Some wish they hadn't.",
                             w -> w.find("ruin", 1, "Search a ruin in the wilds for the collector's trail").crooks(5, 7, "Beat the collector's followers").mage(12, "Collector of Hours", true)),
-                    new Tale("The Night Parade", "moonlit_glade", "Once in a hundred years the monsters of Fiore march together. It is tonight, and the road leads through six villages.", "They will tell stories about you until the next parade.",
+                    new Tale("The Night Parade", "moonlit_glade", "Once in a hundred years the monsters of Brightmarch march together. It is tonight, and the road leads through six villages.", "They will tell stories about you until the next parade.",
                             w -> w.find("night", 90, "Wait for the parade at night").beasts(5, 8, "Break the front of the parade").giant(4, "Parade Drummer", RED, false).giant(8, "Lord of the Night Parade", VIOLET, true))),
             List.of(        // Prestige IV
                     new Tale("War of Two Giants", "clover_canyonlands", "Two giants fight over the canyons, and every blow brings down a cliff. Stop the war, by beating both sides.", "Peace in the canyons. The maps need redrawing.",
@@ -179,7 +179,7 @@ final class SRankQuests {
                             w -> w.crooks(9, 10, "Break the first line").crooks(9, 9, "Break the second line").mage(0, "Regiment Flamebearer", false).captain(9, "Commander of the Demon Regiment", RED, true)),
                     new Tale("The Drowned Lacrima", "tenrou_jungle", "A sunken lacrima makes the sea walk on land. Its keepers want the whole coast under water.", "The tide went out, and it stayed out.",
                             w -> w.crooks(4, 9, "Beat the lacrima's keepers").mage(3, "Voice of the Tide", false).mage(2, "Voice of the Storm", false).giant(4, "What the Sea Sent", BLUE, true)),
-                    new Tale("The Mirror Master", "lacrima_vale", "Somebody copies the strongest mages of Fiore, one after the other. You are next on the list, so go and introduce yourself.", "So which one of you gets the reward?",
+                    new Tale("The Mirror Master", "lacrima_vale", "Somebody copies the strongest mages of Brightmarch, one after the other. You are next on the list, so go and introduce yourself.", "So which one of you gets the reward?",
                             w -> w.mage(0, "Copied Fire Mage", false).mage(4, "Copied Earth Mage", false).mage(2, "Copied Wind Mage", false).mage(7, "The Mirror Master", true))),
             List.of(        // Prestige V
                     new Tale("The End of the Road", "ashen_wastes", "The Council burned every report about this one. What came back from the Ashen Wastes is the last page: send only the strongest.", "There will be no report this time either. Only thanks.",
@@ -225,8 +225,8 @@ final class SRankQuests {
         int tier = tierOf(place), step = step(place);
         var rewards = new JsonObject();
         rewards.addProperty("jewel", JEWEL[tier] - 1_000 * (LEVELS.length - 1 - step));
-        rewards.addProperty("item_satchel", tier < 2 ? "epic" : "legendary");
-        if (tier >= 4) rewards.addProperty("cache", tier == 4 ? "epic" : "legendary");
+        rewards.addProperty("item_satchel", tier == 5 && step == LEVELS.length - 1 ? "legendary" : "epic");
+        if (tier >= 4) rewards.addProperty("cache", rewards.get("item_satchel").getAsString());
         var scrolls = new JsonArray();
         for (int i = 0; i < (tier == 5 ? 2 : tier % 2 == 1 || tier == 4 ? 1 : 0); i++) scrolls.add("pool");
         if (!scrolls.isEmpty()) rewards.add("scrolls", scrolls);

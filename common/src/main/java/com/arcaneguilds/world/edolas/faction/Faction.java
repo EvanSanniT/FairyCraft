@@ -6,7 +6,7 @@ import java.util.Locale;
 public enum Faction {
     ROYAL_ARMY("Royal Army", 0xE0B040),
     FAIRY_TAIL("Edolas Fairy Tail", 0xE05A8A),
-    EXCEEDS("Exceeds of Extalia", 0x7FC8F0);
+    EXCEEDS("Exstallians of Extalia", 0x7FC8F0);
 
     public final String title;
     public final int colour;

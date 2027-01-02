@@ -125,6 +125,10 @@ public class GuildHallTests {
 
         h.assertTrue(GuildHall.protects(level, hearth), "the hall's blocks are protected");
         h.assertFalse(GuildHall.protects(level, origin.offset(-3, 5, -3)), "the woods outside aren't");
+        var blast = new net.minecraft.world.level.Explosion(level, null, hearth.getX(), hearth.getY(), hearth.getZ(), 4, false,
+                net.minecraft.world.level.Explosion.BlockInteraction.DESTROY, new java.util.ArrayList<>(List.of(hearth, origin.offset(-3, 5, -3))));
+        dev.architectury.event.events.common.ExplosionEvent.DETONATE.invoker().explode(level, blast, new java.util.ArrayList<>());
+        h.assertTrue(blast.getToBlow().equals(List.of(origin.offset(-3, 5, -3))), "and explosions leave the hall alone: " + blast.getToBlow());
 
         var p = MagicTrainingTests.survivalPlayer(h);
         p.teleportTo(level, origin.getX() - 40, origin.getY() + 5, origin.getZ() + 16, 0, 0);

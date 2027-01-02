@@ -81,7 +81,8 @@ final class PowerUpSkin {
         int markColour, auraColour;
         boolean glowingMarks = false;
         switch (preset) {
-            case "arcaneguilds:dragon_force" -> {
+            case "arcaneguilds:dragon_force", "arcaneguilds:fire_dragon_king_mode", "arcaneguilds:lightning_flame_mode",
+                    "arcaneguilds:iron_shadow_mode", "arcaneguilds:white_shadow_mode" -> {
                 marks = SCALES;
                 markColour = Materials.lighten(tint, .08f);
                 auraColour = core;
@@ -121,6 +122,7 @@ final class PowerUpSkin {
             model.renderToBuffer(stack, buffer, glowingMarks ? LightTexture.FULL_BRIGHT : light,
                     OverlayTexture.NO_OVERLAY, colour);
         }
+        if (com.arcaneguilds.magic.client.fx.DragonForms.is(preset)) return; // no shell round a Dragon Slayer: DragonForms draws the flames
         // The aura: energy streaks flowing up over the body, flaring in the eruption.
         float pulse = (float) (.85 + .15 * Math.sin(time * .21));
         float strength = Math.min(1, (.45f + .5f * flare) * pulse * Math.max(grow, .4f));

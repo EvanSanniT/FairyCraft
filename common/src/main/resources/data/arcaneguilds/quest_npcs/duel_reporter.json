@@ -1,0 +1,9 @@
+{
+  "title": "Duel Reporter",
+  "look": "duel_reporter",
+  "colour": "F05A7A",
+  "idle": [
+    "Hold that pose! No, the heroic one!",
+    "Every great mage has a rival. My readers insist on it."
+  ]
+}

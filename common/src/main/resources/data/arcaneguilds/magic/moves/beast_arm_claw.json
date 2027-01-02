@@ -25,7 +25,6 @@
   "element": "physical",
   "damage_type": "magic",
   "source": {
-    "character": "Elfman Strauss",
     "canon": false
   },
   "form": "arcaneguilds:beast_arm"

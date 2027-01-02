@@ -23,10 +23,12 @@ public final class WardrobeClient {
     private static int hidden;
     private static boolean armourShowing, leader, markBlocked;
     private static String guild = "";
+    private static CompoundTag told = new CompoundTag();
 
     public static void receiveState(CompoundTag state) {
         if (state == null || !state.contains("wardrobe", Tag.TAG_COMPOUND)) return;
         CompoundTag wt = state.getCompound("wardrobe");
+        told = wt;
         UNLOCKED.clear();
         for (Wardrobe.Entry e : Wardrobe.all()) {
             if (e.defaultUnlocked()) UNLOCKED.add(e.id());
@@ -102,6 +104,20 @@ public final class WardrobeClient {
     /** The player's guild, or "". */
     static String guild() {
         return guild;
+    }
+
+    /** How far the player is with the feat that earns this spell style. */
+    static int progress(com.arcaneguilds.magic.cosmetic.SpellStyles.Style style) {
+        return com.arcaneguilds.magic.cosmetic.SpellStyles.progress(told, style);
+    }
+
+    static int grown(com.arcaneguilds.magic.cosmetic.GrowingLooks.Kind kind) {
+        return com.arcaneguilds.magic.cosmetic.GrowingLooks.progress(told, kind);
+    }
+
+    /** The picture of a look: a growing one is shown as it is now. */
+    static String icon(com.arcaneguilds.magic.cosmetic.Wardrobe.Entry e) {
+        return "textures/gui/wardrobe/" + com.arcaneguilds.magic.cosmetic.GrowingLooks.shown(told, e.id()) + ".png";
     }
 
     static boolean leader() {

@@ -90,6 +90,22 @@ LOOKS = {
     "ribbon_mage":           ("f0ccb4", "8c3c6c", None,     "3c2650", "e084d8", "2c1c3c", "22162c", "coat"),
     "storm_reaper":          ("d8c4b8", "1e2434", None,     "263448", "90d8f8", "1c2634", "161c24", "coat"),
 
+    # --- The people at the story's landmarks, and the rival ---
+    "railford_signal_keeper":   ("e0b494", "a8a8b0", "a8a8b0", "8c2c2c", "f0c040", "2c2c38", "1c1818", "uniform"),
+    "old_hall_sweeper":         ("d8a884", "d8d0c0", "d8d0c0", "8c6844", "d8c090", "5c4c3c", "2e241c", "apron"),
+    "walking_city_salvager":    ("c89870", "3c5c50", None,     "5c7c74", "a8f0d0", "4c4438", "2e2820", "fur"),
+    "gate_clocksmith":          ("f0ccb0", "70589c", None,     "3c3064", "d8b860", "2c2444", "1c1828", "vest"),
+    "labyrinth_cartographer":   ("ecc4a4", "385c94", None,     "4c84bc", "f4f0d8", "3c4c6c", "3a2c20", "coat"),
+    "reformed_debt_collector":  ("cc9470", "2c2018", "2c2018", "d8783c", "fff0d0", "4c3424", "201814", "vest"),
+    "lacrima_vale_foreman":     ("d4a07c", "a8582c", "a8582c", "e0a828", "7ce8f0", "3c4450", "241e1a", "vest"),
+    "moon_shrine_novice":       ("f8dcc8", "e4e4f4", None,     "e8e8f8", "8c84d8", "c84c5c", "4c3c34", "kimono"),
+    "face_canyon_sentinel":     ("a87450", "e8d8e0", None,     "8c4c68", "e8a8c0", "4c3440", "2c1e24", "plate"),
+    "flame_altar_apprentice":   ("f0b890", "f07828", None,     "d84c24", "ffd060", "6c2818", "3a1c14", "robe"),
+    "airship_deserter":         ("e8c0a4", "4c4458", None,     "54486c", "c8a0e8", "2c2838", "1c1a22", "uniform"),
+    "cube_shore_exorcist":      ("c8946c", "1e1a1a", "1e1a1a", "ece4cc", "a83c3c", "ddd4bc", "3c2c22", "robe"),
+    "duel_reporter":            ("f8d4bc", "e85878", None,     "f4e8d0", "e84868", "4c3c54", "2c2028", "vest"),
+    "rival_duelist":            ("ecc0a0", "e8e8ec", None,     "a8284c", "f8c8d4", "241c2c", "18141c", "coat"),
+
     # --- Galuna ---
     "island_warrior":        ("c69c78", "2c3430", None,     "3c6258", "b8e0d0", "2e463e", "242a26", "fur"),
     "cult_raider":           ("d8b498", "3c3040", None,     "443254", "a068cc", "2c2038", "1e1824", "rags"),

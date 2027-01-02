@@ -1,17 +1,17 @@
 {
-  "title": "Mt. Hakobe",
+  "title": "Mt. Frostspine",
   "kind": "story",
   "order": 1,
   "rating": 1,
-  "summary": "A guildmate went up Mt. Hakobe on a job and hasn't come back. His son is waiting beside the Guild Master.",
+  "summary": "A guildmate went up Mt. Frostspine on a job and hasn't come back. His son is waiting beside the Guild Master.",
   "quests": [
     {
       "id": "a_worried_son",
       "title": "A Worried Son",
       "giver": "worried_boy",
       "turn_in": "guild_master",
-      "summary": "A boy's father went up Mt. Hakobe to hunt Vulcans and is three days late. Ask the Guild Master.",
-      "start": "My dad went to Mt. Hakobe for a job. He said three days... it's been a week. Please, ask the Guild Master!",
+      "summary": "A boy's father went up Mt. Frostspine to hunt Vulcans and is three days late. Ask the Guild Master.",
+      "start": "My dad went to Mt. Frostspine for a job. He said three days... it's been a week. Please, ask the Guild Master!",
       "done": "He's a mage of this guild; he'll come home. But you can go and fetch him. Here, take some bread: the mountain is in a blizzard.",
       "x": 0,
       "y": 1,
@@ -41,9 +41,9 @@
       "requires": [
         "a_worried_son"
       ],
-      "summary": "Bring food for the climb: Mt. Hakobe is in a summer blizzard.",
-      "start": "Take the four loaves I gave you and show me they're in your bag. Nobody climbs Hakobe hungry.",
-      "done": "Good. Now go: follow the road north to the snow. The Hakobe trail starts there.",
+      "summary": "Bring food for the climb: Mt. Frostspine is in a summer blizzard.",
+      "start": "Take the four loaves I gave you and show me they're in your bag. Nobody climbs Frostspine hungry.",
+      "done": "Good. Now go: follow the road north to the snow. The Frostspine trail starts there.",
       "x": 1,
       "y": 0,
       "size": 1,
@@ -72,7 +72,7 @@
       "requires": [
         "pack_for_snow"
       ],
-      "summary": "Climb to the hut on the Hakobe trail and ask the keeper what he's seen.",
+      "summary": "Climb to the hut on the Frostspine trail and ask the keeper what he's seen.",
       "start": "The hut keeper sees everyone who climbs. Ask him.",
       "done": "A mage? Went up the ridge a week ago, toward the old cave. The Vulcans have been restless since.",
       "x": 2,
@@ -82,7 +82,7 @@
         {
           "type": "reach",
           "target": "hakobe_trail",
-          "text": "Climb the Hakobe trail"
+          "text": "Climb the Frostspine trail"
         },
         {
           "type": "defeat",
@@ -139,8 +139,7 @@
         }
       ],
       "rewards": {
-        "jewel": 24000,
-        "cache": "common"
+        "jewel": 24000
       }
     },
     {
@@ -172,8 +171,7 @@
         }
       ],
       "rewards": {
-        "jewel": 27000,
-        "cache": "common"
+        "jewel": 27000
       }
     },
     {
@@ -200,10 +198,10 @@
           "type": "defeat",
           "target": "arcaneguilds:story_beast",
           "count": 1,
-          "name": "Hakobe Ape King",
+          "name": "Frostspine Ape King",
           "role": "boss",
           "at": "hakobe_cave",
-          "text": "Defeat the Hakobe Ape King",
+          "text": "Defeat the Frostspine Ape King",
           "scale": 1.6,
           "look": "hakobe_ape_king",
           "style": "brawler"

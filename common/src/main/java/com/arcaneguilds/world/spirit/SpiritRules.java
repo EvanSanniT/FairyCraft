@@ -20,16 +20,31 @@ public final class SpiritRules {
 
     public static final String CLOSED = "The Spirit World's gates are closed for now.";
     public static final String NOT_CELESTIAL = "Only a Celestial Spirit mage can open the way to the Spirit World.";
+    /** What the Gate of Keys says to somebody it doesn't know. */
+    public static final String VEIL_SHUT = "The veil holds you back. It opens to Celestial Spirit magic, or to those the Key Bearer's story has led here.";
     public static final String ALREADY_THERE = "You are already in the Spirit World.";
     public static final String NOT_THERE = "You aren't in the Spirit World.";
 
     /** Why this player can't go in, or null if they can. Staff always may. */
     public static String entryRefusal(boolean staff, boolean celestialMage, boolean open, boolean inside) {
+        return entryRefusal(staff, celestialMage, false, open, inside);
+    }
+
+    /** As above; a mage whose story leads here ({@code summoned}) may come whatever magic they use. */
+    public static String entryRefusal(boolean staff, boolean celestialMage, boolean summoned, boolean open, boolean inside) {
         if (inside) return ALREADY_THERE;
         if (staff) return null;
         if (!open) return CLOSED;
-        if (!celestialMage) return NOT_CELESTIAL;
+        if (!celestialMage && !summoned) return NOT_CELESTIAL;
         return null;
+    }
+
+    /** Why the Gate of Keys holds somebody back, or null: it opens to key magic and to those whose quests lead through it. */
+    public static String entranceRefusal(boolean staff, boolean celestialMage, boolean questLine, boolean open, boolean inside) {
+        if (inside) return ALREADY_THERE;
+        if (staff) return null;
+        if (!open) return CLOSED;
+        return celestialMage || questLine ? null : VEIL_SHUT;
     }
 
     /**

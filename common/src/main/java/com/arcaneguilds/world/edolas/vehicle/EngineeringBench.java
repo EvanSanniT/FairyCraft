@@ -129,7 +129,7 @@ public final class EngineeringBench extends Block {
     }
 
     private static boolean reward(ServerPlayer player, Item item) {
-        if (!give(player, new ItemStack(item))) return false;
+        com.arcaneguilds.crate.Crates.deliver(player, new ItemStack(item));
         player.sendSystemMessage(Component.translatable("engineering.arcaneguilds.blueprint_reward", item.getDescription()));
         return true;
     }

@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ServerDayCycleMixin",
+    "StructureMonstersMixin",
+    "VillageSiegeMixin",
     "WildBiomeMixin",
     "WildGroundMixin",
     "LockedDecorMixin",
@@ -20,12 +22,15 @@
     "StoredEncounterMixin",
     "GuildNameMixin",
     "GuildTabMixin",
+    "ExceedLandingMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",
     "GearMenuMixin",
     "MenuSlotInvoker"
   ],
   "client": [
+    "ChatQuietMixin",
+    "ToastMixin",
     "ClientDayCycleMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",
@@ -43,7 +48,10 @@
     "SpiritFogMixin",
     "ArmourLayerMixin",
     "GearScreenMixin",
+    "GearBookMixin",
     "ActionBarMixin",
+    "BossBarMixin",
+    "BossNameMixin",
     "ChatLinesMixin"
   ],
   "injectors": {

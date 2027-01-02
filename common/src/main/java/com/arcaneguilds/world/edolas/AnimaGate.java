@@ -116,10 +116,12 @@ public final class AnimaGate {
         boolean first = !extra.getBoolean(VISITED);
         extra.putBoolean(VISITED, true);
 
-        BlockPos at = EdolasData.get(p.server).arrival(edolas);
+        var data = EdolasData.get(p.server);
+        BlockPos at = data.landing(edolas);
         // A 2-second fade: brief blindness while the title fades in.
         p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, false));
-        p.teleportTo(edolas, at.getX() + .5, at.getY(), at.getZ() + .5, p.getYRot(), 0);
+        p.teleportTo(edolas, at.getX() + .5, at.getY(), at.getZ() + .5, data.facing(p.getYRot()), 0);
+        p.resetFallDistance();
         p.connection.send(new ClientboundSetTitlesAnimationPacket(40, 50, 20));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("EDOLAS").withStyle(s -> s.withColor(0xB5E853))));
         if (first) {
@@ -151,38 +153,38 @@ public final class AnimaGate {
                 .executes(c -> {
                     var data = EdolasData.get(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal(data.gate() == null
-                            ? "The Anima Gate isn't placed yet. Stand where its centre should be and run /edolas gate set."
-                            : "Anima Gate at " + data.gate().toShortString() + ", mage level " + data.gateLevel() + "."), false);
+                            ? "The Rift Gate isn't placed yet. Stand where its centre should be and run /edolas gate set."
+                            : "Rift Gate at " + data.gate().toShortString() + ", mage level " + data.gateLevel() + "."), false);
                     return 1;
                 })
                 .then(Commands.literal("set").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (p.level().dimension() != Level.OVERWORLD) {
-                        p.sendSystemMessage(Component.literal("Place the Anima Gate in the Overworld."));
+                        p.sendSystemMessage(Component.literal("Place the Rift Gate in the Overworld."));
                         return 0;
                     }
                     // The ring rests on the ground: its lowest stones replace the block under your feet.
                     var centre = BlockPos.containing(p.getX(), p.getY() + RADIUS - 1, p.getZ());
                     EdolasData.get(p.server).setGate(centre);
                     int n = build(p.serverLevel(), centre);
-                    p.sendSystemMessage(Component.literal("Anima Gate placed at " + centre.toShortString() + " (" + n + " blocks)."));
+                    p.sendSystemMessage(Component.literal("Rift Gate placed at " + centre.toShortString() + " (" + n + " blocks)."));
                     return 1;
                 }))
                 .then(Commands.literal("clear").executes(c -> {
                     EdolasData.get(c.getSource().getServer()).setGate(null);
-                    c.getSource().sendSuccess(() -> Component.literal("Anima Gate turned off (its blocks stay)."), true);
+                    c.getSource().sendSuccess(() -> Component.literal("Rift Gate turned off (its blocks stay)."), true);
                     return 1;
                 }))
                 .then(Commands.literal("level").then(Commands.argument("level", IntegerArgumentType.integer(1, 100)).executes(c -> {
                     int lv = IntegerArgumentType.getInteger(c, "level");
                     EdolasData.get(c.getSource().getServer()).setGateLevel(lv);
-                    c.getSource().sendSuccess(() -> Component.literal("The Anima Gate now needs mage level " + lv + "."), true);
+                    c.getSource().sendSuccess(() -> Component.literal("The Rift Gate now needs mage level " + lv + "."), true);
                     return 1;
                 })))
                 .then(Commands.literal("unlock").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     var t = EntityArgument.getPlayer(c, "player");
                     PlayerStore.INSTANCE.extra(t).putBoolean(UNLOCKED, true);
-                    c.getSource().sendSuccess(() -> Component.literal("Unlocked the Anima Gate for " + t.getGameProfile().getName() + "."), true);
+                    c.getSource().sendSuccess(() -> Component.literal("Unlocked the Rift Gate for " + t.getGameProfile().getName() + "."), true);
                     return 1;
                 })));
     }

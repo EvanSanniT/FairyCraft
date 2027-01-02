@@ -1,5 +1,5 @@
 {
-  "title": "Double Lucy Kick",
+  "title": "Double Star Kick",
   "school": "arcaneguilds:celestial_spirit",
   "slot": 1,
   "role": "single_target",
@@ -34,7 +34,6 @@
   "element": "light",
   "damage_type": "magic",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": true
   },
   "form": "arcaneguilds:key_lepus"

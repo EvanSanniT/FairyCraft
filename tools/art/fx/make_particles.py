@@ -116,11 +116,46 @@ def lamp(f):
     g = blank(); poly(g, [(4, 5), (12, 5), (12, 12), (4, 12)]); poly(g, [(6, 3), (10, 3), (10, 14), (6, 14)])
     seg(g, 6, 5, 6, 11, 2); seg(g, 10, 5, 10, 11, 2); return g
 
+# The spell styles' own (SpellStyles).
+def petal(f):
+    g = blank()
+    if f == 0: poly(g, [(8, 2), (12, 5), (12, 9), (8, 14), (4.5, 9), (4.5, 5)]); poly(g, [(8, 2), (9.2, 4), (8, 5.4), (6.8, 4)], 0); seg(g, 8, 8, 8, 12, 2)
+    else: poly(g, [(3, 9), (7, 6), (13, 6.5), (13, 9), (8, 11)]); seg(g, 5, 9, 11, 8, 2)
+    return g
+def feather(f):
+    g = blank(); poly(g, [(13, 2), (13.5, 6), (9.5, 11), (5, 12), (4.5, 8.5), (8, 4)]); seg(g, 2, 14, 11, 5, 2); return g
+def heart(f):
+    g = blank(); disc(g, 5.6, 6, 2.9); disc(g, 10.4, 6, 2.9); poly(g, [(2.9, 7.2), (13.1, 7.2), (8, 13.6)]); put(g, 5, 5, 2); return g
+def bubble(f):
+    g = blank(); disc(g, 8, 8, 5.6); disc(g, 8, 8, 4.4, 0); put(g, 6, 6); put(g, 7, 5); put(g, 6, 7); return g
+def coin(f):
+    g = blank()
+    if f == 0: disc(g, 8, 8, 5.4); disc(g, 8, 8, 3.6, 2); poly(g, [(7, 5.5), (9, 5.5), (9, 10.5), (7, 10.5)])
+    else: poly(g, [(6.4, 2.6), (9.6, 2.6), (9.6, 13.4), (6.4, 13.4)]); seg(g, 8, 4, 8, 11, 2)
+    return g
+def confetti(f):
+    g = blank(); poly(g, [(5, 4), (11, 6), (10, 11), (4, 9)] if f == 0 else [(6, 3), (9, 4), (10, 12), (7, 11)]); return g
+def butterfly(f):
+    g = blank(); w = 5.5 if f == 0 else 2.5
+    for s in (-1, 1):
+        poly(g, [(8, 7), (8 + s * w, 2.5), (8 + s * (w + .8), 6.5), (8, 9)]); poly(g, [(8, 8), (8 + s * w * .85, 9), (8 + s * w * .6, 13), (8, 10)], 2)
+    return g
+def cloud(f):
+    g = blank()
+    for x, y, r in ((4.5, 10, 2.6), (8, 7.6, 3.6), (11.6, 9.6, 2.8)):
+        poly(g, [(x + math.cos(i * math.tau / 14) * r, y + math.sin(i * math.tau / 14) * r) for i in range(14)])
+    poly(g, [(3, 9.6), (13.4, 9.6), (13.4, 12.6), (3, 12.6)]); return g
+def blade(f):
+    g = blank(); poly(g, [(8, 15.5), (7, 13), (6.8, 6), (9.2, 6), (9, 13)]); seg(g, 8, 7, 8, 13, 2)
+    seg(g, 5, 5, 11, 5); poly(g, [(7.2, 1), (8.8, 1), (8.8, 4), (7.2, 4)]); return g
+
 SPRITES = [("glint", glint, 2), ("flake", flake, 1), ("shard", shard, 1), ("flame", flame, 4),
            ("ember", ember, 2), ("rune", rune, 2), ("chip", chip, 1), ("puff", puff, 4),
            ("spark", spark, 2), ("wisp", wisp, 4), ("star", star, 2), ("card", card, 2),
            ("ring", ring, 3), ("drop", drop, 1), ("streak", streak, 2),
-           ("zed", zed, 1), ("note", note, 1), ("leaf", leaf, 1), ("moon", moon, 1), ("bolt", bolt, 1), ("page", page, 1), ("lamp", lamp, 1)]
+           ("zed", zed, 1), ("note", note, 1), ("leaf", leaf, 1), ("moon", moon, 1), ("bolt", bolt, 1), ("page", page, 1), ("lamp", lamp, 1),
+           ("petal", petal, 2), ("feather", feather, 1), ("heart", heart, 1), ("bubble", bubble, 1), ("coin", coin, 2),
+           ("confetti", confetti, 2), ("butterfly", butterfly, 2), ("blade", blade, 1), ("cloud", cloud, 1)]
 
 def render(g):
     img = Image.new("RGBA", (T, T), (0, 0, 0, 0))

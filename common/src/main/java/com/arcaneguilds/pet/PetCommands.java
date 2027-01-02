@@ -29,7 +29,14 @@ public final class PetCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         var staff = Permissions.require(Permissions.STAFF);
+        var eggs = Commands.literal("eggs").executes(c -> {
+            EggOffers.show(c.getSource().getPlayerOrException());
+            return 1;
+        });
+        for (String option : List.of("ask", "auto", "off", "take", "skip"))
+            eggs.then(Commands.literal(option).executes(c -> EggOffers.act(c.getSource().getPlayerOrException(), option)));
         d.register(Commands.literal("pet").executes(c -> list(c.getSource().getPlayerOrException()))
+                .then(eggs)
                 .then(Commands.literal("out").then(pet(false).executes(PetCommands::out)))
                 .then(Commands.literal("away").executes(c -> {
                     Pets.call(c.getSource().getPlayerOrException(), null);
@@ -77,6 +84,7 @@ public final class PetCommands {
             p.sendSystemMessage(line);
         }
         p.sendSystemMessage(Component.translatable(n == 0 ? "pet.arcaneguilds.cmd.none" : "pet.arcaneguilds.cmd.hint").withStyle(ChatFormatting.GRAY));
+        EggOffers.show(p);
         return n;
     }
 

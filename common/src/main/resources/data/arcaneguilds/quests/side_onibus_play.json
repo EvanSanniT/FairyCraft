@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 33,
   "rating": 105,
-  "summary": "The playwright of Onibus wants the most real battle ever shown on a stage. The script has other ideas.",
+  "summary": "The playwright of Playhouse Row wants the most real battle ever shown on a stage. The script has other ideas.",
   "quests": [
     {
       "id": "cast_wanted",
@@ -53,10 +53,17 @@
           "type": "collect",
           "target": "minecraft:glowstone_dust",
           "count": 12
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "name": "Prop Thief",
+          "count": 4,
+          "text": "Defeat 4 Prop Thieves"
         }
       ],
       "rewards": {
-        "jewel": 24500
+        "jewel": 28000
       },
       "requires": [
         "cast_wanted"
@@ -76,7 +83,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vex",
+          "target": "arcaneguilds:harpy",
           "name": "Ink Villain",
           "role": "minion",
           "count": 9,
@@ -104,18 +111,19 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:ravager",
+          "target": "arcaneguilds:wyvern",
           "name": "The Paper Dragon",
           "role": "boss",
           "count": 1,
-          "scale": 1.6,
-          "tint": "F0E0B0"
+          "scale": 1.9,
+          "tint": "F0E0B0",
+          "style": "fire"
         }
       ],
       "rewards": {
         "jewel": 37000,
-        "cache": "epic",
-        "item_satchel": "epic"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "rehearsal"

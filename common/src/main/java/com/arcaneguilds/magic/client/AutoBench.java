@@ -341,7 +341,7 @@ final class AutoBench {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
             if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(mc.screen instanceof StaffScreen) && !(mc.screen instanceof com.arcaneguilds.crate.client.CrateScreen)
-                    && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
+                    && !ContentBench.ONLY && !BossFightBench.ONLY && !RelicBench.ONLY && !CurseBench.ONLY && !EntranceBench.ONLY && !StyleBench.ONLY && !PandemoniumBench.ONLY && !VaultBench.ONLY && !SkyLabyrinthBench.ONLY && !((PetBench.ONLY || GemBench.ONLY) && (mc.screen instanceof PlayerMenuScreen || mc.screen instanceof com.arcaneguilds.gem.client.GemShopScreen))) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -412,10 +412,28 @@ final class AutoBench {
                     finish(mc);
                 } else if (GemBench.ONLY) {
                     if (GemBench.tick(mc, root().resolve("gems"))) finish(mc);
+                } else if (VaultBench.ONLY) {
+                    if (VaultBench.tick(mc, root().resolve("vault"))) finish(mc);
+                } else if (EntranceBench.ONLY) {
+                    if (EntranceBench.tick(mc, root().resolve("entrances"))) finish(mc);
+                } else if (CurseBench.ONLY) {
+                    if (CurseBench.tick(mc, root().resolve("curses"))) finish(mc);
+                } else if (RelicBench.ONLY) {
+                    if (RelicBench.tick(mc, root().resolve("relics"))) finish(mc);
                 } else if (PetBench.ONLY) {
                     if (PetBench.tick(mc, root().resolve("pets"))) finish(mc);
+                } else if (SkyLabyrinthBench.ONLY) {
+                    if (SkyLabyrinthBench.tick(mc, root().resolve("labyrinth"))) finish(mc);
+                } else if (PandemoniumBench.ONLY) {
+                    if (PandemoniumBench.tick(mc, root().resolve("pandemonium"))) finish(mc);
+                } else if (StyleBench.ONLY) {
+                    if (StyleBench.tick(mc, root().resolve("styles"))) finish(mc);
+                } else if (BossFightBench.ONLY) {
+                    if (BossFightBench.tick(mc, root().resolve("boss"))) finish(mc);
                 } else if (CrateBench.ONLY) {
                     if (CrateBench.tick(mc, root().resolve("crates"))) finish(mc);
+                } else if (ContentBench.ONLY) {
+                    if (ContentBench.tick(mc, root().resolve("content"))) finish(mc);
                 } else if (EventsBench.ONLY) {
                     if (EventsBench.tick(mc, root().resolve("events"))) finish(mc);
                 } else if (engineeringStep >= 0) runEngineering(mc);
@@ -516,7 +534,16 @@ final class AutoBench {
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_EXCEEDS"))) {
-            exceedLooks(root);
+            exceedMoves(root);
+            if (!"1".equals(System.getenv("FC_BENCH_EXCEED_MOVES"))) exceedLooks(root);
+            return;
+        }
+        if ("1".equals(System.getenv("FC_BENCH_GROW"))) {
+            jobs.add(new Job("grow-clear", "show-front", () -> server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]")));
+            for (int stage = 1; stage <= com.arcaneguilds.magic.cosmetic.GrowingLooks.STAGES; stage++) {
+                addWardrobeJob(jobs, root, "grow-" + stage, "show-front", "grow-" + stage);
+                addWardrobeJob(jobs, root, "grow-" + stage + "-back", "show-back", "grow-" + stage);
+            }
             return;
         }
         if ("1".equals(System.getenv("FC_BENCH_SHOW"))) {
@@ -589,6 +616,11 @@ final class AutoBench {
         if ("1".equals(System.getenv("FC_BENCH_TAKE_OVER"))) {
             jobs.add(new Job("warm-up", "hero", () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("warm-up"))));
             takeOverJobs(root);
+            return;
+        }
+        // FC_BENCH_DRAGON_FORMS=all (or page numbers): every Dragon Slayer form held, erupting and through its own eyes.
+        if (System.getenv("FC_BENCH_DRAGON_FORMS") != null) {
+            dragonFormJobs(root, System.getenv("FC_BENCH_DRAGON_FORMS"));
             return;
         }
         if (System.getenv("FC_BENCH_SPELLS") != null) {
@@ -1138,6 +1170,21 @@ final class AutoBench {
     }
 
     /** Evan (Dec 25): Exceeds in clothes and colours their Slayers can pick, from the front, the back and in the air. */
+    /** Everything the Exceeds do, five moments of each (Brad, Dec 27 2026). */
+    private static void exceedMoves(Path root) {
+        for (String what : new String[] {"idle", "signature", "wash", "stretch", "wave", "dance", "walk", "run", "circle", "sit", "doze", "cheer", "flinch",
+                "carry", "climb", "dive", "bank", "rush", "summon", "land", "tap"}) {
+            boolean air = java.util.Set.of("carry", "climb", "dive", "bank", "rush", "tap").contains(what);
+            jobs.add(new Job("exceeds-move-" + what, air ? "exceeds-flight-back" : "exceeds", () -> {
+                LookScenes.removeExceeders();
+                LookScenes.exceedCarry = air;
+                LookScenes.exceedShow = what;
+                LookBench.dayOnly = true;
+                LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-move-" + what));
+            }));
+        }
+    }
+
     private static void exceedLooks(Path root) {
         for (int i = 1; i <= 2; i++) {
             int set = i;
@@ -1146,6 +1193,7 @@ final class AutoBench {
                 jobs.add(new Job(id, "exceeds" + view, () -> {
                     LookScenes.removeExceeders();
                     LookScenes.exceedSet = set;
+                    LookBench.dayOnly = false;
                     LookScenes.exceedCarry = view.startsWith("-flight");
                     LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve(id));
                 }));
@@ -1185,6 +1233,33 @@ final class AutoBench {
                 }
             }));
         }
+    }
+
+    private static void dragonFormJobs(Path root, String wanted) {
+        String views = System.getenv().getOrDefault("FC_BENCH_FORM_VIEWS", "held,erupt,own");
+        for (String view : views.split(","))
+            for (int p = 0; p * 3 < LookScenes.DRAGON_FORMS.length; p++) {
+                int page = p;
+                if (!wanted.equals("all") && !java.util.Arrays.asList(wanted.split(",")).contains("" + p)) continue;
+                String name = "forms-" + view + "-" + p;
+                jobs.add(new Job(name, view.equals("own") ? "caster" : "dragon-forms", () -> {
+                    LedgerEffects.setLow(views.contains("low"));
+                    LookScenes.removeFormers();
+                    LookScenes.powerErupt = view.equals("erupt");
+                    LookScenes.formsOwn = view.equals("own");
+                    LookScenes.formsPoses = view.equals("poses");
+                    LookBench.dayOnly = !view.equals("held");
+                    if (view.equals("own")) {
+                        var mc = Minecraft.getInstance();
+                        server(mc, "gamemode survival @a");
+                        server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                        mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                        LookBench.keepHud = true;
+                    }
+                    LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name));
+                    LookScenes.formsPage = page;
+                }));
+            }
     }
 
     private static void takeOverJobs(Path root) {
@@ -2993,6 +3068,7 @@ final class AutoBench {
                     case "wardrobe-close-auras" -> tp(o.add(0, 1.20, -3.7), o.add(0, 1.05, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
+                    case "dragon-forms" -> tp(o.add(0, .75, -2.9), o.add(0, 1.3, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
                         double x = LookScenes.POWER_SPACING * (3.5 - (preset.charAt(preset.length() - 1) - '0'));
@@ -3119,7 +3195,7 @@ final class AutoBench {
                         WorldDataConfiguration.DEFAULT);
         var options = new WorldOptions(20261206L, false, false);
         Function<HolderLookup.Provider, WorldDimensions> dims =
-                p -> p.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
+                p -> p.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(ContentBench.ONLY ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions();
         // The parameter list of createFreshLevel moved between versions; match it by type.
         Object flows = mc.createWorldOpenFlows();
         for (Method m : flows.getClass().getMethods()) {

@@ -1,5 +1,5 @@
 {
-  "title": "Lucy Kick",
+  "title": "Star Kick",
   "school": "arcaneguilds:celestial_spirit",
   "slot": 1,
   "role": "single_target",
@@ -33,7 +33,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": true
   },
   "form": "arcaneguilds:key_taurus"

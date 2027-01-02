@@ -19,19 +19,25 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Copper Hound Mage",
           "role": "minion",
           "count": 4,
-          "tint": "B87333"
+          "tint": "B87333",
+          "look": "hammer_hunter",
+          "extra": "shoulder",
+          "style": "brawler"
         },
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:story_mage",
           "name": "Copper Hound Archer",
           "role": "minion",
           "count": 3,
-          "tint": "B87333"
+          "tint": "B87333",
+          "look": "treasure_sniper",
+          "extra": "hat",
+          "style": "sniper"
         }
       ],
       "rewards": {
@@ -54,12 +60,34 @@
       "done": "Ready. Go show them what our guild is.",
       "tasks": [
         {
-          "type": "hit",
-          "count": 40
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Sparring Partner",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F09050",
+          "look": "guild_mage",
+          "extra": "cape",
+          "style": "fire",
+          "text": "Defeat the Sparring Partner"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Guild's Strongest Sparring Partner",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F0C060",
+          "look": "guilds_strongest",
+          "extra": "cape",
+          "style": "crash",
+          "text": "Defeat the Guild's Strongest Sparring Partner"
         }
       ],
       "rewards": {
-        "jewel": 24500
+        "jewel": 37500
       },
       "requires": [
         "challenge"
@@ -79,18 +107,21 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Copper Hound Champion",
           "role": "boss",
           "count": 1,
-          "scale": 1.2,
-          "tint": "B87333"
+          "scale": 1.45,
+          "tint": "B87333",
+          "look": "tiger_champion",
+          "extra": "crown,cape,hammer",
+          "style": "lightning"
         }
       ],
       "rewards": {
         "jewel": 43000,
-        "cache": "legendary",
-        "item_satchel": "legendary"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "training"

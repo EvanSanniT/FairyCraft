@@ -1,0 +1,173 @@
+{
+  "title": "The Debt of Red Canyon",
+  "kind": "side",
+  "order": 46,
+  "rating": 230,
+  "summary": "A loan shark owns half of the Greenhollow Canyons and wants the other half by Friday.",
+  "quests": [
+    {
+      "id": "interest",
+      "title": "Interest",
+      "giver": "reformed_debt_collector",
+      "turn_in": "reformed_debt_collector",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Meet the collectors who took the canyon road.",
+      "start": "I used to work with them. They'll ask for a signature. Don't sign. Use your fist, it is a better signature.",
+      "done": "They sent me a complaint about you. Two pages! I framed it.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_canyonlands",
+          "count": 1,
+          "text": "Travel to the Greenhollow Canyons"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Canyon Collector",
+          "count": 6,
+          "text": "Defeat 6 Canyon Collectors",
+          "look": "ogre_collector",
+          "style": "brawler"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000
+      }
+    },
+    {
+      "id": "the_ledger",
+      "title": "The Ledger",
+      "giver": "reformed_debt_collector",
+      "turn_in": "reformed_debt_collector",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Sneak into their camp and take the ledger.",
+      "start": "The ledger has every debt in the canyons in it. No ledger, no debts. You see where this is going.",
+      "done": "Look at this. My mother is in here. My MOTHER.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_canyonlands",
+          "count": 1,
+          "text": "Travel to the Greenhollow Canyons"
+        },
+        {
+          "type": "scene",
+          "target": "sneak",
+          "count": 3,
+          "text": "Take the 3 parts of the ledger from the camp"
+        }
+      ],
+      "rewards": {
+        "jewel": 32500
+      },
+      "requires": [
+        "interest"
+      ]
+    },
+    {
+      "id": "hold_the_bridge",
+      "title": "Hold the Rope Bridge",
+      "giver": "reformed_debt_collector",
+      "turn_in": "reformed_debt_collector",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "They want their ledger back. Hold the bridge while it burns.",
+      "start": "I am burning the ledger. It is a thick one. Give me four waves of time.",
+      "done": "Ash. All ash. People are dancing in the canyon, can you hear?",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_canyonlands",
+          "count": 1,
+          "text": "Travel to the Greenhollow Canyons"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 4,
+          "text": "Hold the bridge for 4 waves",
+          "name": "Knee Breaker",
+          "look": "ogre_bruiser",
+          "extra": "hammer",
+          "style": "brawler",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 38000,
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 5
+          }
+        ]
+      },
+      "requires": [
+        "the_ledger"
+      ]
+    },
+    {
+      "id": "paid_in_full",
+      "title": "Paid in Full",
+      "giver": "reformed_debt_collector",
+      "turn_in": "reformed_debt_collector",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Settle the account with the shark himself.",
+      "start": "He is coming in person. He never comes in person. He counts every punch, so give him something to count.",
+      "done": "He wrote a receipt! \"Paid in full.\" I'll hang it next to the complaint.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_canyonlands",
+          "count": 1,
+          "text": "Travel to the Greenhollow Canyons"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Account Manager",
+          "count": 3,
+          "text": "Defeat 3 Account Managers",
+          "look": "ogre_bruiser",
+          "extra": "hammer",
+          "style": "brawler"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Red Canyon Shark",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "E05030",
+          "look": "twilight_ogre_boss",
+          "extra": "shoulder,cape,hammer",
+          "style": "earth",
+          "text": "Defeat the Red Canyon Shark"
+        }
+      ],
+      "rewards": {
+        "jewel": 42500,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "hold_the_bridge"
+      ]
+    }
+  ]
+}

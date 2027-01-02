@@ -65,6 +65,20 @@ public final class NeoClient {
         LedgerEffects.hands(e.getHand(), e.getPoseStack(), e.getMultiBufferSource());
     }
 
+    /** Bosses with their bar above their head don't have one on the screen as well. */
+    @SubscribeEvent
+    public static void bossBar(CustomizeGuiOverlayEvent.BossEventProgress e) {
+        if (!com.arcaneguilds.magic.client.OverheadBars.take(e.getBossEvent())) return;
+        e.setIncrement(0);
+        e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void bossName(RenderNameTagEvent e) {
+        if (com.arcaneguilds.magic.client.OverheadBars.named(e.getEntity()))
+            e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+    }
+
     @SubscribeEvent
     public static void hideHearts(RenderGuiLayerEvent.Pre e) {
         if (!net.neoforged.neoforge.client.gui.VanillaGuiLayers.PLAYER_HEALTH.equals(e.getName())

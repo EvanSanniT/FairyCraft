@@ -27,7 +27,7 @@
     "third_gen": {
       "generation": 3,
       "steps": [
-        {"type": "kill_tag", "tag": "minecraft:arthropod", "count": 30},
+        {"type": "kill_tag", "tag": "arcaneguilds:prey_wings", "count": 15},
         {"type": "bring_item", "item": "minecraft:feather", "count": 32},
         {"type": "survive_element", "element": "sky", "seconds": 60},
         {"type": "duel", "power": 0.4},

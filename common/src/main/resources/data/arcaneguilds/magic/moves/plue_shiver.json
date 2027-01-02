@@ -1,5 +1,5 @@
 {
-  "title": "Plue: Shiver",
+  "title": "Canis Minor: Shiver",
   "school": "arcaneguilds:celestial_spirit",
   "slot": 2,
   "role": "aoe",
@@ -34,7 +34,6 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": false
   }
 }

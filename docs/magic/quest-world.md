@@ -34,7 +34,7 @@ On the hub map Fiore goes on past the mainland, to 4,500 blocks from the city. F
 - They appear by themselves as players walk there. No command is needed and nothing is rebuilt. Land that was explored before the update keeps its shape and stays open to build on.
 - The world's own hills and rivers stay. Where the generator would make open sea, new land rises (`Provinces.top`), and it sinks to a shore near older land.
 - The quest landmarks stand there too, as in the wilds, and so do the wild's mobs and camps. Round the city there are still none.
-- `/rtp` belongs to FTB Essentials, but `quest/RandomTeleport.java` says where it may land: at least 5,000 blocks out, and 150 blocks from quest places, zones and guild land. Set `min_distance` to 5000 under `rtp` in `serverconfig/ftbessentials.snbt` as well: if an update of that mod ever breaks our hook, its own setting still keeps players out of Fiore.
+- `/rtp` belongs to FTB Essentials, but `quest/RandomTeleport.java` says where it may land: at least 5,000 blocks out, 150 blocks from quest places, zones, guild land, spawn, the Rift Gate and the Sky Bank, and only on dry, open ground. Seas and rivers are skipped by the biome tag `arcaneguilds:watery`: add any new water biome to it. Set `min_distance` to 5000 under `rtp` in `serverconfig/ftbessentials.snbt` as well: if an update of that mod ever breaks our hook, its own setting still keeps players out of Fiore.
 - `quest/Provinces.java` is the drawing, `WildLands.raise` makes the land.
 
 ## The outer towns and the Fiore Railway
@@ -90,7 +90,7 @@ On the hub map players can walk, ride, fight, quest, sit down, open doors and ch
 
 Outside Fiore the Overworld is open country to build and live in, like normal Minecraft. Land that nobody has explored yet is a random mix, about half Minecraft's own biomes and half Fairy Tail ones, so `/rtp` can land in either. Land from before the update stays as it is: `quest/WildLands.java` notes which chunks existed (`data/arcaneguilds_old_land_2.dat` in the world folder, noted afresh when the map grew), and nothing within 1,240 blocks of the middle of the world changes. Land that was made ahead with a tool such as Chunky counts as explored.
 
-- Minecraft's own biomes are left as Minecraft makes them: its plants, animals and monsters, and none of our landmarks. Some of our mobs stray into them (below). The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
+- Minecraft's Overworld biomes keep their plants and animals. FairyCraft mobs replace hostile biome spawns, including in caves. Minecraft's own monsters don't come by themselves in the Overworld or any of our worlds, Edolas included, whatever would bring them: the dark, spawners, structures, sieges, patrols, raids, phantoms or the warden (`quest/VanillaMobs.java`). Spawn eggs, `/summon`, quests and spells still work, and trial chambers keep theirs. The Nether and the End keep theirs until staff say `/fc wild vanilla nether off` or `end off`. The hub map's generator only knows plains, so there `WildLands` picks from 18 land and 5 sea biomes and grows what belongs in them. `VANILLA` in that file is the share, in percent.
 - There are 14 Fairy Tail biomes, each about 3,000 blocks across in the wilds: Hakobe Snowfields, Worth Woodsea, East Forest, Oshibana Woods, Crocus Flower Fields, Clover Hills, Clover Canyonlands, Desierto Desert, Ashen Wastes, Lacrima Vale, Moonlit Glade, Tenrou Jungle, Sunlit Sea and Storm Sea. Caves, ores and heights are Minecraft's own.
 - Each of ours has its own ground, trees, rocks and landmarks, with quest people who give and take the same quests as the ones round the city. `/locate structure arcaneguilds:hakobe` finds one.
 - Bandits pitch camps with a chest in ours, and there is more to find (next).
@@ -101,7 +101,7 @@ In our biomes, in the wilds and in Fiore's outer provinces. `WildFinds` builds t
 
 - **Ruins:** a broken watchtower, a shrine with a magic circle, a guild hall without a roof, and a sunken court. Each has a few guards and a chest, about one every 300 blocks.
 - **Dungeons:** under a broken gate a stair leads down to a great hall, two guard rooms and a vault. The guards come from Minecraft's trial spawners, so there are more for more players and they come back after half an hour. The last one, the Keeper, leaves a key for each player who fought it, and the key opens the vault, once for each player.
-- **Chests for everyone:** the chests in ruins and camps give each player their own finds, once, and can't be broken (`FindChests`). So the hundredth visitor finds as much as the first.
+- **Chests for everyone:** Ruin and camp chests open a private loot window. Take individual stacks and click the gold nugget in the bottom right to collect Jewels once. Unclaimed loot stays in that chest for you. Other players have separate loot. Treasure maps without a physical chest still pay on discovery.
 - **Lords of the wild:** every 25 to 45 minutes a giant beast turns up near someone out there, one kind for each biome (`WildLords.ALL`). Everyone within 1,000 blocks hears of it. It is as strong as the mages near it and as tough as a story boss. Everyone who hurts it is paid by their share and gets a treasure map; the top helper also gets an Item Satchel. It leaves after 20 minutes, or when nobody comes for 4.
 - **Treasure maps:** from chests, lords and now and then a bandit. Using one marks a spot 220 to 520 blocks away. Hold it to see the way, and use it there to dig up the treasure. One time in three somebody was watching. No block changes, so they work in Fiore too, but never within 520 blocks of the world spawn.
 - Staff: `/fc wild lord`, `/fc wild stop` and `/fc wild build <tower|shrine|hall|court|dungeon>` (no undo).
@@ -123,7 +123,9 @@ Country roads join the towns of the outer provinces (`Roads.WAYS`), paved with w
 
 ### Who lives there
 
-Every biome of the wilds has at least four hostile kinds, from weak to strong (at sea one of them is Minecraft's drowned), by day and by night. The kinds are the show's; the designs are our own. Every heavy blow is shown before it lands and can be sidestepped, and none of them breaks blocks. There are spawn eggs for all.
+Every biome of the wilds has at least four hostile kinds, from weak to strong (at sea look for reef crabs), by day and by night. The kinds are the show's; the designs are our own. Every heavy blow is shown before it lands and can be sidestepped, and none of them breaks blocks. There are spawn eggs for all.
+
+For crafting, hunt bandits for gunpowder, dark mages for ender pearls, goblins for rotten flesh, harpies for string, mandragoras for spider eyes, dire wolves for bones and horned toads for slimeballs. These share existing loot rolls.
 
 ![The new monsters](media/bigger-world/monsters.jpg)
 
@@ -151,12 +153,19 @@ Every biome of the wilds has at least four hostile kinds, from weak to strong (a
 | Golem (stone, lacrima, ash, frost) | 80 | slams the ground; jump to avoid it |
 | Doscadon | 110 | rams with its head |
 
-- **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage, XP and drops grow with size: a giant has about three times the health and drops four times as much. People differ by a tenth at most. The code is `WildSize`.
-- **How many:** `WildMobs.tick` brings a group every so often 30 to 80 blocks from each player on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents, scorpions, crabs, boars, beetles, ogres) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
+- **Size:** a fifth are young (0.6 to 0.8 of the usual size), 15% big (1.25 to 1.55) and 3% giants (1.75 to 2.3). Health, damage and XP grow with size. Giants pay four times the XP. People differ by a tenth at most. The code is `WildSize`.
+- **When:** they come because somebody is after them, not because it is dark, and never by themselves in caves. `quest/WildSpawns.java` holds the whole formula and its numbers:
+  1. a live step of a quest or a Lost Magic trial about them ("Defeat 10 monsters", or an item they drop such as gunpowder or string): they come at once, by day or night, at most one group every 20 seconds in one place;
+  2. this week's hunt (`/bounty`) until the player has finished it: its quarry, now and then, where it lives;
+  3. otherwise a quarter as often as before January 2027, so that what they drop can still be gathered (Evan). Staff change it with `/fc wild roam <percent>`: 0 is never, 100 is as before.
+- Foes that a quest raises itself, guards at ruins, camps and dungeons, lords of the wild, robbers on the road and town attacks are as before.
+- **How many:** `WildMobs.tick` puts a group 30 to 80 blocks from the player, on the surface. At most 6 by day and 10 by night within 56 blocks, and after a group appears no other comes there for a minute (half of that at night). Big ones (Vulcans, Sand Beasts, Rollidillos, Doscadons, golems, Wyverns, sea serpents, scorpions, crabs, boars, beetles, ogres) keep 96 blocks apart. On a test server that made 1 to 6 within 64 blocks by day and 1 to 7 by night. `doMobSpawning` and Peaceful turn it off.
 - **Which where:** `folk` in `make_wild.py` for our biomes, `WildMobs.visit` for Minecraft's.
 - **Drops:** food, leather, bones and the like, with Lacrima Shards from mages, golems, Wyverns, sea serpents, bandits and goblins. `LOOT` in `make_wild_beasts.py`.
 
-`python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and everyone's drops.
+`python3 tools/art/quest_world/make_wild.py` writes the biomes, structures and `quest_world/wild.json`; `make_wild_mobs.py` makes the bandits, mages and Vulcans, and `make_wild_beasts.py` the beasts and calls `wild_loot.py` for the drops. Run the latter alone to regenerate only the 21 wild loot tables.
+
+Common enemies drop 0–1 items from their table, stronger enemies 1–2, and ogres, golems and Doscadons 2–3. The last slot on stronger enemies and minibosses has a 35% chance on player kills. Only the first slot can award a prize. Neither Looting nor giant size multiplies these items. Separate hunt bonuses and named boss payouts still apply.
 
 
 ## Life in the towns
@@ -197,7 +206,9 @@ Evan's wish (Dec 25 2026): nobody should have to feel their way through a dark r
 
 - **Starting one**: a click on a gold quest in the Quest Book (`Quests.take`, intent `quest_take`) doesn't start it but leads to its giver ("lead" in the quest log); talking there starts it. Requests are taken off the board at once. `/drive` and "Take me there" work from anywhere in the Overworld.
 - **No quest happens where it was taken** (`QuestSpots`): a step without a place of its own gets one, from its chapter's place (`HOMES`) or a landmark (`FIELDS`) picked per player and quest. Foes come up there, and what is asked for is delivered there. Only in worlds that were set up.
-- **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. Rare and S-rank papers are always up.
+- **Handing in** (`GuildBoard.takesBack`, Evan, Jan 1 2027): every request board and every Job Board Clerk takes any finished request, daily, weekly or side quest, whoever asked for it. The arrow leads to whichever is closer: the person or a clerk. Mages without a guild can hand in at a guild's board but not take work there. Story and tutorial quests still end with their people; Council missions and dark jobs stay with their own boards.
+- **Cursed requests** (`CursedRequests`): about one fresh request in twelve, never for a new mage. Marked on the paper. While a mage has one they get hungry faster (never below 8) and keep 75% of their Mana regen; it pays 1.5 times as much. It rests in duels, practice and story battles, and ends when the work is handed in or given up.
+- **Few at first** (`Quests.few`, `Quests.sides`, `GuildBoard.papers`): five requests, one side story below rating 10, one locked quest ahead. More as the rating grows. On the board the closest fresh request always hangs too, as an extra paper if the first jobs and the dailies take every place (`GuildBoard.pick`). Rare and S-rank papers are always up.
 
 ## The Story Quarters (Dec 26 2026)
 
@@ -233,7 +244,29 @@ A Guild Trainer stands at four stops and a Guild Master in the Library. They are
 
 ## S-rank quests and how strong quest foes are
 
-- **S-rank quests** (`SRankQuests`): one goes up each hour at a random minute and stays for 30 minutes. S-Class (level 85) and each prestige have four stories of their own. A prestige starts again at level 1, so its quests come in four strengths (levels 15, 40, 70 and 95), and a mage is shown the one near their level. A party member's S-rank quest of a lower tier can be taken too. Rewards grow with the prestige: an Epic item satchel at first, Legendary from Prestige II, plus scrolls and an armour cache at the top.
+- **S-rank quests** (`SRankQuests`): one goes up each hour at a random minute and stays for 30 minutes. S-Class (level 85) and each prestige have four stories of their own. A prestige starts again at level 1, so its quests come in four strengths (levels 15, 40, 70 and 95), and a mage is shown the one near their level. A party member's S-rank quest of a lower tier can be taken too. Rewards grow with the prestige: an Epic item satchel, more Jewels and, at most prestiges, Spell Scrolls. From Prestige IV each player picks an Epic satchel or an Epic armour cache. Only the strongest Prestige V quests make that choice Legendary.
 - **Gold Zodiac keys** come only out of satchels from story, rare and S-rank quests. Those are marked on the item. Every other satchel gives a Celestial mage a silver key instead. A satchel always holds an item of the opener's own magic, and stays sealed while their shelf is full.
 - **Quest foes** in the world use the same numbers as story battles (`quest_fights.json`). At a quest's rating, test bots lose about half to two thirds of the boss fights from the second chapter on, and win again about ten levels later. The first chapter is softer. After a prestige, older quests come down to the mage's own strength (`QuestRating.foes`). Lords of the wild and town attack captains hit a third as hard as a quest's boss.
 - Check changes with `:neoforge:runFightPlaytestServer -Pfights=eisenwald -PfightSchools=fire,titan`; `-PfightAhead=15` sends mages 15% over the rating.
+
+## Optional guild delivery bonuses
+
+Use `/guild bonuses` to switch random armour caches and item satchels on or off separately. Each completed guild delivery rolls once. With both enabled, 8% give a Common cache, 2% an Uncommon cache, 4% a Common satchel and 1% an Uncommon satchel. The other 85% have no such bonus. Turning one off skips it with no reroll or cash replacement. Promised job pay and named quest rewards stay unchanged.
+
+Use `/quests` for your current objective. Use `/quests toggle` to hide or restore the top-right tracker. This saves the same personal setting as the Quest Book button and `/guide hints`. Quests keep progressing while hidden.
+
+## First-clear rewards and full inventories
+
+When a quest offers both an armour cache and a magic item satchel, each eligible player chooses one. Click the preferred reward in chat or use `/quests rewards` later. The choice stays available after logout and board rotation. The quest finishes immediately. XP, Jewels, scrolls, story flags, blueprints and other unlocks follow the existing rules. First-clear items do not return when a daily or weekly resets.
+
+Use `/crate claim` after making room for overflow items. This also covers the piece inside a cache and the boxes awarded by a Tartaros gate. A partial claim keeps only the remainder. An item already collected cannot be claimed again.
+
+## Earning high-end equipment
+
+59 of the 304 fixed quests offer a gear box. The seven Epic milestones and the Legendary finale are story boss wins. Early training and daily practice keep their Common starter rewards. Ordinary generated jobs focus on XP and Jewels. Rare jobs, S-rank bosses and the highest Prestige V S-rank bracket are the paths to stronger gear. Eligible boss, mini-boss and ordinary monster satchel odds start at 25%, 7.5% and 0.1% before local repeat reductions.
+
+The fourth and final fights of a Dark Cube climb offer one box each, Rare then Epic. Every stage still pays seals, XP and currency. Shares owed under the old system use their original rewards. The Fairy Hunter and Underworld King each grant one missing set piece per win. Boss sets and Legendary armour at the market are replacements for pieces earned by that character.
+
+Use `/quests target` to select a missing Legendary armour piece once you meet its rating. Each successful Tartaros climb counts, as does one Nightmare win per boss per UTC day at or above the rating shown. The first four qualifying wins have 5%, 10%, 15% and 20% chances. The fifth guarantees the piece. Switching targets preserves progress separately. No extra inventory token is required.
+
+Collection quests count loose inventory items and the contents of backpacks carried in your inventory or offhand. Turn-ins use loose items first, then only the remaining amount from packs. An incomplete delivery takes nothing. A Mystery Egg stowed in a pack prevents another offer or claim. Take it out to warm it.

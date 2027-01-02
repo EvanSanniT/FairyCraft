@@ -54,6 +54,8 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `action` | `target`: `pick_spell`, `cast_spell`, `dodge`, `charge_mana`, `quest_book`, `guide` or `wear_armour`; `count` | The player does it that many times: picks another spell, casts one, dodges, presses the charge key, opens the Quest Book, opens the Guide tab or a `/guide` topic, or wears a piece of FairyCraft armour. |
 | `gate` | `target`: `any` (any of the nine keepers) or `king`; `count` | The player is there when a keeper of the Cube falls. |
 | `face` | `count` | The player helps silence that many Faces. A live `face` task starts a Face countdown by itself (`FaceCountdown`). |
+| `find` | `target`: `land:` and an outer province, `far:` and blocks from the city, `ruin`, `dungeon`, `treasure`, `night`, `deep` or `peak`; `count` | The player gets there, or finds that many. Later steps then happen round them. |
+| `scene` | `target`: `clues`, `accuse`, `escort`, `sneak`, `seal`, `arrest`, `crates`, `vault`, `smuggle`, `rescue`, `hold` or `horde`; `count`; optional `name`, `look`, `extra`, `style`, `role` | The scene is played to its end (`QuestScenes`). It stands round the player in the open. `rescue`: beat the guards, free the captive (`name`, `look`) and walk them to the camp through two ambushes. `hold`: stand your ground for `count` waves of crooks; a `name` with a `look` leads the last one. `horde`: the same with beasts, `look` being the beast (`iron_boar`), `name` its leader. |
 | `rating` | `count`: the rating | The player reaches it. |
 | `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
@@ -119,7 +121,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - **Eisenwald (`eisenwald`):** `eisenwald_station`, `oshibana_line`, `clover_canyon`, `clover_valley` *(spawn-only: `oshibana_station`)*
 - **Galuna Island (`galuna_island`):** `galuna_shore`, `galuna_village`, `galuna_temple`
 - **Phantom Lord (`phantom_lord`):** `phantom_approach`, `phantom_jupiter_room`, `phantom_summit` *(spawn-only: `phantom_hall_interior`)*
-- **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`
+- **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`. Nothing can be hurt in the Spirit World, so every fight there needs an arena file. A mage of any school whose next step is there crosses the gate without a key (`SpiritQuests`): `/drive`, `/spiritworld enter` or a Celestial Gate.
 - **Tower of Heaven (`tower_of_heaven`):** `akane_resort_pier`, `heaven_tower_cells`, `heaven_tower_summit` *(spawn-only: `heaven_card_room`, `heaven_stairwell`, `heaven_keep_landing`)*
 - **Battle of Fairy Tail (`battle_of_fairy_tail`):** `magnolia_guild_hall`, `magnolia_east_bridge`, `kardia_cathedral` *(spawn-only: `magnolia_central_avenue`, `magnolia_square`)*
 - **Oración Seis (`oracion_seis`):** *(spawn-only: `worth_woodsea`, `nirvana_ruins`, `nirvana_core`)*
@@ -140,6 +142,14 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 - Hidden givers (`"hidden": true` in `quest_npcs`) never get a "!" or "?" and are never pointed at; players find them by exploring. Brad places each one at its landmark: `mountain_cave_hermit`, `sunken_shrine_priestess`, `lost_exceed_scout`, `caravan_ghost`, `dragon_grave_watcher`, `swamp_hag_of_the_reeds` (chapter `hidden_paths`).
 - Landmark place ids (spawn-only, set with `/fc quest place <id> <radius>` once Brad builds them): `old_guild_hall_ruins`, `abandoned_lacrima_mine`, `dragon_grave`, `fallen_rune_tower`, `exceed_lookout`, `dark_guild_hideout`, `moonlit_shrine`, `wizards_crater`, plus `lighthouse_point`.
 
+## Province stories, the rival and discoveries (second content pass)
+
+- Twelve chapters `land_<biome>.json`, one for each outer province, ratings 35 to 560. Each giver stands at a landmark of the main story that had nobody to talk to (Railford Station, the old guild hall, Nirvana, the Eclipse Gate, the Sky Labyrinth, Twilight Ogre's hall, the mine, the shrine, the first Face, the flame altar, the airship, the Cube's shore), and several hand in or give the story quests that happen there.
+- `side_rival.json`: one rival who comes back stronger six times, ratings 25 to 500, from the Duel Reporter in the Quest Village.
+- Staff run `/fc quest setup` once after the update: it adds the new people to the landmarks that stand already.
+- `/discoveries` lists landmarks, towns and provinces. The first visit to each pays Jewel and XP; 5, 12, 24, 36 and all of them pay a prize (`Discoveries.PRIZES`).
+- Every request, daily and weekly on the board has a fight in it. Repeatable work far below a mage pays less Jewel, down to 40% (`QuestRating.payShare`).
+
 ## How hard story battles are (`quest_fights.json`)
 
 `data/arcaneguilds/quest_fights.json` sets the foes of private story battles; `quest/StoryFights.java` applies it. Spells hit monsters ten times as hard and Minecraft stops health at 1,024, so without it every boss fell in one to three seconds.
@@ -147,6 +157,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 | Key | What it does |
 | --- | --- |
 | `roles.<role>.health`, `damage` | Times the health and damage a foe of the quest's rating has. What doesn't fit in 1,024 becomes toughness: hits count for that much less. |
+| `roles.<role>.easier_health` | Optional: this role's own share of its health at rating 1, instead of `easier`. Minions keep most of it, so that they stand two or three spells. |
 | `roles.<role>.lasts` | Seconds of steady damage before the foe braces. Ten times the damage wins about twice as fast, never at once. |
 | `roles.<role>.special_every`, `speed` | Ticks between big attacks, and the least speed it runs at. |
 | `easier_until`, `easier` | Fights below this rating are softer, down to this share at rating 1. |

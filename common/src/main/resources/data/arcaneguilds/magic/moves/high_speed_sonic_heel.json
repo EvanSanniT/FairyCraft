@@ -29,7 +29,6 @@
   "damage_type": "physical",
   "inventory_focus": true,
   "source": {
-    "character": "Jet",
     "canon": false
   }
 }

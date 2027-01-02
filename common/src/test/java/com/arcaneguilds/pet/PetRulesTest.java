@@ -38,7 +38,7 @@ class PetRulesTest {
 
     @Test
     void everyPetIsFoundByItsId() {
-        assertEquals(8, PetKind.values().length);
+        assertEquals(16, PetKind.values().length);
         for (var k : PetKind.values()) assertSame(k, PetKind.of(k.id()));
         assertNull(PetKind.of(""));
         assertNull(PetKind.of("dragon"));

@@ -307,11 +307,13 @@ public final class QuestWorld {
         QUEUE.clear();
         NOTES.clear();
         GROUND.clear();
+        LOOKED.clear();
         by = null;
     }
 
     private static void tick(MinecraftServer server) {
         if (hub) HubSigns.tick(server);
+        if (server.getTickCount() % 200 == 0) down(server);
         if (server.getTickCount() == 100 && QUEUE.isEmpty() && Data.get(server).running) {
             LOG.info("Going on with the quest world setup");
             start(server, null);
@@ -510,6 +512,37 @@ public final class QuestWorld {
         }
     }
 
+    private static final java.util.Set<String> LOOKED = new java.util.HashSet<>();
+
+    /**
+     * Earlier versions looked for the highest block, so people and places they had to find ground for can be on a roof.
+     * Once somebody is near, each comes down to the ground beside it. Spots on a landmark's own plan and those staff set stay.
+     */
+    public static void down(MinecraftServer server) {
+        if (busy()) return;
+        for (var e : List.copyOf(Data.get(server).ours.entrySet())) {
+            String spot = e.getKey();
+            var pos = e.getValue().pos;
+            var level = server.getLevel(e.getValue().dim);
+            if (LOOKED.contains(spot) || level == null || level.dimension() == SpiritWorld.LEVEL || !level.isPositionEntityTicking(pos)
+                    || !level.hasChunksAt(pos.offset(-24, 0, -24), pos.offset(24, 0, 24))) continue;
+            LOOKED.add(spot);
+            var place = QuestPlaces.of(server).get(spot);
+            if (place == null || place.dimension() != e.getValue().dim || !place.pos().closerThan(pos, 3) || planned(server, level, spot)
+                    || !com.arcaneguilds.world.Ground.building(level, pos)) continue;
+            var ground = stand(level, pos, 24, true);
+            if (ground == null || com.arcaneguilds.world.Ground.building(level, ground)) continue;
+            LOG.info("{} stood on a building at {} and is now at {}", spot, pos.toShortString(), ground.toShortString());
+            forget(server, spot);
+            put(level, spot, ground, place.radius(), 180);
+        }
+    }
+
+    /** Whether a spot stands where a landmark's or the hub map's plan has it, not where ground was found for it. */
+    private static boolean planned(MinecraftServer server, ServerLevel level, String spot) {
+        return level.dimension() == Level.OVERWORLD && (hub || sites(server).values().stream().anyMatch(s -> s.spots().contains(spot)));
+    }
+
     // ---- one spot ----
 
     private static @Nullable Spot realmSpot(MinecraftServer server, String spot) {
@@ -603,7 +636,8 @@ public final class QuestWorld {
     /** The nearest block to stand on round a spot: solid below, two free blocks, not water. Null when there is none. */
     static @Nullable BlockPos stand(ServerLevel level, BlockPos want, int radius, boolean surface) {
         BlockPos best = null;
-        double least = Double.MAX_VALUE;
+        double least = Double.MAX_VALUE, leastRoof = Double.MAX_VALUE;
+        boolean roof = true;
         for (int dx = -radius; dx <= radius; dx++)
             for (int dz = -radius; dz <= radius; dz++) {
                 double flat = dx * dx + dz * dz;
@@ -614,9 +648,16 @@ public final class QuestWorld {
                         p = p.atY(Math.min(p.getY(), Edolas.ISLAND_BAND_BOTTOM - 1));
                         while (p.getY() > level.getSeaLevel() && !standable(level, p)) p = p.below();
                     }
+                    // on top of a building only when there is no ground anywhere near
                     if (p.getY() > level.getMinBuildHeight() + 1 && standable(level, p)) {
+                        boolean top = com.arcaneguilds.world.Ground.building(level, p);
+                        if (top && (best != null && !roof || flat >= leastRoof)) continue;
+                        if (top) leastRoof = flat;
+                        else {
+                            least = flat;
+                            roof = false;
+                        }
                         best = p;
-                        least = flat;
                     }
                     continue;
                 }
@@ -1206,7 +1247,7 @@ public final class QuestWorld {
     }
 
     /** Terrain and what grows on it. Anything else was put there by a player or a structure. */
-    static boolean natural(BlockState s) {
+    public static boolean natural(BlockState s) {
         if (s.isAir() || s.canBeReplaced() || s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) return true;
         if (s.hasBlockEntity()) return false;
         if (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.TERRACOTTA)
@@ -1519,13 +1560,20 @@ public final class QuestWorld {
                 && starter(l, BlockPos.containing(x, y, z));
     }
 
+    /** Where a landmark stands (its middle; y is its waterline), or null while it doesn't, or is being built. */
+    public static @Nullable BlockPos standing(MinecraftServer server, String site) {
+        var data = Data.get(server);
+        var s = data.building.equals(site) ? null : data.stands.get(site);
+        return s == null ? null : s.at;
+    }
+
     /** What the quest landmark or the wild quest biome at a spot is called, or null. */
     public static @Nullable Component areaName(ServerLevel level, BlockPos pos) {
         if (level.dimension() != Level.OVERWORLD) return null;
         for (var e : Data.get(level.getServer()).stands.entrySet()) if (e.getValue().contains(pos)) {
             String title = TITLES.computeIfAbsent(e.getKey(), k -> {
                 var site = sites(level.getServer()).get(k);
-                return site != null ? site.title() : k.startsWith(Railway.PIECE) ? "The Fiore Railway" : "";
+                return site != null ? site.title() : k.startsWith(Railway.PIECE) ? "The Brightmarch Railway" : "";
             });
             return title.isEmpty() ? null : Component.literal(title);
         }
@@ -1533,6 +1581,22 @@ public final class QuestWorld {
         if (wild != null) return Component.literal(wild.site().title());
         var biome = level.getBiome(pos).unwrapKey().orElse(null);
         return biome != null && biome.location().getNamespace().equals("arcaneguilds") ? Component.translatable(biome.location().toLanguageKey("biome")) : null;
+    }
+
+    /** The id of the quest landmark or town at a spot, by the hub or in the wild, or null. */
+    static @Nullable String siteAt(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != Level.OVERWORLD) return null;
+        for (var e : Data.get(level.getServer()).stands.entrySet())
+            if (e.getValue().contains(pos)) return e.getKey();
+        var wild = WildLands.standing(level, pos);
+        return wild == null ? null : wild.site().name();
+    }
+
+    /** Every quest landmark and town by its id, with what it is called. Reads the file: keep what it says. */
+    static Map<String, String> titles(MinecraftServer server) {
+        var out = new java.util.LinkedHashMap<String, String>();
+        for (var e : sites(server).entrySet()) out.put(e.getKey(), e.getValue().title());
+        return out;
     }
 
     /** The walled training yard near the city's plaza, empty since the Training Grounds opened. The Council's hall takes its place (Evan, Dec 25 2026). */
@@ -1573,7 +1637,7 @@ public final class QuestWorld {
                     boolean hub = fiore(src.getServer()) != null;
                     int n = start(src.getServer(), src.getPlayer());
                     src.sendSuccess(() -> Component.literal(n == 0 ? "Every quest person and place is already set. Checking the landmarks."
-                            : (hub ? "This is the Fiore hub map. The sea round the city becomes the mainland first, which takes a while; anything built stays. " : "This isn't the Fiore hub map, so spots are searched for. ")
+                            : (hub ? "This is the hub map. The sea round the city becomes the mainland first, which takes a while; anything built stays. " : "This isn't the hub map, so spots are searched for. ")
                             + "Setting " + n + (hub ? " quest people and places after that. You" : " quest people and places over the next few minutes. You") + " can keep playing."), true);
                     return Math.max(1, n);
                 })
@@ -1592,6 +1656,9 @@ public final class QuestWorld {
                         .then(Commands.literal("auto").executes(c -> lock(c.getSource(), 0)))
                         .then(Commands.literal("on").executes(c -> lock(c.getSource(), 1)))
                         .then(Commands.literal("off").executes(c -> lock(c.getSource(), 2))))
+                .then(Commands.literal("banners")
+                        .executes(c -> banners(c.getSource(), false))
+                        .then(Commands.literal("undo").executes(c -> banners(c.getSource(), true))))
                 .then(Commands.literal("site").then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(sites(c.getSource().getServer()).keySet(), b))
                         .executes(c -> {
@@ -1637,10 +1704,21 @@ public final class QuestWorld {
             data.setDirty();
         }
         boolean on = data.lock == 1 || data.lock == 0 && hub;
-        src.sendSuccess(() -> Component.literal(on ? "Fiore is locked: within " + (hub ? Provinces.OUTER : WildLands.WILDS) + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold"
+        src.sendSuccess(() -> Component.literal(on ? "Brightmarch is locked: within " + (hub ? Provinces.OUTER : WildLands.WILDS) + " blocks of the middle of the world only players in creative can change anything. Guilds keep the land they already hold"
                 + (hub ? ", and land beyond " + WildLands.WILDS + " blocks that was explored before the provinces came stays open." : ".")
-                : "Fiore isn't locked" + (data.lock == 0 ? ", because this isn't the Fiore hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
+                : "Brightmarch isn't locked" + (data.lock == 0 ? ", because this isn't the hub map. /fc quest setup lock on locks it anyway." : ". /fc quest setup lock auto locks it again.")), to >= 0);
         return on ? 1 : 0;
+    }
+
+    /** Our crests on the hub map's guild halls, or the map's own banners back. */
+    private static int banners(CommandSourceStack src, boolean undo) {
+        if (fiore(src.getServer()) == null) return fail(src, "This isn't the hub map, so there are no guild halls to hang banners on.");
+        var r = HallBanners.hang(src.getServer().overworld(), BlockPos.ZERO, undo);
+        src.sendSuccess(() -> Component.literal((r.changed() == 0 ? "Nothing to change on the guild halls."
+                : undo ? "The guild halls have the map's old banners again (" + r.changed() + " blocks)."
+                : "The new banners hang on all seven guild halls (" + r.changed() + " blocks). /fc quest setup banners undo takes them back.")
+                + (r.kept() == 0 ? "" : " " + r.kept() + " spots were left alone, because something else has been built there.")), true);
+        return r.changed();
     }
 
     private static int fail(CommandSourceStack src, String why) {

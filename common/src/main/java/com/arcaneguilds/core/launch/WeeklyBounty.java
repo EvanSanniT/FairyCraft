@@ -75,7 +75,7 @@ public final class WeeklyBounty {
             return;
         }
         tag.putBoolean(DONE, true);
-        Jewels.pay(p, hunt.jewel(), "FairyCraft: weekly bounty");
+        com.arcaneguilds.curse.Curses.earn(p, hunt.jewel(), "FairyCraft: weekly bounty");
         Progression.addXp(p, hunt.xp());
         // Step 4.7 (Evan, Dec 19): quests give armour too; the weekly bounty always gives a Rare cache.
         com.arcaneguilds.magic.Armour.grantReward(p, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE);

@@ -68,7 +68,7 @@ public final class CubeGather {
     /** {@code /tartaros enter}: join the party's run, gather the party, or go in alone. */
     static int begin(ServerPlayer p) {
         String no = Tartaros.refusal(p);
-        if (no == null && busy(p) != null) no = "You can't go into Tartaros now: you are "
+        if (no == null && busy(p) != null) no = "You can't go into the Dark Cube now: you are "
                 + busy(p).substring("is ".length()) + ".";
         if (no != null) {
             p.sendSystemMessage(Component.literal(no));
@@ -93,7 +93,7 @@ public final class CubeGather {
         for (UUID id : call.asked) {
             ServerPlayer m = p.server.getPlayerList().getPlayer(id);
             if (m == null) continue;
-            m.sendSystemMessage(line(name + " is taking the party into Tartaros. ")
+            m.sendSystemMessage(line(name + " is taking the party into the Dark Cube. ")
                     .append(Welcome.button(Component.literal("I'm ready"), "/tartaros enter")));
             m.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1f, .8f);
         }
@@ -117,7 +117,7 @@ public final class CubeGather {
     /** Sneaking in the countdown: the caller calls it off; anyone else stays behind. */
     private static void stay(ServerPlayer p, Call c) {
         if (c.leader.equals(p.getUUID())) {
-            tell(p.server, c, "The trip to Tartaros is called off.");
+            tell(p.server, c, "The trip to the Dark Cube is called off.");
             CALLS.remove(c.leader);
         } else {
             tell(p.server, c, p.getGameProfile().getName() + " stays behind.");
@@ -150,12 +150,12 @@ public final class CubeGather {
             ServerPlayer leader = server.getPlayerList().getPlayer(c.leader);
             if (leader == null) {
                 CALLS.remove(c.leader);
-                tell(server, c, "The trip to Tartaros is called off: whoever called it left.");
+                tell(server, c, "The trip to the Dark Cube is called off: whoever called it left.");
                 continue;
             }
             Parties.Party party = Parties.of(leader);
             if (party == null) {
-                tell(server, c, "The trip to Tartaros is called off.");
+                tell(server, c, "The trip to the Dark Cube is called off.");
                 CALLS.remove(c.leader);
                 continue;
             }
@@ -169,7 +169,7 @@ public final class CubeGather {
             if (left > 0) {
                 for (ServerPlayer p : those(server, c.ready))
                     if (p.isShiftKeyDown()) stay(p, c);
-                    else p.displayClientMessage(Component.literal("Into Tartaros in " + (left + 19) / 20 + "... Sneak to stay.").withStyle(s -> s.withColor(EMBER)), true);
+                    else p.displayClientMessage(Component.literal("Into the Dark Cube in " + (left + 19) / 20 + "... Sneak to stay.").withStyle(s -> s.withColor(EMBER)), true);
                 continue;
             }
             CALLS.remove(c.leader);

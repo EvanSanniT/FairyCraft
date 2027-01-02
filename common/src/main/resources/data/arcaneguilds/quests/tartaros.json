@@ -1,5 +1,5 @@
 {
-  "title": "Tartaros",
+  "title": "The Dark Cube",
   "kind": "story",
   "order": 15,
   "rating": 529,
@@ -24,13 +24,19 @@
           "text": "Hear the survivor out"
         },
         {
-          "type": "hit",
-          "count": 50,
-          "text": "Warm up for war (land 50 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Council Hunter",
+          "count": 5,
+          "text": "Defeat 5 Council Hunters",
+          "look": "cube_scout",
+          "extra": "horns,hood",
+          "style": "shades",
+          "at": "councillor_house"
         }
       ],
       "rewards": {
-        "jewel": 25500
+        "jewel": 30000
       },
       "x": 0,
       "y": 0
@@ -71,8 +77,7 @@
         }
       ],
       "rewards": {
-        "jewel": 37500,
-        "cache": "epic"
+        "jewel": 37500
       },
       "x": 1,
       "y": 1,
@@ -82,7 +87,7 @@
     },
     {
       "id": "poison_over_magnolia",
-      "title": "Poison over Magnolia",
+      "title": "Poison over Rosehaven",
       "giver": "last_council_survivor",
       "turn_in": "last_council_survivor",
       "size": 1,
@@ -101,14 +106,31 @@
           "count": 8
         },
         {
-          "type": "kill",
-          "target": "any",
-          "count": 25,
-          "text": "Keep monsters off the sick (25)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Plague Bearer",
+          "count": 6,
+          "text": "Defeat 6 Plague Bearers",
+          "look": "cube_soldier",
+          "extra": "horns,hood",
+          "style": "poison"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Barrier Particle Demon",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "A0D040",
+          "look": "venom_serpent_rider",
+          "extra": "horns,cape",
+          "style": "poison",
+          "text": "Defeat the Barrier Particle Demon"
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 39500
       },
       "x": 2,
       "y": 0,
@@ -124,7 +146,7 @@
       "size": 1,
       "summary": "Find the Cube, the demons' flying island.",
       "start": "It isn't under us and it isn't beyond the sea. It flies. Follow the trail to where its shadow falls.",
-      "done": "There. That's no cloud.",
+      "done": "There. That's no cloud. The Mirror Demon can now test you for Ice Devil Slayer magic. Use /tartaros mirror for a clue.",
       "tasks": [
         {
           "type": "reach",
@@ -174,8 +196,7 @@
         }
       ],
       "rewards": {
-        "jewel": 44500,
-        "cache": "epic"
+        "jewel": 44500
       },
       "x": 4,
       "y": 0,
@@ -187,11 +208,11 @@
       "id": "the_first_face",
       "title": "The First Face",
       "giver": "last_council_survivor",
-      "turn_in": "last_council_survivor",
+      "turn_in": "face_canyon_sentinel",
       "size": 2,
       "summary": "Stop the first Face before it wakes.",
-      "start": "It's a stone head as tall as a house. When it opens its eyes, all Ethernano near it dies. Something stands guard at its feet.",
-      "done": "It cracked from chin to crown. One down.",
+      "start": "It's a stone head as tall as a house. When it opens its eyes, all Mana near it dies. Something stands guard at its feet.",
+      "done": "It cracked from chin to crown. I watched it for six years, and you needed an afternoon. One down.",
       "tasks": [
         {
           "type": "defeat",
@@ -234,9 +255,7 @@
         }
       ],
       "rewards": {
-        "jewel": 44500,
-        "cache": "legendary",
-        "item_satchel": "epic"
+        "jewel": 44500
       },
       "x": 6,
       "y": 0,
@@ -255,9 +274,14 @@
       "done": "A king from the stars answered, and the stone broke. He won't answer twice.",
       "tasks": [
         {
-          "type": "hit",
-          "count": 70,
-          "text": "Break the living stone (land 70 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Living Stone",
+          "count": 6,
+          "text": "Defeat 6 Living Stones",
+          "look": "pandemonium_monster",
+          "extra": "horns",
+          "style": "earth"
         },
         {
           "type": "defeat",
@@ -273,7 +297,7 @@
         }
       ],
       "rewards": {
-        "jewel": 38000
+        "jewel": 38500
       },
       "x": 7,
       "y": 1,
@@ -298,8 +322,7 @@
         }
       ],
       "rewards": {
-        "jewel": 44500,
-        "cache": "legendary"
+        "jewel": 44500
       },
       "x": 8,
       "y": 0,
@@ -325,8 +348,6 @@
       ],
       "rewards": {
         "jewel": 50000,
-        "cache": "legendary",
-        "item_satchel": "legendary",
         "scrolls": [
           "pool"
         ],
@@ -345,27 +366,52 @@
     {
       "id": "wings_of_the_black_dragon",
       "title": "Wings of the Black Dragon",
-      "giver": "last_council_survivor",
+      "giver": "cube_shore_exorcist",
       "turn_in": "last_council_survivor",
-      "size": 2,
-      "summary": "Hold on while two dragons fight over your head.",
-      "start": "The black dragon is back. Something older has come out to meet him. This isn't our fight to win. Keep people alive until it's over.",
+      "size": 4,
+      "summary": "Face the black dragon while the last of the old dragons fights it from above.",
+      "start": "The black dragon is back. Something older has come out to meet him, up there. Down here, there is only you. Every wound you give him counts.",
       "done": "He's gone, and so is the one who saved us. Hats off, all of you.",
       "tasks": [
         {
-          "type": "kill",
-          "target": "any",
-          "count": 40,
-          "text": "Drive off what the dragons stirred up (40 monsters)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Demon in Flight",
+          "count": 6,
+          "text": "Defeat 6 Demons in Flight",
+          "look": "cube_soldier",
+          "extra": "horns,wings",
+          "style": "dark_demon",
+          "at": "cube_shadow"
         },
         {
-          "type": "hit",
-          "count": 80,
-          "text": "Throw everything at the falling rock (land 80 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_beast",
+          "name": "The Black Dragon",
+          "role": "boss",
+          "count": 1,
+          "scale": 3.4,
+          "tint": "B8B8D0",
+          "at": "cube_shadow",
+          "look": "black_dragon",
+          "style": "dragon",
+          "text": "Bring down the Black Dragon"
         }
       ],
       "rewards": {
-        "jewel": 37500
+        "jewel": 50000,
+        "cache": "legendary",
+        "item_satchel": "legendary",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 3
+          },
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 3
+          }
+        ]
       },
       "rating": 600,
       "x": 10,

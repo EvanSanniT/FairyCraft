@@ -189,7 +189,7 @@ public class EngineeringTests {
             vehicle.setEngine(VehicleTests.engine(EngineTier.SPARK));
             h.assertFalse(vehicle.manaDrive() || vehicle.powered(), "Edolas ignores the SE-Plug and starts with an empty tank");
             var shards = new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), 4);
-            h.assertTrue(vehicle.refuel(player, shards) && vehicle.powered() && vehicle.fuel() == 4 && shards.isEmpty(),
+            h.assertTrue(vehicle.refuel(player, shards) && vehicle.powered() && vehicle.fuel() == 4 * com.arcaneguilds.world.edolas.vehicle.FuelMath.SHARD_FUEL && shards.isEmpty(),
                     "The same vehicle refuels from Lacrima Shards with no Mana source");
         } finally {
             h.getLevel().getServer().getPlayerList().remove(player);

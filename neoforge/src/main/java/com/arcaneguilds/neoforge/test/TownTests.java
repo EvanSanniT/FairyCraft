@@ -186,7 +186,7 @@ public class TownTests {
         });
         h.runAfterDelay(460, () -> {
             h.assertTrue(seen[0] >= 16, "four waves and a captain came: " + seen[0]);
-            h.assertTrue(TownAttack.raiders().isEmpty() && Quests.flag(who[0], "title:Defender of Oshibana"), "the town is saved, and says who did it");
+            h.assertTrue(TownAttack.raiders().isEmpty() && Quests.flag(who[0], "title:Defender of Railford"), "the town is saved, and says who did it");
             h.assertTrue(people(level, at).stream().anyMatch(w -> w.mood() == Townsperson.Mood.DANCE), "people come out to cheer");
             TownLife.forget(level.getServer(), "oshibana_station");
             who[0].discard();

@@ -33,7 +33,6 @@
   "element": "physical",
   "damage_type": "magic",
   "source": {
-    "character": "Kagura Mikazuchi",
     "canon": false
   },
   "form": "arcaneguilds:gear_gravity_sword_lodestone_sword"

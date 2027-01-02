@@ -29,7 +29,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Lisanna Strauss",
     "canon": true
   },
   "form": "arcaneguilds:animal_soul_rabbit"

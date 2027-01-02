@@ -15,12 +15,12 @@ MAP = {
     # Beasts, demons & dragons (StoryBeast custom low-poly models)
     "Snow Vulcan":                ("arcaneguilds:story_beast", "snow_vulcan",     "", "vulcan"),
     "White-Fur Alpha":            ("arcaneguilds:story_beast", "white_fur_alpha", "", "vulcan"),
-    "Hakobe Ape King":            ("arcaneguilds:story_beast", "hakobe_ape_king", "", "brawler"),
+    "Frostspine Ape King":            ("arcaneguilds:story_beast", "hakobe_ape_king", "", "brawler"),
     "Lullaby Demon":              ("arcaneguilds:story_beast", "lullaby_demon",   "", "dark_demon"),
     "The Ice Demon":              ("arcaneguilds:story_beast", "ice_demon",       "", "ice_demon"),
     "Giant Temple Rat":           ("arcaneguilds:story_beast", "giant_temple_rat","", "rat"),
     "Dragon of the Eclipse":      ("arcaneguilds:story_beast", "eclipse_dragon",  "", "dragon"),
-    "Dorma Anim":                 ("arcaneguilds:story_beast", "dorma_anim",      "", "lightning"),
+    "Dread Engine":                 ("arcaneguilds:story_beast", "dorma_anim",      "", "lightning"),
 
     # Daybreak
     "Mansion Guard":              ("arcaneguilds:story_mage", "mansion_guard",         "shoulder",       ""),
@@ -89,7 +89,7 @@ MAP = {
 
     # Edolas
     "Royal Army Soldier":         ("arcaneguilds:story_mage", "royal_army_soldier",    "shoulder",       ""),
-    "Fairy Hunter":               ("arcaneguilds:story_mage", "fairy_hunter",          "shoulder,cape,sword", "sword"),
+    "Crimson Huntress":               ("arcaneguilds:story_mage", "fairy_hunter",          "shoulder,cape,sword", "sword"),
 
     # Tenrou
     "The Guild's Strongest":      ("arcaneguilds:story_mage", "guilds_strongest",      "cape",           "crash"),

@@ -341,7 +341,8 @@ public final class Casting {
                 && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         float pulse = com.arcaneguilds.quest.FaceCountdown.regenShare(p);      // step 4.15: a Face went off
-        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p);
+        return (st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1) * pulse * Nature.regen(p)
+                * com.arcaneguilds.quest.CursedRequests.regenShare(p);
     }
 
     private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
@@ -711,6 +712,14 @@ public final class Casting {
         if (target == null || target.getServer() == null) return;
         long now = target.getServer().overworld().getGameTime();
         pin(target, now + durationTicks, false, source, false);
+    }
+
+    /** Test helper: {@code caster} has Sensory Link on all of these at once, for {@code ticks}, with no damage of its own. */
+    public static void linkForTest(ServerPlayer caster, MoveDef link, int ticks, LivingEntity... targets) {
+        long time = now(caster);
+        for (var target : targets)
+            holds.computeIfAbsent(caster, k -> new ArrayList<>())
+                    .add(new Hold(link, target, ticks * 2, time + ticks * 2L, time + ticks, false, true, 1));
     }
 
     static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
@@ -1149,7 +1158,7 @@ public final class Casting {
         // Part 5 (combat feel): a cast pressed in the last few ticks of its cooldown or the shared cast gap goes off
         // the moment it is ready, instead of fizzling and making the player press again.
         long time = now(p);
-        long wait = Math.max(d.readyAt(m.id()) - time, d.lastCast() + MagicData.CAST_GAP - time);
+        long wait = Math.max(d.readyAt(m.id()) - time, d.gapLeft(m, time));
         var behavior = BehaviorRegistry.get(m.behavior().type());
         if (wait > 0 && wait <= INPUT_BUFFER_TICKS && behavior != null && !behavior.bypassesCooldown()) {
             buffered.put(p.getUUID(), new Buffered(action, time + wait, false));
@@ -1245,6 +1254,7 @@ public final class Casting {
             hint(p, "This magic is turned off on this server.");
             return;
         }
+        if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) return;   // a movement spell is a spell too
         if (Exceeds.isCarrying(p)) {
             hint(p, "You can't cast while carried.");
             return;
@@ -1272,13 +1282,87 @@ public final class Casting {
         if (travel != null && travel.kind() != TravelModes.Kind.GIANT) {
             TravelModes.end(p, true);
         }
+        boolean lastMoment = threatened(p, time);          // before the spell carries them away
         dodgeDirs.put(p.getUUID(), payload == null ? "" : payload);
         try {
             commit(p, new Tell(m, time, 0, d.revision, null, null));
         } finally {
             dodgeDirs.remove(p.getUUID());
         }
+        if (lastMoment && d.catchBreath(time)) {
+            hint(p, "Dodged at the last moment! One attack is back.");
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1.6f);
+            ModNetwork.sync(p);
+        }
         com.arcaneguilds.quest.Quests.onAction(p, "dodge");  // Part 10: magic tutorial
+    }
+
+    /** A hit this many ticks away is the last moment (Evan, Jan 2 2027: such a dodge gives one attack back). */
+    static final int LAST_MOMENT = 8;
+
+    /** Whether somebody's attack is about to hit {@code p}: a shot in flight, a spell about to go off, an arrow, or a foe's big attack. */
+    static boolean threatened(ServerPlayer p, long time) {
+        Vec3 at = body(p);
+        for (var list : shots.values()) for (var s : list) {
+            if (s.struggling || s.owner.level() != p.level() || !enemy(s.owner, p)) continue;
+            if (s.target != null ? s.target == p && s.homingDuration - s.age <= LAST_MOMENT : reaches(s.pos, s.direction.scale(s.speed), at, s.width + .9)) return true;
+        }
+        for (var q : p.serverLevel().players()) {
+            if (q == p || !enemy(q, p)) continue;
+            var t = pending.get(q);
+            if (t == null || t.move.damage() <= 0 || t.start + t.windup - time > LAST_MOMENT) continue;
+            if (t.target == p || covers(t.move, body(q), q.getEyePosition(), q.getLookAngle(), at)) return true;
+        }
+        for (var e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(16))) {
+            if (e instanceof Projectile bolt && hurts(bolt) && bolt.getOwner() != p && (!(bolt.getOwner() instanceof ServerPlayer by) || enemy(by, p))
+                    && reaches(bolt.position(), bolt.getDeltaMovement(), at, .9)) return true;
+            if (e instanceof LastMoment foe && foe.hitsWithin(p, LAST_MOMENT)) return true;
+            if (e instanceof net.minecraft.world.entity.Mob mob && com.arcaneguilds.quest.QuestFoeAi.strikesWithin(mob, p, LAST_MOMENT)) return true;
+        }
+        return false;
+    }
+
+    /** Whether a spell cast right now, looking along {@code look}, would reach somebody at {@code at}. */
+    static boolean covers(MoveDef m, Vec3 middle, Vec3 eye, Vec3 look, Vec3 at) {
+        var b = m.behavior();
+        double size = Math.max(m.radius(), b.num("area_radius", 0));
+        if (b.flag("centered_on_caster", false) || m.range() <= 0) return at.distanceTo(middle) <= size + 1;
+        Vec3 to = at.subtract(eye);
+        double ahead = to.dot(look), far = to.length();
+        if (far > m.range() + size + 1.5) return false;
+        if (far < 1.5) return true;
+        if (m.shape() == com.arcaneguilds.magic.kit.MoveShape.CONE) {
+            double half = Math.toRadians(b.num("half_angle_deg", 35)) + Math.atan2(.7, far);
+            return Math.acos(Math.clamp(ahead / far, -1, 1)) <= half;
+        }
+        double wide = Math.max(size, b.num("width", .6)) + .9 + b.num("spread_rad", 0) * far;
+        return ahead > 0 && to.subtract(look.scale(ahead)).lengthSqr() <= wide * wide;
+    }
+
+    /** Eggs, snowballs, pearls, fishing hooks and kind potions are no attack. */
+    private static boolean hurts(Projectile bolt) {
+        if (bolt instanceof net.minecraft.world.entity.projectile.ThrownPotion potion) {
+            for (var effect : potion.getItem().getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                    net.minecraft.world.item.alchemy.PotionContents.EMPTY).getAllEffects())
+                if (!effect.getEffect().value().isBeneficial()) return true;
+            return false;
+        }
+        return !(bolt instanceof net.minecraft.world.entity.projectile.ThrowableItemProjectile
+                || bolt instanceof net.minecraft.world.entity.projectile.FishingHook);
+    }
+
+    /** A foe that shows when its attack lands. */
+    public interface LastMoment {
+        boolean hitsWithin(ServerPlayer p, int ticks);
+    }
+
+    /** Whether something flying {@code step} a tick passes within {@code wide} of a point in the next few ticks. */
+    static boolean reaches(Vec3 from, Vec3 step, Vec3 at, double wide) {
+        double fast = step.length();
+        if (fast < .05) return false;
+        Vec3 to = at.subtract(from), dir = step.scale(1 / fast);
+        double ahead = to.dot(dir);
+        return ahead > 0 && ahead <= fast * LAST_MOMENT && to.subtract(dir.scale(ahead)).lengthSqr() <= wide * wide;
     }
 
     public static MoveDef activeDodge(ServerPlayer p, MagicData d) {
@@ -1364,6 +1448,8 @@ public final class Casting {
         }
         if (!behavior.bypassesCooldown() && !d.canCast(m, now(p))) {
             fizzle(p, m);
+            if (d.breathLeft(m, now(p)) > INPUT_BUFFER_TICKS && d.readyAt(m.id()) <= now(p))
+                hint(p, "Catch your breath! Dodge or guard, then attack again.");
             return;
         }
         if (d.mana() < manaCost(p, d, m)) {
@@ -1621,6 +1707,8 @@ public final class Casting {
         } else if (!Part8Combat.direct(ctx) && !behavior.execute(ctx)) return;
         Part8Combat.cast(ctx);
         Openings.cast(p, m, time, dodgeDirs.containsKey(p.getUUID()));
+        com.arcaneguilds.quest.BossFights.cast(p, m);
+        ArmourUpgrades.cast(p, m, dodgeDirs.containsKey(p.getUUID()), time);
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
         SpiritCompanions.perform(p, m, t.target);
@@ -1628,6 +1716,7 @@ public final class Casting {
         com.arcaneguilds.quest.Quests.onAction(p, "cast_spell");
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
+        if (!isWeaponArt(p, m) && !behavior.bypassesCooldown()) d.breathe(m, time);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
@@ -1911,7 +2000,7 @@ public final class Casting {
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
 
         @Override public void heal(LivingEntity target, double amount) {
-            target.heal((float) (amount * healing()));
+            com.arcaneguilds.quest.Helpers.heal(p, target, (float) (amount * healing()));
             if (target instanceof ServerPlayer patient) MotionSickness.healingSpell(patient, m.id());
         }
 
@@ -1941,6 +2030,7 @@ public final class Casting {
                     other -> other != p && other.isAlive() && !other.isSpectator()
                             && p.distanceToSqr(other) <= range && sameSide(p, other))) {
                 applyEffects(ally, effects, m.id());
+                com.arcaneguilds.quest.Helpers.boosted(p, ally);
             }
         }
 
@@ -2255,7 +2345,8 @@ public final class Casting {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = Part8Combat.damage(p, e, m, damage);
         damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage))
-                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m);
+                * ItemUpgrades.damage(p, m, e) * StarDress.damage(p, m) * ArmourUpgrades.damage(p, e)
+                * com.arcaneguilds.curse.Curses.damage(p, e);
         long time = now(p);
         var casterData = state(p);
         boolean chainEligible = ChainTracker.counts(casterData, m);
@@ -2279,9 +2370,12 @@ public final class Casting {
         boolean respectArmor = m.behavior().flag("armored_contact", false)
                 && !m.behavior().flag("armor_piercing", false);
         if (finalDamage > 0) clearOtherHits(p, m, e, time);
+        var beast = e instanceof com.arcaneguilds.quest.WildBeast w ? w : null;
+        if (beast != null) beast.spell(m.element());                        // water on a fuse, light on a Veil Strider
         boolean accepted = finalDamage > 0 && e.hurt(respectArmor
                 ? new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAYER_CONTACT), p, p)
                 : p.damageSources().indirectMagic(p, p), finalDamage);
+        if (beast != null) beast.spellOver();
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
         boolean statusLanded = !onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive();
@@ -2296,6 +2390,7 @@ public final class Casting {
         if (accepted) {
             spellHurts.put(e, new SpellHurt(p.getUUID(), m.id(), time));
             Part8Combat.contact(p, e, m);
+            ArmourUpgrades.landed(p, e, time);
             String technique = m.behavior().text("technique", "");
             if (technique.equals("keg") || technique.equals("toll")) {
                 var state = casters.computeIfAbsent(p.getUUID(), k -> new CasterState());
@@ -2325,7 +2420,9 @@ public final class Casting {
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             reactionDamage = dealt;
+            finishing = e.isDeadOrDying();
             hitFx(p, m, body(e), com.arcaneguilds.quest.StoryFights.shown(e, dealt), bonus, false);
+            finishing = false;
             MobWeight.react(p, m, e);  // Part 5: small mobs fly, bosses barely move, big hits stagger
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
             if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, m, e, dealt);
@@ -3144,6 +3241,7 @@ public final class Casting {
                 Vec3 from = bolt.position();
                 Vec3 to = from.add(bolt.getDeltaMovement());
                 if (g.parts.stream().anyMatch(part -> part.getBoundingBox().clip(from, to).isPresent())) {
+                    com.arcaneguilds.quest.Helpers.walled(p, bolt.getOwner());
                     if (bolt instanceof ThrownTrident) {
                         bolt.setDeltaMovement(bolt.getDeltaMovement().scale(-.15));
                         bolt.hasImpulse = true;
@@ -3167,8 +3265,10 @@ public final class Casting {
                 bolt.hasImpulse = true;
                 fx(p, g.move, "strike", g.center.add(contact), g.center.add(contact).add(back.scale(4)), 8, 1);
                 clash(g, g.center.add(contact), null);
+                com.arcaneguilds.quest.Helpers.walled(p, shooter);
                 break;
             }
+            com.arcaneguilds.quest.Helpers.walled(p, bolt.getOwner());
             if (bolt instanceof ThrownTrident) {
                 bolt.setDeltaMovement(v.scale(-0.15));
                 bolt.hasImpulse = true;
@@ -3239,7 +3339,10 @@ public final class Casting {
             }
         }
         if (entity instanceof ServerPlayer wearer) {
+            float blow = amount;
+            boolean lands = wearer.invulnerableTime <= 10;
             amount = guarded(wearer, source, amount);
+            if (lands && amount < blow) com.arcaneguilds.quest.Helpers.shielded(wearer, source.getEntity(), blow - amount);
             var caster = casters.get(wearer.getUUID());
             if (amount > 0 && caster != null && caster.tollUntil > now(wearer)
                     && source.getEntity() instanceof LivingEntity attacker && attacker.getUUID().equals(caster.tollTarget)) {
@@ -3277,27 +3380,27 @@ public final class Casting {
         forwardingLink = true;
         try {
             var sender = source.getEntity() instanceof ServerPlayer sp ? sp : null;
-            for (var s : casters.entrySet()) {
-                CasterState st = s.getValue();
+            // A shared hit can add or drop caster states and holds (a linked mage who never cast, a death), so the
+            // hits are worked out first and land after the walk.
+            record Echo(LivingEntity target, MoveDef move, float amount) {}
+            var echoes = new ArrayList<Echo>();
+            for (var st : casters.values()) {
                 if (st.holds == null) continue;
-                boolean linkedVictim = false;
                 Hold sourceHold = null;
-                for (Hold h : st.holds) {
-                    if (h.linkShare && h.target == victim) {
-                        linkedVictim = true;
-                        sourceHold = h;
-                        break;
-                    }
+                for (Hold h : st.holds) if (h.linkShare && h.target == victim) {
+                    sourceHold = h;
+                    break;
                 }
-                if (!linkedVictim || sourceHold == null) continue;
+                if (sourceHold == null) continue;
                 float shared = BehaviorMath.linkedDamage(amount, sourceHold.move.behavior().num("link_share_ratio", 0.5));
                 if (shared <= 0) continue;
-                for (Hold h : st.holds) {
-                    if (h.linkShare && h.target != victim && h.target.isAlive()) {
-                        h.target.hurt(victim.damageSources().magic(), shared);
-                        if (sender != null) fx(sender, sourceHold.move, "hit", body(h.target), body(h.target), 1, 0);
-                    }
-                }
+                for (Hold h : st.holds)
+                    if (h.linkShare && h.target != victim) echoes.add(new Echo(h.target, sourceHold.move, shared));
+            }
+            for (Echo e : echoes) {
+                if (!e.target.isAlive()) continue;
+                e.target.hurt(victim.damageSources().magic(), e.amount);
+                if (sender != null) fx(sender, e.move, "hit", body(e.target), body(e.target), 1, 0);
             }
         } finally {
             forwardingLink = false;
@@ -3433,7 +3536,8 @@ public final class Casting {
 
     private static float finishGuard(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
         return amount * (1 + PowerUps.mods(p).damageTaken())
-                * ItemUpgrades.taken(p, source.getEntity() instanceof ServerPlayer);
+                * ItemUpgrades.taken(p, source.getEntity() instanceof ServerPlayer)
+                * ArmourUpgrades.taken(p, source, amount);
     }
 
     static boolean standing(IceWallPart part) {
@@ -3651,10 +3755,20 @@ public final class Casting {
     private static void recordClashWin(ServerPlayer winner, MoveDef move, Vec3 point, Vec3 dir) {
         if (winner == null || !winner.isAlive()) return;
         PlayerStore.INSTANCE.magic(winner).recordClashWin();
+        com.arcaneguilds.magic.cosmetic.SpellStyles.did(winner, com.arcaneguilds.magic.cosmetic.SpellStyles.Feat.CLASHES);
         com.arcaneguilds.magic.progress.PersonalBests.onClashWin(winner);
         ModNetwork.sync(winner);
         if (move != null) send(winner, packet(winner, move, "clash_won", point, point.add(dir), 30, 1));
         com.arcaneguilds.magic.progress.Progression.awardClashWin(winner);
+    }
+
+    /** Whether the hit being shown finished its target; everyone near then sees the mage's finishing burst. */
+    private static boolean finishing;
+    private static java.util.function.BiConsumer<ServerPlayer, CompoundTag> hitSinkForTest;
+
+    /** Tests see every hit effect before it is queued. */
+    public static void setHitSinkForTest(java.util.function.BiConsumer<ServerPlayer, CompoundTag> sink) {
+        hitSinkForTest = sink;
     }
 
     private static void hitFx(ServerPlayer p, MoveDef m, Vec3 at, float dmg, boolean bonus, boolean dmgOnly) {
@@ -3662,6 +3776,8 @@ public final class Casting {
         t.putFloat("dmg", dmg);
         t.putBoolean("bonus", bonus);
         t.putBoolean("dmg_only", dmgOnly);
+        if (finishing) t.putBoolean("finish", true);
+        if (hitSinkForTest != null) hitSinkForTest.accept(p, t);
         var fx = new ModNetwork.Effect(t);
         if (dmgOnly) {
             send(p, fx);

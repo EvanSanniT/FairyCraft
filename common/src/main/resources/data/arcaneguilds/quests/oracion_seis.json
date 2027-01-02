@@ -14,9 +14,9 @@
       "giver": "guild_alliance_envoy",
       "turn_in": "guild_alliance_envoy",
       "size": 1,
-      "summary": "Join the alliance meeting at the guild mansion.",
+      "summary": "Meet the alliance's envoy, then prove your guild in a match at the Deepwood.",
       "start": "The Council wants four guilds working as one. Meet the others and prove ours belongs.",
-      "done": "Agreed, then. We march into Worth Woodsea at dawn.",
+      "done": "Agreed, then. We march into the Deepwood at dawn.",
       "tasks": [
         {
           "type": "talk",
@@ -24,20 +24,26 @@
           "text": "Meet the alliance"
         },
         {
-          "type": "hit",
-          "count": 20,
-          "text": "Show the alliance your magic (land 20 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Alliance Challenger",
+          "count": 4,
+          "text": "Defeat 4 Alliance Challengers",
+          "look": "guild_mage",
+          "extra": "cape",
+          "style": "brawler",
+          "at": "worth_woodsea"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 26500
       },
       "x": 0,
       "y": 0
     },
     {
       "id": "ambush_in_worth_woodsea",
-      "title": "Ambush in Worth Woodsea",
+      "title": "Ambush in the Deepwood",
       "giver": "guild_alliance_envoy",
       "turn_in": "guild_alliance_envoy",
       "size": 2,
@@ -73,8 +79,7 @@
         }
       ],
       "rewards": {
-        "jewel": 33000,
-        "cache": "rare"
+        "jewel": 33000
       },
       "x": 1,
       "y": 1,
@@ -93,10 +98,12 @@
       "done": "She's safe with us. Now she can heal the ones who fell.",
       "tasks": [
         {
-          "type": "kill",
-          "target": "any",
-          "count": 20,
-          "text": "Hold off 20 monsters around the healer"
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the young healer and bring her to the camp",
+          "name": "Young Healer",
+          "look": "town_student"
         },
         {
           "type": "defeat",
@@ -169,11 +176,11 @@
       "id": "nirvana_awakens",
       "title": "Nirvana Awakens",
       "giver": "guild_alliance_envoy",
-      "turn_in": "guild_alliance_envoy",
+      "turn_in": "walking_city_salvager",
       "size": 2,
       "summary": "Stop the six from finishing the ritual.",
       "start": "Light is turning to dark around the ruins. Nirvana is waking, and a thief with silver keys is helping it.",
-      "done": "Too late. It's standing up. The whole ruin is standing up.",
+      "done": "Too late. It's standing up. The whole ruin is standing up, and I was in the CELLAR.",
       "tasks": [
         {
           "type": "defeat",
@@ -201,22 +208,41 @@
     {
       "id": "boarding_the_walking_city",
       "title": "Boarding the Walking City",
-      "giver": "guild_alliance_envoy",
-      "turn_in": "guild_alliance_envoy",
+      "giver": "walking_city_salvager",
+      "turn_in": "walking_city_salvager",
       "size": 1,
       "summary": "Climb aboard Nirvana as it walks.",
-      "start": "It walks on legs the size of towers, toward the hidden guild's home. Get aboard.",
+      "start": "It walks on legs the size of towers, toward the hidden guild's home. I know the way aboard. You know the way through people.",
       "done": "We're on. Now find what drives it.",
       "tasks": [
         {
-          "type": "kill",
-          "target": "any",
-          "count": 25,
-          "text": "Fight your way aboard (25 monsters)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Walking City Sentry",
+          "count": 6,
+          "text": "Defeat 6 Walking City Sentries",
+          "look": "dark_guild_brawler",
+          "extra": "hood",
+          "style": "brawler",
+          "at": "nirvana_ruins"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Captain of the Sentries",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F08A40",
+          "look": "dark_guild_brawler",
+          "extra": "shoulder,hammer",
+          "style": "crash",
+          "text": "Defeat Captain of the Sentries",
+          "at": "nirvana_ruins"
         }
       ],
       "rewards": {
-        "jewel": 31000
+        "jewel": 32500
       },
       "x": 5,
       "y": 1,
@@ -227,8 +253,8 @@
     {
       "id": "breaking_the_six_prayers",
       "title": "Breaking the Six Prayers",
-      "giver": "guild_alliance_envoy",
-      "turn_in": "guild_alliance_envoy",
+      "giver": "walking_city_salvager",
+      "turn_in": "walking_city_salvager",
       "size": 2,
       "summary": "Beat the dark guild's last mage and break the lacrima legs.",
       "start": "Six lacrima drive the legs. Break them at once, and stop the one who dreams in reflections.",
@@ -248,14 +274,19 @@
           "style": "wind"
         },
         {
-          "type": "hit",
-          "count": 30,
-          "text": "Break the six lacrima (land 30 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Lacrima Warden",
+          "count": 6,
+          "text": "Defeat 6 Lacrima Wardens",
+          "look": "shade_soldier",
+          "extra": "hood",
+          "style": "shades",
+          "at": "nirvana_core"
         }
       ],
       "rewards": {
-        "jewel": 32000,
-        "cache": "epic"
+        "jewel": 32500
       },
       "x": 6,
       "y": 0,
@@ -266,7 +297,7 @@
     {
       "id": "the_last_prayer",
       "title": "The Last Prayer",
-      "giver": "guild_alliance_envoy",
+      "giver": "walking_city_salvager",
       "turn_in": "guild_alliance_envoy",
       "size": 3,
       "summary": "Face Nirvana's Master at the heart of the city.",
@@ -289,8 +320,8 @@
       ],
       "rewards": {
         "jewel": 38000,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "scrolls": [
           "pool"
         ]

@@ -44,7 +44,9 @@ public final class QuestFoeAi {
     private static final int LUNGE_EVERY = 60;
     private static final List<WeakReference<Mob>> FOES = new ArrayList<>();
     private static final Map<UUID, Long> dodgeReady = new HashMap<>(), specialReady = new HashMap<>(),
-            specialFire = new HashMap<>(), lungeReady = new HashMap<>();
+            specialFire = new HashMap<>(), lungeReady = new HashMap<>(), staggered = new HashMap<>();
+    /** The special of a boss that throws a mage's own spell back. */
+    private static final String MIRROR = "mirror";
     private static final Map<UUID, Integer> castCount = new HashMap<>();
     private static final Map<UUID, String> activeSpell = new HashMap<>();
 
@@ -104,6 +106,20 @@ public final class QuestFoeAi {
         lungeReady.remove(id);
         castCount.remove(id);
         activeSpell.remove(id);
+        staggered.remove(id);
+    }
+
+    /** Knocks a foe out of whatever it was doing: it stands dazed for so many ticks, and its big attack starts over. */
+    static void stagger(Mob mob, int ticks) {
+        UUID id = mob.getUUID();
+        long until = mob.level().getGameTime() + ticks;
+        staggered.put(id, until);
+        activeSpell.remove(id);
+        specialFire.remove(id);
+        specialReady.merge(id, until + 20, Math::max);
+        mob.getNavigation().stop();
+        mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false));
+        mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 99, false, false));
     }
 
     private static void tickFoe(ServerLevel level, Mob mob) {
@@ -114,7 +130,7 @@ public final class QuestFoeAi {
         if (fire != null) {
             windup(level, mob, fire - now);
             if (now >= fire) {
-                String style = styleOf(mob);
+                String style = BossFights.mirrored(mob) ? MIRROR : styleOf(mob);
                 String moveId = activeSpell.remove(id);
                 if (moveId != null && mob.getTarget() != null) {
                     BossSpells.broadcast(level, mob, moveId, "release",
@@ -128,6 +144,10 @@ public final class QuestFoeAi {
                 specialFire.remove(id);
                 specialReady.put(id, now + specialInterval(mob));
             }
+            return;
+        }
+        if (now < staggered.getOrDefault(id, 0L)) {
+            mob.getNavigation().stop();
             return;
         }
         LivingEntity target = mob.getTarget();
@@ -156,7 +176,7 @@ public final class QuestFoeAi {
                 && now >= specialReady.computeIfAbsent(id, k -> now + FIRST_SPECIAL)) {
             startSpecial(level, mob);
         } else if (big && dist > triggerDist * .75 && dist < LUNGE_FROM && mob.onGround() && StoryBattles.contains(mob)
-                && now >= lungeReady.computeIfAbsent(id, k -> now + LUNGE_EVERY) && !Casting.isPinned(mob) && mob.hasLineOfSight(target)) {
+                && !BossFights.grounded(mob) && now >= lungeReady.computeIfAbsent(id, k -> now + LUNGE_EVERY) && !Casting.isPinned(mob) && mob.hasLineOfSight(target)) {
             lunge(level, mob, target, dist);
             lungeReady.put(id, now + LUNGE_EVERY);
         }
@@ -175,6 +195,7 @@ public final class QuestFoeAi {
         int every = SPECIAL_EVERY;
         if (StoryFights.tuned(mob)) every = StoryFights.active().specialEvery(
                 QuestCatalog.Role.valueOf(PlayerStore.INSTANCE.extra(mob).getString(FOE_ROLE)), mob.getHealth() / mob.getMaxHealth());
+        every = (int) Math.round(every * BossFights.pace(mob));
         int rematch = PlayerStore.INSTANCE.extra(mob).getInt(StoryBattles.FOE_REMATCH);
         if (rematch <= 0) return every;
         return Math.max(40, (int) Math.round(every * BossRematchRules.active().specialCooldownMult(rematch)));
@@ -196,7 +217,8 @@ public final class QuestFoeAi {
         UUID id = mob.getUUID();
         specialFire.put(id, level.getGameTime() + SPECIAL_WINDUP);
         int idx = castCount.merge(id, 1, Integer::sum) - 1;
-        String moveId = BossSpells.pickSpell(mob, styleOf(mob), idx);
+        String copied = BossFights.mirror(mob, idx);
+        String moveId = copied != null ? copied : BossSpells.pickSpell(mob, styleOf(mob), idx);
         activeSpell.put(id, moveId);
         Vec3 to = mob.getTarget() != null ? mob.getTarget().getEyePosition() : mob.getEyePosition().add(mob.getLookAngle().scale(4));
         BossSpells.broadcast(level, mob, moveId, "windup", mob.getEyePosition(), to, SPECIAL_WINDUP, big(mob) ? 1.1 : 0.8);
@@ -211,6 +233,12 @@ public final class QuestFoeAi {
             default -> SoundEvents.WARDEN_ROAR;
         };
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), cue, SoundSource.HOSTILE, .7f, 1.3f);
+    }
+
+    /** Whether its big attack goes off within so many ticks, near enough to this mage to matter. */
+    public static boolean strikesWithin(Mob mob, LivingEntity victim, int ticks) {
+        Long fire = specialFire.get(mob.getUUID());
+        return fire != null && fire - mob.level().getGameTime() <= ticks && (mob.getTarget() == victim || mob.distanceToSqr(victim) <= 36);
     }
 
     public static boolean windingUp(Mob mob) {
@@ -251,6 +279,7 @@ public final class QuestFoeAi {
     private static void executeSpecial(ServerLevel level, Mob mob, String style) {
         LivingEntity target = mob.getTarget();
         switch (style) {
+            case MIRROR -> beamAttack(level, mob, target, ParticleTypes.ENCHANTED_HIT, SoundEvents.ILLUSIONER_CAST_SPELL, 16.0, 1.3, 0, true);
             case "vulcan" -> leapBurst(level, mob, target, ParticleTypes.SNOWFLAKE, SoundEvents.POWDER_SNOW_BREAK, 1.25, 30);
             case "wolves" -> dashStrike(level, mob, target, ParticleTypes.SWEEP_ATTACK, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3);
             case "burrow" -> blinkUnder(level, mob, target, ParticleTypes.CAMPFIRE_COSY_SMOKE, SoundEvents.ROOTED_DIRT_BREAK, 1.35, 0.55);

@@ -1,0 +1,188 @@
+{
+  "title": "Wooden Faces",
+  "kind": "side",
+  "order": 49,
+  "rating": 370,
+  "summary": "Carved faces have appeared on the trees of the Eastern Pines. They look toward the canyon, and more turn every day.",
+  "quests": [
+    {
+      "id": "the_trees_are_watching",
+      "title": "The Trees Are Watching",
+      "giver": "face_canyon_sentinel",
+      "turn_in": "face_canyon_sentinel",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Go to the Eastern Pines and find out who carves the faces.",
+      "start": "Faces on trees, all turned this way. I turned my chair round. They are behind me now too. Go.",
+      "done": "Carvers with antlers. Of course. It couldn't be a hobby.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:east_forest",
+          "count": 1,
+          "text": "Travel to the Eastern Pines"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:mandragora",
+          "name": "Carved Mandragora",
+          "count": 5,
+          "text": "Defeat 5 Carved Mandragoras"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "name": "Pine Wolf",
+          "count": 4,
+          "text": "Defeat 4 Pine Wolves"
+        }
+      ],
+      "rewards": {
+        "jewel": 31500
+      }
+    },
+    {
+      "id": "the_woodcutters_oath",
+      "title": "The Woodcutter's Oath",
+      "giver": "face_canyon_sentinel",
+      "turn_in": "face_canyon_sentinel",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Save the woodcutter who refused to carve.",
+      "start": "One woodcutter said no to them. They don't like no. Get them out before they become a door.",
+      "done": "Not a splinter on them! They want to make you a chair. Accept the chair.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:east_forest",
+          "count": 1,
+          "text": "Travel to the Eastern Pines"
+        },
+        {
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the woodcutter and bring them to the camp",
+          "name": "Stubborn Woodcutter",
+          "look": "oak_lumberjack"
+        }
+      ],
+      "rewards": {
+        "jewel": 34000
+      },
+      "requires": [
+        "the_trees_are_watching"
+      ]
+    },
+    {
+      "id": "eyes_shut",
+      "title": "Eyes Shut",
+      "giver": "face_canyon_sentinel",
+      "turn_in": "face_canyon_sentinel",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Seal the first carved face, then face the ones who carved it.",
+      "start": "The first face they carved is the one that sees. Shut its eyes. The carvers will take it badly.",
+      "done": "I feel less watched already. I miss it a little.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:east_forest",
+          "count": 1,
+          "text": "Travel to the Eastern Pines"
+        },
+        {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the First Carving",
+          "name": "First Carving",
+          "extra": "minecraft:carved_pumpkin"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Master Carver",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "C09050",
+          "look": "earth_treasure_hunter",
+          "extra": "horns,axe",
+          "style": "earth",
+          "text": "Defeat the Master Carver"
+        }
+      ],
+      "rewards": {
+        "jewel": 38000,
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 6
+          }
+        ]
+      },
+      "requires": [
+        "the_woodcutters_oath"
+      ]
+    },
+    {
+      "id": "the_forest_wears_a_face",
+      "title": "The Forest Wears a Face",
+      "giver": "face_canyon_sentinel",
+      "turn_in": "face_canyon_sentinel",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "The largest tree has pulled itself out of the ground.",
+      "start": "You know how it goes. You shut the small eyes, and the big ones open. It is walking this way. It is an oak!",
+      "done": "Firewood for ten winters! I will never look at a chair the same way.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:east_forest",
+          "count": 1,
+          "text": "Travel to the Eastern Pines"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 3,
+          "text": "Hold the clearing for 3 waves"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "name": "The Oak With a Face",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.9,
+          "tint": "8A6A30",
+          "text": "Defeat the Oak With a Face",
+          "style": "earth"
+        }
+      ],
+      "rewards": {
+        "jewel": 46000,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:treasure_map",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "eyes_shut"
+      ]
+    }
+  ]
+}

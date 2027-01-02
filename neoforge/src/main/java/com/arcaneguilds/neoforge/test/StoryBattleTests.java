@@ -81,6 +81,8 @@ public class StoryBattleTests {
             ServerLevel story = h.getLevel().getServer().getLevel(StoryBattles.LEVEL);
             var boss = slotFoes(story, slot).get(0);
             var by = story.damageSources().playerAttack(p);
+            // An empty hand adds the fist bonuses, so hold something: the blow is then exactly what it says.
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
             boss.hurt(by, 1000f);
             float once = boss.getHealth() / boss.getMaxHealth();
             h.assertTrue(boss.isAlive() && once < 1 && once > .5, "One huge blow hurts the boss but doesn't end the fight: " + once);
@@ -404,8 +406,7 @@ public class StoryBattleTests {
         ex.putUUID("arcaneguilds.quest_owner", p.getUUID());
         h.getLevel().addFreshEntity(oldMob);
         oldMob.hurt(h.getLevel().damageSources().playerAttack(p), 10000f);
-        int[] prog = Quests.progress(p, q.id());
-        h.assertTrue(prog.length > 1 && prog[1] >= 1, "Old vanilla mob kill still counts toward story quest");
+        h.assertTrue(Quests.done(p, q.id()), "Old vanilla mob kill still counts toward story quest");
 
         // Verify BossSpells + QuestFoeAi stay compact inside look-update.md budget (1 windup packet per special)
         var boss = Quests.spawnFoe(h.getLevel(), q.tasks().get(1), q, p.getUUID(), at);

@@ -19,11 +19,15 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Wind-up Soldier",
           "role": "minion",
           "count": 6,
-          "tint": "B87333"
+          "tint": "B87333",
+          "look": "owl_automaton",
+          "extra": "helm,sword",
+          "style": "sword",
+          "scale": 0.8
         }
       ],
       "rewards": {
@@ -51,10 +55,17 @@
           "type": "collect",
           "target": "minecraft:copper_ingot",
           "count": 12
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:golem",
+          "name": "Runaway Strongman",
+          "count": 3,
+          "text": "Defeat 3 Runaway Strongmen"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 26500
       },
       "requires": [
         "loose_toys"
@@ -74,17 +85,20 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:story_mage",
           "name": "Ringmaster of Gears",
           "role": "boss",
           "count": 1,
-          "scale": 1.5,
-          "tint": "B87333"
+          "scale": 1.35,
+          "tint": "B87333",
+          "look": "mansion_captain",
+          "extra": "hat,cape,staff",
+          "style": "cards"
         }
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic"
+        "cache": "rare"
       },
       "requires": [
         "spare_parts"

@@ -51,6 +51,19 @@ public class BossTests {
         return p;
     }
 
+    @GameTest(template = "empty", batch = "boss-bar")
+    public static void aBossCarriesItsBarAboveItsHead(GameTestHelper h) {
+        var e = boss(h, Boss.ROSE_CAPTAIN, 1);
+        try {
+            h.assertTrue(com.arcaneguilds.quest.OverheadBarRules.entity(e.bar().getId()) == e.getId(), "the bar tells the client whose it is");
+            h.assertTrue(e.bar().getName().getString().equals(Boss.ROSE_CAPTAIN.title), "and its name");
+        } finally {
+            e.discard();
+            cleanUp(h, Boss.ROSE_CAPTAIN);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "boss-rose", timeoutTicks = 200)
     public static void roseWaveSoftensThoseOnTheGround(GameTestHelper h) {
         var floor = h.getLevel().getBlockState(h.absolutePos(new BlockPos(2, 0, 2)));

@@ -20,7 +20,7 @@ def site(f):
 def hakobe():
     """Mt. Hakobe: a whole range under snow. The trail winds from the hut over the Vulcans' ridge, past the frozen fall and
     a rope bridge, to the great ice cave under the main peak."""
-    s = Site("hakobe", "Mt. Hakobe", (104, 100), 150, 3)
+    s = Site("hakobe", "Mt. Frostspine", (104, 100), 150, 3)
     s.isle(82, 3, 5, .2, hills=[(0, -14, 64, 138, .5), (-46, -34, 36, 84, .6), (44, -30, 34, 72, .6), (36, 26, 24, 26, .5), (-20, -58, 24, 44, .6)], flats=[(-46, 38, -14, 62, 4)],
            top=("snow_block", "snow_block", "grass_block[snowy=true]", "snow_block"), under="snow_block", rock=("stone", "stone", "andesite", "tuff", "stone", "packed_ice"),
            beach=("snow_block", "gravel", "packed_ice"), steep=4, snow=16, stacks=9, reef=.6)
@@ -407,7 +407,7 @@ def nirvana():
 
 @site
 def sky_labyrinth():
-    """The preliminary's labyrinth: whole streets of Crocus torn up and turned every way inside a giant globe in the sky."""
+    """The preliminary's labyrinth: whole streets of Kingsbloom torn up and turned every way inside a giant globe in the sky."""
     s = Site("sky_labyrinth", "The Sky Labyrinth", 66, 200, 37)
     s.isle(34, 3, 16, .25, hills=[(-16, -14, 16, 12, .5)], flats=[(0, 6, 15, 4)], stacks=7, top=("grass_block", "moss_block", "grass_block"))
     M, R, r = 130, 46, s.r
@@ -578,7 +578,7 @@ def eclipse_gate():
 def sun_village():
     """A village built for giants, everything many times too big and frozen solid: huts like cathedrals, mugs like towers,
     giants caught mid-stride, and the Eternal Flame's huge bowl gone out."""
-    s = Site("sun_village", "Sun Village", (122, 118), 92, 39)
+    s = Site("sun_village", "Emberhearth", (122, 118), 92, 39)
     s.isle(96, 4, 17, .16, hills=[(-70, -50, 30, 34, .6), (66, -56, 32, 38, .6), (-78, 34, 20, 18, .5), (80, 30, 18, 16, .5)], flats=[(-60, -58, 60, 34, 4), (0, 56, 26, 4)],
            top=("snow_block", "packed_ice", "snow_block", "grass_block[snowy=true]", "snow_block"), under="packed_ice", rock=("stone", "packed_ice", "stone", "andesite"), beach=("snow_block", "packed_ice"), steep=4, stacks=12, reef=.5)
     ICE, r = ("packed_ice", "blue_ice", "light_blue_stained_glass", "packed_ice"), s.r

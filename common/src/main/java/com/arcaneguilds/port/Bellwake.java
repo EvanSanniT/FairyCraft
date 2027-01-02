@@ -156,7 +156,7 @@ public final class Bellwake {
         if (job.isEmpty()) return "Bellwake board is open. Choose a contract for 1–4 guildmates.";
         if (phase.equals("return")) return "Objective complete. One crew member must deliver the report at the guild lectern.";
         return switch (job) {
-            case "escort" -> "Meet the harbor pilot at the south wharf, guide her to the fish market and use its bell.";
+            case "escort" -> "Meet the harbour pilot at the south wharf, guide her to the fish market and use its bell.";
             case "retrieval" -> phase.equals("archive") ? "The margin note points upstairs. Search the east archive barrel." : "Search the library lectern inside Greywake House, east of the hall.";
             default -> "Reach the west island's stone plinth. Break the Warden's shield and defeat it.";
         };

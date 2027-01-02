@@ -51,10 +51,10 @@ public final class ExceedLooks {
         after = after.showing(wish, java.util.Set.of("carla", "pantherlily", "lector").contains(exceed.slug()));
         if (!after.name().equals(before.name())) {
             if (!after.name().isEmpty() && saved(p).getBoolean(NO_NAME)) {
-                p.displayClientMessage(Component.literal("Staff turned off names for your Exceed."), false);
+                p.displayClientMessage(Component.literal("Staff turned off names for your Exstallian."), false);
                 return false;
             }
-            LOG.info("{} named their Exceed {}", p.getScoreboardName(), after.nameOr(exceed.name()));
+            LOG.info("{} named their Exstallian {}", p.getScoreboardName(), after.nameOr(exceed.name()));
         }
         save(p, exceed.slug(), after.toTag());
         return true;
@@ -89,11 +89,11 @@ public final class ExceedLooks {
             all.remove(NO_NAME);
             PlayerStore.INSTANCE.extra(p).put(SAVE_KEY, all);
         } else moderate(p, how.equals("block"));
-        LOG.info("Exceed name {} for {} by {}", how, who, src.getTextName());
+        LOG.info("Exstallian name {} for {} by {}", how, who, src.getTextName());
         src.sendSuccess(() -> Component.literal(switch (how) {
-            case "allow" -> who + " may name their Exceed again.";
-            case "block" -> "Removed the names " + who + " gave their Exceeds. They can't give new ones.";
-            default -> "Removed the names " + who + " gave their Exceeds.";
+            case "allow" -> who + " may name their Exstallian again.";
+            case "block" -> "Removed the names " + who + " gave their Exstallians. They can't give new ones.";
+            default -> "Removed the names " + who + " gave their Exstallians.";
         }), true);
         return 1;
     }

@@ -1,0 +1,9 @@
+{
+  "title": "Airship Deserter",
+  "look": "airship_deserter",
+  "colour": "A070C8",
+  "idle": [
+    "I jumped ship. It was still flying at the time.",
+    "They promised me a pension. They meant a dungeon."
+  ]
+}

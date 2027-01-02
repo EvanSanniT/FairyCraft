@@ -5,6 +5,7 @@
     "arcaneguilds:fire_dragon_slayer"
   ],
   "unlock": {
+    "prestige": 3,
     "rank": "S"
   },
   "drain_per_sec": 9,

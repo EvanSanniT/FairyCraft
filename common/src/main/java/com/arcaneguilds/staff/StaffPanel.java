@@ -241,7 +241,7 @@ public final class StaffPanel {
                             at.pos().toShortString() + " in " + at.dimension().location().getPath() + ", radius " + at.radius(), GREEN)
                     .button("Go", "staff goto " + s + me, "close").button("Remove", "staff unplace " + s, "sure"));
             }
-            case "all" -> catalog.quests().values().forEach(q -> quest(g, p, q, me));
+            case "all" -> catalog.quests().values().forEach(q -> quest(g, p, q, me, true));
             default -> {
                 g.row("The whole chapter", "Power rating " + chapter.rating() + ". Open marks everything before it as done and pays nothing.", GREY)
                         .button("Open it", "staff quest open " + chapter.id() + me);
@@ -251,6 +251,11 @@ public final class StaffPanel {
     }
 
     private static void quest(Page g, ServerPlayer p, Quest q, String me) {
+        quest(g, p, q, me, false);
+    }
+
+    /** {@code brief}: for the list of every quest, which has to fit in one packet. The chapter's own page says the rest. */
+    private static void quest(Page g, ServerPlayer p, Quest q, String me, boolean brief) {
         int state = QuestStaff.state(p, q), step = state == 2 ? QuestStaff.step(p, q) : 0;
         var catalog = QuestCatalog.active();
         var missing = QuestStaff.missing(p.server, q);
@@ -262,14 +267,14 @@ public final class StaffPanel {
         };
         if (!missing.isEmpty()) sub += " · " + missing.size() + (missing.size() == 1 ? " spot" : " spots") + " not placed";
         g.row(q.title(), sub, state == 3 ? GREEN : state == 2 ? BLUE : state == 1 ? GOLD : GREY);
-        var tip = new StringBuilder(q.summary());
+        var tip = new StringBuilder(brief ? "" : q.summary());
         var giver = catalog.npcs().get(q.giver());
         if (giver != null) tip.append("\nFrom: ").append(giver.title());
         int i = 1;
         for (String t : QuestStaff.taskTexts(q)) tip.append("\n").append(i++).append(". ").append(t);
         tip.append("\nPays: ").append(QuestStaff.reward(q));
-        for (String s : missing) tip.append("\nNot placed: ").append(QuestStaff.spotName(s));
-        g.tip(tip.toString());
+        if (!brief) for (String s : missing) tip.append("\nNot placed: ").append(QuestStaff.spotName(s));
+        g.tip(tip.toString().strip());
         if (state == 2) g.button("Finish step", "staff quest step " + q.id() + me);
         else g.button(state == 3 ? "Again" : "Start", "staff quest start " + q.id() + me);
         g.button("Finish", "staff quest finish " + q.id() + me);
@@ -420,7 +425,7 @@ public final class StaffPanel {
         g.section("go", "Travel", "");
         g.section("events", "Events", "");
         g.section("trials", "Mastery trials", "");
-        g.section("gates", "Tartaros bosses", "");
+        g.section("gates", "Dark Cube bosses", "");
         g.section("edolas", "Edolas bosses", "");
         g.section("isles", "Zodiac isles", "");
         g.section("sky", "Time and weather", "");
@@ -446,7 +451,7 @@ public final class StaffPanel {
             }
             case "edolas" -> {
                 for (var b : BossRules.Boss.values()) g.row(b.title, "Appears where you stand", RED).button("Summon", "edolas boss summon " + b.id, "close");
-                g.row("Dorma Anim raid", "", RED).button("Start", "edolas raid start force", "close").button("Stop", "edolas raid stop");
+                g.row("Dread Engine raid", "", RED).button("Start", "edolas raid start force", "close").button("Stop", "edolas raid stop");
             }
             case "isles" -> {
                 for (String id : ZodiacRules.IDS) g.row(Character.toUpperCase(id.charAt(0)) + id.substring(1), "", BLUE)
@@ -463,7 +468,7 @@ public final class StaffPanel {
                 g.row("World spawn", "", BLUE).button("Go", "staff goto spawn" + me, "close");
                 g.row("Edolas", "", BLUE).button("Go", "staff goto edolas" + me, "close");
                 g.row("Celestial Spirit World", "", BLUE).button("Go", "staff goto spirit_world" + me, "close");
-                g.row("Tartaros", "The shared Cube", BLUE).button("Go", "staff goto tartaros" + me, "close");
+                g.row("The Dark Cube", "The shared Cube", BLUE).button("Go", "staff goto tartaros" + me, "close");
                 g.row("Sky Bank", "", BLUE).button("Go", "staff goto sky_bank" + me, "close");
                 g.row("Quest spots", "Quests tab, Placed spots", GREY);
             }

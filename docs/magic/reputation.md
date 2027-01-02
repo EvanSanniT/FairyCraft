@@ -44,7 +44,7 @@ There is one, and players rise in it (Evan). Its page of missions is [below](#co
 - `/council join`, or talk to the clerk in its hall: no guild (see [one side only](#one-side-only)), level 20 or a prestige, no bounty, debt, remembered crime or bad name. A crime throws you out for three days.
 - Trust from missions (3 to 6, 10 for an S-rank one, 2 more without a mistake) and arrests (4 to 12) makes a Recruit into a Rune Knight (15), a Captain (60) and a Council Member (160). The rank shows over the head, in chat and in the player list.
 - Officers earn trust for whoever they bring in, on top of the bounty, and hear when somebody gets their first star.
-- **The hall** stands a street southeast of the plaza where everybody starts, on the old walled PvP yard (Evan: very close to spawn, and not in front of Fairy Tail). It is the only landmark in the city, 51 x 54 blocks and 73 high. Below is the great hall with the clerk's desk, the archive in the east wing, and the Rune Knights' quarters and cells in the west wing. Stairs in both wings lead to the terrace on the roof and into the rotunda: the assembly, rings of seats under a copper dome with nine seats for the Council. Its furniture is from Fiore Living, or plain blocks without that mod. Two bell towers and two round towers stand at the corners. Lights nobody sees keep it bright, so no monster appears in it. `/fc quest setup` builds it in place of the yard and changes the welcome board on the plaza; `/fc quest setup undo council_hall` brings the yard back. On other maps only the clerk is missing: `/council join` works everywhere.
+- **The hall** stands a street southeast of the plaza where everybody starts, on the old walled PvP yard (Evan: very close to spawn, and not in front of Fairy Tail). It is the only landmark in the city, 51 x 54 blocks and 73 high. Below is the great hall with the clerk's desk, the archive in the east wing, and the Rune Knights' quarters and cells in the west wing. Stairs in both wings lead to the terrace on the roof and into the rotunda: the assembly, rings of seats under a copper dome with nine seats for the Council. Its furniture is from Brightmarch Living, or plain blocks without that mod. Two bell towers and two round towers stand at the corners. Lights nobody sees keep it bright, so no monster appears in it. `/fc quest setup` builds it in place of the yard and changes the welcome board on the plaza; `/fc quest setup undo council_hall` brings the yard back. On other maps only the clerk is missing: `/council join` works everywhere.
 
 ### The nine seats
 The nine Council Members with the most Trust sit at the head of the Council (Evan, Dec 26 2026; `CouncilSeats`): the first is the **Chairman**, the other eight are **Councillors**, and those words stand before their names. Over each chair in the rotunda stands a hologram of its owner in their own skin (`SeatHologram`), and an empty shape over a free one. A right-click tells how much Trust the seat takes. Whoever earns more takes it, and chat tells everybody.
@@ -55,11 +55,13 @@ The nine Council Members with the most Trust sit at the head of the Council (Eva
 A player is in a guild, in a dark guild or in the Magic Council (Evan). `/guild create`, `/guild dark`, `/guild invite`, `/guild join`, `/guild leave`, `/council join` and `/council leave`; whoever wants to change sides leaves first.
 
 ## Guild wars
-Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept` within 10 minutes. One war at a time. Until one side claims defeat (`/war surrender`) or both type `/war peace`:
+Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept <guild> <jewel>` within 10 minutes; the buttons fill both in, so nobody agrees to another guild or another sum than they saw. A challenge lapses when its guild gets another Guild Master. One war at a time. Until one guild has 50 kills (Evan, Jan 2 2027), one side claims defeat (`/war surrender`) or both type `/war peace`:
 - The two guilds may fight each other everywhere but in safe zones, even where PvP is off. Nothing in it is a crime.
 - They may break, build, open chests and set off TNT on each other's land. Everybody else's land, zones, the city and Fiore stay protected, and magic still never changes terrain.
-- A guild's land is only open while one of its members is online and for 10 minutes after the last one left, so nobody wakes up to a ruin (Claude's rule). A guild that stays away for 3 days, or disbands, has lost.
-- The winner's reputation (or infamy) grows by 100, and 5 for each kill up to 40; the loser loses 50. Only for a war of 15 minutes or more, and once a day against the same guild.
+- A guild's land is only open while one of its members is online and for 10 minutes after the last one left, so nobody wakes up to a ruin (Claude's rule). A guild that stays away for 3 days, or disbands, has lost; when both stay away there is no winner and both halves of the pot go back. Time the server is off doesn't count.
+- The winner's reputation (or infamy) grows by 100, and 5 for each kill up to 50; the loser loses 50. Only for a war of 15 minutes or more, and once a day against the same guild.
+- Pot: each Guild Master puts in 10,000 J or what the challenger named (`/war declare <guild> <jewel>`), taken when the war starts. The winner's Guild Master gets it all; with peace both halves go back.
+- The same player falling again within 3 minutes doesn't count (`WarRules.SAME_FOE`).
 - What was broken or taken stays so. Code: `guild/Wars` (saved per world), `guild/WarRules` (numbers).
 
 ## Council missions
@@ -111,3 +113,11 @@ A Guild Master can take the guild over to the dark side with `/guild dark` (it a
 `com.arcaneguilds.law`: `LawRules` (numbers), `LawData` (saved per world), `Law` (what happens), `Hunters` and `RuneKnight` (the squads), `LawPage` and `client/ReputationScreen` (the page), `client/LawClient` (stars). `Council`, `CouncilRules` (ranks). `Dark`, `DarkRules`, `Broker` (dark guilds). Tests: `LawRulesTest`, `LawTests`, `CouncilMissionsTest`, `CouncilTests`, `DarkRulesTest`, `DarkJobsTest`, `DarkTests`.
 
 ![A Rune Knight, a Guild Master, and the page](media/reputation/reputation.jpg)
+
+## Guild levels and weekly goals
+Evan, Jan 2 2027.
+- Guild XP comes from magic jobs (40 to 80), members' quests (10) and weekly goals (200). Level 2 takes 300, level 5 takes 3,000, level 20 (the highest) 57,000.
+- Every second level: +1% XP from quests and +1 chunk of land. Every level: +5% pay from weekly goals. Nothing helps in a fight.
+- Goals, Monday to Sunday UTC: 200 monsters, 20 quests, 5 times help at world events, town attacks or wild bosses. That is for up to five members, and grows with every five more.
+- Everybody who did a twentieth of a goal is paid one world event's Jewel when it is reached, online or not. The guild gets 40 reputation.
+- `/guild goals`, and on the Quest Board. Code: `guild/GuildLevels`, `guild/GuildGoals`.

@@ -96,9 +96,7 @@ public class Step44Tests {
         var weekly = Step43Tests.quest("weeklies/weekly_bounty_contract");
         Quests.start(p, weekly);
         Quests.onWeeklyBountyDone(p);
-        h.assertTrue(Quests.progress(p, weekly.id())[0] == 1, "Weekly bounty completion fills the contract task");
-        Quests.talk(p, "guild_bounty_warden");
-        h.assertTrue(Quests.done(p, weekly.id()), "Bounty Warden takes in the completed weekly bounty contract");
+        h.assertTrue(Quests.done(p, weekly.id()), "Weekly bounty completion ends the contract, without a walk to the Bounty Warden");
         h.succeed();
     }
 
@@ -278,7 +276,7 @@ public class Step44Tests {
                 }
             }
         }
-        h.assertTrue(seenTypes.size() == 15, "Expected 15 distinct boss looks (arcs 1-14, Edolas has two), got " + seenTypes.size());
+        h.assertTrue(seenTypes.size() == 16, "Expected 16 distinct boss looks (arcs 1-14, Edolas has two, and the Black Dragon), got " + seenTypes.size());
         h.succeed();
     }
 }

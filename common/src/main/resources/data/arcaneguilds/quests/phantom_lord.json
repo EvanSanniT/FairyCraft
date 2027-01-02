@@ -6,7 +6,7 @@
   "requires": [
     "galuna_island"
   ],
-  "summary": "A rival guild attacks Magnolia with a walking iron fortress and a magic cannon. Hold the line, break the four elements, and stop their master.",
+  "summary": "A rival guild attacks Rosehaven with a walking iron fortress and a magic cannon. Hold the line, break the four elements, and stop their master.",
   "quests": [
     {
       "id": "wounds_in_the_guild",
@@ -52,7 +52,7 @@
       "requires": [
         "wounds_in_the_guild"
       ],
-      "summary": "Hold off Phantom Lord's vanguard as their giant walking guild hall lumbers toward Magnolia.",
+      "summary": "Hold off Phantom Lord's vanguard as their giant walking guild hall lumbers toward Rosehaven.",
       "start": "Phantom's mobile hall is marching on the square. Slow their vanguard while we raise the defense!",
       "done": "The ground is shaking—they're lining up their Jupiter cannon straight at the hall!",
       "x": 1,
@@ -62,7 +62,7 @@
         {
           "type": "reach",
           "target": "phantom_approach",
-          "text": "Meet the walking guild outside Magnolia"
+          "text": "Meet the walking guild outside Rosehaven"
         },
         {
           "type": "defeat",
@@ -76,8 +76,7 @@
         }
       ],
       "rewards": {
-        "jewel": 26000,
-        "cache": "uncommon"
+        "jewel": 26000
       }
     },
     {
@@ -89,7 +88,7 @@
         "the_walking_guild"
       ],
       "summary": "Board the giant guild hall and shatter the power lacrima feeding the Jupiter cannon.",
-      "start": "If that cannon fires a second time, Magnolia goes under. Get inside and break its core!",
+      "start": "If that cannon fires a second time, Rosehaven goes under. Get inside and break its core!",
       "done": "The cannon barrel cracked wide open—but four elite mages just locked the upper corridors!",
       "x": 2,
       "y": 1,
@@ -107,8 +106,7 @@
         }
       ],
       "rewards": {
-        "jewel": 23000,
-        "cache": "rare"
+        "jewel": 23000
       }
     },
     {
@@ -204,8 +202,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000,
-        "cache": "rare"
+        "jewel": 30000
       }
     },
     {
@@ -291,8 +288,8 @@
       ],
       "rewards": {
         "jewel": 38000,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "scrolls": [
           "pool"
         ]
@@ -323,7 +320,6 @@
       "rewards": {
         "jewel": 22500,
         "title": "Guild Defender",
-        "item_satchel": "uncommon",
         "flags": [
           "arc_phantom_lord_done"
         ],

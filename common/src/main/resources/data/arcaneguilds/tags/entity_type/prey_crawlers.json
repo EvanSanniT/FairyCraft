@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:arthropod",
+    "arcaneguilds:giant_scorpion",
+    "arcaneguilds:crystal_beetle",
+    "arcaneguilds:horned_toad",
+    "arcaneguilds:prism_spinner",
+    "arcaneguilds:mana_leech"
+  ]
+}

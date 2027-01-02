@@ -8,9 +8,11 @@ The plan, with the reasons, is in [DESIGN.md](DESIGN.md). This page is about wha
 
 1. As an operator: `/crate give <player> <crate>` with `vote`, `harvest`, `rare`, `epic`, `legendary` or `cosmetic`. All six are also in the FairyCraft creative tab.
 2. Place it. It turns its front to you. The Cosmetic Trunk is one and a half blocks tall, and prizes float up to three blocks over the ground, so leave air above it.
-3. To try it: `/crate key <player> <crate>`, then right-click the crate and press **Use a key**.
+3. To try it: `/crate key <player> <crate>`, then right-click the crate and press **Use a key**. **Open 3** opens it three times at once, for three keys.
 
-Players can't place or break crates, and neither can explosions, pistons, the Wither or the dragon. To take one away, break it as an operator in creative.
+For a podium under it, `/crate podium <player> <crate>` gives the one in that crate's design (also in the creative tab). Place the podium first, then the crate on top, both facing the same way.
+
+Players can't place or break crates and podiums, and neither can explosions, pistons, the Wither or the dragon. To take one away, break it as an operator in creative.
 
 ## How players get keys
 
@@ -18,10 +20,10 @@ Players can't place or break crates, and neither can explosions, pistons, the Wi
 |---|---|---|
 | Vote Crate | | Each vote. Setup: [VOTING.md](VOTING.md) |
 | Harvest Festival Crate | | Winning a game at a town festival, once a week |
-| Galuna Moon Chest | Monsters 1.5%, `/bounty` 6, each treasure map 1, voting 7 days in a row 6 | Prizes in other crates |
+| Moonfall Chest | Monsters 1.5%, `/bounty` 6, each treasure map 1, voting 7 days in a row 6 | Prizes in other crates |
 | Grand Magic Games Chest | Mini-bosses 20%, bosses 50%, fighting in the Cup 6 a week | |
 | Dragon's Hoard | Bosses 10%, the Underworld King 3 a week | Winning the Cup |
-| Cosmetic Trunk | Monsters 0.25%, mini-bosses 5%, bosses 10%, a party's first Tartaros run 6 a week, voting 14 days in a row 6 | |
+| Cosmetic Trunk | Monsters 0.25%, mini-bosses 5%, bosses 10%, a party's first Dark Cube run 6 a week, voting 14 days in a row 6 | |
 
 Twelve fragments make a key: hold them and right-click. Drops follow the satchels' rules, so farmed mobs pay less and less. The numbers are in `CrateRules.drop`.
 
@@ -41,7 +43,8 @@ Each crate reads `data/arcaneguilds/crates/<crate>.json`, and a datapack can rep
 - The chances must add up to 100. A file with a mistake keeps its crate shut, takes no keys, and the server log says what is wrong.
 - `look` instead of `item` gives a show piece. A look the player owns drops out and the rest share its chance. A crate of only looks needs `complete_jewel`, paid for a key once they own them all.
 - `or_jewel` is paid instead when the item's mod isn't installed.
-- The page a player sees shows the numbers the server rolls with.
+- The page a player sees shows the numbers the server rolls with: each prize's chance, and a bar with what each rarity adds up to.
+- Every opening takes exactly one key. **Open 3** takes three and rolls three times with the same chances; with fewer than three keys it takes none. A look won by the first roll is out of the next. Sneaking shows all the prizes at once.
 
 ## Pets
 

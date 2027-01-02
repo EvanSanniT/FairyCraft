@@ -32,6 +32,8 @@ public final class QuestGen {
     static final int BAND_COUNT = 10, SLOTS = BAND_COUNT * 3, PERIOD = 240;
     /** One in this many is a rare one: a special reward, better pay, and the whole server hears of it. */
     static final int RARE = 14;
+    /** One in this many is cursed ({@link CursedRequests}), never one for somebody new. */
+    static final int CURSED = 12;
     /** S-rank quests: the places of {@link SRankQuests} after the other places. A new one every so many minutes, and how long it stays up. */
     static final int S_SLOTS = SRankQuests.PLACES, S_PERIOD = 60, S_UP = 30;
 
@@ -42,10 +44,10 @@ public final class QuestGen {
     /** The Council's S-rank missions, with the other S-rank quests. */
     static final int COUNCIL_S = DARK + DarkJobs.ALL, ALL = COUNCIL_S + SRankQuests.PLACES;
 
-    static final List<String> CLIENTS = List.of("Magnolia Baker", "Hargeon Fisher", "Onibus Theatre Owner",
-            "Clover Farmer", "Rune Knight Clerk", "Travelling Merchant", "Shirotsume Innkeeper", "Oak Town Blacksmith",
-            "Crocus Jeweller", "Hosenka Bathhouse Keeper", "Acalypha Trader", "Balsam Innkeeper", "Magic Council Archivist", "Lacrima Miner",
-            "Hakobe Mountain Guide", "Oshibana Stationmaster", "Retired Treasure Hunter", "Lost Cartographer", "Weekly Magazine Reporter", "Nervous Nobleman");
+    static final List<String> CLIENTS = List.of("Rosehaven Baker", "Saltmere Fisher", "Playhouse Row Theatre Owner",
+            "Greenhollow Farmer", "Rune Knight Clerk", "Travelling Merchant", "Snowbell Innkeeper", "Timberkeep Blacksmith",
+            "Kingsbloom Jeweller", "Lanternspring Bathhouse Keeper", "Copperlane Trader", "Teahill Innkeeper", "Magic Council Archivist", "Lacrima Miner",
+            "Frostspine Mountain Guide", "Railford Stationmaster", "Retired Treasure Hunter", "Lost Cartographer", "Weekly Magazine Reporter", "Nervous Nobleman");
 
     // ---- when ----
 
@@ -148,6 +150,17 @@ public final class QuestGen {
         return random(slot, count, 3).nextInt(RARE) == 0;
     }
 
+    /** Whether a quest is a cursed request, by its full id. */
+    static boolean cursed(String id) {
+        long[] at = parse(id);
+        return at != null && cursed((int) at[0], at[1]);
+    }
+
+    /** Drawn apart from the rest of a request, so what it asks for is the same with and without the curse. */
+    private static boolean cursed(int slot, long count) {
+        return slot < SLOTS && slot % BANDS.length > 0 && !rare(slot, count) && random(slot, count, 4).nextInt(CURSED) == 0;
+    }
+
     /** The requests that are up at a minute as a chapter file, ready for {@link QuestCatalog#build}. */
     public static JsonObject chapter(long minute) {
         var c = new JsonObject();
@@ -194,7 +207,11 @@ public final class QuestGen {
             Foe.of("vulcan", "Vulcans", 1.6), Foe.of("doscadon", "Doscadons", 1.35), Foe.of("weretiger", "Weretigers", 1.7),
             Foe.of("golem", "Golems", 1.6), Foe.of("sand_beast", "Sand Beasts", 1.5), Foe.of("wyvern", "Wyverns", 1.5),
             Foe.of("dire_wolf", "Dire Wolves", 2), Foe.of("giant_scorpion", "Giant Scorpions", 1.7), Foe.of("horned_toad", "Horned Toads", 1.8), Foe.of("reef_crab", "Reef Crabs", 1.7),
-            Foe.of("mandragora", "Mandragoras", 1.8), Foe.of("iron_boar", "Iron Boars", 1.7), Foe.of("crystal_beetle", "Crystal Beetles", 1.6), Foe.of("ogre", "Ogres", 1.4));
+            Foe.of("mandragora", "Mandragoras", 1.8), Foe.of("iron_boar", "Iron Boars", 1.7), Foe.of("crystal_beetle", "Crystal Beetles", 1.6), Foe.of("ogre", "Ogres", 1.4),
+            // Not the Rune Sentry, which never leaves its place, and not the peaceful ones.
+            Foe.of("powder_imp", "Powder Imps", 1.8), Foe.of("mana_leech", "Mana Leeches", 2.2), Foe.of("bone_piper", "Bone Pipers", 1.5), Foe.of("cinder_wraith", "Cinder Wraiths", 1.6),
+            Foe.of("prism_spinner", "Prism Spinners", 1.6), Foe.of("veil_strider", "Veil Striders", 1.4), Foe.of("hollow_mail", "Hollow Mails", 1.4), Foe.of("dust_djinn", "Dust Djinns", 1.5),
+            Foe.of("lantern_lurker", "Lantern Lurkers", 1.5));
     /** Dark guilds and other crooks. */
     static final List<Foe> CROOKS = List.of(Foe.of("bandit", "Bandits", 1.3), Foe.mage("eisenwald_grunt", "sword", "Eisenwald Thugs", "wind_mail"),
             Foe.mage("cult_raider", "axe", "Naked Mummy Thieves", "brawler"), Foe.mage("ogre_collector", "", "Debt Collectors", "brawler"),
@@ -215,10 +232,10 @@ public final class QuestGen {
             new Rival("Poison Alchemist", "venom_serpent_rider", "hood,staff", "poison", "9AD040"));
 
     /** The outer provinces, as a request names them. */
-    static final String[][] LANDS = {{"hakobe_snowfields", "the Hakobe Snowfields"}, {"lacrima_vale", "the Lacrima Vale"}, {"ashen_wastes", "the Ashen Wastes"},
-            {"desierto", "the Desierto sands"}, {"clover_canyonlands", "the Clover Canyonlands"}, {"clover_hills", "the Clover Hills"},
-            {"tenrou_jungle", "the Tenrou Jungle"}, {"crocus_fields", "the Crocus Fields"}, {"oshibana_woods", "the Oshibana Woods"},
-            {"worth_woodsea", "the Worth Woodsea"}, {"east_forest", "the East Forest"}, {"moonlit_glade", "the Moonlit Glade"}};
+    static final String[][] LANDS = {{"hakobe_snowfields", "the Frostspine Snowfields"}, {"lacrima_vale", "the Aetherglass Vale"}, {"ashen_wastes", "the Ashen Wastes"},
+            {"desierto", "the Glasswind sands"}, {"clover_canyonlands", "the Greenhollow Canyons"}, {"clover_hills", "the Greenhollow Hills"},
+            {"tenrou_jungle", "the Elderleaf Jungle"}, {"crocus_fields", "the Kingsbloom Fields"}, {"oshibana_woods", "the Railford Woods"},
+            {"worth_woodsea", "the Deepwood"}, {"east_forest", "the Eastern Pines"}, {"moonlit_glade", "the Moonlit Glade"}};
 
     static final String[][] GOODS = {{"minecraft:wheat", "16"}, {"minecraft:cod", "8"}, {"minecraft:oak_log", "24"}, {"minecraft:leather", "8"},
             {"minecraft:honey_bottle", "4"}, {"minecraft:iron_ingot", "8"}, {"minecraft:gold_ingot", "6"}, {"minecraft:amethyst_shard", "12"},
@@ -300,6 +317,12 @@ public final class QuestGen {
             tasks.add(t);
         }
 
+        void scene(String kind, int count, String text, String look) {
+            var t = task("scene", kind, count, text, "", "");
+            look(t, look, "");
+            tasks.add(t);
+        }
+
         void find(String what, int count, String text) {
             tasks.add(task("find", what, count, text, "", ""));
         }
@@ -375,6 +398,19 @@ public final class QuestGen {
             default -> {}
         }
         if (rare) bonus = 1.6;
+        boolean cursed = cursed(slot, count);
+        if (cursed) bonus = Math.max(bonus, CursedRequests.PAY);
+        if (!fight(m.tasks)) {                                                // a guild's work is dangerous work: something always gets in the way
+            if (r.nextBoolean()) {
+                m.fight(m.fit(CROOKS), m.some(3), "Fight off those who don't want this done");
+                m.tale += " Somebody doesn't want this done, so come ready to fight.";
+            } else {
+                m.fight(m.fit(BEASTS), m.some(3), "Beat the beasts that come for you");
+                m.tale += " The last one who tried was chased off by beasts.";
+            }
+        }
+
+        if (cursed) m.tale += CursedRequests.WARNING;
 
         // A step on the way with the clerk, where talking is part of the story, was put in by the job itself.
         int rating = band == 0 ? 3 + r.nextInt(12) : Math.min(QuestRating.MAX, (int) Math.round(BANDS[band] * (.94 + r.nextDouble() * .12)));
@@ -387,7 +423,7 @@ public final class QuestGen {
         q.addProperty("x", band);
         q.addProperty("y", slot / BANDS.length);
         q.addProperty("size", rare || fights ? 2 : 1);
-        q.addProperty("summary", (rare ? "RARE REQUEST. " : "") + m.tale);
+        q.addProperty("summary", (rare ? "RARE REQUEST. " : cursed ? "CURSED REQUEST. " : "") + m.tale);
         q.addProperty("start", m.tale);
         q.addProperty("done", m.done);
         q.add("tasks", m.tasks);
@@ -399,7 +435,7 @@ public final class QuestGen {
         var rewards = new JsonObject();
         rewards.addProperty("jewel", (int) Math.min(QuestRating.PAY_MAX, Math.round(QuestPay.jewel(rating, QuestPay.effort(work, 1)) * bonus / 500) * 500));
         if (rare) {
-            if (r.nextBoolean()) rewards.addProperty("item_satchel", band < 3 ? "uncommon" : band < 6 ? "rare" : "epic");
+            if (r.nextBoolean()) rewards.addProperty("item_satchel", band < 3 ? "uncommon" : "rare");
             else {
                 var map = new JsonObject();
                 map.addProperty("id", "arcaneguilds:treasure_map");
@@ -411,6 +447,16 @@ public final class QuestGen {
         }
         q.add("rewards", rewards);
         return q;
+    }
+
+    /** Whether any of these steps is a fight. */
+    static boolean fight(JsonArray tasks) {
+        for (var e : tasks) {
+            var t = e.getAsJsonObject();
+            String type = t.get("type").getAsString();
+            if (type.equals("defeat") || type.equals("kill") || type.equals("scene") && QuestScenes.FIGHTS.contains(t.get("target").getAsString())) return true;
+        }
+        return false;
     }
 
     /** The story and the steps of one kind of job. */
@@ -455,7 +501,7 @@ public final class QuestGen {
             }
             case RESCUE -> {
                 m.say(m.word("My Apprentice Is Missing", "Bring Them Home", "Held for Ransom"), "Somebody never came home, and " + crook.many + " were seen on the same road. Fight your way through and report back.", "They're home, thanks to you.");
-                m.fight(crook, m.some(4), "Break through to the captive");
+                m.scene("rescue", 1, "Free the captive and bring them to the camp", "");
                 m.rival(rival, "Defeat the " + rival.name + " who guards the captive");
             }
             case DUEL -> {
@@ -484,7 +530,7 @@ public final class QuestGen {
                 if (r.nextBoolean()) m.find("ruin", 1, "Find a ruin and open its chest");
             }
             case SURVEY -> {
-                m.say(m.word("Blank Spots on the Map", "Paint Me a Horizon", "Postcards from Fiore"), "The old maps are wrong. Go and look with your own eyes, and tell the clerk what is really there.", "So that's what it looks like out there!");
+                m.say(m.word("Blank Spots on the Map", "Paint Me a Horizon", "Postcards from Brightmarch"), "The old maps are wrong. Go and look with your own eyes, and tell the clerk what is really there.", "So that's what it looks like out there!");
                 m.travel();
                 if (m.band > 0) m.travel();
             }
@@ -515,7 +561,7 @@ public final class QuestGen {
             case NIGHT_WATCH -> {
                 m.say("The Night Watch", "Things move in the dark outside the walls. Keep watch out there for one night, or most of one.", "The sun is up and so are we. Well done.");
                 m.find("night", 120, "Keep watch outside at night");
-                m.fight(beast, m.some(3), "Face what comes out of the dark");
+                m.scene("horde", 3, "Hold your post for 3 waves", beast.mob.substring("arcaneguilds:".length()));
             }
             case SUPPLIES -> {
                 String[] good = m.fit(List.of(GOODS)), more = m.fit(List.of(GOODS));
@@ -543,14 +589,14 @@ public final class QuestGen {
                 m.say("The Great Migration", "", "A whole herd! I'd have run the other way.");
                 String land = m.travel();
                 m.tale = "A herd is on the move through " + land + ", and a town lies right in its way. Turn it around.";
-                m.fight(beast, m.some(7), "Turn back the " + low);
+                m.scene("horde", 3, "Turn back 3 waves of " + low, beast.mob.substring("arcaneguilds:".length()));
                 m.chief(beast, "Herd Leader", false);
             }
             case CARAVAN -> {
                 m.say(m.word("Guard the Caravan", "The Night Coach", "Precious Cargo"), "The caravan carries " + loot + ". Three gangs know about it. Clear the way in front of it.", "Not a wheel lost. You're hired for life.");
                 m.fight(CROOKS.getFirst(), m.some(3), "Beat the first gang");
                 m.fight(crook, m.some(3), "Beat the second gang");
-                m.fight(m.fit(CROOKS), m.some(3), "Beat the last gang");
+                m.scene("hold", 2, "Guard the camp for 2 waves", "");
             }
             case CURSE -> {
                 m.say("The Cursed Lacrima", "Since a strange lacrima turned up, shadows walk at night and the milk goes sour. Break the curse.", "The milk is fresh again!");

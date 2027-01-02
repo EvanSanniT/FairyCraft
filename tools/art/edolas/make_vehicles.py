@@ -16,8 +16,12 @@ Run from the repository root:
     python3 tools/art/edolas/make_vehicles.py
 """
 import json
+import sys
 from pathlib import Path
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from settle import settle
 
 RES = Path("common/src/main/resources/assets/arcaneguilds")
 JAVA = Path("common/src/main/java/com/arcaneguilds/world/edolas/vehicle/client/VehicleModels.java")
@@ -58,9 +62,11 @@ def box(x, y, z, w, h, d, color, *decals):
 
 
 def wheel(name, x, y, z, w, r):
-    """A tyre plus a hubcap that stands proud of it; both spin with the wheel."""
-    return (name, (x, y, z), [box(-w / 2, -r, -r, w, 2 * r, 2 * r, "tire"),
-                              box(-w / 2 - .5, -r * .45, -r * .45, w + 1, r * .9, r * .9, "iron")])
+    """A round tyre, stepped out of four boxes, with a spoked rim and a hubcap that stand a little proud of it. All spin."""
+    tyre = [box(-w / 2, -r * up, -r * out, w, 2 * r * up, 2 * r * out, "tire", "tyre")
+            for up, out in ((1, .38), (.9, .62), (.62, .9), (.38, 1))]
+    return (name, (x, y, z), tyre + [box(-w / 2 - .3, -r * .7, -r * .7, w + .6, r * 1.4, r * 1.4, "iron", "rim"),
+                                     box(-w / 2 - .7, -r * .2, -r * .2, w + 1.4, r * .4, r * .4, "brass")])
 
 
 def wheels(xs, zs_r, w):
@@ -94,11 +100,15 @@ def mirror(b):
 # The flanks rise in steps from the hood to the tail, so the car reads as one long wedge (canon: "triangular").
 SIDE_STEPS = [box(-13, 10.5, -8, 2, 6.5, 8, "red", "flames"), box(-13, 9.5, 0, 2, 7.5, 7, "red", "flames", "sigil"),
               box(-13, 8.5, 7, 2, 8.5, 7, "red", "flames"), box(-13, 7, 14, 2, 10, 6, "red", "flames")]
-FENDER_F = box(-18, 12, -24, 5, 1, 12, "red")
-FENDER_B = box(-18, 11, 9, 5, 1, 14, "red")
+FENDER_F = box(-17.5, 12.6, -24, 5.5, 1.4, 12, "red", "smooth")
+FENDER_B = box(-17.5, 11, 9.5, 5.5, 1.4, 13, "red", "smooth")
 RUN_SIDE = box(-9, 12, -10, 2, 5, 22, "teal", "stripe:cream")
 RUN_FENDER = box(-12, 13, -15, 4, 1, 8, "teal")
 SKIFF_SIDE = box(-10, 15, -20, 2, 9, 40, "ivory", "stripe:teal")
+# The prow narrows in short steps and lifts a little towards its tip, under a planked foredeck.
+SKIFF_BOW = [b for i, (half, top, deep) in enumerate(((9.5, 15, 8.5), (8.5, 14.9, 8.2), (7.2, 14.7, 7.8), (5.7, 14.5, 7.3), (4, 14.2, 6.6), (2, 13.9, 5.6)))
+             for b in (box(-half, top, -22 - 2 * i, 2 * half, deep, 2, "ivory", "stripe:teal", "smooth"),
+                       box(-half, top - 1, -22 - 2 * i, 2 * half, 1, 2, "wood_lt", "smooth"))] + [box(-.75, 12.4, -33.2, 1.5, 7.6, 1.2, "brass")]
 GONDOLA_SIDE = box(-12, 12, -22, 2, 12, 44, "wood", "planks")
 STRUT = box(-12, -21, -16, 1, 33, 1, "brass")
 OUTRIGGER = box(-24, 16, -2, 12, 2, 2, "brass")
@@ -169,14 +179,11 @@ MODELS = {
         part("engine_glow", [box(-3, 0, 22, 6, 3, 5, "crystal"), box(-9, 12, 35, 3, 3, 1, "ember"),
                              box(6, 12, 35, 3, 3, 1, "ember")]),
         *wheels((-15, 15), ((-18, 4.5), (16, 5.5)), 3),
-        part("body_hubcaps", [box(-17, 18, -19, 1, 2, 2, "red"), box(16, 18, -19, 1, 2, 2, "red"),
-                              box(-17, 17, 15, 1, 2, 2, "red"), box(16, 17, 15, 1, 2, 2, "red")]),
     ],
     "river_skiff": [
         part("body_hull", [box(-8, 21, -20, 16, 3, 40, "teal")]),
         part("body_sides", [SKIFF_SIDE, mirror(SKIFF_SIDE)]),
-        part("body_bow", [box(-8, 15, -24, 16, 8, 4, "ivory", "stripe:teal"), box(-6, 16, -28, 12, 6, 4, "ivory"),
-                          box(-3, 17, -31, 6, 4, 3, "ivory"), box(-8, 14, -24, 16, 1, 6, "wood_lt", "planks")]),
+        part("body_bow", SKIFF_BOW + [box(-8, 14, -20, 16, 1, 2, "wood_lt", "planks")]),
         part("body_stern", [box(-8, 15, 20, 16, 8, 2, "ivory", "stripe:teal")]),
         part("body_rail", [box(-10, 14, -20, 2, 1, 40, "brass"), box(8, 14, -20, 2, 1, 40, "brass")]),
         part("body_windscreen", [box(-7, 9, -9, 14, 5, 1, "glass"), box(-8, 9, -9, 1, 6, 1, "brass"),
@@ -190,11 +197,11 @@ MODELS = {
                            box(-2.5, 11, -7.5, 1, 1, 1.5, "brass")]),
         part("body_cushions", [box(-7.5, 16, -3.5, 15, 1, 5, "leather"), box(-7.5, 16, 10.5, 15, 1, 5, "leather"),
                                box(-7.5, 12, 15, 15, 4, 1, "leather")]),
-        part("body_cleats", [box(-6, 13.5, -24, 2, 1, 1, "brass"), box(4, 13.5, -24, 2, 1, 1, "brass"),
+        part("body_cleats", [box(-5, 13, -23.5, 2, 1, 1, "brass"), box(3, 13, -23.5, 2, 1, 1, "brass"),
                              box(-6, 14, 19, 2, 1, 1, "brass"), box(4, 14, 19, 2, 1, 1, "brass")]),
         part("body_lifering", [box(-7, 15.5, 21.5, 5, 5, 1, "red", "stripe:ivory")]),
         part("body_rudder", [box(-0.5, 20, 22, 1, 5, 3, "iron")]),
-        part("glow_navlights", [box(-10.5, 12.5, -15, 1, 1.5, 1.5, "taillight"), box(9.5, 12.5, -15, 1, 1.5, 1.5, "navgreen")]),
+        part("glow_navlights", [box(-9.5, 12.5, -15, 1, 1.6, 1.5, "taillight"), box(8.5, 12.5, -15, 1, 1.6, 1.5, "navgreen")]),
         part("engine_pod", [box(-4, 13, 22, 8, 7, 6, "brass")]),
         part("engine_glow", [box(-2, 11, 23, 4, 2, 4, "crystal")]),
         part("prop_main", [box(-5, 18, 28, 10, 2, 1, "iron")], pivot=(0, 19, 28)),
@@ -324,42 +331,53 @@ def uv_size(b):
 
 # Earth Land shares the Edolas renderer and engine parts. Distinct silhouettes keep
 # the enclosed bonnet, single-track bike and wooden river hull readable at a glance.
+MOBILE_SIDE = [box(9, 12.5, -6, 2, 4.5, 25, "royal", "stripe:cream"), box(11, 13.5, 0, .5, 1, 3, "brass"),
+               box(9, 16.5, -8, 3.5, 1, 15, "dark"),                                       # door, handle, running board
+               box(10, 11.5, -20, 4.5, 1.2, 11, "royal", "smooth"), box(10, 12.7, -9.5, 4.5, 2.6, 1.2, "royal"),
+               box(10, 11.5, 8.5, 4.5, 1.2, 11, "royal", "smooth"), box(10, 12.7, 7.5, 4.5, 2.6, 1.2, "royal"),
+               box(10, 12.7, 19.3, 4.5, 2.6, 1.2, "royal"), box(10.5, 6, -6.5, 2.5, 2, 1, "brass")]     # wings and mirror
 MODELS["magic_mobile"] = [
-    part("body_floor", [box(-11, 15, -21, 22, 4, 42, "dark")]),
-    part("body_bonnet", [box(-9, 8, -22, 18, 7, 16, "royal"),
-                         box(-7, 10, -26, 14, 6, 4, "royal", "grille")]),
-    part("body_trim", [box(-11, 13, -20, 2, 5, 38, "cream"),
-                       box(9, 13, -20, 2, 5, 38, "cream"),
-                       box(-11, 13, 19, 22, 6, 4, "royal")]),
-    part("body_windscreen", [box(-9, 4, -6, 18, 5, 1, "glass"),
-                             box(-10, 3, -6, 20, 1, 2, "brass")]),
-    part("body_seats", [box(-8, 12, -2, 16, 3, 10, "leather"),
-                        box(-8, 7, 6, 16, 6, 3, "leather"),
-                        box(-8, 11, 11, 16, 4, 8, "leather"),
-                        box(-8, 6, 19, 16, 7, 2, "leather")]),
-    part("glow_lamps", [box(-10, 10, -24, 4, 4, 3, "lamp"),
-                        box(6, 10, -24, 4, 4, 3, "lamp")]),
-    part("engine_glow", [box(-3, 7, -20, 6, 2, 9, "crystal")]),
-    *wheels((-10, 10), ((-14, 5), (14, 5)), 4),
+    part("body_floor", [box(-9.5, 15, -21, 19, 3.5, 42, "dark")]),
+    part("body_bonnet", [box(-9, 9, -21, 18, 6, 15, "royal"), box(-7, 8, -20, 14, 1, 14, "royal", "smooth"),
+                         box(-7.5, 9.5, -23, 15, 6, 2, "brass"), box(-6.5, 10, -23.4, 13, 5, .5, "iron", "grille"),
+                         box(-.5, 6.6, -21, 1, 1.5, 3, "brass")]),
+    part("body_sides", MOBILE_SIDE + [mirror(b) for b in MOBILE_SIDE]),
+    part("body_boot", [box(-9, 10, 19, 18, 6.5, 4, "royal"), box(-7, 9.2, 19, 14, 1, 3.5, "royal", "smooth"),
+                       box(-2, 12.5, 23, 4, 1, .4, "brass")]),
+    part("body_bumpers", [box(-12, 16.5, -25, 24, 1.6, 1.4, "brass", "rivets"), box(-12, 16.5, 23.5, 24, 1.6, 1.4, "brass", "rivets"),
+                          box(-6, 16.6, -23.6, 1.5, 1.4, 3, "iron"), box(4.5, 16.6, -23.6, 1.5, 1.4, 3, "iron")]),
+    part("body_windscreen", [box(-9, 3.5, -6, 18, 5.5, .6, "glass"), box(-9.8, 2.7, -6.2, 19.6, .9, 1, "brass"),
+                             box(-9.8, 3.6, -6.2, .9, 6, 1, "brass"), box(8.9, 3.6, -6.2, .9, 6, 1, "brass")]),
+    part("body_dash", [box(-9, 9, -5.4, 18, 3.5, 2, "wood_lt", "gauge"), box(-3, 7.4, -2.6, 6, 4.4, .7, "dark"),
+                       box(-.5, 9, -3.6, 1, 1.2, 1.2, "brass")]),
+    part("body_seats", [box(-8, 12, -1, 16, 3, 8, "leather"), box(-8, 6, 6, 16, 7, 2, "leather"),
+                        box(-8, 12, 9.5, 16, 3, 7, "leather"), box(-8, 6, 16.5, 16, 7, 2, "leather")]),
+    part("body_lamp_rims", [box(-11, 9, -23.5, 4.4, 4.4, 2.5, "brass"), box(6.6, 9, -23.5, 4.4, 4.4, 2.5, "brass")]),
+    part("glow_lamps", [box(-10.5, 9.5, -23.9, 3.4, 3.4, .6, "lamp", "lens"), box(7.1, 9.5, -23.9, 3.4, 3.4, .6, "lamp", "lens"),
+                        box(-8.5, 12.5, 23, 3, 1.5, .5, "taillight"), box(5.5, 12.5, 23, 3, 1.5, .5, "taillight")]),
+    part("engine_glow", [box(-3, 7.2, -17, 6, 1.6, 7, "crystal")]),
+    *wheels((-11.5, 11.5), ((-14.5, 5), (14, 5)), 3),
 ]
 MODELS["magic_bike"] = [
-    part("body_frame", [box(-2, 13, -14, 4, 5, 29, "iron"),
-                        box(-3, 11, 8, 6, 3, 10, "teal")]),
-    part("body_tank", [box(-4, 8, -8, 8, 5, 11, "teal", "stripe:cream"),
-                       box(-3, 7, -6, 6, 1, 7, "brass")]),
-    part("body_seat", [box(-4, 8, 3, 8, 3, 13, "leather"),
-                       box(-4, 7, 10, 8, 2, 6, "seat")]),
-    part("body_fork", [box(-4, 8, -18, 2, 11, 2, "iron"),
-                       box(2, 8, -18, 2, 11, 2, "iron"),
-                       box(-1, 3, -16, 2, 8, 2, "iron")]),
-    part("body_handlebar", [box(-7, 3, -15, 14, 2, 2, "brass"),
-                            box(-8, 2, -15, 3, 3, 3, "dark"),
-                            box(5, 2, -15, 3, 3, 3, "dark")]),
-    part("glow_lamp", [box(-3, 5, -19, 6, 4, 2, "lamp"),
-                       box(-2, 9, 17, 4, 2, 1, "taillight")]),
-    part("engine_block", [box(-4, 13, -5, 8, 5, 10, "dark")]),
-    part("engine_glow", [box(-5, 14, -3, 10, 2, 6, "crystal")]),
-    wheel("wheel_front", 0, 18, -16, 3, 6),
+    part("body_frame", [box(-1.5, 12.5, -11, 3, 3, 22, "iron"), box(-1, 15, 6, 2, 3.6, 9, "iron"),
+                        box(-3, 11, 8, 6, 2.5, 8, "teal")]),
+    part("body_tank", [box(-3.5, 8, -8, 7, 4.5, 11, "teal", "stripe:cream"), box(-2.5, 7, -7, 5, 1, 9, "teal", "smooth"),
+                       box(-1, 6.3, -5, 2, .8, 2, "brass")]),
+    part("body_seat", [box(-3.5, 8.5, 3, 7, 2.5, 8, "leather"), box(-3.5, 7.5, 9, 7, 3.5, 7, "seat"), box(-2.5, 6, 15, 5, 4, 1.2, "seat")]),
+    part("body_fork", [box(-3.2, 5, -16.8, 1.2, 14, 1.4, "iron"), box(2, 5, -16.8, 1.2, 14, 1.4, "iron"),
+                       box(-3.2, 4.4, -17, 6.4, 1.4, 3, "iron"), box(-1, 5.5, -14.5, 2, 7.5, 3.6, "iron")]),
+    part("body_handlebar", [box(-7, 3.2, -14.6, 14, 1.2, 1.2, "brass"), box(-8.4, 2.8, -14.9, 3.4, 2, 2, "dark"), box(5, 2.8, -14.9, 3.4, 2, 2, "dark"),
+                            box(-6.5, .6, -14.4, 2.4, 1.6, .6, "brass"), box(4.1, .6, -14.4, 2.4, 1.6, .6, "brass"),
+                            box(-5.4, 2, -14.3, .5, 1.4, .5, "iron"), box(4.9, 2, -14.3, .5, 1.4, .5, "iron")]),
+    part("body_guards", [box(-2, 11, -20, 4, 1, 8, "teal", "smooth"), box(-2, 11.8, -21.2, 4, 2.4, 1.4, "teal"),
+                         box(-2.2, 11, 12, 4.4, 1, 8, "teal", "smooth"), box(-2.2, 11.8, 19.6, 4.4, 2.6, 1.4, "teal")]),
+    part("body_lamp_rim", [box(-2.5, 4.8, -19, 5, 4, 2.4, "brass")]),
+    part("glow_lamp", [box(-2, 5.3, -19.4, 4, 3, .6, "lamp", "lens"), box(-1.5, 12.4, 21, 3, 1.3, .5, "taillight")]),
+    part("engine_block", [box(-3.5, 13, -5, 7, 5, 10, "dark"), box(-4, 13.8, -4.5, 8, .8, 9, "iron"), box(-4, 15.4, -4.5, 8, .8, 9, "iron"),
+                          box(3.4, 16.6, -3, 1.6, 1.6, 20, "iron"), box(3.1, 16.3, 14, 2.2, 2.2, 5, "brass"),
+                          box(-5, 16.6, -3, 1.6, 1.6, 20, "iron"), box(-5.3, 16.3, 14, 2.2, 2.2, 5, "brass")]),
+    part("engine_glow", [box(-4.3, 14, -2, 8.6, 2.6, 4, "crystal")]),
+    wheel("wheel_front", 0, 18, -16, 2.6, 6),
     wheel("wheel_back", 0, 18, 15, 3, 6),
 ]
 
@@ -681,17 +699,15 @@ def tread(f):
 
 
 def hub(f, colour="brass"):
-    """A wheel's sidewall: tyre, chromed rim, five spokes and a hubcap."""
+    """A wheel's rim: a chrome ring and five spokes over a dark well, cut round."""
     cx, cy, r = f.w / 2, f.h / 2, min(f.w, f.h) / 2
-    f.ring(cx, cy, r * .72, max(2, r * .12), (200, 204, 214))
-    f.disc(cx, cy, r * .6, (60, 56, 66))
+    f.disc(cx, cy, r, (200, 204, 214))
+    f.disc(cx, cy, r * .82, (60, 56, 66))
     import math
     for k in range(5):
         a = k * 2 * math.pi / 5
-        f.line(cx, cy, cx + math.cos(a) * r * .6, cy + math.sin(a) * r * .6, PAL[colour][1], max(1, int(r / 7)))
-    f.disc(cx, cy, r * .22, PAL[colour][0])
-    f.disc(cx - r * .06, cy - r * .06, r * .08, (255, 248, 220))
-    f.ring(cx, cy, r * .98, 2, (30, 26, 34))
+        f.line(cx, cy, cx + math.cos(a) * r * .82, cy + math.sin(a) * r * .82, PAL[colour][1], max(1, int(r / 6)))
+    f.disc(cx, cy, r * .3, PAL[colour][2])
 
 
 def glass(f):
@@ -765,32 +781,35 @@ def decorate(f, decal, colour):
 
 def paint(img, u, v, b, name):
     light, mid, dark = PAL[b[6]]
-    wheel = name.startswith("wheel")
     U, V = u * S, v * S
     W, H, D = (max(1, int(round(t * S))) for t in b[3:6])  # exact sizes: the game maps UVs from the float box
     faces = [Face(img, U + D, V, W, D, "top"), Face(img, U + D + W, V, W, D, "bottom"),
              Face(img, U, V + D, D, H, "side"), Face(img, U + D, V + D, W, H, "front"),
              Face(img, U + D + W, V + D, D, H, "side"), Face(img, U + 2 * D + W, V + D, W, H, "back")]
-    noise = 3 if b[6] in ("wood", "wood_lt", "canvas", "envelope", "leather", "seat") else 1
+    tyre, rim = "tyre" in b[7], "rim" in b[7]
     for f in faces:  # "smooth": no ink on top or front, so stacked steps read as one slope
         smooth = "smooth" in b[7] and f.kind in ("top", "front")
-        base(f, mid if f.kind != "top" or not smooth else light, light, dark, not smooth, noise)
+        base(f, mid if f.kind != "top" or not smooth else light, light, dark, not smooth, 0)
         if smooth:
             f.rect(0, 0, f.w, f.h, light)
     for decal in b[7]:
         for f in faces:
             decorate(f, decal, b[6])
-    if wheel:
+    if tyre:  # plain sidewalls, so the four steps read as one round tyre; grooves where it meets the road
+        for f in faces:
+            f.rect(0, 0, f.w, f.h, mid if f.kind == "side" else dark)
+            if f.kind != "side":
+                for y in range(0, f.h, 4):
+                    f.rect(f.w // 4, y, f.w - 2 * (f.w // 4), 2, light)
+    if rim:  # only its two round sides are there
         for f in faces:
             if f.kind == "side":
                 hub(f)
-                r = min(f.w, f.h) / 2
-                for yy in range(f.h):  # round the sidewall: the corners are cut away
-                    for xx in range(f.w):
-                        if (xx + .5 - f.w / 2) ** 2 + (yy + .5 - f.h / 2) ** 2 > r * r:
-                            f.img.putpixel((f.x0 + xx, f.y0 + yy), (0, 0, 0, 0))
-            else:
-                tread(f)
+            r = min(f.w, f.h) / 2
+            for yy in range(f.h):
+                for xx in range(f.w):
+                    if f.kind != "side" or (xx + .5 - f.w / 2) ** 2 + (yy + .5 - f.h / 2) ** 2 > r * r:
+                        f.img.putpixel((f.x0 + xx, f.y0 + yy), (0, 0, 0, 0))
     if b[6] == "crystal":
         for f in faces:
             f.rect(1, 1, max(1, f.w // 4), f.h - 2, PAL["crystal"][0])
@@ -810,6 +829,13 @@ def paint(img, u, v, b, name):
                         f.img.putpixel((f.x0 + xx, f.y0 + yy), (0, 0, 0, 0))
 
 
+def lifts(model):
+    """How far each box is swollen so that no two faces lie in one plane and flicker (see tools/art/settle.py)."""
+    flat = {"bones": [{"n": name, "o": list(pivot), "c": [[*b[:6], 0, 0, 0] for b in bs]} for name, pivot, bs in model]}
+    settle(flat)
+    return {(bone["n"], i): c[8] for bone in flat["bones"] for i, c in enumerate(bone["c"])}
+
+
 def fmt(v):
     return f"{float(v):g}F"
 
@@ -818,6 +844,7 @@ def java(models):
     out = ["package com.arcaneguilds.world.edolas.vehicle.client;", "",
            "import com.arcaneguilds.world.edolas.vehicle.VehicleFrame;",
            "import net.minecraft.client.model.geom.PartPose;",
+           "import net.minecraft.client.model.geom.builders.CubeDeformation;",
            "import net.minecraft.client.model.geom.builders.CubeListBuilder;",
            "import net.minecraft.client.model.geom.builders.LayerDefinition;",
            "import net.minecraft.client.model.geom.builders.MeshDefinition;",
@@ -835,12 +862,13 @@ def java(models):
     out += ["        };", "    }"]
     for frame, (method, model) in models.items():
         spots, tw, th = pack(model)
+        grow = lifts(model)
         out += ["", f"    static LayerDefinition {method}() {{", "        MeshDefinition mesh = new MeshDefinition();",
                 "        PartDefinition root = mesh.getRoot();"]
         for name, (px, py, pz), bs in model:
             cubes = "".join(
                 f".texOffs({spots[(name, i)][0]}, {spots[(name, i)][1]}).addBox({fmt(x)}, {fmt(y)}, {fmt(z)}, "
-                f"{fmt(w)}, {fmt(h)}, {fmt(d)})" for i, (x, y, z, w, h, d, *_) in enumerate(bs))
+                f"{fmt(w)}, {fmt(h)}, {fmt(d)}" + (f", new CubeDeformation({fmt(grow[name, i])}))" if grow[name, i] else ")") for i, (x, y, z, w, h, d, *_) in enumerate(bs))
             out.append(f'        root.addOrReplaceChild("{name}", CubeListBuilder.create(){cubes}, '
                        f"PartPose.offset({fmt(px)}, {fmt(py)}, {fmt(pz)}));")
         out += [f"        return LayerDefinition.create(mesh, {tw}, {th});", "    }"]
@@ -883,6 +911,26 @@ def cart_icon():
     img.putpixel((2, 6), PAL["crystal"][1] + (255,)); img.putpixel((3, 6), PAL["crystal"][0] + (255,))
     wheel_icon(img, 4, 11); wheel_icon(img, 11, 11)
     return outline(img)
+
+
+def mobile_icon():
+    img = icon()
+    rect(img, 1, 7, 6, 10, PAL["royal"][1]); rect(img, 1, 7, 6, 7, PAL["royal"][0]); rect(img, 7, 8, 14, 10, PAL["royal"][1])
+    rect(img, 7, 9, 13, 9, PAL["cream"][1]); rect(img, 7, 4, 7, 7, PAL["glass"][1]); rect(img, 9, 5, 9, 7, PAL["leather"][1])
+    rect(img, 13, 5, 13, 7, PAL["leather"][1]); rect(img, 3, 6, 4, 6, PAL["crystal"][1]); rect(img, 1, 8, 1, 9, PAL["lamp"][1])
+    wheel_icon(img, 4, 11); wheel_icon(img, 11, 11)
+    return outline(img)
+
+
+def boat_icon():
+    img = river_icon()
+    swap = {PAL["ivory"][1]: PAL["wood"][1], PAL["teal"][1]: PAL["brass"][2]}
+    for y in range(16):
+        for x in range(16):
+            c = img.getpixel((x, y))
+            if c[:3] in swap:
+                img.putpixel((x, y), swap[c[:3]] + (255,))
+    return img
 
 
 def four_wheel_icon():
@@ -1045,7 +1093,7 @@ def part_icon(kind):
 
 ICONS = {"lacrima_cart": cart_icon, "magic_four_wheel": four_wheel_icon, "river_skiff": river_icon,
          "sky_skiff": sky_icon, "royal_airship": airship_icon,
-         "magic_mobile": cart_icon, "magic_bike": bike_icon, "river_boat": river_icon,
+         "magic_mobile": mobile_icon, "magic_bike": bike_icon, "river_boat": boat_icon,
          "party_airship": party_icon, "submarine": submarine_icon, "dune_glider": glider_icon,
          "dune_glider_blueprint": lambda: blueprint_icon(1), "submarine_blueprint": lambda: blueprint_icon(3),
          "party_airship_blueprint": lambda: blueprint_icon(4),

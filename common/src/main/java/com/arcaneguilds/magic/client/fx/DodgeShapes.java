@@ -36,7 +36,7 @@ public final class DodgeShapes {
 
     /** What each school's movement spells are made of. */
     static final Map<String, String> STYLES = Map.ofEntries(
-            Map.entry("fire_dragon_slayer", "fire"), Map.entry("fire_god_slayer", "god_fire"),
+            Map.entry("fire_dragon_slayer", "dragon_fire"), Map.entry("fire_god_slayer", "god_fire"),
             Map.entry("ice_devil_slayer", "ice"), Map.entry("iron_dragon_slayer", "iron"),
             Map.entry("lightning_dragon_slayer", "lightning"), Map.entry("lightning_god_slayer", "god_lightning"),
             Map.entry("poison_dragon_slayer", "poison"), Map.entry("shadow_dragon_slayer", "dark"),

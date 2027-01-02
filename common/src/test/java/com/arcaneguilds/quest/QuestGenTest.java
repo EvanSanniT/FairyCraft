@@ -51,6 +51,60 @@ class QuestGenTest {
     }
 
     @Test
+    void aFewRequestsAreCursedAndSayAndPayForIt() {
+        int cursed = 0, all = 0;
+        for (long n = START / QuestGen.PERIOD; n < START / QuestGen.PERIOD + 200; n++) for (int slot = 0; slot < QuestGen.SLOTS; slot++) {
+            String id = QuestGen.CHAPTER + "/" + QuestGen.id(slot, n);
+            var q = QuestGen.request(slot, n);
+            boolean is = QuestGen.cursed(id);
+            all++;
+            assertEquals(is, q.get("summary").getAsString().startsWith("CURSED REQUEST. "), id);
+            assertEquals(is, q.get("start").getAsString().contains("cursed: until you hand it in"), id);
+            if (!is) continue;
+            cursed++;
+            assertTrue(q.get("rating").getAsInt() >= 20, "never for somebody new: " + id);
+            assertFalse(QuestGen.rare(id), id);
+            var work = new ArrayList<Double>();
+            for (var e : q.getAsJsonArray("tasks")) {
+                var t = e.getAsJsonObject();
+                work.add(QuestPay.effort(QuestCatalog.TaskType.of(t.get("type").getAsString()), QuestCatalog.Role.of(t.has("role") ? t.get("role").getAsString() : ""), t.get("count").getAsInt()));
+            }
+            int plain = QuestPay.jewel(q.get("rating").getAsInt(), QuestPay.effort(work, 1));
+            assertTrue(q.getAsJsonObject("rewards").get("jewel").getAsInt() >= Math.min(QuestRating.PAY_MAX, plain * 1.5 - 500), "half as much again: " + id);
+        }
+        assertTrue(cursed > all / 25 && cursed < all / 10, cursed + " cursed of " + all);
+    }
+
+    @Test
+    void theBoardHasFreshRequestsForEveryMageAtAnyTime() {
+        var bundled = QuestCatalog.bundled();
+        var others = new ArrayList<QuestCatalog.Quest>();
+        for (String c : List.of("job_board", "dailies")) others.addAll(bundled.quests(bundled.chapter(c)));
+        int withoutRare = 0;
+        for (int i = 0; i < 400; i++) {
+            var c = at(START + i * 97L);
+            var up = c.quests(c.chapter(QuestGen.CHAPTER)).stream().filter(q -> QuestGen.sRank(q.id()) < 0 && CouncilMissions.tier(q.id()) < 0 && DarkJobs.tier(q.id()) < 0).toList();
+            if (up.stream().noneMatch(q -> QuestGen.rare(q.id()))) withoutRare++;
+            var free = new ArrayList<>(others);
+            free.addAll(up);
+            for (int rating : new int[]{1, 5, 9, 10, 29, 59, 90, 300, 560}) {
+                var few = GuildBoard.pick(free, rating);
+                var best = Quests.few(free, rating, GuildBoard.papers(rating));
+                var asked = few.stream().filter(q -> q.chapter().equals(QuestGen.CHAPTER)).toList();
+                assertEquals(GuildBoard.papers(rating), best.size());
+                assertTrue(few.containsAll(best) && few.size() <= best.size() + 1, "nothing that suits them goes missing, one more at most");
+                assertFalse(asked.isEmpty(), "a fresh request at rating " + rating);
+                if (rating == 1) {
+                    assertTrue(asked.stream().allMatch(q -> q.rating() < 20), "one that suits a new mage");
+                    assertTrue(few.containsAll(others.stream().filter(q -> q.rating() == 1).toList()), "and all the first jobs and dailies");
+                }
+            }
+            assertEquals(5, GuildBoard.pick(others, 1).size(), "without any request the others are up alone");
+        }
+        assertTrue(withoutRare > 10, "also while no rare one is up: " + withoutRare);
+    }
+
+    @Test
     void requestsGoUpOneByOneAtRandomTimes() {
         var changes = new ArrayList<Long>();
         long state = QuestGen.state(START);

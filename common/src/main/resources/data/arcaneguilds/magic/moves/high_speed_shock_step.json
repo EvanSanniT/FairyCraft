@@ -29,7 +29,6 @@
   "element": "speed",
   "damage_type": "physical",
   "source": {
-    "character": "Jet",
     "canon": false
   }
 }

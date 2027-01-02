@@ -109,6 +109,15 @@ public final class QuestRating {
         return 1 - (1 - FLOOR) * (over - FALL_START) / (double) (FALL_END - FALL_START);
     }
 
+    /** Jewel of a repeatable quest far below its mage: full up to this far over, then down to {@link #PAY_FLOOR}. */
+    public static final int PAY_START = 50, PAY_END = 250;
+    public static final double PAY_FLOOR = .4;
+
+    /** The share of a repeatable quest's Jewel a mage at {@code player} rating gets, so work of one's own strength pays best. */
+    public static double payShare(int player, int quest) {
+        return 1 - (1 - PAY_FLOOR) * Math.clamp((player - quest - PAY_START) / (double) (PAY_END - PAY_START), 0, 1);
+    }
+
     /**
      * Catch-up XP multiplier for non-story jobs while the player is below their next story chapter's rating
      * (plan section 2b: up to 2x XP until reaching it).

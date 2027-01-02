@@ -41,11 +41,19 @@ public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
 
     @Override
     protected float getShadowRadius(StoryBeast e) {
-        return e.getBbWidth() * .6f;
+        return e.look().equals("jupiter_core") ? 0 : e.getBbWidth() * .6f;
     }
 
     @Override
     public void render(StoryBeast e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (e.look().equals("jupiter_core")) return;                       // BossFightFx draws it
+        if (e.look().equals("black_dragon") || e.look().equals("eclipse_dragon")) {
+            if (!e.isInvisible()) com.arcaneguilds.magic.client.TeacherFx.storyDragon(pose, light, e.look(),
+                    e.tickCount + partial, net.minecraft.util.Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot),
+                    e.getBbHeight(), e.isAggressive() || e.swinging);
+            super.render(e, yaw, partial, pose, buffers, light);
+            return;
+        }
         look(e).render(e, yaw, partial, pose, buffers, light);
     }
 
@@ -54,7 +62,7 @@ public class StoryBeastRenderer extends EntityRenderer<StoryBeast> {
             case "lullaby_demon" -> StoryMeshes.lullaby();
             case "ice_demon" -> StoryMeshes.ice_demon();
             case "giant_temple_rat" -> StoryMeshes.temple_rat();
-            case "eclipse_dragon" -> StoryMeshes.jade_dragon();
+            case "eclipse_dragon", "black_dragon" -> StoryMeshes.jade_dragon();
             case "dorma_anim" -> DormaAnimModel.layer();
             default -> StoryMeshes.ape();
         }).bakeRoot();

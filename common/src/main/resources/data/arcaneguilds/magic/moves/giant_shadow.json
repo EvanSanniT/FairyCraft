@@ -25,7 +25,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Makarov Dreyar",
     "canon": false
   },
   "windup_ticks": 5

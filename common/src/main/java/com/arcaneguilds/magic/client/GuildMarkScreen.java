@@ -52,7 +52,7 @@ final class GuildMarkScreen extends Screen {
         button(bx, by + 18, bw, "Undo", false, this::undo);
         button(bx, by + 36, bw, "Clear", false, () -> replace(new boolean[N * N]));
         addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Cancel", false, this::onClose));
-        addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 176, y + h - 23, 102, 18, "Save for the guild", true, this::save));
+        addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 184, y + h - 23, 110, 18, "Save for the guild", true, this::save));
     }
 
     private void button(int bx, int by, int bw, String label, boolean on, Runnable action) {
@@ -208,7 +208,7 @@ final class GuildMarkScreen extends Screen {
             g.fill(px0, gridY, px1, py1, PlayerMenuScreen.FRAME);
             g.fill(px0 + 1, gridY + 1, px1 - 1, py1 - 1, PlayerMenuScreen.SHEET);
             var look = new Wardrobe.Look(picks.markSpot(), "crest_guild", picks.markColour(), "", "", "", "aura_default",
-                    "tint_natural", picks.guildColourArgb(), GuildMark.clean(art), picks.markSize(), picks.markDx(), picks.markDy());
+                    "tint_natural", picks.guildColourArgb(), GuildMark.clean(art), picks.markSize(), picks.markDx(), picks.markDy(), picks.style());
             LookTab.character(g, px0 + 1, gridY + 1, px1 - 1, py1 - 1, turn, look);
         }
         g.drawString(font, MenuLayout.fit("Pick an emblem or draw: left button draws, right erases.", w - 200, font::width), x + 12, y + h - 25,

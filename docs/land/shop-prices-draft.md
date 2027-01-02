@@ -59,17 +59,17 @@ A golden apple costs 3,000 J, so a dish with a small perk sits near that.
 
 | Dish | Draft price |
 | --- | ---: |
-| Tenrou Forest Stew | 2,500 |
-| Ice-Make Berry Parfait | 2,500 |
-| Magnolia Honey Roast | 3,000 |
+| Elderleaf Forest Stew | 2,500 |
+| Frostforge Berry Parfait | 2,500 |
+| Rosehaven Honey Roast | 3,000 |
 | Mermaid's Pearl Chowder | 3,000 |
-| Galuna Moonlit Sushi | 3,000 |
-| Blue Pegasus Truffle Pasta | 3,000 |
-| Happy's Harbor Platter | 4,000 |
+| Moonfall Sushi | 3,000 |
+| Breakwater Truffle Pasta | 3,000 |
+| Fishmonger's Harbor Platter | 4,000 |
 | Blacksmith's Beef Pie | 4,000 |
 | Iron Dragon Hotpot | 5,000 |
 | Dragonfire Barbecue | 6,000 |
-| Celestial Cheesecake (10% more magic XP) | 8,000 |
+| Starlight Cheesecake (10% more magic XP) | 8,000 |
 | Guildmaster's Banquet | 10,000 |
 
 ## 3. City prices from before quests paid more
@@ -80,7 +80,7 @@ A golden apple costs 3,000 J, so a dish with a small perk sits near that.
 | Trident | 10,000 | 25,000 |
 | Diamond sword, Sharpness III, Unbreaking II | 20,000 | 40,000 |
 | Diamond chestplate | 10,000 | 25,000 |
-| Heart Kreuz Armor | 14,000 | 30,000 |
+| Plain Steel Armor | 14,000 | 30,000 |
 | Mending book | 12,000 | 40,000 |
 | Other enchanted books | 4,000 | 8,000 |
 | 2 honey bottles | 400 | 3,000 |

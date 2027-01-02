@@ -376,10 +376,11 @@ public class Step36Tests {
 
     @GameTest(template = "empty", batch = "step36")
     public static void eachLostTomeCompletesItsOffer(GameTestHelper h) {
+        var prey = java.util.Map.of("crash", EntityType.IRON_GOLEM, "memory_make", EntityType.WITCH, "arc_of_time", EntityType.ZOMBIE, "arc_of_embodiment", EntityType.SPIDER);
         for (String id : List.of("crash", "memory_make", "arc_of_time", "arc_of_embodiment")) {
             var p = mage(h, School.FIRE, 168, 1, 1);
             h.assertTrue(LostSources.useTome(p, id + "_tome"), "Read " + id);
-            var zombie = EntityType.ZOMBIE.create(h.getLevel());
+            var zombie = (net.minecraft.world.entity.Mob) prey.get(id).create(h.getLevel());
             for (int kill = 0; kill < 25; kill++) LostSources.onKill(p, zombie);
             com.arcaneguilds.quest.QuestProbe.arm(zombie, p, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
             for (int kill = 0; kill < 7; kill++) LostSources.onKill(p, zombie);

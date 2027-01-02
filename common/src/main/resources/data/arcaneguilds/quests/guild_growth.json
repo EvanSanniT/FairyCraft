@@ -70,7 +70,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Supply Thief",
           "role": "minion",
           "count": 3
@@ -98,28 +98,25 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:evoker",
+          "target": "arcaneguilds:story_mage",
           "name": "Hall Challenger",
           "role": "miniboss",
           "count": 1,
           "scale": 1.2,
-          "tint": "D4A843"
+          "tint": "D4A843",
+          "look": "crimson_duelist",
+          "extra": "cape,sword",
+          "style": "sword"
         },
         {
           "type": "collect",
           "target": "minecraft:emerald",
           "count": 2,
           "text": "Bring 2 emeralds"
-        },
-        {
-          "type": "hit",
-          "count": 15,
-          "text": "Land 15 spells"
         }
       ],
       "rewards": {
-        "jewel": 32000,
-        "cache": "rare"
+        "jewel": 31500
       }
     },
     {
@@ -146,7 +143,7 @@
         },
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Midnight Raider",
           "role": "minion",
           "count": 4
@@ -157,8 +154,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36500,
-        "item_satchel": "rare"
+        "jewel": 36500
       }
     }
   ]

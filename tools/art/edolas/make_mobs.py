@@ -70,7 +70,7 @@ def kingdom_crest(t, face, cx, cy, r, gold, gem=(110, 230, 240)):
 
 
 def broken_wing(t, face, cx, cy, r, red):
-    """The Fairy Hunters' mark (original): a fairy wing cut through by a jagged slash."""
+    """The Crimson Huntresss' mark (original): a fairy wing cut through by a jagged slash."""
     t.disc(face, cx - r * .25, cy - r * .3, r * .7, red, ry=r * .45)
     t.disc(face, cx - r * .1, cy + r * .35, r * .5, shade(red, .8), ry=r * .32)
     for i in range(int(r * 2)):
@@ -1558,7 +1558,7 @@ MODELS = {  # method name: (parts builder, humanoid, scale, doc)
     "army": (army_parts, True, 4, "The Royal Army: helm, plate, cape, pauldrons and the rank pieces (plumes, horns, visor, cap)."),
     "husk": (husk_parts, True, 4, "A Drained Husk: hood, tattered cloak, a slack jaw and dead crystals."),
     "legion": (legion_parts, False, 4, "A Legion: horned head, jointed wings, whip tail; the tamed one saddled."),
-    "exceed": (exceed_parts, False, 8, "An Exceed citizen: big head, round eyes, clothes in three outfits."),
+    "exceed": (exceed_parts, False, 8, "An Exstallian citizen: big head, round eyes, clothes in three outfits."),
     "mite": (mite_parts, False, 8, "A Lacrima Mite: plated bug with crystals through its back."),
     "ray": (ray_parts, False, 4, "A Skyfin Ray: flat diamond body, jointed wings, a barbed whip tail."),
 }
@@ -1645,7 +1645,7 @@ LANCE = [([3, -8, 7.5], [4, 22, 8.5], "wood"), ([2.75, -0.5, 7.25], [4.25, 5, 8.
          ([2, 7, 6.5], [5, 8, 9.5], "steel_dk"), ([2.6, 14, 7.4], [4.4, 15, 8.6], "gold"),
          ([2.75, 21, 7.25], [4.25, 23, 8.75], "steel_dk"), ([2.5, 23, 7.75], [4.5, 29, 8.25], "steel"),
          ([3.1, 29, 7.85], [3.9, 31.5, 8.15], "white"), ([4, 15, 7.95], [8.5, 19, 8.05], "blue"),
-         ([8.5, 16, 7.95], [10, 18, 8.05], "blue"), ([4, 18.5, 7.9], [8.5, 19, 8.1], "gold")]
+         ([8.5, 16, 7.95], [10, 18, 8.05], "blue"), ([3.95, 18.5, 7.9], [8.55, 19.05, 8.1], "gold")]
 RIFLE = [([2.5, -6, 7], [4.5, 2, 9], "wood"), ([2.4, -6.5, 6.9], [4.6, -6, 9.1], "steel_dk"),
          ([2.75, 2, 7.25], [4.25, 4, 8.75], "wood_dk"), ([2.6, 4, 7.1], [4.4, 10, 8.9], "steel_dk"),
          ([4.4, 5.5, 7.4], [5.4, 8.5, 8.6], "crystal"), ([1.6, 5.5, 7.4], [2.6, 8.5, 8.6], "crystal"),
@@ -1679,7 +1679,7 @@ NAMES = {
     "entity.arcaneguilds.royal_lancer": "Royal Lancer",
     "entity.arcaneguilds.royal_rifleman": "Royal Rifleman",
     "entity.arcaneguilds.legion": "Legion",
-    "entity.arcaneguilds.exceed_citizen": "Exceed Citizen",
+    "entity.arcaneguilds.exceed_citizen": "Exstallian Citizen",
     "entity.arcaneguilds.lacrima_mite": "Lacrima Mite",
     "entity.arcaneguilds.skyfin_ray": "Skyfin Ray",
     "entity.arcaneguilds.drained_husk": "Drained Husk",

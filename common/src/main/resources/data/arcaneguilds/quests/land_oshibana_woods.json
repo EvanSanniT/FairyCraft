@@ -1,0 +1,173 @@
+{
+  "title": "The Whistle in the Woods",
+  "kind": "side",
+  "order": 41,
+  "rating": 35,
+  "summary": "At night a train whistle blows in the Railford Woods, where there are no tracks. Everyone who follows it comes back without their purse.",
+  "quests": [
+    {
+      "id": "the_wrong_whistle",
+      "title": "The Wrong Whistle",
+      "giver": "railford_signal_keeper",
+      "turn_in": "railford_signal_keeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Follow the whistle into the Railford Woods and see who is blowing it.",
+      "start": "Hear that? That is no train of mine. It comes out of the woods, and so do people with empty pockets. Go and see who is blowing it.",
+      "done": "Bandits with a stolen whistle! My grandfather's whistle!",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:oshibana_woods",
+          "count": 1,
+          "text": "Travel to the Railford Woods"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "name": "Whistle Bandit",
+          "count": 5,
+          "text": "Defeat 5 Whistle Bandits"
+        }
+      ],
+      "rewards": {
+        "jewel": 26000
+      }
+    },
+    {
+      "id": "the_night_mail",
+      "title": "The Night Mail",
+      "giver": "railford_signal_keeper",
+      "turn_in": "railford_signal_keeper",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "The mail clerk walked into the whistle. Free them and see them safely to camp.",
+      "start": "My mail clerk went after them with an umbrella. That was yesterday. Please bring them back.",
+      "done": "The clerk, and the umbrella! They say you hit very hard. I said good.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:oshibana_woods",
+          "count": 1,
+          "text": "Travel to the Railford Woods"
+        },
+        {
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the mail clerk and bring them to the camp",
+          "name": "Mail Clerk",
+          "look": "conductor"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000
+      },
+      "requires": [
+        "the_wrong_whistle"
+      ]
+    },
+    {
+      "id": "hold_the_crossing",
+      "title": "Hold the Crossing",
+      "giver": "railford_signal_keeper",
+      "turn_in": "railford_signal_keeper",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "The gang wants the crossing. Hold it through three waves.",
+      "start": "They want the crossing tonight, for the gold coach. Stand there and don't move, whatever comes out of the trees.",
+      "done": "Three waves, and not one plank out of place. The coach went through on time.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:oshibana_woods",
+          "count": 1,
+          "text": "Travel to the Railford Woods"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 3,
+          "text": "Hold the crossing for 3 waves",
+          "name": "Whistle Lieutenant",
+          "look": "eisenwald_grunt",
+          "extra": "sword",
+          "style": "wind_mail",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 33000,
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "the_night_mail"
+      ]
+    },
+    {
+      "id": "conductor_of_nothing",
+      "title": "The Conductor of Nothing",
+      "giver": "railford_signal_keeper",
+      "turn_in": "railford_signal_keeper",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Face the man who blows the whistle.",
+      "start": "He was a conductor once, until his line was closed. Now he runs a railway of robbers. Take the whistle back.",
+      "done": "There it is. A bit bent. So was he, I hear. The night train is yours whenever you want it.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:oshibana_woods",
+          "count": 1,
+          "text": "Travel to the Railford Woods"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Ticket Taker",
+          "count": 4,
+          "text": "Defeat 4 Ticket Takers",
+          "look": "eisenwald_grunt",
+          "extra": "sword",
+          "style": "wind_mail"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Conductor of Nothing",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "E0C060",
+          "look": "conductor",
+          "extra": "cape,hat,staff",
+          "style": "wind",
+          "text": "Defeat the Conductor of Nothing"
+        }
+      ],
+      "rewards": {
+        "jewel": 36500,
+        "cache": "uncommon",
+        "item_satchel": "uncommon",
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 4
+          }
+        ]
+      },
+      "requires": [
+        "hold_the_crossing"
+      ]
+    }
+  ]
+}

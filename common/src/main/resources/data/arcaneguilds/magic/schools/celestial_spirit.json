@@ -137,7 +137,7 @@
       "id": "arcaneguilds:key_canis_minor",
       "title": "Canis Minor's Key",
       "rarity": "rare",
-      "source": "Silver key of the Little Dog (Plue)",
+      "source": "Silver key of the Little Dog",
       "icon": "minecraft:iron_nugget"
     },
     {
@@ -179,7 +179,7 @@
       "id": "arcaneguilds:key_ophiuchus",
       "title": "Ophiuchus's Key",
       "rarity": "rare",
-      "source": "Yukino's 13th key, the Serpent Bearer",
+      "source": "The 13th key, the Serpent Bearer",
       "icon": "minecraft:iron_nugget"
     },
     {

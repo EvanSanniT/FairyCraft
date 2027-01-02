@@ -1,5 +1,5 @@
 {
-  "title": "Fire God's Ember Wall",
+  "title": "Fire God's Ember Mantle",
   "slot": 2,
   "role": "defensive",
   "shape": "armor",
@@ -27,7 +27,6 @@
   "school": "arcaneguilds:fire_god_slayer",
   "element": "fire",
   "source": {
-    "character": "Zancrow",
     "canon": false
   }
 }

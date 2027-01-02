@@ -56,9 +56,11 @@ final class PetFx {
     private static final class Pet {
         PetKind kind;
         Vec3 at, before;
+        /** The egg it hatched from a moment ago. */
+        Vec3 from;
         float yaw, yawBefore;
         double walk, walkBefore, moving, movingBefore;
-        int still, lost, trick = -1000, born;
+        int still, lost, trick = -1000, born, hatched = -1000;
         boolean walking, away;
     }
 
@@ -99,7 +101,7 @@ final class PetFx {
     }
 
     static boolean idle() {
-        return PETS.isEmpty();
+        return PETS.isEmpty() && EGGS.isEmpty();
     }
 
     // ---------------------------------------------------------------- settings
@@ -135,6 +137,7 @@ final class PetFx {
         ticks++;
         if (mc.level != world) {
             PETS.clear();
+            EGGS.clear();
             world = mc.level;
         }
         if (mc.level == null) {
@@ -154,6 +157,11 @@ final class PetFx {
         for (var e : TOLD.entrySet()) {
             if (!(mc.level.getEntity(e.getKey()) instanceof AbstractClientPlayer owner)) continue;
             if (owner != mc.player && !others() || owner.position().distanceToSqr(eye) >= RANGE * RANGE) continue;
+            var egg = EGGS.get(e.getKey());
+            if (egg != null && ticks - egg.born < com.arcaneguilds.pet.MysteryEggs.SHOW) {
+                PETS.remove(e.getKey());                         // it isn't out yet
+                continue;
+            }
             var pet = PETS.get(e.getKey());
             if (pet == null) {
                 pet = new Pet();
@@ -161,11 +169,13 @@ final class PetFx {
                 pet.born = ticks;
                 pet.away = true;
                 pet.yaw = pet.yawBefore = owner.getYRot();
+                pet.from = egg == null ? null : egg.at;
                 PETS.put(e.getKey(), pet);
             }
             follow(pet, owner, e.getValue(), owner == mc.player);
             if (!pet.away) sprinkle(mc, pet, owner, owner == mc.player, eye);
         }
+        eggs(mc, eye);
         ask(mc);
     }
 
@@ -183,7 +193,9 @@ final class PetFx {
                 pet.away = true;
                 return;
             }
-            Vec3 at = beside(level, owner, told);
+            Vec3 at = pet.from != null ? pet.from : beside(level, owner, told);
+            if (pet.from != null) pet.hatched = ticks;
+            pet.from = null;
             if (!pet.away) puff(pet, mine);
             pet.at = pet.before = at;
             pet.away = pet.walking = false;
@@ -202,7 +214,8 @@ final class PetFx {
         double dx = goal.x - pet.at.x, dz = goal.z - pet.at.z, far = Math.hypot(dx, dz);
         // a floating pet stays where it is while its owner looks round, so they can look at it
         double off = told.fight ? .45 : pet.kind.floats() ? 1.6 : SET_OFF, stop = told.fight || pet.kind.floats() ? .15 : STOP;
-        pet.walking = far > (pet.walking ? stop : off);
+        // fresh out of the egg it looks at its owner first
+        pet.walking = far > (ticks - pet.hatched < 40 ? 6 : pet.walking ? stop : off);
         double speed = pet.walking ? Math.min(far - stop * .9, .07 + (far - stop) * .13) : 0, x = pet.at.x, z = pet.at.z;
         if (speed > 0) {
             x += dx / far * speed;
@@ -233,6 +246,7 @@ final class PetFx {
         pet.walk += gone * switch (pet.kind) {
             case SNAIL -> 5;
             case RABBIT -> 6;
+            case MIMIC, TURTLE -> 6;
             default -> 8;
         };
         boolean trick = ticks - pet.trick < TRICK;
@@ -367,6 +381,129 @@ final class PetFx {
                     add(pet, mine, Sprite.LAMP, Math.sin(q) * 10, 6 + (v + .5) * 12, Math.cos(q) * 10, 5, 1.8, 1.05, w < 0 ? 0xFFC46B : 0xF7A8C8);
                 }
             }
+            case PUP -> {
+                if (trick ? k > .75 && now.test(9) : now.test(resting ? 1.2 : .2)) add(pet, mine, trick ? Sprite.STAR : Sprite.HEART, w * 9, 13, 4 + v * 5, 6, 1.2, 1, trick ? 0xFFE58A : 0xF0708A);
+                else if (run && now.test(3)) add(pet, mine, Sprite.PUFF, w * 5, 1, -5, 2, .5, .9, 0xD9CBB4);
+            }
+            case GOLEM -> {
+                int beat = ticks - pet.trick;
+                if (beat == 54) {
+                    for (int i = 0; i < 14; i++) add(pet, mine, i % 2 == 0 ? Sprite.CHIP : Sprite.PUFF, Math.sin(i * .45) * 11, 1, Math.cos(i * .45) * 11, 7, .7, 1.4, i % 2 == 0 ? 0x9B9488 : 0xD8D2C4);
+                    sound(pet.at, "pet.thud", .6f, 1);
+                } else if (now.test(resting ? 2 : .5)) add(pet, mine, u < .4 ? Sprite.LEAF : Sprite.GLINT, w * 11, 14 + u * 3, v * 6, -4, 1.6, 1, u < .4 ? 0x8BB85F : 0x7FE0F0);
+            }
+            case MIMIC -> {
+                if (trick ? now.test(12) : now.test(.7)) add(pet, mine, Sprite.GLINT, w * 9, 8 + u * 3, v * 6, 7, .9, 1.2, 0xFFD75A);
+                if (resting && now.test(1.2)) add(pet, mine, Sprite.ZED, 4, 11, 4, 5, 1.8, 1.2, 0xFFE9A8);
+                if (trick && ticks % 7 == 0) sound(pet.at, "pet.coin", .3f, 1 + (float) k * .4f);
+            }
+            case LAMB -> {
+                if (trick ? now.test(12) : now.test(run ? 5 : 1.4)) add(pet, mine, Sprite.PUFF, w * 9, 3 + u * 3, -3 + v * 6, -2, 1.1, 1.4, u < .5 ? 0xFFFFFF : 0xD5E6F6);
+                if (resting && now.test(1.3)) add(pet, mine, Sprite.ZED, 3, 12, 6, 5, 1.8, 1.2, 0xCFE0FF);
+            }
+            case TURTLE -> {
+                if (trick && k > .95 && k < .98) for (int i = 0; i < 6; i++) add(pet, mine, Sprite.DROP, w * 6 + i - 3, 20, 12 + v * 5, -9, .7, 1.2, 0x9FDCFF);
+                else if (now.test(resting ? 2.2 : .6)) add(pet, mine, Sprite.BUBBLE, w * 8, 4 + u * 5, 5 + v * 6, 5, 1.5, .9 + u * .5, 0xBFEAFF);
+            }
+            case PENGUIN -> {
+                if (trick ? now.test(6) : now.test(run ? 1.4 : .3)) add(pet, mine, Sprite.PAGE, w * 6 - 4, 7 + u * 4, v * 6, trick ? 5 : -5, 1.5, 1.1, 0xFFFAF0);
+                if (resting && now.test(1.3)) add(pet, mine, Sprite.ZED, 3, 16, 4, 5, 1.8, 1.2, 0xCFE0FF);
+            }
+            case BAT -> {
+                if (trick ? now.test(14) : now.test(night ? 3 : 1)) add(pet, mine, u < .25 ? Sprite.MOON : Sprite.STAR, w * 18, 5 + u * 9, v * 6, -3, 1.3, .9, u < .5 ? 0xFFE38A : 0xB49CF5);
+            }
+            case CHICKEN -> {
+                if (trick ? now.test(16) : now.test(.4)) add(pet, mine, trick && u < .6 ? Sprite.CONFETTI : Sprite.FEATHER, w * 12, 9 + u * 9, v * 9, trick && u < .6 ? 7 : -4, 1.5, 1.2,
+                        !trick || u >= .6 ? 0xFFFFFF : new int[]{0xF0C040, 0xE8567A, 0x58A7D6}[r.nextInt(3)]);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- a Mystery Egg hatches
+
+    private static final class Egg {
+        Vec3 at;
+        float yaw;
+        int born;
+    }
+
+    private static final Map<Integer, Egg> EGGS = new HashMap<>();
+    /** The egg's own burst has no pet yet, so it borrows one. */
+    private static final Pet SHELL = new Pet();
+
+    static void hatch(int owner) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || !(mc.level.getEntity(owner) instanceof AbstractClientPlayer p) || p != mc.player && !others()) return;
+        double yaw = Math.toRadians(p.yBodyRot), x = p.getX() - Math.sin(yaw) * 1.9, z = p.getZ() + Math.cos(yaw) * 1.9, y = ground(mc.level, x, p.getY(), z);
+        boolean wall = Double.isNaN(y) || y > p.getY() + 1.2;
+        var egg = new Egg();
+        egg.at = wall ? p.position() : new Vec3(x, y, z);
+        egg.yaw = p.yBodyRot + 180;
+        egg.born = ticks;
+        EGGS.put(owner, egg);
+    }
+
+    /** Three knocks, each harder, then the cap flies off. */
+    private static double knock(double t) {
+        double at = t < 16 ? 6 : t < 32 ? 22 : 38, since = t - at;
+        return since < 0 || since > 12 ? 0 : Math.sin(since * 1.6) * (1 - since / 12) * (at < 10 ? .12 : at < 30 ? .2 : .32);
+    }
+
+    private static void eggs(Minecraft mc, Vec3 eye) {
+        int open = com.arcaneguilds.pet.MysteryEggs.SHOW;
+        for (var it = EGGS.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            var egg = e.getValue();
+            int t = ticks - egg.born;
+            if (t > open + 24) {
+                it.remove();
+                continue;
+            }
+            boolean mine = mc.player != null && e.getKey() == mc.player.getId(), near = !LedgerEffects.low() && egg.at.distanceToSqr(eye) < CLOSE * CLOSE;
+            if (t == 6 || t == 22 || t == 38) sound(egg.at, "pet.egg", .7f, .8f + t * .012f);
+            SHELL.kind = PetKind.CHICKEN;
+            SHELL.at = egg.at;
+            SHELL.yaw = egg.yaw;
+            SHELL.born = egg.born;
+            var r = mc.level.random;
+            if (t == open) sound(egg.at, "pet.hatch", .9f, 1);
+            if (!near) continue;
+            if (t < open && r.nextInt(open) < t) add(SHELL, mine, Sprite.GLINT, (r.nextDouble() - .5) * 10, 6 + r.nextDouble() * 3, (r.nextDouble() - .5) * 10, 7, .8, 1.1, 0xFFE9A0);
+            if (t == open) for (int i = 0; i < 26; i++) {
+                double a = i * 2.4, far = 2 + r.nextDouble() * 7;
+                add(SHELL, mine, i % 3 == 0 ? Sprite.CHIP : i % 3 == 1 ? Sprite.STAR : Sprite.CONFETTI, Math.sin(a) * far, 5 + r.nextDouble() * 5, Math.cos(a) * far, 10, 1, 1.4,
+                        i % 3 == 0 ? 0xF3E6CF : i % 3 == 1 ? 0xFFE58A : i % 2 == 0 ? 0x8E6FD0 : 0x4FB6A8);
+            }
+        }
+    }
+
+    private static void eggs(FxCanvas canvas, Vec3 camera, float partial) {
+        if (EGGS.isEmpty()) return;
+        var model = VoxelModel.get("pet", "egg");
+        if (model == null) return;
+        boolean low = LedgerEffects.low();
+        for (var egg : EGGS.values()) {
+            double t = ticks - egg.born + partial - com.arcaneguilds.pet.MysteryEggs.SHOW, before = t + com.arcaneguilds.pet.MysteryEggs.SHOW;
+            Vec3 p = egg.at.subtract(camera);
+            if (!FxBudget.inRange(p.length())) continue;
+            float size = (float) Math.clamp(Math.min(before / 6, (22 - t) / 8), .01, 1);
+            model.reset();
+            if (!low && t < 0) model.turn("g", 0, 0, (float) knock(before));
+            var cap = model.bones.get("cap");
+            if (t >= 0) {
+                if (low) cap.visible = false;
+                else {
+                    model.move("cap", 0, (float) (-t * 1.7 + t * t * .1), (float) (-t * .9));
+                    model.turn("cap", (float) (t * .22), 0, 0);
+                }
+            } else if (!low) model.turn("cap", 0, 0, (float) knock(before));
+            shadow(canvas, p, .3);
+            var stack = new PoseStack();
+            canvas.copyPose(stack);
+            stack.last().pose().invert(VIEW);
+            stand(stack, p, egg.yaw, size);
+            SpiritFx.draw(model, stack, LevelRenderer.getLightColor(world, BlockPos.containing(egg.at.x, egg.at.y + .4, egg.at.z)), 0xFFFFFF, 1, false);
+            if (p.length() < CLOSE && com.arcaneguilds.magic.client.fx.Warmth.inked()) model.ink(stack, VIEW, canvas, .016f);
         }
     }
 
@@ -390,7 +527,8 @@ final class PetFx {
     }
 
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
-        if (PETS.isEmpty() || world == null) return;
+        if (idle() || world == null) return;
+        eggs(canvas, camera, partial);
         boolean low = LedgerEffects.low(), night = night(world);
         for (var e : PETS.entrySet()) {
             var pet = e.getValue();
@@ -425,7 +563,7 @@ final class PetFx {
             if (pet.kind == PetKind.JELLY && night) light = LightTexture.FULL_BRIGHT;
             PetPose.pose(model, pet.kind, m);
             Vec3 p = at.subtract(camera);
-            shadow(canvas, p, pet.kind == PetKind.JELLY ? .4 : pet.kind == PetKind.SNAIL ? .36 : .32);
+            shadow(canvas, p, pet.kind == PetKind.JELLY || pet.kind == PetKind.LAMB ? .4 : pet.kind == PetKind.SNAIL ? .36 : .32);
             float grown = Math.clamp((ticks - pet.born + partial) / 6, .1f, 1);
             var stack = new PoseStack();
             canvas.copyPose(stack);
@@ -491,7 +629,8 @@ final class PetFx {
         return switch (kind) {
             case RABBIT -> 1.55;
             case OWL -> 1.6;
-            case JELLY -> 1.95;
+            case JELLY, BAT -> 1.95;
+            case LAMB, PENGUIN -> 1.6;
             default -> 1.35;
         };
     }
@@ -510,7 +649,7 @@ final class PetFx {
         float scale = Math.min((y1 - y0) / 2.1f, (x1 - x0) / 1.3f);
         var stack = g.pose();
         stack.pushPose();
-        stack.translate((x0 + x1) / 2f, (y0 + y1) / 2f + (kind == PetKind.JELLY ? .75f : .55f) * scale, 200);
+        stack.translate((x0 + x1) / 2f, (y0 + y1) / 2f + (kind == PetKind.JELLY || kind == PetKind.LAMB || kind == PetKind.BAT ? .75f : .55f) * scale, 200);
         stack.scale(scale, -scale, scale);
         stack.mulPose(Axis.XP.rotationDegrees(10));
         stand(stack, Vec3.ZERO, turn, 1);

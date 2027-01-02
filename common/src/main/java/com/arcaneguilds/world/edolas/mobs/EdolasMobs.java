@@ -26,7 +26,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * E3.4: where Edolas's own creatures turn up. Every 10 s, around each player in Edolas:
  * <ul>
  *   <li>Lacrima Mites in dark caves and mines (underground, light 7 or less), up to 3.</li>
- *   <li>Drained Husks on mined-out land ({@link MinedLand}); more of them, more often, as the Magic Reserves fall.</li>
+ *   <li>Drained Husks on mined-out land ({@link MinedLand}); more of them, more often, as the Magic Reserves fall.
+ *   They also come, anywhere, for a player whose faction request is to defeat monsters.</li>
+ *   <li>Mana Leeches, in swarms, in the same caves and on mined-out land. Like the rest they leave alone whoever has done no harm.</li>
  *   <li>Skyfin Rays circling under the islands in the Sky and Fallen Isles, up to 2.</li>
  *   <li>Legions roosting on the Sky Isles, up to 2.</li>
  *   <li>Exceed citizens around Extalia (the staff-set centre, E3.1), up to 6.</li>
@@ -56,10 +58,17 @@ public final class EdolasMobs {
         // Mites: underground and dark.
         if (hostile && underground(level, at) && count(level, p, MobsRegistry.LACRIMA_MITE.get(), 32) < 3 && r.nextInt(2) == 0)
             came += cave(level, p, MobsRegistry.LACRIMA_MITE.get()) ? 1 : 0;
+        boolean drained = MobRules.minedOut(MinedLand.get(level.getServer()).around(at));
+        var leech = com.arcaneguilds.quest.WildMobs.beast(com.arcaneguilds.quest.WildBeast.Kind.MANA_LEECH);
+        if (hostile && (underground(level, at) || drained) && count(level, p, leech, 40) == 0 && r.nextInt(4) == 0)
+            for (int i = 3 + r.nextInt(4); i > 0; i--) came += underground(level, at) ? (cave(level, p, leech) ? 1 : 0) : (surface(level, p, leech, 14, 20) != null ? 1 : 0);
         // Husks: mined-out land, more as the reserves fall.
         double reserves = MagicReserves.get(level.getServer()).percent();
-        if (hostile && MobRules.minedOut(MinedLand.get(level.getServer()).around(at))
-                && count(level, p, MobsRegistry.DRAINED_HUSK.get(), 48) < MobRules.huskCap(reserves) && r.nextDouble() < MobRules.huskChance(reserves))
+        // Somebody the Army sent after monsters finds them anywhere: nothing else of Edolas's walks the open land.
+        boolean sent = hostile && Factions.hunting(p), mined = hostile && drained;
+        int husks = Math.max(mined ? MobRules.huskCap(reserves) : 0, sent ? MobRules.JOB_HUSKS : 0);
+        if (husks > 0 && count(level, p, MobsRegistry.DRAINED_HUSK.get(), 48) < husks
+                && r.nextDouble() < Math.max(sent ? MobRules.JOB_CHANCE : 0, MobRules.huskChance(reserves)))
             came += underground(level, at) ? (cave(level, p, MobsRegistry.DRAINED_HUSK.get()) ? 1 : 0)
                     : (surface(level, p, MobsRegistry.DRAINED_HUSK.get(), 12, 24) != null ? 1 : 0);
         var biome = level.getBiome(at);
@@ -93,7 +102,7 @@ public final class EdolasMobs {
     }
 
     /** A dark air spot with a floor, 8–20 blocks off and within 6 blocks of the player's height. */
-    static boolean cave(ServerLevel level, ServerPlayer p, EntityType<? extends Mob> type) {
+    public static boolean cave(ServerLevel level, ServerPlayer p, EntityType<? extends Mob> type) {
         RandomSource r = level.random;
         for (int attempt = 0; attempt < 16; attempt++) {
             int x = p.getBlockX() + (r.nextBoolean() ? 1 : -1) * (8 + r.nextInt(13));
@@ -124,7 +133,7 @@ public final class EdolasMobs {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             var pos = new BlockPos(x, y, z);
             if (y <= level.getMinBuildHeight() || !level.getFluidState(pos.below()).isEmpty()) continue;
-            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) continue;
+            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5)) || com.arcaneguilds.world.Ground.building(level, pos)) continue;
             var m = type.create(level);
             if (m == null) return null;
             return finish(level, m, pos);

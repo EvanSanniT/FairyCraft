@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
 final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
     static final RenderType HULL = RenderType.entitySolid(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
     private static final double NAMED = 10, INKED = 32;
+    /** Where the prizes of a big opening line up, to the left of the middle, with their names beside them. */
+    static final double SIDE = -.85;
     private static final float LINE = .016f, STEP = .62f;
 
     CrateRenderer(BlockEntityRendererProvider.Context context) {}
@@ -44,6 +46,14 @@ final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
         stack.pushPose();
         stack.translate(.5, 1.5, .5);
         stack.mulPose(Axis.YP.rotationDegrees(180 - state.getValue(CrateBlock.FACING).toYRot()));
+        float shake = o == null ? 0 : o.shake(partialTick);
+        if (shake > 0) {
+            float t = o.age(partialTick);
+            stack.translate(0, -1.5, 0);
+            stack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 2.6f) * 4 * shake));
+            stack.mulPose(Axis.YP.rotationDegrees(Mth.cos(t * 2.1f) * 3 * shake));
+            stack.translate(0, 1.5 + Math.abs(Mth.sin(t * 1.3f)) * .09 * shake, 0);
+        }
         stack.scale(-1, -1, 1);
         model.reset();
         pose(model, kind, o == null ? 0 : o.lid(partialTick), CrateFx.clock(partialTick));
@@ -109,40 +119,60 @@ final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
         stack.popPose();
     }
 
-    /** Only for whoever opened it: the prizes that drift past, then the one that was won. */
+    /** Only for whoever opened it: the prizes that drift past, then those that were won. */
     private static void prizes(PoseStack stack, MultiBufferSource buffers, CrateFx.Opening o, float partial) {
         float age = o.age(partial);
-        if (age < CrateFx.REEL || age >= CrateFx.END) return;
-        boolean low = LedgerEffects.low();
-        float away = 1 - CrateFx.ease((age - CrateFx.SHUT) / (CrateFx.END - CrateFx.SHUT));
+        if (age < CrateFx.REEL || age >= o.end) return;
+        boolean low = LedgerEffects.low(), many = o.won.size() > 1;
+        float away = 1 - CrateFx.ease((age - o.shut) / (o.end - o.shut)), rise = CrateFx.ease((age - CrateFx.REEL) / 8);
         double top = CrateFx.top(o.kind);
-        stack.pushPose();
-        stack.translate(.5, top, .5);
-        stack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-        if (age < CrateFx.PRIZE && !low) {
-            float place = o.place(partial), rise = CrateFx.ease((age - CrateFx.REEL) / 8);
-            for (int i = Math.max(0, (int) place - 2); i <= Math.min(o.reel.size() - 1, (int) place + 3); i++) {
-                float u = i - place, size = (1 - Math.abs(u) / 2.6f) * rise;
-                if (size <= .02f) continue;
-                stack.pushPose();
-                stack.translate(u * STEP, -(1 - rise) * .9 - u * u * .05, -Math.abs(u) * .1);
-                stack.scale(size * .5f, size * .5f, size * .5f);
-                PrizeArt.draw(stack, buffers, o.reel.get(i));
-                stack.popPose();
+        for (int row = 0; row < o.won.size(); row++) {
+            float since = age - o.stops(row);
+            if (low && since < 0) continue;
+            stack.pushPose();
+            stack.translate(.5, top + o.row(row), .5);
+            stack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+            if (since < 0) {
+                var reel = o.reels.get(row);
+                float place = o.place(row, partial), full = many ? .4f : .5f;
+                for (int i = Math.max(0, (int) place - 2); i <= Math.min(reel.size() - 1, (int) place + 3); i++) {
+                    float u = i - place, size = (1 - Math.abs(u) / 2.6f) * rise;
+                    if (size <= .02f) continue;
+                    stack.pushPose();
+                    stack.translate(u * STEP, -(1 - rise) * .9 - (many ? 0 : u * u * .05), -Math.abs(u) * .1);
+                    stack.scale(size * full, size * full, size * full);
+                    PrizeArt.draw(stack, buffers, reel.get(i));
+                    stack.popPose();
+                }
+            } else {
+                // it lands a little too big and settles; alone it also turns once towards the eye
+                float in = CrateFx.ease(since / 8), pop = low ? 0 : Math.max(0, Mth.sin(Math.min(1, since / 12) * Mth.PI)) * .16f;
+                float size = ((many ? .4f + .04f * in : .5f + .32f * in) + pop) * (low ? in : 1) * away;
+                if (size > .01f) {
+                    stack.translate(many ? SIDE * in : 0, 0, 0);
+                    if (!many && !low) stack.mulPose(Axis.YP.rotationDegrees(360 * (1 - CrateFx.ease(since / 14))));
+                    stack.scale(size, size, size);
+                    PrizeArt.draw(stack, buffers, o.won.get(row));
+                }
             }
-        } else {
-            float grown = low ? CrateFx.ease((age - CrateFx.REEL) / 6) : 1;
-            float size = (.5f + .32f * CrateFx.ease((age - CrateFx.PRIZE) / 8)) * grown * away;
-            if (size > .01f) {
-                stack.scale(size, size, size);
-                PrizeArt.draw(stack, buffers, o.won);
-            }
+            stack.popPose();
+            if (since < 0) continue;
+            var won = o.won.get(row);
+            if (many) name(stack, buffers, PrizeArt.name(won), top + o.row(row), PrizeArt.colour(won), away * CrateFx.ease((since - 3) / 6));
+            else label(stack, buffers, PrizeArt.name(won), top + .68, .018f, PrizeArt.colour(won), away);
         }
-        stack.popPose();
-        if (age >= CrateFx.reveal()) label(stack, buffers, PrizeArt.name(o.won), top + .68, .018f, PrizeArt.colour(o.won), away);
+    }
+
+    /** A prize's name to the right of it, in a big opening. */
+    private static void name(PoseStack stack, MultiBufferSource buffers, Component text, double up, int rgb, double alpha) {
+        text(stack, buffers, text, up, .015f, rgb, alpha, (float) ((SIDE + .32) / .015), -4);
     }
 
     private static void label(PoseStack stack, MultiBufferSource buffers, Component text, double up, float size, int rgb, double alpha) {
+        text(stack, buffers, text, up, size, rgb, alpha, -Minecraft.getInstance().font.width(text) / 2f, -9);
+    }
+
+    private static void text(PoseStack stack, MultiBufferSource buffers, Component text, double up, float size, int rgb, double alpha, float x, float y) {
         var mc = Minecraft.getInstance();
         int a = (int) (255 * alpha);
         if (a < 8 || mc.options.hideGui) return;
@@ -150,7 +180,7 @@ final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
         stack.translate(.5, up, .5);
         stack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         stack.scale(size, -size, size);
-        mc.font.drawInBatch8xOutline(text.getVisualOrderText(), -mc.font.width(text) / 2f, -9, a << 24 | rgb & 0xFFFFFF, a << 24 | Materials.INK & 0xFFFFFF,
+        mc.font.drawInBatch8xOutline(text.getVisualOrderText(), x, y, a << 24 | rgb & 0xFFFFFF, a << 24 | Materials.INK & 0xFFFFFF,
                 stack.last().pose(), buffers, LightTexture.FULL_BRIGHT);
         stack.popPose();
     }
@@ -167,6 +197,6 @@ final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
 
     /** NeoForge asks for this before drawing; Fabric doesn't have it. The prizes float above and beside the block. */
     public AABB getRenderBoundingBox(BlockEntity crate) {
-        return new AABB(crate.getBlockPos()).inflate(1.6, 0, 1.6).expandTowards(0, 2.6, 0);
+        return new AABB(crate.getBlockPos()).inflate(1.6, 0, 1.6).expandTowards(0, 3.6, 0);
     }
 }

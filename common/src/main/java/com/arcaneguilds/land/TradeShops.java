@@ -128,6 +128,9 @@ public final class TradeShops {
             long price = GsonHelper.getAsLong(el.getAsJsonObject(), "price");
             var stack = ItemStack.CODEC.parse(ops, el.getAsJsonObject().get("item"))
                     .resultOrPartial(err -> LogUtils.getLogger().warn("Shop {}: bad item: {}", id, err)).orElse(ItemStack.EMPTY);
+            if (stack.getItem() instanceof com.arcaneguilds.magic.gear.FairyArmourItem piece
+                    && !com.arcaneguilds.magic.Armour.canPurchase(p, piece.slot,
+                    com.arcaneguilds.magic.gear.FairyArmourItem.setOf(stack))) continue;
             if (!stack.isEmpty() && price > 0) out.add(new Offer(stack, "", price));
         }
         return out;

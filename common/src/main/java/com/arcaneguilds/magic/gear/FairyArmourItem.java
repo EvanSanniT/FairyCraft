@@ -2,6 +2,7 @@ package com.arcaneguilds.magic.gear;
 
 import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.Armour;
+import com.arcaneguilds.magic.ArmourUpgrades;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
 import java.util.List;
@@ -56,8 +57,10 @@ public class FairyArmourItem extends Item {
     public Component getName(ItemStack stack) {
         String set = setOf(stack);
         if (set.isEmpty()) return super.getName(stack);
-        return Component.translatable("item.arcaneguilds.fairy_armour.named", Armour.title(set),
+        var name = Component.translatable("item.arcaneguilds.fairy_armour.named", Armour.title(set),
                 Component.translatable("armour.arcaneguilds.slot." + slot.id()));
+        int up = ArmourUpgrades.level(stack);
+        return up == 0 ? name : name.append(" +" + up);
     }
 
     @Override
@@ -68,6 +71,9 @@ public class FairyArmourItem extends Item {
         var piece = set.piece(slot);
         lines.add(Component.translatable("item.arcaneguilds.fairy_armour.stats", piece.defense(),
                 String.format(java.util.Locale.ROOT, "%.1f", piece.toughness())).withStyle(ChatFormatting.BLUE));
+        var power = ArmourUpgrades.power(stack);
+        if (power != null) lines.add(Component.literal(power.title + ": " + power.tells(ArmourUpgrades.points(ArmourUpgrades.level(stack))))
+                .withColor(power.color));
         lines.add(Component.translatable("item.arcaneguilds.fairy_armour.rating", set.rating()).withStyle(ChatFormatting.GRAY));
         if (set.rarity() != null)
             lines.add(Component.literal(set.rarity().label).withColor(set.rarity().color));

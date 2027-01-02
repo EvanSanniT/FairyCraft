@@ -1,0 +1,182 @@
+{
+  "title": "The Unmapped Winter",
+  "kind": "side",
+  "order": 45,
+  "rating": 190,
+  "summary": "A blank spot has appeared on the map of the Frostspine Snowfields. It gets bigger every night.",
+  "quests": [
+    {
+      "id": "a_hole_in_the_map",
+      "title": "A Hole in the Map",
+      "giver": "labyrinth_cartographer",
+      "turn_in": "labyrinth_cartographer",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Go to the blank spot on the map and write down what you see. Then hit it.",
+      "start": "Look here. White. I didn't draw white. Something in the snowfields is eating my map. Go and see, and leave a mark.",
+      "done": "Wolves of frost, all right. I drew them. Do they really have that many teeth?",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:hakobe_snowfields",
+          "count": 1,
+          "text": "Travel to the Frostspine Snowfields"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "name": "Blizzard Wolf",
+          "count": 6,
+          "text": "Defeat 6 Blizzard Wolves"
+        }
+      ],
+      "rewards": {
+        "jewel": 28500
+      }
+    },
+    {
+      "id": "the_frozen_expedition",
+      "title": "The Frozen Expedition",
+      "giver": "labyrinth_cartographer",
+      "turn_in": "labyrinth_cartographer",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "The last expedition never came down. Bring back their surveyor.",
+      "start": "I sent an expedition. They sent back one boot, very politely wrapped. Their surveyor must still be up there.",
+      "done": "Alive, and already correcting my map. Thank you. I think.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:hakobe_snowfields",
+          "count": 1,
+          "text": "Travel to the Frostspine Snowfields"
+        },
+        {
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the surveyor and bring them to the camp",
+          "name": "Frozen Surveyor",
+          "look": "shirotsume_skater"
+        }
+      ],
+      "rewards": {
+        "jewel": 32000
+      },
+      "requires": [
+        "a_hole_in_the_map"
+      ]
+    },
+    {
+      "id": "burning_pages",
+      "title": "Burning Pages",
+      "giver": "labyrinth_cartographer",
+      "turn_in": "labyrinth_cartographer",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Save the old maps from the fire.",
+      "start": "They burn the old maps so nobody remembers what was there. Get them out before they are ash.",
+      "done": "A little singed. So is history.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:hakobe_snowfields",
+          "count": 1,
+          "text": "Travel to the Frostspine Snowfields"
+        },
+        {
+          "type": "scene",
+          "target": "crates",
+          "count": 5,
+          "text": "Save 5 map cases from the fire"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:vulcan",
+          "name": "Page Burner",
+          "count": 4,
+          "text": "Defeat 4 Page Burners"
+        }
+      ],
+      "rewards": {
+        "jewel": 33000,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 4
+          }
+        ]
+      },
+      "requires": [
+        "the_frozen_expedition"
+      ]
+    },
+    {
+      "id": "the_white_cartographer",
+      "title": "The White Cartographer",
+      "giver": "labyrinth_cartographer",
+      "turn_in": "labyrinth_cartographer",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Meet the one who draws in snow.",
+      "start": "Somebody is drawing over my work with snow. A colleague, then. Tell them what I think of colleagues.",
+      "done": "Back on the map, every stone of it. I named a peak after you. A small one. With a good view.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:hakobe_snowfields",
+          "count": 1,
+          "text": "Travel to the Frostspine Snowfields"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Apprentice of Frost",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "BFE8FF",
+          "look": "rival_ice_mage",
+          "extra": "cape,staff",
+          "style": "ice",
+          "text": "Defeat the Apprentice of Frost"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The White Cartographer",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "E8F8FF",
+          "look": "frozen_echo",
+          "extra": "crown,cape,staff",
+          "style": "ice",
+          "text": "Defeat the White Cartographer"
+        }
+      ],
+      "rewards": {
+        "jewel": 42500,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          },
+          {
+            "id": "arcaneguilds:treasure_map",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "burning_pages"
+      ]
+    }
+  ]
+}

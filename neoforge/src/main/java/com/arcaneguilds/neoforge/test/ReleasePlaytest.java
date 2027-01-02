@@ -2,6 +2,7 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.Exceeds;
 import com.arcaneguilds.magic.IceGuard;
 import com.arcaneguilds.magic.FormSlots;
 import com.arcaneguilds.magic.SpellPlaytest;
@@ -349,8 +350,14 @@ public final class ReleasePlaytest {
                     if (!PowerUps.toggle(p)) lane.note += "toggle refused; ";
                 }
                 case TRAVEL -> {
+                    // The B key itself: Dragon Slayers call their Exceed with it, and Lost Magic has no movement form.
                     p.setNoGravity(false);
-                    if (!TravelModes.use(p, d)) lane.note += "travel refused; ";
+                    Casting.input(p, "travel");
+                    var held = TravelModes.activeMode(p);
+                    var exceed = Exceeds.activeExceed(p);
+                    lane.powerSeen = held != null || exceed != null || p.getDeltaMovement().horizontalDistance() > 0.2;
+                    if (held != null) lane.note += "holding " + held.title() + "; ";
+                    if (exceed != null) lane.note += "carried by " + exceed.name() + "; ";
                 }
                 case ITEM -> {
                     var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(task.id()));
@@ -471,11 +478,17 @@ public final class ReleasePlaytest {
                 note.append("spell while powered up did not hurt the dummy; ");
             }
         } else if (task.kind() == Kind.TRAVEL) {
-            if (lane.moved < 0.5 && note.indexOf("refused") < 0) note.append("no movement in 2.5 s; ");
-            if (note.indexOf("refused") >= 0) result = "WARN";
+            // A bot sends no movement packets, so a push or a held form counts by its start; only a blink moves it here.
+            if (Exceeds.forSchool(task.school()) == null && TravelModes.modeFor(task.school()) == null) {
+                result = lane.powerSeen ? "FAIL" : "NONE";
+                note.append("no movement form, as planned; ");
+            } else if (mana <= 0 || !lane.powerSeen && lane.moved < 0.5) {
+                result = "WARN";
+                note.append("the travel key did nothing; ");
+            }
         }
         if (selfHurt > 0.5f) note.append(String.format(Locale.ROOT, "caster lost %.1f HP; ", selfHurt));
-        if (!result.equals("PASS") && !result.equals("LOCKED")) fails++;
+        if (!result.equals("PASS") && !result.equals("LOCKED") && !result.equals("NONE")) fails++;
         if (result.equals("FAIL")) broken.add(task.id() + ": " + note.toString().trim());
         done++;
         rows.add(String.join("\t", result, task.kind().name(), task.school().replace("arcaneguilds:", ""),

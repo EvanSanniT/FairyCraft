@@ -32,7 +32,6 @@
   "element": "arcane",
   "damage_type": "magic",
   "source": {
-    "character": "Mystogan",
     "canon": false
   },
   "form": "arcaneguilds:gear_edolas_staves_lacrima_reed_staff"

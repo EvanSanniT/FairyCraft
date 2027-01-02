@@ -4,6 +4,7 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.cosmetic.SpellStyles;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
@@ -147,6 +148,8 @@ public final class Progression {
         if (killer == null || !(victim instanceof Mob) || PracticeArena.isDummy(victim)) return;
         MagicData d = PlayerStore.INSTANCE.magic(killer);
         if (!d.hasChosen()) return;
+        SpellStyles.did(killer, SpellStyles.Feat.FINISHED);
+        if (killer.serverLevel().isNight()) SpellStyles.did(killer, SpellStyles.Feat.NIGHT);
         ProgressionConfig cfg = config();
         if (victim.getType().is(Power.BOSSES)) {
             PersonalBests.onBossKill(killer);
@@ -268,28 +271,23 @@ public final class Progression {
     }
 
     /**
-     * Step 2.17 (Evan's pick 1): a level-up names what it gave. A small banner ("Level 12 · +4 stat points") and one
-     * chat line with each stat that grew and what it does now, e.g. "Speed +2, now run speed +8.4 %".
+     * Step 2.17 (Evan's pick 1): a level-up names what it gave. A small banner and one short chat line: which stats
+     * grew, or how many points there are to spend once a mage places their own (Prestige III). What each stat does now
+     * stands in the mage menu (launch audit, Jan 2 2027: the line with every number filled half the chat).
      */
     static void levelUpPopup(ServerPlayer player, MagicData d, int level, int gained,
                              java.util.Map<Stat, Integer> before) {
-        StringBuilder line = new StringBuilder("Level ").append(level).append(": +").append(gained).append(" stat points");
-        if (d.isManualStats()) {
-            line.append(" to spend in your mage menu ({key:ledger})");
-        } else {
-            for (Stat st : Stat.values()) {
-                int up = d.stat(st) - before.getOrDefault(st, 0);
-                if (up <= 0) continue;
-                String now = Stats.describe(st, d.stat(st), d.prestige(), d.schoolId());
-                int colon = now.indexOf(": ");
-                line.append(" · ").append(st.title).append(" +").append(up);
-                if (colon >= 0) line.append(", now ").append(now.substring(colon + 2));
-            }
+        String line;
+        if (d.isManualStats()) line = gained + " stat points to spend in your mage menu ({key:ledger}).";
+        else {
+            var grew = java.util.Arrays.stream(Stat.values()).filter(st -> d.stat(st) > before.getOrDefault(st, 0))
+                    .map(st -> st.title + " +" + (d.stat(st) - before.getOrDefault(st, 0))).toList();
+            line = (grew.isEmpty() ? "You grew stronger" : String.join(", ", grew)) + ". Your mage menu ({key:ledger}) shows your stats.";
         }
         // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not
-        // take up the screen); the details go to chat.
-        Mastery.banner(player, "Level " + level + " · +" + gained + " stat points");
-        player.sendSystemMessage(com.arcaneguilds.core.KeyText.of(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
+        // take up the screen).
+        Mastery.banner(player, "Level " + level + (d.isManualStats() ? " · +" + gained + " stat points" : ""));
+        player.sendSystemMessage(com.arcaneguilds.core.KeyText.of("Level " + level + "! " + line).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     private static void applyProgress(ServerPlayer player, MagicData d, int nextLevel, long nextXp, int prestige) {

@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 35,
   "rating": 55,
-  "summary": "Half of Freesia is asleep, and everyone who sleeps is smiling.",
+  "summary": "Half of Scentwater is asleep, and everyone who sleeps is smiling.",
   "quests": [
     {
       "id": "sleepers",
@@ -50,13 +50,22 @@
           "count": 16
         },
         {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Sleepwalker",
+          "count": 3,
+          "text": "Defeat 3 Sleepwalkers",
+          "look": "dream_sleeper",
+          "style": "wind"
+        },
+        {
           "type": "talk",
           "target": "freesia_perfumer",
           "text": "Hand them to the Perfumer"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 26500
       },
       "requires": [
         "sleepers"
@@ -76,11 +85,12 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:phantom",
+          "target": "arcaneguilds:harpy",
           "name": "Dream Moth",
           "role": "minion",
           "count": 6,
-          "tint": "78A0FF"
+          "tint": "78A0FF",
+          "scale": 0.8
         }
       ],
       "rewards": {
@@ -104,12 +114,13 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:ravager",
+          "target": "arcaneguilds:mandragora",
           "name": "The Dreaming Bloom",
           "role": "boss",
           "count": 1,
-          "scale": 1.4,
-          "tint": "6888F8"
+          "scale": 2.2,
+          "tint": "6888F8",
+          "style": "poison"
         }
       ],
       "rewards": {

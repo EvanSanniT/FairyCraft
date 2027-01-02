@@ -409,6 +409,7 @@ public final class StoryBattles {
                 }
             }
         }
+        for (var d : Dungeon.ALL) if (d.refusal(p) == null) out.putInt(d.place(), 2);
         return out;
     }
 
@@ -417,6 +418,8 @@ public final class StoryBattles {
     /** Called when {@code p} right-clicks a {@link StoryWarp} at {@code placeId}. */
     public static boolean onWarpClick(ServerPlayer p, String placeId) {
         if (p == null || placeId == null || placeId.isBlank()) return false;
+        var dungeon = Dungeon.at(placeId);
+        if (dungeon != null) return dungeon.open(p);
         // 1. Check live story defeat step at this place
         var live = findLiveStep(p, placeId);
         if (live != null) {
@@ -474,7 +477,7 @@ public final class StoryBattles {
     public static int startOrRejoin(ServerPlayer owner, Quest q, int taskIndex, String placeId, int rematchLevel) {
         ArenaDef arena = StoryArenas.active().get(placeId);
         if (arena == null) return -1;
-        String refuse = Arena.refusal(owner);
+        String refuse = Arena.storyRefusal(owner);
         if (refuse != null) {
             owner.sendSystemMessage(Component.literal("You cannot enter right now (" + refuse + ").").withStyle(ChatFormatting.RED));
             return -1;
@@ -512,11 +515,11 @@ public final class StoryBattles {
         int invitedCount = 0;
         for (ServerPlayer mate : Parties.mates(owner)) {
             if (invitedCount >= StoryBattleRules.MAX_PLAYERS - 1) break;
-            if (mate == owner || Arena.refusal(mate) != null) continue;
+            if (mate == owner || Arena.storyRefusal(mate) != null) continue;
             if (battleOf(mate.getUUID()) != null) continue;
             boolean eligible = rematchLevel == 0
                     ? (isOnStep(mate, q.id(), taskIndex) || Quests.done(mate, q.id()))
-                    : BossRematches.canJoin(mate, q.id(), rematchLevel);
+                    : Dungeon.of(b) != null ? Dungeon.of(b).refusal(mate) == null : BossRematches.canJoin(mate, q.id(), rematchLevel);
             if (!eligible) continue;
             b.invited.put(mate.getUUID(), now + StoryBattleRules.INVITE_TICKS);
             String ownerName = owner.getGameProfile().getName();
@@ -581,8 +584,9 @@ public final class StoryBattles {
         long now = p.server.overworld().getGameTime();
         String no = StoryBattleRules.joinRefusal(b.members.contains(p.getUUID()), b.invited.containsKey(p.getUUID()),
                 now, b.invited.getOrDefault(p.getUUID(), 0L), b.members.size());
+        if (no == null && Dungeon.of(b) != null) no = Dungeon.of(b).refusal(p);
         if (no == null && b.rematchLevel > 0) no = BossRematches.refusal(p, b.questId, b.rematchLevel);
-        if (no == null && Arena.refusal(p) != null) no = "You cannot join right now (" + Arena.refusal(p) + ").";
+        if (no == null && Arena.storyRefusal(p) != null) no = "You cannot join right now (" + Arena.storyRefusal(p) + ").";
         if (no == null && battleOf(p.getUUID()) != null && battleOf(p.getUUID()) != b)
             no = "Leave your current story battle first (/quests leave).";
         if (no != null) {
@@ -800,6 +804,8 @@ public final class StoryBattles {
             }
 
             showBars(storyLevel, b);
+            BossFights.tick(storyLevel, b);
+            if (Dungeon.of(b) != null && b.started && !b.won) Dungeon.of(b).tick(storyLevel, b, now);
             if (now % 10 == 0 && b.started && !b.won) for (UUID id : b.foeIds)
                 if (storyLevel.getEntity(id) instanceof Mob foe && foe.isAlive()) closeIn(storyLevel, b, foe, now);
 
@@ -825,6 +831,10 @@ public final class StoryBattles {
 
     @SuppressWarnings("unchecked")
     private static void spawnBattleFoes(ServerLevel level, Battle b) {
+        if (Dungeon.of(b) != null) {
+            Dungeon.of(b).begin(level, b);
+            return;
+        }
         Quest q = QuestCatalog.active().quest(b.questId);
         if (q == null || b.taskIndex < 0 || b.taskIndex >= q.tasks().size()) return;
         b.scaledFor = Math.max(1, b.members.size());
@@ -865,12 +875,13 @@ public final class StoryBattles {
                 extra.putInt(FOE_TASK, taskIdx);
                 if (b.rematchLevel > 0) extra.putInt(FOE_REMATCH, b.rematchLevel);
                 b.foeIds.add(foe.getUUID());
-                if (t.role() != Role.MINION) b.bars.put(foe.getUUID(), new ServerBossEvent(foe.getName(),
+                if (t.role() != Role.MINION) b.bars.put(foe.getUUID(), new OverheadBar(foe, foe.getName(),
                         t.role() == Role.BOSS ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW,
                         BossEvent.BossBarOverlay.NOTCHED_10));
             }
         }
         b.needed = Math.max(1, totalNeeded);
+        BossFights.begin(level, b);
         level.playSound(null, b.origin.offset(b.arena.bossSpawn()), SoundEvents.RAID_HORN.value(),
                 SoundSource.HOSTILE, 0.9f, 1.0f);
     }
@@ -986,6 +997,10 @@ public final class StoryBattles {
         if (b == null) return;
         b.foeIds.remove(victim.getUUID());
         if (b.won) return;
+        if (Dungeon.of(b) != null) {
+            Dungeon.of(b).fell(b, victim);
+            return;
+        }
 
         b.killed++;
         Quest q = QuestCatalog.active().quest(b.questId);
@@ -1008,12 +1023,33 @@ public final class StoryBattles {
             for (UUID pid : new ArrayList<>(b.inside)) {
                 ServerPlayer sp = victim.getServer().getPlayerList().getPlayer(pid);
                 if (sp == null) continue;
-                if (q != null && b.rematchLevel > 0) BossRematches.onWin(sp, q, b.rematchLevel);
+                if (q != null && b.rematchLevel > 0) {
+                    BossRematches.onWin(sp, q, b.rematchLevel);
+                    com.arcaneguilds.magic.cosmetic.SpellStyles.rematch(sp, b.rematchLevel, sp.getHealth() / sp.getMaxHealth());
+                    BossFights.win(sp, b);
+                }
+                com.arcaneguilds.pet.MysteryEggs.beatBoss(sp);
                 sp.sendSystemMessage(Component.literal("Victory! Returning home in 8 seconds (/quests leave to leave now).")
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
                 sp.serverLevel().playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                         SoundSource.PLAYERS, 0.9f, 1.0f);
             }
+        }
+    }
+
+    /** A health bar for a dungeon's big monster. */
+    static void bar(Battle b, Mob foe, boolean boss) {
+        b.bars.put(foe.getUUID(), new OverheadBar(foe, foe.getDisplayName(), boss ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW,
+                BossEvent.BossBarOverlay.NOTCHED_10));
+    }
+
+    /** A dungeon has paid; everyone goes home soon. */
+    static void wonDungeon(MinecraftServer server, Battle b) {
+        b.won = true;
+        b.winLeaveAtTick = server.getTickCount() + StoryBattleRules.WIN_DELAY_TICKS;
+        for (UUID id : b.inside) {
+            var p = server.getPlayerList().getPlayer(id);
+            if (p != null) p.sendSystemMessage(Component.literal("Returning home in 8 seconds (/quests leave to leave now).").withStyle(ChatFormatting.GOLD));
         }
     }
 
@@ -1045,6 +1081,8 @@ public final class StoryBattles {
         if (storyLevel == null) return;
         if (b != null) {
             hold(storyLevel, slot, false);
+            BossFights.end(storyLevel, b);
+            if (Dungeon.of(b) != null) Dungeon.of(b).end(storyLevel, b);
             b.bars.values().forEach(ServerBossEvent::removeAllPlayers);
             b.bars.clear();
         }
@@ -1090,6 +1128,7 @@ public final class StoryBattles {
         p.clearFire();
         p.removeAllEffects();
         if (b != null) {
+            if (Dungeon.of(b) != null) Dungeon.of(b).down(p, b);
             b.inside.remove(p.getUUID());
             b.members.remove(p.getUUID());
             if (b.inside.isEmpty()) b.emptySinceTick = p.server.getTickCount();
@@ -1147,6 +1186,8 @@ public final class StoryBattles {
 
     public static void reset() {
         BATTLES.clear();
+        BossFights.reset();
+        Dungeon.ALL.forEach(Dungeon::reset);
         LINE.clear();
         WARP_IDS.clear();
     }

@@ -18,6 +18,6 @@ public final class AnimaFragmentItem extends Item {
         int rift = GateQuest.riftOf(stack);
         if (rift >= 0) lines.add(Component.literal("From rift " + (rift + 1)).withStyle(net.minecraft.ChatFormatting.GRAY));
         lines.add(Component.translatableWithFallback("item.arcaneguilds.anima_fragment.desc",
-                "Carry three different fragments through the Anima Gate.").withStyle(net.minecraft.ChatFormatting.GRAY));
+                "Carry three different fragments through the Rift Gate.").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

@@ -194,13 +194,18 @@ public final class ModNetwork {
                                         }
                                         // Step 4.3: the Quest Book asks for its pages; a node click picks the HUD's quest.
                                         case "guide_goals" -> com.arcaneguilds.core.guide.Goals.open(p);
+                                        case "atlas_refresh" -> com.arcaneguilds.quest.BrightAtlas.send(p, false);
                                         case "quest_book" -> com.arcaneguilds.quest.Quests.openBook(p);
                                         case "spell_picked" -> com.arcaneguilds.quest.Quests.onAction(p, "pick_spell");
                                         case "staff_view" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, false);
                                         case "staff_run" -> com.arcaneguilds.staff.StaffPanel.intent(p, m.school, true);
                                         case "quest_take" -> com.arcaneguilds.quest.Quests.take(p, m.school);
                                         case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
+                                        case "quest_report" -> com.arcaneguilds.quest.Quests.reportField(p, m.school);
+                                        case "quest_continue" -> com.arcaneguilds.quest.Quests.continueField(p, m.school);
                                         case "rematch_start" -> com.arcaneguilds.quest.BossRematches.handleIntent(p, m.school);
+                                        case "pandemonium" -> com.arcaneguilds.quest.Pandemonium.act(p, m.school);
+                                        case "sky_labyrinth" -> com.arcaneguilds.quest.SkyLabyrinth.act(p, m.school);
                                         case "council_board" -> com.arcaneguilds.quest.GuildBoard.actCouncil(p, m.school);
                                         case "reputation" -> com.arcaneguilds.law.LawPage.act(p, m.school);
                                         case "gems" -> com.arcaneguilds.gem.Gems.act(p, m.school);
@@ -291,6 +296,8 @@ public final class ModNetwork {
                                                 send(p, false, false);
                                             }
                                         }
+                                        case "armour_up" -> com.arcaneguilds.magic.ArmourUpgrades.upgrade(p, m.school);
+                                        case "armour_power" -> com.arcaneguilds.magic.ArmourUpgrades.pick(p, m.school);
                                         case "item_upgrade" -> com.arcaneguilds.magic.ItemUpgrades.upgrade(p, m.school);
                                         case "item_carry" -> {
                                             // "<place 0-3>|<item id>"
@@ -961,11 +968,12 @@ public final class ModNetwork {
             }
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
             t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
-            long gapLeft = Math.max(0L, d.lastCast() + com.arcaneguilds.magic.MagicData.CAST_GAP - time);
+            long gapLeft = d.gapLeft(m, time);
             long moveLeft = Math.max(0L, d.readyAt(m) - time);
             t.putInt("cd" + slot, (int) Math.clamp(Math.max(moveLeft, gapLeft), 0L, 6000L));
             int cd = Casting.displayCooldown(persistent, m);
-            t.putInt("cdt" + slot, moveLeft >= gapLeft || moveLeft > 0 ? cd : com.arcaneguilds.magic.MagicData.CAST_GAP);
+            t.putInt("cdt" + slot, moveLeft >= gapLeft || moveLeft > 0 ? cd
+                    : (int) Math.max(gapLeft, com.arcaneguilds.magic.MagicData.CAST_GAP));
         }
         var dodge = Casting.activeDodge(p, d);
         t.putString("dodge_id", dodge == null ? "" : dodge.id());

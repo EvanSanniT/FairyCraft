@@ -52,11 +52,21 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
         com.arcaneguilds.crate.Crates.init();
         com.arcaneguilds.pet.Pets.init();
+        com.arcaneguilds.pet.MysteryEggs.init();
+        com.arcaneguilds.magic.cosmetic.GrowingLooks.init();
+        com.arcaneguilds.curse.Curses.init();
+        com.arcaneguilds.magic.cosmetic.Entrances.init();
         com.arcaneguilds.gem.Gems.init();
         NightSight.init();
         com.arcaneguilds.quest.Quests.init();
+        com.arcaneguilds.quest.Bestiary.init();
+        com.arcaneguilds.quest.WhileAway.init();
+        com.arcaneguilds.quest.LivingTowns.init();
+        com.arcaneguilds.civic.Civic.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();
+        com.arcaneguilds.guild.GuildGoals.init();
+        com.arcaneguilds.guild.Joining.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.quest.WildMobs.attributes();
@@ -121,6 +131,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.spirit.ZodiacIsles.reset();
             com.arcaneguilds.world.spirit.SilverGarden.reset();
             com.arcaneguilds.world.spirit.GateRitual.reset();
+            com.arcaneguilds.world.spirit.SpiritEntrance.reset();
             com.arcaneguilds.world.bank.SkyBank.reset();
             com.arcaneguilds.world.SlowBuild.reset();
             com.arcaneguilds.core.network.Handshake.clear();
@@ -225,9 +236,13 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.journey.Journey::tick);  // E3.8
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
-        // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
+        // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative). Silk Touch takes the ore itself, which
+        // counts when it is mined for good; or one ore, placed and picked up again, would fill them.
         dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
-            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative()) {
+            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative()
+                    && net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(player.registryAccess()
+                            .registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                            .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), player.getMainHandItem()) == 0) {
                 com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(player.server).oreMined(player.server);
                 com.arcaneguilds.world.edolas.faction.Factions.oreMined(player, pos);  // E3.1
             }
@@ -254,12 +269,22 @@ public final class ArcaneGuilds {
                 com.arcaneguilds.world.edolas.GateQuest.talk(sp, entity);
             return dev.architectury.event.EventResult.interruptFalse();
         });
+        EntityEvent.LIVING_HURT.register((entity, source, amount) ->
+                com.arcaneguilds.world.edolas.parkour.Parkour.spares(entity, source)
+                        ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             com.arcaneguilds.magic.Casting.onHeldHit(entity, source);
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
             com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.reflect(entity, source, amount);
             if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
                 com.arcaneguilds.world.edolas.wanted.Wanted.soldierHurt(soldier, source);
+            else if (source.getEntity() instanceof ServerPlayer by)
+                com.arcaneguilds.world.edolas.wanted.Wanted.struck(by, entity);
+            return dev.architectury.event.EventResult.pass();
+        });
+        // Edolas's traders can't be hurt, so hitting one never reaches LIVING_HURT.
+        dev.architectury.event.events.common.PlayerEvent.ATTACK_ENTITY.register((player, level, target, hand, hit) -> {
+            com.arcaneguilds.world.edolas.wanted.Wanted.struck(player, target);
             return dev.architectury.event.EventResult.pass();
         });
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
@@ -269,6 +294,8 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCityResidents::tick);  // E2.1 Phase C: guards, dealer, quartermaster
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCityAmbience::tick);  // E2.1 Phase D: fountains, hum, bells
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.StarClimb::tick);
+        LifecycleEvent.SERVER_STOPPING.register(com.arcaneguilds.world.spirit.StarClimb::stopping);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.GateRitual::tick);
         com.arcaneguilds.magic.progress.Progression.xpBoost = com.arcaneguilds.world.spirit.SilverGarden::xpBoost;
@@ -330,6 +357,7 @@ public final class ArcaneGuilds {
                         (!p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
                                 || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
                                         || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
+                                        || com.arcaneguilds.world.spirit.SpiritEntrance.protects(world, pos, p)
                                         || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
                                         || com.arcaneguilds.world.bank.SkyBank.protects(world, pos, p)
                                         || com.arcaneguilds.world.edolas.city.RoyalCity.protects(world, pos, p)
@@ -342,6 +370,7 @@ public final class ArcaneGuilds {
                                                 && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
                                                         || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
                                         || (entity != null && (com.arcaneguilds.world.spirit.SpiritWorld.protects(world, entity)
+                                                || com.arcaneguilds.world.spirit.SpiritEntrance.protects(world, pos, entity)
                                                 || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
                                         || (entity instanceof net.minecraft.world.entity.player.Player pl
                                                 && com.arcaneguilds.world.bank.SkyBank.protects(world, pos, pl))
@@ -354,7 +383,10 @@ public final class ArcaneGuilds {
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
                     if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.bank.SkyBank.inside(level, pos));
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.spirit.SpiritEntrance.inside(level, pos));
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.city.RoyalCity.inside(level, pos));
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.hall.GuildHall.protects(level, pos)
+                            || PracticeArena.inArena(level, pos));
                 });
     }
 

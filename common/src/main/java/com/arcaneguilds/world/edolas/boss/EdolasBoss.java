@@ -26,8 +26,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +52,7 @@ import java.util.UUID;
  *   <li><b>Panther Captain:</b> his sword's reach grows each phase, and he cuts blade walls ({@link BossMark}
  *   slices) across the arena.</li>
  * </ul>
- * None of it touches a block. A boss bar shows its health; everyone who dealt {@link BossRules#SHARE} of it is
+ * None of it touches a block. A bar above it shows its health; everyone who dealt {@link BossRules#SHARE} of it is
  * rewarded through {@link Bosses#defeated}.
  */
 public class EdolasBoss extends RoyalSoldier {
@@ -80,7 +78,7 @@ public class EdolasBoss extends RoyalSoldier {
     public EdolasBoss(EntityType<? extends EdolasBoss> type, Level level) {
         super(type, level);
         Boss b = boss();
-        bar = new ServerBossEvent(Component.literal(b.title), switch (b) {
+        bar = new com.arcaneguilds.quest.OverheadBar(this, Component.literal(b.title), switch (b) {
             case ROSE_CAPTAIN -> BossEvent.BossBarColor.PINK;
             case CONDUCTOR -> BossEvent.BossBarColor.GREEN;
             case CHIEF_OF_STAFF -> BossEvent.BossBarColor.YELLOW;
@@ -125,21 +123,16 @@ public class EdolasBoss extends RoyalSoldier {
         return false;
     }
 
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        // The captains fight anyone in their arena; the Fairy Hunter (E4.1) only the Wanted and whoever strikes it.
-        if (BossRegistry.bossOf(getType()) != Boss.FAIRY_HUNTER)
-            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                    e -> !(e instanceof ServerPlayer p) || !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)));
-    }
-
     /** Sets where it guards and its health for {@code players} challengers, then heals it full. */
     public void wake(BlockPos anchor, int players) {
         this.anchor = anchor.immutable();
         var max = getAttribute(Attributes.MAX_HEALTH);
         if (max != null) max.setBaseValue(BossRules.health(boss(), players));
         setHealth(getMaxHealth());
+    }
+
+    public ServerBossEvent bar() {
+        return bar;
     }
 
     public @Nullable BlockPos anchor() {
@@ -224,12 +217,12 @@ public class EdolasBoss extends RoyalSoldier {
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(this) < 48 * 48)
                 p.displayClientMessage(Component.literal(switch (boss()) {
-                    case ROSE_CAPTAIN -> "The Rose Captain's petals quicken.";
+                    case ROSE_CAPTAIN -> "The Thorn Captain's petals quicken.";
                     case CONDUCTOR -> "The Conductor picks up the tempo.";
-                    case CHIEF_OF_STAFF -> "The Chief of Staff calls for reinforcements!";
-                    case PANTHER_CAPTAIN -> "The Panther Captain's blade grows longer.";
-                    case FAIRY_HUNTER -> now == 1 ? "The Fairy Hunter's spear turns grey. Your X-Balls go quiet near it."
-                            : "The Fairy Hunter's spear blazes gold: its ultimate form!";
+                    case CHIEF_OF_STAFF -> "The Lord Steward calls for reinforcements!";
+                    case PANTHER_CAPTAIN -> "The Ironclaw Captain's blade grows longer.";
+                    case FAIRY_HUNTER -> now == 1 ? "The Crimson Huntress's spear turns grey. Your X-Balls go quiet near it."
+                            : "The Crimson Huntress's spear blazes gold: its ultimate form!";
                 }).withStyle(ChatFormatting.GOLD), true);
         switch (boss()) {
             case CHIEF_OF_STAFF -> {
@@ -348,7 +341,7 @@ public class EdolasBoss extends RoyalSoldier {
                     .map(e -> e.getEffect()).toList();
             boons.forEach(p::removeEffect);
             if (!boons.isEmpty())
-                p.displayClientMessage(Component.literal("The Chief of Staff countermands your boons ("
+                p.displayClientMessage(Component.literal("The Lord Steward countermands your boons ("
                         + boons.size() + " lifted).").withStyle(ChatFormatting.YELLOW), true);
         }
         Arms.fxAt(level, this, "countermand", position().add(0, 1, 0), getLookAngle(), (int) BossRules.COUNTERMAND_RADIUS);

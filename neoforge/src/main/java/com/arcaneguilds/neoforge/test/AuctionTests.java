@@ -31,7 +31,9 @@ import java.util.UUID;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class AuctionTests {
-    private static final int SORT = 8, FIRST = 9, MINE = 49, YES = 46, ITEM = 22;
+    /** Where SkyBlock has them: the front page, the browser, a listing, the question before buying, and a player's own. */
+    private static final int BROWSER = 11, BIDS = 13, MANAGE = 15, FIRST = 11, SEARCH = 48, SORT = 50, TIER = 51, KIND = 52, ITEM = 13,
+            LEFT = 29, MIDDLE = 31, RIGHT = 33, SWITCH = 48, YES = 11, OWN = 10, CLAIM_ALL = 39;
 
     private static void run(ServerPlayer p, String cmd) {
         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), cmd);
@@ -68,9 +70,28 @@ public class AuctionTests {
 
     /** Where a listing with this item sits on the open page, or -1. */
     private static int find(ServerPlayer p, Item item) {
-        for (int i = FIRST; i < FIRST + AuctionRules.PAGE; i++)
+        for (int i = 0; i < 54; i++)
             if (p.containerMenu.getSlot(i).getItem().is(item)) return i;
         return -1;
+    }
+
+    /** How many slots of the open window are the auction house's, not the player's. */
+    private static int shown(ServerPlayer p) {
+        return p.containerMenu.slots.size() - 36;
+    }
+
+    /** Types into the anvil that is open, and confirms. */
+    private static void type(GameTestHelper h, ServerPlayer p, String text) {
+        h.assertTrue(p.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu, "something to type in");
+        ((net.minecraft.world.inventory.AnvilMenu) p.containerMenu).setItemName(text);
+        click(p, 2);
+    }
+
+    /** Lets an auction run out now, as its clock would. */
+    private static void end(AuctionData data, GameTestHelper h, int id) {
+        var tag = data.save(new CompoundTag(), h.getLevel().registryAccess());
+        for (var t : tag.getList("listings", 10)) if (((CompoundTag) t).getInt("id") == id) ((CompoundTag) t).putLong("expires", 1);
+        h.getLevel().getServer().overworld().getDataStorage().set("arcaneguilds_auctions", AuctionData.load(tag, h.getLevel().registryAccess()));
     }
 
     private static void clear(AuctionData data, ServerPlayer... sellers) {
@@ -91,7 +112,9 @@ public class AuctionTests {
         int at = find(b, Items.DIAMOND);
         h.assertTrue(at == FIRST, "the search finds it");
         click(b, at);
-        h.assertTrue(b.containerMenu.getSlot(ITEM).getItem().is(Items.DIAMOND) && money(b) == 1_000, "one click only asks");
+        h.assertTrue(b.containerMenu.getSlot(ITEM).getItem().is(Items.DIAMOND) && money(b) == 1_000, "one click only looks");
+        click(b, MIDDLE);
+        h.assertTrue(b.containerMenu.getSlot(ITEM).getItem().is(Items.DIAMOND) && money(b) == 1_000, "the next only asks");
         click(b, YES);
         h.assertTrue(money(b) == 400, "the buyer paid 600 J: " + money(b));
         h.assertTrue(money(s) == before + 600, "the seller got it");
@@ -153,11 +176,22 @@ public class AuctionTests {
 
         var b = buyer(h, 0);
         menu(h, b, "/ah search " + who);
-        h.assertTrue(b.containerMenu.getSlot(FIRST).getItem().is(Items.BOW), "newest first to begin with");
+        h.assertTrue(b.containerMenu.getSlot(FIRST).getItem().is(Items.DIAMOND_SWORD), "highest first to begin with");
         click(b, SORT);
-        h.assertTrue(b.containerMenu.getSlot(FIRST).getItem().is(Items.STONE), "one click sorts by price");
-        click(b, Category.WEAPONS.ordinal());
+        h.assertTrue(b.containerMenu.getSlot(FIRST).getItem().is(Items.STONE), "one click turns it round");
+        click(b, (Category.WEAPONS.ordinal() - 1) * 9);
         h.assertTrue(find(b, Items.STONE) < 0 && b.containerMenu.getSlot(FIRST).getItem().is(Items.BOW), "the weapons tab hides the stone");
+        click(b, (Category.WEAPONS.ordinal() - 1) * 9);
+        h.assertTrue(find(b, Items.STONE) == FIRST, "and a second click shows everything again");
+        click(b, TIER);
+        click(b, TIER);
+        h.assertTrue(find(b, Items.STONE) < 0, "nothing here is uncommon");
+        b.containerMenu.clicked(TIER, 1, ClickType.PICKUP, b);
+        h.assertTrue(find(b, Items.STONE) == FIRST && find(b, Items.BOW) > 0, "but all of it is common");
+        click(b, KIND);
+        click(b, KIND);
+        h.assertTrue(find(b, Items.STONE) < 0, "and none of it takes bids");
+        click(b, KIND);
         clear(data, s);
         b.containerMenu.broadcastChanges();
         h.assertTrue(find(b, Items.BOW) < 0, "an open window follows what others do");
@@ -167,7 +201,7 @@ public class AuctionTests {
                 && AuctionItems.category(new ItemStack(Items.IRON_HELMET)) == Category.ARMOUR
                 && AuctionItems.category(new ItemStack(Items.CARROT)) == Category.FOOD
                 && AuctionItems.category(new ItemStack(Items.POTION)) == Category.FOOD
-                && AuctionItems.category(new ItemStack(Items.DIAMOND)) == Category.OTHER
+                && AuctionItems.category(new ItemStack(Items.DIAMOND)) == Category.TOOLS
                 && AuctionItems.category(new ItemStack(com.arcaneguilds.core.registry.ModRegistry.X_BALL.get())) == Category.MAGIC,
                 "items land in the right tab");
         h.succeed();
@@ -180,11 +214,13 @@ public class AuctionTests {
         h.assertTrue(AuctionHouse.sell(s, "50", 0), "listed");
         var b = buyer(h, 0);
         b.getInventory().setItem(5, new ItemStack(Items.STICK, 2));
-        menu(h, b, "/ah");
+        for (String cmd : new String[]{"/ah", "/ah search netherite", "/ah listings", "/ah bids"}) {
+        menu(h, b, cmd);
         for (var type : ClickType.values())
             for (int slot = -999; slot < b.containerMenu.slots.size(); slot = slot < 0 ? 0 : slot + 1)
-                if (type != ClickType.PICKUP || slot >= 54 || slot < 0) b.containerMenu.clicked(slot, 0, type, b);
-        for (int slot = 0; slot < 54; slot++) b.containerMenu.quickMoveStack(b, slot);
+                if (type != ClickType.PICKUP || slot >= shown(b) || slot < 0) b.containerMenu.clicked(slot, 0, type, b);
+        for (int slot = 0; slot < b.containerMenu.slots.size(); slot++) b.containerMenu.quickMoveStack(b, slot);
+        }
         h.assertTrue(b.containerMenu.getCarried().isEmpty(), "nothing on the cursor");
         for (int i = 0; i < b.getInventory().getContainerSize(); i++) {
             var in = b.getInventory().getItem(i);
@@ -210,9 +246,9 @@ public class AuctionTests {
         h.assertFalse(AuctionHouse.buy(b, id), "so nobody can buy it");
         h.assertTrue(data.browse(Category.ALL, Sort.NEWEST, s.getGameProfile().getName(), now).isEmpty(), "or see it");
         menu(h, s, "/ah");
-        click(s, MINE);
-        h.assertTrue(find(s, Items.GOLD_INGOT) == FIRST, "but the seller still does");
-        click(s, FIRST);
+        click(s, MANAGE);
+        h.assertTrue(find(s, Items.GOLD_INGOT) == OWN, "but the seller still does");
+        click(s, OWN);
         h.assertTrue(s.getInventory().countItem(Items.GOLD_INGOT) == 7 && data.get(id) == null, "and gets it all back, once");
         h.assertFalse(AuctionHouse.takeBack(s, id), "only once");
         h.succeed();
@@ -296,10 +332,10 @@ public class AuctionTests {
         var two = seller(h, Items.DIRT, 64);
         for (var s : List.of(one, two)) for (int i = 0; i < 10; i++) AuctionHouse.sell(s, "50", 1);
         var b = buyer(h, 100_000);
-        for (int slot = FIRST; slot < FIRST + 20; slot++) {
+        for (int slot = 0; slot < 54; slot++) {
             menu(h, b, "/ah search dirt");
-            click(b, slot);
-            click(b, slot);
+            if (!b.containerMenu.getSlot(slot).getItem().is(Items.DIRT)) continue;
+            for (int i = 0; i < 2; i++) if (slot < b.containerMenu.slots.size()) click(b, slot);
         }
         h.assertTrue(money(b) == 100_000 && b.getInventory().countItem(Items.DIRT) == 0, "no double click bought anything");
         clear(data, one, two);
@@ -329,6 +365,124 @@ public class AuctionTests {
         com.arcaneguilds.staff.StaffSetups.restore(staff);
         h.assertTrue(AuctionHouse.sell(staff, "500", 0), "the real one does");
         clear(data, p, staff);
+        h.succeed();
+    }
+
+    /** Create Auction, as on SkyBlock: pick an item of the bag, type a price, choose how long, submit. */
+    @GameTest(template = "empty", batch = "auction_11", timeoutTicks = 100)
+    public static void sellingFromTheWindow(GameTestHelper h) {
+        var data = AuctionData.get(h.getLevel().getServer());
+        var s = seller(h, Items.AIR, 1);
+        s.getInventory().setItem(20, new ItemStack(Items.EMERALD, 12));
+        menu(h, s, "/ah");
+        click(s, MANAGE);
+        int bag = shown(s) + 20 - 9;
+        click(s, LEFT);
+        h.assertTrue(data.of(s.getUUID()).isEmpty(), "nothing chosen, nothing listed");
+        click(s, bag);
+        h.assertTrue(s.containerMenu.getSlot(ITEM).getItem().is(Items.EMERALD) && s.getInventory().getItem(20).getCount() == 12
+                && s.containerMenu.getCarried().isEmpty(), "chosen, and still in the bag");
+        click(s, LEFT);
+        h.assertTrue(data.of(s.getUUID()).isEmpty(), "no price, no listing");
+        click(s, MIDDLE);
+        ((net.minecraft.world.inventory.AnvilMenu) s.containerMenu).setItemName("lots");
+        click(s, 2);
+        h.assertTrue(s.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu, "a price has to be a number");
+        for (var t : ClickType.values()) for (int slot = 0; slot < s.containerMenu.slots.size(); slot++) if (slot != 2) s.containerMenu.clicked(slot, 0, t, s);
+        type(h, s, "1.2k");
+        h.assertTrue(s.getInventory().countItem(Items.PAPER) == 0 && s.getInventory().getItem(20).getCount() == 12, "typing gives and takes nothing");
+        click(s, RIGHT);
+        click(s, 12);
+        // the item goes before the sale is made: nothing may be listed in its place
+        var moved = s.getInventory().removeItemNoUpdate(20);
+        s.getInventory().setItem(20, new ItemStack(Items.NETHERITE_BLOCK));
+        click(s, LEFT);
+        h.assertTrue(data.of(s.getUUID()).isEmpty() && s.getInventory().getItem(20).is(Items.NETHERITE_BLOCK), "another item in its place is not sold");
+        s.getInventory().setItem(20, moved);
+        click(s, bag);
+        click(s, LEFT);
+        var l = data.of(s.getUUID()).get(0);
+        long left = l.expiresAt() - System.currentTimeMillis();
+        h.assertTrue(l.bin() && l.price() == 1_200 && l.count() == 12 && s.getInventory().getItem(20).isEmpty(), "listed, and gone from the bag");
+        h.assertTrue(left > 5 * AuctionRules.HOUR && left <= 6 * AuctionRules.HOUR, "for the six hours chosen");
+        // its own page takes it back
+        menu(h, s, "/ah listings");
+        click(s, OWN);
+        click(s, MIDDLE);
+        h.assertTrue(data.of(s.getUUID()).isEmpty() && s.getInventory().countItem(Items.EMERALD) == 12, "cancelled");
+        h.succeed();
+    }
+
+    /** Bidding: the Jewels are held, the one outbid gets theirs back, the winner the item and the seller the money, once. */
+    @GameTest(template = "empty", batch = "auction_12", timeoutTicks = 100)
+    public static void bidsAreHeldReturnedAndPaidOnce(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var s = seller(h, Items.AIR, 1);
+        s.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 5));
+        menu(h, s, "/ah");
+        click(s, MANAGE);
+        click(s, SWITCH);
+        click(s, shown(s));
+        click(s, MIDDLE);
+        type(h, s, "100");
+        click(s, LEFT);
+        int id = AuctionData.get(server).of(s.getUUID()).get(0).id();
+        h.assertFalse(AuctionData.get(server).get(id).bin(), "an auction");
+        long had = money(s);
+        var a = buyer(h, 1_000);
+        var b = buyer(h, 1_000);
+        h.assertFalse(AuctionHouse.buy(a, id), "it can't be bought at the starting price");
+        h.assertFalse(AuctionHouse.bid(a, id, 99), "nor bid on below it");
+        h.assertFalse(AuctionHouse.bid(s, id, 200), "nor by its seller");
+        menu(h, a, "/ah search diamond " + s.getGameProfile().getName());
+        click(a, FIRST);
+        click(a, LEFT);
+        h.assertTrue(money(a) == 1_000, "it asks first");
+        click(a, YES);
+        h.assertTrue(money(a) == 900 && AuctionData.get(server).get(id).leads(a.getUUID()), "the bid is held");
+        h.assertFalse(AuctionHouse.takeBack(s, id), "with a bid on it, it runs to its end");
+        h.assertFalse(AuctionHouse.bid(b, id, 114), "the next bid is 15% more");
+        menu(h, b, "/ah search diamond " + s.getGameProfile().getName());
+        click(b, FIRST);
+        click(b, MIDDLE);
+        type(h, b, "400");
+        click(b, LEFT);
+        click(b, YES);
+        h.assertTrue(money(b) == 600 && money(a) == 1_000, "outbid: the first gets theirs back");
+        h.assertTrue(AuctionHouse.bid(b, id, 500) && money(b) == 500, "raising your own bid costs the difference");
+        h.assertFalse(AuctionHouse.bid(a, id, 2_000), "nobody bids what they don't have");
+        h.assertFalse(AuctionHouse.collect(b, id), "nothing to collect before the end");
+
+        end(AuctionData.get(server), h, id);
+        h.assertTrue(AuctionData.get(server).get(id).bids().size() == 3, "bids are saved");
+        h.assertFalse(AuctionHouse.bid(a, id, 900), "over is over");
+        menu(h, b, "/ah bids");
+        h.assertTrue(money(s) == had + 500, "the seller is paid as soon as anyone looks");
+        h.assertTrue(AuctionData.get(server).of(s.getUUID()).isEmpty(), "and has the place free again");
+        h.assertFalse(AuctionHouse.takeBack(s, id), "without getting the item back as well");
+        h.assertFalse(AuctionHouse.collect(a, id), "the loser collects nothing");
+        click(b, CLAIM_ALL);
+        h.assertTrue(b.getInventory().countItem(Items.DIAMOND) == 5 && AuctionData.get(server).get(id) == null, "the winner has the item");
+        h.assertFalse(AuctionHouse.collect(b, id), "once");
+        menu(h, s, "/ah");
+        h.assertTrue(money(s) == had + 500 && money(a) == 1_000 && money(b) == 500, "and nobody is paid twice");
+        h.succeed();
+    }
+
+    /** Staff taking an auction down gives the top bid back and the item to its seller. */
+    @GameTest(template = "empty", batch = "auction_13", timeoutTicks = 100)
+    public static void takingDownAnAuctionReturnsTheBid(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var data = AuctionData.get(server);
+        var s = seller(h, Items.GOLD_BLOCK, 1);
+        int id = data.add(s.getUUID(), s.getGameProfile().getName(), s.getMainHandItem().split(1), 50, System.currentTimeMillis() + 30_000, false).id();
+        var a = buyer(h, 80);
+        h.assertTrue(AuctionHouse.bid(a, id, 80) && money(a) == 0, "bid");
+        h.assertTrue(data.get(id).expiresAt() > System.currentTimeMillis() + 60_000, "a late bid moves the end");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "/ah remove " + id);
+        h.assertTrue(money(a) == 80, "the bid is back");
+        h.assertTrue(data.bidOn(a.getUUID(), System.currentTimeMillis()).isEmpty(), "and nothing was won");
+        h.assertTrue(AuctionHouse.takeBack(s, id) && s.getInventory().countItem(Items.GOLD_BLOCK) == 1, "the seller has the item");
         h.succeed();
     }
 }

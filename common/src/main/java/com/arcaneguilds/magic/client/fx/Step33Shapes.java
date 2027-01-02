@@ -94,7 +94,7 @@ public final class Step33Shapes {
     private static final int PUFF_COUNT = 14;
     private static final double PUFF_INTERVAL = .52;
     private static final double STREAM_STRETCH = 1.36;
-    private static final double[] PUFF_CENTER = new double[3];
+    static final double[] PUFF_CENTER = new double[3];
     private static final float WHITE_U = Materials.Tile.WHITE.u(.5f), WHITE_V = Materials.Tile.WHITE.v(.5f);
     private static final int[] GOD_FIRE = {0x88112E, 0x2D101B, 0x170910, 0x0C080C, 0xC51F45, 0xED4267};
     private static final int[] GOD_WIND = {0x42685F, 0x192421, 0x0C1715, 0x0C1012, 0x527F72, 0x80B9AA};
@@ -210,7 +210,7 @@ public final class Step33Shapes {
             "................",
             "................");
 
-    private record PixelRun(int x0, int x1, int y, int tone) {}
+    record PixelRun(int x0, int x1, int y, int tone) {}
 
     /** Converts original pixel silhouettes to colored horizontal spans once, outside the render loop. */
     private static PixelRun[] sprite(String... rows) {
@@ -287,7 +287,10 @@ public final class Step33Shapes {
             boolean billow = t > .67 || i % 3 == 0;
             double tilt = low ? 0 : (h(i, 39) - .5) * .18 + .04 * Math.sin(age * .75 + i);
             boolean other = palette2 != null && i % 2 == 1;
-            drawPuff(body, fr, other ? (billow ? head2 : plume2) : billow ? head : plume, other ? palette2 : palette,
+            if (palette == FIRE && !other)
+                DragonBlaze.lick(out, fr, t < .25 ? "dragon_hot" : t > .8 && i % 2 == 0 ? "dragon_deep" : "dragon_fire", billow,
+                        size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha);
+            else drawPuff(body, fr, other ? (billow ? head2 : plume2) : billow ? head : plume, other ? palette2 : palette,
                     tint, size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
                     (other ? iron2 : iron) ? light : MeshFx.FULL_BRIGHT);
 
@@ -326,7 +329,7 @@ public final class Step33Shapes {
         }
     }
 
-    private static void drawPuff(MeshFx.Sink sink, Frame cast, PixelRun[] sprite, int[] palette, int tint,
+    static void drawPuff(MeshFx.Sink sink, Frame cast, PixelRun[] sprite, int[] palette, int tint,
                                  double size, double aspect, double tilt, float alpha, int light) {
         size *= Swell.place(PUFF_CENTER);
         alpha *= Swell.fade();
@@ -382,6 +385,13 @@ public final class Step33Shapes {
      */
     public static void risingPuff(FxTarget out, String element, int tint, boolean billow, double x, double y,
                                   double z, double size, double tilt, float alpha) {
+        if (DragonBlaze.knows(element)) {
+            PUFF_CENTER[0] = x;
+            PUFF_CENTER[1] = y;
+            PUFF_CENTER[2] = z;
+            DragonBlaze.lick(out, UP, element, billow, size, 1, tilt, alpha);
+            return;
+        }
         boolean iron = element.equals("iron"), lightning = element.endsWith("lightning");
         int[] palette = palette(element);
         PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)
@@ -409,6 +419,10 @@ public final class Step33Shapes {
         PUFF_CENTER[0] = x;
         PUFF_CENTER[1] = y;
         PUFF_CENTER[2] = z;
+        if (DragonBlaze.knows(element)) {
+            DragonBlaze.lick(out, FLOW, element, billow, size * stretch, 1 / stretch, 0, alpha);
+            return;
+        }
         boolean iron = element.equals("iron"), lightning = element.endsWith("lightning");
         PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)
                 : billow ? FIRE_BILLOW : FIRE_TONGUE;
@@ -543,7 +557,7 @@ public final class Step33Shapes {
         MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(.025f, POSE), Materials.argb(fade, edge), out.ink());
     }
 
-    private static void quad(MeshFx.Sink sink, double x, double y, double z, double dx, double dy, double dz,
+    static void quad(MeshFx.Sink sink, double x, double y, double z, double dx, double dy, double dz,
                              double ux, double uy, double uz, int color, int light) {
         sink.vertex((float) x, (float) y, (float) z, color, WHITE_U, WHITE_V, light);
         sink.vertex((float) (x + dx), (float) (y + dy), (float) (z + dz), color, WHITE_U, WHITE_V, light);

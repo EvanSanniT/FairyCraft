@@ -76,6 +76,20 @@ public final class Wanted {
         return WantedRules.clamp(data(p).getInt("stars"));
     }
 
+    /**
+     * Whether Edolas's creatures and soldiers go for this player by themselves: someone Wanted (striking a soldier or
+     * one of Edolas's people makes you that), or a member of a dark guild. Everyone else is left alone until they
+     * strike first.
+     */
+    public static boolean provoked(ServerPlayer p) {
+        return stars(p) > 0 || com.arcaneguilds.law.Dark.member(p);
+    }
+
+    /** {@link #provoked(ServerPlayer)} for a mob's target goal. Nobody is a target during a parkour run. */
+    public static boolean fairGame(net.minecraft.world.entity.LivingEntity e) {
+        return e instanceof ServerPlayer p && provoked(p) && !Parkour.running(p);
+    }
+
     public static long lastSeen(ServerPlayer p) {
         return data(p).getLong("seen");
     }
@@ -114,7 +128,7 @@ public final class Wanted {
         p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 0.8F, 0.7F);
         if (stars >= WantedRules.HUNTER_STARS && !d.getBoolean("squad_told")) {
             d.putBoolean("squad_told", true);
-            p.sendSystemMessage(Component.literal("A Fairy Hunter squad has been sent after you.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+            p.sendSystemMessage(Component.literal("A Crimson Huntress squad has been sent after you.").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         }
         updateBar(p);
         return true;
@@ -264,7 +278,7 @@ public final class Wanted {
             var pos = new BlockPos(x, y, z);
             if (y <= level.getMinBuildHeight() || !level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty()) continue;
             if (Math.abs(y - near.getY()) > dy || Parkour.onCourse(level, pos) || Parkour.onCourse(level, pos.below())) continue;
-            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) continue;
+            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5)) || com.arcaneguilds.world.Ground.building(level, pos)) continue;
             var s = type.create(level);
             if (s == null) return null;
             s.moveTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360, 0);
@@ -278,6 +292,18 @@ public final class Wanted {
 
     public static void soldierHurt(RoyalSoldier s, DamageSource source) {
         if (source.getEntity() instanceof ServerPlayer p) offence(p, Offence.ASSAULT);
+    }
+
+    /** One of Edolas's people: a faction's trader, a black market dealer, an Exceed, or any villager in Edolas. */
+    public static boolean citizen(net.minecraft.world.entity.Entity e) {
+        return e instanceof com.arcaneguilds.world.edolas.mobs.ExceedCitizen || Factions.npcFaction(e) != null
+                || e.getTags().contains(com.arcaneguilds.world.edolas.lacrima.BlackMarket.DEALER)
+                || e instanceof net.minecraft.world.entity.npc.AbstractVillager && e.level().dimension() == Edolas.LEVEL;
+    }
+
+    /** Hitting one of Edolas's people is an offence, even though the traders can't be hurt. */
+    public static void struck(net.minecraft.world.entity.player.Player by, net.minecraft.world.entity.Entity target) {
+        if (by instanceof ServerPlayer p && citizen(target)) offence(p, Offence.ASSAULT_CITIZEN);
     }
 
     public static void soldierKilled(RoyalSoldier s, DamageSource source) {

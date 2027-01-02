@@ -84,15 +84,23 @@ public final class Arena {
         return busy;
     }
 
+    private static final String IN_SPIRIT_WORLD = "is in the Spirit World";
+
     /** Why this mage can't be brought to a fight right now, or null. */
     public static String refusal(ServerPlayer p) {
         if (!p.isAlive()) return "is down";
         if (p.isCreative() || p.isSpectator()) return "isn't in survival mode";
         if (Duels.inDuel(p)) return "is in another duel";
         if (PracticeArena.active(p)) return "is in the practice arena";
-        if (Tartaros.contains(p)) return "is in Tartaros";
-        if (SpiritWorld.contains(p)) return "is in the Spirit World";
+        if (Tartaros.contains(p)) return "is in the Dark Cube";
+        if (SpiritWorld.contains(p)) return IN_SPIRIT_WORLD;
         return null;
+    }
+
+    /** As {@link #refusal}, for a private story battle: some of their portals stand in the Spirit World, which isn't in the way there. */
+    static String storyRefusal(ServerPlayer p) {
+        String no = refusal(p);
+        return IN_SPIRIT_WORLD.equals(no) ? null : no;
     }
 
     /**

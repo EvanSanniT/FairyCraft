@@ -8,9 +8,8 @@ import java.util.List;
 
 /**
  * Quests done as a party (Evan, Dec 19 2026). The party is the one {@code /party} makes ({@link Parties}). Members
- * within {@link #RANGE} blocks, in the same world, share kill credit, and when one of them finishes a quest every
- * member there who is on it (or already finished it and came to help) finishes it too. Nothing is split: each
- * member is paid as if they had done it alone, by their own first-clear and repeat rules.
+ * within range share kill credit. Ready members receive full rewards together, except that
+ * each member hands in personal deliveries. Members who did the quest before get a helper's share ({@link FriendHelp}).
  */
 public final class Party {
     private Party() {}

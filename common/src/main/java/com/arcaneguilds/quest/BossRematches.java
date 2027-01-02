@@ -34,7 +34,7 @@ public final class BossRematches {
 
     static final String SAVE = "arcaneguilds.rematch";
 
-    private static CompoundTag data(ServerPlayer p) {
+    static CompoundTag data(ServerPlayer p) {
         var extra = PlayerStore.INSTANCE.extra(p);
         if (!extra.contains(SAVE)) extra.put(SAVE, new CompoundTag());
         return extra.getCompound(SAVE);
@@ -109,16 +109,22 @@ public final class BossRematches {
             if (q == null) continue;
             Chapter c = catalog.chapter(q.chapter());
             if (c == null || c.kind() != Kind.STORY) continue;
-            for (int i = 0; i < q.tasks().size(); i++) {
-                Task t = q.tasks().get(i);
-                if (placeId.equals(t.at()) && t.type() == TaskType.DEFEAT
-                        && (t.role() == Role.BOSS || t.role() == Role.MINIBOSS)) {
-                    out.add(new QuestTask(q, i, t));
-                    break;
-                }
-            }
+            int i = bossTask(q, placeId);
+            if (i >= 0) out.add(new QuestTask(q, i, q.tasks().get(i)));
         }
         return out;
+    }
+
+    /** The step a rematch repeats: the quest's boss, or its mini-boss if it has no boss; -1 if it has neither (at {@code placeId}, when given). */
+    static int bossTask(Quest q, String placeId) {
+        int found = -1;
+        for (int i = 0; i < q.tasks().size(); i++) {
+            Task t = q.tasks().get(i);
+            if (t.type() != TaskType.DEFEAT || placeId != null && !placeId.equals(t.at()) || !StoryArenas.active().has(t.at())) continue;
+            if (t.role() == Role.BOSS) return i;
+            if (t.role() == Role.MINIBOSS && found < 0) found = i;
+        }
+        return found;
     }
 
     record QuestTask(Quest quest, int taskIndex, Task task) {}
@@ -143,6 +149,21 @@ public final class BossRematches {
             bt.putInt("rating", q.rating());
             int best = best(p, q.id());
             bt.putInt("best", best);
+            var parts = BossParts.of(q.id());
+            var twists = parts == null ? List.<BossTwists>of() : BossFights.next(p, q.id());
+            var tw = new ListTag();
+            for (var t : twists) {
+                var one = new CompoundTag();
+                one.putString("title", t.title);
+                one.putString("tells", t.tells);
+                tw.add(one);
+            }
+            bt.put("twists", tw);
+            if (parts != null) {
+                bt.putString("basic", parts.family().basic().getDescriptionId());
+                bt.putString("core", parts.family().core().getDescriptionId());
+                bt.putString("parts", String.join(" and ", parts.parts().stream().map(BossParts.Part::title).toList()));
+            }
             bt.putBoolean("daily_ready", dailyReady(p, q.id()));
             var levels = new ListTag();
             for (var ld : rules.levels()) {
@@ -160,6 +181,10 @@ public final class BossRematches {
                     rewardLabel = "1st win: " + rr.label + (useSatchel ? " Item Satchel" : " Armour Cache");
                 }
                 lt.putString("first_reward", rewardLabel);
+                if (parts != null) {
+                    lt.putInt("pay", BossTwists.pay(ld.id(), twists));
+                    lt.putInt("core", (int) Math.round(BossTwists.coreChance(ld.id(), twists) * 100));
+                }
                 levels.add(lt);
             }
             bt.put("levels", levels);
@@ -193,23 +218,13 @@ public final class BossRematches {
             return -1;
         }
         Quest q = QuestCatalog.active().quest(questId);
-        int taskIndex = -1;
-        String placeId = "";
-        for (int i = 0; i < q.tasks().size(); i++) {
-            Task t = q.tasks().get(i);
-            if (t.type() == TaskType.DEFEAT && (t.role() == Role.BOSS || t.role() == Role.MINIBOSS)
-                    && StoryArenas.active().has(t.at())) {
-                taskIndex = i;
-                placeId = t.at();
-                break;
-            }
-        }
+        int taskIndex = bossTask(q, null);
         if (taskIndex < 0) {
             owner.sendSystemMessage(Component.literal("No arena is configured for this boss rematch.")
                     .withStyle(ChatFormatting.RED));
             return -1;
         }
-        return StoryBattles.startOrRejoin(owner, q, taskIndex, placeId, level);
+        return StoryBattles.startOrRejoin(owner, q, taskIndex, q.tasks().get(taskIndex).at(), level);
     }
 
     /** Awards rematch completion rewards without touching story progress. */
@@ -241,7 +256,7 @@ public final class BossRematches {
         int jewel = BossRematchRules.jewelPay(Math.max(0, q.reward().jewel()), dailyFirst);
 
         int gained = Progression.addXp(p, xp);
-        if (jewel > 0) Jewels.pay(p, jewel, "FairyCraft: rematch " + q.title() + " (" + BossRematchRules.label(level) + ")");
+        if (jewel > 0) com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: rematch " + q.title() + " (" + BossRematchRules.label(level) + ")");
 
         // First-win Hard & Nightmare bonus cache/satchel
         int mask = firstTag.getInt(q.id());
@@ -269,6 +284,8 @@ public final class BossRematches {
         d.put("daily", dailyTag);
         d.put("first", firstTag);
         PlayerStore.INSTANCE.extra(p).put(SAVE, d);
+
+        if (level == BossRematchRules.NIGHTMARE) LegendaryHunt.nightmareWin(p, q, today);
 
         String line = "Rematch cleared (" + BossRematchRules.label(level) + "): " + q.title()
                 + " +" + gained + " XP"

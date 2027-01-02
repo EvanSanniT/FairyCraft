@@ -34,8 +34,8 @@ import java.util.List;
  * show"): fresh requests at any hour, the job board, dailies and weeklies, the side quests of people round Fiore, the guild's
  * own daily requests and what other players ask for. Never the story or the tutorial.
  *
- * <p>A board also takes finished work back: anything that comes back every day or week can be handed in at it. A side
- * quest still ends with the person who asked for it.</p>
+ * <p>Every board also takes finished work back, whoever asked for it (Evan, Jan 1 2027), and so do the job board clerks in
+ * the towns. Mages without a guild can hand in too. The story and the tutorial still end with their people.</p>
  */
 public final class GuildBoard {
     private GuildBoard() {}
@@ -48,19 +48,43 @@ public final class GuildBoard {
 
     /** A right-click on a board. */
     public static void open(ServerPlayer p, BlockPos pos) {
+        boolean handed = (QuestWorld.atCouncil(p.serverLevel(), pos) || GuildData.get(p.server).of(p.getUUID()) == null) && handIn(p);
         if (QuestWorld.atCouncil(p.serverLevel(), pos)) {                       // the boards in the Council's own hall
             p.serverLevel().playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, .8f, .9f);
             if (Council.member(p)) openCouncil(p);
-            else Council.clerk(p);
+            else if (!handed) Council.clerk(p);
             return;
         }
         if (GuildData.get(p.server).of(p.getUUID()) == null) {
+            if (handed) return;
             p.displayClientMessage(Component.translatable("message.arcaneguilds.board.no_guild"), true);
             return;
         }
         Requests.stand(p, pos);
         p.serverLevel().playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, .8f, .9f);
         send(p, true);
+    }
+
+    /** Whether every request board takes this quest back once its work is done. Orders of the Council and of dark guilds are their own business. */
+    static boolean takesBack(QuestCatalog catalog, Quest q) {
+        return q != null && onBoard(catalog.chapter(q.chapter())) && CouncilMissions.tier(q.id()) < 0 && DarkJobs.tier(q.id()) < 0;
+    }
+
+    /** Hands in everything that is finished, for those who can't read the board's page. True when something was. */
+    public static boolean handIn(ServerPlayer p) {
+        var catalog = QuestCatalog.active();
+        boolean any = false;
+        for (String id : List.copyOf(Quests.log(p).getCompound("active").getAllKeys())) {
+            var q = catalog.quest(id);
+            if (takesBack(catalog, q) && Quests.active(p, id) && ready(p, catalog.chapter(q.chapter()), q, Quests.progress(p, id))) any |= finish(p, q);
+        }
+        return any;
+    }
+
+    private static boolean finish(ServerPlayer p, Quest q) {
+        int at = Quests.current(q, Quests.progress(p, q.id()));
+        if (at >= 0 && report(q.tasks().get(at))) Quests.advance(p, q, at, 1);
+        return !Quests.active(p, q.id()) || Quests.complete(p, q);
     }
 
     private static void send(ServerPlayer p, boolean open) {
@@ -100,9 +124,10 @@ public final class GuildBoard {
             n.putBoolean("s_rank", true);
             if (state == FREE) n.putString("text", q.summary() + " It comes down in " + QuestGen.left(QuestGen.now()) + " min.");
         }
+        n.putBoolean("cursed", QuestGen.cursed(q.id()));
         n.putInt("rating", q.rating());
         n.putBoolean("boss", q.boss());
-        n.putString("reward", Quests.rewardText(catalog, q));
+        n.putString("reward", Quests.rewardText(catalog, q, Quests.runs(log, q.id()) > 0));
         n.putInt("jewel", q.reward().jewel());
         n.put("tasks", Quests.node(catalog, log, q).getList("tasks", CompoundTag.TAG_COMPOUND));
         return n;
@@ -203,9 +228,9 @@ public final class GuildBoard {
                 if (!done && !active && QuestGen.sRank(q.id()) < 0) free.add(q);
                 int state = done ? DONE : !active ? FREE : ready(p, c, q, log.getCompound("active").getIntArray(q.id())) ? READY : TAKEN;
                 var n = pinned(catalog, log, c, q, giver, state);
-                if (active && !c.repeats()) {
+                if (active && !c.repeats() && state != READY) {
                     var to = catalog.npcs().get(q.turnIn());
-                    if (to != null) n.putString("to", to.title());
+                    if (to != null) n.putString("to", to.title() + (takesBack(catalog, q) ? ", or any request board" : ""));
                 }
                 if (job >= 0) {
                     n.putString("kind", "dark");
@@ -214,8 +239,17 @@ public final class GuildBoard {
                 notes.add(n);
             }
         }
-        var few = Quests.few(free, rating, papers(rating));
+        var few = pick(free, rating);
         for (var q : free) if (!few.contains(q) && !QuestGen.rare(q.id())) notes.removeIf(n -> ((CompoundTag) n).getString("key").equals("quest|" + q.id()));
+    }
+
+    /** The papers a mage finds on the board, out of all they could take. */
+    static java.util.Set<Quest> pick(List<Quest> free, int rating) {
+        var few = new java.util.HashSet<>(Quests.few(free, rating, papers(rating)));
+        // on some days the dailies suit a newcomer so well that they would take every place: the closest request always hangs too
+        var asked = free.stream().filter(q -> q.chapter().equals(QuestGen.CHAPTER)).toList();
+        if (asked.stream().noneMatch(few::contains)) few.addAll(Quests.few(asked, rating, 1));
+        return few;
     }
 
     /** How many papers a mage finds on the board that nobody took yet: few at first, more as they grow. */
@@ -269,11 +303,19 @@ public final class GuildBoard {
         }
         for (var job : MagicRequests.jobsFor(day)) {
             int have = MagicRequests.progress(p, day, job);
-            var n = note("magic|" + job.index(), "guild", job.description(), "Show Fiore what your guild's magic can do. This one counts by itself while you fight and train.",
+            var n = note("magic|" + job.index(), "guild", job.description(), "Show Brightmarch what your guild's magic can do. This one counts by itself while you fight and train.",
                     guilds.hasCompleted(id, day, MagicRequests.completionSlot(job)) ? DONE : have >= job.goal() ? READY : TAKEN);
             n.putString("reward", Jewels.amount(job.jewel()) + ", " + job.guildXp() + " Guild XP");
             n.putInt("jewel", job.jewel());
             task(n, job.description(), have, job.goal());
+            notes.add(n);
+        }
+        var guild = guilds.of(id);
+        if (guild != null) for (var goal : com.arcaneguilds.guild.GuildGoals.lines(guild, id)) {
+            var n = note("", "guild", "Weekly goal: " + goal.text(), "The whole guild works on this until Sunday, and it counts by itself. It is set for the " + goal.members() + (goal.members() == 1 ? " member" : " members") + " you had on Monday. Whoever does their part is paid when it is reached. "
+                    + com.arcaneguilds.guild.GuildLevels.line(guild) + ".", goal.done() ? DONE : TAKEN);
+            n.putString("reward", "Jewel for everyone who helped, " + com.arcaneguilds.guild.GuildGoals.XP + " Guild XP");
+            task(n, goal.text(), goal.have(), goal.need());
             notes.add(n);
         }
         defend(p, notes, "Raiders are on their way to this very board. Gather up to four guildmates and hold them off.");
@@ -291,7 +333,7 @@ public final class GuildBoard {
 
     /** Whether a board would take this quest back right now. */
     private static boolean ready(ServerPlayer p, QuestCatalog.Chapter c, Quest q, int[] progress) {
-        if (!c.repeats()) return false;
+        if (!c.repeats() && !takesBack(QuestCatalog.active(), q)) return false;
         for (int i = 0; i < q.tasks().size(); i++) {
             var t = q.tasks().get(i);
             if (t.type() == TaskType.COLLECT ? Quests.count(p, t.target()) < t.need()
@@ -357,9 +399,7 @@ public final class GuildBoard {
         if (log.getCompound("active").contains(id)) {
             int[] progress = log.getCompound("active").getIntArray(id);
             if (ready(p, c, q, progress)) {
-                int at = Quests.current(q, progress);
-                if (at >= 0 && report(q.tasks().get(at))) Quests.advance(p, q, at, 1);
-                if (Quests.active(p, id)) Quests.complete(p, q);
+                finish(p, q);
             } else Quests.track(p, id);
             return false;
         }

@@ -34,7 +34,7 @@ import java.util.UUID;
  * A dark guild attacks one of Fiore's towns. The whole server hears of it; it begins when the first mage arrives and
  * comes in four waves from the edge of the town, the last with the raiders' captain. Raiders nobody fights march on
  * the square, and while they stand there the town's hope runs out: at zero the raiders win. Everyone who helps is paid
- * by their share of the damage, in full when the town is saved and by half when it isn't. No block ever changes.
+ * by how much they helped ({@link Helpers}), in full when the town is saved and by half when it isn't. No block ever changes.
  */
 public final class TownAttack {
     private TownAttack() {}
@@ -50,7 +50,7 @@ public final class TownAttack {
         final ServerLevel level;
         final TownLife.Raid raid;
         final ServerBossEvent bar;
-        final Map<UUID, Float> damage = new LinkedHashMap<>();
+        final Helpers helped = new Helpers();
         final List<Mob> foes = new ArrayList<>();
         TownLife.Streets streets;
         long start, lastWave;
@@ -139,6 +139,12 @@ public final class TownAttack {
         else if (f.wave < WAVES && (f.foes.isEmpty() || now - f.lastWave > GAP)) wave(f, here, now);
     }
 
+    /** Whether {@code p} is in a town that is under attack right now. */
+    static boolean defends(ServerPlayer p) {
+        var f = current;
+        return f != null && f.begun && f.streets != null && f.level == p.level() && p.blockPosition().closerThan(f.streets.middle(), HELP);
+    }
+
     private static List<ServerPlayer> helpers(Fight f) {
         var out = new ArrayList<ServerPlayer>();
         for (var p : f.level.players())
@@ -218,7 +224,15 @@ public final class TownAttack {
 
     static void hurt(LivingEntity victim, DamageSource source, float amount) {
         if (current != null && source.getEntity() instanceof ServerPlayer p && owns(victim))
-            current.damage.merge(p.getUUID(), Math.min(amount, victim.getHealth()), Float::sum);
+            current.helped.hurt(p.getUUID(), Math.min(amount, victim.getHealth()));
+    }
+
+    static Helpers helpersAgainst(net.minecraft.world.entity.Entity foe) {
+        return current != null && foe instanceof LivingEntity l && owns(l) ? current.helped : null;
+    }
+
+    static Helpers helpersAt(ServerPlayer p) {
+        return defends(p) && !current.foes.isEmpty() ? current.helped : null;
     }
 
     /** Ends the attack that is on, if any, and pays those who fought. */
@@ -228,26 +242,19 @@ public final class TownAttack {
         close(f);
         if (f.streets == null || !f.begun) return;
         var town = TownLife.data().towns.get(f.town);
-        var fought = new LinkedHashMap<ServerPlayer, Float>();
-        float total = 0;
-        ServerPlayer top = null;
-        for (var e : f.damage.entrySet()) {
-            var p = server.getPlayerList().getPlayer(e.getKey());
-            if (p == null || e.getValue() <= 0) continue;
-            fought.put(p, e.getValue());
-            total += e.getValue();
-            if (top == null || e.getValue() > fought.get(top)) top = p;
-        }
-        for (var e : fought.entrySet()) {
-            var p = e.getKey();
-            double share = WorldEvents.share(e.getValue(), total, fought.size()) * (won ? 1 : .5);
+        var fought = f.helped.paid(server, new Helpers.Kept("defending " + town.title(), WorldEvents.jewel(f.rating) * (won ? 1 : .5), WorldEvents.xp(f.rating) * 1.2 * (won ? 1 : .5)));
+        ServerPlayer top = fought.isEmpty() ? null : fought.getFirst().player();
+        for (var e : fought) {
+            var p = e.player();
+            double share = e.share() * (won ? 1 : .5);
             int jewel = (int) Math.round(WorldEvents.jewel(f.rating) * share);
             long xp = Math.round(WorldEvents.xp(f.rating) * 1.2 * share);
-            Jewels.pay(p, jewel, "FairyCraft: defending " + town.title());
+            com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: defending " + town.title());
             Progression.addXp(p, xp);
             p.sendSystemMessage(Component.literal((won ? "You helped to save " : "You stood up for ") + town.name() + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
             if (!won) continue;
             Seasons.add(p, SeasonRules.EVENT_MARKS);
+            com.arcaneguilds.guild.GuildGoals.helped(p);
             com.arcaneguilds.law.Law.good(p, "Saved " + town.name(), 25);
             Quests.grantTitle(p, "Defender of " + town.title());
             if (p == top) ItemFinds.grantReward(p, WorldEvents.satchel(f.rating));

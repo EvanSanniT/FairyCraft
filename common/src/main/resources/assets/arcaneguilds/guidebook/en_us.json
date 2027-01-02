@@ -71,6 +71,10 @@
     "festival_minutes": 15,
     "festival_wishes": 8,
     "festival_ogres": 10,
+    "pandemonium_level": 20,
+    "pandemonium_most": 3,
+    "labyrinth_level": 30,
+    "labyrinth_rooms": 8,
     "rematch_hard_health": 50,
     "rematch_hard_damage": 25,
     "rematch_nightmare_health": 100,
@@ -83,7 +87,9 @@
     "item_common": "20,000",
     "item_uncommon": "60,000",
     "item_rare": "200,000",
-    "scroll_worth": "10,000"
+    "scroll_worth": "10,000",
+    "upgrade_max": 10,
+    "upgrade_power": 5
   },
   "chapters": [
     {
@@ -95,10 +101,10 @@
         {
           "title": "What this game is",
           "lines": [
-            "You are a mage in Fiore. You pick one school of magic, learn its spells, join a guild and take on quests, from a missing dad on Mt. Hakobe to the demons of Tartaros.",
+            "You are a mage in Brightmarch. You pick one school of magic, learn its spells, join a guild and take on quests, from a missing dad on Mt. Frostspine to the demons of the Dark Cube.",
             "There is no single right way to play:",
             "- Follow the story, or take one of the quests that never run out.",
-            "- Travel Fiore by train, airship or on foot, from town to town, and hunt what lives between them.",
+            "- Travel Brightmarch by train, airship or on foot, from town to town, and hunt what lives between them.",
             "- Build up a guild, make its name known, and go to war with another.",
             "- Serve the Magic Council, or lead a dark guild and stay out of its reach.",
             "- Hunt for rare gear, get rich on the auction house, or fight other mages for the Cup.",
@@ -111,8 +117,9 @@
             "- Pick your magic. Press {key:ledger}, choose a school and press Try to test it on a dummy. You keep the school you sign, so try a few first.",
             "- Finish the tutorial. On servers with the Training Grounds, `/warp training` takes you there, and each lesson has its own stop. On other servers it starts by itself. The last lesson pays 50,000 Jewels.",
             "- Put on armour. The Guild Uniform is free: mage menu ({key:ledger}), Armour tab.",
-            "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Hakobe.",
-            "- Follow the gold diamond on your screen. When a quest leads far away, `/drive` takes you there for free from anywhere.",
+            "- Start the story. `/warp quests` takes you to the Quest Village, just outside the West Gate, where the people with quests live. The Worried Boy there gives the first quest of Mt. Frostspine.",
+            "- Follow the gold diamond on your screen. When a quest leads far away, press {key:ride} (or `/drive`) and you are taken there for free.",
+            "- You don't have to walk back. Most quests end where you finish them: whoever asked calls you on your Communication Lacrima, pays you, and the next part of the story starts at once.",
             "- Join a guild, or found one with a friend."
           ],
           "commands": [
@@ -123,12 +130,12 @@
           ]
         },
         {
-          "title": "Fiore and the wilds",
+          "title": "Brightmarch and the wilds",
           "lines": [
-            "- Fiore is the country round the city. On the FairyCraft hub map, paved roads lead from the city gates to places from the story. You can walk, fight and open doors and chests there, but nobody can break or build anything.",
-            "- Fiore's outer provinces reach {fact:fiore_edge} blocks from the city.",
-            "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
-            "- Both are full of monsters, ruins, treasure and towns. See the chapter Fiore and the wilds."
+            "- Brightmarch is the country round the city. On the FairyCraft hub map, paved roads lead from the city gates to places from the story. You can walk, fight and open doors and chests there, but nobody can break or build anything.",
+            "- Brightmarch's outer provinces reach {fact:fiore_edge} blocks from the city.",
+            "- The wilds start where Brightmarch ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
+            "- Both are full of monsters, ruins, treasure and towns. See the chapter Brightmarch and the wilds."
           ]
         },
         {
@@ -144,9 +151,9 @@
               ["The Training Grounds", "`/warp training`"],
               ["The Sky Bank", "`/warp bank`"],
               ["Your guild's harbour, Bellwake", "`/port`"],
-              ["Where your quest leads", "`/drive`, from anywhere, or Take me there in the Quests tab"],
+              ["Where your quest leads", "{key:ride} or `/drive`, from anywhere, or Take me there in the Quests tab"],
               ["A town with a festival or an attack", "`/town`"],
-              ["The towns round Fiore", "The Fiore Railway, free, from any station"],
+              ["The towns round Brightmarch", "The Brightmarch Railway, free, from any station"],
               ["Anywhere else", "Your own bike, boat, glider, submarine or airship. See Vehicles in Armour and gear"]
             ]
           }
@@ -190,8 +197,9 @@
             ["{key:ledger}", "Mage menu"],
             ["{key:exit_form}", "Transform, or stop"],
             ["{key:swap_item}", "Draw your next Arsenal item, or put it away. With {key:sneak}, the one before"],
-            ["{key:movement_form}", "Movement form, or your Exceed"],
-            ["{key:exceed_rush}", "While your Exceed carries you: a rush, two seconds at full speed"],
+            ["{key:movement_form}", "Movement form, or your Exstallian"],
+            ["{key:exceed_rush}", "While your Exstallian carries you: a rush, two seconds at full speed"],
+            ["{key:ride}", "Take me there: the free ride to your quest"],
             ["{key:unison_raid}", "Unison Raid with a partner"],
             ["{key:spell_wheel_unbound}", "Spell wheel, beside a Loadout Lacrima"]
           ]
@@ -257,6 +265,15 @@
           ]
         },
         {
+          "title": "Catch your breath",
+          "lines": [
+            "You can chain about four attacks. Then you need a short breath before the next one, and the spell bar counts it down. Small, quick spells take half as much breath.",
+            "Dodges, guards and healing never need breath, so use them in the gap. Stronger mages get their breath back sooner.",
+            "Dodge at the last moment, just before a hit lands, and you get one attack back at once.",
+            "Armour spells rest for longer than they last, so pick the moment to put them up."
+          ]
+        },
+        {
           "title": "Openings",
           "lines": [
             "Some spells open a foe up. Your next attack within {fact:opening_seconds} seconds hits harder, and the bonus shows above your spell bar.",
@@ -285,7 +302,7 @@
         {
           "title": "Fighting together",
           "lines": [
-            "- Unison Raid: stand with a partner, aim at the same spot and both press {key:unison_raid} within a second and a half. The key isn't set at first, so choose one in Controls.",
+            "- Unison Raid: stand with somebody from your guild or party, aim at the same spot and both press {key:unison_raid} within four seconds. The key isn't set at first, so choose one in Controls.",
             "- Guild mates and party mates can't hurt each other outside a duel."
           ]
         },
@@ -319,7 +336,7 @@
           "title": "Choosing a school",
           "lines": [
             "You keep the magic you sign, so press Try in the Ledger ({key:ledger}) before you choose.",
-            "- New to the game? Fire, Ice-Make and Earth are easy to understand from the first cast.",
+            "- New to the game? Fire, Frostforge and Earth are easy to understand from the first cast.",
             "- Like to stand back? Try Guns Magic, Lightning or Heavenly Body.",
             "- Like to get close? Try Requip, Gravity Sword, High Speed or Titan.",
             "- Like to help others? Try Celestial Spirit, Solid Script or Sensory Link.",
@@ -412,8 +429,8 @@
             "head": ["Prestige", "What opens"],
             "rows": [
               ["I", "Second Origin: 25% more Mana, faster Mana and an aura. Full transformations"],
-              ["{fact:form_prestige}", "Movement forms and Exceeds ({key:movement_form})"],
-              ["{fact:stats_prestige}", "You place your own stat points. Slayer power-ups"],
+              ["{fact:form_prestige}", "Movement forms and Exstallians ({key:movement_form})"],
+              ["{fact:stats_prestige}", "You place your own stat points. Dragon, God and Devil power-ups"],
               ["V", "The last moves of your school, and a chance at a Wizard Saint's seat"]
             ]
           }
@@ -436,8 +453,8 @@
           "title": "Transformations and power-ups",
           "lines": [
             "- {key:exit_form} transforms you if your magic can. It drains Mana and ends when you press it again or run out.",
-            "- Slayers eat their own element to recover, and unlock power-ups such as Dragon Force from Prestige {fact:stats_prestige}. A power-up needs {fact:powerup_wait} seconds before the next one.",
-            "- Let go before your Mana is empty: running dry leaves a Slayer drained for a few seconds."
+            "- Dragon, God and Devil mages eat their own element to recover, and unlock power-ups such as Dragon Force from Prestige {fact:stats_prestige}. A power-up needs {fact:powerup_wait} seconds before the next one.",
+            "- Let go before your Mana is empty: running dry leaves you drained for a few seconds."
           ]
         }
       ]
@@ -463,7 +480,7 @@
         {
           "title": "The story",
           "lines": [
-            "Fifteen chapters follow each other, from Mt. Hakobe to Tartaros. Finishing one opens the next.",
+            "Fifteen chapters follow each other, from Mt. Frostspine to the Dark Cube. Finishing one opens the next.",
             "The first ones suit a new mage. Later ones expect you to have prestiged, so level up with side stories and jobs in between."
           ]
         },
@@ -481,6 +498,99 @@
           ],
           "commands": [
             {"label": "Leave the battle", "command": "/quests leave"}
+          ]
+        },
+        {
+          "title": "Boss parts and twists",
+          "lines": [
+            "The Frostspine Ape King, the Reaper of Eisenwald and the Phantom Lord Master have parts you can break. Their names and bars float on the boss. Aim at one until its bar is empty.",
+            "- Every broken part drops a material and weakens the boss: lighter hits, slower attacks, no more leaping, or it takes more damage. The part with the purple bar can drop the rare one.",
+            "- A part on a boss's back can only be hit from behind.",
+            "- Every rematch has two twists, such as ice underfoot, falling stars or a boss that copies your last spell. The portal's window shows them before you go in. They stay until you win, then you get new ones.",
+            "- Harder rematches and more dangerous twists drop more. The materials are for upgrading armour.",
+            "- Phantom Lord's Jupiter cannon starts charging when its master is hurt. Break its lacrima cores before the bar is full and it blows up in his face. If you don't, it fires at you."
+          ]
+        },
+        {
+          "title": "Pandemonium",
+          "lines": [
+            "The castle of a hundred monsters from the Grand Magic Games, for you and up to three party members, from Level {fact:pandemonium_level} on. Its portal is by the arena in Kingsbloom, or use the command from anywhere.",
+            "- Fifty monsters are Class D, thirty C, fifteen B, four A and one S. Their glow tells you which: grey, green, blue, gold and red.",
+            "- Each round you pick how many come out, but not which. The more at once, the more each is worth: up to {fact:pandemonium_most} times as much for all hundred. A cleared round heals a quarter of your health.",
+            "- Between rounds you can take the pot home. If you fall, you keep what the beaten monsters are worth and lose the bonus.",
+            "- Now and then a golden monster runs in with the others. Beat it before it slips away.",
+            "- Your first visit each day pays its Jewel in full. Materials for upgrading armour come every time.",
+            "- Beat all hundred for the Castle Gate magic circle, and all hundred in one round for the Falling Swords trail. The best run of the week is on the castle's page for everyone to see."
+          ],
+          "commands": [
+            {"label": "Go to Pandemonium", "command": "/pandemonium"}
+          ]
+        },
+        {
+          "title": "Torn maps and hidden vaults",
+          "lines": [
+            "Five torn pieces make one map to a hidden vault. Each piece comes from another kind of adventure: bosses, dungeons, the great beasts of the wild, finished quests and treasure maps.",
+            "- Trade for the pieces you miss. With all five in your bag, use one and they join.",
+            "- The map leads far out. Use it there to open the vault, with your party if you like. A vault opens once and is gone.",
+            "- Inside stand five chests. Walk up to one and what it holds is yours at once, but each one wakes stronger guards.",
+            "- The last chest wakes the Keeper. Beat it for the Key of the Last Vault, a look nobody can buy.",
+            "- If you fall you keep what you opened, and lose the rest."
+          ]
+        },
+        {
+          "title": "Cursed treasures",
+          "lines": [
+            "Six treasures make you stronger against monsters, and each one has a catch. Bosses, dungeons, treasure maps and the great beasts of the wild hold them.",
+            "- Use one to wake it. It works from anywhere in your bag and hovers by your shoulder. Only one can be awake.",
+            "- Once awake it won't sleep again for 10 minutes, so think before you wake the gloves.",
+            "- None of them helps against players, and they sleep in fair duels.",
+            "- You can trade them. Read what the red line on each one says first."
+          ]
+        },
+        {
+          "title": "Grand entrances",
+          "lines": [
+            "Arrive like a legend. Wear an entrance and everyone near sees it whenever you come out of a warp, a trip home or a town ride.",
+            "- There are eight: a bolt of lightning, a magic circle, a fallen star, a door of your own and more. Each is earned with a feat.",
+            "- Pick yours in My Look, Spells, at the bottom. Point at a locked one to see how to get it.",
+            "- It is only a show. It hurts nobody and breaks nothing."
+          ]
+        },
+        {
+          "title": "Looks that grow",
+          "lines": [
+            "Three looks remember what you have done. Each has five stages, and everyone near you sees how far you are.",
+            "- Battle-Worn Cloak: beat a boss. The more bosses, the more torn it gets, until its hem burns.",
+            "- Scarf of Broken Scales: break a part off a boss in a rematch. Every part is sewn on.",
+            "- Courier's Hat: finish 5 quests. Grateful people keep pinning things to it.",
+            "- Point at one on the My Look page to see how far the next stage is."
+          ]
+        },
+        {
+          "title": "Numbered relics",
+          "lines": [
+            "Ten kinds of relic are hidden in the world, and only ten of each will ever exist on this server. Each one has a number and the name of whoever found it.",
+            "- Each kind hides in its own place: in a dungeon, with a boss, on a treasure map. The relics' page has a riddle for every one.",
+            "- You can find each kind once. For more, trade with other mages.",
+            "- Use a relic to show it to everyone near you. It gives no strength at all."
+          ],
+          "commands": [
+            {"label": "Who found which", "command": "/relics"}
+          ]
+        },
+        {
+          "title": "Sky Labyrinth",
+          "lines": [
+            "The maze in the sky over Kingsbloom from the Grand Magic Games, for you and up to three party members, from Level {fact:labyrinth_level} on. Its portal is by the arena in Kingsbloom, or use the command from anywhere.",
+            "- In the hall, three doors tell you what is behind them, how dangerous it is and what it brings: more Jewel, armour materials or a rest that heals half your health. Walk into the one you want.",
+            "- There are fights, races over floating stones, runes to step on in the right order, a floor that falls away and a tower to climb while you weigh little. In the last four your magic sleeps.",
+            "- After every room the labyrinth turns and there are three new doors. A room you lose brings nothing, but you go on.",
+            "- Now and then a door only says ???. Nothing dangerous is behind it.",
+            "- Room {fact:labyrinth_rooms} is the last, and the Keeper waits there. From the hall you can go home with your pot at any time. If you are beaten in a fight, half of it is gone.",
+            "- Reach the end for the Maze magic circle. Beat every room on the way for the Little Clouds trail. Your first visit each day pays in full."
+          ],
+          "commands": [
+            {"label": "Go to the Sky Labyrinth", "command": "/labyrinth"}
           ]
         },
         {
@@ -517,7 +627,7 @@
           "title": "Playing with friends",
           "lines": [
             "`/party invite <player>` asks someone in. Up to {fact:party_quest} party members within {fact:party_range} blocks share a quest, and each gets the full reward.",
-            "Parties hold up to {fact:party_max} for other things, such as a Cube run in Tartaros. Helping a friend with a quest you have done still gives you some XP."
+            "Parties hold up to {fact:party_max} for other things, such as a run in the Dark Cube. Helping a friend with a quest you have done gets you half its Jewel and a quarter of its XP, up to ten times a day."
           ],
           "commands": [
             {"label": "My party", "command": "/party"}
@@ -527,7 +637,7 @@
           "title": "Things that come and go",
           "lines": [
             "- Weekly bounty: one hunt for the whole server, new every Monday. It pays 30,000 to 50,000 Jewels and a Rare armour cache, or vehicle blueprints the first time.",
-            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild. Hit its foes to share the reward, and stay with it: an event ends unpaid when everybody leaves. A busy server gets more of them at once.",
+            "- World events: every few hours something lands near a player, such as a wild drake or a dark guild, and every 60 to 90 minutes while three or more of you are online. Hit its foes, or heal and shield those who do, to share the reward. Stay with it: an event ends unpaid when everybody leaves. A busy server gets more of them at once.",
             "- Seasons: each lasts four weeks. Quests and events give Season Marks, and five tiers pay out.",
             "- Weekly themes make one kind of quest pay more."
           ],
@@ -540,37 +650,37 @@
     },
     {
       "id": "world",
-      "title": "Fiore and the wilds",
+      "title": "Brightmarch and the wilds",
       "icon": "minecraft:filled_map",
       "summary": "The countries, their monsters, treasure, roaming bosses and towns.",
       "pages": [
         {
           "title": "Where you can build",
           "lines": [
-            "- Fiore belongs to everyone. On the FairyCraft hub map it reaches {fact:fiore_edge} blocks from the city, and nobody can break or build anything there.",
-            "- The wilds start where Fiore ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
-            "- Land nobody has explored yet is a mix of normal Minecraft country and Fairy Tail country, with landmarks and quest givers of its own."
+            "- Brightmarch belongs to everyone. On the FairyCraft hub map it reaches {fact:fiore_edge} blocks from the city, and nobody can break or build anything there.",
+            "- The wilds start where Brightmarch ends. Build, mine and settle there, except at the landmarks. Guilds claim their land out there too.",
+            "- Land nobody has explored yet is a mix of normal Minecraft country and Brightmarch country, with landmarks and quest givers of its own."
           ]
         },
         {
           "title": "The twelve provinces",
           "lines": [
-            "Round the city lies one province for each kind of Fairy Tail country. To the south-west is the sea. Beyond the provinces lie the marches, where the same countries come once more in another order, out to Fiore's border. You'll find them in the wilds too."
+            "Round the city lies one province for each kind of Brightmarch country. To the south-west is the sea. Beyond the provinces lie the marches, where the same countries come once more in another order, out to Brightmarch's border. You'll find them in the wilds too."
           ],
           "table": {
             "head": ["Province", "Way from the city"],
             "rows": [
-              ["Hakobe Snowfields", "north"],
-              ["Lacrima Vale", "north-east"],
+              ["Frostspine Snowfields", "north"],
+              ["Aetherglass Vale", "north-east"],
               ["Ashen Wastes", "north-east"],
-              ["Desierto Desert", "east"],
-              ["Clover Canyonlands", "east"],
-              ["Clover Hills", "south-east"],
-              ["Tenrou Jungle", "south"],
-              ["Crocus Flower Fields", "south"],
-              ["Oshibana Woods", "south-west"],
-              ["Worth Woodsea", "west"],
-              ["East Forest", "north-west"],
+              ["Glasswind Desert", "east"],
+              ["Greenhollow Canyons", "east"],
+              ["Greenhollow Hills", "south-east"],
+              ["Elderleaf Jungle", "south"],
+              ["Kingsbloom Fields", "south"],
+              ["Railford Woods", "south-west"],
+              ["The Deepwood", "west"],
+              ["Eastern Pines", "north-west"],
               ["Moonlit Glade", "north-west"]
             ]
           }
@@ -578,7 +688,7 @@
         {
           "title": "Who lives there",
           "lines": [
-            "Monsters roam the provinces and the wilds by day and by night, with more of them after dark. They show a heavy blow before it lands, so step aside.",
+            "A few monsters roam, and many more come for mages who are after them: take a quest or look at this week's hunt with /bounty, then go to the provinces or the wilds, by day or by night. They show a heavy blow before it lands, so step aside.",
             "Some are young and small, some are big, and a few are giants with about three times the health. The bigger it is, the harder it hits and the more it drops: food, leather, bones and Lacrima Shards."
           ],
           "table": {
@@ -604,7 +714,19 @@
               ["Iron Boar", "500", "Charges, tusks first"],
               ["Reef Crab", "550", "On the shore. Slams with both claws, so jump"],
               ["Crystal Beetle", "650", "Hard shell. Charges with its horn"],
-              ["Ogre", "1,300", "A club that shakes the ground. Jump to avoid it"]
+              ["Ogre", "1,300", "A club that shakes the ground. Jump to avoid it"],
+              ["Powder Imp", "160", "Lights its keg beside you: step out of the ring. Water and ice put the fuse out"],
+              ["Hollow Mail", "540", "Its shield stops spells from the front. After the big overhead stroke its sword is stuck"],
+              ["Bone Piper", "280", "Its tune makes other monsters stronger. Any hit breaks it"],
+              ["Lantern Lurker", "700", "Buried, with only a lantern showing. Shoot the lantern from afar"],
+              ["Prism Spinner", "340", "A thin light shows where its shot will go. Break the fan and it can only bite"],
+              ["Rune Sentry", "600", "Keeps to its place and fires down three lanes. Hits count double while its tablets are out"],
+              ["Cinder Wraith", "320", "Throws six coals, then has to draw them back. Water and ice put it out for a moment"],
+              ["Frost Moth", "220", "Harmless until hurt. Then three layers of frost freeze you"],
+              ["Dust Djinn", "640", "Comes up under you from sand or earth. On stone it can't"],
+              ["Bramble Stag", "900", "Peaceful until it or its trees are hurt. Lead its charge into a tree"],
+              ["Mana Leech", "100", "In swarms, in caves. Holds on and drinks Mana: dodge to shake it off"],
+              ["Veil Strider", "460", "By night. Steps through the dark to a place behind you. Light magic stops it"]
             ]
           }
         },
@@ -623,7 +745,7 @@
           "lines": [
             "- Ruins and bandit camps have a chest. Every player gets their own finds from it, once, so it doesn't matter who was there first.",
             "- Dungeons lie under a broken gate: a stair, a great hall, two guard rooms and a vault. More guards come for more players. Beat the Keeper and everyone who fought it gets a key to the vault.",
-            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and walk into the golden light. No digging: the treasure comes up by itself, in Fiore too. Sometimes somebody is watching.",
+            "- Treasure maps come from chests, from lords of the wild and now and then from a bandit. Use one to mark a spot {fact:map_near} to {fact:map_far} blocks away, hold it to see the way, and walk into the golden light. No digging: the treasure comes up by itself, in Brightmarch too. Sometimes somebody is watching.",
             "- All of these hold Lacrima Shards, gems, food, Magic Item Satchels and Armour Caches. A dungeon's vault is the best of them."
           ]
         },
@@ -648,22 +770,22 @@
             "head": ["Town", "Festival", "Attacked by"],
             "rows": [
               ["Quest Village", "Harvest Festival", "Nobody"],
-              ["Clover Valley", "Flower Festival", "Eisenwald"],
-              ["Oshibana", "Lantern Night", "Eisenwald"],
-              ["Galuna", "Full Moon Dance", "Grimoire Heart"],
-              ["Sun Village", "Eternal Flame Festival", "Tartaros"],
-              ["Akane Resort", "Beach Fireworks Night", "Naked Mummy"],
-              ["Crocus", "Festival of Ten Thousand Flowers", "Tartaros"],
-              ["Hosenka", "Lantern Festival", "Naked Mummy"],
-              ["Shirotsume", "Snow Lantern Night", "Eisenwald"],
-              ["Onibus", "Opening Night", "Grimoire Heart"],
-              ["Acalypha", "Market Week", "Naked Mummy"],
-              ["Clover", "Four Leaf Fair", "Eisenwald"],
-              ["Freesia", "Petal Parade", "Naked Mummy"],
-              ["Malba", "Feast of the Sun", "Tartaros"],
-              ["Balsam", "Night of Seven Colours", "Grimoire Heart"],
-              ["Margaret", "Regatta of Lights", "Tartaros"],
-              ["Oak", "Acorn Night", "Grimoire Heart"]
+              ["Greenhollow Valley", "Flower Festival", "Eisenwald"],
+              ["Railford", "Lantern Night", "Eisenwald"],
+              ["Moonfall Isle", "Full Moon Dance", "Grimoire Heart"],
+              ["Emberhearth", "Eternal Flame Festival", "The Dark Cube"],
+              ["Sunset Cove", "Beach Fireworks Night", "Naked Mummy"],
+              ["Kingsbloom", "Festival of Ten Thousand Flowers", "The Dark Cube"],
+              ["Lanternspring", "Lantern Festival", "Naked Mummy"],
+              ["Snowbell", "Snow Lantern Night", "Eisenwald"],
+              ["Playhouse Row", "Opening Night", "Grimoire Heart"],
+              ["Copperlane", "Market Week", "Naked Mummy"],
+              ["Greenhollow", "Four Leaf Fair", "Eisenwald"],
+              ["Scentwater", "Petal Parade", "Naked Mummy"],
+              ["Noonreach", "Feast of the Sun", "The Dark Cube"],
+              ["Teahill", "Night of Seven Colours", "Grimoire Heart"],
+              ["Serpent Canals", "Regatta of Lights", "The Dark Cube"],
+              ["Timberkeep", "Acorn Night", "Grimoire Heart"]
             ]
           },
           "commands": [
@@ -671,16 +793,16 @@
           ]
         },
         {
-          "title": "The Fiore Railway",
+          "title": "The Brightmarch Railway",
           "lines": [
-            "Steam trains run round Fiore all day and night, and riding is free. The line goes Acalypha, Crocus, Hosenka, Shirotsume, Onibus, Malba, Clover, Margaret, Freesia, Balsam, Oak, Eisenwald, Oshibana and back to Acalypha.",
+            "Steam trains run round Brightmarch all day and night, and riding is free. The line goes Copperlane, Kingsbloom, Lanternspring, Snowbell, Playhouse Row, Noonreach, Greenhollow, Serpent Canals, Scentwater, Teahill, Timberkeep, Eisenwald, Railford and back to Copperlane.",
             "- Right-click a train while it stands at a station. The board on the platform shows when the next one comes and how long every ride takes.",
             "- Walk about while it drives: your walking keys take you down the aisle and through the open door into the next carriage. Push towards a free seat to sit down, and walk away from it to get up.",
             "- Sneak at a station to get off. Nobody can get off while it moves.",
             "- Nobody can break, push or stop a train.",
-            "- Nothing can hurt you on a train, and you can't fight from it. Dragon Slayers get sick, as they do on everything that moves.",
+            "- Nothing can hurt you on a train, and you can't fight from it. Dragon mages get sick, as they do on everything that moves.",
             "- If you leave the game on a train, you come back at its next station.",
-            "- Each of the eleven towns on the line round Fiore has people with a story and a clerk with jobs."
+            "- Each of the eleven towns on the line round Brightmarch has people with a story and a clerk with jobs."
           ]
         }
       ]
@@ -694,7 +816,7 @@
         {
           "title": "Join or found one",
           "lines": [
-            "- Join: `/guild list` shows them all. Ask a Guild Master for an invite, then type `/guild join <name>` within 5 minutes.",
+            "- Join: `/guild list` shows them all, each with a button. Join takes you straight in. Ask to join sends the Guild Master a request, also when they are away.",
             "- Found: `/guild create <name>` is free. `/guild dark` then makes it a dark guild. The name is 3 to 16 letters or numbers with no spaces, and no rude words or names from the staff. Add people with `/guild invite <player>`. After founding one you wait a day before you can found another.",
             "- You are on one side only: a guild, a dark guild or the Magic Council (`/council join`). `/guild leave` or `/council leave` first to change sides.",
             "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
@@ -707,10 +829,10 @@
         {
           "title": "Guild wars",
           "lines": [
-            "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts.",
+            "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts. Each puts 10,000 Jewels in a pot for the winner, or as much as you name: `/war declare <guild> 50000`.",
             "- Then both guilds may fight each other anywhere but in safe zones, and break, rob and blow up each other's land. None of it is a crime.",
             "- Your land can only be raided while one of you is online, and for {fact:war_grace} minutes after the last one leaves.",
-            "- It ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. What was broken stays broken."
+            "- The first guild with 50 kills wins. The same player counts once every three minutes. It also ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. The pot goes to the winner, or back to both if you make peace. A guild nobody has been seen of for three days loses; if both stay away, nobody wins. What was broken stays broken."
           ],
           "commands": [
             {"label": "Our war", "command": "/war"}
@@ -721,6 +843,8 @@
           "lines": [
             "- A new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it to take requests and hand most of them in. If you had no room for it, `/guild board` gives it to you.",
             "- The guild's own work is on it too: three deliveries every day (new ones at midnight UTC), plus magic jobs and a defense fight.",
+            "- Every week your guild has three goals: monsters, quests and help at events. They count by themselves, and everyone who did their part is paid when one is reached.",
+            "- Guild XP from all of this raises your guild's level. Each level gives a little more: XP from quests, land, and pay for weekly goals.",
             "- Lost it? Craft one from 4 planks, 4 paper and a feather.",
             "- `/port` takes you to Bellwake, your guild's harbour town. Its contracts pay 25,000 to 40,000 Jewels and up to four can go together. `/port home` brings you back."
           ],
@@ -777,7 +901,7 @@
         {
           "title": "Earning Jewels",
           "lines": [
-            "Jewels are the money of Fiore."
+            "Jewels are the money of Brightmarch."
           ],
           "table": {
             "head": ["What", "Pays"],
@@ -795,7 +919,7 @@
           "title": "Spending them",
           "lines": [
             "- The shopkeepers in the city. Pick a trade on the left, then take the item on the right. They take money from your bank.",
-            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Kagura's shop at Mermaid Heel sells every set piece by piece.",
+            "- Armour: mage menu, Armour tab, while you are in Bellwake or the Edolas Royal City. Ingrid's shop at Mermaid Heel sells every set piece by piece.",
             "- Guild land, duel wagers and bounties on other players.",
             "- Anything other players sell."
           ]
@@ -816,7 +940,12 @@
           "lines": [
             "Pets follow you and only look nice: they can't fight, carry things or be hurt. Call one on the My Look page or with `/pet`.",
             "Sneak twice quickly while looking at a pet to see its trick.",
-            "A pet hides during a duel and in PvP zones, and comes back a few seconds after."
+            "A pet hides during a duel and in PvP zones, and comes back a few seconds after.",
+            "Some pets can't be bought. They hatch from a Mystery Egg, which big bosses, finished dungeons and treasure maps turn up now and then.",
+            "- Carry the egg in your bag while you play. It warms up with everything you do: fights, bosses, dungeons, quests, new ground, water and fishing.",
+            "- What you did most decides who hatches. Look at the egg for a hint, and at the locked pets on the My Look page for a rumour.",
+            "- Only one egg warms at a time, and no pet hatches twice. You can trade an egg, warm or cold.",
+            "- And now and then, after all that care, it is a chicken."
           ],
           "commands": [
             {"label": "My pets", "command": "/pet"}
@@ -826,8 +955,7 @@
           "title": "Gems and homes",
           "lines": [
             "`/sethome` marks a home on land you may build on. `/home` lists them and takes you back after 3 seconds standing still, but not during a fight.",
-            "`/shop` sells festivals, pets, extra homes and guild upgrades for gems, which come from the server's web store. Nothing there helps in fights with players.",
-            "The Wayfarer's Lacrima from the shop helps you explore. It goes dark in duels, PvP zones and fights with players."
+            "`/shop` sells festivals, pets, extra homes and guild upgrades for gems, which come from the server's web store. Nothing there makes you stronger."
           ],
           "commands": [
             {"label": "My homes", "command": "/home"},
@@ -879,9 +1007,20 @@
           "lines": [
             "FairyCraft armour has its own column of slots in your inventory, so you can wear it from there or from the mage menu.",
             "- The Guild Uniform is free. Better sets are sold in Bellwake and the Edolas Royal City, once your power rating is high enough.",
-            "- Kagura's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
+            "- Ingrid's shop at Mermaid Heel sells every other set too, but the rare ones cost millions of Jewels. You still need the power rating to wear one.",
             "- Armour Caches hold those sets as well. Find them in chests, on rare monsters and bosses, and in quest rewards. Right-click to open one.",
             "- The second column is only for looks."
+          ]
+        },
+        {
+          "title": "Upgrading armour",
+          "lines": [
+            "Any piece you wear can go up to +{fact:upgrade_max}. Open the mage menu ({key:ledger}), go to the Armour tab and click Upgrade. It never fails.",
+            "- Each level takes boss materials, Lacrima Shards and Jewels, and makes monsters' hits weaker. Rarer armour costs more Jewels.",
+            "- Leather and fur need Beast Hide (Frostspine Ape King), robes and coats need Spell Thread (Reaper of Eisenwald), and metal needs Magic Steel (Phantom Lord Master). From +{fact:upgrade_power} on they need the rare one too.",
+            "- At +{fact:upgrade_power} crystals grow on the piece and you pick a power. Fury: hit harder after a dodge. Flow: hits give Mana back. Guard: a barrier when you are nearly down.",
+            "- At +{fact:upgrade_max} it gets an aura and its power doubles.",
+            "- The level stays on the piece, so you can trade or sell it. Against other mages upgrades hardly count, and in fair duels not at all."
           ]
         },
         {
@@ -901,7 +1040,7 @@
             "- Pick up to {fact:carry_items} to carry on the Arsenal shelf, out of a fight. {key:swap_item} draws the next one, {key:sneak} + {key:swap_item} the one before, and the cast key draws the first.",
             "- Your bar is that item's spells, plus one quick draw: a spell from another item you carry. A small silver key has fewer spells and leaves room for more quick draws.",
             "- A new item opens with two spells. The rest open as you fight with it, or at once with a Spell Scroll.",
-            "- Kagura's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests. Gold Zodiac keys come only from story, rare and S-rank quests.",
+            "- Ingrid's weapons shop in the city sells Common items for {fact:item_common} Jewels, Uncommon for {fact:item_uncommon} and one Rare a day for {fact:item_rare}. Epic and Legendary ones are only found, in the wild and in rare quests. Gold Zodiac keys come only from story, rare and S-rank quests.",
             "- A scroll with nothing left to open pays {fact:scroll_worth} Jewels."
           ]
         },
@@ -921,9 +1060,18 @@
           ]
         },
         {
-          "title": "Your Exceed's look",
+          "title": "Spell styles",
           "lines": [
-            "Only Dragon Slayers have an Exceed, from Prestige {fact:form_prestige} on. In My Look, open Exceed to name it and to pick its colours, coat pattern, wings, hat and clothes.",
+            "Make your spells your own. In My Look, open Spells and mix four parts: the colour, the magic circle, what trails behind a spell, and the burst when it finishes a foe.",
+            "- Every part is earned with a feat, such as breaking boss parts, winning rematches or fighting at night. Point at a grey one to see the feat and how far you are.",
+            "- Some colours change by themselves: Last Stand burns hotter the less health you have, Starlight turns to a night sky after dark, and Seven Lacrima runs through every colour.",
+            "- They are looks only: a spell hits just as hard. Would you rather see other mages' spells in their school's own colours? Click Others there."
+          ]
+        },
+        {
+          "title": "Your Exstallian's look",
+          "lines": [
+            "Only Dragon mages have an Exstallian, from Prestige {fact:form_prestige} on. In My Look, open Exstallian to name it and to pick its colours, coat pattern, wings, hat and clothes.",
             "Everyone near you sees it and can read its name. Horns, crowns, dragon wings and more open at later prestiges."
           ]
         },
@@ -939,17 +1087,17 @@
           "lines": [
             "Craft an Engineering Bench, then build a Magic Bike, a boat or a four-wheeler from a blueprint. Your first guild board job and first weekly bounty each give blueprints.",
             "Three more come from stories in the towns, each with the blueprint of its engine:",
-            "- Dune Glider, from Malba: very fast on sand, snow and ice, slow on grass, and it sails over drops.",
-            "- Submarine, from Margaret: look down to dive and up to rise. Everyone aboard can breathe.",
-            "- Party Airship, from Clover: room for six. Look up or down to climb or dive.",
-            "Outside Edolas a vehicle runs on the driver's Mana. Dragon Slayers get motion sick."
+            "- Dune Glider, from Noonreach: very fast on sand, snow and ice, slow on grass, and it sails over drops.",
+            "- Submarine, from Serpent Canals: look down to dive and up to rise. Everyone aboard can breathe.",
+            "- Party Airship, from Greenhollow: room for six. Look up or down to climb or dive.",
+            "Outside Edolas a vehicle runs on the driver's Mana. Dragon mages get motion sick."
           ]
         },
         {
           "title": "Food, fishing and furniture",
           "lines": [
             "- Tavern food and drinks help for a while: more health, faster Mana or a little more XP. You can have one meal and one drink at work at a time.",
-            "- Sixteen kinds of fish live in Fiore. `/fiorefish` is your fishing journal, with your records and hints for the rare ones, which want a lure in your other hand.",
+            "- Sixteen kinds of fish live in Brightmarch. `/fiorefish` is your fishing journal, with your records and hints for the rare ones, which want a lure in your other hand.",
             "- Craft tables, chairs, clocks, shelves and guild flags to dress up your guild hall. Right-click a flag with a banner to give it your own pattern."
           ]
         }
@@ -959,12 +1107,12 @@
       "id": "realms",
       "title": "Other worlds",
       "icon": "minecraft:ender_eye",
-      "summary": "Edolas, the Celestial Spirit World and Tartaros.",
+      "summary": "Edolas, the Celestial Spirit World and the Dark Cube.",
       "pages": [
         {
           "title": "Edolas",
           "lines": [
-            "A world that is losing its magic. From mage level 20, find the Masked Wanderer in the Overworld and follow the rifts to open the Anima Gate.",
+            "A world that is losing its magic. From mage level 20, find the Masked Wanderer in the Overworld and follow the rifts to open the Rift Gate.",
             "Your spells don't work there. An X-Ball lets them answer for a while, and Edolas weapons work for everyone. `/journey` shows what to do on your first visit.",
             "Watch out for the Royal Army: `/reputation wanted` shows how badly they want you, and `/reputation edolas` where you stand with each faction."
           ],
@@ -986,14 +1134,14 @@
           ]
         },
         {
-          "title": "Tartaros",
+          "title": "The Dark Cube",
           "lines": [
             "The Cube of the demons: a raid for four to six strong mages. You need Prestige {fact:tartaros_prestige}.",
             "- Make a `/party`, then `/tartaros enter`. Your friends press **I'm ready**, and you all go in together. `/party warp` from inside brings the rest.",
             "- Ten fights, floor by floor, with ten seconds between them. The Underworld King waits on the Crown.",
             "- When a demon calls its great attack, the title says where to stand. Get there before the last bell.",
             "- Demons call soldiers. While a Captain stands, its demon is warded: bring the Captain down first.",
-            "- Dying takes you home, and so does jumping into the void. `/tartaros enter` takes you back to your party while its run lasts.",
+            "- `/spawn` takes you out, unless you fought in the last 15 seconds. Dying or jumping into the void takes you home too. `/tartaros enter` takes you back to your party while its run lasts.",
             "Everyone in the party gets the same drops, straight into their inventory."
           ],
           "commands": [
@@ -1029,14 +1177,13 @@
         {
           "title": "Duel events",
           "lines": [
-            "Now and then staff put two mages in front of a crowd, on fair terms. While betting is open, `/bet <fighter> <amount>` backs one of them.",
-            "Everyone who backed the winner shares the pot. The bar at the top shows what each side would pay, and it changes with every bet. A draw or a duel that is called off gives every bet back.",
-            "Sometimes staff open a sign-up sheet. Type event join in public chat, and two names are drawn at random for each round, up to five rounds.",
+            "Now and then staff put two mages in front of a crowd, on fair terms. The bar at the top shows who fights and when.",
+            "Sometimes staff open a sign-up sheet. Type `/event join`, or event join in public chat, and two names are drawn at random for each round, up to five rounds.",
             "Both fight as a Prestige II, Rank S mage with even stats and no armour. You get two minutes to set up your moves, then you start in your locker room. Your own level comes back afterwards.",
             "Whoever wins the most sign-up rounds and Magic Cup fights in a month gets 500 gems and a gold Champion title before their name. `/duelevent champion` shows the standings."
           ],
           "commands": [
-            {"label": "The bets", "command": "/bet"}
+            {"label": "The duel event", "command": "/duelevent"}
           ]
         },
         {
@@ -1051,9 +1198,10 @@
           ]
         },
         {
-          "title": "The Magnolia Magic Cup",
+          "title": "The Rosehaven Cup",
           "lines": [
-            "A tournament every Saturday at 20:00 UTC. Sign up with `/cup join` in the half hour before. It takes {fact:cup_min} to {fact:cup_max} mages and all fights are fair duels, so anyone can win."
+            "A tournament every Saturday at 20:00 UTC. Sign up with `/cup join` in the half hour before. It takes {fact:cup_min} to {fact:cup_max} mages and all fights are fair duels, so anyone can win.",
+            "A Little Cup runs twice a week too, Wednesday and Friday at 01:00 UTC, which is Tuesday and Thursday evening in America. Three mages are enough, and the prizes are smaller. `/cup` says how long until the next ones."
           ],
           "commands": [
             {"label": "The Cup", "command": "/cup"}
@@ -1086,7 +1234,7 @@
             "head": ["What people call you", "Reputation"],
             "rows": [
               ["Living Legend", "6,000"],
-              ["Hero of Fiore", "2,500"],
+              ["Hero of Brightmarch", "2,500"],
               ["Renowned Mage", "1,000"],
               ["Trusted Mage", "300"],
               ["Known Mage", "50"],
@@ -1162,7 +1310,7 @@
             "A mistake never fails a mission. It only earns you less trust.",
             "- Missions and arrests earn trust, and trust makes you rise. Each rank opens harder and better paid missions.",
             "- Now and then a rare mission goes up that pays much more. S-Class officers also get S-rank missions, about once an hour.",
-            "- The two boards in the hall show your missions and the most wanted people of Fiore.",
+            "- The two boards in the hall show your missions and the most wanted people of Brightmarch.",
             "- Captains and Council Members bring two Rune Knights along.",
             "- Up in the rotunda stand nine seats, for the nine Council Members with the most trust. The first is the Chairman, and a hologram of the owner stands over each seat. Right-click one to see how much trust it takes. Whoever earns more takes the seat.",
             "- Beat somebody who is wanted and you collect the whole bounty, and trust with it.",
@@ -1212,7 +1360,7 @@
         {
           "title": "What people say",
           "lines": [
-            "Dragon Slayers, God Slayers, a Devil Slayer and a few magics older than any guild. None of them are in the Ledger.",
+            "Dragon mages, God mages, a Devil Slayer and a few magics older than any guild. None of them are in the Ledger.",
             "They have to be taught, inherited or found, and it takes work: a teacher sets trials before they give anything away, each harder than the last.",
             "- Listen to rumours. Miners and shepherds notice odd things.",
             "- Look deep underground and on the highest peaks.",
@@ -1238,15 +1386,15 @@
             "- Learn every move of your school and take your favourites to Level {fact:move_level_max}.",
             "- Reach Prestige {fact:prestige_max}.",
             "- Beat the story's bosses again on Nightmare.",
-            "- Defend every town of Fiore and earn its title.",
+            "- Defend every town of Brightmarch and earn its title.",
             "- Beat the lord of every country in the wilds.",
-            "- Beat all nine gate bosses of Tartaros and the Underworld King.",
+            "- Beat all nine gate bosses of the Dark Cube and the Underworld King.",
             "- Earn Platinum in all five mastery trials.",
             "- Win the Cup, or take a Saint's seat.",
             "- Collect Legendary armour and a full Arsenal.",
             "- Build a guild that people want to join, and make it a Legendary Guild.",
-            "- Become a Council Member, or the terror of Fiore.",
-            "- Ride the whole Fiore Railway and finish the story of every town on it.",
+            "- Become a Council Member, or the terror of Brightmarch.",
+            "- Ride the whole Brightmarch Railway and finish the story of every town on it.",
             "- Build all three vehicles from the towns: glider, submarine and airship."
           ],
           "commands": [

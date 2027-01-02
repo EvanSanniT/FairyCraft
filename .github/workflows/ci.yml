@@ -6,7 +6,7 @@ name: Build and test
 # read these results instead of building locally.
 on:
   push:
-    branches: ['magic/**', 'build/**', 'guilds/**', 'terra/**', 'server/**']
+    branches: ['main', 'magic/**', 'build/**', 'guilds/**', 'terra/**', 'server/**']
   pull_request:
   workflow_dispatch:
 
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -70,7 +70,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -99,7 +99,7 @@ jobs:
         loader: [fabric, neoforge]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -679,6 +679,43 @@ jobs:
             ${{ matrix.loader }}/run-bench/logs/latest.log
           if-no-files-found: warn
 
+  # Pictures of the province stories, their people, scenes and bosses, on the branch that builds them.
+  content-pictures:
+    if: (github.head_ref || github.ref_name) == 'guilds/content-pass-two' || (github.head_ref || github.ref_name) == 'magic/quest-rewards-squads'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Headless OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick
+      - name: Take the pictures
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          FC_BENCH_CONTENT: '1'
+        run: |
+          mkdir -p neoforge/run-bench
+          printf '%s\n' version:3955 onboardAccessibility:false pauseOnLostFocus:false tutorialStep:none \
+            joinedFirstServer:true skipMultiplayerWarning:true renderDistance:8 simulationDistance:8 maxFps:30 \
+            guiScale:2 narrator:0 soundCategory_master:0.0 > neoforge/run-bench/options.txt
+          timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :neoforge:runBenchClient --no-daemon
+      - name: Print the pictures
+        if: always()
+        run: |
+          for f in neoforge/run-bench/screenshots/fairycraft-bench/auto/content/*.png; do
+            name=$(basename "$f" .png)
+            convert "$f" -quality 85 "$RUNNER_TEMP/$name.jpg"
+            echo "=====FCIMG $name====="
+            base64 -w0 "$RUNNER_TEMP/$name.jpg"
+            echo
+            echo "=====END $name====="
+          done
+
   # Pictures of the Face countdown and the mastery trials, on the branch that builds them.
   events-pictures:
     needs: build
@@ -687,7 +724,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'

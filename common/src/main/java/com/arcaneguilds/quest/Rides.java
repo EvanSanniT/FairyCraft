@@ -27,11 +27,11 @@ public final class Rides {
     private Rides() {}
 
     /** Nearer than this it isn't worth getting in. */
-    static final int FAR = 160;
+    public static final int FAR = 160;
 
     public static final String NO_QUEST = "Pick a quest first: open your Quest Book and click one.";
     public static final String NO_PLACE = "This step can happen anywhere, so there's nowhere to ride to.";
-    public static final String OTHER_WORLD = "Your quest leads to another world. The ride only crosses Earth Land.";
+    public static final String OTHER_WORLD = "Your quest leads to another world. The ride can't take you there.";
     public static final String NEAR = "It's close by. Follow the arrow.";
 
     /** The step each player was last offered a ride for. */
@@ -134,11 +134,23 @@ public final class Rides {
         return best;
     }
 
+    /** Offers the way into the Spirit World, or home from it, once for each step that needs it. */
+    private static boolean gate(ServerPlayer p, String step) {
+        boolean crosses = SpiritQuests.crosses(p);
+        if (!crosses && !SpiritQuests.returns(p)) return false;
+        step += crosses ? "@gate" : "@home";
+        if (step.equals(OFFERED.put(p.getUUID(), step))) return true;
+        p.sendSystemMessage(Component.literal(crosses ? "Your quest leads into the Spirit World. The gate will open for you: " : "Your quest goes on back home: ")
+                .withStyle(ChatFormatting.AQUA).append(button()));
+        return true;
+    }
+
     /** Once a second: offers the ride to a mage whose next step is far away, once a step. Nobody without a quest is bothered. */
     static void tick(MinecraftServer server) {
         OFFERED.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         for (var p : server.getPlayerList().getPlayers()) {
             String step = Quests.trackedStep(p);
+            if (step != null && gate(p, step)) continue;
             if (step == null || step.endsWith("#" + Quests.TO_GIVER) || step.equals(OFFERED.get(p.getUUID())) || refusal(p) != null) continue;
             OFFERED.put(p.getUUID(), step);
             var to = Quests.trackedPlace(p);

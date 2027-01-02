@@ -45,7 +45,12 @@ public final class QuestFoes {
         if (owner == null || owner.equals(p.getUUID())) return true;
         if (StoryBattles.contains(foe)) return true;           // whoever is inside a private copy was invited
         var party = Parties.of(owner);
-        return party != null && party.members().contains(p.getUUID());
+        if (party == null || !party.members().contains(p.getUUID())) return false;
+        var tag = PlayerStore.INSTANCE.extra(foe);
+        if (!QuestFlow.STAGE_3.equals(tag.getString(Quests.FOE_QUEST))) return true;
+        var leader = p.server.getPlayerList().getPlayer(owner);
+        return leader != null && Quests.active(leader, QuestFlow.STAGE_3) && Quests.active(p, QuestFlow.STAGE_3)
+                && Quests.route(leader, QuestFlow.STAGE_3).equals(Quests.route(p, QuestFlow.STAGE_3));
     }
 
     static boolean allowed(LivingEntity victim, DamageSource source) {

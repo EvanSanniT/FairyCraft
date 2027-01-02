@@ -19,7 +19,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Egg Poacher",
           "role": "minion",
           "count": 5
@@ -50,10 +50,16 @@
           "type": "collect",
           "target": "minecraft:hay_block",
           "count": 3
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 2,
+          "text": "Guard the nest for 2 waves"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 31000
       },
       "requires": [
         "poachers"
@@ -73,19 +79,20 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:zoglin",
+          "target": "arcaneguilds:wyvern",
           "name": "Mother Wyvern",
           "role": "boss",
           "count": 1,
-          "scale": 2.0,
+          "scale": 1.8,
           "tint": "4E9A3A",
-          "at": "dragon_grave"
+          "at": "dragon_grave",
+          "style": "wind"
         }
       ],
       "rewards": {
         "jewel": 37500,
-        "cache": "epic",
-        "item_satchel": "epic"
+        "cache": "rare",
+        "item_satchel": "rare"
       },
       "requires": [
         "warm_nest"

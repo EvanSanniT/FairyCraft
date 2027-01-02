@@ -6,7 +6,7 @@
   "requires": [
     "x791"
   ],
-  "summary": "In Crocus's Domus Flau arena, Fiore's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.",
+  "summary": "In Kingsbloom's Domus Flau arena, Brightmarch's guilds clash over five days of trials—until a deception opens the Eclipse Gate and dragons pour into the night.",
   "quests": [
     {
       "id": "the_flower_capital",
@@ -14,8 +14,8 @@
       "giver": "games_herald",
       "turn_in": "games_herald",
       "size": 1,
-      "summary": "Register your guild in Crocus before the midnight preliminary begins.",
-      "start": "Every banner in Fiore flies above Crocus tonight. Sign the roll at the capital gate and be ready when the horn blows.",
+      "summary": "Register your guild in Kingsbloom before the midnight preliminary begins.",
+      "start": "Every banner in Brightmarch flies above Kingsbloom tonight. Sign the roll at the capital gate and be ready when the horn blows.",
       "done": "You're on the roster. Stay sharp—midnight comes fast.",
       "tasks": [
         {
@@ -26,7 +26,7 @@
         {
           "type": "reach",
           "target": "crocus_capital",
-          "text": "Go to the gate to Crocus, the Flower Capital"
+          "text": "Go to the gate to Kingsbloom, the Flower Capital"
         }
       ],
       "rewards": {
@@ -39,22 +39,41 @@
       "id": "the_sky_labyrinth",
       "title": "The Sky Labyrinth",
       "giver": "games_herald",
-      "turn_in": "games_herald",
+      "turn_in": "labyrinth_cartographer",
       "size": 2,
       "summary": "Survive the shifting corridors of the Sky Labyrinth preliminary to earn a top-eight seat.",
       "start": "A spinning maze hangs high above the city. Race the other guilds through the Sky Labyrinth before the final eight slots close.",
-      "done": "Top eight! Domus Flau opens for you at sunrise.",
+      "done": "Top eight! And the maze only ate two of my maps. Domus Flau opens for you at sunrise. The herald is waiting there.",
       "tasks": [
         {
           "type": "reach",
           "target": "sky_labyrinth",
-          "text": "Enter the Sky Labyrinth above Crocus"
+          "text": "Enter the Sky Labyrinth above Kingsbloom"
         },
         {
-          "type": "kill",
-          "target": "any",
-          "count": 20,
-          "text": "Clear 20 labyrinth guardians blocking the exit"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Raven Runner",
+          "count": 4,
+          "text": "Defeat 4 Raven Runners",
+          "look": "raven_cheater",
+          "extra": "hood",
+          "style": "shades",
+          "at": "sky_labyrinth"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Rival Team Captain",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "F07AB0",
+          "look": "ribbon_mage",
+          "extra": "cape",
+          "style": "ribbons",
+          "text": "Defeat the Rival Team Captain",
+          "at": "sky_labyrinth"
         },
         {
           "type": "action",
@@ -64,7 +83,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000
+        "jewel": 37500
       },
       "x": 1,
       "y": 1,
@@ -108,13 +127,19 @@
           "text": "Slip past rival ambushes (dodge 12 times)"
         },
         {
-          "type": "hit",
-          "count": 30,
-          "text": "Score clean strikes in the mirage (land 30 spells)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Mirage Rival",
+          "count": 4,
+          "text": "Defeat 4 Mirage Rivals",
+          "look": "festival_plum",
+          "extra": "hood",
+          "style": "speed",
+          "at": "domus_flau_arena"
         }
       ],
       "rewards": {
-        "jewel": 37000
+        "jewel": 37500
       },
       "x": 2,
       "y": 0,
@@ -158,8 +183,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36000,
-        "cache": "epic"
+        "jewel": 36000
       },
       "x": 3,
       "y": 1,
@@ -175,7 +199,7 @@
       "size": 2,
       "summary": "Enter the monster-filled castle of Pandemonium and clear a hundred beasts at once.",
       "start": "One hundred monsters pack the castle walls of Domus Flau. Tear through the swarm until only its gatekeeper still stands.",
-      "done": "Silence in the stands—then a roar that shakes all of Crocus! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
+      "done": "Silence in the stands—then a roar that shakes all of Kingsbloom! And after another rigged trick, the judges have thrown the cheating guild out of the Games.",
       "tasks": [
         {
           "type": "defeat",
@@ -205,8 +229,7 @@
         }
       ],
       "rewards": {
-        "jewel": 36500,
-        "cache": "epic"
+        "jewel": 36500
       },
       "x": 4,
       "y": 0,
@@ -285,10 +308,21 @@
       "giver": "games_herald",
       "turn_in": "games_herald",
       "size": 2,
-      "summary": "Defeat the reigning champions in the grand final across the streets of Crocus.",
+      "summary": "Defeat the reigning champions in the grand final across the streets of Kingsbloom.",
       "start": "Five days come down to one final battle. Bring down the Tiger Guild Champion and claim the banner over Domus Flau.",
       "done": "Victory! Wait—why is the palace sky turning violet?",
       "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Tiger Guild Fighter",
+          "count": 3,
+          "text": "Defeat 3 Tiger Guild Fighters",
+          "look": "tiger_champion",
+          "extra": "cape",
+          "style": "brawler",
+          "at": "crocus_capital"
+        },
         {
           "type": "defeat",
           "target": "arcaneguilds:story_mage",
@@ -301,16 +335,10 @@
           "look": "tiger_champion",
           "extra": "cape",
           "style": "fire"
-        },
-        {
-          "type": "hit",
-          "count": 45,
-          "text": "Outlast the reigning champions (land 45 spells)"
         }
       ],
       "rewards": {
-        "jewel": 35500,
-        "cache": "epic"
+        "jewel": 36000
       },
       "x": 6,
       "y": 0,
@@ -322,11 +350,11 @@
       "id": "the_eclipse_gate",
       "title": "The Eclipse Gate",
       "giver": "games_herald",
-      "turn_in": "games_herald",
+      "turn_in": "gate_clocksmith",
       "size": 2,
       "summary": "Confront the traveller whose warning hides a darker plan at the Eclipse Gate.",
       "start": "A stranger from a ruined future pushed the palace to open the Eclipse Gate. Stop them at the plaza before the doors swing wide!",
-      "done": "Too late—the gate cracked wide open, and shadows with wings are spilling through!",
+      "done": "Too late! The gate cracked wide open, on the minute, and shadows with wings are spilling through!",
       "tasks": [
         {
           "type": "reach",
@@ -365,11 +393,11 @@
     {
       "id": "night_of_seven_dragons",
       "title": "Night of Seven Dragons",
-      "giver": "games_herald",
+      "giver": "gate_clocksmith",
       "turn_in": "games_herald",
       "size": 3,
-      "summary": "Repel the Dragon of the Eclipse and slam the gate shut before Crocus burns.",
-      "start": "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Crocus and bring down the Dragon of the Eclipse!",
+      "summary": "Repel the Dragon of the Eclipse and slam the gate shut before Kingsbloom burns.",
+      "start": "The gate unleashed ancient beasts upon the night sky. Stand with every guild in Kingsbloom and bring down the Dragon of the Eclipse!",
       "done": "The gate shuts with a thunderclap. Dawn breaks over the Flower Capital, and the banner is yours.",
       "tasks": [
         {
@@ -392,7 +420,7 @@
       ],
       "rewards": {
         "jewel": 43500,
-        "cache": "legendary",
+        "cache": "epic",
         "item_satchel": "epic",
         "scrolls": [
           "pool"

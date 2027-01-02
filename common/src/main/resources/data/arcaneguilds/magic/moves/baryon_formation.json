@@ -33,7 +33,6 @@
   "element": "dark",
   "damage_type": "magic",
   "source": {
-    "character": "Bickslow",
     "canon": true
   },
   "form": "arcaneguilds:gear_seith_magic_soul_dolls"

@@ -22,7 +22,8 @@ class LaunchRulesTest {
             assertNotEquals(LaunchRules.huntFor(w), LaunchRules.huntFor(w + 1), "week " + w);
         }
         for (var h : LaunchRules.HUNTS) {
-            assertTrue(h.mob().startsWith("minecraft:"));
+            assertTrue(h.mob().startsWith("arcaneguilds:") || java.util.Set.of("minecraft:blaze",
+                    "minecraft:magma_cube", "minecraft:wither_skeleton", "minecraft:enderman").contains(h.mob()), h.mob());
             assertTrue(h.count() > 0 && h.jewel() > 0 && h.xp() > 0);
         }
     }
@@ -32,9 +33,9 @@ class LaunchRulesTest {
         var h = LaunchRules.HUNTS.get(0);
         assertTrue(LaunchRules.progress(h, 99, false).contains("(" + h.count() + "/" + h.count() + ")"));
         assertTrue(LaunchRules.progress(h, 0, true).startsWith("Weekly bounty done"));
-        assertEquals("\u2605 FIRST IN FIORE \u2605 Ann is the first mage to reach rank S!",
+        assertEquals("\u2605 FIRST IN BRIGHTMARCH \u2605 Ann is the first mage to reach rank S!",
                 LaunchRules.firstLine("Ann", "mage to reach rank S"));
-        assertTrue(LaunchRules.firstLine("Ann, Bo", "to bring down the Dorma Anim").contains("Ann, Bo are the first"));
+        assertTrue(LaunchRules.firstLine("Ann, Bo", "to bring down the Dread Engine").contains("Ann, Bo are the first"));
         assertNotNull(LaunchRules.foundingLine("Phoenix", 4));
         assertNull(LaunchRules.foundingLine("Late", 5));
     }

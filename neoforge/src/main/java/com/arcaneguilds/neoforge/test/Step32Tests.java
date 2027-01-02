@@ -6,6 +6,8 @@ import com.arcaneguilds.magic.LostSources;
 import com.arcaneguilds.magic.LostTeacher;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.TeacherSpawns;
+import com.arcaneguilds.quest.QuestProbe;
+import com.arcaneguilds.quest.Quests;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -154,7 +156,7 @@ public class Step32Tests {
 
         var reader = mage(h, School.EARTH);
         h.assertTrue(LostSources.useTome(reader, "crash_tome"), "Reading a lost tome starts its trial");
-        for (int i = 0; i < 25; i++) LostSources.onKill(reader, EntityType.ZOMBIE.create(h.getLevel()));
+        for (int i = 0; i < 25; i++) LostSources.onKill(reader, EntityType.IRON_GOLEM.create(h.getLevel()));
         for (int i = 0; i < 7; i++) LostSources.onKill(reader, boss(h, reader));
         h.assertTrue(PlayerStore.INSTANCE.magic(reader).lost().offer().equals(School.CRASH.id), "The tome trial ends in a Crash offer");
 
@@ -162,13 +164,29 @@ public class Step32Tests {
         var demon = teacher(h, "ice_devil_mirror");
         LostSources.talk(gray, demon);
         h.assertFalse(demon.duelling(), "Before Tartaros the mirror demon ignores you");
-        LostSources.setFlag(gray, "tartaros_reached");
+        h.assertTrue(TeacherSpawns.mirrorHint(gray).getString().contains("The Hidden Island"), "The clue explains the story gate");
+        // Simulate the island objectives, then use the normal quest giver and trial instead of a staff flag.
+        var island = QuestProbe.side(gray, "tartaros/the_hidden_island", "");
+        Quests.talk(gray, island.turnIn());
+        h.assertTrue(Quests.done(gray, island.id()) && Quests.flag(gray, "tartaros_reached"), "Story turn-in unlocks the mirror");
+        h.assertFalse(gray.getTags().contains(LostSources.FLAG + "tartaros_reached"), "No staff override");
         LostSources.talk(gray, demon);
         h.assertFalse(demon.duelling(), "It wants to see five bosses fall first");
-        for (int i = 0; i < 5; i++) LostSources.onKill(gray, boss(h, gray));
+        for (int i = 0; i < 4; i++) LostSources.onKill(gray, boss(h, gray));
+        LostSources.onKill(gray, EntityType.ZOMBIE.create(h.getLevel()));
+        h.assertTrue(TeacherSpawns.mirrorHint(gray).getString().contains("4/5"), "Ordinary kills do not count");
+        LostSources.onKill(gray, boss(h, gray));
         LostSources.talk(gray, demon);
         h.assertTrue(demon.duelling(), "After Tartaros the mirror duel starts");
-        demon.discard();
+        var magic = PlayerStore.INSTANCE.magic(gray);
+        demon.hurt(gray.damageSources().playerAttack(gray), 5000);
+        h.assertTrue(demon.mirrorPhase() == 2 && magic.lost().offer().isEmpty(), "No offer after round one");
+        demon.hurt(gray.damageSources().playerAttack(gray), 5000);
+        String ice = School.ICE_DEVIL_SLAYER.id;
+        h.assertTrue(magic.lost().offer().equals(ice), "The second round offers Ice Devil Slayer");
+        LostMagic.respond(gray, "lost_review", ice, magic.revision);
+        LostMagic.respond(gray, "lost_accept", ice, magic.revision);
+        h.assertTrue(magic.school == School.ICE_DEVIL_SLAYER, "The story trial can teach Ice Devil Slayer without a raid");
         h.succeed();
     }
 }

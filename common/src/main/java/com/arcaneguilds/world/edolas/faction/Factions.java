@@ -70,6 +70,8 @@ public final class Factions {
     public static final int CONTRABAND_ROYAL = 40, CONTRABAND_FAIRY_TAIL = -15, CONTRABAND_BOUNTY = 1;
     public static final int SHARD_DELIVERY = 5;
     public static final int X_BALL_ROYAL = -150, EXTALIA_ORE = -20;
+    /** What the black market dealer says, in chat and above the hotbar, to someone who hasn't finished the Capital Parkour (Brad, Jan 2 2027). */
+    public static final String UNPROVEN = "edolas.arcaneguilds.dealer.unproven", UNPROVEN_SHORT = "edolas.arcaneguilds.dealer.unproven.short";
     public static final String REFUSED = "\"Not you. Not here. Walk away.\"";
 
     private static List<FactionRequest> requests = FactionRequest.DEFAULT;
@@ -217,6 +219,15 @@ public final class Factions {
         }
     }
 
+    /** Whether a faction has sent this player to defeat monsters, and some are still to do. */
+    public static boolean hunting(ServerPlayer p) {
+        for (Faction f : Faction.values()) {
+            var r = active(p, f);
+            if (r != null && r.goal() == FactionRequest.Goal.DEFEAT_MOBS && !ready(p, r)) return true;
+        }
+        return false;
+    }
+
     public static boolean ready(ServerPlayer p, FactionRequest r) {
         if (r.goal() == FactionRequest.Goal.DELIVER) return count(p, item(r)) >= r.count();
         return progressOf(p, r.faction()) >= r.count();
@@ -326,7 +337,7 @@ public final class Factions {
         return switch (f) {
             case ROYAL_ARMY -> "Royal Quartermaster";
             case FAIRY_TAIL -> "Guild Barkeep";
-            case EXCEEDS -> "Exceed Envoy";
+            case EXCEEDS -> "Exstallian Envoy";
         };
     }
 
@@ -403,9 +414,11 @@ public final class Factions {
         if (f == null || !(e instanceof WanderingTrader t)) return EventResult.pass();
         if (hand != InteractionHand.MAIN_HAND) return EventResult.interruptFalse();
         Standing s = standing(p, f);
-        if (s == Standing.HOSTILE) {
+        boolean unproven = dealer && !com.arcaneguilds.world.edolas.parkour.Parkour.finished(p);
+        if (unproven || s == Standing.HOSTILE) {
             p.sendSystemMessage(Component.literal((dealer ? "Black Market Dealer" : npcTitle(f)) + ": ").withColor(f.colour)
-                    .append(Component.literal(REFUSED).withStyle(ChatFormatting.WHITE)));
+                    .append((unproven ? Component.translatable(UNPROVEN) : Component.literal(REFUSED)).withStyle(ChatFormatting.WHITE)));
+            if (unproven) p.displayClientMessage(Component.translatable(UNPROVEN_SHORT).withStyle(ChatFormatting.GOLD), true);
             p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, 1F);
             return EventResult.interruptFalse();
         }
@@ -581,7 +594,7 @@ public final class Factions {
                             w.extaliaRadius = IntegerArgumentType.getInteger(c, "radius");
                             w.setDirty();
                             c.getSource().sendSuccess(() -> Component.literal("Extalia set at " + w.extalia.toShortString()
-                                    + ", radius " + w.extaliaRadius + ". Mining Lacrima Ore inside it angers the Exceeds."), true);
+                                    + ", radius " + w.extaliaRadius + ". Mining Lacrima Ore inside it angers the Exstallians."), true);
                             return 1;
                         }))
                         .then(Commands.literal("clear").executes(c -> {

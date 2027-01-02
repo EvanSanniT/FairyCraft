@@ -30,7 +30,6 @@
   "element": "wind",
   "damage_type": "magic",
   "source": {
-    "character": "Erigor",
     "canon": false
   }
 }

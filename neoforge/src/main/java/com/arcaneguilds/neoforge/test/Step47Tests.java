@@ -240,7 +240,7 @@ public class Step47Tests {
         data.setProgress(80, 0, 0);
         var rarity = Rarity.RARE;
         String id = Armour.grantFind(p, rarity, p.getRandom());
-        h.assertTrue("arcaneguilds:blue_pegasus_suit".equals(id), "Rating 80 finds the Blue Pegasus Suit, got " + id);
+        h.assertTrue("arcaneguilds:blue_pegasus_suit".equals(id), "Rating 80 finds the Breakwater Suit, got " + id);
         var set = MagicKits.armour().town().get(id);
         h.assertTrue(set != null && !set.shop() && set.rarity() == rarity, "It is found gear of the cache's rarity");
         h.assertFalse(Armour.buy(p, Slot.HEAD, id), "Found gear is never sold in town");

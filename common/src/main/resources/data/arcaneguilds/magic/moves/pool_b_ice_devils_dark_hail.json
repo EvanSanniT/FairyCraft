@@ -10,7 +10,7 @@
   },
   "cost": 5,
   "cooldown_ticks": 24,
-  "damage": 14,
+  "damage": 13,
   "range": 4,
   "radius": 0,
   "max_targets": 1,
@@ -22,7 +22,8 @@
     "knockback": 0.3,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "loke/spirits_trial"
+    "scroll_quest": "loke/spirits_trial",
+    "slow_ticks": 30
   },
   "fx": {
     "seal": "ice",

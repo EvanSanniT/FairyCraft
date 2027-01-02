@@ -40,7 +40,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -279,7 +278,7 @@ public final class Trials {
                 && p.tickCount - p.getLastHurtByMobTimestamp() < COMBAT_TICKS) return "You can't start a trial in the middle of a fight.";
         if (PracticeArena.active(p) || PracticeArena.inArena(p.level(), p.blockPosition()))
             return "Leave the practice arena first.";
-        if (Tartaros.contains(p)) return "You cannot start a trial inside Tartaros.";
+        if (Tartaros.contains(p)) return "You cannot start a trial inside the Dark Cube.";
         if (SpiritWorld.contains(p)) return "You cannot start a trial inside the Celestial Spirit World.";
         if (Raid.raiders().contains(p.getUUID())) return "Finish the raid first.";
         return null;
@@ -388,7 +387,7 @@ public final class Trials {
 
         // Pay Jewel & XP
         if (pay.jewel() > 0) {
-            com.arcaneguilds.land.Jewels.pay(p, pay.jewel(), "FairyCraft: trial " + s.trial.title);
+            com.arcaneguilds.curse.Curses.earn(p, pay.jewel(), "FairyCraft: trial " + s.trial.title);
         }
         int xpGained = pay.xp() > 0 ? Progression.addXp(p, pay.xp()) : 0;
 
@@ -462,7 +461,7 @@ public final class Trials {
             case MOVING_TARGETS -> {
                 for (int i = 0; i < Trial.MOVING_TARGETS.goal; i++) {
                     Vec3 pos = movingTargetPos(s, i, 0);
-                    Husk t = EntityType.HUSK.create(s.level);          // husks don't burn by day
+                    Mob t = WildMobs.BANDIT.get().create(s.level);
                     if (t == null) continue;
                     prepDummy(t, pos, s.owner, "Training Target");
                     var sc = t.getAttribute(Attributes.SCALE);
@@ -486,7 +485,7 @@ public final class Trials {
             }
             case COMBO_CHAIN -> {
                 Vec3 at = s.centre.add(s.forward.scale(6.0));
-                Husk h = EntityType.HUSK.create(s.level);
+                Mob h = WildMobs.BANDIT.get().create(s.level);
                 if (h != null) {
                     prepDummy(h, at, s.owner, "Training Target");
                     Quests.scale(h, s.rating, QuestCatalog.Role.BOSS);
@@ -498,7 +497,7 @@ public final class Trials {
             }
             case AGAINST_THE_CLOCK -> {
                 Vec3 at = s.centre.add(s.forward.scale(6.0));
-                Husk h = EntityType.HUSK.create(s.level);
+                Mob h = WildMobs.BANDIT.get().create(s.level);
                 if (h != null) {
                     prepDummy(h, at, s.owner, "Training Target");
                     Quests.scale(h, s.rating, QuestCatalog.Role.MINIBOSS);
@@ -612,12 +611,12 @@ public final class Trials {
         for (int i = 0; i < count; i++) {
             double angle = (i / (double) count) * Math.PI * 2.0 + wave * 0.5;
             Vec3 rough = s.centre.add(Math.cos(angle) * 10.0, 0, Math.sin(angle) * 10.0);
-            BlockPos ground = s.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(rough));
-            Vec3 at = new Vec3(ground.getX() + 0.5, Math.abs(ground.getY() - s.centre.y) <= 6 ? ground.getY() : s.centre.y, ground.getZ() + 0.5);
+            BlockPos ground = com.arcaneguilds.world.Ground.settle(s.level, BlockPos.containing(rough));
+            Vec3 at = ground.getBottomCenter();
             Mob foe = switch ((wave + i) % 3) {
-                case 1 -> EntityType.VINDICATOR.create(s.level);
-                case 2 -> EntityType.PILLAGER.create(s.level);
-                default -> EntityType.HUSK.create(s.level);          // nothing here burns by day
+                case 1 -> WildMobs.beast(WildBeast.Kind.GOBLIN).create(s.level);
+                case 2 -> WildMobs.DARK_MAGE.get().create(s.level);
+                default -> WildMobs.BANDIT.get().create(s.level);
             };
             if (foe == null) continue;
             foe.moveTo(at.x, at.y, at.z, s.level.getRandom().nextFloat() * 360, 0);

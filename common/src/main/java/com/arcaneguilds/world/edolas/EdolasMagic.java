@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class EdolasMagic {
     public static final String SUPPRESSED = "Your magic won't answer here.";
-    public static final String HUNTER_SUPPRESSED = "The Fairy Hunter's spear smothers your X-Ball.";
+    public static final String HUNTER_SUPPRESSED = "The Crimson Huntress's spear smothers your X-Ball.";
     public static final String ALREADY_ACTIVE = "An X-Ball is already working.";
     /** The story chapter (arc 10) whose active quests let a mage cast in Edolas without an X-Ball. */
     public static final String STORY_CHAPTER = "edolas_story";
@@ -60,6 +60,10 @@ public final class EdolasMagic {
 
     /** True (and tells the player) when a cast, form or movement mode must not start here. */
     public static boolean blocks(ServerPlayer p) {
+        if (com.arcaneguilds.quest.SkyLabyrinth.magicSleeps(p)) {
+            p.displayClientMessage(Component.literal("Your magic sleeps in this room."), true);
+            return true;
+        }
         if (!inEdolas(p)) return false;
         // E4.1: the Fairy Hunter's anti-magic form smothers X-Balls near it.
         if (com.arcaneguilds.world.edolas.boss.FairyHunterBoss.suppresses(p)) {

@@ -42,7 +42,7 @@ displayName="Arcane Guilds" #mandatory
 #credits="" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="Kojiko Network"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''

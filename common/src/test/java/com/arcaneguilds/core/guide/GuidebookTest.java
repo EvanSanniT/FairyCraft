@@ -58,6 +58,10 @@ class GuidebookTest {
         var progression = json("/data/arcaneguilds/magic/progression.json");
         var stats = json("/data/arcaneguilds/magic/stats.json");
         var code = new HashMap<String, String>();
+        code.put("labyrinth_level", "" + com.arcaneguilds.quest.SkyLabyrinthRules.LEVEL);
+        code.put("labyrinth_rooms", "" + com.arcaneguilds.quest.SkyLabyrinthRules.ROOMS);
+        code.put("pandemonium_level", "" + com.arcaneguilds.quest.PandemoniumRules.LEVEL);
+        code.put("pandemonium_most", "" + (int) com.arcaneguilds.quest.PandemoniumRules.MOST);
         code.put("level_c", "" + MageRank.C.minLevel);
         code.put("level_b", "" + MageRank.B.minLevel);
         code.put("level_a", "" + MageRank.A.minLevel);
@@ -121,6 +125,8 @@ class GuidebookTest {
         code.put("crime_officer", number(LawRules.Crime.OFFICER.price));
         code.put("master_boost", "" + Math.round((LawRules.MASTER_BOOST - 1) * 100));
         code.put("master_reach", "" + (int) LawRules.MASTER_REACH);
+        code.put("upgrade_max", "" + com.arcaneguilds.magic.ArmourUpgrades.MAX);
+        code.put("upgrade_power", "" + com.arcaneguilds.magic.ArmourUpgrades.POWER_AT);
         code.putAll(WorldGuideTest.facts());
         assertEquals(new java.util.TreeMap<>(code), new java.util.TreeMap<>(BOOK.facts()),
                 "guidebook/en_us.json 'facts' must match the code");

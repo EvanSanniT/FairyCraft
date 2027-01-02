@@ -83,11 +83,18 @@ public final class StarDress {
         return signs.isEmpty() ? equipped : id(signs.getFirst());
     }
 
+    /** The spirit's own spells in the order its key has them, so the first slot is the one the key opens with. */
+    static List<MoveDef> spells(String sign) {
+        var out = new ArrayList<>(SpiritCompanions.moves(key(sign)));
+        out.sort(java.util.Comparator.comparingInt((MoveDef m) -> m.behavior().integer("item_order", m.slot())).thenComparing(MoveDef::id));
+        return out;
+    }
+
     /** The bar while dressed: the spirit's own spells first, then the mage's loadout. */
     static List<MoveDef> bar(ServerPlayer p, MagicData d, String sign) {
         var out = new ArrayList<MoveDef>();
         int room = LoadoutRules.slots(d);
-        for (MoveDef m : SpiritCompanions.moves(key(sign))) if (out.size() < room - 1) out.add(m);
+        for (MoveDef m : spells(sign)) if (out.size() < room - 1) out.add(m);
         var known = LoadoutRules.known(MagicKits.active(), d);
         for (String id : OWN.getOrDefault(sign, List.of())) {
             MoveDef m = MagicKits.def(id);

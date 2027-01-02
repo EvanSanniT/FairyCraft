@@ -12,7 +12,7 @@ import sys
 
 QUESTS = pathlib.Path(__file__).resolve().parents[2] / "common/src/main/resources/data/arcaneguilds/quests"
 EFFORT = {"talk": 1, "reach": 1, "rating": 1, "action": 1, "collect": 1.5, "craft": 1.5, "hit": 1.5, 
-          "bounty": 5, "gate": 6, "face": 6}
+          "find": 2.5, "bounty": 5, "gate": 6, "face": 6}
 
 
 def task_effort(t):
@@ -23,6 +23,8 @@ def task_effort(t):
         return 4 + min(1, (count - 1) * .25)
     if kind in ("kill", "defeat"):
         return 2 + min(2, count / 10)
+    if kind == "scene":
+        return 3.5 if t.get("role", "minion") == "minion" else 5
     return EFFORT[kind]
 
 

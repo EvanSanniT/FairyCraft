@@ -13,12 +13,14 @@ import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 
 /**
- * Makes every crate, key and fragment: the 3D models (read by VoxelModel.java, in the format of tools/art/voxel/voxkit.py),
+ * Makes every crate, its podium, key and fragment: the 3D models (read by VoxelModel.java, in the format of tools/art/voxel/voxkit.py),
  * their textures, and the item pictures. The shapes are those of docs/crates/preview.html. All art is made here by code.
  *
  *   java tools/art/crates/MakeCrates.java [sheet.png]
  *
  * Shapes are written as in the preview: 16 units to a block, y up, the front towards +z, a box by the centre of its foot.
+ *
+ * Then run python3 tools/art/settle.py, so that no two faces of a model flicker through each other.
  */
 public class MakeCrates {
     static final Path ASSETS = Path.of("common/src/main/resources/assets/arcaneguilds");
@@ -566,6 +568,126 @@ public class MakeCrates {
         return m;
     }
 
+    // ---------------------------------------------------------------- the podiums
+
+    /** A podium for each chest, a full block high: two steps, a body and a top the chest stands on, dressed like the chest. */
+    static Model podium(String id) {
+        var m = new Model("podium_" + id);
+        var g = m.root;
+        switch (id) {
+            case "vote" -> {
+                String c = "#1f8f86", d = "#14605c", w = "#fff8e6", y = "#f0c040";
+                g.box(0, 0, 0, 18, 2, 18, d);
+                g.box(0, 2, 0, 16, 1.5, 16, c);
+                g.box(0, 3.5, 0, 13, 9, 13, c, o().all(p().a(0, 1, 26, 1, d).a(0, 16, 26, 1, d)));
+                for (int x : new int[]{-1, 1}) for (int z : new int[]{-1, 1}) g.box(x * 6.4, 3.5, z * 6.4, 1.8, 9, 1.8, y, o().pat("gold"));
+                var ck = p().a(0, 0, 14, 1, "#b9ad92").a(0, 13, 14, 1, "#b9ad92");
+                for (int i = 0; i < 3; i++) ck.a(3 + i, 6 + i, 1, 3, c);
+                for (int i = 0; i < 6; i++) ck.a(6 + i, 8 - i, 1, 3, c);
+                sides(g, 6.6, (b, i) -> b.box(0, 4.5, 0, 7, 7, .8, w, o().front(ck)));
+                g.box(0, 12.5, 0, 16, 1.5, 16, d);
+                g.box(0, 14, 0, 18, 2, 18, c, o().top(p().a(2, 2, 32, 32, d).a(3, 3, 30, 30, c)));
+            }
+            case "harvest" -> {
+                String c = "#e2712e", k = "#8a4a22", y = "#e8bd45";
+                g.box(0, 0, 0, 19, 2, 17, k, o().pat("wood"));
+                g.box(0, 2, 0, 15, 11, 13, c, o().all(stripes(true)));
+                for (int x : new int[]{-1, 1}) for (int z : new int[]{-1, 1}) g.box(x * 7.4, 2, z * 6.4, 2, 11, 2, k, o().pat("wood"));
+                // a round of the festival's flags under the top, and a gold sun on each side
+                String[] flags = {"#d84b4b", "#f0c040", "#4aa3c4", "#6cb84a", "#e86ea0"};
+                sides(g, 6.9, (b, i) -> {
+                    for (int q = 0; q < 5; q++) for (int s = 0; s < 3; s++) b.box((q - 2) * 2.5, 11.8 - s, .2, 2 - s * .5, 1, .5, flags[(q + i) % 5], o().noink());
+                    b.box(0, 4, 0, 4, 4, 1, y, o().front(p().a(3, 3, 2, 2, "#fff2b0")));
+                    b.box(0, 3, 0, 1, 6, .8, y);
+                    b.box(0, 5.5, 0, 6, 1, .8, y);
+                });
+                g.box(0, 13, 0, 17, 1, 15, "#f4e4ba");
+                g.box(0, 14, 0, 21, 2, 17, k, o().pat("wood"));
+            }
+            case "rare" -> {
+                String c = "#c9d2de", d = "#93a2b8", b0 = "#3a6fc4", q = "#cfe8ff";
+                var br = p().a(0, 6, 28, 1, d).a(0, 13, 28, 1, d).a(8, 0, 1, 6, d).a(19, 0, 1, 6, d).a(13, 7, 1, 6, d).a(5, 14, 1, 6, d).a(22, 14, 1, 6, d);
+                g.box(0, 0, 0, 18, 2, 18, d, o().pat("stone"));
+                g.box(0, 2, 0, 16, 1.5, 16, c, o().pat("stone"));
+                g.box(0, 3.5, 0, 13, 9.5, 13, c, o().pat("stone").all(br));
+                for (int x : new int[]{-1, 1}) for (int z : new int[]{-1, 1}) g.box(x * 6.4, 3.5, z * 6.4, 1.8, 9.5, 1.8, b0);
+                // a small crescent of the same moon on each side
+                sides(g, 6.6, (b, i) -> {
+                    b.box(0, 4.5, 0, 7, 7, .6, b0);
+                    for (int s = 0; s <= 8; s++) {
+                        double a = .7 + s / 8.0 * 4.9, t = Math.sin((s + .6) / 9.2 * Math.PI);
+                        b.box(Math.cos(a) * (2.5 - t * .6), 8 + Math.sin(a) * (2.5 - t * .6), .5, .6 + t * 1.2, 1.3, .6, q, o().mid().r(0, 0, a).glow().noink());
+                    }
+                });
+                g.box(0, 13, 0, 15, 1, 15, d, o().pat("stone"));
+                g.box(0, 14, 0, 18, 2, 18, c, o().pat("stone").top(p().a(2, 2, 32, 1, b0).a(2, 33, 32, 1, b0).a(2, 2, 1, 32, b0).a(33, 2, 1, 32, b0)));
+                for (double[] e : new double[][]{{-7, 3.4}, {-4.4, 1.8}, {5, 2.6}, {7.4, 1.6}}) g.box(e[0], 14.4 - e[1], 8.7, 1.4, e[1] + 1, .8, q, o().glow());
+            }
+            case "epic" -> {
+                String c = "#7b35b0", d = "#55207f", y = "#e8bd45";
+                var ar = p();
+                for (int x = 2; x < 26; x += 8) ar.a(x, 4, 5, 12, d).a(x + 1, 3, 3, 1, d).a(x, 16, 5, 1, y);
+                g.box(0, 0, 0, 20, 2, 18, y, o().pat("gold"));
+                g.box(0, 2, 0, 17, 1.5, 15, d);
+                g.box(0, 3.5, 0, 14, 9, 12, c, o().all(ar));
+                for (int x : new int[]{-1, 1}) for (int z : new int[]{-1, 1}) g.box(x * 7, 3.5, z * 6, 2.4, 9, 2.4, y, o().all(p().a(1, 0, 1, 18, "#c4952c").a(3, 0, 1, 18, "#c4952c")));
+                // the winners' laurel, front and back
+                for (int s : new int[]{-1, 1}) for (int q : new int[]{-1, 1}) for (int i = 0; i < 5; i++) {
+                    double a = -1.25 + i * .52;
+                    g.box(q * Math.cos(a) * 3, 8 + Math.sin(a) * 3, s * 6.3, 1, 2, .8, y, o().mid().r(0, 0, q * (a - .35)));
+                }
+                g.box(0, 12.5, 0, 17, 1.5, 15, d);
+                g.box(0, 14, 0, 20, 2, 18, y, o().pat("gold").top(p().a(3, 3, 34, 30, c).a(5, 5, 30, 26, d)));
+            }
+            case "legendary" -> {
+                String c = "#4a2320", d = "#2c1412", y = "#d49a1a", e = "#ff8a2a";
+                var sc = p();
+                for (int r = 0; r < 9; r++) for (int x = r % 2 * 3; x < 36; x += 6) sc.a(x, r * 3, 5, 1, "#74382e").a(x, r * 3 + 1, 1, 1, "#74382e");
+                g.box(0, 0, 0, 22, 2, 19, d, o().pat("stone"));
+                g.box(0, 2, 0, 18, 1.5, 15, c, o().pat("scale"));
+                g.box(0, 3.5, 0, 15, 9, 12.5, c, o().pat("scale").all(sc));
+                // cracks of ember between the scales, and a claw of gold at each corner
+                sides(g, 6.4, (b, i) -> {
+                    double out = i % 2 == 0 ? 0 : 1.2;
+                    b.box(0, 4.5, out, 1, 6, .6, e, o().glow().noink());
+                    b.box(-1.5, 8.5, out, 3, 1, .6, e, o().glow().noink());
+                    b.box(1.8, 6, out, 3, 1, .6, e, o().glow().noink());
+                });
+                for (int x : new int[]{-1, 1}) for (int z : new int[]{-1, 1}) {
+                    var a = g.bone("claw" + x + z, x * 7.8, 3, z * 6.6, new double[]{z * -.12, 0, x * .12});
+                    a.box(0, 0, 0, 2.6, 9, 2.6, y, o().pat("gold"));
+                    a.box(0, -1.2, 0, 1.8, 1.6, 1.8, "#f3e2b4");
+                }
+                g.box(0, 12.5, 0, 18, 1.5, 15, y, o().pat("gold"));
+                g.box(0, 14, 0, 24, 2, 21, d, o().pat("stone").top(p().a(3, 3, 42, 1, "#74382e").a(3, 38, 42, 1, "#74382e").a(3, 3, 1, 36, "#74382e").a(44, 3, 1, 36, "#74382e")));
+            }
+            default -> {
+                String c = "#e86ea0", d = "#b84a7a", w = "#fffdf4", y = "#e8bd45";
+                g.box(0, 0, 0, 18, 2, 15, d);
+                for (int x : new int[]{-1, 1}) for (int z : new int[]{-1, 1}) g.box(x * 8.2, 0, z * 6.7, 2.4, 3, 2.4, y);
+                var f = p().a(1, 1, 26, 1, w).a(1, 19, 26, 1, w).a(1, 1, 1, 19, w).a(26, 1, 1, 19, w).a(4, 5, 5, 5, "#f0c040").a(12, 11, 5, 4, "#4aa3c4").a(19, 5, 5, 5, "#d84b4b");
+                var side = p().a(1, 1, 20, 1, w).a(1, 19, 20, 1, w).a(4, 6, 6, 5, "#6cb84a").a(12, 11, 6, 4, w);
+                g.box(0, 2, 0, 14, 10.5, 11, c, o().front(f).back(f).side(side));
+                // the trunk's round mirror, small, on the front and the back
+                for (int s : new int[]{-1, 1}) for (int i = -2; i <= 2; i++) {
+                    g.box(0, 7.3 + i * .98, s * 5.7, 2 * Math.sqrt(2.7 * 2.7 - i * i * .98), 1, .8, y, o().mid());
+                    if (i > -2 && i < 2) g.box(0, 7.3 + i * .98, s * 6.1, 2 * Math.sqrt(1.9 * 1.9 - i * i * .98), 1, .6, "#cdeeff", o().mid().glow().noink());
+                }
+                g.box(0, 12.5, 0, 16, 1.5, 13, w);
+                g.box(0, 14, 0, 18, 2, 15, c, o().all(p().a(0, 1, 36, 1, w)).top(p().a(2, 2, 32, 26, "#f6b6ce")));
+            }
+        }
+        return m;
+    }
+
+    /** The same thing on all four sides, {@code out} from the middle: front, right, back, left. */
+    static void sides(Bone g, double out, java.util.function.BiConsumer<Bone, Integer> draw) {
+        for (int i = 0; i < 4; i++) {
+            double a = i * Math.PI / 2;
+            draw.accept(g.bone("side" + i, Math.sin(a) * out, 0, Math.cos(a) * out, new double[]{0, a, 0}), i);
+        }
+    }
+
     // ---------------------------------------------------------------- the keys and their pieces
 
     record KeyLook(String metal, String collar, String ribbon, Consumer<Bone> emblem) {}
@@ -636,6 +758,7 @@ public class MakeCrates {
     public static void main(String[] args) throws Exception {
         var crates = List.of(vote(), harvest(), rare(), epic(), legendary(), cosmetic());
         var keys = new ArrayList<Model>();
+        var podiums = new ArrayList<Model>();
         var pictures = new ArrayList<BufferedImage>();
         for (int i = 0; i < 6; i++) {
             String id = ALL[i];
@@ -647,13 +770,19 @@ public class MakeCrates {
             item("crate_" + id, crate.picture(32, -28, 14, 0, true), "generated", pictures);
             item("crate_key_" + id, key.picture(32, -16, 0, 135, true), "handheld", pictures);
             if (i > 1) item("key_fragment_" + id, fragment(id).pack().picture(32, -16, 0, -24, true), "generated", pictures);
-            write(ASSETS.resolve("blockstates/crate_" + id + ".json"), "{\n  \"variants\": {\n    \"\": { \"model\": \"arcaneguilds:block/crate_" + id + "\" }\n  }\n}\n");
-            write(ASSETS.resolve("models/block/crate_" + id + ".json"), "{\n  \"textures\": {\n    \"particle\": \"arcaneguilds:item/crate_" + id + "\"\n  }\n}\n");
+            var podium = podium(id).pack();
+            podium.export();
+            podiums.add(podium);
+            item("crate_podium_" + id, podium.picture(32, -28, 14, 0, true), "generated", pictures);
+            for (String b : List.of("crate_", "crate_podium_")) {
+                write(ASSETS.resolve("blockstates/" + b + id + ".json"), "{\n  \"variants\": {\n    \"\": { \"model\": \"arcaneguilds:block/" + b + id + "\" }\n  }\n}\n");
+                write(ASSETS.resolve("models/block/" + b + id + ".json"), "{\n  \"textures\": {\n    \"particle\": \"arcaneguilds:item/" + b + id + "\"\n  }\n}\n");
+            }
         }
         png(jewel(), ASSETS.resolve("textures/gui/crate/jewel.png"));
         if (args.length == 0) return;
         int S = 420;
-        var sheet = new BufferedImage(S * 4, S * 3 + 140, BufferedImage.TYPE_INT_RGB);
+        var sheet = new BufferedImage(S * 4, S * 5 + 240, BufferedImage.TYPE_INT_RGB);
         var g = sheet.createGraphics();
         g.setColor(new Color(0x9db8a0));
         g.fillRect(0, 0, sheet.getWidth(), sheet.getHeight());
@@ -661,7 +790,8 @@ public class MakeCrates {
             g.drawImage(crates.get(i).picture(S - 20, -28, 14, 0, false), i % 4 * S + 10, i / 4 * S + 10, null);
             g.drawImage(keys.get(i).picture(S / 2 - 20, -20, 0, 0, false), (i + 4) % 8 * S / 2 + (i < 4 ? 0 : 0), (i < 4 ? S : 2 * S) + 10, null);
         }
-        for (int i = 0; i < pictures.size(); i++) g.drawImage(pictures.get(i), i * 100 + 10, 3 * S + 10, 96, 96, null);
+        for (int i = 0; i < 6; i++) g.drawImage(podiums.get(i).picture(S - 20, -28, 14, 0, false), i % 4 * S + 10, (3 + i / 4) * S + 10, null);
+        for (int i = 0; i < pictures.size(); i++) g.drawImage(pictures.get(i), i % 16 * 100 + 10, 5 * S + 10 + i / 16 * 100, 96, 96, null);
         ImageIO.write(sheet, "png", new File(args[0]));
     }
 

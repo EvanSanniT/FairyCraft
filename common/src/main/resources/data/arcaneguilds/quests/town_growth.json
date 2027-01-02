@@ -1,9 +1,9 @@
 {
-  "title": "Growing Magnolia",
+  "title": "Growing Rosehaven",
   "kind": "side",
   "order": 30,
   "rating": 10,
-  "summary": "Help Magnolia expand its market, light the canals, and prepare for a grander festival.",
+  "summary": "Help Rosehaven expand its market, light the canals, and prepare for a grander festival.",
   "quests": [
     {
       "id": "raise_the_rafters",
@@ -72,10 +72,17 @@
           "type": "reach",
           "target": "magnolia_guild_hall",
           "text": "Take word to the guild hall gate"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:goblin",
+          "name": "Market Goblin",
+          "count": 4,
+          "text": "Defeat 4 Market Goblins"
         }
       ],
       "rewards": {
-        "jewel": 23000
+        "jewel": 26000
       }
     },
     {
@@ -107,13 +114,15 @@
           "text": "Bring 4 glass blocks"
         },
         {
-          "type": "hit",
-          "count": 6,
-          "text": "Land 6 spells to test the evening watch"
+          "type": "defeat",
+          "target": "arcaneguilds:reef_crab",
+          "name": "Lantern Crab",
+          "count": 4,
+          "text": "Defeat 4 Lantern Crabs"
         }
       ],
       "rewards": {
-        "jewel": 23500
+        "jewel": 26000
       }
     },
     {
@@ -134,34 +143,28 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:pillager",
+          "target": "arcaneguilds:bandit",
           "name": "Canal Prowler",
           "role": "minion",
           "count": 4
         },
         {
           "type": "defeat",
-          "target": "minecraft:vindicator",
+          "target": "arcaneguilds:bandit",
           "name": "Market Bruiser",
           "role": "miniboss",
           "count": 1,
           "scale": 1.15,
           "tint": "D97A2E"
-        },
-        {
-          "type": "hit",
-          "count": 8,
-          "text": "Land 8 spells"
         }
       ],
       "rewards": {
-        "jewel": 31500,
-        "cache": "uncommon"
+        "jewel": 30500
       }
     },
     {
       "id": "a_bell_for_kardia",
-      "title": "A Bell for Kardia",
+      "title": "A Bell for the Cathedral",
       "giver": "magnolia_town_planner",
       "turn_in": "magnolia_town_planner",
       "rating": 70,
@@ -172,7 +175,7 @@
         "watch_over_the_night_market"
       ],
       "summary": "Deliver bronze-bright gold for the cathedral chime and drive off trespassers.",
-      "start": "Kardia's chime cracked last winter. Bring gold up to the cathedral and chase off the intruders hanging around the steps.",
+      "start": "The Bell Cathedral's chime cracked last winter. Bring gold up to it and chase off the intruders hanging around the steps.",
       "done": "Listen to that ring—you can hear it down by the station.",
       "tasks": [
         {
@@ -184,11 +187,11 @@
         {
           "type": "reach",
           "target": "kardia_cathedral",
-          "text": "Go to the Kardia Cathedral gate"
+          "text": "Go to the Bell Cathedral gate"
         },
         {
           "type": "defeat",
-          "target": "minecraft:stray",
+          "target": "arcaneguilds:dark_mage",
           "name": "Cathedral Trespasser",
           "role": "minion",
           "count": 3
@@ -211,7 +214,7 @@
         "a_bell_for_kardia"
       ],
       "summary": "Finish the town's grand festival preparations.",
-      "start": "Magnolia is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
+      "start": "Rosehaven is ready to outshine every past year. Craft a parade banner, bring glowstone dust, and put on a bright show.",
       "done": "Take this festival haori—you helped build every street it marches down.",
       "tasks": [
         {
@@ -227,14 +230,14 @@
           "text": "Bring 8 glowstone dust"
         },
         {
-          "type": "hit",
-          "count": 12,
-          "text": "Land 12 spells"
+          "type": "scene",
+          "target": "hold",
+          "count": 3,
+          "text": "Guard the festival grounds for 3 waves"
         }
       ],
       "rewards": {
-        "jewel": 24000,
-        "cache": "rare",
+        "jewel": 30500,
         "cosmetics": [
           "outfit_festival_haori"
         ]

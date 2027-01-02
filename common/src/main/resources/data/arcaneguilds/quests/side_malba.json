@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 36,
   "rating": 75,
-  "summary": "In Malba the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
+  "summary": "In Noonreach the sun temple's great mirror has cracked, and every day the shadows get longer, even at noon.",
   "quests": [
     {
       "id": "long_shadows",
@@ -18,13 +18,23 @@
       "done": "A caravan with no camels. No people, either. Just the shadows of them, going the wrong way.",
       "tasks": [
         {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Long Shadow",
+          "count": 4,
+          "text": "Defeat 4 Long Shadows",
+          "look": "shade_soldier",
+          "extra": "hood",
+          "style": "shades"
+        },
+        {
           "type": "talk",
           "target": "malba_sand_sailor",
           "text": "Ask the Sand Sailor"
         }
       ],
       "rewards": {
-        "jewel": 21000
+        "jewel": 26000
       }
     },
     {
@@ -71,11 +81,14 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wither_skeleton",
+          "target": "arcaneguilds:story_mage",
           "name": "Shadow of the Caravan",
           "role": "minion",
           "count": 7,
-          "tint": "2A2038"
+          "tint": "2A2038",
+          "look": "shade_soldier",
+          "extra": "hood,sword",
+          "style": "shades"
         }
       ],
       "rewards": {
@@ -99,21 +112,24 @@
       "y": 0,
       "summary": "Take back the mirror's last piece from whoever wears it as a crown.",
       "start": "There! On the big dune. It's wearing our noon on its head!",
-      "done": "Look down. No shadow at all. It is noon in Malba, thanks to you.",
+      "done": "Look down. No shadow at all. It is noon in Noonreach, thanks to you.",
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:iron_golem",
+          "target": "arcaneguilds:story_mage",
           "name": "The King of Dusk",
           "role": "boss",
           "count": 1,
-          "scale": 1.6,
-          "tint": "4A3068"
+          "scale": 1.5,
+          "tint": "4A3068",
+          "look": "pandemonium_keeper",
+          "extra": "crown,cape,sword",
+          "style": "shadow_dragon"
         }
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare"
       },
       "requires": [

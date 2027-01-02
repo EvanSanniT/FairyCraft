@@ -512,9 +512,9 @@ public class BehaviourTests {
             h.runAfterDelay(8, () -> {
                 clear(p, trapped);
                 h.assertTrue(trapped.position().distanceTo(start) < 0.2, "Purple Net prevented target from leaving ring");
-                // Evan (Dec 11): the net burns in normal fire colours, a golden outer ring.
-                h.assertTrue(Integer.valueOf(0xFFC24A).equals(def("arcaneguilds:purple_net").fx().ringTint()),
-                        "Purple Net carries its golden outer ring tint");
+                // Evan (Jan 1 2027): Purple Net is purple, which replaces the golden ring of Dec 11.
+                h.assertTrue(Integer.valueOf(0xDC91FF).equals(def("arcaneguilds:purple_net").fx().ringTint()),
+                        "Purple Net carries its violet outer ring tint");
                 h.succeed();
             });
         });

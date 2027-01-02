@@ -162,8 +162,10 @@ public class FtbTravelTests {
             steps = steps.thenExecute(() -> {
                 EdolasSpawn.clearTimers(p);
                 from[0] = p.position();
-                rtp(p);
-                h.assertTrue(OutsideTravel.going(p).contains("random place"), "it starts, was: " + OutsideTravel.going(p));
+                var said = rtp(p, net.minecraft.world.level.block.Blocks.STONE);
+                h.assertTrue(said.stream().noneMatch(m -> m.startsWith("ftbessentials.")), "in our words alone, was: " + said);
+                h.assertTrue(said.contains("Warp wild in 1s. Don't move."), "with a countdown, was: " + said);
+                h.assertTrue(OutsideTravel.going(p).equals("Warp wild"), "it starts, was: " + OutsideTravel.going(p));
             }).thenWaitUntil(() -> {
                 pause();
                 h.assertFalse(EdolasSpawn.warmingUp(p), "still on the way");
@@ -172,17 +174,35 @@ public class FtbTravelTests {
                 h.assertFalse(p.position().closerThan(from[0], 1.5), "it goes somewhere");
                 h.assertTrue(far >= 4999 && Math.abs(p.getX()) <= 8001 && Math.abs(p.getZ()) <= 8001, "past Fiore and inside the border, was " + p.position());
                 h.assertTrue(com.arcaneguilds.quest.RandomTeleport.allows(level, p.blockPosition()), "clear of everything");
+                var under = net.minecraft.core.BlockPos.containing(p.getX(), p.getY() - .5, p.getZ());
+                h.assertTrue(under.equals(com.arcaneguilds.quest.RandomTeleport.surface(level, under.getX(), under.getZ())), "on open ground, was " + p.position());
             });
         }
         steps.thenExecute(() -> {
             EdolasSpawn.clearTimers(p);
-            rtp(p);
+            rtp(p, net.minecraft.world.level.block.Blocks.STONE);
             h.assertFalse(EdolasSpawn.warmingUp(p), "the fourth has to wait");
         }).thenSucceed();
     }
 
-    /** On the Fiore map with its border. The spot is picked while the command runs, so other tests never see either. */
-    private static void rtp(ServerPlayer p) {
+    /** Water wherever it looks: it gives up, says so, and the player stays with all three goes left. */
+    @GameTest(template = "empty", batch = "ftb-travel", timeoutTicks = 200)
+    public static void rtpOverWaterTakesNobodyAnywhere(GameTestHelper h) {
+        if (missing(h)) return;
+        var p = traveller(h);
+        var start = p.position();
+        for (int i = 0; i < 4; i++) {
+            EdolasSpawn.clearTimers(p);
+            var said = rtp(p, net.minecraft.world.level.block.Blocks.WATER);
+            h.assertTrue(said.size() == 1 && said.getFirst().startsWith("No safe place turned up"), "one clear reason, was: " + said);
+            h.assertFalse(EdolasSpawn.warmingUp(p), "no warm-up");
+        }
+        h.assertTrue(p.position().equals(start), "still there");
+        h.succeed();
+    }
+
+    /** What the player reads, FTB Essentials' own words by their key. On the Fiore map with its border. The spot is picked while the command runs, so other tests never see either. */
+    private static java.util.List<String> rtp(ServerPlayer p, net.minecraft.world.level.block.Block top) {
         var border = p.server.overworld().getWorldBorder();
         double size = border.getSize();
         // It only takes ground above y 0, and the test world is flat at -60: give the land it looks at some height.
@@ -190,11 +210,14 @@ public class FtbTravelTests {
             var c = e.getChunk();
             if (e.getLevel() != p.server.overworld() || Math.abs(c.getPos().x) > 501 || Math.abs(c.getPos().z) > 501) return;
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
-                c.setBlockState(c.getPos().getBlockAt(x, 70, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), false);
+                c.setBlockState(c.getPos().getBlockAt(x, 70, z), top.defaultBlockState(), false);
         };
         com.arcaneguilds.quest.QuestWorld.hub(true);
         border.setSize(16000);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.ChunkEvent.Load.class, hill);
+        var sent = ((io.netty.channel.embedded.EmbeddedChannel) p.connection.getConnection().channel()).outboundMessages();
+        p.connection.resumeFlushing();                          // held back until the tick ends otherwise
+        sent.clear();
         try {
             run(p, "rtp", 0);
         } finally {
@@ -202,6 +225,9 @@ public class FtbTravelTests {
             com.arcaneguilds.quest.QuestWorld.hub(false);
             border.setSize(size);
         }
+        return sent.stream().filter(net.minecraft.network.protocol.game.ClientboundSystemChatPacket.class::isInstance)
+                .map(m -> ((net.minecraft.network.protocol.game.ClientboundSystemChatPacket) m).content())
+                .map(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : c.getString()).toList();
     }
 
     /** Its warm-up runs on the real clock, and test ticks can run far faster: hold each tick back while waiting. */

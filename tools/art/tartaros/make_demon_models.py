@@ -664,10 +664,147 @@ def hood(m, c, trim):
         m.cube("head", (1.33, 11, 11.33), add(HEAD, (side * 5.7, 5, -.4)), p)
 
 
+# --- a face of its own for each of the first keepers, who used to share one mouth and one pair of eyes
+
+
+def wipe(g, P, c, x0, y0, x1, y1):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            g.g[y][x] = None
+            P(x, y, c["S"] if (x * 7 + y * 13) % 5 else c["S1"])
+
+
+def face_bomb(g, P, M2, c):
+    """Small round coals for eyes and a furnace grate for a mouth."""
+    wipe(g, P, c, 2, 11, 27, 27)
+    for y in range(11, 18):
+        for x in range(4, 12):
+            d = math.hypot(x - 7.5, y - 14)
+            if d < 3.6:
+                M2(x, y, 0x1A0A06)
+            if d < 2.1:
+                M2(x, y, 0xFFD27A if d < 1.1 else 0xFF7A2E, True)
+    for x in range(3, 27):
+        for y in range(20, 29):
+            edge = x in (3, 26) or y in (20, 28)
+            bar = (x - 3) % 4 == 0
+            if edge or bar:
+                P(x, y, 0x2A1A16 if not edge else 0x46302A)
+            else:
+                g.glow(x, y, mix(0xFFB347, 0xC8330F, (y - 21) / 7))
+
+
+def demon_jaw(s):
+    """The bomb demon's jaw: iron, with the fire behind its bars."""
+    iron_skin = hide(s["plate"], s.get("tex"))
+
+    def p(g, f, R):
+        iron_skin(g, f, R)
+        if f != "pz":
+            return
+        for x in range(2, 32):
+            for y in range(1, 11):
+                if y in (1, 10) or x in (2, 31) or (x - 2) % 4 == 0:
+                    g.set(x, y, 0x6A4A3E if y == 1 else 0x3A2620)
+                else:
+                    g.glow(x, y, mix(0xFFC25A, 0xD23A12, (y - 2) / 8))
+    return p
+
+
+def face_storm(g, P, M2, c):
+    """No eyes and no teeth: one bolt runs across the face, and a thin mouth sparks."""
+    wipe(g, P, c, 2, 7, 27, 27)
+    bolt = [(3, 15), (6, 11), (9, 15), (12, 12), (15, 16), (18, 12), (21, 15), (24, 11), (27, 15)]
+    for (ax, ay), (bx, by) in zip(bolt, bolt[1:]):
+        for i in range(7):
+            x, y = round(ax + (bx - ax) * i / 6), round(ay + (by - ay) * i / 6)
+            for dy, col in ((-2, None), (-1, 0x6FD3FF), (0, 0xFFFFFF), (1, 0x6FD3FF), (2, None)):
+                if col is None:
+                    P(x, y + dy, 0x0E1826)
+                else:
+                    g.glow(x, y + dy, col)
+    for x in range(9, 21):
+        P(x, 23, 0x0E1826)
+        P(x, 24, 0x0E1826)
+        if x % 3 == 0:
+            g.glow(x, 23 + (x // 3) % 2, 0xBFEFFF)
+
+
+def face_soul(g, P, M2, c):
+    """Hollow, drooping eyes and a mouth that never stops screaming."""
+    wipe(g, P, c, 2, 7, 27, 28)
+    for x in range(3, 13):
+        for y in range(8, 20):
+            d = math.hypot((x - 8) / 3.4, (y - 13.5) / 5.2)
+            if d < 1:
+                M2(x, y, 0x06100E)
+            if d < .36:
+                M2(x, y, 0x7FFFD9 if d > .2 else 0xE8FFF8, True)
+    for x in range(9, 21):
+        for y in range(18, 30):
+            d = math.hypot((x - 14.5) / 4.6, (y - 23.8) / 5.6)
+            if d < 1:
+                if d > .72:
+                    P(x, y, 0x06100E)
+                else:
+                    g.glow(x, y, mix(0x1E6A58, 0x7FFFD9, 1 - d))
+
+
+def face_king(g, P, M2, c):
+    """A closed, stern mouth between two tusks; he doesn't need to roar."""
+    wipe(g, P, c, 3, 20, 26, 27)
+    for x in range(7, 23):
+        P(x, 23 + (abs(x - 14.5) > 5), 0x1A0408)
+        P(x, 24 + (abs(x - 14.5) > 5), c["S1"])
+    for i, y in enumerate(range(16, 25)):
+        M2(6, y, 0xF2EAD6)
+        if i > 2:
+            M2(5, y, 0xD8CCB0)
+        if i > 5:
+            M2(7, y, 0xD8CCB0)
+    for y in range(1, 10):                             # a scar of its own fire
+        g.glow(20 + (y // 3), y + 1, 0xFF3A2A if y % 3 else 0xFF8A5A)
+
+
+def face_arms(g, P, M2, c):
+    """Four eyes over a riveted iron jaw."""
+    for x in range(6, 12):
+        M2(x, 18, 0x150608)
+        M2(x, 19, 0x150608)
+        if 7 < x < 11:
+            M2(x, 18, 0xD8D8F0, True)
+    for y in range(21, 30):
+        for x in range(2, 28):
+            P(x, y, 0xA8A8B8 if y == 21 else 0x50505E if y == 29 else 0x7A7A8A if (x + y) % 9 else 0x8C8C9C)
+    for x in (4, 11, 18, 25):
+        P(x, 23, 0xD8D8E4)
+        P(x, 27, 0xD8D8E4)
+    for x in range(7, 23, 3):
+        for y in range(24, 27):
+            P(x, y, 0x1A1A22)
+
+
+def face_thorn(g, P, M2, c):
+    """Bark split from ear to ear, with thorns for teeth."""
+    wipe(g, P, c, 3, 20, 26, 28)
+    for x in range(2, 28):
+        mid = 24 - round(3.2 * math.cos((x - 14.5) / 12 * 1.5)) + (x % 3 == 0)
+        for y in range(mid - 1, mid + 3):
+            P(x, y, 0x1E0A0C)
+        if x % 4 == 1:
+            P(x, mid - 1, 0xD8B890)
+            P(x, mid, 0xB89468)
+        if x % 4 == 3:
+            P(x, mid + 2, 0xD8B890)
+
+
 # --- each keeper's own parts
 
 
 def bomb_extra(m, s):
+    m.cube("head", (11.33, 4, 11.33), add(HEAD, (0, 1, .2)), demon_jaw(s))           # a heavy jaw, like a stove door
+    m.cube("head", (1, 4, 1), add(HEAD, (0, 11.5, -1)), solid(0x5A4632))              # and a fuse
+    m.cube("head", (1.67, 1.67, 1.67), add(HEAD, (0, 13.8, -1)), glowing(0xFFE08A))
     horns(m, s, [(3.5, 10.5, 0), (4.5, 12.5, .5), (5, 14.5, 1)], [2.33, 2, 1.67])
     for side in (1, -1):
         m.cube("head", (1, 1, 1), add(HEAD, (side * 5, 16, 1)), glowing(0xFFC04A))
@@ -677,6 +814,9 @@ def bomb_extra(m, s):
 
 
 def storm_extra(m, s):
+    for side in (1, -1):                               # fins where ears would be
+        for k in range(3):
+            m.cube("head", (.67, 6 - k * 1.5, 1.67), add(HEAD, (side * 5.5, 5.5 + k * .8, 1.5 - k * 2)), ridged(s["horn"]), rot=(-.5, side * .5, 0))
     horns(m, s, [(4.5, 8.5, 1), (6, 9.5, .5)], [2, 1.67])
     for k in range(-3, 4):
         h = q(5.4 - abs(k) * .7)
@@ -744,6 +884,8 @@ def arms_extra(m, s):
 
 
 def king_extra(m, s):
+    for k, x in enumerate((-3, 0, 3)):                                                # a beard of three horns
+        m.cube("head", (1.33, 4.67 if x == 0 else 3.33, 1.33), add(HEAD, (x, -1.6 if x == 0 else -1, 4.2)), ridged(s["horn"]), rot=(.25, 0, 0))
     horns(m, s, [(5.5, 8.5, 0), (8, 10.5, -1.5), (10, 11.5, -3.5), (11.5, 12, -6), (12.5, 12.5, -8.5)],
           [3, 2.67, 2.33, 2, 1.67])
     m.bone("cape", (0, 28, -4.5))
@@ -820,11 +962,11 @@ def necro_extra(m, s):
 
 DEMONS = [
     ("bomb", dict(skin=0x9A4220, dark=0x3A2420, plate=0x3A2420, horn=0x231512, eye=0xFF7A2E, tex=embers,
-                  chestP=furnace, spine=True, browC=0x3A1A10,
+                  chestP=furnace, spine=True, browC=0x3A1A10, face=face_bomb,
                   tail=([(0, 13, -5.5), (0, 12, -8), (0, 11.5, -10.5), (0, 11.5, -13)], [3, 2.67, 2.33, 2]),
                   extra=bomb_extra)),
     ("storm", dict(skin=0x4A6A8C, dark=0x26364A, plate=0x26364A, horn=0x2A2026, eye=0x6FD3FF, tex=veins,
-                   torso=11, spine=True, tailTip=0xE9FBFF,
+                   torso=11, spine=True, tailTip=0xE9FBFF, face=face_storm,
                    tail=([(0, 13, -5.5), (0, 12, -8), (0, 11.5, -10.5), (0, 11.5, -13)], [2.67, 2.33, 2, 1.67]),
                    extra=storm_extra)),
     ("winged", dict(skin=0xE4DAC2, dark=0xB9AC90, plate=0xB9AC90, horn=0x3A3430, eye=0xFFE9A0, torso=11,
@@ -833,16 +975,12 @@ DEMONS = [
                                               if (x + y) % 5],
                     extra=winged_extra)),
     ("soul", dict(skin=0x2F6A60, dark=0x1C2E2C, plate=0x1C2E2C, horn=0x2A2026, eye=0x7FFFD9, tex=striations,
-                  chestP=maw(0x7FFFD9), extra=soul_extra)),
+                  chestP=maw(0x7FFFD9), face=face_soul, extra=soul_extra)),
     ("arms", dict(skin=0x5C5C6E, dark=0x3A3A48, plate=0x7A7A8E, horn=0x2A2026, eye=0xD8D8F0, tex=hide_bumps,
                   torso=15, pauldron=(7, 5, 10), arms=[(26, 5, 15), (21.5, 4, 12), (17.5, 4, 10)],
-                  face=lambda g, P, M2, c: [(M2(x, 18, 0x150608), M2(x, 19, 0x150608),
-                                             g.glow(x, 18, 0xD8D8F0) if 7 < x < 11 else None,
-                                             g.glow(29 - x, 18, 0xD8D8F0) if 7 < x < 11 else None)
-                                            for x in range(6, 12)],
-                  extra=arms_extra)),
+                  face=face_arms, extra=arms_extra)),
     ("king", dict(skin=0x6A1A26, dark=0x2A1418, plate=0x2A1418, plateTrim=GOLD, horn=0x140C10, eye=0xFF3A2A,
-                  tex=hide_bumps, pauldron=(8, 5, 10), spine=True, browC=0x2A0A10,
+                  tex=hide_bumps, pauldron=(8, 5, 10), spine=True, browC=0x2A0A10, face=face_king,
                   tail=([(0, 13, -5.5), (0, 12, -8.5), (0, 11, -11.5), (0, 10.5, -14.5), (0, 10.5, -17.5)],
                         [3.33, 3, 2.67, 2.33, 2]),
                   extra=king_extra)),
@@ -854,7 +992,8 @@ DEMONS = [
                    extra=frost_extra)),
     ("thorn", dict(skin=0x8A2236, dark=0x4A0E1A, plate=0x3E2A1E, horn=0x2A1810, eye=0xFF5878, browC=0x3A1E12,
                    tex=bark,
-                   face=lambda g, P, M2, c: ([P(x + ((y >> 1) % 2), y, c["dk"] if y % 3 else sh(c["dk"], 1.3))
+                   face=lambda g, P, M2, c: (face_thorn(g, P, M2, c),
+                                              [P(x + ((y >> 1) % 2), y, c["dk"] if y % 3 else sh(c["dk"], 1.3))
                                               for y in range(7) for x in range(3, 27, 4)]
                                              + [M2(x, y, 0x2A1810) for (x, y) in [(5, 6), (10, 7), (7, 5)]]
                                              + [P(x, y, 0x4E8A3A) for (x, y) in [(3, 18), (4, 18), (4, 19)]]),

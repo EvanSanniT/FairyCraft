@@ -3,10 +3,10 @@
 Each isle floats out from the Gate Plaza in the direction of its sign's shrine. Every isle has the same bones:
 
   - a return gate at the front (the side facing the plaza) with the arrival point just inside it;
-  - an open lawn in the middle (the Vigil trials happen here);
+  - an open lawn in the middle (most of the keepers' trials happen here);
   - the host's pavilion at the back, and the sign's glyph standing behind it;
-  - a ring of floating stepping stones climbing round one side (the Path trials follow it);
-  - eight star motes for the trials: four on the ground, four on the stones.
+  - a Star Climb: a parkour course winding round the isle to a crown over it (climbs.py);
+  - eight star motes round the ground, for the keepers' trials.
 
 and its own character: wool clouds and ram's-horn curls, standing stones, twin towers, tide pools, a sun terrace,
 a garden, a great balance, a stinging arch, an archery range, crags, an urn and canals, two fish ponds.
@@ -262,51 +262,49 @@ class Isle:
             self.put(u, 12, gv + 1, "chiseled_quartz_block")
             self.put(u, 2, gv + 1, "sea_lantern")
 
-    def path(self):
-        """Stepping stones climbing round the left of the isle, from beside the gate to a gold perch at the back."""
-        stones = []
-        n = 11
-        for i in range(n):
-            phi = math.radians(-68 + i * 112 / (n - 1))   # measured from the left (-u) towards the back (+v)
-            r = 12
-            u, v = round(-r * math.cos(phi)), round(r * math.sin(phi))
-            stones.append((u, 2 + i // 2, v))
-        for idx, (u, y, v) in enumerate(stones):
-            self.put(u, y, v, "gold_block" if idx == len(stones) - 1 else "quartz_bricks")
-            self.put(u, y - 1, v, "amethyst_cluster", facing="down", waterlogged=False)
-            for dy in (1, 2, 3):
-                self.clear(u, y + dy, v)
-        # every step must be a jump a player can make: two blocks across on the level, one when it climbs
-        for a, b in zip(stones, stones[1:]):
-            gap = max(abs(a[0] - b[0]), abs(a[2] - b[2])) - 1
-            rise = b[1] - a[1]
-            assert rise <= 1 and gap <= (1 if rise == 1 else 2) and gap >= 0, (self.sid, a, b)
-        self.stones = stones
+    def standing_room(self, u, v, reach=3, avoid=()):
+        """Flat, open ground nearest (u, v), or None."""
+        best = None
+        for du in range(-reach, reach + 1):
+            for dv in range(-reach, reach + 1):
+                uu, vv = u + du, v + dv
+                if math.hypot(uu, vv) > self.radius(uu, vv) - 1.6 or self.get(uu, 0, vv) in (None, "water"):
+                    continue
+                if any(self.get(uu, y, vv) is not None for y in (1, 2, 3)) or any(max(abs(uu - a), abs(vv - b)) < 3 for a, b in avoid):
+                    continue
+                d = abs(du) + abs(dv)
+                if best is None or d < best[0]:
+                    best = (d, uu, vv)
+        return best and best[1:]
+
+    def climb(self):
+        """The Star Climb, from a gold plate beside the gate, and the old stepping stones taken away."""
+        import climbs
+        at = self.standing_room(-8, -8, 4)
+        assert at, self.sid
+        self.course = climbs.Climb(self)
+        self.course.build((at[0], 0, at[1]))
+
+    def old_stones(self):
+        """Where layout 5 had its stepping stones: air now. A template leaves alone what it doesn't name, so a world
+        that already has the isles would keep them."""
+        out = []
+        for i in range(11):
+            phi = math.radians(-68 + i * 11.2)
+            u, y, v = round(-12 * math.cos(phi)), 2 + i // 2, round(12 * math.sin(phi))
+            out += [(u, y, v), (u, y - 1, v)]
+        return out
 
     def place_motes(self):
-        """Eight star motes: four round the ground, four on the stones (the last on the perch)."""
-        ground = [(-7, -6), (8, -5), (9, 4), (-9, 6)]
-        for (u, v) in ground:
-            # find standing room nearest the wanted spot
-            best = None
-            for du in range(-3, 4):
-                for dv in range(-3, 4):
-                    uu, vv = u + du, v + dv
-                    if not self.inside(uu, vv) or math.hypot(uu, vv) > self.radius(uu, vv) - 2.5:
-                        continue
-                    t = self.top(uu, vv)
-                    if t is None:
-                        continue
-                    if all(self.get(uu, t + dy, vv) is None for dy in (1, 2)) and t <= 1:
-                        d = abs(du) + abs(dv)
-                        if best is None or d < best[0]:
-                            best = (d, uu, t + 1, vv)
-            assert best, (self.sid, u, v)
-            self.motes.append((best[1], best[2], best[3]))
-        n = len(self.stones)
-        for idx in (n // 4, n // 2, (3 * n) // 4, n - 1):
-            u, y, v = self.stones[idx]
-            self.motes.append((u, y + 1, v))
+        """Eight star motes round the ground, in order round the isle."""
+        taken = [(self.course.stones[0][0], self.course.stones[0][2])]
+        for i in range(8):
+            a = math.radians(-65 + i * 45)
+            r = 8.5
+            at = self.standing_room(round(r * math.cos(a)), round(r * math.sin(a)), 5, taken)
+            assert at, (self.sid, i)
+            taken.append(at)
+            self.motes.append((at[0], 1, at[1]))
 
     # ---- character ----
     def blob(self, cu, cy, cv, r, mat, flat=1.0):
@@ -586,19 +584,22 @@ class Isle:
         self.gate()
         self.pavilion()
         self.glyph()
-        self.path()
         # keep the way from the gate to the lawn and round the pavilion open
         for u in range(-2, 3):
             for v in range(self.gate_v + 2, 3):
                 for y in range(1, 5):
                     if self.get(u, y, v) not in (None,) and v > self.gate_v:
                         self.clear(u, y, v)
+        self.climb()
         self.place_motes()
         # every spot used by the game must be clear to stand in
         for (u, y, v) in self.spots_local().values():
             for dy in (0, 1):
                 got = self.get(u, y + dy, v)
                 assert got is None or got.endswith(("carpet", "petals", "short_grass")), (self.sid, u, y, v, dy, got)
+        for (u, y, v) in self.old_stones():
+            x, z = self.tx(u, v)
+            self.b.grid.setdefault((x, ISLE_F + y, z), ("minecraft:air", ()))
         return self.b
 
     def spots_local(self):
@@ -606,6 +607,7 @@ class Isle:
                "lawn": (0, 1, -2)}
         for i, m in enumerate(self.motes):
             out[f"mote{i}"] = m
+        out.update(self.course.spots())
         return out
 
 

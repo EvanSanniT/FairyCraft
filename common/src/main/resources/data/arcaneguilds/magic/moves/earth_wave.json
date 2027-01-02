@@ -31,7 +31,6 @@
   "element": "earth",
   "damage_type": "magic",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": true
   },
   "form": "arcaneguilds:key_virgo"

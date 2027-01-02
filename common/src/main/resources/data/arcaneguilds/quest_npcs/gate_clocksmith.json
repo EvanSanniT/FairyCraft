@@ -1,0 +1,9 @@
+{
+  "title": "Gate Clocksmith",
+  "look": "gate_clocksmith",
+  "colour": "B090F0",
+  "idle": [
+    "It is always four minutes past something behind that gate.",
+    "Don't touch the big hand. The last one who did is his own uncle now."
+  ]
+}

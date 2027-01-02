@@ -3,7 +3,7 @@
   "kind": "side",
   "order": 32,
   "rating": 85,
-  "summary": "Every morning there are footprints on Shirotsume's pond. They begin in the middle and end in the middle.",
+  "summary": "Every morning there are footprints on Snowbell's pond. They begin in the middle and end in the middle.",
   "quests": [
     {
       "id": "one_way_steps",
@@ -18,13 +18,20 @@
       "done": "In the middle and gone again. That's how my grandfather told it. The Winter Walker, looking for its shield.",
       "tasks": [
         {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "name": "Track Wolf",
+          "count": 4,
+          "text": "Defeat 4 Track Wolves"
+        },
+        {
           "type": "talk",
           "target": "shirotsume_innkeeper",
           "text": "Ask the Snow Inn Keeper"
         }
       ],
       "rewards": {
-        "jewel": 21000
+        "jewel": 26000
       }
     },
     {
@@ -71,7 +78,7 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:wolf",
+          "target": "arcaneguilds:dire_wolf",
           "name": "Winter Wolf",
           "role": "minion",
           "count": 8,
@@ -105,17 +112,18 @@
       "tasks": [
         {
           "type": "defeat",
-          "target": "minecraft:iron_golem",
+          "target": "arcaneguilds:golem",
           "name": "The Winter Walker",
           "role": "boss",
           "count": 1,
-          "scale": 1.5,
-          "tint": "9CD4F0"
+          "scale": 2,
+          "tint": "9CD4F0",
+          "style": "ice"
         }
       ],
       "rewards": {
         "jewel": 36500,
-        "cache": "epic",
+        "cache": "rare",
         "item_satchel": "rare"
       },
       "requires": [

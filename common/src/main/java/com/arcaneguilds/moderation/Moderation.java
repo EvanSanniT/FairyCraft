@@ -74,7 +74,8 @@ public final class Moderation {
         String root = words[0].toLowerCase(Locale.ROOT);
         int colon = root.indexOf(':');
         if (colon >= 0) root = root.substring(colon + 1);
-        boolean talks = CHAT_COMMANDS.contains(root) || root.equals("party") && words.length > 1 && words[1].equalsIgnoreCase("chat");
+        boolean talks = CHAT_COMMANDS.contains(root) || root.equals("party") && words.length > 1 && words[1].equalsIgnoreCase("chat")
+                || root.equals("ftbteams") && words.length > 1 && words[1].equalsIgnoreCase("msg");
         return talks && blocksChat(p);
     }
 

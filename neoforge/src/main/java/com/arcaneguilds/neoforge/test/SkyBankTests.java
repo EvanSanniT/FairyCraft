@@ -65,39 +65,43 @@ public class SkyBankTests {
         }).thenSucceed();
     }
 
-    @GameTest(template = "empty", batch = "sky_bank_2", timeoutTicks = 400)
+    @GameTest(template = "empty", batch = "sky_bank_2", timeoutTicks = 450)
     public static void warpBankThenTheWardsThenThePadHome(GameTestHelper h) {
         ensureBuilt(h);
         var p = visitor(h);
         p.setInvulnerable(true);  // a hit cancels the warm-up, and mobs left over from other tests may still be about
         var server = p.server;
         h.assertTrue(EdolasSpawn.warpBank(p) == 1, "/warp bank starts: " + EdolasSpawn.bankRefusal(p));
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 45, () -> {
-            BlockPos arrival = SkyBank.spot(server, "arrival");
-            h.assertTrue(SkyBank.at(p), "at the Sky Bank after the warm-up");
-            h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "on the arrival point");
-            h.assertTrue(WarpRules.AT_BANK.equals(EdolasSpawn.bankRefusal(p)), "no warping again from there");
-            EdolasSpawn.clearTimers(p);
-            h.assertTrue(EdolasSpawn.refusal(p) == null,
-                    "/spawn works from the bank");
-            // falling off the edge: the wards set you down on the plaza
-            p.teleportTo(ANCHOR.getX() + 60.5, ANCHOR.getY() - 30, ANCHOR.getZ() + 0.5);
-            p.fallDistance = 25;
-        });
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 55, () -> {
-            BlockPos arrival = SkyBank.spot(server, "arrival");
-            h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "caught and set down on the plaza, at " + p.blockPosition());
-            h.assertTrue(p.fallDistance == 0, "with no fall to hurt");
-            // the lodestone pad: stand on it and you go home
-            BlockPos pad = SkyBank.spot(server, "return_pad");
-            p.teleportTo(pad.getX() + 0.5, pad.getY(), pad.getZ() + 0.5);
-            p.setOnGround(true);
-        });
-        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 65 + SkyBankRules.RETURN_TICKS, () -> {
-            h.assertFalse(SkyBank.at(p), "the pad sent them back to spawn, now at " + p.blockPosition());
-            EdolasSpawn.clearTimers(p);
-            h.succeed();
-        });
+        // Sky Bank chunks load asynchronously while GameTestServer ticks uncapped, so wait past 45 ticks
+        // (up to EdolasSpawn's 300-tick patience) before running the ward and return-pad checks.
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(SkyBank.at(p), "at the Sky Bank after the warm-up"))
+                .thenExecute(() -> {
+                    BlockPos arrival = SkyBank.spot(server, "arrival");
+                    h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "on the arrival point");
+                    h.assertTrue(WarpRules.AT_BANK.equals(EdolasSpawn.bankRefusal(p)), "no warping again from there");
+                    EdolasSpawn.clearTimers(p);
+                    h.assertTrue(EdolasSpawn.refusal(p) == null, "/spawn works from the bank");
+                    // falling off the edge: the wards set you down on the plaza
+                    p.teleportTo(ANCHOR.getX() + 60.5, ANCHOR.getY() - 30, ANCHOR.getZ() + 0.5);
+                    p.fallDistance = 25;
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    BlockPos arrival = SkyBank.spot(server, "arrival");
+                    h.assertTrue(p.blockPosition().distSqr(arrival) <= 2, "caught and set down on the plaza, at " + p.blockPosition());
+                    h.assertTrue(p.fallDistance == 0, "with no fall to hurt");
+                    // the lodestone pad: stand on it and you go home
+                    BlockPos pad = SkyBank.spot(server, "return_pad");
+                    p.teleportTo(pad.getX() + 0.5, pad.getY(), pad.getZ() + 0.5);
+                    p.setOnGround(true);
+                })
+                .thenIdle(10 + SkyBankRules.RETURN_TICKS)
+                .thenExecute(() -> {
+                    h.assertFalse(SkyBank.at(p), "the pad sent them back to spawn, now at " + p.blockPosition());
+                    EdolasSpawn.clearTimers(p);
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = "empty", batch = "sky_bank_2", timeoutTicks = 120)
@@ -117,13 +121,18 @@ public class SkyBankTests {
                 "and nothing changes elsewhere");
         // The same through the game's own spawning, which is what counts.
         for (var at : new BlockPos[] {ANCHOR.offset(30, 0, 20), ANCHOR.offset(500, 0, 0)}) {
-            var night = EntityType.ZOMBIE.create(level);
+            var night = com.arcaneguilds.quest.WildMobs.BANDIT.get().create(level);      // Minecraft's own no longer come anywhere in the Overworld
             night.moveTo(at.getX(), at.getY(), at.getZ(), 0, 0);
             net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(night, level, level.getCurrentDifficultyAt(at),
                     net.minecraft.world.entity.MobSpawnType.NATURAL, null);
             h.assertTrue(night.isSpawnCancelled() == SkyBank.blocksSpawn(night, level, at.getX(), at.getY(), at.getZ()),
                     "a night spawn at " + at.toShortString() + " is " + (night.isSpawnCancelled() ? "refused" : "let through"));
         }
+        var far = ANCHOR.offset(500, 0, 0);
+        var old = EntityType.ZOMBIE.create(level);
+        old.moveTo(far.getX(), far.getY(), far.getZ(), 0, 0);
+        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(old, level, level.getCurrentDifficultyAt(far), net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+        h.assertTrue(old.isSpawnCancelled(), "Minecraft's monsters stay out of the Overworld, away from the bank too");
         // The tellers stood in an earlier batch. With no player near, the bank's chunk can unload in between, and
         // entities in an unloaded chunk aren't found. Keep the chunk loaded, wait for its entities, and stand the
         // tellers again if they still aren't there.

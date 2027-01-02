@@ -6,31 +6,175 @@
   "summary": "Short guild chores and hunts that reset every day at 00:00 UTC.",
   "quests": [
     {
-      "id": "daily_monster_sweep", "title": "Daily Hunt: Guild Perimeter", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
-      "x": 0, "y": 0, "size": 1,
+      "id": "daily_monster_sweep",
+      "title": "Daily Hunt: Guild Perimeter",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 0,
+      "y": 0,
+      "size": 1,
       "summary": "Clear ten monsters roaming outside town.",
       "start": "Same morning routine: keep ten monsters off the outer paths.",
       "done": "Perimeter clear for today. Check back tomorrow morning.",
-      "tasks": [{"type": "kill", "target": "any", "count": 10, "text": "Defeat 10 monsters"}],
-      "rewards": {"jewel": 25000}
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 10,
+          "text": "Defeat 10 monsters"
+        }
+      ],
+      "rewards": {
+        "jewel": 25000
+      }
     },
     {
-      "id": "daily_spell_practice", "title": "Daily Drill: Spell Control", "giver": "job_board_clerk", "turn_in": "guild_trainer",
-      "x": 1, "y": 0, "size": 1,
-      "summary": "Keep your casting sharp by landing fifteen spell hits.",
-      "start": "The trainer wants fifteen clean spell hits logged before sundown.",
+      "id": "daily_spell_practice",
+      "title": "Daily Drill: Spell Control",
+      "giver": "job_board_clerk",
+      "turn_in": "guild_trainer",
+      "x": 1,
+      "y": 0,
+      "size": 1,
+      "summary": "Warm up with ten spells, then beat the trainer's partner.",
+      "start": "Ten clean hits to warm up. Then my partner wants a word with you. They talk with their fists.",
       "done": "Crisp aim. Keep practicing like that and your rank will climb fast.",
-      "tasks": [{"type": "hit", "count": 15, "text": "Land 15 spells"}],
-      "rewards": {"jewel": 21500, "cache": "common"}
+      "tasks": [
+        {
+          "type": "hit",
+          "count": 10,
+          "text": "Land 10 spells"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Training Partner",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "60C0C8",
+          "look": "guild_mage",
+          "extra": "cape",
+          "style": "fire",
+          "text": "Defeat the Training Partner"
+        }
+      ],
+      "rewards": {
+        "jewel": 27500,
+        "cache": "common"
+      }
     },
     {
-      "id": "daily_supply_gather", "title": "Daily Chore: Guild Provisions", "giver": "job_board_clerk", "turn_in": "guild_barkeep",
-      "x": 2, "y": 0, "size": 1,
-      "summary": "Bring bread to keep the guild hall tables stocked.",
-      "start": "Barkeep needs eight loaves before the evening rush.",
+      "id": "daily_supply_gather",
+      "title": "Daily Chore: Guild Provisions",
+      "giver": "job_board_clerk",
+      "turn_in": "guild_barkeep",
+      "x": 2,
+      "y": 0,
+      "size": 1,
+      "summary": "Bring bread for the hall, and see off the people who keep stealing it.",
+      "start": "Eight loaves before the evening rush. And somebody keeps robbing the bread cart. Have a talk with them.",
       "done": "Right on time—every mage eats twice as much after a hunt.",
-      "tasks": [{"type": "collect", "target": "minecraft:bread", "count": 8}],
-      "rewards": {"jewel": 21500}
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:bandit",
+          "name": "Bread Thief",
+          "count": 4,
+          "text": "Defeat 4 Bread Thieves"
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:bread",
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "jewel": 24000
+      }
+    },
+    {
+      "id": "daily_hold_the_road",
+      "title": "Daily Watch: Hold the Road",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 3,
+      "y": 0,
+      "size": 1,
+      "summary": "Hold a stretch of road through two waves.",
+      "start": "It is your turn on the road watch. Two waves today, says the lookout.",
+      "done": "The road stays open. Same time tomorrow?",
+      "tasks": [
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 2,
+          "text": "Hold the road for 2 waves"
+        }
+      ],
+      "rewards": {
+        "jewel": 27000
+      },
+      "rating": 20
+    },
+    {
+      "id": "daily_wanted_alive",
+      "title": "Daily Warrant: Wanted Alive",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 4,
+      "y": 0,
+      "size": 1,
+      "summary": "Bring in two people the Council wants to talk to.",
+      "start": "Two warrants today. Alive, please. The last ones came in a sack.",
+      "done": "Both walking! I owe the clerk ten Jewel.",
+      "tasks": [
+        {
+          "type": "scene",
+          "target": "arrest",
+          "count": 2,
+          "text": "Bring in 2 wanted people alive"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000
+      },
+      "rating": 100
+    },
+    {
+      "id": "daily_big_game",
+      "title": "Daily Hunt: Something Big",
+      "giver": "job_board_clerk",
+      "turn_in": "job_board_clerk",
+      "x": 5,
+      "y": 0,
+      "size": 1,
+      "summary": "One big beast, every day a new trail.",
+      "start": "Tracks the size of a table, this morning. Go and find the feet.",
+      "done": "That was a table and a half. Well done.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "name": "Pack Wolf",
+          "count": 4,
+          "text": "Defeat 4 Pack Wolves"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:dire_wolf",
+          "name": "Pack Leader",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.8,
+          "tint": "C05030",
+          "text": "Defeat the Pack Leader"
+        }
+      ],
+      "rewards": {
+        "jewel": 34500
+      },
+      "rating": 250
     }
   ]
 }

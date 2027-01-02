@@ -27,7 +27,7 @@
     "third_gen": {
       "generation": 3,
       "steps": [
-        {"type": "kill_tag", "tag": "minecraft:illager", "count": 10},
+        {"type": "kill_tag", "tag": "arcaneguilds:prey_shades", "count": 10},
         {"type": "bring_item", "item": "minecraft:ink_sac", "count": 32},
         {"type": "survive_element", "element": "dark", "seconds": 60},
         {"type": "duel", "power": 0.4},

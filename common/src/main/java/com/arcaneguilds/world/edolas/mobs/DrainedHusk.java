@@ -45,7 +45,8 @@ public class DrainedHusk extends Monster {
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                com.arcaneguilds.world.edolas.wanted.Wanted::fairGame));
     }
 
     @Override

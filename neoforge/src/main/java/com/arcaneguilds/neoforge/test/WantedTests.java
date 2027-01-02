@@ -49,7 +49,9 @@ public class WantedTests {
         p.teleportTo(at.x, at.y, at.z);
         var s = soldier(h, false, 0, 0);
         h.assertTrue(s.getMainHandItem().is(Items.IRON_SWORD), "a soldier carries a sword");
-        h.assertTrue(soldier(h, true, 0, 4).getMaxHealth() == 50, "a Fairy Hunter is tougher");
+        var hunter = soldier(h, true, 0, 4);
+        h.assertTrue(hunter.getMaxHealth() == 50, "a Fairy Hunter is tougher");
+        hunter.discard();                                // or they may kill the player before the soldier looks
         h.runAfterDelay(30, () -> {
             h.assertTrue(s.getTarget() == null, "nobody Wanted: no target, had " + s.getTarget());
             Wanted.setStars(p, 2);
@@ -177,6 +179,7 @@ public class WantedTests {
         h.assertTrue(Wanted.stars(p) == 0, "arrested: stars cleared");
         h.assertTrue(data.total == before + 2 && data.of(p.getUUID()).size() == 2, "two lots on record");
 
+        FactionTests.finishedParkour(p);
         var dealer = BlackMarket.spawnDealer(h.getLevel(), h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 4.5)), 0);
         p.getInventory().clearContent();
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), WantedRules.BUY_BACK + 1));
@@ -201,6 +204,7 @@ public class WantedTests {
     @GameTest(template = "empty", batch = "wanted")
     public static void aFineAtTheBlackMarketTakesAStar(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        FactionTests.finishedParkour(p);
         var dealer = BlackMarket.spawnDealer(h.getLevel(), h.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 1, 4.5)), 0);
         Wanted.setStars(p, 2);
         p.setShiftKeyDown(true);
@@ -226,6 +230,41 @@ public class WantedTests {
         var rep = Factions.rep(p);
         h.assertTrue(rep.get(Faction.ROYAL_ARMY) == Wanted.KILL_ROYAL, "royal " + rep.get(Faction.ROYAL_ARMY));
         h.assertTrue(rep.get(Faction.FAIRY_TAIL) == Wanted.KILL_GUILD, "guild " + rep.get(Faction.FAIRY_TAIL));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wanted")
+    public static void hittingOneOfEdolasPeopleMakesYouWanted(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5));
+        var trader = Factions.spawnNpc(h.getLevel(), at, 0, Faction.ROYAL_ARMY);
+        try {
+            h.assertFalse(Wanted.provoked(p), "an innocent player");
+            p.attack(trader);
+            h.assertTrue(Wanted.stars(p) == 1, "a trader can't be hurt, but the blow is an offence: " + Wanted.stars(p));
+            h.assertTrue(Wanted.provoked(p) && Wanted.fairGame(p), "and now the Army comes for them");
+            p.attack(trader);
+            h.assertTrue(Wanted.stars(p) == 1, "not one star a blow");
+        } finally {
+            trader.discard();
+            Wanted.setStars(p, 0);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wanted")
+    public static void aDarkGuildsMemberIsNeverLeftAlone(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var guilds = com.arcaneguilds.guild.GuildData.get(p.server);
+        var g = guilds.create("Calm" + p.getStringUUID().substring(0, 8), p.getUUID());
+        try {
+            h.assertFalse(Wanted.provoked(p), "a lawful guild: left alone");
+            g.dark = true;
+            h.assertTrue(Wanted.stars(p) == 0 && Wanted.provoked(p), "a dark guild: fair game with no stars at all");
+        } finally {
+            guilds.disband(g);
+        }
+        h.assertFalse(Wanted.provoked(p), "and not once they have left it");
         h.succeed();
     }
 

@@ -74,6 +74,14 @@ class EdolasDataTest {
         }
     }
 
+    /** Edolas has its own monsters ({@code EdolasMobs}); Minecraft's stay out. */
+    @Test
+    void noMinecraftMonstersInTheBiomes() throws IOException {
+        for (String name : new String[]{"sycca_coast", "royal_plains", "hollow_woods", "lacrima_highlands",
+                "sky_isles", "fallen_isles"})
+            assertTrue(read("worldgen/biome/" + name + ".json").getAsJsonObject("spawners").getAsJsonArray("monster").isEmpty(), name);
+    }
+
     @Test
     void onlySkyIslesSitsInTheIslandBand() throws IOException {
         for (JsonElement e : read("dimension/edolas.json").getAsJsonObject("generator")

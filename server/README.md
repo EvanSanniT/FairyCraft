@@ -1,11 +1,11 @@
 # Hosting a FairyCraft server
 
-FairyCraft runs on Minecraft Java **1.21.1** with **Java 21**, on either loader. Every player must use the same FairyCraft version and loader as the server. A client with a different build is turned away with a message naming the version it needs.
+FairyCraft runs on Minecraft Java **1.21.1** with **Java 21**. Releases ship for **NeoForge only** since 0.8.9.1, and the live server runs NeoForge; the Fabric scripts here are kept for builds from source. Every player must use the same FairyCraft version and loader as the server. A client with a different build is turned away with a message naming the version it needs.
 
 | Loader | Put these in the server's `mods/` folder (and in every player's) |
 | --- | --- |
-| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.11 for NeoForge, and FTB Library 2101.1.41 |
-| Fabric Loader 0.16.14 | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.11 for Fabric, and Fabric API 0.116.19+1.21.1 |
+| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.11 for NeoForge, and every shared mod in [`pack/mods.json`](../pack/mods.json) (FTB Library, FTB Teams, FTB Quests, Lithium, JEI, the YUNG's mods, Dungeons and Taverns and the rest; `clientOnly` ones stay off the server) |
+| Fabric Loader 0.16.14 (source builds only) | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.11 for Fabric, and Fabric API 0.116.19+1.21.1 |
 
 The release's `FairyCraft-<version>-<loader>-Server.zip` already holds the right `mods/` folder plus everything in this folder. FTB Library's licence doesn't let us bundle it, so the Server ZIP lists it in `mods/required-mods.txt` and the start scripts download it from CurseForge on first start (`fetch-mods.sh` / `fetch-mods.ps1`). The player pack gets it the same way, through CurseForge.
 
@@ -36,7 +36,7 @@ FairyCraft's mage ranks (D to S, shown on names and in the tab list) come from e
 
 ## Settings
 
-- `server.properties`: `allow-flight=true` must be on, or Minecraft kicks players who fly with an Exceed or a movement form ("Flying is not enabled on this server"). `pvp=true` lets players hurt each other, with magic too. View distance 8 and simulation distance 6 keep a small host smooth.
+- `server.properties`: `allow-flight=true` must be on, or Minecraft kicks players who fly with an Exstallian or a movement form ("Flying is not enabled on this server"). `pvp=true` lets players hurt each other, with magic too. View distance 8 and simulation distance 6 keep a small host smooth.
 - `config/arcaneguilds-server.toml` (written on first start): `magicPvP` (magic can hit players), an on/off flag per magic school, and `cooldownMultiplier` / `damageMultiplier` for every move. Restart the server after editing.
 - Game rule `/gamerule arcaneguildsMagicPvP false` turns magic PvP off in that world without a restart. Magic hits players only when `pvp`, `magicPvP` and the game rule are all on.
 - `config/arcaneguilds-votes.json` (written on first start): the vote sites behind `/vote`. Setup: [docs/crates/VOTING.md](../docs/crates/VOTING.md). Its listener mod is server only, an exception to "every server mod is in the pack".
@@ -57,23 +57,23 @@ Nightly at 04:00 (`crontab -e`):
 
 ## Edolas commands
 
-Every player and staff command Edolas adds is listed in [docs/edolas/COMMANDS.md](../docs/edolas/COMMANDS.md).
+Every player and staff command Edolas adds is listed in [docs/COMMANDS.md](../docs/COMMANDS.md#edolas).
 
 ## Warping to Edolas
 
-Players who have unlocked the Anima Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 3 seconds without moving, then arrive at the Edolas arrival point. `/spawn` brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
+Players who have unlocked the Rift Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 1 second without moving, then arrive at the Edolas arrival point. `/spawn` brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
 
-Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There is no cooldown between warps, but after 15 warp commands in a minute the next one starts a 60-second wait. Operators can close it, for example during the Anima Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Anima Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
+Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There are 5 seconds between teleports, whichever command is used. The 7th try within 45 seconds brings a warning and the 10th a kick; tries during a fight are refused but not counted, and staff are not kicked. All the rules: [docs/COMMANDS.md](../docs/COMMANDS.md#edolas-for-players). Operators can close it, for example during the Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Rift Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
 
 ## The Edolas finale
 
-The finale (Reverse Anima) changes the world for good, so it only runs when staff run it:
+The finale (The Rift Reversal) changes the world for good, so it only runs when staff run it:
 
 1. When the Magic Reserves fall to 5%, everyone is told it's about a day away; at 0% staff are told it's ready. To pick a date instead, `/edolas finale schedule <hours>` (everyone hears a day before; `unschedule` hands it back to the reserves).
-2. Stand where the Exceed Village should go, in the Overworld and clear of the hub, with about 56×56 blocks of open ground, and run `/edolas finale village`.
+2. Stand where the Exstallian Village should go, in the Overworld and clear of the hub, with about 56×56 blocks of open ground, and run `/edolas finale village`.
 3. `/edolas finale dryrun` lists what will change and anything in the way. It changes nothing.
 4. Run `./backup.sh`.
-5. `/edolas finale run`, then `/edolas finale run confirm` within 60 seconds. It takes a minute or two: the Lacrima Isle and the farm isle fall and leave craters below; Extalia is ruined where it floats (chests and other containers are left alone); the Exceed move to the village; every lacrima item, X-Ball and engine becomes a drained relic that keeps its name and does nothing. Vehicles lose their fuel and the Royal airship is grounded. `/edolas finale status` shows how far it's got.
+5. `/edolas finale run`, then `/edolas finale run confirm` within 60 seconds. It takes a minute or two: the Lacrima Isle and the farm isle fall and leave craters below; Extalia is ruined where it floats (chests and other containers are left alone); the Exstallians move to the village; every lacrima item, X-Ball and engine becomes a drained relic that keeps its name and does nothing. Vehicles lose their fuel and the Royal airship is grounded. `/edolas finale status` shows how far it's got.
 
 If no village spot was set, set one afterwards and run `/edolas finale settle`.
 
@@ -84,7 +84,7 @@ If no village spot was set, set one afterwards and run `/edolas finale settle`.
 ## Updating to a new FairyCraft version
 
 1. Tell players, then stop the server and run `./backup.sh`.
-2. Replace the old `arcaneguilds-*.jar` in `mods/` with the new one, plus any library version the release notes name. Keep your `world/`, `config/` and `server.properties`.
+2. Replace the old `arcaneguilds-*.jar` in `mods/` with the new one, plus any library version the release notes name. Copy `mods/required-mods.txt` from the new server ZIP too: the start script downloads what it lists, but never removes an older version of the same mod, so delete that one yourself. Keep your `world/`, `config/` and `server.properties`.
 3. Start the server. Every player updates to the same version before joining.
 4. To roll back, stop the server, put back the old JAR and restore the backup.
 

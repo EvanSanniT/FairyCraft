@@ -61,7 +61,7 @@ Every number is a constant in `LandRules` (`BASE_PRICE`, `STEP_PRICE`, `REFUND_P
 - **Gaps between estates:** one chunk is kept clear between guild estates, corners included. Change it with `/guild admin buffer`.
 - **Never over protected land:** refused in any zone, in the server's spawn protection, in any other protected build (other features add theirs to `Land.PROTECTED_CHUNKS`), outside the Overworld, and on chunks that are mostly water. If staff make a zone over land a guild already holds, those chunks go back to the guild with a full refund of the last chunk's price.
 - **Claim range:** `/guild admin range <min> <max>` keeps land inside the published wild range. Example: `/guild admin range 1300 6000` matches `/wild`'s 1,300-block minimum.
-- **On guild land:** only members (and staff in creative) build, break, use buckets and the like, open containers (chests, barrels, furnaces, hoppers, shulkers...) or hurt animals and villagers. Anyone may use doors, gates, buttons and levers, and their own ender chest. Explosions leave its blocks alone. In a [guild war](../magic/reputation.md#guild-wars) the enemy guild may do all of it, TNT included.
+- **On guild land:** only members (and staff in creative) build, break, use buckets and the like, open containers (chests, barrels, furnaces, hoppers, shulkers...), change small things (signs, flower pots, repeaters, note blocks, cakes) or hurt animals and villagers. Anyone may use doors, gates, buttons and levers, and their own ender chest. Explosions leave its blocks alone. In a [guild war](../magic/reputation.md#guild-wars) the enemy guild may do all of it, TNT included.
 - **Members leaving:** a guild above its allowance after members leave keeps its land and protection but can't claim more until it fits again (the plan's rule).
 - **Disbanding** (or the last member leaving): the land is held, still protected, under the old guild's name. A new guild of the same name doesn't inherit it. `/guild admin review` lists it, along with guilds nobody has played in for 90 days. Follow the plan (tell the leader, wait 30 days for an appeal, back up), then `/guild admin release`.
 
@@ -175,9 +175,9 @@ Instead of naming two fighters, staff can let anyone sign up and draw the pairs 
 `TradeShops` opens the trades of every villager tagged `ftshop` (the hub's six shopkeepers) in a window like a villager's: pick a trade on the left, take the item on the right. Taking it pays, from the bank first, then the purse, then carried bills.
 
 - **Stock:** a file in `data/<namespace>/jewel_shops/`, the format Jewel Economy uses, picked by the tag `jewelshop.<namespace>.<file>` or by `"keeper": "<name>"` in the file. A shopkeeper with no file sells their own villager trades, with a gold nugget as 100 J, an ingot as 1,000 J and a block as 10,000 J.
-- **Magic items:** `"holder_items": "any"` (Kagura) or a school's id (Yukino: `arcaneguilds:celestial_spirit`) adds the player's own Holder items at `HolderShop`'s prices.
-- **Character merchants:** 13 of the merchants from Fiore Character Traders have a file, named like their entity. Point all placed ones at it with `/tag @e[type=fiorecast:<name>] add jewelshop.arcaneguilds.<name>`. The tag replaces their old trades.
+- **Magic items:** `"holder_items": "any"` (Ingrid) or a school's id (Iris: `arcaneguilds:celestial_spirit`) adds the player's own Holder items at `HolderShop`'s prices.
+- **Character merchants:** 13 of the merchants from Brightmarch Merchants have a file, named like their entity. Point all placed ones at it with `/tag @e[type=fiorecast:<name>] add jewelshop.arcaneguilds.<name>`. The tag replaces their old trades.
   - Own magic, to mages of that magic only: `erza_scarlet`, `lucy_heartfilia`, `loke`, `cana_alberona`, `alzack_connell`, `bisca_connell`, `bickslow`, `mystogan`.
-  - One tavern dish at the draft price (needs Fiore Living): `happy`, `jenny_realight`, `mavis_vermillion`, `panther_lily`, `carla`.
+  - One tavern dish at the draft price (needs Brightmarch Living): `happy`, `jenny_realight`, `mavis_vermillion`, `panther_lily`, `carla`.
   - These files have no `keeper` on purpose: Jenny is also a hub shopkeeper, and a name would replace her stock there.
 - **Tests:** `TradeShopTests`, `CharacterShopsTest`. Goods without a price yet are in [shop-prices-draft.md](shop-prices-draft.md).

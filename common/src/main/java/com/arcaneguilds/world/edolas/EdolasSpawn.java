@@ -24,8 +24,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * E1.5: getting home. {@code /spawn} takes you to the Overworld spawn from Earth Land, Edolas or the Sky
- * Bank after a 1-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
+ * E1.5: getting home. {@code /spawn} takes you to the Overworld spawn from Earth Land, Edolas, the Sky
+ * Bank or the Dark Cube after a 1-second warm-up (cancelled by moving, being hurt or fighting). It's blocked within 15 seconds
  * of a fight. Every teleport shares a 5-second wait and a spam limit ({@link WarpLimiter}). Dying in Edolas brings you
  * back at the Edolas arrival point, not your bed.
  */
@@ -164,28 +164,82 @@ public final class EdolasSpawn {
                             c.getSource().sendSuccess(() -> Component.literal(r.label()), true);
                             return 1;
                         }))))
-                .then(Commands.literal("arrival")
-                        .then(Commands.literal("set").executes(c -> {
-                            var p = c.getSource().getPlayerOrException();
-                            if (!Edolas.contains(p)) {
-                                p.sendSystemMessage(Component.literal("Stand in Edolas to set its arrival point."));
-                                return 0;
-                            }
-                            EdolasData.get(p.server).setArrival(p.blockPosition());
-                            p.sendSystemMessage(Component.literal("Edolas arrival point set to " + p.blockPosition().toShortString() + "."));
-                            return 1;
-                        }))
-                        .executes(c -> {
-                            var server = c.getSource().getServer();
-                            var edolas = server.getLevel(Edolas.LEVEL);
-                            if (edolas == null) return 0;
-                            var pos = EdolasData.get(server).arrival(edolas);
-                            c.getSource().sendSuccess(() -> Component.literal("Edolas arrival point: " + pos.toShortString()), false);
-                            return 1;
-                        })));
+                .then(spawnpointCommand("spawnpoint"))
+                .then(spawnpointCommand("arrival")));          // its older name
     }
 
-    /** Why /spawn can't start right now, or null if it can. It works from anywhere in the Overworld and from Edolas. */
+    /** How far outside the Royal City {@code /edolas spawnpoint city} looks, unless told otherwise. */
+    static final int FROM_CITY = 200;
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> spawnpointCommand(String name) {
+        return Commands.literal(name)
+                .then(Commands.literal("set").executes(c -> setSpawnpoint(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("city").executes(c -> spawnpointByCity(c.getSource(), FROM_CITY))
+                        .then(Commands.argument("blocks", com.mojang.brigadier.arguments.IntegerArgumentType.integer(16, 2000))
+                                .executes(c -> spawnpointByCity(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "blocks")))))
+                .executes(c -> {
+                    var server = c.getSource().getServer();
+                    var edolas = server.getLevel(Edolas.LEVEL);
+                    if (edolas == null) return 0;
+                    var pos = EdolasData.get(server).arrival(edolas);
+                    c.getSource().sendSuccess(() -> Component.literal("Players arrive in Edolas at " + pos.toShortString() + "."), false);
+                    return 1;
+                });
+    }
+
+    /** Players arrive where staff stand, facing the same way. Needs a floor, so nobody is dropped through the air. */
+    static int setSpawnpoint(ServerPlayer p) {
+        if (!Edolas.contains(p)) {
+            p.sendSystemMessage(Component.literal("Stand in Edolas to set its spawnpoint."));
+            return 0;
+        }
+        BlockPos at = p.blockPosition();
+        if (!EdolasData.firm(p.serverLevel(), at)) {
+            p.sendSystemMessage(Component.literal("There is no solid ground under you. Land first, then set the spawnpoint."));
+            return 0;
+        }
+        EdolasData.get(p.server).setArrival(at, Math.round(p.getYRot() / 45f) * 45f);
+        p.sendSystemMessage(Component.literal("Players now arrive in Edolas at " + at.toShortString() + ", facing the way you do."));
+        return 1;
+    }
+
+    /**
+     * Puts the spawnpoint on solid ground {@code blocks} outside the Royal City, facing it. The city is the box that
+     * {@code /edolas city build} or {@code /edolas faction city} marked; with none, it is where the staff member stands.
+     */
+    static int spawnpointByCity(CommandSourceStack src, int blocks) {
+        var server = src.getServer();
+        var edolas = server.getLevel(Edolas.LEVEL);
+        if (edolas == null) return 0;
+        var w = com.arcaneguilds.world.edolas.faction.FactionWorld.get(server);
+        BlockPos min = w.cityMin, max = w.cityMax;
+        if (min == null || max == null) {
+            if (src.getPlayer() == null || !Edolas.contains(src.getPlayer())) {
+                src.sendFailure(Component.literal("No Royal City is marked. Stand in the middle of it in Edolas and run this again, or mark it with /edolas faction city <from> <to>."));
+                return 0;
+            }
+            min = max = src.getPlayer().blockPosition();
+        }
+        var data = EdolasData.get(server);
+        BlockPos at = EdolasData.outside(edolas, min, max, blocks, data.arrival(edolas));
+        if (at == null) {
+            src.sendFailure(Component.literal("No solid ground " + blocks + " blocks from the city. Try another distance, or stand on a spot and use /edolas spawnpoint set."));
+            return 0;
+        }
+        double dx = (min.getX() + max.getX()) / 2.0 - at.getX(), dz = (min.getZ() + max.getZ()) / 2.0 - at.getZ();
+        data.setArrival(at, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90);
+        src.sendSuccess(() -> Component.literal("Players now arrive in Edolas at " + at.toShortString() + ", " + blocks
+                + " blocks outside the Royal City and facing it."), true);
+        return 1;
+    }
+
+    /** Why /spawn can't start right now, or null if it can: the travel rules, and it also gets you out of the Dark Cube. */
+    public static String spawnRefusal(ServerPlayer p) {
+        return com.arcaneguilds.world.tartaros.Tartaros.contains(p)
+                ? WarpRules.spawn(true, false, warmingUp(p), combatLeft(p), waitLeft(p)) : refusal(p);
+    }
+
+    /** Why /home and other mods' teleports can't start right now, or null if they can: from the Overworld and Edolas only. */
     public static String refusal(ServerPlayer p) {
         return WarpRules.spawn(p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD || Edolas.contains(p),
                 com.arcaneguilds.magic.PracticeArena.active(p), warmingUp(p), combatLeft(p), waitLeft(p));
@@ -231,6 +285,7 @@ public final class EdolasSpawn {
     /** A teleport of any kind just took this player somewhere: the wait before the next one starts. */
     public static void arrived(ServerPlayer p) {
         limiter(p).arrived(now(p.server));
+        com.arcaneguilds.magic.cosmetic.Entrances.arrived(p);
     }
 
     /** Counts a teleport that isn't one of the warps here (/port, another mod's). Why it can't start, or null if it can. */
@@ -244,7 +299,7 @@ public final class EdolasSpawn {
 
     public static int spawn(ServerPlayer p) {
         if (attempt(p)) return 0;
-        String no = refusal(p);
+        String no = spawnRefusal(p);
         if (no != null) {
             bar(p, no);
             return 0;
@@ -258,12 +313,12 @@ public final class EdolasSpawn {
 
     private static int setWarp(CommandSourceStack source, boolean open) {
         EdolasData.get(source.getServer()).setWarpOpen(open);
-        source.sendSuccess(() -> Component.literal("/warp edolas is now " + (open ? "open." : "closed (the Anima Gate still works).")), true);
+        source.sendSuccess(() -> Component.literal("/warp edolas is now " + (open ? "open." : "closed (the Rift Gate still works).")), true);
         return 1;
     }
 
     private static int listWarps(ServerPlayer p) {
-        String edolas = edolasRefusal(p), home = refusal(p);
+        String edolas = edolasRefusal(p), home = spawnRefusal(p);
         p.sendSystemMessage(Component.literal("Warps:"));
         p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
         p.sendSystemMessage(Component.literal(" /spawn - " + (home == null ? "ready" : home)));
@@ -389,6 +444,13 @@ public final class EdolasSpawn {
     /** /drive: from one quest stop to where the tracked quest leads, after a 1-second warm-up. */
     public static int ride(ServerPlayer p) {
         if (attempt(p)) return 0;
+        if (com.arcaneguilds.quest.SpiritQuests.returns(p)) return com.arcaneguilds.world.spirit.SpiritWorld.leave(p) ? 1 : 0;
+        if (com.arcaneguilds.quest.SpiritQuests.crosses(p)) {
+            String wait = WarpRules.ride(null, warmingUp(p), combatLeft(p), 0);
+            if (wait == null) return com.arcaneguilds.world.spirit.GateRitual.begin(p);
+            bar(p, wait);
+            return 0;
+        }
         String no = rideRefusal(p, waitLeft(p));
         if (no != null) {
             bar(p, no);
@@ -560,12 +622,12 @@ public final class EdolasSpawn {
     }
 
     private static void home(ServerPlayer p) {
-        boolean fromEdolas = Edolas.contains(p);
         var to = destination(p.server);
+        com.arcaneguilds.world.tartaros.Tartaros.leavingBySpawn(p);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
         p.resetFallDistance();
         bar(p, ""); // clear the countdown
-        p.sendSystemMessage(Component.literal(fromEdolas ? "You're back in Earth Land." : "You're back at spawn."));
+        p.sendSystemMessage(Component.literal("You're back at spawn."));
     }
 
     /** Whether the player has exchanged a hit with a hostile mob or another player recently. */
@@ -609,8 +671,9 @@ public final class EdolasSpawn {
         var edolas = p.server.getLevel(Edolas.LEVEL);
         if (edolas == null) return;
         var hall = com.arcaneguilds.world.edolas.hall.GuildHall.respawn(p);  // E2.2: a hall respawn follows the hall
-        var at = hall != null ? hall : EdolasData.get(p.server).arrival(edolas);
-        p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), 0);
+        var data = EdolasData.get(p.server);
+        var at = hall != null ? hall : data.landing(edolas);
+        p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, hall != null ? p.getYRot() : data.facing(p.getYRot()), 0);
     }
 
     public static void quit(ServerPlayer p) {

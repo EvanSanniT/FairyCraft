@@ -1,0 +1,185 @@
+{
+  "title": "The Hill That Moved House",
+  "kind": "side",
+  "order": 42,
+  "rating": 100,
+  "summary": "A hill in the Greenhollow Hills was not there last week. Under it, something is digging toward the old hall.",
+  "quests": [
+    {
+      "id": "one_hill_too_many",
+      "title": "One Hill Too Many",
+      "giver": "old_hall_sweeper",
+      "turn_in": "old_hall_sweeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Count the hills and thin out what crawled from the new one.",
+      "start": "Eleven hills. I have counted them every morning. Now there are twelve, and goblins sell tickets to it.",
+      "done": "Ticket stubs! They really sold tickets!",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_hills",
+          "count": 1,
+          "text": "Travel to the Greenhollow Hills"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:goblin",
+          "name": "Hill Goblin",
+          "count": 6,
+          "text": "Defeat 6 Hill Goblins"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:rollidillo",
+          "name": "Tunnel Rollidillo",
+          "count": 3,
+          "text": "Defeat 3 Tunnel Rollidillos"
+        }
+      ],
+      "rewards": {
+        "jewel": 28500
+      }
+    },
+    {
+      "id": "the_missing_shepherd",
+      "title": "The Shepherd Under the Hill",
+      "giver": "old_hall_sweeper",
+      "turn_in": "old_hall_sweeper",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Somebody lured the shepherd below. Find out who.",
+      "start": "The shepherd is missing, and three people swear they saw nothing. All three have mud on their boots.",
+      "done": "I knew it. Nobody has boots that clean by accident.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_hills",
+          "count": 1,
+          "text": "Travel to the Greenhollow Hills"
+        },
+        {
+          "type": "scene",
+          "target": "clues",
+          "count": 3,
+          "text": "Look for clues about the missing shepherd"
+        },
+        {
+          "type": "scene",
+          "target": "accuse",
+          "count": 1,
+          "text": "Find out which of the three did it"
+        },
+        {
+          "type": "scene",
+          "target": "rescue",
+          "count": 1,
+          "text": "Free the shepherd and bring them to the camp",
+          "name": "Hill Shepherd",
+          "look": "town_farmer"
+        }
+      ],
+      "rewards": {
+        "jewel": 33500
+      },
+      "requires": [
+        "one_hill_too_many"
+      ]
+    },
+    {
+      "id": "the_drum_below",
+      "title": "The Drum Below",
+      "giver": "old_hall_sweeper",
+      "turn_in": "old_hall_sweeper",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Something answers the goblins' drum. Stand your ground.",
+      "start": "They beat a drum up there, and the ground answers. When it comes, don't let it past you. This roof can't lose any more roof.",
+      "done": "I felt that from here. I had to sweep twice.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_hills",
+          "count": 1,
+          "text": "Travel to the Greenhollow Hills"
+        },
+        {
+          "type": "scene",
+          "target": "horde",
+          "count": 3,
+          "text": "Hold the hilltop for 3 waves",
+          "name": "Drumhide",
+          "look": "iron_boar",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 35000,
+        "items": [
+          {
+            "id": "arcaneguilds:beast_hide",
+            "count": 3
+          }
+        ]
+      },
+      "requires": [
+        "the_missing_shepherd"
+      ]
+    },
+    {
+      "id": "the_hill_stands_up",
+      "title": "The Hill Stands Up",
+      "giver": "old_hall_sweeper",
+      "turn_in": "old_hall_sweeper",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "The twelfth hill is awake.",
+      "start": "Well. That is no hill. That is a back. Put it to sleep again, would you?",
+      "done": "Eleven hills. As it should be. Here, I found this under the old stage in my second year.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:clover_hills",
+          "count": 1,
+          "text": "Travel to the Greenhollow Hills"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:goblin",
+          "name": "Goblin Drummer",
+          "count": 5,
+          "text": "Defeat 5 Goblin Drummers"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:ogre",
+          "name": "The Twelfth Hill",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.75,
+          "tint": "7A9A4A",
+          "text": "Defeat the Twelfth Hill",
+          "style": "earth"
+        }
+      ],
+      "rewards": {
+        "jewel": 39500,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:beast_heart",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "the_drum_below"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "roles": {
-    "minion": {"health": 3.0, "damage": 2.5, "special_every": 200, "lasts": 14, "speed": 0.26},
+    "minion": {"health": 7.0, "easier_health": 0.9, "damage": 2.5, "special_every": 200, "lasts": 14, "speed": 0.26},
     "miniboss": {"health": 10.0, "damage": 7.0, "special_every": 90, "lasts": 75, "speed": 0.36},
     "boss": {"health": 16.0, "damage": 8.0, "special_every": 70, "lasts": 100, "speed": 0.38}
   },

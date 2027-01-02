@@ -64,6 +64,9 @@ class CelestialRequipRulesTest {
         assertEquals("", StarDress.sign("arcaneguilds:white_drive"));
         assertEquals("arcaneguilds:star_dress_aries", StarDress.id("aries"));
         assertEquals("arcaneguilds:key_aries", StarDress.key("aries"));
+        // The dress opens with the spell its key opens with, an attack for both, not the first by name.
+        assertEquals("arcaneguilds:gemini_twin_strike", StarDress.spells("gemini").getFirst().id());
+        assertEquals("arcaneguilds:libra_gravity_change", StarDress.spells("libra").getFirst().id());
         assertNull(StarDress.missing("arcaneguilds:white_drive", List.of()));
         assertNull(StarDress.missing("arcaneguilds:star_dress_leo", List.of("leo")));
         assertNotNull(StarDress.missing("arcaneguilds:star_dress_leo", List.of("taurus")));

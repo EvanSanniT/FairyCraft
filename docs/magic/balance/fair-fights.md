@@ -1,6 +1,6 @@
 # Fair fights, v3 — Phase 4 Part 4
 
-> Newer numbers: [final-balance.md](final-balance.md) (Part 9).
+> Newer numbers: [final-balance.md](final-balance.md) (Part 9), and [second-content-pass.md](second-content-pass.md) for the latest dials.
 
 Every runtime rule below is enforced in `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`, applied **after Mastery, prestige, and server multipliers**. All tunable numbers live in `common/src/main/resources/data/arcaneguilds/magic/balance.json` under `"fair_fights"` (reloaded on `/reload`).
 

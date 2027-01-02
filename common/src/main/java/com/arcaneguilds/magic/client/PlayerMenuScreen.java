@@ -57,6 +57,7 @@ public final class PlayerMenuScreen extends Screen {
     private Screen previousScreen;
     private Slot armourSlot = Slot.HEAD;
     private int armourScroll, armourMaxScroll;
+    private boolean armourUpgrade;
     /** The magic's own colour, for stripes and chips (never for text). */
     private int accent = ACCENT;
     private record Click(int x, int y, int w, int h, Runnable action) {}
@@ -74,8 +75,22 @@ public final class PlayerMenuScreen extends Screen {
     private int x, y, w, h;
     private boolean compact;
 
+    static PlayerMenuScreen openQuests() {
+        var screen = new PlayerMenuScreen();
+        screen.tab = Tab.QUESTS;
+        return screen;
+    }
+
     public PlayerMenuScreen() {
         super(Component.literal("Mage Record"));
+    }
+
+    /** The Armour page at one slot, with its upgrade open or not (the bench). */
+    static PlayerMenuScreen openArmour(Slot slot, boolean upgrade) {
+        var screen = openArmour((Screen) null);
+        screen.armourSlot = slot;
+        screen.armourUpgrade = upgrade;
+        return screen;
     }
 
     static PlayerMenuScreen openArmour(Screen previousScreen) {
@@ -224,9 +239,9 @@ public final class PlayerMenuScreen extends Screen {
         title = MenuLayout.fit(title, w - 24, font::width);
         g.drawString(font, title, x + 12, y + 9, 0xffffe3ac, true);
         if (school != null) {
-            // "Caster · Gray Fullbuster & Lyon Vastia" on the right of the title bar.
+            // "Caster · Beasts and walls of ice" on the right of the title bar.
             int roomRight = w - 24 - font.width(title) - 12;
-            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
+            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.style, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
         int top = (school == null ? 3 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
@@ -250,7 +265,7 @@ public final class PlayerMenuScreen extends Screen {
                     (gx, gy, gw, gh, ga) -> clicks.add(new Click(gx, gy, gw, gh, ga)));
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
-            centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
+            centred(g, "Pick your magic first: sign the Rosehaven Guild Ledger.", (top + bottom) / 2 - 4, INK);
         } else {
             tooltip = switch (tab) {
                 case CHARACTER -> character(g, school, top, bottom - 3, mx, my);
@@ -433,7 +448,7 @@ public final class PlayerMenuScreen extends Screen {
             }
         String points = s.getBoolean("manual_stats")
                 ? (unspent > 0 ? unspent + " stat point" + (unspent == 1 ? "" : "s") + " to place: press +" : "")
-                : prestige < 3 ? "You place your own stat points from Prestige III" : "";
+                : prestige < 3 ? "Stats grow by themselves until Prestige III" : "";
         // Evan (Dec 18): at level 100 you can prestige here (the Phase 4 S-Class trial quests take this over later).
         if (lv >= 100 && prestige < 5 && y2 + 18 <= bottom - 4) {
             String pl = prestigeConfirm ? "Click again: back to Lv 1 at Prestige " + MageRank.prestigeRoman(prestige + 1)
@@ -910,7 +925,7 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(bx0, ky + ch - 3, bx1, ky + ch - 2, 0xffc9ad7c);
                 g.fill(bx0, ky + ch - 3, bx0 + (int) ((bx1 - bx0) * Math.min(1.0, uses / (double) need)), ky + ch - 2, accent);
             }
-            g.drawString(font, MenuLayout.fit(line, cw - 14 - starW - arrowW, font::width), kx + 8 + starW, ky + 13, MUTED, false);
+            FitText.line(g, font, line, kx + 8 + starW, ky + 13, cw - 14 - starW - arrowW, MUTED);
             String power = powerLines.getString(m.id());
             if (!power.isEmpty()) {
                 g.drawString(font, MenuLayout.fit(power, cw - 16, font::width), kx + 8, ky + 23, MUTED, false);
@@ -919,6 +934,8 @@ public final class PlayerMenuScreen extends Screen {
             String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
                     + (next > 0 ? ", " + next + " to Lv " + (level + 1) + com.arcaneguilds.magic.progress.Mastery.nextLevelGain(m, level) : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
+                    + (m.damage() > 0 && com.arcaneguilds.magic.Power.config().monsterBonus() > 1 ? " · Ordinary monsters and the practice dummy take "
+                            + Math.round(com.arcaneguilds.magic.Power.config().monsterBonus()) + " times the damage shown here" : "")
                     + (onlyIn == null ? "" : " · Only works in " + onlyIn)
                     + (power.isEmpty() ? "" : " · " + power));
             final String id = m.id();
@@ -946,15 +963,14 @@ public final class PlayerMenuScreen extends Screen {
             return km != null && !com.arcaneguilds.magic.LoadoutRules.isFormOnly(km);
         }).count() - school.starterDefs().size());
         String hint = problem != null ? problem
-                : !swap ? "Visit a Loadout Lacrima at your guild hall to change moves. Practice works anywhere."
+                : !swap ? "Change moves at a Loadout Lacrima, such as the one in your guild hall. Practice works anywhere."
                 : pickedMove != null ? "Now click a slot for it."
                 : pickedSlot >= 0 ? "Click a move for slot " + (pickedSlot + 1) + ", or Clear slot."
                 : draftDirty ? "Not saved yet: press Save loadout."
                 // Never name the future pool (Evan, Dec 6): only how many moves are left to learn.
                 : itemsOnly() ? nextOpening(editForm) : learnLine(pool - learnedPool);
         int room2 = cardRowsTotal > rowsRoom ? room - font.width("Scroll for more (9/9)") - 8 : room;
-        g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
-                problem != null ? 0xffa02a2a : MUTED, false);
+        FitText.line(g, font, hint, left, bottom - 3 - hintH + 2, room2, problem != null ? 0xffa02a2a : MUTED);
         return tip;
     }
 
@@ -1360,7 +1376,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
             boolean hidden = state().getBoolean("exceed_hidden");
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Exceed companion · " + ClientEvents.formKey()
+                g.drawString(font, MenuLayout.fit("Exstallian companion · " + ClientEvents.formKey()
                         + " flies with Aera (Prestige II), " + ClientEvents.glyph(ClientEvents.DODGE) + " uses tap while carried",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
@@ -1591,7 +1607,20 @@ public final class PlayerMenuScreen extends Screen {
             String slotId = armourSlot.id();
             clicks.add(new Click(left, cy, bw, 14, () -> ClientPayloads.intent("gear_show", slotId)));
             if (hover) tip = gear("show.tip");
+            var worn = armour.getCompound(armourSlot.id());
+            if (worn.getString("equipped").isEmpty()) armourUpgrade = false;
+            if (!worn.getString("equipped").isEmpty() && requip.isEmpty()) {
+                String text = armourUpgrade ? "Back" : worn.getInt("up") == 0 ? "Upgrade" : "Upgrade +" + worn.getInt("up");
+                smallButton(g, left + bw + 5, cy, font.width(text) + 14, text, true, mx, my, () -> armourUpgrade = !armourUpgrade);
+            }
+            String all = "Upgrades: " + com.arcaneguilds.magic.ArmourUpgrades.percent(armour.getInt("levels")) + "% less from monsters";
+            if (armour.getInt("levels") > 0 && bw + 90 + font.width(all) < room)
+                g.drawString(font, all, left + room - font.width(all), cy + 3, MUTED, false);
             cy += 18;
+        }
+        if (requip.isEmpty() && armourUpgrade) {
+            var up = armourUpgrade(g, armour, left, cy, room, bottom, mx, my);
+            return up == null ? tip : up;
         }
         if (!requip.isEmpty()) {
             int previewW = 64;
@@ -1658,6 +1687,84 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
+    /** One worn piece: its level, what the next one costs, and from +5 its power. */
+    private Component armourUpgrade(GuiGraphics g, CompoundTag armour, int left, int cy, int room, int bottom, int mx, int my) {
+        var row = armour.getCompound(armourSlot.id());
+        String set = row.getString("equipped"), slot = armourSlot.id();
+        int level = row.getInt("up");
+        var family = com.arcaneguilds.magic.ArmourUpgrades.family(set);
+        Component tip = null;
+        var cost = row.getIntArray("cost");
+        if (cost.length == 4) {
+            var have = armour.getCompound("materials");
+            var wallet = state().getCompound("upgrades");
+            var items = List.of(family.basic(), family.core(), com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_SHARD.get());
+            int[] owned = {have.getInt(family.ids()[0]), have.getInt(family.ids()[1]), wallet.getInt("shards")};
+            boolean can = true;
+            int cx = left;
+            for (int i = 0; i < 3; i++) {
+                if (cost[i] == 0) continue;
+                boolean enough = owned[i] >= cost[i];
+                can &= enough;
+                String text = owned[i] + "/" + cost[i];
+                g.renderItem(new net.minecraft.world.item.ItemStack(items.get(i)), cx, cy);
+                g.drawString(font, text, cx + 18, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
+                if (inside(mx, my, cx, cy, 20 + font.width(text), 16)) {
+                    var where = items.get(i).getDescription().copy();
+                    tip = i == 2 ? where : where.append("\n").append(Component.translatable(
+                            "item.arcaneguilds.boss_material." + family.name().toLowerCase(java.util.Locale.ROOT) + ".from"));
+                }
+                cx += 25 + font.width(text);
+            }
+            if (cost[3] > 0) {
+                boolean enough = wallet.getLong("jewel") >= cost[3];
+                can &= enough;
+                g.drawString(font, String.format(java.util.Locale.ROOT, "%,d J", cost[3]), cx, cy + 5, enough ? 0xff2f6a3a : 0xffa02c1c, false);
+            }
+            if (minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild) can = true;
+            String label = "Upgrade to +" + (level + 1);
+            int bw = font.width(label) + 14;
+            smallButton(g, left + room - bw, cy + 2, bw, label, can, mx, my, () -> ClientPayloads.intent("armour_up", slot));
+            if (inside(mx, my, left + room - bw, cy + 2, bw, 13)) tip = Component.literal(level + 1 == 5 ? "A new look, and a power of your choice."
+                    : level + 1 == 10 ? "An aura, and twice the power." : "Less damage from monsters. An upgrade never fails.");
+            cy += 20;
+        } else {
+            g.drawString(font, Armour.title(set).copy().append(" +" + level + " is as strong as it gets."), left, cy + 2, INK, false);
+            cy += 16;
+        }
+        if (level < 5) {
+            if (cy + 9 < bottom - 3) drawArmourText(g, Component.literal("+5 gives it a new look and a power, +10 an aura."), left, cy, room, MUTED);
+            return tip;
+        }
+        // the three powers side by side, and what the picked (or pointed at) one does
+        var powers = com.arcaneguilds.magic.ArmourUpgrades.Power.values();
+        var shown = com.arcaneguilds.magic.ArmourUpgrades.Power.parse(row.getString("power"));
+        int wide = (room - 8) / powers.length;
+        for (int i = 0; i < powers.length; i++) {
+            var power = powers[i];
+            int bx = left + i * (wide + 4);
+            boolean on = power.id().equals(row.getString("power")), hover = inside(mx, my, bx, cy, wide, 13);
+            g.fill(bx, cy, bx + wide, cy + 13, on ? accent : FRAME);
+            g.fill(bx + 1, cy + 1, bx + wide - 1, cy + 12, on ? STRIP : hover ? 0xffffebbc : ROW);
+            g.fill(bx + 1, cy + 1, bx + 5, cy + 12, 0xff000000 | power.color);
+            g.drawString(font, power.title, bx + 9, cy + 3, INK, false);
+            if (hover) {
+                shown = power;
+                tip = Component.literal(power.tells(com.arcaneguilds.magic.ArmourUpgrades.points(level))
+                        + "\nPieces with the same power add up. Only against monsters. Change it whenever you like.");
+            }
+            if (!on) clicks.add(new Click(bx, cy, wide, 13, () -> ClientPayloads.intent("armour_power", slot + "|" + power.id())));
+        }
+        cy += 16;
+        String about = shown == null ? "Pick a power for this piece." : shown.tells(com.arcaneguilds.magic.ArmourUpgrades.points(level));
+        for (String line : MenuLayout.wrap(about, room, font::width)) {
+            if (cy + 9 > bottom - 2) break;
+            g.drawString(font, line, left, cy, MUTED, false);
+            cy += 10;
+        }
+        return tip;
+    }
+
     private void drawArmourText(GuiGraphics g, Component text, int x, int y, int room, int color) {
         g.drawString(font, MenuLayout.fit(text.getString(), room, font::width), x, y, color, false);
     }
@@ -1701,7 +1808,7 @@ public final class PlayerMenuScreen extends Screen {
             if (shopPage) return shop(g, def, tag, ids, capacity, top, bottom, mx, my);
             smallButton(g, x + w - 8 - 44, top + 2, 38, "Shop", true, mx, my, () -> {
                 shopPage = true;
-                ClientPayloads.intent("state", "");   // are we beside Kagura right now?
+                ClientPayloads.intent("state", "");   // are we beside Ingrid right now?
             });
         }
         entries.sort(java.util.Comparator
@@ -1808,7 +1915,7 @@ public final class PlayerMenuScreen extends Screen {
                         : school.path == School.Path.TRANSFORMATION ? "Defeat monsters to take their souls."
                         : "Entries come from bosses, loot caches and quests.")
                 : itemsOnly ? "You carry the numbered items: " + ClientEvents.glyph(ClientEvents.ITEM) + " draws the next one, Shift + "
-                        + ClientEvents.glyph(ClientEvents.ITEM) + " the one before. Find more by exploring and in quests, or buy them from Kagura."
+                        + ClientEvents.glyph(ClientEvents.ITEM) + " the one before. Find more by exploring and in quests, or buy them from Ingrid."
                 : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
                         + " to draw one, and set its loadout in Techniques."
                 : "Point at an entry to see what it is and where it comes from.";
@@ -1850,18 +1957,18 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
-    /** Holder items: the Arsenal tab shows Kagura's stock instead of the shelf. */
+    /** Holder items: the Arsenal tab shows Ingrid's stock instead of the shelf. */
     private boolean shopPage;
 
     /** Evan (Dec 24): Common and Uncommon items of the player's own magic, and one Rare a day, at the weapons market. */
     private Component shop(GuiGraphics g, com.arcaneguilds.magic.kit.SchoolDef def, CompoundTag tag, List<String> owned,
                            int capacity, int top, int bottom, int mx, int my) {
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Kagura's weapons market");
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Ingrid's weapons market");
         smallButton(g, x + w - 8 - 44, top + 2, 38, "Back", true, mx, my, () -> shopPage = false);
         int left = x + 16, room = w - 32, cy = top2;
         boolean open = tag.getBoolean("shop_open"), full = owned.size() >= capacity;
         long jewel = state().getLong("jewel");
-        String line = !open ? "Buy these from Kagura at the weapons market in the city. You have " + com.arcaneguilds.land.Jewels.amount(jewel) + "."
+        String line = !open ? "Buy these from Ingrid at the weapons market in the city. You have " + com.arcaneguilds.land.Jewels.amount(jewel) + "."
                 : full ? "Your Arsenal is full. It grows with your rank."
                 : "You have " + com.arcaneguilds.land.Jewels.amount(jewel) + ". The Rare one changes every day.";
         g.drawString(font, MenuLayout.fit(line, room, font::width), left, cy, open && full ? 0xffa02a2a : MUTED, false);

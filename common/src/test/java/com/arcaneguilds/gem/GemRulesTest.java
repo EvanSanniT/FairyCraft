@@ -11,7 +11,7 @@ class GemRulesTest {
         assertEquals(300, GemGood.HOME.price);
         assertEquals(1000, GemGood.LACRIMA.price);
         for (var pet : com.arcaneguilds.pet.PetKind.values())
-            assertEquals(1, java.util.Arrays.stream(GemGood.values()).filter(g -> g.pet == pet).count(), pet + " is for sale once");
+            assertEquals(pet.hatches() ? 0 : 1, java.util.Arrays.stream(GemGood.values()).filter(g -> g.pet == pet).count(), pet + " is for sale once, or never if it hatches");
         for (var g : GemGood.values()) assertSame(g, GemGood.of(g.id()));
         assertNull(GemGood.of("key"), "keys are never sold");
     }

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#minecraft:is_ocean",
+    "#minecraft:is_river",
+    "arcaneguilds:sunlit_sea",
+    "arcaneguilds:storm_sea"
+  ]
+}

@@ -41,6 +41,14 @@ public final class ClientPayloads {
     public static int storyWarpMode(String placeId) {
         return placeId == null ? 0 : state.getCompound("story_warps").getInt(placeId);
     }
+    static boolean hintsVisible() {
+        return !state.getBoolean("quest_hidden");
+    }
+
+    static boolean arrowsVisible() {
+        return hintsVisible() && !state.getBoolean("quest_arrow_hidden");
+    }
+
     static long syncedAt;
     static boolean open;
     private static long sequence;
@@ -94,6 +102,26 @@ public final class ClientPayloads {
             PetFx.trick(t.getInt("owner"));
             return;
         }
+        if (phase.equals(com.arcaneguilds.relic.Relics.SHOWING)) {
+            RelicFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.magic.cosmetic.Entrances.PHASE)) {
+            EntranceFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.curse.Curses.WORN)) {
+            CurseFx.receive(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.relic.Relics.PAGE)) {
+            com.arcaneguilds.relic.client.RelicScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.pet.MysteryEggs.HATCHING)) {
+            PetFx.hatch(t.getInt("owner"));
+            return;
+        }
         if (phase.equals("mana")) {
             state.putFloat("mana", t.getFloat("mana"));
             state.putFloat("max", t.getFloat("max"));
@@ -115,6 +143,10 @@ public final class ClientPayloads {
             GuideTab.open();
             return;
         }
+        if (phase.equals("bright_atlas")) {
+            com.arcaneguilds.quest.client.AtlasScreen.receive(t);
+            return;
+        }
         if (phase.equals("quest_book")) {
             QuestBook.receive(t);
             return;
@@ -123,8 +155,20 @@ public final class ClientPayloads {
             StaffScreen.receive(t);
             return;
         }
+        if (phase.equals("boss_fight") || phase.equals("boss_star") || phase.equals("boss_spark") || phase.equals("boss_cannon")) {
+            BossFightFx.receive(t);
+            return;
+        }
         if (phase.equals("rematch_window")) {
             com.arcaneguilds.quest.client.RematchScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.quest.SkyLabyrinth.PHASE)) {
+            com.arcaneguilds.quest.client.SkyLabyrinthScreen.open(t);
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.quest.Pandemonium.PHASE)) {
+            com.arcaneguilds.quest.client.PandemoniumScreen.open(t);
             return;
         }
         if (phase.equals(com.arcaneguilds.quest.GuildBoard.PHASE)) {
@@ -164,6 +208,9 @@ public final class ClientPayloads {
                     new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
                     new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")), 0,
                     t.getInt("owner"));
+            if (t.getString("kind").startsWith("exceed_")) ExceedClient.tapped(t.getInt("owner"),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")));
             return;
         }
         if (phase.equals("slayer_meal")) {

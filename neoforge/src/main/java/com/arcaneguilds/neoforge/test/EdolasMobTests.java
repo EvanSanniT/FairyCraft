@@ -134,6 +134,35 @@ public class EdolasMobTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "edolas-mobs-calm", timeoutTicks = 200)
+    public static void creaturesLeaveTheInnocentAlone(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        Difficulty.normal(server);  // on Peaceful they would vanish
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var at = h.absoluteVec(new Vec3(3.5, 1, 3.5));
+        p.teleportTo(at.x, at.y, at.z);
+        var mite = spawn(h, MobsRegistry.LACRIMA_MITE.get(), 0.5, 1, 0.5);
+        var husk = spawn(h, MobsRegistry.DRAINED_HUSK.get(), 0.5, 1, 4.5);
+        // They stay where they are: a mite that strolled off can't see the player any more, and a husk beside them soon kills them.
+        for (Mob m : new Mob[]{mite, husk}) m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(mite.getTarget() == null && husk.getTarget() == null, "nobody provoked them: " + mite.getTarget() + ", " + husk.getTarget());
+            Wanted.setStars(p, 1);
+            // Look from the first tick: together they can kill the player within 40 ticks, and a dead player is no target.
+            TestWait.until(h, 1, 99, () -> mite.getTarget() == p && husk.getTarget() == p, () -> {
+                try {
+                    h.assertTrue(mite.getTarget() == p && husk.getTarget() == p, "Wanted: both go for them, " + mite.getTarget() + ", " + husk.getTarget());
+                } finally {
+                    Wanted.setStars(p, 0);
+                    mite.discard();
+                    husk.discard();
+                    Difficulty.release(server);
+                }
+                h.succeed();
+            });
+        });
+    }
+
     // On its own: the other tests here clear every mob within 16 blocks when they end, this one's rifleman included.
     @GameTest(template = "empty", batch = "edolas-mobs-army", timeoutTicks = 200)
     public static void lancersAndRiflemenJoinTheArmy(GameTestHelper h) {

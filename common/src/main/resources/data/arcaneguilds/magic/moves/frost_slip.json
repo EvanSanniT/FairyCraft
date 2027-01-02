@@ -29,7 +29,6 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "Gray Fullbuster",
     "canon": false
   }
 }

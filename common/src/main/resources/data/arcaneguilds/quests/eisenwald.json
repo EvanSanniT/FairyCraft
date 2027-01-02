@@ -7,7 +7,7 @@
   "requires": [
     "daybreak"
   ],
-  "summary": "A dark guild stole the cursed flute Lullaby and boarded a train bound for the guild masters' meeting at Clover.",
+  "summary": "A dark guild stole the cursed flute Lullaby and boarded a train bound for the guild masters' meeting at Greenhollow.",
   "quests": [
     {
       "id": "rumors_at_the_station",
@@ -74,8 +74,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30000,
-        "cache": "uncommon"
+        "jewel": 30000
       }
     },
     {
@@ -86,9 +85,9 @@
       "requires": [
         "shadows_on_the_platform"
       ],
-      "summary": "Chase Eisenwald's hijacked train down the line before it reaches Oshibana.",
-      "start": "Here is the Magic Mobile blueprint. Catch the train before it clears Oshibana Station!",
-      "done": "You made it—but Eisenwald just sealed Oshibana in a wall of wind.",
+      "summary": "Chase Eisenwald's hijacked train down the line before it reaches Railford.",
+      "start": "Here is the Magic Mobile blueprint. Catch the train before it clears Railford Station!",
+      "done": "You made it—but Eisenwald just sealed Railford in a wall of wind.",
       "x": 2,
       "y": 1,
       "size": 1,
@@ -96,7 +95,7 @@
         {
           "type": "reach",
           "target": "oshibana_line",
-          "text": "Pursue the train down the Oshibana line"
+          "text": "Pursue the train down the Railford line"
         },
         {
           "type": "defeat",
@@ -132,13 +131,13 @@
       "id": "trapped_by_the_wind",
       "title": "Trapped by the Wind Barrier",
       "giver": "guild_master_envoy",
-      "turn_in": "guild_master_envoy",
+      "turn_in": "railford_signal_keeper",
       "requires": [
         "the_magic_mobile_chase"
       ],
       "summary": "Fight through the wind-trapped station to force open the barrier guarding the Reaper.",
-      "start": "Their wind wall cuts off every exit. Shatter the outer guards holding the spell anchors.",
-      "done": "The barrier is thinning. He's waiting at the far platform with the flute.",
+      "start": "Their wind wall cuts off every exit. Shatter the outer guards holding the spell anchors. The signal keeper is still inside, find them.",
+      "done": "You came through THAT? The barrier is thinning. He is waiting at the far platform with the flute.",
       "x": 3,
       "y": 0,
       "size": 1,
@@ -155,21 +154,20 @@
         }
       ],
       "rewards": {
-        "jewel": 24500,
-        "cache": "common"
+        "jewel": 24500
       }
     },
     {
       "id": "reaper_of_eisenwald",
       "title": "Reaper of Eisenwald",
-      "giver": "guild_master_envoy",
+      "giver": "railford_signal_keeper",
       "turn_in": "guild_master_envoy",
       "requires": [
         "trapped_by_the_wind"
       ],
       "summary": "Defeat the scythe-wielding leader of Eisenwald before he leaves with Lullaby.",
-      "start": "His wind scythe slices through steel. Break his stance and stop him!",
-      "done": "He dropped the flute—no, someone grabbed it and ran toward the Clover canyon!",
+      "start": "I saw his wind scythe slice through a steel rail. Break his stance and stop him, before he blows that flute into my loudspeakers!",
+      "done": "He dropped the flute—no, someone grabbed it and ran toward the Greenhollow canyon!",
       "x": 4,
       "y": 1,
       "size": 2,
@@ -188,20 +186,19 @@
         }
       ],
       "rewards": {
-        "jewel": 29000,
-        "cache": "rare"
+        "jewel": 29000
       }
     },
     {
       "id": "flight_to_clover",
-      "title": "Road to Clover",
+      "title": "Road to Greenhollow",
       "giver": "guild_master_envoy",
       "turn_in": "guild_master",
       "requires": [
         "reaper_of_eisenwald"
       ],
-      "summary": "Race through the canyon pass to warn the Guild Master at the Clover meeting hall.",
-      "start": "If Lullaby sounds inside Clover Hall, every guild master in Fiore dies. Run!",
+      "summary": "Race through the canyon pass to warn the Guild Master at the Greenhollow meeting hall.",
+      "start": "If Lullaby sounds inside Greenhollow Hall, every guild master in Brightmarch dies. Run!",
       "done": "We heard the horn! Stand ready—the flute is waking up in the valley outside.",
       "x": 5,
       "y": 0,
@@ -210,7 +207,7 @@
         {
           "type": "reach",
           "target": "clover_canyon",
-          "text": "Cross the canyon to Clover"
+          "text": "Cross the canyon to Greenhollow"
         },
         {
           "type": "defeat",
@@ -229,7 +226,7 @@
         {
           "type": "talk",
           "target": "guild_master",
-          "text": "Warn the Guild Master at Clover"
+          "text": "Warn the Guild Master at Greenhollow"
         }
       ],
       "rewards": {
@@ -244,9 +241,9 @@
       "requires": [
         "flight_to_clover"
       ],
-      "summary": "The cursed flute unfolds into a towering wooden demon outside Clover. Silence it before it plays.",
+      "summary": "The cursed flute unfolds into a towering wooden demon outside Greenhollow. Silence it before it plays.",
       "start": "That thing is no longer a flute—it's a demon! Strike hard and shut it down!",
-      "done": "The curse is shattered, and Clover still stands. Not bad for a single afternoon's work.",
+      "done": "The curse is shattered, and Greenhollow still stands. Not bad for a single afternoon's work.",
       "x": 6,
       "y": 1,
       "size": 3,
@@ -254,7 +251,7 @@
         {
           "type": "reach",
           "target": "clover_valley",
-          "text": "Confront the demon in Clover Valley"
+          "text": "Confront the demon in Greenhollow Valley"
         },
         {
           "type": "defeat",

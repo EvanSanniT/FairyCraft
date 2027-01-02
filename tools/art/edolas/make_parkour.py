@@ -417,6 +417,19 @@ def pad_textures():
     return out
 
 
+def course():
+    """Every jump, for the game to tell a landing from a fall (ParkourCourse): stage, from, to as [x0, z0, x1, z1, feet y].
+    Same form as royal_city.json's. Section n ends on checkpoint n, and the next one starts there."""
+    jumps, section = [], 1
+    for a, b in zip(route, route[1:]):
+        jumps.append({"stage": section, "from": [a[1], a[2], a[3] + 1, a[4] + 1, a[5]], "to": [b[1], b[2], b[3] + 1, b[4] + 1, b[5]]})
+        cp = CHECKPOINTS.get(section)
+        if cp and b[1] <= cp[0] <= b[3] and b[2] <= cp[2] <= b[4] and b[5] == cp[1]:
+            section += 1
+    assert section == len(CHECKPOINTS) + 1, "a checkpoint isn't on the route"
+    return jumps
+
+
 def pads_and_data():
     for name, img in pad_textures().items():
         img.save(ASSETS / f"textures/block/{name}.png")
@@ -500,7 +513,9 @@ def main():
         "checkpoints": {str(k): list(v) for k, v in CHECKPOINTS.items()},
     }
     path = DATA / "edolas/parkour.json"
-    path.write_text(json.dumps(meta, indent=2) + "\n")
+    text = json.dumps(meta, indent=2)[:-2] + ',\n  "course": [\n' + ",\n".join("    " + json.dumps(j) for j in course()) + "\n  ]\n}\n"
+    json.loads(text)
+    path.write_text(text)
     print("wrote", path)
 
 

@@ -44,8 +44,8 @@ import java.util.function.LongSupplier;
 
 /**
  * E2.5 Capital Parkour (PLAN.md). Step on the start pad and the clock runs; checkpoints (in stage order, none
- * skipped) save your place, a fall of more than {@link ParkourRules#FALL_RESET} blocks (or into water or lava) puts
- * you back on the last one, and the finish pad stops the clock once every stage is done. While a run is on, the
+ * skipped) save your place. Landing anywhere but on the course ({@link ParkourCourse}), a fall of more than
+ * {@link ParkourRules#FALL_RESET} blocks, water or lava puts you back on the last one, unhurt, and the finish pad stops the clock once every stage is done. While a run is on, the
  * course is on foot: movement forms, vehicles, elytra, flying, ender pearls, chorus fruit and wind charges don't
  * work. Times go on a weekly and an all-time board (top 10) shown at the start; a first clear gives 32 Lacrima
  * Shards and the "Wall Runner" advancement, and this week's fastest runner leaves a lacrima trail.
@@ -62,7 +62,6 @@ public final class Parkour {
     private static final DustParticleOptions TRAIL = new DustParticleOptions(new Vector3f(0.34F, 0.9F, 0.82F), 1.0F);
 
     static final class Run {
-        final long start;
         /** The start pad, where leaving takes you back to. */
         final BlockPos startPad;
         long begun, lastStartTouch;
@@ -70,15 +69,38 @@ public final class Parkour {
         BlockPos checkpoint;
         float yaw;
         final ResourceKey<Level> dimension;
+        /** Where the course may be stood on, if it is one we know, and where its file's 0, 0, 0 is. */
+        @Nullable ParkourCourse course;
+        BlockPos zero = BlockPos.ZERO;
+        /** Jumps into this section, and the height last stood at. */
+        int step;
+        double stood;
+        /** A line that takes the clock's place above the hotbar for a moment. */
+        @Nullable Component notice;
+        long noticeUntil;
 
         Run(long now, BlockPos pad, float yaw, ResourceKey<Level> dimension) {
-            this.start = now;
             this.startPad = pad;
             this.begun = now;
             this.lastStartTouch = now;
             this.checkpoint = pad;
             this.yaw = yaw;
             this.dimension = dimension;
+            this.stood = pad.getY();
+        }
+
+        /** The section being run: from this stage's checkpoint to the next. */
+        int section() {
+            return stage + 1;
+        }
+
+        /** A checkpoint (or the start) is reached, or returned to. */
+        void from(BlockPos pad, float yaw) {
+            checkpoint = pad;
+            float way = course == null ? Float.NaN : course.facing(section());
+            this.yaw = Float.isNaN(way) ? yaw : way;
+            step = 0;
+            stood = pad.getY();
         }
     }
 
@@ -87,6 +109,11 @@ public final class Parkour {
     private static boolean boardPending;
     /** Real-time clock for the leaderboard week; tests can set it. */
     public static LongSupplier clock = System::currentTimeMillis;
+
+    /** Whether {@code p} has ever finished the course. Clearing the boards doesn't take it back. */
+    public static boolean finished(ServerPlayer p) {
+        return ParkourData.get(p.server).cleared.contains(p.getUUID());
+    }
 
     public static boolean running(ServerPlayer p) {
         return runs.containsKey(p.getUUID());
@@ -114,6 +141,107 @@ public final class Parkour {
         return level.getBlockState(pos).getBlock() instanceof ParkourPadBlock;
     }
 
+    /**
+     * Says something about the run on the one line above the hotbar. Each message replaces the one before, and then the
+     * clock comes back. Never in chat: a run passes a pad every few seconds.
+     */
+    private static void say(ServerPlayer p, @Nullable Run run, String text, ChatFormatting colour) {
+        var line = Component.literal(text).withStyle(colour);
+        if (run != null) {
+            run.notice = line;
+            run.noticeUntil = p.server.getTickCount() + ParkourRules.NOTICE_TICKS;
+        }
+        p.displayClientMessage(line, true);
+    }
+
+    // ---- the course under the pads ----
+
+    /** A course we have drawn, its start pad and its first checkpoint (in its file's coordinates). */
+    private record Known(ParkourCourse course, BlockPos start, BlockPos first) {}
+
+    private static java.util.List<Known> known;
+
+    private static java.util.List<Known> known(MinecraftServer server) {
+        if (known != null) return known;
+        var out = new java.util.ArrayList<Known>();
+        try {
+            var city = json(server, "royal_city");
+            if (city != null && city.has("course")) {
+                var spots = city.getAsJsonObject("spots");
+                out.add(new Known(new ParkourCourse(city.getAsJsonArray("course")), vec(spots, "spire_start"), vec(spots, "spire_cp1")));
+            }
+            var meta = meta(server);
+            if (meta != null && meta.has("course"))
+                out.add(new Known(new ParkourCourse(meta.getAsJsonArray("course")), vec(meta, "start"), vec(meta.getAsJsonObject("checkpoints"), "1")));
+        } catch (RuntimeException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("The parkour's course list can't be read; falls are told by height only", e);
+        }
+        return known = out;
+    }
+
+    /** Which course starts at this pad: one whose first checkpoint stands where it should. Null for a hand-built one. */
+    private static void find(Run run, ServerLevel level) {
+        for (var k : known(level.getServer())) {
+            var state = level.getBlockState(run.startPad.offset(k.first.subtract(k.start)));
+            if (state.getBlock() instanceof ParkourPadBlock pad && pad.kind == ParkourPadBlock.Kind.CHECKPOINT && state.getValue(ParkourPadBlock.STAGE) == 1) {
+                run.course = k.course;
+                run.zero = run.startPad.subtract(k.start);
+                return;
+            }
+        }
+    }
+
+    /** For tests: the player's run is on this course, whose 0, 0, 0 stands at {@code zero}. */
+    public static void course(ServerPlayer p, ParkourCourse course, BlockPos zero) {
+        Run run = runs.get(p.getUUID());
+        if (run == null) return;
+        run.course = course;
+        run.zero = zero;
+        run.from(run.checkpoint, run.yaw);
+    }
+
+    /** What the line above the hotbar says about this run instead of the clock, or "" (tests). */
+    public static String notice(ServerPlayer p) {
+        Run run = runs.get(p.getUUID());
+        return run == null || run.notice == null ? "" : run.notice.getString();
+    }
+
+    private enum Where { ON, FELL, GONE }
+
+    /**
+     * Whether the runner fell: they stand on something that isn't the course (or far back along it), or are below all of
+     * it. On a course nobody drew for us, landing {@link ParkourRules#DROP} lower than they last stood is a fall.
+     */
+    private static Where where(ServerPlayer p, Run run) {
+        double x = p.getX() - run.zero.getX(), y = p.getY() - run.zero.getY(), z = p.getZ() - run.zero.getZ();
+        boolean known = run.course != null && run.course.knows(run.section());
+        // Strolling off before the first jump isn't a fall: they walked over the start pad on their way somewhere.
+        boolean waiting = known && run.stage == 0 && run.step == 0;
+        if (p.isInWater() || p.isInLava()) return waiting ? Where.GONE : Where.FELL;
+        if (!known) {
+            if (Math.hypot(p.getX() - run.checkpoint.getX(), p.getZ() - run.checkpoint.getZ()) > ParkourRules.GONE) return Where.GONE;
+            if (!p.onGround()) return Where.ON;
+            if (ParkourRules.dropped(run.stood, p.getY()) && !onCourse(p.level(), p.blockPosition())) return Where.FELL;
+            run.stood = p.getY();
+            return Where.ON;
+        }
+        int section = run.section();
+        if (run.course.away(section, x, z) > ParkourCourse.GONE) return Where.GONE;
+        if (waiting && p.onGround() && Math.hypot(p.getX() - run.startPad.getX(), p.getZ() - run.startPad.getZ()) > ParkourRules.STROLL) return Where.GONE;
+        if (run.course.under(section, y)) return waiting ? Where.GONE : Where.FELL;
+        if (!p.onGround()) return Where.ON;
+        int step = run.course.step(section, x, y, z);
+        if (ParkourCourse.fell(run.step, step, run.stood - p.getY())) return waiting ? Where.ON : Where.FELL;
+        run.step = step;
+        run.stood = p.getY();
+        return Where.ON;
+    }
+
+    /** Falls on the course never hurt: you are on your way back to the checkpoint. */
+    public static boolean spares(net.minecraft.world.entity.Entity e, net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && e instanceof ServerPlayer p && running(p);
+    }
+
     // ---- pads ----
 
     static void onPad(ServerPlayer p, ParkourPadBlock.Kind kind, int padStage, BlockPos pos) {
@@ -125,18 +253,20 @@ public final class Parkour {
                     p.displayClientMessage(Component.literal("The course is run on foot."), true);
                     return;
                 }
-                boolean fresh = run == null || run.lastStartTouch < now - 1;
+                // Back on the start pad with no checkpoint yet (after a fall, say): the same run, its clock from now.
+                boolean again = run != null && run.stage == 0 && pos.equals(run.startPad);
+                boolean fresh = !again && (run == null || run.lastStartTouch < now - 1);
                 Run r = fresh ? new Run(now, pos, p.getYRot(), p.level().dimension()) : run;
                 r.lastStartTouch = now;
                 r.begun = now;  // the clock starts as you step off
                 r.stage = 0;
-                r.checkpoint = pos;
                 runs.put(p.getUUID(), r);
                 if (fresh) {
+                    find(r, p.serverLevel());
+                    r.from(pos, p.getYRot());
                     if (TravelModes.activeMode(p) != null) TravelModes.end(p, false);
                     int stages = ParkourData.get(p.server).stages;
-                    p.sendSystemMessage(Component.literal(TITLE + ": run started. " + stages + " stages, checkpoints in order. "
-                            + "Fall and you're back at the last one. /parkour leave to stop.").withStyle(ChatFormatting.AQUA));
+                    say(p, r, TITLE + " · " + stages + " checkpoints, go! /parkour leave to stop", ChatFormatting.AQUA);
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
                 }
             }
@@ -148,11 +278,9 @@ public final class Parkour {
                 switch (ParkourRules.checkpoint(run.stage, padStage)) {
                     case NEW -> {
                         run.stage = padStage;
-                        run.checkpoint = pos;
-                        run.yaw = p.getYRot();
+                        run.from(pos, p.getYRot());
                         int stages = ParkourData.get(p.server).stages;
-                        p.sendSystemMessage(Component.literal("Checkpoint " + padStage + "/" + stages + " · "
-                                + ParkourRules.time((int) (now - run.begun))).withStyle(ChatFormatting.AQUA));
+                        say(p, run, "Checkpoint " + padStage + "/" + stages + " · " + ParkourRules.time((int) (now - run.begun)), ChatFormatting.AQUA);
                         p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.0F + padStage * 0.1F);
                     }
                     case SAME -> {
@@ -161,14 +289,14 @@ public final class Parkour {
                             run.yaw = p.getYRot();
                         }
                     }
-                    case SKIPPED -> p.displayClientMessage(Component.literal("You missed checkpoint " + (run.stage + 1) + "."), true);
+                    case SKIPPED -> say(p, run, "You missed checkpoint " + (run.stage + 1) + ".", ChatFormatting.YELLOW);
                 }
             }
             case FINISH -> {
                 if (run == null) return;
                 int stages = ParkourData.get(p.server).stages;
                 if (!ParkourRules.canFinish(run.stage, stages)) {
-                    p.displayClientMessage(Component.literal("Reach all " + stages + " checkpoints first (" + run.stage + " so far)."), true);
+                    say(p, run, "Reach all " + stages + " checkpoints first (" + run.stage + " so far).", ChatFormatting.YELLOW);
                     return;
                 }
                 finish(p, run, (int) (now - run.begun));
@@ -188,10 +316,9 @@ public final class Parkour {
         data.setDirty();
         MutableComponent msg = Component.literal("Finished the " + TITLE + " in " + ParkourRules.time(ticks)).withStyle(ChatFormatting.GOLD);
         if (run.falls > 0) msg.append(Component.literal(" (" + run.falls + (run.falls == 1 ? " fall)" : " falls)")).withStyle(ChatFormatting.GRAY));
-        p.sendSystemMessage(msg);
-        p.sendSystemMessage(Component.literal((bestAll ? "New personal best! " : "Best " + ParkourRules.time(data.allTime.best(p.getUUID()).ticks()) + ". ")
+        p.sendSystemMessage(msg.append(Component.literal((bestAll ? ". New personal best! " : ". Best " + ParkourRules.time(data.allTime.best(p.getUUID()).ticks()) + ". ")
                 + "#" + data.weekly.rank(p.getUUID()) + " this week, #" + data.allTime.rank(p.getUUID()) + " all time.")
-                .withStyle(ChatFormatting.YELLOW));
+                .withStyle(ChatFormatting.YELLOW)));
         p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7F, 1.0F);
         com.arcaneguilds.world.edolas.faction.Factions.parkourCleared(p);  // E3.1
         if (data.cleared.add(p.getUUID())) {
@@ -215,8 +342,7 @@ public final class Parkour {
     }
 
     public static void cancel(ServerPlayer p, String why) {
-        if (runs.remove(p.getUUID()) != null && why != null)
-            p.sendSystemMessage(Component.literal(TITLE + ": " + why).withStyle(ChatFormatting.GRAY));
+        if (runs.remove(p.getUUID()) != null && why != null) say(p, null, TITLE + ": " + why, ChatFormatting.GRAY);
     }
 
     /**
@@ -267,24 +393,31 @@ public final class Parkour {
                     : p.isSpectator() ? "run ended."
                     : p.isPassenger() ? "run ended: the course is run on foot."
                     : p.getAbilities().flying ? "run ended: no flying on the course."
-                    : now - run.start > ParkourRules.MAX_RUN_TICKS ? "run timed out." : null;
+                    : now - run.begun > ParkourRules.MAX_RUN_TICKS ? "run timed out." : null;
             if (stop != null) {
                 it.remove();
-                p.sendSystemMessage(Component.literal(TITLE + ": " + stop).withStyle(ChatFormatting.GRAY));
+                say(p, null, TITLE + ": " + stop, ChatFormatting.GRAY);
                 continue;
             }
             if (p.isFallFlying()) {
                 p.stopFallFlying();
-                p.displayClientMessage(Component.literal("Elytra are grounded on the course."), true);
+                say(p, run, "Elytra are grounded on the course.", ChatFormatting.YELLOW);
             }
             if (TravelModes.activeMode(p) != null) TravelModes.end(p, false);
-            if (p.fallDistance > ParkourRules.FALL_RESET || p.isInWater() || p.isInLava()) {
+            var where = where(p, run);
+            if (where == Where.GONE) {
+                it.remove();
+                say(p, null, TITLE + ": run ended (you left the course).", ChatFormatting.GRAY);
+                continue;
+            }
+            if (where == Where.FELL || p.fallDistance > ParkourRules.FALL_RESET) {
                 backToCheckpoint(p, run);
                 continue;
             }
             if (now % 2 == 0) {
                 int stages = ParkourData.get(server).stages;
-                p.displayClientMessage(Component.literal(TITLE + " · stage " + Math.min(run.stage + 1, stages) + "/" + stages
+                if (run.notice != null && now < run.noticeUntil) p.displayClientMessage(run.notice, true);
+                else p.displayClientMessage(Component.literal(TITLE + " · stage " + Math.min(run.stage + 1, stages) + "/" + stages
                         + " · " + ParkourRules.time((int) (now - run.begun))), true);
             }
         }
@@ -301,9 +434,10 @@ public final class Parkour {
         p.hurtMarked = true;
         p.resetFallDistance();
         p.clearFire();
+        run.from(c, run.yaw);
         run.falls++;
         p.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.4F);
-        p.displayClientMessage(Component.literal("Back to " + (run.stage == 0 ? "the start" : "checkpoint " + run.stage) + "."), true);
+        say(p, run, "Back to " + (run.stage == 0 ? "the start" : "checkpoint " + run.stage) + ".", ChatFormatting.YELLOW);
     }
 
     /** This week's fastest runner leaves a faint lacrima trail as they move. */
@@ -321,16 +455,16 @@ public final class Parkour {
     /** Movement forms are off during a run. True when this blocked one (TravelModes then does nothing). */
     public static boolean blocksTravel(ServerPlayer p) {
         if (!running(p)) return false;
-        p.displayClientMessage(Component.literal("Movement forms are off on the course."), true);
+        say(p, runs.get(p.getUUID()), "Movement forms are off on the course.", ChatFormatting.YELLOW);
         return true;
     }
 
     /** Ender pearls, chorus fruit and wind charges are off during a run. */
     public static CompoundEventResult<ItemStack> useItem(Player player, InteractionHand hand) {
-        if (player instanceof ServerPlayer p && running(p)) {
+        if (player instanceof ServerPlayer p && (running(p) || com.arcaneguilds.world.spirit.StarClimb.running(p))) {
             var stack = p.getItemInHand(hand);
             if (stack.is(Items.ENDER_PEARL) || stack.is(Items.CHORUS_FRUIT) || stack.is(Items.WIND_CHARGE)) {
-                p.displayClientMessage(Component.literal("Not on the course."), true);
+                say(p, runs.get(p.getUUID()), "Not on the course.", ChatFormatting.YELLOW);
                 return CompoundEventResult.interruptFalse(stack);
             }
         }
@@ -390,7 +524,11 @@ public final class Parkour {
     // ---- placing the placeholder course ----
 
     static JsonObject meta(MinecraftServer server) {
-        var id = ResourceLocation.fromNamespaceAndPath("arcaneguilds", "edolas/parkour.json");
+        return json(server, "parkour");
+    }
+
+    private static JsonObject json(MinecraftServer server, String name) {
+        var id = ResourceLocation.fromNamespaceAndPath("arcaneguilds", "edolas/" + name + ".json");
         try (var in = server.getResourceManager().open(id); var reader = new InputStreamReader(in)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         } catch (Exception e) {
@@ -521,5 +659,6 @@ public final class Parkour {
         runs.clear();
         trailLast.clear();
         boardPending = false;
+        known = null;
     }
 }

@@ -10,7 +10,7 @@ Written for guns; cards and Requip armour follow the same rules.
 - X draws the next gun, Shift + X the one before. With empty hands the cast key draws the first one. G changes ammo.
 - The bar is the spells of the gun in hand plus one quick draw, a spell of another carried gun. Empty hands have only the dodges.
 - A gun opens with two spells. The third, fourth and fifth open at item levels 2, 3 and 4 (a sixth at 4, a seventh at 5). Hits with the gun and casts of its spells both raise it. A Spell Scroll opens the next spell at once, and pays 10,000 Jewel when none is left.
-- Card mages start with the Ember and Spark Cards. Requip mages start with Heart Kreuz Armor and Knight's Halberd; Moon Flash and Blumenblatt now belong to Black Wing Armor and Heaven's Wheel Armor.
+- Card mages start with the Ember and Spark Cards. Requip mages start with Plain Steel Armor and Knight's Halberd; Moon Flash and Blumenblatt now belong to Black Wing Armor and Heaven's Wheel Armor.
 - Celestial mages start with Taurus and Plue (Canis Minor). Gold keys have four spells, silver keys two, and four small silver keys one. A key with fewer than three spells leaves its empty places for more quick draws (`HolderItems.quickDrawRoom`), so a small key never means an empty bar. Gold keys are never sold: they come from story, rare and S-rank quests (`ItemFinds.goldKey`).
 - Gravity Sword, Seith and Staves have only five items each, so each item holds six or seven spells. New mages start with the Common and the Uncommon one: Weighted Practice Blade and Stone-Weighted Scabbard, Threaded Wood Totem and Carved Soul Spools, Lacrima Reed Staff and Lacrima Fork Staff.
 - Seith's totems and dolls that hit with their wood are physical, its soul spells stay dark. A Shadow Dragon Slayer eats the dark ones, so every Seith item has something that still hurts.
@@ -18,7 +18,7 @@ Written for guns; cards and Requip armour follow the same rules.
 
 ## Where guns come from
 
-Kagura's weapons shop sells the player's own school (and Yukino sells Celestial mages their silver keys): every Common (20,000 Jewel) and Uncommon (60,000) and one Rare a day (200,000). Epic and Legendary guns are never sold. They come from Magic Item Satchels, bosses and rare quests. The server checks the price, the school and that a shopkeeper who sells it is near (`HolderShop`).
+Ingrid's weapons shop sells the player's own school (and Iris sells Celestial mages their silver keys): every Common (20,000 Jewel) and Uncommon (60,000) and one Rare a day (200,000). Epic and Legendary guns are never sold. They come from Magic Item Satchels, bosses and rare quests. The server checks the price, the school and that a shopkeeper who sells it is near (`HolderShop`).
 
 ## Mages from before
 

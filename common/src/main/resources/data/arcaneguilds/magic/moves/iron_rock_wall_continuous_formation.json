@@ -1,5 +1,5 @@
 {
-  "title": "Iron Rock Wall: Continuous Formation",
+  "title": "Iron Rock: Dust Formation",
   "school": "arcaneguilds:earth",
   "slot": 2,
   "role": "defensive",
@@ -29,7 +29,6 @@
   "element": "earth",
   "damage_type": "magic",
   "source": {
-    "character": "Jura Neekis",
     "canon": true
   }
 }

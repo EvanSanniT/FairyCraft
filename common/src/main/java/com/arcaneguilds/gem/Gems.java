@@ -104,6 +104,7 @@ public final class Gems {
         t.putString("store", StoreLink.url());
         var list = new ListTag();
         for (var good : GemGood.values()) {
+            if (good == GemGood.LACRIMA && !owned(p, good) && !GemData.get(p.server).sellsLacrima) continue;
             var g = new CompoundTag();
             g.putString("id", good.id());
             g.putInt("price", good.price);
@@ -142,6 +143,7 @@ public final class Gems {
                 int wait = GemRules.festivalWait(GemData.get(p.server).festivalAt, System.currentTimeMillis());
                 yield wait > 0 ? text("no.wait", wait) : TownLife.festivalTowns(p.server).isEmpty() ? text("no.towns") : null;
             }
+            case LACRIMA -> GemData.get(p.server).sellsLacrima ? null : text("no.off");
             case WELCOME, MUSIC -> GuildData.get(p.server).of(p.getUUID()) == null ? text("no.guild") : null;
             default -> null;
         };

@@ -142,7 +142,9 @@ public final class CounterpartQuest {
     }
 
     public static @Nullable Counterpart spawn(ServerLevel level, UUID owner, CounterpartData.Record r, BlockPos spot) {
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
+        var open = com.arcaneguilds.world.Ground.nearest(level, spot.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ())), 12, 32);
+        if (open != null) spot = open;
+        int y = open != null ? open.getY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
         var c = CounterpartRegistry.COUNTERPART.get().create(level);
         if (c == null) return null;
         c.moveTo(spot.getX() + 0.5, y, spot.getZ() + 0.5, level.random.nextFloat() * 360, 0);
@@ -334,7 +336,7 @@ public final class CounterpartQuest {
                 .then(Commands.literal("wake").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     var r = wake(p);
-                    c.getSource().sendSuccess(() -> Component.literal("Counterpart: " + title(r) + ", state " + r.state + "."), true);
+                    c.getSource().sendSuccess(() -> Component.literal("Rift Double: " + title(r) + ", state " + r.state + "."), true);
                     return 1;
                 }))
                 .then(Commands.literal("where").executes(c -> {
@@ -342,7 +344,7 @@ public final class CounterpartQuest {
                     var r = CounterpartData.get(p.server).record(p.getUUID());
                     ServerLevel level = p.server.getLevel(Edolas.LEVEL);
                     if (r == null || level == null) {
-                        c.getSource().sendFailure(Component.literal("You have no counterpart yet."));
+                        c.getSource().sendFailure(Component.literal("You have no Rift Double yet."));
                         return 0;
                     }
                     var s = spot(p.server, level, r);
@@ -356,7 +358,7 @@ public final class CounterpartQuest {
                     data.records.remove(p.getUUID());
                     data.ticks.remove(p.getUUID());
                     data.setDirty();
-                    c.getSource().sendSuccess(() -> Component.literal("Your counterpart and Edolas time are cleared."), true);
+                    c.getSource().sendSuccess(() -> Component.literal("Your Rift Double and Edolas time are cleared."), true);
                     return 1;
                 }));
     }

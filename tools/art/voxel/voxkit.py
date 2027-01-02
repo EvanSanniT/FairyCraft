@@ -11,10 +11,14 @@ import colorsys
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import settle
 
 ROOT = Path(__file__).resolve().parents[3]
 ASSETS = ROOT / "common/src/main/resources/assets/arcaneguilds"
@@ -188,7 +192,8 @@ class Model:
     def _cut(self, b):
         return any((self.img[y:y + h, x:x + w, 3] == 0).any() for x, y, w, h in self._regions(b).values() if w and h)
 
-    def pack(self):
+    def pack(self, calm=False):
+        """Lays out and paints the texture. `calm` takes most of the grain out, so an item's surfaces look smooth and flat."""
         boxes, seen = [], {}
         for bone in self.bones.values():
             for b in bone.boxes:
@@ -223,6 +228,8 @@ class Model:
         img = np.zeros((size * D, size * D, 4), np.uint8)
         for i, b in enumerate(boxes):
             rnd = random.Random(f"{self.name}{i}")
+            if calm:
+                rnd.random = lambda grain=rnd.random: .5 + (grain() - .5) * .3
             for face, (fx, fy, fw, fh) in self._regions(b).items():
                 for py in range(fh):
                     for px in range(fw):
@@ -243,7 +250,7 @@ class Model:
         return self
 
     def export(self, folder):
-        self.pack()
+        self.pack(calm=folder in settle.FOLDERS)
         geo = ASSETS / "voxel" / folder
         tex = ASSETS / "textures/entity/voxel" / folder
         geo.mkdir(parents=True, exist_ok=True)
@@ -265,6 +272,8 @@ class Model:
         out = {"size": self.size, "scale": self.scale, "hover": self.hover, "bones": bones}
         if getattr(self, "flags", None):
             out["flags"] = self.flags
+        if folder in settle.FOLDERS:
+            settle.settle(out)
         (geo / f"{self.name}.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
         Image.fromarray(self.img).save(tex / f"{self.name}.png")
 

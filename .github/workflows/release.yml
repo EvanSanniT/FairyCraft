@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -103,7 +103,7 @@ jobs:
               s = s.replace("| --- | --- | --- |\n", "| --- | --- | --- |\n" + row + "\n", 1)
           open(p, "w").write(s)
           PY
-          sed -i -E "s#releases/[0-9][^/)]*/\)\) and grab \`FairyCraft-[^-]+-#releases/$V/)) and grab \`FairyCraft-$V-#; s#\(now \[[^]]+\]\(releases/[^)]+\)\)#(now [$V](releases/$V/))#" README.md
+          sed -i -E "s#releases/[0-9][^/)]*/\)\) and grab \`FairyCraft-[^-]+-#releases/$V/)) and grab \`FairyCraft-$V-#; s#\(now \[[^]]+\]\(releases/[^)]+\)\)#(now [$V](releases/$V/))#; s#Current release: \*\*\[[^]]+\]\(releases/[^)]+\)\*\*#Current release: **[$V](releases/$V/)**#" README.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add releases README.md
@@ -132,19 +132,21 @@ jobs:
           test -f "$NEO_JAR" && test -f "$ARCH_JAR"
           BUNDLED=$(python3 -I tools/pack/modlist.py bundled-paths)
           BUNDLED_OLD=$(python3 -I tools/pack/modlist.py bundled-globs)
-          PUT_BUNDLED=""; for j in $BUNDLED; do PUT_BUNDLED="$PUT_BUNDLED
-          put $j"; done
+          # Upload under another name first, and swap only once every file is there: an upload that breaks off halfway
+          # must not leave the server without the mod (it would start and drop our blocks and items from the world).
+          PUT=""; SWAP=""; for j in "$NEO_JAR" "$ARCH_JAR" $BUNDLED; do n=$(basename "$j"); PUT="$PUT
+          put $j -o $n.uploading"; SWAP="$SWAP
+          mv $n.uploading $n"; done
           # Apex's FTP uses its own certificate, so TLS is used when offered but not verified.
           lftp -p "${APEX_FTP_PORT:-21}" -u "$APEX_FTP_USER" --env-password "$APEX_FTP_HOST" <<LFTP
           set ftp:ssl-allow yes
           set ssl:verify-certificate no
           set net:max-retries 3
-          cd mods
+          set cmd:fail-exit yes
+          cd mods$PUT
           set cmd:fail-exit no
           mrm arcaneguilds-neoforge-*.jar architectury-neoforge-*.jar $BUNDLED_OLD
-          set cmd:fail-exit yes
-          put $NEO_JAR
-          put $ARCH_JAR$PUT_BUNDLED
+          set cmd:fail-exit yes$SWAP
           cls -1 *.jar
           bye
           LFTP

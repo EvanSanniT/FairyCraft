@@ -15,7 +15,7 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 0.52
+    "width": 0.8
   },
   "fx": {
     "preset": "arcaneguilds:iron_shadow_dragons_club",
@@ -26,7 +26,6 @@
   "school": "arcaneguilds:iron_dragon_slayer",
   "element": "iron",
   "source": {
-    "character": "Gajeel Redfox",
     "canon": true
   }
 }

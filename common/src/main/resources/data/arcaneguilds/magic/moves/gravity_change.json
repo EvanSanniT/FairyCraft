@@ -34,7 +34,6 @@
   "element": "gravity",
   "damage_type": "magic",
   "source": {
-    "character": "Kagura Mikazuchi"
   },
   "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
 }

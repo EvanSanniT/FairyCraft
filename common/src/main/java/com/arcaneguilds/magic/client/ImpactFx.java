@@ -67,6 +67,8 @@ public final class ImpactFx {
 
     /** Magic-effects time in ticks: client ticks that were not hit-paused. */
     private static long clock;
+    /** The spell style of whoever lit it. */
+    private static final com.arcaneguilds.magic.client.fx.SpellPaint[] burnPaint = new com.arcaneguilds.magic.client.fx.SpellPaint[BURNS];
     private static boolean shakeOn = true;
 
     static {
@@ -174,10 +176,10 @@ public final class ImpactFx {
         SchoolFx s = MagicFx.school(m);
         int primary = MagicFx.tint(m, clock);
         return switch (mark(m)) {
-            case FROST -> 0xD8F6FF;
-            case SPLASH -> 0x3A6FB0;
+            case FROST -> MagicFx.painted(0xD8F6FF);
+            case SPLASH -> MagicFx.painted(0x3A6FB0);
             case STAR -> Materials.darken(primary, .55f);
-            default -> primary != s.primary ? Materials.darken(primary, .4f) : Materials.darken(s.edge, .35f);
+            default -> primary != s.primary ? Materials.darken(primary, .4f) : Materials.darken(MagicFx.painted(s.edge), .35f);
         };
     }
 
@@ -209,6 +211,13 @@ public final class ImpactFx {
         ringR[i] = radius;
         ringBorn[i] = born;
         ringRgb[i] = MagicFx.tint(m, clock);
+    }
+
+    /** A ring over the ground under {@code at}. */
+    static void ring(Vec3 at, double radius, int rgb) {
+        int i = ringNext;
+        ring(null, at, radius, clock);
+        ringRgb[i] = rgb;
     }
 
     private static void flash(Vec3 at, SchoolFx school, double born) {
@@ -258,7 +267,7 @@ public final class ImpactFx {
         burstZ[bi] = at.z;
         burstSize[bi] = Math.clamp(.5 + dmg * .075, .5, 2.25);
         burstBorn[bi] = born;
-        burstRgb[bi] = coldFire ? 0x7CEBFF : MagicFx.tint(m, clock);
+        burstRgb[bi] = coldFire ? MagicFx.painted(0x7CEBFF) : MagicFx.tint(m, clock);
 
         if (school == SchoolFx.FIRE && aged == 0) burn(at, coldFire);
         if (aged == 0) {
@@ -305,6 +314,7 @@ public final class ImpactFx {
             burnEntity[i] = e.getId();
             burnUntil[i] = clock + 60;
             burnFrost[i] = frost;
+            burnPaint[i] = MagicFx.arriving;
             return;
         }
     }
@@ -323,8 +333,10 @@ public final class ImpactFx {
             AABB box = e.getBoundingBox();
             double x = box.minX + Math.random() * box.getXsize(), y = box.minY + Math.random() * box.getYsize(),
                     z = box.minZ + Math.random() * box.getZsize();
+            MagicFx.PARTICLES.paint(burnPaint[i]);
             MagicFx.PARTICLES.burst(burnFrost[i] ? FROST_LICK : LICK, 1, x, y, z, 0, 1, 0,
                     distance(new Vec3(x, y, z)), e.getId(), -3, false, false);
+            MagicFx.PARTICLES.paint(null);
         }
     }
 

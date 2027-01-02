@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:undead",
+    "arcaneguilds:golem",
+    "arcaneguilds:crystal_beetle",
+    "arcaneguilds:drained_husk",
+    "arcaneguilds:hollow_mail",
+    "arcaneguilds:bone_piper",
+    "arcaneguilds:dust_djinn"
+  ]
+}

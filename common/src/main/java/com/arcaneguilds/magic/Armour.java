@@ -158,6 +158,10 @@ public final class Armour {
         var worn = gear.getItem(index);
         if (id.isEmpty()) {
             if (worn.isEmpty()) return false;
+            if (player.getInventory().getFreeSlot() < 0) {
+                player.sendSystemMessage(Component.translatable("armour.arcaneguilds.bag_full").withStyle(net.minecraft.ChatFormatting.RED));
+                return false;
+            }
             gear.setItem(index, ItemStack.EMPTY);
             give(player, worn);
             ModNetwork.sync(player);
@@ -182,24 +186,29 @@ public final class Armour {
         return false;
     }
 
+    /** The best {@code slot} piece of {@code id} in the bag. */
     private static ItemStack takeHeld(ServerPlayer player, Slot slot, String id) {
         var inv = player.getInventory();
+        int best = -1;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             var stack = inv.getItem(i);
-            if (FairyArmourItem.is(stack, slot, id)) return inv.removeItem(i, 1);
+            if (FairyArmourItem.is(stack, slot, id) && (best < 0 || ArmourUpgrades.level(stack) > ArmourUpgrades.level(inv.getItem(best)))) best = i;
         }
-        return ItemStack.EMPTY;
+        return best < 0 ? ItemStack.EMPTY : inv.removeItem(best, 1);
     }
 
     private static void give(ServerPlayer player, ItemStack stack) {
-        if (stack.isEmpty()) return;
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        if (!stack.isEmpty()) com.arcaneguilds.crate.Crates.deliver(player, stack);      // what doesn't fit waits for them, never on the ground
     }
 
     /** Hands out one piece as an item and records it as owned. */
     private static void handOut(ServerPlayer player, CompoundTag saved, Slot slot, String id) {
+        boolean first = !owns(saved, slot, id);
         addPiece(saved, slot, id);
-        give(player, FairyArmourItem.stack(slot, id));
+        com.arcaneguilds.crate.Crates.deliver(player, FairyArmourItem.stack(slot, id));
+        if (first && java.util.Arrays.stream(Slot.values()).allMatch(s -> owns(saved, s, id)))
+            player.sendSystemMessage(Component.translatable("quest.arcaneguilds.set.complete", title(id))
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     /**
@@ -231,7 +240,7 @@ public final class Armour {
         if (!canManage(player) || slot == null || !inTown(player)) return false;
         var set = MagicKits.armour().town().get(id);
         var saved = saved(player);
-        if (set == null || !set.shop() || rating(player) < set.rating() || holds(player, slot, id)) return false;
+        if (set == null || !set.shop() || !canPurchase(player, slot, id) || rating(player) < set.rating() || holds(player, slot, id)) return false;
         if (!Jewels.charge(player, set.price(slot), "FairyCraft: town armour")) return false;
         handOut(player, saved, slot, id);
         store(player, saved);
@@ -315,7 +324,8 @@ public final class Armour {
     public static boolean grantReward(ServerPlayer player, Rarity rarity) {
         if (player == null || rarity == null) return false;
         var stack = ArmourFinds.cache(rarity);
-        return player.getInventory().add(stack) || player.drop(stack, false) != null;
+        com.arcaneguilds.crate.Crates.deliver(player, stack);
+        return true;
     }
 
     /** Shared award path for authored quest rewards and the existing boss encounters. */
@@ -340,10 +350,13 @@ public final class Armour {
     public static void rewardBoss(ServerPlayer player, String boss, boolean satchel) {
         var reward = MagicKits.armour().bossRewards().get(boss);
         if (reward == null) return;
-        grantReward(player, reward.armour());
+        // Each victory earns the next missing piece, in equipment order. Existing sets stay intact.
+        for (Slot slot : Slot.values()) {
+            if (grantPiece(player, slot, reward.armour())) break;
+        }
         String weapon = reward.arsenal().get(PlayerStore.INSTANCE.magic(player).schoolId());
         if (weapon != null) grantReward(player, weapon);
-        if (satchel) ItemFinds.grantRolled(player, 1);  // step 4.9: a boss also leaves a magic item satchel
+        if (satchel && player.getRandom().nextFloat() < ItemFinds.BOSS_CHANCE) ItemFinds.grantRolled(player, 1);
     }
 
     public static Component title(String id) {
@@ -361,6 +374,20 @@ public final class Armour {
     private static int rating(ServerPlayer p) {
         var magic = PlayerStore.INSTANCE.magic(p);
         return magic.prestige() * 100 + magic.level();
+    }
+
+    /** High-end stock is a replacement service. A trade cannot unlock a boss or Legendary piece. */
+    public static boolean canPurchase(ServerPlayer p, Slot slot, String id) {
+        var catalog = MagicKits.armour();
+        var set = catalog.town().get(id);
+        if (set == null) return false;
+        boolean earnedOnly = set.rarity() == Rarity.LEGENDARY ||
+                catalog.bossRewards().values().stream().anyMatch(b -> id.equals(b.armour()));
+        return !earnedOnly || owns(saved(p), slot, id);
+    }
+
+    public static boolean collected(ServerPlayer p, Slot slot, String id) {
+        return owns(saved(p), slot, id) || holds(p, slot, id);
     }
 
     private static CompoundTag saved(ServerPlayer p) {
@@ -415,7 +442,7 @@ public final class Armour {
             var list = new ListTag();
             for (var set : sets) {
                 // Found and quest gear only shows once the player has that piece.
-                if (!set.shop() && !owns(saved, slot, set.id())) continue;
+                if (set.shop() ? !canPurchase(player, slot, set.id()) : !owns(saved, slot, set.id())) continue;
                 var offer = new CompoundTag();
                 offer.putBoolean("shop", set.shop());
                 if (set.rarity() != null) offer.putString("rarity", set.rarity().name());
@@ -432,6 +459,7 @@ public final class Armour {
             putPiece(row, activePiece(player, rating, requip, slot));
             armour.put(slot.id(), row);
         }
+        ArmourUpgrades.writeState(player, armour);
         state.put("armour", armour);
     }
 

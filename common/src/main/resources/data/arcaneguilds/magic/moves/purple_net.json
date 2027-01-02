@@ -25,12 +25,11 @@
   "fx": {
     "preset": "arcaneguilds:purple_net",
     "seal": "fire",
-    "tint": "#FF7A1E",
-    "ring_tint": "#FFC24A"
+    "tint": "#B04BFF",
+    "ring_tint": "#DC91FF"
   },
   "element": "fire",
   "damage_type": "magic",
   "source": {
-    "character": "Macao Conbolt"
   }
 }

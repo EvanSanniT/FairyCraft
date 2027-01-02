@@ -1,5 +1,5 @@
 {
-  "title": "Ice Devil's Zeroth Wall",
+  "title": "Ice Devil's Zeroth Armour",
   "slot": 2,
   "role": "defensive",
   "shape": "armor",
@@ -27,7 +27,6 @@
   "school": "arcaneguilds:ice_devil_slayer",
   "element": "ice",
   "source": {
-    "character": "Silver Fullbuster",
     "canon": false
   }
 }

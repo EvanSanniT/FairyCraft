@@ -8,6 +8,19 @@ import com.arcaneguilds.magic.kit.MoveDef;
 import org.junit.jupiter.api.Test;
 
 class BenchTimelineTest {
+    @Test void onlyPurpleNetGetsVioletHighlights() {
+        var moves = MagicKits.bundled().moves();
+        var net = moves.get("arcaneguilds:purple_net");
+        assertEquals(0xEBC4FF, FxPresets.netMaterial(net).glow());
+        assertEquals(0xDC91FF, FxPresets.netRing(net));
+        for (String id : java.util.List.of("item_fire_prismflare", "pool_b_crimson_firestorm")) {
+            var move = moves.get("arcaneguilds:" + id);
+            assertFalse(FxPresets.violetNet(move));
+            assertEquals(0xFFDD92, FxPresets.netMaterial(move).glow());
+            assertEquals(0xFF5522, FxPresets.netRing(move));
+        }
+    }
+
     @Test
     void capturesTellReleaseAndExpiryForEveryMove() {
         for (MoveDef move : MagicKits.bundled().moves().values()) {

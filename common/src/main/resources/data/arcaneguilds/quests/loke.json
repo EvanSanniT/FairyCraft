@@ -64,8 +64,7 @@
         }
       ],
       "rewards": {
-        "jewel": 30500,
-        "cache": "rare"
+        "jewel": 30500
       }
     },
     {
@@ -77,7 +76,7 @@
         "the_spirits_grave"
       ],
       "summary": "Bring amethyst shards to steady the gate crossing and speak with the Spirit World Herald.",
-      "start": "Four amethyst shards will keep the gate steady while we step across the star-line.",
+      "start": "The Gate of Keys stands off the cliff behind the grave, and its veil knows you now. Four amethyst shards will keep it steady while we step across the star-line.",
       "done": "Welcome, guests of the key. The Hall of the King lies straight ahead along the plaza.",
       "x": 2,
       "y": 1,
@@ -125,13 +124,19 @@
           "text": "Enter the Hall of the King"
         },
         {
-          "type": "hit",
-          "count": 12,
-          "text": "Demonstrate your resolve (12 spell hits)"
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Court Champion",
+          "count": 4,
+          "text": "Defeat 4 Court Champions",
+          "look": "spirit_herald",
+          "extra": "halo,sword",
+          "style": "holy",
+          "at": "spirit_king_hall"
         }
       ],
       "rewards": {
-        "jewel": 23000
+        "jewel": 25500
       }
     },
     {
@@ -142,7 +147,7 @@
       "requires": [
         "plead_with_the_king"
       ],
-      "summary": "Face the golden Lion Spirit in single test of strength so his exile can be lifted.",
+      "summary": "Face the golden Lion Spirit in a single test of strength so his exile can be lifted.",
       "start": "Prove your bond can carry the weight of a Zodiac gate!",
       "done": "The King smiles. The sentence is lifted—the Lion lives.",
       "x": 4,
@@ -166,8 +171,8 @@
       ],
       "rewards": {
         "jewel": 36000,
-        "cache": "epic",
-        "item_satchel": "epic",
+        "cache": "rare",
+        "item_satchel": "rare",
         "scrolls": [
           "pool"
         ]
@@ -181,8 +186,8 @@
       "requires": [
         "spirits_trial"
       ],
-      "summary": "Return to Earth Land with news that the Lion Spirit has returned to his rightful place.",
-      "start": "Step back through the gate. A friend in Magnolia is waiting to hear the good news.",
+      "summary": "Return home with news that the Lion Spirit has returned to his rightful place.",
+      "start": "Step back through the gate. A friend in Rosehaven is waiting to hear the good news.",
       "done": "He left this promise behind: whenever the stars call, the Lion answers. Thank you for saving him.",
       "x": 5,
       "y": 0,

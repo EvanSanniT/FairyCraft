@@ -34,14 +34,14 @@ public class RoyalSoldier extends PathfinderMob {
         SOLDIER("Royal Soldier", "royal_soldier"),
         LANCER("Royal Lancer", "royal_lancer"),
         RIFLEMAN("Royal Rifleman", "royal_rifleman"),
-        HUNTER("Fairy Hunter", "fairy_hunter"),
+        HUNTER("Crimson Huntress", "fairy_hunter"),
         // E3.7: the captains (bosses), on the same frame in their own colours.
-        ROSE_CAPTAIN("Rose Captain", "rose_captain"),
+        ROSE_CAPTAIN("Thorn Captain", "rose_captain"),
         CONDUCTOR("The Conductor", "conductor"),
-        CHIEF_OF_STAFF("Chief of Staff", "chief_of_staff"),
-        PANTHER_CAPTAIN("Panther Captain", "panther_captain"),
+        CHIEF_OF_STAFF("Lord Steward", "chief_of_staff"),
+        PANTHER_CAPTAIN("Ironclaw Captain", "panther_captain"),
         // E4.1: the Fairy Hunter boss, in the hunter's armour, a head taller.
-        LEGION_HUNTER("The Fairy Hunter", "fairy_hunter");
+        LEGION_HUNTER("The Crimson Huntress", "fairy_hunter");
 
         public final String title, texture;
 
@@ -152,7 +152,7 @@ public class RoyalSoldier extends PathfinderMob {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                e -> e instanceof ServerPlayer p && Wanted.stars(p) > 0));
+                Wanted::fairGame));
     }
 
     @Override
@@ -169,11 +169,13 @@ public class RoyalSoldier extends PathfinderMob {
             if (getTarget() == null || !getTarget().isAlive())
                 setTarget(level().getNearestPlayer(getX(), getY(), getZ(), 24,
                         e -> e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator()
-                                && !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)));
+                                && !com.arcaneguilds.world.edolas.parkour.Parkour.running(p)
+                                // A captain's reinforcements spare bystanders; the raid's soldiers fight everyone in it.
+                                && (Wanted.provoked(p) || !(boss instanceof com.arcaneguilds.world.edolas.boss.EdolasBoss))));
             return;
         }
-        // Nobody Wanted to chase: drop the target.
-        if (getTarget() instanceof ServerPlayer t && Wanted.stars(t) == 0 && getLastHurtByMob() != t) setTarget(null);
+        // Nobody Wanted (or from a dark guild) to chase: drop the target.
+        if (getTarget() instanceof ServerPlayer t && !Wanted.provoked(t) && getLastHurtByMob() != t) setTarget(null);
         if (garrison && hunting == null) {
             // Walks its beat while anyone is near; back to barracks once nobody has been within 96 blocks for a while.
             boolean watched = level().getNearestPlayer(this, 96) != null;

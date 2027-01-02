@@ -222,6 +222,21 @@ public final class ModRegistry {
             ITEMS.register(
                     "celestial_gate",
                     () -> new BlockItem(CELESTIAL_GATE.get(), new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+    /** The starlight in the ring of the Gate of Keys, the way into the Spirit World. No item: only the gate has it. */
+    public static final Supplier<com.arcaneguilds.block.StarVeilBlock> STAR_VEIL =
+            BLOCKS.register(
+                    "star_veil",
+                    () ->
+                            new com.arcaneguilds.block.StarVeilBlock(
+                                    Properties.of()
+                                            .mapColor(MapColor.COLOR_PURPLE)
+                                            .strength(-1.0F, 3600000.0F)
+                                            .sound(SoundType.AMETHYST)
+                                            .lightLevel(s -> 10)
+                                            .noCollission()
+                                            .noOcclusion()
+                                            .noLootTable()
+                                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     /** Step 2.7: teaches one move to a mage of its magic; tradeable; ops give them (no creative tab entry). */
     public static final Supplier<Item> SPELL_SCROLL =
             ITEMS.register(
@@ -243,7 +258,8 @@ public final class ModRegistry {
             ZODIAC_HOST = ENTITIES.register("zodiac_host", () -> net.minecraft.world.entity.EntityType.Builder
                     .<com.arcaneguilds.world.spirit.ZodiacHost>of(com.arcaneguilds.world.spirit.ZodiacHost::new,
                             net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(0.7f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("zodiac_host"));
+                    .sized(0.7f, 2.4f).nameTagOffset(3.3f).noSave()     // over the halo
+                    .fireImmune().clientTrackingRange(10).build("zodiac_host"));
 
     /** Step 4.8b: a Celestial mage's spirit companion. Never saved: SpiritCompanions calls it out again. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.SpiritCompanion>>
@@ -257,7 +273,8 @@ public final class ModRegistry {
             GATE_DEMON = ENTITIES.register("gate_demon", () -> net.minecraft.world.entity.EntityType.Builder
                     .<com.arcaneguilds.world.tartaros.GateDemon>of(com.arcaneguilds.world.tartaros.GateDemon::new,
                             net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(1.2f, 3.2f).noSave().fireImmune().clientTrackingRange(10).build("gate_demon"));
+                    .sized(1.2f, 3.2f).nameTagOffset(4.7f).noSave()     // over the horns and crowns
+                    .fireImmune().clientTrackingRange(10).build("gate_demon"));
 
     /** Step 4.3: quest givers. Saved with the world where staff put them ({@code /fc quest npc <id>}). */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.QuestNpc>>
@@ -374,6 +391,8 @@ public final class ModRegistry {
                             new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE))));
     }
 
+    public static final Supplier<Item> BACKPACK = ITEMS.register("backpack", com.arcaneguilds.magic.gear.BackpackItem::new);
+
     /** Step 4.7 (Evan, Dec 19): found / quest armour comes in sealed caches, one per rarity. */
     /** Evan (Dec 20): FairyCraft armour pieces, one item per slot; the set is stored on the stack. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArmourCatalog.Slot, Supplier<Item>> FAIRY_ARMOUR =
@@ -402,8 +421,47 @@ public final class ModRegistry {
         }
     }
 
+    /** What bosses drop to upgrade armour with: the usual material of each family and its rare one. */
+    public static final java.util.Map<com.arcaneguilds.magic.ArmourUpgrades.Family, java.util.List<Supplier<Item>>> BOSS_MATERIALS =
+            new java.util.EnumMap<>(com.arcaneguilds.magic.ArmourUpgrades.Family.class);
+
+    static {
+        for (var f : com.arcaneguilds.magic.ArmourUpgrades.Family.values()) BOSS_MATERIALS.put(f, java.util.List.of(
+                ITEMS.register(f.ids()[0], () -> new com.arcaneguilds.magic.BossMaterial(f, new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON))),
+                ITEMS.register(f.ids()[1], () -> new com.arcaneguilds.magic.BossMaterial(f, new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC)))));
+    }
+
     /** Leads to something buried in the wild. */
     public static final Supplier<Item> TREASURE_MAP = ITEMS.register("treasure_map", () -> new com.arcaneguilds.quest.TreasureMap(new Item.Properties().stacksTo(16)));
+    /** Off a Bramble Stag, once in a while: a hunter's trophy. */
+    public static final Supplier<Item> BRAMBLE_ANTLER = ITEMS.register("bramble_antler", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
+    /** Warms in the bag and hatches into a pet. */
+    public static final Supplier<Item> MYSTERY_EGG = ITEMS.register("mystery_egg", () -> new com.arcaneguilds.pet.MysteryEgg(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    /** Ten of each on a server, numbered. */
+    public static final java.util.Map<com.arcaneguilds.relic.Relic, Supplier<Item>> RELICS = new java.util.EnumMap<>(com.arcaneguilds.relic.Relic.class);
+
+    static {
+        for (var r : com.arcaneguilds.relic.Relic.values())
+            RELICS.put(r, ITEMS.register("relic_" + r.id(), () -> new com.arcaneguilds.relic.RelicItem(r, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC))));
+    }
+
+    /** Five torn pieces make a map to a vault that opens once. */
+    public static final Supplier<Item> VAULT_MAP = ITEMS.register("vault_map", () -> new com.arcaneguilds.quest.VaultMap(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final java.util.Map<com.arcaneguilds.quest.MapPiece.Part, Supplier<Item>> MAP_PIECES = new java.util.EnumMap<>(com.arcaneguilds.quest.MapPiece.Part.class);
+
+    static {
+        for (var part : com.arcaneguilds.quest.MapPiece.Part.values())
+            MAP_PIECES.put(part, ITEMS.register("map_piece_" + (part.ordinal() + 1), () -> new com.arcaneguilds.quest.MapPiece(part, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON))));
+    }
+
+    /** Strong against monsters, each with a catch. */
+    public static final java.util.Map<com.arcaneguilds.curse.Curse, Supplier<Item>> CURSES = new java.util.EnumMap<>(com.arcaneguilds.curse.Curse.class);
+
+    static {
+        for (var c : com.arcaneguilds.curse.Curse.values())
+            CURSES.put(c, ITEMS.register("curse_" + c.id(), () -> new com.arcaneguilds.curse.CurseItem(c, new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE))));
+    }
 
     /** Step 4.9: school magic items come in sealed satchels, one per rarity. */
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ITEM_SATCHELS =
@@ -447,10 +505,15 @@ public final class ModRegistry {
                                                                 out.accept(GUIDEBOOK.get());
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                out.accept(BACKPACK.get());
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
+                                                                BOSS_MATERIALS.values().forEach(l -> l.forEach(i -> out.accept(i.get())));
                                                                 out.accept(TREASURE_MAP.get());
+                                                                out.accept(BRAMBLE_ANTLER.get());
+                                                                out.accept(MYSTERY_EGG.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.PODIUM_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.KEYS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.FRAGMENTS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(WAYFARERS_LACRIMA.get());

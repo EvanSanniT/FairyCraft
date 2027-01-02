@@ -32,7 +32,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "Alzack Connell",
     "canon": true
   },
   "form": "arcaneguilds:gun_alzack_revolvers"

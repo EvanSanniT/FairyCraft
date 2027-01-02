@@ -1,0 +1,201 @@
+{
+  "title": "The Crew That Stayed",
+  "kind": "side",
+  "order": 51,
+  "rating": 490,
+  "summary": "When the airship fell, its crew vanished into the Elderleaf Jungle. They are building something out of the wreck.",
+  "quests": [
+    {
+      "id": "deserters_and_loyalists",
+      "title": "Deserters and Loyalists",
+      "giver": "airship_deserter",
+      "turn_in": "airship_deserter",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Meet the crew that stayed loyal.",
+      "start": "I jumped. The others stayed. They live in the jungle now and still salute the wreck. Be careful, they salute with cannons.",
+      "done": "Same old faces. Did the cook aim at you? The cook has a good arm.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:tenrou_jungle",
+          "count": 1,
+          "text": "Travel to the Elderleaf Jungle"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Loyal Deckhand",
+          "count": 6,
+          "text": "Defeat 6 Loyal Deckhands",
+          "look": "phantom_raider",
+          "extra": "shoulder",
+          "style": "water"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:horned_toad",
+          "name": "Ship's Toad",
+          "count": 3,
+          "text": "Defeat 3 Ship's Toads"
+        }
+      ],
+      "rewards": {
+        "jewel": 32500
+      }
+    },
+    {
+      "id": "the_engine_plans",
+      "title": "The Engine Plans",
+      "giver": "airship_deserter",
+      "turn_in": "airship_deserter",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Take the plans of the new ship out of their camp.",
+      "start": "They are building a second airship. Without the plans it is just a very sad shed. Go in quietly.",
+      "done": "It flies on stolen magic. A whole town's worth. I am glad I jumped.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:tenrou_jungle",
+          "count": 1,
+          "text": "Travel to the Elderleaf Jungle"
+        },
+        {
+          "type": "scene",
+          "target": "sneak",
+          "count": 3,
+          "text": "Find 3 sheets of the plans in the camp"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Quartermaster",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "C8C8E8",
+          "look": "silver_key_thief",
+          "extra": "hat,cape",
+          "style": "cards",
+          "text": "Defeat the Quartermaster"
+        }
+      ],
+      "rewards": {
+        "jewel": 39500
+      },
+      "requires": [
+        "deserters_and_loyalists"
+      ]
+    },
+    {
+      "id": "stop_the_launch",
+      "title": "Stop the Launch",
+      "giver": "airship_deserter",
+      "turn_in": "airship_deserter",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Hold the slipway until the tide takes the frame.",
+      "start": "They launch tonight. Stand on the slipway. They can't launch through you. I have seen you stand.",
+      "done": "The tide took it! It floats very badly!",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:tenrou_jungle",
+          "count": 1,
+          "text": "Travel to the Elderleaf Jungle"
+        },
+        {
+          "type": "scene",
+          "target": "hold",
+          "count": 4,
+          "text": "Hold the slipway for 4 waves",
+          "name": "First Mate",
+          "look": "purgatory_captain",
+          "extra": "cape,sword",
+          "style": "sword",
+          "role": "miniboss"
+        }
+      ],
+      "rewards": {
+        "jewel": 41500,
+        "items": [
+          {
+            "id": "arcaneguilds:magic_steel",
+            "count": 8
+          }
+        ]
+      },
+      "requires": [
+        "the_engine_plans"
+      ]
+    },
+    {
+      "id": "captain_of_the_wreck",
+      "title": "Captain of the Wreck",
+      "giver": "airship_deserter",
+      "turn_in": "airship_deserter",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "The captain never left the bridge.",
+      "start": "The captain is still on the bridge, giving orders to a ship that isn't there. I owe the captain my life, and three weeks of pay. End it kindly. But end it.",
+      "done": "Thank you. I'll put the hat up on the mast. It is what the old fool would have wanted.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:tenrou_jungle",
+          "count": 1,
+          "text": "Travel to the Elderleaf Jungle"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Ship's Champion",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "E07A3A",
+          "look": "purgatory_captain",
+          "extra": "shoulder,axe",
+          "style": "crash",
+          "text": "Defeat the Ship's Champion"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Captain of the Wreck",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.45,
+          "tint": "8A5AE0",
+          "look": "grimoires_master",
+          "extra": "hat,cape,sword",
+          "style": "dark_demon",
+          "text": "Defeat Captain of the Wreck"
+        }
+      ],
+      "rewards": {
+        "jewel": 48500,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:steel_core",
+            "count": 2
+          },
+          {
+            "id": "arcaneguilds:treasure_map",
+            "count": 2
+          }
+        ]
+      },
+      "requires": [
+        "stop_the_launch"
+      ]
+    }
+  ]
+}

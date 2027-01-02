@@ -77,7 +77,7 @@ public final class Pets {
         return t;
     }
 
-    private static boolean fighting(ServerPlayer p) {
+    static boolean fighting(ServerPlayer p) {
         return p.getLastHurtMob() != null && p.tickCount - p.getLastHurtMobTimestamp() < FIGHT_TICKS
                 || p.getLastHurtByMob() != null && p.tickCount - p.getLastHurtByMobTimestamp() < FIGHT_TICKS;
     }
@@ -97,6 +97,7 @@ public final class Pets {
         t.put("owned", owned);
         t.putString("out", mine.out);
         t.putString("name", mine.names.getOrDefault(mine.out, ""));
+        EggOffers.write(p, t);
         out.put("pets", t);
     }
 
@@ -174,6 +175,7 @@ public final class Pets {
                 var kind = PetKind.of(what);
                 if (kind != null) call(p, kind);
             }
+            case "eggs" -> EggOffers.act(p, what);
             case "away" -> call(p, null);
             case "name" -> name(p, what);
             case "trick" -> {

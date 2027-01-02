@@ -1,0 +1,188 @@
+{
+  "title": "What the City Left Behind",
+  "kind": "side",
+  "order": 43,
+  "rating": 135,
+  "summary": "When the walking city fell, pieces of it landed in the Deepwood. One of them is still giving orders.",
+  "quests": [
+    {
+      "id": "the_humming_shards",
+      "title": "The Humming Shards",
+      "giver": "walking_city_salvager",
+      "turn_in": "walking_city_salvager",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Find the shards of the walking city in the Deepwood and beat back what guards them.",
+      "start": "Bits of the city came down all over the Deepwood. The trees near them grow sideways, and the beasts have learned to march. Look into it.",
+      "done": "They marched? In step? I hate it when I am right.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:worth_woodsea",
+          "count": 1,
+          "text": "Travel to the Deepwood"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:weretiger",
+          "name": "Marching Weretiger",
+          "count": 4,
+          "text": "Defeat 4 Marching Weretigers"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:mandragora",
+          "name": "Sideways Mandragora",
+          "count": 4,
+          "text": "Defeat 4 Sideways Mandragoras"
+        }
+      ],
+      "rewards": {
+        "jewel": 29000
+      }
+    },
+    {
+      "id": "a_voice_in_the_stone",
+      "title": "A Voice in the Stone",
+      "giver": "walking_city_salvager",
+      "turn_in": "walking_city_salvager",
+      "size": 2,
+      "x": 1,
+      "y": 1,
+      "summary": "Seal the shard that whispers.",
+      "start": "One shard whispers. It told me to walk into the river. I nearly asked how deep. Seal it, please.",
+      "done": "Quiet at last. I can hear my own bad ideas again.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:worth_woodsea",
+          "count": 1,
+          "text": "Travel to the Deepwood"
+        },
+        {
+          "type": "scene",
+          "target": "seal",
+          "count": 1,
+          "text": "Seal the Whispering Shard",
+          "name": "Whispering Shard",
+          "extra": "minecraft:echo_shard"
+        }
+      ],
+      "rewards": {
+        "jewel": 31000
+      },
+      "requires": [
+        "the_humming_shards"
+      ]
+    },
+    {
+      "id": "the_six_oaths",
+      "title": "The Six Oaths",
+      "giver": "walking_city_salvager",
+      "turn_in": "walking_city_salvager",
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Bring in the believers who still serve the city, alive.",
+      "start": "A handful of people still pray to the city. They took an oath, and then they took my cart. I want them alive. And the cart.",
+      "done": "No cart? They ate the cart? How do you eat a cart?",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:worth_woodsea",
+          "count": 1,
+          "text": "Travel to the Deepwood"
+        },
+        {
+          "type": "scene",
+          "target": "arrest",
+          "count": 3,
+          "text": "Bring in 3 believers alive"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "Keeper of the Oath",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.12,
+          "tint": "A0F0C0",
+          "look": "purgatory_sorceress",
+          "extra": "hood,cape,staff",
+          "style": "spirit",
+          "text": "Defeat the Keeper of the Oath"
+        }
+      ],
+      "rewards": {
+        "jewel": 34500,
+        "items": [
+          {
+            "id": "arcaneguilds:spell_thread",
+            "count": 3
+          }
+        ]
+      },
+      "requires": [
+        "a_voice_in_the_stone"
+      ]
+    },
+    {
+      "id": "the_seventh_prayer",
+      "title": "The Seventh Prayer",
+      "giver": "walking_city_salvager",
+      "turn_in": "walking_city_salvager",
+      "size": 3,
+      "x": 3,
+      "y": 1,
+      "summary": "Six prayers brought the city down on us. Somebody is saying a seventh.",
+      "start": "They found the biggest shard and gave it a body. It thinks it is the city. Tell it that the city is closed.",
+      "done": "It fell? Then I can start on the cellars. You get first pick, a deal is a deal.",
+      "tasks": [
+        {
+          "type": "find",
+          "target": "land:worth_woodsea",
+          "count": 1,
+          "text": "Travel to the Deepwood"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "City Echo",
+          "count": 4,
+          "text": "Defeat 4 City Echoes",
+          "look": "shade_soldier",
+          "extra": "hood",
+          "style": "shades"
+        },
+        {
+          "type": "defeat",
+          "target": "arcaneguilds:story_mage",
+          "name": "The Seventh Prayer",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.35,
+          "tint": "7AF0D0",
+          "look": "nirvana_master",
+          "extra": "crown,cape,halo",
+          "style": "holy",
+          "text": "Defeat the Seventh Prayer"
+        }
+      ],
+      "rewards": {
+        "jewel": 40500,
+        "cache": "rare",
+        "item_satchel": "rare",
+        "items": [
+          {
+            "id": "arcaneguilds:spell_core",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "the_six_oaths"
+      ]
+    }
+  ]
+}

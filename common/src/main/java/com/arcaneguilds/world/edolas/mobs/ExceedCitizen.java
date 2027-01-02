@@ -51,7 +51,7 @@ public class ExceedCitizen extends PathfinderMob {
             "Humans down there burn the magic we breathe up here.");
     static final List<String> FRIENDLY = List.of(
             "You've been kind to us. Fly safe out there.",
-            "If you see a lost Exceed below, bring them home, would you?",
+            "If you see a lost Exstallian below, bring them home, would you?",
             "Some of us think the Queen keeps secrets. Don't tell anyone I said so.",
             "Legions roost on the far isles. Bring Refined Cores, they love them.");
 
@@ -136,7 +136,7 @@ public class ExceedCitizen extends PathfinderMob {
                 String rumour = com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.rumour(sp, blockPosition());
                 if (rumour != null) line = rumour;
             }
-            sp.sendSystemMessage(Component.literal("Exceed: ").withStyle(ChatFormatting.AQUA)
+            sp.sendSystemMessage(Component.literal("Exstallian: ").withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
             getLookControl().setLookAt(player);
             playSound(SoundEvents.CAT_AMBIENT, 0.8f, 1.3f);

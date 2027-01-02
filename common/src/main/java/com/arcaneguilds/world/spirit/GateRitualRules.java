@@ -42,9 +42,15 @@ public final class GateRitualRules {
 
     /** Why a mage can't start the ritual now (null if they can). The usual entry refusal is checked first. */
     public static String refusal(String entryRefusal, boolean staff, int goldKey, boolean busy, long now, long readyAt) {
+        return refusal(entryRefusal, staff, goldKey, false, busy, now, readyAt);
+    }
+
+    /** As above; a mage whose story leads there ({@code summoned}) needs no key and never waits. */
+    public static String refusal(String entryRefusal, boolean staff, int goldKey, boolean summoned, boolean busy, long now, long readyAt) {
         if (entryRefusal != null) return entryRefusal;
         if (staff) return null;
         if (busy) return BUSY;
+        if (summoned) return null;
         if (goldKey < 0) return NO_KEY;
         if (now < readyAt) return "The gate is still settling. Try again in " + Math.max(1, (readyAt - now + 19) / 20) + " s.";
         return null;
@@ -62,11 +68,15 @@ public final class GateRitualRules {
 
     /** Why a mage can't open a gate block now (null if they can). No cooldown: see {@link #GATE_CHANNEL_TICKS}. */
     public static String gateRefusal(String entryRefusal, boolean staff, boolean celestial, int goldKey, boolean busy) {
+        return gateRefusal(entryRefusal, staff, celestial, goldKey, false, busy);
+    }
+
+    public static String gateRefusal(String entryRefusal, boolean staff, boolean celestial, int goldKey, boolean summoned, boolean busy) {
         if (entryRefusal != null && !staff && !celestial) return SEALED;
         if (entryRefusal != null) return entryRefusal;
         if (staff) return null;
         if (busy) return BUSY;
-        if (goldKey < 0) return NO_KEY;
+        if (goldKey < 0 && !summoned) return NO_KEY;
         return null;
     }
 

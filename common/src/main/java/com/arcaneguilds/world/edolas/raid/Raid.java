@@ -98,7 +98,7 @@ public final class Raid {
         stop(level);
         int players = countIn(level, hangar);
         if (players < RaidRules.MIN_PLAYERS && !force) {
-            why.add(players + " raider(s) in the hangar; the Dorma Anim needs " + RaidRules.MIN_PLAYERS + " (or force it)");
+            why.add(players + " raider(s) in the hangar; the Dread Engine needs " + RaidRules.MIN_PLAYERS + " (or force it)");
             return null;
         }
         var d = RaidRegistry.DORMA_ANIM.get().create(level);
@@ -128,15 +128,15 @@ public final class Raid {
             props.add(s.getUUID());
         }
         level.playSound(null, hangar, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 4f, 0.5f);
-        d.tell(level, "The hangar doors grind open. The Dorma Anim wakes! Only a Dragon Slayer's blows will crack it.", ChatFormatting.RED);
-        LOG.info("[Raid] Dorma Anim started at {} for {} raider(s){}", hangar.toShortString(), players, force ? " (forced)" : "");
+        d.tell(level, "The hangar doors grind open. The Dread Engine wakes! Only a Dragon mage's blows will crack it.", ChatFormatting.RED);
+        LOG.info("[Raid] Dread Engine started at {} for {} raider(s){}", hangar.toShortString(), players, force ? " (forced)" : "");
         return d;
     }
 
     private static void place(ServerLevel level, Entity e, BlockPos hangar, double angle, double r) {
         int x = (int) Math.floor(hangar.getX() + 0.5 + Math.cos(angle) * r), z = (int) Math.floor(hangar.getZ() + 0.5 + Math.sin(angle) * r);
-        int y = Math.max(hangar.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
-        e.moveTo(x + 0.5, y, z + 0.5, (float) Math.toDegrees(angle) + 90, 0);
+        var at = com.arcaneguilds.world.Ground.settle(level, new BlockPos(x, hangar.getY(), z));       // on the hangar's own floor, not on its roof
+        e.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(angle) + 90, 0);
         e.addTag(PROP_TAG);
         level.addFreshEntity(e);
     }
@@ -200,15 +200,15 @@ public final class Raid {
         for (UUID id : raiders) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null) continue;
-            p.sendSystemMessage(Component.literal("The Dorma Anim falls! The King's war-machine is broken.").withStyle(ChatFormatting.GOLD));
+            p.sendSystemMessage(Component.literal("The Dread Engine falls! The King's war-machine is broken.").withStyle(ChatFormatting.GOLD));
             if (claim(p, data, week)) rewarded++;
         }
         var winners = new java.util.ArrayList<ServerPlayer>();
         for (UUID id : raiders) if (server.getPlayerList().getPlayer(id) instanceof ServerPlayer w) winners.add(w);
-        com.arcaneguilds.core.launch.Firsts.claimGroup(winners, "dorma_anim", "to bring down the Dorma Anim");
+        com.arcaneguilds.core.launch.Firsts.claimGroup(winners, "dorma_anim", "to bring down the Dread Engine");
         data.clears++;
         data.setDirty();
-        LOG.info("[Raid] Dorma Anim defeated; {} of {} raider(s) rewarded", rewarded, raiders.size());
+        LOG.info("[Raid] Dread Engine defeated; {} of {} raider(s) rewarded", rewarded, raiders.size());
         boss = null;
         for (var id : props) if (level.getEntity(id) instanceof Entity e) {
             e.ejectPassengers();
@@ -319,7 +319,7 @@ public final class Raid {
             src.sendFailure(Component.literal("Can't start: " + String.join("; ", why)));
             return 0;
         }
-        src.sendSuccess(() -> Component.literal("The Dorma Anim raid has begun at " + h.toShortString()), true);
+        src.sendSuccess(() -> Component.literal("The Dread Engine raid has begun at " + h.toShortString()), true);
         return 1;
     }
 }

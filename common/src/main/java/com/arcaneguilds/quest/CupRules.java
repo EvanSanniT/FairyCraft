@@ -24,12 +24,38 @@ public final class CupRules {
     /** One pairing; {@code b} is null when {@code a} goes through without a fight. */
     public record Pair(UUID a, UUID b) {}
 
-    /** Seconds from {@code now} (epoch seconds) to the next cup's start; 0 exactly at the start. */
+    /**
+     * The little cups (Evan, Jan 2 2027: more cups): Wednesday and Friday at 01:00 UTC, which is Tuesday and Thursday evening in
+     * the United States. Three mages are enough, eight are the most, and the prizes are smaller.
+     */
+    public static final int LITTLE_HOUR = 1, LITTLE_MIN = 3, LITTLE_MAX = 8;
+    public static final double LITTLE_PAY = 0.5;
+
+    public static int min(boolean little) { return little ? LITTLE_MIN : MIN; }
+
+    public static int max(boolean little) { return little ? LITTLE_MAX : MAX; }
+
+    /** Seconds from {@code now} (epoch seconds) to the next big cup's start; 0 exactly at the start. */
     public static long secondsToStart(long now) {
+        return secondsTo(now, DayOfWeek.SATURDAY, HOUR);
+    }
+
+    /** The same for the next little cup. */
+    public static long secondsToLittle(long now) {
+        return Math.min(secondsTo(now, DayOfWeek.WEDNESDAY, LITTLE_HOUR), secondsTo(now, DayOfWeek.FRIDAY, LITTLE_HOUR));
+    }
+
+    private static long secondsTo(long now, DayOfWeek day, int hour) {
         var t = LocalDateTime.ofInstant(Instant.ofEpochSecond(now), ZoneOffset.UTC);
-        var start = t.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY)).toLocalDate().atTime(HOUR, 0);
+        var start = t.with(TemporalAdjusters.nextOrSame(day)).toLocalDate().atTime(hour, 0);
         if (start.isBefore(t)) start = start.plusWeeks(1);
         return start.toEpochSecond(ZoneOffset.UTC) - now;
+    }
+
+    /** "in 2 days", "in 5 hours" or "in 20 minutes". */
+    public static String when(long seconds) {
+        long n = seconds >= 2 * 86400 ? seconds / 86400 : seconds >= 2 * 3600 ? seconds / 3600 : Math.max(1, seconds / 60);
+        return "in " + n + (seconds >= 2 * 86400 ? " days" : seconds >= 2 * 3600 ? " hours" : n == 1 ? " minute" : " minutes");
     }
 
     /**

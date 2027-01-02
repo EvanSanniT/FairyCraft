@@ -23,12 +23,12 @@ public final class RiftRules {
 
     /** The broadcast for {@code left} ticks before T-0, or null if none is due then. */
     public static String announce(long left) {
-        if (left == WARN_TICKS) return "The sky over the guild turns green. An Anima rift will open above it in 10 minutes!";
-        if (left == 20 * 60 * 5) return "The green sky deepens. The Anima rift opens in 5 minutes. Gather inside the guild hall!";
-        if (left == 20 * 60) return "The Anima rift opens in 1 minute! Everyone inside the guild hall will be pulled through to Edolas.";
+        if (left == WARN_TICKS) return "The sky over the guild turns green. A rift will open above it in 10 minutes!";
+        if (left == 20 * 60 * 5) return "The green sky deepens. The rift opens in 5 minutes. Gather inside the guild hall!";
+        if (left == 20 * 60) return "The rift opens in 1 minute! Everyone inside the guild hall will be pulled through to Edolas.";
         if (left == 20 * 30) return "30 seconds! The wind is rising around the guild hall.";
         if (left > 0 && left <= 20 * 10 && left % 20 == 0) return String.valueOf(left / 20);
-        if (left == 0) return "The Anima rift opens!";
+        if (left == 0) return "The rift opens!";
         return null;
     }
 

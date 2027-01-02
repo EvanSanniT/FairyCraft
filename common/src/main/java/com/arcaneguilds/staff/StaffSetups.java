@@ -53,7 +53,7 @@ public final class StaffSetups {
     public enum Setup {
         NEW("New mage", "No magic yet, empty bag, no quests done.", 1, 0),
         MID("Level 50", "Rank C, armour to match, story done up to there.", 50, 0),
-        TARTAROS("Ready for Tartaros", "Prestige V Level 29, strong gear, story done up to Tartaros.", 29, 5),
+        TARTAROS("Ready for the Dark Cube", "Prestige V Level 29, strong gear, story done up to the Dark Cube.", 29, 5),
         MAX("Maxed", "Prestige V Level 100, every spell and look, full Arsenal, story done.", 100, 5);
 
         public final String title, about;

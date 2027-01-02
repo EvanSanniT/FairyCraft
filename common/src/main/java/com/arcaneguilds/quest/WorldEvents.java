@@ -10,7 +10,6 @@ import com.arcaneguilds.quest.QuestCatalog.Role;
 import com.arcaneguilds.quest.QuestCatalog.Task;
 import com.arcaneguilds.quest.QuestCatalog.TaskType;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,12 +30,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Step 4.11 (Evan, Dec 20 2026: "automated"): server-wide world events. Every few hours, near a random player in the
+ * Step 4.11 (Evan, Dec 20 2026: "automated"): server-wide world events. Every few hours, and every 60 to 90 minutes while three or more are online, near a random player in the
  * Overworld, one of six events starts (more than one on a busy server) and is announced to everyone: three waves of foes scaled to the power rating of
- * the mages around it, the last with a leader. Anyone who hurts the event's foes takes part; when it ends, each one
- * gets Jewel and XP by their share of the damage (at least half the full pay for anyone who helped), and the top
+ * the mages around it, the last with a leader. Anyone who hurts the event's foes, or heals and shields those who do, takes part; when it ends, each one
+ * gets Jewel and XP by how much they helped ({@link Helpers}; at least half the full pay for anyone who did), and the top
  * helper also gets an Item Satchel. Events never change terrain: they only spawn foes, and every foe left when the time
- * runs out is removed. None starts in or near the city people join in ({@link QuestWorld#calm}). They start by themselves only on a dedicated server; staff can start one anywhere with
+ * runs out is removed. None starts in or near the city people join in ({@link QuestWorld#calm}) or on guild land, and players don't fight each other
+ * there ({@link #shared}). They start by themselves only on a dedicated server; staff can start one anywhere with
  * {@code /fc event start [kind]}.
  */
 public final class WorldEvents {
@@ -44,36 +44,48 @@ public final class WorldEvents {
 
     /** One event at most every this many ticks (3 hours), with up to an hour of jitter; the first after 45-90 min. */
     static final int EVERY = 20 * 60 * 60 * 3, JITTER = 20 * 60 * 60, FIRST = 20 * 60 * 45;
+    /** With this many players online one comes every 60 to 90 minutes instead (Evan, Jan 2 2027). */
+    static final int BUSY = 3, BUSY_EVERY = 20 * 60 * 60, BUSY_JITTER = 20 * 60 * 30;
     static final int LENGTH = 20 * 60 * 12, WAVE_GAP = 20 * 60, WAVES = 3;
     static final double JOIN = Party.RANGE;
+    /** An event keeps this many chunks away from guild land. */
+    private static final int OFF_LAND = 2;
     static final String TAG = "arcaneguilds.world_event";
 
     /** A wave's foe: a mob type, a name, a role, a size, a tint (-1 none) and how many per helper. */
-    record Foe(String type, String name, Role role, double scale, int tint, double count) {}
+    record Foe(String type, String name, Role role, double scale, int tint, double count, String look, String extra, String style) {
+        Foe(String type, String name, Role role, double scale, int tint, double count) {
+            this(type, name, role, scale, tint, count, "", "", "");
+        }
+
+        static Foe mage(String look, String extra, String style, String name, Role role, double scale, int tint, double count) {
+            return new Foe("arcaneguilds:story_mage", name, role, scale, tint, count, look, extra, style);
+        }
+    }
 
     public enum Kind {
         DRAGON_SIGHTING("Dragon Sighting", "A wild drake has landed", "Bring it down", 1.0,
-                List.of(new Foe("minecraft:magma_cube", "Ember Spawn", Role.MINION, 1, -1, 3)),
-                new Foe("minecraft:zoglin", "Wild Drake", Role.BOSS, 2.4, 0xD8452B, 1)),
+                List.of(new Foe("arcaneguilds:horned_toad", "Ember Spawn", Role.MINION, .9, -1, 3)),
+                new Foe("arcaneguilds:wyvern", "Wild Drake", Role.BOSS, 2, 0xD8452B, 1, "", "", "fire")),
         DARK_GUILD_RAID("Dark Guild Raid", "A dark guild is raiding", "Drive them off", 1.0,
-                List.of(new Foe("minecraft:vindicator", "Dark Guild Thug", Role.MINION, 1, -1, 2),
-                        new Foe("minecraft:pillager", "Dark Guild Archer", Role.MINION, 1, -1, 1.5)),
-                new Foe("minecraft:evoker", "Dark Guild Captain", Role.BOSS, 1.3, 0x6A2C91, 1)),
+                List.of(Foe.mage("dark_guild_brawler", "hood", "brawler", "Dark Guild Thug", Role.MINION, 1, -1, 2),
+                        new Foe("arcaneguilds:dark_mage", "Dark Guild Mage", Role.MINION, 1, -1, 1.5)),
+                Foe.mage("eisenwald_shadow_mage", "hood,cape,sword", "shades", "Dark Guild Captain", Role.BOSS, 1.35, 0x6A2C91, 1)),
         LACRIMA_METEOR("Lacrima Meteor", "A lacrima meteor has fallen", "Clear out what came with it", 1.5,
                 List.of(new Foe("arcaneguilds:lacrima_mite", "Meteor Mite", Role.MINION, 1, -1, 4)),
-                new Foe("minecraft:wither_skeleton", "Crystal Knight", Role.BOSS, 1.5, 0x7FE8F0, 1)),
+                new Foe("arcaneguilds:golem", "Crystal Knight", Role.BOSS, 1.8, 0x7FE8F0, 1, "", "", "holy")),
         RUNE_KNIGHT_CALL("Rune Knight Call to Arms", "The Rune Knights call for help", "Beat back the monsters", 1.0,
-                List.of(new Foe("minecraft:zombie", "", Role.MINION, 1, -1, 2), new Foe("minecraft:skeleton", "", Role.MINION, 1, -1, 1.5),
-                        new Foe("minecraft:spider", "", Role.MINION, 1, -1, 1)),
-                new Foe("minecraft:vindicator", "Escaped Convict", Role.MINIBOSS, 1.15, 0xC9922A, 1)),
+                List.of(new Foe("arcaneguilds:goblin", "", Role.MINION, 1, -1, 2), new Foe("arcaneguilds:bandit", "", Role.MINION, 1, -1, 1.5),
+                        new Foe("arcaneguilds:dire_wolf", "", Role.MINION, 1, -1, 1)),
+                Foe.mage("prisoner_rags", "axe", "crash", "Escaped Convict", Role.MINIBOSS, 1.2, 0xC9922A, 1)),
         MONSTER_STAMPEDE("Monster Stampede", "A monster stampede is coming", "Stop it", 1.0,
-                List.of(new Foe("minecraft:zombie", "", Role.MINION, 1, -1, 3), new Foe("minecraft:husk", "", Role.MINION, 1, -1, 2),
-                        new Foe("minecraft:skeleton", "", Role.MINION, 1, -1, 2), new Foe("minecraft:spider", "", Role.MINION, 1, -1, 2)),
-                null),
+                List.of(new Foe("arcaneguilds:rollidillo", "", Role.MINION, 1, -1, 3), new Foe("arcaneguilds:iron_boar", "", Role.MINION, 1, -1, 2),
+                        new Foe("arcaneguilds:weretiger", "", Role.MINION, 1, -1, 2), new Foe("arcaneguilds:giant_scorpion", "", Role.MINION, 1, -1, 1.5)),
+                new Foe("arcaneguilds:ogre", "Stampede Leader", Role.MINIBOSS, 1.5, 0xB08040, 1, "", "", "crash")),
         EDOLAS_RIFT("Edolas Rift", "A rift to Edolas has torn open", "Defeat what comes through", 1.2,
                 List.of(new Foe("arcaneguilds:drained_husk", "Drained Husk", Role.MINION, 1, -1, 2),
-                        new Foe("minecraft:stray", "Royal Army Soldier", Role.MINION, 1, -1, 1.5)),
-                new Foe("minecraft:vindicator", "Rift Captain", Role.BOSS, 1.3, 0xE8C27A, 1));
+                        Foe.mage("royal_army_soldier", "helm,glaive", "brawler", "Royal Army Soldier", Role.MINION, 1, -1, 1.5)),
+                Foe.mage("royal_army_soldier", "plumed_helm,cape,shoulder,sword", "sword", "Rift Captain", Role.BOSS, 1.35, 0xE8C27A, 1));
 
         /** {@code goal}: what the announcement asks of players, before "within 12 minutes". */
         public final String title, news, goal;
@@ -104,7 +116,7 @@ public final class WorldEvents {
         final Map<UUID, Mob> foes = new LinkedHashMap<>();
         /** When a mage was last in reach. */
         long seen;
-        final Map<UUID, Float> damage = new LinkedHashMap<>();
+        final Helpers helped = new Helpers();
 
         Event(Kind kind, ServerLevel level, BlockPos at, int rating, UUID owner, long start) {
             this.kind = kind;
@@ -153,12 +165,43 @@ public final class WorldEvents {
         if (!RUNNING.isEmpty()) return;
         if (!server.isDedicatedServer()) return;   // automatic only on a real server (not single player, tests or benches)
         if (nextAt < 0) nextAt = now + FIRST + server.overworld().getRandom().nextInt(FIRST + 1);
+        nextAt = sooner(nextAt, now, server.getPlayerCount(), server.overworld().getRandom());
         if (now < nextAt) return;
-        // Step 4.14: in World in Peril Week they come twice as often.
-        nextAt = now + EVERY / (Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL ? 2 : 1) + server.overworld().getRandom().nextInt(JITTER + 1);
+        boolean any = false;
         var kinds = Kind.values();
         for (int i = most(server.getPlayerCount()); i > 0; i--)
-            start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
+            any |= start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
+        if (!any) {                                          // everybody is in the city, on guild land or in another world: again in a minute
+            nextAt = now + 20 * 60;
+            return;
+        }
+        // Step 4.14: in World in Peril Week they come twice as often.
+        nextAt = now + wait(server.getPlayerCount(), Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL, server.overworld().getRandom());
+    }
+
+    /** Ticks until the next event. */
+    static int wait(int online, boolean peril, net.minecraft.util.RandomSource rng) {
+        boolean busy = online >= BUSY;
+        return (busy ? BUSY_EVERY : EVERY) / (peril ? 2 : 1) + rng.nextInt((busy ? BUSY_JITTER : JITTER) + 1);
+    }
+
+    /** Friends came online during a long wait: the next event is never further off than it would be for a busy server. */
+    static long sooner(long next, long now, int online, net.minecraft.util.RandomSource rng) {
+        return online >= BUSY && next - now > BUSY_EVERY + BUSY_JITTER ? now + wait(online, false, rng) : next;
+    }
+
+    /** Whether {@code p} stands where everybody fights the same foes: in a world event, or a town under attack. */
+    public static boolean shared(ServerPlayer p) {
+        for (var e : RUNNING) if (e.level == p.level() && p.blockPosition().closerThan(e.at, JOIN + 32)) return true;
+        return TownAttack.defends(p);
+    }
+
+    /** Whether a guild's land is so near that an event would spill onto it. */
+    static boolean claimed(ServerLevel level, BlockPos at) {
+        for (int x = -OFF_LAND; x <= OFF_LAND; x++)
+            for (int z = -OFF_LAND; z <= OFF_LAND; z++)
+                if (com.arcaneguilds.land.Land.claimOwner(level, at.offset(x * 16, 0, z * 16)) != null) return true;
+        return false;
     }
 
     /** How many events may be on at once: one, and one more for every {@value #MAGES_EACH} players online. */
@@ -185,11 +228,11 @@ public final class WorldEvents {
         for (int tries = 0; tries < 12 && spot == null; tries++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = tries < 8 ? 40 + rng.nextInt(40) : 12 + rng.nextInt(16);
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
-            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at)) spot = at;
+            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at) && !claimed(level, at)) spot = com.arcaneguilds.world.Ground.open(level, at.getX(), at.getZ());
         }
-        if (spot == null) spot = near.blockPosition();
-        if (QuestWorld.calm(level, spot)) return false;
-        spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
+        if (spot == null) spot = com.arcaneguilds.world.Ground.nearest(level, near.blockPosition(), 24, 48);
+        if (spot == null) spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.blockPosition());      // out at sea
+        if (QuestWorld.calm(level, spot) || claimed(level, spot)) return false;
         var event = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
         RUNNING.add(event);
         server.getPlayerList().broadcastSystemMessage(Component.literal("[World Event] ").withStyle(ChatFormatting.GOLD)
@@ -215,7 +258,7 @@ public final class WorldEvents {
         e.foes.values().removeIf(m -> !m.isAlive() && !away(m));
         boolean here = !helpersNear(e).isEmpty();
         if (here) e.seen = now;
-        if (now - e.start >= LENGTH || !e.damage.isEmpty() && now - e.seen >= ABANDONED) {
+        if (now - e.start >= LENGTH || !e.helped.isEmpty() && now - e.seen >= ABANDONED) {
             end(server, e, false);
             return;
         }
@@ -237,9 +280,10 @@ public final class WorldEvents {
         int helpers = Math.max(1, helpersNear(e).size());
         var quest = foeQuest(e);
         var rng = e.level.getRandom();
+        var round = com.arcaneguilds.world.Ground.round(e.level, e.at, 5);
         for (var foe : e.kind.wave) {
             int n = waveCount(foe.count(), helpers, e.waves);
-            for (int i = 0; i < n; i++) spawn(e, quest, foe, e.at.offset(rng.nextInt(11) - 5, 0, rng.nextInt(11) - 5));
+            for (int i = 0; i < n; i++) spawn(e, quest, foe, round.get(rng.nextInt(round.size())));
         }
         if (e.waves == WAVES && e.kind.leader != null) spawn(e, quest, e.kind.leader, e.at);
     }
@@ -250,7 +294,7 @@ public final class WorldEvents {
     }
 
     static void spawn(Event e, Quest quest, Foe foe, BlockPos at) {
-        var task = new Task(TaskType.DEFEAT, foe.type(), 1, "", foe.name(), foe.role(), "", foe.scale(), foe.tint(), "");
+        var task = new Task(TaskType.DEFEAT, foe.type(), 1, "", foe.name(), foe.role(), "", foe.scale(), foe.tint(), "", foe.style(), false, foe.look(), foe.extra());
         var mob = Quests.spawnFoe(e.level, task, quest, e.owner, at);
         if (mob == null) return;
         PlayerStore.INSTANCE.extra(mob).putString(TAG, e.kind.name());
@@ -273,7 +317,17 @@ public final class WorldEvents {
     static void hurt(LivingEntity victim, DamageSource source, float amount) {
         if (RUNNING.isEmpty() || victim.level().isClientSide || !(source.getEntity() instanceof ServerPlayer p)) return;
         for (var e : RUNNING)
-            if (e.foes.containsKey(victim.getUUID())) e.damage.merge(p.getUUID(), Math.min(amount, victim.getHealth()), Float::sum);
+            if (e.foes.containsKey(victim.getUUID())) e.helped.hurt(p.getUUID(), Math.min(amount, victim.getHealth()));
+    }
+
+    static Helpers helpersAgainst(Entity foe) {
+        for (var e : RUNNING) if (e.foes.containsKey(foe.getUUID())) return e.helped;
+        return null;
+    }
+
+    static Helpers helpersAt(ServerPlayer p) {
+        for (var e : RUNNING) if (e.level == p.level() && !e.foes.isEmpty() && p.blockPosition().closerThan(e.at, JOIN + 32)) return e.helped;
+        return null;
     }
 
     // ------------------------------------------------------------------ the end
@@ -298,23 +352,17 @@ public final class WorldEvents {
     static void end(MinecraftServer server, Event e, boolean won) {
         RUNNING.remove(e);                                   // a foe on land that isn't loaded leaves when it is (see init)
         for (var foe : e.foes.values()) if (!foe.isRemoved()) foe.discard();
-        var helpers = new HashMap<ServerPlayer, Float>();
-        e.damage.forEach((id, dmg) -> {
-            var p = server.getPlayerList().getPlayer(id);
-            if (p != null && dmg > 0) helpers.put(p, dmg);
-        });
-        float total = 0;
-        for (float d : helpers.values()) total += d;
-        ServerPlayer top = null;
-        for (var h : helpers.entrySet()) if (top == null || h.getValue() > helpers.get(top)) top = h.getKey();
-        for (var h : helpers.entrySet()) {
-            var p = h.getKey();
-            double share = share(h.getValue(), total, helpers.size()) * (won ? 1 : 0.5);
+        var helpers = e.helped.paid(server, new Helpers.Kept(e.kind.title, Math.min(QuestRating.PAY_MAX, jewel(e.rating) * e.kind.pay) * (won ? 1 : .5), xp(e.rating) * (won ? 1 : .5)));
+        ServerPlayer top = helpers.isEmpty() ? null : helpers.getFirst().player();
+        for (var h : helpers) {
+            var p = h.player();
+            double share = h.share() * (won ? 1 : 0.5);
             int jewel = (int) Math.round(Math.min(QuestRating.PAY_MAX, jewel(e.rating) * e.kind.pay) * share);
             long xp = Math.round(xp(e.rating) * share);
-            Jewels.pay(p, jewel, "FairyCraft: " + e.kind.title);
+            com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: " + e.kind.title);
             Progression.addXp(p, xp);
             if (won) Seasons.add(p, SeasonRules.EVENT_MARKS);
+            if (won) com.arcaneguilds.guild.GuildGoals.helped(p);
             if (won) com.arcaneguilds.law.Law.good(p, "Helped against the " + e.kind.title, 15);
             p.sendSystemMessage(Component.literal("[World Event] " + e.kind.title + (won ? " cleared" : " ended")
                     + ": +" + Jewels.amount(jewel) + ", +" + xp + " XP").withStyle(ChatFormatting.GOLD));
@@ -327,11 +375,9 @@ public final class WorldEvents {
         for (var p : server.getPlayerList().getPlayers()) Quests.changed(p);
     }
 
-    /** A helper's share of the pay: half for showing up and hitting, the other half by their part of the damage. */
+    /** A helper's share of the pay by damage alone. */
     static double share(double mine, double total, int helpers) {
-        if (mine <= 0 || total <= 0) return 0;
-        double fair = total / Math.max(1, helpers);
-        return 0.5 + 0.5 * Math.min(1, mine / fair);
+        return Helpers.share(Helpers.points(mine, total, helpers, 0));
     }
 
     static int jewel(int rating) {
@@ -369,7 +415,7 @@ public final class WorldEvents {
 
     private static String status(Event e) {
         return e.kind.title + " at " + e.at.toShortString() + ", rating " + e.rating + ", wave " + e.waves + "/" + WAVES
-                + ", " + e.foes.size() + " foes left, " + e.damage.size() + " helpers";
+                + ", " + e.foes.size() + " foes left, " + e.helped.size() + " helpers";
     }
 
     static Kind kind(String name, Random rng) {

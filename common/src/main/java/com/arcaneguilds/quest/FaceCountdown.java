@@ -185,7 +185,7 @@ public final class FaceCountdown {
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
             if (!level.isPositionEntityTicking(at)) continue;
             BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-            if (FACES.stream().anyMatch(f -> f.at.closerThan(ground, 24)) && tries < 23) continue;
+            if (tries < 23 && (com.arcaneguilds.world.Ground.building(level, ground) || FACES.stream().anyMatch(f -> f.at.closerThan(ground, 24)))) continue;
             return ground;
         }
         return near.blockPosition();
@@ -203,7 +203,7 @@ public final class FaceCountdown {
                 level.addFreshEntity(e);
             }
             var quest = new Quest("face:warden", "", "Face Countdown", "", "", "", rating, 1, List.of(), List.of(), Reward.NONE, "", "", 0, 0);
-            var task = new Task(TaskType.DEFEAT, "minecraft:wither_skeleton", 1, "", "Face Warden", Role.MINIBOSS, "", 1.4, GREY, "");
+            var task = new Task(TaskType.DEFEAT, "arcaneguilds:dark_mage", 1, "", "Face Warden", Role.MINIBOSS, "", 1.4, GREY, "");
             Mob w = Quests.spawnFoe(level, task, quest, owner.getUUID(), f.at.offset(0, 0, 3));
             if (w != null) {
                 w.addTag(TAG);
