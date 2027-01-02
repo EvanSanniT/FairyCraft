@@ -50,7 +50,7 @@ def P(k):
     if k=='rank': return stack([mc('FIRE DRAGON SLAYER',6,(255,130,50)),mc('Defeated Old Frostback',5,WH)])
     if k=='logo': return stack([mc('FAIRYCRAFT',15,GOLD),mc('Fairy Tail Minecraft server',5,WH)])
     if k=='ip': return stack([mc('SERVER IP',6,GR),mc(IP,IPX,(110,235,120))],edge=(110,235,120),minw=720)
-IP='YOUR-IP-HERE'; IPX=9
+IP='fairycraft.apexmc.co'; IPX=7
 def arrow():
     im=Image.new('RGBA',(240,250),(0,0,0,0)); d=ImageDraw.Draw(im); p=[(85,235),(155,235),(155,115),(215,115),(120,12),(25,115),(85,115)]
     d.polygon(p,fill=(255,214,40,255)); d.line(p+p[:2],fill=(0,0,0,255),width=13,joint='curve'); return im

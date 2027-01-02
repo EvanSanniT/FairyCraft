@@ -1,0 +1,23 @@
+hook|1.15|So I gave a level five player two spells, and put him in front of a level sixty boss.
+dmg|1.12|His fire blast does, like, two fifty.
+hp|1.08|The boss has ten thousand health.
+luck|1.0|Yeah... good luck, man.
+crack|1.12|But hold on, he's actually kinda cracked?
+dodge|1.15|He goes thirty seconds without getting hit once.
+four|1.12|Boss is at four percent. One more, one more...
+no|1.0|NO!
+two|1.05|Two more hits. That's all he needed.
+try2|1.1|Okay, try two. Worse.
+try3|1.12|Try three. Also worse.
+try4|1.1|Try four...
+win|1.05|Oh my god. He did it.
+last|1.1|Level five. Two spells. That shouldn't even be possible.
+join|1.1|If you think you can do it in one try, I P's on screen.
+try4b|1.12|Try four. Six percent, and... yep. Dead.
+never|1.05|Five tries. He never got it.
+join2|1.1|So if you think you can, the I P's on screen. Two spells only.
+five|1.12|Try five.
+five2|1.12|Try five. One hit left...
+yes|1.1|YES! He actually did it!
+left|1.1|With a hundred health left.
+join3|1.1|Level five, two spells. If you think you can do it faster, I P's on screen.

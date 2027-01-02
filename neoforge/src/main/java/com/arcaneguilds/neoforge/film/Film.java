@@ -86,8 +86,14 @@ public final class Film {
     private static double handheld;
     // hold the script until the world around the player is loaded and drawn
     private static int readyLeft, readyFor;
+    // or until the real fight is over
+    private static int untilLeft;
 
     private Film() {}
+
+    static Vec3 middle() {
+        return base;
+    }
 
     public static boolean lockstep() {
         return recording;
@@ -186,7 +192,8 @@ public final class Film {
                 readyLeft = 0;
             }
         }
-        while (wait <= 0 && awaitType == null && readyLeft == 0) {
+        if (untilLeft > 0 && (--untilLeft == 0 || Duel.over)) untilLeft = 0;
+        while (wait <= 0 && awaitType == null && readyLeft == 0 && untilLeft == 0) {
             if (LINES.isEmpty() && !load()) break;
             String[] w = LINES.poll();
             if (w == null) break;
@@ -199,6 +206,7 @@ public final class Film {
         }
         if (wait > 0) wait--;
         act(mc);
+        if (Duel.on) onServer(Duel::tick);
     }
 
     public static void clientTickEnd() {
@@ -259,6 +267,10 @@ public final class Film {
     private static void play(Minecraft mc) {
         var p = mc.player;
         var o = mc.options;
+        if (Duel.on && Duel.aim != null) {        // the mouse trails behind the boss instead of sticking to it
+            keys = Duel.keys;
+            aim = aim == null ? Duel.aim : aim.lerp(Duel.aim, 0.16);
+        }
         var held = List.of(keys);
         o.keyUp.setDown(held.contains("w"));
         o.keyDown.setDown(held.contains("s"));
@@ -426,6 +438,37 @@ public final class Film {
             // aimoff <degrees>: aim that far beside the target, so the player does not cover it
             case "aimoff" -> aimOff = num(w[1]);
             case "handheld" -> handheld = num(w[1]);
+            // a real fight, see Duel: mage <school> <level> <prestige> <spells>, lord <x> <y> <z>, duel on|off|hold, until <ticks>
+            case "mage" -> onServer(sp -> Duel.mage(sp, w[1], Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4])));
+            case "lord" -> {
+                Vec3 at = stage(num(w[1]), num(w[2]), num(w[3]));
+                onServer(sp -> {
+                    try {
+                        Duel.lord(sp, at);
+                        Duel.freeze(true);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                });
+            }
+            case "duel" -> {
+                if (w[1].equals("on")) {
+                    turnTo(p, p.getYRot(), p.getXRot(), 0);
+                    aimActor = false;
+                    Duel.over = false;
+                    onServer(Duel::start);
+                } else {
+                    Duel.stop();
+                    keys = new String[0];
+                    aim = null;
+                }
+            }
+            case "until" -> untilLeft = Integer.parseInt(w[1]);
+            case "clearchat" -> {
+                mc.gui.getChat().clearMessages(false);
+                mc.gui.clear();
+            }
+            case "respawn" -> p.respawn();
             case "fight" -> onServer(sp -> actor(sp).ifPresent(m -> m.setTarget(sp)));
             case "ride" -> onServer(sp -> sp.serverLevel().getEntities(sp, sp.getBoundingBox().inflate(80), e -> is(e, w[1]))
                     .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(sp))).ifPresent(e -> sp.startRiding(e, true)));

@@ -1,0 +1,29 @@
+base -88.5 83 -802.5 180
+view back
+place 0 0 -2
+cmd time set 4000
+mage arcaneguilds:fire 60 0 2
+wait 15
+lord 0 0 11
+wait 15
+mage arcaneguilds:fire_dragon_slayer 100 5 6
+look 0 -4 0
+wait 70
+clearchat
+ready 200
+cmd kill @e[type=item]
+rec b1
+wait 6
+power arcaneguilds:dragon_force
+look 3 -16 9
+wait 34
+log start b1
+duel on
+until 300
+view first
+until 70
+view back
+until 1400
+wait 40
+cut
+duel off
