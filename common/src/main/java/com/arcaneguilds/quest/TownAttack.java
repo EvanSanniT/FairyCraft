@@ -139,6 +139,12 @@ public final class TownAttack {
         else if (f.wave < WAVES && (f.foes.isEmpty() || now - f.lastWave > GAP)) wave(f, here, now);
     }
 
+    /** Whether {@code p} is in a town that is under attack right now. */
+    static boolean defends(ServerPlayer p) {
+        var f = current;
+        return f != null && f.begun && f.streets != null && f.level == p.level() && p.blockPosition().closerThan(f.streets.middle(), HELP);
+    }
+
     private static List<ServerPlayer> helpers(Fight f) {
         var out = new ArrayList<ServerPlayer>();
         for (var p : f.level.players())
