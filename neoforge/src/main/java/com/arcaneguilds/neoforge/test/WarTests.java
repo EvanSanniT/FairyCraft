@@ -2,12 +2,15 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.guild.WarRules;
 import com.arcaneguilds.guild.Wars;
+import com.arcaneguilds.land.Duels;
 import com.arcaneguilds.land.Land;
 import com.arcaneguilds.land.LandData;
 import com.arcaneguilds.land.LandRules;
 import com.arcaneguilds.law.Council;
 import com.arcaneguilds.law.Law;
+import com.arcaneguilds.quest.WorldEvents;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -129,5 +132,68 @@ public class WarTests {
         h.assertTrue(guilds.of(a.getUUID()) == null, "/guild leave leaves the guild");
         guilds.disband(guilds.of(b.getUUID()));
         h.succeed();
+    }
+
+    /** War, a world event and a duel at the same time (Evan's beta list, Jan 1 2027: "guild wars during a world event"). */
+    @GameTest(template = "empty", batch = "war_3", timeoutTicks = 100)
+    public static void aWarRestsAtAWorldEventAndADuelIsNoShieldForRaiders(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        WorldEvents.stop(server, false);
+        var a = CouncilTests.officer(h);
+        var b = CouncilTests.officer(h);
+        var c = CouncilTests.officer(h);
+        String na = "TruA" + System.nanoTime() % 1000000, nb = "TruB" + System.nanoTime() % 1000000;
+        run(a, "guild create " + na);
+        run(b, "guild create " + nb);
+        var guilds = GuildData.get(server);
+        h.assertTrue(Wars.declare(a, nb) == null && Wars.accept(b, null) == null && Wars.enemies(a, b), "at war");
+        h.assertTrue(Land.pvp(a, b), "they fight");
+
+        h.assertTrue(WorldEvents.start(server, WorldEvents.Kind.DARK_GUILD_RAID, a), "an event beside them");
+        h.assertFalse(Land.pvp(a, b), "a truce while it lasts");
+        WorldEvents.stop(server, false);
+        h.assertTrue(Land.pvp(a, b), "and then the war goes on");
+
+        var land = LandData.get(server);
+        var chunk = new ChunkPos(b.blockPosition());
+        com.arcaneguilds.land.Jewels.pay(server, b.getUUID(), 5000, "FairyCraft test");
+        run(b, "guild claim");
+        run(b, "guild claim confirm");
+        String owner = land.owner(LandRules.key(chunk.x, chunk.z));
+        h.assertTrue(owner != null, "land to fight over");
+        h.assertFalse(WorldEvents.start(server, WorldEvents.Kind.DARK_GUILD_RAID, b), "no event on guild land");
+        h.assertTrue(Wars.raids(a, owner), "a raid");
+        h.assertTrue(Duels.match(a, c, a.position(), w -> {}), "the raider starts a duel with a friend");
+        h.assertFalse(Land.pvp(b, a), "nobody else may hit them");
+        h.assertFalse(Wars.raids(a, owner), "so they may not rob anybody either");
+        Duels.callOff(a);
+        h.assertTrue(Wars.raids(a, owner), "until it is over");
+        land.release(owner);
+        for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));
+        h.succeed();
+    }
+
+    /** Evan, Jan 2 2027: "lets make it surrender and 50 kills". */
+    @GameTest(template = "empty", batch = "war_4", timeoutTicks = 100)
+    public static void fiftyKillsWinAWar(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var a = CouncilTests.officer(h);
+        var b = CouncilTests.officer(h);
+        String na = "FifA" + System.nanoTime() % 1000000, nb = "FifB" + System.nanoTime() % 1000000;
+        run(a, "guild create " + na);
+        run(b, "guild create " + nb);
+        var guilds = GuildData.get(server);
+        h.assertTrue(Wars.declare(a, nb) == null && Wars.accept(b, null) == null, "at war");
+        for (int i = 1; i < WarRules.WIN; i++) b.die(b.damageSources().playerAttack(a));
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(Wars.enemies(a, b), "49 kills don't end it");
+            b.die(b.damageSources().playerAttack(a));
+        });
+        h.runAfterDelay(10, () -> {
+            h.assertFalse(Wars.enemies(a, b), "the 50th does");
+            h.assertTrue(Law.file(a).bounty == 0, "and is no crime");
+            for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));
+            h.succeed();
+        });
     }
 }

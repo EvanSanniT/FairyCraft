@@ -36,7 +36,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * the mages around it, the last with a leader. Anyone who hurts the event's foes takes part; when it ends, each one
  * gets Jewel and XP by their share of the damage (at least half the full pay for anyone who helped), and the top
  * helper also gets an Item Satchel. Events never change terrain: they only spawn foes, and every foe left when the time
- * runs out is removed. None starts in or near the city people join in ({@link QuestWorld#calm}). They start by themselves only on a dedicated server; staff can start one anywhere with
+ * runs out is removed. None starts in or near the city people join in ({@link QuestWorld#calm}) or on guild land, and players don't fight each other
+ * there ({@link #shared}). They start by themselves only on a dedicated server; staff can start one anywhere with
  * {@code /fc event start [kind]}.
  */
 public final class WorldEvents {
@@ -46,6 +47,8 @@ public final class WorldEvents {
     static final int EVERY = 20 * 60 * 60 * 3, JITTER = 20 * 60 * 60, FIRST = 20 * 60 * 45;
     static final int LENGTH = 20 * 60 * 12, WAVE_GAP = 20 * 60, WAVES = 3;
     static final double JOIN = Party.RANGE;
+    /** An event keeps this many chunks away from guild land. */
+    private static final int OFF_LAND = 2;
     static final String TAG = "arcaneguilds.world_event";
 
     /** A wave's foe: a mob type, a name, a role, a size, a tint (-1 none) and how many per helper. */
@@ -162,11 +165,30 @@ public final class WorldEvents {
         if (!server.isDedicatedServer()) return;   // automatic only on a real server (not single player, tests or benches)
         if (nextAt < 0) nextAt = now + FIRST + server.overworld().getRandom().nextInt(FIRST + 1);
         if (now < nextAt) return;
-        // Step 4.14: in World in Peril Week they come twice as often.
-        nextAt = now + EVERY / (Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL ? 2 : 1) + server.overworld().getRandom().nextInt(JITTER + 1);
+        boolean any = false;
         var kinds = Kind.values();
         for (int i = most(server.getPlayerCount()); i > 0; i--)
-            start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
+            any |= start(server, kinds[server.overworld().getRandom().nextInt(kinds.length)], null);
+        if (!any) {                                          // everybody is in the city, on guild land or in another world: again in a minute
+            nextAt = now + 20 * 60;
+            return;
+        }
+        // Step 4.14: in World in Peril Week they come twice as often.
+        nextAt = now + EVERY / (Seasons.theme() == SeasonRules.Theme.WORLD_IN_PERIL ? 2 : 1) + server.overworld().getRandom().nextInt(JITTER + 1);
+    }
+
+    /** Whether {@code p} stands where everybody fights the same foes: in a world event, or a town under attack. */
+    public static boolean shared(ServerPlayer p) {
+        for (var e : RUNNING) if (e.level == p.level() && p.blockPosition().closerThan(e.at, JOIN + 32)) return true;
+        return TownAttack.defends(p);
+    }
+
+    /** Whether a guild's land is so near that an event would spill onto it. */
+    static boolean claimed(ServerLevel level, BlockPos at) {
+        for (int x = -OFF_LAND; x <= OFF_LAND; x++)
+            for (int z = -OFF_LAND; z <= OFF_LAND; z++)
+                if (com.arcaneguilds.land.Land.claimOwner(level, at.offset(x * 16, 0, z * 16)) != null) return true;
+        return false;
     }
 
     /** How many events may be on at once: one, and one more for every {@value #MAGES_EACH} players online. */
@@ -193,10 +215,10 @@ public final class WorldEvents {
         for (int tries = 0; tries < 12 && spot == null; tries++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = tries < 8 ? 40 + rng.nextInt(40) : 12 + rng.nextInt(16);
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
-            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at)) spot = at;
+            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at) && !claimed(level, at)) spot = at;
         }
         if (spot == null) spot = near.blockPosition();
-        if (QuestWorld.calm(level, spot)) return false;
+        if (QuestWorld.calm(level, spot) || claimed(level, spot)) return false;
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
         var event = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
         RUNNING.add(event);
