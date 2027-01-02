@@ -191,6 +191,7 @@ Claude • 2026-12-29 • `server/rtp-surface` • asked for by Brad
 ## Next
 - Pull request is up for review. Merge, release and the live server each need Brad's or Evan's yes.
 
+
 # The star signs in the Spirit World's sky
 Claude • 2027-01-01 • `magic/spirit-sky-signs` • asked for by Brad
 
@@ -252,6 +253,7 @@ Codex, 2026-12-29. Separate stacked branch magic/quest-reward-safety. Keep #299 
 - Audit: 304 fixed quests and 30,738 distinct rotating IDs across 672 snapshots passed catalog validation, prerequisite traversal and same-reset lockout. No claim of full manual playthrough. Direct cached Java tests 113 quest, 14 crate, 10 pet, 6 guild passed. Gemini unavailable.
 - Evan approved saving overflow, marking first-clear loot and offering one choice instead of both boxes. Preserve progression, XP and required unlocks.
 - Plan: use the existing /crate claim queue and a saved per-player choice with clickable chat and /quests rewards. Update quest previews, command docs and regression tests. Next run CI and compare against #299 before review. No changes to main.
+
 
 # The Edolas spawnpoint
 Claude • 2027-01-01 • `magic/edolas-spawnpoint` • asked for by Brad
@@ -370,4 +372,3 @@ Claude • 2027-01-01 • `magic/edolas-parkour-checkpoints` • asked for by Br
 Base 74e24b9. Scope is personal readiness, physical hand-ins, passive XP, conflicting drum scenes and Wild Lord map overflow. Implemented. run quest tests and multiplayer CI. No merge or release.
 
 Implemented all five fixes. Physical turn-ins and staff overrides are personal. Other ready squad members retain normal validated shared completion. Removed passive helper XP. Greenhollow lookup, interaction, combat and credit distinguish routes. Wild Lord maps use saved overflow via /crate claim. Java 21 compilation of common and affected GameTests passed. Quest JUnit 124/124. Next verify CI GameTests, including simultaneous drum encounters and full inventory claims. No release or live-server changes.
-
