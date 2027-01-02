@@ -57,7 +57,7 @@ public final class QuestBook {
         }
         for (int i = 0; i < chapters.size(); i++) {
             var c = chapters.getCompound(i);
-            if (!c.getBoolean("open")) continue;
+            if (!c.getBoolean("open") || c.getString("kind").equals("trip")) continue;
             var nodes = c.getList("nodes", Tag.TAG_COMPOUND);
             for (int n = 0; n < nodes.size(); n++) if (nodes.getCompound(n).getInt("state") != 3) return c.getString("id");
         }
@@ -336,6 +336,7 @@ public final class QuestBook {
 
     static String heading(String kind) {
         return switch (kind) {
+            case "trip" -> "One trip";
             case "story" -> "Story";
             case "tutorial" -> "How it works";
             case "daily" -> "Daily jobs";
@@ -350,6 +351,7 @@ public final class QuestBook {
         String giver = n.getString("giver");
         out.add(Component.literal("Power rating " + n.getInt("rating") + (giver.isBlank() ? "" : " · from the " + giver))
                 .withStyle(s -> s.withColor(0xaaaaaa)));
+        if (!n.getString("place").isBlank()) out.add(Component.literal("Leads to " + n.getString("place")).withStyle(s -> s.withColor(0x8fd0ff)));
         if (!n.getString("summary").isBlank()) out.add(com.arcaneguilds.core.KeyText.of(n.getString("summary")));
         int state = n.getInt("state");
         if (state != 0) {

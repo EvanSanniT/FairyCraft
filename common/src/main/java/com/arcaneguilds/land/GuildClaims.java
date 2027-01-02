@@ -87,9 +87,9 @@ public final class GuildClaims {
         return wet >= 9;
     }
 
-    /** The chunks a guild may hold for its reputation. */
+    /** The chunks a guild may hold for its reputation and its level. */
     private static int bonus(GuildData.Guild g) {
-        return g == null ? 0 : com.arcaneguilds.law.LawRules.guildRank(g.standing()).land();
+        return g == null ? 0 : com.arcaneguilds.law.LawRules.guildRank(g.standing()).land() + com.arcaneguilds.guild.GuildLevels.land(g.guildXp);
     }
 
     static ClaimCheck check(ServerPlayer p, ChunkPos c) {

@@ -46,7 +46,14 @@ import java.util.EnumSet;
  * A mage of no lawful guild. Gathers light in one hand (dark, or of fire, ice or lightning), then looses it in a straight line at where its target was a
  * moment before, so stepping aside dodges it. The bolt stops at the first wall and never harms the land.
  */
-public class WildMage extends Monster {
+public class WildMage extends Monster implements com.arcaneguilds.magic.Casting.LastMoment {
+    /** Ticks until the spell it gathers flies. */
+    private int loosesIn = Integer.MAX_VALUE;
+
+    @Override public boolean hitsWithin(net.minecraft.server.level.ServerPlayer p, int ticks) {
+        return getTarget() == p && loosesIn <= ticks;
+    }
+
     /** What it casts: darkness; fire that burns; ice that slows; or lightning, quicker and weaker. */
     public enum Element {
         SHADOW(.84f, .24f, .75f, .2f, .1f, .32f, 24, 1), FLAME(1, .55f, .15f, .75f, .12f, .05f, 26, .9f), FROST(.75f, .93f, 1, .3f, .55f, .95f, 24, .85f), STORM(1, .95f, .45f, .55f, .6f, .85f, 17, .75f);
@@ -153,6 +160,7 @@ public class WildMage extends Monster {
         @Override
         public void stop() {
             entityData.set(CASTING, false);
+            loosesIn = Integer.MAX_VALUE;
             getNavigation().stop();
         }
 
@@ -182,10 +190,12 @@ public class WildMage extends Monster {
                 playSound(SoundEvents.EVOKER_PREPARE_ATTACK, .7f, 1.5f);
             }
             clock++;
+            loosesIn = element().windUp - clock;
             if (clock == element().windUp - AIMED) aim = target.getEyePosition().subtract(0, .4, 0);
             if (level() instanceof ServerLevel s) gather(s);
             if (clock < element().windUp) return;
             loose(aim);
+            loosesIn = Integer.MAX_VALUE;
             entityData.set(CASTING, false);
             clock = -REST;
         }

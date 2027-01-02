@@ -235,6 +235,12 @@ public final class QuestFoeAi {
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), cue, SoundSource.HOSTILE, .7f, 1.3f);
     }
 
+    /** Whether its big attack goes off within so many ticks, near enough to this mage to matter. */
+    public static boolean strikesWithin(Mob mob, LivingEntity victim, int ticks) {
+        Long fire = specialFire.get(mob.getUUID());
+        return fire != null && fire - mob.level().getGameTime() <= ticks && (mob.getTarget() == victim || mob.distanceToSqr(victim) <= 36);
+    }
+
     public static boolean windingUp(Mob mob) {
         return specialFire.containsKey(mob.getUUID());
     }

@@ -184,12 +184,19 @@ public class WarTests {
         run(b, "guild create " + nb);
         var guilds = GuildData.get(server);
         h.assertTrue(Wars.declare(a, nb) == null && Wars.accept(b, null) == null, "at war");
-        for (int i = 1; i < WarRules.WIN; i++) b.die(b.damageSources().playerAttack(a));
+        long[] time = {1_000_000};
+        Wars.useTestClock(() -> time[0]);
+        for (int i = 1; i < WarRules.WIN; i++) {
+            b.die(b.damageSources().playerAttack(a));
+            b.die(b.damageSources().playerAttack(a));                        // again at once: doesn't count
+            time[0] += WarRules.SAME_FOE;
+        }
         h.runAfterDelay(5, () -> {
-            h.assertTrue(Wars.enemies(a, b), "49 kills don't end it");
+            h.assertTrue(Wars.enemies(a, b), "49 kills don't end it, whoever falls twice in a row");
             b.die(b.damageSources().playerAttack(a));
         });
         h.runAfterDelay(10, () -> {
+            Wars.useTestClock(null);
             h.assertFalse(Wars.enemies(a, b), "the 50th does");
             h.assertTrue(Law.file(a).bounty == 0, "and is no crime");
             for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));

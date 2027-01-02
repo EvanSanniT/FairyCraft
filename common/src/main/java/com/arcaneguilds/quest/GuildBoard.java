@@ -310,6 +310,14 @@ public final class GuildBoard {
             task(n, job.description(), have, job.goal());
             notes.add(n);
         }
+        var guild = guilds.of(id);
+        if (guild != null) for (var goal : com.arcaneguilds.guild.GuildGoals.lines(guild, id)) {
+            var n = note("", "guild", "Weekly goal: " + goal.text(), "The whole guild works on this until Sunday, and it counts by itself. Whoever does their part is paid when it is reached. "
+                    + com.arcaneguilds.guild.GuildLevels.line(guild) + ".", goal.done() ? DONE : TAKEN);
+            n.putString("reward", "Jewel for everyone who helped, " + com.arcaneguilds.guild.GuildGoals.XP + " Guild XP");
+            task(n, goal.text(), goal.have(), goal.need());
+            notes.add(n);
+        }
         defend(p, notes, "Raiders are on their way to this very board. Gather up to four guildmates and hold them off.");
         var n = note("", "guild", "Weekly Bounty", WeeklyBounty.line(p).getString(), WeeklyBounty.isDoneThisWeek(p) ? DONE : TAKEN);
         notes.add(n);

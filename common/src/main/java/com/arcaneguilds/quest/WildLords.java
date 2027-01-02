@@ -74,7 +74,7 @@ public final class WildLords {
         final int rating;
         final long start;
         final ServerBossEvent bar;
-        final Map<UUID, Float> damage = new LinkedHashMap<>();
+        final Helpers helped = new Helpers();
         long near;
 
         Hunt(Lord lord, Mob foe, int rating, long now) {
@@ -93,7 +93,7 @@ public final class WildLords {
         TickEvent.SERVER_POST.register(WildLords::tick);
         EntityEvent.LIVING_HURT.register((victim, source, amount) -> {
             var h = current;
-            if (h != null && victim == h.foe && source.getEntity() instanceof ServerPlayer p) h.damage.merge(p.getUUID(), Math.min(amount, victim.getHealth()), Float::sum);
+            if (h != null && victim == h.foe && source.getEntity() instanceof ServerPlayer p) h.helped.hurt(p.getUUID(), Math.min(amount, victim.getHealth()));
             return EventResult.pass();
         });
         EntityEvent.LIVING_DEATH.register((victim, source) -> {
@@ -196,19 +196,12 @@ public final class WildLords {
         current = null;
         h.bar.removeAllPlayers();
         var level = (ServerLevel) h.foe.level();
-        var helpers = new LinkedHashMap<ServerPlayer, Float>();
-        float total = 0;
-        ServerPlayer top = null;
-        for (var e : h.damage.entrySet()) {
-            var p = level.getServer().getPlayerList().getPlayer(e.getKey());
-            if (p == null || e.getValue() <= 0) continue;
-            helpers.put(p, e.getValue());
-            total += e.getValue();
-            if (top == null || e.getValue() > helpers.get(top)) top = p;
-        }
-        for (var e : helpers.entrySet()) {
-            var p = e.getKey();
-            double share = WorldEvents.share(e.getValue(), total, helpers.size());
+        var helpers = h.helped.paid(level.getServer());
+        ServerPlayer top = helpers.isEmpty() ? null : helpers.getFirst().player();
+        for (var e : helpers) {
+            var p = e.player();
+            double share = e.share();
+            com.arcaneguilds.guild.GuildGoals.helped(p);
             int jewel = (int) Math.round(WorldEvents.jewel(h.rating) * .8 * share);
             long xp = Math.round(WorldEvents.xp(h.rating) * share);
             com.arcaneguilds.curse.Curses.earn(p, jewel, "FairyCraft: " + h.lord.name);
@@ -220,6 +213,14 @@ public final class WildLords {
             if (p == top) com.arcaneguilds.magic.ItemFinds.grantReward(p, WorldEvents.satchel(h.rating));
             p.sendSystemMessage(Component.literal("[The wilds] " + h.lord.name + " is beaten: +" + Jewels.amount(jewel) + ", +" + xp + " XP and a treasure map.").withStyle(ChatFormatting.GOLD));
         }
+    }
+
+    static Helpers helpersAgainst(net.minecraft.world.entity.Entity foe) {
+        return current != null && current.foe == foe ? current.helped : null;
+    }
+
+    static Helpers helpersAt(ServerPlayer p) {
+        return current != null && current.foe.isAlive() && current.foe.level() == p.level() && p.distanceToSqr(current.foe) < HELP * HELP ? current.helped : null;
     }
 
     /** It goes its way. */

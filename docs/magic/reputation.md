@@ -59,7 +59,9 @@ Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept`
 - The two guilds may fight each other everywhere but in safe zones, even where PvP is off. Nothing in it is a crime.
 - They may break, build, open chests and set off TNT on each other's land. Everybody else's land, zones, the city and Fiore stay protected, and magic still never changes terrain.
 - A guild's land is only open while one of its members is online and for 10 minutes after the last one left, so nobody wakes up to a ruin (Claude's rule). A guild that stays away for 3 days, or disbands, has lost.
-- The winner's reputation (or infamy) grows by 100, and 5 for each kill up to 40; the loser loses 50. Only for a war of 15 minutes or more, and once a day against the same guild.
+- The winner's reputation (or infamy) grows by 100, and 5 for each kill up to 50; the loser loses 50. Only for a war of 15 minutes or more, and once a day against the same guild.
+- Pot: each Guild Master puts in 10,000 J or what the challenger named (`/war declare <guild> <jewel>`), taken when the war starts. The winner's Guild Master gets it all; with peace both halves go back.
+- The same player falling again within 3 minutes doesn't count (`WarRules.SAME_FOE`).
 - What was broken or taken stays so. Code: `guild/Wars` (saved per world), `guild/WarRules` (numbers).
 
 ## Council missions
@@ -111,3 +113,11 @@ A Guild Master can take the guild over to the dark side with `/guild dark` (it a
 `com.arcaneguilds.law`: `LawRules` (numbers), `LawData` (saved per world), `Law` (what happens), `Hunters` and `RuneKnight` (the squads), `LawPage` and `client/ReputationScreen` (the page), `client/LawClient` (stars). `Council`, `CouncilRules` (ranks). `Dark`, `DarkRules`, `Broker` (dark guilds). Tests: `LawRulesTest`, `LawTests`, `CouncilMissionsTest`, `CouncilTests`, `DarkRulesTest`, `DarkJobsTest`, `DarkTests`.
 
 ![A Rune Knight, a Guild Master, and the page](media/reputation/reputation.jpg)
+
+## Guild levels and weekly goals
+Evan, Jan 2 2027.
+- Guild XP comes from magic jobs (40 to 80), members' quests (10) and weekly goals (200). Level 2 takes 300, level 5 takes 3,000, level 20 (the highest) 57,000.
+- Every second level: +1% XP from quests and +1 chunk of land. Every level: +5% pay from weekly goals. Nothing helps in a fight.
+- Goals, Monday to Sunday UTC: 200 monsters, 20 quests, 5 times help at world events, town attacks or wild bosses. That is for up to five members, and grows with every five more.
+- Everybody who did a twentieth of a goal is paid one world event's Jewel when it is reached, online or not. The guild gets 40 reputation.
+- `/guild goals`, and on the Quest Board. Code: `guild/GuildLevels`, `guild/GuildGoals`.

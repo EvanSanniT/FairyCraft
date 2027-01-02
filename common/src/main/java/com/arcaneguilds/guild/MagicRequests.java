@@ -253,7 +253,7 @@ public final class MagicRequests {
         }
         data.markCompleted(player.getUUID(), day, completionSlot(job));
         data.addFame(guild, 1);
-        data.addGuildXp(guild, job.guildXp());
+        GuildLevels.earn(player.server, guild, job.guildXp());
         int playerXp = Progression.awardGuildJob(player);
         MagicData magic = Requests.rewardMage(player, job.jewel(), Requests.MANA_REWARD);
         player.sendSystemMessage(Component.literal("Magic job complete! +" + job.guildXp() + " Guild XP for "
@@ -272,7 +272,7 @@ public final class MagicRequests {
         if (progress(player, day, job) < job.goal()) return false;
         data.markCompleted(player.getUUID(), day, completionSlot(job));
         data.addFame(guild, 1);
-        data.addGuildXp(guild, job.guildXp());
+        GuildLevels.earn(player.server, guild, job.guildXp());
         Progression.awardGuildJob(player);
         Requests.rewardMage(player, job.jewel(), Requests.MANA_REWARD);
         return true;

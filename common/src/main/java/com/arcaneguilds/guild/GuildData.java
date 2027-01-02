@@ -176,6 +176,7 @@ public class GuildData extends SavedData {
          gt.putInt("fame", g.fame);
          gt.putLong("guild_xp", g.guildXp);
          gt.putInt("reputation", g.reputation);
+         gt.put("goals", g.goals.save());
          gt.putBoolean("board_given", g.boardGiven);
          gt.putBoolean("dark", g.dark);
          gt.putInt("infamy", g.infamy);
@@ -231,6 +232,7 @@ public class GuildData extends SavedData {
          g.fame = gt.getInt("fame");
          g.guildXp = gt.getLong("guild_xp");
          g.reputation = gt.contains("reputation") ? gt.getInt("reputation") : g.fame * FAME;   // guilds from before start with what they earned
+         g.goals.load(gt.getCompound("goals"));
          g.boardGiven = gt.getBoolean("board_given");
          g.dark = gt.getBoolean("dark");
          g.infamy = gt.getInt("infamy");
@@ -280,6 +282,8 @@ public class GuildData extends SavedData {
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
       public int fame;
       public long guildXp;
+      /** What its members did together this week. */
+      GuildGoals.Week goals = new GuildGoals.Week();
       /** What people think of the guild: its members' deeds and crimes added up (see LawRules.GuildRank). */
       public int reputation;
       /** A dark guild: outside the law, with jobs and an {@link #infamy} of its own (see com.arcaneguilds.law.Dark). */

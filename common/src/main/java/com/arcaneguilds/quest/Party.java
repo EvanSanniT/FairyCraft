@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Quests done as a party (Evan, Dec 19 2026). The party is the one {@code /party} makes ({@link Parties}). Members
  * within range share kill credit. Ready members receive full rewards together, except that
- * each member hands in personal deliveries. Completed quests never pay passive helper XP.
+ * each member hands in personal deliveries. Members who did the quest before get a helper's share ({@link FriendHelp}).
  */
 public final class Party {
     private Party() {}

@@ -51,7 +51,7 @@ public final class CastFx {
     private record LabelEntry(Component text, Vec3 at, int rgb, float alpha, float scale) {}
 
     private static final Map<Integer, State> STATES = new HashMap<>();
-    /** Mages whose fists still burn from their last spell: a Fire Dragon Slayer's stay alight between casts. */
+    /** Mages whose fists still burn from their last spell: a Slayer's stay alight between casts. */
     private record Kindled(MoveDef move, double at) {}
     private static final Map<Integer, Kindled> KINDLED = new HashMap<>();
     static final double KINDLED_TICKS = 60, KINDLED_FADE = 15;
@@ -187,7 +187,7 @@ public final class CastFx {
             s.windup = ImpactFx.now(0) - aged - 1;
         }
         s.release = ImpactFx.now(0) - aged;
-        if (m.school().equals("arcaneguilds:fire_dragon_slayer")) KINDLED.put(owner, new Kindled(m, s.release));
+        if (SlayerLimbs.slayer(m)) KINDLED.put(owner, new Kindled(m, s.release));
         if (!callouts) return;
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getId() == owner) {

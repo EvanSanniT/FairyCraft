@@ -1282,13 +1282,60 @@ public final class Casting {
         if (travel != null && travel.kind() != TravelModes.Kind.GIANT) {
             TravelModes.end(p, true);
         }
+        boolean lastMoment = threatened(p, time);          // before the spell carries them away
         dodgeDirs.put(p.getUUID(), payload == null ? "" : payload);
         try {
             commit(p, new Tell(m, time, 0, d.revision, null, null));
         } finally {
             dodgeDirs.remove(p.getUUID());
         }
+        if (lastMoment && d.catchBreath(time)) {
+            hint(p, "Dodged at the last moment! One attack is back.");
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1.6f);
+            ModNetwork.sync(p);
+        }
         com.arcaneguilds.quest.Quests.onAction(p, "dodge");  // Part 10: magic tutorial
+    }
+
+    /** A hit this many ticks away is the last moment (Evan, Jan 2 2027: such a dodge gives one attack back). */
+    static final int LAST_MOMENT = 8;
+
+    /** Whether somebody's attack is about to hit {@code p}: a shot in flight, a spell about to go off, an arrow, or a foe's big attack. */
+    static boolean threatened(ServerPlayer p, long time) {
+        Vec3 at = body(p);
+        for (var list : shots.values()) for (var s : list) {
+            if (s.struggling || s.owner.level() != p.level() || !enemy(s.owner, p)) continue;
+            if (s.target != null ? s.target == p && s.homingDuration - s.age <= LAST_MOMENT : reaches(s.pos, s.direction.scale(s.speed), at, s.width + .9)) return true;
+        }
+        for (var q : p.serverLevel().players()) {
+            if (q == p || !enemy(q, p)) continue;
+            var t = pending.get(q);
+            if (t == null || t.move.damage() <= 0 || t.start + t.windup - time > LAST_MOMENT) continue;
+            Vec3 to = at.subtract(q.getEyePosition());
+            double reach = Math.max(4, t.move.range()) + 2;
+            if (t.target == p || to.lengthSqr() < reach * reach && to.normalize().dot(q.getLookAngle()) > .9) return true;
+        }
+        for (var e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(16))) {
+            if (e instanceof Projectile bolt && bolt.getOwner() != p && (!(bolt.getOwner() instanceof ServerPlayer by) || enemy(by, p))
+                    && reaches(bolt.position(), bolt.getDeltaMovement(), at, .9)) return true;
+            if (e instanceof LastMoment foe && foe.hitsWithin(p, LAST_MOMENT)) return true;
+            if (e instanceof net.minecraft.world.entity.Mob mob && com.arcaneguilds.quest.QuestFoeAi.strikesWithin(mob, p, LAST_MOMENT)) return true;
+        }
+        return false;
+    }
+
+    /** A foe that shows when its attack lands. */
+    public interface LastMoment {
+        boolean hitsWithin(ServerPlayer p, int ticks);
+    }
+
+    /** Whether something flying {@code step} a tick passes within {@code wide} of a point in the next few ticks. */
+    static boolean reaches(Vec3 from, Vec3 step, Vec3 at, double wide) {
+        double fast = step.length();
+        if (fast < .05) return false;
+        Vec3 to = at.subtract(from), dir = step.scale(1 / fast);
+        double ahead = to.dot(dir);
+        return ahead > 0 && ahead <= fast * LAST_MOMENT && to.subtract(dir.scale(ahead)).lengthSqr() <= wide * wide;
     }
 
     public static MoveDef activeDodge(ServerPlayer p, MagicData d) {
@@ -1926,7 +1973,7 @@ public final class Casting {
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
 
         @Override public void heal(LivingEntity target, double amount) {
-            target.heal((float) (amount * healing()));
+            com.arcaneguilds.quest.Helpers.heal(p, target, (float) (amount * healing()));
             if (target instanceof ServerPlayer patient) MotionSickness.healingSpell(patient, m.id());
         }
 
@@ -1956,6 +2003,7 @@ public final class Casting {
                     other -> other != p && other.isAlive() && !other.isSpectator()
                             && p.distanceToSqr(other) <= range && sameSide(p, other))) {
                 applyEffects(ally, effects, m.id());
+                com.arcaneguilds.quest.Helpers.boosted(p, ally);
             }
         }
 
@@ -3163,6 +3211,7 @@ public final class Casting {
                 Vec3 from = bolt.position();
                 Vec3 to = from.add(bolt.getDeltaMovement());
                 if (g.parts.stream().anyMatch(part -> part.getBoundingBox().clip(from, to).isPresent())) {
+                    com.arcaneguilds.quest.Helpers.walled(p, bolt.getOwner());
                     if (bolt instanceof ThrownTrident) {
                         bolt.setDeltaMovement(bolt.getDeltaMovement().scale(-.15));
                         bolt.hasImpulse = true;
@@ -3186,8 +3235,10 @@ public final class Casting {
                 bolt.hasImpulse = true;
                 fx(p, g.move, "strike", g.center.add(contact), g.center.add(contact).add(back.scale(4)), 8, 1);
                 clash(g, g.center.add(contact), null);
+                com.arcaneguilds.quest.Helpers.walled(p, shooter);
                 break;
             }
+            com.arcaneguilds.quest.Helpers.walled(p, bolt.getOwner());
             if (bolt instanceof ThrownTrident) {
                 bolt.setDeltaMovement(v.scale(-0.15));
                 bolt.hasImpulse = true;
@@ -3258,7 +3309,10 @@ public final class Casting {
             }
         }
         if (entity instanceof ServerPlayer wearer) {
+            float blow = amount;
+            boolean lands = wearer.invulnerableTime <= 10;
             amount = guarded(wearer, source, amount);
+            if (lands && amount < blow) com.arcaneguilds.quest.Helpers.shielded(wearer, source.getEntity(), blow - amount);
             var caster = casters.get(wearer.getUUID());
             if (amount > 0 && caster != null && caster.tollUntil > now(wearer)
                     && source.getEntity() instanceof LivingEntity attacker && attacker.getUUID().equals(caster.tollTarget)) {

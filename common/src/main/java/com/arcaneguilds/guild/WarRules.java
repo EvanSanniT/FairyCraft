@@ -10,6 +10,10 @@ public final class WarRules {
     public static final long GRACE = 10 * 60_000L;
     /** A guild none of whose members show up for this long has lost. */
     public static final long ABSENT = 3 * 24 * 60 * 60_000L;
+    /** What each Guild Master puts in the pot when nothing else is said, and the most they may (Evan, Jan 2 2027). The winner gets both halves. */
+    public static final long POT = 10_000, MOST_POT = 1_000_000;
+    /** Striking the same enemy down again only counts after this long. */
+    public static final long SAME_FOE = 3 * 60_000L;
     /** The first guild with this many kills has won (Evan, Jan 2 2027: "surrender and 50 kills"). */
     public static final int WIN = 50;
     /** A victory only makes a guild's name when the war lasted this long, and once a day against the same guild. */
