@@ -86,6 +86,20 @@ final class CrateBench {
             out.add(new Step(() -> {}, 32, kind.id() + "-4-prize"));
             out.add(new Step(() -> {}, 40, null));
         }
+        // three at once, from the best crate and from the one whose prizes never repeat
+        for (var kind : List.of(CrateKind.LEGENDARY, CrateKind.COSMETIC)) {
+            out.add(new Step(() -> {
+                AutoBench.server(mc, "time set 18000");
+                var p = place(kind);
+                look(mc, p.getX() + .5 - home.getX(), .6, 2.2, 0, 0);
+                AutoBench.server(mc, "crate key " + mc.player.getGameProfile().getName() + " " + kind.id() + " 5");
+            }, 25, null));
+            out.add(new Step(() -> ClientPayloads.intent("crate", "open|" + kind.id() + "|" + place(kind).asLong() + "|3"), 14, kind.id() + "-three-1-shake"));
+            out.add(new Step(() -> {}, 26, kind.id() + "-three-2-reels"));
+            out.add(new Step(() -> {}, 24, kind.id() + "-three-3-first"));
+            out.add(new Step(() -> {}, 26, kind.id() + "-three-4-all"));
+            out.add(new Step(() -> {}, 50, null));
+        }
         // the same opening as somebody standing next to it sees it, then with reduced motion
         out.add(new Step(() -> other(CrateKind.COSMETIC), 48, "seen-by-another"));
         out.add(new Step(() -> {}, 60, null));
