@@ -1,22 +1,67 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Restart, death and inventory follow-up saved. Independent pass. No live player session.
+Status — Codex · Launch recommendation and priorities saved. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
 ## The short answer
 
-In progress.
+**No. Keep tomorrow's session whitelisted.** I would invite 20 testers, leave payments and paid wars off, and use the evening to prove that a player can join, progress, disconnect and recover. The download in this commit predates the features being announced. War buttons can commit a guild to the wrong opponent and price, and a successor can be charged without agreeing. A full bag can send equipped armour to the ground. A backup can be called complete after a read failure.
+
+The foundations are encouraging. The written quest links resolve, the move references match their schools, and the regular auction purchase path checks for a second buyer. Those are narrow checks. They cannot tell us whether a new player can cross the live map or whether the host can sustain a busy fight.
+
+Open once the launch build passes the host checks below, the risks are fixed or disabled, and a copy has been restored successfully. Give players the exact pack staff tested.
 
 ## Fix before opening
 
+1. **Medium · C-11, C-12, C-45.** Suspend staked war offers until acceptance binds the displayed opponent, amount and author. Do not decide an inactive tie by iteration order. Verify with three guilds and a leadership change. Even a free mismatch can open the wrong base to raiding.
+2. **Medium · C-25, C-26.** Reject incomplete backups for rotation. Restore an off-host copy and reconcile inventory, gear, quest flags, parcels and balances before updating the live world. Retain the old pack and matching save.
+3. **Medium · C-1, C-28, C-37.** Provide a verified matching release and permitted installation path. Run the launch checklist, including a fresh Mac and Windows import, first cast, first job, all realm entries and a reconnect. Finish zone preparation and pregeneration. Require successful server tests and a near-full 20-person rehearsal before raising capacity.
+4. **Small · C-46.** Refuse armour removal without room. Test an upgraded piece with full slots and another player nearby.
+5. **Small to contain · C-6, C-27, C-48.** Keep purchases and wagering unavailable pending fair-play and account checks. Use staging to reconcile a split payment failure and a repeated order. Verify vote handling before advertising rewards. These services need not delay a free test if disabled.
+6. **Small · C-42, C-43.** Put the actual starter gear and warp warning in front of new players before they commit to a school or get disconnected. Temporary corrected onboarding instructions are enough for the rehearsal.
+
 ## Fix in the first week
+
+1. **C-8 and C-9.** Retain disconnected helpers' shares and interrupted raid refunds by player ID. Confirm each pays once after two logins.
+2. **C-41, C-33 and C-4.** Correct the false wall promise, distinguish Spark Shots, and test the dodge bonus against a harmless projectile. Check exceptions by move ID before removing overlaps.
+3. **C-22, C-23, C-35, C-44, C-48 and G-14.** Align guide, tooltips and quest instructions with the current names, clock, prices and destinations. Start with text that sends someone looking for the wrong thing.
+4. **C-38 and C-39.** Make the wiki comparison reproducible and add the missing failure cases. Check the smallest supported GUI scale with a party, a boss bar, a tracked quest and an event active together.
 
 ## What works well
 
+- **C-2, C-7 and C-30.** Training recovery and field reporting reduce dead ends. The written quest graph provides a continuous route through Tartaros.
+- **C-13 through C-17 and C-49.** Contribution checks, seller payments by ID, saved parcels and pre-charge space checks address common public-server disputes.
+- **C-20 and C-47.** Players can silence the tracker, collect from carried backpacks and defer box choices. The server records the choice, so clicking both buttons does not normally give both.
+- **C-32 and C-34.** Data coverage is broad enough that the next release can focus on reliability rather than adding more content.
+
 ## How to make the game better
 
+These are suggestions in descending order of likely player enjoyment per hour of work. They build on what is already merged.
+
+1. Put a “Help a friend” link next to a cleared quest using FriendHelp eligibility. Show the daily limit.
+2. Show the actual two starting items and the draw key on the school preview using the Arsenal list.
+3. Put “Finish here” on every eligible field report. The server already knows which ones qualify.
+4. Offer a single “Closest guild goal” line using weekly contribution counts, with the player's share still needed.
+5. Give every starter a two-target practice prompt using the existing training area. A line and a cluster teach range better than a paragraph.
+6. Offer an unopened reward reminder beside the inventory button using the existing pending receipt.
+7. Mark paid festivals “just for fun” in the invitation. Put a game objective next to the free food.
+8. Point first-time builders from the railway to the nearest legal building route using the existing town and province markers.
+9. Show how much damage and healing both contributed when an event ends. The helper ranking already counts both.
+10. Suggest a compatible online teammate for one undiscovered Unison using Records and party membership. Keep the result secret.
+11. Let teammates vote for a harder rematch from the existing victory screen. Preserve each player's entry checks.
+12. Give a small guild a rotating weekend route connecting a discovery, a local request and a wild lord instead of three separate return journeys.
+13. Use the Bestiary's revealed tactics as optional death tips. Reveal nothing a player has not discovered.
+14. Turn a finished raid receipt into an optional group keepsake showing party names and the cleared difficulty. No extra sellable loot.
+15. Use the existing Cup arena and fair-duel terms for a weekly school exhibition. Reward attendance with a memory in Records, avoiding another grind currency.
+
 ## Decisions to think about again
+
+- Keep Slayer specialties and the approved visual contrast. Measure the cost of overlapping forms before reducing particle density for everybody.
+- The quiet city is useful. Retain it and make the Quest Village route unmistakable. Protected ground, universal night vision and non-destructive spells are intentional.
+- Keep the repeat XP rules, full reset eligibility, current prestige gates and roaming monsters. Explain them together. The separately locked Fire Dragon King entry is not a live exception.
+- A group should be able to finish a long war at its own pace. Decide explicitly what absence, server downtime and agreed peace mean for stakes. Avoid a surprise three-day loss.
+- Keep seasonal rewards optional. A complete evening with friends should feel worthwhile without clearing every board.
 
 ## All findings
 
@@ -54,7 +99,7 @@ In progress.
 
 **C-11 · READ · A war button can accept the wrong price and the wrong opponent.** On a disposable world have guild A challenge B for a stake, then C challenge B for free. B clicks Accept under C. Both buttons send the same command. The first unexpired offer wins the lookup. If both can pay, B enters the war with A and pays A's terms. Decline has the same ambiguity. Even the status prompt omits the amount. Matching counter-declarations do compare stakes, but the buttons bypass that check. Bind each answer to a specific offer and show the stake again. See `guild/Wars.java:180–184,205–216,220–245,258–260,456–457,489`.
 
-**C-12 · READ · A new leader can inherit a bill they never approved.** Repeat with just A and B. Before B accepts, A's leader leaves a two-person guild with /guild leave confirm. A surviving member becomes master. The live offer remembers the guild name, not the signer's identity. Acceptance charges the successor if funded. Expire pending offers on succession and recheck both signers. Renaming already removes offers. See `core/command/ModCommands.java:719–735`, `guild/GuildData.java:104–112`, `guild/Wars.java:90,108–114,211,227–242`. Active wars deliberately outlive a login and end by agreement, surrender or score. Payer IDs and stakes are saved at 527–550.
+**C-12 · READ · A new leader can inherit a bill they never approved.** Repeat with just A and B. Before B accepts, A's leader leaves a two-person guild with /guild leave confirm. A surviving member becomes master. The live offer remembers the guild name, not the signer's identity. Acceptance charges the successor if funded. Expire pending offers on succession and recheck both signers. Renaming already removes offers. See `core/command/ModCommands.java:719–735`, `guild/GuildData.java:104–112`, `guild/Wars.java:90,108–114,211,227–242`. Active wars outlive a login. See C-45 for an additional absence rule. Payer IDs and stakes are saved at 527–550.
 
 **C-13 · READ · Membership checks differ for good reasons.** Weekly goals mark completion before awarding eligible current members by UUID, even offline. Leavers lose eligibility. Guild XP feeds level perks. Claims have a confirmation path. Check the preview again after a neighboring base expands. See `guild/GuildGoals.java:156–190`, `guild/GuildLevels.java:28–61`, `land/GuildClaims.java:147–184`. Follow an outlaw death through `law/Law.java:227–268`, separate from dark jobs (`law/Dark.java:72–90`), Council service (`law/Council.java:30–80`) and player bounties (`bounty/Bounties.java:113–139`). A failed bounty payment leaves the bounty up. A duel checks combat and pursuers again on acceptance and handles quitting (`land/Duels.java:193–194,322–332,435–447`). I did not verify jail release across a real restart.
 
@@ -126,7 +171,7 @@ In progress.
 
 ### Test record and gaps
 
-**C-37 · TESTED · The requested commands did not run their tasks.** I invoked `./gradlew build` and `./gradlew :neoforge:runGameTestServer` once each with Java 21 and the cached Gradle 8.12.1 distribution. Both failed starting the daemon here. The environment denied the listening socket (Operation not permitted). No local loader build, GameTest victory or performance result follows from this. [GitHub run 2230](https://github.com/EvanSanniT/FairyCraft/actions/runs/53230875171) for the pinned SHA separately showed build successful, GameTest and load-test queued, bench and both picture jobs skipped at inspection. See `.github/workflows/ci.yml:20–50`.
+**C-37 · TESTED · The requested commands did not run their tasks.** I invoked `./gradlew build` and `./gradlew :neoforge:runGameTestServer` once each with Java 21 and the cached Gradle 8.12.1 distribution. Both failed starting the daemon here. The environment denied the listening socket (Operation not permitted). No local loader build, GameTest victory or performance result follows from this. [GitHub run 2230](https://github.com/EvanSanniT/FairyCraft/actions/runs/53230875171) for the pinned SHA separately showed build successful, GameTest and load-test subsequently in progress, bench and both picture jobs skipped at inspection. See `.github/workflows/ci.yml:20–50`.
 
 **C-38 · TESTED · The wiki check fails under the local Python.** I compiled common main and test sources with Java 21 javac, annotation processing disabled, against cached dependencies into a temporary directory. A separate JUnit Platform package run for com.arcaneguilds found 978 tests. 976 passed, one skipped and one failed. Reproduce with Python 3.9.6 and `python3 tools/wiki/build_wiki.py --moves`. At `tools/wiki/build_wiki.py:704` the interpreter rejects a backslash in an f-string before comparing any spell. Pin a compatible interpreter for the audit. This does not establish a wiki stat discrepancy. See `common/src/test/java/com/arcaneguilds/magic/client/WikiTest.java:22–52`.
 
@@ -231,3 +276,5 @@ I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft
 **C-48 · READ · The purse can pay too.** Read `docs/PLAYER-GUIDE.md:68`, leave the bank below the purchase amount and cover the difference from the purse. The combined balance is spendable, bank first. Explain that before checkout. If the purse leg fails the code attempts to undo the bank debit but ignores whether that reversal succeeded. On staging simulate a failed purse debit and failed refund together. A failed refund should become an outstanding debt. Ordinary failed deposits already have that mechanism. See `land/Jewels.java:116–150,175–201,206–225`. I did not cause a bank fault.
 
 **C-49 · READ · Orders protect offline recipients.** Compare a player request with the auction house. Requests precharge the owner, refuse self-fills, remove the request before payment and create a parcel for the owner. Plain items are consumed from the main bag. This is a separate system from quest collections. See `quest/PlayerRequests.java:36,86–97,102–151`. A town armour piece remains rating-gated for its protection even if acquired elsewhere (`magic/Armour.java:126–141,236–245,377–385`).
+
+**C-50 · TESTED · Extra checks on progress.** The independent chapter graph also resolves. There are 46 written cache-plus-satchel entries, subject to the choice in C-47. The normal nonzero town armour range of 9,000–140,000 J in the guide agrees with the set prices and slot shares. The weapons market is a different list. The one power-up lacking a Prestige III requirement is explicitly locked for a later phase. See `magic/armour.json:24–46`, `magic/kit/ArmourCatalog.java:22–23,65`, `magic/powerups/fire_dragon_king_mode.json:7–16`, `magic/PowerUps.java:100–112` and `docs/PLAYER-GUIDE.md:80`.
