@@ -110,6 +110,11 @@ public final class Parkour {
     /** Real-time clock for the leaderboard week; tests can set it. */
     public static LongSupplier clock = System::currentTimeMillis;
 
+    /** Whether {@code p} has ever finished the course. Clearing the boards doesn't take it back. */
+    public static boolean finished(ServerPlayer p) {
+        return ParkourData.get(p.server).cleared.contains(p.getUUID());
+    }
+
     public static boolean running(ServerPlayer p) {
         return runs.containsKey(p.getUUID());
     }

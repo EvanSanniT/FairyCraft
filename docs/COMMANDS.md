@@ -411,7 +411,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/warp quests` | Goes to the gate of the Quest Village, where the people with quests live. A 1-second warm-up, from anywhere in the Overworld. `/spawn` goes back. |
 | `/spawn` | From anywhere in the Overworld, the Sky Bank or Edolas, back to the Overworld spawn after a 1-second warm-up. Same fight block, wait and spam limit as the other warps. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
-| `/journey skip` | Skips the current step, if it is optional. |
+| `/journey skip` | Skips the current step, if it is optional. Skipping the parkour skips the black market's steps too. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
 | `/discoveries` | Lists the landmarks, towns and provinces you have seen, the ones still out there, and the next explorer's prize. |
 | `/parkour leave` | Leaves the Capital Parkour run you are on and takes you back beside its start. No time is recorded. |
@@ -473,7 +473,7 @@ The boss commands act on the copy of the Cube you stand in.
 | `/edolas parkour stages <n>` | How many checkpoints a run needs. |
 | `/edolas parkour reset week` | Clears this week's times. |
 | `/edolas parkour reset all` | Clears every time. |
-| `/edolas dealer` | Places a Black Market Dealer where you stand. |
+| `/edolas dealer` | Places a Black Market Dealer where you stand. He deals only with players who have finished the Capital Parkour. |
 | `/edolas stations` | Lists the building service stations and their refill times. |
 | `/edolas journey landmark <name>` | Marks where you stand as a journey landmark. |
 | `/edolas journey landmark <name> clear` | Removes a journey landmark. |
