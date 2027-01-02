@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–3 complete. Independent pass. No live player session.
+Status — Codex · Parts 1–4 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -37,3 +37,9 @@ In progress.
 **C-5 · READ · A fair duel and a street fight are different tests.** Damage applies school, incoming, form and Slayer modifiers. Duel terms add scaling. Ordinary fights do not get that equalizer. Compare the same players in a matched duel and in the wild, then add a second attacker. The crowd control break rule helps, but does not impose a total team damage cap (`magic/Power.java:231–269`, `Casting.java:658–687`, `land/Duels.java:296–304,365`). No head-to-head result justifies declaring a must-pick school.
 
 **C-6 · READ · Paid item forgets its PvP timer on logout.** In an ordinary area with PvP enabled, carry a purchased Wayfarer's Lacrima, trade a hit, disconnect and return inside 15 seconds. The hit writes a timer in memory. Quit deletes it. The next tick creates a fresh record with no recent hit. The item can light early and Mana regeneration uses that state. The promised pause should survive the remaining time. Duels and designated PvP zones independently block it. See `gem/Wayfarer.java:46–56,92–115,131–145`, `core/event/CommonEvents.java:51` and `docs/PLAYER-GUIDE.md:110–117`. This does not establish any real-money sale occurred.
+
+### 4. Quests
+
+**C-7 · READ · A party shares work but each member still has a log.** Compare a solo turn-in with two members finishing together. The server limits task counters, stores progress before callbacks, sums repeated collection requirements and checks the active entry before removing it and stamping completion. A second ordinary claim cannot reuse the entry. That ordering does not prove a crash between saving and payment is safe. Quest sharing takes up to four nearby players within 64 blocks. Stepping away can stop shared progress. Field reporting cuts return trips but keeps exceptions including collections, meetings with somebody else and generated requests. See `quest/Quests.java:546–568,742–814,833–852`, `quest/Party.java:18–32`, `quest/QuestFlow.java:94–118`. See the appendix for the quest census. No claim that every destination loaded.
+
+**C-8 · READ · A helper can lose a promised share.** Have someone who has cleared a quest join a first-timer for a non-talk step below the daily cap. Wait for “You get a share when it is finished.” Have the helper log out before the owner finishes, then reconnect. The owner removes the list, and payment skips absent players. Walking away while online still pays, by design. Save a pending award against the daily limit or clearly require being online before the helper commits. See `quest/FriendHelp.java:21–48,51–81` and `quest/Quests.java:561,797,846`.
