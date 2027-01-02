@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–12 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–13 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -91,3 +91,9 @@ In progress.
 ### 12. Safety and trust
 
 **C-24 · READ · Reports and transaction checks give staff a starting point.** Try a stale purchase after the balance changes, an out-of-range crate request and an unowned move. The server has its own checks (C-3, C-16, C-17). This is not a certification of every message. Test a muted account in ordinary, private and party chat. The filter normalizes command namespaces, checks mutes and has a report command. Compare the block log with a test rollback before relying on it for theft. See `moderation/Moderation.java:39–84,145–153`, `moderation/BlockLog.java:419–435,558–589`. Verify the actual spawn zone boundaries in both directions before opening. Host configuration matters for spawn protection (`land/Land.java:391–407`, `docs/LAUNCH.md:19–24`). The clearest consent risks are C-11 and C-12.
+
+### 13. Running the server
+
+**C-25 · READ · An incomplete backup can replace a good one.** On a disposable world copy, make one nonessential test file unreadable to the server account. Run a backup and compare restored contents and the staff result. The writer opens a ZIP entry before reading, catches access denial and traversal errors, and can announce success and prune an older backup. A skipped file can be empty or absent. Ignoring a disappearing temporary save is intentional. Persistent unreadable files should instead mark the archive incomplete and prevent pruning. See `moderation/AutoBackup.java:112–157,170–205,225–227`. I did not alter permissions or backups.
+
+**C-26 · READ · The launch plan has a capacity gate.** Six-hour backups, four retained, restart scheduling based on the last archive and off-host copies are sensible. A world ZIP alone does not prove recovery of external services. Restore a copy including balances, claims and player records. Budget space for the live 16,000-wide world plus archives, temporary output and restore. Confirm pregeneration finished. Upgrade a copy of 0.9.9.1.beta with matching packs and rehearse rollback. Keep the whitelist through a near-full 20-person evening before trying 50. Record TPS, longest stalls and RAM during mixed combat, rail travel and a backup. The 8 and 10 GB figures are estimates. See `moderation/AutoBackup.java:46–70`, `docs/LAUNCH.md:15–24,34–57`.
