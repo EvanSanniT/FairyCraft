@@ -171,6 +171,15 @@ final class SlayerLimbs {
         canvas.end();
     }
 
+    /** The hand of a mage who holds a Dragon Slayer's form, in their own view. */
+    static void formHand(PoseStack stack, ModelPart hand, PlayerFormLayer.Attachment form, double age, boolean left, int light) {
+        var spots = new ArrayList<Spot>();
+        fist(stack, hand, left ? 1 : -1, spots);
+        var canvas = FxCanvas.begin(new PoseStack().last()).light(FxCanvas.magicLight(light));
+        com.arcaneguilds.magic.client.fx.DragonForms.hand(canvas, spots.stream().map(Spot::at).toList(), form.preset, form.move.school(), left, age);
+        canvas.end();
+    }
+
     private static void wrap(FxCanvas canvas, MoveDef move, List<Spot> spots, double w, double age, double scale, boolean low) {
         String[] flames = flames(move);
         int tint = MagicFx.tint(move, (int) age, 0);

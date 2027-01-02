@@ -1010,6 +1010,16 @@ public final class LedgerEffects {
             var entity = level.getEntity(owner);
             if (entity == null || entity.isInvisible()) return;
             Vec3 feet = entity.getPosition(partial).subtract(camera);
+            if (com.arcaneguilds.magic.client.fx.DragonForms.is(attachment.preset)) {
+                double since = puffAge - attachment.eruptAt;
+                if (ownFirstPerson(entity))
+                    com.arcaneguilds.magic.client.fx.DragonForms.ownView(canvas, feet.x, feet.y, feet.z, entity.getViewYRot(partial),
+                            attachment.preset, attachment.move.school(), puffAge, since, low());
+                else if (attachment.visibleThisFrame() && FxBudget.inRange(feet.length()))
+                    com.arcaneguilds.magic.client.fx.DragonForms.draw(canvas, attachment.root.pose(), attachment.limbs, attachment.preset,
+                            attachment.move.school(), puffAge, since, attachment.windX, attachment.windZ, low());
+                return;
+            }
             int tint = attachment.move.fx().resolvedTint(level.getGameTime(), MagicFx.school(attachment.move).primary);
             com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, attachment.move.school(),
                     tint, feet.x, feet.y, feet.z, puffAge, low());

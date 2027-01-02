@@ -261,9 +261,16 @@ public final class DragonBlaze {
             flow("dragon_fire", false, c * .3 * s, (.08 + v * .28) * s, z - .55 * s, .55 * s, 1.8, c * .5, .4 * v, -1, a);
         }
         fr.at(0, 0, z, CENTER);
-        double k = Swell.place(CENTER) * s, half = CELL * .62 * k, cos = Math.cos(jaw), sin = Math.sin(jaw);
-        float alpha = (float) a * Swell.fade();
-        var sink = out.translucent();
+        skull(out.translucent(), fr, CENTER, Swell.place(CENTER) * s, jaw, (float) a * Swell.fade(), age, MID, HOT, DEEP, low);
+        glow(BALL, 0, -.05 * s, z + .2 * s, .2 * s, .16 * s, .4 * s, .4 * a, 0xFFF0A0);
+        for (int e = -1; e <= 1; e += 2) glow(BALL, e * .3 * s, .19 * s, z + .18 * s, .05 * s, .06 * s, .12 * s, a * .35, 0xFFE060);
+    }
+
+    private static final double[] CENTER = new double[3];
+
+    /** The head itself, {@code k} blocks to a unit, at a point in camera space; also used by the Slayers' forms, in their own colours. */
+    static void skull(MeshFx.Sink sink, Frame fr, double[] at, double k, double jaw, float alpha, double age, int[] mid, int[] hot, int[] deep, boolean low) {
+        double half = CELL * .62 * k, cos = Math.cos(jaw), sin = Math.sin(jaw);
         for (int i = 0; i < SKULL.length; i++) {
             var e = SKULL[i];
             if (low && i % 2 == 1) continue;
@@ -276,22 +283,18 @@ public final class DragonBlaze {
             // Heat runs back over it, and the edges of the horns and spines flicker away.
             double wave = Math.sin(ez * 9 + age * 1.1 + e.x * 5) + Math.sin(e.y * 13 - age * .8);
             if (e.z < -.5 && MoveShapes.hash(i + 977L * (int) (age * .6), 90) < (-.5 - e.z) * .55) continue;
-            int tone = e.palette == SOOT || e.tone == 5 ? e.tone : Math.clamp(e.tone + (wave > 1.1 ? 1 : wave < -1.2 ? -1 : 0), 0, 5);
+            int tone = e.tone == 5 ? 5 : Math.clamp(e.tone + (wave > 1.1 ? 1 : wave < -1.2 ? -1 : 0), 0, 5);
             double x = e.x * k;
             y *= k;
             ez *= k;
-            double px = CENTER[0] + fr.r[0] * x + fr.u[0] * y + fr.f[0] * ez, py = CENTER[1] + fr.r[1] * x + fr.u[1] * y + fr.f[1] * ez,
-                    pz = CENTER[2] + fr.r[2] * x + fr.u[2] * y + fr.f[2] * ez;
-            pixel(sink, px, py, pz, half, Materials.argb(alpha, e.palette[tone]));
+            int[] palette = e.palette == HOT ? hot : e.palette == DEEP ? deep : mid;
+            pixel(sink, at[0] + fr.r[0] * x + fr.u[0] * y + fr.f[0] * ez, at[1] + fr.r[1] * x + fr.u[1] * y + fr.f[1] * ez,
+                    at[2] + fr.r[2] * x + fr.u[2] * y + fr.f[2] * ez, half, Materials.argb(alpha, palette[tone]));
         }
-        glow(BALL, 0, -.05 * s, z + .2 * s, .2 * s, .16 * s, .4 * s, .4 * a, 0xFFF0A0);
-        for (int e = -1; e <= 1; e += 2) glow(BALL, e * .3 * s, .19 * s, z + .18 * s, .05 * s, .06 * s, .12 * s, a * .35, 0xFFE060);
     }
 
-    private static final double[] CENTER = new double[3];
-
     /** A square that faces the camera. */
-    private static void pixel(MeshFx.Sink sink, double x, double y, double z, double half, int argb) {
+    static void pixel(MeshFx.Sink sink, double x, double y, double z, double half, int argb) {
         double flat = Math.hypot(x, z), far = Math.hypot(flat, y);
         if (far < .3) return;
         double rx = flat > 1e-5 ? -z / flat : 1, rz = flat > 1e-5 ? x / flat : 0;

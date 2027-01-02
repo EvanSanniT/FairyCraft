@@ -458,6 +458,70 @@ final class LookScenes {
             "lightning_dragon_slayer", "poison_dragon_slayer", "white_dragon_slayer", "shadow_dragon_slayer"};
     private static final String[] DF_NAMES = {"FireDF", "IronDF", "SkyDF", "BoltDF", "PoisonDF", "WhiteDF", "ShadowDF"};
 
+    /** Bench: every Dragon Slayer form, three mages a page (-1 = off); each beat turns them, the last one runs and punches. */
+    static int formsPage = -1;
+    /** Bench: the page's first form on the player themselves, seen through their own eyes. */
+    static boolean formsOwn;
+    /** Bench: how the page's three forms hold themselves: sneaking, swimming (two beats) and punching (two). */
+    static boolean formsPoses;
+    static final String[][] DRAGON_FORMS = {
+            {"dragon_force", "fire_dragon_slayer"}, {"dragon_force", "lightning_dragon_slayer"}, {"dragon_force", "iron_dragon_slayer"},
+            {"dragon_force", "sky_dragon_slayer"}, {"dragon_force", "poison_dragon_slayer"}, {"dragon_force", "white_dragon_slayer"},
+            {"dragon_force", "shadow_dragon_slayer"}, {"white_drive", "white_dragon_slayer"}, {"shadow_drive", "shadow_dragon_slayer"},
+            {"lightning_flame_mode", "fire_dragon_slayer"}, {"iron_shadow_mode", "iron_dragon_slayer"}, {"white_shadow_mode", "shadow_dragon_slayer"},
+            {"fire_dragon_king_mode", "fire_dragon_slayer"}};
+    private static final float[] TURNS = {180, 140, 90, 0, 200};
+
+    private static void dragonForms(Vec3 origin) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        int age = LookBench.age(), beat = LookBench.beat();
+        for (int i = 0; i < 3 && formsPage * 3 + i < DRAGON_FORMS.length; i++) {
+            String[] form = DRAGON_FORMS[formsPage * 3 + i];
+            net.minecraft.world.entity.LivingEntity who = mc.player;
+            if (!formsOwn) {
+                if (FORMERS[i] == null || FORMERS[i].isRemoved() || FORMERS[i].level() != mc.level) {
+                    FORMERS[i] = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(
+                            java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-form-" + form[0] + form[1]).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                            "Form" + (formsPage * 3 + i)));
+                    Vec3 pos = origin.add(3.3 * (1 - i), 0, 1.5);
+                    FORMERS[i].moveTo(pos.x, pos.y, pos.z, 180, 0);
+                    mc.level.addEntity(FORMERS[i]);
+                }
+                who = FORMERS[i];
+                float turn = powerErupt ? 180 : TURNS[Math.max(0, beat)];
+                who.setYRot(turn);
+                who.yRotO = turn;
+                who.setYHeadRot(turn);
+                who.yHeadRotO = who.yBodyRot = who.yBodyRotO = turn;
+                boolean runs = !powerErupt && beat == 4;
+                who.zo = who.getZ() + (runs ? .2 : 0);
+                who.walkAnimation.setSpeed(runs ? 1 : 0);
+                who.attackAnim = who.oAttackAnim = runs ? .35f : 0;
+                if (formsPoses) {
+                    boolean swims = beat == 1 || beat == 2;
+                    who.setPose(beat == 0 ? net.minecraft.world.entity.Pose.CROUCHING : swims ? net.minecraft.world.entity.Pose.SWIMMING : net.minecraft.world.entity.Pose.STANDING);
+                    who.setShiftKeyDown(beat == 0);
+                    who.setSwimming(swims);
+                    who.attackAnim = who.oAttackAnim = beat >= 3 ? .3f : 0;
+                }
+            }
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("owner", who.getId());
+            boolean erupt = powerErupt && beat != eruptBeat[i];
+            if (erupt) eruptBeat[i] = beat;
+            tag.putString("phase", erupt ? "powerup_start" : "powerup_track");
+            tag.putString("powerup", "arcaneguilds:" + form[0]);
+            tag.putString("school", "arcaneguilds:" + form[1]);
+            LedgerEffects.benchReceive(tag, erupt ? ERUPT_AGES[Math.clamp(beat, 0, 4)] : 4);
+            if (formsOwn) break;
+        }
+        if (age != formAge || beat != formBeat) {
+            formAge = age;
+            formBeat = beat;
+            LookBench.redraw();
+        }
+    }
+
     /** The eruption bench job: each beat shows the power-ups this many ticks into their eruption. */
     static boolean powerErupt;
     /** Bench: the page of armour sets worn by the power-up line (-1 = off). */
@@ -510,6 +574,10 @@ final class LookScenes {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
         int age = LookBench.age(), beat = LookBench.beat();
+        if (formsPage >= 0) {
+            dragonForms(origin);
+            return;
+        }
         int first = dualModesClose ? 5 : 0;
         int last = spiritCanonPage >= 0 ? 2 : !wardrobeBench.isEmpty() ? wardrobeCount()
                 : dragonForceElements ? DF_SCHOOLS.length : POWER_IDS.length;
