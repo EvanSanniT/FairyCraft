@@ -2295,9 +2295,12 @@ public final class Casting {
         boolean respectArmor = m.behavior().flag("armored_contact", false)
                 && !m.behavior().flag("armor_piercing", false);
         if (finalDamage > 0) clearOtherHits(p, m, e, time);
+        var beast = e instanceof com.arcaneguilds.quest.WildBeast w ? w : null;
+        if (beast != null) beast.spell(m.element());                        // water on a fuse, light on a Veil Strider
         boolean accepted = finalDamage > 0 && e.hurt(respectArmor
                 ? new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAYER_CONTACT), p, p)
                 : p.damageSources().indirectMagic(p, p), finalDamage);
+        if (beast != null) beast.spellOver();
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
         boolean statusLanded = !onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive();

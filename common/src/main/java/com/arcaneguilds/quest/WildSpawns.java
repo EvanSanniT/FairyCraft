@@ -55,17 +55,19 @@ public final class WildSpawns {
     /** Who to send after, when a quest wants something they drop. {@code WildSpawnsTest} holds this against the loot tables. */
     static final Map<String, List<String>> DROPPED_BY = Map.ofEntries(
             Map.entry("minecraft:string", List.of("harpy", "giant_scorpion")),
-            Map.entry("minecraft:gunpowder", List.of("bandit")),
+            Map.entry("minecraft:gunpowder", List.of("powder_imp", "bandit")),
             Map.entry("minecraft:rotten_flesh", List.of("goblin")),
             Map.entry("minecraft:spider_eye", List.of("mandragora", "giant_scorpion")),
-            Map.entry("minecraft:bone", List.of("dire_wolf")),
+            Map.entry("minecraft:bone", List.of("bone_piper", "dire_wolf")),
             Map.entry("minecraft:bone_meal", List.of("mandragora")),
             Map.entry("minecraft:leather", List.of("dire_wolf", "iron_boar", "horned_toad")),
-            Map.entry("minecraft:slime_ball", List.of("horned_toad")),
-            Map.entry("minecraft:ender_pearl", List.of("dark_mage")),
+            Map.entry("minecraft:slime_ball", List.of("horned_toad", "lantern_lurker")),
+            Map.entry("minecraft:ender_pearl", List.of("veil_strider", "dark_mage")),
             Map.entry("minecraft:paper", List.of("dark_mage")),
             Map.entry("minecraft:glowstone_dust", List.of("crystal_beetle", "dark_mage")),
-            Map.entry("minecraft:amethyst_shard", List.of("crystal_beetle")));
+            Map.entry("minecraft:amethyst_shard", List.of("crystal_beetle", "prism_spinner")),
+            Map.entry("minecraft:blaze_rod", List.of("cinder_wraith")),
+            Map.entry("minecraft:blaze_powder", List.of("cinder_wraith")));
 
     /** A group is due: why, and which kinds. No kinds: whoever lives there. */
     record Call(Reason reason, Set<EntityType<?>> kinds) {}

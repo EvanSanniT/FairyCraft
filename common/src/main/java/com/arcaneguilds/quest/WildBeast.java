@@ -55,7 +55,9 @@ import java.util.List;
  */
 public class WildBeast extends Monster {
     /** How it fights: bites and blows only, leaping at its prey, a straight charge, a blow to the ground, from the air, in the water, or with roots that burst from the ground. */
-    enum Style { MELEE, POUNCE, CHARGE, SLAM, SWOOP, GUST, SWIM, ROOTS }
+    enum Style { MELEE, POUNCE, CHARGE, SLAM, SWOOP, GUST, SWIM, ROOTS,
+        /** Its own way, in {@link WildMoves}: on foot, or hovering. */
+        OWN, HOVER }
 
     public enum Kind {
         GOBLIN(.65f, 1.15f, .85f, 14, 3, .3, 0, 0, 6, false, Style.MELEE, "field", "horned"),
@@ -75,7 +77,20 @@ public class WildBeast extends Monster {
         MANDRAGORA(.7f, 1.7f, 1.2f, 28, 5, .22, 4, .5, 13, false, Style.ROOTS, "rose", "ghost", "ember"),
         IRON_BOAR(1.4f, 1.5f, 1, 50, 8, .29, 10, .6, 15, true, Style.CHARGE, "bristle", "frost"),
         CRYSTAL_BEETLE(1.6f, 1.5f, .9f, 65, 8, .25, 16, .8, 19, true, Style.CHARGE, "amethyst", "azure"),
-        OGRE(1.8f, 3.2f, 2.7f, 130, 12, .23, 4, .9, 34, true, Style.SLAM, "moss", "clay");
+        OGRE(1.8f, 3.2f, 2.7f, 130, 12, .23, 4, .9, 34, true, Style.SLAM, "moss", "clay"),
+        // The twelve that came in January 2027; how they fight is in WildMoves.
+        POWDER_IMP(.7f, 1.3f, 1, 16, 4, .32, 0, 0, 9, false, Style.OWN, "wild"),
+        HOLLOW_MAIL(.95f, 2.3f, 1.95f, 54, 8, .24, 14, .7, 20, true, Style.OWN, "wild"),
+        BONE_PIPER(.7f, 2.1f, 1.75f, 28, 4, .27, 0, 0, 14, false, Style.OWN, "wild"),
+        LANTERN_LURKER(1.7f, 1.5f, 1, 70, 8, .2, 6, .7, 22, true, Style.OWN, "wild"),
+        PRISM_SPINNER(1.5f, 1.4f, .8f, 34, 6, .28, 6, .3, 16, false, Style.OWN, "wild"),
+        RUNE_SENTRY(1.1f, 2.3f, 1.3f, 60, 7, 0, 10, 1, 20, true, Style.OWN, "wild"),
+        CINDER_WRAITH(.9f, 1.8f, 1.2f, 32, 5, .25, 2, .2, 16, false, Style.HOVER, "wild"),
+        FROST_MOTH(1.1f, 1.1f, .7f, 22, 3, .25, 0, 0, 10, false, Style.HOVER, "wild"),
+        DUST_DJINN(1.2f, 2.5f, 2, 64, 9, .26, 4, .7, 22, true, Style.OWN, "wild"),
+        BRAMBLE_STAG(1.4f, 2.2f, 1.9f, 90, 10, .28, 6, .8, 26, true, Style.OWN, "wild"),
+        MANA_LEECH(.6f, .6f, .35f, 10, 3, .32, 0, 0, 5, false, Style.OWN, "wild"),
+        VEIL_STRIDER(.7f, 2.6f, 2.2f, 46, 8, .3, 2, .2, 20, false, Style.OWN, "wild");
 
         public final float width, height, eye;
         final double health, damage, speed, armor, steady;
@@ -105,7 +120,7 @@ public class WildBeast extends Monster {
         }
 
         public boolean flies() {
-            return style == Style.SWOOP || style == Style.GUST;
+            return style == Style.SWOOP || style == Style.GUST || style == Style.HOVER;
         }
 
         AttributeSupplier.Builder attributes() {
@@ -115,10 +130,15 @@ public class WildBeast extends Monster {
         }
     }
 
-    /** What it is in the middle of, for its looks: nothing much, gathering for a blow, or in the blow itself. */
-    public static final int CALM = 0, GATHER = 1, STRIKE = 2;
-    private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT), MODE = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT);
+    /** What it is in the middle of, for its looks: nothing much, gathering for a blow, in the blow itself, out of sight, or spent (stunned, stuck, out of coals). */
+    public static final int CALM = 0, GATHER = 1, STRIKE = 2, HIDDEN = 3, SPENT = 4;
+    private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT), MODE = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT),
+            AMOUNT = SynchedEntityData.defineId(WildBeast.class, EntityDataSerializers.INT);
     public final Kind kind;
+    /** Its own way of fighting, on the server, for the kinds that have one. */
+    private @Nullable WildMoves.Move move;
+    /** The element of the spell that is about to hurt it. */
+    private String element = "";
 
     public WildBeast(EntityType<? extends WildBeast> type, Level level, Kind kind) {
         super(type, level);
@@ -132,6 +152,7 @@ public class WildBeast extends Monster {
         super.defineSynchedData(data);
         data.define(COAT, 0);
         data.define(MODE, CALM);
+        data.define(AMOUNT, 0);
     }
 
     public String coat() {
@@ -142,13 +163,39 @@ public class WildBeast extends Monster {
         return entityData.get(MODE);
     }
 
-    private void mode(int mode) {
+    void mode(int mode) {
         entityData.set(MODE, mode);
+    }
+
+    /** How many coals a Cinder Wraith still has, or how full a Mana Leech is. */
+    public int amount() {
+        return entityData.get(AMOUNT);
+    }
+
+    void amount(int n) {
+        entityData.set(AMOUNT, n);
+    }
+
+    float power() {
+        return (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+    }
+
+    /** A spell of this element is about to hurt it. */
+    public void spell(String element) {
+        this.element = element;
+    }
+
+    public void spellOver() {
+        element = "";
     }
 
     /** Called once the kind is known (Minecraft's registerGoals comes too early for that). */
     private void goals() {
-        if (kind.flies()) goalSelector.addGoal(1, new Flight());
+        move = WildMoves.of(this);
+        if (move != null) goalSelector.addGoal(1, move);
+        if (move != null && move.whole()) {
+            if (!kind.flies()) goalSelector.addGoal(0, new FloatGoal(this));
+        } else if (kind.flies()) goalSelector.addGoal(1, new Flight());
         else if (kind.style == Style.SWIM) goalSelector.addGoal(1, new Swim());
         else {
             goalSelector.addGoal(0, new FloatGoal(this));
@@ -164,7 +211,12 @@ public class WildBeast extends Monster {
         var back = new HurtByTargetGoal(this, WildBeast.class);
         targetSelector.addGoal(1, kind.heavy ? back : back.setAlertOthers());
         // A Wyvern only guards its ground: it leaves you alone until you come close.
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, p -> kind != Kind.WYVERN || distanceTo(p) < 16));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, p -> (kind != Kind.WYVERN || distanceTo(p) < 16) && (move == null || move.hunts(p)) && fair(p)));
+    }
+
+    /** In Edolas nothing attacks somebody who has done no harm. */
+    private boolean fair(LivingEntity p) {
+        return level().dimension() != com.arcaneguilds.world.edolas.Edolas.LEVEL || com.arcaneguilds.world.edolas.wanted.Wanted.fairGame(p);
     }
 
     @Override
@@ -203,9 +255,35 @@ public class WildBeast extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (move != null && !level().isClientSide) {
+            amount = move.taken(source, kindOf(source), amount);
+            if (amount <= 0) return false;
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && coat().equals("spiked") && source.isDirect() && source.getEntity() instanceof LivingEntity e && distanceTo(e) < 5) e.hurt(damageSources().thorns(this), 2);
         return hurt;
+    }
+
+    private String kindOf(DamageSource source) {
+        return !element.isEmpty() ? element : source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) ? "fire" : source.is(net.minecraft.tags.DamageTypeTags.IS_FREEZING) ? "ice" : "";
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        boolean first = !dead;
+        super.die(source);
+        if (first && dead && move != null && !level().isClientSide) move.died(source, kindOf(source));
+    }
+
+    /** What is dug in can't be walked into or pushed about. */
+    @Override
+    public boolean isPushable() {
+        return mode() != HIDDEN && kind != Kind.RUNE_SENTRY && super.isPushable();
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return kind == Kind.CINDER_WRAITH || super.fireImmune();
     }
 
     @Override
@@ -222,6 +300,7 @@ public class WildBeast extends Monster {
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity e) {
         if (!super.doHurtTarget(e)) return false;
+        if (move != null) move.struck();
         if (e instanceof LivingEntity who) {
             if (coat().equals("ember") && kind == Kind.DIRE_WOLF) who.igniteForSeconds(2);
             if (coat().equals("frost") && kind == Kind.DIRE_WOLF) who.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 0), this);
@@ -299,14 +378,14 @@ public class WildBeast extends Monster {
     }
 
     /** Strikes everyone in a box who is not already in the list: players, and whoever it is after. */
-    private void strike(AABB box, float times, double push, List<LivingEntity> done) {
+    void strike(AABB box, float times, double push, List<LivingEntity> done) {
         for (var e : level().getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && (e instanceof Player || e == getTarget()) && !done.contains(e))) {
             done.add(e);
             if (e.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * times)) e.knockback(push, getX() - e.getX(), getZ() - e.getZ());
         }
     }
 
-    private void dust(double wide, int n) {
+    void dust(double wide, int n) {
         if (level() instanceof ServerLevel s) {
             var ground = getBlockStateOn();
             if (!ground.isAir()) s.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + .1, getZ(), n, wide, .1, wide, .15);
@@ -386,7 +465,7 @@ public class WildBeast extends Monster {
         }
     }
 
-    private void face(Vec3 way) {
+    void face(Vec3 way) {
         if (way.lengthSqr() < 1e-6) return;
         float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90;
         setYRot(Mth.rotLerp(.35f, getYRot(), yaw));
@@ -671,6 +750,18 @@ public class WildBeast extends Monster {
             case MANDRAGORA -> n == 0 ? SoundEvents.WITCH_AMBIENT : n == 1 ? SoundEvents.WITCH_HURT : SoundEvents.WITCH_DEATH;
             case IRON_BOAR -> n == 0 ? SoundEvents.HOGLIN_AMBIENT : n == 1 ? SoundEvents.HOGLIN_HURT : SoundEvents.HOGLIN_DEATH;
             case OGRE -> n == 0 ? SoundEvents.PIGLIN_BRUTE_AMBIENT : n == 1 ? SoundEvents.PIGLIN_BRUTE_HURT : SoundEvents.PIGLIN_BRUTE_DEATH;
+            case POWDER_IMP -> n == 0 ? SoundEvents.VEX_AMBIENT : n == 1 ? SoundEvents.VEX_HURT : SoundEvents.VEX_DEATH;
+            case HOLLOW_MAIL -> n == 0 ? SoundEvents.ARMOR_EQUIP_CHAIN.value() : n == 1 ? SoundEvents.IRON_GOLEM_DAMAGE : SoundEvents.ITEM_BREAK;
+            case BONE_PIPER -> n == 0 ? SoundEvents.SKELETON_AMBIENT : n == 1 ? SoundEvents.SKELETON_HURT : SoundEvents.SKELETON_DEATH;
+            case LANTERN_LURKER -> n == 0 ? SoundEvents.FROG_LONG_JUMP : n == 1 ? SoundEvents.ZOGLIN_HURT : SoundEvents.ZOGLIN_DEATH;
+            case PRISM_SPINNER -> n == 0 ? SoundEvents.AMETHYST_BLOCK_CHIME : n == 1 ? SoundEvents.SPIDER_HURT : SoundEvents.SPIDER_DEATH;
+            case RUNE_SENTRY -> n == 0 ? SoundEvents.BEACON_AMBIENT : n == 1 ? SoundEvents.DEEPSLATE_BREAK : SoundEvents.BEACON_DEACTIVATE;
+            case CINDER_WRAITH -> n == 0 ? SoundEvents.BLAZE_AMBIENT : n == 1 ? SoundEvents.BLAZE_HURT : SoundEvents.BLAZE_DEATH;
+            case FROST_MOTH -> n == 0 ? SoundEvents.SNOW_STEP : n == 1 ? SoundEvents.BAT_HURT : SoundEvents.BAT_DEATH;
+            case DUST_DJINN -> n == 0 ? SoundEvents.HUSK_AMBIENT : n == 1 ? SoundEvents.HUSK_HURT : SoundEvents.HUSK_DEATH;
+            case BRAMBLE_STAG -> n == 0 ? SoundEvents.CHERRY_LEAVES_STEP : n == 1 ? SoundEvents.HORSE_HURT : SoundEvents.HORSE_DEATH;
+            case MANA_LEECH -> n == 0 ? SoundEvents.SLIME_SQUISH_SMALL : n == 1 ? SoundEvents.SLIME_HURT_SMALL : SoundEvents.SLIME_DEATH_SMALL;
+            case VEIL_STRIDER -> n == 0 ? SoundEvents.ENDERMAN_AMBIENT : n == 1 ? SoundEvents.ENDERMAN_HURT : SoundEvents.ENDERMAN_DEATH;
             case HARPY, WYVERN -> n == 0 ? SoundEvents.PHANTOM_AMBIENT : n == 1 ? SoundEvents.PHANTOM_HURT : SoundEvents.PHANTOM_DEATH;
         };
     }
@@ -696,8 +787,8 @@ public class WildBeast extends Monster {
             case GOBLIN -> 1.5f;
             case WERETIGER -> 1.35f;
             case ROLLIDILLO, WYVERN, HORNED_TOAD, OGRE, CRYSTAL_BEETLE -> .6f;
-            case MANDRAGORA -> 1.6f;
-            case SAND_BEAST, DOSCADON, GOLEM, SEA_SERPENT, DIRE_WOLF, GIANT_SCORPION, REEF_CRAB -> .75f;
+            case MANDRAGORA, POWDER_IMP -> 1.6f;
+            case SAND_BEAST, DOSCADON, GOLEM, SEA_SERPENT, DIRE_WOLF, GIANT_SCORPION, REEF_CRAB, HOLLOW_MAIL, DUST_DJINN, BRAMBLE_STAG, LANTERN_LURKER -> .75f;
             default -> 1;
         };
         return Mth.clamp(super.getVoicePitch() * own / Mth.sqrt(getScale()), .4f, 2);

@@ -125,7 +125,7 @@ public final class WildFinds {
             hang(0, 6, 0);
             chest(-2, 8, 0, Direction.EAST, FindChests.RUIN);
             rubble(8, 7);
-            guards(1 + r.nextInt(2), 2);
+            guards(1 + r.nextInt(2), 2, "rune_sentry");
         }
 
         /** A round dais with a magic circle in its floor and broken pillars round it. The chest stands on the altar. */
@@ -163,7 +163,7 @@ public final class WildFinds {
             for (var d : Direction.Plane.HORIZONTAL) put(d.getStepX(), 1, d.getStepZ(), s.stairs.defaultBlockState().setValue(StairBlock.FACING, d.getOpposite()));
             chest(0, 2, 0, Direction.NORTH, FindChests.RUIN);
             for (int i = 0; i < 4; i++) stand(i < 2 ? -4 : 4, 1, i % 2 == 0 ? -4 : 4);
-            guards(2, 4);
+            guards(2, 4, "rune_sentry");
         }
 
         /** What is left of a guild's hall: walls with tall windows, rows of pillars, a dais at the far end with the chest. */
@@ -192,7 +192,7 @@ public final class WildFinds {
             stand(-3, 1, 9);
             stand(3, 1, 9);
             rubble(5, 5);
-            guards(3, 4);
+            guards(3, 4, "hollow_mail");
         }
 
         /** A sunken court with a pool, a broken statue and steps down on two sides. The chest is behind the statue. */
@@ -224,7 +224,7 @@ public final class WildFinds {
             chest(6, -4, 0, Direction.WEST, FindChests.RUIN);
             stand(6, -4, 3);
             stand(-6, -4, 0);
-            guards(2, 6);
+            guards(2, 6, "hollow_mail");
         }
 
         // ---- the dungeon ----
@@ -259,12 +259,14 @@ public final class WildFinds {
                 hang(x - Integer.signum(x), y + 4, z);
             }
             spawner(0, y, 3, s.guard, "", 3, 1);
+            sentry(-5, y, 3);
+            sentry(5, y, 3);
             // the guard rooms: the brutes' den, and a store with a chest
             spawner(-16, y, 3, s.brute, "", 2, 1);
             hang(-13, y + 4, 0);
             hang(-13, y + 4, 7);
             for (int z = -1; z <= 8; z += 9) for (int x = -19; x <= -17; x++) put(x, y, z, Blocks.BONE_BLOCK.defaultBlockState());
-            spawner(16, y, 0, s.guard, "", 3, 1);
+            spawner(16, y, 0, r.nextBoolean() ? "hollow_mail" : s.guard, "", 2, 1);
             hang(13, y + 4, 0);
             hang(13, y + 4, 7);
             for (int z = 4; z <= 8; z++) if (z != 6) for (int h = 0; h < 3; h++) put(19, y + h, z, (r.nextInt(3) == 0 ? Blocks.BARREL : Blocks.BOOKSHELF).defaultBlockState());
@@ -446,13 +448,18 @@ public final class WildFinds {
             }
         }
 
-        private void guards(int count, int far) {
+        private void sentry(int x, int y, int z) {
+            WildCamp.guard(level, WildMobs.beast(WildBeast.Kind.RUNE_SENTRY), at.offset(x, y, z), r);
+        }
+
+        /** {@code old}: what the place itself may have left to keep watch, one time in three, in place of the last guard. */
+        private void guards(int count, int far, String old) {
             for (int i = 0; i < count; i++) {
                 double a = Math.PI * 2 * i / count + .8;
                 var spot = at.offset(Mth.floor(Math.cos(a) * far), 0, Mth.floor(Math.sin(a) * far));
                 for (int up = 0; up < 4 && !level.isEmptyBlock(spot); up++) spot = spot.above();
                 for (int down = 0; down < 6 && level.isEmptyBlock(spot.below()); down++) spot = spot.below();
-                var type = EntityType.byString("arcaneguilds:" + (i == 0 && r.nextInt(3) == 0 ? s.brute : s.guard)).orElse(null);
+                var type = EntityType.byString("arcaneguilds:" + (i == count - 1 && r.nextInt(3) == 0 ? old : i == 0 && r.nextInt(3) == 0 ? s.brute : s.guard)).orElse(null);
                 if (type != null) WildCamp.guard(level, type, spot, r);
             }
         }

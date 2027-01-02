@@ -13,9 +13,10 @@ class WildLootTest {
     @Test
     void onePrizeRollAndBoundedMaterials() throws Exception {
         for (String id : List.of("bandit", "goblin", "dire_wolf", "harpy", "horned_toad", "mandragora",
-                "weretiger", "lizardman")) check(id, 0);
+                "weretiger", "lizardman", "powder_imp", "bone_piper", "frost_moth", "mana_leech")) check(id, 0);
         for (String id : List.of("dark_mage", "vulcan", "sand_beast", "rollidillo", "giant_scorpion",
-                "reef_crab", "iron_boar", "crystal_beetle", "sea_serpent", "wyvern")) check(id, 1);
+                "reef_crab", "iron_boar", "crystal_beetle", "sea_serpent", "wyvern",
+                "hollow_mail", "lantern_lurker", "prism_spinner", "rune_sentry", "cinder_wraith", "dust_djinn", "bramble_stag", "veil_strider")) check(id, 1);
         for (String id : List.of("doscadon", "golem", "ogre")) check(id, 2);
     }
 

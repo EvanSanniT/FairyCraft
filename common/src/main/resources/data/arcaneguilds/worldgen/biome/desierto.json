@@ -77,6 +77,12 @@
         "weight": 12,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "arcaneguilds:dust_djinn",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [

@@ -89,6 +89,12 @@
         "weight": 8,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:frost_moth",
+        "weight": 30,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": [

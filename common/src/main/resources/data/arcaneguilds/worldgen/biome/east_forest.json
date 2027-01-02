@@ -83,6 +83,18 @@
         "weight": 14,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:bramble_stag",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:veil_strider",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [
