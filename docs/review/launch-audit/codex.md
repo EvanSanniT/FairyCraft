@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–6 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–7 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -57,3 +57,9 @@ In progress.
 **C-12 · READ · A new leader can inherit a bill they never approved.** Repeat with just A and B. Before B accepts, A's leader leaves a two-person guild with /guild leave confirm. A surviving member becomes master. The live offer remembers the guild name, not the signer's identity. Acceptance charges the successor if funded. Expire pending offers on succession and recheck both signers. Renaming already removes offers. See `core/command/ModCommands.java:719–735`, `guild/GuildData.java:104–112`, `guild/Wars.java:90,108–114,211,227–242`. Active wars deliberately outlive a login and end by agreement, surrender or score. Payer IDs and stakes are saved at 527–550.
 
 **C-13 · READ · Membership checks differ for good reasons.** Weekly goals mark completion before awarding eligible current members by UUID, even offline. Leavers lose eligibility. Guild XP feeds level perks. Claims have a confirmation path. Check the preview again after a neighboring base expands. See `guild/GuildGoals.java:156–190`, `guild/GuildLevels.java:28–61`, `land/GuildClaims.java:147–184`. Follow an outlaw death through `law/Law.java:227–268`, separate from dark jobs (`law/Dark.java:72–90`), Council service (`law/Council.java:30–80`) and player bounties (`bounty/Bounties.java:113–139`). A failed bounty payment leaves the bounty up. A duel checks combat and pursuers again on acceptance and handles quitting (`land/Duels.java:193–194,322–332,435–447`). I did not verify jail release across a real restart.
+
+### 7. World events
+
+**C-14 · READ · A public fight can interrupt a war.** Try two enemies at a town attack, then repeat on a claim or in an arranged duel. Shared areas suppress ordinary war PvP. Claims, duels and a victim in a PvP zone have explicit exceptions. Cup pairings check arena availability and give blocked fighters a grace period. A normal duel checks combat and hunters, which by itself does not prove isolation in every raid. See `land/Land.java:385–399`, `quest/TownAttack.java:93–106,239–260`, `quest/MagicCup.java:151–175`, `land/Duels.java:322–332`.
+
+**C-15 · READ · Event pay is intentionally online-only.** Help against an Edolas Rift then leave just before it ends. Only connected players count toward the damage pool and care rankings. Failure halves shares, victory gives seasonal and guild credit and the top helper gets a satchel. Tell people to stay connected through results. Festivals have a separate host and closing path. See `quest/Helpers.java:49–69`, `quest/WorldEvents.java:85,351–375`, `quest/Seasons.java:62–86`, `quest/Festival.java:130–145,479–498`.
