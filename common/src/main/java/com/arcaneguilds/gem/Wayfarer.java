@@ -44,7 +44,7 @@ public final class Wayfarer {
     private static final int SIGHT = 320;
 
     private static final class Live {
-        boolean lit;
+        boolean lit, away;
         long pvp = Long.MIN_VALUE / 2;
         float exhaustion = -1, healing;
     }
@@ -53,7 +53,17 @@ public final class Wayfarer {
 
     static void init() {
         TickEvent.SERVER_POST.register(s -> s.getPlayerList().getPlayers().forEach(Wayfarer::tick));
-        PlayerEvent.PLAYER_QUIT.register(p -> LIVE.remove(p.getUUID()));
+        PlayerEvent.PLAYER_QUIT.register(p -> {
+            // a fight with a player follows them: logging out and in again doesn't light it sooner
+            var l = LIVE.remove(p.getUUID());
+            int now = p.server.getTickCount();
+            LIVE.values().removeIf(o -> !o.lit && o.away && now - o.pvp >= GemRules.PVP_TICKS);
+            if (l == null || now - l.pvp >= GemRules.PVP_TICKS) return;
+            var left = new Live();
+            left.pvp = l.pvp;
+            left.away = true;
+            LIVE.put(p.getUUID(), left);
+        });
         PlayerEvent.PLAYER_RESPAWN.register((p, end, reason) -> {
             // it stays with its owner on death: died() took it out of the bag before that was dropped
             if (owner(p) && !end && !carries(p) && !StaffSetups.testing(p)) hand(p);
@@ -131,6 +141,7 @@ public final class Wayfarer {
     private static void tick(ServerPlayer p) {
         if (!owner(p)) return;
         var l = live(p);
+        l.away = false;
         boolean lit = !GemData.get(p.server).of(p.getUUID()).lacrimaOff && p.isAlive() && !p.isSpectator() && !blocked(p, l) && carries(p);
         if (lit != l.lit) {
             l.lit = lit;

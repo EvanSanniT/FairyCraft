@@ -17,11 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
-    "width": 0.65,
+    "width": 0.8,
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "knockback": 0.5
   },
   "fx": {
     "seal": "earth",

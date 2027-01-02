@@ -33,7 +33,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": true
   },
   "form": "arcaneguilds:key_taurus"

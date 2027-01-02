@@ -75,7 +75,7 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | `/staff rollback <player> <hours> <radius>` | The same, only within that many blocks of you. |
 | `/staff extinguish` | Puts out fire and removes lava within 16 blocks of you. |
 | `/staff extinguish <radius>` | The same with another radius (up to 48). |
-| `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. |
+| `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. Saving pauses only while the world is copied. If something couldn't be read, the file is called `...-INCOMPLETE.zip`, staff are told, and older backups stay. |
 | `/staff backup status` | Shows how often backups run, how many are kept and where. |
 | `/staff backup every <hours>` | Automatic backup every so many hours, counted from the last one, also across restarts (6 at first; 0 turns them off). |
 | `/staff backup keep <count>` | How many automatic backups to keep (4 at first); older ones are deleted. |
@@ -86,7 +86,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
-3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
+3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Brightmarch hub map v15 (the file is called Fiore Hub) with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
 4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, it starts open, and its entrance (the Gate of Keys) raises itself behind the Spirit's Grave once `/fc quest setup` has built that. To have it somewhere else: `/spiritworld entrance set`. To look first: `/spiritworld send <you>`.
 5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
@@ -105,13 +105,16 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger leave` | Leaves the practice arena. |
 | `/war` | How your guild's war stands, and every other one. |
 | `/war declare <guild>`, `/war declare <guild> <jewel>` | Guild Master: challenges another guild. Each Guild Master puts 10,000 Jewel, or the amount named, in a pot for the winner. The war starts when its Guild Master accepts within 10 minutes. |
-| `/war accept`, `/war decline` | Guild Master: answers a challenge. |
+| `/war accept <guild> <jewel>`, `/war decline <guild>` | Guild Master: answers a challenge. The guild can be left out while only one has challenged yours. With the amount, it only goes through for that amount. A challenge lapses after 10 minutes, or when its guild gets another Guild Master. |
 | `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
 | `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
 | `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
 | `/guild create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. For a dark guild, use `/guild dark` afterwards. |
 | `/guild invite <player>` | Invites a player (Guild Master). |
-| `/guild join <name>` | Joins a guild that invited you. |
+| `/guild join <name>` | Joins a guild that is open, invited you or said yes to you. |
+| `/guild ask <name>` | Asks a guild to let you in. The request waits a week, also for a Guild Master who isn't online. |
+| `/guild asks`, `/guild accept <name>`, `/guild refuse <name>` | Guild Master: who would like to join, and the answer. |
+| `/guild open`, `/guild close` | Guild Master: whether everyone may join without asking. Somebody who was kicked can't walk back in. |
 | `/guild leave`, `/guild leave confirm` | Leaves your guild, after asking once more. |
 | `/guild kick <player>` | Removes a member (leader), online or not. |
 | `/guild master <player>` | Makes another member the Guild Master (leader). The title, the Coat, the Crown and the golden aura go with it. |
@@ -120,7 +123,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guild color <color>` | Sets your guild's colour (leader). |
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
-| `/guild list` | All guilds. |
+| `/guild list` | All guilds, with a button to join or to ask. |
 | `/guild goals` | Your guild's level, and how far it is with this week's three goals. |
 | `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
@@ -155,11 +158,12 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
-| `/bet` | The duel event's bets, what each side would pay, and your own bet. |
+| `/bet` | The duel event's bets, what each side would pay, and your own bet. Betting is off unless staff turn it on. |
 | `/bet <fighter> <amount>` | Bets on a fighter while betting is open. Bet again to add to it; you can't switch sides or bet against a guild or party mate. |
 | `/duelevent` | The same as `/bet`. |
 | `/duelevent accept` | Fighters: agrees to the duel staff asked you to. |
 | `/duelevent decline` | Fighters: says no, or backs out before the fight begins. |
+| `/event join`, `/event leave` | Puts your name on the sign-up sheet of a duel event, or takes it off. The same as typing "event join" in chat. |
 | `/duelevent champion` | The duel Champion, and who has won the most tournament duels this month. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
@@ -244,11 +248,12 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
 | `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
 | `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |
-| `/shop` (or `/gems`) | The gem shop: pets, festivals, homes, guild upgrades and the Wayfarer's Lacrima. |
+| `/shop` (or `/gems`) | The gem shop: pets, festivals, homes and guild upgrades. |
 | `/gems history` | Your balance and your last 20 purchases and deliveries. |
 | `/gems give <player> <gems>`, `/gems give <player> <gems> <order>` | Console or level 4: adds gems. `<player>` can be an account id. The web store runs this; an order number pays only once. |
 | `/gems take <player> <gems>`, `/gems refund <order>` | Console or level 4: takes gems away, or takes back exactly what an order gave. The balance can go below zero. |
 | `/gems log <player>` | Console or level 4: a player's balance and history. |
+| `/gems lacrima on`, `/gems lacrima off` | Console or level 4: whether the Wayfarer's Lacrima is sold in the shop. Off by default: Minecraft's usage guidelines forbid selling an advantage. Whoever has one keeps it. |
 | `/gems reload` | Console or level 4: reads the store address from `config/arcaneguilds-store.json` again. |
 | `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after, and with the same wait and kick as every teleport (see Teleport rules). |
 | `/sethome`, `/sethome <home>`, `/delhome <home>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
@@ -319,6 +324,7 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/duelevent start <fighter_a> <fighter_b> <min> <max>` | The same with the smallest and largest total bet for each player. |
 | `/duelevent signup` | Opens a sign-up sheet: players type "event join" in public chat ("event leave" takes a name off). Needs the `cup_arena` place. |
 | `/duelround <round>` | Draws two random names for that round (1 to 5, in order). Both get Prestige II, rank S and even stats, and 2 minutes to set up moves while bets are open; then they fight in the closed arena. |
+| `/duelevent bets on`, `/duelevent bets off` | Whether the crowd can bet on duel events. Off by default, because Minecraft's [usage guidelines](https://www.minecraft.net/en-us/usage-guidelines) advise against gambling, in-game money included. |
 | `/duelevent fight` | Closes betting now and starts the fight. It closes by itself after a minute. |
 | `/duelevent void` | Calls it off at any point and returns every bet in full. A fight that has begun ends as a draw. With no duel on, closes the sign-up sheet. |
 | `/duelevent cut <percent>` | What the house keeps of the pot (0 to 50, 5 at first), from the next event on. Never more than the losing bets. |

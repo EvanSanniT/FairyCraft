@@ -32,7 +32,6 @@
   "element": "fire",
   "damage_type": "magic",
   "source": {
-    "character": "Cana Alberona",
     "canon": true
   },
   "form": "arcaneguilds:card_the_sun"

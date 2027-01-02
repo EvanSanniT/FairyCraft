@@ -51,7 +51,7 @@ public final class JourneyHud {
     }
 
     /** Step 4.3: where the journey panel ended last frame (0 when hidden), so the quest line sits under it. */
-    public static int bottom;
+    public static int bottom, left;
 
     static void draw(GuiGraphics g) {
         var mc = Minecraft.getInstance();
@@ -80,6 +80,7 @@ public final class JourneyHud {
         int height = 8 + 11 + 11 + lines.size() * 10 + (where != null ? 12 : 0);
         int x = Math.max(2, w - width - 6), y = 6;
         bottom = y + height;
+        left = x;
         g.fill(x, y, x + width, y + height, PANEL);
         g.fill(x, y, x + 2, y + height, EDGE);
         int ty = y + 4;

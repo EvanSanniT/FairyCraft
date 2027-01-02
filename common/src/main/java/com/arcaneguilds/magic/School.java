@@ -30,9 +30,9 @@ public enum School {
     WIND(
             Path.CASTER,
             "Wind",
-            "Cutting gales and wind armor",
+            "Cutting gales and wind armour",
             "Wind Magic",
-            "Move 1: two cutting wind blades at one foe. Move 2: wind armor turns arrows and throws back attackers."),
+            "Move 1: two cutting wind blades at one foe. Move 2: wind armour turns arrows and throws back attackers."),
     LIGHTNING(
             Path.CASTER,
             "Lightning Magic",
@@ -48,21 +48,21 @@ public enum School {
     SWORD_MAGIC(
             Path.HOLDER,
             "Requip Magic",
-            "Swords and changing armor",
+            "Swords and changing armour",
             "Requip: The Knight",
-            "Move 1: dash and cut one foe with a cross slash. Move 2: blitz up to sixteen blocks, slashing every foe."),
+            "Armour and weapons bring their own spells, and {key:swap_item} changes them. Plain Steel Armour cuts one foe with a cross slash. Knight's Halberd cleaves everyone in front of you."),
     CARD_MAGIC(
             Path.HOLDER,
             "Card Magic",
             "Enchanted cards",
             "Card Magic",
-            "Move 1: a curve of cards fires a flame burst at one foe. Move 2: three cards call lightning onto a group."),
+            "Each card has its own spells, and {key:swap_item} draws the next. Ember Card: a flame burst at one foe. Spark Card: lightning onto a group."),
     GUNS_MAGIC(
             Path.HOLDER,
             "Guns Magic",
             "Magic pistols and rifles",
             "Guns Magic",
-            "Either focus. Move 1: a curving shot at one foe. Move 2: a whirlwind down a lane."),
+            "Each gun has its own spells, and {key:swap_item} draws the next. Iron Flintlock: a curving shot at one foe. Brass Revolver: a whirlwind down a lane."),
     BEAST(
             Path.TRANSFORMATION,
             "Beast",
@@ -80,7 +80,7 @@ public enum School {
             "Celestial Spirit",
             "Keys that call star spirits",
             "Celestial Spirit Magic",
-            "Keep Leo & Aquarius keys in inventory. Move 1: Leo's light punch. Move 2: Aquarius's wave (splashes you too until it reaches Lv 5)."),
+            "{key:swap_item} takes your next key and calls its spirit to fight beside you. Taurus: a kick, and the bull's axe. Canis Minor: a little dog who cheers you on."),
     SOLID_SCRIPT(
             Path.MISC,
             "Solid Script",
@@ -104,19 +104,19 @@ public enum School {
             "Seith Magic",
             "Floating soul dolls",
             "Seith Magic",
-            "Hold soul dolls. Move 1: Line Formation fires a crescent beam. Move 2: X Formation raises a solid doll wall (hold for wider)."),
+            "Each totem and doll has its own spells, and {key:swap_item} draws the next. Threaded Wood Totem: a crescent beam. Carved Soul Spools: a solid doll wall (hold for wider)."),
     EDOLAS_STAVES(
             Path.HOLDER,
             "Wayfarer Staves",
             "Five spell staves",
             "Wayfarer Staves",
-            "Hold Wayfarer staves. Move 1: purple waves erupt under one foe. Move 2: Sacred Song blasts through five circles."),
+            "Each staff has its own spells, and {key:swap_item} draws the next. Lacrima Reed Staff: waves erupt under one foe. Lacrima Fork Staff: Sacred Song blasts through five circles."),
     GRAVITY_SWORD(
             Path.HOLDER,
             "Gravity Sword",
             "A sheathed sword and gravity",
             "Gravity & Undrawn Sword",
-            "Hold Archenemy. Move 1: blink-fast sheathed cut pushes one foe down. Move 2: Gravity Change crushes nearby foes."),
+            "Each blade has its own spells, and {key:swap_item} draws the next. Weighted Practice Blade: a cut too fast to see. Stone-Weighted Scabbard: Gravity Change crushes nearby foes."),
     HEAVENLY_BODY(
             Path.MISC,
             "Heavenly Body",
@@ -209,6 +209,13 @@ public enum School {
     /** The items a Holder school's moves need, each once, in slot order (Guns: both foci). */
     public List<String> foci() {
         return starterDefs().stream().flatMap(m -> m.focusPaths().stream()).distinct().toList();
+    }
+
+    /** What a new mage of a Holder school starts with, by name; empty for every other magic. */
+    public List<String> startGear() {
+        var s = MagicKits.active().schools().get(id);
+        if (s == null) return List.of();
+        return s.startItems().stream().map(s::arsenalEntry).filter(java.util.Objects::nonNull).map(com.arcaneguilds.magic.kit.ArsenalEntry::title).toList();
     }
 
     public Component title() {

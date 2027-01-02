@@ -52,7 +52,7 @@ final class GuildMarkScreen extends Screen {
         button(bx, by + 18, bw, "Undo", false, this::undo);
         button(bx, by + 36, bw, "Clear", false, () -> replace(new boolean[N * N]));
         addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Cancel", false, this::onClose));
-        addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 176, y + h - 23, 102, 18, "Save for the guild", true, this::save));
+        addRenderableWidget(new PlayerMenuScreen.ParchmentButton(x + w - 184, y + h - 23, 110, 18, "Save for the guild", true, this::save));
     }
 
     private void button(int bx, int by, int bw, String label, boolean on, Runnable action) {

@@ -28,7 +28,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "Yuri Dreyar",
     "canon": false
   }
 }

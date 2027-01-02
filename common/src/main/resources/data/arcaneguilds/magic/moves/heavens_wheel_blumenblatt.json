@@ -30,7 +30,6 @@
   "element": "physical",
   "damage_type": "magic",
   "source": {
-    "character": "Erza Scarlet"
   },
   "form": "arcaneguilds:armor_heavens_wheel"
 }

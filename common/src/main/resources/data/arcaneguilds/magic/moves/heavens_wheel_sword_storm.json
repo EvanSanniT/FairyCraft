@@ -34,7 +34,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Erza Scarlet",
     "canon": false
   }
 }

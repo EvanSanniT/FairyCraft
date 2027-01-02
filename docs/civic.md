@@ -6,7 +6,7 @@ Type `/civic` in the Overworld to see your guild treasury, this area's top five 
 
 1. Place a bed on land where you can build. Aim at it within five blocks.
 2. Use `/civic house` to buy a personal homestead deed for 45,000 J. It includes 64 spruce planks, 32 spruce stairs, 16 glass panes and a spruce door. Build your own place with these. The command does not place blocks or protect a plot.
-3. Use `/civic furnish` for two lanterns, two barrels, twelve blue carpets and a flower pot. Each purchase costs 10,000 J, or 7,500 J while you stand in a sponsored area.
+3. Use `/civic furnish` for four lanterns, two barrels, twelve blue carpets, three bookshelves, two paintings and two flower pots. Each purchase costs 2,000 J, or 1,500 J while you stand in a sponsored area.
 4. To relocate, aim at another eligible bed and run `/civic move`. This is free and does not award another kit. If your old bed breaks, the deed remains. Travel through the existing home system separately.
 
 ## Run a business

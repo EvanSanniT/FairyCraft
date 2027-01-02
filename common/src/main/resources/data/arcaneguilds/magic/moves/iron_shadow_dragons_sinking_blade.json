@@ -29,7 +29,6 @@
   "element": "iron",
   "damage_type": "magic",
   "source": {
-    "character": "Gajeel Redfox",
     "canon": false
   }
 }

@@ -157,6 +157,7 @@ Never write a key as a letter: players rebind them. Write `{key:cast}` in any qu
 | Key | What it does |
 | --- | --- |
 | `roles.<role>.health`, `damage` | Times the health and damage a foe of the quest's rating has. What doesn't fit in 1,024 becomes toughness: hits count for that much less. |
+| `roles.<role>.easier_health` | Optional: this role's own share of its health at rating 1, instead of `easier`. Minions keep most of it, so that they stand two or three spells. |
 | `roles.<role>.lasts` | Seconds of steady damage before the foe braces. Ten times the damage wins about twice as fast, never at once. |
 | `roles.<role>.special_every`, `speed` | Ticks between big attacks, and the least speed it runs at. |
 | `easier_until`, `easier` | Fights below this rating are softer, down to this share at rating 1. |

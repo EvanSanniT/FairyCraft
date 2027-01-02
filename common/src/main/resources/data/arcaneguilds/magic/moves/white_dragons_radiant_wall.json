@@ -1,5 +1,5 @@
 {
-  "title": "White Dragon's Radiant Wall",
+  "title": "White Dragon's Radiant Guard",
   "slot": 2,
   "role": "defensive",
   "shape": "armor",
@@ -27,7 +27,6 @@
   "school": "arcaneguilds:white_dragon_slayer",
   "element": "light",
   "source": {
-    "character": "Sting Eucliffe",
     "canon": false
   }
 }

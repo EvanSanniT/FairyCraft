@@ -14,7 +14,7 @@
       "giver": "guild_alliance_envoy",
       "turn_in": "guild_alliance_envoy",
       "size": 1,
-      "summary": "Join the alliance meeting at the guild mansion.",
+      "summary": "Meet the alliance's envoy, then prove your guild in a match at the Deepwood.",
       "start": "The Council wants four guilds working as one. Meet the others and prove ours belongs.",
       "done": "Agreed, then. We march into the Deepwood at dawn.",
       "tasks": [

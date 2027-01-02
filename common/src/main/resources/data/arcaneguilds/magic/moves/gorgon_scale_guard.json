@@ -29,7 +29,6 @@
   "element": "poison",
   "damage_type": "magic",
   "source": {
-    "character": "",
     "canon": false
   },
   "form": "arcaneguilds:soul_gorgon"

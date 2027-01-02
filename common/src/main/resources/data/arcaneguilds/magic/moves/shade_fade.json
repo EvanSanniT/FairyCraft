@@ -31,7 +31,6 @@
   "element": "dark",
   "damage_type": "magic",
   "source": {
-    "character": "",
     "canon": false
   },
   "form": "arcaneguilds:soul_shade"

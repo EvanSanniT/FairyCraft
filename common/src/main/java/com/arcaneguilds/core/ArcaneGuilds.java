@@ -60,11 +60,13 @@ public final class ArcaneGuilds {
         NightSight.init();
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.quest.Bestiary.init();
+        com.arcaneguilds.quest.WhileAway.init();
         com.arcaneguilds.quest.LivingTowns.init();
         com.arcaneguilds.civic.Civic.init();
         com.arcaneguilds.law.Law.init();
         com.arcaneguilds.guild.Wars.init();
         com.arcaneguilds.guild.GuildGoals.init();
+        com.arcaneguilds.guild.Joining.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.quest.WildMobs.attributes();

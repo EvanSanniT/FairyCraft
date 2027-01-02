@@ -74,7 +74,7 @@ public final class Welcome {
 
     public static void login(ServerPlayer p) {
         if (PlayerStore.INSTANCE.magic(p).hasChosen()) com.arcaneguilds.quest.Seasons.news(p);
-        p.sendSystemMessage(Component.literal("Welcome to FairyCraft! Type /guide to get started.")
+        p.sendSystemMessage(Component.translatable("message.arcaneguilds.welcome")
                 .withStyle(s -> s.withColor(ChatFormatting.GOLD)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/guide")))
                 .append(Component.literal(LaunchRules.XAERO_FAIR_PLAY)));

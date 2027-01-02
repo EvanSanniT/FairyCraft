@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 30,
   "damage": 14,
   "range": 6,
   "radius": 0,
@@ -17,8 +17,9 @@
     "type": "arcaneguilds:dash",
     "width": 0.75,
     "stop_offset": 0.9,
-    "knockback": 0.5,
-    "launch_y": 0.15
+    "knockback": 0.3,
+    "launch_y": 0.15,
+    "stun_ticks": 4
   },
   "fx": {
     "preset": "arcaneguilds:lightning_flame_dragons_thunder_fist",
@@ -29,7 +30,6 @@
   "school": "arcaneguilds:fire_dragon_slayer",
   "element": "fire",
   "source": {
-    "character": "Natsu Dragneel",
     "canon": false
   }
 }

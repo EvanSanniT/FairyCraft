@@ -57,13 +57,13 @@ Nightly at 04:00 (`crontab -e`):
 
 ## Edolas commands
 
-Every player and staff command Edolas adds is listed in [docs/edolas/COMMANDS.md](../docs/edolas/COMMANDS.md).
+Every player and staff command Edolas adds is listed in [docs/COMMANDS.md](../docs/COMMANDS.md#edolas).
 
 ## Warping to Edolas
 
-Players who have unlocked the Rift Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 3 seconds without moving, then arrive at the Edolas arrival point. `/spawn` brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
+Players who have unlocked the Rift Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 1 second without moving, then arrive at the Edolas arrival point. `/spawn` brings them back, and also works from anywhere in the Overworld. `/warp` lists both warps and says why one isn't ready.
 
-Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There is no cooldown between warps, but after 15 warp commands in a minute the next one starts a 60-second wait. Operators can close it, for example during the Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Rift Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
+Fights with players or hostile mobs block warps and `/spawn` for 15 seconds. There are 5 seconds between teleports, whichever command is used. The 7th try within 45 seconds brings a warning and the 10th a kick; tries during a fight are refused but not counted, and staff are not kicked. All the rules: [docs/COMMANDS.md](../docs/COMMANDS.md#edolas-for-players). Operators can close it, for example during the Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Rift Gate in the guild hall keeps working either way. Like `/spawn`, `/warp` is open to every player (permission level 0).
 
 ## The Edolas finale
 

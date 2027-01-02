@@ -78,6 +78,7 @@ public final class DuelEvents {
         final String an, bn;
         final long min, max;
         final BetPool pool;
+        final boolean bets;
         final ServerBossEvent bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
         final HashSet<UUID> accepted = new HashSet<>();
         Phase phase;
@@ -94,6 +95,7 @@ public final class DuelEvents {
             this.bn = b.getGameProfile().getName();
             this.min = min;
             this.max = max;
+            bets = LandData.get(a.server).duelBets();
             pool = new BetPool(this.a, this.b, cut, min, max);
             phase = round > 0 ? Phase.BETTING : Phase.ASKING;
             until = a.server.getTickCount() + (round > 0 ? SignUpRules.SETUP_SECONDS : ANSWER_SECONDS) * 20L;
@@ -135,6 +137,7 @@ public final class DuelEvents {
     }
 
     private static Component book(Event e) {
+        if (!e.bets) return text("book.plain", e.an, e.bn);
         return text("book", e.an, LandRules.jewels(e.pool.total(Side.A)), odds(e.pool, Side.A),
                 e.bn, LandRules.jewels(e.pool.total(Side.B)), odds(e.pool, Side.B));
     }
@@ -177,10 +180,10 @@ public final class DuelEvents {
         MinecraftServer s = src.getServer();
         Event e = now = new Event(a, b, min, max, LandData.get(s).duelCut(), 0);
         for (UUID id : List.of(e.a, e.b))
-            tell(s, id, text("asked", id.equals(e.a) ? e.bn : e.an, ANSWER_SECONDS).withStyle(ChatFormatting.GOLD)
+            tell(s, id, text(bets(s) ? "asked" : "asked.plain", id.equals(e.a) ? e.bn : e.an, ANSWER_SECONDS).withStyle(ChatFormatting.GOLD)
                     .append(button("accept", "/duelevent accept", ClickEvent.Action.RUN_COMMAND, ChatFormatting.GREEN)).append(" ")
                     .append(button("decline", "/duelevent decline", ClickEvent.Action.RUN_COMMAND, ChatFormatting.RED)));
-        src.sendSuccess(() -> text("asking", e.an, e.bn), true);
+        src.sendSuccess(() -> text(e.bets ? "asking" : "asking.plain", e.an, e.bn), true);
         return 1;
     }
 
@@ -211,6 +214,17 @@ public final class DuelEvents {
             if (said.equals(SignUpRules.JOIN)) join(p);
             else leave(p);
         });
+    }
+
+    /** {@code /event join} and {@code /event leave}, for those who expect a command. */
+    private static int typed(ServerPlayer p, boolean in) {
+        if (sheet == null) {
+            p.sendSystemMessage(text("sheet.not_open").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        if (in) join(p);
+        else leave(p);
+        return 1;
     }
 
     private static void join(ServerPlayer p) {
@@ -259,7 +273,8 @@ public final class DuelEvents {
                     MageRank.forLevel(ROUND_TERMS.level()).letter, SignUpRules.SETUP_SECONDS / 60, Component.keybind("key.arcaneguilds.ledger"))
                     .withStyle(ChatFormatting.GOLD));
         }
-        say(s, text("sheet.round", n, e.an, e.bn, SignUpRules.SETUP_SECONDS / 60, LandRules.jewels(e.min), LandRules.jewels(e.max))
+        if (!e.bets) say(s, text("sheet.round.plain", n, e.an, e.bn, SignUpRules.SETUP_SECONDS / 60).withStyle(ChatFormatting.YELLOW));
+        else say(s, text("sheet.round", n, e.an, e.bn, SignUpRules.SETUP_SECONDS / 60, LandRules.jewels(e.min), LandRules.jewels(e.max))
                 .withStyle(ChatFormatting.YELLOW).append(betButton(e.an)).append(" ").append(betButton(e.bn)));
         bar(s, e);
         return 1;
@@ -303,10 +318,15 @@ public final class DuelEvents {
         }
         e.phase = Phase.BETTING;
         e.until = p.server.getTickCount() + BETTING_SECONDS * 20L;
-        say(p.server, text("open", e.an, e.bn, BETTING_SECONDS, LandRules.jewels(e.min), LandRules.jewels(e.max)).withStyle(ChatFormatting.YELLOW)
+        if (!e.bets) say(p.server, text("open.plain", e.an, e.bn, BETTING_SECONDS).withStyle(ChatFormatting.YELLOW));
+        else say(p.server, text("open", e.an, e.bn, BETTING_SECONDS, LandRules.jewels(e.min), LandRules.jewels(e.max)).withStyle(ChatFormatting.YELLOW)
                 .append(betButton(e.an)).append(" ").append(betButton(e.bn)));
         bar(p.server, e);
         return 1;
+    }
+
+    private static boolean bets(MinecraftServer s) {
+        return LandData.get(s).duelBets();
     }
 
     private static Component betButton(String fighter) {
@@ -356,6 +376,7 @@ public final class DuelEvents {
 
     private static int bet(CommandSourceStack src, ServerPlayer p, String on, long amount) {
         Event e = now;
+        if (!(e == null ? bets(p.server) : e.bets)) return no(src, text("bets_off"));
         if (e == null || e.phase == Phase.ASKING) return no(src, text("none"));
         Side side = on.equalsIgnoreCase(e.an) ? Side.A : on.equalsIgnoreCase(e.bn) ? Side.B : null;
         if (side == null) return no(src, text("who", e.an, e.bn));
@@ -377,9 +398,9 @@ public final class DuelEvents {
         Event e = now;
         Sheet names = sheet;
         if (names != null) src.sendSuccess(() -> text("sheet.status", names.names.size(), names.done + 1, SignUpRules.JOIN).withStyle(ChatFormatting.GOLD), false);
-        if (e == null) return names != null ? 1 : no(src, text("none"));
-        src.sendSuccess(() -> text("phase." + e.phase.name().toLowerCase(Locale.ROOT), e.an, e.bn).withStyle(ChatFormatting.GOLD), false);
-        if (e.phase == Phase.ASKING) return 1;
+        if (e == null) return names != null ? 1 : no(src, text(bets(src.getServer()) ? "none" : "none.plain"));
+        src.sendSuccess(() -> text("phase." + e.phase.name().toLowerCase(Locale.ROOT) + (e.bets || e.phase == Phase.ASKING || e.phase == Phase.FIGHTING ? "" : ".plain"), e.an, e.bn).withStyle(ChatFormatting.GOLD), false);
+        if (e.phase == Phase.ASKING || !e.bets) return 1;
         src.sendSuccess(() -> book(e), false);
         ServerPlayer p = src.getPlayer();
         if (p != null && e.pool.sideOf(p.getUUID()) != null)
@@ -391,7 +412,7 @@ public final class DuelEvents {
         e.pool.close();
         e.phase = Phase.CALLED;
         e.until = s.getTickCount() + WAIT_SECONDS * 20L;
-        say(s, text("closed", LandRules.jewels(e.pool.total())).withStyle(ChatFormatting.YELLOW));
+        if (e.bets) say(s, text("closed", LandRules.jewels(e.pool.total())).withStyle(ChatFormatting.YELLOW));
         if (!begin(s, e))
             for (UUID id : List.of(e.a, e.b)) tell(s, id, text("waiting", WAIT_SECONDS).withStyle(ChatFormatting.RED));
     }
@@ -509,7 +530,7 @@ public final class DuelEvents {
             }
             case BETTING -> {
                 if (left <= 0) closeBook(s, e);
-                else if (left > 180 && left <= 200) say(s, text("last_call").withStyle(ChatFormatting.YELLOW));
+                else if (left > 180 && left <= 200) say(s, text(e.bets ? "last_call" : "last_call.plain").withStyle(ChatFormatting.YELLOW));
                 if (e.round > 0 && now == e && e.phase == Phase.BETTING && (left > 1180 && left <= 1200 || left > 380 && left <= 400))
                     for (UUID id : List.of(e.a, e.b)) tell(s, id, text("sheet.time", left > 400 ? 60 : 20).withStyle(ChatFormatting.GOLD));
             }
@@ -554,6 +575,9 @@ public final class DuelEvents {
         d.register(Commands.literal("duelround").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("round", IntegerArgumentType.integer(1, SignUpRules.MAX_ROUNDS))
                         .executes(c -> round(c.getSource(), IntegerArgumentType.getInteger(c, "round")))));
+        d.register(Commands.literal("event")
+                .then(Commands.literal("join").executes(c -> typed(c.getSource().getPlayerOrException(), true)))
+                .then(Commands.literal("leave").executes(c -> typed(c.getSource().getPlayerOrException(), false))));
         d.register(Commands.literal("duelevent").executes(c -> status(c.getSource()))
                 .then(Commands.literal("accept").executes(c -> accept(c.getSource(), c.getSource().getPlayerOrException())))
                 .then(Commands.literal("decline").executes(c -> decline(c.getSource(), c.getSource().getPlayerOrException())))
@@ -570,6 +594,9 @@ public final class DuelEvents {
                 .then(Commands.literal("signup").requires(s -> s.hasPermission(2)).executes(c -> signUp(c.getSource())))
                 .then(Commands.literal("fight").requires(s -> s.hasPermission(2)).executes(c -> fight(c.getSource())))
                 .then(Commands.literal("void").requires(s -> s.hasPermission(2)).executes(c -> voided(c.getSource())))
+                .then(Commands.literal("bets").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("on").executes(c -> bets(c.getSource(), true)))
+                        .then(Commands.literal("off").executes(c -> bets(c.getSource(), false))))
                 .then(Commands.literal("cut").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("percent", IntegerArgumentType.integer(0, 50)).executes(c -> {
                             int cut = IntegerArgumentType.getInteger(c, "percent");
@@ -577,6 +604,12 @@ public final class DuelEvents {
                             c.getSource().sendSuccess(() -> text("cut", cut), true);
                             return 1;
                         }))));
+    }
+
+    private static int bets(CommandSourceStack src, boolean on) {
+        LandData.get(src.getServer()).setDuelBets(on);
+        src.sendSuccess(() -> text(on ? "bets_on" : "bets_now_off"), true);
+        return 1;
     }
 
     private static int start(CommandContext<CommandSourceStack> c, long min, long max) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

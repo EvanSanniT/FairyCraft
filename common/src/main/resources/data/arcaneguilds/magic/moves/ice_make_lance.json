@@ -1,5 +1,5 @@
 {
-  "title": "Ice-Make: Lance",
+  "title": "Frostforge: Lance",
   "school": "arcaneguilds:ice_make",
   "slot": 1,
   "role": "single_target",
@@ -29,6 +29,5 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "Gray Fullbuster"
   }
 }

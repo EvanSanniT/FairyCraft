@@ -177,7 +177,7 @@
     },
     {
       "id": "band_43_shore_guard",
-      "title": "Harbor Night Watch",
+      "title": "Harbour Night Watch",
       "giver": "job_board_clerk",
       "turn_in": "job_board_clerk",
       "rating": 43,
@@ -192,8 +192,8 @@
           "type": "defeat",
           "target": "arcaneguilds:lizardman",
           "count": 6,
-          "name": "Harbor Raider",
-          "text": "Defeat 6 Harbor Raiders"
+          "name": "Harbour Raider",
+          "text": "Defeat 6 Harbour Raiders"
         }
       ],
       "rewards": {
@@ -540,7 +540,7 @@
           "count": 1,
           "scale": 1.8,
           "tint": "B04A2A",
-          "text": "Defeat the What They Ran From"
+          "text": "Defeat What They Ran From"
         }
       ],
       "rewards": {

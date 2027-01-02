@@ -31,7 +31,6 @@
   "element": "gravity",
   "damage_type": "magic",
   "source": {
-    "character": "Kagura Mikazuchi",
     "canon": true
   },
   "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"

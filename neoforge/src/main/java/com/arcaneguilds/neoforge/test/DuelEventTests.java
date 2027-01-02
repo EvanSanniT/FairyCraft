@@ -40,6 +40,7 @@ public class DuelEventTests {
 
     /** A player in the test's room with 10,000 J. */
     private static ServerPlayer rich(GameTestHelper h, HashMap<UUID, Long> bank, int x) {
+        staff(h, "duelevent bets on");
         var p = MagicTrainingTests.survivalPlayer(h);
         BlockPos at = h.absolutePos(new BlockPos(x, 1, 1));
         p.teleportTo(h.getLevel(), at.getX() + .5, at.getY(), at.getZ() + .5, 0, 0);
@@ -124,6 +125,23 @@ public class DuelEventTests {
                 Jewels.useTestBank(null);
             }
         });
+    }
+
+    /** Betting is off unless staff turn it on: the duel itself goes on without it. */
+    @GameTest(template = "empty", batch = "duel_event_0", timeoutTicks = 100)
+    public static void nobodyBetsWhereBetsAreOff(GameTestHelper h) {
+        var bank = new HashMap<UUID, Long>();
+        Jewels.useTestBank(bank);
+        var a = rich(h, bank, 0);
+        var b = rich(h, bank, 2);
+        var x = rich(h, bank, 1);
+        staff(h, "duelevent bets off");
+        open(h, a, b);
+        type(x, "bet " + name(a) + " 1000");
+        has(h, bank, x, 10_000, "no bet is taken");
+        staff(h, "duelevent void");
+        Jewels.useTestBank(null);
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "duel_event_2", timeoutTicks = 400)

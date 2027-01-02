@@ -33,7 +33,6 @@
   "element": "wind",
   "damage_type": "magic",
   "source": {
-    "character": "Lisanna Strauss",
     "canon": false
   }
 }

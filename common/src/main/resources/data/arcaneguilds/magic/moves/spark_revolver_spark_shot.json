@@ -1,5 +1,5 @@
 {
-  "title": "Spark Shot",
+  "title": "Static Shot",
   "school": "arcaneguilds:guns_magic",
   "slot": 3,
   "role": "single_target",
@@ -31,7 +31,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "",
     "canon": false
   }
 }

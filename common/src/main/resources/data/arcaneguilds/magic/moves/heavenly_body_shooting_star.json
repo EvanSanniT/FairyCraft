@@ -25,7 +25,6 @@
   "element": "celestial",
   "damage_type": "magic",
   "source": {
-    "character": "Jellal Fernandes",
     "canon": false
   }
 }

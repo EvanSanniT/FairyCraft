@@ -341,6 +341,12 @@ public final class PracticeArena {
                     Component.keybind("key.arcaneguilds.ledger")));
             return;
         }
+        var gear = school.startGear();
+        if (!gear.isEmpty()) {
+            p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter_items", school.title(), Component.keybind("key.arcaneguilds.swap_item"),
+                    String.join(" or ", gear), Component.keybind("key.arcaneguilds.cast"), Component.keybind("key.arcaneguilds.ledger")));
+            return;
+        }
         var m1 = Casting.slotDef(trial, 1);
         var m2 = Casting.slotDef(trial, 2);
         p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter",

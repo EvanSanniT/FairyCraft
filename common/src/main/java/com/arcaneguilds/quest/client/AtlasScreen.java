@@ -47,11 +47,23 @@ public final class AtlasScreen extends Screen {
             var entries = new ArrayList<AtlasPage.Beast>();
             for (var tag : book.getList("entries", 10)) {
                 var row = (CompoundTag) tag;
-                entries.add(new AtlasPage.Beast(row.getString("name"), row.getInt("kills"), row.getInt("bosses"),
+                entries.add(new AtlasPage.Beast(row.getString("id"), row.getString("name"), row.getInt("kills"), row.getInt("bosses"),
                         row.getString("hint"), row.getString("drops")));
             }
             page.beasts = entries;
         }
+    }
+
+    private String shownId = "";
+    private net.minecraft.world.entity.LivingEntity shown;
+
+    /** A creature for the page, never added to the world. */
+    private net.minecraft.world.entity.LivingEntity creature(String id) {
+        if (id.equals(shownId)) return shown;
+        shownId = id;
+        shown = net.minecraft.world.entity.EntityType.byString("arcaneguilds:" + id)
+                .map(t -> t.create(minecraft.level) instanceof net.minecraft.world.entity.LivingEntity e ? e : null).orElse(null);
+        return shown;
     }
 
     @Override public boolean isPauseScreen() { return false; }
@@ -69,6 +81,17 @@ public final class AtlasScreen extends Screen {
             public void rect(int x,int y,int w,int h,int c) { g.fill(x,y,x+w,y+h,c); }
             public void text(String str,int x,int y,int w,int c) {
                 g.drawString(font,font.plainSubstrByWidth(str,w),x,y,c,false);
+            }
+            public boolean creature(String id,int x,int y,int w,int h) {
+                var beast = AtlasScreen.this.creature(id);
+                if (beast == null) return false;
+                float fit = Math.min((w - 10) / Math.max(.4f, beast.getBbWidth() * (beast.getBbWidth() > 1.2f ? 1.5f : 2.2f)), (h - 14) / Math.max(.4f, beast.getBbHeight() * 1.15f));
+                beast.yBodyRot = beast.yBodyRotO = beast.yHeadRot = beast.yHeadRotO = 180 + 28 + 12 * (float) Math.sin(ticks * .05);
+                beast.setXRot(0);
+                beast.tickCount = ticks;
+                net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(g, x + w / 2f, y + h - 8, Math.min(fit, 40),
+                        new org.joml.Vector3f(), new org.joml.Quaternionf().rotateZ((float) Math.PI), null, beast);
+                return true;
             }
             public void wrap(String str,int x,int y,int w,int lines,int c) {
                 for (var line : font.split(Component.literal(str),w)) {

@@ -35,8 +35,8 @@
       "x": 1,
       "y": 0,
       "size": 2,
-      "summary": "Cull twenty-five monsters threatening trade routes before Monday.",
-      "start": "Clear twenty-five monsters off the trade roads this week.",
+      "summary": "Defeat fifteen monsters on the trade routes before Monday, then hold off the horde they belong to.",
+      "start": "Clear fifteen monsters off the trade roads this week. Their horde will come for you, four waves of it.",
       "done": "That keeps the roads clear through the weekend.",
       "tasks": [
         {

@@ -152,12 +152,14 @@ public final class Civic {
                 String area = region(p);
                 long week = WeeklyBounty.thisWeek();
                 boolean sponsored = !area.isBlank() && guilds.all().stream().anyMatch(g -> Patronage.points(g.port, week, area) > 0);
-                int cost = sponsored ? 7500 : 10000;
+                int cost = sponsored ? 1500 : 2000;
                 if (!Jewels.charge(p.server, id, cost, "Furnishings")) return refuse(p, "funds");
-                Quests.give(p, new ItemStack(Items.LANTERN, 2));
+                Quests.give(p, new ItemStack(Items.LANTERN, 4));
                 Quests.give(p, new ItemStack(Items.BARREL, 2));
                 Quests.give(p, new ItemStack(Items.BLUE_CARPET, 12));
-                Quests.give(p, new ItemStack(Items.FLOWER_POT));
+                Quests.give(p, new ItemStack(Items.BOOKSHELF, 3));
+                Quests.give(p, new ItemStack(Items.PAINTING, 2));
+                Quests.give(p, new ItemStack(Items.FLOWER_POT, 2));
                 return ok(p, "furnished", Jewels.amount(cost));
             }
             case "sell" -> {

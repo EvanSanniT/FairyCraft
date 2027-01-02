@@ -31,7 +31,6 @@
   "element": "poison",
   "damage_type": "magic",
   "source": {
-    "character": "Erik",
     "canon": true
   }
 }

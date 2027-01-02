@@ -30,6 +30,7 @@
   ],
   "client": [
     "ChatQuietMixin",
+    "ToastMixin",
     "ClientDayCycleMixin",
     "WeaponClickMixin",
     "SlayerSensesMixin",

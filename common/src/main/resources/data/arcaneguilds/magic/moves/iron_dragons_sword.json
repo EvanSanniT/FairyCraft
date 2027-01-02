@@ -5,7 +5,7 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 7
   },
   "cost": 6,
   "cooldown_ticks": 24,
@@ -16,7 +16,7 @@
   "behavior": {
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
-    "width": 0.8,
+    "width": 1.1,
     "duration_ticks": 12
   },
   "fx": {
@@ -28,7 +28,6 @@
   "school": "arcaneguilds:iron_dragon_slayer",
   "element": "iron",
   "source": {
-    "character": "Gajeel Redfox",
     "canon": true
   }
 }

@@ -1,3 +1,20 @@
+# Launch audit: every fix from the three reports
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("all the fixes gemini codex and claude found")
+
+**Goal:** ready to open the server to the public. Reports: docs/review/launch-audit/.
+
+## Done
+- Safety: the backup copies without hiding skipped files and is marked INCOMPLETE until it is whole; war offers, stakes and draws; undo of Jewel payments; full bags never eat armour or helper pay.
+- Server rules: the Wayfarer sells no Lacrima and duels take no bets unless staff turn them on (`/gems lacrima on`, `/duelevent bets on`).
+- New players: `RestHealing` (4% a second after 10 calm seconds), `/guild ask`, `asks`, `accept`, `refuse`, `open`, `close` (`Joining`), one line per level-up, the right starter text and gear for each Holder school, pop-ups beside the quest tracker.
+- Fights: story minions last longer without hitting harder (`easier_health`), the last-moment dodge counts only what would really hit (`Casting.threatened`), Tempest Wall is a wall, about 27 copied spells have numbers and effects of their own.
+- Texts: "Frostforge: ..." in place of "Ice-Make: ..." in spell names, collect tasks say where the item comes from, guides and command list match the game, British spelling.
+- Smaller: demon faces, scarf, name tags by height, creatures in the field journal, `/event join` and `leave`, `/civic furnish`, weekly goals for guilds of one or two.
+
+## Not done (can't be done from the code)
+- Live test of the web store and vote links, CurseForge's answer on the bundled jars, an evening with 10 to 20 invited players, frame rate on ordinary computers.
+- A new release: 0.9.9.1.beta misses everything from PR 309 on. Needs a yes.
+
 # Dragon Slayer forms and the forms of two elements
 Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("lack luster", "make them damn near perfect")
 

@@ -205,13 +205,18 @@ public final class UnisonRaids {
     private static void giveBack(MinecraftServer server, Cast cast) {
         for (var id : List.of(cast.first().getUUID(), cast.second().getUUID())) {
             var p = server.getPlayerList().getPlayer(id);
-            if (p == null) continue;
-            var data = PlayerStore.INSTANCE.magic(p);
-            data.regen(cast.raid().costEach());
-            data.release(COOLDOWN_ID);
-            p.displayClientMessage(Component.translatable("unison.arcaneguilds.broken"), true);
-            ModNetwork.sync(p);
+            if (p == null) com.arcaneguilds.quest.WhileAway.keep(server, id, new com.arcaneguilds.quest.WhileAway.Due("", 0, 0, false, cast.raid().costEach()));
+            else giveBack(p, cast.raid().costEach());
         }
+    }
+
+    /** One player's half of a raid that came to nothing. */
+    public static void giveBack(ServerPlayer p, float mana) {
+        var data = PlayerStore.INSTANCE.magic(p);
+        data.regen(mana);
+        data.release(COOLDOWN_ID);
+        p.displayClientMessage(Component.translatable("unison.arcaneguilds.broken"), true);
+        ModNetwork.sync(p);
     }
 
     private static boolean land(Cast cast) {

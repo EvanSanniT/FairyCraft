@@ -1,5 +1,5 @@
 {
-  "title": "Ice-Make: Super Freeze Arrow",
+  "title": "Frostforge: Super Freeze Arrow",
   "school": "arcaneguilds:ice_make",
   "slot": 1,
   "role": "single_target",
@@ -28,7 +28,6 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "Lyon Vastia",
     "canon": true
   }
 }

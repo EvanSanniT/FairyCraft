@@ -1,5 +1,5 @@
 {
-  "title": "Ice-Make: Skate",
+  "title": "Frostforge: Skate",
   "school": "arcaneguilds:ice_make",
   "slot": 0,
   "role": "defensive",
@@ -30,7 +30,6 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "Gray Fullbuster",
     "canon": true
   }
 }

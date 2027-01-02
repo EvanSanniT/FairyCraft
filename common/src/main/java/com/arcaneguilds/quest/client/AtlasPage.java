@@ -3,17 +3,19 @@ package com.arcaneguilds.quest.client;
 import java.util.List;
 import java.util.ArrayList;
 
-/** Logical pixel layout shared by the client and offline art checks. North is negative Z. */
+/** Paper, ink and leather are the mage menu's, so both read as one book; the map keeps its sea. Logical pixel layout shared by the client and offline art checks. North is negative Z. */
 public final class AtlasPage {
     public static final int W=448, H=264;
-    static final int PAPER=0xffeddcb5, INK=0xff192f36, LIGHT=0xfff8edcf, BRASS=0xffdfa956,
+    static final int PAPER=0xfff4e4c2, INK=0xff2a1d15, LIGHT=0xfff8edcf, BRASS=0xffdfa956,
             SEA=0xff254a50, GREEN=0xff387265, RED=0xff9c412c, MUTED=0xff695537;
     public record Place(String type,String name,int x,int y,int z,String detail) {}
-    public record Beast(String name,int kills,int bosses,String hint,String drops) {}
+    public record Beast(String id,String name,int kills,int bosses,String hint,String drops) {}
     public interface Pen {
         void rect(int x,int y,int width,int height,int colour);
         void text(String s,int x,int y,int width,int colour);
         void wrap(String s,int x,int y,int width,int lines,int colour);
+        /** The creature itself, standing in a box; false where nothing can draw it. */
+        default boolean creature(String id,int x,int y,int width,int height) { return false; }
     }
     public List<int[]> links=List.of();
     public List<Place> places=List.of();
@@ -171,11 +173,15 @@ public final class AtlasPage {
         p.rect(15,46,268,35,SEA);
         for(int i=-9;i<=9;i++)p.rect(34-9+Math.abs(i),63+i,19-2*Math.abs(i),1,BRASS);
         p.text("#"+(selected+1)+"   "+b.name,53,59,218,LIGHT);
-        p.text("DEFEATED   "+b.kills+"      /      LORDS   "+b.bosses,25,90,246,RED);
+        p.text("DEFEATED   "+b.kills+"      /      LORDS   "+b.bosses,25,90,180,RED);
+        p.rect(207,86,70,112,PAPER);
+        if(b.id.isBlank()||!p.creature(b.id,207,86,70,112)){
+            p.text("?",239,138,20,MUTED);
+        }
         p.text("TACTICS",25,111,230,GREEN);
-        p.wrap(b.hint.isBlank()?"Defeat this creature to learn its tactics.":b.hint,25,124,245,3,INK);
+        p.wrap(b.hint.isBlank()?"Defeat this creature to learn its tactics.":b.hint,25,124,176,3,INK);
         p.text("DROPS",25,158,230,GREEN);
-        p.wrap(b.drops.isBlank()?"Defeat three to reveal drops.":b.drops,25,171,245,3,INK);
+        p.wrap(b.drops.isBlank()?"Defeat three to reveal drops.":b.drops,25,171,176,3,INK);
         p.text("Wild Lords defeated   /   "+bosses,17,216,260,INK);
         p.text("Master every species for Master Tracker",17,232,265,MUTED);
     }

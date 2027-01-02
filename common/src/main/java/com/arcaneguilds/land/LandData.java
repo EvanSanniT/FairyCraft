@@ -49,6 +49,8 @@ public final class LandData extends SavedData {
     final Map<UUID, Long> escrow = new HashMap<>();
     /** Percent of the bets on a duel event that the house keeps. */
     private int duelCut = 5;
+    /** Whether the crowd may bet on duel events. Off by itself: Minecraft's usage guidelines advise against gambling, in-game money included. */
+    private boolean duelBets;
     /** Wins, losses, draws per player. */
     final Map<UUID, int[]> record = new HashMap<>();
 
@@ -214,6 +216,15 @@ public final class LandData extends SavedData {
         return out;
     }
 
+    boolean duelBets() {
+        return duelBets;
+    }
+
+    void setDuelBets(boolean on) {
+        duelBets = on;
+        setDirty();
+    }
+
     int duelCut() {
         return duelCut;
     }
@@ -258,6 +269,7 @@ public final class LandData extends SavedData {
         readLongs(tag.getCompound("seen"), d.lastSeen);
         readLongs(tag.getCompound("owed"), d.owed);
         readLongs(tag.getCompound("escrow"), d.escrow);
+        d.duelBets = tag.getBoolean("duel_bets");
         if (tag.contains("duel_cut")) d.duelCut = tag.getInt("duel_cut");
         CompoundTag rec = tag.getCompound("record");
         for (String k : rec.getAllKeys()) {
@@ -310,6 +322,7 @@ public final class LandData extends SavedData {
         tag.putInt("wild_max", wildMax);
         tag.putInt("buffer", buffer);
         tag.putInt("duel_cut", duelCut);
+        tag.putBoolean("duel_bets", duelBets);
         tag.put("seen", writeLongs(lastSeen));
         tag.put("owed", writeLongs(owed));
         tag.put("escrow", writeLongs(escrow));

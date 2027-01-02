@@ -30,7 +30,6 @@
   "element": "water",
   "damage_type": "magic",
   "source": {
-    "character": "Erza Scarlet",
     "canon": false
   }
 }

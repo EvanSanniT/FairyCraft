@@ -10,15 +10,15 @@
   },
   "cost": 8,
   "cooldown_ticks": 32,
-  "damage": 12,
-  "range": 24,
+  "damage": 13,
+  "range": 20,
   "radius": 0,
-  "max_targets": 3,
+  "max_targets": 2,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 0.65,
+    "width": 0.8,
     "pierce": true,
-    "effects": "poison:40:0"
+    "effects": "poison:30:0"
   },
   "fx": {
     "preset": "arcaneguilds:poison_dragons_spiral_jaw",
@@ -29,7 +29,6 @@
   "element": "poison",
   "damage_type": "magic",
   "source": {
-    "character": "Erik",
     "canon": true
   }
 }

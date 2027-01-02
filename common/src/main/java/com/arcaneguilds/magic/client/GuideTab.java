@@ -122,8 +122,7 @@ public final class GuideTab {
             if (on) g.fill(x, y, x + 2, y + ROW, accent);
             icon(g, c == null ? "arcaneguilds:guidebook" : c.icon(), x + 4, y + 1);
             String label = c == null ? text("steps").getString() : c.title();
-            g.drawString(font, MenuLayout.fit(label, listRight - x - 20, font::width), x + 18, y + 3,
-                    PlayerMenuScreen.INK, false);
+            FitText.line(g, font, label, x + 18, y + 3, listRight - x - 20, PlayerMenuScreen.INK);
             clicks.add(x, y, listRight - x, ROW, () -> go(id, 0));
         }
         if (listMaxScroll > 0) {

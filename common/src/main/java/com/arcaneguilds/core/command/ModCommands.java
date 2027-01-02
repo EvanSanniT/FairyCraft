@@ -198,15 +198,14 @@ public final class ModCommands {
       d.register(Commands.literal("stats")
             .executes(c -> playerSummary(c, c.getSource().getPlayerOrException()))
             .then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::playerSummary)));
-      d.register(
-         Commands.literal("guild")
+      var guild = Commands.literal("guild")
             .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)))
             .then(Commands.literal("invite").then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::invite)))
             .then(
                Commands.literal("join")
                   .then(
                      Commands.argument("name", StringArgumentType.word())
-                        .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || g.invited(c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(GuildData.get(c.getSource().getServer()).all().stream().filter(g -> c.getSource().getPlayer() == null || com.arcaneguilds.guild.Joining.may(g, c.getSource().getPlayer().getUUID())).map(g -> g.name), b))
                         .executes(ModCommands::join)
                   )
             )
@@ -236,8 +235,9 @@ public final class ModCommands {
             .then(Commands.literal("board").executes(c ->
                requestResult(c, com.arcaneguilds.quest.GuildBoard.ask(c.getSource().getPlayerOrException()))))
             .then(Commands.literal("defend").executes(c ->
-               requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
-      );
+               requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))));
+      com.arcaneguilds.guild.Joining.commands(guild);
+      d.register(guild);
       com.arcaneguilds.guild.Wars.commands(d);
       d.register(
          Commands.literal("ledger")
@@ -688,8 +688,10 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.no_such");
       } else if (data.of(p.getUUID()) != null) {
          return fail(c, "message.arcaneguilds.guild.already_in");
-      } else if (!g.invited(p.getUUID())) {
-         return fail(c, "message.arcaneguilds.guild.not_invited");
+      } else if (!com.arcaneguilds.guild.Joining.may(g, p.getUUID())) {
+         c.getSource().sendFailure(Component.translatable("message.arcaneguilds.guild.not_invited").append(" ")
+               .append(com.arcaneguilds.guild.Joining.button("click_ask", "/guild ask " + g.name, ChatFormatting.AQUA)));
+         return 0;
       } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
          c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
          return 0;
@@ -751,6 +753,7 @@ public final class ModCommands {
       UUID target = g.members.stream().filter(m -> memberName(p.server, m).equalsIgnoreCase(name)).findFirst().orElse(null);
       if (target != null && !target.equals(p.getUUID())) {
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.kicked", memberName(p.server, target), tag(g)).withStyle(ChatFormatting.RED));
+         com.arcaneguilds.guild.Joining.sentAway(g, target);
          data.removeMember(g, target);
          ServerPlayer online = p.server.getPlayerList().getPlayer(target);
          if (online != null) refresh(online);
@@ -933,14 +936,14 @@ public final class ModCommands {
       } else {
          c.getSource().sendSuccess(() -> Component.translatable("message.arcaneguilds.guild.list_header").withStyle(ChatFormatting.GOLD), false);
 
+         ServerPlayer p = c.getSource().getPlayer();
+         boolean free = p != null && data.of(p.getUUID()) == null;
          for (GuildData.Guild g : data.all()) {
-            c.getSource()
-               .sendSuccess(
-                  () -> Component.literal(" • ")
-                     .append(tag(g))
-                     .append(Component.translatable("message.arcaneguilds.guild.list_entry", people(g), g.fame).withStyle(ChatFormatting.GRAY)),
-                  false
-               );
+            var line = Component.literal(" • ").append(tag(g))
+                  .append(Component.translatable("message.arcaneguilds.guild.list_entry", people(g), g.fame).withStyle(ChatFormatting.GRAY));
+            if (g.door.open) line.append(Component.translatable("message.arcaneguilds.guild.list_open").withStyle(ChatFormatting.GREEN));
+            if (free) line.append(" ").append(com.arcaneguilds.guild.Joining.offer(g, p));
+            c.getSource().sendSuccess(() -> line, false);
          }
 
          return data.all().size();

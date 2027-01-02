@@ -1,5 +1,5 @@
 {
-  "title": "Poison Dragon's Toxic Wall",
+  "title": "Poison Dragon's Toxic Coat",
   "slot": 2,
   "role": "defensive",
   "shape": "armor",
@@ -27,7 +27,6 @@
   "school": "arcaneguilds:poison_dragon_slayer",
   "element": "poison",
   "source": {
-    "character": "Erik",
     "canon": false
   }
 }

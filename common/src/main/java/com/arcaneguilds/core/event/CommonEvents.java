@@ -42,6 +42,7 @@ public final class CommonEvents {
 
     public static void tick(ServerPlayer p) {
         if (p.tickCount % 20 != 0) return;
+        com.arcaneguilds.magic.RestHealing.tick(p);
         MagicData d = Casting.state(p);
         // Step 4.2: while the charge key is held, ManaCharge (run from Casting.tick) fills Mana instead.
         if (com.arcaneguilds.magic.ManaCharge.charging(p)) return;

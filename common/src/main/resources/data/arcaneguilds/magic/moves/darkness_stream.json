@@ -28,7 +28,6 @@
   "element": "dark",
   "damage_type": "magic",
   "source": {
-    "character": "Mirajane Strauss",
     "canon": true
   },
   "form": "arcaneguilds:satan_soul"

@@ -11,7 +11,7 @@
   "cost": 5,
   "cooldown_ticks": 23,
   "damage": 0,
-  "range": 6,
+  "range": 5,
   "radius": 0,
   "max_targets": 0,
   "behavior": {
@@ -20,7 +20,8 @@
     "swap_ally": false,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "self_effects": "invisibility:30:0"
   },
   "fx": {
     "seal": "script_magic",

@@ -1,5 +1,5 @@
 {
-  "title": "Giant: Body Wall",
+  "title": "Giant: Body Shield",
   "school": "arcaneguilds:titan",
   "slot": 2,
   "role": "defensive",
@@ -26,7 +26,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Makarov Dreyar",
     "canon": false
   }
 }

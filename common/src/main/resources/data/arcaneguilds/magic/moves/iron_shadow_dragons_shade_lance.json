@@ -17,7 +17,8 @@
     "type": "arcaneguilds:strike",
     "kind": "lane_cut",
     "width": 0.8,
-    "duration_ticks": 12
+    "duration_ticks": 12,
+    "knockback": 0.3
   },
   "fx": {
     "preset": "arcaneguilds:iron_shadow_dragons_shade_lance",
@@ -28,7 +29,6 @@
   "school": "arcaneguilds:iron_dragon_slayer",
   "element": "iron",
   "source": {
-    "character": "Gajeel Redfox",
     "canon": false
   }
 }

@@ -158,6 +158,10 @@ public final class Armour {
         var worn = gear.getItem(index);
         if (id.isEmpty()) {
             if (worn.isEmpty()) return false;
+            if (player.getInventory().getFreeSlot() < 0) {
+                player.sendSystemMessage(Component.translatable("armour.arcaneguilds.bag_full").withStyle(net.minecraft.ChatFormatting.RED));
+                return false;
+            }
             gear.setItem(index, ItemStack.EMPTY);
             give(player, worn);
             ModNetwork.sync(player);
@@ -194,8 +198,7 @@ public final class Armour {
     }
 
     private static void give(ServerPlayer player, ItemStack stack) {
-        if (stack.isEmpty()) return;
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        if (!stack.isEmpty()) com.arcaneguilds.crate.Crates.deliver(player, stack);      // what doesn't fit waits for them, never on the ground
     }
 
     /** Hands out one piece as an item and records it as owned. */

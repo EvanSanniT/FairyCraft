@@ -34,9 +34,9 @@ public final class ClientEvents {
             // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
             RIDE = key("ride", InputConstants.KEY_J),
-            // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (and fires the Exceed's tap while carried).
+            // Step 3.12b / Evan (Dec 21): Z casts the best unlocked dodge (the Exceed's rush has its own key, B, below).
             DODGE = key("dodge_key", 90),
-            // Evan (Dec 26): a rush for the Exceed that carries you.
+            // Evan (Dec 26): B is a rush for the Exceed that carries you.
             RUSH = key("exceed_rush", 66),
             // Step 4.5 / Evan (Dec 21): spell wheel is unbound by default (new id so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
@@ -586,7 +586,8 @@ public final class ClientEvents {
         // Step 2.18 (Evan, Dec 10: "we don't want it to take up the whole screen"): a fifth of the screen at most,
         // short lines, and Jewel sits on the rank row instead of its own line outside practice.
         // A little wider than step 2.18's fifth of the screen (Evan, Dec 10), now that it holds less.
-        int maxW = Math.max(110, Math.min(170, g.guiWidth() / 4));
+        // Practice has more to say, and nothing else on screen needs the room.
+        int maxW = trial ? Math.clamp(g.guiWidth() / 3, 110, 200) : Math.max(110, Math.min(170, g.guiWidth() / 4));
         // The damage line drops its last parts, not its last letters, when it is too long.
         while (trial && f.width(jewelText) > maxW - 12 && jewelText.contains(" · "))
             jewelText = jewelText.substring(0, jewelText.lastIndexOf(" · "));
@@ -602,18 +603,18 @@ public final class ClientEvents {
         want = Math.max(want, f.width(powerLine));
         want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
         if (!lean)
-            want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
+            want = Math.max(want, f.width(oneLine));
         int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
-        boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
+        // What doesn't fit on a line goes on below it: a cut-off key is no help to somebody new.
+        var body = lean || oneLine.isEmpty() ? java.util.List.<net.minecraft.util.FormattedCharSequence>of() : f.split(net.minecraft.network.chat.Component.literal(oneLine), inner);
+        var foot = bottomLine.isEmpty() ? java.util.List.<net.minecraft.util.FormattedCharSequence>of() : f.split(net.minecraft.network.chat.Component.literal(bottomLine), inner);
         // Xaero's Minimap sits in the top left corner and, with its coordinates, takes 31% of the height at any
         // window size; the panel goes under it.
         int x = 6, y = g.guiHeight() <= 160 ? 6 : MINIMAP ? g.guiHeight() * 33 / 100 : g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
-        int hintY = splitHints ? actionY + 9 : -1;
-        int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
-        int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
+        int lastY = actionY + 9 * Math.max(0, body.size() + foot.size() - 1);
         int boxH = lean ? syOff + 48 - y + (powerLine.isEmpty() ? 0 : 11) : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud), or stacked on narrow screens.
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, reasons, s.getFloat("mana"), s.getFloat("max"), keys,
@@ -680,16 +681,22 @@ public final class ClientEvents {
         if (!powerLine.isEmpty()) g.drawString(f, fit(f, powerLine, inner), x + 6, syOff + 47, muted, false);
         if (!jewelRow)
             g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
-        if (!lean) g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);
-        if (splitHints) g.drawString(f, fit(f, hints, inner), x + 6, hintY, muted, false);
-        if (bottomY >= 0) g.drawString(f, fit(f, bottomLine, inner), x + 6, bottomY, muted, false);
+        int lineY = actionY;
+        for (var l : body) {
+            g.drawString(f, l, x + 6, lineY, ink, false);
+            lineY += 9;
+        }
+        for (var l : foot) {
+            g.drawString(f, l, x + 6, lineY, muted, false);
+            lineY += 9;
+        }
         long popUntil = ClientPayloads.ownRankPopUntil();
         if (popUntil > mc.level.getGameTime()) {
             var popRank = ClientPayloads.ownRankPopRank();
             String banner = "RANK UP · " + popRank.title;
             int bw = f.width(banner) + 18;
-            int bx = (g.guiWidth() - bw) / 2;
             int by = BANNER_Y;
+            int bx = QuestBook.besides(g, bw, by, 16);
             g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
             g.fill(bx, by, bx + 2, by + 16, popRank.color);
             g.fill(bx + bw - 2, by, bx + bw, by + 16, popRank.color);
@@ -701,8 +708,8 @@ public final class ClientEvents {
             String banner = ClientPayloads.newBestText();
             int gold = 0xff000000 | ClientPayloads.NEW_BEST_GOLD;
             int bw = f.width(banner) + 18;
-            int bx = (g.guiWidth() - bw) / 2;
             int by = popUntil > mc.level.getGameTime() ? BANNER_Y + 20 : BANNER_Y;
+            int bx = QuestBook.besides(g, bw, by, 16);
             g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
             g.fill(bx, by, bx + 2, by + 16, gold);
             g.fill(bx + bw - 2, by, bx + bw, by + 16, gold);
@@ -719,7 +726,8 @@ public final class ClientEvents {
     static net.minecraft.network.chat.Component fit(net.minecraft.client.gui.Font f,
             net.minecraft.network.chat.Component text, int width) {
         if (f.width(text) <= width) return text;
-        return net.minecraft.network.chat.Component.literal(fit(f, text.getString(), width))
+        // Measured in its own style: bold letters are wider.
+        return net.minecraft.network.chat.Component.literal(f.substrByWidth(text, Math.max(0, width - f.width("..."))).getString() + "...")
                 .withStyle(text.getStyle());
     }
 

@@ -28,7 +28,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "Cana Alberona",
     "canon": true
   },
   "form": "arcaneguilds:card_lightning"

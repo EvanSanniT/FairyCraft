@@ -258,7 +258,8 @@ public final class ModRegistry {
             ZODIAC_HOST = ENTITIES.register("zodiac_host", () -> net.minecraft.world.entity.EntityType.Builder
                     .<com.arcaneguilds.world.spirit.ZodiacHost>of(com.arcaneguilds.world.spirit.ZodiacHost::new,
                             net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(0.7f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("zodiac_host"));
+                    .sized(0.7f, 2.4f).nameTagOffset(3.3f).noSave()     // over the halo
+                    .fireImmune().clientTrackingRange(10).build("zodiac_host"));
 
     /** Step 4.8b: a Celestial mage's spirit companion. Never saved: SpiritCompanions calls it out again. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.SpiritCompanion>>
@@ -272,7 +273,8 @@ public final class ModRegistry {
             GATE_DEMON = ENTITIES.register("gate_demon", () -> net.minecraft.world.entity.EntityType.Builder
                     .<com.arcaneguilds.world.tartaros.GateDemon>of(com.arcaneguilds.world.tartaros.GateDemon::new,
                             net.minecraft.world.entity.MobCategory.MISC)
-                    .sized(1.2f, 3.2f).noSave().fireImmune().clientTrackingRange(10).build("gate_demon"));
+                    .sized(1.2f, 3.2f).nameTagOffset(4.7f).noSave()     // over the horns and crowns
+                    .fireImmune().clientTrackingRange(10).build("gate_demon"));
 
     /** Step 4.3: quest givers. Saved with the world where staff put them ({@code /fc quest npc <id>}). */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.QuestNpc>>

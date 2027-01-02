@@ -6,18 +6,18 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 12
   },
   "cost": 6,
-  "cooldown_ticks": 28,
-  "damage": 14,
+  "cooldown_ticks": 33,
+  "damage": 16,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:projectile",
-    "speed": 1.35,
-    "width": 0.65
+    "speed": 2.2,
+    "width": 0.6
   },
   "fx": {
     "preset": "arcaneguilds:lightning_gods_charged_particle_cannon",
@@ -28,7 +28,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "Orga Nanagear",
     "canon": true
   }
 }

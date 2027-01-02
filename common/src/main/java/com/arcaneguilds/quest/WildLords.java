@@ -196,7 +196,7 @@ public final class WildLords {
         current = null;
         h.bar.removeAllPlayers();
         var level = (ServerLevel) h.foe.level();
-        var helpers = h.helped.paid(level.getServer());
+        var helpers = h.helped.paid(level.getServer(), new Helpers.Kept(h.lord.name, WorldEvents.jewel(h.rating) * .8, WorldEvents.xp(h.rating)));
         ServerPlayer top = helpers.isEmpty() ? null : helpers.getFirst().player();
         for (var e : helpers) {
             var p = e.player();

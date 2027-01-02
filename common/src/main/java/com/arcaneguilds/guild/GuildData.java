@@ -97,6 +97,8 @@ public class GuildData extends SavedData {
    public void addMember(GuildData.Guild g, UUID player) {
       g.members.add(player);
       g.invites.remove(player);
+      g.door.out.remove(player);
+      Joining.joined(this, player);
       this.byPlayer.put(player, g);
       this.setDirty();
    }
@@ -177,6 +179,7 @@ public class GuildData extends SavedData {
          gt.putLong("guild_xp", g.guildXp);
          gt.putInt("reputation", g.reputation);
          gt.put("goals", g.goals.save());
+         gt.put("door", g.door.save());
          gt.putBoolean("board_given", g.boardGiven);
          gt.putBoolean("dark", g.dark);
          gt.putInt("infamy", g.infamy);
@@ -233,6 +236,7 @@ public class GuildData extends SavedData {
          g.guildXp = gt.getLong("guild_xp");
          g.reputation = gt.contains("reputation") ? gt.getInt("reputation") : g.fame * FAME;   // guilds from before start with what they earned
          g.goals.load(gt.getCompound("goals"));
+         g.door.load(gt.getCompound("door"));
          g.boardGiven = gt.getBoolean("board_given");
          g.dark = gt.getBoolean("dark");
          g.infamy = gt.getInt("infamy");
@@ -284,6 +288,8 @@ public class GuildData extends SavedData {
       public long guildXp;
       /** What its members did together this week. */
       GuildGoals.Week goals = new GuildGoals.Week();
+      /** Who may walk in, and who would like to. */
+      public final Joining.Door door = new Joining.Door();
       /** What people think of the guild: its members' deeds and crimes added up (see LawRules.GuildRank). */
       public int reputation;
       /** A dark guild: outside the law, with jobs and an {@link #infamy} of its own (see com.arcaneguilds.law.Dark). */

@@ -131,6 +131,8 @@ public final class SkyLabyrinth {
         // the falling floor: pieces that are about to go
         final Map<BlockPos, Long> loose = new HashMap<>();
         final Set<UUID> fallen = new HashSet<>();
+        /** Who has been told that magic sleeps in the rooms without a fight. */
+        final Set<UUID> toldAsleep = new HashSet<>();
     }
 
     private static final Map<StoryBattles.Battle, Run> RUNS = new HashMap<>();
@@ -260,6 +262,7 @@ public final class SkyLabyrinth {
         t.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
         t.putString("billboard", "vertical");
         t.putInt("line_width", 120);
+        t.putInt("background", 0xD0101018);           // dark, so gold and yellow read against the sky
         var shape = new CompoundTag();
         shape.put("translation", floats(0, 0, 0));
         shape.put("scale", floats(2, 2, 2));
@@ -330,7 +333,8 @@ public final class SkyLabyrinth {
             title(p, door.room().title, door.room().task);
             p.playNotifySound(SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, .6f, 1.4f);
             if (p != first) p.sendSystemMessage(Component.literal(first.getGameProfile().getName() + " picked this door.").withStyle(ChatFormatting.GRAY));
-            if (sleeps(door.room())) p.sendSystemMessage(Component.literal("Your magic sleeps in this room.").withStyle(ChatFormatting.GRAY));
+            // The chat says it once a run; casting in such a room still tells why nothing happens.
+            if (sleeps(door.room()) && run.toldAsleep.add(p.getUUID())) p.sendSystemMessage(Component.literal("Your magic sleeps in this room, and in every other room without a fight.").withStyle(ChatFormatting.GRAY));
             if (door.room() == Room.CLIMB) lighten(p, true);
         }
     }

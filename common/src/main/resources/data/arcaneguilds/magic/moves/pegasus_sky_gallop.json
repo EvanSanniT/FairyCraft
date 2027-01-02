@@ -31,7 +31,6 @@
   "element": "wind",
   "damage_type": "magic",
   "source": {
-    "character": "",
     "canon": false
   }
 }

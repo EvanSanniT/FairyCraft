@@ -319,7 +319,7 @@ public final class Quests {
             if (q == null || !(q.giver().equals(person) || q.turnIn().equals(person))) continue;
             int at = current(q, log.getCompound("active").getIntArray(id));
             if (at >= 0) {
-                say(p, npc, taskText(catalog, q.tasks().get(at)) + ".");
+                say(p, npc, taskLine(catalog, q.tasks().get(at)) + ".");
                 return;
             }
         }
@@ -394,8 +394,11 @@ public final class Quests {
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
         check(p, q);
         changed(p);
-        if (Lessons.is(q)) Lessons.prompt(p, q, false);
-        else if (active(p, q.id())) Trips.tell(p, q);
+        if (Lessons.is(q)) {
+            // A first step the world already shows as done has just announced the second one.
+            if (active(p, q.id()) && current(q, progress(p, q.id())) > 0) TrainingGrounds.offer(p);
+            else Lessons.prompt(p, q, false);
+        } else if (active(p, q.id())) Trips.tell(p, q);
         return true;
     }
 
@@ -1513,6 +1516,14 @@ public final class Quests {
 
     // ------------------------------------------------------------------ text and the client
 
+    /** A gathering task also says where the item comes from (launch audit A-12). */
+    static String taskLine(QuestCatalog catalog, Task t) {
+        String text = taskText(catalog, t);
+        if (t.type() != TaskType.COLLECT) return text;
+        String key = "quest.arcaneguilds.where." + ResourceLocation.parse(t.target()).getPath();
+        return net.minecraft.locale.Language.getInstance().has(key) ? text + " (" + Component.translatable(key).getString() + ")" : text;
+    }
+
     public static String taskText(QuestCatalog catalog, Task t) {
         if (!t.text().isBlank()) return t.text();
         return switch (t.type()) {
@@ -1614,7 +1625,7 @@ public final class Quests {
             Task task = q.tasks().get(at);
             var spot = QuestSpots.of(p, q, at);
             boolean far = QuestSpots.away(p, q, at) && !StoryBattles.contains(p);
-            hud.putString("task", (far ? "Go to " + spot.title() + ": " : "") + taskText(catalog, task) + (StoryBattles.isInstanced(p, q, task) && !StoryBattles.contains(p)
+            hud.putString("task", (far ? "Go to " + spot.title() + ": " : "") + taskLine(catalog, task) + (StoryBattles.isInstanced(p, q, task) && !StoryBattles.contains(p)
                     ? " (right-click the portal)" : ""));
             if (task.type() == TaskType.ACTION) hud.putString("action", task.target());
             if (task.need() > 1) {
@@ -1956,7 +1967,7 @@ public final class Quests {
             var tt = new CompoundTag();
             String taskLabel = (QuestFlow.STAGE_3.equals(q.id()) && i == 1 && QuestFlow.ROUTE_SEAL.equals(activeRoute))
                     ? Component.translatable("quest.arcaneguilds.flow.drum_seal_task").getString()
-                    : taskText(catalog, t);
+                    : taskLine(catalog, t);
             tt.putString("text", taskLabel);
             tt.putInt("have", state == 3 ? t.need() : i < prog.length ? prog[i] : 0);
             tt.putInt("need", t.need());

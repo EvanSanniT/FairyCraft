@@ -51,7 +51,7 @@
   "arsenal": [
     {
       "id": "arcaneguilds:armor_heavens_wheel",
-      "title": "Heaven's Wheel Armor",
+      "title": "Heaven's Wheel Armour",
       "rarity": "rare",
       "source": "Armour of a hundred blades",
       "icon": "arcaneguilds:heavens_wheel_blade",
@@ -63,7 +63,7 @@
     },
     {
       "id": "arcaneguilds:armor_morning_star",
-      "title": "Morning Star Armor",
+      "title": "Morning Star Armour",
       "rarity": "epic",
       "source": "Armour of light",
       "icon": "minecraft:golden_chestplate",
@@ -75,7 +75,7 @@
     },
     {
       "id": "arcaneguilds:armor_black_wing",
-      "title": "Black Wing Armor",
+      "title": "Black Wing Armour",
       "rarity": "rare",
       "source": "Winged armour",
       "icon": "minecraft:netherite_chestplate",
@@ -87,7 +87,7 @@
     },
     {
       "id": "arcaneguilds:armor_flame_empress",
-      "title": "Flame Empress Armor",
+      "title": "Flame Empress Armour",
       "rarity": "rare",
       "source": "Fire-proof armour",
       "icon": "minecraft:golden_chestplate",
@@ -99,7 +99,7 @@
     },
     {
       "id": "arcaneguilds:armor_sea_empress",
-      "title": "Sea Empress Armor",
+      "title": "Sea Empress Armour",
       "rarity": "rare",
       "source": "Water armour",
       "icon": "minecraft:diamond_chestplate",
@@ -111,7 +111,7 @@
     },
     {
       "id": "arcaneguilds:armor_lightning_empress",
-      "title": "Lightning Empress Armor",
+      "title": "Lightning Empress Armour",
       "rarity": "rare",
       "source": "Lightning armour",
       "icon": "minecraft:chainmail_chestplate",
@@ -123,7 +123,7 @@
     },
     {
       "id": "arcaneguilds:armor_adamantine",
-      "title": "Adamantine Armor",
+      "title": "Adamantine Armour",
       "rarity": "rare",
       "source": "Shield armour",
       "icon": "minecraft:iron_chestplate",
@@ -135,7 +135,7 @@
     },
     {
       "id": "arcaneguilds:armor_purgatory",
-      "title": "Purgatory Armor",
+      "title": "Purgatory Armour",
       "rarity": "epic",
       "source": "Spiked armour",
       "icon": "minecraft:netherite_chestplate",
@@ -159,7 +159,7 @@
     },
     {
       "id": "arcaneguilds:armor_ataraxia",
-      "title": "Ataraxia Armor",
+      "title": "Ataraxia Armour",
       "rarity": "epic",
       "source": "Calm armour",
       "icon": "minecraft:diamond_chestplate",
@@ -171,7 +171,7 @@
     },
     {
       "id": "arcaneguilds:armor_nakagami",
-      "title": "Nakagami Armor",
+      "title": "Nakagami Armour",
       "rarity": "legendary",
       "source": "Armour that cuts magic itself",
       "icon": "minecraft:netherite_chestplate",
@@ -195,7 +195,7 @@
     },
     {
       "id": "arcaneguilds:armor_heart_kreuz",
-      "title": "Plain Steel Armor",
+      "title": "Plain Steel Armour",
       "rarity": "common",
       "source": "Everyday steel-plate armour",
       "icon": "minecraft:iron_chestplate",
@@ -208,7 +208,7 @@
     },
     {
       "id": "arcaneguilds:armor_piercing",
-      "title": "Piercing Armor",
+      "title": "Piercing Armour",
       "rarity": "common",
       "source": "Jousting knight armour",
       "icon": "minecraft:iron_chestplate",
@@ -221,7 +221,7 @@
     },
     {
       "id": "arcaneguilds:armor_rabbit",
-      "title": "Rabbit Armor",
+      "title": "Rabbit Armour",
       "rarity": "common",
       "source": "Agile rabbit-themed armour",
       "icon": "minecraft:leather_chestplate",
@@ -273,7 +273,7 @@
     },
     {
       "id": "arcaneguilds:armor_giants",
-      "title": "Giant's Armor",
+      "title": "Giant's Armour",
       "rarity": "uncommon",
       "source": "Golden throwing armour",
       "icon": "minecraft:golden_chestplate",
@@ -286,7 +286,7 @@
     },
     {
       "id": "arcaneguilds:armor_wind_god",
-      "title": "Wind God's Armor",
+      "title": "Wind God's Armour",
       "rarity": "uncommon",
       "source": "Feathered wind armour",
       "icon": "minecraft:chainmail_chestplate",
@@ -312,7 +312,7 @@
     },
     {
       "id": "arcaneguilds:armor_thousand_arms",
-      "title": "Thousand Arms Armor",
+      "title": "Thousand Arms Armour",
       "rarity": "uncommon",
       "source": "Multi-armed combat armour",
       "icon": "minecraft:golden_chestplate",
@@ -338,7 +338,7 @@
     },
     {
       "id": "arcaneguilds:armor_seduction",
-      "title": "Seduction Armor",
+      "title": "Seduction Armour",
       "rarity": "uncommon",
       "source": "Flashy, light armour built for speed and distraction",
       "icon": "minecraft:leather_chestplate",

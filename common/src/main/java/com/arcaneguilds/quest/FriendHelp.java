@@ -63,19 +63,38 @@ final class FriendHelp {
         return out;
     }
 
-    static void pay(ServerPlayer p, Quest q, java.util.List<UUID> helpers) {
+    /** Notes one more quest helped with today; false when that was enough for a day. */
+    static boolean today(ServerPlayer mate) {
         long today = LocalDate.now(ZoneOffset.UTC).toEpochDay();
+        var log = Quests.log(mate);
+        int done = log.getLong(DAY) == today ? log.getInt(TODAY) : 0;
+        if (done >= A_DAY) return false;
+        log.putLong(DAY, today);
+        log.putInt(TODAY, done + 1);
+        Quests.store(mate, log);
+        return true;
+    }
+
+    /** What helping pays. Far below the helper's own rating it pays less, as the job board does. */
+    static int jewel(Quest q, int rating) {
+        return (int) Math.round(q.reward().jewel() * JEWEL * QuestRating.payShare(rating, q.rating()));
+    }
+
+    static long xp(Quest q, int rating) {
+        return Math.round(QuestRating.xp(QuestCatalog.active(), q) * XP * QuestRating.falloff(rating, q.rating()));
+    }
+
+    static void pay(ServerPlayer p, Quest q, java.util.List<UUID> helpers) {
         for (var id : helpers) {
             var mate = p.server.getPlayerList().getPlayer(id);
-            if (mate == null || mate == p) continue;
-            var log = Quests.log(mate);
-            int done = log.getLong(DAY) == today ? log.getInt(TODAY) : 0;
-            if (done >= A_DAY) continue;
-            log.putLong(DAY, today);
-            log.putInt(TODAY, done + 1);
-            Quests.store(mate, log);
-            int jewel = (int) Math.round(q.reward().jewel() * JEWEL);
-            int xp = Progression.addXp(mate, Math.round(QuestRating.xp(QuestCatalog.active(), q) * XP));
+            if (mate == p || id.equals(p.getUUID())) continue;
+            if (mate == null) {                                              // it waits for them; the day's limit counts then
+                WhileAway.keep(p.server, id, new WhileAway.Due("helping " + p.getGameProfile().getName() + " with " + q.title(), jewel(q, q.rating()), xp(q, q.rating()), true, 0));
+                continue;
+            }
+            if (!today(mate)) continue;
+            int jewel = jewel(q, Quests.rating(mate));
+            int xp = Progression.addXp(mate, xp(q, Quests.rating(mate)));
             if (jewel > 0) com.arcaneguilds.curse.Curses.earn(mate, jewel, "FairyCraft: helping with " + q.title());
             com.arcaneguilds.law.Law.good(mate, "Helped a friend with a quest", 2);
             mate.sendSystemMessage(Component.literal("You helped " + p.getGameProfile().getName() + " with " + q.title() + ":").withStyle(ChatFormatting.GOLD)

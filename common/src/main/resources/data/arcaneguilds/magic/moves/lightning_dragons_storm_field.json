@@ -30,7 +30,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "Laxus Dreyar",
     "canon": false
   }
 }
