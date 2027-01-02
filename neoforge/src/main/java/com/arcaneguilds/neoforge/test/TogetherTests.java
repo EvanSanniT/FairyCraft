@@ -150,7 +150,7 @@ public class TogetherTests {
         long[] week = {5000};
         GuildGoals.useTestWeek(() -> week[0]);
         try {
-            for (int i = 0; i < 4; i++) GuildGoals.helped(a);
+            for (int i = 0; i < 1; i++) GuildGoals.helped(a);   // two members need two
             week[0]++;
             GuildGoals.helped(a);
             h.assertTrue(bank.isEmpty() && GuildGoals.lines(g, a.getUUID()).get(2).have() == 1, "a new week starts at nothing");
