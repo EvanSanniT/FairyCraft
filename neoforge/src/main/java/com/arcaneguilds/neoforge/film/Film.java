@@ -96,11 +96,10 @@ public final class Film {
     /** The game clock: while recording, each drawn frame is exactly one film frame long. */
     public static long clock(long real) {
         if (!recording) {
-            clock = -1;
+            clock = real;
             return real;
         }
-        if (clock < 0) clock = real;
-        else clock += 1000.0 / FPS;
+        clock += 1000.0 / FPS;   // goes on from the last frame, so no ticks are skipped when a take starts
         return (long) clock;
     }
 
@@ -546,7 +545,6 @@ public final class Film {
         SERVER_GO.drainPermits();
         SERVER_DONE.drainPermits();
         SERVER_GO.release();
-        clock = -1;
         recording = true;
     }
 
