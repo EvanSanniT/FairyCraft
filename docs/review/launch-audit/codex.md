@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–10 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–11 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -81,3 +81,9 @@ In progress.
 **C-20 · READ · Personal settings survive the normal tracker path.** Compare /quests toggle with /quests toggle arrow, leave and return. Both settings are stored. Hiding the whole tracker also removes NPC marks. The separate setting hides direction arrows while leaving the log available. See `quest/QuestCommands.java:156–168`, `quest/Quests.java:1562–1571,1625–1646`, `magic/client/ClientPayloads.java:35–49`, `JourneyHud.java:42,74` and `QuestBook.java:457,556` in the same client folder.
 
 **C-21 · READ · Check Controls before assuming U works.** Unison and the wheel deliberately start unbound. G changes ammo, J rides and H has two uses. The conflict resolver can unbind another mod's untouched default and deliberately preserves custom binds. Show moved actions with a direct link to Controls. See `magic/client/ClientEvents.java:22–43`, `magic/client/KeyClash.java:18–43`, `core/launch/Welcome.java:146–151` and `docs/PLAYER-GUIDE.md:34–45`. No resolution or overlap verdict from source alone.
+
+### 11. Writing
+
+**C-22 · READ · Three places still use an older name.** Use the Frostforge movement key below Prestige II or without Mana. The message prints “Ice-Make: Floor” from `magic/TravelModes.java:113,237,251,296`. Look up the upgrade boss at `docs/PLAYER-GUIDE.md:82` and compare “Hakobe Ape King” with “Frostspine Ape King” in `quests/hakobe.json:201–204`. Read the Sky Bank instructions at `docs/COMMANDS.md:89` for “Fiore Hub”. Use the displayed names in instructions and hints. Preserve any literal map filename needed to locate the download. Old internal identifiers do not count.
+
+**C-23 · READ · Paid and public festivals have different promises.** Compare the games at a normal festival with one bought by a player. No prize at the latter is intentional (`quest/Festival.java:129–132,434–443`). Put that exception in the general travel introduction as well as in the shop section (`docs/PLAYER-GUIDE.md:27,112`).
