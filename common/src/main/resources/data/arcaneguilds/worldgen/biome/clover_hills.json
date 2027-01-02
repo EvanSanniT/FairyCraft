@@ -83,6 +83,18 @@
         "weight": 14,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:powder_imp",
+        "weight": 24,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "arcaneguilds:bone_piper",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [

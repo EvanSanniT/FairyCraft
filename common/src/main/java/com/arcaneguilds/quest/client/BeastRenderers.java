@@ -47,6 +47,18 @@ final class BeastRenderers {
             case IRON_BOAR -> BeastMeshes.iron_boar();
             case CRYSTAL_BEETLE -> BeastMeshes.crystal_beetle();
             case OGRE -> BeastMeshes.ogre();
+            case POWDER_IMP -> FoeMeshes.powder_imp();
+            case HOLLOW_MAIL -> FoeMeshes.hollow_mail();
+            case BONE_PIPER -> FoeMeshes.bone_piper();
+            case LANTERN_LURKER -> FoeMeshes.lantern_lurker();
+            case PRISM_SPINNER -> FoeMeshes.prism_spinner();
+            case RUNE_SENTRY -> FoeMeshes.rune_sentry();
+            case CINDER_WRAITH -> FoeMeshes.cinder_wraith();
+            case FROST_MOTH -> FoeMeshes.frost_moth();
+            case DUST_DJINN -> FoeMeshes.dust_djinn();
+            case BRAMBLE_STAG -> FoeMeshes.bramble_stag();
+            case MANA_LEECH -> FoeMeshes.mana_leech();
+            case VEIL_STRIDER -> FoeMeshes.veil_strider();
         };
     }
 
@@ -61,7 +73,10 @@ final class BeastRenderers {
             this.root = root;
             for (var path : new String[]{"head", "body", "neck", "neck/head", "neck/head/jaw", "head/jaw", "head/horns", "head/visor", "head/croc", "head/sprout", "head/crown", "body/spikes", "body/moss", "body/gems", "body/tail", "body/tail/tail2",
                     "body/tail/tail2/tail3", "body/coil", "body/coil/tail", "body/coil/tail/tail2", "body/coil/tail/tail2/tail3", "body/fin_l", "body/fin_r", "body/arm_l", "body/arm_r", "ball", "arm_l", "arm_r", "leg_l", "leg_r", "fore_l", "fore_r", "hind_l", "hind_r", "wing_l", "wing_r", "wing_l/wing2", "wing_r/wing2", "arm_l/wing2", "arm_r/wing2",
-                    "leg1_l", "leg1_r", "leg2_l", "leg2_r", "leg3_l", "leg3_r", "leg4_l", "leg4_r", "arm_l/pinch_l", "arm_r/pinch_r", "head/petals", "body/frond_l", "body/frond_r", "body/tail/tail2/tail3/sting"}) {
+                    "leg1_l", "leg1_r", "leg2_l", "leg2_r", "leg3_l", "leg3_r", "leg4_l", "leg4_r", "arm_l/pinch_l", "arm_r/pinch_r", "head/petals", "body/frond_l", "body/frond_r", "body/tail/tail2/tail3/sting",
+                    "keg", "arm_l/shield", "arm_r/sword", "pipe", "n0", "n1", "body/cape", "jaw", "top", "top/lure", "top/lure/lure2", "top/lure/lure2/lamp", "rear", "rear/f0", "rear/f1", "rear/f2", "rear/f3", "rear/f4", "body/palp_l", "body/palp_r",
+                    "leg0_l", "leg0_r", "core", "ring", "tab0", "tab1", "tab2", "tab3", "cage", "cloak", "coal0", "coal1", "coal2", "coal3", "coal4", "coal5", "wing2_l", "wing2_r", "ice0", "ice1", "ice2", "ice3", "ice4", "head/feel_l", "head/feel_r",
+                    "w0", "w1", "w2", "w3", "w4", "w5", "w6", "g0", "g1", "g2", "g3", "s0", "s0/s1", "s0/s1/s2", "s0/s1/s2/s3", "s0/s1/s2/s3/s4", "fin_l", "fin_r", "tail", "v0", "v1", "v2", "v3", "body/mantle"}) {
                 var p = root;
                 for (var name : path.split("/")) p = p != null && p.hasChild(name) ? p.getChild(name) : null;
                 if (p != null) parts.put(path, p);
@@ -88,8 +103,10 @@ final class BeastRenderers {
             float step = Math.min(1, amount), hit = Mth.sin(attackTime * Mth.PI), breath = Mth.sin(age * .08f), pace = swing * (kind.width > 1.3f ? .5f : .7f);
             boolean gather = e.mode() == WildBeast.GATHER, strike = e.mode() == WildBeast.STRIKE;
             var head = parts.getOrDefault("neck/head", part("head"));
-            head.yRot += yaw * Mth.DEG_TO_RAD * .8f;
-            head.xRot += pitch * Mth.DEG_TO_RAD * .8f;
+            if (head != null) {
+                head.yRot += yaw * Mth.DEG_TO_RAD * .8f;
+                head.xRot += pitch * Mth.DEG_TO_RAD * .8f;
+            }
             var tail = part("body/tail");
             if (tail != null) {
                 tail.yRot += Mth.sin(age * .1f) * .18f + Mth.sin(pace) * .2f * step;
@@ -109,7 +126,7 @@ final class BeastRenderers {
             show("body/moss", mossy);
             show("head/crown", !mossy);
             show("body/gems", !mossy);
-            for (int i = 1; i <= 4; i++) if (part("leg" + i + "_l") != null) {      // they scuttle
+            for (int i = 1; i <= 4; i++) if (part("leg4_l") != null) {      // they scuttle
                 float s = Mth.cos(pace * 1.4f + i * 1.6f) * step * .45f, up = Math.max(0, Mth.sin(pace * 1.4f + i * 1.6f)) * step * .35f;
                 part("leg" + i + "_l").yRot += s;
                 part("leg" + i + "_r").yRot += s;
@@ -198,6 +215,8 @@ final class BeastRenderers {
                     part("body/fin_r").zRot = -part("body/fin_l").zRot;
                     part("head/jaw").xRot = strike ? .6f : .15f + breath * .08f;
                 }
+                case POWDER_IMP, HOLLOW_MAIL, BONE_PIPER, LANTERN_LURKER, PRISM_SPINNER, RUNE_SENTRY, CINDER_WRAITH, FROST_MOTH, DUST_DJINN, BRAMBLE_STAG, MANA_LEECH, VEIL_STRIDER ->
+                        FoeMoves.pose(kind, e, parts, root, age, pace, step, hit);
                 case HARPY -> wings(e, "arm_l", "arm_r", age, .5f, gather, false);
                 case WYVERN -> {
                     wings(e, "wing_l", "wing_r", age, .32f, gather, strike);

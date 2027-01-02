@@ -15,6 +15,10 @@ COMMON = {
     "mandragora": ({"stick": 170, "bone_meal": 250, "spider_eye": 100}, {"glow_berries": 160, "golden_carrot": 20}),
     "weretiger": ({"leather": 250, "bone": 150, "rabbit": 180}, {"string": 120}),
     "lizardman": ({"leather": 300, "cod": 200}, {"iron_nugget": 150, "prismarine_shard": 50}),
+    "powder_imp": ({"gunpowder": 520, "coal": 120}, {"firework_rocket": 60}),
+    "bone_piper": ({"bone": 480, "bone_meal": 220}, {"disc_fragment_5": 20}),
+    "frost_moth": ({"snowball": 420, "feather": 260}, {"blue_ice": 40}),
+    "mana_leech": ({"slime_ball": 360}, {"glowstone_dust": 60}),
 }
 STRONG = {
     "dark_mage": ({"redstone": 230, "glowstone_dust": 300, "paper": 180},
@@ -27,6 +31,14 @@ STRONG = {
     "iron_boar": ({"porkchop": 400, "leather": 400}, {"iron_nugget": 200}),
     "crystal_beetle": ({"amethyst_shard": 550, "glowstone_dust": 300}, {"lacrima_shard": 150}),
     "sea_serpent": ({"cod": 350, "salmon": 300}, {"prismarine_crystals": 250, "lacrima_shard": 70, "nautilus_shell": 30}),
+    "hollow_mail": ({"iron_ingot": 340, "iron_nugget": 400, "chain": 190}, {"chainmail_helmet": 20, "chainmail_chestplate": 15, "chainmail_leggings": 15, "chainmail_boots": 20}),
+    "lantern_lurker": ({"slime_ball": 420, "leather": 330}, {"glow_ink_sac": 250}),
+    "prism_spinner": ({"string": 400, "spider_eye": 250}, {"amethyst_shard": 350}),
+    "rune_sentry": ({"paper": 500, "cobblestone": 350}, {"lacrima_shard": 150}),
+    "cinder_wraith": ({"blaze_powder": 450, "coal": 350}, {"blaze_rod": 200}),
+    "dust_djinn": ({"gold_nugget": 540, "glass": 450}, {"treasure_map": 10}),
+    "bramble_stag": ({"leather": 400, "oak_sapling": 280, "honeycomb": 220}, {"honey_bottle": 70, "bramble_antler": 30}),
+    "veil_strider": ({"phantom_membrane": 200, "string": 380}, {"ender_pearl": 420}),
     "wyvern": ({"leather": 380, "beef": 200, "bone": 150}, {"phantom_membrane": 200, "lacrima_shard": 70}),
 }
 # Pandemonium's A-class miniboss species. Named world bosses also pay their own encounter rewards.
@@ -38,7 +50,7 @@ MINI = {
 
 
 def entry(item, weight, player=False):
-    namespace = "arcaneguilds" if item in ("lacrima_shard", "treasure_map") else "minecraft"
+    namespace = "arcaneguilds" if item in ("lacrima_shard", "treasure_map", "bramble_antler") else "minecraft"
     result = {"type": "minecraft:item", "name": f"{namespace}:{item}", "weight": weight}
     if player:
         result["conditions"] = [{"condition": "minecraft:killed_by_player"}]

@@ -714,7 +714,19 @@
               ["Iron Boar", "500", "Charges, tusks first"],
               ["Reef Crab", "550", "On the shore. Slams with both claws, so jump"],
               ["Crystal Beetle", "650", "Hard shell. Charges with its horn"],
-              ["Ogre", "1,300", "A club that shakes the ground. Jump to avoid it"]
+              ["Ogre", "1,300", "A club that shakes the ground. Jump to avoid it"],
+              ["Powder Imp", "160", "Lights its keg beside you: step out of the ring. Water and ice put the fuse out"],
+              ["Hollow Mail", "540", "Its shield stops spells from the front. After the big overhead stroke its sword is stuck"],
+              ["Bone Piper", "280", "Its tune makes other monsters stronger. Any hit breaks it"],
+              ["Lantern Lurker", "700", "Buried, with only a lantern showing. Shoot the lantern from afar"],
+              ["Prism Spinner", "340", "A thin light shows where its shot will go. Break the fan and it can only bite"],
+              ["Rune Sentry", "600", "Keeps to its place and fires down three lanes. Hits count double while its tablets are out"],
+              ["Cinder Wraith", "320", "Throws six coals, then has to draw them back. Water and ice put it out for a moment"],
+              ["Frost Moth", "220", "Harmless until hurt. Then three layers of frost freeze you"],
+              ["Dust Djinn", "640", "Comes up under you from sand or earth. On stone it can't"],
+              ["Bramble Stag", "900", "Peaceful until it or its trees are hurt. Lead its charge into a tree"],
+              ["Mana Leech", "100", "In swarms, in caves. Holds on and drinks Mana: dodge to shake it off"],
+              ["Veil Strider", "460", "By night. Steps through the dark to a place behind you. Light magic stops it"]
             ]
           }
         },

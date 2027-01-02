@@ -95,6 +95,24 @@
         "weight": 12,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:bramble_stag",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:lantern_lurker",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "arcaneguilds:veil_strider",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "creature": [

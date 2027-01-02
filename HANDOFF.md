@@ -109,6 +109,13 @@ Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (
 Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
 Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
 
+# Twelve new monsters (magic/twelve-monsters)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: Bone Piper, Bramble Stag, Cinder Wraith, Dust Djinn, Frost Moth, Hollow Mail, Lantern Lurker, Mana Leech, Powder Imp, Prism Spinner, Rune Sentry and Veil Strider. Kinds in `WildBeast.Kind`, their moves in `WildMoves`, their animations in `client/FoeMoves`, their art from `tools/art/quest_world/make_wild_foes.py`. They come under the same rules as the other wild monsters (`WildMobs`, `WildSpawns`, `EdolasMobs`, `WildFinds`), with eggs, loot, bestiary pages, `/quests` and hunts.
+Left out: the End and the Nether. Numbers are first suggestions and nobody has played with them yet.
+Tests: `FoeTests`, and see the PR. No merge or release.
+
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 

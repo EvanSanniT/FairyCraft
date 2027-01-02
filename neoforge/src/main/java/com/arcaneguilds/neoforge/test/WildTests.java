@@ -277,7 +277,8 @@ public class WildTests {
         String trial = "arcaneguilds:poison_dragon|";
         var steps = new java.util.HashMap<String, Integer>(java.util.Map.of(trial + "path", 2, trial + "steps", 2));
         magic.setLost(magic.lost().withTrial(steps));
-        h.assertTrue(java.util.Set.of(WildMobs.beast(WildBeast.Kind.GIANT_SCORPION), WildMobs.beast(WildBeast.Kind.CRYSTAL_BEETLE), WildMobs.beast(WildBeast.Kind.HORNED_TOAD))
+        h.assertTrue(java.util.Set.of(WildMobs.beast(WildBeast.Kind.GIANT_SCORPION), WildMobs.beast(WildBeast.Kind.CRYSTAL_BEETLE), WildMobs.beast(WildBeast.Kind.HORNED_TOAD),
+                        WildMobs.beast(WildBeast.Kind.PRISM_SPINNER), WildMobs.beast(WildBeast.Kind.MANA_LEECH))
                 .equals(WildSpawns.wanted(p)), "a dragon's trial to hunt crawlers calls them: " + WildSpawns.wanted(p));
         steps.put(trial + "step", 1);
         magic.setLost(magic.lost().withTrial(steps));
