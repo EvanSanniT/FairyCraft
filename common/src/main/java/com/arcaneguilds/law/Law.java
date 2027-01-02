@@ -268,8 +268,12 @@ public final class Law {
         Jewels.pay(hunter, paid, "FairyCraft: bounty on " + p.getGameProfile().getName());
         hunter.sendSystemMessage(Component.literal("Bounty collected: " + Jewels.amount(paid) + (paid < bounty ? ". " + p.getGameProfile().getName() + " owes you the other "
                 + Jewels.amount(bounty - paid) + " and pays as they earn" : "") + ".").withStyle(ChatFormatting.GREEN));
-        good(hunter, "Brought down an outlaw", 10 + 5 * LawRules.stars(bounty));
-        Council.trust(hunter, CouncilRules.arrest(LawRules.stars(bounty)), p.getGameProfile().getName() + " is behind bars.");
+        long now = System.currentTimeMillis();
+        f.caught.values().removeIf(at -> now - at >= LawRules.DAY);
+        if (f.caught.putIfAbsent(hunter.getUUID(), now) == null) {           // two friends can't make each other's names by taking turns
+            good(hunter, "Brought down an outlaw", 10 + 5 * LawRules.stars(bounty));
+            Council.trust(hunter, CouncilRules.arrest(LawRules.stars(bounty)), p.getGameProfile().getName() + " is behind bars.");
+        } else hunter.sendSystemMessage(Component.literal("You brought them in today already, so it does nothing for your name.").withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(red(hunter.getGameProfile().getName() + " brought you down. The bounty cost you " + Jewels.amount(paid)
                 + (paid < bounty ? "; you owe them the other " + Jewels.amount(bounty - paid) : "") + ". Nobody is after you now."));
         p.server.getPlayerList().broadcastSystemMessage(red("[Magic Council] " + hunter.getGameProfile().getName() + " brought down " + p.getGameProfile().getName()

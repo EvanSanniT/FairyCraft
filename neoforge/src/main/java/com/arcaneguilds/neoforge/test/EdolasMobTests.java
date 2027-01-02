@@ -146,7 +146,8 @@ public class EdolasMobTests {
         h.runAfterDelay(40, () -> {
             h.assertTrue(mite.getTarget() == null && husk.getTarget() == null, "nobody provoked them: " + mite.getTarget() + ", " + husk.getTarget());
             Wanted.setStars(p, 1);
-            TestWait.until(h, 40, 60, () -> mite.getTarget() == p && husk.getTarget() == p, () -> {
+            // Look from the first tick: together they can kill the player within 40 ticks, and a dead player is no target.
+            TestWait.until(h, 1, 99, () -> mite.getTarget() == p && husk.getTarget() == p, () -> {
                 try {
                     h.assertTrue(mite.getTarget() == p && husk.getTarget() == p, "Wanted: both go for them, " + mite.getTarget() + ", " + husk.getTarget());
                 } finally {
