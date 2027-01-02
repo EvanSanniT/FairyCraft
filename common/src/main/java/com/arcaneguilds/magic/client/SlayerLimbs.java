@@ -175,15 +175,17 @@ final class SlayerLimbs {
         String[] flames = flames(move);
         int tint = MagicFx.tint(move, (int) age, 0);
         com.arcaneguilds.magic.client.fx.DragonBlaze.clock(age);
+        // Right before the eye the flames stay on the hand: drifting as far as they do in the world, they'd hang in the sky.
+        double hold = scale < 1 ? .38 : 1;
         int each = low ? 2 : spots.size() > 8 ? 3 : 5;
         for (int s = 0; s < spots.size(); s++) {
             var spot = spots.get(s);
             for (int i = 0; i < each; i++) {
                 int seed = s * 7 + i;
                 double t = (age * .085 + MoveShapes.hash(seed, 5)) % 1, a = seed * 2.39996 + age * .11;
-                double r = i == 0 ? 0 : spot.size * .42;
+                double r = i == 0 ? 0 : spot.size * .42 * hold;
                 // The first one sits on the limb, the rest rise off it and burn out.
-                double rise = i == 0 ? 0 : t * spot.size * 1.25;
+                double rise = i == 0 ? 0 : t * spot.size * 1.25 * hold;
                 double size = spot.size * scale * (i == 0 ? 1.15 : 1.05 - .75 * t) * (.45 + .55 * w);
                 float alpha = (float) Math.clamp(w * 1.4 * (i == 0 ? .85 : Math.min(t / .12, (1 - t) / .3)), 0, 1);
                 if (alpha < .05) continue;
