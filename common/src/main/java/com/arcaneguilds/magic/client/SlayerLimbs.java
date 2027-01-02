@@ -165,11 +165,9 @@ final class SlayerLimbs {
     /** The fist in the mage's own view, over the drawn hand. */
     static void firstPerson(PoseStack stack, ModelPart hand, MoveDef move, double w, double age, boolean left, int light) {
         var spots = new ArrayList<Spot>();
-        boolean fire = move.school().equals("arcaneguilds:fire_dragon_slayer");
-        if (fire) fist(stack, hand, left ? 1 : -1, spots);
-        else arm(stack, hand, left ? 1 : -1, spots);
+        fist(stack, hand, left ? 1 : -1, spots);
         var canvas = FxCanvas.begin(new PoseStack().last()).light(FxCanvas.magicLight(light));
-        wrap(canvas, move, spots, w, age, fire ? .5 : .8, !fire);
+        wrap(canvas, move, spots, w, age, .5, false);
         canvas.end();
     }
 
