@@ -830,6 +830,8 @@
   "item.arcaneguilds.guild_sigil": "Guild Sigil",
   "block.arcaneguilds.edolas_grass_block": "Edolas Grass Block",
   "block.arcaneguilds.edolas_dirt": "Edolas Dirt",
+  "edolas.arcaneguilds.dealer.unproven": "\"Complete the Capital Parkour first, then you can trade with me. The course runs over the Royal City.\"",
+  "edolas.arcaneguilds.dealer.unproven.short": "Complete the Capital Parkour before you can trade here",
   "block.arcaneguilds.parkour_start": "Parkour Start Pad",
   "block.arcaneguilds.parkour_checkpoint": "Parkour Checkpoint",
   "block.arcaneguilds.parkour_finish": "Parkour Finish Pad",
