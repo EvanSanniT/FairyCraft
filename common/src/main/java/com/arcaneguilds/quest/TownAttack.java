@@ -242,7 +242,7 @@ public final class TownAttack {
         close(f);
         if (f.streets == null || !f.begun) return;
         var town = TownLife.data().towns.get(f.town);
-        var fought = f.helped.paid(server);
+        var fought = f.helped.paid(server, new Helpers.Kept("defending " + town.title(), WorldEvents.jewel(f.rating) * (won ? 1 : .5), WorldEvents.xp(f.rating) * 1.2 * (won ? 1 : .5)));
         ServerPlayer top = fought.isEmpty() ? null : fought.getFirst().player();
         for (var e : fought) {
             var p = e.player();

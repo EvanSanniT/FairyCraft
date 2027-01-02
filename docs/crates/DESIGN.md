@@ -387,6 +387,8 @@ Particles are our own 16×16 pixel sprites with an ink outline, about 1 to 7 a s
 
 ### The Wayfarer's Lacrima
 
+**Not sold since Jan 2 2027** (launch audit; `/gems lacrima on` brings it back): a gem-only buff that works in monster fights is a paid advantage, which Mojang's guidelines forbid.
+
 **Look:** a palm-sized teardrop crystal in a brass travelling case, with a small light turning inside. It hovers beside your shoulder while active. **Id:** `wayfarers_lacrima`.
 
 **Use:** carry it anywhere in your inventory; right-click turns it on or off. It stays with you on death.

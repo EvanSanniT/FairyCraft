@@ -113,7 +113,6 @@ Gems are bought on the server's web store and spent in `/shop`. Your balance sho
 - **Pets:** each of the eight.
 - **Extra homes:** up to 3, on top of the 2 to 5 your mage rank gives.
 - **For your guild:** a welcome message and music on its land. The leader sets them with `/guildhall`.
-- **Wayfarer's Lacrima:** carry it to see in the dark, get hungry more slowly, fall softer, hold your breath longer, get Mana back 25% faster, and heal 50% faster between fights. It goes dark in duels, PvP zones and for 15 seconds after a fight with a player. If you lose it, `/shop` gives it back for free.
 
 **Homes are free:** `/sethome <name>` on land you may build on, then `/home <name>` and stand still for 3 seconds. Not during a fight.
 

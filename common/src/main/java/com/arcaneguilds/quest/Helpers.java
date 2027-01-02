@@ -46,11 +46,14 @@ public final class Helpers {
     /** One who helped and is still here, and how much of the full pay they have earned (0 to 1). */
     record Paid(ServerPlayer player, double share) {}
 
-    /** Everybody who is online and helped, the one who did the most first. */
-    List<Paid> paid(MinecraftServer server) {
+    /** What {@link #paid} keeps for those who have left, for a full share. */
+    record Kept(String what, double jewel, double xp) {}
+
+    /** Everybody who is online and helped, the one who did the most first. Who left gets theirs when they are back. */
+    List<Paid> paid(MinecraftServer server, Kept kept) {
         float total = 0;
         int fighters = 0;
-        for (var e : damage.entrySet()) if (server.getPlayerList().getPlayer(e.getKey()) != null && e.getValue() > 0) {
+        for (var e : damage.entrySet()) if (e.getValue() > 0) {
             total += e.getValue();
             fighters++;
         }
@@ -61,6 +64,7 @@ public final class Helpers {
         for (var id : ids) {
             var p = server.getPlayerList().getPlayer(id);
             double points = points(damage.getOrDefault(id, 0f), total, fighters, care.getOrDefault(id, 0f));
+            if (p == null && points > 0) WhileAway.keep(server, id, new WhileAway.Due(kept.what, (int) Math.round(kept.jewel * share(points)), Math.round(kept.xp * share(points)), false, 0));
             if (p != null && points > 0) out.add(new Scored(new Paid(p, share(points)), points));
         }
         out.sort(java.util.Comparator.comparingDouble((Scored s) -> -s.points));

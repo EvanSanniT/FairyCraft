@@ -47,6 +47,8 @@ public final class GemData extends SavedData {
     /** Every order ever delivered: the store may send a command twice, but it pays once. */
     final Map<String, Order> orders = new HashMap<>();
     long festivalAt;
+    /** Whether the Wayfarer's Lacrima is sold. Off by itself: Minecraft's usage guidelines forbid selling an advantage. */
+    boolean sellsLacrima;
     Festival festival;
 
     public static GemData get(MinecraftServer server) {
@@ -119,6 +121,7 @@ public final class GemData extends SavedData {
         });
         tag.put("orders", done);
         tag.putLong("festival_at", festivalAt);
+        tag.putBoolean("sells_lacrima", sellsLacrima);
         if (festival != null) {
             var f = new CompoundTag();
             f.putUUID("id", festival.who);
@@ -131,6 +134,7 @@ public final class GemData extends SavedData {
 
     public static GemData load(CompoundTag tag, HolderLookup.Provider registries) {
         var d = new GemData();
+        d.sellsLacrima = tag.getBoolean("sells_lacrima");
         for (Tag t : tag.getList("people", Tag.TAG_COMPOUND)) {
             var e = (CompoundTag) t;
             if (!e.hasUUID("id")) continue;

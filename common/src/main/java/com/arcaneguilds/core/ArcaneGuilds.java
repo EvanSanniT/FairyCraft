@@ -60,6 +60,7 @@ public final class ArcaneGuilds {
         NightSight.init();
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.quest.Bestiary.init();
+        com.arcaneguilds.quest.WhileAway.init();
         com.arcaneguilds.quest.LivingTowns.init();
         com.arcaneguilds.civic.Civic.init();
         com.arcaneguilds.law.Law.init();

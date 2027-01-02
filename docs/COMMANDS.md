@@ -75,7 +75,7 @@ For a public server. Every player can `/report`; the rest needs operator level 2
 | `/staff rollback <player> <hours> <radius>` | The same, only within that many blocks of you. |
 | `/staff extinguish` | Puts out fire and removes lava within 16 blocks of you. |
 | `/staff extinguish <radius>` | The same with another radius (up to 48). |
-| `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. |
+| `/staff backup` | Makes a backup of the world now, into `backups/` beside the server. Saving pauses only while the world is copied. If something couldn't be read, the file is called `...-INCOMPLETE.zip`, staff are told, and older backups stay. |
 | `/staff backup status` | Shows how often backups run, how many are kept and where. |
 | `/staff backup every <hours>` | Automatic backup every so many hours, counted from the last one, also across restarts (6 at first; 0 turns them off). |
 | `/staff backup keep <count>` | How many automatic backups to keep (4 at first); older ones are deleted. |
@@ -105,7 +105,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/ledger leave` | Leaves the practice arena. |
 | `/war` | How your guild's war stands, and every other one. |
 | `/war declare <guild>`, `/war declare <guild> <jewel>` | Guild Master: challenges another guild. Each Guild Master puts 10,000 Jewel, or the amount named, in a pot for the winner. The war starts when its Guild Master accepts within 10 minutes. |
-| `/war accept`, `/war decline` | Guild Master: answers a challenge. |
+| `/war accept <guild> <jewel>`, `/war decline <guild>` | Guild Master: answers a challenge. The guild can be left out while only one has challenged yours. With the amount, it only goes through for that amount. A challenge lapses after 10 minutes, or when its guild gets another Guild Master. |
 | `/war surrender` | Guild Master: claims defeat, after asking once more. The other guild wins. |
 | `/war peace` | Guild Master: offers peace without a winner; the war ends when the other one types it too. |
 | `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
@@ -155,7 +155,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
 | `/duel stats` | Your duels won, lost and drawn. |
 | `/duel stats <player>` | Another player's. |
-| `/bet` | The duel event's bets, what each side would pay, and your own bet. |
+| `/bet` | The duel event's bets, what each side would pay, and your own bet. Betting is off unless staff turn it on. |
 | `/bet <fighter> <amount>` | Bets on a fighter while betting is open. Bet again to add to it; you can't switch sides or bet against a guild or party mate. |
 | `/duelevent` | The same as `/bet`. |
 | `/duelevent accept` | Fighters: agrees to the duel staff asked you to. |
@@ -242,11 +242,12 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
 | `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
 | `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |
-| `/shop` (or `/gems`) | The gem shop: pets, festivals, homes, guild upgrades and the Wayfarer's Lacrima. |
+| `/shop` (or `/gems`) | The gem shop: pets, festivals, homes and guild upgrades. |
 | `/gems history` | Your balance and your last 20 purchases and deliveries. |
 | `/gems give <player> <gems>`, `/gems give <player> <gems> <order>` | Console or level 4: adds gems. `<player>` can be an account id. The web store runs this; an order number pays only once. |
 | `/gems take <player> <gems>`, `/gems refund <order>` | Console or level 4: takes gems away, or takes back exactly what an order gave. The balance can go below zero. |
 | `/gems log <player>` | Console or level 4: a player's balance and history. |
+| `/gems lacrima on`, `/gems lacrima off` | Console or level 4: whether the Wayfarer's Lacrima is sold in the shop. Off by default: Minecraft's usage guidelines forbid selling an advantage. Whoever has one keeps it. |
 | `/gems reload` | Console or level 4: reads the store address from `config/arcaneguilds-store.json` again. |
 | `/home`, `/home <home>` | Takes you to a home after 3 seconds standing still. Not during a fight or for 15 seconds after, and with the same wait and kick as every teleport (see Teleport rules). |
 | `/sethome`, `/sethome <home>`, `/delhome <home>` | Sets a home where you stand, or removes one. You can have 2 to 5 by mage rank, plus up to 3 from the gem shop. |
@@ -317,6 +318,7 @@ Operator level 2. How zones and claims behave is in [docs/land/README.md](land/R
 | `/duelevent start <fighter_a> <fighter_b> <min> <max>` | The same with the smallest and largest total bet for each player. |
 | `/duelevent signup` | Opens a sign-up sheet: players type "event join" in public chat ("event leave" takes a name off). Needs the `cup_arena` place. |
 | `/duelround <round>` | Draws two random names for that round (1 to 5, in order). Both get Prestige II, rank S and even stats, and 2 minutes to set up moves while bets are open; then they fight in the closed arena. |
+| `/duelevent bets on`, `/duelevent bets off` | Whether the crowd can bet on duel events. Off by default, because Minecraft's [usage guidelines](https://www.minecraft.net/en-us/usage-guidelines) advise against gambling, in-game money included. |
 | `/duelevent fight` | Closes betting now and starts the fight. It closes by itself after a minute. |
 | `/duelevent void` | Calls it off at any point and returns every bet in full. A fight that has begun ends as a draw. With no duel on, closes the sign-up sheet. |
 | `/duelevent cut <percent>` | What the house keeps of the pot (0 to 50, 5 at first), from the next event on. Never more than the losing bets. |

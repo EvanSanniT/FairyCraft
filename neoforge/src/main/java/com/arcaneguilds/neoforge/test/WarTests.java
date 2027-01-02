@@ -203,4 +203,72 @@ public class WarTests {
             h.succeed();
         });
     }
+
+    /** Two challenges at once: the button says which, and neither a new Guild Master nor a new sum is agreed to by accident. */
+    @GameTest(template = "empty", batch = "war_5", timeoutTicks = 100)
+    public static void anAnswerNamesItsChallenge(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var a = CouncilTests.officer(h);
+        var b = CouncilTests.officer(h);
+        var c = CouncilTests.officer(h);
+        var heir = CouncilTests.officer(h);
+        String na = "TwoA" + System.nanoTime() % 1000000, nb = "TwoB" + System.nanoTime() % 1000000, nc = "TwoC" + System.nanoTime() % 1000000;
+        run(a, "guild create " + na);
+        run(b, "guild create " + nb);
+        run(c, "guild create " + nc);
+        var guilds = GuildData.get(server);
+        guilds.addMember(guilds.of(a.getUUID()), heir.getUUID());
+        var bank = new java.util.HashMap<java.util.UUID, Long>();
+        com.arcaneguilds.land.Jewels.useTestBank(bank);
+        try {
+            for (var p : List.of(a, b, c, heir)) bank.put(p.getUUID(), 50_000L);
+            h.assertTrue(Wars.declare(a, nc, 20_000) == null && Wars.declare(b, nc, 1_000) == null, "two challenges");
+            h.assertTrue(Wars.accept(c, null) != null && Wars.decline(c, null) != null, "which one has to be said");
+            h.assertTrue(Wars.accept(c, nb, 20_000L) != null, "the sum has to be the one that was shown");
+            h.assertTrue(!Wars.enemies(a, c) && !Wars.enemies(b, c) && bank.get(c.getUUID()) == 50_000, "nothing has happened yet");
+            run(a, "guild master " + heir.getGameProfile().getName());
+            h.assertTrue(guilds.of(a.getUUID()).leader.equals(heir.getUUID()), "a new Guild Master");
+            h.assertTrue(Wars.accept(c, na) != null && bank.get(heir.getUUID()) == 50_000, "who never asked for this war, and doesn't pay for it");
+            run(c, "war accept " + nb + " 1000");
+            h.assertTrue(Wars.enemies(b, c) && !Wars.enemies(a, c) && bank.get(c.getUUID()) == 49_000 && bank.get(b.getUUID()) == 49_000, "the one that was meant: " + bank);
+            Wars.peace(b);
+            Wars.peace(c);
+            h.assertTrue(Wars.declare(b, nc) == null && Wars.decline(c, nb) == null && Wars.accept(c, nb) != null, "declined is declined");
+        } finally {
+            com.arcaneguilds.land.Jewels.useTestBank(null);
+        }
+        for (var p : List.of(a, b, c)) guilds.disband(guilds.of(p.getUUID()));
+        h.succeed();
+    }
+
+    /** A guild that stays away for days loses; two that do both keep their Jewel. */
+    @GameTest(template = "empty", batch = "war_6", timeoutTicks = 100)
+    public static void twoGuildsThatStayAwayHaveNoWinner(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var a = CouncilTests.officer(h);
+        var b = CouncilTests.officer(h);
+        String na = "AwyA" + System.nanoTime() % 1000000, nb = "AwyB" + System.nanoTime() % 1000000;
+        run(a, "guild create " + na);
+        run(b, "guild create " + nb);
+        var guilds = GuildData.get(server);
+        var bank = new java.util.HashMap<java.util.UUID, Long>();
+        com.arcaneguilds.land.Jewels.useTestBank(bank);
+        try {
+            bank.put(a.getUUID(), 10_000L);
+            bank.put(b.getUUID(), 10_000L);
+            h.assertTrue(Wars.declare(a, nb, 5_000) == null && Wars.accept(b, na) == null && bank.get(a.getUUID()) == 5_000, "at war");
+            server.getPlayerList().remove(a);
+            server.getPlayerList().remove(b);
+            long now = System.currentTimeMillis();
+            Wars.tick(server, now + WarRules.ABSENT - 1000);
+            h.assertTrue(Wars.enemies(a, b), "three days first");
+            Wars.tick(server, now + WarRules.ABSENT + 60_000);
+            h.assertFalse(Wars.enemies(a, b), "then it is over");
+            h.assertTrue(bank.get(a.getUUID()) == 10_000 && bank.get(b.getUUID()) == 10_000, "and nobody has won: " + bank);
+        } finally {
+            com.arcaneguilds.land.Jewels.useTestBank(null);
+        }
+        for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));
+        h.succeed();
+    }
 }

@@ -88,4 +88,6 @@ Then with the store:
 Mojang allows selling things on a server under its [usage guidelines](https://www.minecraft.net/en-us/usage-guidelines), as long as they give no competitive advantage and don't spoil the game for others. In-game currency can't be cashed out or traded, must not look like Minecoins, and buyers must be able to see what they bought.
 
 - Gems can't be traded, sold in `/ah` or turned into Jewel. No keys are sold for gems, and nothing in `/shop` is random.
-- **Still a judgement call: the Wayfarer's Lacrima.** It goes dark near fights with players, but it does make monster fights and exploring easier. If you want no risk at all, leave it out.
+- **The Wayfarer's Lacrima is not for sale.** It makes monster fights and exploring easier, and the guidelines forbid selling an advantage. `/gems lacrima on` puts it back in the shop, at the owner's own risk. Whoever has one keeps it.
+- **Capes are never sold**, not for gems and not for money: the guidelines forbid it.
+- **Before people join, they have to be able to read what is sold and for how much**, and a buyer must be able to see their purchase history online. Put the price list on the store page and link it from Discord and the wiki.

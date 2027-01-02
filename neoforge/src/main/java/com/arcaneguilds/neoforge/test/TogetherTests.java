@@ -199,4 +199,71 @@ public class TogetherTests {
         }
         h.succeed();
     }
+
+    /** Leaving before the end costs nobody their share: an event, a friend's quest and a broken Unison Raid wait for the next login. */
+    @GameTest(template = "empty", batch = "together_away", timeoutTicks = 100)
+    public static void whatSomebodyEarnedWaitsForThem(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        WorldEvents.stop(server, false);
+        var stays = CouncilTests.officer(h);
+        var left = CouncilTests.officer(h);
+        PlayerStore.INSTANCE.magic(left).bind(School.FIRE, 0);
+        var q = Step43Tests.quest("dailies/daily_monster_sweep");
+        Quests.start(left, q);
+        Quests.forceComplete(left, q);
+        run(stays, "party invite " + left.getGameProfile().getName());
+        run(left, "party join " + stays.getGameProfile().getName());
+        Quests.start(stays, q);
+        var bank = new HashMap<UUID, Long>();
+        Jewels.useTestBank(bank);
+        try {
+            h.assertTrue(WorldEvents.start(server, WorldEvents.Kind.DARK_GUILD_RAID, stays), "an event");
+            var foe = WorldEvents.foes().getFirst();
+            for (var p : List.of(stays, left)) {
+                foe.invulnerableTime = 0;
+                foe.hurt(foe.damageSources().playerAttack(p), 2);
+            }
+            for (int i = 0; i < 10; i++) {
+                var z = EntityType.ZOMBIE.create(h.getLevel());
+                z.moveTo(stays.position());
+                z.die(z.damageSources().playerAttack(stays));
+            }
+            server.getPlayerList().remove(left);
+            WorldEvents.stop(server, true);
+            long event = bank.getOrDefault(stays.getUUID(), 0L);
+            if (Quests.active(stays, q.id())) Quests.talk(stays, q.turnIn());
+            com.arcaneguilds.quest.WhileAway.keep(server, left.getUUID(), new com.arcaneguilds.quest.WhileAway.Due("", 0, 0, false, 15));
+            h.assertTrue(event > 0 && !bank.containsKey(left.getUUID()), "nothing comes while they are away: " + bank);
+            var d = PlayerStore.INSTANCE.magic(left);
+            d.spend(d.mana(), h.getLevel().getGameTime());
+            long xp = d.xp();
+            com.arcaneguilds.quest.WhileAway.arrive(left);
+            d = PlayerStore.INSTANCE.magic(left);
+            long friend = Math.round(q.reward().jewel() * .5);
+            h.assertTrue(bank.getOrDefault(left.getUUID(), 0L) == event + friend, "the event's share and the friend's, " + event + " + " + friend + ": " + bank);
+            h.assertTrue(d.xp() > xp && d.mana() >= 15, "XP and the Mana of the raid: " + d.mana());
+            com.arcaneguilds.quest.WhileAway.arrive(left);
+            h.assertTrue(bank.get(left.getUUID()) == event + friend, "once");
+        } finally {
+            Jewels.useTestBank(null);
+            WorldEvents.stop(server, false);
+            run(stays, "party leave");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "together_bag", timeoutTicks = 100)
+    public static void armourNeverFallsOutOfAFullBag(GameTestHelper h) {
+        var p = CouncilTests.officer(h);
+        PlayerStore.INSTANCE.magic(p).bind(School.FIRE, 0);
+        var chest = com.arcaneguilds.magic.kit.ArmourCatalog.Slot.CHEST;
+        h.assertTrue(com.arcaneguilds.magic.Armour.equip(p, chest, "arcaneguilds:guild_uniform"), "the uniform is on");
+        for (int i = 0; i < p.getInventory().items.size(); i++) p.getInventory().items.set(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 64));
+        h.assertFalse(com.arcaneguilds.magic.Armour.equip(p, chest, ""), "no room to take it off");
+        h.assertTrue(com.arcaneguilds.magic.Armour.holds(p, chest, "arcaneguilds:guild_uniform"), "so it stays on");
+        h.assertTrue(h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(4)).isEmpty(), "and nothing lies on the ground");
+        p.getInventory().items.set(5, net.minecraft.world.item.ItemStack.EMPTY);
+        h.assertTrue(com.arcaneguilds.magic.Armour.equip(p, chest, "") && !p.getInventory().items.get(5).isEmpty(), "with a free slot it goes there");
+        h.succeed();
+    }
 }

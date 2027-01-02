@@ -55,10 +55,10 @@ The nine Council Members with the most Trust sit at the head of the Council (Eva
 A player is in a guild, in a dark guild or in the Magic Council (Evan). `/guild create`, `/guild dark`, `/guild invite`, `/guild join`, `/guild leave`, `/council join` and `/council leave`; whoever wants to change sides leaves first.
 
 ## Guild wars
-Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept` within 10 minutes. One war at a time. Until one guild has 50 kills (Evan, Jan 2 2027), one side claims defeat (`/war surrender`) or both type `/war peace`:
+Both Guild Masters must agree (Evan): `/war declare <guild>`, then `/war accept <guild> <jewel>` within 10 minutes; the buttons fill both in, so nobody agrees to another guild or another sum than they saw. A challenge lapses when its guild gets another Guild Master. One war at a time. Until one guild has 50 kills (Evan, Jan 2 2027), one side claims defeat (`/war surrender`) or both type `/war peace`:
 - The two guilds may fight each other everywhere but in safe zones, even where PvP is off. Nothing in it is a crime.
 - They may break, build, open chests and set off TNT on each other's land. Everybody else's land, zones, the city and Fiore stay protected, and magic still never changes terrain.
-- A guild's land is only open while one of its members is online and for 10 minutes after the last one left, so nobody wakes up to a ruin (Claude's rule). A guild that stays away for 3 days, or disbands, has lost.
+- A guild's land is only open while one of its members is online and for 10 minutes after the last one left, so nobody wakes up to a ruin (Claude's rule). A guild that stays away for 3 days, or disbands, has lost; when both stay away there is no winner and both halves of the pot go back. Time the server is off doesn't count.
 - The winner's reputation (or infamy) grows by 100, and 5 for each kill up to 50; the loser loses 50. Only for a war of 15 minutes or more, and once a day against the same guild.
 - Pot: each Guild Master puts in 10,000 J or what the challenger named (`/war declare <guild> <jewel>`), taken when the war starts. The winner's Guild Master gets it all; with peace both halves go back.
 - The same player falling again within 3 minutes doesn't count (`WarRules.SAME_FOE`).

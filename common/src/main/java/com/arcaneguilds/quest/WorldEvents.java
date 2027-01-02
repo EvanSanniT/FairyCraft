@@ -351,7 +351,7 @@ public final class WorldEvents {
     static void end(MinecraftServer server, Event e, boolean won) {
         RUNNING.remove(e);                                   // a foe on land that isn't loaded leaves when it is (see init)
         for (var foe : e.foes.values()) if (!foe.isRemoved()) foe.discard();
-        var helpers = e.helped.paid(server);
+        var helpers = e.helped.paid(server, new Helpers.Kept(e.kind.title, Math.min(QuestRating.PAY_MAX, jewel(e.rating) * e.kind.pay) * (won ? 1 : .5), xp(e.rating) * (won ? 1 : .5)));
         ServerPlayer top = helpers.isEmpty() ? null : helpers.getFirst().player();
         for (var h : helpers) {
             var p = h.player();
