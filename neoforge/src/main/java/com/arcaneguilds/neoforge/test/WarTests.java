@@ -2,6 +2,7 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.guild.WarRules;
 import com.arcaneguilds.guild.Wars;
 import com.arcaneguilds.land.Duels;
 import com.arcaneguilds.land.Land;
@@ -170,5 +171,29 @@ public class WarTests {
         land.release(owner);
         for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));
         h.succeed();
+    }
+
+    /** Evan, Jan 2 2027: "lets make it surrender and 50 kills". */
+    @GameTest(template = "empty", batch = "war_4", timeoutTicks = 100)
+    public static void fiftyKillsWinAWar(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var a = CouncilTests.officer(h);
+        var b = CouncilTests.officer(h);
+        String na = "FifA" + System.nanoTime() % 1000000, nb = "FifB" + System.nanoTime() % 1000000;
+        run(a, "guild create " + na);
+        run(b, "guild create " + nb);
+        var guilds = GuildData.get(server);
+        h.assertTrue(Wars.declare(a, nb) == null && Wars.accept(b, null) == null, "at war");
+        for (int i = 1; i < WarRules.WIN; i++) b.die(b.damageSources().playerAttack(a));
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(Wars.enemies(a, b), "49 kills don't end it");
+            b.die(b.damageSources().playerAttack(a));
+        });
+        h.runAfterDelay(10, () -> {
+            h.assertFalse(Wars.enemies(a, b), "the 50th does");
+            h.assertTrue(Law.file(a).bounty == 0, "and is no crime");
+            for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));
+            h.succeed();
+        });
     }
 }

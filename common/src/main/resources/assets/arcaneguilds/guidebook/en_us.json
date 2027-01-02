@@ -819,7 +819,7 @@
             "A Guild Master challenges another guild with `/war declare <guild>`. The war starts when the other Guild Master accepts.",
             "- Then both guilds may fight each other anywhere but in safe zones, and break, rob and blow up each other's land. None of it is a crime.",
             "- Your land can only be raided while one of you is online, and for {fact:war_grace} minutes after the last one leaves.",
-            "- It ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. What was broken stays broken."
+            "- The first guild with 50 kills wins. It also ends when one side claims defeat with `/war surrender`, or both type `/war peace`. The winner's name grows. What was broken stays broken."
           ],
           "commands": [
             {"label": "Our war", "command": "/war"}
