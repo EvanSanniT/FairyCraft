@@ -216,6 +216,17 @@ public final class DuelEvents {
         });
     }
 
+    /** {@code /event join} and {@code /event leave}, for those who expect a command. */
+    private static int typed(ServerPlayer p, boolean in) {
+        if (sheet == null) {
+            p.sendSystemMessage(text("sheet.not_open").withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        if (in) join(p);
+        else leave(p);
+        return 1;
+    }
+
     private static void join(ServerPlayer p) {
         if (sheet == null) return;
         UUID id = p.getUUID();
@@ -564,6 +575,9 @@ public final class DuelEvents {
         d.register(Commands.literal("duelround").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("round", IntegerArgumentType.integer(1, SignUpRules.MAX_ROUNDS))
                         .executes(c -> round(c.getSource(), IntegerArgumentType.getInteger(c, "round")))));
+        d.register(Commands.literal("event")
+                .then(Commands.literal("join").executes(c -> typed(c.getSource().getPlayerOrException(), true)))
+                .then(Commands.literal("leave").executes(c -> typed(c.getSource().getPlayerOrException(), false))));
         d.register(Commands.literal("duelevent").executes(c -> status(c.getSource()))
                 .then(Commands.literal("accept").executes(c -> accept(c.getSource(), c.getSource().getPlayerOrException())))
                 .then(Commands.literal("decline").executes(c -> decline(c.getSource(), c.getSource().getPlayerOrException())))

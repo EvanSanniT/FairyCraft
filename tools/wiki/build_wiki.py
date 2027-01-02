@@ -701,7 +701,8 @@ def install_steps():
             s = ("Get the newest FairyCraft ZIP from whoever invited you to the server. Its name ends in "
                  "`NeoForge-CurseForge.zip`. Don't unzip it.")
         s = re.sub(r"\[(.+?)\]\((.+?)\)", r'<a href="\2">\1</a>', rich(s))
-        steps.append(f"<li>{re.sub(r'[*][*](.+?)[*][*]', r'<b>\1</b>', s)}</li>")
+        bold = re.sub(r"[*][*](.+?)[*][*]", r"<b>\1</b>", s)  # not inside the f-string: Python before 3.12 refuses the backslash
+        steps.append(f"<li>{bold}</li>")
     return f"<ol class=steps>{''.join(steps)}</ol>"
 
 

@@ -36,7 +36,8 @@ public class TartarosTests {
         h.assertTrue(Tartaros.refusal(p) == null, "refusal: " + Tartaros.refusal(p));
         run(p, "tartaros enter");
         h.assertTrue(Tartaros.contains(p), "/tartaros enter must take a Prestige " + TartarosRules.MIN_PRESTIGE + " mage in");
-        h.assertFalse(p.serverLevel().getBlockState(Tartaros.ARRIVAL.below()).isAir(), "the ledge must be under the arrival point");
+        h.assertFalse(p.serverLevel().getBlockState(p.blockPosition().below()).isAir(),
+                "the ledge must be under the arrival point, in the copy the mage was sent to");
 
         h.assertFalse(com.arcaneguilds.core.ArcaneGuilds.blocksDamage(p, p.damageSources().generic()),
                 "damage is real in Tartaros (no peace rule like the Spirit World's)");

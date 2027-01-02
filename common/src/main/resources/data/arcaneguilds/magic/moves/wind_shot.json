@@ -33,7 +33,6 @@
   "element": "physical",
   "damage_type": "magic",
   "source": {
-    "character": "Bisca Connell",
     "canon": false
   },
   "form": "arcaneguilds:gun_gale_rifle"

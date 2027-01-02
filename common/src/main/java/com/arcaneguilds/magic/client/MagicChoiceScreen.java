@@ -25,10 +25,20 @@ public final class MagicChoiceScreen extends Screen {
     private boolean compact;
     /** Opened during a try-out: a narrow window starts at the school's own page. */
     private boolean atTrial;
+    /** The school last tried in this session. */
+    private static School tried;
 
     public MagicChoiceScreen() {
         super(Component.literal("Rosehaven Guild Ledger"));
-        if (!ClientEvents.schoolTrial()) return;
+        if (!ClientEvents.schoolTrial()) {
+            // Back from a try-out: at the school they tried, where Sign the Ledger is.
+            if (tried != null && !ClientPayloads.state.getBoolean("practice") && ClientPayloads.state.getString("school").isEmpty()) {
+                school = tried;
+                tab = school.path;
+                atTrial = true;
+            }
+            return;
+        }
         // Trying a school out: open at it, where Sign the Ledger and End Try are.
         school = School.find(ClientPayloads.state.getString("school"));
         if (school == null) return;
@@ -138,16 +148,8 @@ public final class MagicChoiceScreen extends Screen {
     }
 
     private String gear() {
-        return switch (school) {
-            case SWORD_MAGIC -> "Heaven’s Wheel blade";
-            case CARD_MAGIC -> "Enchanted Deck";
-            case GUNS_MAGIC -> "Paired Focus and Longshot Focus";
-            case CELESTIAL_SPIRIT -> "Leo and Aquarius keys (kept in inventory)";
-            case SEITH_MAGIC -> "Soul Dolls";
-            case EDOLAS_STAVES -> "Wayfarer’s Staves";
-            case GRAVITY_SWORD -> "Archenemy";
-            default -> "No equipment required";
-        };
+        var gear = school.startGear();
+        return gear.isEmpty() ? "You need no items" : "You start with " + String.join(" and ", gear);
     }
 
     @Override
@@ -312,6 +314,7 @@ public final class MagicChoiceScreen extends Screen {
                         y + h - 23,
                         tryWide,
                         () -> {
+                            tried = school;
                             ClientPayloads.intent(activeTrial ? "leave_try" : "try", activeTrial ? "" : school.id);
                             onClose();
                         });
@@ -481,7 +484,7 @@ public final class MagicChoiceScreen extends Screen {
             lines(
                     g,
                     page == Page.SIGN
-                            ? "Your magic is yours for life. " + gear() + ". Your guild membership is kept."
+                            ? "This is the magic you will learn and grow with. " + gear() + "."
                             : "Practice request: "
                                     + com.arcaneguilds.core.KeyText.local(school.help)
                                     + " Cast ["
@@ -598,7 +601,7 @@ public final class MagicChoiceScreen extends Screen {
                     String cast = "Cast [" + ClientEvents.glyph(ClientEvents.CAST) + "]  •  "
                             + (school.path == School.Path.TRANSFORMATION
                                     ? "Transform [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
-                                    : school.path == School.Path.HOLDER ? gear() : "Item-free");
+                                    : school.path == School.Path.HOLDER ? "Draw an item [" + ClientEvents.glyph(ClientEvents.ITEM) + "]" : "Item-free");
                     if (pbot - 12 > Math.max(afterHelp - 1, ty + 2))
                         g.drawString(font, MenuLayout.fit(cast, wide, font::width), left, pbot - 12, MUTED, false);
                 }

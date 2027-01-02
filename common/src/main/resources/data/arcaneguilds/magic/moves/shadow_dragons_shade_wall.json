@@ -1,5 +1,5 @@
 {
-  "title": "Shadow Dragon's Shade Wall",
+  "title": "Shadow Dragon's Shade Guard",
   "school": "arcaneguilds:shadow_dragon_slayer",
   "slot": 4,
   "role": "defensive",
@@ -28,7 +28,6 @@
   "element": "dark",
   "damage_type": "magic",
   "source": {
-    "character": "Rogue Cheney",
     "canon": false
   }
 }

@@ -66,6 +66,7 @@ final class BestiaryRules {
             boolean known = log.contains(species.id);
             int kills = log.getInt(species.id);
             int lords = log.getInt(species.id + "_lords");
+            if (known) row.putString("id", species.id);
             row.putString("name", known ? species.name : "???");
             row.putBoolean("seen", known);
             row.putInt("kills", kills);

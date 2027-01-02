@@ -448,7 +448,7 @@ public final class PlayerMenuScreen extends Screen {
             }
         String points = s.getBoolean("manual_stats")
                 ? (unspent > 0 ? unspent + " stat point" + (unspent == 1 ? "" : "s") + " to place: press +" : "")
-                : prestige < 3 ? "You place your own stat points from Prestige III" : "";
+                : prestige < 3 ? "Stats grow by themselves until Prestige III" : "";
         // Evan (Dec 18): at level 100 you can prestige here (the Phase 4 S-Class trial quests take this over later).
         if (lv >= 100 && prestige < 5 && y2 + 18 <= bottom - 4) {
             String pl = prestigeConfirm ? "Click again: back to Lv 1 at Prestige " + MageRank.prestigeRoman(prestige + 1)
@@ -925,7 +925,7 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(bx0, ky + ch - 3, bx1, ky + ch - 2, 0xffc9ad7c);
                 g.fill(bx0, ky + ch - 3, bx0 + (int) ((bx1 - bx0) * Math.min(1.0, uses / (double) need)), ky + ch - 2, accent);
             }
-            g.drawString(font, MenuLayout.fit(line, cw - 14 - starW - arrowW, font::width), kx + 8 + starW, ky + 13, MUTED, false);
+            FitText.line(g, font, line, kx + 8 + starW, ky + 13, cw - 14 - starW - arrowW, MUTED);
             String power = powerLines.getString(m.id());
             if (!power.isEmpty()) {
                 g.drawString(font, MenuLayout.fit(power, cw - 16, font::width), kx + 8, ky + 23, MUTED, false);
@@ -934,6 +934,8 @@ public final class PlayerMenuScreen extends Screen {
             String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
                     + (next > 0 ? ", " + next + " to Lv " + (level + 1) + com.arcaneguilds.magic.progress.Mastery.nextLevelGain(m, level) : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
+                    + (m.damage() > 0 && com.arcaneguilds.magic.Power.config().monsterBonus() > 1 ? " · Ordinary monsters and the practice dummy take "
+                            + Math.round(com.arcaneguilds.magic.Power.config().monsterBonus()) + " times the damage shown here" : "")
                     + (onlyIn == null ? "" : " · Only works in " + onlyIn)
                     + (power.isEmpty() ? "" : " · " + power));
             final String id = m.id();
@@ -961,15 +963,14 @@ public final class PlayerMenuScreen extends Screen {
             return km != null && !com.arcaneguilds.magic.LoadoutRules.isFormOnly(km);
         }).count() - school.starterDefs().size());
         String hint = problem != null ? problem
-                : !swap ? "Visit a Loadout Lacrima at your guild hall to change moves. Practice works anywhere."
+                : !swap ? "Change moves at a Loadout Lacrima, such as the one in your guild hall. Practice works anywhere."
                 : pickedMove != null ? "Now click a slot for it."
                 : pickedSlot >= 0 ? "Click a move for slot " + (pickedSlot + 1) + ", or Clear slot."
                 : draftDirty ? "Not saved yet: press Save loadout."
                 // Never name the future pool (Evan, Dec 6): only how many moves are left to learn.
                 : itemsOnly() ? nextOpening(editForm) : learnLine(pool - learnedPool);
         int room2 = cardRowsTotal > rowsRoom ? room - font.width("Scroll for more (9/9)") - 8 : room;
-        g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
-                problem != null ? 0xffa02a2a : MUTED, false);
+        FitText.line(g, font, hint, left, bottom - 3 - hintH + 2, room2, problem != null ? 0xffa02a2a : MUTED);
         return tip;
     }
 

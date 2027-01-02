@@ -31,7 +31,6 @@
   "damage_type": "magic",
   "inventory_focus": true,
   "source": {
-    "character": "Lisanna Strauss",
     "canon": false
   },
   "form": "arcaneguilds:animal_soul_bird",

@@ -37,7 +37,6 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "",
     "canon": false
   }
 }

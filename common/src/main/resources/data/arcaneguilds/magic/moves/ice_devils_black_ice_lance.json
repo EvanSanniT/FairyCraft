@@ -30,7 +30,6 @@
   "school": "arcaneguilds:ice_devil_slayer",
   "element": "ice",
   "source": {
-    "character": "Silver Fullbuster",
     "canon": false
   },
   "windup_ticks": 4

@@ -28,7 +28,6 @@
   "element": "spatial",
   "damage_type": "physical",
   "source": {
-    "character": "Mest Gryder",
     "canon": false
   }
 }

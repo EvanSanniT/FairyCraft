@@ -29,7 +29,6 @@
   "element": "wind",
   "damage_type": "magic",
   "source": {
-    "character": "Chelia Blendy",
     "canon": false
   }
 }

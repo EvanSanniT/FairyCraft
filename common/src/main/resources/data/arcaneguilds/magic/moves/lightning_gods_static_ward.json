@@ -17,8 +17,8 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "damage_reduction": 0.2,
-    "shock_melee": 3
+    "damage_reduction": 0.12,
+    "shock_melee": 5
   },
   "fx": {
     "preset": "arcaneguilds:lightning_gods_static_ward",
@@ -29,7 +29,6 @@
   "element": "lightning",
   "damage_type": "magic",
   "source": {
-    "character": "Orga Nanagear",
     "canon": false
   }
 }

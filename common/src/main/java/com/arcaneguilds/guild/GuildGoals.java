@@ -42,8 +42,9 @@ public final class GuildGoals {
             this.text = text;
         }
 
-        /** What a guild of so many members needs: the numbers above are for up to five, and grow with every five more. */
+        /** What a guild of so many members needs: the numbers above are for three to five, and grow with every five more. One or two do less. */
         public int need(int members) {
+            if (members <= 2) return Math.max(1, need * 2 / 5);
             return need * Math.clamp((members + 4) / 5, 1, 6);
         }
 
@@ -191,7 +192,7 @@ public final class GuildGoals {
     // ---- showing it ----
 
     /** One goal as a member sees it. */
-    public record Line(String text, int have, int need, boolean done, int mine) {}
+    public record Line(String text, int have, int need, boolean done, int mine, int members) {}
 
     public static java.util.List<Line> lines(GuildData.Guild g, UUID member) {
         var w = week(g);
@@ -199,7 +200,7 @@ public final class GuildGoals {
         for (var goal : Goal.values()) {
             int need = goal.need(w.members);
             var mine = w.by.get(member);
-            out.add(new Line(goal.text(w.members), w.reached(goal) ? need : Math.min(need, w.total(goal)), need, w.reached(goal), mine == null ? 0 : mine[goal.ordinal()]));
+            out.add(new Line(goal.text(w.members), w.reached(goal) ? need : Math.min(need, w.total(goal)), need, w.reached(goal), mine == null ? 0 : mine[goal.ordinal()], w.members));
         }
         return out;
     }

@@ -495,27 +495,42 @@ def battle_cloak(stage):
 
 
 def scale_scarf(stage):
+    """A knitted scarf with one broad band of scales for each great foe, and a trophy of its own on top of some: every
+    band has one colour and overlapping rows, so they read as hides sewn on and not as confetti."""
     wool = rgb("#e9dcc4")
-    tints = [rgb(c) for c in ("#c8433a", "#3f7fc4", "#3f9a5c", "#d8a13a", "#7c55b8")]
-    share = [.12, .35, .6, .85, 1][stage - 1]
+    hides = [rgb(c) for c in ("#a83a32", "#3c6ea6", "#3f8a58", "#b98a34", "#6a4c9c")][:stage]
 
-    def paint(face, x, y, w, h):
-        row, col = y // 2, (x + (y // 2 % 2)) // 2
-        if noise(col, row, 50 + len(face)) >= share:
-            return mul(wool, .9 if y % 2 else 1)
-        c = tints[int(noise(col, row, 60) * 4.99)]
-        return mul(c, .62) if y % 2 and (x + row % 2) % 2 else mul(c, 1.25) if stage == 5 and noise(x, y, 70) > .85 else c
-    paint.edge = False
-    long = [5, 8, 11, 14, 17][stage - 1]
-    out = [(BODY, -5, -1, -4, 10, 3, 8, .5 + .1 * stage, paint), (SWING, 0, 1, 2, 4, long, 1, .2, paint)]
+    def band(skip):
+        """Bands five high from the lower end up: four of hide, one of wool with a seam."""
+        def paint(face, x, y, w, h):
+            up = h - 1 - y
+            n, at = up // 5, up % 5
+            if at == 4 or n >= len(hides) or face in ("top", "bottom"):
+                return mul(wool, .82 if (x + y) % 3 == 0 else .95 if y % 2 else 1)
+            c = hides[(n + skip) % len(hides)]
+            tip = (x + (up // 2 % 2) * 1) % 2 == 0                 # each scale: a light top, a dark tip between its neighbours
+            return mul(c, .66) if up % 2 == 0 and tip else mul(c, 1.16) if up % 2 and tip else c
+        paint.edge = False
+        return paint
+
+    def collar(face, x, y, w, h):
+        if y == 1 and stage >= 2 and x % 4 < 3 and x // 4 < stage:
+            return hides[x // 4 % len(hides)]
+        return mul(wool, .84 if y == h - 1 else .95 if x % 2 else 1)
+    collar.edge = False
+    long = [6, 9, 12, 15, 18][stage - 1]
+    out = [(BODY, -5, -1, -4, 10, 3, 8, .5 + .08 * stage, collar), (SWING, 0, 1, 2, 4, long, 1, .2, band(0))]
     if stage >= 3:
-        out += [(SWING, -5, 1, 2, 4, long - 4, 1, .2, paint)]
-    if stage >= 2:
-        out += [(BODY, -4, 2, -5, 4, 3 + stage, 1, .2, paint)]
-    if stage >= 4:                                                  # claws hold it shut
-        out += [(BODY, 1, 1, -6, 1, 3, 1, .1, solid("#efe4cc")), (BODY, 3, 1, -6, 1, 3, 1, .1, solid("#efe4cc")), (BODY, 1, 0, -6, 3, 1, 1, .25, solid(GOLD))]
-    if stage >= 5:                                                  # and a crest of spines runs down the back
-        out += [(SWING, 2, 2 + 4 * i, 3, 1, 2, 2, .1, solid(GOLD)) for i in range(4)]
+        out += [(SWING, -5, 1, 2, 4, long - 4, 1, .2, band(1))]
+    if stage >= 2:                                                  # a claw on a cord
+        out += [(BODY, -4, 2, -5, 4, 3 + stage, 1, .2, band(0)), (BODY, 2, 2, -5, 1, 3, 1, .1, solid("#efe4cc"))]
+    if stage >= 3:                                                  # a blue feather at the longer end
+        out += [(SWING, 3, long - 4, 3, 1, 6, 1, .05, rows("b", "b", "b", "b", "b", "w", b="#5aa9e0", w="#f4f8ff", on=("front", "back", "left", "right"), rest=flat("#5aa9e0")))]
+    if stage >= 4:                                                  # two fangs in gold hold it shut
+        out += [(BODY, 1, 1, -6, 1, 4, 1, .1, solid("#efe4cc")), (BODY, 3, 1, -6, 1, 4, 1, .1, solid("#efe4cc")), (BODY, 1, 0, -6, 3, 1, 1, .25, solid(GOLD))]
+    if stage >= 5:                                                  # a horn on the shoulder, and one row of spines
+        out += [(BODY, 5, -3, -2, 2, 3, 2, .1, solid("#4c4650")), (BODY, 6, -5, -2, 1, 2, 1, .1, solid("#efe4cc"))]
+        out += [(SWING, 1, 3 + 5 * i, 3, 2, 2, 1, .05, solid("#efe4cc")) for i in range(3)]
     return out
 
 

@@ -29,7 +29,6 @@
   "damage_type": "magic",
   "inventory_focus": true,
   "source": {
-    "character": "Jellal Fernandes",
     "canon": false
   }
 }

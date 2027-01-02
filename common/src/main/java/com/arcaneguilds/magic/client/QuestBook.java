@@ -128,8 +128,7 @@ public final class QuestBook {
                 if (nodes.getCompound(n).getInt("state") == 3) done++;
             }
             String count = open && all > 0 ? done + "/" + all : "";
-            g.drawString(font, MenuLayout.fit(label, listW - 8 - font.width(count), font::width), lx + 4, cy,
-                    open ? ink : LOCKED, false);
+            FitText.line(g, font, label, lx + 4, cy, listW - 8 - font.width(count), open ? ink : LOCKED);
             if (font.width(label) > listW - 8 - font.width(count) && mx >= lx - 2 && mx < x0 + listW + 4 && my >= cy - 2 && my < cy + 10
                     && my > y0 && my < y1) full = List.of(Component.literal(label));
             if (!count.isEmpty()) g.drawString(font, count, x0 + listW + 2 - font.width(count), cy, muted, false);
@@ -538,6 +537,8 @@ public final class QuestBook {
 
     /** The tracked quest, top right (under the Edolas journey panel when that is up), then a running world event. */
     static void hud(GuiGraphics g) {
+        panelsLeft = JourneyHud.bottom > 0 ? JourneyHud.left : Integer.MAX_VALUE;
+        panelsBottom = JourneyHud.bottom;
         if (!ClientPayloads.hintsVisible()) return;
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen != null) return;
@@ -570,6 +571,15 @@ public final class QuestBook {
         }
     }
 
+    /** Where the panels at the top right began and ended this frame. */
+    private static int panelsLeft = Integer.MAX_VALUE, panelsBottom;
+
+    /** Where a pop-up at the top starts so that it is in the middle, or beside the quest panels when they would cover it. */
+    static int besides(GuiGraphics g, int wide, int y, int tall) {
+        int x = (g.guiWidth() - wide) / 2;
+        return y < panelsBottom && x + wide > panelsLeft - 4 ? Math.max(2, panelsLeft - 4 - wide) : x;
+    }
+
     /** One HUD panel at the top right; returns its bottom. */
     static int panel(GuiGraphics g, String title, java.util.List<net.minecraft.util.FormattedCharSequence> lines, int y, int accent, int titleColour) {
         var font = Minecraft.getInstance().font;
@@ -578,6 +588,8 @@ public final class QuestBook {
         width += 10;
         int height = 6 + 11 + lines.size() * 10;
         int x = Math.max(2, g.guiWidth() - width - 6);
+        panelsLeft = Math.min(panelsLeft, x);
+        panelsBottom = Math.max(panelsBottom, y + height);
         g.fill(x, y, x + width, y + height, 0x90101018);
         g.fill(x, y, x + 2, y + height, accent);
         g.drawString(font, title, x + 6, y + 4, titleColour, true);

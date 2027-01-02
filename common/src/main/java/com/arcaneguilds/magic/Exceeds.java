@@ -65,7 +65,7 @@ public final class Exceeds {
                     "Ivory-white Exstallian with pink ear ribbon, maroon vest trim and white Aera wings"),
             new ExceedDef(School.IRON_DRAGON_SLAYER.id, "pantherlily", "Pantherlily", true,
                     "Buster Drop", false, 0x2D2D36, 0xE0A830,
-                    "Charcoal panther Exstallian with gold eye scar, navy iron armor vest and white Aera wings"),
+                    "Charcoal panther Exstallian with gold eye scar, navy iron armour vest and white Aera wings"),
             new ExceedDef(School.WHITE_DRAGON_SLAYER.id, "lector", "Lector", true,
                     "Halo Switch", false, 0xB83848, 0x2B4478,
                     "Crimson-maroon Exstallian with cream muzzle, navy waistcoat and white Aera wings"),

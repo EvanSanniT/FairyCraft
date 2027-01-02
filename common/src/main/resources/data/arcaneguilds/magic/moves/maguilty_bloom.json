@@ -28,7 +28,6 @@
   "element": "arcane",
   "damage_type": "magic",
   "source": {
-    "character": "Meredy",
     "canon": false
   }
 }

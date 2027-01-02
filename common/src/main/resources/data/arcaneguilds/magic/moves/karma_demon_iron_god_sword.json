@@ -30,7 +30,6 @@
   "element": "iron",
   "damage_type": "physical",
   "source": {
-    "character": "Gajeel Redfox",
     "canon": true
   }
 }

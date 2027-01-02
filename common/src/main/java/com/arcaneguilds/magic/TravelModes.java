@@ -110,13 +110,13 @@ public final class TravelModes {
             // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
             // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
             // only, never terrain).
-            Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45, "ice")),
+            Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Frostforge: Floor", 4, 5, 20, 0.15, 0.45, "ice")),
             // Water Ride: faster on foot, and swims like a dolphin.
             Map.entry("arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4)),
             // Evan (Dec 11, 19:06 UTC): every school gets a movement form; he approved these 13. Held forms beat
             // walking but stay below High Speed: Run; taps push the mage (no teleport) except Star Step.
             Map.entry("arcaneguilds:earth", new Mode(Kind.RUN, "Earth Slide", 4, 5, 20, 0.15, 0.4, "earth_slide")),
-            Map.entry("arcaneguilds:sword_magic", new Mode(Kind.RUN, "Flight Armor", 4, 6, 20, 0.2, 0.55, "flight_armor")),
+            Map.entry("arcaneguilds:sword_magic", new Mode(Kind.RUN, "Flight Armour", 4, 6, 20, 0.2, 0.55, "flight_armor")),
             Map.entry("arcaneguilds:guns_magic", new Mode(Kind.THRUST, "Recoil Jump", 6, 0, 30, 3, 5, "recoil")),
             Map.entry("arcaneguilds:card_magic", new Mode(Kind.RIDE, "Card Glide", 4, 5, 20, 0, 0, "card")),
             Map.entry("arcaneguilds:celestial_spirit", new Mode(Kind.BLINK, "Star Step", 10, 0, 40, 3, 5, "star")),

@@ -15,8 +15,8 @@
       "x": 0,
       "y": 0,
       "summary": "Clear the ruins the hermit once guarded.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "You climbed all this way? A goblin made itself lord of the ruins I kept for forty years. Throw it out, and I'll teach you something no school will.",
+      "done": "Quiet again. I can hear the stones think. Here, as promised, and not a word about my cave.",
       "tasks": [
         {
           "type": "defeat",
@@ -45,8 +45,8 @@
       "x": 1,
       "y": 0,
       "summary": "Cleanse the moonlit shrine.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "The moon doesn't reach the shrine anymore. Something dark stands in its light. Drive it out, and I will share an old rite with you.",
+      "done": "Look, the water shines again. The rite is yours now. Use it gently.",
       "tasks": [
         {
           "type": "defeat",
@@ -75,8 +75,8 @@
       "x": 2,
       "y": 0,
       "summary": "Help a lost Exstallian get back to the lookout.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "I can fly, I can scout, and I can't find the lookout. Don't laugh! A harpy owns the way home. Beat it, and I'll show you a trick of ours.",
+      "done": "There it is! I knew it was that way. Here is the trick, and we never met.",
       "tasks": [
         {
           "type": "defeat",
@@ -105,8 +105,8 @@
       "x": 3,
       "y": 0,
       "summary": "Finish the delivery a ghost never made.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "One more delivery. One. I have been on this road for a hundred years. But a ghoul squats in the old mine, right on my route. Chase it off, and what was in my ledger is yours.",
+      "done": "Delivered. Signed. I can close the book at last. Take the page at the back, traveller.",
       "tasks": [
         {
           "type": "defeat",
@@ -135,8 +135,8 @@
       "x": 4,
       "y": 0,
       "summary": "Keep grave robbers out of the Dragon Grave.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "A grave robber, again. They want the bones, and the bones want peace. Chase them off, and the grave will teach you something.",
+      "done": "The old one sleeps. It saw what you did, and it left you this. Tread softly on your way out.",
       "tasks": [
         {
           "type": "defeat",
@@ -168,8 +168,8 @@
       "x": 5,
       "y": 0,
       "summary": "Fetch what the hag wants from the fallen rune tower.",
-      "start": "You found me. Do something for me and I'll teach you something no school will.",
-      "done": "As promised. Don't tell the others where I am.",
+      "start": "Hehehe. Dry boots, clean cloak. You'll do. A hexer in the fallen rune tower took what is mine. Get it back, and I'll pay you with a secret.",
+      "done": "Mm, still warm. A deal is a deal, duck. Here is your secret. Don't try it near my reeds.",
       "tasks": [
         {
           "type": "defeat",

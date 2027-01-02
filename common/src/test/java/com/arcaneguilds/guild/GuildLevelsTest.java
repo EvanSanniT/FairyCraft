@@ -21,7 +21,10 @@ class GuildLevelsTest {
 
     @Test
     void biggerGuildsHaveBiggerGoals() {
-        assertEquals(200, GuildGoals.Goal.MONSTERS.need(1));
+        assertEquals(80, GuildGoals.Goal.MONSTERS.need(1));
+        assertEquals(8, GuildGoals.Goal.QUESTS.need(2));
+        assertEquals(2, GuildGoals.Goal.EVENTS.need(1));
+        assertEquals(200, GuildGoals.Goal.MONSTERS.need(3));
         assertEquals(200, GuildGoals.Goal.MONSTERS.need(5));
         assertEquals(400, GuildGoals.Goal.MONSTERS.need(6));
         assertEquals(20, GuildGoals.Goal.QUESTS.need(3));

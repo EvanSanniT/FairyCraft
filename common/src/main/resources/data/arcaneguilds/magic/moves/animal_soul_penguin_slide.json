@@ -25,7 +25,6 @@
   "element": "physical",
   "damage_type": "magic",
   "source": {
-    "character": "Lisanna Strauss",
     "canon": false
   },
   "form": "arcaneguilds:animal_soul_penguin",

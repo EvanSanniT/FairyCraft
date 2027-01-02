@@ -10,7 +10,7 @@
   },
   "cost": 6,
   "cooldown_ticks": 28,
-  "damage": 9,
+  "damage": 10,
   "range": 0,
   "radius": 3.5,
   "max_targets": 4,
@@ -19,7 +19,8 @@
     "centered_on_caster": true,
     "area_radius": 3.5,
     "duration_ticks": 16,
-    "effects": "slowness:60:0,poison:40:0"
+    "effects": "poison:40:0",
+    "knockback": 0.55
   },
   "fx": {
     "preset": "arcaneguilds:poison_dragons_twin_wings",
@@ -30,7 +31,6 @@
   "element": "poison",
   "damage_type": "magic",
   "source": {
-    "character": "Erik",
     "canon": true
   }
 }

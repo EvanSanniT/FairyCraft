@@ -9,9 +9,13 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -59,6 +63,20 @@ public class ZodiacHost extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(SIGN, 0);
+    }
+
+    /** The name hangs just over each host's own head: high over a Keeper's halo, low over the small animals. */
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        float top = sign() >= 12 ? 2.3f : sign() == 11 ? 2.8f : 3.3f;
+        return super.getDefaultDimensions(pose).withAttachments(
+                EntityAttachments.builder().attach(EntityAttachment.NAME_TAG, 0, top, 0));
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (SIGN.equals(key)) refreshDimensions();
     }
 
     @Override

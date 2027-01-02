@@ -29,7 +29,6 @@
   "element": "ice",
   "damage_type": "magic",
   "source": {
-    "character": "Silver Fullbuster",
     "canon": true
   }
 }

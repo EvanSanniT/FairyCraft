@@ -38,7 +38,6 @@
   "element": "water",
   "damage_type": "magic",
   "source": {
-    "character": "Lisanna Strauss",
     "canon": true
   }
 }

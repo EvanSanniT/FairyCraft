@@ -115,7 +115,7 @@ public final class SpiritCompanions {
             Map.entry("pyxis", new Profile(Role.GUARD, 1.30, 40, 0.8f,
                     "Pyxis spins its brass needle.", "Pyxis tucks its compass away.")),
             Map.entry("plue", new Profile(Role.GUARD, 1.25, 40, 0f,
-                    "Plue bounces beside your heels.", "Plue waves a tiny paw and vanishes.")),
+                    "The little dog bounces beside your heels.", "The little dog waves a tiny paw and vanishes.")),
             Map.entry("ophiuchus", new Profile(Role.AMBUSH, 1.35, 36, 1.05f,
                     "Ophiuchus coils out of the dark.", "Ophiuchus slides back through the black gate.")),
             Map.entry("caelum", new Profile(Role.RANGED, 1.30, 32, 1.0f,

@@ -86,7 +86,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
 2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
-3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
+3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Brightmarch hub map v15 (the file is called Fiore Hub) with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
 4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, it starts open, and its entrance (the Gate of Keys) raises itself behind the Spirit's Grave once `/fc quest setup` has built that. To have it somewhere else: `/spiritworld entrance set`. To look first: `/spiritworld send <you>`.
 5. **The Dark Cube:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need Prestige IV. If its fights turn out too long or too short for your server, `/tartaros boss health <percent>` sets every demon's and soldier's health.
 6. **Edolas**, in this order:
@@ -111,7 +111,10 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/war staff end <guild>` | Staff: ends a guild's war without a winner. |
 | `/guild create <name>` | Founds a guild. You are on one side only: a guild, a dark guild or the Magic Council. One new guild a day; rude names and staff names are refused. For a dark guild, use `/guild dark` afterwards. |
 | `/guild invite <player>` | Invites a player (Guild Master). |
-| `/guild join <name>` | Joins a guild that invited you. |
+| `/guild join <name>` | Joins a guild that is open, invited you or said yes to you. |
+| `/guild ask <name>` | Asks a guild to let you in. The request waits a week, also for a Guild Master who isn't online. |
+| `/guild asks`, `/guild accept <name>`, `/guild refuse <name>` | Guild Master: who would like to join, and the answer. |
+| `/guild open`, `/guild close` | Guild Master: whether everyone may join without asking. Somebody who was kicked can't walk back in. |
 | `/guild leave`, `/guild leave confirm` | Leaves your guild, after asking once more. |
 | `/guild kick <player>` | Removes a member (leader), online or not. |
 | `/guild master <player>` | Makes another member the Guild Master (leader). The title, the Coat, the Crown and the golden aura go with it. |
@@ -120,7 +123,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/guild color <color>` | Sets your guild's colour (leader). |
 | `/guild info` | Your guild's details. |
 | `/guild info <name>` | Another guild's details. |
-| `/guild list` | All guilds. |
+| `/guild list` | All guilds, with a button to join or to ask. |
 | `/guild goals` | Your guild's level, and how far it is with this week's three goals. |
 | `/guild board` | Gives the leader the Quest Board that comes with a guild, if it didn't fit in their inventory yet. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
@@ -160,6 +163,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/duelevent` | The same as `/bet`. |
 | `/duelevent accept` | Fighters: agrees to the duel staff asked you to. |
 | `/duelevent decline` | Fighters: says no, or backs out before the fight begins. |
+| `/event join`, `/event leave` | Puts your name on the sign-up sheet of a duel event, or takes it off. The same as typing "event join" in chat. |
 | `/duelevent champion` | The duel Champion, and who has won the most tournament duels this month. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |

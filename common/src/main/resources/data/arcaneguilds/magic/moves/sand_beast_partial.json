@@ -32,7 +32,6 @@
   "element": "earth",
   "damage_type": "magic",
   "source": {
-    "character": "Elfman Strauss",
     "canon": true
   }
 }

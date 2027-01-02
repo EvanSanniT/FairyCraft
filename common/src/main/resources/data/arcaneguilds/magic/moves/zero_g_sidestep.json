@@ -29,7 +29,6 @@
   "element": "gravity",
   "damage_type": "magic",
   "source": {
-    "character": "Kagura Mikazuchi",
     "canon": false
   }
 }

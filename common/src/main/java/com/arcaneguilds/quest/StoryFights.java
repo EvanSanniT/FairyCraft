@@ -38,8 +38,9 @@ import java.util.WeakHashMap;
  */
 public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier, double angryBelow, double angrySpecial, double worldDamage) {
     /** What a role's usual health and damage are multiplied with, the ticks between its big attacks, how many
-     * seconds of steady damage it should stand before it braces, and the least speed it runs at. */
-    public record Dial(double health, double damage, int specialEvery, double lasts, double speed) {}
+     * seconds of steady damage it should stand before it braces, the least speed it runs at, and the share of its health
+     * it has at rating 1. */
+    public record Dial(double health, double damage, int specialEvery, double lasts, double speed, double easierHealth) {}
 
     static final String TOUGH = "arcaneguilds.story_tough", ROLE_RATING = "arcaneguilds.story_rating";
     /** Damage counts as recent for about this long. */
@@ -83,8 +84,9 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
         for (Role r : Role.values()) {
             String key = r.name().toLowerCase(Locale.ROOT);
             var d = o.getAsJsonObject("roles").getAsJsonObject(key);
+            double soft = d.has("easier_health") ? d.get("easier_health").getAsDouble() : o.get("easier").getAsDouble();
             dials.put(r, new Dial(d.get("health").getAsDouble(), d.get("damage").getAsDouble(),
-                    d.get("special_every").getAsInt(), d.get("lasts").getAsDouble(), d.get("speed").getAsDouble()));
+                    d.get("special_every").getAsInt(), d.get("lasts").getAsDouble(), d.get("speed").getAsDouble(), soft));
         }
         return new StoryFights(Map.copyOf(dials), o.get("easier_until").getAsInt(), o.get("easier").getAsDouble(),
                 o.get("angry_below").getAsDouble(), o.get("angry_special").getAsDouble(), o.get("world_boss_damage").getAsDouble());
@@ -92,12 +94,17 @@ public record StoryFights(Map<Role, Dial> dials, int easierUntil, double easier,
 
     /** How much of its full strength a fight at {@code rating} has. */
     public double ease(int rating) {
+        return ease(rating, easier);
+    }
+
+    private double ease(int rating, double from) {
         double way = Math.clamp((rating - 1) / (double) Math.max(1, easierUntil - 1), 0, 1);
-        return easier + (1 - easier) * way;
+        return from + (1 - from) * way;
     }
 
     public double health(int rating, Role role) {
-        return dials.get(role).health * ease(rating);
+        var d = dials.get(role);
+        return d.health * ease(rating, d.easierHealth);
     }
 
     public double damage(int rating, Role role) {

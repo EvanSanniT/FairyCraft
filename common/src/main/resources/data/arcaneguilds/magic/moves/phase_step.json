@@ -29,7 +29,6 @@
   "element": "spatial",
   "damage_type": "magic",
   "source": {
-    "character": "Mest Gryder",
     "canon": false
   }
 }

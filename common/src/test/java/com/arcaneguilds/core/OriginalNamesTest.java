@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class OriginalNamesTest {
     private static final Pattern CHARACTERS = Pattern.compile("\\b(Natsu|Erza|Lucy|Fullbuster|Gray's|Gajeel|Juvia"
             + "|Mirajane|Lisanna|Elfman|Laxus|Mystogan|Jellal|Bisca|Alzack|Cana|Levy|Gildarts|Makarov|Mavis|Zeref"
-            + "|Bickslow|Freed|Frosch|Loke|Macao|Erigor|Jura|Kagura|Meredy|Mest|Lyon|Yuri|Mato|Happy)\\b");
+            + "|Bickslow|Freed|Frosch|Loke|Macao|Erigor|Jura|Kagura|Meredy|Mest|Lyon|Yuri|Mato|Happy|Plue)\\b");
 
     @Test
     void thingsPlayersOwnHaveOurOwnNames() throws Exception {

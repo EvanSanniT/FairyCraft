@@ -42,12 +42,14 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 | **X** | Draws your next Arsenal item, or puts it away |
 | **H** | Movement form (from Prestige II), or your Exstallian |
 | **B** | Your Exstallian rushes: two seconds at full speed, every 5 seconds |
+| **J** | Take me there: a free ride to your quest, or Bellwake's ride while you work there |
+| **G** | Another kind of ammunition, for Guns Magic |
 | Not set | Unison Raid with a partner, and the spell wheel |
 
 ## Your first guild
 
-- **Join one:** `/guild list` shows them all. Ask a Guild Master for an invite, then type `/guild join <name>` within 5 minutes.
-- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces, no rude words). It's free, but you can found only one a day. Add people with `/guild invite <player>`; a guild holds up to 15.
+- **Join one:** `/guild list` shows them all, each with a button. **Join** takes you straight in; **Ask to join** sends the Guild Master a request, also when they are away.
+- **Start one:** `/guild create <name>` (3 to 16 letters or numbers, no spaces, no rude words). It's free, but you can found only one a day. Add people with `/guild invite <player>`, or let everyone in with `/guild open`; a guild holds up to 15.
 - **Work together:** a new guild's leader gets a Guild Quest Board. Hang it in your hall and right-click it: requests go up on it at any time of the day, from chores to giants, duels, ruins and treasure hunts, next to the guild's own deliveries. S-Class mages (level 85, or any prestige) also find an **S-rank quest** there about once an hour. It stays up for 30 minutes, every prestige has its own, and it pays an Epic or Legendary item of your magic. Lost it? Craft one from 4 planks, 4 paper and a feather. `/port` takes you to your guild's harbor town, Bellwake, for bigger jobs.
 - **Your Exstallian** (Dragon mages, from Prestige II) lives its own life beside you: it runs along on the ground, takes off to fly round you, washes, dances and waves, sits down when you stand still and falls asleep after a minute. Press **F5** to watch it.
 - **Wear the mark:** the leader picks an emblem or draws your guild's mark, and you pick where on your body it goes, how big it is and its ink. Press **E** and click **My Look** below the two gear columns on the left. On narrow screens close the recipe book to see them. That page also holds your capes, outfits and extras: click one to wear it, click again to take it off, or hide any part. Dragon mages also name their Exstallian there and pick its colours, coat pattern, wings and clothes.
@@ -65,7 +67,7 @@ These are the defaults. Change them in **Options → Controls**; `/guide magic` 
 
 ## Earning Jewels
 
-Everything you earn goes into your Jewel Economy bank, and everything is paid from it.
+Everything you earn goes into your Jewel Economy bank, and prices are paid from it. If the bank doesn't hold enough, the Jewels in your purse pay the rest.
 
 | What | Pays (each) |
 | --- | --- |
@@ -79,7 +81,7 @@ Everything you earn goes into your Jewel Economy bank, and everything is paid fr
 
 **Spend it on** armour (mage menu → Armour, while in Bellwake or the Edolas Royal City; 9,000 to 140,000 J a piece), guild land (`/guild claim`), duel wagers and bounties on players.
 
-**Upgrade your armour** up to +10 with materials from boss rematches: break parts of the Hakobe Ape King, the Reaper of Eisenwald and the Phantom Lord Master. At +5 a piece gets a power of your choice, at +10 an aura. Mage menu → Armour → Upgrade.
+**Upgrade your armour** up to +10 with materials from boss rematches: break parts of the Frostspine Ape King, the Reaper of Eisenwald and the Phantom Lord Master. At +5 a piece gets a power of your choice, at +10 an aura. Mage menu → Armour → Upgrade.
 
 People with a **!** over their head have quests.
 
@@ -109,7 +111,7 @@ Eight small companions that follow you. They only look nice: they don't fight, c
 
 Gems are bought on the server's web store and spent in `/shop`. Your balance shows above the box with your name and health. Gems can't be traded or turned back into money, and nothing you buy with them helps in fights with players. `/gems history` lists everything you bought.
 
-- **Town festival:** 15 minutes in one of Brightmarch's towns, for everyone. Its games pay no prizes.
+- **Town festival, bought with Gems:** 15 minutes in one of Brightmarch's towns, for everyone. Its games pay no prizes. The festivals that come by themselves do pay.
 - **Pets:** each of the eight.
 - **Extra homes:** up to 3, on top of the 2 to 5 your mage rank gives.
 - **For your guild:** a welcome message and music on its land. The leader sets them with `/guildhall`.
@@ -127,6 +129,6 @@ Spell hits, kills and quests give XP. Your attack and defense spells also come b
 | **B** | 60 | 4th move slot, more scrolls | Fill all four slots |
 | **A** | 70 | More scrolls | Harder jobs, better armour |
 | **S** | 85 | More scrolls | Bosses, then level 100 |
-| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige IV: the Dark Cube raid, for a party of four to six (`/tartaros enter`) |
+| **Prestige** | 100 | Back to level 1 with 12% more spell damage each time, up to Prestige V. You keep all 4 move slots | Mage menu → Character. Full transformations open from Prestige I, movement forms at Prestige II. Prestige III: power-ups such as Dragon Force for Dragon, God and Devil mages, and Star Dress for Celestial mages. Prestige IV: the Dark Cube raid, for a party of four to six (`/tartaros enter`) |
 
 **Lost Magic** (Dragon, God and Devil magic and more) is hidden in the world and very rare. `/firsts` shows who found what first.

@@ -10,7 +10,7 @@
   },
   "cost": 5,
   "cooldown_ticks": 20,
-  "damage": 14,
+  "damage": 12,
   "range": 4,
   "radius": 0,
   "max_targets": 1,
@@ -19,10 +19,11 @@
     "kind": "giant_fist",
     "width": 0.65,
     "duration_ticks": 12,
-    "knockback": 0.3,
+    "knockback": 0.05,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "slow_ticks": 40
   },
   "fx": {
     "preset": "arcaneguilds:item_ice_devil_slayer_frostbound_exorcism",

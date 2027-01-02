@@ -35,7 +35,6 @@
   "element": "celestial",
   "damage_type": "magic",
   "source": {
-    "character": "Angel",
     "canon": false
   }
 }

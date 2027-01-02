@@ -312,7 +312,7 @@ public final class GuildBoard {
         }
         var guild = guilds.of(id);
         if (guild != null) for (var goal : com.arcaneguilds.guild.GuildGoals.lines(guild, id)) {
-            var n = note("", "guild", "Weekly goal: " + goal.text(), "The whole guild works on this until Sunday, and it counts by itself. Whoever does their part is paid when it is reached. "
+            var n = note("", "guild", "Weekly goal: " + goal.text(), "The whole guild works on this until Sunday, and it counts by itself. It is set for the " + goal.members() + (goal.members() == 1 ? " member" : " members") + " you had on Monday. Whoever does their part is paid when it is reached. "
                     + com.arcaneguilds.guild.GuildLevels.line(guild) + ".", goal.done() ? DONE : TAKEN);
             n.putString("reward", "Jewel for everyone who helped, " + com.arcaneguilds.guild.GuildGoals.XP + " Guild XP");
             task(n, goal.text(), goal.have(), goal.need());

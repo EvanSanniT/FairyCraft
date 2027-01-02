@@ -28,7 +28,6 @@
   "element": "water",
   "damage_type": "magic",
   "source": {
-    "character": "Juvia Lockser",
     "canon": false
   }
 }

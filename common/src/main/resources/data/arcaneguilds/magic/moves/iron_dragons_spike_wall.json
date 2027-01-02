@@ -1,5 +1,5 @@
 {
-  "title": "Iron Dragon's Spike Wall",
+  "title": "Iron Dragon's Spike Scales",
   "slot": 2,
   "role": "defensive",
   "shape": "armor",
@@ -27,7 +27,6 @@
   "school": "arcaneguilds:iron_dragon_slayer",
   "element": "iron",
   "source": {
-    "character": "Gajeel Redfox",
     "canon": false
   }
 }

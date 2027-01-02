@@ -31,7 +31,6 @@
   "element": "physical",
   "damage_type": "physical",
   "source": {
-    "character": "Kagura Mikazuchi",
     "canon": true
   },
   "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"

@@ -33,7 +33,6 @@
   "element": "water",
   "damage_type": "magic",
   "source": {
-    "character": "Cana Alberona",
     "canon": true
   }
 }

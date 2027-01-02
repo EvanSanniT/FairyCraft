@@ -32,7 +32,6 @@
   "element": "light",
   "damage_type": "magic",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": false
   }
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Plue: Cheer",
+  "title": "Canis Minor: Cheer",
   "school": "arcaneguilds:celestial_spirit",
   "slot": 1,
   "role": "defensive",
@@ -33,7 +33,6 @@
   "element": "celestial",
   "damage_type": "magic",
   "source": {
-    "character": "Lucy Heartfilia",
     "canon": false
   }
 }

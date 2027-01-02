@@ -1311,17 +1311,44 @@ public final class Casting {
             if (q == p || !enemy(q, p)) continue;
             var t = pending.get(q);
             if (t == null || t.move.damage() <= 0 || t.start + t.windup - time > LAST_MOMENT) continue;
-            Vec3 to = at.subtract(q.getEyePosition());
-            double reach = Math.max(4, t.move.range()) + 2;
-            if (t.target == p || to.lengthSqr() < reach * reach && to.normalize().dot(q.getLookAngle()) > .9) return true;
+            if (t.target == p || covers(t.move, body(q), q.getEyePosition(), q.getLookAngle(), at)) return true;
         }
         for (var e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(16))) {
-            if (e instanceof Projectile bolt && bolt.getOwner() != p && (!(bolt.getOwner() instanceof ServerPlayer by) || enemy(by, p))
+            if (e instanceof Projectile bolt && hurts(bolt) && bolt.getOwner() != p && (!(bolt.getOwner() instanceof ServerPlayer by) || enemy(by, p))
                     && reaches(bolt.position(), bolt.getDeltaMovement(), at, .9)) return true;
             if (e instanceof LastMoment foe && foe.hitsWithin(p, LAST_MOMENT)) return true;
             if (e instanceof net.minecraft.world.entity.Mob mob && com.arcaneguilds.quest.QuestFoeAi.strikesWithin(mob, p, LAST_MOMENT)) return true;
         }
         return false;
+    }
+
+    /** Whether a spell cast right now, looking along {@code look}, would reach somebody at {@code at}. */
+    static boolean covers(MoveDef m, Vec3 middle, Vec3 eye, Vec3 look, Vec3 at) {
+        var b = m.behavior();
+        double size = Math.max(m.radius(), b.num("area_radius", 0));
+        if (b.flag("centered_on_caster", false) || m.range() <= 0) return at.distanceTo(middle) <= size + 1;
+        Vec3 to = at.subtract(eye);
+        double ahead = to.dot(look), far = to.length();
+        if (far > m.range() + size + 1.5) return false;
+        if (far < 1.5) return true;
+        if (m.shape() == com.arcaneguilds.magic.kit.MoveShape.CONE) {
+            double half = Math.toRadians(b.num("half_angle_deg", 35)) + Math.atan2(.7, far);
+            return Math.acos(Math.clamp(ahead / far, -1, 1)) <= half;
+        }
+        double wide = Math.max(size, b.num("width", .6)) + .9 + b.num("spread_rad", 0) * far;
+        return ahead > 0 && to.subtract(look.scale(ahead)).lengthSqr() <= wide * wide;
+    }
+
+    /** Eggs, snowballs, pearls, fishing hooks and kind potions are no attack. */
+    private static boolean hurts(Projectile bolt) {
+        if (bolt instanceof net.minecraft.world.entity.projectile.ThrownPotion potion) {
+            for (var effect : potion.getItem().getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                    net.minecraft.world.item.alchemy.PotionContents.EMPTY).getAllEffects())
+                if (!effect.getEffect().value().isBeneficial()) return true;
+            return false;
+        }
+        return !(bolt instanceof net.minecraft.world.entity.projectile.ThrowableItemProjectile
+                || bolt instanceof net.minecraft.world.entity.projectile.FishingHook);
     }
 
     /** A foe that shows when its attack lands. */

@@ -28,7 +28,6 @@
   "element": "fire",
   "damage_type": "magic",
   "source": {
-    "character": "Macao Conbolt",
     "canon": false
   }
 }

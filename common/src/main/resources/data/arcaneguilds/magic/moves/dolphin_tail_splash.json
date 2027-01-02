@@ -31,7 +31,6 @@
   "element": "water",
   "damage_type": "magic",
   "source": {
-    "character": "Lisanna Strauss",
     "canon": false
   },
   "form": "arcaneguilds:soul_dolphin"

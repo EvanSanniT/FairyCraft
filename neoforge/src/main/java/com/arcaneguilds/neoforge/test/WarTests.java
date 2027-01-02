@@ -271,4 +271,64 @@ public class WarTests {
         for (var p : List.of(a, b)) guilds.disband(guilds.of(p.getUUID()));
         h.succeed();
     }
+
+    /** Somebody new gets into a guild without knowing anybody. */
+    @GameTest(template = "empty", batch = "war_7", timeoutTicks = 100)
+    public static void aGuildCanBeAskedOrStandOpen(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var master = CouncilTests.officer(h);
+        var a = CouncilTests.officer(h);
+        var b = CouncilTests.officer(h);
+        String name = "Door" + System.nanoTime() % 1000000;
+        run(master, "guild create " + name);
+        var guilds = GuildData.get(server);
+        var g = guilds.of(master.getUUID());
+        run(a, "guild join " + name);
+        h.assertTrue(guilds.of(a.getUUID()) == null, "a closed guild takes nobody by itself");
+        run(a, "guild ask " + name);
+        run(b, "guild accept " + a.getGameProfile().getName());
+        run(a, "guild join " + name);
+        h.assertTrue(guilds.of(a.getUUID()) == null, "only the Guild Master says yes");
+        g = GuildData.load(guilds.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess()).byName(name);
+        h.assertFalse(com.arcaneguilds.guild.Joining.may(g, a.getUUID()), "a request is kept, and is no yes");
+        run(master, "guild accept " + a.getGameProfile().getName());
+        run(a, "guild join " + name);
+        h.assertTrue(guilds.of(a.getUUID()) == guilds.of(master.getUUID()), "asked and let in");
+        run(b, "guild ask " + name);
+        run(master, "guild refuse " + b.getGameProfile().getName());
+        run(b, "guild join " + name);
+        h.assertTrue(guilds.of(b.getUUID()) == null, "no is no");
+        run(master, "guild open");
+        run(b, "guild join " + name);
+        h.assertTrue(guilds.of(b.getUUID()) != null, "an open guild takes everyone");
+        run(master, "guild kick " + b.getGameProfile().getName());
+        run(b, "guild join " + name);
+        h.assertTrue(guilds.of(b.getUUID()) == null, "but not whoever was sent away");
+        guilds.disband(guilds.of(master.getUUID()));
+        h.succeed();
+    }
+
+    /** Out of a fight everybody is back to full health equally soon, however much they have. */
+    @GameTest(template = "empty", batch = "war_8", timeoutTicks = 200)
+    public static void restHealsAShareOfOnesOwnHealth(GameTestHelper h) {
+        var p = CouncilTests.officer(h);
+        p.tickCount = com.arcaneguilds.magic.RestHealing.CALM_TICKS;
+        p.setHealth(10);
+        float want = 10 + p.getMaxHealth() * com.arcaneguilds.magic.RestHealing.SHARE;
+        com.arcaneguilds.magic.RestHealing.tick(p);
+        h.assertTrue(Math.abs(p.getHealth() - want) < .01, "rest heals: " + p.getHealth() + " not " + want);
+        p.getFoodData().setFoodLevel(3);
+        com.arcaneguilds.magic.RestHealing.tick(p);
+        h.assertTrue(Math.abs(p.getHealth() - want) < .01, "not on an empty stomach");
+        p.getFoodData().setFoodLevel(20);
+        h.runAfterDelay(65, () -> {                                         // nobody can be hurt right after they join
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+            z.moveTo(p.position());
+            p.hurt(p.damageSources().mobAttack(z), 1);
+            float now = p.getHealth();
+            com.arcaneguilds.magic.RestHealing.tick(p);
+            h.assertTrue(p.getHealth() == now, "and not in a fight");
+            h.succeed();
+        });
+    }
 }

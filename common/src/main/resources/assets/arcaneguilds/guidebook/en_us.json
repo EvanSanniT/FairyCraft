@@ -503,7 +503,7 @@
         {
           "title": "Boss parts and twists",
           "lines": [
-            "The Hakobe Ape King, the Reaper of Eisenwald and the Phantom Lord Master have parts you can break. Their names and bars float on the boss. Aim at one until its bar is empty.",
+            "The Frostspine Ape King, the Reaper of Eisenwald and the Phantom Lord Master have parts you can break. Their names and bars float on the boss. Aim at one until its bar is empty.",
             "- Every broken part drops a material and weakens the boss: lighter hits, slower attacks, no more leaping, or it takes more damage. The part with the purple bar can drop the rare one.",
             "- A part on a boss's back can only be hit from behind.",
             "- Every rematch has two twists, such as ice underfoot, falling stars or a boss that copies your last spell. The portal's window shows them before you go in. They stay until you win, then you get new ones.",
@@ -804,7 +804,7 @@
         {
           "title": "Join or found one",
           "lines": [
-            "- Join: `/guild list` shows them all. Ask a Guild Master for an invite, then type `/guild join <name>` within 5 minutes.",
+            "- Join: `/guild list` shows them all, each with a button. Join takes you straight in. Ask to join sends the Guild Master a request, also when they are away.",
             "- Found: `/guild create <name>` is free. `/guild dark` then makes it a dark guild. The name is 3 to 16 letters or numbers with no spaces, and no rude words or names from the staff. Add people with `/guild invite <player>`. After founding one you wait a day before you can found another.",
             "- You are on one side only: a guild, a dark guild or the Magic Council (`/council join`). `/guild leave` or `/council leave` first to change sides.",
             "A guild holds up to {fact:guild_max} mages. The first {fact:founding_guilds} guilds on the server are Founding Guilds for good."
@@ -1005,7 +1005,7 @@
           "lines": [
             "Any piece you wear can go up to +{fact:upgrade_max}. Open the mage menu ({key:ledger}), go to the Armour tab and click Upgrade. It never fails.",
             "- Each level takes boss materials, Lacrima Shards and Jewels, and makes monsters' hits weaker. Rarer armour costs more Jewels.",
-            "- Leather and fur need Beast Hide (Hakobe Ape King), robes and coats need Spell Thread (Reaper of Eisenwald), and metal needs Magic Steel (Phantom Lord Master). From +{fact:upgrade_power} on they need the rare one too.",
+            "- Leather and fur need Beast Hide (Frostspine Ape King), robes and coats need Spell Thread (Reaper of Eisenwald), and metal needs Magic Steel (Phantom Lord Master). From +{fact:upgrade_power} on they need the rare one too.",
             "- At +{fact:upgrade_power} crystals grow on the piece and you pick a power. Fury: hit harder after a dodge. Flow: hits give Mana back. Guard: a barrier when you are nearly down.",
             "- At +{fact:upgrade_max} it gets an aura and its power doubles.",
             "- The level stays on the piece, so you can trade or sell it. Against other mages upgrades hardly count, and in fair duels not at all."
@@ -1166,7 +1166,7 @@
           "title": "Duel events",
           "lines": [
             "Now and then staff put two mages in front of a crowd, on fair terms. The bar at the top shows who fights and when.",
-            "Sometimes staff open a sign-up sheet. Type event join in public chat, and two names are drawn at random for each round, up to five rounds.",
+            "Sometimes staff open a sign-up sheet. Type `/event join`, or event join in public chat, and two names are drawn at random for each round, up to five rounds.",
             "Both fight as a Prestige II, Rank S mage with even stats and no armour. You get two minutes to set up your moves, then you start in your locker room. Your own level comes back afterwards.",
             "Whoever wins the most sign-up rounds and Magic Cup fights in a month gets 500 gems and a gold Champion title before their name. `/duelevent champion` shows the standings."
           ],
