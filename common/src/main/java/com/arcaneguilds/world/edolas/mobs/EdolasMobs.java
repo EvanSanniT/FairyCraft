@@ -128,7 +128,7 @@ public final class EdolasMobs {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             var pos = new BlockPos(x, y, z);
             if (y <= level.getMinBuildHeight() || !level.getFluidState(pos.below()).isEmpty()) continue;
-            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) continue;
+            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5)) || com.arcaneguilds.world.Ground.building(level, pos)) continue;
             var m = type.create(level);
             if (m == null) return null;
             return finish(level, m, pos);

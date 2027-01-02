@@ -30,7 +30,6 @@ import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStreamReader;
@@ -177,8 +176,8 @@ public class Wayfarer extends Townsperson {
         boolean beasts = random.nextInt(3) == 0;
         for (int i = 0; i < 4; i++) {
             double turn = Math.PI * 2 * i / 4 + random.nextDouble(), far = 13 + random.nextInt(4);
-            var spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far)));
-            if (Math.abs(spot.getY() - getBlockY()) > 7) spot = blockPosition().offset(2, 0, 2);
+            var spot = com.arcaneguilds.world.Ground.nearest(level, blockPosition().offset((int) (Math.cos(turn) * far), 0, (int) (Math.sin(turn) * far)), 5, 7);
+            if (spot == null) spot = com.arcaneguilds.world.Ground.beside(level, blockPosition(), 3, random);
             Monster m = beasts ? WildMobs.beast(WildBeast.Kind.GOBLIN).create(level) : i == 3 ? WildMobs.DARK_MAGE.get().create(level) : WildMobs.BANDIT.get().create(level);
             if (m == null) continue;
             m.moveTo(spot.getX() + .5, spot.getY(), spot.getZ() + .5, 0, 0);

@@ -162,6 +162,13 @@ Claude • 2027-01-01 • `server/quiet-chat` • asked for by Brad
 ## Next
 - Brad is asked for an example of the lines they see. If one comes with every chat message, it is probably from another mod in the pack or its config.
 
+# Nobody spawns on a roof (magic/npc-spawn-points)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: `world/Ground` says what is ground and what is the top of a building, and every place that brings people or foes into the world asks it: quest foes and scenes, world events, wayfarers' robbers, treasure ambushes, lessons and trials, beasts and lords of the wild, town streets, Council knights, Faces, mountain teachers, royal soldiers and garrisons, Edolas's creatures, counterparts, city bosses, the Dread Engine's turrets and skiffs. Quest people an earlier version set on a roof come down by themselves (`QuestWorld.down`).
+Checked and left: the fixed quest people of every landmark (none is on a house roof), and what staff placed.
+For new spawns: use `Ground.open`, `nearest`, `settle` or `round`, never the height map alone. Tests: `GroundTests`.
+
 # A physical entrance to the Spirit World
 Claude • 2027-01-01 • `magic/spirit-world-entrance` • asked for by Brad
 

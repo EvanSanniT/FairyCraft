@@ -1303,8 +1303,12 @@ public final class Quests {
             }
             return;
         }
+        if (place == null && com.arcaneguilds.world.Ground.building(level, at)) {               // a player on a roof: their foes come to the street below
+            var street = com.arcaneguilds.world.Ground.nearest(level, at, 24, 48);
+            if (street != null) at = street;
+        }
         for (int i = 0; i < missing; i++) {
-            var foe = spawnFoe(level, t, q, p.getUUID(), at.offset(p.getRandom().nextInt(7) - 3, 0, p.getRandom().nextInt(7) - 3));
+            var foe = spawnFoe(level, t, q, p.getUUID(), com.arcaneguilds.world.Ground.beside(level, at, 3, p.getRandom()));
             if (foe == null) return;
             var c = QuestCatalog.active().chapter(q.chapter());
             if (c == null || c.kind() != Kind.TUTORIAL) StoryFights.armQuest(foe, foeRating(p, q), t.role(), Party.nearby(p).size());
@@ -1320,8 +1324,7 @@ public final class Quests {
     public static Mob spawnFoe(ServerLevel level, Task t, Quest q, UUID owner, BlockPos at) {
         var type = EntityType.byString(t.target()).orElse(null);
         if (type == null || !(type.create(level) instanceof Mob mob)) return null;
-        BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-        if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
+        BlockPos ground = com.arcaneguilds.world.Ground.settle(level, at);
         mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, level.getRandom().nextFloat() * 360, 0);
         // Never a baby or a chicken rider: a boss must have its full size.
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT,

@@ -228,11 +228,11 @@ public final class WorldEvents {
         for (int tries = 0; tries < 12 && spot == null; tries++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = tries < 8 ? 40 + rng.nextInt(40) : 12 + rng.nextInt(16);
             BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
-            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at) && !claimed(level, at)) spot = at;
+            if (level.isPositionEntityTicking(at) && !QuestWorld.calm(level, at) && !claimed(level, at)) spot = com.arcaneguilds.world.Ground.open(level, at.getX(), at.getZ());
         }
-        if (spot == null) spot = near.blockPosition();
+        if (spot == null) spot = com.arcaneguilds.world.Ground.nearest(level, near.blockPosition(), 24, 48);
+        if (spot == null) spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.blockPosition());      // out at sea
         if (QuestWorld.calm(level, spot) || claimed(level, spot)) return false;
-        spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
         var event = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
         RUNNING.add(event);
         server.getPlayerList().broadcastSystemMessage(Component.literal("[World Event] ").withStyle(ChatFormatting.GOLD)
@@ -280,9 +280,10 @@ public final class WorldEvents {
         int helpers = Math.max(1, helpersNear(e).size());
         var quest = foeQuest(e);
         var rng = e.level.getRandom();
+        var round = com.arcaneguilds.world.Ground.round(e.level, e.at, 5);
         for (var foe : e.kind.wave) {
             int n = waveCount(foe.count(), helpers, e.waves);
-            for (int i = 0; i < n; i++) spawn(e, quest, foe, e.at.offset(rng.nextInt(11) - 5, 0, rng.nextInt(11) - 5));
+            for (int i = 0; i < n; i++) spawn(e, quest, foe, round.get(rng.nextInt(round.size())));
         }
         if (e.waves == WAVES && e.kind.leader != null) spawn(e, quest, e.kind.leader, e.at);
     }

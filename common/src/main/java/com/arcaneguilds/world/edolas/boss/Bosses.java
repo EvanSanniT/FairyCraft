@@ -86,6 +86,9 @@ public final class Bosses {
     static BlockPos ground(ServerLevel level, BlockPos at) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
         if (y <= level.getMinBuildHeight()) return at;
+        if (com.arcaneguilds.quest.QuestWorld.standable(level, at)) return at;                  // the Royal City's own squares
+        var open = com.arcaneguilds.world.Ground.nearest(level, new BlockPos(at.getX(), y, at.getZ()), 16, 64);
+        if (open != null && at.getY() <= y + 40) return open;
         // On a sky isle the column may be empty below the anchor's height: keep the anchor's own y then.
         return new BlockPos(at.getX(), at.getY() > y + 40 ? at.getY() : y, at.getZ());
     }

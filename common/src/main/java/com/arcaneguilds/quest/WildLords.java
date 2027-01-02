@@ -146,7 +146,7 @@ public final class WildLords {
             var lord = of(level, at);
             var type = EntityType.byString("arcaneguilds:" + lord.mob).orElseThrow();
             boolean sea = lord.mob.equals("sea_serpent"), water = !level.getFluidState(at.below()).isEmpty();
-            if (sea != water) continue;
+            if (sea != water || com.arcaneguilds.world.Ground.building(level, at)) continue;
             if (sea) at = at.below(4);
             else if (!level.noCollision(type.getDimensions().scale((float) lord.size).makeBoundingBox(at.getBottomCenter()).deflate(.1).move(0, .6, 0))) continue;
             if (spawn(level, lord, at, p)) return true;

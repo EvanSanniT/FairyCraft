@@ -278,7 +278,7 @@ public final class Wanted {
             var pos = new BlockPos(x, y, z);
             if (y <= level.getMinBuildHeight() || !level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty()) continue;
             if (Math.abs(y - near.getY()) > dy || Parkour.onCourse(level, pos) || Parkour.onCourse(level, pos.below())) continue;
-            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) continue;
+            if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5)) || com.arcaneguilds.world.Ground.building(level, pos)) continue;
             var s = type.create(level);
             if (s == null) return null;
             s.moveTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360, 0);
