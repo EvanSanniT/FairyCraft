@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Part 1 complete. Independent pass. No live player session.
+Status — Codex · Parts 1–2 complete. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -25,3 +25,9 @@ In progress.
 **C-1 · TESTED · The download is older than the game being advertised.** Follow `docs/PLAYER-GUIDE.md:7–10` and inspect the mod inside each ZIP linked by `releases/README.md:3`. Neither jar contains GuildGoals, FriendHelp, GearBookMixin or DragonForms. The archives last changed at c8051a2. This checkout still says 0.9.9.1.beta (`gradle.properties:3`). The release step in `docs/LAUNCH.md:15–18` is intentional but still outstanding. BuildCheck.java:20–26 in core/network compares labels, loader and protocol, not file contents. Do not assume a matching label proves these builds are identical. Publish one distinctly versioned pair after approval and join the actual host using that download.
 
 **C-2 · READ · The first lesson has a recovery path.** The school screen sends a trial request, and the server filters locked schools (`magic/client/MagicChoiceScreen.java:311–315`, `core/network/ModNetwork.java:224–235`). Signing leads to a once-only training prompt or a lesson on site. Missing instructors have a fallback. The path goes from selecting and hitting through dodge, armour and the two books to the Guild Master and 50,000 J (`quest/Quests.java:449–538,1238`, `quests/how_it_works.json:1–161`). Try it on an empty world and a prepared one. The prompt depends on the grounds existing. Direct a player who missed it to /warp training. The invitation and free guild paths are described in the player guide at 49–54. I did not time a first session.
+
+### 2. Magic
+
+**C-3 · READ · A cast has several separate budgets.** The server owns school membership, the rank-sized bar and form eligibility (`magic/LoadoutRules.java:27–112`, `FormSlots.java:37–52`). Mana, move readiness and shared timing are checked before release. A landed chain and element reaction can multiply the hit. Running out during a full form slows the caster. Per-move timestamps are saved, attack breath explicitly is not (`magic/Casting.java:357–367,1422–1437,1685–1692,2325–2339,3047–3049`, `MagicData.java:354,428–433,506,721–799`). Do not tell players that reconnecting resets all cooldowns. Travel starts at Prestige II. Power-ups read their own unlock records (`TravelModes.java:204–208`, `PowerUps.java:107–121`). School inventory follows in the data appendix.
+
+**C-4 · READ · A near miss can be mistaken for a last-second dodge.** Spend attack breath, face a friend in a legal PvP area and have them wind up a narrow untargeted attack just off your shoulder. Dodge within eight ticks. The prediction accepts a dot product above 0.9 within range, even when the spell's width would miss. The projectile branch also accepts projectiles without checking that they deal damage. The player can get one attack back. Compare against a direct hit and a harmless throw. The code intentionally predicts threats, but calls them imminent hits. Use shape-aware prediction or call it a danger bonus. I did not measure how often this happens. See `magic/Casting.java:1285–1321`.
