@@ -8,8 +8,9 @@ The plan, with the reasons, is in [DESIGN.md](DESIGN.md). This page is about wha
 
 1. As an operator: `/crate give <player> <crate>` with `vote`, `harvest`, `rare`, `epic`, `legendary` or `cosmetic`. All six are also in the FairyCraft creative tab.
 2. Place it. It turns its front to you. The Cosmetic Trunk is one and a half blocks tall, and prizes float up to three blocks over the ground, so leave air above it.
-3. For a podium under it: `/crate podium <player> <crate>` gives the one in that crate's design (also in the creative tab). Place the podium first, then the crate on top, both facing the same way.
-4. To try it: `/crate key <player> <crate>`, then right-click the crate and press **Use a key**.
+3. To try it: `/crate key <player> <crate>`, then right-click the crate and press **Use a key**.
+
+For a podium under it, `/crate podium <player> <crate>` gives the one in that crate's design (also in the creative tab). Place the podium first, then the crate on top, both facing the same way.
 
 Players can't place or break crates and podiums, and neither can explosions, pistons, the Wither or the dragon. To take one away, break it as an operator in creative.
 

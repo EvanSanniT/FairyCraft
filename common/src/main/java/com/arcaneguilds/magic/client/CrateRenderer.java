@@ -22,10 +22,8 @@ import net.minecraft.world.phys.Vec3;
 /** Draws a crate in 3D with its ink line, moves it while it opens ({@link CrateFx}), and shows the prizes to whoever opened it. */
 final class CrateRenderer implements BlockEntityRenderer<CrateBlockEntity> {
     static final RenderType HULL = RenderType.entitySolid(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
-    static final double INKED = 32;
-    private static final double NAMED = 10;
-    static final float LINE = .016f;
-    private static final float STEP = .62f;
+    private static final double NAMED = 10, INKED = 32;
+    private static final float LINE = .016f, STEP = .62f;
 
     CrateRenderer(BlockEntityRendererProvider.Context context) {}
 

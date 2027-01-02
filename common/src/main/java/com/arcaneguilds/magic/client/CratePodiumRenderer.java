@@ -12,6 +12,10 @@ import net.minecraft.world.phys.AABB;
 
 /** Draws a crate's podium in 3D with the crate's ink line. */
 final class CratePodiumRenderer implements BlockEntityRenderer<CratePodiumBlock.Podium> {
+    /** The same ink line as the crates', as thick and seen from as far. */
+    private static final double INKED = 32;
+    private static final float LINE = .016f;
+
     CratePodiumRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
@@ -28,8 +32,8 @@ final class CratePodiumRenderer implements BlockEntityRenderer<CratePodiumBlock.
         stack.scale(-1, -1, 1);
         model.reset();
         model.draw(stack, buffers.getBuffer(model.type(1)), light, -1, false);
-        if (podium.getBlockPos().distToCenterSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < CrateRenderer.INKED * CrateRenderer.INKED)
-            model.ink(stack, buffers.getBuffer(CrateRenderer.HULL), CrateRenderer.LINE);
+        if (podium.getBlockPos().distToCenterSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < INKED * INKED)
+            model.ink(stack, buffers.getBuffer(CrateRenderer.HULL), LINE);
         stack.popPose();
     }
 
