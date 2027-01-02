@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–7 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–8 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -63,3 +63,9 @@ In progress.
 **C-14 · READ · A public fight can interrupt a war.** Try two enemies at a town attack, then repeat on a claim or in an arranged duel. Shared areas suppress ordinary war PvP. Claims, duels and a victim in a PvP zone have explicit exceptions. Cup pairings check arena availability and give blocked fighters a grace period. A normal duel checks combat and hunters, which by itself does not prove isolation in every raid. See `land/Land.java:385–399`, `quest/TownAttack.java:93–106,239–260`, `quest/MagicCup.java:151–175`, `land/Duels.java:322–332`.
 
 **C-15 · READ · Event pay is intentionally online-only.** Help against an Edolas Rift then leave just before it ends. Only connected players count toward the damage pool and care rankings. Failure halves shares, victory gives seasonal and guild credit and the top helper gets a satchel. Tell people to stay connected through results. Festivals have a separate host and closing path. See `quest/Helpers.java:49–69`, `quest/WorldEvents.java:85,351–375`, `quest/Seasons.java:62–86`, `quest/Festival.java:130–145,479–498`.
+
+### 8. Money and progress
+
+**C-16 · READ · Auctions have a sensible race check.** Try to buy the same listing from two clients or shift-buy a stack into full bags. The server checks space, expiry and seller, removes the listing before charging, restores it if charging fails and routes proceeds by seller ID. The second buyer should get a refusal. A shop's output is a preview until purchase. See `auction/AuctionHouse.java:131–157`, `land/TradeMenu.java:123–146`, `land/Jewels.java:124–204,213–223`. Test the real external bank separately. Separate order, inventory and bank saves do not prove crash-safe settlement.
+
+**C-17 · READ · Rewards have several safety nets.** Try opening a crate with the wrong block, a stale shop balance or a full inventory. Crates check range, loaded block, key and busy state, roll on the server and award before animation. Undelivered stacks have a retry queue. Gem purchases check the displayed balance. A backpack egg stops another offer without warming. See `crate/Crates.java:159–177,324–359,388–397`, `gem/Gems.java:151–190`, `pet/EggOffers.java:22–54`. This does not cover every direct drop. Compare monster satchels, relic discovery, equipment costs and the level reset independently at `magic/ItemFinds.java:129–156,202–230`, `relic/Relics.java:57–87`, `magic/ArmourUpgrades.java:142–166,273–306`, `magic/progress/Progression.java:234–255`. Paid advantage remains a concern under C-6 even if every purchase is delivered.
