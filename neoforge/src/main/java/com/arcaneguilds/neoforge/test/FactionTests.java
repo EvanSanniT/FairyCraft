@@ -11,6 +11,7 @@ import com.arcaneguilds.world.edolas.faction.Factions;
 import com.arcaneguilds.world.edolas.faction.Standing;
 import com.arcaneguilds.world.edolas.lacrima.BlackMarket;
 import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
+import com.arcaneguilds.world.edolas.parkour.ParkourData;
 import dev.architectury.event.EventResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -86,10 +87,37 @@ public class FactionTests {
         h.succeed();
     }
 
+    /** As if they had run the Capital Parkour: the black market dealer asks for it. */
+    static void finishedParkour(net.minecraft.server.level.ServerPlayer p) {
+        ParkourData.get(p.server).cleared.add(p.getUUID());
+    }
+
+    @GameTest(template = "empty", batch = "factions")
+    public static void theBlackMarketIsOnlyForThoseWhoFinishedTheParkour(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var d = BlackMarket.spawnDealer(h.getLevel(), h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5)), 0);
+        var shards = new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), 64);
+        p.setItemInHand(InteractionHand.MAIN_HAND, shards);
+        h.assertFalse(passes(Factions.interact(p, d, InteractionHand.MAIN_HAND)), "no trades before the parkour");
+        com.arcaneguilds.world.edolas.wanted.Wanted.setStars(p, 2);
+        p.setShiftKeyDown(true);
+        h.assertFalse(passes(Factions.interact(p, d, InteractionHand.MAIN_HAND)), "nor sneaking");
+        h.assertTrue(com.arcaneguilds.world.edolas.wanted.Wanted.stars(p) == 2 && shards.getCount() == 64, "no star goes away and nothing is paid");
+        finishedParkour(p);
+        Factions.interact(p, d, InteractionHand.MAIN_HAND);
+        h.assertTrue(com.arcaneguilds.world.edolas.wanted.Wanted.stars(p) == 1, "after it, the fine is taken");
+        p.setShiftKeyDown(false);
+        h.assertTrue(passes(Factions.interact(p, d, InteractionHand.MAIN_HAND)), "and he trades");
+        com.arcaneguilds.world.edolas.wanted.Wanted.setStars(p, 0);
+        d.discard();
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "factions")
     public static void blackMarketPricesFollowFairyTail(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         var d = BlackMarket.spawnDealer(h.getLevel(), h.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5)), 0);
+        finishedParkour(p);
         h.assertTrue(passes(Factions.interact(p, d, InteractionHand.MAIN_HAND)), "neutral may trade");
         h.assertTrue(cost(d.getOffers().get(0)) == BlackMarket.X_BALL_PRICE, "full price");
         Factions.set(p, Faction.FAIRY_TAIL, 11000);
