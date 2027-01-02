@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Launch recommendation and priorities saved. Independent pass. No live player session.
+Status — Codex · Evidence appendix saved. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -278,3 +278,193 @@ I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft
 **C-49 · READ · Orders protect offline recipients.** Compare a player request with the auction house. Requests precharge the owner, refuse self-fills, remove the request before payment and create a parcel for the owner. Plain items are consumed from the main bag. This is a separate system from quest collections. See `quest/PlayerRequests.java:36,86–97,102–151`. A town armour piece remains rating-gated for its protection even if acquired elsewhere (`magic/Armour.java:126–141,236–245,377–385`).
 
 **C-50 · TESTED · Extra checks on progress.** The independent chapter graph also resolves. There are 46 written cache-plus-satchel entries, subject to the choice in C-47. The normal nonzero town armour range of 9,000–140,000 J in the guide agrees with the set prices and slot shares. The weapons market is a different list. The one power-up lacking a Prestige III requirement is explicitly locked for a later phase. See `magic/armour.json:24–46`, `magic/kit/ArmourCatalog.java:22–23,65`, `magic/powerups/fire_dragon_king_mode.json:7–16`, `magic/PowerUps.java:100–112` and `docs/PLAYER-GUIDE.md:80`.
+
+**C-51 · READ · Combat precedence.** In ordinary PvP a guild or party ally is protected and either safe-zone endpoint blocks damage. A duel between the two players takes priority, while a third party is excluded. That makes it important to check where the live host allows duels (`land/LandRules.java:108–122`, `land/LandHooks.java:17–30`). When several allies press Unison, the closest aim wins, then the earlier press, then player ID. Party, team and guild qualify. The match window is 80 ticks. See `magic/UnisonRaids.java:34,96–106,141–147`. I found no direct block destruction, explosion or block placement calls in Casting or its behaviour classes. I did not test indirect terrain interactions.
+
+### Lists behind C-34 and C-41
+
+**TESTED · Matched move groups.** Compare each row within `magic/moves/` from line 1 of each named JSON. These have the same combat fields listed in the final script, including cast, shape, cap and behaviour. Form unlocks, effects and exceptions in Java can still differ.
+
+- `armor`, `troia`
+- `black_lightning_ball`, `lightning_gods_charged_particle_cannon`
+- `fire_dragons_claw`, `lightning_flame_dragons_thunder_fist`
+- `fire_dragons_roar`, `lightning_flame_dragons_roar`
+- `fire_gods_black_claw`, `fire_gods_scythe`
+- `glittering_ice`, `ice_devils_zeroth_destruction_bow`
+- `god_slayer_heal`, `sky_gods_tempest_wall`
+- `heavenly_gods_dance`, `sky_gods_dark_breeze`
+- `holy_nova`, `white_dragons_brilliance`
+- `iron_dragons_club`, `iron_shadow_dragons_club`
+- `iron_dragons_lance`, `iron_dragons_sword`, `iron_shadow_dragons_shade_lance`
+- `iron_dragons_roar`, `iron_shadow_dragons_roar`
+- `item_ice_devil_slayer_banishment_frost`, `item_ice_devil_slayer_frostbound_exorcism`
+- `item_lightning_dragon_slayer_conductors_pounce`, `item_lightning_dragon_slayer_surgeclaw_reversal`
+- `lightning_gods_armour`, `lightning_gods_static_ward`
+- `poison_dragons_scale`, `poison_dragons_spiral_jaw`
+- `poison_dragons_twin_wings`, `poison_mist`
+- `shadow_dragons_roar`, `white_shadow_dragons_rough_silk`
+
+**TESTED · Direct Jewel paths.** The last script located these 49 classes with direct calls to the named payment helpers. Each entry gives a Java filename and line numbers. This is an index for tracing incoming and outgoing money, including refunds and staff actions. It excludes indirect code in other mods. A matching call alone is not evidence of successful payment.
+
+- `AuctionHouse.java:147,152` · `Bounties.java:59,135,165` · `Civic.java:119,140,156,180,182` · `WeeklyBounty.java:78`
+- `Crates.java:365` · `Curses.java:187,196` · `GuildGoals.java:176` · `Requests.java:154`
+- `Wars.java:232,233,234,340,345` · `DuelEvents.java:368,476` · `Duels.java:203,208,210,357,358,364,444` · `GuildClaims.java:164,193`
+- `HolderShop.java:77` · `Land.java:535` · `TradeMenu.java:135` · `TradeMoney.java:21`
+- `Broker.java:133` · `Dark.java:81,136` · `Law.java:268,288,309,323,329` · `Armour.java:241,308`
+- `ArmourUpgrades.java:287` · `ItemFinds.java:290` · `ItemUpgrades.java:153` · `MysteryEggs.java:191`
+- `Bellwake.java:238` · `BossRematches.java:259` · `Discoveries.java:121,137` · `FaceCountdown.java:245`
+- `Festival.java:443` · `FindChests.java:177,230` · `FriendHelp.java:79` · `HiddenVault.java:190,207,213`
+- `LivingTowns.java:94` · `MagicCup.java:202,203` · `Pandemonium.java:367` · `PlayerRequests.java:86,123,151`
+- `QuestBridge.java:88` · `Quests.java:849,932` · `Seasons.java:79,88` · `SkyLabyrinth.java:652`
+- `TownAttack.java:252` · `Trials.java:390` · `Wayfarer.java:205` · `Waysides.java:632`
+- `WildLords.java:207` · `WorldEvents.java:361` · `StaffCommands.java:102,103` · `StaffSetups.java:198,199`
+- `GateSpoils.java:86`
+
+## What I could not check
+
+- No live host, client session or production player data. I did not perform actual purchases, votes, permissions changes, restoration, public chat abuse tests, network tampering or disconnect races. The report does not certify the absence of cheating, item loss or duplication.
+- No complete playthrough of all 304 quests, all generated combinations, every solo or party permutation, physical access to all rooms, every NPC spawn or an exact walking-time measurement. The graph only validates named dependencies. I did not establish a complete adaptation of every show episode.
+- No human playtest of all schools, high versus low level matchups, real group frame times, 20–50 human concurrency, world disk footprint, voice chat or live event overlap. Archived images do not establish current performance.
+- No visual review of every screen at all scales, no manual proofread of all prose, no complete comparison of dynamic guide facts or every external translation, no successful local wiki export. Source scans cannot identify every confusing or unnatural line. The six long strings are quest target help, vault welcome, duel sheet rules, money guide part 2, realms guide part 2 and civic help.
+- No independent license or brand clearance, real market prices, complete external crafting and merchant loop analysis, or evidence of actual payment provider settings. The staged recommendations are checks to run, not claims about the live deployment.
+
+## Reproducible checks
+
+Run this Python 3 block from the pinned repository root. It reads files in memory. The printed reach exceptions and indirect move references need the follow-up at C-31 and C-32. The menu count uses filename suffixes only. The script does not start Minecraft.
+
+```python
+import json,re,collections,gzip
+from pathlib import Path
+from zipfile import ZipFile
+from io import BytesIO
+r=Path("common/src/main/resources")
+j=Path("common/src/main/java/com/arcaneguilds")
+d=r/"data/arcaneguilds"
+def files(k):return {p.stem:json.loads(p.read_text()) for p in sorted((d/k).glob("*.json"))}
+def short(s):return s.split(":")[-1]
+def cnt(xs):return collections.Counter(xs)
+Q,N,A,S,M,P,B=[files(k) for k in ["quests","quest_npcs","quest_arenas","magic/schools","magic/moves","jewel_shops","crates"]]
+rows=[(k,q) for k,c in Q.items() for q in c["quests"]]
+ts=[t for k,q in rows for t in q["tasks"]]
+qs={k+"/"+q["id"]:{x if "/" in x else k+"/"+x for x in q.get("requires",[])} for k,q in rows}
+done=set()
+for _ in qs:done.update(x for x,y in qs.items() if y<=done)
+print(len(rows),len(qs),len(ts),len(N),len(A),"blocked",qs.keys()-done)
+print("NPC flags",({q[x] for k,q in rows for x in ["giver","turn_in"]}|{t["target"] for t in ts if t["type"]=="talk"})-N.keys())
+print("field",sum(q['turn_in']==q['giver'] and q['turn_in'] not in ('','job_board_clerk') and Q[k]['kind']!='tutorial' and k!='land_clover_hills' and q['id'] not in ('daily_monster_sweep','daily_big_game') and all(t['type']!='collect' for t in q['tasks']) for k,q in rows))
+print("talk only",sum(all(t["type"]=="talk" for t in q["tasks"]) for k,q in rows))
+W=files("quest_world")
+places=set(W["anywhere"]["places"])|set(W["fiore_v15"]["places"])
+for h,folder in [("sites",""),("wild_sites","wild")]:
+ for key,s in W[h].items():
+  places.update(s.get("places",{}))
+  assert (d/"quest_sites"/folder/(key+".nbt")).exists(),key
+print("reach flags",{t["target"] for t in ts if t["type"]=="reach"}-places)
+print("at flags",{t["at"] for t in ts if "at" in t}-A.keys()-places)
+for k,v in A.items():assert v.get("id",k)==k and (d/"structure"/(short(v["structure"])+".nbt")).exists(),k
+for p in d.rglob("*.nbt"):
+ b=p.read_bytes()
+ if b[:2]==b"\x1f\x8b":b=gzip.decompress(b)
+ assert b[0]==10,p
+print("missions",cnt(t["type"] for t in ts))
+refs=[(k,short(x)) for k,s in S.items() for l in ("starter_moves","pool_moves","movement_moves","full_forms") for x in s.get(l,[])]
+refs.extend((k,short(x)) for k,s in S.items() for a in s["arsenal"] for x in a.get('moves',[])+a.get('full_moves',[])+[a.get('form'),a.get('full_form')] if x)
+print("moves",len(M),len(refs),sum(i not in M for k,i in refs),sum(short(m["school"]) not in S for m in M.values()),len(M.keys()-{i for k,i in refs}))
+print("schools",[(k,i) for k,i in refs if i in M and short(M[i]["school"])!=k][:8])
+print("bad costs",sum(min(v["cost"],v["cooldown_ticks"],v["damage"])<0 for v in M.values()))
+prices=collections.defaultdict(set)
+for k,v in P.items():
+ if v.get("holder_items","any")!="any":assert short(v["holder_items"]) in S
+ for e in v["entries"]:
+  i=e["item"]
+  prices[json.dumps({k:v for k,v in i.items() if k!="count"},sort_keys=True)].add(e["price"]/i.get("count",1))
+print(len(P),sum(len(p["entries"]) for p in P.values()),len(prices),[(k,v) for k,v in prices.items() if len(v)>1])
+for b in B.values():
+ assert abs(sum(x["chance"] for x in b["prizes"])-100)<1e-6
+ assert all(x["chance"]>0 and x.get("count",1)>0 for x in b["prizes"])
+print("prizes",sum(len(x["prizes"]) for x in B.values()))
+for p in Path("releases/0.9.9.1.beta").glob("*.zip"):
+ z=ZipFile(p)
+ jar=next(k for k in z.namelist() if "arcaneguilds-neoforge" in k)
+ names=ZipFile(BytesIO(z.read(jar))).namelist()
+ print(p.name,[n for n in names if n.endswith(("GuildGoals.class","FriendHelp.class","GearBookMixin.class","DragonForms.class"))])
+lang=r/"assets/arcaneguilds/lang/en_us.json"
+L=json.loads(lang.read_text())
+old=re.compile(r'\b(?:Hakobe|Fiore|Magnolia|Crocus|Ice-Make)\b',re.I)
+title={k:L.get("move.arcaneguilds."+k,m["title"]) for k,m in M.items()}
+print("old",len(L),cnt(x.group() for x in map(old.search,L.values()) if x),cnt(x.group() for x in map(old.search,title.values()) if x))
+print("fallback",sum("move.arcaneguilds."+k not in L for k in M))
+print("no display",sum(not v.strip() for v in title.values()))
+print("same",[(x,n) for x,n in cnt((m["school"],title[k]) for k,m in M.items()).items() if n>1][:8])
+print("numbers",[(t.get("count"),t["text"]) for t in ts if "text" in t and t.get("count",1)>1 and re.search(r'\b\d+\b',t["text"]) and str(t["count"]) not in re.findall(r'\b\d+\b',t["text"])][:8])
+print("unreached",sorted(M.keys()-{i for k,i in refs})[:20])
+def walk(a):
+ if isinstance(a,dict):
+  yield a
+  for v in a.values():yield from walk(v)
+ if isinstance(a,list):
+  for v in a:yield from walk(v)
+loot=list((d/"loot_table").rglob("*.json"))
+for p in loot:
+ for x in walk(json.loads(p.read_text())):
+  if isinstance(x.get("chance"),(float,int)):assert 0<=x["chance"]<=1,p
+  if x.get("type")=="minecraft:loot_table" and str(x.get("value")).startswith("arcaneguilds:"):
+   assert (d/"loot_table"/(short(x["value"])+".json")).exists(),p
+for k in files("magic")["item_finds"]["chests"]:assert (d/"loot_table/item_finds"/(k+".json")).exists()
+print("loot",len(loot))
+for v in files("magic/raids").values():
+ for g in v["schools"]:
+  for i in g if isinstance(g,list) else [g]:assert i=="*" or short(i) in S
+print("direct literal flags",sorted(set(key for p in j.rglob("*.java") for key in re.findall(r'translatable\("([^"]+)"\s*[,)]',p.read_text()) if "arcaneguilds" in key and key not in L))[:20])
+refs2={i for k,i in refs}|{short(i) for v in files("magic/powerups").values() for i in v.get("spells",[])}
+forms=set(M)|{short(x["id"]) for s in S.values() for x in s["arsenal"]}
+print("other",cnt((bool(m.get("form")),short(m.get("form","")) in forms) for k,m in M.items() if k not in refs2))
+def fields(obj):
+ for v in walk(obj):
+  for key,value in v.items():
+   if type(value)==str and key in ("text","title","summary","start","done","name","description","label","hint","message","display"):yield value
+hits=cnt([])
+def pairs(ls):
+ seen=set()
+ for k,v in ls:
+  if k in seen:hits["duplicate key"]+=1
+  seen.add(k)
+ return dict(ls)
+for p in r.rglob("*.json"):
+ try:a=json.loads(p.read_text(),object_pairs_hook=pairs)
+ except ValueError:print("parse",p);continue
+ hits["json"]+=1
+ for x in fields(a):
+  hits["fields"]+=1
+  if old.search(x):hits[str(p.parent.name)]+=1
+for source in [j,Path("tools/wiki"),Path("docs")]:
+ texts=[line for p in source.rglob("*") if p.suffix in (".java",".py",".md") and "review" not in p.parts for line in p.read_text().splitlines()]
+ print(source,len(texts),sum(bool(old.search(x)) for x in texts))
+print(hits)
+print("all",len(L),sum(len(x.get("idle",[])) for x in N.values()),sum(len(x)>160 for x in L.values()),len(list(d.rglob("*.nbt"))))
+print("longest",max((len(v),k) for k,v in L.items()))
+print("keys",re.findall('key\\("([^"]+)", ([^)]+)',(j/"magic/client/ClientEvents.java").read_text()))
+print("zero",cnt(short(m['behavior']['type']) for m in M.values() if not m["damage"]))
+print("brand",[(k,v) for k,v in L.items() if old.search(v) and not k.startswith("move.")])
+print("arc",sum(len(c["quests"]) for c in Q.values() if c["kind"]=="story"))
+chapters=set()
+for _ in Q: chapters.update(k for k,v in Q.items() if set(v.get("requires",[]))<=chapters)
+assert chapters==set(Q)
+print("choices",sum({"cache","item_satchel"}<=q["rewards"].keys() for k,q in rows))
+print("starters",{k:[x["title"] for x in s["arsenal"] if x["id"] in s.get("start_items",[])] for k,s in S.items() if s.get("start_items")})
+print("idle",[(k,x) for k,v in N.items() for x in v.get("idle",[]) if old.search(x)])
+print("money paths")
+for p in sorted(j.rglob("*.java")):
+ lines=[i for i,line in enumerate(p.read_text().splitlines(),1) if re.search(r'\b(?:Jewels\.(?:pay|charge)|Curses\.earn|JewelBank\.(?:give|take)|TradeMoney\.charge)\(',line)]
+ if lines:print(p.stem,",".join(map(str,lines)))
+print("menu files",sum(1 for p in j.rglob("*.java") if p.stem.endswith(("Hud","Menu","Screen","Panel","Tab"))))
+print("cash prices",sorted({s["price"]*pct//100 for s in files("magic")["armour"]["town_sets"] if s["price"] for pct in [15,20,30,35]})[::])
+print("long labels",[(k,len(v)) for k,v in L.items() if len(v)>160])
+print("gates",[(k,m.get("locked")) for k,m in files("magic/powerups").items() if m["unlock"].get("prestige")!=3])
+for fields in ("school element damage cost cooldown_ticks range radius form behavior","school element damage cost cooldown_ticks range radius form behavior cast shape max_targets role damage_type requires_item"):
+ groups=collections.defaultdict(list)
+ for k,m in M.items():groups[json.dumps([m.get(x) for x in fields.split()],sort_keys=True)].append(k)
+ dup=[g for g in groups.values() if len(g)>1]
+ print(len(dup),sum(map(len,dup)))
+ print(" / ".join(" + ".join(g) for g in dup))
+```
