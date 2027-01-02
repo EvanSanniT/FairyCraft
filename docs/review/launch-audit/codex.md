@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–8 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–9 traced. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -69,3 +69,9 @@ In progress.
 **C-16 · READ · Auctions have a sensible race check.** Try to buy the same listing from two clients or shift-buy a stack into full bags. The server checks space, expiry and seller, removes the listing before charging, restores it if charging fails and routes proceeds by seller ID. The second buyer should get a refusal. A shop's output is a preview until purchase. See `auction/AuctionHouse.java:131–157`, `land/TradeMenu.java:123–146`, `land/Jewels.java:124–204,213–223`. Test the real external bank separately. Separate order, inventory and bank saves do not prove crash-safe settlement.
 
 **C-17 · READ · Rewards have several safety nets.** Try opening a crate with the wrong block, a stale shop balance or a full inventory. Crates check range, loaded block, key and busy state, roll on the server and award before animation. Undelivered stacks have a retry queue. Gem purchases check the displayed balance. A backpack egg stops another offer without warming. See `crate/Crates.java:159–177,324–359,388–397`, `gem/Gems.java:151–190`, `pet/EggOffers.java:22–54`. This does not cover every direct drop. Compare monster satchels, relic discovery, equipment costs and the level reset independently at `magic/ItemFinds.java:129–156,202–230`, `relic/Relics.java:57–87`, `magic/ArmourUpgrades.java:142–166,273–306`, `magic/progress/Progression.java:234–255`. Paid advantage remains a concern under C-6 even if every purchase is delivered.
+
+### 9. World and travel
+
+**C-18 · READ · The map offers shortcuts with real restrictions.** Compare boarding while a train moves with boarding at a station. Cars appear near riders and passengers have combat protection. Station placement depends on the built towns. Vehicles require a compatible engine and fuel or Mana. Taking a hit interrupts warm-up. Quit clears the request but leaves the combat timer. Edolas death routes back to arrival. See `quest/Trains.java:42–51,198–219`, `quest/Railway.java:252–265,337`, `world/edolas/vehicle/LacrimaVehicle.java:152–174`, `world/edolas/EdolasSpawn.java:519–550,646–693`.
+
+**C-19 · GUESS · Reaching buildable land can consume a first session.** From the city toward the farthest edge described at `docs/PLAYER-GUIDE.md:22–28`, 4,500 blocks at an assumed four blocks per second takes nearly 19 minutes before detours. That is an illustration, not the shortest route. Give the first guild a marked route from the nearest train stop to unclaimed wild land. I did not walk the roads or verify every landmark entrance.
