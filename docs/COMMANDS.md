@@ -238,6 +238,7 @@ The block log is in `world/arcaneguilds_blocklog/`, one file a day, kept 14 days
 | `/crate odds <crate>` | A crate's prizes with your exact chance of each. The crates are `vote`, `harvest`, `rare`, `epic`, `legendary` and `cosmetic`. |
 | `/crate claim` | Collects prizes and keys that didn't fit in your bags, or that came while you were away. |
 | `/crate give <player> <crate>` | Staff: gives the crate itself, to place in the world. Only operators can place one, and only an operator in creative can break one. |
+| `/crate podium <player> <crate>` | Staff: gives the podium made for that crate, to stand the crate on. The same rules as the crate for placing and breaking. |
 | `/crate key <player> <crate>`, `/crate key <player> <crate> <count>` | Staff: gives keys, locked to that player. They wait in `/crate claim` if the player is away. |
 | `/crate fragment <player> <crate>`, `/crate fragment <player> <crate> <count>` | Staff: gives key fragments (not for the vote and harvest crates, whose keys only come whole). |
 | `/crate log <player>` | Staff: the last 20 crates that player opened, and what they won. |

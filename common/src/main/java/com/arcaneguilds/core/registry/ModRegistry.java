@@ -508,6 +508,7 @@ public final class ModRegistry {
                                                                 out.accept(MYSTERY_EGG.get());
                                                                 ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.crate.CrateRegistry.PODIUM_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.KEYS.values().forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.crate.CrateRegistry.FRAGMENTS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(WAYFARERS_LACRIMA.get());

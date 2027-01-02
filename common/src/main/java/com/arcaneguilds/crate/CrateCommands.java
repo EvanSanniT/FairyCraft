@@ -44,6 +44,11 @@ public final class CrateCommands {
                     return each(c, "crate.arcaneguilds.cmd.gave", 1, Component.translatable("block.arcaneguilds.crate_" + kind.id()),
                             who -> Crates.hand(c.getSource().getServer(), who, new ItemStack(CrateRegistry.ITEMS.get(kind).get())));
                 }))))
+                .then(Commands.literal("podium").requires(staff).then(Moderation.playerArg().then(crateArg(false).executes(c -> {
+                    var kind = crate(c);
+                    return each(c, "crate.arcaneguilds.cmd.gave", 1, Component.translatable("block.arcaneguilds.crate_podium_" + kind.id()),
+                            who -> Crates.hand(c.getSource().getServer(), who, new ItemStack(CrateRegistry.PODIUM_ITEMS.get(kind).get())));
+                }))))
                 .then(Commands.literal("key").requires(staff).then(Moderation.playerArg().then(crateArg(false)
                         .executes(c -> keys(c, 1))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 640)).executes(c -> keys(c, IntegerArgumentType.getInteger(c, "count")))))))

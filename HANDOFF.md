@@ -19,6 +19,12 @@ Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 ## Not done
 - Nobody has played it. Evan's idea of a magic item with buffs for the fists is not built; he hasn't decided.
 
+# A podium for every chest (magic/chest-podiums)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: six new blocks `crate_podium_<crate>`, one in the design of each crate (`CratePodiumBlock`, drawn by `CratePodiumRenderer`; art in `tools/art/crates/MakeCrates.java`, `podium`). A full block high, placed and broken only by operators, like the crates. `/crate podium <player> <crate>`, and in the creative tab.
+Tests: see the PR. No merge or release.
+
 # Quest flow 2: less walking (claude/project-thread-0v1ht2)
 
 Built: a quest whose giver also takes it back, and that wants nothing brought, ends where its last step is done (`QuestFlow.endsInField`); the giver speaks by Lacrima call (`Quests.call`). Not for lessons, clerks' requests, Greenhollow and the two daily hunts with reports of their own. Inside a private battle it ends once the mage is outside. Then the next quest of that story begins at once and is tracked (`QuestFlow.next`, `Quests.goOn`); a new person's or a much harder one is only shown the way to. Staff finishing a quest starts nothing. The tracker shows "[J] Take me there" when the free ride goes somewhere (`QuestBook.rides`, key `ride`).
