@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class GroundTests {
     /** Out of the way of every other test, each at a place of its own. */
     private static BlockPos ground(ServerLevel level, int i) {
-        var at = new BlockPos(-31000, 0, 31000 + i * 400);
+        var at = new BlockPos(-41000, 0, 41000 + i * 400);
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
             level.setChunkForced((at.getX() >> 4) + x, (at.getZ() >> 4) + z, true);
             level.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z);
