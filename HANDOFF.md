@@ -6,7 +6,7 @@ Evan asked (Dec 28 2026) for short story videos like other servers make, with an
 - Film camera inside the game (`neoforge/.../film/Film.java` and the `Film*Mixin` classes), only on with `-Dfairycraft.film`.
 - Cutting scripts and one script per shot in `tools/film` (start with its README).
 - Video "Dragon Slayer": second take after Evan's notes (livelier voice, server's texture pack, Natsu skin, played like a person). Done without shaders; the BSL version was stopped.
-- Evan (Jan 2 2027) asked for videos that don't look AI-made, and keeps an AI voice. New: `tools/film/fights` (real fights, `Duel.java`). "Level 5 vs level 60 boss" is done; part 2 (maxed Dragon Slayer, BSL) is being filmed.
+- Evan (Jan 2 2027) asked for videos that don't look AI-made, and keeps an AI voice. New: `tools/film/fights` (real fights, `Duel.java`). "Level 5 vs level 60 boss" is done; part 2 (maxed Dragon Slayer, BSL) is done too. Evan is looking at both.
 
 ## Tests
 - `:neoforge:compileJava` and `:neoforge:runFilmClient` work, and every shot was filmed with this code. The GameTests and unit tests were not run.

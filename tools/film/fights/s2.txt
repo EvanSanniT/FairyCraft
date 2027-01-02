@@ -1,0 +1,9 @@
+hook|1.12|Last time, this guy was level five, and it took him five tries to beat this boss.
+max|1.1|So I maxed him out.
+list|1.1|Level one hundred, Dragon Slayer magic, Dragon Force on.
+open|1.1|First spell... okay, that's a thousand damage.
+before|1.1|His old fire blast did two fifty.
+tank|1.1|And the boss hits him for like, eighty. He has four thousand.
+feel|1.05|I kinda feel bad now.
+first|1.1|And... yeah. First try.
+join|1.1|There's a dragon hidden on the server that teaches you this. I P's on screen. Go find it.
