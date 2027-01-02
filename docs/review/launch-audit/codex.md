@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Independent school review saved. Independent pass. No live player session.
+Status — Codex · Gemini priority checks complete. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -177,3 +177,45 @@ In progress.
 | White Dragon Slayer | 34 | White Dragon's Claw / Holy Ray | Show the mark after Claw so the follow-up feels deliberate. | `white_dragon_slayer.json:1` |
 | Wind | 37 | Storm Shred / Storm Mail | Show the remaining protection of Storm Mail. | `wind.json:1` |
 
+
+## Checking Gemini
+
+I opened [Gemini’s report at 7b103f7](https://github.com/EvanSanniT/FairyCraft/blob/7b103f7deebcd61de8b0121b8d1b650203b5a8ec/docs/review/launch-audit/gemini.md) after the independent pass, both Gradle attempts, the separate common run and the test-gap review. The comparisons below still use 56f98bcf for the game.
+
+### Before opening
+
+- **G-1 · READ · Confirmed as a documentation gap.** `docs/crates/STORE.md:5,77` and `VOTING.md:5` in that folder say the integrations were untried. I cannot tell what happened off-repo. Test a duplicate vote, repeat receipt, refund and restore on staging. Keep each unverified service off.
+- **G-2 · READ · Confirmed.** Capacity at 200 and actual storage are unproven. C-26 gives the smaller launch gates. Backup coverage is addressed separately in C-25.
+- **G-3 · READ · Confirmed for level saving, wrong to say all player saves stop.** Start a long backup and compare a chunk edit with a player logging out. The code pauses level saving until completion. It explicitly anticipates player saves being replaced underneath the archive. The greater concern is a mixed snapshot, not a guaranteed identical rollback for everyone. See `moderation/AutoBackup.java:112–151,174–190`. Check both sides of an inventory-to-chest transfer in a restored copy.
+- **G-4 · READ · Confirmed packaging dependency.** C-28 lists the same three jars. I cannot verify actual rejection, ownership or license permissions from the manifest. Check approval before promising this installation route.
+- **G-5 · TESTED · Confirmed 18 groups containing 37 moves on the compared fields.** See C-41 below. Wrong to infer identical gameplay from those fields alone.
+- **G-6 · READ · Confirmed payout, wrong to call it an unlimited loophole.** C-8 describes how to reproduce. One eligible step is enough, with no participant-level reduction at `quest/FriendHelp.java:66–82`. The quest's own reward still matters, ten payments per day are allowed, and talk, lessons and certain repeats are excluded. Distance independence is explicit. Measure daily totals before nerfing friends.
+- **G-7 · GUESS · Can't tell.** `docs/magic/dragon-slayer-forms.md:28` reports geometry budgets. Six simultaneous transformations with the same camera and graphics settings would let staff compare frame times with and without the effects. Geometry alone does not measure lag.
+- **G-8 · READ · Confirmed.** See C-42 and C-43. The kick threshold excludes combat attempts, staff and the solo owner.
+- **G-9 · READ · Confirmed benefit and launch recommendation.** See C-6, C-26 and C-27. `gem/GemRules.java:15` gives the coefficients. I cannot certify compliance or production capacity.
+
+### First week
+
+- **G-10 · TESTED · Confirmed in part.** C-22 and C-35 plus `assets/arcaneguilds/guidebook/en_us.json:506,1009` under resources show old names. Check the hide instructions against the boss bar. Do not replace every noun blindly. Bellwake is still the advertised port in `docs/PLAYER-GUIDE.md:51`. An agreed replacement for every guild was not supplied.
+- **G-11 and G-12 · READ · Can't tell separately.** Both are referenced at Gemini line 71 but have no individual finding below it. The shared naming request is covered under G-10. A third-party description needs a separate owner check.
+- **G-13 · READ · Wrong as a defect.** Start a week small and recruit. Targets stay fixed explicitly to prevent moving the goal by changing membership. One to five is the intended first tier (`guild/GuildGoals.java:27–28,35–56,67–68`). Display the snapshot size.
+- **G-14 · READ · Confirmed.** Accept the library job. It mentions parchment but takes a plain book. Start the alliance meeting. The summary says mansion, the encounter uses the Deepwood and the envoy is placed there. Name the book and meeting place directly. See `quests/daybreak.json:101–130`, `quests/oracion_seis.json:12–35`, `quest_world/sites.json:15`. Both are directions problems.
+- **G-15 · READ · Confirmed wording issue.** The two payouts are deliberate. See C-23.
+- **G-16 · READ · Confirmed wording, narrower audience.** The unknown-account error mentions UUID. Check the staff lookup, not a normal purchase (`gem/GemCommands.java:41–48,110`, English language file line 1276). Use “account ID” first. The login greeting is literal at `core/launch/Welcome.java:77`. Move it into the language file for translation.
+- **G-17 · READ · Confirmed mixed spelling.** Compare “Armour” with “Armor” at English lines 541 and 1957. Preserve proper names. I cannot tell which whitespace affects actual layout.
+- **G-18 · READ · Confirmed similar robes in the archived image.** Compare all rows of `docs/review/hosts-closeups.png`. Can't tell whether labels are legible at native game scale.
+- **G-19 · READ · Confirmed similar faces in `docs/review/demons-ingame-casting.png`.** Compare the top row. Can't tell if nameplates overlap in live play from `docs/review/newbosses.png`.
+- **G-20 · READ · Confirmed orange diamond in the Golem entry in `docs/magic/media/brightmarch/bright-bestiary.png`.** A deliberate icon is possible. Can't tell that the palette is a defect or the screenshots still match the client. Refresh from the release build.
+- **G-21 · READ · Confirmed contents, price and 12 allowed goods.** Use /civic furnish after obtaining a house. Sponsorship reduces 10,000 J to 7,500 J for two lanterns, two barrels, twelve carpets and a pot (`civic/Civic.java:38–39,150–161`). Show the bundle before charging. Can't tell whether players overpay without market data.
+- **G-22 · READ · Can't tell if one entry sends duplicate chat.** Compare consecutive restricted rooms with trying to cast. One code path uses chat, another uses the action bar (`quest/SkyLabyrinth.java:329–350`, `world/edolas/EdolasMagic.java:64`). The top-left ring does cross the face in `docs/magic/media/grand-entrances.jpg`. Verify the same pose before changing height.
+- **Unnumbered story item · TESTED · Confirmed absent as standalone chapters.** Daphne, Key of the Starry Sky, Eclipse Celestial Spirits and Zero are absent from the 15 files identified by story kind in C-30. This says nothing about individual references or the unmerged draft.
+
+### Cross-check findings
+
+**C-41 · READ · A wall heals instead of blocking.** Aim Sky God's Tempest Wall at a hurt teammate and compare with God Slayer Heal, then try to block a shot. Both use a six-point, ally-only tethered aura. The look table actually says wall. Align the title, look and mechanic. See `magic/moves/sky_gods_tempest_wall.json:2–26`, `magic/moves/god_slayer_heal.json:2–26`, `magic/behavior/AuraBehavior.java:23–42`, `magic/kit/SlayerLookTable.java:321`. The duplicate scan below lists the other matches. Troia and Armor show why blanket removal would be wrong. The move ID changes sickness relief from 300 to 600 ticks (`magic/Casting.java:1977`, `magic/MotionSickness.java:30`).
+
+**C-42 · READ · Warp advice can lead to a kick.** Follow `server/README.md:64–66` as a non-op out of combat. It promises no cooldown and a later wait. The server actually uses a one-second warm-up, five-second cooldown, warning on try seven and disconnection on try ten inside 45 seconds. Include failed attempts in the warning and match the guide to `world/edolas/EdolasSpawn.java:29–33,262–279`, `world/edolas/warp/WarpLimiter.java:7–29`. Add G for ammunition and J for travel to `docs/PLAYER-GUIDE.md:34–45`.
+
+**C-43 · TESTED data and READ display · Seven Holder previews need the actual starting gear.** Select each school and compare the equipment line and narration with its Arsenal. The screen hardcodes gear (`magic/client/MagicChoiceScreen.java:140–150,184–186,484–486,601`, `magic/School.java:65,83`). Celestial promises Leo and Aquarius instead of Taurus and Canis Minor. Guns shows two focuses instead of Iron Flintlock and Brass Revolver. Also check Ember and Spark cards, Lacrima Reed and Fork staves, Weighted Practice Blade and Stone-Weighted Scabbard, Threaded Wood Totem and Carved Soul Spools, Plain Steel Armor and Knight's Halberd. Read the actual titles from start_items. See `magic/schools/` at celestial_spirit.json:380, guns_magic.json:313, card_magic.json:274, edolas_staves.json:92, gravity_sword.json:92, seith_magic.json:95 and sword_magic.json:364.
+
+**C-44 · READ · What we both missed at first.** Open the guild guide and wait through one Minecraft day for the promised three fresh jobs. The fixed guild rotation uses a real day ending at midnight UTC. The extra board requests rotate independently in real minutes. Say “Three guild jobs reset at midnight UTC. Other requests arrive throughout the day.” See `core/launch/Welcome.java:156`, English language file line 1658, `guild/Requests.java:30,46–54`, `quest/GuildBoard.java:33–38` and `quest/QuestGen.java:13–15,32,55–68`. The two starter examples also turned out to be part of the wider hardcoded list in C-43.
