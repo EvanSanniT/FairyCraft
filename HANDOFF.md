@@ -52,6 +52,7 @@ Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan (
 Claude, 2027-01-02, asked for by Brad. Base main.
 
 Done: the Black Market Dealer of Edolas turns away everyone who hasn't finished the Capital Parkour (trades, fines and buy-backs: `Factions.interact`, `Parkour.finished`). Anyone who ever finished it counts. The first-visit journey now has the parkour before the black market (`JourneyRules.ORDER`; the saved bits are unchanged), and skipping the parkour skips the black market's two steps.
+Brad, Jan 2 2027 (magic/black-market-message): the dealer now says plainly "Complete the Capital Parkour first, then you can trade with me" in chat, and above the hotbar too (lang keys `edolas.arcaneguilds.dealer.unproven*`).
 Not changed: the Broker of Earth Land, who trades with dark guilds.
 Tests: see the PR. No merge or release.
 
