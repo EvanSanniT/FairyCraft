@@ -94,7 +94,7 @@ public final class Step33Shapes {
     private static final int PUFF_COUNT = 14;
     private static final double PUFF_INTERVAL = .52;
     private static final double STREAM_STRETCH = 1.36;
-    private static final double[] PUFF_CENTER = new double[3];
+    static final double[] PUFF_CENTER = new double[3];
     private static final float WHITE_U = Materials.Tile.WHITE.u(.5f), WHITE_V = Materials.Tile.WHITE.v(.5f);
     private static final int[] GOD_FIRE = {0x88112E, 0x2D101B, 0x170910, 0x0C080C, 0xC51F45, 0xED4267};
     private static final int[] GOD_WIND = {0x42685F, 0x192421, 0x0C1715, 0x0C1012, 0x527F72, 0x80B9AA};

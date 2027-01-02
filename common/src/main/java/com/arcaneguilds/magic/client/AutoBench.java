@@ -618,6 +618,11 @@ final class AutoBench {
             takeOverJobs(root);
             return;
         }
+        // FC_BENCH_DRAGON_FORMS=all (or page numbers): every Dragon Slayer form held, erupting and through its own eyes.
+        if (System.getenv("FC_BENCH_DRAGON_FORMS") != null) {
+            dragonFormJobs(root, System.getenv("FC_BENCH_DRAGON_FORMS"));
+            return;
+        }
         if (System.getenv("FC_BENCH_SPELLS") != null) {
             spellJobs(root, System.getenv("FC_BENCH_SPELLS"));
             return;
@@ -1228,6 +1233,33 @@ final class AutoBench {
                 }
             }));
         }
+    }
+
+    private static void dragonFormJobs(Path root, String wanted) {
+        String views = System.getenv().getOrDefault("FC_BENCH_FORM_VIEWS", "held,erupt,own");
+        for (String view : views.split(","))
+            for (int p = 0; p * 3 < LookScenes.DRAGON_FORMS.length; p++) {
+                int page = p;
+                if (!wanted.equals("all") && !java.util.Arrays.asList(wanted.split(",")).contains("" + p)) continue;
+                String name = "forms-" + view + "-" + p;
+                jobs.add(new Job(name, view.equals("own") ? "caster" : "dragon-forms", () -> {
+                    LedgerEffects.setLow(views.contains("low"));
+                    LookScenes.removeFormers();
+                    LookScenes.powerErupt = view.equals("erupt");
+                    LookScenes.formsOwn = view.equals("own");
+                    LookScenes.formsPoses = view.equals("poses");
+                    LookBench.dayOnly = !view.equals("held");
+                    if (view.equals("own")) {
+                        var mc = Minecraft.getInstance();
+                        server(mc, "gamemode survival @a");
+                        server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                        mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                        LookBench.keepHud = true;
+                    }
+                    LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name));
+                    LookScenes.formsPage = page;
+                }));
+            }
     }
 
     private static void takeOverJobs(Path root) {
@@ -3036,6 +3068,7 @@ final class AutoBench {
                     case "wardrobe-close-auras" -> tp(o.add(0, 1.20, -3.7), o.add(0, 1.05, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
+                    case "dragon-forms" -> tp(o.add(0, .75, -2.9), o.add(0, 1.3, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
                         double x = LookScenes.POWER_SPACING * (3.5 - (preset.charAt(preset.length() - 1) - '0'));

@@ -1,3 +1,16 @@
+# Dragon Slayer forms and the forms of two elements
+Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan ("lack luster", "make them damn near perfect")
+
+**Goal:** every Dragon Slayer form looks like the mage became the dragon.
+
+## Done
+- All 13 looks redrawn in `fx/DragonForms` + `fx/DragonFlames`; the old sheet, shell and mesh scales no longer draw for them. Details: docs/magic/dragon-slayer-forms.md.
+- Bench views `FC_BENCH_DRAGON_FORMS`, test `DragonFormsTest`.
+
+## Not done
+- Gemini's branch `magic/dual-forms-looks` tried the three forms of two elements with the old flames; this replaces it.
+- God Slayers, Demonization and Star Dress are unchanged.
+
 # Ten improvements: playing together pays
 Claude • 2027-01-02 • `claude/project-thread-0v1ht2` • asked for by Evan (Jan 2, 00:29 and 00:30 UTC)
 

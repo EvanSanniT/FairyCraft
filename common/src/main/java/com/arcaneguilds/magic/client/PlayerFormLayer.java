@@ -318,6 +318,11 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 var level = net.minecraft.client.Minecraft.getInstance().level;
                 double erupt = level == null ? 1e9 : level.getGameTime() - eruptAt;
                 com.arcaneguilds.magic.client.fx.Step37Shapes.motion(windX, windZ, erupt);
+                // A Dragon Slayer's form is drawn round them in the world (DragonForms); only the eyes sit on the face.
+                if (com.arcaneguilds.magic.client.fx.DragonForms.is(preset)) {
+                    com.arcaneguilds.magic.client.fx.DragonForms.eyes(canvas, LOCAL, limbs, preset, move.school(), age);
+                    return;
+                }
                 if (com.arcaneguilds.magic.client.fx.Step38Shapes.draw(canvas, LOCAL, limbs, preset, age, LedgerEffects.low())) return;
                 com.arcaneguilds.magic.client.fx.Step37Shapes.draw(canvas, LOCAL, limbs, preset, move.school(), age,
                         move.fx().resolvedTint((long) age, MagicFx.school(move).primary), LedgerEffects.low());

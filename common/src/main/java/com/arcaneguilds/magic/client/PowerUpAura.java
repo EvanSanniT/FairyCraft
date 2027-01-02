@@ -36,6 +36,7 @@ final class PowerUpAura {
         LedgerEffects.eachPowerUp((attachment, owner) -> {
             var entity = mc.level.getEntity(owner);
             if (entity == null || entity.isInvisible()) return;
+            if (com.arcaneguilds.magic.client.fx.DragonForms.is(attachment.preset)) return; // they burn with flames of their own
             if (entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) return;
             double erupt = now + partial - attachment.eruptAt;
             float time = now + partial;

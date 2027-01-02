@@ -244,15 +244,17 @@ public final class Step37Shapes {
 
     /** Glowing eyes on the face, with a soft bloom round each. */
     private static void eyes(FxCanvas c, Frame f, float[] limbs, int rgb, int bloom, double age) {
+        for (int side = -1; side <= 1; side += 2) eye(c, f, limbs, side, rgb, bloom, age);
+    }
+
+    /** One eye, {@code side} -1 for the mage's right. A narrow slit: a round bloom read as cartoon "googly" eyes on the bench. */
+    static void eye(FxCanvas c, Frame f, float[] limbs, int side, int rgb, int bloom, double age) {
         float flicker = (float) (.85 + .15 * Math.sin(age * .9));
-        for (int side = -1; side <= 1; side += 2) {
-            // A narrow glowing slit over each eye (a round bloom read as cartoon "googly" eyes on the bench).
-            limb(f, limbs, MoveShapes.HEAD, side * 2.0, -3.5, -4.12, A);
-            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.085, .028, .012);
-            glow(c, BAR, rgb, flicker);
-            POSE.scale(.05, .014, .014);
-            glow(c, BAR, bloom, flicker);
-        }
+        limb(f, limbs, MoveShapes.HEAD, side * 2.0, -3.5, -4.12, A);
+        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.085, .028, .012);
+        glow(c, BAR, rgb, flicker);
+        POSE.scale(.05, .014, .014);
+        glow(c, BAR, bloom, flicker);
     }
 
     /** Elemental Dragon Force palette (Step 4.17). */

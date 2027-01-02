@@ -186,6 +186,12 @@ public final class CastWorn {
             w = burning;
             move = CastFx.kindling(player.getId());
         }
+        // A Dragon Slayer's form keeps the hands burning, in both of its elements if it has two.
+        var form = LedgerEffects.powerUpAttachment(player.getId());
+        if (form != null && w < .6 && com.arcaneguilds.magic.client.fx.DragonForms.is(form.preset)) {
+            SlayerLimbs.formHand(stack, drawnArm, form, player.tickCount + partial, left, light);
+            return;
+        }
         if (w <= .02 || move == null) return;
         if (SlayerLimbs.slayer(move)) SlayerLimbs.firstPerson(stack, drawnArm, move, w, player.tickCount + partial, left, light);
         String arms = ARMS.get(slug(move.school()));
