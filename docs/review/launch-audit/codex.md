@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–14 traced. Independent pass. No live player session.
+Status — Codex · Parts 1–15 traced, data checks next. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -103,3 +103,7 @@ In progress.
 **C-27 · READ · Hold paid gameplay perks and betting for review.** Compare a customer and a free player racing to regenerate Mana against a ranked event boss. The 1,000-gem item speeds recovery outside PvP and the event ranks contributions. C-6 is an additional risk. Spectators also have a pool that pays out on matches. Even with no cash-out, get an all-ages review before offering wagers. Keep random keys earned, verify there is no paid conversion path, and require pre-join prices, an online purchase history, a clear independent-server notice and real support contact before charging. See `gem/GemGood.java:5–13`, `gem/Wayfarer.java:109–116`, `quest/WorldEvents.java:351–370`, `land/DuelEvents.java:45–56,349–381,472–484`, `docs/PLAYER-GUIDE.md:108–117`. The gem list has no direct crate key. I did not inspect a live checkout. The [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines) address competitive advantages, virtual currency, all-ages content and purchase records. This is a risk assessment, not a legal determination.
 
 **C-28 · READ · Distribution needs a separate sign-off.** The manifest lists third-party files by project and file, plus three bundled dependencies alongside FairyCraft. The release instructions explicitly defer CurseForge upload until the override jars are removed (`pack/mods.json:3–16,197–213`, `docs/LAUNCH.md:26–32`). Verify each distribution channel, original art and audio source files, skin permissions, retained character and guild names and promotional screenshots. Changing place names does not document those rights. See the [Minecraft EULA](https://www.minecraft.net/en-us/eula). I cannot establish permission from filenames.
+
+### 15. Heart of the game
+
+**C-29 · GUESS · The strongest reason to return is another player needing you.** On day two, show an already-cleared quest a friend needs. On day seven, show exactly which guild target is closest. On day thirty, surface one missing partner raid or a harder rematch. The pieces exist in `quest/FriendHelp.java:21–48`, `guild/GuildGoals.java:156–199`, `magic/UnisonRaids.java:190–201,297`, `quest_rematch.json:1–8` and `quest/Seasons.java:41–75`. Avoid stacking five more timed chores. Fold duplicate notices into one optional panel. I did not measure retention.
