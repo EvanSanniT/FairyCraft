@@ -46,6 +46,13 @@ Done: round wheels and smooth paint, reworked Magic Mobile, bike and boat bows (
 Bug check: cars (Cart, Four-Wheel, Magic Mobile) were drawn upside down, fixed in `VehicleRenderer`; all 11 vehicles then looked at in the client with `FAIRYCRAFT_BENCH_VEHICLES=1`.
 Not done: nobody has driven or heard them in a game client yet. Next: listen to every vehicle in game and tune `VOICES`. No merge or release.
 
+# The auction house, laid out like SkyBlock's (tweaks/auction-house)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: `/ah` has the windows of Hypixel SkyBlock's auction house (`AuctionMenu.Screen`), and real auctions with bids next to fixed prices. See `docs/auction/README.md`. Old listings load as fixed-price ones.
+Differs on purpose: no fees or tax, our own item types and mage-rank limits, Jewels go back at once when outbid, and everything shows until a type is picked.
+Tests: see the PR. No merge or release.
+
 # Spirit King quests for every school
 Last agent: Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 
