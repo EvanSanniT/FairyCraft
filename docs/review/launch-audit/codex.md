@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Independent test review complete. Independent pass. No live player session.
+Status — Codex · Independent school review saved. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -131,3 +131,49 @@ In progress.
 **C-38 · TESTED · The wiki check fails under the local Python.** I compiled common main and test sources with Java 21 javac, annotation processing disabled, against cached dependencies into a temporary directory. A separate JUnit Platform package run for com.arcaneguilds found 978 tests. 976 passed, one skipped and one failed. Reproduce with Python 3.9.6 and `python3 tools/wiki/build_wiki.py --moves`. At `tools/wiki/build_wiki.py:704` the interpreter rejects a backslash in an f-string before comparing any spell. Pin a compatible interpreter for the audit. This does not establish a wiki stat discrepancy. See `common/src/test/java/com/arcaneguilds/magic/client/WikiTest.java:22–52`.
 
 **C-39 · READ · Cases to add.** In the NeoForge test package, `TogetherTests.java:73–140` checks a present helper and ordinary war settlement. `WarTests.java:46–178` covers battle rules. Add competing offers, successor consent and absent helpers. `Step312Tests.java:185–201` changes a revision with both players present. Disconnect one instead. The common `moderation/AutoBackupTest.java:15–34` uses a dangling symlink, not an unreadable regular save, and never restores a world. Add a restore comparison and verify pruning is withheld. Add a timed logout during the Wayfarer suppression window and a restore with the real economy mod. I found no end-to-end coverage of those combinations. The common quest suite checks combined prerequisites, recipes and generated boards (`quest/QuestCompletionTest.java:13–55`, `quest/QuestGenTest.java:28–181` under common tests). That still leaves physical reachability, mixed parties and interrupted saves.
+
+### School-by-school appendix for C-3
+
+**C-40 · TESTED counts and titles, GUESS teaching notes.** Counts include item, form and movement files assigned to that school, not spells simultaneously available. The last column is relative to `magic/schools/` and starts at the first line. Labels use English school keys where present, otherwise a spaced internal name. These are playtest prompts, not claims of missing mechanics.
+
+| School | Files | Starters | What to try | Source |
+|---|---:|---|---|---|
+| Animal Soul | 143 | Animal Soul: Cat / Animal Soul: Penguin | Cat and Penguin promise distinct movement. Preview both silhouettes. | `animal_soul.json:1` |
+| Arc Of Embodiment | 34 | Belcusas the Golden Arm / Tower of Dingir | Show where the tower lands before asking a beginner to place it. | `arc_of_embodiment.json:1` |
+| Arc Of Time | 34 | Flash Forward / Restore | Flash Forward and Restore read as opposites. Show which targets can be restored. | `arc_of_time.json:1` |
+| Beast | 147 | Beast Arm: Iron Bull / Beast Soul: Lizardman | Show the difference between one transformed arm and a full body. | `beast.json:1` |
+| Card Magic | 75 | Explosion Cards / Thunderbolt’s Fate | Make the card effect readable before throwing it. | `card_magic.json:1` |
+| Celestial Spirit | 106 | Star Kick / Open Gate: Taurus | A kick beside a summon gives a clear fallback. Show the active spirit. | `celestial_spirit.json:1` |
+| Crash | 34 | Crash / Crash Wave | Use a narrow target beside a group to teach Crash versus its wave. | `crash.json:1` |
+| Demon | 146 | Soul Extinctor / Evil Explosion | Two explosive names need range previews to convey a choice. | `demon.json:1` |
+| Earth | 34 | Iron Rock Spikes / Iron Rock Wall | Spikes beside a wall teach offence and cover well. | `earth.json:1` |
+| Wayfarer Staves | 34 | Ground Shattering Wave / Five Layered Magic Circle: Sacred Song | Shorten the long circle label on the bar and keep the full tooltip. | `edolas_staves.json:1` |
+| Fire | 38 | Fire Blast / Purple Net | A bolt beside a net makes the control choice easy to explain. | `fire.json:1` |
+| Fire Dragon Slayer | 38 | Fire Dragon's Iron Fist / Fire Dragon's Roar | Teach fist then cone with a line of targets. | `fire_dragon_slayer.json:1` |
+| Fire God Slayer | 34 | Fire God's Supper / Fire God's Bellow | Show what Supper accepts before the first Bellow. | `fire_god_slayer.json:1` |
+| Gravity Sword | 34 | Undrawn Long Sword Style: "Slice" Kata / Gravity Change | Demonstrate the gravity change with a marked landing point. | `gravity_sword.json:1` |
+| Guns Magic | 77 | Homing Shot / Tornado Shot | Show lock-on status and separate the Spark Shot names. | `guns_magic.json:1` |
+| Heavenly Body | 39 | Altairis / Grand Chariot | A falling-star preview can teach the delay without prose. | `heavenly_body.json:1` |
+| High Speed | 34 | Falcon Heavenward / High Speed: Rush | Give the rush an endpoint preview near ledges. | `high_speed.json:1` |
+| Ice Devil Slayer | 34 | Ice Devil's Zeroth Long Sword / Ice Devil's Rage | Show sword reach alongside the wider Rage. | `ice_devil_slayer.json:1` |
+| Frostforge | 37 | Ice-Make: Eagle / Ice-Make: Shield | An attack beside a shield is a strong first lesson. Use the same school name. | `ice_make.json:1` |
+| Iron Dragon Slayer | 38 | Iron Dragon's Club / Iron Dragon's Scales | Make the Scales duration visible while closing for Club. | `iron_dragon_slayer.json:1` |
+| Lightning Magic | 37 | Lightning Magic / Thunder Palace | The first action shares its school name. A shape icon would clarify it. | `lightning.json:1` |
+| Lightning Dragon Slayer | 34 | Raging Bolt / Lightning Dragon's Roar | Use a brief stun icon to distinguish this cone. | `lightning_dragon_slayer.json:1` |
+| Lightning God Slayer | 34 | 120 mm Black Lightning Cannon / Lightning God's Bellow | Show the cannon lane before charge completion. | `lightning_god_slayer.json:1` |
+| Memory Make | 34 | Memory Copy / Memory-Make: Night of Falling Stars | Show which move was copied and when it expires. | `memory_make.json:1` |
+| Poison Dragon Slayer | 34 | Poison Dragon's Twin Fang / Poison Dragon's Roar | Show poison duration separately from the opening hit. | `poison_dragon_slayer.json:1` |
+| Dark Runes | 42 | Dark Écriture: Pain / Dark Écriture: Reflection | Use a training shot to teach Reflection timing. | `script_magic.json:1` |
+| Seith Magic | 37 | Line Formation / X Formation | Show Line and X formations on the floor. | `seith_magic.json:1` |
+| Sensory Link | 34 | Maguilty Sodom / Maguilty Rays | Show the linked target before firing Rays. | `sensory_link.json:1` |
+| Shadow Dragon Slayer | 38 | Shadow Dragon's Slash / Shadow Dragon's Roar | A marker at the shadow exit would teach safe positioning. | `shadow_dragon_slayer.json:1` |
+| Sky Dragon Slayer | 34 | Sky Dragon's Claw / Sky Dragon's Wing Attack | Surface the first support unlock beside the two attacking starters. | `sky_dragon_slayer.json:1` |
+| Sky God Slayer | 34 | Heavenly God's Boreas / Sky God's Bellow | Explain the support role before two aggressive-sounding openers. | `sky_god_slayer.json:1` |
+| Solid Script | 34 | Solid Script: Fire / Solid Script: Guard | Draw the word at the aim point to teach Fire and Guard. | `solid_script.json:1` |
+| Requip Magic | 88 | Heart Kreuz: Cross Cut / Knight's Halberd: Sweeping Cleave | Compare cross cut and sweep against two spaced targets. | `sword_magic.json:1` |
+| Teleport | 34 | Direct Line / Direct Line: Rescue | Teach Rescue with a willing ally beside the direct travel action. | `teleport.json:1` |
+| Titan | 34 | Giant: Fist / Giant: Stomp | Use a ground circle to show the stomp boundary. | `titan.json:1` |
+| Water | 34 | Water Lock / Water Slicer | Lock before Slicer suggests an immediately understandable sequence. | `water.json:1` |
+| White Dragon Slayer | 34 | White Dragon's Claw / Holy Ray | Show the mark after Claw so the follow-up feels deliberate. | `white_dragon_slayer.json:1` |
+| Wind | 37 | Storm Shred / Storm Mail | Show the remaining protection of Storm Mail. | `wind.json:1` |
+
