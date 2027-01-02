@@ -734,6 +734,11 @@ public final class MagicData {
         if (untilTick > readyAt(id)) moveReady.put(id, untilTick);
     }
 
+    /** Makes a move ready at once: what it was spent on never happened. */
+    public void release(String id) {
+        moveReady.remove(id);
+    }
+
     /** The game time this move is ready again (0 when it has never been cast). */
     public long readyAt(String id) {
         return moveReady.getOrDefault(id, 0L);

@@ -31,7 +31,7 @@ import java.util.function.Predicate;
 
 /** Server-side pairing, execution and discovery. Intent handlers and ticks run on the server thread. */
 public final class UnisonRaids {
-    public static final int WINDOW = 30, RAIN_WAVES = 3, RAIN_INTERVAL = 11;
+    public static final int WINDOW = 80, RAIN_WAVES = 3, RAIN_INTERVAL = 11;
     public static final String COOLDOWN_ID = "arcaneguilds:unison_cooldown";
     private static final double AIM_TOLERANCE_SQ = 36, AIM_REACH = 24;
     private static final Map<ServerPlayer, Press> waiting = new WeakHashMap<>();
@@ -114,8 +114,11 @@ public final class UnisonRaids {
         level.players().stream().filter(other -> other != p && eligible(other, now) && allied(p, other)
                         && other.distanceToSqr(p) <= 54 * 54)
                 .min(Comparator.comparingDouble(other -> Casting.raidAim(other, AIM_REACH).distanceToSqr(current.aim())))
-                .ifPresent(other -> other.displayClientMessage(
-                        Component.translatable("unison.arcaneguilds.ready", p.getDisplayName()), true));
+                .ifPresent(other -> {
+                    other.displayClientMessage(Component.translatable("unison.arcaneguilds.ready", p.getDisplayName(),
+                            Component.keybind("key.arcaneguilds.unison_raid")), true);
+                    other.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), net.minecraft.sounds.SoundSource.PLAYERS, .8f, 1.4f);
+                });
     }
 
     private static boolean eligible(ServerPlayer p, long now) {
@@ -136,7 +139,7 @@ public final class UnisonRaids {
     }
 
     private static boolean allied(ServerPlayer a, ServerPlayer b) {
-        return a == b || a.getTeam() != null && a.getTeam() == b.getTeam()
+        return a == b || com.arcaneguilds.land.Parties.same(a, b) || a.getTeam() != null && a.getTeam() == b.getTeam()
                 || GuildData.get(a.server).sameGuild(a.getUUID(), b.getUUID());
     }
 
@@ -186,12 +189,28 @@ public final class UnisonRaids {
         });
         for (var cast : due) {
             if (!sameCastState(cast.first(), cast.a()) || !sameCastState(cast.second(), cast.b())
-                    || !allied(cast.first(), cast.second())) continue;
+                    || !allied(cast.first(), cast.second())) {
+                if (cast.wave() == 0) giveBack(server, cast);
+                continue;
+            }
             boolean landed = land(cast);
             if (landed && !cast.discovered()) found(cast);
             if (cast.raid().shape() == MoveShape.RAIN && cast.wave() + 1 < RAIN_WAVES)
                 active.add(new Cast(cast.first(), cast.second(), cast.a(), cast.b(), cast.raid(), cast.hit(),
                         cast.from(), cast.to(), now + RAIN_INTERVAL, cast.wave() + 1, landed || cast.discovered()));
+        }
+    }
+
+    /** One of the two fell, left or changed their magic before the spell was out: neither pays for it. */
+    private static void giveBack(MinecraftServer server, Cast cast) {
+        for (var id : List.of(cast.first().getUUID(), cast.second().getUUID())) {
+            var p = server.getPlayerList().getPlayer(id);
+            if (p == null) continue;
+            var data = PlayerStore.INSTANCE.magic(p);
+            data.regen(cast.raid().costEach());
+            data.release(COOLDOWN_ID);
+            p.displayClientMessage(Component.translatable("unison.arcaneguilds.broken"), true);
+            ModNetwork.sync(p);
         }
     }
 
