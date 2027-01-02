@@ -1,6 +1,6 @@
 # FairyCraft launch audit · 56f98bcf5b464d505d0e70454a439310f5f32ceb
 
-Status — Codex · Parts 1–2 complete. Independent pass. No live player session.
+Status — Codex · Parts 1–3 complete. Independent pass. No live player session.
 
 Scope is the source merged in #332. Open PRs, hosted settings and later releases do not count. Java paths below start at `common/src/main/java/com/arcaneguilds/`, data at `common/src/main/resources/data/arcaneguilds/`. Lines refer to this commit. TESTED means my own script or test, READ means a source trace, GUESS means a judgement. No PLAYED claims.
 
@@ -31,3 +31,9 @@ In progress.
 **C-3 · READ · A cast has several separate budgets.** The server owns school membership, the rank-sized bar and form eligibility (`magic/LoadoutRules.java:27–112`, `FormSlots.java:37–52`). Mana, move readiness and shared timing are checked before release. A landed chain and element reaction can multiply the hit. Running out during a full form slows the caster. Per-move timestamps are saved, attack breath explicitly is not (`magic/Casting.java:357–367,1422–1437,1685–1692,2325–2339,3047–3049`, `MagicData.java:354,428–433,506,721–799`). Do not tell players that reconnecting resets all cooldowns. Travel starts at Prestige II. Power-ups read their own unlock records (`TravelModes.java:204–208`, `PowerUps.java:107–121`). School inventory follows in the data appendix.
 
 **C-4 · READ · A near miss can be mistaken for a last-second dodge.** Spend attack breath, face a friend in a legal PvP area and have them wind up a narrow untargeted attack just off your shoulder. Dodge within eight ticks. The prediction accepts a dot product above 0.9 within range, even when the spell's width would miss. The projectile branch also accepts projectiles without checking that they deal damage. The player can get one attack back. Compare against a direct hit and a harmless throw. The code intentionally predicts threats, but calls them imminent hits. Use shape-aware prediction or call it a danger bonus. I did not measure how often this happens. See `magic/Casting.java:1285–1321`.
+
+### 3. Fairness
+
+**C-5 · READ · A fair duel and a street fight are different tests.** Damage applies school, incoming, form and Slayer modifiers. Duel terms add scaling. Ordinary fights do not get that equalizer. Compare the same players in a matched duel and in the wild, then add a second attacker. The crowd control break rule helps, but does not impose a total team damage cap (`magic/Power.java:231–269`, `Casting.java:658–687`, `land/Duels.java:296–304,365`). No head-to-head result justifies declaring a must-pick school.
+
+**C-6 · READ · Paid item forgets its PvP timer on logout.** In an ordinary area with PvP enabled, carry a purchased Wayfarer's Lacrima, trade a hit, disconnect and return inside 15 seconds. The hit writes a timer in memory. Quit deletes it. The next tick creates a fresh record with no recent hit. The item can light early and Mana regeneration uses that state. The promised pause should survive the remaining time. Duels and designated PvP zones independently block it. See `gem/Wayfarer.java:46–56,92–115,131–145`, `core/event/CommonEvents.java:51` and `docs/PLAYER-GUIDE.md:110–117`. This does not establish any real-money sale occurred.
