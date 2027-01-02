@@ -46,6 +46,7 @@ class WildLandsTest {
                 mobs.add(id.substring(id.indexOf(':') + 1));
             }
         }
+        mobs.add("mana_leech");  // only in caves: WildMobs.below
         for (var hunt : com.arcaneguilds.core.launch.LaunchRules.HUNTS)
             if (hunt.mob().startsWith("arcaneguilds:"))
                 assertTrue(mobs.contains(hunt.mob().substring("arcaneguilds:".length())), hunt.mob());

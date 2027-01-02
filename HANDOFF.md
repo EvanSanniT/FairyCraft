@@ -1,3 +1,10 @@
+# Twelve new monsters (magic/twelve-monsters)
+Claude, 2027-01-02, asked for by Brad. Base main.
+
+Done: Bone Piper, Bramble Stag, Cinder Wraith, Dust Djinn, Frost Moth, Hollow Mail, Lantern Lurker, Mana Leech, Powder Imp, Prism Spinner, Rune Sentry and Veil Strider. Kinds in `WildBeast.Kind`, their moves in `WildMoves`, their animations in `client/FoeMoves`, their art from `tools/art/quest_world/make_wild_foes.py`. They come under the same rules as the other wild monsters (`WildMobs`, `WildSpawns`, `EdolasMobs`, `WildFinds`), with eggs, loot, bestiary pages, `/quests` and hunts.
+Left out: the End and the Nether. Numbers are first suggestions and nobody has played with them yet.
+Tests: `FoeTests`, and see the PR. No merge or release.
+
 # No more spell spam, and Fire Dragon's new fire
 Claude • 2027-01-01 • `claude/project-thread-0v1ht2` • asked for by Evan
 
